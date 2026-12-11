@@ -9,7 +9,9 @@ import { showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, norm180, parseCompass } from "../core/angles.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
+import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
@@ -202,7 +204,7 @@ export const interruptPrompt = (s: Session) => {
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "below", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "belay",
+export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -535,8 +537,9 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (asked && alone && YES_NO.includes(cmd)) return true;
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (cmd === "help" || cmd === "?") return true;
-  if (alone && ["status", "s", "sails", "marks", "orders", "course", "pause", "resume", "go"].includes(cmd)) return true;
+  if (alone && ["status", "s", "sails", "marks", "orders", "course", "chart", "pause", "resume", "go"].includes(cmd)) return true;
   if (stationWord(cmd, rest)) return true;
+  if (eraseWords(cmd, rest)) return true;
   if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
@@ -554,6 +557,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "help" || cmd === "?") return [helpFor(arg)];
   const to = stationWord(cmd, rest);
   if (to) return goToStation(s, to);
+  const rub = eraseWords(cmd, rest);
+  if (rub) return erase(s, rub);
+  if (cmd === "chart") return chartWords(s);
   if (cmd === "status" || cmd === "s") return status(s);
   if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
@@ -631,6 +637,61 @@ function stationWord(cmd: string, rest: string[]): Where | null {
   if (words === "go below" || words === "below") return "below";
   if (words === "go on deck" || words === "on deck") return "deck";
   return null;
+}
+
+/** What the captain rubs out (the-chart-table.md, model 4). */
+type Rub = { all: true } | { older: number } | { mark: string } | { name: string };
+
+const SPAN: Record<string, number> = { minute: 60, hour: 3600, day: 86400 };
+
+/** "erase all", "erase older than 15 minutes" (hours, days, "an hour"), "erase mark 3", "erase <name>"; "rub out" for "erase". */
+function eraseWords(cmd: string, rest: string[]): Rub | null {
+  const words = cmd === "rub" && rest[0] === "out" ? rest.slice(1) : cmd === "erase" ? rest : null;
+  if (!words?.length) return null;
+  const said = words.join(" ");
+  if (said === "all" || said === "everything" || said === "the chart") return { all: true };
+  const older = /^older than (\d+(?:\.\d+)?|an?|one) (minute|hour|day)s?$/.exec(said);
+  if (older) return { older: (/^\d/.test(older[1]!) ? Number(older[1]) : 1) * SPAN[older[2]!]! };
+  const mark = /^mark (\d+)$/.exec(said);
+  if (mark) return { mark: mark[1]! };
+  return { name: said.replace(/^the /, "") };
+}
+
+const rubbedOut = (n: number) => `(Rubbed out ${n} mark${n === 1 ? "" : "s"}.)`;
+
+/** The eraser, at the chart table only. The printed buoys are ink. */
+function erase(s: Session, rub: Rub): string[] {
+  const world = s.clock.world, c = stationOf(world);
+  if (c.at !== "below" || c.moving) return ["(The chart is below. Go below to work on it.)"];
+  if ("all" in rub) { const n = eraseAll(world); return [n ? rubbedOut(n) : "(There is no pencil on the chart.)"]; }
+  if ("older" in rub) { const n = eraseOlderThan(world, rub.older); return [n ? rubbedOut(n) : "(Nothing on the chart is so old.)"]; }
+  if ("mark" in rub) return [eraseMark(world, rub.mark) ? rubbedOut(1) : "(There is no such mark on the chart.)"];
+  const name = rub.name, same = (x: string) => x.toLowerCase().replace(/^the /, "") === name;
+  const printed = world.objects.find((o) => same(o.name) || o.aliases.some(same));
+  if (printed) return [`(${printed.name} is printed in ink.)`];
+  const of = chartOf(world).marks.find((m) => same(m.name) || m.of === name)?.of;
+  if (!of) return ["(There is nothing of that name on the chart.)"];
+  return [rubbedOut(eraseOf(world, of))];
+}
+
+/** The chart in words (the text game's chart table): each pencil mark by its number, with the time written beside it. */
+function chartWords(s: Session): string[] {
+  const world = s.clock.world, c = stationOf(world);
+  if (c.at !== "below" || c.moving) return ["(The chart is below. Go below to work on it.)"];
+  const marks = chartOf(world).marks, head = `The chart, ${clockTime(world.t)}.`;
+  if (!marks.length) return [`${head} Nothing in pencil: only the printed buoys.`];
+  const own = [...marks].reverse().find((m) => m.kind === "position");
+  return [`${head} In pencil:`, ...marks.map((m) => `  ${m.id}. ${markWords(m, own)}, ${clockTime(m.t)}.`)];
+}
+
+function markWords(m: PencilMark, own: PencilMark | undefined): string {
+  const name = m.name.charAt(0).toUpperCase() + m.name.slice(1);
+  if (m.kind === "position") return `Her position, ${m.fixed ? "fixed by cross bearings" : "reckoned"}`;
+  if (m.kind === "bearing") return `${name} from the masthead, bearing ${String(Math.round(m.bearing) % 360).padStart(3, "0")}°`;
+  const figure = m.course !== null && m.speedKn !== null ? `, steering ${compassName(m.course)} at ${Math.round(m.speedKn)} knots` : "";
+  if (!own || own.kind !== "position") return `${name}${figure}`;
+  const dx = m.x - own.x, dy = m.y - own.y, miles = Math.hypot(dx, dy) / NAUTICAL_MILE;
+  return `${name}, ${miles.toFixed(1)} miles ${compassName((Math.atan2(dx, dy) * 180) / Math.PI)} of her position at ${clockTime(own.t)}${figure}`;
 }
 
 /** The captain goes below to the chart, or up on deck. The officer of the watch has the deck while he is below. */

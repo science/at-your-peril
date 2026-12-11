@@ -43,7 +43,7 @@ Type help <topic> for any of these:
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
   sight      how far off things are seen, from the deck and from the masthead; fog banks
-  chart      go below to the chart in your cabin, and back on deck; what you know below
+  chart      go below to the chart in your cabin, and back on deck; the pencil marks and the eraser
   deck       play from your own quarterdeck in the browser, seeing only what you could see
   record     keep the orders to replay a game exactly; the journal of what you typed
   viz        watch the whole truth in the browser while you play
@@ -1102,7 +1102,7 @@ More: docs/player/sight.md
 
 ## help chart: Below at the chart table
 
-Also found by: below, cabin, chart table, go below, on deck. The guide's page: [Below at the chart table](chart.md).
+Also found by: below, cabin, chart table, go below, on deck, erase, pencil. The guide's page: [Below at the chart table](chart.md).
 
 ```text
 BELOW AT THE CHART TABLE
@@ -1120,6 +1120,18 @@ shouted up through the skylight and heard at once, and you hear what is said on 
 Below you see nothing of the sea. status gives only what the cabin knows: the heading by the
 tell-tale compass (a compass hung face down from the deckhead), the log as you last had it on
 deck, and the orders you have given.
+
+THE CHART
+  chart                       the pencil marks, each by its number and the time beside it
+  erase <name>                rub out every mark of a vessel ("erase the strange sail")
+  erase mark <n>              rub out one mark
+  erase older than <time>     every mark older than that ("erase older than 30 minutes")
+  erase all                   all the pencil; the printed buoys are ink
+As you leave the deck, everything the ship knows is pencilled in with the time: her position,
+and every vessel where she was last seen (one hailed from the masthead, as a bearing). The
+master pencils her position at each turn of the half-hour glass, and a sail reported while you
+are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
+comes back only if she is seen again. The chart is read and rubbed out only below.
 More: docs/player/chart.md
 ```
 

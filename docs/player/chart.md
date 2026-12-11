@@ -29,6 +29,38 @@ you get there. If you turn back on the ladder, you take the time you had already
 
 The time is not stopped below. The auto-pause stops the clock for the same things as on deck.
 
+## The chart in pencil
+
+The chart is a printed sheet: the buoys are in ink. Everything else on it is pencil, with the
+time written beside each mark, and nothing in pencil is the truth: it is what the ship knew, when
+she knew it.
+
+- **As you leave the deck,** everything the ship knows is pencilled in at that moment: her
+  position, and every vessel where she was last seen, with her course and speed if the watch had
+  them. A sail hailed from the masthead is pencilled as a bearing line from where the ship was,
+  since the masthead gives a bearing and no range. Going up and straight back down gives you a
+  fresh chart.
+- **The master pencils her position** at each turn of the half-hour glass, whether you are below
+  or not: fixed by cross bearings when he could take them, otherwise by his reckoning.
+- **A sail reported while you are below** (sighted, made out, lost or seen again) is pencilled as
+  it is reported.
+- **Nothing is rubbed out but by you.** A vessel pencilled again keeps her earlier marks, so her
+  marks show where she has been. A mark you rub out is not put back unless she is seen again.
+
+At the chart table:
+
+- `chart` lists the pencil marks, each by its number and the time beside it, and where each
+  vessel lay from her latest plotted position.
+- `erase <name>` rubs out every mark of a vessel, as the chart names her: `erase the strange sail`.
+- `erase mark <n>` rubs out one mark, by its number.
+- `erase older than <time>` rubs out every mark older than that: `erase older than 30 minutes`,
+  `erase older than 2 hours`, `erase older than a day`.
+- `erase all` rubs out all the pencil. The printed buoys cannot be rubbed out.
+
+`rub out` may be said for `erase`. The chart can be read and rubbed out only below; on deck you
+are told to go below. Rubbing out changes nothing aboard but your chart: no officer knows or
+cares what you have rubbed out.
+
 ## The master's reckoning
 
 Nobody aboard knows exactly where the ship is. The master keeps her position by dead reckoning:

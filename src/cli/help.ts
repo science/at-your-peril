@@ -1076,8 +1076,8 @@ ${more("sight.md")}`,
     examples: { commands: ["status", "marks"] },
   },
   {
-    id: "chart", title: "Below at the chart table", aliases: ["below", "cabin", "chart table", "go below", "on deck"],
-    summary: "go below to the chart in your cabin, and back on deck; what you know below",
+    id: "chart", title: "Below at the chart table", aliases: ["below", "cabin", "chart table", "go below", "on deck", "erase", "pencil"],
+    summary: "go below to the chart in your cabin, and back on deck; the pencil marks and the eraser",
     guide: "chart.md",
     body: `BELOW AT THE CHART TABLE
 
@@ -1094,8 +1094,20 @@ shouted up through the skylight and heard at once, and you hear what is said on 
 Below you see nothing of the sea. status gives only what the cabin knows: the heading by the
 tell-tale compass (a compass hung face down from the deckhead), the log as you last had it on
 deck, and the orders you have given.
+
+THE CHART
+  chart                       the pencil marks, each by its number and the time beside it
+  erase <name>                rub out every mark of a vessel ("erase the strange sail")
+  erase mark <n>              rub out one mark
+  erase older than <time>     every mark older than that ("erase older than 30 minutes")
+  erase all                   all the pencil; the printed buoys are ink
+As you leave the deck, everything the ship knows is pencilled in with the time: her position,
+and every vessel where she was last seen (one hailed from the masthead, as a bearing). The
+master pencils her position at each turn of the half-hour glass, and a sail reported while you
+are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
+comes back only if she is seen again. The chart is read and rubbed out only below.
 ${more("chart.md")}`,
-    examples: { commands: ["go below", "status", "go on deck"] },
+    examples: { commands: ["go below", "status", "chart", "erase older than 30 minutes", "erase all", "go on deck"] },
   },
   {
     id: "deck", title: "The captain's view: the game from the quarterdeck", aliases: ["quarterdeck", "3d", "first person", "pov", "view"],

@@ -34,6 +34,7 @@ import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
 import { beginReckoning, keepReckoning, type Reckoned } from "./dead-reckoning.ts";
+import { keepChart, type ChartRecord } from "./chart.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
@@ -120,6 +121,8 @@ export interface World {
   cabin?: CabinState;
   /** The master's reckoning of our ship's position (dead-reckoning.ts); begun at the first step. */
   reckoned?: Reckoned;
+  /** What is pencilled on our captain's chart (chart.ts); begun with the first mark. */
+  chart?: ChartRecord;
 }
 
 /** A ship in the world, with her own people, her orders and what happened aboard her. */
@@ -406,6 +409,8 @@ export function stepWorld(world: World): GameEvent[] {
   }
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.
   if (!world.forecast) keepReckoning(world, events, DT);
+  // The chart: the master's glass, and the reports sent below while the captain is off the deck.
+  if (!world.forecast) keepChart(world, events, DT);
   const started = events.filter((e) => e.type === "ContactStarted");
   const touched = started.map((e) => String(e.data!.object));
   // A vessel pressed by the hull gives way: she is pushed clear, never through.

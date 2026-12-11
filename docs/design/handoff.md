@@ -54,6 +54,21 @@ it once after the rebase, because where both sides changed the same lines both v
   what the game prints moves only in the master's answers about a thing out of sight. Not yet
   read by `perceive()`'s next mark of a trial, which is still given from her true position.
   Tests: `test/orders/dead-reckoning.test.ts`, the frame tests.
+  **CT4, the chart's record and the eraser (built).** `src/orders/chart.ts`: `World.chart`
+  (`ChartRecord`: the pencil marks, numbered from 1; `held`, the latest sighting of each thing the
+  chart has held, so a mark rubbed out is not put back until the thing is seen again). Marks are
+  `position` (hers, fixed or reckoned), `vessel` (where last seen, with course and speed if the
+  watch had them) and `bearing` (a masthead report: a line from where she was). `plotBrief` runs
+  in `goTo` as the captain leaves the deck (a fix there resets the reckoning, as at a glass);
+  `keepChart(world, events, dt)` after the reckoning in `stepWorld`: her position at each glass,
+  and while he is off the deck the vessel reports (`Sighted`, `SightedAgain`, `LostToSight`,
+  `MadeOut`). `eraseMark`, `eraseOf`, `eraseOlderThan`, `eraseAll`. Session commands (typed, in
+  the command log): `chart` (the marks in words, an addition to the plan, so the text game can see
+  what it rubs out), `erase <name>`, `erase mark <n>`, `erase older than <n> minutes|hours|days`,
+  `erase all`, `rub out` for `erase`; only at the chart table; the printed buoys are ink. Nothing
+  of the chart is in a frame yet (CT6), so no golden hash moves with CT4 except where a captain
+  goes below beside two charted marks (the brief's fix). Tests: `test/orders/chart.test.ts`,
+  `test/cli/chart.test.ts` (including a replay drawing the same chart).
 
 - **Being built 2026-12-09 (the captain's view, `the-captains-view.md`; worktree `captains-view`):**
   **CV2, one rule of sight (built).** `src/core/horizon.ts`: `horizonDistance(eye)` (2.08 √h

@@ -14,6 +14,7 @@
 import { toKnots } from "../core/units.ts";
 import type { CabinSpec, ShipClass } from "../ship/types.ts";
 import type { GameEvent } from "./types.ts";
+import { plotBrief } from "./chart.ts";
 import { ours, type World } from "./world.ts";
 
 export type Where = "deck" | "below";
@@ -53,8 +54,10 @@ export function goTo(world: World, to: Where): { ok: true; seconds: number } | {
   const full = cabinOf(ours(world).cls).seconds;
   // Turned back on the ladder, he climbs back the way he came: the time he has spent on it.
   const seconds = c.moving ? Math.min(full, world.t - c.moving.from) : full;
-  // Leaving the deck, he has the log as it was last read to him.
-  const log = to === "below" && onDeck(world) ? { t: world.t, kn: Math.round(toKnots(ours(world).ship.u) * 2) / 2 } : c.log;
+  // Leaving the deck, he has the log as it was last read to him, and the brief: everything the ship knows goes on the chart.
+  const leaving = to === "below" && onDeck(world);
+  const log = leaving ? { t: world.t, kn: Math.round(toKnots(ours(world).ship.u) * 2) / 2 } : c.log;
+  if (leaving && !world.forecast) plotBrief(world);
   world.cabin = { at: c.at, moving: { to, from: world.t, arrives: world.t + seconds }, ...(log ? { log } : {}) };
   return { ok: true, seconds };
 }

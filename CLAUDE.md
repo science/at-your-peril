@@ -186,10 +186,11 @@ entry there, and here change only the line it changes.
   acceptance test (`test/cli/thick-weather.test.ts`): CV0 to CV12 built, waiting on the user's
   UAT. Questions for the user: `docs/review/captains-view-questions.md`. Its next piece, the
   chart (`the-chart-table.md`, CT0 to CT9: going below, the master's reckoning, the chart as
-  paper, the captain's orders and how they stand), is being built (go-ahead 2026-12-10): CT1 to CT3
+  paper, the captain's orders and how they stand), is being built (go-ahead 2026-12-10): CT1 to CT4
   are built: the research note (`docs/references/chart-work.md`), going below and coming on deck
-  (`src/orders/cabin.ts`), and the master's reckoning of her position
-  (`src/orders/dead-reckoning.ts`), which the ship's book and the deck's ghosts now read.
+  (`src/orders/cabin.ts`), the master's reckoning of her position
+  (`src/orders/dead-reckoning.ts`), which the ship's book and the deck's ghosts now read, and the
+  chart's pencil marks with the eraser (`src/orders/chart.ts`; `chart`, `erase ...` below).
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test

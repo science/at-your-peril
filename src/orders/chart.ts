@@ -1,0 +1,151 @@
+/**
+ * The chart's record (docs/design/the-chart-table.md, models 3 and 4): what is pencilled on the
+ * captain's chart, when, and by whom. The printed marks (the charted buoys) are ink and are not in
+ * it; the page draws them from the chart frame (CT6).
+ *
+ * - **The deck brief:** each time the captain leaves the deck, everything the ship knows is plotted,
+ *   stamped with that moment: her position (fixed by cross bearings if two charted marks serve, else
+ *   reckoned), and every vessel in the ship's book, where she was last seen. There is no wait on
+ *   deck at the baseline (the user, 2026-12-10); rapport may add one later.
+ * - **The master's glass:** at each turn of the half-hour glass he plots her position, below or not.
+ * - **Reports sent below:** while the captain is off the deck, a sail sighted, made out, lost or seen
+ *   again is plotted as reported.
+ * - A vessel reported by the masthead alone is plotted as a bearing line from where the ship was,
+ *   since the masthead gives a bearing and no range.
+ * - **Nothing is taken off by the ship.** A new report adds a mark, and her earlier marks stay. A mark
+ *   is added only when the ship knows something newer of the thing than the chart has held, so a
+ *   mark the captain has rubbed out is not put back unless the thing has been seen since.
+ * - **The eraser is the captain's** (model 4): one mark, every mark of one thing, or every mark older
+ *   than a time. Nobody aboard knows or cares what he has rubbed out.
+ *
+ * Every mark is the ship's belief: positions by the master's reckoning, never the truth.
+ */
+import { onDeck } from "./cabin.ts";
+import { GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
+import { nameOf, type Known } from "./known.ts";
+import type { GameEvent } from "./types.ts";
+import { ours, type World } from "./world.ts";
+
+export type PencilBy = "brief" | "glass" | "report";
+
+/** One pencil mark on the chart. */
+export type PencilMark = {
+  /** Its number on the chart, from 1: what `erase mark <n>` names. */
+  id: string;
+  /** What it is of: our ship's id for her positions, a vessel's id. */
+  of: string;
+  /** The name written beside it, as the ship knew it then. */
+  name: string;
+  /** When it was pencilled (the time written beside it), and when the thing was seen. */
+  t: number;
+  seen: number;
+  by: PencilBy;
+} & (
+  | { kind: "position"; x: number; y: number; fixed: boolean }
+  | { kind: "vessel"; x: number; y: number; course: number | null; speedKn: number | null }
+  | { kind: "bearing"; from: { x: number; y: number }; bearing: number }
+);
+
+export interface ChartRecord {
+  marks: PencilMark[];
+  /** The latest time each thing was seen that the chart has held, rubbed out or not. */
+  held: Record<string, number>;
+  /** How many marks have been pencilled: the next mark's number less one. */
+  count: number;
+}
+
+/** The chart's record: empty until the first thing is pencilled. */
+export function chartOf(world: World): ChartRecord {
+  return world.chart ?? { marks: [], held: {}, count: 0 };
+}
+
+function record(world: World): ChartRecord {
+  return (world.chart ??= { marks: [], held: {}, count: 0 });
+}
+
+/** A mark before it has its id (an Omit for each kind of mark). */
+type Unmarked = PencilMark extends infer M ? (M extends unknown ? Omit<M, "id"> : never) : never;
+
+function add(world: World, mark: Unmarked): void {
+  const c = record(world);
+  c.marks.push({ ...mark, id: String(++c.count) } as PencilMark);
+  c.held[mark.of] = Math.max(c.held[mark.of] ?? -Infinity, mark.seen);
+}
+
+/** Her position, by the master: fixed if two charted marks serve (and his reckoning starts again from it), else reckoned. */
+function plotPosition(world: World, by: PencilBy): void {
+  const me = ours(world), r = world.reckoned;
+  const fix = by === "glass" ? (r?.fix && r.fix.t === world.t ? r.fix : null) : takeFix(world);
+  if (fix && r && by !== "glass") { r.x = fix.x; r.y = fix.y; r.fix = fix; }
+  const at = fix ?? reckonedOf(world);
+  add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by, kind: "position", x: at.x, y: at.y, fixed: !!fix });
+}
+
+/** A vessel from the ship's book, if the book has her newer than the chart does. */
+function plotVessel(world: World, k: Known, by: PencilBy): void {
+  if (k.kind !== "vessel" || k.id === ours(world).id) return;
+  const held = chartOf(world).held[k.id];
+  if (held !== undefined && k.last.t <= held + 1e-9) return;
+  const base = { of: k.id, name: nameOf(world, k), t: world.t, seen: k.last.t, by };
+  if (k.last.by === "masthead") {
+    const b = (k.last.bearing * Math.PI) / 180;
+    add(world, { ...base, kind: "bearing", from: { x: k.last.x - Math.sin(b) * k.last.range, y: k.last.y - Math.cos(b) * k.last.range }, bearing: k.last.bearing });
+  } else {
+    add(world, { ...base, kind: "vessel", x: k.last.x, y: k.last.y, course: k.figure?.course ?? null, speedKn: k.figure?.speedKn ?? null });
+  }
+}
+
+/** The deck brief: as the captain leaves the deck, everything the ship knows is plotted. */
+export function plotBrief(world: World): void {
+  plotPosition(world, "brief");
+  for (const k of Object.values(ours(world).known?.list ?? {})) plotVessel(world, k, "brief");
+}
+
+/** Reports that are sent below: what the lookouts and the officer of the watch report of a vessel. */
+const SENT_BELOW = new Set(["Sighted", "SightedAgain", "LostToSight", "MadeOut"]);
+
+/** Each step, after the master's reckoning: his glass, and the reports sent below while the captain is off the deck. */
+export function keepChart(world: World, events: GameEvent[], dt: number): void {
+  if (Math.floor(world.t / GLASS) !== Math.floor((world.t - dt) / GLASS)) plotPosition(world, "glass");
+  if (onDeck(world)) return;
+  const book = ours(world).known?.list ?? {};
+  for (const e of events) {
+    if (!SENT_BELOW.has(e.type)) continue;
+    const k = book[String(e.data?.id)];
+    if (k) plotVessel(world, k, "report");
+  }
+}
+
+/** Rub out one mark. False if there is no such mark. */
+export function eraseMark(world: World, id: string): boolean {
+  const c = world.chart;
+  const i = c ? c.marks.findIndex((m) => m.id === id) : -1;
+  if (i < 0) return false;
+  c!.marks.splice(i, 1);
+  return true;
+}
+
+/** Rub out every mark of one thing (a vessel, or her own positions); how many. */
+export function eraseOf(world: World, of: string): number {
+  const c = world.chart;
+  if (!c) return 0;
+  const n = c.marks.length;
+  c.marks = c.marks.filter((m) => m.of !== of);
+  return n - c.marks.length;
+}
+
+/** Rub out every pencil mark; how many. */
+export function eraseAll(world: World): number {
+  const n = world.chart?.marks.length ?? 0;
+  if (world.chart) world.chart.marks = [];
+  return n;
+}
+
+/** Rub out every mark pencilled more than `seconds` ago; how many. */
+export function eraseOlderThan(world: World, seconds: number): number {
+  const c = world.chart;
+  if (!c) return 0;
+  const n = c.marks.length;
+  c.marks = c.marks.filter((m) => world.t - m.t <= seconds);
+  return n - c.marks.length;
+}
