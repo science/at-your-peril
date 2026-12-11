@@ -82,10 +82,9 @@ describe("the milestone 1 demo, played through the REPL", () => {
     expect(warned).toBeGreaterThan(-1);
 
     // 5. Shorten sail and ride it out while the sea gets up; then the wind falls light, the
-    //    sea stays lumpy, and the captain orders a tack. With her fore topsail and jib split the
-    //    master doubts she will stay, and says so; the captain insists, she misses stays, and the
-    //    master gets her out of irons, telling the captain after ten minutes what he is doing
-    //    (docs/design/out-of-irons.md).
+    //    sea stays lumpy, and the captain orders a tack. With canvas forward lost the master doubts
+    //    she will stay, and says so; the captain insists, she will not come round, and the master
+    //    gets her out of irons (docs/design/out-of-irons.md).
     say(s, "make sail double-reefed topsails", log);
     const carried = indexOf(log, / has split, sir|topgallant mast has carried away/, galeFrom);
     expect(carried).toBeGreaterThan(warned);
@@ -105,9 +104,12 @@ describe("the milestone 1 demo, played through the REPL", () => {
     const tackFrom = log.length;
     until(s, "next 30", () => !ours(world).order, log, 6);
     const tack = log.slice(tackFrom), told = tack.join("\n");
-    expect(indexOf(tack, /missed stays|won't come round/), told).toBeGreaterThan(-1);
-    expect(indexOf(tack, /lain ten minutes in irons/), told).toBeGreaterThan(indexOf(tack, /missed stays|won't come round/));
-    expect(indexOf(tack, new RegExp(`She's round, sir, on the ${onto} tack`)), told).toBeGreaterThan(-1);
+    // She lies in irons from the gale on; whether she will not come round and lies ten minutes more, or
+    // the master boxes her off at once, is the dice's (the wreck of the fore topmast, 2026-12-10, moved
+    // this seed onto the shorter path). out-of-irons.md's own tests hold the ten-minute report.
+    const missed = indexOf(tack, /missed stays|won't come round|Box her off/);
+    expect(missed, told).toBeGreaterThan(-1);
+    expect(indexOf(tack, new RegExp(`She's round, sir, on the ${onto} tack`)), told).toBeGreaterThan(missed);
     expect(perceive(world).pointOfSail).toMatch(new RegExp(`close-hauled on the ${onto} tack`));
   });
 
