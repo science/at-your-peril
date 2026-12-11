@@ -138,7 +138,8 @@ describe("in the game", () => {
     const w = s.clock.world;
     execute(s, "beat to quarters");
     holed(w, [false]);
-    const said = execute(s, "wait 5").join("\n");
+    execute(s, "man the pumps");
+    const said = execute(s, "wait 11").join("\n");
     expect(said).toContain("First lieutenant: The carpenter begs for hands, sir: there's a shot hole below he can't come at. Shall I give him twelve of the hands to spare to fother it?");
     const yes = execute(s, "yes").join("\n");
     expect(yes).toContain("Twelve men to fother the leak, aye aye, sir, of the hands to spare.");

@@ -256,7 +256,11 @@ function handsChecks(world: World): Seen[] {
   if (world.damage !== "real") return [];
   const whom = !atQuarters(world) ? "of the watch" : spareFor(me, FOTHER_MEN) ? "of the hands to spare" : "from the after guns' crews";
   const holes = (me.rulings?.holes ?? []).filter((h) => h.unreachable && h.fothered === undefined && h.plugged === undefined);
-  if (holes.length && !partyOf(me, "fother")) {
+  // The pumps first: he asks to fother once the well has been sounded since the hole, and the pumps are
+  // fully manned or the water is not rising.
+  const s = me.rulings?.sounded;
+  const sounded = !!s && holes.some((h) => s.t >= h.at) && (!s.rising || menAtPumps(me) >= fullPumpCrew(me.cls));
+  if (holes.length && sounded && !partyOf(me, "fother")) {
     return [noticed("hands-wanted", { due: world.t, facts: { work: "leak", holes: String(holes.length), whom }, matter: `leak:${holes.length}`, proposal: { kind: "repair", what: "leak" } })];
   }
   const rig = (me.rulings?.cut.length ?? 0) + (me.rulings?.stays?.length ?? 0);
