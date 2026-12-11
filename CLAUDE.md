@@ -190,7 +190,8 @@ entry there, and here change only the line it changes.
   are built: the research note (`docs/references/chart-work.md`), going below and coming on deck
   (`src/orders/cabin.ts`), the master's reckoning of her position
   (`src/orders/dead-reckoning.ts`), which the ship's book and the deck's ghosts now read, and the
-  chart's pencil marks with the eraser (`src/orders/chart.ts`; `chart`, `erase ...` below).
+  chart's pencil marks with the eraser (`src/orders/chart.ts`; `chart`, `erase ...` below); CT5,
+  the captain's orders and how they stand (`src/orders/order-book.ts`, read by `orders`).
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test

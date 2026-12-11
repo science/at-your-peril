@@ -58,5 +58,7 @@ export function thickWeather(seed = 1): World {
   showColours(brig, "french");
   issueOrder(world, { kind: "steer", heading: 70 }, brig);
   issueOrder(world, { kind: "steer", heading: 260 }, ours(world));
+  // The briefing's aims (the-chart-table.md, model 5): there is no judging here, so they stand.
+  world.aims = ["Make for the buoys", "Keep a lookout"];
   return world;
 }

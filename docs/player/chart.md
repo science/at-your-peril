@@ -61,6 +61,21 @@ At the chart table:
 are told to go below. Rubbing out changes nothing aboard but your chart: no officer knows or
 cares what you have rubbed out.
 
+## How your orders stand
+
+`orders`, on deck or below, prints your written orders and then how they stand: each part of
+them, as you have been told it.
+
+- A trial's parts are its start, each mark with the side to leave it, the finish and the time
+  allowed (or its station, the hoy, the boat, the guns or the sham fight). Working up adds each
+  exercise on the board; the first command, the convoy and her escorts. Where a level has no
+  written orders, its briefing's aims are listed, and are not judged.
+- Each part is not begun, in hand, done or failed, with the time and the words that told you.
+- A part changes only when someone tells you. A mark you passed that nobody reported is not
+  ticked.
+- The first lieutenant's warnings about your orders, such as the time allowed being at risk,
+  are shown against the part they are about.
+
 ## The master's reckoning
 
 Nobody aboard knows exactly where the ship is. The master keeps her position by dead reckoning:

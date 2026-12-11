@@ -69,6 +69,20 @@ it once after the rebase, because where both sides changed the same lines both v
   of the chart is in a frame yet (CT6), so no golden hash moves with CT4 except where a captain
   goes below beside two charted marks (the brief's fix). Tests: `test/orders/chart.test.ts`,
   `test/cli/chart.test.ts` (including a replay drawing the same chart).
+  **CT5, the orders and how they stand (built).** `src/orders/order-book.ts`: `World.orderBook`
+  (`OrderSection[]`, keyed `trial:<id>`, `board`, `convoy`, `aims`), built by `sync` at each step
+  from what the world holds: a trial's parts by its kind (start, `leg<i>`, finish, station, aboard,
+  action, away/follow/recall, fire, time), each station on the board, the convoy's prizes and
+  escorts, and `World.aims` (set by `thick-weather`; they stand, not judged). A new trial replaces
+  the last trial's section. `keepOrderBook(world, events)` at the end of `stepWorld`, after the
+  officers: a part changes only on an event in our ship's list (`StartCrossed`, `MarkRounded`,
+  `GatePassed`, `StationTaken`, `FiringBegun`, `LeadBegun`, `Finished`, `TimeExpired`,
+  `ExerciseFailed`, `PrizeTaken`, `MerchantStruck`, `ConvoyEnded`, `RuledBeaten` of an escort), and
+  keeps the event (`Told`) so its line can be shown; the first lieutenant's `time-at-risk` and
+  `not-making-ground` are kept as warnings on the part (three at most). The `orders` command ends
+  with "How they stand:" (`howTheyStand` in `src/cli/session.ts`), and a level with only aims
+  prints those. Not in a frame yet (CT6). Golden hashes move only where a script types `orders`.
+  Tests: `test/cli/order-book.test.ts`.
 
 - **Being built 2026-12-09 (the captain's view, `the-captains-view.md`; worktree `captains-view`):**
   **CV2, one rule of sight (built).** `src/core/horizon.ts`: `horizonDistance(eye)` (2.08 √h

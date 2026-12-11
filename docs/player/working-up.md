@@ -68,7 +68,8 @@ first day's wind is north-east, force 4, as in the single trials.
 - `abandon`: give up the exercise in hand. It is recorded as not accomplished, and you may take
   another.
 - `orders`: the Port Admiral's orders: those for the exercise in hand, or for the whole board
-  when none is in hand.
+  when none is in hand. Then how they stand: each exercise on the board, and each part of the one
+  in hand, as you have been told it (see [the chart table](chart.md)).
 - `course`: the legs of the exercise in hand, the splits, par and the result.
 - `letters`: the letters of the latest day; `letters all` for every one received.
 - `that will do for today` (or `end the day`): end the day where she is. See below.

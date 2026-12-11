@@ -12,6 +12,7 @@ import { compassName, norm180, parseCompass } from "../core/angles.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
+import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
@@ -565,7 +566,9 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "marks") return marks(s);
   if (cmd === "orders") {
     const text = world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world, world.board ? accomplishedTasks(world.board.progress) : []);
-    return text.length ? text.flatMap((p, i) => (i ? ["", p] : [p])) : [spoken("first-lieutenant", "There are no written orders, sir.")];
+    const written = text.flatMap((p, i) => (i ? ["", p] : [p])), standing = howTheyStand(world);
+    if (!written.length && !standing.length) return [spoken("first-lieutenant", "There are no written orders, sir.")];
+    return [...written, ...(written.length && standing.length ? [""] : []), ...standing];
   }
   if (cmd === "course") return course(s);
   const day = endsTheDay(cmd, rest);
@@ -672,6 +675,26 @@ function erase(s: Session, rub: Rub): string[] {
   const of = chartOf(world).marks.find((m) => same(m.name) || m.of === name)?.of;
   if (!of) return ["(There is nothing of that name on the chart.)"];
   return [rubbedOut(eraseOf(world, of))];
+}
+
+/**
+ * How the captain's orders stand (the-chart-table.md, model 5), as he has been told: each part, its
+ * state, the time and the line that told him, and the first lieutenant's warnings against it.
+ */
+function howTheyStand(world: World): string[] {
+  const parts = orderBookOf(world).flatMap((x) => x.parts);
+  if (!parts.length) return [];
+  const out = ["How they stand:"];
+  let last: Told | null = null;
+  for (const p of parts) {
+    out.push(p.state === "standing" ? `  ${p.words}.` : `  ${p.words}: ${p.state}${p.told ? `, ${clockTime(p.told.t)}` : ""}.`);
+    // The line that told him, once where two parts were told by the same report.
+    const line = p.told && p.told.event !== last?.event ? describeEvent(p.told.event, world) : null;
+    if (line) out.push(`    ${line}`);
+    if (p.told) last = p.told;
+    for (const w of p.warnings) { const said = describeEvent(w.event, world); if (said) out.push(`    ${clockTime(w.t)}: ${said}`); }
+  }
+  return out;
 }
 
 /** The chart in words (the text game's chart table): each pencil mark by its number, with the time written beside it. */

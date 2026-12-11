@@ -323,7 +323,7 @@ or choose one from the level menu (npm run game). The hoy, the cutter and the gr
 are trials too: help boarding, help follow, help mark. Once a trial is accomplished, here or
 on the working-up board, the menu marks it [x] with its best grade and time.
 
-  orders                      read the written orders again
+  orders                      the written orders again, and how each part stands
   course                      the legs, your progress, splits, par and the result
   marks                       each buoy and boat in sight: bearing and range by eye
 
@@ -967,7 +967,8 @@ part is the sea trials; the second is boarding the hoy and following the cutter 
   board                       each exercise: where it lies, the time allowed, its best, and today
   begin the narrows           lay out an exercise: its clock starts as she crosses its start line
   abandon                     give up the exercise in hand; it is recorded as not accomplished
-  orders                      the Port Admiral's orders: the exercise in hand, or the whole board
+  orders                      the Port Admiral's orders (the exercise in hand, or the board)
+                              and how each part stands
   course                      the legs of the exercise in hand
   letters                     the latest day's letters (letters all: every one received)
   that will do for today      end the day where she is (or say: end the day)
@@ -1132,6 +1133,10 @@ and every vessel where she was last seen (one hailed from the masthead, as a bea
 master pencils her position at each turn of the half-hour glass, and a sail reported while you
 are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
 comes back only if she is seen again. The chart is read and rubbed out only below.
+
+orders, on deck or below, ends with how your orders stand: each part (the start, each mark,
+the finish, the time allowed; or each exercise on the board), not begun, in hand, done or
+failed, with the time and the words that told you. A part changes only when you are told.
 More: docs/player/chart.md
 ```
 

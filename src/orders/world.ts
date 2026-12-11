@@ -35,6 +35,7 @@ import { stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
 import { beginReckoning, keepReckoning, type Reckoned } from "./dead-reckoning.ts";
 import { keepChart, type ChartRecord } from "./chart.ts";
+import { keepOrderBook, type OrderSection } from "./order-book.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
@@ -123,6 +124,10 @@ export interface World {
   reckoned?: Reckoned;
   /** What is pencilled on our captain's chart (chart.ts); begun with the first mark. */
   chart?: ChartRecord;
+  /** The captain's orders and how they stand, as he has been told (order-book.ts); begun at the first step. */
+  orderBook?: OrderSection[];
+  /** A level's briefing aims where it has no written orders: they stand, and are not judged. */
+  aims?: string[];
 }
 
 /** A ship in the world, with her own people, her orders and what happened aboard her. */
@@ -493,6 +498,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (changed) events.push(changed);
   events.push(...stepOfficers(world, events, tel, DT));
   // What happened aboard the others is theirs, for whoever commands them: the captain hears none of it.
+  // How the captain's orders stand: changed only by what he has just been told.
+  if (!world.forecast) keepOrderBook(world, events);
   for (const o of others) o.v.events = [...o.crew.map((e) => fromCrew(t, e)), ...aboard.get(o.v.id)!, ...wearAndTear(world, o.v, o.tel), ...updateOrders(world, o.v, o.crew, o.tel)];
   return events;
 }

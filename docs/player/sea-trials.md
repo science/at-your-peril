@@ -58,7 +58,10 @@ To sail them all on one sea, in the order you choose, with the day's results kep
 
 ## Finding your way
 
-- `orders`: the written orders again: the course, the time allowed and the penalty.
+- `orders`: the written orders again: the course, the time allowed and the penalty. Then how
+  they stand: each part (the start, each mark, the finish, the time allowed), not begun, in
+  hand, done or failed, with the time and the words that told you. A part changes only when
+  someone tells you: a mark you passed that nobody reported is not ticked.
 - `course`: the legs, which are done, the splits so far, par, and the result once she has
   finished.
 - `marks`: each buoy and boat in sight, nearest first, with its compass bearing, its bearing
