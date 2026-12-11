@@ -19,6 +19,7 @@ import { NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { distanceWords } from "../core/distance.ts";
 import { desiredHeading, type HelmOrder } from "../crew/helmsman.ts";
 import { workInHand } from "../crew/sail-handling.ts";
+import { bendLeft } from "../crew/bending.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
 import type { Flogging } from "../sailing/canvas.ts";
 import { rollAt } from "../sailing/roll.ts";
@@ -485,6 +486,12 @@ export interface ShipFrame {
      * is flogging, if it is, and its ratio to its limit (1 = at it). Null when furled, gone or split.
      */
     canvas?: { flogging: Flogging | null; ratio: number; letFly: boolean } | null;
+    /**
+     * Damaged aloft (balance-and-spares.md; absent otherwise): `balance`, the master holds it in (or set it)
+     * to keep her in balance, and how; `bending`, a new sail is being bent in its place, seconds still to go;
+     * `spares`, how many are left in the sail room, once the sail room has been drawn on.
+     */
+    balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number;
     /** Force in body axes (N), or null when not drawing. */
     force: { x: number; y: number } | null;
   }[];
@@ -903,6 +910,17 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
   return out;
 }
 
+/** What the master is doing about a sail because she is damaged aloft: nothing in a frame of a sound ship. */
+function damagedAloft(v: Vessel, id: string): { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number } {
+  const out: { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number } = {};
+  const held = [...(v.crew.balance?.taken ?? [])].reverse().find((x) => x.sail === id);
+  if (held) out.balance = held.kind;
+  const job = v.crew.bending?.jobs.find((j) => j.sail === id);
+  if (job) out.bending = Math.round(bendLeft(job));
+  if (v.ship.locker && v.ship.locker[id] !== undefined) out.spares = v.ship.locker[id];
+  return out;
+}
+
 function shipFrame(world: World, v: Vessel): ShipFrame {
   const { ship, cls, crew, tel, order, sailOrder } = v;
   const env = envOf(world);
@@ -950,6 +968,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
         studding: !!s.studding,
         set: isSet(st), stage: st.stage, split: st.split, reef: st.reef, lost: st.lost, force: f ? { x: f.x, y: f.y } : null,
         canvas: tel?.canvas[s.id] ? { flogging: tel.canvas[s.id]!.flogging, ratio: tel.canvas[s.id]!.ratio, letFly: !!st.letFly } : null,
+        ...damagedAloft(v, s.id),
       };
     }),
     sections: cls.sections.map((sec) => {

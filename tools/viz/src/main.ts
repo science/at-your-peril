@@ -455,9 +455,12 @@ function panels(frame: Frame): void {
   }).join("");
 
   // Canvas: each sail out of its furl, by how near it is to splitting (1 = at its limit), worst first.
-  const out = s.sails.filter((x) => x.canvas || x.split).sort((a, b) => (b.canvas?.ratio ?? 9) - (a.canvas?.ratio ?? 9));
+  // Damaged aloft: a new sail being bent (minutes to go), the spares left, and sails the master holds for her balance.
+  const aloftNote = (x: (typeof s.sails)[number]) => [x.bending !== undefined ? `bending ${Math.ceil(x.bending / 60)} min` : "", x.balance ? `${x.balance} for balance` : "", x.spares !== undefined ? `${x.spares} spare` : ""].filter(Boolean).join(", ");
+  const out = s.sails.filter((x) => x.canvas || x.split || x.balance).sort((a, b) => (b.canvas?.ratio ?? 9) - (a.canvas?.ratio ?? 9));
   $("canvas").innerHTML = out.map((x) => {
-    if (!x.canvas) return `<div class="bar lost"><span>${x.id}</span><span class="track"></span><span>split</span></div>`;
+    const note = aloftNote(x);
+    if (!x.canvas) return `<div class="bar lost"><span>${x.id}</span><span class="track"></span><span>${x.split ? "split" : "furled"}${note ? ` (${note})` : ""}</span></div>`;
     const r = x.canvas.ratio, col = r > 1 ? "#ff6b6b" : r > 0.85 ? "#ffa94d" : "#51cf66";
     const how = x.canvas.flogging === "let-fly" ? "let fly" : x.canvas.flogging ?? "drawing";
     return `<div class="bar"><span>${x.id}</span><span class="track"><span class="fill" style="display:block;width:${Math.min(100, (r / 1.5) * 100)}%;background:${col}"></span></span><span>${r.toFixed(2)} ${how}</span></div>`;

@@ -11,6 +11,7 @@ import { addVessel, ours, type GameEvent } from "../../src/orders/world.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { outOfAction } from "../../src/trials/damaged.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
 import { frigateAtSea, sail } from "./support.ts";
 
 const said = (events: GameEvent[], type: string, w: Parameters<typeof describeEvent>[1]) => events.filter((e) => e.type === type).map((e) => describeEvent(e, w));
@@ -99,5 +100,18 @@ describe("other ships", () => {
     const w = frigateAtSea({ preset: "plain sail", heading: 120, windKn: 13, speedKn: 7 });
     sail(w, 300);
     expect(ours(w).crew.bending).toBeUndefined();
+  });
+});
+
+describe("the god view (S7)", () => {
+  it("marks a sail being bent with the seconds to go and the spares left; a sound sail carries no mark", () => {
+    const w = splitTopsail();
+    issueOrder(w, { kind: "bend", sails: ["main-topsail"] });
+    sail(w, 1);
+    const sails = snapshot(w).ships[0]!.sails;
+    const top = sails.find((x) => x.id === "main-topsail")!, jib = sails.find((x) => x.id === "jib")!;
+    expect(top.bending).toBeGreaterThan(600);
+    expect(top.spares).toBe(0);
+    expect("bending" in jib || "spares" in jib || "balance" in jib).toBe(false);
   });
 });
