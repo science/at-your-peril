@@ -19,9 +19,8 @@ import { Rng } from "../core/rng.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
-import { rulingsOf, type Ruling, type Rulings } from "./rulings.ts";
-import { atQuarters } from "./quarters.ts";
-import { quarterBill } from "../crew/quarter-bill.ts";
+import type { Ruling, Rulings } from "./rulings.ts";
+import { drawParty, partyMen, partyOf, releaseParty, type Drawn } from "./parties.ts";
 
 /** Found by the carpenter on his rounds of the wings: shot holes, a wounded mast (s; 2 to 5 minutes a hole, ESTIMATE: damage-reports.md, section 2). */
 export const CARPENTER_S = 180;
@@ -204,54 +203,31 @@ export function pumpingTph(cls: ShipClass, men: number): number {
 export const fullPumpCrew = (cls: ShipClass) => pumpsOf(cls).reduce((n, p) => n + p.full, 0);
 const mostPumpCrew = (cls: ShipClass) => pumpsOf(cls).reduce((n, p) => n + p.most, 0);
 
-/** The men at her pumps now. */
-export const menAtPumps = (v: Vessel): number => Object.values(v.rulings?.pumps?.from ?? {}).reduce((n, x) => n + x, 0);
+/** The men at her pumps now: the party "pumps" (parties.ts). */
+export const menAtPumps = (v: Vessel): number => partyMen(partyOf(v, "pumps"));
 
-export type PumpsFrom = "guns" | "trimmers" | "watch";
-export type ManPumps = { ok: true; men: number; from: PumpsFrom; silenced: number } | { ok: false; why: "manned" | "no men" };
+export type ManPumps = Drawn | { ok: false; why: "manned" };
 
 /**
  * Men to the pumps by the captain's order (the user: the men stay at the guns until the captain orders
- * otherwise): `men` of them, or enough to work every pump at its trial rate; at quarters from the gun
- * crews, the aftmost first ("the after guns' crews"), or from the sail trimmers; not at quarters, the
- * watch, and nothing else is changed. The quarter bill's groups are thinned by enforce() (rulings.ts).
+ * otherwise): `men` of them, or enough to work every pump at its trial rate, as a work party (parties.ts):
+ * at quarters from the gun crews, the aftmost first ("the after guns' crews"), or from the sail trimmers;
+ * not at quarters, the watch, and nothing else is changed.
  */
 export function manPumps(world: World, v: Vessel, men?: number, from: "guns" | "trimmers" = "guns"): ManPumps {
-  const r = rulingsOf(v), have = menAtPumps(v);
+  const have = menAtPumps(v);
   const want = Math.min(men ?? fullPumpCrew(v.cls) - have, mostPumpCrew(v.cls) - have);
-  if (want <= 0) return r.pumps ? (r.pumps.last = { ok: false, why: "manned" }) : { ok: false, why: "manned" };
-  const p = (r.pumps ??= { from: {} });
-  if (!atQuarters(world, v)) {
-    p.from.watch = (p.from.watch ?? 0) + want;
-    return (p.last = { ok: true, men: want, from: "watch", silenced: 0 });
-  }
-  const bill = quarterBill(v.cls);
-  const left = (id: string, size: number) => size - (r.out[id] ?? 0) - (p.from[id] ?? 0);
-  const groups = from === "trimmers"
-    ? bill.groups.filter((g) => g.kind === "sail-trimmers")
-    : bill.groups.filter((g) => g.kind === "gun-crew").sort((a, b) => aftOf(v.cls, b) - aftOf(v.cls, a));
-  let need = want;
-  for (const g of groups) {
-    const take = Math.min(need, Math.max(0, left(g.id, g.men)));
-    if (take > 0) { p.from[g.id] = (p.from[g.id] ?? 0) + take; need -= take; }
-    if (need === 0) break;
-  }
-  const got = want - need;
-  if (!got) return (p.last = { ok: false, why: "no men" });
-  const silenced = from === "guns" ? groups.filter((g) => (p.from[g.id] ?? 0) > 0 && left(g.id, g.men) < Math.ceil(g.men / 2)).length : 0;
-  return (p.last = { ok: true, men: got, from, silenced });
+  if (want <= 0) { const p = partyOf(v, "pumps"); const r: ManPumps = { ok: false, why: "manned" }; if (p) p.last = r; return r; }
+  return drawParty(world, v, "pumps", want, from);
 }
-
-/** A gun crew's place along her deck: its aftmost gun's number (they rise from the bow). */
-const aftOf = (cls: ShipClass, g: { guns?: string[] }) => Math.max(...(g.guns ?? []).map((id) => cls.armament?.find((x) => x.id === id)?.number ?? 0));
 
 /** "Secure the pumps": the men go back to their stations; how many there were. */
 export function stopPumps(_world: World, v: Vessel): number {
-  // (the men go back as enforce() next restores the groups)
-  const n = menAtPumps(v);
-  if (v.rulings?.pumps) delete v.rulings.pumps;
-  return n;
+  return releaseParty(v, "pumps");
 }
+
+/** What the last order to the pumps came to, for the first lieutenant's answer. */
+export const lastPumps = (v: Vessel): ManPumps | undefined => partyOf(v, "pumps")?.last as ManPumps | undefined;
 
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 const menWords = (n: number) => `${word(n)} ${n === 1 ? "man" : "men"}`;

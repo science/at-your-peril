@@ -15,6 +15,7 @@
  * thresholds, and lifted at the retreat. Milestone 2 keeps this model for real shot and drops only
  * the umpire's label (roadmap.md, step 7). Every figure marked ESTIMATE is a design figure.
  */
+import { menAway } from "./parties.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { Rng } from "../core/rng.ts";
@@ -192,8 +193,6 @@ export interface Rulings {
   /** Real damage: the holes she has taken (water.ts), and the well's last sounding. */
   holes?: Hole[];
   sounded?: { t: number; feet: number; gain?: number; rising?: number };
-  /** The men at the pumps (water.ts, manPumps), by the quarter bill's group they were taken from ("watch": none). */
-  pumps?: { from: Record<string, number>; last?: import("./water.ts").ManPumps };
 }
 
 export function rulingsOf(v: Vessel): Rulings {
@@ -490,23 +489,26 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
 /** Bring the ship into line with her rulings: the groups' numbers, her hands, her rigging, her steering. */
 export function enforce(world: World, v: Vessel): void {
   const r = v.rulings;
-  if (!r) return;
+  if (!r && !v.parties) return;
   const bill = quarterBill(v.cls);
+  // Men out of action, and men away in a work party (parties.ts): both gone from their station.
+  const gone = (id: string) => (r?.out[id] ?? 0) + menAway(v, id);
   if (v.cls.armament?.length) {
     const st = ensureGuns(v);
     for (const g of bill.groups) if (g.kind === "gun-crew") {
-      const out = (r.out[g.id] ?? 0) + (r.pumps?.from[g.id] ?? 0);
+      const out = gone(g.id);
       if (out > 0) (st.men ??= {})[g.id] = Math.max(0, g.men - out);
       else if (st.men) delete st.men[g.id];
     }
-    for (const id of r.dismounted) {
+    for (const id of r?.dismounted ?? []) {
       const s = st.state[id];
       if (s) s.dismounted = true;
     }
   }
-  const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0, outT = (r.out["sail-trimmers"] ?? 0) + (r.pumps?.from["sail-trimmers"] ?? 0);
+  const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0, outT = gone("sail-trimmers");
   if (outT > 0 && trimmers > 0) v.ship.crew.hands = Math.max(0.1, (trimmers - outT) / trimmers);
   else delete v.ship.crew.hands;
+  if (!r) return;
   const fouled = Object.fromEntries(r.cut.map((c) => [c.group, true])) as Partial<Record<TrimGroupId, boolean>>;
   if (r.cut.length) v.ship.fouled = fouled; else delete v.ship.fouled;
   if (r.stays?.length) v.ship.unstayed = Object.fromEntries(r.stays.map((x) => [x.mast, true])); else delete v.ship.unstayed;
@@ -569,7 +571,7 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
   }
   for (const v of world.ships) {
     const r = v.rulings;
-    if (!r) continue;
+    if (!r) { if (v.parties) enforce(world, v); continue; }
     const fresh = byShip.get(v) ?? [];
     repair(world, v);
     enforce(world, v);

@@ -6,6 +6,7 @@
  * Event detectors (after each step) and order completion live here; issuing orders lives in
  * orders.ts.
  */
+import type { Party } from "./parties.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
@@ -172,6 +173,8 @@ export interface Vessel {
   officer?: Commander | null;
   /** The umpires' rulings against her (orders/rulings.ts, gunnery.md D8); absent until she is first struck. */
   rulings?: Rulings;
+  /** Work parties drawn off their stations (parties.ts): absent until the first is drawn. */
+  parties?: Party[];
   /** At quarters: since the drum beat, and when she is cleared for action (orders/quarters.ts). */
   quarters?: Quarters | null;
   /** Her great guns: each secured, cast loose or run out (guns.ts); absent until she first works them. */
