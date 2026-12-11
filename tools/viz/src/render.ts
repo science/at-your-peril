@@ -687,7 +687,7 @@ function drawHoists(s: Scene, at: Pt, clear: number, hoists: NonNullable<ShipFra
       g.poly(flagParts({ colors: ["white"], pattern: "plain", pendant: f.pendant }, FLAG_W, FLAG_H)[0]!.poly.map((v, j) => (j % 2 === 0 ? x + v : y + v)))
         .stroke({ width: 0.6, color: 0x0b1620, alpha: alpha * 0.8 });
     });
-    const tag = h.kind === "signal" ? h.meaning.split(":")[0]! : h.kind === "answer" ? "ans" : h.kind === "recall" ? "recall" : h.kind === "possess" ? "prize" : "?";
+    const tag = h.kind === "signal" ? h.meaning.split(":")[0]! : h.kind === "answer" ? "ans" : h.kind === "recall" ? "recall" : h.kind === "possess" ? "prize" : h.kind === "private" ? "private" : h.kind === "muddle" ? "muddle" : "?";
     const unread = h.state === "unread";
     label(s, `${tag}${h.answered ? " \u2713" : ""}${unread ? " unread" : ""}`, x, foot + 3, unread ? 0xff6b6b : COLORS.hullEdge, 10);
   });

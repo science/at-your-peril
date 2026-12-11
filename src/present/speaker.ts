@@ -61,7 +61,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   BroadsideFell: "deck-lieutenant",
   Ruled: "umpire",
   // The convoy (the-first-command.md): the officer of the watch sees what the French do; the first lieutenant has the prizes.
-  EscortAlerted: "officer-of-the-watch", MerchantCloses: "officer-of-the-watch", MerchantsComeToUs: "master", MerchantAlarmSeen: "lookout", MerchantTakesCover: "officer-of-the-watch", MerchantStandsOn: "first-lieutenant", GunsHolding: "first-lieutenant", EscortSignal: "lookout", GunsClear: "first-lieutenant", MerchantRuns: "officer-of-the-watch",
+  EscortAlerted: "officer-of-the-watch", MerchantCloses: "officer-of-the-watch", MerchantsComeToUs: "master", MerchantAlarmSeen: "lookout", MerchantTakesCover: "officer-of-the-watch", MerchantStandsOn: "first-lieutenant", GunsHolding: "first-lieutenant", EscortSignal: "lookout", PrivateSignal: "signal-midshipman", GunsClear: "first-lieutenant", MerchantRuns: "officer-of-the-watch",
   MerchantEscaped: "officer-of-the-watch", MerchantStruck: "first-lieutenant", PrizeTaken: "first-lieutenant",
   FiredUnderFalseColours: "first-lieutenant",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.

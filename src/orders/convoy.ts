@@ -28,6 +28,7 @@ import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merc
 import { offerColoursOnAlarm, offerColoursToTakeHer } from "./officers.ts";
 import { clearEquivalent, vesselTarget } from "./clarity.ts";
 import { issueOrder } from "./orders.ts";
+import { CHALLENGE_RANGE, endChallenge, makeChallenge, type Challenge } from "./private-signal.ts";
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
@@ -106,6 +107,8 @@ export interface Convoy {
   dice?: Record<string, Rng>;
   /** The first lieutenant has offered our colours on seeing the alarm (once a level; MM5). */
   alarmOffered?: boolean;
+  /** The commodore's private signal to the sloop, once a level (the-private-signal.md). */
+  challenge?: Challenge;
   /** The commodore's signals to the convoy, each made once (the escort's signals; see `signal`). */
   signals?: { kind: ConvoySignal; at: number; by: string }[];
 }
@@ -396,6 +399,35 @@ function signalSeen(w: World, cv: ConvoyVessel, v: Vessel, kind: ConvoySignal): 
 }
 
 /**
+ * The private signal (the-private-signal.md, PS1 and PS2): the commodore, taking the sloop for a friend,
+ * tests her once when she closes the convoy under French colours or none, within sight of her flags. With
+ * no answer seen when it falls due, the brig knows her, and every master who sees the brig's hoist keeps
+ * half his belief. Learning what she is any other way ends it.
+ */
+function challenge(w: World, brig: Vessel, mine: ConvoyVessel, out: GameEvent[]): void {
+  const c = w.convoy!, us = ours(w), ch = c.challenge;
+  if (ch?.ended) return;
+  if (ch && mine.believes === "enemy") { endChallenge(w, ch); return; }
+  if (mine.believes === "enemy") return;
+  if (!ch) {
+    if (colours(us) === nationOf(us) || clearEquivalent(w, brig, vesselTarget(us)) > COLOURS_READ) return;
+    const near = (v: Vessel | undefined) => !!v && rangeTo(us.ship, v.ship) <= CHALLENGE_RANGE;
+    const care = c.vessels.filter((x) => x.role === "merchant" && (x.state === "gathering" || x.state === "covering" || x.state === "in-company"));
+    if (!near(brig) && !care.some((x) => near(vesselOf(w, x.id)))) return;
+    makeChallenge(w, brig.id);
+    out.push(ev(w, "PrivateSignal", 2, { vessel: brig.id, name: brig.ship.name }));
+    return;
+  }
+  if (w.t + 1e-9 < ch.due) return;
+  for (const x of c.vessels) {
+    const v = vesselOf(w, x.id);
+    if (v && x.role === "merchant" && free(x) && x.believes === "friend" && clearEquivalent(w, v, vesselTarget(brig)) <= COLOURS_READ) masterOf(x).kept *= 0.5;
+  }
+  knowEnemy(w, mine, brig, "the private signal", out);
+  endChallenge(w, ch);
+}
+
+/**
  * The commodore's signals, at each look: "close on me" once she knows the sloop an enemy, telling every
  * master who sees it; "make for the fog" when the lugger is beaten; "every man for himself" as she strikes.
  */
@@ -403,6 +435,7 @@ function commodore(w: World, out: GameEvent[]): void {
   const c = w.convoy!, brig = vesselOf(w, GATHER_ON), mine = c.vessels.find((x) => x.id === GATHER_ON);
   if (!brig || !mine) return;
   if (brig.rulings?.beaten) { signal(w, "every-man", brig, out); return; }
+  challenge(w, brig, mine, out);
   if (mine.believes !== "enemy") return;
   signal(w, "close-on-me", brig, out);
   if (c.vessels.some((x) => x.role === "escort" && x.id !== GATHER_ON && vesselOf(w, x.id)?.rulings?.beaten)) signal(w, "make-for-fog", brig, out);

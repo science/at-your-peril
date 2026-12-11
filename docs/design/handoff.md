@@ -591,6 +591,28 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The private signal, and gaining time (2026-12-10, first-command worktree)
+
+Plan: `the-private-signal.md`, on the user's direction. Built, PS1 to PS5:
+- `src/orders/private-signal.ts`: the challenge (`makeChallenge`, `endChallenge`), the ruses
+  (`gainTime`, `ruseTime`, `seenThroughChance`), constants `CHALLENGE_RANGE` (a mile), `ANSWER_DUE`
+  (180 s), `MOST_BOUGHT` (300 s). The brig captain's dice for it are his own (`convoy.dice`, key
+  `<id>:private`), so the ruses move nothing else.
+- `convoy.ts` `challenge()`, called from the commodore's look before his signals: made once, while
+  the brig takes the sloop for a friend and can read her flags; at `due` she knows us (`knowEnemy`,
+  why "the private signal"), and each free merchant believing friend who can see her flags halves
+  `master.kept`. Learning what we are any other way ends the challenge.
+- `HoistKind` "private" (hers) and "muddle" (ours, `Hoist.fouled` for the jammed halyard); both come
+  down when the challenge ends.
+- The order: `{ kind: "signal", what: "stall", ruse? }`, the lexicon's `readStall`, fixture groups
+  `stall*` (lexicon lines only), the re-record entry. `stallAnswer` in `src/cli/deck.ts` gives the
+  signal midshipman's lines; "answer it" during a challenge says there is no answer.
+- Help: the colours topic; guide: `docs/player/first-command.md`, "The private signal".
+
+Found: in the demo's opening at seed 1 the brig and the gathering merchants stay beyond a mile until
+the alarm, so the challenge is not met there; it comes when the player closes the brig or a merchant
+in her care under French colours. Jev and the model do not yet read the varied phrasings (re-record).
+
 ### The convoy and the summons, steps 3, 5 and 7 (2026-12-10, first-command worktree)
 
 What was built (`docs/design/the-convoy-and-the-summons.md`, "As built" has the differences from the plan):

@@ -1,6 +1,7 @@
 # Real damage
 
-**Status:** a plan, for the user's go-ahead and answers (2026-12-10). Nothing in it is built. It
+**Status:** approved (2026-12-10): the user agreed every proposal in the questions, and directed the
+pumps (section 4, "The pumps"). Nothing in it is built yet. It
 takes up the first command's G1 (real harm) and G3 (water in the hull) (`the-first-command.md`,
 section G), and adds what the user asked for: a toggle, and damage that takes time to be known.
 
@@ -135,8 +136,21 @@ The largest piece of engine work in the plan, so it is a step of its own.
 - **The inflow** through each hole by its depth under the water (water through an orifice, the flow
   growing with the square root of the depth).
 - **Plugging.** The carpenter plugs each hole he has found (section 2), stopping most of its flow.
-- **The pumps** take water out at a rate fixed by her pumps and the men on them (research: chain pumps,
-  tons an hour). The men at the pumps are taken from the guns.
+- **The pumps** (the user's direction, 2026-12-10):
+  - Each class has one or more pumps (research: chain pumps in a frigate, perhaps fewer and smaller in
+    a sloop). Each pump needs a least number of men to work at all; more men, up to a limit, make it
+    pump more, by a rate in tons an hour per pump from the research.
+  - The quarter bill gains a **pumping station**: the men at it, by pump. Men are taken to it from
+    other stations (the guns first by their numbers, or the sail trimmers, or the boarders) by a new
+    way of moving men between stations, which the crew by role (S6) will later grow.
+  - **The men stay at the guns until the captain orders otherwise.** The carpenter does not take them.
+  - **The carpenter presses for men.** While the water in the well is rising in any meaningful way
+    (ESTIMATE: gaining by more than a few inches between soundings), he asks the first lieutenant for
+    men for the pumps, and the first lieutenant puts it to the captain, again at each sounding while it
+    keeps rising: "The carpenter's asking for men at the pumps again, sir: three feet in the well and
+    gaining. Shall I send him the after guns' crews?" Yes moves the men; the captain may also order it
+    in his own words ("man the pumps", "put ten men on the pumps", "send the waisters to the pumps").
+    The orders go through the parser, and to the re-record queue.
 - **Its weight.** Water in her hold makes her heavier and lower: slower, and slower to answer her helm,
   through her displacement in the hull model.
 - **Disabled.** Too much water, or too cut up aloft, to be sailed or fought, a vessel is disabled: the
@@ -197,8 +211,11 @@ golden check unchanged.
    `status` showing what has been told.
 3. **The killed and the wounded:** the split, the first lieutenant's rough count, the surgeon's count,
    the orders to ask, and the letter's list.
-4. **Water in the hull:** holes, inflow by heel, plugging, the pumps, the well and "sound the well", the
-   weight's effect on speed and helm, and disabled.
+4. **Water in the hull:** holes, inflow by heel, plugging, the well and "sound the well", the weight's
+   effect on speed and helm, and disabled.
+4b. **The pumps:** each class's pumps with their least and most crews and rates; the pumping station in
+   the quarter bill and moving men to it from other stations; the carpenter pressing for men; the
+   orders to man the pumps.
 5. **Her damage seen from our deck:** our officers' observations of the enemy in real mode, by sight.
 6. **Striking by decision:** the French captains strike from what they have been told; "further firing
    is needless" for a disabled enemy.
@@ -233,3 +250,10 @@ golden check unchanged.
    and strike by decision from what they have been told. Agreed?
 7. **The pumps.** Proposed: men at the pumps come from the guns, so a leaking ship fights fewer guns.
    Wanted now, or later with the crew by role (S6)?
+
+## The user's answers (2026-12-10)
+
+All seven proposals are agreed. On the pumps (7): now, but the men stay at the guns until the captain
+orders otherwise, the carpenter pressing the first lieutenant for men again and again while the water
+rises; each pump has a least crew and a most, more men pumping more; a pumping station in the quarter
+bill and a way to take men off other work (section 4, "The pumps").

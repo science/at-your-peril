@@ -90,6 +90,26 @@ function boatIn(said: string, frames: string[]): string | null {
   return null;
 }
 
+/**
+ * Gaining time against a private signal (the-private-signal.md, PS4): the plain phrasings. The many other
+ * ways a captain may say it are Jev's and the model's, at the re-record.
+ */
+const STALL_WORDS = ["gain time", "gain some time", "buy time", "buy some time", "buy us some time", "stall", "stall her", "stall them", "play for time", "spin it out", "keep her guessing"];
+const WRONG_WORDS = ["hoist wrong signal", "hoist a wrong signal", "run up wrong signal", "run up a wrong signal", "run up wrong flags", "hoist wrong flags", "make a wrong signal",
+  "answer with wrong flags", "run up something wrong", "run up any signal slowly", "hoist any flags slowly", "run up wrong signal slowly", "run up a wrong signal slowly", "hoist something slowly"];
+const FOUL_WORDS = ["foul halyards", "foul halyard", "foul signal halyards", "foul signal halyard", "foul halliards", "foul signal halliards", "foul lines", "foul signal lines",
+  "jam halyards", "jam signal halyards", "let hoist jam", "jam hoist", "foul flag halyards"];
+const MUDDLE_WORDS = ["hoist and lower flags", "hoist and lower some flags", "make a muddle of flags", "make a muddle of it", "muddle flags", "hoist confusing flags",
+  "up and down with flags", "run flags up and down", "confuse her with flags", "hoist flags and haul them down again"];
+
+function readStall(said: string): DeckIntent | null {
+  if (STALL_WORDS.includes(said)) return { kind: "signal", what: "stall" };
+  if (WRONG_WORDS.includes(said)) return { kind: "signal", what: "stall", ruse: "wrong" };
+  if (FOUL_WORDS.includes(said)) return { kind: "signal", what: "stall", ruse: "foul" };
+  if (MUDDLE_WORDS.includes(said)) return { kind: "signal", what: "stall", ruse: "muddle" };
+  return null;
+}
+
 /** "Spill the sails", and the other ways of saying it (the rest of the words after the verb). */
 const EVERY_SAIL = ["sails", "everything", "all", "all sails", "every sail", "her"];
 
@@ -422,6 +442,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const quiet = readQuiet(said);
   if (quiet) return quiet;
   if (RETREAT_WORDS.includes(said)) return { kind: "quarters", beat: "retreat" };
+  const stall = readStall(said);
+  if (stall) return stall;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
   const flag = readColours(said);

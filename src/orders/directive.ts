@@ -127,7 +127,7 @@ export type DeckIntent =
   /** Send a boat away under her own officer, or recall her. */
   | { kind: "boat"; what: "away" | "recall" | "possess"; boat: string; vessel?: string }
   /** Our signals to a boat away: answer hers, or ask her to repeat it. */
-  | { kind: "signal"; what: "answer" | "repeat" }
+  | { kind: "signal"; what: "answer" | "repeat" | "stall"; ruse?: "wrong" | "foul" | "muddle" }
   /** A question to the watch about a vessel ("what do you make of the hoy?"): answered at once, and no order. */
   | { kind: "make-of"; vessel: string }
   /**

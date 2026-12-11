@@ -292,7 +292,8 @@ little until merchants come to the escorts for cover. Two things from the resear
   gun-brig, seeing a stranger close her convoy, makes the private signal; the sloop cannot answer it,
   and every master who sees it unanswered loses half his belief. This is a new way for the ruse to
   fail and the player to be told of it ("The brig's made a signal to us, sir: the private signal, I
-  think. We've no answer to give her."). Proposed, for the user's word.
+  think. We've no answer to give her."). Built 2026-12-10 on the user's word, with ruses to gain time
+  against it: `the-private-signal.md`.
 
 ## Decided here, for the user to overrule
 

@@ -3397,6 +3397,101 @@
       "model": []
     },
     {
+      "id": "stall",
+      "section": "deck",
+      "status": "active",
+      "canonical": "gain time",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal",
+          "what": "stall"
+        }
+      },
+      "lexicon": [
+        "gain time",
+        "buy some time",
+        "stall her",
+        "play for time",
+        "keep her guessing",
+        "buy us some time"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "stall-wrong",
+      "section": "deck",
+      "status": "active",
+      "canonical": "run up a wrong signal slowly",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal",
+          "what": "stall",
+          "ruse": "wrong"
+        }
+      },
+      "lexicon": [
+        "run up a wrong signal slowly",
+        "hoist the wrong signal",
+        "run up wrong flags",
+        "answer with wrong flags",
+        "hoist something slowly",
+        "make a wrong signal"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "stall-foul",
+      "section": "deck",
+      "status": "active",
+      "canonical": "foul the signal halyards",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal",
+          "what": "stall",
+          "ruse": "foul"
+        }
+      },
+      "lexicon": [
+        "foul the signal halyards",
+        "foul the halyards",
+        "foul the lines",
+        "jam the halyards",
+        "let the hoist jam",
+        "foul the halliards"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "stall-muddle",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hoist and lower some flags",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal",
+          "what": "stall",
+          "ruse": "muddle"
+        }
+      },
+      "lexicon": [
+        "hoist and lower some flags",
+        "make a muddle of the flags",
+        "make a muddle of it",
+        "hoist confusing flags",
+        "run the flags up and down",
+        "confuse her with flags"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "aim-hull",
       "section": "deck",
       "status": "active",

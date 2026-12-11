@@ -128,7 +128,8 @@ export function numberOf(flags: readonly FlagId[]): number | null {
 
 /** Where a hoist flies: a boat's one masthead; in a ship, signals at the main and the answer at the mizzen, never read as one. */
 export type HoistPlace = "masthead" | "main-topgallant" | "mizzen-topgallant";
-export type HoistKind = "signal" | "answer" | "recall" | "interrogative" | "possess";
+/** "private": an escort's private signal, the secret recognition signal of the day; "muddle": our flags run up to gain time against it (the-private-signal.md). */
+export type HoistKind = "signal" | "answer" | "recall" | "interrogative" | "possess" | "private" | "muddle";
 
 export interface Hoist {
   /** Its number among this vessel's hoists, from 1. */
@@ -154,6 +155,8 @@ export interface Hoist {
   repeat?: true;
   /** "Take possession of the vessel indicated": the vessel (the-convoy-and-the-summons.md, 5). */
   indicated?: string;
+  /** A ruse: the halyard fouled, the hoist jammed half-way (the-private-signal.md). */
+  fouled?: boolean;
 }
 
 /** Seconds to bend on and send up: a signal in a ship and in a boat, and a pendant alone (signals.md, section 8). */

@@ -59,7 +59,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "boarders": return i.what === "away" || i.what === "muster";
     case "hoist": return (i.way === "out" || i.way === "in") && BOAT_IDS.has(i.boat);
     case "boat": return (i.what === "away" || i.what === "recall" || (i.what === "possess" && (i.vessel === undefined || mark(i.vessel) || known(i.vessel)))) && BOAT_IDS.has(i.boat);
-    case "signal": return i.what === "answer" || i.what === "repeat";
+    case "signal": return i.what === "answer" || i.what === "repeat" || (i.what === "stall" && (i.ruse === undefined || i.ruse === "wrong" || i.ruse === "foul" || i.ruse === "muddle"));
     case "colours": return i.show === "own" || i.show === "none" || i.show === "french" || i.show === "british";
     case "make-of": return mark(i.vessel) || known(i.vessel);
     case "trim-sail":

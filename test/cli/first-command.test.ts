@@ -131,6 +131,22 @@ describe("the first command, played", () => {
     expect(ours(w).boats.sendTo).toEqual({ boat: "first-cutter", vessel: "deux-freres" });
   });
 
+  it("the private signal: the brig challenges us under French colours; we have no answer, and a fouled halyard buys time", () => {
+    const { s } = play();
+    const w = s.clock.world, us = ours(w).ship, vig = w.ships.find((v) => v.id === "vigilante")!.ship;
+    const a = ((us.heading + 90) * Math.PI) / 180;
+    vig.x = us.x + Math.sin(a) * 0.8 * 1852;
+    vig.y = us.y + Math.cos(a) * 0.8 * 1852;
+    say(s, "hoist French colours");
+    expect(say(s, "foul the signal halyards")).toContain("There's no signal to answer, sir.");
+    expect(say(s, "wait 1")).toContain("Signal midshipman: Vigilante's made a signal to us, sir: the private signal, I'd lay money on it.");
+    expect(say(s, "answer it")).toContain("We've no answer to the private signal, sir: we haven't their book.");
+    const due = w.convoy!.challenge!.due;
+    expect(say(s, "foul the signal halyards")).toContain("The halyard's fouled at the block, sir: the hoist hangs half up and half down.");
+    expect(w.convoy!.challenge!.due).toBe(due + 120);
+    expect(say(s, "make a muddle of the flags")).toContain("up, down, and up again the wrong way about");
+  });
+
   it("the status line counts the prizes and the daylight left", () => {
     const { s } = play();
     expect(say(s, "status")).toContain("The convoy: no prizes; 0 of 2 escorts struck; 6 h 0 min until the evening fog.");

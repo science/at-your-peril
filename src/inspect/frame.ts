@@ -804,6 +804,8 @@ function hoistMeaning(world: World, h: Hoist): string {
     return `${h.number}: ${s ? signalWords(s) : "not in the book"}`;
   }
   if (h.kind === "recall") return "recall: the cutter to return";
+  if (h.kind === "private") return "the private signal: a challenge to a stranger";
+  if (h.kind === "muddle") return h.fouled ? "wrong flags, the halyard fouled half-way: to gain time" : "wrong flags, run up slowly: to gain time";
   if (h.kind === "possess") return `the cutter to take possession of ${(h.indicated && trackedVessel(world, h.indicated)?.name) ?? "the vessel indicated"}`;
   if (h.kind === "interrogative") return "your signal is not understood: make it again";
   const to = h.answers && hoistOf(world, h.answers);
@@ -991,7 +993,9 @@ function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame[
   const doing = x.role === "merchant" && x.state ? { doing: doingWords(world, x.state, x.alarmAt !== undefined) } : {};
   // The commodore's last signal to the convoy, in words.
   const made = world.convoy?.signals?.filter((s) => s.by === x.id).at(-1);
-  const signal = made ? { signal: SIGNAL_WORDS[made.kind] } : {};
+  const ch = world.convoy?.challenge;
+  const challenged = ch && ch.by === x.id && !ch.ended ? `private signal: no answer in ${Math.max(0, Math.round(ch.due - world.t))} s and she has us` : undefined;
+  const signal = made || challenged ? { signal: [challenged, made && SIGNAL_WORDS[made.kind]].filter(Boolean).join("; ") } : {};
   return { convoy: { believes: x.believes, ...(x.state ? { state: x.state } : {}), ...master, ...doing, ...signal } };
 }
 

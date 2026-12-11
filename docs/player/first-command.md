@@ -150,6 +150,25 @@ merchants do. Each master who sees a signal obeys it three times in four. Told t
 makes for her even where his own judgement would have him run; told to make for the fog, he runs,
 or stays under her guns if he does not obey.
 
+**The private signal.** While she takes you for a friend, the gun-brig may test you with the private
+signal: the secret recognition signal of the day, which a French ship answers from the same secret
+book. She makes it once, when you close within a mile of her or of a merchant in her care under
+French colours or none. The signal midshipman tells you what it is. You have no answer ("answer it"
+gets you only his regrets). With no answer seen in three minutes she knows you for an enemy, clears
+for action and calls her convoy to her, and every master who can see her flags trusts your colours
+half as much.
+
+You can gain time, as a disguised ship would, by looking like a friend making a poor job of it. Say
+it in your own words; the plain ones are:
+- **Wrong flags, slowly** ("run up a wrong signal slowly"): about a minute and a half.
+- **A fouled halyard** ("foul the signal halyards"): the hoist jams half-way; about two minutes.
+- **Up and down** ("hoist and lower some flags"): about a minute.
+- **"Gain time"** alone: the signal midshipman uses the next ruse he has not tried.
+
+A ruse used again buys half as much. The first cannot fail, but each after it may be seen through,
+and then she has her answer half a minute later. No more than five minutes can be had in all. The
+time bought is for closing her, or a merchant, before the convoy is warned.
+
 **Holding fire.** A gun does not fire while a vessel it must not hit lies in its line of fire:
 nearer than the target, or no more than two cables beyond her, close enough to the line that a shot
 might strike her. Your guns hold for your own boats and your prizes; a French gun holds for any

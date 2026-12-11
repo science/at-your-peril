@@ -17,6 +17,7 @@ import { askAback, askHookOn, offerColoursToTakeHer, offerOwnColours, offerRecal
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, officerOf, possess, recallBoat } from "../orders/boat-officer.ts";
+import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { castLoose, gunsOf, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
@@ -428,11 +429,47 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "hoist") return hoistAnswer(world, order.way, order.boat);
   if (order.kind === "boat") return boatAnswer(world, order.what, order.boat, order.vessel);
   if (order.kind === "signal") {
+    if (order.what === "stall") return stallAnswer(world, order.ruse);
+    // The private signal has no answer of ours (the-private-signal.md, PS2).
+    if (order.what === "answer" && world.convoy?.challenge && !world.convoy.challenge.ended) {
+      return ["We've no answer to the private signal, sir: we haven't their book. I could run up something wrong, and slowly, or foul the halyards, to gain a little time."];
+    }
     if (order.what === "answer") return answer(answerOrder(world), "Answer it, aye aye, sir: the answering pendant, at the mizzen.", ANSWER_SAYS);
     return answer(askRepeat(world), "Ask her to repeat it, aye aye, sir: the interrogative, at the mizzen.", REPEAT_SAYS);
   }
   if (order.kind === "colours") return [coloursAnswer(world, order.show)];
   return trimAnswer(world, order);
+}
+
+/** The signal midshipman's lines for each ruse against the private signal (the-private-signal.md, PS3). */
+const RUSE_SAYS: Record<Ruse, string[]> = {
+  wrong: [
+    "Aye aye, sir. Bend on anything, lads, and take your time about it. There: three flags, slow as a funeral, and none of them in her book. She'll be some while making that out.",
+    "Wrong flags again, aye aye, sir, and slower this time. She'll think us the clumsiest signal party in the French navy.",
+  ],
+  foul: [
+    "Aye aye, sir. The halyard's fouled at the block, sir: the hoist hangs half up and half down. That should puzzle her for a minute or two.",
+    "Fouled again, aye aye, sir. A man's gone aloft to clear it, very slow and very busy.",
+  ],
+  muddle: [
+    "Aye aye, sir: up, down, and up again the wrong way about. It looks like a muddled midshipman, sir, which is no lie.",
+    "Another muddle, aye aye, sir: two flags up, one down, and an argument at the halyards for her to watch.",
+  ],
+};
+
+/** "Gain time": a ruse against the private signal, answered by the signal midshipman. */
+function stallAnswer(world: World, ruse?: Ruse): string[] {
+  const before = world.convoy?.challenge?.ruses.length ?? 0;
+  const r = gainTime(world, ruse);
+  if (r.ok) {
+    const used = world.convoy!.challenge!.ruses.filter((x) => x === r.ruse).length;
+    return [RUSE_SAYS[r.ruse][Math.min(used, 2) - 1]!];
+  }
+  switch (r.why) {
+    case "no signal": return ["There's no signal to answer, sir."];
+    case "known": return ["She has us already, sir: there's no more time to be had from her."];
+    case "no more": return [before ? "I doubt she'll swallow any more of it, sir: she'll take any more flags as her answer." : "There's no more time to be had, sir."];
+  }
 }
 
 /** Hoist colours, or haul a nation's down (the-first-command.md, F): done at once, or said to be so already. */

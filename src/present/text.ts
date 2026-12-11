@@ -361,12 +361,13 @@ function eventWords(e: GameEvent, world: World): string | null {
       : `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "EscortAlerted": {
       const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? "She has seen the convoy's alarm."
-        : d.why === "a strike" ? `She has seen the ${d.struck ?? "merchant"} strike to us.` : "She has seen what we are.";
+        : d.why === "a strike" ? `She has seen the ${d.struck ?? "merchant"} strike to us.` : d.why === "the private signal" ? "She has had no answer to her private signal." : "She has seen what we are.";
       return `${d.name} has hoisted her colours and is clearing for action, sir. ${why}`;
     }
     case "MerchantCloses": return `${d.name} has made sail and is standing towards us, sir. She takes us for a friend.`;
     case "MerchantsComeToUs": return "Look at 'em come about, sir, like ducklings to the old duck. They'll find they've mistook their mother, and the Pelicans will make 'em welcome.";
     case "MerchantRuns": return `${d.name} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "a strike" ? " She has seen one of hers strike to us." : d.why === "the fog signal" || d.why === "every man" ? " She's obeying the brig's signal, I think." : ""}`;
+    case "PrivateSignal": return `${d.name}'s made a signal to us, sir: the private signal, I'd lay money on it. A challenge, and we've no answer to give her.`;
     case "EscortSignal": return `Deck there! ${d.name} has made a signal to her convoy!`;
     case "GunsHolding": return `The guns are holding, sir: ${d.name} is in the line of fire.`;
     case "GunsClear": return "The line is clear, sir: the guns are firing.";

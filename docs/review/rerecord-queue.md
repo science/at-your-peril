@@ -107,3 +107,22 @@ and `possess-hoy`). With the cutter lying by a prize, the same order is carried 
   to put a prize crew aboard a struck vessel", read with its mark as the vessel; lines to the `model`
   lists.
 
+### Gaining time against the private signal: "gain time", "foul the halyards", "run up a wrong signal slowly" (the first command, 2026-12-10)
+
+The user expects these to be said in many ways and asked for Jev to read them (`the-private-signal.md`,
+PS4). Intent `{ kind: "signal", what: "stall", ruse? }`, `ruse` one of "wrong", "foul", "muddle"
+(`gainTime`, `src/orders/private-signal.ts`; answered by `stallAnswer`, `src/cli/deck.ts`). The lexicon
+reads the plain phrasings (`readStall`; fixture groups `stall`, `stall-wrong`, `stall-foul`,
+`stall-muddle`).
+- Jev: a new verb `gain_time` ("gain time against a challenge or private signal by a ruse: wrong flags
+  run up slowly, the signal halyards fouled, flags hoisted and lowered in confusion"), its ruse read from
+  the clause's words (wrong, foul or jam, up and down or muddle). Lines for the fixture's `jev` lists,
+  for example: "drag your feet with the flags, Mr Holt", "make it look as if our halyards are in a
+  tangle", "send up some rubbish and take all day about it", "give her something to puzzle over",
+  "fumble the answer".
+- The model: a kind `gain-time` with the ruse in its details; lines for the `model` lists, for example
+  "we've no answer, so make a pig's breakfast of the signal and let her wonder", "pretend the flag
+  locker's in a muddle and the halyard's jammed, anything to buy us a few minutes".
+- "Answer it" while a private signal flies keeps its intent; the signal midshipman's reply says there is
+  no answer and offers the ruses.
+

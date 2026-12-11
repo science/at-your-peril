@@ -666,6 +666,13 @@ Showing another nation's colours to close an enemy was a lawful ruse of war, pro
 hoisted her own before she fired a gun. Firing under false colours was perfidy.
 
 Hauling down your own colours is to strike, to surrender: it is not an order the game reads.
+
+The private signal: an escort may test a stranger closing her convoy with the secret signal of
+the day. You have no answer to it. Unanswered in three minutes, she knows you, and every master
+who sees her hoist doubts you. You can gain time with a ruse, said in your own words:
+  gain time                   (or stall her): the signal midshipman picks a ruse
+  run up a wrong signal slowly, foul the signal halyards, hoist and lower some flags
+Each buys a minute or two; a ruse used again buys less, and later ones may be seen through.
 More: docs/player/signals.md
 ```
 

@@ -3,6 +3,30 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-10 (real damage and the private signal: the user's answers)
+
+- **Real damage: every proposal in `real-damage.md`'s questions is agreed** (the user). Each level
+  sets umpires or real damage and a flag overrides it; what is seen from the quarterdeck is decided by
+  each class's deck plan; a rough count of men down from the first lieutenant in action and the
+  surgeon's count after; the carpenter sounds the well every ten minutes in action and when ordered;
+  of the enemy only what can be seen; the French captains learn their own damage with the same
+  delays and strike by decision. Taken as the go-ahead for the plan, built step by step from step 0.
+- **The pumps** (the user's direction): the men stay at the guns until the captain orders otherwise;
+  the carpenter presses the first lieutenant for men for the pumps, again and again, while the water
+  is rising in any meaningful way. Each ship has one or more pumps; each needs a least number of men
+  to work at all, and more men, up to a limit, pump more. So the quarter bill gains a pumping
+  station, and there is a way to take men off other work to man it. Written into `real-damage.md`,
+  section 4.
+- **The private signal is built, with ruses to gain time** (the user: "for this session, which is
+  very Aubrey-informed"). An escort tests a stranger closing her convoy with the private signal; the
+  sloop has no answer. On the right orders she can buy a couple of minutes: run up wrong signals
+  slowly and in confusion, foul the signal halyards, hoist and lower confusing flags. The orders will
+  be said in many ways, so they go to Jev and the model at the re-record; the lexicon reads the plain
+  ones until then. Planned in `the-private-signal.md`.
+- **Role play and period colour are wanted** (the user): "the kind of role play and color I'm hoping
+  we can continue to discover and add into the missions." Ruses, period practice and the officers'
+  voices are part of each mission's design, not decoration; propose them as they are found.
+
 ## 2026-12-10 (the chart table: a first build of the captain's chart)
 
 - **The chart is brought forward and built now** (the user: "Implement the chart plan"), as
