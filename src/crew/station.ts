@@ -52,6 +52,8 @@ export interface StationOrder {
    * would point at her through the turn, and she would rake him.
    */
   quarter?: { reach: number };
+  /** Closing for the captain: with his station well astern of us and her gaining, he lets her come (Q6). Not for another ship's master, nor a coded captain's close. */
+  letsHerCome?: boolean;
   /**
    * A station astern conned by the officer of the watch, who follows her motions: he is this late (s) with
    * the helm. He steers for where the station would be had it gone on as it went that long ago, so on a
@@ -282,7 +284,8 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // (the-merchant-masters.md, MM2), and keeps station by the helm once near it or once it is off the wind.
   // Closing an enemy, inside her guns' reach and her broadside's arc: no going about, which would show her our bow.
   const inArc = !!task.quarter && range < task.quarter.reach && Math.abs(Math.abs(toDeg(Math.atan2(offset.starboard, offset.ahead))) - 90) <= HER_ARC;
-  if (!inArc && beatingUp(task, ship, env, crew.weatherliness.closeHauledTwa, point)) {
+  // (Nor does he beat up to it while he lies slow for her, holding the gauge: she is coming to him.)
+  if (!inArc && !(task.letting && task.gauge) && beatingUp(task, ship, env, crew.weatherliness.closeHauledTwa, point)) {
     if (!task.beating) { task.beating = true; release(ship, task.keeper); }
     windward(crew, ship, env, point, BEAT_LANE, cls);
     task.view = { point: { ...point }, want: 0 };
@@ -339,14 +342,15 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // Never turn round to drop back: some way along her course, and no more than MOST_OFF off it.
   // (Measured from the station's way less its swing round her: going round her is never a reason to turn round.)
   const way = { x: base.x - swung.x, y: base.y - swung.y };
-  const bm = Math.hypot(way.x, way.y), bu = bm > 0.3 * KNOT ? { x: way.x / bm, y: way.y / bm } : f;
-  const bn = { x: bu.y, y: -bu.x };
-  // His station well abaft our beam and she gaining on us: he lets her come (the user, 2026-12-11). Holding the
-  // weather gauge he keeps her course and slows; without it he turns toward her and stands for his station.
-  const was = !!task.letting, lets = lettingHerCome(task, e, toGo, h, gv, v, range);
+  // Closing for the captain, she abaft our beam and coming on: he lets her come (the user, 2026-12-11). Holding the
+  // weather gauge he keeps her course and slows; without it he turns toward her.
+  const was = !!task.letting, lets = lettingHerCome(task, h, gv, v, range);
   // The weather gauge as it was when he began: lying slow he sags to leeward, and does not change his mind for it.
   if (lets && !was) task.gauge = windwardOf(ship, her, env.wind.dir) > 0;
   const gauge = !!task.gauge;
+  // Lying slow for her he keeps her own course: the close's way, with its push toward her, points astern of us.
+  const bm = Math.hypot(way.x, way.y), bu = lets && gauge ? f : bm > 0.3 * KNOT ? { x: way.x / bm, y: way.y / bm } : f;
+  const bn = { x: bu.y, y: -bu.x };
   let along = want.x * bu.x + want.y * bu.y, across = want.x * bn.x + want.y * bn.y;
   along = lets && gauge ? SLOW_KN * KNOT : Math.max(along, MIN_WAY_KN * KNOT);
   // Lying slow for her, he holds his place across her track by the error itself: the station is far astern, and the
@@ -354,7 +358,8 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   if (lets && gauge) across = clamp((e.x * bn.x + e.y * bn.y) * K_CONN, MAX_CONN_KN * KNOT);
   const most = Math.tan((MOST_OFF * Math.PI) / 180) * Math.max(along, MIN_WAY_KN * KNOT);
   across = Math.max(-most, Math.min(most, across));
-  const go = lets && !gauge ? { x: (e.x / toGo) * (est.speed! + MAX_CONN_KN * KNOT), y: (e.y / toGo) * (est.speed! + MAX_CONN_KN * KNOT) }
+  // (Toward her: closing, the station waits by our ship, and it is she who is coming.)
+  const go = lets && !gauge ? { x: -task.toUs!.x * (est.speed! + MAX_CONN_KN * KNOT), y: -task.toUs!.y * (est.speed! + MAX_CONN_KN * KNOT) }
     : { x: bu.x * along + bn.x * across, y: bu.y * along + bn.y * across };
   const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(go.x, go.y))), ship, her, env, crew.weatherliness.closeHauledTwa);
   if (steerStation(crew, ship, env, heading, cls, inArc)) return events;
@@ -394,7 +399,7 @@ function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: numbe
   return true;
 }
 
-/** He lets her come while his station is this far abaft our beam or more, and leaves off within the nearer (m). */
+/** He lets her come while the close's end is this far off or more, and leaves off within the nearer (m). */
 const LET_FROM = 3 * CABLE, LET_UNTIL = 1.5 * CABLE;
 /** She gains on us at least this (m/s) for him to let her come. */
 const GAINS = 0.5 * KNOT;
@@ -402,17 +407,20 @@ const GAINS = 0.5 * KNOT;
 const SLOW_KN = 0.3;
 
 /**
- * Whether he lets her come up with us (Q6, the user's answer, 2026-12-11): his station lies abaft our beam, far
- * enough off (`e` our ship to the station, `toGo` its length, `h` our heading), and she gains on us (her ground
+ * Whether, closing for the captain, he lets her come up with us (Q6, the user's answer, 2026-12-11): she lies abaft
+ * our beam (`h` our heading), the close's end is still far (`range` from her), and she gains on us (her ground
  * velocity `v` against ours `gv`, along the line from her to us). With hysteresis, kept on the task.
  */
-function lettingHerCome(task: StationTask, e: { x: number; y: number }, toGo: number, h: { x: number; y: number }, gv: { x: number; y: number }, v: { x: number; y: number }, range: number): boolean {
-  if (task.mode !== "station" && task.mode !== "close") return (task.letting = false);
-  const abaft = e.x * h.x + e.y * h.y < 0;
-  // Her way over ours, along the line from her to us.
-  const gains = range > 1 ? ((v.x - gv.x) * task.toUs!.x + (v.y - gv.y) * task.toUs!.y) : 0;
-  // Begun with his station abaft our beam; once begun it goes on, turned toward her, until she is near or no longer gains.
-  task.letting = (abaft || !!task.letting) && gains > GAINS && toGo > (task.letting ? LET_UNTIL : LET_FROM);
+function lettingHerCome(task: StationTask, h: { x: number; y: number }, gv: { x: number; y: number }, v: { x: number; y: number }, range: number): boolean {
+  if (task.mode !== "close" || !task.letsHerCome) return (task.letting = false);
+  // Closing, the station waits near our ship: it is she who lies abaft our beam, and the close's end that is far.
+  const abaft = task.toUs!.x * h.x + task.toUs!.y * h.y > 0;
+  const far = range - (task.until ?? CABLE);
+  // Her own way toward us, along the line from her to us: she is coming on, whatever we make.
+  void gv;
+  const gains = range > 1 ? v.x * task.toUs!.x + v.y * task.toUs!.y : 0;
+  // Begun with her abaft our beam; once begun it goes on, turned toward her, until she is near or no longer gains.
+  task.letting = (abaft || !!task.letting) && gains > GAINS && far > (task.letting ? LET_UNTIL : LET_FROM);
   return task.letting;
 }
 

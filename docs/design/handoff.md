@@ -608,14 +608,19 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   handle-sail given while he cons a close keep it, set `StationTask.captains` and fill what he spilled; the
   station then never calls the keeper (`stepStation`). A helm order still ends it. The intercept chase was
   never ended by a sail order. `test/cli/sail-keeps-close.test.ts`.
-- **Q6, his station astern and she coming on** (`lettingHerCome` in `src/crew/station.ts`): with the station
-  three cables or more abaft our beam and her gaining on us by half a knot, `StationTask.letting`. The
-  weather gauge as it was when he began (`StationTask.gauge`): holding it, he keeps her course at steerage
-  way (a knot) and holds his place across her track by the error itself; without it he steers straight for
-  the station (wearing or tacking round). It ends within a cable and a half, or when she no longer gains.
-  From three kilometres ahead: to leeward on station in about 29 minutes, to windward she is up in about 35
-  (before: neither on station within the hour). **Open:** lying slow he sags to leeward of her line and
-  can lose the gauge; at three kilometres his reckoning of her place is too noisy to hold him up to it.
+- **Q6, closing her from ahead and she coming on** (`lettingHerCome` in `src/crew/station.ts`): only for
+  the captain's own close (`StationOrder.letsHerCome`, set in `keepStationOrder` for our ship when no coded
+  captain commands her). A first form that also applied to station keeping and to every ship's close failed
+  the land: it moved the sham fights (seed 4 lost), the first command's ruse, the prize signals and the cutter
+  recovery. With her abaft our beam, coming on toward us at half a knot or more, and the close's end three
+  cables or more off, `StationTask.letting` is set. The weather gauge is judged when it begins
+  (`StationTask.gauge`). Holding it, he keeps her course at steerage way (a knot), holds his place across her
+  track by the error, and does not begin a beat to windward. Without it he steers straight at her. It ends
+  within a cable and a half of the close's end, or when she no longer comes on. From three kilometres ahead
+  at 4 knots: to leeward on station in about 26 minutes, to windward she is up within three cables in about
+  half an hour (before: at 40 minutes still 900 to 1900 m off). **Open:** lying slow he sags to leeward of her
+  line and loses the gauge, and once she is up and past he must turn and chase, so to windward the close's
+  end is not reached within the hour; the test asks only that she is up with us.
 - **Found:** on her lee quarter he keeps station about 130 degrees from her bow, not 160: working up would
   point his bow at her. Keeping station there he may luff and show her his bow a few seconds. A close at a
   rate from astern of her cuts the corner of the swing to her beam: the range falls at 1.6 knots for 1.

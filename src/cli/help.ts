@@ -442,8 +442,8 @@ How it goes:
   - He sets no more sail than she can carry: "The hoy has the heels of us, sir" if he cannot.
   - On station by a vessel lying still, he heaves to by her; and at once if the vessel you follow
     lowers her sails ahead of you. Given while hove to, an order he cons gets her under way.
-  - His station well astern of us and she coming on: with the weather gauge he lies slow for her,
-    else he stands toward her. On station he is silent about sail; the cry for touching stands.
+  - Closing her when she is abaft our beam and coming on: with the weather gauge he lies slow for
+    her, else he stands toward her. On station he is silent about sail; the cry for touching stands.
 ${more("station-keeping.md")}`,
     examples: {
       orders: ["match speed with the hoy", "match course with the hoy", "match course and speed with the hoy", "steer her course", "give us a knot on the hoy", "half a knot slower than her", "make four knots", "keep station two cables astern of the hoy", "follow the hoy", "follow her motions", "keep station on her lee beam, half a cable off",

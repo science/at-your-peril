@@ -250,29 +250,29 @@ describe("the close's end: her quarter for an armed enemy, her beam for any othe
   });
 });
 
-describe("his station astern of us and she coming on (the user, 2026-12-11)", () => {
-  // Q6 of the overnight record: ahead of her, his station on her beam well astern of us, he kept a knot or two of way
-  // along her course and she came up at two knots: three kilometres took most of an hour. The user: "heave to or slow
-  // if he holds the weather gauge, turn toward her if not."
+describe("closing her from ahead, she astern of us and coming on (the user, 2026-12-11)", () => {
+  // Q6 of the overnight record: closing her from ahead, she coming on astern of us, he kept a knot or two of way along
+  // her course and she came up at two knots: three kilometres took most of an hour. The user: "heave to or slow if he
+  // holds the weather gauge, turn toward her if not."
   const HER = { x: 0, y: 0, heading: 90, kn: 4 };
   const onAt = (r: Run) => said(r, "OnStation")[0]?.t ?? Infinity;
 
-  it("holding the weather gauge, he slows and lets her come, and never turns round", () => {
-    const r = setup(HER, { mode: "station", vessel: "hoy", at: { bearing: -90, range: 2 * CABLE } }, { x: 3000, y: 300, heading: 90 });
+  it("holding the weather gauge, he slows and lets her come, and does not turn round while he does", () => {
+    const r = setup(HER, { mode: "close", vessel: "hoy", until: 2 * CABLE, letsHerCome: true }, { x: 3000, y: 300, heading: 90 });
     let most = 0, upAt = Infinity;
     for (let i = 0; i < 2400 && upAt === Infinity; i += 10) {
       run(r, 10);
-      most = Math.max(most, Math.abs(((r.ship.heading - 90 + 540) % 360) - 180));
+      if (r.crew.station?.letting) most = Math.max(most, Math.abs(((r.ship.heading - 90 + 540) % 360) - 180));
       if (r.ranges[r.ranges.length - 1]! < 3 * CABLE) upAt = i;
     }
-    // She is up with us within three cables in about 35 minutes; keeping a knot or two along her course, 52.
-    // (Lying slow he sags to leeward of her line, and the gauge he held may be lost by the time she is up.)
+    // She is up with us within three cables in about half an hour; before, at forty minutes she was still eight to ten
+    // cables off. (Lying slow he sags to leeward of her line, and the gauge he held may be lost by the time she is up.)
     expect(upAt).toBeLessThan(40 * 60);
     expect(most).toBeLessThan(90);
   });
 
   it("to leeward of her, he turns toward her", () => {
-    const r = setup(HER, { mode: "station", vessel: "hoy", at: { bearing: 90, range: 2 * CABLE } }, { x: 3000, y: -300, heading: 90 });
+    const r = setup(HER, { mode: "close", vessel: "hoy", until: 2 * CABLE, letsHerCome: true }, { x: 3000, y: -300, heading: 90 });
     let toward = false;
     for (let i = 0; i < 600; i += 10) {
       run(r, 10);
