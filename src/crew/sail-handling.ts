@@ -113,7 +113,7 @@ export function sailCategory(spec: SailSpec, cls: ShipClass): Category {
 }
 
 /** How much longer the work takes in strong winds. */
-function weatherFactor(windKn: number): number {
+export function weatherFactor(windKn: number): number {
   return 1 + 0.15 * Math.max(0, beaufortForce(windKn) - 5);
 }
 

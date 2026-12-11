@@ -234,9 +234,10 @@ bend new sails                every split sail that has a spare
 Bending a new sail takes three pieces of work. The watch on deck rouses the spare up from the
 sail room while the topmen of its mast unbend the split sail and send it down. Then the topmen
 sway up the new sail and bend it to the yard (or to its stay, gaff or boom). The topmen of one
-mast bend one sail at a time; the other masts' topmen work at the same time. For a well-drilled
-crew in a moderate breeze, a topsail takes about a quarter of an hour, a course about twenty
-minutes or more, a jib or staysail about ten, a topgallant sail about five. A strong wind slows the
+mast bend one sail at a time; the other masts' topmen work at the same time. For an average
+crew in a moderate breeze, a topsail takes about seventeen minutes, a course nearer half an hour, a
+jib or staysail about thirteen, a topgallant sail about nine. A crack crew does it in half the time
+(a topsail in about eight minutes); a raw crew takes nearly twice as long. A strong wind slows the
 work. Hove to or lying still, the work aloft goes a fifth quicker, because the yard is steady.
 If the sail was drawing when it split, or the sail plan wants it, it is set once it is bent.
 

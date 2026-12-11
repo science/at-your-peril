@@ -15,8 +15,8 @@
  * wind as all sail work. A topsail is about 17 minutes, the period's crack crews 5 to 9; hove to
  * or lying still the work aloft is a fifth quicker (no source measures it: an estimate).
  */
-import type { SailSpec, ShipClass, ShipState } from "../ship/types.ts";
-import { sailCategory, sailWorkScale, type Category } from "./sail-handling.ts";
+import type { CrewSkill, SailSpec, ShipClass, ShipState } from "../ship/types.ts";
+import { sailCategory, weatherFactor, type Category } from "./sail-handling.ts";
 
 export type BendStepKind = "rouse" | "unbend" | "bend";
 
@@ -82,9 +82,20 @@ function takeSpare(cls: ShipClass, ship: ShipState, id: string): void {
   (ship.locker ??= {})[id] = sparesOf(cls, ship, id) - 1;
 }
 
+/**
+ * A crack crew (training 1) bends so many times as quick as an average one (0.5): a topsail in about 8
+ * minutes against 17 (the user's answer to Q7, 2026-12-11). Steeper than the ordinary sail work's 1.4.
+ */
+export const CRACK_BENDS = 17 / 8;
+
+/** Seconds to scale a bending figure by: the wind slows it, the men lost slow it, training speeds it (2.125 times at 1, half at 0). */
+export function bendScale(crew: CrewSkill, windKn: number): number {
+  return weatherFactor(windKn) / (CRACK_BENDS ** ((crew.training - 0.5) / 0.5) * (crew.hands ?? 1));
+}
+
 /** Seconds for each step of bending this sail, for this crew and wind, before the still factor. */
 export function bendTimes(spec: SailSpec, cls: ShipClass, ship: ShipState, windKn: number): { rouse: number; unbend: number; bend: number } {
-  const b = BEND[sailCategory(spec, cls)], k = sailWorkScale(ship.crew, windKn);
+  const b = BEND[sailCategory(spec, cls)], k = bendScale(ship.crew, windKn);
   return { rouse: b.rouse * k, unbend: b.unbend * k, bend: b.bend * k };
 }
 

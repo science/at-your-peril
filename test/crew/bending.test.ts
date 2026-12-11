@@ -9,7 +9,7 @@ import { createShip } from "../../src/ship/ship.ts";
 import { KNOT } from "../../src/core/units.ts";
 import { bendTimes, createBending, orderBend, sparesOf, stepBending, type BendEvent, type Bending } from "../../src/crew/bending.ts";
 import { outOfAction } from "../../src/trials/damaged.ts";
-import type { ShipState } from "../../src/ship/types.ts";
+import { AVERAGE_CREW, type ShipState } from "../../src/ship/types.ts";
 
 function frigate(kn = 6): ShipState {
   return createShip(APOLLO, { name: "Apollo", preset: "plain sail", heading: 90, speed: kn * KNOT });
@@ -49,6 +49,26 @@ describe("the locker (S1)", () => {
     expect(orderBend(b, ship, APOLLO, "fore-royal", 9, true)).toBe("no-spare");
     expect(orderBend(b, ship, APOLLO, "jib", 9, true)).toBeNull();
     expect(orderBend(b, ship, APOLLO, "jib", 9, true)).toBe("in-hand");
+  });
+});
+
+describe("bending by the crew's training (C1, the user's answer to Q7)", () => {
+  const shift = (training: number) => {
+    const ship = frigate();
+    ship.crew = { ...AVERAGE_CREW, training };
+    const b = createBending();
+    outOfAction(ship, ["fore-topsail"]);
+    orderBend(b, ship, APOLLO, "fore-topsail", 9, false);
+    return work(b, ship, 7200, (e) => e.type === "SailBent").t / 60;
+  };
+
+  it("a crack crew shifts a topsail in about 8 minutes, an average one in about 17, a raw one in about half an hour", () => {
+    expect(shift(1)).toBeGreaterThan(7);
+    expect(shift(1)).toBeLessThan(9);
+    expect(shift(0.5)).toBeGreaterThan(16);
+    expect(shift(0.5)).toBeLessThan(18);
+    expect(shift(0.15)).toBeGreaterThan(26);
+    expect(shift(0.15)).toBeLessThan(32);
   });
 });
 
