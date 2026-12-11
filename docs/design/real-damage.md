@@ -348,3 +348,17 @@ with how long since the last report.
   the re-record queue (`WAITING_FOR_RERECORD`).
 - Not yet: the enemy's pumps (step 6, with her captain's decisions); the men tiring; a pump wounded by shot.
 
+### Step 5, her damage seen from our deck (2026-12-11)
+
+- `src/orders/seen.ts`, `lookAtHer(world, her)`, called in `stepRulings`'s real branch for every vessel with
+  rulings that is not ours and not a boat. Every `LOOK_S` (5 s) our officers look at her, if she is within
+  `DETAIL_RANGE` (2 miles, ESTIMATE) and our deck sees her at all (`clarity` from the deck above 0).
+- What they look at is her state, not the moment of each hit: the rulings logged on her since they last made
+  her out (a sail or a mast `away`), her guns dismounted past a third and two thirds of her armament, and her
+  well past `LOW_FEET` (3½ feet, half way to disabled). What they remark is kept on her rulings
+  (`Rulings.seenFromUs`), so each thing is told once, and harm done out of sight is told when she is made out.
+- Told as `SeenOfHer` events to our ship: the master for sails, masts and water, the first lieutenant for her
+  fire. With the umpires nothing changes (golden: the first command's printed lines are unchanged).
+- Not built: her heel or trim changing short of lying low; her colours coming down is the strike's own report.
+  The god view's "told beside truth" is step 7.
+

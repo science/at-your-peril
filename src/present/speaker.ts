@@ -89,6 +89,6 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   if (e.type === "Sighted" || e.type === "SightedAgain" || e.type === "MadeOut") return d.by === "masthead" ? "lookout" : "officer-of-the-watch";
   if (e.type === "LostToSight") return "officer-of-the-watch";
   // Real damage: the officer whose matter it is (real-damage.md).
-  if (e.type === "DamageReported") return d.by as Speaker;
+  if (e.type === "DamageReported" || e.type === "SeenOfHer") return d.by as Speaker;
   return EVENT_SPEAKERS[e.type] ?? "master";
 }

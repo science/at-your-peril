@@ -179,7 +179,12 @@ officer whose matter it is, when he would know it:
   work is slower) or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
 - `status` lists the damage reported so far (never what nobody has told you) and how long since the
   last report.
-- Of the enemy you hear nothing of the kind. You see what you see of her.
+- **Of the enemy** you hear only what your officers can see of her, within two miles and in sight
+  from the deck: the master tells you when a sail or a mast of hers is shot away ("The Vigilante's
+  fore topsail is shot away, sir!") and when she lies low in the water and sluggish; the first
+  lieutenant when her fire slackens as her guns are dismounted, at a third of them and again at two
+  thirds. Harm done out of sight is told when she is near enough to make out. Never her killed and
+  wounded.
 
 An escort strikes when she is beaten (a third of her men down, half a side's guns dismounted, or
 unmanageable), for now; she will come to decide it for herself. "Vigilante has struck her colours,
@@ -275,5 +280,5 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 - `status` ends with the count: prizes taken, vessels struck and not yet boarded, escorts
   struck, and the time until the evening fog.
 - **Damage** is being built (`docs/design/real-damage.md`): the French do not yet man their pumps,
-  see our damage, or strike by their own decision.
+  or strike by their own decision.
 - The seed changes the wind and the escorts' characters, but not where the French lie.

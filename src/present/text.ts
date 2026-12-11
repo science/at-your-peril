@@ -354,6 +354,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported
     case "Ruled": return rulingWords(d);
     case "DamageReported": return damageWords(d);
+    case "SeenOfHer": return seenWords(d);
     case "RuledBeaten": return world.damage === "real" ? `${d.name} has struck her colours, sir! Cease firing!` : d.on === world.ships[0]?.id
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
       : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours: cease firing!`;
@@ -1064,6 +1065,21 @@ export function damageStatus(world: World): string | null {
   if (!parts.length) return null;
   const ago = world.t - r.told.at(-1)!.t;
   return `Damage reported: ${parts.join(", ").replace(/, ([^,]*\(the surgeon\))$/, "; $1")}; the last report ${ago < 60 ? "a few seconds" : `${Math.floor(ago / 60)} min`} ago.`;
+}
+
+/** Real damage, step 5: another vessel's harm as our officers see it from the deck (orders/seen.ts). */
+function seenWords(d: Record<string, unknown>): string {
+  const items = (d.items as { what: string; sail?: string; mast?: string; stage?: number }[]) ?? [];
+  const who = `The ${String(d.name)}`;
+  return items.map((f, i) => {
+    const first = i === 0;
+    switch (f.what) {
+      case "sail": return first ? `${who}'s ${SAIL_NAME(f.sail!)} is shot away, sir!` : `Her ${SAIL_NAME(f.sail!)} is shot away!`;
+      case "mast": return first ? `${who}'s ${f.mast}mast is gone by the board, sir!` : `Her ${f.mast}mast is gone by the board!`;
+      case "low": return first ? `${who} is low in the water, sir, and sluggish: she's making water.` : "She's low in the water and sluggish: she's making water.";
+      default: return f.stage === 2 ? `${who}'s fire is half what it was, sir: there's little left of her broadside.` : `${who}'s fire is slackening, sir: she has guns dismounted.`;
+    }
+  }).join(" ");
 }
 
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */

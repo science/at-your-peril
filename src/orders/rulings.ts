@@ -15,6 +15,7 @@
  * thresholds, and lifted at the retreat. Milestone 2 keeps this model for real shot and drops only
  * the umpire's label (roadmap.md, step 7). Every figure marked ESTIMATE is a design figure.
  */
+import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { menAway } from "./parties.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
@@ -196,6 +197,8 @@ export interface Rulings {
   /** Real damage: the holes she has taken (water.ts), and the well's last sounding. */
   holes?: Hole[];
   sounded?: { t: number; feet: number; gain?: number; rising?: number };
+  /** Real damage: what our officers have remarked of her harm, seen from our deck (seen.ts). */
+  seenFromUs?: SeenOfHer;
 }
 
 export function rulingsOf(v: Vessel): Rulings {
@@ -589,6 +592,7 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
       if (fresh.length) noteFindings(world, v, fresh);
       for (const e of tellFindings(world, v)) tell(v.id, e);
       for (const e of stepWater(world, v, DT)) tell(v.id, e);
+      for (const e of lookAtHer(world, v)) tell(world.ships[0]!.id, e); // what our deck sees of her (step 5)
     }
     // The umpire gathers a broadside's rulings, whose balls strike over some seconds, and reports them together.
     else if (fresh.length) (r.unsaid ??= []).push(...fresh);
