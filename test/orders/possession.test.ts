@@ -85,6 +85,32 @@ describe("taking possession by boat", () => {
     expect(officerOf(w)!.crews).toBe(PRIZE_CREWS - 2);
   });
 
+  it("with her last prize crew aboard, the empty cutter is taken in tow astern of that prize, and stays there as she sails (UAT)", async () => {
+    const { describeEvent } = await import("../../src/present/text.ts");
+    const { recallBoat, TOW_PAINTER } = await import("../../src/orders/boat-officer.ts");
+    const w = scene();
+    struckAt(w, "marie-jeanne", 0, 3 * CABLE);
+    possess(w, "marie-jeanne");
+    officerOf(w)!.crews = 1; // her first prize crew already put aboard another
+    const out = run(w, 1800, has("PrizeTaken", "marie-jeanne"));
+    const o = officerOf(w)!;
+    expect(o.duty).toBe("in-tow");
+    expect(o.towedBy).toBe("marie-jeanne");
+    expect(describeEvent(out.find((e) => e.type === "PrizeTaken")!, w)).toBe(
+      "First lieutenant: Marie-Jeanne is ours, sir. Mr Lisle has gone aboard her with the last five men, and taken the cutter in tow astern.");
+    const mj = ship(w, "marie-jeanne").ship;
+    issueOrder(w, { kind: "make-sail", preset: ship(w, "marie-jeanne").cls.sailLadder[0]! }, ship(w, "marie-jeanne"));
+    run(w, 300);
+    const b = boatVessel(w)!.ship;
+    expect(mj.u).toBeGreaterThan(0.5);
+    expect(b.heading).toBeCloseTo(mj.heading, 5);
+    expect(b.u).toBeCloseTo(mj.u, 5);
+    const astern = bodyToWorld(mj, -(ship(w, "marie-jeanne").cls.hull.lwl / 2 + TOW_PAINTER), 0);
+    expect(Math.hypot(b.x - astern.x, b.y - astern.y)).toBeLessThan(1);
+    expect(recallBoat(w)).toEqual({ ok: false, why: "in tow" });
+    expect(possess(w, "deux-freres")).toEqual({ ok: false, why: "no men" });
+  });
+
   it("with no prize crews left in her she will not be sent again; on her way to one she is not sent to another", () => {
     const w = scene();
     struckAt(w, "marie-jeanne", 0, 3 * CABLE);

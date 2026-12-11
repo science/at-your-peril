@@ -17,7 +17,7 @@ import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
-import { meantClose, type Said } from "./boat-officer.ts";
+import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
 import { command, type Commander } from "./commander.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
@@ -400,6 +400,7 @@ export function stepWorld(world: World): GameEvent[] {
   for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current, world.wind.meanDir);
   holdLashed(world);
   hailed.push(...holdBoat(world));
+  holdInTow(world);
   stepSignals(world);
   const signalled = stepMidshipman(world);
 

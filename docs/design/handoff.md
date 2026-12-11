@@ -591,6 +591,17 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### UAT fixes: the retreat, merchants closing, the empty cutter (2026-12-11, first-command worktree)
+
+- The first lieutenant no longer offers the retreat while a vessel of another nation, not beaten,
+  struck, taken or escaped, is in sight (`enemyInSight`, `src/orders/quarters.ts`).
+- Merchants turning to us at the same look are one `MerchantCloses` (`data.vessels`).
+- The cutter's last prize crew aboard, she is taken in tow astern of that prize (duty "in-tow",
+  `takeInTow`/`holdInTow` in `src/orders/boat-officer.ts`, called from the world step after the
+  ships move). A stand-in for `towing.md`: she is held a painter's length (`TOW_PAINTER`, 15 m)
+  astern on the prize's heading and speed, with no forces of her own. She cannot be recalled; getting
+  her back aboard waits for towing, or for laying the ship alongside a prize.
+
 ### The private signal, and gaining time (2026-12-10, first-command worktree)
 
 Plan: `the-private-signal.md`, on the user's direction. Built, PS1 to PS5:

@@ -129,7 +129,9 @@ her" when only one vessel has struck.
 - **A second prize waits for your signal.** The cutter lies by her first prize. Give the same
   order for another struck vessel, and the signal is made: the cutter's pendant over 80, "take
   possession of the vessel indicated", at the main. Mr Lisle answers it when he has read it and
-  goes to her. The boat's ten men make two prize crews; after that, recall her to take more.
+  goes to her. The boat's ten men make two prize crews. With the second aboard nobody is left to
+  sail her: Mr Lisle takes the empty cutter in tow astern of his prize, and she cannot be recalled
+  (`status`: "The cutter is in tow astern of the Deux Frères").
 - **Only a vessel that has struck.** "Deux Frères has not struck, sir. A boat cannot catch a
   vessel under sail."
 - **Under your own colours.** She struck to a King's ship, so she is taken only under your own

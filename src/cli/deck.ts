@@ -259,6 +259,10 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
     return said;
   }
   if (r.why === "returning") return ["She's on her way back to us already, sir."];
+  if (r.why === "in tow") {
+    const o = officerOf(world, id), prize = world.ships.find((v) => v.id === o?.towedBy)?.ship.name ?? "her prize";
+    return [`There's nobody in the ${name} to answer it, sir: her people are all prize crews, and she's in tow astern of the ${prize}.`];
+  }
   if (r.why === "hoisted") return ["The recall's flying, sir: she has not answered it yet."];
   if (boatAlongside(world) !== id) return [`The ${name}'s not away, sir.`];
   return [boatInPlace(world) === id ? `The ${name}'s alongside, sir.` : `The ${name} has our line, sir: they're hauling her alongside.`];

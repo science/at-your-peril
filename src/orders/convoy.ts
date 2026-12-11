@@ -494,7 +494,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     if (!cv || !v || cv.state !== "struck" || !underOurColours(w)) continue;
     cv.state = "taken";
     showColours(v, nationOf(us));
-    out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat }));
+    out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat, ...(e.data?.last ? { tow: true } : {}) }));
   }
   // Shot of ours that fell close by a merchant, or struck her.
   const ourShot = (e: GameEvent) => (e.data?.by ?? us.id) === us.id;

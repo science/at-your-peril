@@ -55,7 +55,8 @@ export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null 
  * "possessing": going to a struck vessel to take possession of her; "lying-by": lying to beside a prize,
  * waiting for the ship's signal (the-convoy-and-the-summons.md, 5).
  */
-export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by";
+/** "in-tow": her last prize crew gone aboard a prize, the empty boat towed astern of her (UAT, 2026-12-11; a stand-in for towing.md). */
+export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow";
 
 export interface BoatOfficer {
   /** His kind of commander (orders/commander.ts). */
@@ -106,6 +107,8 @@ export interface BoatOfficer {
   prize?: string;
   /** Prize crews of five still in the boat (PRIZE_CREWS when she goes away to take one). */
   crews?: number;
+  /** In tow: the prize she is towed astern of. */
+  towedBy?: string;
   /** The ship's signal to take another vessel, as he has seen it flying: its serial, and when he will have read it (s). */
   told?: { serial: number; lookAt: number };
   /** What he has to report at the next step. */
@@ -130,7 +133,7 @@ export type Said = Omit<GameEvent, "t">;
 
 export type AwayAnswer = { ok: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
 /** `hailed`: she was within hail, called back by speaking trumpet, and has answered (recalling-the-boat.md, R4). */
-export type RecallAnswer = { ok: true; hailed?: true } | { ok: false; why: "not away" | "returning" | "hoisted" };
+export type RecallAnswer = { ok: true; hailed?: true } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
 
 /** The reaching band: how far off the wind every leg lies (deg). ships-boats.md: she is at her best on a reach. */
 const BAND: [number, number] = [70, 140];
@@ -418,8 +421,10 @@ function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: S
   const at = prizeSide(world, her, boat), off = Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y);
   if (off <= ALONGSIDE_PRIZE) {
     o.crews = Math.max(0, (o.crews ?? PRIZE_CREWS) - 1);
-    said.push({ type: "PrizeBoarded", significance: 0, data: { ...named(world, boat.id), vessel: her.id } });
-    lieBy(world, boat, o);
+    const last = o.crews === 0;
+    said.push({ type: "PrizeBoarded", significance: 0, data: { ...named(world, boat.id), vessel: her.id, ...(last ? { last: true } : {}) } });
+    if (last) takeInTow(world, boat, o, her);
+    else lieBy(world, boat, o);
     return;
   }
   // The pilot beats up to her if she lies to windward (a boat's legs in working up are reaches, and never need it).
@@ -427,6 +432,45 @@ function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: S
   if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, at, LANE, boat.cls);
   // Closing her he lets fly to check his way, and hauls aft again if she loses it (to windward of her she would stop short).
   sheets(boat, off < SLOW_FOR_PRIZE && boat.ship.u > PRIZE_WAY);
+}
+
+/** The painter's length from the prize's stern to the boat's stem, in tow (m; ESTIMATE). */
+export const TOW_PAINTER = 15;
+
+/**
+ * Her last prize crew gone aboard, nobody is left to sail the boat: Mr Lisle takes her in tow astern of his
+ * prize (UAT, 2026-12-11). Until towing is built (towing.md) she is held a painter's length astern of the
+ * prize, on her heading and at her speed (`holdInTow`), and her sails are down.
+ */
+function takeInTow(world: World, boat: Vessel, o: BoatOfficer, her: Vessel): void {
+  o.duty = "in-tow";
+  o.towedBy = her.id;
+  o.since = world.t;
+  boat.crew.route = null;
+  setSail(world, boat, "bare poles");
+  holdTow(world, boat, her);
+}
+
+function holdTow(world: World, boat: Vessel, her: Vessel): void {
+  const p = bodyToWorld(her.ship, -(her.cls.hull.lwl / 2 + TOW_PAINTER), 0);
+  const b = boat.ship;
+  b.x = p.x;
+  b.y = p.y;
+  b.heading = her.ship.heading;
+  b.u = her.ship.u;
+  b.v = her.ship.v;
+  b.r = her.ship.r;
+  b.rudder = b.rudderCmd = 0;
+}
+
+/** Each step, every boat in tow is held astern of her prize (called after the ships have moved). */
+export function holdInTow(world: World): void {
+  for (const boat of world.ships) {
+    const o = boatOfficerOf(boat);
+    if (o?.duty !== "in-tow") continue;
+    const her = world.ships.find((v) => v.id === o.towedBy);
+    if (her) holdTow(world, boat, her);
+  }
 }
 
 /** He lowers his sails and lies by her, his crew holding the boat with the oars. */
@@ -446,6 +490,7 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
   const boat = boatVessel(world, id), o = boatOfficerOf(boat);
   if (!boat || !o) return { ok: false, why: "not away" };
   if (o.duty === "returning") return { ok: false, why: "returning" };
+  if (o.duty === "in-tow") return { ok: false, why: "in tow" };
   if (o.duty === "making-sail") { // not yet cast off: her sails come down again, and she lies as she lay
     boat.officer = null;
     setSail(world, boat, "bare poles");

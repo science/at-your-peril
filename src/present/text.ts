@@ -378,7 +378,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantAlarmSeen": return `Deck there! ${d.name} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
     case "MerchantStruck": return d.unowned ? null : `${d.name} has struck, sir! Send the cutter, and Mr Lisle will take possession of her.`;
-    case "PrizeTaken": return `${d.name} is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers.`;
+    case "PrizeTaken": return d.tow
+      ? `${d.name} is ours, sir. Mr Lisle has gone aboard her with the last five men, and taken the cutter in tow astern.`
+      : `${d.name} is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers.`;
     case "FiredUnderFalseColours": return "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
