@@ -412,6 +412,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
     case "PrizeHoveTo": return `The ${d.name} has run her distance and hove to, sir.`;
     case "PrizeSentIn": return `Deck there! The ${d.name}'s hull down to the ${compassWords(Number(d.bearing))}, bound for ${d.port}.`;
+    case "Fothered": return `The sail's fothered over the leak, sir: she's taking in a quarter of what she was. The men are back at their ${d.quarters ? "quarters" : "work"}.`;
+    case "MastFished": return `The ${d.mast}'s fished, sir: she'll bear more than she did, though not what she was.`;
     case "PrizeGrapnels": return "Alongside her, sir: grapnels away!";
     case "PrizeFast": return `Fast, sir: she's lashed alongside. ${d.officer ?? "Mr Lisle"} is going across with ${countWords(Number(d.men ?? 5))} men.`;
     case "PrizeCastOff": return "Cast off, sir. She lies clear of us under her prize crew.";
@@ -643,7 +645,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
-  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "rake-coming": "being raked", "heel-against": "the heel against the guns",
+  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "rake-coming": "being raked", "heel-against": "the heel against the guns",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -732,6 +734,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
     case "cease-fire": return ["Shall I cease firing?", "Shall I cease firing?"];
+    case "repair": { const ask = `Shall I give him twelve ${f.whom ?? "of the hands to spare"} to ${p.what === "leak" ? "fother it" : "fish it"}?`; return [ask, ask]; }
     case "pumps": { const ask = f.whom === "the watch" ? "Shall I turn the watch to the pumps?" : `Shall I send him ${f.whom ?? "the after guns' crews"}?`; return [ask, ask]; }
     case "colours": return p.then ? ["Shall I hoist our own colours first?", "Shall I hoist our own colours first?"] : ["Shall I hoist them?", "Shall I hoist them?"];
     case "hook-on": return ["Shall I wait until the way is off her?", "Shall I wait until the way is off her?"];
@@ -882,6 +885,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       if (f.alarm) return `That's the alarm given, sir: ${f.alarm} is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?`;
       if (f.colours === "no") return end("We're showing no colours, sir. We must show our own before we fire a gun.");
       return end(`We're under ${f.colours ?? "false"} colours, sir. To fire under them is a ruse no court will pardon.`);
+    case "hands-wanted":
+      return end(f.work === "leak"
+        ? `The carpenter begs for hands, sir: there's ${f.holes === "1" ? "a shot hole" : `${countWords(Number(f.holes))} shot holes`} below he can't come at.`
+        : `The carpenter begs for hands, sir: the ${f.mast} is wounded, and he'd fish it.`);
     case "pumps-wanted":
       return end(`The carpenter's asking for men at the pumps${f.again ? " again" : ""}, sir: ${f.well} in the well and gaining.`);
     case "allowance-fired":

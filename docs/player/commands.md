@@ -1089,10 +1089,10 @@ her aboard": hailed to sail on, she is grappled and five men go across.
 Guns hold fire for a friend in the line (ours: boats, prizes; theirs: any French vessel). Officers
 report harm when they would know it, and of the enemy only what they see. Ask: damage
 report, how many men have we lost?, how many prizes? Sound the well; man the pumps; secure them.
+Repairs: fother the leak, fish the mainmast (twelve men, the hands to spare first), repair her.
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
-hoists them and fires; no fires under the French colours. To fire under false colours is
-perfidy: the Admiral will supersede you whatever else is done.
+hoists them and fires; no fires under them, which is perfidy: the Admiral will supersede you.
 
 The day ends when both escorts have struck and every merchant is taken or gone, or at the evening
 fog, six hours on; the Admiral reads your letter. Par: both escorts beaten and one merchant taken.

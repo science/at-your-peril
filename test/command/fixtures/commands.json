@@ -5190,6 +5190,169 @@
       ],
       "jev": [],
       "model": []
+    },
+    {
+      "id": "repair-holes",
+      "section": "deck",
+      "status": "active",
+      "canonical": "plug the shot holes",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "holes"
+        }
+      },
+      "lexicon": [
+        "plug the shot holes",
+        "stop the shot holes",
+        "plug the holes",
+        "stop up the shot holes"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "repair-leak",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fother the leak",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "leak"
+        }
+      },
+      "lexicon": [
+        "fother the leak",
+        "fother her",
+        "fother a sail over the leak",
+        "get a sail under her"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "repair-rigging",
+      "section": "deck",
+      "status": "active",
+      "canonical": "repair the rigging",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "rigging"
+        }
+      },
+      "lexicon": [
+        "repair the rigging",
+        "knot and splice the rigging",
+        "knot the braces",
+        "splice the rigging"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "repair-sails",
+      "section": "deck",
+      "status": "active",
+      "canonical": "repair the sails",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "sails"
+        }
+      },
+      "lexicon": [
+        "repair the sails",
+        "mend the sails",
+        "patch the sails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "repair-mainmast",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fish the mainmast",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "mast",
+          "section": "main-lower"
+        }
+      },
+      "lexicon": [
+        "fish the mainmast",
+        "fish the main mast",
+        "secure the mainmast"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "repair-topmast",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fish the main topmast",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "mast",
+          "section": "main-top"
+        }
+      },
+      "lexicon": [
+        "fish the main topmast"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "repair-foremast",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fish the foremast",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "mast",
+          "section": "fore-lower"
+        }
+      },
+      "lexicon": [
+        "fish the foremast",
+        "fish the fore mast"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "repair-all",
+      "section": "deck",
+      "status": "active",
+      "canonical": "repair the damage",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair"
+        }
+      },
+      "lexicon": [
+        "repair the damage",
+        "make repairs",
+        "repair her",
+        "make good the damage"
+      ],
+      "jev": [],
+      "model": []
     }
   ]
 }

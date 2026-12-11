@@ -15,6 +15,8 @@
  * minutes). All of this reads only the world, so it is the same at any rate of time and in a replay.
  */
 import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
+import { FOTHER_MEN, sectionName, spareFor } from "./repairs.ts";
+import { partyOf } from "./parties.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
@@ -110,7 +112,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -241,6 +243,25 @@ function pumpsChecks(world: World): Seen[] {
     matter: String(s.t),
     proposal: { kind: "pumps", from: "guns" },
   })];
+}
+
+/**
+ * The carpenter begs for hands (the-convoy-orders.md, 7; the user: "only by order, but the carpenter or an
+ * officer or sailmaker notices and begs for more crew"): a shot hole he cannot come at, with no sail fothered
+ * over it; or a mast wounded and not fished. The first lieutenant puts it to the captain, naming whom he would
+ * send: the hands to spare if they will do, else the after guns' crews, or the watch not at quarters.
+ */
+function handsChecks(world: World): Seen[] {
+  const me = ours(world);
+  if (world.damage !== "real") return [];
+  const whom = !atQuarters(world) ? "of the watch" : spareFor(me, FOTHER_MEN) ? "of the hands to spare" : "from the after guns' crews";
+  const holes = (me.rulings?.holes ?? []).filter((h) => h.unreachable && h.fothered === undefined && h.plugged === undefined);
+  if (holes.length && !partyOf(me, "fother")) {
+    return [noticed("hands-wanted", { due: world.t, facts: { work: "leak", holes: String(holes.length), whom }, matter: `leak:${holes.length}`, proposal: { kind: "repair", what: "leak" } })];
+  }
+  const mast = Object.keys(me.ship.wounded ?? {}).find((sec) => !me.repairs?.fished?.includes(sec) && !partyOf(me, `fish:${sec}`));
+  if (mast) return [noticed("hands-wanted", { due: world.t, facts: { work: "mast", mast: sectionName(mast), whom }, matter: `mast:${mast}`, proposal: { kind: "repair", what: "mast", section: mast } })];
+  return [];
 }
 
 /**

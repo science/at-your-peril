@@ -80,6 +80,29 @@ export function drawParty(world: World, v: Vessel, id: string, men: number, from
   return (p.last = { ok: true, men: got, from: guns ? "guns" : "trimmers", silenced });
 }
 
+/**
+ * Hands beyond what her guns and sails need at quarters (the-convoy-orders.md, 7; ESTIMATE): a third of her
+ * sail trimmers. Drawn to a party they thin nothing, for they are recorded as "surplus", no quarter-bill group.
+ */
+export const SURPLUS_SHARE = 1 / 3;
+
+/** The hands to spare not yet in a party: at quarters only (not at quarters, the watch does the work). */
+export function surplusLeft(v: Vessel): number {
+  const trimmers = quarterBill(v.cls).groups.filter((g) => g.kind === "sail-trimmers").reduce((n, g) => n + g.men, 0);
+  return Math.max(0, Math.floor(trimmers * SURPLUS_SHARE) - menAway(v, "surplus"));
+}
+
+/** Draw up to `men` of the hands to spare to the party doing `id` (made if it is new); how many came. */
+export function drawSurplus(world: World, v: Vessel, id: string, men: number): number {
+  const n = Math.min(men, surplusLeft(v));
+  if (n <= 0) return 0;
+  const parties = (v.parties ??= []);
+  let p = parties.find((x) => x.id === id);
+  if (!p) parties.push((p = { id, from: {}, since: world.t }));
+  p.from.surplus = (p.from.surplus ?? 0) + n;
+  return n;
+}
+
 /** The party's men go back to their stations; how many there were. */
 export function releaseParty(v: Vessel, id: string): number {
   const p = partyOf(v, id);

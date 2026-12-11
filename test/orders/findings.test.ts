@@ -15,7 +15,7 @@ const KINDS: FindingKind[] = [
   "shaking-canvas", "flogging-in-gear",
   "standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station",
   "board-done", "next-station",
-  "coming-up-hard", "to-quarters", "stand-down", "run-out", "allowance-fired", "false-colours", "pumps-wanted", "rake-coming", "heel-against",
+  "coming-up-hard", "to-quarters", "stand-down", "run-out", "allowance-fired", "false-colours", "pumps-wanted", "hands-wanted", "rake-coming", "heel-against",
   "signal-unread", "signals-blind", "recall-unanswered",
   "will-miss-stays", "in-irons", "aback-strain", "nothing-aback",
   "way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way",
@@ -67,6 +67,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "stay-gone": "master", // the-wreck.md
   "boat-waiting": "first-lieutenant", "boat-coming-back": "first-lieutenant", // new with recalling-the-boat.md
   "pumps-wanted": "first-lieutenant", // new with real-damage.md, step 4b
+  "hands-wanted": "first-lieutenant", // new with the-convoy-orders.md, 7
 };
 const NATURES: Record<FindingKind, Nature> = {
   "studding-forward-of-beam": "harm", headed: "harm", "could-carry-more": "opportunity", "pressed-hard": "strain",
@@ -81,6 +82,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "way-on-for-boat": "objective", "hook-on-with-way": "harm", stalled: "harm", griping: "harm", "cannot-lie": "harm", "out-of-balance": "harm", "spare-wanted": "harm", "stay-gone": "harm",
   "boat-waiting": "objective", "boat-coming-back": "objective",
   "pumps-wanted": "harm", // new with real-damage.md, step 4b
+  "hands-wanted": "harm", // new with the-convoy-orders.md, 7
 };
 
 describe("the table of the kinds of finding", () => {
@@ -102,7 +104,7 @@ describe("the table of the kinds of finding", () => {
     expect(kindsAbout("canvas")).toEqual(["shaking-canvas", "flogging-in-gear", "spare-wanted"]);
     expect(COURSE_KINDS).toEqual(["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"]);
     expect(BOARD_KINDS).toEqual(["board-done", "next-station"]);
-    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "coming-up-hard", "run-out", "allowance-fired", "false-colours", "pumps-wanted", "rake-coming", "heel-against"]);
+    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "coming-up-hard", "run-out", "allowance-fired", "false-colours", "pumps-wanted", "hands-wanted", "rake-coming", "heel-against"]);
     expect(SIGNAL_KINDS).toEqual(["signal-unread", "signals-blind", "recall-unanswered"]);
     expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "cannot-lie", "griping", "out-of-balance", "stay-gone"]);
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way"]);
@@ -115,7 +117,7 @@ describe("the table of the kinds of finding", () => {
       "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
       "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
       "board-done": "first-lieutenant", "next-station": "first-lieutenant",
-      "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "run-out": "first-lieutenant", "allowance-fired": "first-lieutenant", "false-colours": "first-lieutenant", "pumps-wanted": "first-lieutenant",
+      "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "run-out": "first-lieutenant", "allowance-fired": "first-lieutenant", "false-colours": "first-lieutenant", "pumps-wanted": "first-lieutenant", "hands-wanted": "first-lieutenant",
       "rake-coming": "master", "heel-against": "master",
     });
   });

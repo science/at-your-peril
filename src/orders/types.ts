@@ -100,6 +100,8 @@ export type OrderSpec =
    * the first lieutenant's offer when the carpenter asks for men (real-damage.md, step 4b).
    */
   | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
+  /** A repair by a party of men (repairs.ts): the leak fothered, a mast section fished. */
+  | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" }
   /**
    * Shift split sails for the spares in the sail room (orders/spares.ts), done at once alongside the orders in
    * force: these sails, or every split sail. The master's offer when a sail splits (balance-and-spares.md, S4).

@@ -410,6 +410,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "guns": return `run out the ${spec.side} guns${spec.then === "as-they-bear" ? " and fire as they bear" : spec.then === "broadside" ? " and fire a broadside" : ""}`;
     case "cease-fire": return "cease firing";
     case "bend": return `bend ${spec.name ?? "new sails"} from the sail room`;
+    case "repair": return spec.what === "leak" ? "fother the leak" : spec.what === "mast" && spec.section ? `fish the ${sectionName(spec.section)}` : "repair the damage";
     case "pumps": return spec.stop ? "secure the pumps" : `${spec.men ? `${spec.men} men` : "men"} to the pumps${spec.from === "trimmers" ? " from the sail trimmers" : ""}`;
     case "colours": return spec.show === "none" ? "haul down the colours" : `hoist ${spec.show === "own" ? "our own" : spec.show} colours${spec.then ? " and fire" : ""}`;
     case "shiver": return `shiver ${spec.name}`;

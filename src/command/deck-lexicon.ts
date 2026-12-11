@@ -655,6 +655,30 @@ function readGun(said: string): DeckIntent | null {
   return null;
 }
 
+/**
+ * Repairs (the-convoy-orders.md, 7): "plug the shot holes", "fother the leak", "repair the rigging", "repair
+ * the sails", "fish the mainmast", "repair the damage". The rest of the ways are Jev's and the model's.
+ */
+const REPAIR_FRAMES: [RegExp, "holes" | "leak" | "rigging" | "sails" | undefined][] = [
+  [/^(?:plug|stop|stop up) (?:shot )?holes(?: below)?$|^plug (?:her|leaks)$/, "holes"],
+  [/^fother (?:leak|leaks|her|holes|shot holes|ship)$|^fother (?:a )?sail (?:over|under) (?:leak|her|holes)$|^get (?:a )?sail (?:under|over) (?:her|leak)$/, "leak"],
+  [/^(?:repair|knot|splice|knot and splice|mend|secure) (?:rigging|braces|sheets|stays|braces and sheets)$/, "rigging"],
+  [/^(?:repair|mend|patch) (?:sails|canvas)$/, "sails"],
+  [/^(?:repair|make good) (?:damage|her|ship|everything|all damage)$|^(?:make |carry out )?repairs$|^repair$/, undefined],
+];
+const MAST_OF: Record<string, string> = {
+  foremast: "fore-lower", "fore mast": "fore-lower", mainmast: "main-lower", "main mast": "main-lower", "mizzen mast": "mizzen-lower", mizzenmast: "mizzen-lower",
+  "fore topmast": "fore-top", "main topmast": "main-top", "mizzen topmast": "mizzen-top", bowsprit: "bowsprit",
+};
+
+function readRepair(said: string): DeckIntent | null {
+  const fish = said.match(/^(?:fish|repair|secure|strengthen) (.+)$/);
+  const section = fish ? MAST_OF[fish[1]!] : undefined;
+  if (section) return { kind: "repair", what: "mast", section };
+  for (const [f, what] of REPAIR_FRAMES) if (f.test(said)) return what ? { kind: "repair", what } : { kind: "repair" };
+  return null;
+}
+
 /** An order on deck that accounts for every word of the clause, or null. */
 export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const asked = readMakeOf(text, ctx);
@@ -682,6 +706,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (tow) return tow;
   const gun = readGun(said);
   if (gun) return gun;
+  const repair = readRepair(said);
+  if (repair) return repair;
   const bend = readBend(said);
   if (bend) return bend;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };

@@ -87,6 +87,9 @@ export const FINDINGS = {
   // The first lieutenant's, for the carpenter (real-damage.md, step 4b): the well gaining at a sounding and
   // the pumps not fully manned. Each sounding is a matter of its own, so he asks again at the next.
   "pumps-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
+  // The first lieutenant's, for the carpenter (the-convoy-orders.md, 7): a shot hole he cannot come at and no
+  // sail fothered over it, or a mast wounded and not fished; he begs for hands. Closed when the work is in hand.
+  "hands-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
   // The master's, in a fight (gunnery.md, section 8; D10): the ship we fight will rake us, or rakes us
   // now; and her heel keeps the guns of the side engaged from reaching her.
   "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause", reask: RAKE_REASK },

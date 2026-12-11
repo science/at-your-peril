@@ -211,6 +211,22 @@ officer whose matter it is, when he would know it:
   guns' crews, and a gun whose crew falls below half cannot be worked. You may also say "man the
   pumps", "put ten men on the pumps", "send the waisters to the pumps" (the sail trimmers: her sail
   work is slower) or "secure the pumps". Not at quarters, the watch pumps and nothing else changes.
+- **Repairs by order.** The carpenter plugs and the boatswain's mates knot of themselves; men go to
+  other work only when you order it.
+  - Ask after the work, and whoever's it is answers: "plug the shot holes" (the carpenter: "I'm
+    plugging them as I find them, sir: two plugged, one I can't come at"), "repair the rigging" (the
+    boatswain), "repair the sails" (the sailmaker), "repair the damage" (each of them).
+  - "Fother the leak": a sail is drawn under her bottom over the holes the carpenter cannot come at,
+    by twelve men in twenty minutes. After it those holes let in a quarter of their water.
+  - "Fish the mainmast" (or the foremast, a topmast): a wounded mast is fished with spars and lashings
+    by the carpenter's crew and twelve men, in forty minutes for a lower mast and twenty for a
+    topmast. Fished, it has back half of the strength it lost. A mast is fished once.
+  - The men: at quarters the hands to spare come first, a third of the sail trimmers, and nobody is
+    missed. Past them, men come off the after guns' crews, and the first lieutenant says when a gun
+    is left without a crew. Not at quarters, the watch does it. Done, they go back.
+  - When a hole is out of his reach, or a mast is wounded, the carpenter begs for hands through the
+    first lieutenant: "The carpenter begs for hands, sir: there's a shot hole below he can't come at.
+    Shall I give him twelve of the hands to spare to fother it?" Yes sends them.
 - `status` lists the damage reported so far (never what nobody has told you) and how long since the
   last report.
 - **Of the enemy** you hear only what your officers can see of her, within two miles and in sight

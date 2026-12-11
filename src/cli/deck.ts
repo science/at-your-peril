@@ -6,6 +6,7 @@
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
 import { bearingTo } from "../core/relative.ts";
+import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
@@ -528,6 +529,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "chasers") return [chasersAnswer(world, order.port)];
   if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
+  if (order.kind === "repair") return repairDeckAnswer(world, order);
   if (order.kind === "tow") return [towAnswer(world, order.what === "take" ? order.vessel : null)];
   if (order.kind === "pumps") {
     const me = ours(world);
@@ -537,6 +539,21 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return [pumpsWords(r)];
   }
   return trimAnswer(world, order);
+}
+
+/**
+ * "Fother the leak", "fish the mainmast" (the-convoy-orders.md, 7): the first lieutenant sends the men; the
+ * rest ("plug the shot holes", "repair the rigging") is answered by whoever's work it is.
+ */
+function repairDeckAnswer(world: World, order: Extract<DeckIntent, { kind: "repair" }>): string[] {
+  const me = ours(world);
+  if (order.what !== "leak" && order.what !== "mast") return repairAnswer(world, order);
+  if (order.what === "mast" && !order.section) return repairAnswer(world, order);
+  const r = orderRepair(world, me, order);
+  enforce(world, me);
+  // Nothing to fother: the carpenter says how the holes stand.
+  if (!r.ok && r.why === "nothing") return repairAnswer(world, { what: "holes" });
+  return [repairWords(r, order)];
 }
 
 /** "Fire a gun to leeward" (the-convoy-orders.md, 6): the first lieutenant has the gunner see to it. */

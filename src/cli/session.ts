@@ -60,6 +60,7 @@ import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasThe
 import { gunsInHand } from "../present/guns-state.ts";
 import { lossesAnswer } from "../orders/damage.ts";
 import { lastPumps, pumpsWords, stopPumpsWords, wellAnswer } from "../orders/water.ts";
+import { repairWords } from "../orders/repairs.ts";
 import { bendWords } from "../present/text.ts";
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
@@ -1048,6 +1049,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "cease-fire": return "Cease firing, aye aye, sir.";
     case "bend": return bendWords(world, ours(world).crew.bending?.last ?? []);
     case "pumps": { const last = lastPumps(ours(world)); return spec.stop ? stopPumpsWords(1) : last ? pumpsWords(last) : "Aye aye, sir."; }
+    case "repair": { const last = ours(world).repairs?.last; return last ? repairWords(last, spec) : "Aye aye, sir."; }
     case "colours": return !spec.then ? (spec.show === "own" ? "Hoist our colours! Aye aye, sir." : "Aye aye, sir.") : spec.show === "own" ? "Hoist our colours! Aye aye, sir, and fire as you ordered." : "Aye aye, sir. Fire!";
     case "under-way": return underWayReply(world);
     case "back-sails": return spec.when === "now" ? "Aback at once, aye aye, sir." : spec.when === "shiver" ? "Aye aye, sir: shivering." : `Aye aye, sir: ${spec.name} first.`;

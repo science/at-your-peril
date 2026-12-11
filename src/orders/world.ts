@@ -11,6 +11,7 @@ import type { Party } from "./parties.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { boardingQuarry, holdPrize, stepBoardPrize, type PrizeBoarding } from "./board-prize.ts";
+import { stepRepairs, type RepairResult, type RepairWork } from "./repairs.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
 import { ceaseFiring, gunnerySeen, stepFiring } from "./firing.ts";
@@ -210,6 +211,8 @@ export interface Vessel {
   rng?: Rng;
   /** What happened aboard her in the last step (ours: the world step returns it instead). */
   events: GameEvent[];
+  /** Repairs by order in hand, and the masts fished (repairs.ts, the-convoy-orders.md, 7): absent until the first. */
+  repairs?: { work: RepairWork[]; fished?: string[]; last?: RepairResult };
 }
 
 /** Our ship: the one the player commands, always the first in the world. */
@@ -480,6 +483,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepGuns(world, me));
   events.push(...stepFiring(world, me));
   events.push(...stepSignalGun(world));
+  events.push(...stepRepairs(world, me));
   // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
   const aboard = new Map(others.map(({ v }) => [v.id, [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
   // Each shot's fall and strikes are told to the ship that fired it.

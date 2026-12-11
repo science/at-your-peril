@@ -30,6 +30,8 @@ export const PLUG_S = 120;
 const UNREACHABLE = 0.25;
 /** The share of its flow a hole lets in once plugged (ESTIMATE). */
 const PLUGGED = 0.1;
+/** The share of its flow a hole the carpenter cannot reach lets in once a sail is fothered over it (ESTIMATE; repairs.ts). */
+export const FOTHERED = 0.25;
 /** The oak's fibres close back over a shot hole: half the open orifice's flow (damage-reports.md, section 5). */
 const FIBRES = 0.5;
 /** The well sounded this often in action (s; 10 to 15 minutes, ESTIMATE). */
@@ -55,6 +57,8 @@ export interface Hole {
   /** When it was plugged, if it has been; whether the carpenter cannot come at it. */
   plugged?: number;
   unreachable?: boolean;
+  /** When a sail was fothered over it, if it could not be reached (repairs.ts). */
+  fothered?: number;
 }
 
 /** Tons an hour through a hole of diameter `d` (m) at `depth` (m) under the water. */
@@ -114,7 +118,7 @@ export function stepWater(world: World, v: Vessel, dt: number): GameEvent[] {
   let tph = 0;
   for (const h of r.holes) {
     if (h.plugged === undefined && !h.unreachable && world.t >= h.at + CARPENTER_S + PLUG_S - 1e-9) h.plugged = world.t;
-    tph += inflowTph(h.d, holeDepth(h, v.ship.heel, v.cls.hull.beam)) * (h.plugged !== undefined ? PLUGGED : 1);
+    tph += inflowTph(h.d, holeDepth(h, v.ship.heel, v.cls.hull.beam)) * (h.plugged !== undefined ? PLUGGED : h.fothered !== undefined ? FOTHERED : 1);
   }
   // The pumps take it out again, as far as a dry well.
   tph -= pumpingTph(v.cls, menAtPumps(v));

@@ -263,6 +263,19 @@ lee/leeward or weather/windward. The model: a kind `signal-gun` with a field `to
 "windward"); never a warning shot, which is fired ahead of a vessel with shot. Listed in
 `WAITING_FOR_RERECORD` until the run.
 
+### Repairs by order (the-convoy-orders.md, 7, 2026-12-11)
+
+Intent `{ kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?:
+number; from?: "guns" | "trimmers" }`, an order on deck (`repairDeckAnswer` in `src/cli/deck.ts`;
+`src/orders/repairs.ts`). "Fother the leak" and "fish the mainmast" send a party of men; the rest are
+answered by the carpenter, the boatswain or the sailmaker. The lexicon reads "plug the shot holes", "fother
+the leak", "repair the rigging", "knot and splice the rigging", "repair the sails", "fish the mainmast",
+"fish the main topmast", "repair the damage" (`readRepair`; fixture groups `repair-*`). Jev: a verb `repair`
+("repair damage: plug holes, fother a leak, knot rigging, mend sails, fish a mast"), with `what` read by
+decide.ts from the noun (holes, leak, rigging, sails, a mast's name to `section` as "main-lower",
+"fore-top") and a number of men to `men`. The model: a kind `repair` with the same fields. Listed in
+`WAITING_FOR_RERECORD` until the run.
+
 ## Done
 
 (none yet)
