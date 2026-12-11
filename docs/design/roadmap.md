@@ -478,7 +478,8 @@ Bugs found in play, written up so a session can take one up without the conversa
 it. Each says what happens, how to see it, where the cause lies, and what "mended" means. When one
 is mended, move its summary to the handoff log and delete it here.
 
-(None open: T3 was built 2026-12-11, `make-for-and-intercept.md`.)
+From 2026-12-11 the tickets live in [`tickets.md`](tickets.md): the user's interview answers as work
+to hand out between UATs, with what is underway in each session. T1 to T3 were built before it.
 
 ## Decisions needed
 

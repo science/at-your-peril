@@ -1,0 +1,90 @@
+# Tickets
+
+The user's decisions from the interviews, kept as work to hand out (begun 2026-12-11). The user
+answers questions in an interview with the main session in place of the questions files under
+`docs/review/`, which had fallen behind. Answers become tickets here. A ticket is handed to a session
+only between the user's UATs: the work underway finishes, the user plays it, and meanwhile the next
+tickets go out. So nothing here is being built unless it is under "Underway".
+
+Each ticket says what the user decided (his words where they matter), what to build, where it lives,
+and which questions file it settles. When a ticket is handed out it moves to "Underway" with the
+session's name; when it lands, its summary goes to the handoff log and it is deleted here.
+
+New orders in any ticket go to the lexicon and the fixture, with their Jev verb and model kind queued
+in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-order work is built**
+(the user, 2026-12-11), on the user's approval of the spend.
+
+## Underway (handed out 2026-12-11)
+
+Each session sends the main session a note when its list is done, and stops there for the UAT.
+
+### first-command (worktree `first-command`)
+
+1. Powder: every ship holds powder for 80 rounds a gun, shot of every kind untracked; the working-up
+   exercises keep the Port Admiral's allowances. *Landed.*
+2. S6, the crew sized for the brig: the speed keeper and the hands' times. *Landed.*
+3. The master's close work: against an armed enemy he closes on her quarter, out of her raking arc;
+   against anything else he brings her on the beam (Q8). A sail order during a close or chase keeps
+   it (Q9). She astern and coming on: he lets her come when he holds the gauge, turns toward her when
+   he does not (Q6). *Q8 landed; Q6 and Q9 landing.*
+4. Keeping station on a ship lost in fog: "I've lost her in the fog, sir", steering for her reckoned
+   place by the ship's book.
+5. Intercept: a remark when the meeting point is dead to windward, then beat up; "She's drawing ahead
+   of us, sir" when no meeting point remains, keeping the chase.
+6. New orders: "take the weather gauge", "keep her on our beam", "cross her stern and rake her".
+7. The rudder's drag, with a stall near 35°, and the helmsman's dampener: small corrections within a
+   band move slowly, a large change of demand swings fast. With it, pitch shakes the wind out of her
+   sails in a head sea, and pitch follows the encounter period. The sail tables regenerated once for
+   all of it (agreed with balance).
+
+### convoy-orders (worktree `convoy-orders`, plan `the-convoy-orders.md`)
+
+1. Firing under no colours asks first, as under false ones; the letter treats it the same. *Landed.*
+2. A second ruse that fails keeps the time the first bought, and is told. *Landed.*
+3. The bell named only when struck. *Landed.*
+4. Lay a struck merchant aboard from the sloop (she is hailed to get under way first). *Landed.*
+5. The jolly boat: the cutter's class with a drag along her keel, drawn at 16 ft, five men and a prize
+   crew of three. *Landed.*
+6. A gun to leeward (friendship) or to windward (a challenge), a ruse against the private signal.
+   *Landed.*
+7. Repairs by order, through the work parties: each officer begs for hands, surplus men first, then
+   the guns (the first lieutenant says so) or the topmen (the master complains).
+8. Escorts press a beaten or slack sloop; taken, a court martial: acquitted if she fought, the stain
+   "lost his ship"; dismissed if not.
+9. The convoy judges the sloop by what it sees, in fog too; searching in fog by character.
+10. Escorts retake prizes.
+11. Coded captains use the chase guns; the gun-brig gets a bow chaser; the retreat returns the chase
+    guns; research on where chase guns stood, and bow guns on an open deck unworkable in a heavy head
+    sea.
+12. The wreck: "save the wreck" and "cut away the wreck" with more hands; pounding alongside in a
+    seaway of 2 m or more holes her.
+13. Towing: the hulk rule (unmanned, or manned with neither sail nor rudder); the master allowing for
+    a tow (agreed with first-command); tow by signal; the cutter in tow; the first lieutenant offering
+    a tow.
+
+### balance (worktree `balance`)
+
+1. Storm sails with their own plans for a gale.
+2. Spare-sail times by crew quality (crack about 8 minutes a topsail, average about 17).
+3. Fewer spares in the lugger and chasse-marée, none in the merchants.
+4. The French bend new sails in action by their captain's judgement.
+5. "Get the spare topsails up" before action, offered by the first lieutenant.
+6. Hauling off to refit, suggested by the first lieutenant; the coded captain does it too.
+7. The research's times for knotting rigging, and the saving hove to (agreed with convoy-orders).
+8. Fewer dice in the grapnels (the hoy's way on, the-smart-way.md).
+9. Par hidden everywhere: used for grades and letters, never shown as a number.
+
+## Queued: to hand out after the next UAT
+
+### T4. A setting to steady the pitch in the deck view (captains-view)
+
+The user (2026-12-11, evening-questions pitch Q3): wanted. The deck view pitches the ship under the
+captain's eye as it rolls her; a setting steadies it, as the glass is steadied. The deck page
+(`tools/deck`). Hand to the captains-view session.
+
+### T5. "What's our position?" from the master's reckoning (captains-view)
+
+The user (2026-12-11, overnight question 20): the master answers on deck from his dead reckoning
+(`src/orders/dead-reckoning.ts`): by account so many miles and a bearing from a known point (the
+convoy's first sighting, or Ushant), and the latitude and longitude by account. An ask subject, read
+by the lexicon; Jev and the model queued for the re-record. Hand to the captains-view session.
