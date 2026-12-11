@@ -30,6 +30,10 @@ describe("signalling the prizes, played", () => {
 
   it("'signal the Marie-Jeanne to steer west for three miles and heave to': her pendant, 87 and the west flag; she answers with the jack", () => {
     const s = takenMarieJeanne();
+    // Where the sloop lies once she is taken depends on the close; dead to windward or leeward of her, our flags blow
+    // end-on to her and she cannot read them (a rule of its own). From two cables astern of her she can.
+    say(s, "keep station two cables astern of the Marie-Jeanne");
+    say(s, "wait 6");
     expect(say(s, "signal the Marie-Jeanne to steer west for three miles and heave to")).toBe(
       "Signal midshipman: Aye aye, sir: the Marie-Jeanne's pendant, and eighty-seven with the west quarter flag, the course W, and three under the number pendant for the miles; then ninety-two, heave to.");
     expect(say(s, "wait 2")).toContain("Signal midshipman: The Marie-Jeanne answers, sir: our jack at her main.");
