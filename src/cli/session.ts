@@ -23,7 +23,7 @@ import { compileDirective, OWN_BOAT } from "../orders/compile.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
-import { clockTime, damageAnswer, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
+import { clockTime, damageReport, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -449,7 +449,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "guns") return [...deckSaid, gunsInHand(world, compiled.side)];
       if (compiled.ask === "losses") return [...deckSaid, ...lossesAnswer(world)];
       if (compiled.ask === "well") return [...deckSaid, ...wellAnswer(world)];
-      if (compiled.ask === "damage") return [...deckSaid, spoken("first-lieutenant", damageAnswer(world))];
+      if (compiled.ask === "damage") return [...deckSaid, ...damageReport(world)];
       if (compiled.ask === "sight") return [...deckSaid, spoken("master", sightAnswer(world))];
       if (compiled.ask === "prizes") return [...deckSaid, spoken("first-lieutenant", prizesAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];

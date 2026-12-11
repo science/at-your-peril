@@ -163,9 +163,18 @@ officer whose matter it is, when he would know it:
 - **Men struck** are killed or wounded, about one in four killed. Nobody counts them in action: the
   dead go over the side and the wounded are carried below. When several go down together the first
   lieutenant says so ("Several men down at the guns, sir"). When no harm has come for five minutes the
-  action is over, and the surgeon gives his count: "Two killed, sir, and five wounded." Ask "what's
-  our damage?" for everything reported to the first lieutenant so far, or "how many men have we lost?" at any time: in action the first lieutenant gives his rough word, after it the
-  surgeon his count. Your letter to the Admiral gives the loss.
+  action is over, and the surgeon gives his count: "Two killed, sir, and five wounded." Ask "how
+  many men have we lost?" at any time: in action the first lieutenant gives his rough word, after it
+  the surgeon his count. Your letter to the Admiral gives the loss.
+- **The damage report.** Say "damage report" (or "what's our damage?", "what repairs are in hand?")
+  and each officer whose matter it is reports all the harm he knows of and the work in hand, one line
+  each: the first lieutenant the men and the guns dismounted; the boatswain the braces and stays cut,
+  which his mates are knotting and how long it will take, and the wheel; the carpenter the shot holes
+  (plugged, being plugged, or out of his reach), the well at its last sounding, the men at the pumps
+  and the masts wounded; the master the sails shot away, split or holed, the new ones being bent, the
+  sailmaker's mending, and any sail he holds in or sets to keep her in balance. Each knows only what he
+  has found: a gun dismounted a moment ago, or a hole the carpenter has not yet come to, is not in it.
+  With the umpires (the sham fight) it gives everything they have ruled.
 - **Water.** A shot below the water, or near it when she heels toward it, lets the sea in. The
   carpenter plugs each hole he finds, but about one in four lies where he cannot come at it. His mate
   sounds the well every ten minutes in action: "Two feet three inches in the well, sir, and gaining."

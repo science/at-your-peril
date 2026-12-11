@@ -1053,7 +1053,7 @@ only once the way is off you; she then lies by her prize until you signal her to
   status                                  the colours, the prizes, the daylight left
 Guns hold fire for a friend in the line (ours: boats and prizes; theirs: any French vessel). Real
 damage: officers report harm when they would know it, and of the enemy only what they see.
-Ask how many men have we lost?, what vessels are in sight?, how many prizes have we?
+Ask: damage report, how many men have we lost?, what vessels are in sight?, how many prizes?
 Sound the well; man the pumps (or put ten men on them); secure them.
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
@@ -1063,7 +1063,7 @@ perfidy: the Admiral will supersede you whatever else is done.
 The day ends when both escorts have struck and every merchant is taken or gone, or at the evening
 fog, six hours on; the Admiral reads your letter. Par: both escorts beaten and one merchant taken.
 ${more("first-command.md")}`,
-    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "fire at the Vigilante as they bear", "how many men have we lost?", "sound the well", "man the pumps", "what vessels are in sight?", "how many prizes have we?"], commands: ["status"] },
+    examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "fire at the Vigilante as they bear", "how many men have we lost?", "damage report", "sound the well", "man the pumps", "what vessels are in sight?", "how many prizes have we?"], commands: ["status"] },
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

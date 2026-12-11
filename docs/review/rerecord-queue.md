@@ -224,6 +224,13 @@ model should be asked them at the re-record, and their many cousins reach the pa
   colours", "haul down the colours" (colours none), "hoist false colours" (French); "man the cutter" (hoist out); "away
   the cutter to the Marie-Jeanne" (possess); "haul the cutter alongside" (recall); "go after", "pursue" (close; these
   were Jev lines in the fixture and are now the lexicon's); "send the Marie-Jeanne into Plymouth" (signal-vessel, port).
+- **The damage report** (the user, 2026-12-11): `{ kind: "ask", about: "damage" }` now gives the full report, each
+  officer's line of the harm he knows of and the repairs in hand (`damageReport`, `src/present/text.ts`). Lexicon
+  phrasings added: "full damage report", "what repairs are in hand?", "how are the repairs going?", "how go the
+  repairs", "the carpenter's report", "send for the carpenter's report", "what is being repaired" (fixture group
+  `ask-damage`). Jev: a verb `ask_damage` ("ask for a report of the ship's damage and the repairs in hand"), trained
+  on the group's lines and on "how badly are we hit?", "what's the state of her?", "are we much cut up?"; the
+  model: a kind `ask-damage`.
 - Two new ask subjects (2026-12-11), lexicon only: `{ kind: "ask", about: "sight" }` ("what vessels are in sight?",
   "where are the merchants?", "what can you see?"; fixture group `ask-sight`, answered by `sightAnswer` in
   `src/cli/deck.ts`) and `{ kind: "ask", about: "prizes" }` ("how many prizes have we?", "what have we taken?";

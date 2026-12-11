@@ -816,6 +816,13 @@ Questions for the user: `docs/review/balance-and-spares-questions.md`.
   - **Real damage, step 7:** the demo's orders played in real damage to par (`first-command-real.test.ts`);
     a beaten escort named once in the letter; `DamageFrame.told` and the god view's panel show what each
     captain has been told beside the truth. Real damage is now built, steps 0 to 7.
+  - **The damage report** (the user, 2026-12-11): "damage report" (ask `damage`) is answered by `damageReport`
+    (`src/present/text.ts`), one line from each officer whose matter it is: the first lieutenant (men, guns), the
+    boatswain (braces and stays cut and knotting, the wheel and its tackles), the carpenter (holes plugged, being
+    plugged or out of reach; the well's last sounding; men at the pumps; masts), the master (sails shot away,
+    split or holed; spares being bent; the sailmaker; sails held for balance). In real damage each knows his told
+    findings and those found and kept for his next report (`Finding.due` passed), and the state of his own work;
+    with the umpires, every ruling. It replaced the one-line `damageAnswer`. `test/cli/damage-report.test.ts`.
   - **What is in sight, and our prizes:** ask subjects `sight` and `prizes` (`sightAnswer`, `prizesAnswer` in
     `src/cli/deck.ts`), lexicon only; `test/cli/sight-and-prizes.test.ts`.
   - **Colours:** an intent `{ kind: "colours", show: "none", any: true }` hauls down whatever flies ("show no

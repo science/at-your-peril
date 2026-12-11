@@ -13,7 +13,7 @@ import { stationOf, trialInHand } from "../exercise/board.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
 import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
-import type { GameEvent, World } from "../orders/world.ts";
+import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import type { LeadMeasures } from "../exercise/result.ts";
 import { cablesWords, countWords, describeOrder, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
@@ -28,9 +28,11 @@ import { isSet, presetSet, resolvePreset } from "../ship/ship.ts";
 import { ROLE_OF } from "../orders/lieutenant.ts";
 import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
-import { eventSpeaker, ROLE_NAMES, spoken } from "./speaker.ts";
-import { roughWords, surgeonWords } from "../orders/damage.ts";
-import { wellWords } from "../orders/water.ts";
+import { eventSpeaker, ROLE_NAMES, SPEAKER_NAMES, spoken, type Speaker } from "./speaker.ts";
+import { roughWords, surgeonWords, type Finding } from "../orders/damage.ts";
+import { menOut } from "../orders/rulings.ts";
+import { bendLeft, sparesOf } from "../crew/bending.ts";
+import { CARPENTER_S, menAtPumps, wellDepth, wellWords } from "../orders/water.ts";
 
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
 export const NOTHING_ABACK = "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.";
@@ -1094,12 +1096,113 @@ function seenWords(d: Record<string, unknown>): string {
   }).join(" ");
 }
 
-/** "What's our damage?" (playtest 2026-12-11): the first lieutenant gives what has been reported to him, no more. */
-export function damageAnswer(world: World): string {
-  if (world.damage !== "real") return world.ships[0]?.rulings?.log.length ? "The umpires' rulings stand as they reported them, sir." : "No damage, sir.";
-  const s = damageStatus(world);
-  if (!s) return "Nothing has been reported to me, sir.";
-  return `${s.replace(/^Damage reported: /, "Reported to me so far, sir: ").replace(/; the last report .*$/, "")}.`;
+/**
+ * "Damage report" (the user, 2026-12-11): all the harm to the ship and the repairs in hand, each matter from the
+ * officer whose it is, one line each: the first lieutenant the men and the guns, the boatswain the rigging and the
+ * helm, the carpenter the hull, the well, the pumps and the masts, the master the sails. In real damage each knows
+ * what he has found (told, or found and kept for his next report: damage.ts), and the state of his own work; with
+ * the umpires, everything they have ruled.
+ */
+export function damageReport(world: World, v: Vessel = world.ships[0]!): string[] {
+  const r = v.rulings, t = world.t, real = world.damage === "real";
+  const found: Finding[] = real && r ? [...(r.told ?? []).flatMap((x) => x.items), ...(r.found ?? []).filter((f) => (f.due ?? Infinity) <= t)] : [];
+  const knows = (p: (f: Finding) => boolean) => !real || found.some(p);
+  const inTime = (s: number) => (s >= 3600 ? duration(s) : minutesWords(Math.max(1, Math.ceil(s / 60)) * 60));
+  const lines: string[] = [];
+  const say = (role: Speaker, said: string[]) => {
+    if (!said.length) return;
+    const last = said.length - 1;
+    lines.push(`${SPEAKER_NAMES[role]}: ${said.map((x, i) => `${cap(x)}${i === last ? ", sir." : "."}`).join(" ")}`);
+  };
+
+  // The first lieutenant: the men, and the guns.
+  const fl: string[] = [];
+  if (r) {
+    if (real) {
+      const c = r.countedAs, men = (r.killed ?? 0) + (r.wounded ?? 0);
+      if (c && c.killed + c.wounded) fl.push(`we have ${countWords(c.killed)} killed and ${countWords(c.wounded)} wounded, by the surgeon's count${men > (r.counted ?? 0) ? ", and more down since" : ""}`);
+      else if (men && found.some((f) => f.what === "men")) fl.push("we have men down: the surgeon will count them when the action is over");
+    } else {
+      const out = menOut(v);
+      if (out) fl.push(`${countWords(out)} men out of action of ${countWords(v.cls.complement)}`);
+    }
+    const guns = r.dismounted.filter((g) => knows((f) => f.what === "gun" && f.gun === g));
+    if (guns.length) fl.push(`${guns.map(gunName).join(", ").replace(/, ([^,]*)$/, " and $1")} ${guns.length === 1 ? "is" : "are"} dismounted`);
+  }
+  // The boatswain: braces and stays cut and knotting, and the wheel.
+  const bo: string[] = [];
+  if (r) {
+    const cut = r.cut.filter((c) => knows((f) => f.what === "braces" && f.group === c.group));
+    cut.forEach((c, i) => {
+      const name = GROUP_NAME[c.group] ?? c.group, many = name.endsWith("s");
+      bo.push(r.cut[0] === c ? `the ${name} ${many ? "are" : "is"} cut: my mates are knotting ${many ? "them" : "it"}, done in ${inTime(c.done - t)}`
+        : `the ${name} ${many ? "are" : "is"} cut, and wait${many ? "" : "s"} ${many ? "their" : "its"} turn`);
+      void i;
+    });
+    for (const s of (r.stays ?? []).filter((x) => knows((f) => f.what === "stay" && f.mast === x.mast)))
+      bo.push(r.stays![0] === s ? `the ${STAY_NAME(s.mast)}'s cut: my mates are knotting it, done in ${inTime(s.done - t)}` : `the ${STAY_NAME(s.mast)}'s cut, and waits its turn`);
+    if (r.wheel && knows((f) => f.what === "wheel")) {
+      if (t < r.wheel.tackles) bo.push(`the wheel's shot away: the relieving tackles will be rigged in ${inTime(r.wheel.tackles - t)}`);
+      else if (t < r.wheel.repaired) bo.push(`we're steering by the relieving tackles; the wheel will be repaired in ${inTime(r.wheel.repaired - t)}`);
+    }
+  }
+  // The carpenter: shot holes and his plugs, the well, the pumps, the masts.
+  const ca: string[] = [];
+  if (r) {
+    if (real) {
+      const holes = (r.holes ?? []).filter((h) => t >= h.at + CARPENTER_S - 1e-9);
+      if (holes.length) {
+        const plugged = holes.filter((h) => h.plugged !== undefined).length, cannot = holes.filter((h) => h.unreachable && h.plugged === undefined).length;
+        const plugging = holes.length - plugged - cannot;
+        const parts = [plugged ? `${countWords(plugged)} plugged` : "", plugging ? `${countWords(plugging)} I'm plugging now` : "", cannot ? `${countWords(cannot)} I can't come at` : ""].filter(Boolean);
+        ca.push(`${countWords(holes.length)} shot ${holes.length === 1 ? "hole" : "holes"} below the water: ${parts.join(", ").replace(/, ([^,]*)$/, ", and $1")}`);
+      }
+    } else if (r.leaks) ca.push(`${r.leaks === 1 ? "a leak" : `${countWords(r.leaks)} leaks`} below the water`);
+    if (r.sounded) {
+      const g = r.sounded.gain ?? 0, trend = g > 1 / 12 ? "gaining" : g < -1 / 12 ? "falling" : "holding steady";
+      const ago = t - r.sounded.t;
+      ca.push(`${wellDepth(r.sounded.feet)} in the well at the last sounding, ${ago < 60 ? "just now" : `${minutesWords(Math.floor(ago / 60) * 60)} ago`}, and ${trend}`);
+    }
+    const pumping = menAtPumps(v);
+    if (pumping) ca.push(`we have ${countWords(pumping)} men at the pumps`);
+    else if (r.sounded && r.sounded.feet > 1) ca.push("nobody is at the pumps");
+    // The masts: each once, gone or wounded with the shots told in it (real), or as the umpires ruled.
+    const masts = new Map<string, { away: boolean; shots: number }>();
+    for (const f of found.filter((x) => x.what === "mast" && x.mast)) {
+      const m = masts.get(f.mast!) ?? { away: false, shots: 0 };
+      masts.set(f.mast!, { away: m.away || !!f.away, shots: Math.max(m.shots, f.shots ?? 1) });
+    }
+    if (!real) for (const id of Object.keys(v.ship.wounded ?? {})) ca.push(`the ${sectionName(id)} is wounded`);
+    for (const [mast, m] of masts) ca.push(m.away ? `the ${mast}mast is shot away` : `the ${mast}mast is wounded${m.shots > 1 ? `, ${countWords(m.shots)} shots in it` : ""}: she wants fishing`);
+  }
+  // The master: sails shot away, split or holed, the new ones being bent, the sailmaker's work, and what he holds to balance her.
+  const ma: string[] = [];
+  const known = new Set(found.filter((f) => f.what === "sail" && f.sail).map((f) => f.sail!));
+  const bending = v.crew.bending, holed: string[] = [];
+  for (const spec of v.cls.sails) {
+    const st = v.ship.sails[spec.id];
+    if (!st) continue;
+    const job = bending?.jobs.find((j) => j.sail === spec.id), mending = bending?.sailmaker.find((x) => x.sail === spec.id);
+    const harmed = st.lost || st.split;
+    if (!(real ? known.has(spec.id) : harmed) && !job) continue;
+    const name = SAIL_NAME(spec.id);
+    // Holed and no worse, nothing doing: told together, below.
+    if (!st.lost && !st.split && !job && !mending) { holed.push(name); continue; }
+    const state = st.lost ? "is shot away" : st.split ? "is split" : job ? "is split" : "is holed";
+    const doing = job ? `: the topmen are bending a new one, done in ${inTime(bendLeft(job))}`
+      : st.split && !st.lost && sparesOf(v.cls, v.ship, spec.id) < 1 ? ": we have no spare for it" : "";
+    ma.push(`the ${name} ${state}${doing}${mending ? `; the sailmaker has the old one, mended in ${inTime(mending.left)}` : ""}`);
+  }
+  if (holed.length) ma.push(`the ${holed.join(", ").replace(/, ([^,]*)$/, " and $1")} ${holed.length === 1 ? "is" : "are"} holed, and will stand`);
+  for (const x of bending?.sailmaker ?? []) if (!ma.some((l) => l.includes(SAIL_NAME(x.sail)))) ma.push(`the sailmaker is mending the ${SAIL_NAME(x.sail)}, done in ${inTime(x.left)}`);
+  const held = v.crew.balance?.taken ?? [];
+  if (held.length) ma.push(`to keep her in balance I have ${held.map((x) => `the ${x.label.toLowerCase()} ${x.kind === "hand" ? "handed" : x.kind === "reef" ? "reefed" : x.kind === "brail" ? "brailed up" : "set"}`).join(", ").replace(/, ([^,]*)$/, " and $1")}`);
+
+  say("first-lieutenant", fl);
+  say("boatswain", bo);
+  say("carpenter", ca);
+  say("master", ma);
+  return lines.length ? lines : [`${ROLE_NAMES["first-lieutenant"]}: No damage to report, sir.`];
 }
 
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */

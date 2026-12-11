@@ -387,7 +387,9 @@ const FRAMES: Frame[] = [
     phrases: ["what is our damage", "what's our damage", "our damage", "damage report", "report damage", "report the damage", "what damage have we taken",
       "what damage have we", "what damage", "how badly are we hurt", "how badly are we damaged", "how is the ship", "are we damaged",
       "what is the damage", "the damage", "give me a damage report", "what is the state of the ship", "state of the ship", "the state of the ship",
-      "carpenter report", "damage", "any damage"],
+      "carpenter report", "damage", "any damage", "report on the damage", "full damage report", "a damage report", "damage and repairs",
+      "what repairs are in hand", "what repairs are under way", "what are the repairs", "how are the repairs going", "how go the repairs",
+      "repairs report", "report the repairs", "the carpenter's report", "send for the carpenter's report", "what is being repaired"],
     read: nothing({ kind: "ask", about: "damage" }),
   },
   {

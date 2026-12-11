@@ -377,6 +377,14 @@ with how long since the last report.
 - Not built: what he sees of our harm, and the odds, moving his resolve; "further firing is needless" (a
   disabled vessel strikes at once, so there is nothing to say it of). The merchants decide as before.
 
+### The damage report (the user, 2026-12-11)
+
+- "Damage report" gives all the harm to the ship and the repairs in hand, a line from each officer
+  (`damageReport`, `src/present/text.ts`; the guide's "The damage report"). Each officer reports what he has
+  found, whether told yet or kept for his next report, and the state of his own work (knotting, plugging, the
+  pumps, bending, the sailmaker, the master's balance). Fishing a wounded mast is said to be wanted, and is not
+  yet a job anyone does. Jev's verb and the model's kind wait for the re-record.
+
 ### Step 7, the first command in real mode (2026-12-11)
 
 - **The demo to par:** `test/cli/first-command-real.test.ts` plays the demo script's orders at seed 1 in real

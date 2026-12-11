@@ -1082,7 +1082,7 @@ only once the way is off you; she then lies by her prize until you signal her to
   status                                  the colours, the prizes, the daylight left
 Guns hold fire for a friend in the line (ours: boats and prizes; theirs: any French vessel). Real
 damage: officers report harm when they would know it, and of the enemy only what they see.
-Ask how many men have we lost?, what vessels are in sight?, how many prizes have we?
+Ask: damage report, how many men have we lost?, what vessels are in sight?, how many prizes?
 Sound the well; man the pumps (or put ten men on them); secure them.
 
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
