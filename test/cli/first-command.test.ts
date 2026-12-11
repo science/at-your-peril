@@ -47,7 +47,7 @@ describe("the first command, played", () => {
     const { s } = play();
     const f = snapshot(s.clock.world);
     expect(f.ships[0]!.convoy).toBeUndefined();
-    expect(f.ships.find((o) => o.id === "marie-jeanne")?.convoy).toEqual({ believes: "friend", state: "lying-to" });
+    expect(f.ships.find((o) => o.id === "marie-jeanne")?.convoy).toMatchObject({ believes: "friend", state: "lying-to", master: expect.stringMatching(/^(timid|ordinary|stubborn)$/) });
     expect(f.ships.find((o) => o.id === "vigilante")?.convoy).toEqual({ believes: "friend" });
   });
 

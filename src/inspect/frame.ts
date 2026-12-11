@@ -27,6 +27,7 @@ import { seaYawSpectrum } from "../sea/effects.ts";
 import type { MastId, SailKind, SailStage, ShipState, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { envOf, isOurs, meantVessels, ours, type GameEvent, type Vessel, type World } from "../orders/world.ts";
+import { belief } from "../orders/merchant-master.ts";
 import { describeEvent, inquiryQuestion } from "../present/text.ts";
 import { objectives } from "../orders/objectives.ts";
 import { DANGER_CLEARANCE } from "../orders/lieutenant.ts";
@@ -544,7 +545,7 @@ export interface ShipFrame {
   /** The colours she shows, null when hauled down (added 2026-12-10; absent until she first hoists any). */
   colours?: Nation | null;
   /** In the first command, what she believes of our sloop and what she is doing (orders/convoy.ts; added 2026-12-10, absent elsewhere). */
-  convoy?: { believes: "friend" | "enemy"; state?: string };
+  convoy?: { believes: "friend" | "enemy"; state?: string; /** A merchant's master: his character, and how sure he is that we are French (0 to 1; the-merchant-masters.md). */ master?: string; sure?: number };
 }
 
 /** An opposing captain's mind, for the god view and review afterwards (the-opposing-captain.md, "The god view"). */
@@ -964,7 +965,9 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
 /** Her belief and doing in the first command's convoy; nothing for a vessel not in one. */
 function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame["convoy"]> } {
   const x = world.convoy?.vessels.find((c) => c.id === v.id);
-  return x ? { convoy: { believes: x.believes, ...(x.state ? { state: x.state } : {}) } } : {};
+  if (!x) return {};
+  const master = x.master ? { master: x.master.kind, sure: Math.round(belief(world, x.master) * 100) / 100 } : {};
+  return { convoy: { believes: x.believes, ...(x.state ? { state: x.state } : {}), ...master } };
 }
 
 function spillFrame(k: SpeedKeeper): SpillFrame {

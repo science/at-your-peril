@@ -21,6 +21,7 @@ import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
 import { gunsOf, issuePowder } from "./guns.ts";
 import { ceaseFiring, setGunTarget } from "./firing.ts";
+import type { Master } from "./merchant-master.ts";
 import { offerColoursToTakeHer } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { beatToQuarters } from "./quarters.ts";
@@ -57,6 +58,8 @@ export interface ConvoyVessel {
   follows?: string;
   /** Possession: since when the sloop has lain by her, struck. */
   byUsSince?: number | null;
+  /** Merchants: her master (the-merchant-masters.md, MM1). */
+  master?: Master;
 }
 
 export interface Convoy {

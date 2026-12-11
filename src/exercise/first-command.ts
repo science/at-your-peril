@@ -20,6 +20,7 @@ import type { ShipClass } from "../ship/types.ts";
 import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { seedFor } from "../orders/world.ts";
 import { convoyCount, createConvoy, parMet, type ConvoyVessel } from "../orders/convoy.ts";
+import { drawMaster } from "../orders/merchant-master.ts";
 import { issuePowder } from "../orders/guns.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -84,7 +85,7 @@ export function createFirstCommand(seed = 1): World {
       v.officer = createCaptain(ours(world).id, { temperament: b.cls === GUN_BRIG ? "eager" : "careful", believes: "unknown", fighting: false, character });
     }
     vessels.push(escort ? { id: b.id, role: "escort", believes: "friend" }
-      : { id: b.id, role: "merchant", believes: "friend", state: b.speedKn === 0 ? "lying-to" : "in-company" });
+      : { id: b.id, role: "merchant", believes: "friend", state: b.speedKn === 0 ? "lying-to" : "in-company", master: drawMaster(new Rng(seedFor(world.rng, `${b.id}:master`))) });
   }
   // The lugger's mainmast sprung in the gale: she cannot set her main lug or its topsail (the plan's pushback 2).
   const furet = world.ships.find((v) => v.id === "furet")!;
