@@ -203,6 +203,13 @@ entry there, and here change only the line it changes.
   signals he knows by heart (heave to, close, follow, a course and distance, sail to port, keep distance,
   annul), read and answered with the jack; the deck order `signal-vessel`. Work parties
   (`src/orders/parties.ts`), shared with the balance worktree's sail bending, hold the pumps' men.
+- **Built, waiting on the user's answers: balance and spare sails** (`balance-and-spares.md`, the
+  user's direction 2026-12-10): the master keeps a damaged ship balanced with the sails
+  (`src/crew/balance.ts`, proved on every class by `./scripts/test.sh balance`); sails taken out of
+  action in a test (`src/trials/damaged.ts`); spare sails bent from the sail room by the mast's topmen,
+  a party off the sail trimmers at quarters, and the sailmaker (`src/crew/bending.ts`,
+  `src/orders/spares.ts`; "bend a new fore topsail"). B4 and S5 are not built. Questions:
+  `docs/review/balance-and-spares-questions.md`.
 - **Proposed and not built** (no go-ahead): towing, of the cutter or of any vessel
   (`towing.md`, a sketch; on the roadmap); a second pass over the engine's speed, small savings
   in tests, and another look at the allowances made for a loaded machine (the entry "the test

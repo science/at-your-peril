@@ -627,6 +627,30 @@ Plan: `fog-for-every-ship.md`. Other ships' commanders no longer see through fog
 - **Not done:** the convoy's French commanders (`convoy.ts`) still read our range by the truth for
   their belief and their station on the brig (keep-station reads her true place, for every ship,
   ours too). Questions in `docs/review/evening-questions.md`.
+### Balance and spare sails (2026-12-11, balance worktree)
+
+Plan: `balance-and-spares.md` (its "As built" has what differs). Research: `docs/references/spare-sails.md`.
+Questions for the user: `docs/review/balance-and-spares-questions.md`.
+- **Taking sails out of action in a test:** `src/trials/damaged.ts` (`outOfAction`, `measureDamaged`,
+  `damageCases`); the report `./scripts/test.sh balance [class...] [--wind 9,19] [--twas 62,75]`, as she
+  is against balanced, for every class.
+- **The balance rule:** `src/crew/balance.ts` (`nextStep`, `stepBalance`, `heldIn`; `crew.balance`,
+  made only once she is damaged aloft). In the world: `keepBalance` in `src/orders/balance.ts`, for every
+  ship before her crew steps. `master.makeSail` keeps what is held for balance. Events `SailBalanced`,
+  `BalanceRestored`; the finding `out-of-balance` (the sails the captain's), which takes over from
+  `griping` when she is damaged.
+- **Spare sails:** `src/crew/bending.ts` (the locker, `ShipState.locker`; the bending jobs and the
+  sailmaker, `crew.bending`); `src/orders/spares.ts` (`keepSpares` in the world step, `bendSails`, the
+  party `bend:<sail>` from `parties.ts`). OrderSpec and DeckIntent `bend` (answered in `src/cli/deck.ts`,
+  words `bendWords` in `present/text.ts`); the finding `spare-wanted`; events `SailShifting`, `SailBent`,
+  `SailRepaired` (the sailmaker, a new speaker).
+- **Found:** the engine's rudder makes only a turning moment, with no drag and no stall, so heavy helm
+  costs her nothing. The balance rule then costs up to a quarter of her speed made good where she was
+  already holding her course with 20° of helm. The brig under reefed topsails in force 5 carries 14° to
+  18° of lee helm undamaged. A brig in force 5 with her head sails gone flies into irons before any step
+  can act, as she does without the rule.
+- **Not built:** B4 (the damaged weatherliness), S5 (rigging times), the question "what spare sails have
+  we?", storm canvas, a demo script of its own.
 
 ### UAT, the parser: orders to other vessels and the player's phrasings (2026-12-11, first-command worktree)
 

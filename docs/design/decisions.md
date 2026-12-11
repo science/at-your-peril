@@ -3,6 +3,26 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (balance and spare sails: built overnight on the user's direction)
+
+- **The master keeps a damaged ship balanced with the sails** (the user, 2026-12-10: "loss of sails in
+  the front of the ship need balancing both with rudder and set of sails, and vice versa ... come up
+  with improv solutions and test them against the various ships we have on all points of sail").
+  Built as a rule read from the helm she carries, not a table of cases: the farthest sail from her
+  pivot on the side that overpowers her is taken in, one at a time; a whole fore-and-aft sail on the
+  other side is set first where it can be. Proved on every decked class (`balance-and-spares.md`, B2).
+  He acts only once she is damaged aloft, so every undamaged game is unchanged (question 1).
+- **Spare sails work like the pumps** (the user's direction): at quarters the topmen of the mast come
+  off the sail trimmers to bend a new sail, through the work parties shared with the pumps
+  (`src/orders/parties.ts`, agreed with the first-command session). With the sails his and out of
+  action the master shifts a split sail himself; otherwise he asks.
+- **Two suits, not light, regular and storm suits** (the research, `docs/references/spare-sails.md`):
+  a King's ship carried one suit bent and one spare in the sail room; storm sails were separate
+  sails. The game carries one spare of each sail but the royals and studding sails. The user's guess
+  of three suits of each is question 5.
+- **Hove to, the work aloft goes a fifth quicker, not twice as fast** (the research's estimate: no
+  source measures it; the user guessed twice). Question 4.
+
 ## 2026-12-10 (real damage and the private signal: the user's answers)
 
 - **Real damage: every proposal in `real-damage.md`'s questions is agreed** (the user). Each level

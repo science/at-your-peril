@@ -281,4 +281,79 @@ named in the landing summary.
 
 ## As built
 
-(Written as each step lands.)
+Built overnight 2026-12-10 to 11 on the user's direction to build the best guess and leave the
+questions for the morning (`docs/review/balance-and-spares-questions.md`).
+
+**B1 and B2** as planned: `src/trials/damaged.ts` (`outOfAction`, `measureDamaged`, `damageCases`),
+`./scripts/test.sh balance`, and the rule in `src/crew/balance.ts`. What the rule does, and how it
+came out of the report:
+- It reads her helm only when she is steady on a course or the wind, damaged aloft, with way on and
+  her head more than 35° off the wind, and not running (|twa| over 150°).
+- It acts after a minute over 15° of helm, or five seconds hard over (28°). It was 10° at first, but
+  the engine's rudder costs her nothing (no drag, no stall), so less was not worth the sail.
+- Its steps, the farthest sail from her pivot first: forward, the flying jib, jib, fore topmast
+  staysail, then the fore royal and topgallant; aft, a reef at a time in the spanker or boom mainsail,
+  then the sail handed, or brailed up at once when she is flying up.
+- First, if she is not flying up and the wind is under force 7, it sets a whole fore-and-aft sail on
+  the other side in place of the one lost (Luce: "If the jib splits, set the fore topmast staysail").
+- Fore-and-aft sails within a tenth of her length of the pivot are left (a brig's main staysails).
+  The courses, the topsails of every mast but the aftmost, and a lugger's fore and main lugs are
+  never taken in.
+- An overshoot (the next step wanted on the other side) undoes the last step and stops there until
+  the damage or her course changes. When the damage changes, or her course moves two points, every
+  step is undone and the watch begins again.
+- Proved on every decked class in force 3 and force 5 at 62°, 75° and 100° (`test/crew/balance.test.ts`):
+  every course held as she is is held balanced, with no more helm and at least 70 per cent of the
+  speed made good; each square-rigged class gets back at least one course it could not hold.
+  The *Pelican*'s day (courses and boom mainsail split): at 55° in force 3 she makes 1.17 kn to
+  windward balanced, and does not hold her course at all as she is.
+
+**B3** as planned (`src/orders/balance.ts`, in the world step for every ship), with one change: with
+her damaged aloft, the master's watch on her balance takes over from the griping question (U5); a
+sound ship griping is asked about as before. The god view marks a sail he holds for balance.
+
+**B4 is not built.** "Full and by" still steers the undamaged angle. The balance rule holds her there
+in nearly every case measured, so it waits on the user (question 2 of the questions file).
+
+**S0** is `docs/references/spare-sails.md`.
+
+**S1 to S3** differ from the plan:
+- The locker is in `src/crew/bending.ts`, not a class establishment: one spare of every sail but the
+  royals and studding sails (the research's "two suits"). `ShipState.locker` is made when first drawn.
+  No storm canvas. The question "what spare sails have we?" is not built.
+- Bending is a module of its own, not steps in the sail-handling lanes. The spare is roused up from
+  the sail room (on deck) while the old sail is unbent and sent down (aloft), and then the new one is
+  bent (aloft). A mast's topmen bend one sail at a time, and other masts work alongside. It does not
+  hold up the ordinary sail work on that mast. At quarters it slows that work through the party.
+- Times, for an average company in a moderate breeze, scaled by training and wind as all sail work
+  is: a topsail 7 minutes to rouse up, 5 to unbend, 10 to bend (about 17 in all); a course 8, 5 and
+  15; a topgallant 4, 2 and 3; a staysail or jib 5, 3 and 5; a spanker or boom mainsail 6, 4 and 8.
+- Hove to or slower than two knots, the aloft steps go a fifth quicker (the research's estimate), not
+  twice as fast (the user's guess). Question 4.
+- Only a split sail is shifted, not one holed but whole.
+- The party: at quarters `drawParty` (`src/orders/parties.ts`, built with the first-command session)
+  takes the topmen and hands from the sail trimmers: 16 for a course, 12 for a topsail, 8 for a
+  staysail, jib, spanker or lug, 6 for a topgallant. Not at quarters the watch does it.
+- The sailmaker repairs split sails one at a time, back into the locker: a course in 8 hours, a
+  topsail 6, a spanker or boom mainsail 5, a lug 4, a topgallant sail or staysail 3.
+
+**S4** as planned, but without the question: `bend a new fore topsail`, `shift the jib`,
+`bend new sails` (DeckIntent `bend`, the lexicon, fixtures; Jev and the model queued in
+`docs/review/rerecord-queue.md`). The master answers. His proposal (the finding `spare-wanted`): "The
+main topsail's split, sir, and there's a spare in the sail room. Shall I have it bent? About fifteen
+minutes." At quarters he adds how many men come off the sails. He asks after a minute and a half,
+so a question about her balance comes first.
+
+**S5 is not built** (the rigging's repair times are as real damage left them).
+
+**S6:** other ships shift every split sail with a spare at once, in action too.
+
+**S7:** the master says a sail is bent ("The new main topsail is bent, sir, and I'm setting it."),
+the sailmaker that one is repaired. The help is in the `sails` topic (no `damage` topic was made),
+and the guide in `docs/player/sails.md` ("Spare sails", "Balance when damaged aloft"). The god view
+marks the sails being bent, the spares left and the sails held for balance. No separate demo script:
+`test/cli/bend.test.ts` plays the orders through the REPL, and `test/orders/balance.test.ts` the
+*Pelican*'s balance in a whole world.
+
+**Golden:** every scenario unchanged but the sham fight. At 09:16 the umpires rule the main course
+split, and the master, at quarters, asks to bend the spare. The fight ends at 4617 s, not 4633 s.
