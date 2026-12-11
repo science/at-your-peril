@@ -36,6 +36,7 @@ import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import { predict } from "../inspect/predict.ts";
 import { submit, type Session } from "./session.ts";
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
+import { chartFrame } from "../present/chart-frame.ts";
 import { PLAIN_SAIL, shapeOf, type ShipShape } from "../ship/shape.ts";
 import { SHIP_CLASSES } from "../ship/classes/index.ts";
 
@@ -147,6 +148,13 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     toAll(pov, { type: "log", lines, kinds });
   };
   const povMessage = () => ({ type: "pov", frame: captainFrame(session.clock.world), rate: session.clock.rate, paused: session.clock.paused });
+  /** The chart (the-chart-table.md, CT6) is paper: sent to a page as it connects, and to all only when it has changed. */
+  let chartSent = "";
+  const chartMessage = () => ({ type: "chart", chart: chartFrame(session.clock.world) });
+  const chartIfChanged = () => {
+    const msg = chartMessage(), text = JSON.stringify(msg.chart);
+    if (text !== chartSent) { chartSent = text; toAll(pov, msg); }
+  };
   const hello = () => ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
   /** A line typed in either page: run as if typed at the terminal. */
   const command = (line: string) => {
@@ -165,6 +173,9 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     send(ws, hello());
     send(ws, { type: "shapes", shapes: allShapes() });
     send(ws, povMessage());
+    // Everyone is brought up to date if the chart has changed; otherwise only the new page needs it.
+    const chart = chartMessage(), text = JSON.stringify(chart.chart);
+    if (text !== chartSent) { chartSent = text; toAll(pov, chart); } else send(ws, chart);
     if (said.length) send(ws, { type: "log", lines: [...said], kinds: [...saidKinds], backlog: true });
     ws.on("message", (data) => {
       let msg: { type?: string; line?: string };
@@ -197,12 +208,13 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
       broadcast({ type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
       broadcast({ type: "frames", frames: kept });
       toAll(pov, hello());
+      chartSent = "";
       pending = [];
     }
     if (pending.length) { broadcast({ type: "frames", frames: pending }); pending = []; }
     if (dirty) {
       broadcast({ type: "live", frame: snapshot(session.clock.world) });
-      if (pov.clients.size) toAll(pov, povMessage());
+      if (pov.clients.size) { toAll(pov, povMessage()); chartIfChanged(); }
       dirty = false;
     }
     const world = session.clock.world, now = Date.now();

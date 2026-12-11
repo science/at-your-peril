@@ -83,6 +83,18 @@ it once after the rebase, because where both sides changed the same lines both v
   with "How they stand:" (`howTheyStand` in `src/cli/session.ts`), and a level with only aims
   prints those. Not in a frame yet (CT6). Golden hashes move only where a script types `orders`.
   Tests: `test/cli/order-book.test.ts`.
+  **CT6, the chart frame (built).** `src/present/chart-frame.ts`: `chartFrame(world)` (`CHART_VERSION`
+  1): the sheet (edges in whole minutes of arc, a mile beyond everything on it), the printed marks
+  (objects with no motion), the pencil, a course trial's legs with their sides and `passed` (from
+  the order book), the orders with each part's time and line (`describeEvent`) and warnings, and
+  where the captain is. Every point is latitude and longitude (`toLatLon` at six places): the
+  `/pov` channel is tested to carry no `x`, `y` or `origin`. No brief-completion time, since the
+  brief has no wait at the baseline (the user, 2026-12-10). The server (`src/cli/viz-server.ts`)
+  sends `{ type: "chart", chart }` to a page as it connects, and to all only when its JSON has
+  changed (`chartIfChanged` in `flush`; reset when a new world is greeted). The deck page ignores
+  it until CT7. Tests: `test/present/chart-frame.test.ts` (unchanged by an unseen vessel, by where
+  the ship truly is, and from step to step with nothing reported; changes nothing in the game),
+  `test/cli/viz-server.test.ts`.
 
 - **Being built 2026-12-09 (the captain's view, `the-captains-view.md`; worktree `captains-view`):**
   **CV2, one rule of sight (built).** `src/core/horizon.ts`: `horizonDistance(eye)` (2.08 √h

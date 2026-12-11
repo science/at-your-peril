@@ -1,0 +1,85 @@
+/**
+ * The chart frame (docs/design/the-chart-table.md, model 6): what the chart page is sent, built from
+ * the printed marks, the chart's pencil (orders/chart.ts), the captain's orders and how they stand
+ * (orders/order-book.ts) and where the captain is. It is paper: nothing in it comes from the truth
+ * of the moment, so it changes only at a brief, a glass or a report, and the server sends it only
+ * when it has changed.
+ *
+ * Every point is given in latitude and longitude, as a chart gives it: the printed buoys where they
+ * are charted, and the pencil where the ship believed things were. No world coordinates and no
+ * origin are sent, so the page cannot place anything the chart does not hold.
+ */
+import { toLatLon, type LatLon } from "../core/geo.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
+import { stationOf, type Where } from "../orders/cabin.ts";
+import { chartOf, type PencilBy } from "../orders/chart.ts";
+import { orderBookOf, type PartState } from "../orders/order-book.ts";
+import type { World } from "../orders/world.ts";
+import { describeEvent } from "./text.ts";
+
+export const CHART_VERSION = 1;
+
+export interface ChartSheet { south: number; north: number; west: number; east: number }
+
+export type ChartPencil = { id: string; of: string; name: string; t: number; seen: number; by: PencilBy } & (
+  | { kind: "position"; lat: number; lon: number; fixed: boolean }
+  | { kind: "vessel"; lat: number; lon: number; course: number | null; speedKn: number | null }
+  | { kind: "bearing"; from: LatLon; bearing: number }
+);
+
+export interface ChartFrame {
+  v: typeof CHART_VERSION;
+  /** The sheet's edges (deg), whole minutes of arc a mile beyond everything on it; null while it is blank. */
+  sheet: ChartSheet | null;
+  /** The buoys and boats laid for the level, printed in ink. */
+  printed: { id: string; name: string; kind: string; lat: number; lon: number }[];
+  pencil: ChartPencil[];
+  /** A trial's course: each mark with its side, and whether it has been reported passed. */
+  course: { start: [string, string] | null; legs: (({ kind: "mark"; mark: string; side: string } | { kind: "gate"; ends: [string, string] }) & { passed: boolean })[]; finish: [string, string] | null } | null;
+  /** The orders and how they stand, with the line that told each part. */
+  orders: { key: string; parts: { id: string; words: string; state: PartState; t: number | null; line: string | null; warnings: { t: number; line: string }[] }[] }[];
+  captain: { at: Where; to: Where | null };
+}
+
+/** Six places of a degree: about ten centimetres, and steady from one build to the next. */
+const deg = (x: number) => Math.round(x * 1e6) / 1e6;
+const at = (world: World, p: { x: number; y: number }): LatLon => { const g = toLatLon(world.origin, p); return { lat: deg(g.lat), lon: deg(g.lon) }; };
+
+function sheetOf(points: LatLon[]): ChartSheet | null {
+  if (!points.length) return null;
+  const margin = NAUTICAL_MILE / 1852 / 60; // a mile of latitude, in degrees
+  const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
+  const midLat = (Math.min(...lats) + Math.max(...lats)) / 2, lonMargin = margin / Math.cos((midLat * Math.PI) / 180);
+  const down = (x: number) => Math.floor(x * 60) / 60, up = (x: number) => Math.ceil(x * 60) / 60;
+  return { south: down(Math.min(...lats) - margin), north: up(Math.max(...lats) + margin), west: down(Math.min(...lons) - lonMargin), east: up(Math.max(...lons) + lonMargin) };
+}
+
+export function chartFrame(world: World): ChartFrame {
+  const printed = world.objects.filter((o) => !o.motion).map((o) => ({ id: o.id, name: o.name, kind: o.kind, ...at(world, o) }));
+  const pencil = chartOf(world).marks.map((m): ChartPencil => {
+    const base = { id: m.id, of: m.of, name: m.name, t: m.t, seen: m.seen, by: m.by };
+    if (m.kind === "position") return { ...base, kind: "position", ...at(world, m), fixed: m.fixed };
+    if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn };
+    return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
+  });
+  const points = [...printed, ...pencil.map((p) => (p.kind === "bearing" ? p.from : p))];
+  const book = orderBookOf(world);
+  const trial = book.find((s) => s.key.startsWith("trial:"))?.parts ?? [];
+  const ex = world.exercise;
+  const course = ex?.kind === "course"
+    ? {
+      start: ex.course.start, finish: ex.course.finish,
+      legs: ex.course.legs.map((l, i) => ({ ...(l.kind === "mark" ? { kind: "mark" as const, mark: l.mark, side: l.side } : { kind: "gate" as const, ends: l.ends }), passed: trial.find((p) => p.id === `leg${i}`)?.state === "done" })),
+    }
+    : null;
+  const line = (e: Parameters<typeof describeEvent>[0]) => describeEvent(e, world);
+  const orders = book.map((s) => ({
+    key: s.key,
+    parts: s.parts.map((p) => ({
+      id: p.id, words: p.words, state: p.state, t: p.told?.t ?? null, line: p.told ? line(p.told.event) : null,
+      warnings: p.warnings.map((w) => ({ t: w.t, line: line(w.event) ?? "" })),
+    })),
+  }));
+  const c = stationOf(world);
+  return { v: CHART_VERSION, sheet: sheetOf(points), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null } };
+}

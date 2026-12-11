@@ -1,0 +1,87 @@
+/**
+ * The chart frame (docs/design/the-chart-table.md, model 6, CT6): what the chart page is sent. It is
+ * paper: built from the printed marks, the pencil, the orders and the captain's station, and nothing
+ * the ship has not been told.
+ */
+import { describe, expect, it } from "vitest";
+import { chartFrame } from "../../src/present/chart-frame.ts";
+import { thickWeather } from "../../src/cli/thick-weather.ts";
+import { createTrial } from "../../src/exercise/trials.ts";
+import { goTo } from "../../src/orders/cabin.ts";
+import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
+import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
+
+const json = (w: World) => JSON.stringify(chartFrame(w));
+const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end - 1e-9;) stepWorld(w); return w; };
+const below = (w: World) => { goTo(w, "below"); return run(w, 20); };
+
+describe("the chart is paper", () => {
+  it("is unchanged by a vessel nobody has seen, and by where the ship truly is", () => {
+    const w = below(run(thickWeather(1), 1000));
+    const before = json(w);
+    const me = ours(w).ship;
+    const far = addVessel(w, { id: "far", cls: ALBATROSS, name: "Far", preset: "plain sail", heading: 0, speedKn: 5, x: me.x + 30 * NAUTICAL_MILE, y: me.y, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 13) });
+    far.ship.x += 5000;
+    expect(json(w)).toBe(before);
+    me.x += 2000; me.y -= 1500; me.heading = 200;
+    expect(json(w)).toBe(before);
+  });
+
+  it("does not change from step to step while nothing is reported or plotted", () => {
+    const w = below(run(thickWeather(1), 1000));
+    const before = json(w);
+    run(w, 30);
+    expect(json(w)).toBe(before);
+  });
+
+  it("holds no world coordinates and no origin: every point is in latitude and longitude", () => {
+    const w = below(run(thickWeather(1), 1000));
+    expect(json(w)).not.toMatch(/"x"|"y"|"origin"|"pose"/);
+  });
+});
+
+describe("what is on it", () => {
+  it("the printed buoys, the pencil and a sheet that holds them all", () => {
+    const w = below(run(thickWeather(1), 1000));
+    const f = chartFrame(w);
+    expect(f.printed.map((p) => p.id)).toEqual(["no1", "no2"]);
+    expect(f.pencil.map((p) => p.kind)).toEqual(expect.arrayContaining(["position", "bearing"]));
+    const s = f.sheet!;
+    for (const p of [...f.printed, ...f.pencil.filter((m) => m.kind !== "bearing")] as { lat: number; lon: number }[]) {
+      expect(p.lat).toBeGreaterThan(s.south); expect(p.lat).toBeLessThan(s.north);
+      expect(p.lon).toBeGreaterThan(s.west); expect(p.lon).toBeLessThan(s.east);
+    }
+    // Whole minutes of arc, so the sheet does not creep as marks are added.
+    for (const edge of [s.south, s.north, s.west, s.east]) expect(Math.abs(edge * 60 - Math.round(edge * 60))).toBeLessThan(1e-9);
+  });
+
+  it("a trial's course, each mark with its side and whether it is reported passed; the orders as they stand", () => {
+    const w = createTrial("out-and-back", 1, { par: false });
+    stepWorld(w);
+    const f = chartFrame(w);
+    expect(f.course!.legs).toEqual([expect.objectContaining({ kind: "mark", passed: false })]);
+    expect(f.course!.start).toHaveLength(2);
+    expect(f.orders[0]!.parts.map((p) => p.id).slice(0, 3)).toEqual(["start", "leg0", "finish"]);
+    expect(f.orders[0]!.parts[0]!.state).toBe("in hand");
+  });
+
+  it("where the captain is", () => {
+    const w = thickWeather(1);
+    expect(chartFrame(w).captain).toEqual({ at: "deck", to: null });
+    goTo(w, "below");
+    expect(chartFrame(w).captain).toEqual({ at: "deck", to: "below" });
+  });
+});
+
+describe("it changes nothing in the game", () => {
+  it("built every step, the god view's frames and the generator are the same", () => {
+    const a = thickWeather(5), b = thickWeather(5);
+    goTo(a, "below"); goTo(b, "below");
+    for (let i = 0; i < 600; i++) { stepWorld(a); stepWorld(b); chartFrame(b); }
+    expect(JSON.stringify(snapshot(b))).toBe(JSON.stringify(snapshot(a)));
+    expect(b.rng.getState()).toEqual(a.rng.getState());
+  });
+});

@@ -7,6 +7,7 @@ import { createSession, execute, tick } from "../../src/cli/session.ts";
 import { lineKinds, startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import type { Frame } from "../../src/inspect/frame.ts";
 import type { PovFrame } from "../../src/present/captain-frame.ts";
+import type { ChartFrame } from "../../src/present/chart-frame.ts";
 import type { ShipShape } from "../../src/ship/shape.ts";
 import { frigateAtSea } from "../orders/support.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -220,6 +221,23 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     await deck.waitFor((m) => m.type === "pov" && (m.frame as PovFrame).t > 0);
     expect(deck.msgs.some((m) => m.type === "frames" || m.type === "live")).toBe(false);
     expect(JSON.stringify(deck.msgs)).not.toMatch(/"pose"|"origin"|"current"/);
+    deck.ws.close();
+  });
+
+  it("sends the deck page the chart when it connects, and again only when the chart changes (the-chart-table.md, CT6)", async () => {
+    const s = createSession(frigateAtSea({ heading: 90 }), { scenario: "test", seed: 1 });
+    server = await startVizServer(s, { port: 0, liveHz: 50 });
+    const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    const first = (await deck.waitFor((m) => m.type === "chart")).chart as ChartFrame;
+    expect(first.captain).toEqual({ at: "deck", to: null });
+    // The clock runs a few seconds: the chart is paper and is not sent again.
+    for (let i = 0; i < 5; i++) { execute(s, "wait 1"); tick(s, 1); await new Promise((r) => setTimeout(r, 40)); }
+    expect(deck.msgs.filter((m) => m.type === "chart")).toHaveLength(1);
+    execute(s, "go below");
+    execute(s, "wait 1");
+    tick(s, 1);
+    const moved = (await deck.waitFor((m) => m.type === "chart" && ((m.chart as ChartFrame).captain.to === "below" || (m.chart as ChartFrame).captain.at === "below"))).chart as ChartFrame;
+    expect(moved.pencil.some((p) => p.kind === "position")).toBe(true);
     deck.ws.close();
   });
 
