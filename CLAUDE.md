@@ -186,8 +186,9 @@ entry there, and here change only the line it changes.
   acceptance test (`test/cli/thick-weather.test.ts`): CV0 to CV12 built, waiting on the user's
   UAT. Questions for the user: `docs/review/captains-view-questions.md`. Its next piece, the
   chart (`the-chart-table.md`, CT0 to CT9: going below, the master's reckoning, the chart as
-  paper, the captain's orders and how they stand), is being built (go-ahead 2026-12-10): CT1 to CT4
-  are built: the research note (`docs/references/chart-work.md`), going below and coming on deck
+  paper, the captain's orders and how they stand; go-ahead 2026-12-10) is built, CT0 to CT9,
+  waiting on the user's UAT (its "As built" says what differs; acceptance test
+  `test/cli/chart-demo.test.ts`): the research note (`docs/references/chart-work.md`), going below and coming on deck
   (`src/orders/cabin.ts`), the master's reckoning of her position
   (`src/orders/dead-reckoning.ts`), which the ship's book and the deck's ghosts now read, and the
   chart's pencil marks with the eraser (`src/orders/chart.ts`; `chart`, `erase ...` below); CT5,
@@ -267,7 +268,7 @@ are fair game.
   a built page each move also saves a picture, the god view under the captain's eye
   (`<game>.<time>.png`), and the frames (`<game>.frames.jsonl`, opened by the page's Open); with
   the captain's view built (`npm run deck:build`), the same moment from the quarterdeck
-  (`<game>.<time>.deck.png`).
+  (`<game>.<time>.deck.png`), or, with the captain below, the chart (`<game>.<time>.chart.png`).
   Replay it in the god view afterwards with `npm start -- --replay <game> --viz`.
 - `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
   `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`

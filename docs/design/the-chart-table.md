@@ -1,6 +1,8 @@
 # The Chart Table: the First Build of the Captain's Chart
 
-Status: **go-ahead given 2026-12-10 ("Implement the chart plan"); being built.** Proposed and
+Status: **built, CT0 to CT9 (2026-12-10); waiting on the user's UAT.** Go-ahead given
+2026-12-10 ("Implement the chart plan"). "As built" at the end says what differs from this plan.
+Proposed and
 revised the same day with the user's direction and answers. The handoff log's entry "the chart
 table" says what is built and where. The user's direction is recorded under
 "What the user settled", and the answers under "Open questions". The decisions at the end are taken
@@ -438,3 +440,33 @@ None. The user answered them all on 2026-12-10, each as proposed:
 5. **Bearings:** true, as everywhere in the game. Magnetic may come later as a realism option.
 6. **The first lieutenant's warnings:** shown on the orders panel against the part they concern,
    with their time, as well as in the words.
+
+## As built (2026-12-10)
+
+What differs from the plan above, and what was found on the way. The handoff log's entry "the chart
+table" has the detail and where each piece lives.
+
+- **The cabin times** were set by the research note (CT1): the brig-sloop 9 s, the *Apollo* 18 s,
+  the *Thames* 15 s, the gun-brig 7 s, the lugger and the chasse-maree 5 s.
+- **The master's leeway** is measured from the wake at each heave of the log, to a quarter point,
+  as the period's best practice had it, not estimated by the rule of thumb by sail carried: on this
+  game's hulls the rule would put her nearly a mile an hour off her track (model 2 says so).
+- **The orders a leg offers** read "set a course ENE 1.1 miles", the form the parser documents,
+  rather than "steer ENE for 1.1 miles"; "make for <buoy>" as planned.
+- **Added: the `chart` command,** which lists the pencil marks in words with their numbers, so the
+  text game can see what `erase mark <n>` would rub out.
+- **Added: a sail seen from the deck hull down** (her distance not judged) is pencilled as a
+  bearing line, as a masthead report is. A vessel lost from sight keeps the point where she was
+  last seen, since the ship's book does not record whether her range was judged then.
+- **Found: a command given with the clock stopped** (the eraser) changed the chart but the server
+  sent the chart only after a step. It now sends it after every command too.
+- **Not done: the time until the brief is complete** in the chart frame, since the brief has no
+  wait at the baseline (the user, 2026-12-10).
+- **The reckoning is not yet read by the next mark of a trial** in the status line, which is still
+  given from her true position (the handoff log, CT3).
+- **The demo script** is `test/cli/chart-demo.test.ts` (text) and the browser test's test 10. Two
+  of its steps came out differently in detail: while the captain is below in `thick-weather`, the
+  brig is lost to sight and seen again, and each report is pencilled, so she has more marks than
+  the script's two; and "rub out older than 15 minutes" keeps the newest of them, which may be more
+  than one.
+

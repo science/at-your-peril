@@ -124,6 +124,15 @@ it once after the rebase, because where both sides changed the same lines both v
   step, so a command with the clock stopped (the eraser) never reached the page; `command()` now
   calls `chartIfChanged` after each command. Tests: `test/deck/chart.test.ts`, the browser test's
   test 10, `test/cli/viz-server.test.ts`.
+  **CT9, acceptance (built).** `test/cli/chart-demo.test.ts` plays the plan's demo script through
+  the text game, checking the chart frame at each step: `out-and-back-tide` (below in 18 s, fixed
+  at the start, the course ordered below, the reckoning up-tide of the truth before the glass, No. 1
+  ticked with the master's words and marked passed, a fresh fixed position after up and down, the
+  rule's "make for" sent), `thick-weather` (the masthead's report a bearing line while below, a
+  point with her course after the deck can judge her, more marks later with the old kept, rubbed
+  out older than 15 minutes) and `first-command` (9 s). The play harness names its deck picture
+  `<game>.<time>.chart.png` when the captain is at the table and waits for the chart to be drawn
+  (`atTheChart` in `src/cli/picture.ts`). The plan's "As built" lists what differs.
 
 - **Being built 2026-12-09 (the captain's view, `the-captains-view.md`; worktree `captains-view`):**
   **CV2, one rule of sight (built).** `src/core/horizon.ts`: `horizonDistance(eye)` (2.08 √h

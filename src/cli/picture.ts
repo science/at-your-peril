@@ -7,6 +7,7 @@
  * captures it as a PNG. Playwright is a dev dependency; without it, its Chromium, or a built page, no
  * picture is taken and the reason is returned.
  */
+import { stationOf } from "../orders/cabin.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -102,6 +103,12 @@ export function saveRecording(file: string, recording: string): void {
   writeFileSync(file, recording);
 }
 
+/** Whether the captain is below at the chart table: the deck page then shows the chart. */
+export function atTheChart(session: Session): boolean {
+  const c = stationOf(session.clock.world);
+  return c.at === "below" && !c.moving;
+}
+
 /**
  * Capture the captain's view of a session as it stands, as a PNG at `png` (the-captains-view.md,
  * CV12): the game's own server is started on it, the deck page opened headless on its /pov
@@ -119,6 +126,8 @@ export async function captureDeck(session: Session, png: string, o: { width?: nu
     const page = await browser.newPage({ viewport: { width: o.width ?? 1400, height: o.height ?? 860 } });
     await page.goto(`${server.url}deck/`);
     await page.waitForFunction("window.__deck && window.__deck.framesIn > 0 && window.__deck.renders > 5 && window.__deck.shapes.length > 0", undefined, { timeout: 30_000 });
+    // Below at the table the page shows the chart (the-chart-table.md, CT9): wait until it has been drawn.
+    if (atTheChart(session)) await page.waitForFunction("window.__deck.chartDraws > 0", undefined, { timeout: 30_000 });
     await page.waitForTimeout(500);
     await page.screenshot({ path: png });
     return null;

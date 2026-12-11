@@ -26,7 +26,7 @@ import { drawSeed, gameSeed, seedLine } from "./args.ts";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { execute, interruptPrompt, type Session } from "./session.ts";
-import { capture, captureDeck, DECK_DIR, keepFrames, recordingOf } from "./picture.ts";
+import { atTheChart, capture, captureDeck, DECK_DIR, keepFrames, recordingOf } from "./picture.ts";
 import type { Frame } from "../inspect/frame.ts";
 
 /** Where games are kept unless named (gitignored). */
@@ -156,9 +156,11 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     const png = `${base}.${stamp(m.log.end ?? 0)}.png`;
     const why = await capture(recording, png);
     // And the same moment from the quarterdeck, when the captain's view is built (the-captains-view.md, CV12).
-    const deckPng = `${base}.${stamp(m.log.end ?? 0)}.deck.png`;
+    // Below at the table it is the chart (the-chart-table.md, CT9).
+    const chart = atTheChart(m.session);
+    const deckPng = `${base}.${stamp(m.log.end ?? 0)}.${chart ? "chart" : "deck"}.png`;
     const deckWhy = existsSync(join(DECK_DIR, "index.html")) ? await captureDeck(m.session, deckPng) : null;
-    return [...m.lines, "", why ?? `Picture: ${png}`, ...(existsSync(join(DECK_DIR, "index.html")) ? [deckWhy ?? `From the deck: ${deckPng}`] : [])];
+    return [...m.lines, "", why ?? `Picture: ${png}`, ...(existsSync(join(DECK_DIR, "index.html")) ? [deckWhy ?? `${chart ? "At the chart" : "From the deck"}: ${deckPng}`] : [])];
   }
   return [USAGE];
 }

@@ -1,7 +1,7 @@
 # The captain's chart
 
-Status: **designed; a first build is proposed** in [`the-chart-table.md`](the-chart-table.md)
-(2026-12-10, waiting on the user's go-ahead). The rest is built after milestone 6. A first
+Status: **designed; a first build is built** in [`the-chart-table.md`](the-chart-table.md)
+(2026-12-10, CT0 to CT9; waiting on the user's UAT). The rest is built after milestone 6. A first
 build of the first-person view was brought forward (the user, 2026-12-09, `the-captains-view.md`);
 the chart is not in it. That build gives
 the god view a layer of what the ship believes, drawn over the truth, for UAT; it is not a chart
