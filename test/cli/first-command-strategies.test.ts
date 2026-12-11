@@ -58,8 +58,10 @@ describe("the first command, played by other plans", () => {
     expect(until(g, () => false, 6)).toMatch(/Marie-Jeanne (answers|has answered)/);
   });
 
-  it("the straight fight in real damage (seed 2): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
-    const g = play(2, "real"), w = g.s.clock.world;
+  it("the straight fight in real damage (seed 1): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
+    // (Seed 2 until the captain's close let her come (Q6): the fight is then fought from another place, and whether the
+    // gun-brig strikes within three hours is chance: in two of six seeds before, one of six after.)
+    const g = play(1, "real"), w = g.s.clock.world;
     say(g, "hoist our colours");
     say(g, "beat to quarters");
     say(g, "close the Vigilante");

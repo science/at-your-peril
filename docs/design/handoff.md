@@ -621,6 +621,9 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   half an hour (before: at 40 minutes still 900 to 1900 m off). **Open:** lying slow he sags to leeward of her
   line and loses the gauge, and once she is up and past he must turn and chase, so to windward the close's
   end is not reached within the hour; the test asks only that she is up with us.
+  **Found:** in the first command's straight fight in real damage ("close the Vigilante", "fire at the Vigilante as
+  they bear"), the gun-brig seldom strikes: over seeds 1 to 6, in two games within 200 minutes before Q6 and one
+  after, the rest fought at a cable or two for two hours. The strategies test moved from seed 2 to seed 1.
 - **Found:** on her lee quarter he keeps station about 130 degrees from her bow, not 160: working up would
   point his bow at her. Keeping station there he may luff and show her his bow a few seconds. A close at a
   rate from astern of her cuts the corner of the swing to her beam: the range falls at 1.6 knots for 1.
