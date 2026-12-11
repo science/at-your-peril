@@ -62,6 +62,7 @@ export function blend(a: PovFrame, b: PovFrame, s: number): PovFrame {
       speed: mix(a.own.speed, b.own.speed, s),
       heel: mix(a.own.heel, b.own.heel, s),
       roll: mix(a.own.roll, b.own.roll, s),
+      pitch: mix(a.own.pitch ?? 0, b.own.pitch ?? 0, s),
       rudder: mix(a.own.rudder, b.own.rudder, s),
       trim: Object.fromEntries(Object.entries(b.own.trim).map(([g, tb]) => {
         const ta = a.own.trim[g as keyof typeof a.own.trim];

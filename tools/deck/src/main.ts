@@ -194,8 +194,8 @@ function drawFrame(f: PovFrame, wall: number): void {
   run.t = f.t;
   sea.update(f.t, f.sea.waveHeight, f.sea.period, f.sea.from, run.east, run.north);
 
-  // Her own ship, from her heading, heel and roll.
-  own.root.rotation.set((f.own.heel + f.own.roll) * RAD, yawOf(f.own.heading), 0);
+  // Her own ship, from her heading, heel and roll, and her pitch (bow up turns her body's forward x toward y).
+  own.root.rotation.set((f.own.heel + f.own.roll) * RAD, yawOf(f.own.heading), (f.own.pitch ?? 0) * RAD);
   own.root.position.set(0, 0, 0);
   own.update(ownRig(f, wall));
   own.root.updateMatrixWorld(true);

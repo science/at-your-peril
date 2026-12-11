@@ -415,7 +415,7 @@ function panels(frame: Frame): void {
   const hud = [
     `${clock(frame.t)}   step ${frame.step}${latLon ? `   ${latLon}` : ""}`,
     `${s.name}  ${deg3(s.pose.heading)} ${point(s.pose.heading)}   log ${s.motion.speedKn.toFixed(2)} kn   SOG ${s.motion.sogKn.toFixed(2)} kn  COG ${deg3(s.motion.cogDeg)}`,
-    `leeway ${signed(s.motion.leewayDeg)}°   heel ${signed(s.pose.heel)}°${s.pose.roll !== undefined ? ` roll ${signed(s.pose.roll)}°` : ""}   yaw ${signed(s.motion.r, 2)}°/s`,
+    `leeway ${signed(s.motion.leewayDeg)}°   heel ${signed(s.pose.heel)}°${s.pose.roll !== undefined ? ` roll ${signed(s.pose.roll)}°` : ""}${s.pose.pitch !== undefined ? ` pitch ${signed(s.pose.pitch)}°` : ""}   yaw ${signed(s.motion.r, 2)}°/s`,
     `rudder ${signed(s.rudder.angle)}° (ordered ${signed(s.rudder.cmd)}°)`,
     `wind ${point(w.dir)} ${deg3(w.dir)} ${(w.speed / KN).toFixed(1)} kn F${w.force}   apparent ${signed(s.apparent.awa, 0)}° ${(s.apparent.aws / KN).toFixed(1)} kn   sea ${frame.sea.waveHeight.toFixed(1)} m`,
     `helm: ${helmText}${s.crew.targetHeading !== null ? `  → ${deg3(s.crew.targetHeading)}` : ""}`,

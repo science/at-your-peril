@@ -4,6 +4,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { back } from "../../src/orders/deck.ts";
 import { addVessel, cloneWorld, createWorld, DEFAULT_ORIGIN, envOf, stepWorld, ours } from "../../src/orders/world.ts";
 import { rollAt } from "../../src/sailing/roll.ts";
+import { pitchAt } from "../../src/sailing/pitch.ts";
 import { issuePowder, loadWith, runOut } from "../../src/orders/guns.ts";
 import { fireBroadside, setGunTarget } from "../../src/orders/firing.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
@@ -42,6 +43,16 @@ describe("the god-view frame", () => {
       rolls.add(Math.round(pose.roll! * 10));
     }
     expect(rolls.size).toBeGreaterThan(3);
+  });
+
+  it("gives each ship's pitch in a seaway, and none in a smooth sea (pitch.md)", () => {
+    const w = frigateAtSea({ heading: 0, speedKn: 6 });
+    sail(w, 20);
+    w.sea.waveHeight = 0;
+    expect(snapshot(w).ships[0]!.pose.pitch).toBeUndefined();
+    w.sea.waveHeight = 2;
+    sail(w, 3);
+    expect(snapshot(w).ships[0]!.pose.pitch).toBe(pitchAt(w.t, APOLLO, ours(w).ship, envOf(w), ours(w).id).angle);
   });
 
   it("shows each gun, its stage and whether its port is awash, once the guns are worked, and nothing while all are secured (gunnery.md, D2)", () => {

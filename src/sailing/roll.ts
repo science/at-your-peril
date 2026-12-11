@@ -74,8 +74,8 @@ export function rollAt(t: number, cls: ShipClass, ship: ShipState, env: Env, id:
   return { angle, rate, list: ship.heel + angle, amplitude: a0 * env1, period };
 }
 
-/** Two phases (rad) from a ship's id, so that no two ships roll together. */
-function phases(id: string): [number, number] {
+/** Two phases (rad) from a ship's id, so that no two ships roll together (and, salted, pitch together). */
+export function phases(id: string): [number, number] {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
   const a = (h >>> 0) / 2 ** 32;

@@ -591,6 +591,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Pitch in the sea state (2026-12-10, fog-sight worktree)
+
+Plan: `pitch.md` (the first command's G2, first part). `src/sailing/pitch.ts`, `pitchAt(t, cls,
+ship, env, id)`: a pure function like the roll, so nothing in the game changed. Its period is the
+sea's (`seaYawSpectrum`); its amplitude the deep-water wave slope cut by min(1, λ/(1.5·L)), most
+end-on to the sea, a third abeam, at most 12°; it wanders; its phase is the id's salted with
+"/pitch" (`phases`, now exported from `roll.ts`). The frames carry it (`pose.pitch` in the god view,
+`own.pitch` in the captain's frame), the god view charts and prints it, and the deck view pitches her
+body (rotation about local z, bow up positive). Golden: every printed line agrees, only the frames'
+hashes changed (re-save the baseline). **Not run:** `./scripts/test.sh deck`: Playwright is in
+`package.json` but not in the shared `node_modules` (`npm install` in the main checkout would bring
+it; not done while other sessions' suites were running).
+
 ### Fog for every ship, ticket T2 (2026-12-10, fog-sight worktree)
 
 Plan: `fog-for-every-ship.md`. Other ships' commanders no longer see through fog.

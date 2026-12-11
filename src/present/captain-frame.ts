@@ -33,6 +33,7 @@ import { canMakeOut } from "../orders/stages.ts";
 import { colours, type Nation } from "../orders/colours.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { rollAt } from "../sailing/roll.ts";
+import { pitchAt } from "../sailing/pitch.ts";
 import { isSet } from "../ship/ship.ts";
 import { heightsOf } from "../ship/heights.ts";
 import { LOST, veil } from "../weather/visibility.ts";
@@ -83,6 +84,8 @@ export interface OwnShip {
   /** Heel (deg, + to starboard) and her roll about it in a seaway (deg). */
   heel: number;
   roll: number;
+  /** Her pitch in a seaway (deg, + bow up; pitch.md). Absent in older recordings. */
+  pitch?: number;
   /** Rudder (deg, + turns her to starboard). */
   rudder: number;
   /** Height of eye on her quarterdeck and at her masthead (m). */
@@ -189,11 +192,11 @@ function tidy<T>(x: T): T {
 
 function ownShip(world: World, me: Vessel): OwnShip {
   const { ship, cls } = me, h = heightsOf(cls);
-  const roll = rollAt(world.t, cls, ship, envOf(world), me.id);
+  const roll = rollAt(world.t, cls, ship, envOf(world), me.id), pitch = pitchAt(world.t, cls, ship, envOf(world), me.id);
   return {
     shape: cls.id, name: ship.name,
     heading: ship.heading, speed: ship.u, turning: (ship.r * 180) / Math.PI,
-    heel: ship.heel, roll: roll.amplitude ? roll.angle : 0,
+    heel: ship.heel, roll: roll.amplitude ? roll.angle : 0, pitch: pitch.amplitude ? pitch.angle : 0,
     rudder: ship.rudder,
     eye: h.eye, masthead: h.masthead,
     trim: Object.fromEntries(Object.entries(ship.trim).map(([g, t]) => [g, { brace: t.brace, mode: t.mode }])) as OwnShip["trim"],

@@ -24,3 +24,18 @@ built; your answer can change it later.
 4. **Our ship's master in fog.** The same fault on our side: an order to keep station on a ship lost
    in fog is still kept by her true position. Should the master say "I've lost her, sir" and hold
    his course, as the opposing captain now does?
+
+## Pitch (`docs/design/pitch.md`)
+
+1. **Kept out of the sailing forces,** as the roll is: pitching costs her speed only through the
+   hull's added resistance in a head sea, which was there before. Should a hard head sea also
+   slam her, start her seams, or shake the wind out of her sails? Each is a later model of its own.
+2. **The period is the sea's, not the encounter period.** A ship running before the sea meets the
+   waves less often and pitches more slowly; one beating into it pitches faster. Leaving it out
+   keeps the model simple; wanted later?
+3. **The deck view now pitches the ship under the captain's eye** as it rolls her. In a big head sea
+   that is several degrees each way every five or six seconds. Pleasant, or should there be a
+   setting to steady it, as the glass is steadied?
+4. **Playwright is missing from the shared `node_modules`**, though `package.json` lists it, so the
+   browser tests of the god view and the deck were not run tonight. `npm install` in the main
+   checkout brings it.

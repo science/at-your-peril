@@ -619,7 +619,7 @@ In order, test-first, each step landed green. **Phase 1 needs nothing from the u
 6. **The gun-brig,** first as the scaled stand-in, then from a documented class. *Built* from the
    gunboat no. 93 (24.7 m, "crank and over-rigged"), with twelve French long 6-pounders and 80 men:
    `src/ship/classes/gun-brig.ts`, and the handoff log, 2026-12-10.
-7. **G2, first part:** pitch in the sea state.
+7. **G2, first part:** pitch in the sea state. *Built* 2026-12-10: `pitch.md`, `src/sailing/pitch.ts`.
 8. **V:** fog and visibility, and sighting limited by it. *Moved to `the-captains-view.md`, CV2 and
    CV3.*
 9. **F, first part:** colours as ship state, in the frame and the god view. *How the captain makes
