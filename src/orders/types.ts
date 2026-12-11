@@ -99,6 +99,11 @@ export type OrderSpec =
    */
   | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
   /**
+   * Shift split sails for the spares in the sail room (orders/spares.ts), done at once alongside the orders in
+   * force: these sails, or every split sail. The master's offer when a sail splits (balance-and-spares.md, S4).
+   */
+  | { kind: "bend"; sails?: string[]; name?: string }
+  /**
    * Show these colours, done at once (orders/colours.ts), and then fire as ordered: the first lieutenant's
    * offer when the captain orders fire under false colours (the-first-command.md, "False colours").
    */

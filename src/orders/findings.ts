@@ -129,6 +129,9 @@ export const FINDINGS = {
   // helm hard one way, and he asks to take in a sail on the side that overpowers her, one at a time.
   "out-of-balance": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
+  // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the
+  // captain's or the ship at quarters, where the topmen would come off the sails: he asks to bend it.
+  "spare-wanted": { role: "master", nature: "harm", about: "canvas", closedBy: "cause" },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

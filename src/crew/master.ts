@@ -22,6 +22,7 @@ import { createHelm, desiredHeading, setHelmOrder, steer, type HelmOrder, type H
 import { stepUnderWay, type UnderWayTask } from "./under-way.ts";
 import { goAbout, startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
 import { stepRoute, windward, type RouteTask } from "./pilot.ts";
+import type { Bending } from "./bending.ts";
 import { createSailHandling, orderSailPlan, orderSailWork, presetTarget, stepSailHandling, type SailHandling } from "./sail-handling.ts";
 import { heldIn, type BalanceState } from "./balance.ts";
 
@@ -68,6 +69,8 @@ export interface CrewState {
   then?: HelmOrder;
   /** His watch on her balance once she is damaged aloft (crew/balance.ts); made the first time it is needed. */
   balance?: BalanceState;
+  /** Spare sails being bent and the sailmaker's work (crew/bending.ts); made the first time a sail is shifted. */
+  bending?: Bending;
 }
 
 /**

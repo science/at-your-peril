@@ -1,0 +1,103 @@
+/**
+ * Spare sails in the game (docs/design/balance-and-spares.md, S2 to S6): the master shifts a split sail
+ * of himself with the sails his, asks with the captain's or at quarters, a party of topmen comes off the
+ * sail trimmers at quarters, and other ships shift theirs.
+ */
+import { describe, expect, it } from "vitest";
+import { answerInquiry } from "../../src/orders/officers.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { partyOf } from "../../src/orders/parties.ts";
+import { addVessel, ours, type GameEvent } from "../../src/orders/world.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { outOfAction } from "../../src/trials/damaged.ts";
+import { frigateAtSea, sail } from "./support.ts";
+
+const said = (events: GameEvent[], type: string, w: Parameters<typeof describeEvent>[1]) => events.filter((e) => e.type === type).map((e) => describeEvent(e, w));
+const asked = (events: GameEvent[], kind: string) => events.filter((e) => e.type === "Inquiry" && e.data?.kind === kind);
+
+/** The frigate on a broad reach in force 4 under plain sail, her main topsail split. */
+function splitTopsail(order: "carry-sail" | "make-sail" = "make-sail") {
+  const w = frigateAtSea({ preset: "plain sail", heading: 120, windKn: 13, speedKn: 7 });
+  issueOrder(w, order === "carry-sail" ? { kind: "carry-sail" } : { kind: "make-sail", preset: "plain sail" });
+  w.officers.silenced.push("could-carry-more"); // she would carry more sail in this: not the matter here
+  sail(w, 300);
+  outOfAction(ours(w).ship, ["main-topsail"]);
+  return w;
+}
+
+describe("with the sails his, not at quarters", () => {
+  it("the master has the spare bent of himself, says so, and sets it when it is bent", () => {
+    const w = splitTopsail("carry-sail");
+    const events = sail(w, 40 * 60);
+    expect(said(events, "SailShifting", w)[0]).toBe("Master: The main topsail's split, sir: I'm having the spare roused up from the sail room and bent.");
+    expect(said(events, "SailBent", w)[0]).toBe("Master: The new main topsail is bent, sir, and I'm setting it.");
+    expect(ours(w).ship.sails["main-topsail"]).toMatchObject({ split: false, stage: "set" });
+    expect(ours(w).ship.locker?.["main-topsail"]).toBe(0);
+  });
+});
+
+describe("with the sails the captain's", () => {
+  it("the master asks to bend the spare; yes is the order to bend it", () => {
+    const w = splitTopsail();
+    const events = sail(w, 180, (types) => types.includes("Inquiry"));
+    const q = asked(events, "spare-wanted");
+    expect(q).toHaveLength(1);
+    expect(describeEvent(q[0]!, w)).toBe("Master: The main topsail's split, sir, and there's a spare in the sail room. Shall I have it bent? About fifteen minutes.");
+    const yes = answerInquiry(w, true)!;
+    expect(yes).toMatchObject({ kind: "bend", sails: ["main-topsail"] });
+    issueOrder(w, yes);
+    expect(ours(w).crew.bending?.jobs.map((j) => j.sail)).toEqual(["main-topsail"]);
+  });
+
+  it("the order to bend a sail with no spare does nothing", () => {
+    const w = splitTopsail();
+    outOfAction(ours(w).ship, ["main-royal"]);
+    issueOrder(w, { kind: "bend", sails: ["main-royal"] });
+    expect(ours(w).crew.bending?.jobs ?? []).toEqual([]);
+  });
+});
+
+describe("at quarters", () => {
+  it("the topmen of the mast come off the sail trimmers while they bend it, and go back when it is done", () => {
+    const w = splitTopsail();
+    beatToQuarters(w);
+    sail(w, 300);
+    const me = ours(w), before = me.ship.crew.hands ?? 1;
+    issueOrder(w, { kind: "bend", sails: ["main-topsail"] });
+    sail(w, 60);
+    expect(partyOf(me, "bend:main-topsail")).toBeDefined();
+    expect(me.ship.crew.hands ?? 1).toBeLessThan(before);
+    sail(w, 40 * 60, (types) => types.includes("SailBent"));
+    sail(w, 5);
+    expect(partyOf(me, "bend:main-topsail")).toBeUndefined();
+    expect(me.ship.crew.hands ?? 1).toBeCloseTo(before, 5);
+  });
+
+  it("even with the sails his, at quarters he asks", () => {
+    const w = splitTopsail("carry-sail");
+    beatToQuarters(w);
+    const events = sail(w, 300, (types) => types.includes("Inquiry"));
+    expect(said(events, "SailShifting", w)).toEqual([]);
+    expect(asked(events, "spare-wanted")).toHaveLength(1);
+  });
+});
+
+describe("other ships", () => {
+  it("shift their split sails of themselves, and nothing of it is told to us", () => {
+    const w = frigateAtSea({ preset: "plain sail", heading: 120, windKn: 13, speedKn: 7 });
+    const her = addVessel(w, { id: "circe", cls: ours(w).cls, name: "Circe", preset: "plain sail", heading: 120, speedKn: 7, x: 4000, y: 0, weatherliness: ours(w).crew.weatherliness });
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" }, her);
+    sail(w, 60);
+    outOfAction(her.ship, ["fore-topsail"]);
+    const events = sail(w, 40 * 60);
+    expect(events.some((e) => e.type === "SailShifting" || e.type === "SailBent")).toBe(false);
+    expect(her.ship.sails["fore-topsail"]).toMatchObject({ split: false, stage: "set" });
+  });
+
+  it("a ship with nothing split has no bending made for her", () => {
+    const w = frigateAtSea({ preset: "plain sail", heading: 120, windKn: 13, speedKn: 7 });
+    sail(w, 300);
+    expect(ours(w).crew.bending).toBeUndefined();
+  });
+});

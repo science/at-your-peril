@@ -1,0 +1,87 @@
+/**
+ * Spare sails in the game (docs/design/balance-and-spares.md, S2 to S6): a split sail shifted for
+ * the spare in the locker, by the captain's order or the master's own, and the sailmaker's work.
+ *
+ * - With the sails his and the ship not at quarters, the master has a split sail shifted of himself
+ *   and says so: the topmen and the watch on deck have nothing better to do.
+ * - At quarters, or with the sails the captain's, he asks first (the finding `spare-wanted`), for
+ *   the topmen of that mast come off the sails for a quarter of an hour.
+ * - Other ships' crews shift what they can, at once.
+ *
+ * A new sail is set when bent if it was drawing when it split, or if the plan in hand wants it.
+ */
+import { createBending, menToBend, orderBend, stepBending, sparesOf, type BendRefusal } from "../crew/bending.ts";
+import { orderSailWork, presetTarget, sailsInHand } from "../crew/sail-handling.ts";
+import { toKnots } from "../core/units.ts";
+import { conOf } from "./con.ts";
+import { atQuarters } from "./quarters.ts";
+import { drawParty, releaseParty } from "./parties.ts";
+import type { Env } from "../sailing/step.ts";
+import type { GameEvent, Vessel, World } from "./world.ts";
+
+/** The sails split that could be shifted: not lost, not already in hand. */
+export function splitSails(v: Vessel): string[] {
+  return v.cls.sails.filter((s) => {
+    const st = v.ship.sails[s.id]!;
+    return st.split && !st.lost && !v.crew.bending?.jobs.some((j) => j.sail === s.id);
+  }).map((s) => s.id);
+}
+
+/** Split sails with a spare in the locker, not yet in hand. */
+export function shiftable(v: Vessel): string[] {
+  return splitSails(v).filter((id) => sparesOf(v.cls, v.ship, id) > 0);
+}
+
+/** Whether the new sail is to be set when bent: it was drawing when it split, or the plan in hand wants it. */
+function wantSet(v: Vessel, id: string): boolean {
+  const st = v.ship.sails[id]!;
+  if (st.stage === "flying" || st.stage === "set") return true;
+  const plan = v.crew.sails.plan?.[id] ?? (v.crew.sails.target ? presetTarget(v.cls, v.crew.sails.target)[id] : undefined);
+  if (plan) return plan.stage === "set";
+  const o = v.sailOrder?.spec;
+  return o?.kind === "make-sail" ? presetTarget(v.cls, o.preset)[id]?.stage === "set" : false;
+}
+
+export interface BendResult { sail: string; refused: BendRefusal | null }
+
+/** Shift these sails (every split one if none named) for their spares. */
+export function bendSails(world: World, v: Vessel, ids?: string[]): BendResult[] {
+  const which = ids ?? splitSails(v);
+  const windKn = toKnots(world.wind.meanSpeed);
+  const b = (v.crew.bending ??= createBending());
+  return (b.last = which.map((sail) => {
+    const refused = orderBend(b, v.ship, v.cls, sail, windKn, wantSet(v, sail));
+    // The topmen of her mast and hands at the tackle: at quarters they come off the sail trimmers; not at quarters the watch does it.
+    if (!refused) { const spec = v.cls.sails.find((s) => s.id === sail)!; drawParty(world, v, partyId(sail), menToBend(spec, v.cls), `topmen-of:${spec.mast}`); }
+    return { sail, refused };
+  }));
+}
+
+const partyId = (sail: string) => `bend:${sail}`;
+
+/** Step the work on spare sails for one ship; events only for ours. */
+export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameEvent[] {
+  if (v.crew.boat) return [];
+  const mine = v === world.ships[0];
+  const out: GameEvent[] = [];
+  const free = shiftable(v);
+  if (free.length && (!mine || (conOf(world, v).sails === "master" && !atQuarters(world, v)))) {
+    for (const r of bendSails(world, v, free)) {
+      if (mine && !r.refused) out.push({ t: world.t, type: "SailShifting", significance: 1, data: { role: "master", sail: r.sail, own: true } });
+    }
+  }
+  const b = v.crew.bending;
+  if (!b) return out;
+  const events = stepBending(b, v.ship, v.cls, dt);
+  // A party whose sail is bent, or carried away meanwhile, goes back to its stations.
+  for (const p of [...(v.parties ?? [])]) if (p.id.startsWith("bend:") && !b.jobs.some((j) => partyId(j.sail) === p.id)) releaseParty(v, p.id);
+  for (const e of events) {
+    if (e.type === "SailBent" && e.set) {
+      const target = sailsInHand(v.crew.sails, v.ship, v.cls);
+      target[e.sail] = { stage: "set", reef: v.ship.sails[e.sail]!.reef };
+      orderSailWork(v.crew.sails, v.ship, v.cls, target, toKnots(env.wind.speed), v.crew.sails.target);
+    }
+    if (mine) out.push({ t: world.t, type: e.type, significance: 1, data: { role: e.type === "SailBent" ? "master" : "sailmaker", sail: e.sail, set: !!e.set } });
+  }
+  return out;
+}

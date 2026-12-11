@@ -80,7 +80,7 @@ export interface SailHandling {
 /** Seconds to haul up a course, the spill included: clew garnets and buntlines manned and hauled. */
 export const COURSE_CLEW_UP = 45;
 
-type Category = "course" | "topsail" | "topgallant" | "staysail" | "spanker" | "studding" | "lug";
+export type Category = "course" | "topsail" | "topgallant" | "staysail" | "spanker" | "studding" | "lug";
 
 /** Seconds for an average crew in moderate weather, by step. */
 const BASE: Record<Category, { clew: number; hoist: number; loose: number; furl: number; reefBand: number; shakeBand: number }> = {
@@ -102,7 +102,8 @@ const LUG_SPILL = 3;
 /** The first seconds of a clew-up: halyards let go, sheets started, weather brace rounded in. */
 export const SPILL = 15;
 
-function category(spec: SailSpec, cls: ShipClass): Category {
+/** The kind of sail, for the times of the work on it. */
+export function sailCategory(spec: SailSpec, cls: ShipClass): Category {
   if (spec.lug) return "lug";
   if (spec.studding) return "studding";
   if (spec.kind === "fore-aft") return spec.trim === "spanker" ? "spanker" : "staysail";
@@ -116,13 +117,13 @@ function weatherFactor(windKn: number): number {
 }
 
 /** Seconds to scale a figure by: the wind slows it, training speeds it. */
-function scaleFor(crew: CrewSkill, windKn: number): number {
+export function sailWorkScale(crew: CrewSkill, windKn: number): number {
   return weatherFactor(windKn) / handlingModifiers(crew).handling;
 }
 
 /** Seconds to clew up a sail, the spill included, for this crew and wind. */
 export function clewUpTime(spec: SailSpec, cls: ShipClass, crew: CrewSkill, windKn: number): number {
-  return BASE[category(spec, cls)].clew * scaleFor(crew, windKn);
+  return BASE[sailCategory(spec, cls)].clew * sailWorkScale(crew, windKn);
 }
 
 /** Seconds to let a sail fly: its sheets and halyards let go at once. */
@@ -130,7 +131,7 @@ export const LET_FLY = 5;
 
 /** Seconds to spill a sail, for this crew and wind. */
 export function spillTime(crew: CrewSkill, windKn: number): number {
-  return SPILL * scaleFor(crew, windKn);
+  return SPILL * sailWorkScale(crew, windKn);
 }
 
 export function createSailHandling(): SailHandling {
@@ -167,14 +168,14 @@ export function planSailChange(ship: ShipState, cls: ShipClass, preset: string, 
 
 /** The jobs needed to go from the present sails to a target, in working order per lane. */
 export function planSailWork(ship: ShipState, cls: ShipClass, plan: SailTarget, windKn: number): SailAction[] {
-  const scale = scaleFor(ship.crew, windKn);
+  const scale = sailWorkScale(ship.crew, windKn);
   const reduce: { a: SailAction; z: number }[] = [];
   const increase: { a: SailAction; z: number }[] = [];
   for (const spec of cls.sails) {
     const now = ship.sails[spec.id]!;
     const want = plan[spec.id]!;
     if (now.lost) continue;
-    const b = BASE[category(spec, cls)];
+    const b = BASE[sailCategory(spec, cls)];
     // A lug's steps are all done in the boat.
     const inBoat = spec.lug ? { where: "deck" as const } : {};
     const st = (kind: StepKind, seconds: number): SailStep =>

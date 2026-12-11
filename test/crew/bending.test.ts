@@ -1,0 +1,114 @@
+/**
+ * Spare sails: the locker, bending a new sail in place of a split one, and the sailmaker
+ * (docs/design/balance-and-spares.md, S1 to S3).
+ */
+import { describe, expect, it } from "vitest";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { createShip } from "../../src/ship/ship.ts";
+import { KNOT } from "../../src/core/units.ts";
+import { bendTimes, createBending, orderBend, sparesOf, stepBending, type BendEvent, type Bending } from "../../src/crew/bending.ts";
+import { outOfAction } from "../../src/trials/damaged.ts";
+import type { ShipState } from "../../src/ship/types.ts";
+
+function frigate(kn = 6): ShipState {
+  return createShip(APOLLO, { name: "Apollo", preset: "plain sail", heading: 90, speed: kn * KNOT });
+}
+
+/** Step until `until` sees an event, or `seconds` pass; the time taken and the events. */
+function work(b: Bending, ship: ShipState, seconds: number, until?: (e: BendEvent) => boolean) {
+  const events: BendEvent[] = [];
+  let t = 0;
+  for (; t < seconds; t += 0.5) {
+    const ev = stepBending(b, ship, APOLLO, 0.5);
+    events.push(...ev);
+    if (until && ev.some(until)) break;
+  }
+  return { t, events };
+}
+
+describe("the locker (S1)", () => {
+  it("one spare of every sail but the royals and studding sails, until one is drawn", () => {
+    const ship = frigate();
+    expect(sparesOf(APOLLO, ship, "fore-topsail")).toBe(1);
+    expect(sparesOf(APOLLO, ship, "jib")).toBe(1);
+    expect(sparesOf(APOLLO, ship, "fore-royal")).toBe(0);
+    expect(ship.locker).toBeUndefined();
+    outOfAction(ship, ["fore-topsail"]);
+    expect(orderBend(createBending(), ship, APOLLO, "fore-topsail", 9, true)).toBeNull();
+    expect(sparesOf(APOLLO, ship, "fore-topsail")).toBe(0);
+    expect(ship.locker).toEqual({ "fore-topsail": 0 });
+  });
+
+  it("refuses a sound sail, one carried away, one already in hand, and one with no spare", () => {
+    const ship = frigate(), b = createBending();
+    expect(orderBend(b, ship, APOLLO, "jib", 9, true)).toBe("sound");
+    outOfAction(ship, ["jib", "fore-royal"]);
+    outOfAction(ship, ["spanker"], "lost");
+    expect(orderBend(b, ship, APOLLO, "spanker", 9, true)).toBe("lost");
+    expect(orderBend(b, ship, APOLLO, "fore-royal", 9, true)).toBe("no-spare");
+    expect(orderBend(b, ship, APOLLO, "jib", 9, true)).toBeNull();
+    expect(orderBend(b, ship, APOLLO, "jib", 9, true)).toBe("in-hand");
+  });
+});
+
+describe("bending a new sail (S2)", () => {
+  it("a topsail under way in a moderate breeze: roused up and the old one sent down together, then bent; about 17 minutes", () => {
+    const ship = frigate(), b = createBending();
+    outOfAction(ship, ["fore-topsail"]);
+    orderBend(b, ship, APOLLO, "fore-topsail", 9, true);
+    const { t, events } = work(b, ship, 3600, (e) => e.type === "SailBent");
+    expect(t / 60).toBeGreaterThan(14);
+    expect(t / 60).toBeLessThan(22);
+    expect(events.find((e) => e.type === "SailBent")).toEqual({ type: "SailBent", sail: "fore-topsail", set: true });
+    expect(ship.sails["fore-topsail"]).toMatchObject({ split: false, stage: "furled", holes: 0 });
+  });
+
+  it("hove to the work aloft goes a fifth quicker", () => {
+    const run = (kn: number) => {
+      const ship = frigate(kn), b = createBending();
+      outOfAction(ship, ["main-topsail"]);
+      orderBend(b, ship, APOLLO, "main-topsail", 9, false);
+      return work(b, ship, 3600, (e) => e.type === "SailBent").t;
+    };
+    const under = run(6), still = run(0);
+    expect(still).toBeLessThan(under * 0.9);
+    expect(still).toBeGreaterThan(under * 0.7);
+  });
+
+  it("the topmen of a mast bend one sail at a time; another mast's work goes on alongside", () => {
+    const ship = frigate(), b = createBending();
+    outOfAction(ship, ["fore-topsail", "fore-topgallant", "main-topsail"]);
+    for (const id of ["fore-topsail", "fore-topgallant", "main-topsail"]) orderBend(b, ship, APOLLO, id, 9, true);
+    const { events } = work(b, ship, 3 * 3600);
+    const order = events.filter((e) => e.type === "SailBent").map((e) => e.sail);
+    expect(order.slice(0, 2).sort()).toEqual(["fore-topsail", "main-topsail"]);
+    expect(order[2]).toBe("fore-topgallant");
+  });
+
+  it("a course takes longer than a topsail, a jib less, and a strong wind slows them all", () => {
+    const at = (id: string, kn = 9) => { const t = bendTimes(APOLLO.sails.find((s) => s.id === id)!, APOLLO, frigate(), kn); return Math.max(t.rouse, t.unbend) + t.bend; };
+    expect(at("main-course")).toBeGreaterThan(at("main-topsail"));
+    expect(at("jib")).toBeLessThan(at("main-topsail"));
+    expect(at("main-topsail", 30)).toBeGreaterThan(at("main-topsail") * 1.2);
+  });
+
+  it("a brig-sloop's boom mainsail can be shifted", () => {
+    const ship = createShip(ALBATROSS, { name: "Pelican", preset: "plain sail", heading: 90, speed: 4 * KNOT }), b = createBending();
+    outOfAction(ship, ["spanker"]);
+    expect(orderBend(b, ship, ALBATROSS, "spanker", 9, true)).toBeNull();
+  });
+});
+
+describe("the sailmaker (S3)", () => {
+  it("repairs the split sail sent down, and it goes back in the locker as a spare", () => {
+    const ship = frigate(), b = createBending();
+    outOfAction(ship, ["fore-topsail"]);
+    orderBend(b, ship, APOLLO, "fore-topsail", 9, true);
+    const { t, events } = work(b, ship, 10 * 3600, (e) => e.type === "SailRepaired");
+    expect(events.at(-1)).toEqual({ type: "SailRepaired", sail: "fore-topsail" });
+    expect(t / 3600).toBeGreaterThan(5);
+    expect(t / 3600).toBeLessThan(7);
+    expect(sparesOf(APOLLO, ship, "fore-topsail")).toBe(1);
+  });
+});

@@ -247,6 +247,8 @@ export interface ShipState {
   /** Water taken in through shot holes (kg; real damage, orders/water.ts): her weight and her resistance. Left out, none. */
   water?: number;
   sails: Record<string, SailState>;
+  /** Spare sails in the sail room, by sail (crew/bending.ts); left out, the full locker: one spare of every sail but the light ones. */
+  locker?: Record<string, number>;
   trim: Record<TrimGroupId, TrimState>;
   sectionsLost: Record<string, boolean>;
   /** Spars wounded by shot: each section's remaining share of its strength (gunnery.md, D8). Left out, whole. */

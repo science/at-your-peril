@@ -10,12 +10,12 @@ import type { OfficerRole } from "../orders/findings.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 
-export type Speaker = OfficerRole | "deck-lieutenant" | "umpire" | "boatswain" | "carpenter" | "surgeon";
+export type Speaker = OfficerRole | "deck-lieutenant" | "umpire" | "boatswain" | "carpenter" | "surgeon" | "sailmaker";
 
 export const SPEAKER_NAMES: Record<Speaker, string> = {
   master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant",
   "signal-midshipman": "Signal midshipman", lookout: "Lookout",
-  "deck-lieutenant": "Lieutenant of the main deck", umpire: "Umpire", boatswain: "Boatswain", carpenter: "Carpenter", surgeon: "Surgeon",
+  "deck-lieutenant": "Lieutenant of the main deck", umpire: "Umpire", boatswain: "Boatswain", carpenter: "Carpenter", surgeon: "Surgeon", sailmaker: "Sailmaker",
 };
 
 /** The officers' names, by role, as printed before what they say. */
@@ -64,6 +64,8 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   EscortAlerted: "officer-of-the-watch", MerchantCloses: "officer-of-the-watch", MerchantsComeToUs: "master", MerchantAlarmSeen: "lookout", MerchantTakesCover: "officer-of-the-watch", MerchantStandsOn: "first-lieutenant", GunsHolding: "first-lieutenant", EscortSignal: "lookout", PrivateSignal: "signal-midshipman", GunsClear: "first-lieutenant", MerchantRuns: "officer-of-the-watch",
   MerchantEscaped: "officer-of-the-watch", MerchantStruck: "first-lieutenant", PrizeTaken: "first-lieutenant",
   FiredUnderFalseColours: "first-lieutenant",
+  // Spare sails (balance-and-spares.md, S3): the sailmaker reports a sail repaired and back in the sail room.
+  SailRepaired: "sailmaker",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.
   SignalSeen: "lookout", SignalRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", PrizeAnswers: "signal-midshipman", PrizeSignalUnread: "signal-midshipman", PrizeHoveTo: "master", PrizeSentIn: "lookout", SignalExecuted: "signal-midshipman",
 };

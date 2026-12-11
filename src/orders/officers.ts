@@ -15,6 +15,8 @@
  * lower this in specific places (the crew RPG, roadmap.md).
  */
 import { causeOf } from "./balance.ts";
+import { shiftable } from "./spares.ts";
+import { bendTimes, menToBend } from "../crew/bending.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
@@ -336,7 +338,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
   const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
-    ...(stopped || boatsOut ? [] : handlingChecks(world))]
+    ...spareChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world))]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -817,6 +819,33 @@ function canvasChecks(world: World, tel: Telemetry): Seen[] {
   const gear = risky("gear", "flogging-in-gear");
   if (gear.length) raise("flogging-in-gear", gear, { kind: "handle-sail", work: "furl", sails: gear.map((x) => x.id), name: "" });
   return out;
+}
+
+/** He gives the captain a minute and a half to see to a split sail before he asks to bend the spare (s): her balance, which is urgent, is asked first. */
+const SPARE_GRACE = 90;
+
+/**
+ * The master on split sails with spares below (balance-and-spares.md, S4): with the sails the captain's, or
+ * at quarters, where the topmen would come off the sails, he asks to bend them. With the sails his and
+ * not at quarters he has them bent of himself (orders/spares.ts), and nothing is asked.
+ */
+function spareChecks(world: World): Seen[] {
+  const v = ours(world);
+  const ids = shiftable(v);
+  if (!ids.length) return [];
+  const quarters = atQuarters(world, v);
+  if (conOf(world, v).sails === "master" && !quarters) return [];
+  const windKn = toKnots(world.wind.meanSpeed);
+  const specs = ids.map((id) => v.cls.sails.find((s) => s.id === id)!);
+  // The masts' work goes on side by side, a mast's sails one after another.
+  const byMast = new Map<string, number>();
+  for (const s of specs) { const t = bendTimes(s, v.cls, v.ship, windKn); byMast.set(s.mast, (byMast.get(s.mast) ?? 0) + Math.max(t.rouse, t.unbend) + t.bend); }
+  const seconds = Math.max(...byMast.values());
+  const men = specs.reduce((n, s) => n + menToBend(s, v.cls), 0);
+  const { name, plural } = nameOfSails(v.cls, ids);
+  const facts: Record<string, string> = { sails: name, plural: plural ? "yes" : "no", seconds: String(Math.round(seconds)) };
+  if (quarters) facts.men = String(men);
+  return [noticed("spare-wanted", { grace: SPARE_GRACE, matter: ids.join(","), facts, proposal: { kind: "bend", sails: ids, name } })];
 }
 
 /** Under this much wind (m/s, a knot) nothing will fill her: no use offering to get her under way. */
