@@ -15,6 +15,8 @@ export interface MarkRef {
   id: string;
   name: string;
   aliases: string[];
+  /** A sail whose name nobody aboard knows: her id is no name she answers to (the-captains-view.md, model 3). */
+  unnamed?: true;
 }
 
 export interface ParseContext {
@@ -62,7 +64,7 @@ export function contextFor(world: World): ParseContext {
     const own = names.filter((n) => !claimed.has(nameKey(n)));
     for (const n of names) claimed.add(nameKey(n));
     const [name, ...rest] = own.length ? own : names;
-    return { id: m.id, name: name!, aliases: rest };
+    return { id: m.id, name: name!, aliases: rest, ...(strange(m.id) ? { unnamed: true as const } : {}) };
   });
   // What the ship knows and the deck cannot see now (the masthead's reports, what was lost in fog) can be named too, so
   // that an order about it is answered with what is known of it (the-captains-view.md, model 3).
@@ -70,7 +72,7 @@ export function contextFor(world: World): ParseContext {
     if (k.deck || marks.some((m) => m.id === k.id) || (k.lostAt === undefined && !k.masthead)) continue;
     const names = [nameOf(world, k), ...aliases(k.id)].filter((n) => !claimed.has(nameKey(n)));
     for (const n of names) claimed.add(nameKey(n));
-    if (names.length) marks.push({ id: k.id, name: names[0]!, aliases: names.slice(1) });
+    if (names.length) marks.push({ id: k.id, name: names[0]!, aliases: names.slice(1), ...(strange(k.id) ? { unnamed: true as const } : {}) });
   }
   // Working up: the rendezvous is in the captain's orders, so it can be named out of sight.
   const rv = world.board && !marks.some((m) => m.id === "rendezvous") ? world.objects.find((o) => o.id === "rendezvous") : undefined;

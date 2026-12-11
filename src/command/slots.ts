@@ -9,7 +9,7 @@ import { POINT } from "../core/angles.ts";
 import { findDistance as findRun } from "../core/distance.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
-import { findObject } from "../objects/objects.ts";
+import { findObject, nameKey } from "../objects/objects.ts";
 import type { ParseContext } from "./context.ts";
 import type { StationPart, StationPosition } from "../orders/directive.ts";
 import { normalise } from "./normalise.ts";
@@ -165,7 +165,10 @@ export function findPreset(text: string, ctx: ParseContext): string | null {
 
 /** The mark the whole text names ("no 1", "the weather mark"), if it is in sight. */
 export function parseMark(text: string, ctx: ParseContext): string | null {
-  return findObject(ctx.marks, text)?.id ?? null;
+  const m = findObject(ctx.marks, text);
+  // A strange sail is not found by her own name, which is her id: only by what she is called aboard.
+  if (m?.unnamed && ![m.name, ...m.aliases].some((n) => nameKey(n) === nameKey(text))) return null;
+  return m?.id ?? null;
 }
 
 /** The ways a mark can be named inside a longer line. */
