@@ -617,6 +617,24 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, steps 1 to 3 (2026-12-11, convoy-orders worktree)
+
+Plan: `the-convoy-orders.md` (the user's second batch for the first command).
+- **Firing with no colours** (step 1): `notOurColours` in `src/cli/deck.ts` (French colours, or none with
+  the target French or `enemyInSight`) gates `offerOwnColours` (`src/orders/officers.ts`, now taking
+  `Nation | null`; facts `colours: "no"`, "We're showing no colours, sir. We must show our own before we
+  fire a gun."). `stepConvoy` sets `firedUnderFalseColours` for none as well, with `Convoy.firedUnder`
+  ("french" | "none") for the words: `FiredUnderFalseColours` with `data.none`, the letter, the Admiral's
+  answer, the career's stain.
+- **The second ruse** (step 2): `Challenge.seen` in `src/orders/private-signal.ts`; a ruse seen through
+  returns `{ seconds: 0, seen: true }` and leaves `due` as it was; later ones `{ ok: false, why: "seen" }`.
+  `SEEN_AFTER` is gone. The dice draw for every ruse as before, so nothing else moves. `Challenge.always`
+  is a test's. `stallAnswer` adds "But she's seen through it, sir..."; the god view's label says "(a
+  ruse seen through)".
+- **The bell** (step 3): `progressReport` (`src/present/text.ts`) uses `clockTime` except in the minute
+  of the half hour.
+- Help: `time`, `colours`; guide: `time.md`, `first-command.md`.
+
 ### Powder: 80 rounds a gun (2026-12-11, first-command worktree)
 
 The user's rule (decisions.md, 2026-12-11): every armed ship's magazine holds filled powder for

@@ -295,6 +295,17 @@ describe("false colours and the end of the day", () => {
     expect(firstCommandVerdict(w)).toBe("superseded");
   });
 
+  it("a gun fired under no colours, with the French in sight, is treated as one under French colours (the-convoy-orders.md, 1)", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "none");
+    const fired = [{ t: w.t, type: "ShotsFired", significance: 1 as const, data: {} }];
+    const e = stepConvoy(w, fired).find((x) => x.type === "FiredUnderFalseColours")!;
+    expect(describeEvent(e, w)).toBe("First lieutenant: We have fired with no colours flying, sir. It will be known; there's no undoing it.");
+    expect(firstCommandVerdict(w)).toBe("superseded");
+    expect(firstCommandReport(w).join("\n")).toContain("I must also acquaint you that the sloop's guns were fired while no colours were flying.");
+    expect(recordFirstCommand(newCareer("Thomas Hale"), w).stains).toEqual(["fired under no colours"]);
+  });
+
   it("the evening fog ends the day: whatever was not taken or struck is lost in it, and the letter says so", () => {
     const w = createFirstCommand(1);
     w.t = DAY_LENGTH;

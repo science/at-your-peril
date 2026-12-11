@@ -558,13 +558,14 @@ export const COLOURS_ASK_AGAIN = 600;
  * lieutenant asks whether to hoist our own first. Yes hoists them and fires; no fires under the
  * colours flying. Asked within COLOURS_ASK_AGAIN, he does not ask: returns false and the guns fire.
  */
-export function offerOwnColours(world: World, flying: string, then: { how: "as-they-bear" | "broadside" | "warning"; side?: GunSide; target?: string }): boolean {
+export function offerOwnColours(world: World, flying: Nation | null, then: { how: "as-they-bear" | "broadside" | "warning"; side?: GunSide; target?: string }): boolean {
   const o = world.officers;
   if (o.coloursAskedAt !== undefined && world.t - o.coloursAskedAt < COLOURS_ASK_AGAIN) return false;
   o.coloursAskedAt = world.t;
-  const show = flying as Nation;
+  // No colours at all (the-convoy-orders.md, 1): "no", and she fires as she is.
+  const show = flying ?? "none";
   o.inquiry = {
-    ...ofKind("false-colours"), facts: { colours: NATION_NAMES[show] }, proposal: { kind: "colours", show: "own", then },
+    ...ofKind("false-colours"), facts: { colours: flying ? NATION_NAMES[flying] : "no" }, proposal: { kind: "colours", show: "own", then },
     orders: [{ kind: "colours", show, then }], at: world.t, matter: "fire under false colours", offered: true,
   };
   return true;

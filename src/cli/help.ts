@@ -238,7 +238,8 @@ ${more("sails.md")}`,
                               order is done
 
 While time runs on, the officers report every 15 game minutes (the time; the bell only at the
-half hour, when it is struck), and the game stops for anything that needs you. What stops it is the auto-pause setting:
+half hour, when it is struck), and the game stops for anything that needs you.
+What stops it is the auto-pause setting:
   autopause normal            trouble, an officer's question, an objective met or at risk
                               (the default)
   autopause aggressive        also every routine report: sail set, a tack done, a mark rounded
@@ -654,7 +655,8 @@ status line then says which she is flying ("Colours: French."). The signal midsh
   haul down the French colours  (or strike French colours, show no colours): none
 
 Showing another nation's colours to close an enemy was a lawful ruse of war, provided a ship
-hoisted her own before she fired a gun. Firing under false colours was perfidy.
+hoisted her own before she fired a gun. Firing under false colours was perfidy, and with the
+enemy in sight, firing under no colours is judged the same: the first lieutenant asks first.
 
 Hauling down your own colours with an enemy in sight is to strike, to surrender: the first
 lieutenant will not do it. Out of sight of any enemy, they are taken in.

@@ -409,7 +409,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
     case "PrizeHoveTo": return `The ${d.name} has run her distance and hove to, sir.`;
     case "PrizeSentIn": return `Deck there! The ${d.name}'s hull down to the ${compassWords(Number(d.bearing))}, bound for ${d.port}.`;
-    case "FiredUnderFalseColours": return "We have fired under French colours, sir. It will be known; there's no undoing it.";
+    case "FiredUnderFalseColours": return e.data?.none ? "We have fired with no colours flying, sir. It will be known; there's no undoing it." : "We have fired under French colours, sir. It will be known; there's no undoing it.";
     case "ConvoyEnded": return null; // the session closes the day (cli/session.ts)
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
@@ -865,6 +865,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "false-colours":
       if (f.struck) return end(`${f.struck} has struck to us, sir. We must show our own colours before we take possession of her.`);
       if (f.alarm) return `That's the alarm given, sir: ${f.alarm} is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?`;
+      if (f.colours === "no") return end("We're showing no colours, sir. We must show our own before we fire a gun.");
       return end(`We're under ${f.colours ?? "false"} colours, sir. To fire under them is a ruse no court will pardon.`);
     case "pumps-wanted":
       return end(`The carpenter's asking for men at the pumps${f.again ? " again" : ""}, sir: ${f.well} in the well and gaining.`);

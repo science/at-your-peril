@@ -125,7 +125,7 @@ export function recordFirstCommand(career: Career, w: World): Career {
   for (const x of c.vessels.filter((y) => y.state === "taken")) deed(w.t, `${shipOf(x.id)?.ship.name ?? x.id} taken possession of`);
   const verdict = firstCommandVerdict(w);
   const gazetted = verdict === "par" ? [...career.gazetted, `The ${ship}'s action with the ${listed(escorts.map((v) => v.ship.name))}, off the Breton coast, 1796`] : [...career.gazetted];
-  const stains = verdict === "superseded" ? [...career.stains, "fired under false colours"] : [...career.stains];
+  const stains = verdict === "superseded" ? [...career.stains, c.firedUnder === "none" ? "fired under no colours" : "fired under false colours"] : [...career.stains];
   return { ...career, record, gazetted, stains };
 }
 
@@ -170,13 +170,13 @@ export function firstCommandReport(w: World): string[] {
   // The sloop's loss, as the Gazette letters gave it (real-damage.md, step 3).
   const num = (n: number) => (n ? (NUMBER_WORDS[n] ?? String(n)) : "none");
   p.push(killed + wounded ? `Our loss is ${num(killed)} killed and ${num(wounded)} wounded.` : "I am happy to say the sloop sustained no loss in men.");
-  if (c.firedUnderFalseColours) p.push("I must also acquaint you that the sloop's guns were fired while French colours were flying.");
+  if (c.firedUnderFalseColours) p.push(`I must also acquaint you that the sloop's guns were fired while ${c.firedUnder === "none" ? "no" : "French"} colours were flying.`);
   p.push("I have the honour to be, Sir, your most obedient humble servant.");
   for (const x of p) lines.push(`  ${x}`);
   lines.push("");
   switch (firstCommandVerdict(w)) {
     case "superseded":
-      lines.push("The Admiral's answer: you are superseded in the command, and are to strike your pennant and come ashore. To fire under false colours is a thing the service will not forgive, whatever else was done. (The career ends here; a new one may be begun.)");
+      lines.push(`The Admiral's answer: you are superseded in the command, and are to strike your pennant and come ashore. To fire ${c.firedUnder === "none" ? "without first showing his colours" : "under false colours"} is a thing the service will not forgive, whatever else was done. (The career ends here; a new one may be begun.)`);
       break;
     case "par":
       lines.push("The Admiral's answer: he has read your letter with great satisfaction, and sends it to the Admiralty for the Gazette. A creditable first command.");

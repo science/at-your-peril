@@ -163,6 +163,15 @@ describe("the first command, played", () => {
     expect(say(s, "stall her")).toContain("She's seen through us, sir: more flags will only tell her what we are the sooner.");
   });
 
+  it("ordered to fire with no colours flying, the first lieutenant asks to hoist our own first; no fires as ordered (the-convoy-orders.md, 1)", () => {
+    const { s } = play();
+    say(s, "show no colours");
+    expect(say(s, "fire at the Vigilante as they bear")).toContain("First lieutenant: We're showing no colours, sir. We must show our own before we fire a gun. Shall I hoist our own colours first?");
+    say(s, "no");
+    expect(colours(ours(s.clock.world))).toBe(null);
+    expect(say(s, "fire a warning shot at the Vigilante")).not.toContain("showing no colours");
+  });
+
   it("the status line counts the prizes and the daylight left", () => {
     const { s } = play();
     expect(say(s, "status")).toContain("The convoy: no prizes; 0 of 2 escorts struck; 6 h 0 min until the evening fog.");

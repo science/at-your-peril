@@ -98,6 +98,10 @@ guns to fire while French colours fly, the first lieutenant asks first:
 once in ten minutes. If a gun of yours is fired under false colours, it is known: the Admiral
 supersedes you at the day's end, whatever else you did.
 
+Showing no colours at all is no better. With the French in sight and no colours flying, he asks the
+same before the guns fire ("We're showing no colours, sir. We must show our own before we fire a
+gun."), and a gun fired that way is treated as one fired under French colours.
+
 ## Taking prizes
 
 A merchant strikes (hauls down her colours) when she is under your guns: within two cables of

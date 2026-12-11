@@ -255,7 +255,8 @@ TIME
                               order is done
 
 While time runs on, the officers report every 15 game minutes (the time; the bell only at the
-half hour, when it is struck), and the game stops for anything that needs you. What stops it is the auto-pause setting:
+half hour, when it is struck), and the game stops for anything that needs you.
+What stops it is the auto-pause setting:
   autopause normal            trouble, an officer's question, an objective met or at risk
                               (the default)
   autopause aggressive        also every routine report: sail set, a tack done, a mark rounded
@@ -673,7 +674,8 @@ status line then says which she is flying ("Colours: French."). The signal midsh
   haul down the French colours  (or strike French colours, show no colours): none
 
 Showing another nation's colours to close an enemy was a lawful ruse of war, provided a ship
-hoisted her own before she fired a gun. Firing under false colours was perfidy.
+hoisted her own before she fired a gun. Firing under false colours was perfidy, and with the
+enemy in sight, firing under no colours is judged the same: the first lieutenant asks first.
 
 Hauling down your own colours with an enemy in sight is to strike, to surrender: the first
 lieutenant will not do it. Out of sight of any enemy, they are taken in.
@@ -683,7 +685,8 @@ the day. You have no answer to it. Unanswered in three minutes, she knows you, a
 who sees her hoist doubts you. You can gain time with a ruse, said in your own words:
   gain time                   (or stall her): the signal midshipman picks a ruse
   run up a wrong signal slowly, foul the signal halyards, hoist and lower some flags
-Each buys a minute or two; a ruse used again buys less, and later ones may be seen through.
+Each buys a minute or two; a ruse used again buys less. A later one may be seen through: it buys
+nothing more, but she keeps to the time already bought.
 More: docs/player/signals.md
 ```
 

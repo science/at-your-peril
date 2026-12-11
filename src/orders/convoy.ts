@@ -102,8 +102,12 @@ export interface Convoy {
   /** When the evening fog closes and the day ends (game s). */
   endsAt: number;
   nextLook: number;
-  /** The sloop fired under false colours: the career ends, whatever follows (the plan, "False colours"). */
+  /**
+   * The sloop fired under colours not her own: French, or none with the French in sight (the-convoy-orders.md,
+   * 1). The career ends, whatever follows (the plan, "False colours"). `firedUnder` says which.
+   */
   firedUnderFalseColours: boolean;
+  firedUnder?: "french" | "none";
   /** The end, once it has come: why. */
   ended: null | "all-done" | "fog";
   /** The master has remarked on the merchants coming to us (once a level; the-merchant-masters.md, MM3). */
@@ -487,9 +491,11 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
   const us = ours(w);
   // Any gun of ours fired: heard far off. Under false colours it is perfidy (the plan: dismissed the service).
   const fired = events.some((e) => e.type === "ShotsFired" || e.type === "BroadsideFell");
-  if (fired && falseColours(us) && !c.firedUnderFalseColours) {
+  // With no colours shown it is the same (the user, 2026-12-11): a ship showed her own before she fired.
+  if (fired && !c.firedUnderFalseColours && (falseColours(us) || colours(us) === null)) {
     c.firedUnderFalseColours = true;
-    out.push(ev(w, "FiredUnderFalseColours", 3, {}));
+    c.firedUnder = colours(us) === null ? "none" : "french";
+    out.push(ev(w, "FiredUnderFalseColours", 3, c.firedUnder === "none" ? { none: true } : {}));
   }
   // The boat alongside a struck vessel with a prize crew: she is ours, under our colours over hers.
   for (const e of events) {

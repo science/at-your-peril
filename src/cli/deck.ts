@@ -388,7 +388,7 @@ function warningAnswer(world: World, target?: string): string[] {
   const her = id ? world.ships.find((x) => x.id === id) : undefined;
   if (!her || her === ours(world)) return ["At which vessel, sir? Name her, and I'll put a shot across her bows."];
   const us = ours(world), flying = colours(us);
-  if (flying !== null && flying !== nationOf(us) && offerOwnColours(world, flying, { how: "warning", target: her.id })) {
+  if (notOurColours(world, her.id) && offerOwnColours(world, flying, { how: "warning", target: her.id })) {
     return [inquiryWords(world.officers.inquiry!, world)];
   }
   const r = fireWarningShot(world, her.id);
@@ -409,6 +409,15 @@ function warningAnswer(world: World, target?: string): string[] {
   }
 }
 
+/**
+ * She must show her own colours before she fires (the setting note, A.5): she flies French ones, or none
+ * with a vessel of another nation in sight (the-convoy-orders.md, 1; a sham fight between King's ships asks nothing).
+ */
+function notOurColours(world: World, target?: string | null): boolean {
+  const us = ours(world), flying = colours(us), her = target ? world.ships.find((x) => x.id === target) : undefined;
+  return flying === null ? (!!her && nationOf(her) !== nationOf(us)) || enemyInSight(world) : flying !== nationOf(us);
+}
+
 /** The answer to "fire as they bear" or "fire a broadside"; with a target named, it must be the one the guns are laid on. */
 function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning", side?: GunSide, target?: string): string[] {
   if (how === "warning") return warningAnswer(world, target);
@@ -418,9 +427,9 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
   const laid = target ? gunTarget(world) : null;
   if (target && laid && laid.id !== target) return [`We're laid on ${laid.name}, sir.`];
   if (target && !laid) return [`The guns have no orders to engage ${trackedVessel(world, target)?.name ?? world.objects.find((o) => o.id === target)?.name ?? "her"}, sir.`];
-  // Under false colours the first lieutenant asks first (the-first-command.md, "False colours").
+  // Under false colours, or none with the enemy in sight, the first lieutenant asks first (the-first-command.md, "False colours").
   const us = ours(world), flying = colours(us);
-  if (flying !== null && flying !== nationOf(us) && offerOwnColours(world, flying, { how, ...(side ? { side } : {}) })) {
+  if (notOurColours(world, gunsOf(us).target) && offerOwnColours(world, flying, { how, ...(side ? { side } : {}) })) {
     return [inquiryWords(world.officers.inquiry!, world)];
   }
   const r: FireAnswer = how === "broadside" ? fireBroadside(world, side) : fireAsTheyBear(world);

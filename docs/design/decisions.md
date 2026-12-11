@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (the convoy orders: the first command's second batch, the user's answers)
+
+The user's answers to questions 11 to 17, 19 and 21 of `docs/review/overnight-2026-12-11-questions.md`,
+given through the interviewing session; the plan is `the-convoy-orders.md`.
+
+- **Firing under no colours is judged as firing under French ones** (question 11). With the French in
+  sight (or the target French) and no colours flying, the first lieutenant asks before the guns fire;
+  a gun fired so is the same stain, and the Admiral supersedes him. The letter says "while no colours
+  were flying", the career's stain "fired under no colours". A sham fight between King's ships asks
+  nothing.
+- **A ruse seen through keeps the time already bought** (question 15). It buys nothing itself, the
+  signal midshipman says she has seen through it, and no later ruse buys more. Before, it set her
+  answer half a minute off, which could undo the earlier ruses' time, silently.
+- **Progress reports give the time alone; the bell only when it is struck, at the half hour**
+  (question 21).
+
 ## 2026-12-11 (S6: the crew sized for a brig, on the user's direction)
 
 - **A class may carry its own crew figures where the frigate's do not fit:** `spillLadder` (the order the
