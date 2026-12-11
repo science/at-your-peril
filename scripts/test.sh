@@ -192,6 +192,9 @@ case "$mode" in
   stages)
     npx tsx scripts/hoy-stages.ts "${@:2}"
     ;;
+  balance)
+    npx tsx scripts/balance.ts "${@:2}"
+    ;;
   slow)
     report="$(mktemp --suffix=.json)"
     status=0
