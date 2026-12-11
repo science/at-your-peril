@@ -1029,8 +1029,8 @@ What the umpires rule:
   - Shot in the rigging holes the sails, shoots one away at last, wounds masts, and cuts braces,
     sheets and stays. Chain and bar are for the rigging; grape is for her deck, close in.
   - The rulings are enforced: thinned gun crews load slower, a dismounted gun is not fired, a cut
-    brace holds its yard until knotted (three minutes), a cut stay halves its mast's strength till a
-    preventer is set up (two minutes; four fifths then) and the stay knotted (five), and without the
+    brace holds its yard until rove anew (5 to 10 min), a cut stay halves its mast's strength till a
+    preventer is set up (2 to 5; four fifths then) and the stay knotted (15 to 30), and without the
     wheel she steers by relieving tackles.
   - A ship is ruled beaten with a third of her people out of action, or half the guns of a
     broadside dismounted, or her steering and two sets of braces gone.

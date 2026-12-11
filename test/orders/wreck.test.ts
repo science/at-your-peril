@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { frigateAtSea, sail } from "./support.ts";
 import { ours, type GameEvent, type World } from "../../src/orders/world.ts";
-import { PREVENTER_S, rule, rulingsOf, STAY_S } from "../../src/orders/rulings.ts";
+import { rule, rulingsOf } from "../../src/orders/rulings.ts";
+import { rigWorkSeconds } from "../../src/orders/rig-work.ts";
 import { PREVENTER, strengthLeft, UNSTAYED } from "../../src/sailing/rig-loads.ts";
 import { partyOf } from "../../src/orders/parties.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
@@ -107,10 +108,10 @@ describe("the wreck of a fallen mast (the-wreck.md)", () => {
     rulingsOf(v).stays = [{ mast: "fore", done: 0, at: w.t }];
     sail(w, 1);
     expect(strengthLeft(v.cls, v.ship)!["fore-top"]).toBeCloseTo(UNSTAYED, 6);
-    sail(w, PREVENTER_S);
+    sail(w, rigWorkSeconds(v, "preventer", 13) + 1);
     expect(v.ship.unstayed).toBeUndefined();
     expect(strengthLeft(v.cls, v.ship)!["fore-top"]).toBeCloseTo(PREVENTER, 6);
-    sail(w, STAY_S);
+    sail(w, rigWorkSeconds(v, "stay", 13) + 1);
     expect(strengthLeft(v.cls, v.ship)).toBeUndefined();
   });
 
@@ -125,7 +126,7 @@ describe("the wreck of a fallen mast (the-wreck.md)", () => {
     expect(f!.proposal).toMatchObject({ kind: "handle-sail", work: "clew-up" });
     expect((f!.proposal as { sails: string[] }).sails).toContain("fore-topgallant");
     expect(inquiryWords({ kind: "stay-gone", facts: f!.facts, proposal: f!.proposal }, w)).toMatch(/^The fore stay's shot away, sir/);
-    sail(w, PREVENTER_S);
+    sail(w, rigWorkSeconds(ours(w), "preventer", 12) + 1);
     expect(w.officers.findings.find((x) => x.kind === "stay-gone")).toBeUndefined();
   });
 

@@ -60,7 +60,7 @@ export function menToBend(spec: SailSpec, cls: ShipClass): number {
 /** The work aloft goes so much quicker hove to or lying still: the yard steady (an estimate; the user guessed twice as fast). */
 export const STILL_FACTOR = 0.8;
 /** Slower than this (m/s, about two knots) she counts as lying still for the work aloft. */
-const STILL_BELOW = 1;
+export const STILL_BELOW = 1;
 
 export function createBending(): Bending {
   return { jobs: [], sailmaker: [] };
