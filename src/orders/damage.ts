@@ -86,6 +86,8 @@ export interface Finding {
   unreachable?: boolean;
   /** A wounded mast: the shots told in it, this one with them (2 and more: "hit again"). */
   shots?: number;
+  /** A wounded mast: the shots in it told together in this report, when more than one. */
+  hits?: number;
 }
 
 /** The findings of these rulings on a ship of this class, in order. */
@@ -195,7 +197,16 @@ export function tellFindings(world: World, v: Vessel): GameEvent[] {
     }
     if (!items.length) continue;
     r.found = r.found.filter((f: Finding) => !items.includes(f));
-    for (const f of items) if (f.what === "mast" && !f.away && f.mast) { const m = (r.mastShots ??= {}); m[f.mast] = (m[f.mast] ?? 0) + 1; if (m[f.mast]! > 1) f.shots = m[f.mast]; }
+    // Shots in a wounded mast: counted, and those told together said as one (playtest 2026-12-11).
+    const shotsIn = (r.mastShots ??= {});
+    const wounded = items.filter((f) => f.what === "mast" && !f.away && f.mast);
+    for (const mast of new Set(wounded.map((f) => f.mast!))) {
+      const same = wounded.filter((f) => f.mast === mast), last = same[same.length - 1]!;
+      shotsIn[mast] = (shotsIn[mast] ?? 0) + same.length;
+      if (shotsIn[mast]! > 1) last.shots = shotsIn[mast];
+      if (same.length > 1) last.hits = same.length;
+      items = items.filter((f) => !same.includes(f) || f === last);
+    }
     const heavy = items.some((f) => f.what === "wheel" || (f.what === "men" && (f.men ?? 0) >= MANY_MEN) || f.what === "gun" || (f.what === "mast" && f.away));
     (r.told ??= []).push({ t: world.t, items });
     told.push({ t: world.t, type: "DamageReported", significance: heavy ? 2 : 1, data: { on: v.id, name: v.ship.name, by, items: items.map(({ due: _d, after: _a, by: _b, ...rest }) => rest) } });

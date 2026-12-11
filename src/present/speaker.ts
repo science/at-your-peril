@@ -63,7 +63,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   // The convoy (the-first-command.md): the officer of the watch sees what the French do; the first lieutenant has the prizes.
   EscortAlerted: "officer-of-the-watch", MerchantCloses: "officer-of-the-watch", MerchantsComeToUs: "master", MerchantAlarmSeen: "lookout", MerchantTakesCover: "officer-of-the-watch", MerchantStandsOn: "first-lieutenant", GunsHolding: "first-lieutenant", EscortSignal: "lookout", PrivateSignal: "signal-midshipman", GunsClear: "first-lieutenant", MerchantRuns: "officer-of-the-watch",
   MerchantEscaped: "officer-of-the-watch", MerchantStruck: "first-lieutenant", PrizeTaken: "first-lieutenant",
-  FiredUnderFalseColours: "first-lieutenant",
+  FiredUnderFalseColours: "first-lieutenant", WarningNoLongerBears: "first-lieutenant",
   // Spare sails (balance-and-spares.md, S3): the sailmaker reports a sail repaired and back in the sail room.
   SailRepaired: "sailmaker",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.

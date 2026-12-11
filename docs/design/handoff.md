@@ -808,6 +808,15 @@ Questions for the user: `docs/review/balance-and-spares-questions.md`.
     vessel the first lieutenant speaks for the deck (`deckOfficer` in speaker.ts); `DECK_KINDS` gains
     "chasers" (fog-sight's order never reached the deck through the session); the warning shot refused
     from the broadside names the bow chasers, and "shift the bow chasers forward" is read.
+  - third batch: shots in one mast told together are one line (`Finding.hits`); a warning shot given up is
+    told (`WarningNoLongerBears`); `DECK_KINDS` is a record over every DeckIntent kind (the tow order was
+    missing too); colours: "show no colours", "hoist false colours", our own hauled down refused in sight of
+    an enemy; `ParseContext.sighted` (the last sail sighted) answers "what do you make of her?"; session
+    words without punctuation; many more phrasings (the re-record queue's second batch).
+  - **Acceptance tests** (the user's "AAT"): `test/cli/first-command-strategies.test.ts` plays the warning
+    shot and possession with a prize signal (seed 3) and the straight fight in real damage (seed 2);
+    `test/cli/player-words.test.ts` holds the phrasings now read. The scripts that played the playtest are
+    not kept; `src/cli/play.ts` plays the same way.
   - **Not mended** (the questions file has them): the master's close order against an enemy astern and its
     raking questions; a sail order ending his close; the powder allowance; firing under no colours; lay aboard a
     convoy vessel; the bell in the progress report; the second ruse's silent failure.

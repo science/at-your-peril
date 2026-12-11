@@ -64,7 +64,7 @@ const BOAT_WORDS: Record<string, string> = {
   launch: "launch", barge: "barge", pinnace: "pinnace", "jolly boat": "jolly-boat", jolly: "jolly-boat",
 };
 /** The ways of ordering a boat out or in, with `*` where her name goes. */
-const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side"];
+const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side", "man *", "clear away *"];
 const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *", "take in *", "take * in", "take * aboard"];
 /** Grappling one of our own boats (recalling-the-boat.md, R7): understood, so that the first lieutenant can say she comes to us. */
 const GRAPPLE_FRAMES = ["grapple *", "throw grapnels into *", "heave grapnels into *"];
@@ -72,7 +72,8 @@ const GRAPPLE_FRAMES = ["grapple *", "throw grapnels into *", "heave grapnels in
 const AWAY_FRAMES = ["away *", "* away", "away * lead us", "away * and lead us", "* lead us", "send * away", "send away *", "send * ahead", "send * on ahead", "cast off *"];
 const RECALL_FRAMES = ["recall *", "call * back", "call back *", "bring * back", "bring back *", "* return", "* come back", "* come alongside",
   // Getting her back from tow astern of a prize (the user, 2026-12-11).
-  "collect *", "get * back", "get back *", "retrieve *", "take back *", "take * back", "pick up *", "fetch *", "fetch * back", "bring * alongside"];
+  "collect *", "get * back", "get back *", "retrieve *", "take back *", "take * back", "pick up *", "fetch *", "fetch * back", "bring * alongside",
+  "haul * alongside", "haul in *"];
 // The captain's own signals to a boat away (the-boat-ahead.md, G4).
 const ANSWER_WORDS = ["answer it", "answer her", "answer her signal", "answer signal", "answer that signal", "answer cutter", "answer cutter's signal", "answer cutters signal",
   "make answering pendant", "hoist answering pendant", "answering pendant", "make the reply", "make reply", "make our reply", "give the reply", "reply to her"];
@@ -186,6 +187,9 @@ export function wholeSignalToVessel(text: string, ctx: ParseContext): boolean {
 }
 
 function readSignalVessel(said: string, ctx: ParseContext): DeckIntent | null {
+  // "Send the Marie-Jeanne into Plymouth" (playtest 2026-12-11): a signal to her to make for that port.
+  const send = /^send (.+?) (?:in|into|in to|to|home to|away to|off to) ((?:the )?nearest port|port|plymouth|falmouth|portsmouth)$|^send (.+?) (home|in)$/.exec(said);
+  if (send) said = send[1] ? `signal ${send[1]} to make for ${send[2]}` : `signal ${send[3]} to make for ${send[4] === "home" ? "home" : "port"}`;
   const verb = SIGNAL_VERB.exec(said);
   if (!verb) return null;
   const rest = said.slice(verb[0].length);
@@ -384,14 +388,14 @@ const COLOURS_DOWN = /^(?:haul down|strike|take down|lower|down)\s+((?:[\w']+\s+
  * ships in the period, by the squadron's colour; the union jack is ours too.
  */
 const OWN_COLOURS = new Set(["our", "own", "true", "proper", "british", "english", "navy", "naval", "national", "king's", "kings", "royal", "red", "white", "blue", "union"]);
-const COLOURS_WORDS = ["hoist", "show", "run", "up", "fly", "put", "them", "let", "see", "raise", "break", "out", ...OWN_COLOURS, "french", "colours", "colors",
+const COLOURS_WORDS = ["hoist", "show", "run", "up", "fly", "put", "them", "let", "see", "raise", "break", "out", ...OWN_COLOURS, "french", "false", "enemy", "no", "in", "colours",
   "ensign", "flag", "tricolour", "tricolor", "jack", "haul", "down", "strike", "take", "lower"];
 
 /** Whose colours the words name: "own", "french", "unsaid" (none named), or null (words not of colours, or both nations). */
 function whoseColours(words: string, flag: string): "own" | "french" | "unsaid" | null {
   const ws = words.trim() ? words.trim().split(/\s+/) : [];
-  if (ws.some((x) => x !== "french" && !OWN_COLOURS.has(x))) return null;
-  const french = ws.includes("french") || flag === "tricolour" || flag === "tricolor";
+  if (ws.some((x) => x !== "french" && x !== "false" && x !== "enemy" && !OWN_COLOURS.has(x))) return null;
+  const french = ws.includes("french") || ws.includes("false") || ws.includes("enemy") || flag === "tricolour" || flag === "tricolor";
   const own = ws.some((x) => OWN_COLOURS.has(x));
   if (french && own) return null;
   if (flag === "jack" && !ws.includes("union")) return null;
@@ -399,9 +403,11 @@ function whoseColours(words: string, flag: string): "own" | "french" | "unsaid" 
 }
 
 function readColours(said: string): DeckIntent | null {
+  // "Show no colours", "take in the colours" (playtest 2026-12-11): none shown; the first lieutenant answers for ours.
+  if (/^(?:show|fly|hoist) no (?:colours|colors|ensign|flag)$|^take in (?:the |our )?(?:colours|colors|ensign)$/.test(said)) return { kind: "colours", show: "none" };
   const down = COLOURS_DOWN.exec(said);
-  // Hauling down the French. Our own hauled down is surrender: no order of the game.
-  if (down) return whoseColours(down[1]!, down[2]!) === "french" ? { kind: "colours", show: "none" } : null;
+  // Hauling down the French; our own hauled down is answered on deck (refused in sight of an enemy: it is to strike).
+  if (down) { const whose = whoseColours(down[1]!, down[2]!); return whose === null ? null : { kind: "colours", show: "none" }; }
   const up = COLOURS_UP.exec(said);
   if (!up) return null;
   const [, words, flag] = up;
@@ -435,6 +441,8 @@ function readPossess(said: string, ctx: ParseContext): DeckIntent | null {
   if ((m = new RegExp(`^(?:send|away|signal|order|tell) (${POSSESS_BOAT})(?: away)? to ${TAKE_HER}(?: (.+))?$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[2] ?? ""; }
   else if ((m = /^(?:take possession|go and take possession|put (?:a )?prize crew (?:aboard|into|in|on board))(?: of)?(?: (.+))?$/.exec(said))) rest = m[1] ?? "";
   else if ((m = /^send (?:a )?prize crew (?:to|aboard|into|across to|over to) (.+)$/.exec(said))) rest = m[1]!;
+  // "Away the cutter to the Marie-Jeanne", "send the cutter to the Marie-Jeanne" (playtest 2026-12-11).
+  else if ((m = new RegExp(`^(?:send|away) (${POSSESS_BOAT})(?: away)? (?:to|across to|over to|for) (.+)$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[2]!; }
   else return null;
   if (rest === "" || rest === "possession") return { kind: "boat", what: "possess", boat };
   const target = readTarget(rest.replace(/^of /, ""), ctx);
@@ -498,6 +506,7 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   let given: string | null = null; // the target, after "give"
   if (words[0] === "fire") rest = words.slice(1);
   // "Engage the Vigilante", "attack her" (playtest 2026-12-11): fire as they bear on her.
+  else if ((words[0] === "engage" || words[0] === "attack") && /^(?:the )?enem(?:y|ies)$/.test(words.slice(1).join(" "))) return { kind: "fire", how: "as-they-bear" };
   else if ((words[0] === "engage" || words[0] === "attack") && words.length > 1 && !HER_WORDS.includes(words.slice(1).join(" "))) rest = ["on", ...words.slice(1)];
   else if (words[0] === "open" && words[1] === "fire") rest = words.slice(2);
   else if (words[0] === "commence" && words[1] === "firing") rest = words.slice(2);
@@ -509,6 +518,10 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
     rest = words.slice(at);
     if (!rest.includes("broadside")) return null;
   } else return null;
+  // "Fire high", "fire low": where the guns are laid (playtest 2026-12-11).
+  if (words[0] === "fire" && rest.length === 1 && (rest[0] === "high" || rest[0] === "low")) return { kind: "aim", aim: AIM_WORDS[rest[0]]! };
+  // "Fire the bow chasers": they fire only as they bear (chasers.md).
+  if (words[0] === "fire" && /^(?:the )?(?:bow|stern) chasers?$/.test(rest.join(" "))) return { kind: "fire", how: "as-they-bear" };
   // "Fire at will", "fire when ready": as they bear (playtest 2026-12-11).
   if (/^(?:at will|when ready|when you are ready)$/.test(rest.join(" ")) && given === null) return { kind: "fire", how: "as-they-bear" };
   // The target: after "on", "at", "upon" or "into", up to "as" or the end.
@@ -531,6 +544,8 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   const named = target && target !== "her" ? { target } : {};
   const tail = rest.join(" ");
   if (tail === "broadside") return withSide({ kind: "fire" as const, how: "broadside" as const, ...named }, sideAfter);
+  // "Fire the larboard battery", "fire the starboard guns": that side's broadside (playtest 2026-12-11).
+  if (tail === "" && words[0] === "fire" && sideAfter && words.some((w) => GUN_NOUNS.has(w))) return withSide({ kind: "fire" as const, how: "broadside" as const, ...named }, sideAfter);
   // Firing at will: "as they bear", or with no words left once a target or "open fire" has been said.
   const opened = words[0] !== "fire" || target !== null;
   // A side named ("fire the starboard guns as they bear") adds nothing: the guns that bear are the ones that fire.
@@ -551,9 +566,9 @@ const MAKE_OF_FRAMES = ["what do you make of *", "what do you make *", "what mak
   // Playtest 2026-12-11: her range and bearing, and how she does.
   "how far is *", "how far off is *", "how far away is *", "how far is * off", "how far is * from us", "range to *", "range of *", "what is range to *",
   "what is range of *", "bearing of *", "what is bearing of *", "bearing and range of *", "range and bearing of *", "how is *", "what of *", "is * damaged",
-  "how does * look", "what ship is *"];
+  "how does * look", "what ship is *", "what is *", "what vessel is *", "who is *"];
 /** "Her", when one vessel is the matter in hand. */
-const HER_WORDS = ["her", "she", "that vessel", "vessel"];
+const HER_WORDS = ["her", "she", "that vessel", "vessel", "that sail", "the sail", "that ship", "that", "the stranger"];
 
 /** Every mark the captain can name, by each of its names. */
 function markNames(ctx: ParseContext): Record<string, string> {
@@ -581,7 +596,7 @@ function watchNames(ctx: ParseContext): Record<string, string> {
 function readMakeOf(text: string, ctx: ParseContext): string | null {
   const said = wordsOf(text.replace(/\bwhat's\b/g, "what is").replace(/\bwhere's\b/g, "where is").replace(/\bhow's\b/g, "how is")).join(" ");
   const names = { ...markNames(ctx), ...watchNames(ctx) };
-  const her = ctx.watch ? ctx.watch.her : herVessel(ctx);
+  const her = (ctx.watch ? ctx.watch.her : herVessel(ctx)) ?? ctx.sighted;
   for (const f of MAKE_OF_FRAMES) {
     for (const [name, id] of Object.entries(names)) if (f.replace("*", normalise(name).text.replace(/^the /, "")) === said) return id;
     if (her) for (const w of HER_WORDS) if (f.replace("*'s", w === "her" ? "her" : `${w}'s`).replace("*", w) === said) return her;

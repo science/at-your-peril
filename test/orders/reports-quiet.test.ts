@@ -42,6 +42,17 @@ describe("the reports of damage, not said over and over", () => {
     expect(second).toEqual(["Carpenter: The foremast is hit again, sir: two shots in it now. She wants fishing before she carries much sail."]);
   });
 
+  it("two shots in the same mast told together are one line", () => {
+    const w = createFirstCommand(1);
+    noteFindings(w, ours(w), [ruling({ kind: "mast", mast: "main" })]);
+    run(w, 400);
+    noteFindings(w, ours(w), [ruling({ kind: "mast", mast: "main" }), ruling({ kind: "mast", mast: "main" })]);
+    expect(run(w, 400).filter((l) => /mainmast/.test(l))).toEqual(["Carpenter: The mainmast is hit twice more, sir: three shots in it now. She wants fishing before she carries much sail."]);
+    const w2 = createFirstCommand(1);
+    noteFindings(w2, ours(w2), [ruling({ kind: "mast", mast: "main" }), ruling({ kind: "mast", mast: "main" })]);
+    expect(run(w2, 400).filter((l) => /mainmast/.test(l))).toEqual(["Carpenter: The mainmast is wounded, sir: two shots in it. She wants fishing before she carries much sail."]);
+  });
+
   it("a steady well with every hole plugged: said at the half hour, not every ten minutes", () => {
     const w = createFirstCommand(1);
     noteFindings(w, ours(w), [ruling({ leak: true, hole: { z: -0.5, side: "starboard", d: D18 } })]);

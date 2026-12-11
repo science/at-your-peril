@@ -647,16 +647,17 @@ ${more("signals.md")}`,
 Colours are the national flag a ship flies. Yours shows none until you hoist them, and the
 status line then says which she is flying ("Colours: French."). The signal midshipman answers.
 
-  hoist French colours        (or show French colours, hoist the tricolour): the French
-                              colours from the flag locker
+  hoist French colours        (or show French colours, hoist false colours, hoist the
+                              tricolour): the French colours from the flag locker
   hoist our colours           (or show our colours, hoist the ensign, run up our English
                               colours, the navy colours, the red ensign): your own
-  haul down the French colours  (or strike French colours): none
+  haul down the French colours  (or strike French colours, show no colours): none
 
 Showing another nation's colours to close an enemy was a lawful ruse of war, provided a ship
 hoisted her own before she fired a gun. Firing under false colours was perfidy.
 
-Hauling down your own colours is to strike, to surrender: it is not an order the game reads.
+Hauling down your own colours with an enemy in sight is to strike, to surrender: the first
+lieutenant will not do it. Out of sight of any enemy, they are taken in.
 
 The private signal: an escort may test a stranger closing her convoy with the secret signal of
 the day. You have no answer to it. Unanswered in three minutes, she knows you, and every master

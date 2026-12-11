@@ -551,7 +551,10 @@ function belayLine(s: Session, ask: BelayAsk): string[] {
 const STEER_LEAD = /^(?:steer|set|course|head|come|bear|keep|lay|helm|bring)\b/;
 const SAIL_WORD = /\b(?:sail|sails|canvas|topsails?|courses|reef(?:ed|s)?|plain|poles|staysails?|topgallants?|royals?|jibs?|spanker)\b/;
 /** The captain's word to carry on, as a report is made: the clock runs again (playtest 2026-12-11). */
-const CARRY_ON = new Set(["carry on", "very good", "very well", "very well carry on", "very good carry on", "continue", "make it so", "very good mr bowles", "thank you carry on"]);
+/** The words of a session command, without the commas and stops a player types ("very well, carry on."). */
+const sessionWords = (cmd: string, rest: string[]) => [cmd, ...rest].join(" ").replace(/[,.!?;:]/g, "").replace(/\s+/g, " ").trim();
+const STATUS_WORDS = ["status report", "report", "sitrep", "ship's state", "state of the ship"];
+const CARRY_ON = new Set(["aye", "aye aye", "aye sir", "carry on", "very good", "very well", "very well carry on", "very good carry on", "continue", "make it so", "very good mr bowles", "thank you carry on"]);
 
 /** What the officer says to a line he could not place, naming the order he did recognise. */
 function notUnderstood(s: Session, text: string, verbs?: string[]): string {
@@ -570,8 +573,8 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (cmd === "help" || cmd === "?") return true;
   if (alone && ["status", "s", "sails", "marks", "orders", "course", "chart", "pause", "resume", "go"].includes(cmd)) return true;
-  if (!asked && CARRY_ON.has([cmd, ...rest].join(" "))) return true;
-  if (["status report", "report", "sitrep", "ship's state", "state of the ship"].includes([cmd, ...rest].join(" "))) return true;
+  if (!asked && CARRY_ON.has(sessionWords(cmd, rest))) return true;
+  if (STATUS_WORDS.includes(sessionWords(cmd, rest))) return true;
   if (stationWord(cmd, rest)) return true;
   if (eraseWords(cmd, rest)) return true;
   if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
@@ -594,8 +597,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   const rub = eraseWords(cmd, rest);
   if (rub) return erase(s, rub);
   if (cmd === "chart") return chartWords(s);
-  if (cmd === "status" || cmd === "s" || ["status report", "report", "sitrep", "ship's state", "state of the ship"].includes([cmd, ...rest].join(" "))) return status(s);
-  if (CARRY_ON.has([cmd, ...rest].join(" "))) { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
+  if (cmd === "status" || cmd === "s" || STATUS_WORDS.includes(sessionWords(cmd, rest))) return status(s);
+  if (CARRY_ON.has(sessionWords(cmd, rest))) { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
   if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
   if (cmd === "orders") {

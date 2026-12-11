@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
 
 function play(): Session {
   const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
@@ -22,6 +23,14 @@ function ahead(w: World, m: number) {
   her.heading = me.heading;
 }
 const say = (s: Session, l: string) => execute(s, l).join("\n");
+
+describe("a warning shot given up", () => {
+  it("is told: the gun no longer bears (playtest 2026-12-11: given up without a word)", () => {
+    const s = play();
+    const line = describeEvent({ t: 0, type: "WarningNoLongerBears", significance: 1, data: { vessel: "marie-jeanne", name: "Marie-Jeanne" } }, s.clock.world);
+    expect(line).toBe("First lieutenant: The gun laid for the warning shot no longer bears on the Marie-Jeanne, sir: it is not fired. Put her on our beam, and order it again.");
+  });
+});
 
 describe("a warning shot from the bow chaser", () => {
   it("none bears from the broadside: he names the bow chasers", () => {

@@ -392,6 +392,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "EscortSignal": return `Deck there! ${d.name} has made a signal to her convoy!`;
     case "GunsHolding": return `The guns are holding, sir: ${d.name} is in the line of fire.`;
     case "GunsClear": return "The line is clear, sir: the guns are firing.";
+    case "WarningNoLongerBears": return `The gun laid for the warning shot no longer bears on ${/^the /i.test(String(d.name)) ? d.name : `the ${d.name}`}, sir: it is not fired. Put her on our beam, and order it again.`;
     case "MerchantStandsOn": return `${d.name} stands on, sir: the shot has not brought her to.`;
     case "MerchantTakesCover": return `${d.name} is making for the ${d.escort}, sir, to get under her guns.`;
     case "MerchantAlarmSeen": return `Deck there! ${d.name} has a flag at her masthead, and she's fired a musket!`;
@@ -1103,7 +1104,7 @@ export function damageAnswer(world: World): string {
 
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */
 function damageWords(d: Record<string, unknown>): string | null {
-  const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number; unreachable?: boolean; shots?: number }[]) ?? [];
+  const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number; unreachable?: boolean; shots?: number; hits?: number }[]) ?? [];
   const parts: string[] = [];
   const well = items.find((f) => f.what === "well") as { before?: number; feet?: number } | undefined;
   if (well) return wellWords(well.before ?? 1.25, well.feet ?? 1.25);
@@ -1123,6 +1124,8 @@ function damageWords(d: Record<string, unknown>): string | null {
       case "gun": parts.push(`${cap(gunName(f.gun!))} is dismounted, sir.`); break;
       case "men": { const w = roughWords(f.men ?? 0); if (w) parts.push(w); break; }
       case "mast": parts.push(f.away ? `The ${f.mast}mast's shot away, sir!`
+        : f.shots && f.hits === f.shots ? `The ${f.mast}mast is wounded, sir: ${countWords(f.shots)} shots in it. She wants fishing before she carries much sail.`
+        : f.shots && f.hits ? `The ${f.mast}mast is hit ${f.hits === 2 ? "twice" : `${countWords(f.hits)} times`} more, sir: ${countWords(f.shots)} shots in it now. She wants fishing before she carries much sail.`
         : f.shots ? `The ${f.mast}mast is hit again, sir: ${countWords(f.shots)} shots in it now. She wants fishing before she carries much sail.`
         : `The ${f.mast}mast is wounded, sir: a shot in it. She'll stand if we spare her.`); break;
     }

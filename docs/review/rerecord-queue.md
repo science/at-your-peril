@@ -218,6 +218,18 @@ model should be asked them at the re-record, and their many cousins reach the pa
 - In the user's journal Jev read "signal marie-jeanne to take course 150" as `steer_course` for our own ship
   (p 0.98), and "signal cutter to heave to" as our `heave_to`. The lexicon now reads the first as a signal to a
   prize; the guard refuses it for a vessel not ours. Jev should learn `signal_vessel` for both.
+- Second batch (2026-12-11): "what do you make of her?", "what ship is that?", "what is she?" (make-of the last sail
+  sighted, `ParseContext.sighted`); "state of the ship" (ask damage); "engage the enemy", "fire the bow chasers" (fire
+  as they bear); "fire high", "fire low" (aim); "fire the larboard battery" (broadside); "show no colours", "take in the
+  colours", "haul down the colours" (colours none), "hoist false colours" (French); "man the cutter" (hoist out); "away
+  the cutter to the Marie-Jeanne" (possess); "haul the cutter alongside" (recall); "go after", "pursue" (close; these
+  were Jev lines in the fixture and are now the lexicon's); "send the Marie-Jeanne into Plymouth" (signal-vessel, port).
+- Still not read by anyone offline, for the paid tiers to try: "has the cutter answered?", "where are the merchants?",
+  "what vessels are in sight?", "what's our position?", "how many prizes have we?", "what boats have we?", "load round
+  and grape", "fire a gun to leeward", "keep her on our beam", "take the weather gauge", "board the Marie-Jeanne", "send
+  boarders to the Marie-Jeanne", "lie by her", "close the st anne", "take the cutter in tow", "signal general chase", "put
+  eight men on each pump", "plug the shot holes", "fother the leak", "repair the rigging", "fish the mainmast", "let her
+  run". Several want intents of their own (repairs, the weather gauge, a gun to leeward): see the questions file.
 
 ### Towing (towing.md, 2026-12-11)
 

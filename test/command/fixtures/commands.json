@@ -2241,11 +2241,11 @@
         "give chase",
         "close the hoy",
         "close with the hoy",
-        "give chase to the hoy"
+        "give chase to the hoy",
+        "go after the hoy",
+        "pursue the hoy"
       ],
       "jev": [
-        "go after the hoy",
-        "pursue the hoy",
         "catch up with the hoy"
       ],
       "model": []
@@ -3189,7 +3189,9 @@
         "tell the gunner to fire as they bear",
         "fire the starboard guns as they bear",
         "fire at will",
-        "fire when ready"
+        "fire when ready",
+        "engage the enemy",
+        "fire the bow chasers"
       ],
       "jev": [
         "let them have it as the guns come to bear",
@@ -3285,7 +3287,8 @@
       },
       "lexicon": [
         "give her the larboard broadside",
-        "fire the larboard broadside"
+        "fire the larboard broadside",
+        "fire the larboard battery"
       ],
       "jev": [
         "let her have the larboard battery all together"
@@ -3402,7 +3405,8 @@
         "put a prize crew aboard the hoy",
         "away the cutter to take possession of the hoy",
         "send the cutter away to board the hoy",
-        "send a prize crew to the hoy"
+        "send a prize crew to the hoy",
+        "away the cutter to the hoy"
       ],
       "jev": [],
       "model": []
@@ -3589,7 +3593,8 @@
         "damage report",
         "report damage",
         "what damage have we taken?",
-        "how badly are we hurt?"
+        "how badly are we hurt?",
+        "state of the ship"
       ],
       "jev": [],
       "model": []
@@ -3782,7 +3787,8 @@
       "lexicon": [
         "signal the prizes to make for Plymouth",
         "signal all prizes to sail for plymouth",
-        "make a signal to our prizes to proceed to Plymouth"
+        "make a signal to our prizes to proceed to Plymouth",
+        "send the prizes into plymouth"
       ],
       "jev": [],
       "model": []
@@ -4041,7 +4047,8 @@
       "lexicon": [
         "aim at her hull",
         "aim for the hull",
-        "aim low"
+        "aim low",
+        "fire low"
       ],
       "jev": [
         "hull her"
@@ -4063,7 +4070,8 @@
       "lexicon": [
         "aim at her rigging",
         "aim high",
-        "aim at her masts"
+        "aim at her masts",
+        "fire high"
       ],
       "jev": [
         "go for her spars"
@@ -4245,7 +4253,8 @@
         "hoist the cutter over the side",
         "hoist the boat out",
         "hoist out the boat",
-        "hoist her out"
+        "hoist her out",
+        "man the cutter"
       ],
       "jev": [
         "put the cutter in the water"
@@ -4349,7 +4358,8 @@
         "recall her",
         "recall the boat",
         "call her back",
-        "bring her back"
+        "bring her back",
+        "haul the cutter alongside"
       ],
       "jev": [
         "signal the cutter to return to the ship"
@@ -4885,7 +4895,8 @@
         "run up French colours",
         "French colours",
         "hoist the tricolour",
-        "show them French colours"
+        "show them French colours",
+        "hoist false colours"
       ],
       "jev": [
         "let's fly the French flag and see if they take us for one of theirs"
@@ -4944,7 +4955,10 @@
         "haul down the French colours",
         "strike the French colours",
         "take down the French colours",
-        "strike french colors"
+        "strike french colors",
+        "show no colours",
+        "take in the colours",
+        "haul down the colours"
       ],
       "jev": [
         "get that French flag down from aloft"

@@ -28,6 +28,8 @@ export interface ParseContext {
   vessels?: string[];
   /** The vessel the master keeps station on, if he does: after the quarry, "her" means her. */
   kept?: string;
+  /** The sail most lately sighted and not lost: "what do you make of her?" after "Sail ho!" (playtest 2026-12-11). */
+  sighted?: string;
   /** What the guns are laid on (the cask, the ship engaged): "fire at her" means it. */
   gunTarget?: string;
   /**
@@ -92,6 +94,11 @@ export function contextFor(world: World): ParseContext {
   const names = vesselNames(world), ids = [...new Set(Object.values(names))], st = ours(world).crew;
   const her = st.station?.vessel ?? st.herCourse?.vessel ?? (st.task?.kind === "alongside" ? st.task.vessel : null) ?? (ids.length === 1 ? ids[0]! : null);
   if (ids.length) ctx.watch = her ? { names, her } : { names };
+  const latest = Object.values(book?.list ?? {}).filter((k) => k.lostAt === undefined && world.ships.some((v) => v.id === k.id)).sort((a, b) => b.first.t - a.first.t)[0];
+  // Nothing in the book yet (the game's first moment): the nearest vessel in sight.
+  const near = vessels.map((id) => world.ships.find((v) => v.id === id)).filter((v) => !!v).sort((a, b) => Math.hypot(a!.ship.x - me.ship.x, a!.ship.y - me.ship.y) - Math.hypot(b!.ship.x - me.ship.x, b!.ship.y - me.ship.y))[0];
+  if (latest) ctx.sighted = latest.id;
+  else if (near) ctx.sighted = near.id;
   // Our boats and our prizes: an order addressed to one is answered as such (addressee.ts).
   const boats = world.ships.filter((v) => v !== me && isOurs(world, v)).map((v) => v.id);
   const prizes = world.convoy?.vessels.filter((x) => x.state === "taken").map((x) => x.id) ?? [];

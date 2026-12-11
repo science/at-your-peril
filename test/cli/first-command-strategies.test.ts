@@ -1,0 +1,76 @@
+/**
+ * Automated acceptance tests of the first command (the user, 2026-12-11: "experiment with multiple scenarios
+ * that you play through with different strategies ... and record those as tests"). Each plays the level through
+ * the REPL as a player would type it, by one plan, and checks what a player of that plan should see. The ruse
+ * under French colours is the demo script (first-command-demo.test.ts); the plans here are the others found by
+ * the automated playtest of 2026-12-11 (docs/review/overnight-2026-12-11-questions.md).
+ */
+import { describe, expect, it } from "vitest";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute, type Session } from "../../src/cli/session.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+
+function play(seed: number, damage: "umpires" | "real" = "umpires"): { s: Session; log: string[] } {
+  const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null });
+  if ("error" in r) throw new Error(r.error);
+  r.session.clock.world.damage = damage;
+  return { s: r.session, log: [] };
+}
+const say = (g: { s: Session; log: string[] }, line: string) => {
+  const out = execute(g.s, line);
+  g.log.push(`> ${line}`, ...out);
+  return out.join("\n");
+};
+/** "wait 1" until `done`, up to `limit` minutes; what was printed meanwhile. */
+const until = (g: { s: Session; log: string[] }, done: (w: World) => boolean, limit: number) => {
+  const from = g.log.length, w = g.s.clock.world, end = w.t + limit * 60;
+  while (!done(w) && w.t < end) say(g, "wait 1");
+  return g.log.slice(from).join("\n");
+};
+const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
+const range = (w: World, id: string) => {
+  const a = ours(w).ship, b = w.ships.find((v) => v.id === id)!.ship;
+  return Math.hypot(a.x - b.x, a.y - b.y);
+};
+
+describe("the first command, played by other plans", () => {
+  it("the warning shot (seed 3): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
+    const g = play(3), w = g.s.clock.world;
+    say(g, "hoist our colours");
+    say(g, "keep station on the Marie-Jeanne's larboard beam, two cables off");
+    until(g, () => range(w, "marie-jeanne") < 500, 90);
+    say(g, "wait 3");
+    // Not on her beam yet: he says so, and why.
+    say(g, "fire a warning shot at the Marie-Jeanne");
+    let struck = until(g, () => state(w, "marie-jeanne") === "struck", 4);
+    if (state(w, "marie-jeanne") !== "struck") {
+      expect(say(g, "fire another warning shot at the Marie-Jeanne")).toMatch(/A shot across her bows, aye aye, sir|No gun of ours will bear/);
+      struck = until(g, () => state(w, "marie-jeanne") === "struck", 4);
+    }
+    expect(struck).toMatch(/Marie-Jeanne has struck, sir! Send the cutter/);
+    expect(say(g, "send the cutter to take possession of the Marie-Jeanne")).toMatch(/Mr Lisle will take her to Marie-Jeanne/);
+    expect(until(g, () => state(w, "marie-jeanne") === "taken", 40)).toMatch(/Marie-Jeanne is ours, sir/);
+    expect(say(g, "signal the Marie-Jeanne to make for Plymouth")).toMatch(/the Marie-Jeanne's pendant, and seventy-six with the number for Plymouth/);
+    expect(until(g, () => false, 6)).toMatch(/Marie-Jeanne (answers|has answered)/);
+  });
+
+  it("the straight fight in real damage (seed 2): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
+    const g = play(2, "real"), w = g.s.clock.world;
+    say(g, "hoist our colours");
+    say(g, "beat to quarters");
+    say(g, "close the Vigilante");
+    until(g, () => range(w, "vigilante") < 600, 120);
+    say(g, "run out the guns");
+    expect(say(g, "fire at the Vigilante as they bear")).toMatch(/Fire as they bear, aye aye, sir/);
+    const fight = until(g, () => !!w.ships.find((v) => v.id === "vigilante")!.rulings?.beaten, 180);
+    expect(w.ships.find((v) => v.id === "vigilante")!.rulings?.beaten?.why).toBeDefined();
+    expect(fight).toMatch(/Vigilante has struck her colours, sir! Cease firing!/);
+    // What was told aboard us, each by the officer whose matter it is.
+    expect(fight).toMatch(/Surgeon: [\w ]+ killed, sir, and [\w ]+ wounded\./);
+    expect(fight).toMatch(/Carpenter: The \w+mast is wounded, sir/);
+    expect(fight).toMatch(/Boatswain: The [\w ]+ (is|are) cut, sir/);
+    // Not said over and over: holed canvas at most every five minutes.
+    const holed = fight.split("\n").filter((l) => /Our canvas is holed/.test(l)).map((l) => l.slice(1, 6));
+    expect(new Set(holed).size).toBe(holed.length);
+  });
+});

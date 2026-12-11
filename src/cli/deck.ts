@@ -17,7 +17,7 @@ import { noTimeToShorten } from "../orders/reckoning.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
 import type { DeckIntent } from "../orders/directive.ts";
-import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, type QuartersAnswer } from "../orders/quarters.ts";
+import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
@@ -520,8 +520,13 @@ function coloursAnswer(world: World, show: ColoursOrder): string {
   const name = (n: Nation) => (n === nationOf(us) ? "Our colours" : `${NATION_NAMES[n]} colours`);
   if (show === "none") {
     if (flying === null) return "We're showing no colours, sir.";
-    // "Haul down the French colours" with our own flying: they are not ours to haul down this way.
-    if (flying === nationOf(us)) return "We're not showing French colours, sir.";
+    // Our own hauled down: in sight of an enemy that is to strike (playtest 2026-12-11), and he will not; out of
+    // sight, they are taken in.
+    if (flying === nationOf(us)) {
+      if (enemyInSight(world)) return "Haul down our colours, sir? With the enemy in sight they'll take it that we strike. I'll not do it without your plain order to surrender, and the game gives none.";
+      showColours(us, "none");
+      return "Our colours taken in, aye aye, sir.";
+    }
     showColours(us, "none");
     return `${NATION_NAMES[flying]} colours hauled down, aye aye, sir.`;
   }

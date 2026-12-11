@@ -322,7 +322,7 @@ const FRAMES: Frame[] = [
     phrases: ["close", "close on", "close with", "close up on", "close up with", "close up to", "close up", "close in on",
       "close the distance to", "close the distance with", "close the distance on", "close the distance", "close the range to",
       "close the range with", "close the range", "chase", "give chase to", "give chase", "run down on", "run down", "come up with",
-      "overhaul", "bear down on", "bear down upon", "edge down on", "close to"],
+      "overhaul", "bear down on", "bear down upon", "edge down on", "close to", "go after", "pursue", "run after", "get after", "after"],
     read: stationOrder("close"),
   },
   {
@@ -386,7 +386,8 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: ["what is our damage", "what's our damage", "our damage", "damage report", "report damage", "report the damage", "what damage have we taken",
       "what damage have we", "what damage", "how badly are we hurt", "how badly are we damaged", "how is the ship", "are we damaged",
-      "what is the damage", "the damage", "give me a damage report", "what is the state of the ship"],
+      "what is the damage", "the damage", "give me a damage report", "what is the state of the ship", "state of the ship", "the state of the ship",
+      "carpenter report", "damage", "any damage"],
     read: nothing({ kind: "ask", about: "damage" }),
   },
   {
