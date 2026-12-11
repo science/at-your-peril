@@ -21,6 +21,7 @@ function crippledAtSea(seed = 1): World {
     ours(world).ship.sails[id]!.split = true;
     ours(world).ship.sails[id]!.stage = "furled";
   }
+  world.officers.silenced.push("spare-wanted"); // the split sails stand for a crippled ship: not the matter here
   issueOrder(world, { kind: "full-and-by" });
   sail(world, 240);
   return world;

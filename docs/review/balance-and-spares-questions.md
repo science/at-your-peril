@@ -67,10 +67,11 @@ new sails himself. With the sails yours he asks.
    than a King's ship. Built: the same rule (one of each) for every decked class. Should the lugger
    and chasse-marée carry fewer, and the merchants none?
 
-10. **Other ships shift in action at once.** Built: every other ship's crew bends a new sail as soon
-    as one splits, under fire too (the 1794 logs show it done in the line). In the sham fight that
-    means the *Circe* gets her sails back in a quarter of an hour. Should they wait until out of
-    gunshot, or leave it to the opposing captain's judgement?
+10. **Other ships under fire.** Built: every other ship's crew bends a new sail as soon as one splits,
+    but not at quarters. The 1794 logs show sails shifted in the line under fire, and at first the
+    *Circe* did so too. Her sails came back within a quarter of an hour, and she then changed her plan
+    more often than her test allows. Should the French shift sails in action, perhaps by the opposing
+    captain's judgement (out of gunshot, or with the enemy not pressing)?
 
 11. **The sham fight now asks.** The golden check changed in one scenario only: in the sham fight's
     demo, at 09:16 the umpires rule our main course split, and the master asks to bend the spare

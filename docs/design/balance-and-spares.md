@@ -346,7 +346,10 @@ so a question about her balance comes first.
 
 **S5 is not built** (the rigging's repair times are as real damage left them).
 
-**S6:** other ships shift every split sail with a spare at once, in action too.
+**S6:** other ships shift every split sail with a spare at once when not at quarters. At first they did
+it in action too. That made the *Circe* change her plan on more of her routine reviews than her
+test allows (26 per cent against 25), since her sails came back mid-fight. So at quarters they leave
+it, as our master asks first at quarters (question 10).
 
 **S7:** the master says a sail is bent ("The new main topsail is bent, sir, and I'm setting it."),
 the sailmaker that one is repaired. The help is in the `sails` topic (no `damage` topic was made),

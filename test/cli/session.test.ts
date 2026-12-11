@@ -228,7 +228,8 @@ describe("the REPL session", () => {
     expect(ours(s.clock.world).queue?.specs).toEqual([{ kind: "steer", heading: 180 }]);
     const out: string[] = [];
     // "next" sees the wear through; the open course after it is run on only when the captain says yes.
-    for (let i = 0; i < 10 && (ours(s.clock.world).order || ours(s.clock.world).queue); i++) out.push(...execute(s, s.askedNext ? "yes" : "next"));
+    // In force 5 she splits the mizzen topgallant as she comes round, and the master asks to bend the spare: a step more.
+    for (let i = 0; i < 16 && (ours(s.clock.world).order || ours(s.clock.world).queue); i++) out.push(...execute(s, s.askedNext ? "yes" : "next"));
     expect(out.some((l) => /She's round, sir, .* Now steer S\./.test(l))).toBe(true);
     expect(out.some((l) => /Steady, sir: S\./.test(l))).toBe(true);
   });

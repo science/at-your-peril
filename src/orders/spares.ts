@@ -6,7 +6,7 @@
  *   and says so: the topmen and the watch on deck have nothing better to do.
  * - At quarters, or with the sails the captain's, he asks first (the finding `spare-wanted`), for
  *   the topmen of that mast come off the sails for a quarter of an hour.
- * - Other ships' crews shift what they can, at once.
+ * - Other ships' crews shift what they can, at once, when not at quarters.
  *
  * A new sail is set when bent if it was drawing when it split, or if the plan in hand wants it.
  */
@@ -65,7 +65,9 @@ export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameE
   const mine = v === world.ships[0];
   const out: GameEvent[] = [];
   const free = shiftable(v);
-  if (free.length && (!mine || (conOf(world, v).sails === "master" && !atQuarters(world, v)))) {
+  // Not at quarters: at quarters our master asks first, and another ship's crew stays at its stations
+  // (balance-and-spares.md, question 10).
+  if (free.length && !atQuarters(world, v) && (!mine || conOf(world, v).sails === "master")) {
     for (const r of bendSails(world, v, free)) {
       if (mine && !r.refused) out.push({ t: world.t, type: "SailShifting", significance: 1, data: { role: "master", sail: r.sail, own: true } });
     }

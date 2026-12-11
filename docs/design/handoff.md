@@ -643,7 +643,7 @@ Questions for the user: `docs/review/balance-and-spares-questions.md`.
   sailmaker, `crew.bending`); `src/orders/spares.ts` (`keepSpares` in the world step, `bendSails`, the
   party `bend:<sail>` from `parties.ts`). OrderSpec and DeckIntent `bend` (answered in `src/cli/deck.ts`,
   words `bendWords` in `present/text.ts`); the finding `spare-wanted`; events `SailShifting`, `SailBent`,
-  `SailRepaired` (the sailmaker, a new speaker).
+  `SailRepaired` (the sailmaker, a new speaker). Other ships bend only when not at quarters.
 - **Found:** the engine's rudder makes only a turning moment, with no drag and no stall, so heavy helm
   costs her nothing. The balance rule then costs up to a quarter of her speed made good where she was
   already holding her course with 20° of helm. The brig under reefed topsails in force 5 carries 14° to
