@@ -126,6 +126,26 @@ The user (2026-12-11): leave the hoy's close work as it is; the hoy is optional 
 hidden. Remove the hoy's intercept from CLAUDE.md's "Waiting on the user" and say so in
 the-smart-way.md. A small docs change for whichever session lands next.
 
+### T10. The first lieutenant's labels, from the user's answers
+
+The user answered `docs/review/lieutenant-labels.txt`'s 15 close calls as four rules (2026-12-11), and
+every one is **raise**: gaining little on the next mark ten minutes after the order, even well inside
+the time; losing ground on it; hove to with the clock running and drifting off the station; and lying
+in the wind's eye at a knot under plain sail forty minutes in (block 1, where the coded rule finds
+nothing to raise). Time at risk or run out (blocks 10, 11, 15): raise. Write `raise` on every LABEL
+line, run `npx tsx src/cli/lieutenant-corpus.ts import`, and see what the labels move. Block 1 is a gap
+in the coded rule: a ship nearly in irons under plain sail should be raised (by the master, as a
+matter of sail, if that suits the roles better). Delete the review file once imported.
+
+### T11. The paid runs, together (the user's approval of the spend at the time)
+
+The user (2026-12-11): one paid session after the new orders land.
+1. The command re-record: every item in `docs/review/rerecord-queue.md` (13 or more), the Jev verbs
+   and model kinds added, `./scripts/test.sh live`, then `./scripts/test.sh command` green offline.
+2. The opposing captain's live mind (`the-opposing-captain.md`, P7 and P10), "with the re-record":
+   the corpus through Jev both ways (634 requests, a few cents) and Claude where Jev is unsure (a few
+   dollars), then the paid matches (a dollar or two a pairing).
+
 ### Settled with no work (2026-12-11)
 
 - Overnight Q1, the prizes' ports: fixed bearings are good enough.
@@ -135,3 +155,6 @@ the-smart-way.md. A small docs change for whichever session lands next.
 - Evening towing Q2: the parting line as built.
 - Balance Q6: bending hove to stays 0.8 of the time. Balance Q11: the master asks at once in a fight.
 - The wreck's drag: as built. The chase guns' shifting time: 3½ minutes for a long 9, as built.
+- `docs/review/alongside-wording.txt`: every line kept as built; the file can be deleted. A line that
+  jars in play becomes a ticket.
+- The hoy's intercept: left as it is (T9 makes the docs say so).
