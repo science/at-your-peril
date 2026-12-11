@@ -10,7 +10,7 @@ import type { ShipShape } from "../../../src/ship/shape.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, horizonDip, lowerGlass, offsetToScene, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
-import { buildSea } from "./sea.ts";
+import { buildSea, SUN } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildEnsign, buildGhost, buildMark, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine, shownIn, WORDS_FILTERS, type WordsFilter } from "./words.ts";
@@ -27,12 +27,14 @@ const FOV = 60, GLASS_GAIN = 8;
 const canvas = $<HTMLCanvasElement>("view");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(FOV, 1, 0.3, 120_000);
 camera.rotation.order = "YXZ";
 const hemi = new THREE.HemisphereLight(0xdfe9f2, 0x2a3a44, 1.6);
 const sun = new THREE.DirectionalLight(0xfff3dc, 1.6);
-sun.position.set(-0.4, 0.8, -0.45);
+sun.position.copy(SUN);
 scene.add(hemi, sun);
 const sea = buildSea();
 scene.add(sea.sky, sea.mesh);
@@ -181,7 +183,8 @@ function drawFrame(f: PovFrame, wall: number): void {
   fogColour.set(0xbac8d1).lerp(new THREE.Color(0xc7cbcc), fogginess);
   (scene.fog as THREE.FogExp2).color.copy(fogColour);
   (scene.fog as THREE.FogExp2).density = fogDensity(seen);
-  sea.colour(fogColour, new THREE.Color(0x5b87b0).lerp(new THREE.Color(0xb9bfc2), fogginess), new THREE.Color(0x1d3b4f).lerp(new THREE.Color(0x52626a), fogginess));
+  sea.colour(fogColour, new THREE.Color(0x4f7fae).lerp(new THREE.Color(0xb9bfc2), fogginess), new THREE.Color(0x1b4541).lerp(new THREE.Color(0x4b5a5c), fogginess), fogginess);
+  sea.fog(fogColour, fogDensity(seen));
   renderer.setClearColor(fogColour);
   fogWall.update(f.seeTo, Math.max(...f.seeTo), fogColour);
 
@@ -192,7 +195,7 @@ function drawFrame(f: PovFrame, wall: number): void {
     run.north += f.own.speed * dt * Math.cos(f.own.heading * RAD);
   }
   run.t = f.t;
-  sea.update(f.t, f.sea.waveHeight, f.sea.period, f.sea.from, run.east, run.north);
+  sea.update(f.t, f.sea.waveHeight, f.sea.period, f.sea.from, run.east, run.north, f.wind.force);
 
   // Her own ship, from her heading, heel and roll, and her pitch (bow up turns her body's forward x toward y).
   own.root.rotation.set((f.own.heel + f.own.roll) * RAD, yawOf(f.own.heading), (f.own.pitch ?? 0) * RAD);

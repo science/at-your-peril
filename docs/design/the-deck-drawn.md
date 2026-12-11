@@ -1,0 +1,152 @@
+# The Deck Drawn: the Sea, the Ship and Her People in the Captain's View
+
+Status: **go-ahead from the user, 2026-12-10** ("move the captain's view as far forward as
+possible ... visual acuity and fidelity ... overnight"), to be built in the `captains-view`
+worktree while the user is away. Questions are kept in `docs/review/captains-view-questions.md`,
+"Overnight, 2026-12-10".
+
+## Why
+
+The captain's view (`the-captains-view.md`, CV0 to CV12) is built and judged for what it shows:
+what is in sight, by the rule of sight, and nothing more. How it looks was left plain on purpose.
+The sea is a smooth dark plate, the deck a tan floor, the ship has masts, yards and sails and no
+rigging, guns, wheel or people. The user asked for the look next: a sea worth looking at, wakes,
+the deck's fittings, the rigging, people on deck who step out of the captain's way, and the
+other ships and marks drawn as well as our own.
+
+## What the user asked for (2026-12-10)
+
+1. A fine sea: "a nice 'green screen' type ocean". Read as a convincing, cinematic sea of the
+   kind film puts behind actors: waves that move, the sky in them, the sun's glitter, white water
+   on the crests, and the grey-green of the Channel and the Atlantic rather than a blue plate.
+   (Asked back in the questions, in case a period or retro look was meant.)
+2. Wakes from the ship.
+3. A better "set": the deck, rails, guns, sails, rigging and wheel.
+4. People on the deck. Bonus: when the captain looks one way and pauses, they move out of his
+   line of sight to the sea.
+5. The other ships, the cutter and the buoys drawn as finely as can be done.
+
+## Positions the build rests on
+
+- **Presentation only.** Nothing here changes the simulation, the frames' contents that the game
+  depends on, or what is in sight. Every motion (waves, wake, people) is a pure function of the
+  frame and the wall clock and never draws from the world's random-number generator. The golden
+  hashes do not move.
+- **No hand-made art.** As `first-person-view.md` says: every mesh and texture is made by code
+  from the class data (the ship's shape, `src/ship/shape.ts`) and drawn with canvas textures and
+  shaders. Nothing is downloaded or bundled as an image or a model.
+- **The shape carries what the picture needs.** A ship's guns (from `armament`), her boats and
+  her fittings are added to `ShipShape`, worked out from the class. The physics reads none of it.
+- **The sea's height has one formula,** written once in TypeScript (`tools/deck/src/waves.ts`)
+  and once in the water's shader, and a test holds the two to the same constants: things that
+  float (buoys, boats, the wake) ride on the same waves the eye sees.
+- **The sea, the wake and the people stay fair to the rule of sight.** The fog in the shader is
+  the scene's fog; nothing drawn hides a thing the frame says is in sight, except our own ship's
+  masts, sails and people, which the captain can move to see past (stations, and the people stepping
+  aside).
+- **It must run on an ordinary laptop at 60 frames a second.** Each ship is a handful of draw
+  calls: her fixed parts merged by material, guns and people instanced, the rigging one set of
+  lines. Far ships drop their rigging lines and people.
+
+## The models
+
+### 1. The sea
+
+- **Waves:** a sum of Gerstner waves (the crests sharpened, the troughs flattened, as real waves
+  are), their lengths and speeds from the frame's period by the deep-water relation, their height
+  from the frame's wave height, running from the frame's direction with a spread of a few degrees.
+  Moved on the graphics card; `heightAt` reads the same sum for what floats.
+- **Colour:** the sky's colour reflected by Fresnel's law (little looking down, nearly all at the
+  horizon); below that a grey-green deep water, lighter and greener where a wave's face is thin
+  and the light comes through it; the sun's glitter; white water on the steepest crests, more as
+  the wind rises (force 4 a few white horses, force 7 white everywhere).
+- **Far off:** the waves fade into a ripple texture and then the plain colour toward the horizon,
+  and the sea fades into the haze or fog by the scene's own fog.
+
+### 2. The sky
+
+A gradient from the haze at the horizon to a clear zenith, a sun, and a few layers of soft
+cloud made by noise in the shader, drifting with the wind. In fog the sky is the fog.
+
+### 3. Wakes
+
+- Each ship leaves a track through the water: where she was, by her own run (ours) or by her
+  place against ours (others), kept as points in the water's frame.
+- The wake is a ribbon of foam along the track, as wide as her beam at the stern and widening
+  behind, fading over a minute or two, brighter the faster she goes. A bow wave of white water
+  stands at her stem when she has way on; the quarter wave at her counter.
+- A ship hove to or in irons leaves almost none.
+
+### 4. The hull and her fittings
+
+- **The hull:** the black side with a yellow band along the line of her ports, the ports in black
+  in the band (the "chequer" of the period), the wales, the red inside of the bulwarks; a planked
+  deck; a cap rail along the bulwark; hammock nettings on the quarterdeck and forecastle rails.
+- **Guns:** each gun of the armament on its carriage at its port, on the deck it stands on (the
+  quarterdeck's carronades and the waist's long guns), run in or run out as the frame says if it
+  says; otherwise run out at quarters.
+- **On deck:** the double wheel forward of the mizzen with the binnacle before it, the capstan,
+  the hatches and gratings, the ship's boats on the booms in the waist, the stern lanterns and the
+  taffrail, the belfry at the break of the forecastle.
+- **Spars:** the tops and crosstrees, caps, the yards with their footropes.
+
+### 5. Rigging
+
+The standing rigging: shrouds with their ratlines and deadeyes to the channels, the stays from
+each masthead forward, backstays; and the running rigging that shows most: the braces and sheets.
+Drawn as lines, thinned with distance, and left off a far ship.
+
+### 6. Light
+
+The sun and sky light, with shadows cast by our own sails, masts and rigging on her deck, in a
+small box round the captain; a tone mapping that keeps the sails white and the sea dark.
+
+### 7. Flags
+
+Our ensign at the peak or the staff, and the masthead pennant at the main truck, streaming to
+leeward with the wind over the deck and flapping: the period's own wind instrument, which the
+captain reads by looking up. The other ships' ensigns as now, and their pennants.
+
+### 8. People
+
+- **Who stands where:** two men at the wheel, the master by the binnacle, the officer of the watch
+  on the weather side of the quarterdeck, a midshipman, marines along the quarterdeck's
+  nettings, a lookout at the fore and main crosstrees, the watch on deck in the waist and on the
+  forecastle; at quarters, each gun's crew about it.
+- **How they look:** simple figures made from a few shapes, in the colours of the period: the
+  officers in blue coats and white breeches, the marines in red, the hands in checked shirts and
+  white or striped trousers. They sway with the ship and shift their weight.
+- **Stepping aside** (the user's bonus): when the captain's eye rests on one bearing for a second
+  and a half, anyone standing in the cone of his gaze, between him and the sea, steps clear to
+  the nearer side, and drifts back once he looks elsewhere. The helmsmen do not leave the wheel.
+
+### 9. Other ships and marks
+
+Every ship is drawn by the same code, so the other ships gain everything above: hull, guns at
+their ports, rigging, flags, wake and bow wave. The buoys and mark boats are drawn with more care
+(a can buoy's hoops, a cask buoy's staff and flag, a mark boat with her crew), and float on the
+waves.
+
+## Work breakdown (test-first where there is something to test)
+
+The page's pure parts (the waves' sums, the wake's track, who stands where, who steps aside) are
+unit tested in `test/deck`. The look is judged by pictures (`npx tsx src/cli/play.ts`, and the
+browser test `./scripts/test.sh deck`, which must stay green and error-free).
+
+- **DD0.** This plan, and its questions.
+- **DD1.** The sea: Gerstner waves on the graphics card and in `heightAt`, Fresnel, glitter, crest
+  foam, the green; the sky with sun and cloud.
+- **DD2.** Wakes and bow waves, ours and the other ships'.
+- **DD3.** The hull and her fittings, guns at their ports (`ShipShape.guns`), the wheel and the rest.
+- **DD4.** Rigging and tops.
+- **DD5.** Light and shadow; cloth and wood.
+- **DD6.** Flags: our ensign and the masthead pennant.
+- **DD7.** People, and stepping aside.
+- **DD8.** The other ships' level of detail, the buoys and the boats.
+
+## Out of scope
+
+- A seakeeping model: the deck's motion stays the frame's heel and roll.
+- Night, lanterns lit, the moon.
+- Smoke that hides anything (R8); the muzzle's puff stays decoration.
+- Damage drawn on the hull (shot holes, splintered bulwarks).
