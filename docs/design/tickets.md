@@ -48,7 +48,8 @@ Each session sends the main session a note when its list is done, and stops ther
 6. A gun to leeward (friendship) or to windward (a challenge), a ruse against the private signal.
    *Landed.*
 7. Repairs by order, through the work parties: each officer begs for hands, surplus men first, then
-   the guns (the first lieutenant says so) or the topmen (the master complains).
+   the guns (the first lieutenant says so) or the topmen (the master complains). *Landed* (the
+   sailmaker's asking and a god-view list of repairs not built: T7).
 8. Escorts press a beaten or slack sloop; taken, a court martial: acquitted if she fought, the stain
    "lost his ship"; dismissed if not.
 9. The convoy judges the sloop by what it sees, in fog too; searching in fog by character.
@@ -71,8 +72,11 @@ Each session sends the main session a note when its list is done, and stops ther
 5. "Get the spare topsails up" before action, offered by the first lieutenant.
 6. Hauling off to refit, suggested by the first lieutenant; the coded captain does it too.
 7. The research's times for knotting rigging, and the saving hove to (agreed with convoy-orders).
-8. Fewer dice in the grapnels (the hoy's way on, the-smart-way.md).
-9. Par hidden everywhere: used for grades and letters, never shown as a number.
+8. Fewer dice in the grapnels (the hoy's way on, the-smart-way.md). *Landed*: par's boarding time
+   after "Alongside" 110 to 170 s (mean 133, from 148); the intercept still does not beat par at
+   every seed, because its long boardings lie more than 4 m off: the close work, not the dice.
+9. Par hidden everywhere: used for grades and letters, never shown as a number. *Landed*: the master
+   says "Smartly done, sir", "A fair time, sir, though it can be done quicker" or "Slow, sir".
 
 ## Queued: to hand out after the next UAT
 
@@ -88,3 +92,28 @@ The user (2026-12-11, overnight question 20): the master answers on deck from hi
 (`src/orders/dead-reckoning.ts`): by account so many miles and a bearing from a known point (the
 convoy's first sighting, or Ushant), and the latitude and longitude by account. An ask subject, read
 by the lexicon; Jev and the model queued for the re-record. Hand to the captains-view session.
+
+### T6. "Engage" closes to gun range first (first-command, with the close work)
+
+The user (2026-12-11, overnight "small things"): "engage means attack and fire at will, but if outside
+of gun range would also mean 'close to gunnery range' then turn to fire. Closing, as per another
+conversation, means try to close on her quarters to prevent being raked while approaching." So
+"engage the Vigilante" and "attack her": fire as they bear; if she is beyond the guns' reach, the
+master closes her by the close order (on her quarter, out of her raking arc) to gun range, then turns
+to bring the broadside to bear. "Fire at will" alone stays fire as they bear. The other seven defaults
+in that list stay as built (the user, 2026-12-11).
+
+### T7. The sailmaker asks for hands, and the repairs in the god view (convoy-orders)
+
+Left over from the repairs by order: the user asked that "the carpenter or an officer or sailmaker
+notices and begs for more crew"; the carpenter and the boatswain do, the sailmaker does not yet. And
+a god-view list of the repairs in hand, with the men at each.
+
+### Settled with no work (2026-12-11)
+
+- Overnight Q1, the prizes' ports: fixed bearings are good enough.
+- Overnight Q2, the keep-distance signal: a private number in the prize master's orders, as built.
+- Overnight Q3, the course pendants: not drawn.
+- Overnight "small things", seven of eight as built (the eighth is T6).
+- Evening towing Q2: the parting line as built.
+- Balance Q6: bending hove to stays 0.8 of the time. Balance Q11: the master asks at once in a fight.
