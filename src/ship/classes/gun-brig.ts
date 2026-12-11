@@ -89,4 +89,6 @@ export const GUN_BRIG: ShipClass = {
   sails,
   presets: ALBATROSS.presets,
   sailLadder: ALBATROSS.sailLadder,
+  spillLadder: ALBATROSS.spillLadder,
+  answers: ALBATROSS.answers,
 };

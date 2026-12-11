@@ -43,9 +43,13 @@ describe("the first command, played by other plans", () => {
     // Not on her beam yet: he says so, and why.
     say(g, "fire a warning shot at the Marie-Jeanne");
     let struck = until(g, () => state(w, "marie-jeanne") === "struck", 4);
-    if (state(w, "marie-jeanne") !== "struck") {
-      expect(say(g, "fire another warning shot at the Marie-Jeanne")).toMatch(/A shot across her bows, aye aye, sir|No gun of ours will bear/);
-      struck = until(g, () => state(w, "marie-jeanne") === "struck", 4);
+    // Another shot while she will not strike, as a player would: her master's choice has its dice, and a gun bears on
+    // the point ahead of her only while she lies near our beam (the first lieutenant says so, and he is asked again).
+    for (let shot = 0; shot < 4 && state(w, "marie-jeanne") !== "struck"; shot++) {
+      let answer = say(g, "fire another warning shot at the Marie-Jeanne");
+      for (let i = 0; i < 10 && /No gun of ours will bear/.test(answer); i++) { say(g, "wait 1"); answer = say(g, "fire another warning shot at the Marie-Jeanne"); }
+      expect(answer).toMatch(/A shot across her bows, aye aye, sir/);
+      struck += until(g, () => state(w, "marie-jeanne") === "struck", 4);
     }
     expect(struck).toMatch(/Marie-Jeanne has struck, sir! Send the cutter/);
     expect(say(g, "send the cutter to take possession of the Marie-Jeanne")).toMatch(/Mr Lisle will take her to Marie-Jeanne/);
@@ -65,8 +69,9 @@ describe("the first command, played by other plans", () => {
     const fight = until(g, () => !!w.ships.find((v) => v.id === "vigilante")!.rulings?.beaten, 180);
     expect(w.ships.find((v) => v.id === "vigilante")!.rulings?.beaten?.why).toBeDefined();
     expect(fight).toMatch(/Vigilante has struck her colours, sir! Cease firing!/);
-    // What was told aboard us, each by the officer whose matter it is.
-    expect(fight).toMatch(/Surgeon: [\w ]+ killed, sir, and [\w ]+ wounded\./);
+    // What was told aboard us, each by the officer whose matter it is: the surgeon's count may come after she strikes.
+    const after = until(g, () => false, 15);
+    expect(`${fight}\n${after}`).toMatch(/Surgeon: [\w ]+ killed, sir, and [\w ]+ wounded\./);
     expect(fight).toMatch(/Carpenter: The \w+mast is wounded, sir/);
     expect(fight).toMatch(/Boatswain: The [\w ]+ (is|are) cut, sir/);
     // Not said over and over: holed canvas at most every five minutes.

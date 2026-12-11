@@ -166,4 +166,14 @@ export const ALBATROSS: ShipClass = {
   sails,
   presets,
   sailLadder: APOLLO.sailLadder,
+  // With no mizzen she keeps station with the main topsail shivered, then aback, as a frigate does with her mizzen
+  // topsail; then the fore topsail, then the staysails and the headsails. The boom mainsail is not spilled: alone of
+  // her canvas aft, spilling it gives her lee helm she cannot carry (S6 step 3, measured).
+  // A third of the frigate's mass, she answers a change of sail sooner: 90 s by the cube root of her displacement's
+  // share of the Apollo's (ESTIMATE; S6 step 4).
+  answers: 60,
+  spillLadder: [
+    { group: "stay", mode: "luff" }, { group: "main", mode: "luff" }, { group: "spanker", mode: "luff" }, { group: "fore", mode: "luff" },
+    { group: "head", mode: "luff" },
+  ],
 };

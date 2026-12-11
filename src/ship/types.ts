@@ -173,6 +173,18 @@ export interface ShipClass {
    * "shorten sail" and "make more sail" (ship/plans.ts). Plans off it are reached by name.
    */
   sailLadder: readonly string[];
+  /**
+   * The master's fixed ladder for keeping a speed, finest first: which sails he shivers or lays aback,
+   * one more at each rung. Left out, the frigate's (crew/speed-keeper.ts, `STATION_LADDER`, the mizzen
+   * topsail first). A brig has no mizzen: she keeps station with her main topsail (the-first-command.md,
+   * S6 step 3).
+   */
+  spillLadder?: readonly { group: TrimGroupId; mode: "luff" | "aback" }[];
+  /**
+   * Seconds she takes to answer a change of sail, as her master feels it. Left out, the frigate's 90
+   * (crew/speed-keeper.ts, `ANSWER`): his waits after a change and his look ahead go by it.
+   */
+  answers?: number;
 }
 
 /**

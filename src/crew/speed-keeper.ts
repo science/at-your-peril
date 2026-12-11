@@ -57,6 +57,14 @@ export const STATION_LADDER: readonly SpillStep[] = [
   { group: "stay", mode: "luff" }, { group: "head", mode: "luff" },
 ];
 
+/** The trim groups a class has sails in, kept by the class. */
+const GROUPS = new WeakMap<ShipClass, Set<TrimGroupId>>();
+function groupsOf(cls: ShipClass): Set<TrimGroupId> {
+  let g = GROUPS.get(cls);
+  if (!g) GROUPS.set(cls, (g = new Set(cls.sails.map((x) => x.trim))));
+  return g;
+}
+
 /** Seconds for the hands to man the braces once he gives the word. */
 export const HANDS_TO_BRACES = 10;
 /** Seconds after a change before he judges it again. */
@@ -166,6 +174,8 @@ export interface SpeedKeeper {
   /** Seconds to man the braces, and to wait after a change before judging it (HANDS_TO_BRACES, SETTLE unless stationed ready). */
   hands: number;
   settle: number;
+  /** Her time to answer against the frigate's (`ShipClass.answers` over `ANSWER`): his waits and his look ahead go by it (S6 step 4). */
+  pace: number;
   /** Rungs in force (0: every sail drawing). */
   rung: number;
   /** A change given but not yet at the braces (`state`: a step of his table's ladder). */
@@ -228,7 +238,7 @@ export interface SpeedKeeper {
 export const READY = { hands: 3, settle: 20 };
 
 export function createKeeper(ladder: readonly SpillStep[] = STATION_LADDER, timing: { hands: number; settle: number } = { hands: HANDS_TO_BRACES, settle: SETTLE }): SpeedKeeper {
-  return { ladder, ...timing, rung: 0, pending: null, tabled: ladder === STATION_LADDER, state: null, steps: 0, rho: 1, helmFor: 0, barred: null, shunned: null, steering: false, felt: 1, byEye: null, past: null, gapSince: null,
+  return { ladder, ...timing, pace: 1, rung: 0, pending: null, tabled: ladder === STATION_LADDER, state: null, steps: 0, rho: 1, helmFor: 0, barred: null, shunned: null, steering: false, felt: 1, byEye: null, past: null, gapSince: null,
     changedAt: -timing.settle, pinnedSince: null, cannot: null, rightSince: null, seen: {}, took: false, deep: 0, working: false, lastU: null, accel: 0, t: 0 };
 }
 
@@ -240,7 +250,7 @@ export function createKeeper(ladder: readonly SpillStep[] = STATION_LADDER, timi
  */
 export function askAnew(k: SpeedKeeper): void {
   k.pending = null;
-  k.changedAt = Math.min(k.changedAt, k.t - k.settle);
+  k.changedAt = Math.min(k.changedAt, k.t - k.settle * k.pace);
   k.took = false;
   k.pinnedSince = null;
   k.rightSince = null;
@@ -249,7 +259,7 @@ export function askAnew(k: SpeedKeeper): void {
 
 /** Where her speed is going (m/s): what he judges her by. */
 export function headingFor(k: SpeedKeeper, u: number): number {
-  return u + ANSWER * k.accel;
+  return u + ANSWER * k.pace * k.accel;
 }
 
 /**
@@ -260,6 +270,14 @@ export function headingFor(k: SpeedKeeper, u: number): number {
  */
 export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass | null, env: Env, want: number, dt: number, limits: KeepLimits | null, planFor: number = want): CrewEvent[] {
   k.t += dt;
+  // Her class's own ladder in place of the frigate's; and a rung of a group she has no sail in spills nothing: it is
+  // no rung (the-first-command.md, S6 step 3).
+  if (cls) {
+    k.pace = (cls.answers ?? ANSWER) / ANSWER;
+    if (k.ladder === STATION_LADDER && cls.spillLadder) k.ladder = cls.spillLadder;
+    const groups = groupsOf(cls);
+    if (k.ladder.some((x) => !groups.has(x.group))) k.ladder = k.ladder.filter((x) => groups.has(x.group));
+  }
   if (k.lastU !== null) k.accel += ((ship.u - k.lastU) / dt - k.accel) * Math.min(1, dt / ACCEL_TAU);
   k.lastU = ship.u;
   if (k.pending && k.t >= k.pending.at) {
@@ -336,7 +354,7 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
     if (k.barred) most = Math.min(most, k.barred.rung - 1);
     if (k.barred && k.rung > most && !k.pending) { give(k, most); return []; }
   }
-  if (k.pending || k.t - k.changedAt < k.settle) return [];
+  if (k.pending || k.t - k.changedAt < k.settle * k.pace) return [];
   const going = headingFor(k, ship.u), errKn = toKnots(going - want);
   if (k.rung > most) { give(k, most); return []; } // the wind has risen: fill what may not shiver
   if (Math.abs(errKn) <= SLACK_KN) {
@@ -412,7 +430,7 @@ function byLadder(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipCla
   // Nor while her speed is still changing fast: where she is going is then a guess, and a wrong number would have him
   // change the sail plan for a speed she was coming to anyway.
   if (cur && steady && !k.pending && k.t - k.changedAt > QUIET && Math.abs(toKnots(k.accel)) * ANSWER < NEARLY_KN) {
-    const settling = toKnots(headingFor(k, ship.u)) / Math.max(1, cur.speedKn * Math.pow(k.felt, WIND_POWER));
+    const settling = toKnots(ship.u + ANSWER * k.accel) / Math.max(1, cur.speedKn * Math.pow(k.felt, WIND_POWER));
     k.rho = Math.max(RHO_MIN, Math.min(RHO_MAX, k.rho + (settling - k.rho) * Math.min(1, dt / RHO_TAU)));
   }
   if (k.pending) return [];
@@ -487,7 +505,7 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
     // goes on past his table: the sails its last step leaves drawing, in his fixed ladder's order, at the cost of helm.
     // A reef comes only when that too is at an end, after the full wait (below, on a later call).
     const base: SpillStep[] = TRIM_GROUPS.filter((g) => end.trim[g]).map((g) => ({ group: g, mode: end.trim[g]! }));
-    k.ladder = [...base, ...STATION_LADDER.filter((x) => end.trim[x.group] === undefined || (x.mode === "aback" && end.trim[x.group] === "luff"))];
+    k.ladder = [...base, ...(cls.spillLadder ?? STATION_LADDER).filter((x) => end.trim[x.group] === undefined || (x.mode === "aback" && end.trim[x.group] === "luff"))];
     k.past = { preset: end.preset, twa: end.twa, base: base.length, since: k.t, leastKn: end.leastKn };
     k.rung = base.length;
     k.state = null;
