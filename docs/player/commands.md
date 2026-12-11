@@ -103,7 +103,7 @@ Courses (compass points, quarter points or degrees; "larboard" and "port" both w
   fall off the wind 10 | head up 5 degrees          (the same, in degrees)
   steady                      (hold the heading she has now)
 Close to the wind:
-  full and by [starboard|larboard]   as close to the wind as she will sail and keep her sails full
+  full and by [starboard|larboard]   close to the wind; on the other tack he goes about first
   beat to NE 5                beat to windward, tacking as needed, 5 miles to the NE (or 5 cables)
 Manoeuvres:
   tack | come about           turn through the wind (quick, but she can miss stays in light air or

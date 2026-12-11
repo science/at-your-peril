@@ -8,7 +8,7 @@ import { carryOutDeck, list } from "./deck.ts";
 import { showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
-import { compassName, parseCompass } from "../core/angles.ts";
+import { compassName, norm180, parseCompass } from "../core/angles.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
@@ -48,7 +48,7 @@ import type { Reply } from "../command/reply.ts";
 import { AUTO_PAUSE_MODES, MAX_RATE, MIN_RATE, advance, isRate, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { COMMAND_LOG_VERSION, type CommandEntry, type CommandLogHeader } from "./record.ts";
-import { ours } from "../orders/world.ts";
+import { envOf, ours } from "../orders/world.ts";
 import { conOf } from "../orders/con.ts";
 import { conLine, handsWords, intentions, replyWithHands, underWayAim, whoHasTheShip } from "../present/con.ts";
 import { gunsInHand } from "../present/guns-state.ts";
@@ -841,11 +841,25 @@ function issueAndSay(world: World, specs: OrderSpec[]): string {
   return `Aye aye, sir: ${first.preset}. All hands to shorten sail; the courses stay hauled up while she lies to.`;
 }
 
+/**
+ * Going about for an order on the other tack (ticket T1): what the master adds, or null if he is not.
+ * Wearing because she will not stay, he says so as the wear begins (WearsInstead).
+ */
+function goingRound(world: World): string | null {
+  const { crew } = ours(world);
+  if (!crew.then || !crew.manoeuvre) return null;
+  if (crew.manoeuvre.kind === "tack") return ": ready about!";
+  return crew.manoeuvre.insteadOfTack ? "." : ": I'll wear her round.";
+}
+
 /** `canvas`: what she carried, or was making, before the order: a plan with less is shortening sail. */
 function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
   switch (spec.kind) {
-    case "steer": return spec.distanceNm === undefined ? "Aye aye, sir." : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
-    case "full-and-by": return "Full and by, sir.";
+    case "steer": return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
+    case "full-and-by": {
+      const round = goingRound(world);
+      return round === null ? "Full and by, sir." : `Full and by on the ${spec.tack ?? (norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? "larboard" : "starboard")} tack, sir${round}`;
+    }
     case "tack": return spec.regardless ? "We'll try her, sir. Ready about!" : "Ready about, sir. Aye aye.";
     case "wear": return "Wear ship, aye aye, sir.";
     case "heave-to": return "Heave to, aye aye, sir.";

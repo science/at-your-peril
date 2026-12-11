@@ -11,7 +11,7 @@ import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { chooseCourse, inIrons, startUnderWay, UNDER_COMMAND } from "../crew/under-way.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bestUpwind, measurePolar } from "../trials/sea-trials.ts";
-import { beatTo, endSpeed, HELM_AMIDSHIPS_KN, holdSpeed, makeSail, orderHelm, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
+import { beatTo, endSpeed, HELM_AMIDSHIPS_KN, holdSpeed, makeSail, orderHelm, orderHelmRound, orderManoeuvre, type Weatherliness } from "../crew/master.ts";
 import { endStation, keepStation, type StationOrder } from "../crew/station.ts";
 import { askAnew, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import { matchCourse } from "../crew/match-course.ts";
@@ -185,11 +185,11 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   }
   switch (spec.kind) {
     case "steer":
-      orderHelm(crew, { kind: "course", heading: spec.heading });
+      orderHelmRound(crew, ship, env, { kind: "course", heading: spec.heading }, cls);
       break;
     case "full-and-by": {
       const s = spec.tack === "starboard" ? 1 : spec.tack === "larboard" ? -1 : side;
-      orderHelm(crew, { kind: "wind", twa: s * close });
+      orderHelmRound(crew, ship, env, { kind: "wind", twa: s * close }, cls);
       break;
     }
     case "tack":

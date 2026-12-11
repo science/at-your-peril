@@ -473,6 +473,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+- **Mended 2026-12-10 (ticket T1, taken from the captains-view session into the merchant
+  masters' MM2):** an order on the other tack whose helm would turn her head up through the wind
+  (full and by on the other tack, or a course across the wind on it) luffed her until she was taken
+  aback. `orderHelmRound` (`src/crew/master.ts`) now starts a manoeuvre first: a wear if she is
+  sailing large (the wind 90° or more off her head), otherwise `goAbout` (a tack if the master's
+  stays judgement says she will stay, a wear if not), and keeps the order in `crew.then`, which
+  `stepCrew` puts on the helm when the manoeuvre is done. Reached across the stern, the helm wears
+  her as it always did. `issueOrder` uses it for `steer` and `full-and-by`, so it serves every
+  ship's orders, the French captains' included (not yet a station kept to windward: MM2). The
+  master names it ("…sir: I'll wear her round.", "…sir: ready about!", `goingRound` in
+  `src/cli/session.ts`). Golden: only `sail-drill` moved (its script steers a course on the other
+  tack: now a tack, and the words). Tests: `test/orders/other-tack.test.ts`.
+
 - **Built 2026-12-10 (the first command, step 10: the career's opening shown):**
   `src/cli/intro-pager.ts` (`openPager`, `pagerLine`): the name asked when no career is saved
   (`careerStore` in `src/cli/saves.ts`), the career begun and saved, the four pages of

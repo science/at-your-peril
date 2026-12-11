@@ -18,9 +18,9 @@ import { NAUTICAL_MILE, CABLE, KNOT } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
-import { createHelm, setHelmOrder, steer, type HelmOrder, type HelmState } from "./helmsman.ts";
+import { createHelm, desiredHeading, setHelmOrder, steer, type HelmOrder, type HelmState } from "./helmsman.ts";
 import { stepUnderWay, type UnderWayTask } from "./under-way.ts";
-import { startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
+import { goAbout, startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
 import { stepRoute, windward, type RouteTask } from "./pilot.ts";
 import { createSailHandling, orderSailPlan, stepSailHandling, type SailHandling } from "./sail-handling.ts";
 
@@ -63,6 +63,8 @@ export interface CrewState {
   helmAmidships?: boolean;
   /** Getting her under way, "get her under way" (crew/under-way.ts): the master has the ship until she is under command. */
   underWay: UnderWayTask | null;
+  /** The helm order to take up once the manoeuvre in hand is done: an order on the other tack, gone about for (ticket T1). */
+  then?: HelmOrder;
 }
 
 /**
@@ -103,8 +105,30 @@ export function orderHelm(crew: CrewState, order: HelmOrder): void {
   crew.route = null;
   crew.herCourse = null;
   crew.underWay = null;
+  delete crew.then;
   setHelmOrder(crew.helm, order);
 }
+
+/**
+ * Steer as ordered; and if the order needs the other tack and the helm would get there by turning her
+ * head up through the wind, the master goes about for it first (ticket T1: sailing large, "full and by
+ * on the other tack" luffed her up until she was taken aback). Sailing large he wears her, the shorter
+ * turn and the safe one; otherwise he tacks if he judges she will stay, and wears her if not (a light
+ * air, too little way). The order's helm takes over once she is round. Reached across the stern, the
+ * helm wears her as it always has. Returns the manoeuvre begun, or null.
+ */
+export function orderHelmRound(crew: CrewState, ship: ShipState, env: Env, order: HelmOrder, cls?: ShipClass): ManoeuvreState | null {
+  orderHelm(crew, order);
+  const close = crew.weatherliness.closeHauledTwa;
+  const now = norm180(env.wind.dir - ship.heading);
+  const want = norm180(env.wind.dir - desiredHeading(order, env, ship.heading));
+  if (Math.sign(now) === Math.sign(want) || Math.abs(want) < close - 1 || Math.abs(now) + Math.abs(want) > 180) return null;
+  crew.manoeuvre = Math.abs(now) >= LARGE ? startWear(ship, env, close, crew.boat) : goAbout(ship, crew.helm, cls, env, close, crew.boat);
+  crew.then = order;
+  return crew.manoeuvre;
+}
+/** The wind this far aft (degrees off her head) or more, she is sailing large: wearing is the shorter turn. */
+const LARGE = 90;
 
 export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, preset: string, windKn: number): void {
   orderSailPlan(crew.sails, ship, cls, preset, windKn);
@@ -112,6 +136,7 @@ export function makeSail(crew: CrewState, ship: ShipState, cls: ShipClass, prese
 
 export function orderManoeuvre(crew: CrewState, ship: ShipState, env: Env, kind: ManoeuvreKind, atOnce = false): void {
   const close = crew.weatherliness.closeHauledTwa;
+  delete crew.then;
   crew.manoeuvre = kind === "tack" ? startTack(ship, env, close, crew.boat)
     : kind === "wear" ? startWear(ship, env, close, crew.boat)
     : startHeaveTo(ship, env, close, atOnce);
@@ -131,6 +156,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     events.push(...stepManoeuvre(crew.manoeuvre, ship, crew.helm, env, dt, cls));
     if (crew.manoeuvre.done && crew.manoeuvre.kind !== "heave-to") crew.manoeuvre = null;
   }
+  if (crew.then && !crew.manoeuvre) { setHelmOrder(crew.helm, crew.then); delete crew.then; }
   // Getting her under way, he starts and watches the manoeuvres that get her out (under-way.md, U2).
   if (crew.underWay) events.push(...stepUnderWay(crew, crew.underWay, ship, env, dt));
   // Tacking or wearing, the braces are in hand: the sailing model does not count the masts weaker from ahead (ShipState.inStays).

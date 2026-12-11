@@ -35,7 +35,11 @@ lose their drive.
 
 - `full and by`: sail as close to the wind as she will go while keeping her sails full. Add
   `starboard` or `larboard` for the tack you want; otherwise she keeps the tack she is on.
-  "Close-hauled" and "haul your wind" mean the same.
+  "Close-hauled" and "haul your wind" mean the same. Named for the other tack, the master brings
+  her round first: he wears her if she is sailing large, or if he judges she will not stay (a
+  light air, too little way), and otherwise tacks her, and says which: "Full and by on the
+  larboard tack, sir: I'll wear her round." A course you order on the other tack that would take
+  her head through the wind is gone about for in the same way ("Aye aye, sir: ready about!").
 - `beat to NE 5`: get to a point 5 miles to the north-east, which is upwind, by sailing
   close-hauled and tacking as needed. `beat to NE 5 cables` for a shorter distance. The master
   chooses when to tack, and where he judges she will not stay (a light air, a heavy sea, her
