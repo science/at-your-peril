@@ -166,6 +166,8 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
       opts.onCommand?.(line, out);
       logAll([`> ${line}`, ...out], true);
       flush();
+      // A command with the clock stopped (the eraser, say) changes the chart without a step.
+      if (pov.clients.size) chartIfChanged();
     });
   };
 

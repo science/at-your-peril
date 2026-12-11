@@ -211,6 +211,26 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     const draws = await page.evaluate(() => (window as unknown as { __deck: { chartDraws: number } }).__deck.chartDraws);
     await page.mouse.move(600, 400); await page.mouse.down(); for (const k of [1, 2, 3, 4]) await page.mouse.move(600 + 25 * k, 400 + 12 * k); await page.mouse.up();
     await page.waitForFunction((n) => (window as unknown as { __deck: { chartDraws: number } }).__deck.chartDraws > n, draws, { timeout: 5000 });
+    // The rule (CT8): a leg from her plotted position fills the order line with its order.
+    type D = { __deck: { chart: () => { pencil: { id: string; kind: string; t: number }[] }; chartTool(t: string): void; chartScreen(id: string): { px: number; py: number } | null; chartLegs: number } };
+    const own = await page.evaluate(() => {
+      const d = (window as unknown as D).__deck, ps = d.chart().pencil.filter((m) => m.kind === "position").sort((a, b) => b.t - a.t);
+      d.chartTool("rule");
+      return { first: ps[ps.length - 1]!.id, at: d.chartScreen(ps[0]!.id)! };
+    });
+    await page.mouse.move(own.at.px, own.at.py); await page.mouse.down();
+    for (const k of [1, 2, 3, 4, 5]) await page.mouse.move(own.at.px + 30 * k, own.at.py - 16 * k);
+    await page.mouse.up();
+    expect(await page.evaluate(() => (document.querySelector("#cmd-input") as HTMLInputElement).value)).toMatch(/^set a course [NESW][A-Za-z ]* \d+(\.\d)? (cables?|miles?)$/);
+    expect(await page.evaluate(() => (window as unknown as D).__deck.chartLegs)).toBe(1);
+    await shot("10b-ruled");
+    // The eraser: a click on her first plotted position rubs it out, by a command the game keeps.
+    const first = await page.evaluate((id) => { const d = (window as unknown as D).__deck; d.chartTool("eraser"); return d.chartScreen(id)!; }, own.first);
+    await page.mouse.move(first.px, first.py); await page.mouse.down(); await page.mouse.up();
+    await page.waitForFunction((id) => !(window as unknown as D).__deck.chart().pencil.some((m) => m.id === id), own.first, { timeout: 5000 });
+    // Rub out all the pencil, from the list.
+    await page.evaluate(() => { const sel = document.querySelector("#chart-rubout") as HTMLSelectElement; sel.value = "erase all"; sel.dispatchEvent(new Event("change")); });
+    await page.waitForFunction(() => (window as unknown as D).__deck.chart().pencil.length === 0, undefined, { timeout: 5000 });
     execute(session, "go on deck");
     execute(session, "wait 1");
     await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });

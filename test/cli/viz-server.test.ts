@@ -241,6 +241,16 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     deck.ws.close();
   });
 
+  it("sends the chart after a command that changes it with the clock stopped (the eraser, going below)", async () => {
+    const s = createSession(frigateAtSea({ heading: 90 }), { scenario: "test", seed: 1 });
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    await deck.waitFor((m) => m.type === "chart");
+    deck.ws.send(JSON.stringify({ type: "command", line: "go below" }));
+    await deck.waitFor((m) => m.type === "chart" && (m.chart as ChartFrame).captain.to === "below");
+    deck.ws.close();
+  });
+
   it("takes orders typed in the deck page, and tells both pages the reply", async () => {
     const s = createSession(frigateAtSea({ heading: 90 }));
     server = await startVizServer(s, { port: 0, liveHz: 20 });

@@ -3,9 +3,14 @@
  * while the captain is below. Ink for what is printed (the buoys, the grid, the rose, the scale and
  * the trial's course); pencil for what the ship has plotted, each mark with the time written beside
  * it. Drag to pan, the wheel to zoom. The orders and how they stand are an HTML list beside it.
+ *
+ * The tools (CT8): the rule (drag, or shift-drag, to lay off a leg; the readout gives its bearing
+ * and distance; a leg from her plotted position fills the order line with its order), the eraser
+ * (click a pencil mark to rub it out, by a command kept in the log; or one of the page's own legs),
+ * and "rub out older than…", which sends the eraser's command.
  */
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
-import { alongBearing, fit, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, fit, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 const PAPER = "#efe4c4", INK = "#2b2118", PENCIL = "#4f4c47", GRID = "rgba(60, 85, 110, 0.32)", WARN = "#8a2b1a";
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -17,26 +22,50 @@ const REGION_AFTER = 120;
 const STATE_MARK: Record<string, string> = { "not begun": "○", "in hand": "◐", done: "✓", failed: "✗", standing: "•" };
 const SECTION_TITLE: Record<string, string> = { board: "The Port Admiral's exercises", convoy: "The convoy", aims: "Your aims" };
 
+export type ChartTool = "move" | "rule" | "eraser";
+
+/** What the page needs from the deck page: to send a command, and to put a line in the order line. */
+export interface ChartHooks { send(line: string): void; fill(line: string): void }
+
+interface Target { kind: "pencil" | "leg"; id: string; px: number; py: number }
+
 export class ChartPage {
   chart: ChartFrame | null = null;
   /** How many times the sheet has been drawn: for the browser test. */
   draws = 0;
+  tool: ChartTool = "move";
+  /** The captain's own pencilled legs: the page's scratch work, not in the world (decision 7). */
+  legs: { a: LatLon; b: LatLon }[] = [];
   private view: ChartView | null = null;
   private moved = false;
   private now = 0;
   private dirty = true;
   private sheetKey = "";
+  private ruling: { a: LatLon; b: LatLon; fromOwn: boolean; toMark: string | null } | null = null;
+  /** Where things were drawn last, for the pointer: pencil marks and legs, her latest position, the printed marks. */
+  private targets: Target[] = [];
+  private ownAt: { px: number; py: number; at: LatLon } | null = null;
+  private printedAt: { px: number; py: number; name: string; at: LatLon }[] = [];
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly panel: HTMLElement) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly panel: HTMLElement, private readonly tools: HTMLElement,
+    private readonly readoutEl: HTMLElement, private readonly hooks: ChartHooks) {
     let drag: { x: number; y: number } | null = null;
-    canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+    const local = (e: PointerEvent | WheelEvent) => { const r = canvas.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top }; };
+    canvas.addEventListener("pointerdown", (e) => {
+      const p = local(e);
+      if (this.tool === "eraser") { this.eraseAt(p); return; }
+      canvas.setPointerCapture(e.pointerId);
+      if (this.tool === "rule" || e.shiftKey) { this.startRule(p); return; }
+      drag = { x: e.clientX, y: e.clientY };
+    });
     canvas.addEventListener("pointermove", (e) => {
+      if (this.ruling) { this.moveRule(local(e)); return; }
       if (!drag || !this.view) return;
       this.view = panBy(this.view, e.clientX - drag.x, e.clientY - drag.y);
       drag = { x: e.clientX, y: e.clientY };
       this.moved = true; this.dirty = true;
     });
-    canvas.addEventListener("pointerup", () => { drag = null; });
+    canvas.addEventListener("pointerup", () => { drag = null; if (this.ruling) this.endRule(); });
     canvas.addEventListener("wheel", (e) => {
       if (!this.view) return;
       e.preventDefault();
@@ -44,6 +73,79 @@ export class ChartPage {
       this.view = zoomAt(this.view, r.width, r.height, Math.pow(1.15, -e.deltaY / 100), e.clientX - r.left, e.clientY - r.top);
       this.moved = true; this.dirty = true;
     }, { passive: false });
+    tools.addEventListener("click", (e) => {
+      const t = (e.target as HTMLElement).closest("button")?.dataset.tool as ChartTool | undefined;
+      if (t) this.setTool(t);
+    });
+    tools.querySelector("select")?.addEventListener("change", (e) => {
+      const sel = e.target as HTMLSelectElement;
+      if (sel.value === "legs") { this.legs = []; this.dirty = true; }
+      else if (sel.value) hooks.send(sel.value);
+      sel.value = "";
+    });
+  }
+
+  setTool(t: ChartTool): void {
+    this.tool = t;
+    for (const b of this.tools.querySelectorAll("button")) b.classList.toggle("on", b.dataset.tool === t);
+    this.canvas.style.cursor = t === "rule" ? "crosshair" : t === "eraser" ? "cell" : "grab";
+  }
+
+  /** Where a pencil mark or printed mark was last drawn (the browser test). */
+  screenOf(id: string): { px: number; py: number } | null {
+    const t = this.targets.find((x) => x.kind === "pencil" && x.id === id) ?? this.printedAt.find((x) => x.name === id);
+    return t ? { px: t.px, py: t.py } : null;
+  }
+
+  private sheetPoint(p: { px: number; py: number }): LatLon | null {
+    const sheet = this.chart?.sheet, c = this.canvas;
+    if (!sheet || !this.view) return null;
+    return fromLocal(sheet, fromScreen(this.view, c.clientWidth, c.clientHeight, p));
+  }
+
+  private startRule(p: { px: number; py: number }): void {
+    const own = this.ownAt && hit([this.ownAt], p, 12) === 0 ? this.ownAt.at : null;
+    const mark = this.printedAt[hit(this.printedAt, p, 12)];
+    const a = own ?? mark?.at ?? this.sheetPoint(p);
+    if (!a) return;
+    this.ruling = { a, b: a, fromOwn: !!own, toMark: null };
+  }
+
+  private moveRule(p: { px: number; py: number }): void {
+    const r = this.ruling!, mark = this.printedAt[hit(this.printedAt, p, 12)];
+    const b = mark?.at ?? this.sheetPoint(p);
+    if (!b) return;
+    r.b = b; r.toMark = mark?.name ?? null;
+    this.readoutEl.hidden = false;
+    this.readoutEl.textContent = readout(this.legOf(r.a, r.b));
+    this.readoutEl.style.left = `${p.px + 14}px`;
+    this.readoutEl.style.top = `${p.py + 14}px`;
+    this.dirty = true;
+  }
+
+  private endRule(): void {
+    const r = this.ruling!;
+    this.ruling = null;
+    this.readoutEl.hidden = true;
+    const leg = this.legOf(r.a, r.b);
+    if (leg.miles < 0.02) { this.dirty = true; return; }
+    this.legs.push({ a: r.a, b: r.b });
+    // A leg from her plotted position offers its order; the captain sends it or changes it.
+    if (r.fromOwn) this.hooks.fill(legOrder(leg, r.toMark));
+    this.dirty = true;
+  }
+
+  private legOf(a: LatLon, b: LatLon) {
+    const sheet = this.chart!.sheet!;
+    return legOf(local(sheet, a), local(sheet, b));
+  }
+
+  /** The eraser: a pencil mark is rubbed out in the world (a command, kept in the log); a leg of the page's own, here. */
+  private eraseAt(p: { px: number; py: number }): void {
+    const t = this.targets[hit(this.targets, p, 10)];
+    if (!t) return;
+    if (t.kind === "pencil") this.hooks.send(`erase mark ${t.id}`);
+    else { this.legs.splice(Number(t.id), 1); this.dirty = true; }
   }
 
   /** A new chart from the server. The view is fitted to the sheet again when the sheet changes, unless the captain has moved it. */
@@ -87,10 +189,30 @@ export class ChartPage {
     drawCourse(g, chart, at);
     for (const m of chart.printed) drawPrinted(g, m, at(m));
     drawPencil(g, chart.pencil, at, v.pxPerMile, this.now);
+    const legs = this.ruling ? [...this.legs, this.ruling] : this.legs;
+    legs.forEach((l) => drawLeg(g, at(l.a), at(l.b), readout(this.legOf(l.a, l.b))));
     g.restore();
     drawRose(g, w - 80, 150, 48);
     drawScale(g, v.pxPerMile, 20, h - 74);
+    // Where things were drawn, for the pointer.
+    this.targets = [
+      ...chart.pencil.map((m): Target => ({ kind: "pencil", id: m.id, ...at(m.kind === "bearing" ? m.from : m) })),
+      ...this.legs.map((l, i): Target => { const a = at(l.a), b = at(l.b); return { kind: "leg", id: String(i), px: (a.px + b.px) / 2, py: (a.py + b.py) / 2 }; }),
+    ];
+    const own = chart.pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => b.t - a.t)[0];
+    this.ownAt = own ? { ...at(own), at: { lat: own.lat, lon: own.lon } } : null;
+    this.printedAt = chart.printed.map((m) => ({ ...at(m), name: m.name, at: { lat: m.lat, lon: m.lon } }));
   }
+}
+
+/** A leg laid off with the rule: a pencil line with its bearing and distance written along it. */
+function drawLeg(g: CanvasRenderingContext2D, a: { px: number; py: number }, b: { px: number; py: number }, words: string): void {
+  g.save();
+  g.strokeStyle = PENCIL; g.lineWidth = 1; g.fillStyle = PENCIL; g.font = `italic 12px ${SERIF}`;
+  g.beginPath(); g.moveTo(a.px, a.py); g.lineTo(b.px, b.py); g.stroke();
+  g.textAlign = "center";
+  g.fillText(words, (a.px + b.px) / 2, (a.py + b.py) / 2 - 6);
+  g.restore();
 }
 
 function drawGrid(g: CanvasRenderingContext2D, sheet: NonNullable<ChartFrame["sheet"]>, v: ChartView, w: number, h: number, at: (p: LatLon) => { px: number; py: number }): void {

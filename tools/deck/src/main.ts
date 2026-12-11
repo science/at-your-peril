@@ -506,7 +506,10 @@ function boot(): void {
 let latestRate = 1, latestPaused = false;
 
 /** Off the deck, the sea gives way to the cabin, and at the table the chart (the-chart-table.md, models 1 and 7). */
-const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders"));
+const chartPage = new ChartPage($<HTMLCanvasElement>("chart"), $("chart-orders"), $("chart-tools"), $("chart-readout"), {
+  send: (line) => send(line),
+  fill: (line) => { const input = $<HTMLInputElement>("cmd-input"); input.value = line; input.focus(); },
+});
 function showStation(c: PovFrame["captain"] | undefined): void {
   const below = !!c && (c.at === "below" || c.to !== null), atTable = !!c && c.at === "below" && c.to === null;
   $("below").hidden = !below;
@@ -516,6 +519,7 @@ function showStation(c: PovFrame["captain"] | undefined): void {
   if (!below) return;
   $("chart").hidden = !atTable;
   $("chart-orders").hidden = !atTable;
+  $("chart-tools").hidden = !atTable;
   $("below-words").hidden = atTable;
   $("below-words").textContent = c!.to === "below" ? "Going below…" : "Going on deck…";
 }
@@ -532,6 +536,9 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   /** The chart as the page last had it, and how many times it has drawn the sheet. */
   chart: () => chartPage.chart,
   get chartDraws() { return chartPage.draws; },
+  chartTool: (t: "move" | "rule" | "eraser") => chartPage.setTool(t),
+  chartScreen: (id: string) => chartPage.screenOf(id),
+  get chartLegs() { return chartPage.legs.length; },
   words: () => [...words],
   /** The lines shown under the filter now. */
   shownWords: () => [...$("words").querySelectorAll("p")].filter((p) => !p.hidden).map((p) => p.textContent ?? ""),

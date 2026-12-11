@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, distanceWords, fromLocal, hit, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -12,6 +12,8 @@ describe("the chart's geometry", () => {
     expect(local(sheet, { lat: 50.25, lon: -4.1 })).toEqual({ e: 0, n: 0 });
     expect(local(sheet, { lat: 50.25 + 1 / 60, lon: -4.1 }).n).toBeCloseTo(1, 9);
     expect(local(sheet, { lat: 50.25, lon: -4.1 + 1 / 60 }).e).toBeCloseTo(Math.cos((50.25 * Math.PI) / 180), 9);
+    const back = fromLocal(sheet, local(sheet, { lat: 50.27, lon: -4.05 }));
+    expect(back.lat).toBeCloseTo(50.27, 9); expect(back.lon).toBeCloseTo(-4.05, 9);
   });
 
   it("fits the whole sheet on the canvas, and screen and sheet convert both ways", () => {
@@ -75,5 +77,34 @@ describe("the chart's geometry", () => {
     const far = alongBearing({ lat: 50.25, lon: -4.1 }, 90, 2);
     expect(local(sheet, far).e).toBeCloseTo(2, 3);
     expect(local(sheet, far).n).toBeCloseTo(0, 3);
+  });
+});
+
+describe("the rule and the pencil (the-chart-table.md, model 7, CT8)", () => {
+  it("measures a leg: its bearing by the compass and its distance", () => {
+    const leg = legOf({ e: 0, n: 0 }, { e: 1, n: 1 });
+    expect(leg.bearing).toBeCloseTo(45, 9);
+    expect(leg.miles).toBeCloseTo(Math.SQRT2, 9);
+    expect(readout(leg)).toBe("NE, 1.4 miles");
+    expect(readout(legOf({ e: 0, n: 0 }, { e: 0, n: -0.62 }))).toBe("S, 6 cables");
+  });
+
+  it("says a distance as the officers do: cables under a mile, miles to the tenth beyond", () => {
+    expect(distanceWords(0.04)).toBe("1 cable");
+    expect(distanceWords(0.55)).toBe("6 cables");
+    expect(distanceWords(1)).toBe("1 mile");
+    expect(distanceWords(2.34)).toBe("2.3 miles");
+  });
+
+  it("offers the order a leg from her plotted position stands for: a course and distance, or a mark to make for", () => {
+    const leg = legOf({ e: 0, n: 0 }, { e: 1, n: 1 });
+    expect(legOrder(leg, null)).toBe("set a course NE 1.4 miles");
+    expect(legOrder(leg, "No. 2 buoy")).toBe("make for No. 2 buoy");
+  });
+
+  it("finds the nearest thing under the pointer, within a few pixels", () => {
+    const pts = [{ px: 10, py: 10 }, { px: 100, py: 100 }, { px: 104, py: 100 }];
+    expect(hit(pts, { px: 103, py: 101 })).toBe(2);
+    expect(hit(pts, { px: 50, py: 50 })).toBe(-1);
   });
 });

@@ -15,7 +15,27 @@
   <div id="clock"><span id="conn">connecting…</span> <span id="time"></span></div>
   <div id="log"><div id="log-tabs"></div><div id="words"></div></div>
   <div id="binnacle"><canvas id="card" width="220" height="64"></canvas><div id="heading"></div></div>
-  <div id="below" hidden><canvas id="chart"></canvas><div id="chart-orders"></div><div id="below-words"></div></div>
+  <div id="below" hidden>
+    <canvas id="chart"></canvas>
+    <div id="chart-orders"></div>
+    <div id="chart-tools">
+      <button data-tool="move" class="on" title="Drag to move the sheet">Move</button>
+      <button data-tool="rule" title="Drag to lay off a leg (or shift-drag with any tool)">Rule</button>
+      <button data-tool="eraser" title="Click a pencil mark to rub it out">Eraser</button>
+      <select id="chart-rubout" title="Rub out the pencil">
+        <option value="">Rub out…</option>
+        <option value="erase older than 15 minutes">older than 15 minutes</option>
+        <option value="erase older than 30 minutes">older than 30 minutes</option>
+        <option value="erase older than 1 hour">older than an hour</option>
+        <option value="erase older than 4 hours">older than 4 hours</option>
+        <option value="erase older than 1 day">older than a day</option>
+        <option value="erase all">all the pencil</option>
+        <option value="legs">my own legs</option>
+      </select>
+    </div>
+    <div id="chart-readout" hidden></div>
+    <div id="below-words"></div>
+  </div>
   <form id="cmd"><input id="cmd-input" autocomplete="off" spellcheck="false" placeholder="Give an order, sir (Enter). Drag to look round; F1 for the keys."></form>
   <div id="keys" hidden>
     <h3>On the quarterdeck</h3>

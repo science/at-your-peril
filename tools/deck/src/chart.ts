@@ -7,6 +7,7 @@
  * minute of longitude a mile times the cosine of the sheet's middle latitude, north up.
  */
 import { spread } from "../../../src/core/regions.ts";
+import { compassName } from "../../../src/core/angles.ts";
 import type { ChartSheet } from "../../../src/present/chart-frame.ts";
 
 export interface LatLon { lat: number; lon: number }
@@ -21,6 +22,12 @@ const RAD = Math.PI / 180;
 export function local(sheet: ChartSheet, p: LatLon): En {
   const m = MID(sheet);
   return { e: (p.lon - m.lon) * 60 * Math.cos(m.lat * RAD), n: (p.lat - m.lat) * 60 };
+}
+
+/** The latitude and longitude of a point given in miles from the sheet's middle: `local` undone. */
+export function fromLocal(sheet: ChartSheet, p: En): LatLon {
+  const m = MID(sheet);
+  return { lat: m.lat + p.n / 60, lon: m.lon + p.e / (60 * Math.cos(m.lat * RAD)) };
 }
 
 /**
@@ -100,4 +107,37 @@ export function regionMiles(rangeM: number, agoS: number, speedKn: number | null
 export function alongBearing(from: LatLon, bearing: number, miles: number): LatLon {
   const b = bearing * RAD;
   return { lat: from.lat + (miles * Math.cos(b)) / 60, lon: from.lon + (miles * Math.sin(b)) / (60 * Math.cos(from.lat * RAD)) };
+}
+
+// --- The rule and the pencil (the-chart-table.md, model 7, CT8) ---------------------------------
+
+/** A leg laid off with the rule: its bearing (deg true) and length (miles). */
+export interface Leg { bearing: number; miles: number }
+
+export function legOf(a: En, b: En): Leg {
+  return { bearing: ((Math.atan2(b.e - a.e, b.n - a.n) * 180) / Math.PI + 360) % 360, miles: Math.hypot(b.e - a.e, b.n - a.n) };
+}
+
+/** As the officers say a distance: cables under a mile, miles to the tenth beyond. */
+export function distanceWords(miles: number): string {
+  if (miles < 0.95) { const c = Math.max(1, Math.round(miles * 10)); return `${c} cable${c === 1 ? "" : "s"}`; }
+  const m = Math.round(miles * 10) / 10;
+  return m === 1 ? "1 mile" : `${m % 1 ? m.toFixed(1) : m} miles`;
+}
+
+/** The rule's readout: "NE by E, 1.2 miles". */
+export function readout(leg: Leg): string {
+  return `${compassName(leg.bearing)}, ${distanceWords(leg.miles)}`;
+}
+
+/** The order a leg from her plotted position stands for: a mark to make for, or a course and distance. */
+export function legOrder(leg: Leg, toMark: string | null): string {
+  return toMark ? `make for ${toMark}` : `set a course ${compassName(leg.bearing)} ${distanceWords(leg.miles)}`;
+}
+
+/** The nearest of `points` within `radius` pixels of `p`, or −1. */
+export function hit(points: readonly { px: number; py: number }[], p: { px: number; py: number }, radius = 10): number {
+  let best = -1, bestD = radius;
+  points.forEach((q, i) => { const d = Math.hypot(q.px - p.px, q.py - p.py); if (d <= bestD) { best = i; bestD = d; } });
+  return best;
 }

@@ -68,6 +68,23 @@ At the chart table:
 are told to go below. Rubbing out changes nothing aboard but your chart: no officer knows or
 cares what you have rubbed out.
 
+## The rule and the eraser, in the captain's view
+
+Above the chart is a small bar of tools:
+
+- **Move** (the usual): drag to move the sheet. The wheel zooms, whatever the tool.
+- **Rule:** drag from one point to another to lay off a leg in pencil. While you drag, a readout
+  gives its bearing by the compass and its distance ("ENE, 1.1 miles"). Holding Shift as you
+  drag does the same with any tool. A leg that starts on her latest plotted position puts its
+  order in the order line: "set a course ENE 1.1 miles", or "make for No. 2 buoy" when it ends on
+  a buoy. Nothing is sent until you press Enter, so you can change it first. Your legs are your
+  own scratch work: nobody aboard sees them, and they go when you rub them out or leave the page.
+- **Eraser:** click a pencil mark to rub it out, or one of your legs.
+- **Rub out…:** every pencil mark older than 15 minutes, half an hour, an hour, 4 hours or a
+  day; all the pencil; or only your own legs.
+
+Rubbing out from the page is the same as typing `erase ...`, and is kept in the game's record.
+
 ## How your orders stand
 
 `orders`, on deck or below, prints your written orders and then how they stand: each part of

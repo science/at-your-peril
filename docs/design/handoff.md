@@ -111,8 +111,19 @@ it once after the rebase, because where both sides changed the same lines both v
   found on the page: a sail seen from the deck hull down (`judgedRange` null) is pencilled as a
   bearing line, not a point; the chart frame gives each mark its written time (`when`) and a vessel
   the range she was seen at. Browser test: `test/deck/e2e.test.ts`, test 10 (the chart drawn,
-  its buoys, the aims, a drag redraws). Not yet: the rule, pencilled legs and the eraser's buttons
-  (CT8).
+  its buoys, the aims, a drag redraws).
+  **CT8, the rule and the eraser on the page (built).** Pure helpers in `tools/deck/src/chart.ts`:
+  `fromLocal`, `legOf`, `distanceWords` (cables under a mile, miles to the tenth), `readout`,
+  `legOrder` ("set a course ENE 1.1 miles", the form the parser documents, rather than the plan's
+  "steer ... for ..."; "make for <buoy>" when it ends on a printed mark), `hit`. `ChartPage` gains
+  a tool (`move`, `rule`, `eraser`, the bar `#chart-tools`), the rule's readout (`#chart-readout`),
+  the page's own legs (scratch, not in the world), a snap to her latest plotted position and to
+  printed marks; a leg from her position fills the order line (`hooks.fill`); the eraser sends
+  `erase mark <n>` (`hooks.send`) or drops a leg of the page's own; "Rub out…" sends the `erase`
+  commands or clears the legs. Found by the browser test: the server sent the chart only after a
+  step, so a command with the clock stopped (the eraser) never reached the page; `command()` now
+  calls `chartIfChanged` after each command. Tests: `test/deck/chart.test.ts`, the browser test's
+  test 10, `test/cli/viz-server.test.ts`.
 
 - **Being built 2026-12-09 (the captain's view, `the-captains-view.md`; worktree `captains-view`):**
   **CV2, one rule of sight (built).** `src/core/horizon.ts`: `horizonDistance(eye)` (2.08 √h
