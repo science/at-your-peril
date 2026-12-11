@@ -254,8 +254,8 @@ TIME
   wait 10                     run on 10 game minutes (default 10), without stopping when the
                               order is done
 
-While time runs on, the officers report every 15 game minutes, and the game stops for anything
-that needs you. What stops it is the auto-pause setting:
+While time runs on, the officers report every 15 game minutes (the time; the bell only at the
+half hour, when it is struck), and the game stops for anything that needs you. What stops it is the auto-pause setting:
   autopause normal            trouble, an officer's question, an objective met or at risk
                               (the default)
   autopause aggressive        also every routine report: sail set, a tack done, a mark rounded

@@ -611,7 +611,9 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
   const kn = Math.abs(v.speedKn);
   const knots = `${kn % 1 === 0 ? kn.toFixed(0) : kn.toFixed(1)} ${kn === 1 ? "knot" : "knots"}`;
   const speed = v.speedKn === 0 ? "no way on her" : v.speedKn < 0 ? `making sternway, ${knots}` : knots;
-  let s = `${shipsTime(v.t)}: ${speed}${trend}, ${v.pointOfSail}.`;
+  // The bell is named only in the minute it is struck, at the half hour (the-convoy-orders.md, 3).
+  const struck = Math.floor(v.t / 60) % 30 === 0;
+  let s = `${struck ? shipsTime(v.t) : clockTime(v.t)}: ${speed}${trend}, ${v.pointOfSail}.`;
   if (v.mark) s += ` The mark bears ${v.mark.bearingName}, ${v.mark.distanceNm} miles.`;
   if (v.activity) s += ` (${v.activity})`;
   return s;

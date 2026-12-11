@@ -122,6 +122,14 @@ describe("text", () => {
     expect(progressReport({ ...v, speedKn: 0 }, null)).toMatch(/: no way on her,/);
   });
 
+  it("names a bell in a progress report only at the half hour, when it is struck (the-convoy-orders.md, 3)", () => {
+    const v = perceive(frigateAtSea());
+    expect(progressReport({ ...v, t: 15 * 60 }, null)).toMatch(/^08:15: /);
+    expect(progressReport({ ...v, t: 30 * 60 }, null)).toMatch(/^08:30, one bell in the forenoon watch: /);
+    expect(progressReport({ ...v, t: 30 * 60 + 20 }, null)).toMatch(/^08:30, one bell in the forenoon watch: /);
+    expect(progressReport({ ...v, t: 31 * 60 }, null)).toMatch(/^08:31: /);
+  });
+
   it("keeps ship's time by the bells", () => {
     expect(shipsTime(0)).toBe("08:00, eight bells in the morning watch");
     expect(shipsTime(90 * 60)).toBe("09:30, three bells in the forenoon watch");

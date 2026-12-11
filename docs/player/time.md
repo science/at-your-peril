@@ -25,7 +25,9 @@ lets you move through that time quickly, and stops when something needs you.
 - `wait 10` runs on 10 game minutes (10 if no number is given). It does not stop when the order
   is done, so it is the way to watch her hold a course. Anything that needs you still stops it.
 
-While time is jumping, the officers give a short progress report every 15 game minutes.
+While time is jumping, the officers give a short progress report every 15 game minutes. It
+begins with the time ("08:15"); the bell is named only at the half hour, when it is struck
+("08:30, one bell in the forenoon watch").
 
 ## Auto-pause: what stops the clock
 
