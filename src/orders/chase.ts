@@ -8,7 +8,8 @@
  * the wind's eye. Far off, intercepting, he steers for where the two would meet; the leg cannot be
  * reached there, only when he is within a cable of her.
  */
-import { CABLE, KNOT } from "../core/units.ts";
+import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
+import { norm180 } from "../core/angles.ts";
 import { bearingTo, interceptTime, rangeTo, type Pt } from "../core/relative.ts";
 import type { RouteLeg } from "../crew/pilot.ts";
 import { bestMadeGoodKn } from "./objectives.ts";
@@ -81,6 +82,35 @@ export function chaseLeg(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): E
   return { kind: "reach", point: at, arrival: UP_WITH };
 }
 
+/** She drawing ahead, the master says so again only when the range has opened by this much more since he last did (m). */
+const AHEAD_WORSE = NAUTICAL_MILE / 2;
+
+/**
+ * What the master says of the chase as it goes (the user, 2026-12-11): intercepting, once, that the meeting point is
+ * dead to windward (inside her close-hauled angle: he will beat up to it); and, in any chase, that she draws ahead
+ * when no meeting point remains at our best speed, once, and again only when the range has opened by a further half
+ * mile. He keeps the chase either way: it is the captain's to change.
+ */
+function chaseWords(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): GameEvent[] {
+  if (!q.figured) return [];
+  const order = v.order!, at = reckoned(q, world.t), range = rangeTo(v.ship, at);
+  const meet = meetingPoint(world, q);
+  const out: GameEvent[] = [];
+  if (spec.how === "intercept" && !order.windwardTold && meet && range > CLOSE_IN) {
+    const off = Math.abs(norm180(bearingTo(v.ship, meet) - (world.wind.meanDir + world.wind.veer)));
+    if (off < v.crew.weatherliness.closeHauledTwa) {
+      order.windwardTold = true;
+      out.push({ t: world.t, type: "ChaseWindward", significance: 1, data: { vessel: spec.target, name: spec.name } });
+    }
+  }
+  if (!meet && (order.aheadAt === undefined || range > order.aheadAt + AHEAD_WORSE)) {
+    const again = order.aheadAt !== undefined;
+    order.aheadAt = range;
+    out.push({ t: world.t, type: "ChaseDrawingAhead", significance: 2, data: { vessel: spec.target, name: spec.name, range, ...(again ? { again } : {}) } });
+  }
+  return out;
+}
+
 /** Each step of a chase: the leg moved to where she is, or where they will meet; told once if she is lost. */
 export function followChase(world: World, v: Vessel): GameEvent[] {
   const spec = v.order?.spec;
@@ -89,7 +119,7 @@ export function followChase(world: World, v: Vessel): GameEvent[] {
   const q = quarryOf(world, v, spec.target);
   if (!q) return [];
   route.legs[0] = chaseLeg(world, v, spec, q);
-  const out: GameEvent[] = [];
+  const out: GameEvent[] = chaseWords(world, v, spec, q);
   const order = v.order!;
   if (q.lost !== undefined && !order.lostTold) {
     order.lostTold = true;

@@ -155,6 +155,10 @@ export interface Order {
   lostTold?: boolean;
   /** Hauling off to refit (refit.ts): opening the range, or lying to while the rig is put right. */
   refit?: "opening" | "lying-to";
+  /** An intercept: the master has said the meeting point is dead to windward (the user, 2026-12-11). */
+  windwardTold?: boolean;
+  /** A chase: the range (m) when the master last said she draws ahead with no meeting point left. */
+  aheadAt?: number;
 }
 
 /**

@@ -19,7 +19,7 @@ import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
 import { cablesWords, countWords, describeOrder, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
-import { CABLE, toKnots } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import type { ShipClass } from "../ship/types.ts";
 import type { Con } from "../orders/con.ts";
@@ -304,6 +304,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
     case "ChaseLost": return `We've lost sight of ${String(d.name)}, sir. I'm standing on for where she'd be by her last course.`;
     case "ChaseSighted": return `${capital(String(d.name))} in sight again, sir.`;
+    case "ChaseWindward": return "She's dead to windward of where we'd meet, sir: we'll beat up to her, and she'll likely have gone about by then.";
+    case "ChaseDrawingAhead": return d.again ? `She's still drawing ahead of us, sir: ${distanceWords(Number(d.range) / NAUTICAL_MILE)} off now.` : "She's drawing ahead of us, sir.";
     case "StationLost": return `I've lost ${String(d.name)} in the fog, sir. I'll keep my station on where she'd be by her last course and speed.`;
     case "StationSighted": return `${capital(String(d.name))} in sight again, sir.`;
     case "WreckOverSide": return d.side === "ahead"

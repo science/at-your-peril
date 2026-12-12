@@ -174,6 +174,13 @@ she comes in sight again the watch on her begins again from nothing.
   knots. If she is faster on her course than he can follow, he says so: "She's the faster ship on
   that course, sir: we'll not head her off so. I can make for her, and hope she alters." A mark,
   or a boat lying still, is simply made for.
+- **Where you would meet is dead to windward** (inside the angle she can sail close-hauled): the master
+  says once, "She's dead to windward of where we'd meet, sir: we'll beat up to her, and she'll likely
+  have gone about by then", and beats up to it.
+- **When she draws ahead** in either chase, faster on her course than our best, so that no meeting
+  point is left: he says "She's drawing ahead of us, sir" once, and again only when she has opened the
+  range by another half mile ("She's still drawing ahead of us, sir: 2.5 miles off now"). He keeps the
+  chase going: it is yours to change.
 - **When she is lost in fog** during either chase, the master says once that he has lost sight of
   her and stands on for where she would be by her last course and speed. Seen again, he says so
   and works on her as before. Neither order is given about a ship out of sight (see

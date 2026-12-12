@@ -626,6 +626,11 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   **Found:** in the first command's straight fight in real damage ("close the Vigilante", "fire at the Vigilante as
   they bear"), the gun-brig seldom strikes: over seeds 1 to 6, in two games within 200 minutes before Q6 and one
   after, the rest fought at a cable or two for two hours. The strategies test moved from seed 2 to seed 1.
+- **The master's words in a chase** (the user, 2026-12-11; `chaseWords` in `src/orders/chase.ts`): intercepting with
+  the meeting point inside our close-hauled angle of the wind, `ChaseWindward` once (`Order.windwardTold`); in any
+  chase with no meeting point at our best speed, `ChaseDrawingAhead` once, and again each time the range has opened a
+  further half mile (`Order.aheadAt`, `AHEAD_WORSE`; the default chosen for "again only if it worsens"). The chase
+  goes on. Test `test/orders/chase-words.test.ts`. Golden unchanged.
 - **Keeping station on a ship lost in fog** (the user, 2026-12-11; `stationSight` and `followStation` in
   `src/orders/world.ts`): a ship the keeper's book (`sightOf`, `src/orders/known.ts`) has lost is kept on by her
   last sighting, moved on by her last course and speed; `StationTask.lostTold`; events `StationLost` and
