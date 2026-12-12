@@ -180,7 +180,9 @@ done is in `the-deck-drawn.md`, "Overnight, 2026-12-12".* Open questions, each w
   those is the next saving; it waits for the user's bench in a real browser to show whether draw calls
   are what costs there.
 
-### T18. A pre-UAT playtest of the first command (new session, worktree `playtest`)
+### T18. A pre-UAT playtest of the first command (new session, worktree `playtest`) *Landed 2026-12-12 (4e1fced):*
+`docs/review/first-command-playtest.md`. The `playtest` worktree is kept for the game logs and pictures
+under its `games/pt/` that the report cites; end it after the UAT.
 
 The user: an agent plays the first command before they do, so the UAT goes to judging the game, not to
 finding faults. **Report only: change nothing in `src/`, the tests or the fixtures**, so the build the user
