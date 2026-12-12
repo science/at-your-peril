@@ -15,7 +15,7 @@ import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
-import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findColoursDown, findFresh, findGunSide, findParty, findPrizeSteps,
+import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findFiringChasers, findColoursDown, findFresh, findGunSide, findParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
@@ -51,6 +51,8 @@ const WARNING_WORDS = /\bwarning (?:shot|gun)\b|\bas a warning\b|\b(?:across|ove
  * verb, take_possession; send_boat_away with these words is still taken as possession, not the boat sent ahead.
  */
 const POSSESS_WORDS = /\bpossession\b|\bprize\b/;
+/** Words addressing a prize or the prizes: the order that follows is a flag signal to them, not our ship's. */
+const SIGNALLED = /^(?:signal|make (?:a |the )?signal|order|tell|hail|have the prizes)\b|\b(?:all (?:our |the )?prizes|the prizes (?:are )?to)\b/;
 
 export type JevOutcome =
   | { status: "exact"; intent: Intent }
@@ -64,7 +66,7 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   keep_station: "keep-station", match_course: "match-course", keep_speed: "keep-speed", lay_aboard: "lay-aboard", under_way: "under-way",
   intercept: "intercept", haul_off_refit: "refit", belay: "belay",
   beat_to_quarters: "quarters", beat_retreat: "quarters", cast_loose_guns: "guns", run_out_guns: "guns", secure_guns: "guns", load_guns: "load",
-  fire_as_they_bear: "fire", fire_broadside: "fire", aim_guns: "aim", cease_fire: "cease-fire", grapple: "grapple", cast_off_grapnels: "cast-off",
+  fire_as_they_bear: "fire", fire_chasers: "fire", fire_broadside: "fire", aim_guns: "aim", cease_fire: "cease-fire", grapple: "grapple", cast_off_grapnels: "cast-off",
   boarders_away: "boarders", muster_boarders: "boarders", hoist_out_boat: "hoist", hoist_in_boat: "hoist", send_boat_away: "boat", recall_boat: "boat",
   take_possession: "boat", answer_signal: "signal", ask_repeat: "signal", ask_con: "ask", ask_intentions: "ask", ask_advice: "ask", ask_signal: "ask", make_of: "make-of",
   ask_guns: "ask", ask_losses: "ask", sound_well: "ask", ask_damage: "ask", ask_sight: "ask", ask_prizes: "ask",
@@ -83,7 +85,7 @@ const SAY: Record<Verb, string> = {
   bring_to: "bring to by the mark", keep_station: "keep station on her", match_course: "steer her course", keep_speed: "hold a speed of our own",
   lay_aboard: "lay her aboard", under_way: "get her under way", intercept: "intercept her", haul_off_refit: "haul off and refit", belay: "belay",
   beat_to_quarters: "beat to quarters", beat_retreat: "beat the retreat", cast_loose_guns: "cast loose the guns", run_out_guns: "run out the guns",
-  secure_guns: "secure the guns", load_guns: "load the guns", fire_as_they_bear: "fire as they bear", fire_broadside: "fire a broadside",
+  secure_guns: "secure the guns", load_guns: "load the guns", fire_as_they_bear: "fire as they bear", fire_chasers: "fire the chase guns", fire_broadside: "fire a broadside",
   aim_guns: "aim the guns", cease_fire: "cease firing", grapple: "grapple her", cast_off_grapnels: "cast off the grapnels", boarders_away: "send the boarders away",
   muster_boarders: "muster the boarders", hoist_out_boat: "hoist out the boat", hoist_in_boat: "hoist in the boat", send_boat_away: "send the boat away",
   recall_boat: "recall the boat", answer_signal: "answer her signal", ask_repeat: "ask her to repeat it", make_of: "tell you what I make of her",
@@ -382,16 +384,19 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       const shot = findShot(clause);
       return ok(sided(shot ? { kind: "load", shot } : { kind: "load" }));
     }
-    case "fire_as_they_bear": {
+    case "fire_as_they_bear": case "fire_broadside": case "fire_chasers": {
       const target = vessel();
-      // A warning shot has no verb of its own until the re-record (rerecord-queue.md): named by the words, it is never fire at her.
-      if (WARNING_WORDS.test(clause)) return ok(target ? { kind: "fire", how: "warning", target } : { kind: "fire", how: "warning" });
-      return ok(target ? { kind: "fire", how: "as-they-bear", target } : { kind: "fire", how: "as-they-bear" });
-    }
-    case "fire_broadside": {
-      const target = vessel();
-      if (WARNING_WORDS.test(clause)) return ok(target ? { kind: "fire", how: "warning", target } : { kind: "fire", how: "warning" });
-      return ok(sided(target ? { kind: "fire", how: "broadside", target } : { kind: "fire", how: "broadside" }));
+      const at = target ? { target } : {};
+      // A warning shot has no verb of its own (rerecord-queue.md): named by the words, it is never fire at her, even from a chase gun.
+      if (WARNING_WORDS.test(clause)) return ok({ kind: "fire", how: "warning", ...at });
+      // The chase guns named are fired alone, whichever fire verb Jev chose (ticket T14: "fire the bow guns" too).
+      const chasers = findFiringChasers(clause);
+      if (chasers) return ok({ kind: "fire", how: "chasers", ...chasers, ...at });
+      if (verb === "fire_chasers") {
+        const port = findChaserPort(clause);
+        return ok({ kind: "fire", how: "chasers", ...(port === "bow" || port === "stern" ? { port } : {}), ...at });
+      }
+      return ok(verb === "fire_broadside" ? sided({ kind: "fire", how: "broadside", ...at }) : { kind: "fire", how: "as-they-bear", ...at });
     }
     case "aim_guns": {
       const aim = findAim(clause);
@@ -465,6 +470,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       return port ? ok({ kind: "chasers", port }) : ask("To the bow ports, sir, or the stern?");
     }
     case "tow": {
+      // A prize told to take a vessel in tow is a flag signal to her (the user, 2026-12-11); else the tow is our own ship's.
+      if (SIGNALLED.test(clause)) return deckValues("signal_prizes", clause, ctx, ok, ask);
       if (findTowCastOff(clause)) return ok({ kind: "tow", what: "cast-off" });
       const meant = vesselMeant(clause, ctx, vessel() ?? null);
       return "ask" in meant ? ask(meant.ask) : ok({ kind: "tow", what: "take", vessel: meant.id });

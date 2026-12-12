@@ -32,7 +32,7 @@ const DECK_KEYS = ["beat-to-quarters", "beat-retreat", "cast-loose-guns", "run-o
   "aim-guns", "cease-fire", "grapple", "cast-off-grapnels", "boarders-away", "muster-boarders", "hoist-out-boat", "hoist-in-boat", "send-boat-away",
   "recall-boat", "answer-signal", "ask-repeat", "make-of", "shiver-sails", "fill-sails", "back-sails", "spill-sails", "ask-con", "ask-intentions", "ask-advice", "ask-signal",
   // Taught at the re-record of 2026-12-11 (docs/review/rerecord-queue.md).
-  "fire-warning", "take-possession", "ask-guns", "ask-losses", "sound-well", "ask-damage", "ask-sight", "ask-prizes", "hoist-colours", "haul-down-colours",
+  "fire-warning", "fire-chasers", "take-possession", "ask-guns", "ask-losses", "sound-well", "ask-damage", "ask-sight", "ask-prizes", "hoist-colours", "haul-down-colours",
   "gain-time", "man-pumps", "secure-pumps", "signal-prize", "signal-all-prizes", "bend-sails", "spares-up", "bend-storm-canvas", "bend-ordinary-canvas", "shift-chasers", "return-chasers",
   "take-in-tow", "cast-off-tow", "signal-gun", "repair", "save-wreck", "cut-away-wreck"] as const;
 type DeckModelKind = (typeof DECK_KEYS)[number];
@@ -42,7 +42,7 @@ const DECK_MODEL_KINDS: Record<DeckModelKind, DeckKind | "ask"> = {
   "boarders-away": "boarders", "muster-boarders": "boarders", "hoist-out-boat": "hoist", "hoist-in-boat": "hoist", "send-boat-away": "boat", "recall-boat": "boat",
   "answer-signal": "signal", "ask-repeat": "signal", "make-of": "make-of", "shiver-sails": "trim-sail", "fill-sails": "trim-sail", "back-sails": "trim-sail",
   "spill-sails": "trim-sail", "ask-con": "ask", "ask-intentions": "ask", "ask-advice": "ask", "ask-signal": "ask",
-  "fire-warning": "fire", "take-possession": "boat", "ask-guns": "ask", "ask-losses": "ask", "sound-well": "ask", "ask-damage": "ask", "ask-sight": "ask",
+  "fire-warning": "fire", "fire-chasers": "fire", "take-possession": "boat", "ask-guns": "ask", "ask-losses": "ask", "sound-well": "ask", "ask-damage": "ask", "ask-sight": "ask",
   "ask-prizes": "ask", "hoist-colours": "colours", "haul-down-colours": "colours", "gain-time": "signal", "man-pumps": "pumps", "secure-pumps": "pumps",
   "signal-prize": "signal-vessel", "signal-all-prizes": "signal-vessel", "bend-sails": "bend", "spares-up": "bend", "bend-storm-canvas": "bend", "bend-ordinary-canvas": "bend", "shift-chasers": "chasers",
   "return-chasers": "chasers", "take-in-tow": "tow", "cast-off-tow": "tow", "signal-gun": "gun", repair: "repair", "save-wreck": "wreck", "cut-away-wreck": "wreck",
@@ -140,6 +140,7 @@ The orders on deck, carried out alongside the helm and sail orders. For these, p
 - "load-guns": load the guns; a shot, a side, or fresh powder ("draw the charges and reload with fresh powder") in detail_words.
 - "fire-as-they-bear": each gun fires as it bears ("fire as they bear", "open fire", "fire at will", "fire on the cask", "engage the hoy", "attack her"); mark is the target if named.
 - "fire-warning": one gun fired with shot a cable ahead of a vessel, across her bows, to bring her to ("fire a warning shot at the hoy", "a shot across her bows"); mark is the vessel if named. A gun fired with no shot to leeward or windward is "signal-gun".
+- "fire-chasers": only the chase guns fire, as they bear, the broadside holding its fire ("fire the bow chasers", "fire the bow guns", "fire the stern chasers at the hoy"); "bow" or "stern" in detail_words if named; mark is the target if named. Shifting guns to the chase ports is "shift-chasers".
 - "fire-broadside": every ready gun of a side fires together, once; a side in detail_words; mark is the target if named.
 - "aim-guns": "hull" or "rigging" (her masts, spars, sails) in detail_words. "cease-fire": stop firing.
 - "grapple" (throw the grapnels), "cast-off-grapnels" (let go the grapnels), "boarders-away" (send the boarders across), "muster-boarders" (make the boarders ready, not yet sent).
@@ -153,12 +154,12 @@ The orders on deck, carried out alongside the helm and sail orders. For these, p
 - "hoist-colours": hoist colours: French as a ruse ("hoist French colours", "show them the tricolour", "hoist false colours"; put "French" in detail_words), or our own, which may be called British, English, navy, the King's colours or the red, white or blue ensign ("hoist our colours", "run up the ensign"; put "own" in detail_words). "haul-down-colours": haul colours down or show none: the French hauled down (put "French" in detail_words), or no colours shown ("show no colours"). Hauling down our own colours is to surrender: put "own" in detail_words, and the officers will answer it.
 - "gain-time": gain time against a private signal or challenge we cannot answer, by a ruse; in detail_words the ruse in the captain's words: wrong flags run up slowly ("wrong"), the halyards fouled or jammed ("foul"), flags hoisted and lowered in a muddle ("muddle"), or "" if none is named.
 - "man-pumps": men to the pumps ("man the pumps", "pump ship"); in detail_words so many men ("ten men") and where they come from ("from the guns", "from the sail trimmers"), as said. "secure-pumps": the pumps secured and the men sent back.
-- "signal-prize": a flag signal to one of our prizes, mark her id; "signal-all-prizes": the same to all of them. In detail_words the signal's steps in the captain's words, joined by "then": heave to, close us, follow us, steer a course for so many miles ("steer west for three miles"), make for a port ("make for Plymouth"; home is a port), keep so many miles from a vessel ("keep two miles from the hoy", "keep a mile from us"), or annul the last signal. A signal to our own boat is not this.
+- "signal-prize": a flag signal to one of our prizes, mark her id; "signal-all-prizes": the same to all of them. In detail_words the signal's steps in the captain's words, joined by "then": heave to, close us, follow us, steer a course for so many miles ("steer west for three miles"), make for a port ("make for Plymouth"; home is a port), keep so many miles from a vessel ("keep two miles from the hoy", "keep a mile from us"), take a vessel in tow ("take the hoy in tow"), or annul the last signal. A signal to our own boat is not this.
 - "bend-sails": a split sail replaced by a new one from the sail room, the sail named in detail_words ("the fore topsail", "the jib"), or "" for every split sail. "spares-up": the spare topsails got up into the tops, ready to bend, before action. "bend-storm-canvas": the storm canvas bent in place of the staysails and spanker, for a gale. "bend-ordinary-canvas": the ordinary canvas bent again in place of the storm canvas.
 - "shift-chasers": guns shifted to the bow or stern ports to fire ahead or astern ("shift guns to the bow ports", "man the stern chasers"), "bow" or "stern" in detail_words. "return-chasers": the chase guns back to their broadside ports.
-- "take-in-tow": a vessel taken in tow with a hawser; mark is her id. "cast-off-tow": the tow cast off, slipped or cut.
+- "take-in-tow": a vessel taken in tow by our own ship with a hawser; mark is her id. A prize told to take a vessel in tow ("signal the hoy to take her in tow") is a step of "signal-prize", not this. "cast-off-tow": the tow cast off, slipped or cut.
 - "signal-gun": a gun fired with no shot as a sign: "leeward" in detail_words (in friendship, "a lee gun") or "windward" (a challenge, "a weather gun").
-- "repair": repairs to our own damage; in detail_words what is to be repaired in the captain's words ("the shot holes", "the leak" (fothered), "the rigging" (knotted and spliced), "the sails", a mast to be fished, "the mainmast", "the fore topmast"), or "" for every repair, and so many men and where from if said ("ten men from the guns").
+- "repair": repairs to our own damage; in detail_words what is to be repaired in the captain's words ("the shot holes", "the leak" (fothered), "the rigging" (knotted and spliced), "the sails", a mast to be fished, "the mainmast", "the fore topmast"), or "" for every repair, and so many men and where from if said ("ten men from the guns"). Men given to the sailmaker are for "the sails", to the boatswain for "the rigging" ("give the sailmaker four hands": "the sails, four men").
 - "save-wreck": the wreck of a fallen mast got aboard, its spars and sails saved. "cut-away-wreck": the wreck cut away.
 The guns fire only on a vessel or mark listed in the situation, never on our own boats: "fire the cutter" is a "no-order" (reason "not-an-order").
 
@@ -289,6 +290,10 @@ function deckIntent(o: Order, ctx?: ParseContext): Intent | { missing: IntentKin
     case "ask-advice": return { kind: "ask", about: "advice" };
     case "ask-signal": return { kind: "ask", about: "signal" };
     case "fire-warning": return o.mark ? { kind: "fire", how: "warning", target: o.mark } : { kind: "fire", how: "warning" };
+    case "fire-chasers": {
+      const port = findChaserPort(words);
+      return { kind: "fire", how: "chasers", ...(port === "bow" || port === "stern" ? { port } : {}), ...(o.mark ? { target: o.mark } : {}) };
+    }
     case "take-possession": {
       // The struck vessel, never a boat of ours.
       const vessel = o.mark && !BOAT_IDS.has(o.mark) && !ctx?.ours?.boats.includes(o.mark) ? o.mark : null;

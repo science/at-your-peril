@@ -908,6 +908,17 @@ const LOOSE_STEPS: [RegExp, (m: RegExpExecArray, part: string, ctx: ParseContext
     const run = findRun(part);
     return run ? { kind: "keep-from", vessel, miles: run.nm } : { kind: "keep-from", vessel };
   }],
+  // A vessel taken in tow (towing.md Q5): the vessel named after the word that begins the step.
+  [/\b(?:take|pass|get|send|make fast|tow)\b(?=.*\b(?:tow|hawser|towline)\b)/, (m, part, ctx) => {
+    const after = part.slice(m.index).split(" ").filter(Boolean);
+    for (let i = 1; i < after.length; i++) {
+      for (let n = Math.min(4, after.length - i); n > 0; n--) {
+        const id = readTarget(after.slice(i, i + n).join(" ").replace(/^the /, ""), ctx);
+        if (id && id !== "her") return { kind: "tow", vessel: id };
+      }
+    }
+    return null;
+  }],
   [/\b(?:course|steer|head|stand|bear|run|sail)\b/, (_m, part) => {
     const heading = findCourse(part);
     if (heading === null) return null;
@@ -980,7 +991,20 @@ export function findRepair(clause: string): { what?: "holes" | "leak" | "rigging
   if (/\b(?:holes?|plug|plugs|plugged)\b/.test(clause)) return { what: "holes" };
   if (/\b(?:rigging|braces|stays|shrouds|backstays|sheets|knot|knotted|splice|spliced|running rigging|standing rigging)\b/.test(clause)) return { what: "rigging" };
   if (/\b(?:sails|sail|canvas|patch)\b/.test(clause)) return { what: "sails" };
+  // Hands given to the sailmaker or the boatswain (ticket T7): his work is meant, as the lexicon reads it.
+  if (/\b\d+ (?:more )?(?:men|hands|seamen)\b/.test(clause)) {
+    if (/\bsailmakers?\b/.test(clause)) return { what: "sails" };
+    if (/\b(?:boatswain|bosun)\b/.test(clause)) return { what: "rigging" };
+  }
   return {};
+}
+
+/** The chase guns named in an order to fire ("the bow chasers", "the stern guns", "the chase guns"), with their port if named; null if none. */
+export function findFiringChasers(clause: string): { port?: "bow" | "stern" } | null {
+  const m = /\b(?:(bow|stern) (?:chasers?|chase guns?|guns?)|chasers?|chase guns?)\b/.exec(clause);
+  if (!m) return null;
+  const port = (m[1] ?? (/\b(?:bow|forward|ahead)\b/.test(clause) ? "bow" : /\b(?:stern|aft|astern)\b/.test(clause) ? "stern" : undefined)) as "bow" | "stern" | undefined;
+  return port ? { port } : {};
 }
 
 /** The wreck of a fallen mast got aboard, or cut away. */

@@ -3362,8 +3362,14 @@
         "open fire with the bow chasers",
         "fire the bow guns as they bear"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "let her have it from the bow chasers",
+        "the bow chasers may open on her",
+        "give her a taste of the bow chasers"
+      ],
+      "model": [
+        "keep the broadside quiet and let the bow chasers try her as we come up"
+      ]
     },
     {
       "id": "fire-chasers",
@@ -3382,8 +3388,13 @@
         "fire the chasers",
         "open fire with the chasers"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "let the chasers speak",
+        "the chase guns may fire when they bear"
+      ],
+      "model": [
+        "only the chasers to fire for now, the broadside holds"
+      ]
     },
     {
       "id": "fire-chasers-stern-at",
@@ -3403,8 +3414,13 @@
         "fire the stern chasers at the hoy",
         "open fire on the hoy with the stern chasers"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "give the hoy a shot or two from the stern chasers",
+        "have the stern chasers play on the hoy"
+      ],
+      "model": [
+        "she's coming up astern of us, let the stern chasers have a go at the hoy"
+      ]
     },
     {
       "id": "fire-hoy-as-they-bear",
@@ -4541,8 +4557,14 @@
         "order all prizes to tow the hoy",
         "signal the prizes to pass a hawser to the hoy"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "the prizes are to get a hawser across to the hoy",
+        "signal all prizes to take the hoy along in tow",
+        "make the signal for the prizes to tow the hoy"
+      ],
+      "model": [
+        "the hoy can't sail, have our prizes pass her a hawser and take her in tow"
+      ]
     },
     {
       "id": "prizes-annul",
@@ -5851,8 +5873,14 @@
         "send four men to help the sailmaker",
         "give the sailmaker four hands"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "let the sailmaker have four men for the canvas",
+        "four hands to help with the sails",
+        "put four men to mending the sails"
+      ],
+      "model": [
+        "the sailmaker can't manage alone, find him four men to help patch the canvas"
+      ]
     },
     {
       "id": "repair-mainmast",

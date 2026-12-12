@@ -13,7 +13,7 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
-Prepared on branch worktree-tickets (2026-12-11): verbs, kinds and fixture lines in; waiting for the live run.
+Prepared on branch worktree-tickets (2026-12-11): verbs, kinds and fixture lines in (with storm canvas, repairs with men, tow by signal and the chase guns fired, T14); waiting for the live run.
 
 **For the run after this one** (first-command's orders, built on its branch while its landings wait for
 the user): "take the weather gauge" `{ kind: "gauge"; target; range? }`; "keep her on our beam" (no new

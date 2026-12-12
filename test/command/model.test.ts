@@ -118,6 +118,10 @@ describe("the orders on deck from the model", () => {
       expect(deck("beat-to-quarters", "quietly")).toEqual(intent({ kind: "quarters", beat: "to", quietly: true }));
       expect(deck("fire-warning", "", "hoy")).toEqual(intent({ kind: "fire", how: "warning", target: "hoy" }));
       expect(deck("fire-warning")).toEqual(intent({ kind: "fire", how: "warning" }));
+      expect(deck("fire-chasers", "bow")).toEqual(intent({ kind: "fire", how: "chasers", port: "bow" }));
+      expect(deck("fire-chasers", "stern", "hoy")).toEqual(intent({ kind: "fire", how: "chasers", port: "stern", target: "hoy" }));
+      expect(deck("fire-chasers")).toEqual(intent({ kind: "fire", how: "chasers" }));
+      expect(deck("repair", "the sails, four men")).toEqual(intent({ kind: "repair", what: "sails", men: 4 }));
       expect(deck("take-possession", "the cutter", "hoy")).toEqual(intent({ kind: "boat", what: "possess", boat: "first-cutter", vessel: "hoy" }));
       expect(deck("take-possession", "", "first-cutter")).toEqual(intent({ kind: "boat", what: "possess", boat: "first-cutter" }));
     });
@@ -143,6 +147,7 @@ describe("the orders on deck from the model", () => {
         .toEqual(intent({ kind: "signal-vessel", to: ["hoy"], steps: [{ kind: "course", heading: 270, miles: 3 }, { kind: "heave-to" }] }));
       expect(withCtx("signal-all-prizes", "keep two miles from the hoy")).toEqual(intent({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "keep-from", vessel: "hoy", miles: 2 }] }));
       expect(withCtx("signal-all-prizes", "make for Plymouth")).toEqual(intent({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "port", port: "Plymouth" }] }));
+      expect(withCtx("signal-all-prizes", "take the hoy in tow")).toEqual(intent({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "tow", vessel: "hoy" }] }));
       expect(withCtx("signal-prize", "heave to")).toMatchObject({ kind: "clarify", verb: "signal-vessel" });
       expect(withCtx("signal-prize", "dance a hornpipe", "hoy")).toMatchObject({ kind: "clarify", verb: "signal-vessel" });
     });

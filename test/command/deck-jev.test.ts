@@ -151,6 +151,26 @@ describe("the orders on deck, Jev naming them", () => {
       expect(read("get the spare topsails into the tops ready", jev("get_spares_up"))).toEqual(exact({ kind: "bend", up: true }));
     });
 
+    it("the chase guns fired alone, whichever fire verb Jev names, and a warning shot from one is still a warning (T14)", () => {
+      expect(read("give her a taste of the bow chasers", jev("fire_chasers"))).toEqual(exact({ kind: "fire", how: "chasers", port: "bow" }));
+      expect(read("the bow guns may open on her", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "chasers", port: "bow" }));
+      expect(read("have the stern chasers play on the hoy", jev("fire_broadside"))).toEqual(exact({ kind: "fire", how: "chasers", port: "stern", target: "hoy" }));
+      expect(read("let fly from forward", jev("fire_chasers"))).toEqual(exact({ kind: "fire", how: "chasers", port: "bow" }));
+      expect(read("let the hoy have a warning shot from the bow chaser", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "warning", target: "hoy" }));
+    });
+
+    it("a tow is our own ship's unless a prize is told to take it (the user, 2026-12-11)", () => {
+      expect(read("make the hoy fast astern and tow her", jev("tow"))).toEqual(exact({ kind: "tow", what: "take", vessel: "hoy" }));
+      expect(read("signal all prizes to take the hoy along in tow", jev("tow"))).toEqual(exact({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "tow", vessel: "hoy" }] }));
+      expect(read("the prizes are to get a hawser across to the hoy", jev("signal_prizes"))).toEqual(exact({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "tow", vessel: "hoy" }] }));
+    });
+
+    it("hands given to the sailmaker or the boatswain are for his work (T7)", () => {
+      expect(read("let the sailmaker have four men for the canvas", jev("repair"))).toEqual(exact({ kind: "repair", what: "sails", men: 4 }));
+      expect(read("send six men to help the boatswain", jev("repair"))).toEqual(exact({ kind: "repair", what: "rigging", men: 6 }));
+      expect(read("set the carpenter and boatswain to their repairs", jev("repair"))).toEqual(exact({ kind: "repair" }));
+    });
+
     it("storm canvas bent, or the ordinary canvas again (balance-and-spares.md, C8)", () => {
       expect(read("put her in her storm canvas", jev("bend_sail"))).toEqual(exact({ kind: "bend", storm: true }));
       expect(read("we've done with the storm canvas, shift it", jev("bend_sail"))).toEqual(exact({ kind: "bend", storm: false }));
