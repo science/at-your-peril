@@ -4,7 +4,9 @@
  * all, so these compare with `toBe`, never `toBeCloseTo`.
  */
 import { describe, expect, it } from "vitest";
-import { braceRange, cn, liftBrace } from "../../src/sailing/trim.ts";
+import { abackBrace, bestBrace, braceRange, driveFactor, liftBrace } from "../../src/sailing/trim.ts";
+import { cn } from "../../src/sailing/trim.ts";
+import { norm180 } from "../../src/core/angles.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import type { CnTable, RigSpec, SailKind } from "../../src/ship/types.ts";
 
@@ -17,6 +19,23 @@ function liftBraceLongWay(rig: RigSpec, kind: SailKind, awa: number, from: numbe
       const s = Math.abs(cn(table, awa - b)) + 1e-4 * Math.abs(b - from);
       if (s < bestScore) { bestScore = s; best = b; }
     }
+  }
+  return best;
+}
+
+/** The drive search as it was: a closure scored every 2 degrees, then every quarter degree about the best. */
+function searchLongWay(rig: RigSpec, kind: SailKind, score: (b: number) => number, ranges = braceRange(rig, kind)): number {
+  let best = 0, bestScore = -Infinity;
+  for (const [lo, hi] of ranges) {
+    for (let b = lo; b <= hi + 1e-9; b += 2) {
+      const s = score(b);
+      if (s > bestScore) { bestScore = s; best = b; }
+    }
+  }
+  const [lo, hi] = ranges.find(([l, h]) => best >= l && best <= h)!;
+  for (let b = Math.max(lo, best - 2); b <= Math.min(hi, best + 2) + 1e-9; b += 0.25) {
+    const s = score(b);
+    if (s > bestScore) { bestScore = s; best = b; }
   }
   return best;
 }
@@ -53,5 +72,29 @@ describe("liftBrace made quick", () => {
       }
     }
     expect(compared).toBeGreaterThan(100_000);
+  });
+});
+
+describe("the drive searches made quick", () => {
+  it("bestBrace and abackBrace find the same brace as the closure scored the long way, for every rig, sail and wind", () => {
+    let compared = 0;
+    for (const { name, rig } of rigs()) {
+      for (const kind of ["square", "fore-aft"] as const) {
+        const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
+        for (const awa of AWAS) {
+          const aback = abackBrace(rig, kind, awa), wantAback = searchLongWay(rig, kind, (b) => -driveFactor(table, b, awa));
+          if (aback !== wantAback) expect({ name, kind, awa, aback }).toEqual({ name, kind, awa, aback: wantAback });
+          for (const from of [undefined, 30, -30, 0]) {
+            const lee = kind === "fore-aft" && rig.leeSheets;
+            const a = norm180(awa); // as leeRange reads it
+            const ranges = lee ? (from !== undefined && from !== 0 && Math.abs(a) > 165 ? from > 0 : a >= 0) ? [[rig.foreAftLimit, 90]] as [number, number][] : [[-90, -rig.foreAftLimit]] as [number, number][] : braceRange(rig, kind);
+            const want = searchLongWay(rig, kind, (b) => driveFactor(table, b, awa), ranges), got = bestBrace(rig, kind, awa, from);
+            if (got !== want) expect({ name, kind, awa, from, got }).toEqual({ name, kind, awa, from, got: want });
+            compared++;
+          }
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(50_000);
   });
 });

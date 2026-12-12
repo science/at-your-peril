@@ -60,20 +60,43 @@ export const clampBrace = (rig: RigSpec, kind: SailKind, brace: number): number 
   return best;
 };
 
-function search(rig: RigSpec, kind: SailKind, score: (b: number) => number, ranges = braceRange(rig, kind)): number {
+/**
+ * The brace with the most drive (`sign` 1) or the most aback (`sign` -1): every 2 degrees between
+ * the stops, then every quarter degree within 2 of the best of those; the first best kept.
+ */
+function driveSearch(table: CnTable, awa: number, sign: 1 | -1, ranges: [number, number][]): number {
   let best = 0, bestScore = -Infinity;
   for (const [lo, hi] of ranges) {
-    for (let b = lo; b <= hi + 1e-9; b += 2) {
-      const s = score(b);
-      if (s > bestScore) { bestScore = s; best = b; }
+    const { b: bs, sin } = coarseGrid(table, lo, hi);
+    for (let k = 0; k < bs.length; k++) {
+      const d = cn(table, awa - bs[k]!) * sin[k]!, s = sign === 1 ? d : -d;
+      if (s > bestScore) { bestScore = s; best = bs[k]!; }
     }
   }
   const [lo, hi] = ranges.find(([l, h]) => best >= l && best <= h)!;
   for (let b = Math.max(lo, best - 2); b <= Math.min(hi, best + 2) + 1e-9; b += 0.25) {
-    const s = score(b);
+    const d = driveFactor(table, b, awa), s = sign === 1 ? d : -d;
     if (s > bestScore) { bestScore = s; best = b; }
   }
   return best;
+}
+
+/** The braces every 2 degrees from `lo` to `hi`, as the steps reach them, with the sine of each: the same each step, so kept (T16). */
+interface Grid { b: Float64Array; sin: Float64Array }
+const grids = new WeakMap<CnTable, Map<number, Map<number, Grid>>>();
+function coarseGrid(table: CnTable, lo: number, hi: number): Grid {
+  let byLo = grids.get(table);
+  if (!byLo) grids.set(table, byLo = new Map());
+  let byHi = byLo.get(lo);
+  if (!byHi) byLo.set(lo, byHi = new Map());
+  let g = byHi.get(hi);
+  if (!g) {
+    const bs: number[] = [];
+    for (let b = lo; b <= hi + 1e-9; b += 2) bs.push(b);
+    g = { b: Float64Array.from(bs), sin: Float64Array.from(bs, (b) => Math.sin(toRad(b))) };
+    byHi.set(hi, g);
+  }
+  return g;
 }
 
 /**
@@ -91,7 +114,7 @@ function search(rig: RigSpec, kind: SailKind, score: (b: number) => number, rang
 export function bestBrace(rig: RigSpec, kind: SailKind, awa: number, from?: number): number {
   const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
   const ranges = kind === "fore-aft" && rig.leeSheets ? leeRange(rig, awa, from) : braceRange(rig, kind);
-  return search(rig, kind, (b) => driveFactor(table, b, awa), ranges);
+  return driveSearch(table, awa, 1, ranges);
 }
 
 /** A fore-and-aft sail is carried by the lee until the wind is this far round the stern (degrees off the bow). */
@@ -121,7 +144,7 @@ function leeRange(rig: RigSpec, awa: number, from?: number): [number, number][] 
 /** The brace that puts the sail most aback (most sternward force), e.g. to heave to. */
 export function abackBrace(rig: RigSpec, kind: SailKind, awa: number): number {
   const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
-  return search(rig, kind, (b) => -driveFactor(table, b, awa));
+  return driveSearch(table, awa, -1, braceRange(rig, kind));
 }
 
 /**

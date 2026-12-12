@@ -12,7 +12,8 @@ export const toDeg = (rad: number): number => rad / DEG;
 
 /** Wrap to [0, 360). */
 export function norm360(deg: number): number {
-  const d = deg % 360;
+  // Within a turn either way `%` gives the angle back as it is; skipped, for on fractions it is a slow call (T16).
+  const d = deg < 360 && deg > -360 ? deg : deg % 360;
   return d < 0 ? d + 360 : d === 0 ? 0 : d; // avoid -0
 }
 

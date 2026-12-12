@@ -70,3 +70,17 @@ describe("parsing compass points", () => {
     expect(parseCompass("wb")).toBeNull();
   });
 });
+
+describe("norm360 and norm180 made quick (T16)", () => {
+  /** As they were: every angle through `%`. */
+  const longWay360 = (deg: number) => { const d = deg % 360; return d < 0 ? d + 360 : d === 0 ? 0 : d; };
+  const longWay180 = (deg: number) => { const d = longWay360(deg); return d > 180 ? d - 360 : d; };
+  it("give the same angle, to the last bit, in and out of a turn either way, at the edges and for odd values", () => {
+    const odd = [0, -0, 360, -360, 359.99999999999994, -359.99999999999994, 180, -180, 1e-300, -1e-300, 720.5, -1e6 - 0.1, 1e15 + 0.5, NaN, Infinity, -Infinity, 5e-324];
+    const sweep = Array.from({ length: 20000 }, (_, i) => -1100 + i * 0.1101);
+    for (const deg of [...odd, ...sweep]) {
+      expect(Object.is(norm360(deg), longWay360(deg))).toBe(true);
+      expect(Object.is(norm180(deg), longWay180(deg))).toBe(true);
+    }
+  });
+});
