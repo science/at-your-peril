@@ -239,6 +239,15 @@ standing order to keep two miles from the enemy (`src/orders/prizes.ts`) then ma
 - **Shows:** the god view labels the escort "retaking the Marie-Jeanne"; the lookout reports her
   making for the prize; the guide's "Taking prizes".
 
+**As built (2026-12-11).** `src/orders/retake.ts` (`stepRetake`, called from `stepConvoy` after the press);
+`Captain.retaking`/`retakeDone`, and `retakingPrize` in captain.ts, which makes all sail and issues a `chase`
+(intercept) to her own ship (`followChase` now runs for every ship); `ConvoyVessel.under`, `retakenBy`;
+`flee` exported from convoy.ts. Events `EscortRetaking` (officer of the watch) and `PrizeRetaken` (first
+lieutenant). The letter's sentence; `MindFrame.retaking` in the god view. Differs from the plan: "alongside,
+little way between them" became "within two cables for two minutes": the prize crew of five yield under her
+guns, and a chase between near-equal sailers never brought them alongside. Found: a chasse-marée under a
+prize crew outsails the gun-brig and keeps pace with the lugger, so a prize making away is seldom retaken.
+
 ### 11. Coded captains use the chase guns
 
 The user's answers (2026-12-11, chasers Q1 and Q7): the gun-brig gets a long gun forward that shifts
@@ -312,3 +321,6 @@ define-captain-chart-design, 2026-12-11).
 4. **Chase guns in a heavy sea** (step 11): bow chasers on an open deck are swamped in a head sea of 2.5 m
    from within 60° of the bow; a bridle port is shut in any sea of 2 m. Stern chasers are never hindered.
    ESTIMATES from the research; are they the right lines?
+5. **A prize retaken** (step 10): the prize crew yield when an escort has lain within two cables of them
+   for two minutes, rather than when she is alongside. The escort does not fire on the prize. Default as
+   built; should an escort fire a shot across a fleeing prize's bows?

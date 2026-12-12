@@ -663,6 +663,13 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 10: escorts retake prizes (2026-12-11, convoy-orders worktree)
+
+- `src/orders/retake.ts` (see the plan's "As built"); captain.ts `retakingPrize` before `refitting` in
+  `commandShip`; world.ts runs `followChase` for every ship. Recapture in the action moves here from the
+  roadmap's later realism; recapture on the way in stays there.
+- Tests `test/orders/retake.test.ts`. Guide `first-command.md`, "Prizes retaken".
+
 ### The convoy orders, step 11: coded captains use the chase guns (2026-12-11, convoy-orders worktree)
 
 - `src/orders/chasers.ts`: `chaseHindered`, `chaseWanted`, `chasePortInUse`, `returnChasers` (and the

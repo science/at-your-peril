@@ -344,10 +344,11 @@ grow.
 ## Later realism (far down the road)
 
 Things the game assumes away for now, to be modelled once the rest is in place:
-- **Prizes recaptured** (the user, 2026-12-11): a prize sent in under a prize crew of five may be retaken
-  on her way, by her own people rising or by an enemy cruiser, as the period's records show often happened
-  (`docs/references/prize-signals.md`, section 2). Today a prize sent to port always arrives
-  (`signalling-prizes.md`).
+- **Prizes recaptured on their way in** (the user, 2026-12-11): a prize sent in under a prize crew of five
+  may be retaken on her way, by her own people rising or by an enemy cruiser, as the period's records show
+  often happened (`docs/references/prize-signals.md`, section 2). Today a prize sent to port always arrives
+  (`signalling-prizes.md`). Recapture by an escort in the action is built (the-convoy-orders.md, step 10;
+  the handoff log).
 
 ## Cross-cutting work
 

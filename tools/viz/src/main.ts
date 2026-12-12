@@ -563,7 +563,7 @@ function mindPanel(frame: Frame): void {
     const ch = m.character, k = m.learnt;
     const character = ch ? `<div class="dim">character: the rules' choice ${pct(ch.doctrine)}, range ×${ch.range.toFixed(2)}, alarm ${Math.round(ch.alarm)} s ahead, thinks ×${ch.think.toFixed(2)}, his plan holds ${ch.hold.toFixed(1)}</div>` : "";
     const learnt = k ? `<div class="dim">learned: she stood to cross him ${k.crossings}×${k.rakedBow !== null ? `, raked his bow ${clock(k.rakedBow).slice(0, 5)}` : ""}${k.rakedStern !== null ? `, raked his stern ${clock(k.rakedStern).slice(0, 5)}` : ""}; looks ${Math.round(k.foresee)} s ahead</div>` : "";
-    return `<div class="finding"><b>${esc(v.name)}</b>: ${esc(m.temperament)}, believes the ${esc(m.enemy)} ${esc(m.believes)}${m.fighting ? "" : ", not fighting"}${m.strategy ? `; strategy ${esc(m.strategy)}` : ""}${m.pressing ? "; <b>pressing</b>" : ""}${character || learnt ? character + learnt : "<br>"}plan: ${plan}${pending}${last}<span class="dim">orders ${m.orders}, inside the half cable ${m.fouls} looks</span></div>`;
+    return `<div class="finding"><b>${esc(v.name)}</b>: ${esc(m.temperament)}, believes the ${esc(m.enemy)} ${esc(m.believes)}${m.fighting ? "" : ", not fighting"}${m.strategy ? `; strategy ${esc(m.strategy)}` : ""}${m.pressing ? "; <b>pressing</b>" : ""}${m.retaking ? `; <b>retaking the ${esc(m.retaking)}</b>` : ""}${character || learnt ? character + learnt : "<br>"}plan: ${plan}${pending}${last}<span class="dim">orders ${m.orders}, inside the half cable ${m.fouls} looks</span></div>`;
   }).join("");
 }
 

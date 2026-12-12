@@ -153,6 +153,9 @@ export interface Captain {
   lastRaised: Partial<Record<Why, number>>;
   /** He presses a beaten or slack enemy, closing whatever his odds (press.ts, the-convoy-orders.md, 8). */
   pressing?: boolean;
+  /** An escort making for a prize of ours to retake her (retake.ts); and done with it, to think again. */
+  retaking?: string;
+  retakeDone?: boolean;
   /** What his routine reported at his last look. */
   status?: RoutineStatus;
   /**
@@ -423,6 +426,7 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
     c.alarmed = {};
     raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
   }
+  if (retakingPrize(l)) return [];
   if (refitting(l)) return [];
   learn(l);
   if (l.f.range <= 0.5 * CABLE) c.fouls++;
@@ -463,6 +467,32 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
  * the enemy's reach and puts the rig right (refit.ts). His guns still fire as they bear. Pressed again
  * before she is refitted, he belays it and fights; refitted, he looks at once for a plan.
  */
+function retakingPrize(l: Look): boolean {
+  const { world, v, c } = l;
+  if (c.retakeDone) {
+    // Retaken, or given up: back to the fight, thinking again at once.
+    delete c.retakeDone;
+    if (v.order?.spec.kind === "chase" && v.order.status === "active") v.order.status = "belayed";
+    c.alarmed = {};
+    raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+    return false;
+  }
+  if (!c.retaking) return false;
+  const p = world.ships.find((x) => x.id === c.retaking);
+  if (!p) return false;
+  const o = v.order;
+  if (!(o?.spec.kind === "chase" && o.spec.target === p.id && o.status === "active")) {
+    issueOrder(world, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
+    issueOrder(world, { kind: "chase", target: p.id, name: p.ship.name, how: "intercept" }, v);
+    c.plan = null;
+    c.pending = null;
+    c.status = undefined;
+    c.orders++;
+  }
+  workGuns(l);
+  return true;
+}
+
 function refitting(l: Look): boolean {
   const { world, v, c } = l;
   const o = v.order;

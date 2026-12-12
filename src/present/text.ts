@@ -366,6 +366,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
     case "TowFast": return `The tow is fast, sir: the ${d.name} is in tow.`;
     case "TowParted": return `The tow has parted, sir! The ${d.name} is adrift.`;
+    case "EscortRetaking": return `The ${d.name}'s making for the ${d.prizeName}, sir: she means to retake her.`;
+    case "PrizeRetaken": return `The ${d.by} has retaken the ${d.name}, sir: her prize crew are prisoners.`;
     case "ChasersSwamped": return d.how === "shut" ? "The bridle ports are shut in this sea, sir: the bow chasers can't be worked." : "The sea's coming green over the bow, sir: the bow chasers can't be worked.";
     case "ChasersRunOut": return `The ${d.port} chasers are run out, sir: ${countWords(Number(d.guns))} ${GUN_KINDS[String(d.kind)]?.name ?? "guns"}${Number(d.guns) === 1 ? "" : "s"}.`;
     case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported

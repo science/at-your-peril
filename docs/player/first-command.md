@@ -311,6 +311,23 @@ guns, and the escorts must work round for a clear line.
 To lay the guns on a vessel, name her: `fire at the Vigilante as they bear`. With none named and
 none laid on, the first lieutenant asks which.
 
+### Prizes retaken
+
+An escort that is still fighting may go for one of your prizes rather than for you.
+- **When:** she knows you an enemy, she is not beaten, she is not pressing you, the prize lies much
+  nearer her than you do (less than half as far), and you are out of her long guns' reach.
+- **The lookout says so:** "The Vigilante's making for the Marie-Jeanne, sir: she means to retake
+  her." She makes all sail and steers to cut the prize off.
+- **She gives it up** when you come within three quarters of her guns' reach, and turns to fight you.
+- **Retaken:** once the escort has lain within two cables of the prize for two minutes, the prize crew
+  of five yield, since they cannot fight her. "The Vigilante has retaken the Marie-Jeanne, sir: her prize
+  crew are prisoners." The vessel is French again and runs from you, and she may be taken again.
+- **The prize's own master** keeps two miles from any enemy by his standing orders. A chasse-marée
+  under a prize crew is about as fast as the lugger and faster than the gun-brig, so she is mostly
+  retaken when she is hove to or close to the escort already.
+- **The letter** tells it: "I regret that the Marie-Jeanne, taken possession of, was retaken by the
+  Vigilante, her prize crew being made prisoners."
+
 ## Signalling the prizes
 
 A prize taken carries a prize master and five men, with written orders. His **standing orders** are

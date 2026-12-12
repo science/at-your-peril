@@ -1069,8 +1069,8 @@ the mainmast, repair her, save or cut away the wreck; badly cut and not pressed:
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
 hoists them and fires; no fires under them, which is perfidy: the Admiral will supersede you.
 
-The day ends when both escorts have struck and every merchant is taken or gone, at the evening fog,
-or when an escort boards you beaten (three in five of you down, or disabled); slack, she presses.
+The day ends when all is struck or gone, at the evening fog, or when an escort boards you beaten
+(three in five down, or disabled). Far from you, an escort may retake a prize under her guns.
 ${more("first-command.md")}`,
     examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "damage report", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?"], commands: ["status"] },
   },

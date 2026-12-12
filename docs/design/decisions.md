@@ -90,6 +90,9 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **Escorts retake prizes** (step 10): under an escort's guns, within two cables for two minutes, a prize
+  crew of five yield; an escort goes for a prize only when it is under half as far as the sloop and the
+  sloop is out of her reach, and pressing a beaten sloop comes first.
 - **Chase guns by where they stood** (step 11, the research in `chase-guns.md`): open-deck bow chasers
   bear from across the stem to four points on their side and are swamped in a heavy head sea; bridle
   ports (gun decks under a deck: the Thames) bear right ahead and are shut in a seaway. The gun-brig

@@ -19,6 +19,7 @@
  */
 import { takePrize } from "./prizes.ts";
 import { stepPress } from "./press.ts";
+import { stepRetake } from "./retake.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -96,6 +97,9 @@ export interface ConvoyVessel {
   obeys?: Partial<Record<ConvoySignal, boolean>>;
   /** An escort: when she first knew the sloop an enemy, and since when she has lain close aboard her beaten (press.ts). */
   active?: { t: number; range: number };
+  /** A prize of ours: since when an escort has lain within RETAKE_WITHIN of her; retaken, by whom (retake.ts). */
+  under?: number;
+  retakenBy?: string;
   /** An escort's shots counted, and when she last fired (press.ts: a sloop that does not answer her is slack). */
   shots?: number;
   firedAt?: number;
@@ -319,7 +323,7 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
  * Where the sloop's enemy runs (MM6): under the gun-brig's guns on her far side from the sloop, if
  * she can get there, or else for the fog.
  */
-function flee(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
+export function flee(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
   const brig = vesselOf(w, GATHER_ON);
   if (brig && coverOpen(w, cv, v, brig)) {
     if (cv.state === "covering") return;
@@ -640,6 +644,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
   }
   passTheAlarm(w, out);
   out.push(...stepPress(w, events));
+  out.push(...stepRetake(w, c));
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");
   if (c.ended === "taken") { /* the sloop boarded and taken (press.ts) */ }
