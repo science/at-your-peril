@@ -137,8 +137,9 @@ entry there, and here change only the line it changes.
   plan held while nothing changes, and what she learns of the player; the coded Apollo loses about
   one fight in forty, by "unmanageable", which the user keeps as luck: par's fight is then fought
   again with fresh dice, and a lost sham fight offers a rematch).
-- **Waiting on the user:** the paid re-record, with what waits for it in `docs/review/rerecord-queue.md`
-  (the guns question's Jev verb and model kind). The hoy's intercept is settled (the user,
+- **Waiting on the user:** the UAT of the first command (2026-12-11: every session's list landed; the
+  paid re-record of Jev and the model run and landed the same day, `docs/review/rerecord-queue.md`'s
+  Done). The hoy's intercept is settled (the user,
   2026-12-11): left as it is, with fewer dice in the grapnels, as the hoy is optional training and par
   is hidden (`the-smart-way.md`). Par is hidden everywhere (the user, 2026-12-11): no trial, report,
   letter, status or god view shows it as a number; the master says "smartly done", "a fair time" or

@@ -88,8 +88,9 @@ Each session sends the main session a note when its list is done, and stops ther
 **Handed out 2026-12-11 while the user is away** (the user: as much as possible finished for a UAT of
 the first command), each to follow its session's list above: T6 and T8 to first-command, T7 and T14 to
 convoy-orders, T13 and then T12 to balance. They stay here until they land. T9 and T10 are done
-(main session); T15 is what T10 left. T11's command re-record is approved and runs once every
-session's orders are in; its opposing-captain half is not approved.
+(main session); T15 is what T10 left (landed by balance as a fix to the officers' words). T11's
+command re-record ran and landed on 2026-12-11; its opposing-captain half is not approved. T12 waits
+on first-command's rudder drag (task 5), held until after the UAT.
 
 ### T4. A setting to steady the pitch in the deck view (captains-view)
 
@@ -104,7 +105,7 @@ The user (2026-12-11, overnight question 20): the master answers on deck from hi
 convoy's first sighting, or Ushant), and the latitude and longitude by account. An ask subject, read
 by the lexicon; Jev and the model queued for the re-record. Hand to the captains-view session.
 
-### T6. "Engage" closes to gun range first (first-command, with the close work)
+### T6. "Engage" closes to gun range first (first-command, with the close work) *Landed.*
 
 The user (2026-12-11, overnight "small things"): "engage means attack and fire at will, but if outside
 of gun range would also mean 'close to gunnery range' then turn to fire. Closing, as per another
@@ -120,7 +121,7 @@ Left over from the repairs by order: the user asked that "the carpenter or an of
 notices and begs for more crew"; the carpenter and the boatswain do, the sailmaker does not yet. And
 a god-view list of the repairs in hand, with the men at each.
 
-### T8. "Separate" with no distance stops where signals can be read (first-command)
+### T8. "Separate" with no distance stops where signals can be read (first-command) *Landed.*
 
 The user (2026-12-11, keeping-station.md's defaults): "Separate should be separate to a distance where
 signals can still be read by glass." Today "separate from her" with no distance goes on until another
