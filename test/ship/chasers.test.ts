@@ -11,13 +11,14 @@ import { classFingerprint } from "../../src/trials/sail-table.ts";
 
 describe("the chase guns of each class", () => {
   for (const cls of SHIP_CLASSES) {
-    it(`${cls.id}: every gun listed is hers, a long gun, and each port's guns are a pair across the deck`, () => {
+    it(`${cls.id}: every gun listed is hers, a long gun, and each port's guns are one (the gun-brig's) or a pair across the deck`, () => {
       for (const c of cls.chasers ?? []) {
         const g = cls.armament?.find((x) => x.id === c.gun);
         expect(g, c.gun).toBeDefined();
         expect(GUN_KINDS[g!.kind]!.carronade, c.gun).toBe(false);
         const fellow = cls.chasers!.find((x) => x !== c && x.port === c.port);
-        const f = cls.armament!.find((x) => x.id === fellow?.gun);
+        if (!fellow) continue; // one gun at the port: the gun-brig's long gun forward (the user, 2026-12-11)
+        const f = cls.armament!.find((x) => x.id === fellow.gun);
         expect(f && f.side !== g!.side && f.deck === g!.deck && f.number === g!.number, c.gun).toBe(true);
       }
     });
