@@ -22,6 +22,7 @@ import type { Pt } from "../core/shapes.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { GUN_KINDS, printedGraze, type GunSide } from "../ship/guns.ts";
 import { nameOfSails } from "../ship/groups.ts";
+import type { ShipClass } from "../ship/types.ts";
 import { bears, targetName } from "./firing.ts";
 import { gunsOf } from "./guns.ts";
 import { clearedForAction, engaged } from "./quarters.ts";
@@ -69,8 +70,16 @@ export function enemyOf(world: World): Vessel | null {
 
 /** How far her guns carry at their full elevation (m): the farthest of their first grazes. */
 export function carry(v: Vessel): number {
-  return Math.max(0, ...(v.cls.armament ?? []).map((g) => { const k = GUN_KINDS[g.kind]!; return printedGraze(k, "round", k.elevation.up, g.sill ?? 0); }));
+  let reach = CARRY.get(v.cls);
+  if (reach === undefined) {
+    reach = Math.max(0, ...(v.cls.armament ?? []).map((g) => { const k = GUN_KINDS[g.kind]!; return printedGraze(k, "round", k.elevation.up, g.sill ?? 0); }));
+    CARRY.set(v.cls, reach);
+  }
+  return reach;
 }
+
+/** Each class's carry: asked every step, and the same for every ship of the class (T16). */
+const CARRY = new WeakMap<ShipClass, number>();
 
 /** The widest arc (deg off the beam) of each side's guns still mounted. */
 function arcs(v: Vessel): Partial<Record<GunSide, number>> {

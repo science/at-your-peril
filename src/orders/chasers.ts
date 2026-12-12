@@ -15,7 +15,7 @@ import { relativeBearing, type Pt } from "../core/relative.ts";
 import { CABLE } from "../core/units.ts";
 import { reachOf } from "./tactics.ts";
 import { chasePortBody, GUN_KINDS, type GunSpec } from "../ship/guns.ts";
-import type { ChaseMount } from "../ship/types.ts";
+import type { ChaseMount, ShipClass } from "../ship/types.ts";
 import { ensureGuns, gunPace, type GunsState } from "./guns.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
@@ -50,10 +50,18 @@ export type ShiftAnswer =
   | { ok: false; why: "clearing"; seconds: number };
 
 /** The guns of hers listed for a port. */
-export function chasersFor(v: Vessel, port: ChasePort): GunSpec[] {
-  const arm = v.cls.armament ?? [];
-  return (v.cls.chasers ?? []).filter((c) => c.port === port).map((c) => arm.find((g) => g.id === c.gun)!).filter((g) => g);
+export function chasersFor(v: Vessel, port: ChasePort): readonly GunSpec[] {
+  let kept = CHASERS.get(v.cls);
+  if (!kept) {
+    const arm = v.cls.armament ?? [];
+    const of = (p: ChasePort) => Object.freeze((v.cls.chasers ?? []).filter((c) => c.port === p).map((c) => arm.find((g) => g.id === c.gun)!).filter((g) => g));
+    CHASERS.set(v.cls, kept = { bow: of("bow"), stern: of("stern") });
+  }
+  return kept[port];
 }
+
+/** Each class's chase guns for each port: asked every step, and the same for every ship of the class (T16). */
+const CHASERS = new WeakMap<ShipClass, Record<ChasePort, readonly GunSpec[]>>();
 
 /** The port a gun stands at now, if it has been shifted to one. */
 export function chasePortOf(st: GunsState | undefined, g: GunSpec): ChasePort | undefined {

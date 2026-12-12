@@ -4,7 +4,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { damageAloft } from "../../src/crew/balance.ts";
+import { chasersFor } from "../../src/orders/chasers.ts";
+import { carry } from "../../src/orders/gun-reports.ts";
 import { ensureGuns, gunsOf } from "../../src/orders/guns.ts";
+import { GUN_KINDS, printedGraze } from "../../src/ship/guns.ts";
 import { ours } from "../../src/orders/world.ts";
 import { frigateAtSea } from "./support.ts";
 
@@ -33,5 +36,24 @@ describe("her damage aloft", () => {
     const lost = Object.keys(s.sectionsLost)[2]!;
     s.sectionsLost[lost] = true;
     expect(damageAloft(s)).toBe(["fore-course!", "main-topsail", `#${lost}`].sort().join(","));
+  });
+});
+
+describe("what every ship of a class has alike, kept for the class", () => {
+  it("her chase guns for each port, frozen, and her carry: the same as worked out afresh, and a class a test builds has its own", () => {
+    const w = frigateAtSea(), me = ours(w);
+    for (const port of ["bow", "stern"] as const) {
+      const arm = me.cls.armament ?? [];
+      const fresh = (me.cls.chasers ?? []).filter((c) => c.port === port).map((c) => arm.find((g) => g.id === c.gun)!).filter((g) => g);
+      expect(chasersFor(me, port)).toEqual(fresh);
+      expect(chasersFor(me, port)).toBe(chasersFor(me, port));
+      expect(Object.isFrozen(chasersFor(me, port))).toBe(true);
+    }
+    const reach = carry(me);
+    expect(reach).toBe(Math.max(0, ...(me.cls.armament ?? []).map((g) => { const k = GUN_KINDS[g.kind]!; return printedGraze(k, "round", k.elevation.up, g.sill ?? 0); })));
+    const unarmed = { ...me, cls: { ...me.cls, armament: [], chasers: [] } };
+    expect(carry(unarmed)).toBe(0);
+    expect(chasersFor(unarmed, "bow")).toEqual([]);
+    expect(carry(me)).toBe(reach);
   });
 });

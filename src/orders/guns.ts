@@ -262,9 +262,26 @@ export function gunSkill(v: Vessel, _g?: GunSpec): number {
 
 /** Time over a step at this gun against an average full crew's; null if too few men are left to work it. */
 export function gunPace(v: Vessel, st: GunsState, g: GunSpec): number | null {
-  const crew = crewOf(v, g), full = billOf(v.cls).groups.find((x) => x.id === crew)!.men;
+  return paceAt(v, st, g, drillPace(gunSkill(v, g)));
+}
+
+/** gunPace with the drill's pace for her crew's skill given: worked out once a step for all her guns (T16). */
+function paceAt(v: Vessel, st: GunsState, g: GunSpec, drill: number): number | null {
+  const bill = billOf(v.cls), crew = bill.crewOf[g.id]!, full = fullCrews(bill)[crew]!;
   const men = crewPace(st.men?.[crew] ?? full, full);
-  return men === null ? null : men * drillPace(gunSkill(v, g));
+  return men === null ? null : men * drill;
+}
+
+const FULL_CREWS = new WeakMap<QuarterBill, Record<string, number>>();
+/** The men in each crew of a quarter bill, as each crew is first named in it. */
+function fullCrews(bill: QuarterBill): Record<string, number> {
+  let out = FULL_CREWS.get(bill);
+  if (!out) {
+    out = {};
+    for (const x of bill.groups) if (!Object.hasOwn(out, x.id)) out[x.id] = x.men;
+    FULL_CREWS.set(bill, out);
+  }
+  return out;
 }
 
 type Job = "cast-loose" | "load" | "run-out" | "secure";
@@ -453,8 +470,12 @@ export function issuePowder(world: World, rounds: number, blank: boolean, v: Ves
 
 /** Whether a gun's port goes under at the bottom of her roll on its side. */
 export function portAwash(world: World, v: Vessel, g: GunSpec): boolean {
-  const roll = rollAt(world.t, v.cls, v.ship, envOf(world), v.id);
-  const worst = v.ship.heel + (g.side === "starboard" ? roll.amplitude : -roll.amplitude);
+  return awashIn(rollAt(world.t, v.cls, v.ship, envOf(world), v.id).amplitude, v, g);
+}
+
+/** portAwash, her roll's reach either way given: the same for every gun of hers at a moment. */
+function awashIn(amplitude: number, v: Vessel, g: GunSpec): boolean {
+  const worst = v.ship.heel + (g.side === "starboard" ? amplitude : -amplitude);
   return portSillAt(g, worst, v.cls.hull.beam) <= 0;
 }
 
@@ -473,6 +494,10 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   let loadedNow = false;
   const held: Record<GunSide, number> = { larboard: 0, starboard: 0 };
   const idle = new Set<string>(); // held in by the sea, or too few men to work: not waited for in a report
+  // Her roll and her crew's skill are the same for every gun at this moment: each worked out once, when first wanted.
+  let amplitude: number | undefined, drill: number | undefined;
+  const awash = (g: GunSpec) => awashIn(amplitude ??= rollAt(t, v.cls, v.ship, envOf(world), v.id).amplitude, v, g);
+  const pace = (g: GunSpec) => paceAt(v, st, g, drill ??= drillPace(gunSkill(v)));
   for (const g of arm) {
     const s = st.state[g.id]!;
     if (s.dismounted) { s.stage = "secured"; s.want = "secured"; s.load = false; s.busy = null; s.loaded = null; continue; }
@@ -486,37 +511,37 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
         if (s.stage === "run-out") s.portOpen = true;
         if (s.stage === "secured") s.portOpen = false;
         if (s.stage === s.want) reached.add(s.stage);
-        const pace = gunPace(v, st, g);
-        if (s.stage === "run-out" && s.loaded && pace !== null) s.readyAt = t + POINT_S * GUN_KINDS[g.kind]!.drill * pace;
+        const p = pace(g);
+        if (s.stage === "run-out" && s.loaded && p !== null) s.readyAt = t + POINT_S * GUN_KINDS[g.kind]!.drill * p;
       }
       s.busy = null;
     }
-    if (s.stage === "run-out" && !s.chase && (portAwash(world, v, g) || maskedByWreck(v, g.side, g.x))) { s.stage = "cast-loose"; s.portOpen = false; delete st.told?.[g.side]; } // run in, the port shut: told again when out
+    if (s.stage === "run-out" && !s.chase && (awash(g) || maskedByWreck(v, g.side, g.x))) { s.stage = "cast-loose"; s.portOpen = false; delete st.told?.[g.side]; } // run in, the port shut: told again when out
   }
   const loading = new Set(arm.filter((g) => st.state[g.id]!.busy?.load).map((g) => crewOf(v, g)));
   const toLoad = new Map<string, GunSpec[]>();
   for (const g of arm) {
     const s = st.state[g.id]!;
     if (s.busy || s.shifting) continue;
-    const pace = gunPace(v, st, g);
-    if (pace === null) { idle.add(g.id); continue; }
+    const p = pace(g);
+    if (p === null) { idle.add(g.id); continue; }
     const job = nextJob(s, hasPowder(st));
     if (!job) continue;
-    if (job === "run-out" && !s.chase && portAwash(world, v, g)) { held[g.side]++; idle.add(g.id); continue; }
+    if (job === "run-out" && !s.chase && awash(g)) { held[g.side]++; idle.add(g.id); continue; }
     if (job === "run-out" && !s.chase && maskedByWreck(v, g.side, g.x)) { idle.add(g.id); continue; } // the wreck over the side lies across her port (the-wreck.md)
     if (job === "load") {
       const crew = crewOf(v, g);
       if (!loading.has(crew)) toLoad.set(crew, [...(toLoad.get(crew) ?? []), g]);
       continue;
     }
-    s.busy = { to: job === "secure" ? "secured" : job, until: t + jobSeconds(job, g, v, s) * pace! };
+    s.busy = { to: job === "secure" ? "secured" : job, until: t + jobSeconds(job, g, v, s) * p };
   }
   st.last ??= {};
   for (const [crew, guns] of toLoad) {
     if (!hasPowder(st)) break;
     const g = guns.find((x) => x.side !== st.last![crew]) ?? guns[0]!;
     const s = st.state[g.id]!;
-    s.busy = { to: s.stage, until: t + jobSeconds("load", g, v, s) * gunPace(v, st, g)!, load: { shot: s.shot, blank: st.powder?.blank ?? false, fresh: true } };
+    s.busy = { to: s.stage, until: t + jobSeconds("load", g, v, s) * pace(g)!, load: { shot: s.shot, blank: st.powder?.blank ?? false, fresh: true } };
     st.last[crew] = g.side;
     if (st.powder) st.powder.left--;
   }
