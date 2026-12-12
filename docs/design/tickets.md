@@ -155,6 +155,31 @@ change how a ship sails or fights: `golden check` unchanged, except where T5's n
    and after in `the-deck-drawn.md`. The user runs `/deck/?bench` in their own browser in the morning
    for real frame rates. (On 2026-12-12 no bench report had been saved under the repo yet.)
 
+*All five landed 2026-12-12 (869a03f, cecfa51, 965ef90, 138de2f, d604faf); golden unchanged. What was
+done is in `the-deck-drawn.md`, "Overnight, 2026-12-12".* Open questions, each with the default taken:
+
+- **The first command's latitude and longitude by account.** "What's our position?" gives them from
+  `DEFAULT_ORIGIN`, which puts every level's sea off Plymouth, so on the Breton coast in 1796 the master
+  names a place in the Channel off Devon. Moving the first command's origin to the coast of Brittany
+  changes that level's frames (the god view shows lat/lon). Default: left off Plymouth; a ticket for
+  first-command if the user wants it moved.
+- **The roll steadied as well as the pitch?** F8 eases or steadies only the pitch, as T4 asked. Default:
+  the roll is untouched.
+- **T5's live half** is not in `WAITING_FOR_RERECORD`: that list is keyed by an intent's kind, and
+  "position" is a new subject of the existing `ask` kind. It is queued in `rerecord-queue.md` instead,
+  for the next paid run (T11).
+- **Shot holes are kept by the page while it is open,** not by the game: a page opened later, or
+  reloaded, shows none of the earlier ones. Keeping them would mean the captain's frame carrying a
+  record of past strikes. Default: the page's memory only.
+- **How far off another ship's holes show:** 1,800 m (`HOLE_SEEN`), an ESTIMATE of what a glass would
+  show of a ragged hole in a dark side. Default: kept until the user's UAT says otherwise.
+- **The quarter wave is hidden from our own deck** by the rail, as it would be; it shows on other
+  ships. Default: left so.
+- **The page's speed:** in the bench's close scene, of about 200 draw calls toward the nearest ship, 69
+  are the shadow pass and 87 the *Circe*, most of them her sails and yards, each its own mesh. Merging
+  those is the next saving; it waits for the user's bench in a real browser to show whether draw calls
+  are what costs there.
+
 ### T18. A pre-UAT playtest of the first command (new session, worktree `playtest`)
 
 The user: an agent plays the first command before they do, so the UAT goes to judging the game, not to
