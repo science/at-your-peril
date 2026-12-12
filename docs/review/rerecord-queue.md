@@ -15,6 +15,15 @@ recordings, and move the item to "Done" with the date.
 
 Prepared on branch worktree-tickets (2026-12-11): verbs, kinds and fixture lines in; waiting for the live run.
 
+**For the run after this one** (first-command's orders, built on its branch while its landings wait for
+the user): "take the weather gauge" `{ kind: "gauge"; target; range? }`; "keep her on our beam" (no new
+intent: keep-station, position part "beam"); "cross her stern and rake her" `{ kind: "rake"; target }`,
+one intent, never split at "and"; and T6, "engage her" / "attack her" / "engage the enemy" as `{ kind:
+"fire"; how: "engage"; target? }`, closing to gun range on her quarter before firing. Until then Jev's
+`fire_as_they_bear` and the model's `fire-as-they-bear` take engage and attack, as main's lexicon does;
+at that run they move to how "engage" (descriptions, the prompt, `settleFamily` in decide.ts, and the
+fixture's engage and attack lines).
+
 ### Colours: "hoist French colours", "hoist our colours" (the first command, 2026-12-10)
 
 The signal midshipman hoists French colours, our own, or hauls the French down (`coloursAnswer`,
