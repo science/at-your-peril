@@ -177,6 +177,23 @@ Marie-Jeanne a cable ahead (seed 6 umpires, 08:35) with "No damage to report" af
 officer of the watch) warns of a vessel standing into our path, our own boats and prizes included, and
 the chase and intercept steer round a vessel in the way.
 
+### T24. The prizes and the boats (convoy-orders, after T22)
+
+Items 9 and 10 of `docs/review/first-command-playtest.md`, with the smaller faults of the same kind in
+its later sections (prizes still listed as "struck" once ours; our jolly boat in tow of a prize sighted
+as a strange sail; the letter's "sent in under a prize crew" when none was sent). In short: an escort
+retakes a prize under our guns, though the guide says she tries only out of their reach (seed 3 real,
+09:06 to 09:10); a prize hove to by our signal stays hove to while the escorts come for her, against her
+prize master's standing orders (seed 6 umpires, 09:27 to 10:01); "signal her to close" leaves her 1.5 to
+11 cables off, too far for a tow; "Mr Lisle" takes two boats and boards a prize while miles off; "the
+cutter is lying by her prize" when she is not; the jolly boat blamed for the cutter's signal. Test-first,
+as T19 to T23.
+
+### T25. `resume` at a question declines it (the main session, worktree `tickets`)
+
+Item 12 of the playtest report: typed at a yes/no question, `resume` drops the question as a no with a
+bare "Aye aye, sir", though the help says to answer the flag with resume to carry on.
+
 ## Underway (handed out 2026-12-12, overnight)
 
 The user (2026-12-12, before going away for the night): work that needs little of them and neither
