@@ -9,6 +9,7 @@ import { showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, norm180, parseCompass } from "../core/angles.ts";
+import { dodgeWithin } from "../crew/station.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
@@ -20,7 +21,7 @@ import { estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, steps
 import { vesselWork, type Belayable, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
-import { STEADY_SAIL, steadyCourse, struckVessel } from "../orders/board-prize.ts";
+import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
@@ -530,6 +531,13 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     if (hoist.then.how === "lay-aboard") return drain(s, [...said, spoken("master", issueAndAcknowledge(world, [{ kind: "lay-aboard", target: hoist.then.target, name: hoist.then.name }]))]);
     if (hoist.then.how === "chasers") return drain(s, [...said, ...carryOutDeck(world, { kind: "fire", how: "chasers", ...(hoist.then.port ? { port: hoist.then.port } : {}), ...(hoist.then.target ? { target: hoist.then.target } : {}) })]);
     return drain(s, [...said, ...carryOutDeck(world, { kind: "fire", how: hoist.then.how, ...(hoist.then.side ? { side: hoist.then.side } : {}), ...(hoist.then.target ? { target: hoist.then.target } : {}) })]);
+  }
+  // Yes to his offer to turn away from a rake while he cons a station: a step within it (ticket T20), not the end.
+  const dodge = asked?.kind === "rake-coming" && specs.length === 1 && specs[0]!.kind === "steer" ? specs[0]! : null;
+  if (dodge?.kind === "steer" && dodgeWithin(ours(world).crew, dodge.heading, world.t)) {
+    const st = ours(world).crew.station!, name = String(asked!.facts.name ?? "her");
+    const then = st.mode === "close" ? `close ${name} again` : `take up our station on ${name} again`;
+    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${then}.`)]);
   }
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.
@@ -1054,7 +1062,8 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
     case "lay-aboard": {
       const task = ours(world).crew.task;
-      const hail = struckVessel(world, spec.target) ? ` We'll hail her to put the wind on her quarter under her ${STEADY_SAIL} and steer ${compassName(steadyCourse(world))}, so she has way on her for us to range up.` : "";
+      const struck = struckVessel(world, spec.target);
+      const hail = struck ? ` We'll hail her to put the wind on her quarter under her ${steadySail(struck.cls)} and steer ${compassName(steadyCourse(world))}, so she has way on her for us to range up.` : "";
       return `Lay ${spec.name} aboard, aye aye, sir.${hail}${task?.kind === "alongside" ? ` ${layAboardPlan(world, task, spec.side !== undefined)}` : ""}`;
     }
     case "shiver": return `Shiver ${spec.name}, aye aye, sir.`;

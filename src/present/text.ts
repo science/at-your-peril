@@ -306,6 +306,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
     case "ChaseLost": return `We've lost sight of ${String(d.name)}, sir. I'm standing on for where she'd be by her last course.`;
     case "ChaseSighted": return `${capital(String(d.name))} in sight again, sir.`;
+    case "EngagedStruck": return `${d.name} has struck, sir: I leave off engaging her. You have the ship.`;
     case "ChaseWindward": return "She's dead to windward of where we'd meet, sir: we'll beat up to her, and she'll likely have gone about by then.";
     case "ChaseDrawingAhead": return d.again ? `She's still drawing ahead of us, sir: ${distanceWords(Number(d.range) / NAUTICAL_MILE)} off now.` : "She's drawing ahead of us, sir.";
     case "StationLostInFog": return `I've lost ${String(d.name)} in the fog, sir. I'll keep my station on where she'd be by her last course and speed.`;

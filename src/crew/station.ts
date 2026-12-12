@@ -118,6 +118,11 @@ export interface StationTask extends StationOrder {
   lying?: boolean;
   /** For the god view: the station point he steers for (null when matching her speed) and the speed through the water he wants (m/s). */
   view: { point: { x: number; y: number } | null; want: number };
+  /**
+   * Turning away from a rake, at the captain's yes to his offer (ticket T20): he steers this heading, the sail as it
+   * is, until `until` (s), and then takes up the station again.
+   */
+  dodge?: { heading: number; until: number };
 }
 
 /** Moving the station toward her, the most it runs ahead of the frigate (m). */
@@ -158,6 +163,20 @@ export function keepStation(crew: CrewState, order: StationOrder, target: Statio
   return task;
 }
 
+/** How long (s) he holds the turn away from a rake before he takes up the station again: the minute the offer spoke of. */
+export const DODGE_S = 60;
+
+/**
+ * The captain's yes to his offer to turn away from a rake, while he cons a station (ticket T20): a step within the
+ * station, not the end of it. False if he cons none, and the turn is then the captain's helm.
+ */
+export function dodgeWithin(crew: CrewState, heading: number, now: number): boolean {
+  const task = crew.station;
+  if (!task?.conned) return false;
+  task.dodge = { heading, until: now + DODGE_S };
+  return true;
+}
+
 /** His work is done or ended: every sail he spilled is filled, unless another speed order takes the sail work on (`keep`). */
 export function endStation(crew: CrewState, ship: ShipState, keep = false): void {
   if (crew.station && !keep) release(ship, crew.station.keeper);
@@ -167,6 +186,13 @@ export function endStation(crew: CrewState, ship: ShipState, keep = false): void
 /** One step of keeping station. */
 export function stepStation(crew: CrewState, task: StationTask, ship: ShipState, cls: ShipClass, env: Env, dt: number): CrewEvent[] {
   const watch = crew.watch, reck = reckoningOf(watch, task.vessel), est = reck.est, now = watch.t;
+  // Turning away from a rake (ticket T20): the heading he was told, the sail as it is; then the station again.
+  if (task.dodge && now < task.dodge.until) {
+    steerCourse(crew, task.dodge.heading, env);
+    task.view = { point: null, want: ship.u };
+    return [];
+  }
+  delete task.dodge;
   if (!est.ready) return [];
   const events: CrewEvent[] = [];
   if (!task.judged) {
@@ -197,6 +223,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
     events.push(...keepSpeed(task.keeper, crew, ship, cls, env, Math.max(0, want), dt, task.limits));
     return events;
   }
+
 
   // The station point (in the world) and its own velocity over the ground.
   let point: { x: number; y: number }, base = { ...v };

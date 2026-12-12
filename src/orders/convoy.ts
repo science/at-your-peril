@@ -30,7 +30,8 @@ import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
 import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merchant-master.ts";
 import { offerColoursOnAlarm, offerColoursToTakeHer } from "./officers.ts";
 import { clearEquivalent, vesselTarget } from "./clarity.ts";
-import { issueOrder } from "./orders.ts";
+import { belay, issueOrder } from "./orders.ts";
+import { endStation } from "../crew/station.ts";
 import { CHALLENGE_RANGE, endChallenge, gainTime, makeChallenge, type Challenge } from "./private-signal.ts";
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
@@ -486,6 +487,18 @@ function run(w: World, v: Vessel): void {
 /** Whether the sloop shows her own colours, under which alone a vessel struck to her is taken possession of. */
 const underOurColours = (w: World): boolean => colours(ours(w)) === nationOf(ours(w));
 
+/** The ship the master is fighting by his station or his rake, if she has struck or been taken: he leaves off. */
+function leaveOffStruck(w: World, vessels: ConvoyVessel[]): GameEvent[] {
+  const us = ours(w), st = us.crew.station, o = us.order;
+  const fought = st && (st.engage || st.weather) ? st.vessel : o?.rake && o.spec.kind === "chase" ? o.spec.target : null;
+  const her = fought ? vessels.find((x) => x.id === fought && (x.state === "struck" || x.state === "taken")) : undefined;
+  if (!her) return [];
+  endStation(us.crew, us.ship);
+  belay(w);
+  const v = vesselOf(w, her.id);
+  return [ev(w, "EngagedStruck", 2, { vessel: her.id, name: v?.ship.name ?? her.id })];
+}
+
 /**
  * A merchant strikes: her colours down, and she lies to. Under colours not our own, or none, the first
  * lieutenant says she cannot be taken until ours are shown, and offers to hoist them (the user's UAT,
@@ -580,6 +593,9 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
   // a merchant that had struck until the magazine was empty).
   const target = gunsOf(us).target;
   if (target && c.vessels.some((x) => x.id === target && (x.state === "struck" || x.state === "taken"))) { ceaseFiring(w, us); setGunTarget(w, null, us); }
+  // Nor is she fought: the master engaging her, holding the weather gauge of her or raking her leaves off, and
+  // the helm is the captain's (ticket T20: he lay hove to astern of the struck Vigilante while the Furet raked us).
+  out.push(...leaveOffStruck(w, c.vessels));
   if (w.t + 1e-9 < c.nextLook) return out;
   c.nextLook = w.t + LOOK_EVERY;
   commodore(w, out);

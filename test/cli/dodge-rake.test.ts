@@ -1,0 +1,65 @@
+/**
+ * Ticket T20 (b), the playtest's seed 1 (09:38): the master's offer "She'll cross our bow within the minute, sir,
+ * and rake us. Shall we alter course six points to larboard?" answered yes got "I leave off closing Vigilante: you
+ * have the ship, sir." The turn is a step within the close order: he steers it for the minute, then takes up the
+ * station again. With no station in force it is the captain's helm, as before.
+ */
+import { describe, expect, it } from "vitest";
+import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
+import { norm180 } from "../../src/core/angles.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { showColours } from "../../src/orders/colours.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { bodyToWorld } from "../../src/ship/outline.ts";
+
+function scene(): World {
+  const w = createFirstCommand(1);
+  showColours(ours(w), "own");
+  for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
+  const me = ours(w).ship, v = w.ships.find((x) => x.id === "vigilante")!, at = bodyToWorld(me, 6 * CABLE, 2 * CABLE);
+  Object.assign(v.ship, { x: at.x, y: at.y, heading: me.heading, u: 1 });
+  for (const x of w.ships) delete x.known;
+  for (let i = 0; i < 12; i++) stepWorld(w);
+  return w;
+}
+/** The master's offer to dodge a rake, as the officers put it (lieutenant.ts, rakeComing): a turn to `heading`. */
+function offer(w: World, heading: number): void {
+  w.officers.inquiry = {
+    kind: "rake-coming", role: "master", nature: "danger", matter: "vigilante", at: w.t,
+    facts: { name: "Vigilante", rake: "bow", now: "no", alter: "six points to larboard" },
+    proposal: { kind: "steer", heading },
+  } as never;
+}
+const run = (w: World, s: number) => { for (let i = 0; i < s * 2; i++) stepWorld(w); };
+
+describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
+  it("closing her, he turns for the minute and then takes up the station again", () => {
+    const w = scene();
+    const s = createSession(w, { autoPause: "off" });
+    issueOrder(w, { kind: "keep-station", target: "vigilante", name: "Vigilante", mode: "close", until: 2 * CABLE, engage: true });
+    run(w, 5);
+    const away = Math.round((ours(w).ship.heading + 315) % 360); // four points to larboard
+    offer(w, away);
+    const said = execute(s, "yes").join("\n");
+    expect(said).not.toMatch(/you have the ship/);
+    expect(said).toMatch(/Vigilante/);
+    expect(ours(w).crew.station).toMatchObject({ vessel: "vigilante", engage: true });
+    run(w, 50);
+    expect(Math.abs(norm180(ours(w).ship.heading - away))).toBeLessThan(15);
+    run(w, 60);
+    expect(ours(w).crew.station).toMatchObject({ vessel: "vigilante" });
+    expect(ours(w).crew.station?.dodge).toBeUndefined();
+  });
+
+  it("with no station in force, it is the captain's helm", () => {
+    const w = scene();
+    const s = createSession(w, { autoPause: "off" });
+    const away = Math.round((ours(w).ship.heading + 270) % 360);
+    offer(w, away);
+    execute(s, "yes");
+    expect(ours(w).crew.station).toBeNull();
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: away });
+  });
+});

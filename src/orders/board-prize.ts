@@ -15,6 +15,7 @@
  * No chance is drawn.
  */
 import type { SeaObject } from "../objects/objects.ts";
+import type { ShipClass } from "../ship/types.ts";
 import { bodyToWorld, worldToBody } from "../ship/outline.ts";
 import { alongsideOf, GRAPPLE, outOfReach } from "./grapnels.ts";
 import { colours, nationOf } from "./colours.ts";
@@ -68,8 +69,19 @@ export function boardingQuarry(world: World, id: string): SeaObject | undefined 
   };
 }
 
-/** The sail a struck vessel is hailed to keep while she is laid aboard, and her course off the wind (deg). */
-export const STEADY_SAIL = "fore lug and mizzen", STEADY_OFF_WIND = 150;
+/** Her course off the wind while she is laid aboard (deg). */
+export const STEADY_OFF_WIND = 150;
+
+/**
+ * The little sail a struck vessel is hailed to keep while she is laid aboard (ticket T20): a lugger's fore lug
+ * and mizzen; a square-rigger's close-reefed topsails; any other, the least canvas on her ladder short of bare poles.
+ */
+export function steadySail(cls: ShipClass): string {
+  if ("fore lug and mizzen" in cls.presets) return "fore lug and mizzen";
+  if ("close-reefed topsails" in cls.presets) return "close-reefed topsails";
+  const ladder = cls.sailLadder.filter((p) => p !== "bare poles" && p in cls.presets);
+  return ladder[ladder.length - 1] ?? Object.keys(cls.presets)[0]!;
+}
 
 /**
  * Laying a struck vessel aboard, the first lieutenant hails her to keep the wind on her quarter under a
@@ -79,7 +91,7 @@ export const STEADY_SAIL = "fore lug and mizzen", STEADY_OFF_WIND = 150;
  */
 export function hailToSteady(world: World, v: Vessel): number {
   const course = steadyCourse(world);
-  issueOrder(world, { kind: "make-sail", preset: STEADY_SAIL }, v);
+  issueOrder(world, { kind: "make-sail", preset: steadySail(v.cls) }, v);
   issueOrder(world, { kind: "steer", heading: course }, v);
   return course;
 }

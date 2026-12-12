@@ -9,6 +9,9 @@ import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { compileDirective } from "../../src/orders/compile.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
+import { steadySail } from "../../src/orders/board-prize.ts";
+import { CHASSE_MAREE } from "../../src/ship/classes/chasse-maree.ts";
+import { GUN_BRIG } from "../../src/ship/classes/gun-brig.ts";
 import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
@@ -79,6 +82,24 @@ describe("laying a struck merchant aboard", () => {
     expect(w.boardPrize ?? null).toBeNull();
     const gap1 = Math.hypot(ship(w, "marie-jeanne").ship.x - ours(w).ship.x, ship(w, "marie-jeanne").ship.y - ours(w).ship.y);
     expect(gap1).toBeGreaterThan(gap0);
+  });
+
+  // Ticket T20 (e), the playtest's seed 1: "lay the Vigilante aboard" answered "unknown sail plan "fore lug and
+  // mizzen"" and left an order no one steered by: the hail named a chasse-marée's sails for a brig.
+  it("a struck gun-brig is hailed to keep way under a little sail of her own, and the master lays her aboard", () => {
+    const w = scene();
+    const v = ship(w, "vigilante"), at = bodyToWorld(ours(w).ship, 4 * CABLE, -CABLE);
+    Object.assign(v.ship, { x: at.x, y: at.y, u: 0, heading: ours(w).ship.heading });
+    cv(w, "vigilante").state = "struck";
+    showColours(v, "none");
+    const c = layAboard(w, "vigilante") as { specs: OrderSpec[] };
+    expect(c.specs).toBeDefined();
+    issueOrders(w, c.specs);
+    expect(ours(w).crew.task).toMatchObject({ kind: "alongside", vessel: "vigilante" });
+    expect(steadySail(GUN_BRIG)).toBe("close-reefed topsails");
+    expect(steadySail(CHASSE_MAREE)).toBe("fore lug and mizzen");
+    const out = run(w, 2400, has("PrizeGrapnels"));
+    expect(out.some((e) => e.type === "PrizeGrapnels")).toBe(true);
   });
 
   it("under French colours the first lieutenant asks for ours before the order is given, the lay-aboard to follow", () => {

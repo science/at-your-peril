@@ -460,11 +460,23 @@ function engageAnswer(world: World, target?: string): string[] {
   const her = id ? world.ships.find((x) => x.id === id && x !== us) : undefined;
   const seen = her ? trackedVessel(world, her.id) : null;
   if (!her || !seen) return ["At which vessel, sir? Name her, and the guns will be laid on her."];
-  const fire = fireAnswer(world, "as-they-bear", undefined, her.id);
-  const reach = broadsideReach(us);
-  if (Math.hypot(seen.x - us.ship.x, seen.y - us.ship.y) <= reach) return fire;
-  const until = Math.min(ENGAGE_AT, Math.round(reach * 0.6));
   const k = knownOf(us, her.id), name = k ? nameOf(world, k) : seen.name;
+  // A struck ship is no target (ticket T20).
+  if (world.convoy?.vessels.some((x) => x.id === her.id && (x.state === "struck" || x.state === "taken"))) return [`${capital(name)} has struck, sir.`];
+  const fire = fireAnswer(world, "as-they-bear", undefined, her.id);
+  const reach = broadsideReach(us), range = Math.hypot(seen.x - us.ship.x, seen.y - us.ship.y);
+  if (range <= reach) {
+    // The master conning on another ship: an engage order on a new ship replaces the old, and he keeps her on our
+    // beam, on the side we are on (ticket T20). The captain at the helm keeps it.
+    const st = us.crew.station, o = us.order;
+    const other = (st && st.vessel !== her.id) || (o?.spec.kind === "chase" && o.spec.target !== her.id);
+    if (!other) return fire;
+    const onHerStarboard = norm180(bearingTo(seen, us.ship) - seen.heading) > 0;
+    const at = { bearing: onHerStarboard ? 90 : -90, range: Math.max(CABLE, Math.min(ENGAGE_AT, Math.round(range))) };
+    issueOrder(world, { kind: "keep-station", target: her.id, name, mode: "station", at, engage: true });
+    return [`Master: I'll keep ${name} on our beam, sir, ${rangeWords(at.range / NAUTICAL_MILE)} off.`, ...fire];
+  }
+  const until = Math.min(ENGAGE_AT, Math.round(reach * 0.6));
   issueOrder(world, { kind: "keep-station", target: her.id, name, mode: "close", until, engage: true });
   return [`Master: ${capital(name)} is beyond our guns, sir: I'll close her on her quarter to ${rangeWords(until / NAUTICAL_MILE)}, and bring her on our beam.`, ...fire];
 }
