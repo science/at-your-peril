@@ -151,6 +151,8 @@ describe("the orders on deck from the model", () => {
       expect(deck("bend-sails", "the fore topsail")).toEqual(intent({ kind: "bend", sails: "fore topsail" }));
       expect(deck("bend-sails", "")).toEqual(intent({ kind: "bend" }));
       expect(deck("spares-up")).toEqual(intent({ kind: "bend", up: true }));
+      expect(deck("bend-storm-canvas")).toEqual(intent({ kind: "bend", storm: true }));
+      expect(deck("bend-ordinary-canvas")).toEqual(intent({ kind: "bend", storm: false }));
       expect(deck("shift-chasers", "bow")).toEqual(intent({ kind: "chasers", port: "bow" }));
       expect(deck("shift-chasers", "")).toMatchObject({ kind: "clarify", verb: "chasers" });
       expect(deck("return-chasers")).toEqual(intent({ kind: "chasers", port: "back" }));

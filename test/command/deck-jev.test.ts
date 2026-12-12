@@ -151,6 +151,12 @@ describe("the orders on deck, Jev naming them", () => {
       expect(read("get the spare topsails into the tops ready", jev("get_spares_up"))).toEqual(exact({ kind: "bend", up: true }));
     });
 
+    it("storm canvas bent, or the ordinary canvas again (balance-and-spares.md, C8)", () => {
+      expect(read("put her in her storm canvas", jev("bend_sail"))).toEqual(exact({ kind: "bend", storm: true }));
+      expect(read("we've done with the storm canvas, shift it", jev("bend_sail"))).toEqual(exact({ kind: "bend", storm: false }));
+      expect(read("back to our working canvas", jev("bend_sail"))).toEqual(exact({ kind: "bend", storm: false }));
+    });
+
     it("the chase guns, the tow, a gun to leeward, the wreck", () => {
       expect(read("run a couple of nines forward to fire ahead", jev("shift_chasers"))).toEqual(exact({ kind: "chasers", port: "bow" }));
       expect(read("shift the chasers into the cabin to fire astern", jev("shift_chasers"))).toEqual(exact({ kind: "chasers", port: "stern" }));

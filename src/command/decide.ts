@@ -16,7 +16,7 @@ import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findColoursDown, findFresh, findGunSide, findParty, findPrizeSteps,
-  findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findTowCastOff, findTrimGroups, findVessel, findWreck, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
+  findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -453,6 +453,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       return to ? ok({ kind: "signal-vessel", to, steps: found.steps }) : ask("To which prize, sir?");
     }
     case "bend_sail": {
+      const storm = findStorm(clause);
+      if (storm !== undefined) return ok({ kind: "bend", storm });
       const sails = findSails(clause);
       if (sails && sails !== "everything") return ok({ kind: "bend", sails });
       return namesSailKindOnly(clause) ? ask("Which sail, sir?") : ok({ kind: "bend" });

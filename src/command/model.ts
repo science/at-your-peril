@@ -33,7 +33,7 @@ const DECK_KEYS = ["beat-to-quarters", "beat-retreat", "cast-loose-guns", "run-o
   "recall-boat", "answer-signal", "ask-repeat", "make-of", "shiver-sails", "fill-sails", "back-sails", "spill-sails", "ask-con", "ask-intentions", "ask-advice", "ask-signal",
   // Taught at the re-record of 2026-12-11 (docs/review/rerecord-queue.md).
   "fire-warning", "take-possession", "ask-guns", "ask-losses", "sound-well", "ask-damage", "ask-sight", "ask-prizes", "hoist-colours", "haul-down-colours",
-  "gain-time", "man-pumps", "secure-pumps", "signal-prize", "signal-all-prizes", "bend-sails", "spares-up", "shift-chasers", "return-chasers",
+  "gain-time", "man-pumps", "secure-pumps", "signal-prize", "signal-all-prizes", "bend-sails", "spares-up", "bend-storm-canvas", "bend-ordinary-canvas", "shift-chasers", "return-chasers",
   "take-in-tow", "cast-off-tow", "signal-gun", "repair", "save-wreck", "cut-away-wreck"] as const;
 type DeckModelKind = (typeof DECK_KEYS)[number];
 const DECK_MODEL_KINDS: Record<DeckModelKind, DeckKind | "ask"> = {
@@ -44,7 +44,7 @@ const DECK_MODEL_KINDS: Record<DeckModelKind, DeckKind | "ask"> = {
   "spill-sails": "trim-sail", "ask-con": "ask", "ask-intentions": "ask", "ask-advice": "ask", "ask-signal": "ask",
   "fire-warning": "fire", "take-possession": "boat", "ask-guns": "ask", "ask-losses": "ask", "sound-well": "ask", "ask-damage": "ask", "ask-sight": "ask",
   "ask-prizes": "ask", "hoist-colours": "colours", "haul-down-colours": "colours", "gain-time": "signal", "man-pumps": "pumps", "secure-pumps": "pumps",
-  "signal-prize": "signal-vessel", "signal-all-prizes": "signal-vessel", "bend-sails": "bend", "spares-up": "bend", "shift-chasers": "chasers",
+  "signal-prize": "signal-vessel", "signal-all-prizes": "signal-vessel", "bend-sails": "bend", "spares-up": "bend", "bend-storm-canvas": "bend", "bend-ordinary-canvas": "bend", "shift-chasers": "chasers",
   "return-chasers": "chasers", "take-in-tow": "tow", "cast-off-tow": "tow", "signal-gun": "gun", repair: "repair", "save-wreck": "wreck", "cut-away-wreck": "wreck",
 };
 const KINDS = [...SAILING_KINDS, ...DECK_KEYS] as const;
@@ -154,7 +154,7 @@ The orders on deck, carried out alongside the helm and sail orders. For these, p
 - "gain-time": gain time against a private signal or challenge we cannot answer, by a ruse; in detail_words the ruse in the captain's words: wrong flags run up slowly ("wrong"), the halyards fouled or jammed ("foul"), flags hoisted and lowered in a muddle ("muddle"), or "" if none is named.
 - "man-pumps": men to the pumps ("man the pumps", "pump ship"); in detail_words so many men ("ten men") and where they come from ("from the guns", "from the sail trimmers"), as said. "secure-pumps": the pumps secured and the men sent back.
 - "signal-prize": a flag signal to one of our prizes, mark her id; "signal-all-prizes": the same to all of them. In detail_words the signal's steps in the captain's words, joined by "then": heave to, close us, follow us, steer a course for so many miles ("steer west for three miles"), make for a port ("make for Plymouth"; home is a port), keep so many miles from a vessel ("keep two miles from the hoy", "keep a mile from us"), or annul the last signal. A signal to our own boat is not this.
-- "bend-sails": a split sail replaced by a new one from the sail room, the sail named in detail_words ("the fore topsail", "the jib"), or "" for every split sail. "spares-up": the spare topsails got up into the tops, ready to bend, before action.
+- "bend-sails": a split sail replaced by a new one from the sail room, the sail named in detail_words ("the fore topsail", "the jib"), or "" for every split sail. "spares-up": the spare topsails got up into the tops, ready to bend, before action. "bend-storm-canvas": the storm canvas bent in place of the staysails and spanker, for a gale. "bend-ordinary-canvas": the ordinary canvas bent again in place of the storm canvas.
 - "shift-chasers": guns shifted to the bow or stern ports to fire ahead or astern ("shift guns to the bow ports", "man the stern chasers"), "bow" or "stern" in detail_words. "return-chasers": the chase guns back to their broadside ports.
 - "take-in-tow": a vessel taken in tow with a hawser; mark is her id. "cast-off-tow": the tow cast off, slipped or cut.
 - "signal-gun": a gun fired with no shot as a sign: "leeward" in detail_words (in friendship, "a lee gun") or "windward" (a challenge, "a weather gun").
@@ -322,6 +322,8 @@ function deckIntent(o: Order, ctx?: ParseContext): Intent | { missing: IntentKin
       return sails && sails !== "everything" ? { kind: "bend", sails } : { kind: "bend" };
     }
     case "spares-up": return { kind: "bend", up: true };
+    case "bend-storm-canvas": return { kind: "bend", storm: true };
+    case "bend-ordinary-canvas": return { kind: "bend", storm: false };
     case "shift-chasers": {
       const port = findChaserPort(words);
       return port === "bow" || port === "stern" ? { kind: "chasers", port } : { missing: "chasers" };

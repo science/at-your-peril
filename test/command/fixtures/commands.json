@@ -4126,8 +4126,14 @@
         "shift to the storm canvas",
         "bend the storm staysails and the storm mizzen"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "put her in her storm canvas",
+        "it's coming on to blow, get the storm sails on her",
+        "swap the staysails for the storm canvas"
+      ],
+      "model": [
+        "this gale will tear the staysails to ribbons, have the bosun bend the heavy weather canvas"
+      ]
     },
     {
       "id": "ordinary-canvas",
@@ -4147,8 +4153,14 @@
         "shift back to the ordinary canvas",
         "send down the storm sails"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "the blow is over, get the ordinary sails back on her",
+        "we've done with the storm canvas, shift it",
+        "back to our working canvas"
+      ],
+      "model": [
+        "the wind has eased, have the storm sails sent down and the usual ones bent again"
+      ]
     },
     {
       "id": "spares-up",

@@ -990,6 +990,16 @@ export function findWreck(clause: string): "save" | "cut" | undefined {
   return undefined;
 }
 
+/**
+ * Storm canvas (balance-and-spares.md, C8): bent in place of the staysails and spanker (true), or the ordinary
+ * canvas bent again (false); undefined if the words speak of neither.
+ */
+export function findStorm(clause: string): boolean | undefined {
+  if (/\b(?:ordinary|usual|working|regular|fair[- ]weather)\b/.test(clause)) return false;
+  if (!/\bstorm\b/.test(clause)) return undefined;
+  return !/\b(?:unbend|unbent|down|off|out of|away|back|done with|finished with)\b|\bshift from\b/.test(clause);
+}
+
 /** A single sail named by its kind but not its mast ("a new topsail"): the officer asks which. */
 export const namesSailKindOnly = (clause: string) => /\b(?:topsail|topgallant|royal|course|staysail)\b/.test(clause) && !/\b(?:fore|main|mizzen)\b/.test(clause);
 
