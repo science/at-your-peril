@@ -3,6 +3,7 @@
  * presentation sees the world, so fog of war slots in here when there are other ships.
  * No true position: at sea without sights there is only dead reckoning.
  */
+import { NUMBER_WORDS, numberWords } from "../core/words.ts";
 import { colours, NATION_NAMES } from "../orders/colours.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { SHOT_NAMES } from "../ship/guns.ts";
@@ -224,10 +225,8 @@ export function alongsideWords(task: AlongsideTask, ship: ShipState): string {
   return `${where}; ${spilledWords(task.keeper)}`;
 }
 
-const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
-const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-/** "thirteen", "twenty-two"; from a hundred, the figures. */
-export const countWords = (n: number) => NUMBER_WORDS[n] ?? (Number.isInteger(n) && n > 0 && n < 100 ? `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${NUMBER_WORDS[n % 10]}` : ""}` : String(n));
+/** "thirteen", "twenty-two"; from a hundred, the figures (core/words.ts). */
+export const countWords = numberWords;
 /** "fifteen minutes". */
 /** A short wait: "twenty seconds" to the nearest five under a minute, then "a minute", "three minutes". */
 export const secondsWords = (seconds: number) => {

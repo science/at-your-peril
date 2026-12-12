@@ -13,6 +13,9 @@
  */
 import type { ShipClass } from "../ship/types.ts";
 import { Rng } from "../core/rng.ts";
+import { numberWords } from "../core/words.ts";
+import { armedEnemy } from "./enemies.ts";
+import { reachOf } from "./tactics.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 import type { Ruling, Rulings } from "./rulings.ts";
 import { CARPENTER_S, noteHoles } from "./water.ts";
@@ -146,8 +149,7 @@ export function roughWords(men: number): string | null {
     : "A good many men down, sir! The guns are short-handed: I'm making up the crews from the others.";
 }
 
-const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-const said = (n: number) => NUMBERS[n] ?? String(n);
+const said = numberWords;
 
 /** The surgeon's count: "Four killed, sir, and eleven wounded." */
 export function surgeonWords(killed: number, wounded: number): string {
@@ -155,8 +157,14 @@ export function surgeonWords(killed: number, wounded: number): string {
   return `${k} and ${wounded ? `${said(wounded)} wounded` : "none wounded"}. The wounded are in the cockpit, and I am doing what I can for them.`;
 }
 
-/** Whether the action is over for her: harm came, and none for QUIET_S since. */
-const actionOver = (world: World, r: Rulings) => r.harmed !== undefined && world.t - r.harmed >= QUIET_S - 1e-9;
+/**
+ * Whether the action is over for her: harm came, none for QUIET_S since, and no armed enemy lies within her guns'
+ * reach of her (ticket T30: the surgeon counted in a lull, the Vigilante two cables off and more men down after).
+ */
+function actionOver(world: World, r: Rulings, v: Vessel): boolean {
+  if (r.harmed === undefined || world.t - r.harmed < QUIET_S - 1e-9) return false;
+  return !world.ships.some((o) => armedEnemy(world, v, o) && Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y) <= reachOf(o.cls).long);
+}
 
 /**
  * "How many men have we lost?" In action, the first lieutenant's rough word (nobody counts the dead, who
@@ -165,7 +173,10 @@ const actionOver = (world: World, r: Rulings) => r.harmed !== undefined && world
 export function lossesAnswer(world: World, v: Vessel = world.ships[0]!): string[] {
   const r = casualtiesOf(v), men = r.killed + r.wounded;
   if (!men) return ["First lieutenant: We've lost no men, sir."];
-  if (!actionOver(world, r)) {
+  if (!actionOver(world, r, v)) {
+    // The surgeon has counted already: that count, and whether more are down since (ticket T30).
+    const c = r.countedAs;
+    if (c) return [`First lieutenant: By the surgeon's count, ${said(c.killed)} killed and ${said(c.wounded)} wounded, sir${men > (r.counted ?? 0) ? ", and more are down since" : ""}.`];
     const how = men < ROUGH_MEN ? "a man or two" : men < MANY_MEN ? "several men" : "a good many men";
     return [`First lieutenant: I can't give you a count in the thick of it, sir: ${how} down, by what I've seen. The surgeon will know when it's over.`];
   }
@@ -181,7 +192,7 @@ export function tellFindings(world: World, v: Vessel): GameEvent[] {
   if (!r) return [];
   // The action over, the surgeon's count of the men struck since he last gave one.
   const men = (r.killed ?? 0) + (r.wounded ?? 0);
-  const count: GameEvent[] = men > (r.counted ?? 0) && actionOver(world, r)
+  const count: GameEvent[] = men > (r.counted ?? 0) && actionOver(world, r, v)
     ? [{ t: world.t, type: "DamageReported", significance: 2, data: { on: v.id, name: v.ship.name, by: "surgeon", items: [{ what: "casualties", killed: r.killed, wounded: r.wounded }] } }]
     : [];
   if (count.length) { r.counted = men; r.countedAs = { killed: r.killed ?? 0, wounded: r.wounded ?? 0 }; (r.told ??= []).push({ t: world.t, items: [] }); }

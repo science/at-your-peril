@@ -8,7 +8,10 @@ import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
-import { CARPENTER_S, casualtiesOf, findingsOf, gunInSight, KILLED_SHARE, lossesAnswer, MESSENGER_S, noteFindings, QUIET_S, roughWords, SEEN_S } from "../../src/orders/damage.ts";
+import { CARPENTER_S, casualtiesOf, findingsOf, gunInSight, KILLED_SHARE, lossesAnswer, MESSENGER_S, noteFindings, QUIET_S, roughWords, SEEN_S, surgeonWords } from "../../src/orders/damage.ts";
+import { countWords } from "../../src/present/view.ts";
+import { bodyToWorld } from "../../src/ship/outline.ts";
+import { CABLE } from "../../src/core/units.ts";
 import { rulingsOf, stepRulings, type Ruling } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -144,6 +147,41 @@ describe("real damage: the killed and the wounded (step 3)", () => {
     const c = casualtiesOf(ours(w));
     expect(lossesAnswer(w)[0]).toContain(`Surgeon: `);
     expect(lossesAnswer(w)[0]).toContain(c.wounded === 0 ? "none wounded" : "wounded");
+  });
+
+  // Ticket T30, the playtest: "I can't give you a count in the thick of it" after the surgeon had given one; the
+  // surgeon counting with the Vigilante two cables off; a line said twice; "Three killed, sir, and 13 wounded".
+  it("in action again after the surgeon's count, the first lieutenant gives that count, and says if more are down since", () => {
+    const w = createFirstCommand(1);
+    noteFindings(w, ours(w), [ruling({ men: 5 })]);
+    tellOver(w, QUIET_S + 1);
+    const c = { ...casualtiesOf(ours(w)) };
+    noteFindings(w, ours(w), [ruling({ men: 0 })]);
+    expect(lossesAnswer(w)).toEqual([`First lieutenant: By the surgeon's count, ${countWords(c.killed)} killed and ${countWords(c.wounded)} wounded, sir.`]);
+    noteFindings(w, ours(w), [ruling({ men: 3 })]);
+    expect(lossesAnswer(w)).toEqual([`First lieutenant: By the surgeon's count, ${countWords(c.killed)} killed and ${countWords(c.wounded)} wounded, sir, and more are down since.`]);
+  });
+
+  it("the surgeon does not count while an enemy lies within her guns' reach of us, however long the lull", () => {
+    const w = createFirstCommand(1);
+    const vig = w.ships.find((v) => v.id === "vigilante")!, at = bodyToWorld(ours(w).ship, 0, 2 * CABLE);
+    Object.assign(vig.ship, { x: at.x, y: at.y });
+    noteFindings(w, ours(w), [ruling({ men: 2 })]);
+    expect(tellOver(w, QUIET_S + 1).filter((x) => x.startsWith("Surgeon"))).toEqual([]);
+    expect(lossesAnswer(w)[0]).toMatch(/^First lieutenant: I can't give you a count/);
+  });
+
+  it("men down in two broadsides told together are said once, by the whole", () => {
+    const w = createFirstCommand(1);
+    noteFindings(w, ours(w), [ruling({ men: 4 })]);
+    w.t += 3; // a second broadside within the gathering of the first lieutenant's report
+    noteFindings(w, ours(w), [ruling({ men: 5 })]);
+    expect(tellOver(w, SEEN_S + 1)).toEqual(["First lieutenant: A good many men down, sir! The guns are short-handed: I'm making up the crews from the others."]);
+  });
+
+  it("the surgeon's figures are words throughout: three killed and thirteen wounded", () => {
+    expect(surgeonWords(3, 13)).toBe("Three killed, sir, and thirteen wounded. The wounded are in the cockpit, and I am doing what I can for them.");
+    expect(surgeonWords(21, 0)).toMatch(/^Twenty-one killed, sir, and none wounded\./);
   });
 
   it("the letter to the admiral gives the sloop's loss", async () => {

@@ -209,10 +209,11 @@ officer whose matter it is, when he would know it:
   water, which he plugs, and a mast wounded but standing.
 - **Men struck** are killed or wounded, about one in four killed. Nobody counts them in action: the
   dead go over the side and the wounded are carried below. When several go down together the first
-  lieutenant says so ("Several men down at the guns, sir"). When no harm has come for five minutes the
-  action is over, and the surgeon gives his count: "Two killed, sir, and five wounded." Ask "how
-  many men have we lost?" at any time: in action the first lieutenant gives his rough word, after it
-  the surgeon his count. Your letter to the Admiral gives the loss.
+  lieutenant says so ("Several men down at the guns, sir"). When no harm has come for five minutes and
+  no armed enemy lies within her guns' reach of you, the action is over, and the surgeon gives his
+  count: "Two killed, sir, and five wounded." Ask "how many men have we lost?" at any time: in action
+  the first lieutenant gives his rough word, or the surgeon's last count and whether more are down
+  since; after it the surgeon his count. Your letter to the Admiral gives the loss.
 - **The damage report.** Say "damage report" (or "what's our damage?", "what repairs are in hand?")
   and each officer whose matter it is reports all the harm he knows of and the work in hand, one line
   each: the first lieutenant the men and the guns dismounted; the boatswain the braces and stays cut,

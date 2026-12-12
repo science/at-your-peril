@@ -1340,7 +1340,7 @@ function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null 
       case "stay": parts.push(`The ${STAY_NAME(f.mast!)}'s cut, sir: my mates are knotting it.`); break;
       case "wheel": parts.push("The wheel's shot away, sir! Rigging the relieving tackles."); break;
       case "gun": parts.push(`${cap(gunName(f.gun!))} is dismounted, sir.`); break;
-      case "men": { const w = roughWords(f.men ?? 0); if (w) parts.push(w); break; }
+      case "men": break; // said once below, by the whole (ticket T30: "Several men down" twice in one line)
       case "crews": parts.push(silentWords(f as unknown as { crews: string[]; free: { pumps: number; other: number } }, cls)); break;
       case "mast": parts.push(f.away ? `The ${f.mast}mast's shot away, sir!`
         : f.shots && f.hits === f.shots ? `The ${f.mast}mast is wounded, sir: ${countWords(f.shots)} shots in it. She wants fishing before she carries much sail.`
@@ -1349,6 +1349,9 @@ function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null 
         : `The ${f.mast}mast is wounded, sir: a shot in it. She'll stand if we spare her.`); break;
     }
   }
+  const men = items.filter((f) => f.what === "men").reduce((n, f) => n + (f.men ?? 0), 0);
+  const rough = men ? roughWords(men) : null;
+  if (rough) parts.unshift(rough);
   if (holed) parts.push(holed === 1 ? "Our canvas is holed, sir." : `Our canvas is holed in ${countWords(holed)} places, sir.`);
   const leaks = items.filter((f) => f.what === "leak" && !f.unreachable).length, cannot = items.filter((f) => f.what === "leak" && f.unreachable).length;
   if (leaks) parts.push(leaks === 1 ? "A shot hole below the water, sir. I'm plugging it." : `${cap(countWords(leaks))} shot holes below the water, sir. I'm plugging them.`);

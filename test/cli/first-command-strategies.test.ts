@@ -76,8 +76,9 @@ describe("the first command, played by other plans", () => {
     expect(fight).toMatch(/Vigilante has struck her colours, sir! Cease firing!/);
     // What was told aboard us, each by the officer whose matter it is: the surgeon's count may come after she strikes,
     // and the lugger fights on a while after (her captain presses a sloop that did not answer her fire): 39 minutes
-    // after she strikes before T19, 48 with the gun crews made up (the dice of the lugger's fire, not a fault).
-    const after = until(g, () => false, 60);
+    // after she strikes before T19, 48 with the gun crews made up (the dice of the lugger's fire, not a fault). Since T30
+    // the surgeon counts only once no armed enemy lies within her guns' reach of us: between 60 and 90 minutes here.
+    const after = until(g, () => false, 90);
     expect(`${fight}\n${after}`).toMatch(/Surgeon: [\w ]+ killed, sir, and [\w ]+ wounded\./);
     expect(`${fight}\n${after}`).toMatch(/Carpenter: The \w+mast is wounded, sir/);
     // The rigging and the sails, by whichever was struck: the boatswain for a rope cut, the master for canvas.
