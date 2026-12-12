@@ -464,6 +464,32 @@ function holdTow(world: World, boat: Vessel, her: Vessel): void {
   b.rudder = b.rudderCmd = 0;
 }
 
+export type VeerAnswer = { ok: true } | { ok: false; why: "not afloat" | "already" | "away" };
+
+/**
+ * "Take the cutter in tow" (towing.md Q6; the user, 2026-12-11): our boat veered astern on her painter, held
+ * there as a boat in tow astern of a prize is. She must lie alongside on her boat rope, or within hail with
+ * little way between us and nobody sailing her away; else she is recalled first. "Recall the cutter" hauls
+ * her up alongside again (recallBoat).
+ */
+export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer {
+  const boat = boatVessel(world, id), me = ours(world);
+  if (!boat) return { ok: false, why: "not afloat" };
+  const o = boatOfficerOf(boat);
+  if (o?.duty === "in-tow") return o.towedBy === me.id ? { ok: false, why: "already" } : { ok: false, why: "away" };
+  const onRope = me.boatRope?.vessel === id && !me.boatRope.to;
+  if (!onRope) {
+    const a = groundVelocity(boat.ship, world.current), b = groundVelocity(me.ship, world.current);
+    const near = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= VEER_RANGE && Math.hypot(a.east - b.east, a.north - b.north) <= VEER_SPEED;
+    if (!near || (o && o.duty !== "lying-to")) return { ok: false, why: "away" };
+  }
+  if (onRope) me.boatRope = null;
+  const officer: BoatOfficer = o ?? { kind: "boat", duty: "in-tow", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [] };
+  boat.officer = officer;
+  takeInTow(world, boat, officer, me);
+  return { ok: true };
+}
+
 /** Each step, every boat in tow is held astern of her prize (called after the ships have moved). */
 export function holdInTow(world: World): void {
   for (const boat of world.ships) {
@@ -606,7 +632,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   if (!o) return [];
   const said = o.say.splice(0);
   const me = ours(world);
-  if (o.duty !== "lying-to" && o.duty !== "lying-by") {
+  if (o.duty !== "lying-to" && o.duty !== "lying-by" && o.duty !== "in-tow") {
     const plan = planFor(windKn(world), o.plan);
     if (plan !== o.plan) {
       o.plan = plan;

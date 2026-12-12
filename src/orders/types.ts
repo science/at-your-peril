@@ -104,6 +104,8 @@ export type OrderSpec =
   | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
   /** A repair by a party of men (repairs.ts): the leak fothered, a mast section fished. */
   | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" }
+  /** Take a vessel in tow (tow.ts): the first lieutenant's offer for one that cannot make sail, carried out as the order on deck. */
+  | { kind: "tow"; what: "take"; vessel: string }
   /**
    * Shift split sails for the spares in the sail room (orders/spares.ts), done at once alongside the orders in
    * force: these sails, or every split sail. The master's offer when a sail splits (balance-and-spares.md, S4).

@@ -12,6 +12,8 @@ import { castOffTow, PASS_S, passTow, steerTow, TOW_LENGTH, towState, type Tow, 
 import { addVessel, ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
+import { takePrize } from "../../src/orders/prizes.ts";
 import { carryOutDeck } from "../../src/cli/deck.ts";
 import { F5_WEATHERLINESS, frigateAtSea } from "./support.ts";
 
@@ -68,6 +70,48 @@ describe("the hawser", () => {
   });
 });
 
+describe("the master allows for the tow (towing.md Q4; the user, 2026-12-11)", () => {
+  it("in a sea of 2 m or more he shortens sail one step down the ladder, once, and says so", () => {
+    const { w } = towing({ windKn: 25, heading: 240, state: "steering" });
+    issueOrder(w, { kind: "make-sail", preset: "reefed topsails" });
+    run(w, 600, 1);
+    expect(presetSet(ours(w).ship, ours(w).cls)).toBe("reefed topsails");
+    const events = run(w, 60, 3);
+    const short = events.filter((e) => e.type === "TowSailShortened");
+    expect(short).toHaveLength(1);
+    expect(describeEvent(short[0]!, w)).toBe("Master: I've shortened sail for the tow, sir: double-reefed topsails.");
+    expect(ours(w).crew.sails.target).toBe("double-reefed topsails");
+    expect(run(w, 120, 3).some((e) => e.type === "TowSailShortened")).toBe(false);
+  });
+
+  it("towing, the helm is held to half its travel, so she turns wider", () => {
+    const { w } = towing({ windKn: 13, heading: 270, state: "steering" });
+    run(w, 1);
+    issueOrder(w, { kind: "steer", heading: 90 });
+    let most = 0;
+    for (let i = 0; i < 120; i++) { run(w, 0.5); most = Math.max(most, Math.abs(ours(w).ship.rudderCmd)); }
+    expect(most).toBeLessThanOrEqual(ours(w).cls.rudder.maxAngle / 2 + 1e-9);
+    expect(most).toBeGreaterThan(ours(w).cls.rudder.maxAngle / 2 - 1);
+  });
+});
+
+describe("who is a hulk (the user, 2026-12-11)", () => {
+  it("unmanned, a hulk; manned, a hulk only with neither sail nor rudder; a prize with a prize crew is manned", () => {
+    const a = towing({ windKn: 13, heading: 270, state: "steering", fast: false });
+    expect(towState(a.tow, a.w.t)).toBe("steering");
+    rulingsOf(a.tow).wheel = { tackles: a.w.t + 600, repaired: a.w.t + 3600 };
+    expect(towState(a.tow, a.w.t)).toBe("hulk");
+    expect(towState(a.tow, a.w.t + 601)).toBe("steering");
+    const b = towing({ windKn: 13, heading: 270, state: "sailing", fast: false });
+    rulingsOf(b.tow).wheel = { tackles: b.w.t + 600, repaired: b.w.t + 3600 };
+    expect(towState(b.tow, b.w.t)).toBe("sailing");
+    b.tow.hulk = true;
+    expect(towState(b.tow, b.w.t)).toBe("hulk");
+    takePrize(b.w, b.tow);
+    expect(towState(b.tow, b.w.t)).toBe("sailing");
+  });
+});
+
 describe("what the tow does for herself", () => {
   it("a hulk's rudder wanders; a ship with people steers for the tower's stern; one with whole sails sets a small plan", () => {
     const a = towing({ windKn: 13, heading: 270, state: "hulk" });
@@ -98,7 +142,11 @@ describe("the tow line parting (the user, 2026-12-10)", () => {
   it("in a gale and a high sea a hulk's tow line parts, and the first lieutenant says so", () => {
     const { w } = towing({ windKn: 38, heading: 225, state: "hulk" });
     issueOrder(w, { kind: "make-sail", preset: "close-reefed topsails" });
-    const events = run(w, 30 * 60, 6);
+    // The rope under the canvas as given: the master's allowance would take her down to storm staysails. His helm
+    // held to half its travel (towing.md Q4) eases the jerks: in a 6 m sea the hulk's rope now holds (peak 279 kN of
+    // 296); in 6.5 m it parts.
+    w.tows![0]!.shortened = true;
+    const events = run(w, 30 * 60, 6.5);
     const parted = events.find((e) => e.type === "TowParted");
     expect(parted).toBeDefined();
     expect(describeEvent(parted!, w)).toMatch(/First lieutenant: The tow has parted, sir!/);

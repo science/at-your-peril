@@ -24,7 +24,7 @@ import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft
 import { askAback, askHookOn, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
-import { awayBoat, officerOf, possess, recallBoat } from "../orders/boat-officer.ts";
+import { awayBoat, officerOf, possess, recallBoat, veerAstern } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -715,10 +715,16 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
 
 // ---- Signals to the prizes (signalling-prizes.md, PS3 and PS6) ----
 
-const SIGNAL_NUMBER_WORDS: Record<string, string> = { "heave-to": "ninety-two", close: "one hundred and two", follow: "eighty-eight", course: "eighty-seven", port: "seventy-six", "keep-from": "our private signal to keep her distance" };
+const SIGNAL_NUMBER_WORDS: Record<string, string> = { "heave-to": "ninety-two", close: "one hundred and two", follow: "eighty-eight", course: "eighty-seven", port: "seventy-six", "keep-from": "our private signal to keep her distance", tow: "our private signal to take a vessel in tow" };
 const QUARTER_WORDS = ["north", "east", "south", "west"];
 const quarterWords = (deg: number) => QUARTER_WORDS[Math.round(norm360(deg) / 90) % 4]!;
 const milesWords = (n: number) => (Number.isInteger(n) ? countWords(n) : String(n));
+
+/** How the signal midshipman names the vessel a signal is about. */
+function denoteWords(world: World, id: string): string {
+  const us = ours(world), o = world.ships.find((x) => x.id === id);
+  return !o ? "the vessel" : o === us ? "our answering pendant for ourselves" : o.prize ? `the ${o.ship.name}'s pendant` : `the ${quarterWords(bearingTo(us.ship, o.ship))} quarter flag for the ${o.ship.name}, as she bears from us`;
+}
 
 /**
  * The signal midshipman makes a signal to prizes of ours, and says what he hoists: her pendant (the captain
@@ -750,11 +756,8 @@ function prizeSignalAnswer(world: World, to: string[] | "prizes", given: PrizeSt
       case "follow": return "eighty-eight, keep in my wake";
       case "course": return `eighty-seven with the ${quarterWords(s.heading)} quarter flag, the course ${compassName(s.heading)}, and ${milesWords(s.miles ?? COURSE_MILES)} under the number pendant for the miles`;
       case "port": return `seventy-six with the number for ${s.port ?? DEFAULT_PORT}`;
-      case "keep-from": {
-        const o = world.ships.find((x) => x.id === s.vessel);
-        const denote = !o ? "the vessel" : o === us ? "our answering pendant for ourselves" : o.prize ? `the ${o.ship.name}'s pendant` : `the ${quarterWords(bearingTo(us.ship, o.ship))} quarter flag for the ${o.ship.name}, as she bears from us`;
-        return `${SIGNAL_NUMBER_WORDS["keep-from"]}, ${denote}, and ${milesWords(s.miles ?? KEEP_MILES)} under the number pendant`;
-      }
+      case "keep-from": return `${SIGNAL_NUMBER_WORDS["keep-from"]}, ${denoteWords(world, s.vessel)}, and ${milesWords(s.miles ?? KEEP_MILES)} under the number pendant`;
+      case "tow": return `${SIGNAL_NUMBER_WORDS.tow}, ${denoteWords(world, s.vessel)}`;
     }
   }).join("; then ");
   const last = steps.at(-1);
@@ -791,7 +794,12 @@ function towAnswer(world: World, vessel: string | null): string {
   }
   const her = world.ships.find((v) => v.id === vessel);
   if (!her) return "That's no ship to take in tow, sir.";
-  if (her.cls.boat && isOurs(world, her)) return "Our boat comes to us on her painter, sir: recall her, or have her veered astern.";
+  if (her.cls.boat && ours(world).boats.boats[her.id]) {
+    const name = `the ${boatName(ours(world).cls, her.id)}`, v = veerAstern(world, her.id);
+    if (v.ok) return `Veer ${name} astern, aye aye, sir: she'll tow on her painter.`;
+    if (v.why === "already") return `${capital(name)} is in tow astern already, sir.`;
+    return `${capital(name)} is away, sir: recall her first, and she can be veered astern when she's alongside.`;
+  }
   const r = passTow(world, her);
   const name = her.cls.boat ? `the ${her.ship.name}` : her.ship.name;
   if (r.ok) return `Take ${name} in tow, aye aye, sir. We'll pass her the hawser: ten minutes, if the boats and the sea allow.`;

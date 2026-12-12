@@ -18,14 +18,14 @@ import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
 import { FOTHER_MEN, RIGGING_MEN, sectionName, spareFor } from "./repairs.ts";
 import { partyOf } from "./parties.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
-import { toKnots } from "../core/units.ts";
+import { KNOT, toKnots } from "../core/units.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint } from "./objectives.ts";
 import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
-import { cloneWorld, meantVessels, type World, ours } from "./world.ts";
+import { cloneWorld, meantVessels, type Vessel, type World, ours } from "./world.ts";
 import { atQuarters, clearedForAction, enemyInSight, engaged } from "./quarters.ts";
 import { enemyOf } from "./gun-reports.ts";
 import { gunsOf } from "./guns.ts";
@@ -36,6 +36,10 @@ import { presetSet } from "../ship/ship.ts";
 import { trialInHand } from "../exercise/board.ts";
 import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
 import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
+import { pressing } from "./pressing.ts";
+import { colours, nationOf } from "./colours.ts";
+import { PASS_RANGE, PASS_SPEED_KN } from "./tow.ts";
+import { groundVelocity } from "../sailing/apparent.ts";
 
 export interface LieutenantState {
   /** His latest reckoning, or null if there is nothing to forecast against. */
@@ -112,7 +116,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -563,4 +567,24 @@ function timeAtRisk(world: World): Seen | null {
     facts: { overBy: String(Math.round(est - ex.limit!)), knots: toKnots(Math.hypot(ours(world).ship.u, ours(world).ship.v)).toFixed(1) },
     proposal,
   });
+}
+
+/**
+ * The first lieutenant offers a tow (towing.md Q7; the user, 2026-12-11): a prize of ours not sent in, or a ship
+ * under our colours, that cannot make sail (every sail lost or split), near enough to pass a hawser (a cable
+ * and a half, under a knot and a half between us); we towing nothing and nothing pressing us. Once for each vessel.
+ */
+function slowBetween(world: World, a: Vessel, b: Vessel): boolean {
+  const p = groundVelocity(a.ship, world.current), q = groundVelocity(b.ship, world.current);
+  return Math.hypot(p.east - q.east, p.north - q.north) <= PASS_SPEED_KN * KNOT;
+}
+
+function towChecks(world: World): Seen[] {
+  const me = ours(world);
+  if ((world.tows ?? []).some((t) => t.by === me.id || t.towed === me.id) || pressing(world, me)) return [];
+  const v = world.ships.find((x) => x !== me && !x.cls.boat && (x.prize ? x.prize.sentIn === undefined : colours(x) === nationOf(me))
+    && Object.values(x.ship.sails).every((s) => s.lost || s.split) && rangeTo(me.ship, x.ship) <= PASS_RANGE && slowBetween(world, me, x)
+    && !(world.tows ?? []).some((t) => t.towed === x.id));
+  if (!v) return [];
+  return [noticed("tow-offered", { due: world.t, facts: { name: v.ship.name }, matter: v.id, proposal: { kind: "tow", what: "take", vessel: v.id } })];
 }

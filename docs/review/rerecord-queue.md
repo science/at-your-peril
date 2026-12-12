@@ -311,6 +311,19 @@ wreck", "get the spars aboard", "save the spars and sails", "cut away the wreck"
 or cut/clear. The model: a kind `wreck` with a field `how` ("save", "cut"). Listed in
 `WAITING_FOR_RERECORD` until the run.
 
+### Tow by signal: "signal the Marie-Jeanne to take the Deux Frères in tow" (towing.md Q5, 2026-12-11)
+
+A new step in the `signal-vessel` intent: `{ kind: "tow"; vessel }`. The prize master closes the vessel to
+a cable, lies to and passes the hawser; with the tow fast he takes the next step signalled ("..., then
+follow"). It is flown as a private number from his orders (121, ESTIMATE), then the vessel's pendant or the
+quarter flag she bears in. The lexicon reads "take the hoy in tow", "tow the hoy", "pass a hawser to the
+hoy", "pass the hoy a tow" as a step (`readPrizeStep`; fixture group `prizes-tow`). Jev: the `signal_prizes`
+verb's description gains "take a vessel in tow", and decide.ts reads the step with `readPrizeStep` as for the
+others. The model: a step kind `tow` with `vessel`, in the `signal-prizes` kind's steps. The verb and the
+kind are not yet changed (no paid run). **Needs the user's review before the re-record:** whether "tow the
+Deux Frères" said to a prize should be a signal at all, or only ever an order to our own ship. As read now,
+"tow the hoy" alone is our own ship's order (`tow-take`), and it is a signal only after "signal ... to".
+
 ## Done
 
 (none yet)

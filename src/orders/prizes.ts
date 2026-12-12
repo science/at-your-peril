@@ -19,6 +19,7 @@
 import { bearingTo } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { issueOrder } from "./orders.ts";
+import { PASS_RANGE, passTow } from "./tow.ts";
 import { isOurs, rngOf, type GameEvent, type Vessel, type World } from "./world.ts";
 import { norm360 } from "../core/angles.ts";
 import { flagsFor, GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, NOTICE_TIME, READ_TIME, type FlagId, type Hoist } from "./signals.ts";
@@ -37,6 +38,8 @@ const LOOK = 10;
 const CLEAR = 0.1;
 /** "Close": she lies within hail of the sloop, this near (m). */
 const HAIL = 1.5 * CABLE;
+/** "Take in tow": she closes the vessel to this (m), then lies to and passes the hawser once the way is off. */
+const TOW_CLOSE = 1 * CABLE;
 /** "Follow": her station astern of the sloop (m). */
 const ASTERN = 2 * CABLE;
 
@@ -51,6 +54,8 @@ export type PrizeStep =
   | { kind: "course"; heading: number; miles?: number }
   | { kind: "port"; port?: string }
   | { kind: "keep-from"; vessel: string; miles?: number }
+  /** Take this vessel in tow (towing.md Q5): close her, lie to, pass the hawser; the tow fast, the next step. */
+  | { kind: "tow"; vessel: string }
   | { kind: "annul" };
 
 export type PrizeDutyKind = "standing" | Exclude<PrizeStep["kind"], "annul">;
@@ -67,7 +72,7 @@ export interface PrizeMaster {
   /** A course's start, to measure the miles run. */
   from?: { x: number; y: number };
   /** The orders given for the duty in hand: "away" or "lying" for a distance kept; "given" once given. */
-  doing?: "away" | "lying" | "given";
+  doing?: "away" | "lying" | "given" | "closing";
   next?: number;
   /** Bound for port, she was sent in at this time. */
   sentIn?: number;
@@ -169,6 +174,23 @@ export function stepPrizes(world: World): GameEvent[] {
         keepFrom(world, v, p, near, STANDING_MILES);
         break;
       }
+      case "tow": {
+        const o = world.ships.find((x) => x.id === d.vessel);
+        const tow = (world.tows ?? []).find((x) => x.by === v.id && x.towed === d.vessel);
+        if (!o) { nextDuty(world, v, p, out); break; }
+        if (tow) { if (tow.since !== undefined) nextDuty(world, v, p, out); break; }
+        if (range(v, o) > PASS_RANGE) {
+          if (p.doing !== "closing") {
+            p.doing = "closing";
+            issueOrder(world, { kind: "make-sail", preset: sailPlan(v) }, v);
+            issueOrder(world, { kind: "keep-station", target: o.id, name: o.ship.name, mode: "close", until: TOW_CLOSE }, v);
+          }
+        } else {
+          if (p.doing !== "lying") { p.doing = "lying"; lieTo(world, v); }
+          passTow(world, o, v);
+        }
+        break;
+      }
       case "keep-from":
         keepFrom(world, v, p, world.ships.find((o) => o.id === d.vessel), d.miles ?? KEEP_MILES);
         break;
@@ -217,7 +239,7 @@ export function stepPrizes(world: World): GameEvent[] {
 // ---- Our signals to the prizes (signalling-prizes.md, PS2 to PS5) ----
 
 /** The numbers in the 1796 book for the signals in her orders; "keep distance" is a private number agreed in them (ESTIMATE). */
-const NUMBER: Record<Exclude<PrizeStep["kind"], "annul">, number> = { "heave-to": 92, close: 102, follow: 88, course: 87, port: 76, "keep-from": 120 };
+const NUMBER: Record<Exclude<PrizeStep["kind"], "annul">, number> = { "heave-to": 92, close: 102, follow: 88, course: 87, port: 76, "keep-from": 120, tow: 121 };
 /** The ports' numbers in her orders. */
 const PORT_NUMBER: Record<string, number> = { Plymouth: 1, Falmouth: 2, Portsmouth: 3 };
 /** Unanswered this long (s), the signal midshipman says why. */
@@ -229,6 +251,12 @@ const QUARTER: FlagId[] = ["compass-n", "compass-e", "compass-s", "compass-w"];
 const quarterFlag = (deg: number): FlagId => QUARTER[Math.round(norm360(deg) / 90) % 4]!;
 const pendantFlag = (n: number): FlagId => (`pendant-${Math.min(n, 6)}` as FlagId);
 
+/** The flag that names a vessel in a signal: a prize's pendant, our answering pendant, or the quarter she bears in from us. */
+function denoteFlag(world: World, id: string): FlagId {
+  const o = world.ships.find((x) => x.id === id);
+  return o?.prize ? pendantFlag(o.prize.pendant) : o && isOurs(world, o) ? "answering" : quarterFlag(o ? bearingTo(world.ships[0]!.ship, o.ship) : 0);
+}
+
 /** The flags of a signal to the prizes, top first: the addressee, then each step's. */
 export function prizeFlags(world: World, to: readonly Vessel[] | "all", steps: readonly PrizeStep[]): FlagId[] {
   const flags: FlagId[] = to === "all" ? ["rendezvous"] : to.map((v) => pendantFlag(v.prize?.pendant ?? 1));
@@ -238,9 +266,9 @@ export function prizeFlags(world: World, to: readonly Vessel[] | "all", steps: r
     if (s.kind === "course") flags.push(quarterFlag(s.heading), ...flagsFor(s.miles ?? COURSE_MILES), "number-pendant");
     if (s.kind === "port") flags.push(...flagsFor(PORT_NUMBER[s.port ?? DEFAULT_PORT] ?? 1));
     if (s.kind === "keep-from") {
-      const o = world.ships.find((x) => x.id === s.vessel);
-      flags.push(o?.prize ? pendantFlag(o.prize.pendant) : o && isOurs(world, o) ? "answering" : quarterFlag(o ? bearingTo(world.ships[0]!.ship, o.ship) : 0), ...flagsFor(s.miles ?? KEEP_MILES), "number-pendant");
+      flags.push(denoteFlag(world, s.vessel), ...flagsFor(s.miles ?? KEEP_MILES), "number-pendant");
     }
+    if (s.kind === "tow") flags.push(denoteFlag(world, s.vessel));
   }
   return flags;
 }
@@ -327,6 +355,7 @@ export function prizeWords(world: World, v: Vessel): string | null {
     : d.kind === "close" ? "closing us"
     : d.kind === "follow" ? "following in our wake"
     : d.kind === "port" ? `bound for ${d.port ?? DEFAULT_PORT}`
+    : d.kind === "tow" ? `taking ${name(d.vessel)} in tow`
     : d.kind === "keep-from" ? `keeping ${d.miles ?? KEEP_MILES} mile${(d.miles ?? KEEP_MILES) === 1 ? "" : "s"} from ${name(d.vessel)}`
     : `steering ${Math.round(d.heading)}°, ${Math.max(0, ((d.miles ?? COURSE_MILES) * NAUTICAL_MILE - (p.from ? Math.hypot(v.ship.x - p.from.x, v.ship.y - p.from.y) : 0)) / NAUTICAL_MILE).toFixed(1)} miles to run, then ${p.queue[0]?.kind ?? "heave-to"}`;
   return `prize, pendant ${p.pendant}: ${doing}`;

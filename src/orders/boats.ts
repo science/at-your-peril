@@ -221,8 +221,8 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
     if (duty === "returning") return `The ${name} is returning`;
     if (duty === "in-tow") {
-      const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy)?.ship.name;
-      return `The ${name} is in tow astern of the ${by ?? "prize"}`;
+      const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
+      return by === me ? `The ${name} is in tow astern of us` : `The ${name} is in tow astern of the ${by?.ship.name ?? "prize"}`;
     }
     if (duty === "lying-by") return `The ${name} is lying by her prize`;
     const recall = (me.hoists ?? []).some((h) => h.kind === "recall" && h.down === undefined) ? "; the recall is flying" : "";

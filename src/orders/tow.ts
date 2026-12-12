@@ -20,6 +20,7 @@ import { presetSet } from "../ship/ship.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, rngOf, type Vessel, type World } from "./world.ts";
+import { issueOrder } from "./orders.ts";
 
 /** The hawser's length (m): about 110 fathoms (ESTIMATE). */
 export const TOW_LENGTH = 200;
@@ -59,6 +60,8 @@ export interface Tow {
   passing?: number;
   /** Fast since (s). */
   since?: number;
+  /** The master has shortened sail for this tow (allowForTow). */
+  shortened?: boolean;
   /** The tension now, and the highest since it was made fast (N). */
   tension: number;
   peak: number;
@@ -70,10 +73,17 @@ export function hawserStrength(v: Vessel): number {
   return t >= 600 ? 300_000 : t >= 150 ? 150_000 : 60_000;
 }
 
-/** What a ship in tow can do for herself: nobody aboard, a hulk; sails she can set, sailing; else steering. */
-export function towState(v: Vessel): TowState {
-  if (v.hulk) return "hulk";
-  return steadyingPlan(v) ? "sailing" : "steering";
+/**
+ * What a ship in tow can do for herself (the user, 2026-12-11): nobody aboard, a hulk; manned, a hulk only
+ * with neither sail nor rudder (her wheel shot away and the relieving tackles not yet rigged, at `t`); sails
+ * she can set, sailing; else steering. A prize with a prize crew is manned.
+ */
+export function towState(v: Vessel, t?: number): TowState {
+  if (v.hulk && !v.prize) return "hulk";
+  const sail = steadyingPlan(v);
+  if (sail) return "sailing";
+  const wheel = v.rulings?.wheel;
+  return wheel && t !== undefined && t < wheel.tackles ? "hulk" : "steering";
 }
 
 /** The small plan she would set in tow, if her class has one and its sails are whole. */
@@ -139,7 +149,7 @@ export function steerTow(world: World, v: Vessel): void {
   if (!t) return;
   const by = world.ships.find((s) => s.id === t.by);
   if (!by) return;
-  const state = towState(v);
+  const state = towState(v, world.t);
   if (state === "hulk") {
     setHelmOrder(v.crew.helm, { kind: "rudder", angle: FREE_RUDDER * Math.sin((2 * Math.PI * world.t) / FREE_PERIOD + t.phase) });
     return;
@@ -149,6 +159,34 @@ export function steerTow(world: World, v: Vessel): void {
   if (o.kind !== "course" || Math.abs(((o.heading - want + 540) % 360) - 180) > 2) setHelmOrder(v.crew.helm, { kind: "course", heading: want });
   const plan = state === "sailing" ? steadyingPlan(v) : null;
   if (plan && presetSet(v.ship, v.cls) !== plan && v.crew.sails.target !== plan) makeSail(v.crew, v.ship, v.cls, plan, toKnots(world.wind.meanSpeed));
+}
+
+/** The sea (m) in which the master shortens sail for the tow (towing.md Q4; the user, 2026-12-11). */
+export const TOW_SHORTEN_SEA = 2;
+/** The share of the rudder's travel the helm is held to while she tows, so she turns wider (ESTIMATE). */
+export const TOW_HELM = 0.5;
+
+/**
+ * The master allows for the tow (towing.md Q4; the user, 2026-12-11; agreed with the first-command session):
+ * a ship towing, with the tow fast, in a sea of TOW_SHORTEN_SEA or more, has her sail shortened one step down
+ * her class's ladder, once for each tow. Called before her crew is stepped.
+ */
+export function allowForTow(world: World, v: Vessel): GameEvent[] {
+  const t = (world.tows ?? []).find((x) => x.by === v.id && x.since !== undefined);
+  if (!t || t.shortened || world.sea.waveHeight < TOW_SHORTEN_SEA) return [];
+  t.shortened = true;
+  const ladder = v.cls.sailLadder, now = presetSet(v.ship, v.cls) ?? v.crew.sails.target, i = now ? ladder.indexOf(now) : -1;
+  const next = i >= 0 ? ladder[i + 1] : undefined;
+  if (!next || next === "bare poles") return [];
+  issueOrder(world, { kind: "make-sail", preset: next }, v);
+  return v === world.ships[0] ? [{ t: world.t, type: "TowSailShortened", significance: 2, data: { preset: next } }] : [];
+}
+
+/** While she tows, her helm is held to TOW_HELM of its travel: called after her crew is stepped, before she sails. */
+export function easeHelmForTow(world: World, v: Vessel): void {
+  if (!(world.tows ?? []).some((x) => x.by === v.id && x.since !== undefined)) return;
+  const most = v.cls.rudder.maxAngle * TOW_HELM;
+  v.ship.rudderCmd = Math.max(-most, Math.min(most, v.ship.rudderCmd));
 }
 
 /**
@@ -168,14 +206,17 @@ export function stepTows(world: World): GameEvent[] {
       if (world.t < t.passing - 1e-9) continue;
       delete t.passing;
       t.since = world.t;
-      out.push({ t: world.t, type: "TowFast", significance: 2, data: { by: by.id, towed: towed.id, name: towed.ship.name, state: towState(towed) } });
+      // Made fast, the hawser is veered to the distance between them if they have drifted apart while it was passed.
+      const gap = Math.hypot(endOf(towed, "bow").x - endOf(by, "stern").x, endOf(towed, "bow").y - endOf(by, "stern").y);
+      if (gap > t.length) { t.length = gap; t.stiffness = t.strength / (BREAK_STRETCH * gap); }
+      out.push({ t: world.t, type: "TowFast", significance: 2, data: { by: by.id, byName: by.ship.name, ours: by === world.ships[0], towed: towed.id, name: towed.ship.name, state: towState(towed, world.t) } });
     }
     const a = endOf(by, "stern"), b = endOf(towed, "bow");
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-9, ux = dx / d, uy = dy / d;
     const va = velocityAt(world, by, a), vb = velocityAt(world, towed, b);
     const opening = (vb.east - va.east) * ux + (vb.north - va.north) * uy;
     const group = 1 + GROUP * Math.sin((w * world.t) / GROUP_WAVES + 2 * t.phase);
-    const surge = orbital * FOLLOWS_SEA[towState(towed)] * group, swing = w * world.t + t.phase;
+    const surge = orbital * FOLLOWS_SEA[towState(towed, world.t)] * group, swing = w * world.t + t.phase;
     const stretch = d - t.length + (surge / w) * Math.sin(swing);
     const rate = opening + surge * Math.cos(swing);
     const c = 2 * DAMPING * Math.sqrt(t.stiffness * towed.cls.hull.displacement);

@@ -22,7 +22,7 @@ import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
 import { followChase } from "./chase.ts";
 import { followRefit } from "./refit.ts";
-import { steerTow, stepTows, type Tow } from "./tow.ts";
+import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
 import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
@@ -426,7 +426,9 @@ export function stepWorld(world: World): GameEvent[] {
   // Tow lines: their pull on both ships, set before either is stepped; the tow's helm and sail (towing.md).
   const towing = stepTows(world);
   steerTow(world, me);
+  towing.push(...allowForTow(world, me));
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
+  easeHelmForTow(world, me);
   const prev = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading };
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
   me.tel = tel;
@@ -443,7 +445,9 @@ export function stepWorld(world: World): GameEvent[] {
     keepSpares(world, v, env, DT);
     keepBalance(world, v, env);
     steerTow(world, v);
+    allowForTow(world, v);
     const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
+    easeHelmForTow(world, v);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
     return { v, crew, tel: v.tel };
   });

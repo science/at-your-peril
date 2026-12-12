@@ -515,6 +515,9 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // Yes to the first lieutenant's offer to recall the boat: the captain's order on deck, said as it is (recalling-the-boat.md, R2).
   const recall = specs.length === 1 && specs[0]!.kind === "recall-boat" ? specs[0]! : null;
   if (recall?.kind === "recall-boat") return drain(s, carryOutDeck(world, { kind: "boat", what: "recall", boat: recall.boat }));
+  // Yes to his offer of a tow (towing.md Q7): the order on deck, answered as it is.
+  const tow = specs.length === 1 && specs[0]!.kind === "tow" ? specs[0]! : null;
+  if (tow?.kind === "tow") return drain(s, carryOutDeck(world, { kind: "tow", what: "take", vessel: tow.vessel }));
   // His question before firing under false colours (the-first-command.md): the colours as answered, then
   // the fire order as the captain gave it, answered as any fire order is (not at quarters, none bear...).
   const hoist = specs.length === 1 && specs[0]!.kind === "colours" && specs[0]!.then ? specs[0]! : null;
@@ -1015,6 +1018,7 @@ function goingRound(world: World): string | null {
 /** `canvas`: what she carried, or was making, before the order: a plan with less is shortening sail. */
 function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
   switch (spec.kind) {
+    case "tow": return "Aye aye, sir.";
     case "steer": return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
     case "full-and-by": {
       const round = goingRound(world);

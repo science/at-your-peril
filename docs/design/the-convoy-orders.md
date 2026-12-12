@@ -302,6 +302,18 @@ sea of two metres or more, a wreck alongside stoves a plank by the waterline eve
 a hole of 0.2 m at 0.3 m below, which the carpenter can reach), told by the carpenter. The default, cut away
 at once unasked, is unchanged.
 
+### 13. Towing's answers (towing.md, questions 2 to 7)
+
+Added by the user (2026-12-11), on the towing built the same day. See towing.md, "As built, the answers".
+- Q2: the parting line is kept as built.
+- Q3: who counts as a hulk.
+- Q4: the master allows for the tow.
+- Q5: towing by signal.
+- Q6: the cutter in tow.
+- Q7: the first lieutenant offers a tow.
+
+**Step 13, as built (2026-12-11).** All six, test-first; the golden hashes are unchanged.
+
 ## Work breakdown
 
 Each step built test-first and landed on its own, with help, guide and handoff entry:

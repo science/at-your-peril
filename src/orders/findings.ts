@@ -137,6 +137,9 @@ export const FINDINGS = {
   "out-of-balance": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   // The master's: a stay shot away, the mast standing on its shrouds alone until a preventer is set up (the-wreck.md, model 6).
   "stay-gone": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  // The first lieutenant's (towing.md Q7): a prize of ours, or a ship under our colours, that cannot make sail,
+  // within a mile and nothing pressing us; shall we take her in tow? Asked once for each.
+  "tow-offered": { role: "first-lieutenant", nature: "opportunity", about: "handling", closedBy: "cause" },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the
   // captain's or the ship at quarters, where the topmen would come off the sails: he asks to bend it.

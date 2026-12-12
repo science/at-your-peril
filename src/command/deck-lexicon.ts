@@ -168,6 +168,13 @@ function readPrizeStep(clause: string, ctx: ParseContext): PrizeStep | null {
     if (!vessel || vessel === "her") return null;
     return miles === undefined ? { kind: "keep-from", vessel } : { kind: "keep-from", vessel, miles };
   }
+  // "Take the Deux Frères in tow" (towing.md Q5): she closes her and passes the hawser.
+  const tow = c.match(/^(?:take|take up) (.+?) in tow$/) ?? c.match(/^(?:tow|pass (?:a )?(?:tow|hawser) to|pass a tow to|send a hawser (?:across )?to) (.+)$/) ?? c.match(/^pass (.+?) a (?:tow|hawser)$/);
+  if (tow) {
+    const vessel = readTarget(tow[1]!.replace(/^the\s+/, "").trim(), ctx);
+    if (!vessel || vessel === "her") return null;
+    return { kind: "tow", vessel };
+  }
   const course = c.match(/^(?:steer|head|sail|stand|run|bear|lay|shape (?:a )?course|make|take|keep|hold|set)(?: away)?(?: (?:on|to|towards|toward))?(?: a)?(?: course(?: of)?)? (.+?)(?:,)?(?: (?:for|a distance of|distance) (\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?))?$/)
     ?? c.match(/^course (.+?)(?: (?:for) (\d+(?:\.\d+)?|a|one) (miles?|nm|leagues?))?$/);
   if (course) {

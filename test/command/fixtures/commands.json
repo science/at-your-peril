@@ -4144,6 +4144,32 @@
       "model": []
     },
     {
+      "id": "prizes-tow",
+      "section": "deck",
+      "status": "active",
+      "canonical": "signal the prizes to take the hoy in tow",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "signal-vessel",
+          "to": "prizes",
+          "steps": [
+            {
+              "kind": "tow",
+              "vessel": "hoy"
+            }
+          ]
+        }
+      },
+      "lexicon": [
+        "signal the prizes to take the hoy in tow",
+        "order all prizes to tow the hoy",
+        "signal the prizes to pass a hawser to the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "prizes-annul",
       "section": "deck",
       "status": "active",

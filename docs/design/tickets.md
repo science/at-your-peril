@@ -56,17 +56,17 @@ Each session sends the main session a note when its list is done, and stops ther
    the guns (the first lieutenant says so) or the topmen (the master complains). *Landed* (the
    sailmaker's asking and a god-view list of repairs not built: T7).
 8. Escorts press a beaten or slack sloop; taken, a court martial: acquitted if she fought, the stain
-   "lost his ship"; dismissed if not.
-9. The convoy judges the sloop by what it sees, in fog too; searching in fog by character.
-10. Escorts retake prizes.
+   "lost his ship"; dismissed if not. *Landed.*
+9. The convoy judges the sloop by what it sees, in fog too; searching in fog by character. *Landed.*
+10. Escorts retake prizes. *Landed.*
 11. Coded captains use the chase guns; the gun-brig gets a bow chaser; the retreat returns the chase
     guns; research on where chase guns stood, and bow guns on an open deck unworkable in a heavy head
-    sea.
+    sea. *Landed.*
 12. The wreck: "save the wreck" and "cut away the wreck" with more hands; pounding alongside in a
-    seaway of 2 m or more holes her.
+    seaway of 2 m or more holes her. *Landed.*
 13. Towing: the hulk rule (unmanned, or manned with neither sail nor rudder); the master allowing for
     a tow (agreed with first-command); tow by signal; the cutter in tow; the first lieutenant offering
-    a tow.
+    a tow. *Landed.*
 
 ### balance (worktree `balance`)
 

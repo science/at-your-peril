@@ -663,6 +663,16 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 13: towing's answers (2026-12-11, convoy-orders worktree)
+
+- tow.ts: `towState(v, t)` (hulk rule), `allowForTow` / `easeHelmForTow` (called in world.ts around each
+  ship's crew step), `Tow.shortened`, the hawser veered to the gap when made fast; `TowFast` data `byName`,
+  `ours`; event `TowSailShortened` (master). prizes.ts: step `tow`, number 121. boat-officer.ts `veerAstern`;
+  boats.ts "in tow astern of us". lieutenant.ts `towChecks` (finding `tow-offered`, proposal kind `tow` in
+  `OrderSpec`, carried out by session.ts as the deck order). Lexicon `readPrizeStep` reads the tow step; fixture
+  `prizes-tow`; queued. Found: half helm eases a hulk's jerks so much that the parting test needed a 6.5 m sea.
+  See towing.md, "As built, the answers".
+
 ### The convoy orders, step 9: the convoy judges by sight; the search by character (2026-12-11, convoy-orders worktree)
 
 - convoy.ts reads `sightOf` in the look; `LOST_S`, `ConvoyVessel.lostSloop`. captain.ts: `SEARCH_S`,

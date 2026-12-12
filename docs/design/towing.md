@@ -92,7 +92,48 @@ forces, which the user asked for now. The boat's tow is left as it is.
 - **The order is a `DeckIntent`** (`tow`), answered by the first lieutenant in `cli/deck.ts`.
   Our own boats are refused ("recall her"): the boat's tow behind a prize is still the boat
   officer's, held at a point (`holdInTow`).
-- **Not built:** other ships towing by signal; a ship made a hulk by the game (nothing sets
-  `Vessel.hulk` yet but the tests); the officers offering a tow; the master allowing for the tow
-  when he keeps a speed or turns (he works as if she were not there, and the pull slows him).
+- **Not built (at first):** other ships towing by signal; a ship made a hulk by the game; the officers
+  offering a tow; the master allowing for the tow. All but the second are built below.
+
+## As built, the answers (2026-12-11, the convoy-orders worktree, the-convoy-orders.md step 13)
+
+The user's answers to questions 2 to 7:
+- **Q2, the parting line:** kept as built.
+- **Q3, a hulk** (`towState(v, t)`): unmanned is a hulk. A manned ship is a hulk only with neither sail she
+  can set nor a rudder (`rulings.wheel` with the relieving tackles not yet rigged). A prize with a prize
+  crew is manned, even if `Vessel.hulk` is set.
+- **Q4, the master allows for the tow.** Agreed with the first-command session, and built in tow.ts with
+  nothing changed in `src/crew`:
+  - `allowForTow`, before her crew step: with the tow fast and the sea at `TOW_SHORTEN_SEA` (2 m) or more,
+    he shortens sail one step down her class's ladder, once for each tow (`Tow.shortened`). For our ship
+    the master says "I've shortened sail for the tow, sir: <plan>." (event `TowSailShortened`).
+  - `easeHelmForTow`, after her crew step and before she sails: `rudderCmd` is clamped to `TOW_HELM`
+    (half) of the rudder's travel. The helmsman's own memory is left alone.
+  - **Found:** the half helm eases the jerks a great deal. With a hulk under close-reefed topsails in
+    force 8, the rope now holds in a 6 m sea (peak 279 kN of 296). It parts in 6.5 m after about 21
+    minutes, and the parting test now uses that sea.
+- **Q5, tow by signal.** A prize step `{ kind: "tow", vessel }` (`src/orders/prizes.ts`):
+  - the prize master closes the vessel to a cable (keep-station "close"), lies to within `PASS_RANGE`,
+    and passes the hawser (`passTow(world, o, v)`);
+  - with the tow fast, he takes the next step signalled;
+  - the flags are a private number, 121 (ESTIMATE), then the vessel's pendant or her quarter flag;
+  - other ships' `TowFast` is said as "The Marie-Jeanne has the Deux Frères in tow, sir.";
+  - read by the lexicon inside a signal ("signal ... to take the X in tow"), and queued for the
+    re-record.
+- **Found while building Q5: the hawser is veered to suit.** Two ships lying to drift apart while it is
+  passed; in the test they were 277 m apart when it was made fast, and it parted at once. When made fast
+  the rope's length is now at least the distance between the two ends, and its stiffness is reckoned
+  from that length.
+- **Q6, our boat in tow.** "Take the cutter in tow" veers our own boat astern on her painter
+  (`veerAstern` in `src/orders/boat-officer.ts`). It is the same kinematic hold, `holdInTow`, as the first
+  command's boat towed astern of a prize. She must lie alongside on her boat rope, or within hail with
+  little way between and not sailing away. "Recall the cutter" (or "hoist in") hauls her up alongside
+  as it does from a prize. Also mended:
+  - the old refusal of our own boats in deck.ts never fired, because `isOurs` is true only of our ship;
+  - a boat in tow no longer sets sail with the wind (`commandBoat`).
+- **Q7, the first lieutenant offers a tow** (finding `tow-offered`, `towChecks` in lieutenant.ts). The
+  vessel is a prize of ours not sent in, or a ship under our colours. She cannot make sail (every sail
+  lost or split) and lies within `PASS_RANGE` with under `PASS_SPEED_KN` between us; we tow nothing and
+  nothing presses us. He asks once for each vessel. Yes is the deck order "take her in tow". Tests in
+  `test/orders/tow-offer.test.ts`, `prize-tow.test.ts`, `boat-tow.test.ts` and `tow.test.ts`.
 
