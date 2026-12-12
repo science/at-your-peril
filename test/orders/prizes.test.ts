@@ -9,7 +9,7 @@ import { CABLE } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { prizeDuty, setPrizeDuty, takePrize, SENT_IN, STANDING_MILES } from "../../src/orders/prizes.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { ours, type Vessel, type World } from "../../src/orders/world.ts";
+import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
 import { sail } from "./support.ts";
 
 const vessel = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
@@ -42,9 +42,9 @@ describe("the prize master", () => {
 
   it("standing orders: an armed enemy within two miles, she bears away until clear of it", () => {
     const { w, mj } = taken(1, true);
-    const brig = vessel(w, "vigilante");
-    brig.ship.u = 0;
-    sail(w, 1800);
+    // The brig held where she is (left to herself she would chase the prize to retake her: retake.ts).
+    const brig = vessel(w, "vigilante"), at = { x: brig.ship.x, y: brig.ship.y };
+    for (let i = 0; i < 2 * 2400; i++) { Object.assign(brig.ship, at, { u: 0, v: 0 }); stepWorld(w); }
     expect(range(mj, brig)).toBeGreaterThan(1.9 * NAUTICAL_MILE);
   });
 
