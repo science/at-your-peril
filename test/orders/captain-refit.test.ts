@@ -52,6 +52,13 @@ describe("the coded captain refits (C7)", () => {
     expect(captainOf(c)!.plan ?? captainOf(c)!.pending).not.toBeNull();
   });
 
+  it("pressing a beaten enemy himself (the-convoy-orders.md, 8), he does not haul off to refit", () => {
+    const w = cutCirce(0.8), c = circe(w);
+    captainOf(c)!.pressing = true;
+    sail(w, 10);
+    expect(c.order?.spec.kind).not.toBe("refit");
+  });
+
   it("pressed, he fights on", () => {
     const w = cutCirce(0.3, true), c = circe(w);
     sail(w, 10);

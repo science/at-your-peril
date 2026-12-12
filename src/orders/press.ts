@@ -11,6 +11,9 @@
  * - **Taken:** the sloop beaten and an escort not beaten within TAKEN_WITHIN of her for TAKEN_S: the French
  *   board, and she is taken; the day ends (`ConvoyEnded`, how "taken").
  * Only with a convoy: the coded captain's rules in the sham fight do not change. No chance is drawn.
+ *
+ * Two names: `Captain.pressing` (here) is "he presses his enemy"; `pressing(world, v)` in pressing.ts is
+ * "an enemy presses her". A captain pressing a beaten enemy does not haul off to refit (captain.ts).
  */
 import { CABLE } from "../core/units.ts";
 import { rangeTo } from "../core/relative.ts";

@@ -475,7 +475,8 @@ function refitting(l: Look): boolean {
     raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
     return false;
   }
-  if (!active && (pressing(world, v) || !refitWanted(world, v))) return false;
+  // Nor while he presses a beaten or slack enemy himself, closing to board her (press.ts; the-convoy-orders.md, 8).
+  if (!active && (pressing(world, v) || c.pressing || !refitWanted(world, v))) return false;
   if (!active) {
     issueOrder(world, { kind: "refit" }, v);
     c.plan = null;
