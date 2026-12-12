@@ -615,6 +615,9 @@ const MAKE_OF_FRAMES = ["what do you make of *", "what do you make *", "what mak
   "how far is *", "how far off is *", "how far away is *", "how far is * off", "how far is * from us", "range to *", "range of *", "what is range to *",
   "what is range of *", "bearing of *", "what is bearing of *", "bearing and range of *", "range and bearing of *", "how is *", "what of *", "is * damaged",
   "how does * look", "what ship is *", "what is *", "what vessel is *", "who is *"];
+/** What sail she carries (T27): the master's answer with what she is under. */
+const SAIL_OF_FRAMES = ["what sail is * carrying", "what sails is * carrying", "what sail is * under", "what sail has * set", "what sails has * set",
+  "what sail has * got set", "what canvas is * carrying", "what canvas has * set", "what sail does * carry", "what sail is * showing"];
 /** "Her", when one vessel is the matter in hand. */
 const HER_WORDS = ["her", "she", "that vessel", "vessel", "that sail", "the sail", "that ship", "that", "the stranger"];
 
@@ -641,11 +644,11 @@ function watchNames(ctx: ParseContext): Record<string, string> {
  * knows, or a mark the captain can name (a buoy, in sight or lost: the master gives its bearing and
  * range as best he has them), or "her", when one vessel is in hand.
  */
-function readMakeOf(text: string, ctx: ParseContext): string | null {
+function readMakeOf(text: string, ctx: ParseContext, frames: readonly string[] = MAKE_OF_FRAMES): string | null {
   const said = wordsOf(text.replace(/\bwhat's\b/g, "what is").replace(/\bwhere's\b/g, "where is").replace(/\bhow's\b/g, "how is")).join(" ");
   const names = { ...markNames(ctx), ...watchNames(ctx) };
   const her = (ctx.watch ? ctx.watch.her : herVessel(ctx)) ?? ctx.sighted;
-  for (const f of MAKE_OF_FRAMES) {
+  for (const f of frames) {
     for (const [name, id] of Object.entries(names)) if (f.replace("*", normalise(name).text.replace(/^the /, "")) === said) return id;
     if (her) for (const w of HER_WORDS) if (f.replace("*'s", w === "her" ? "her" : `${w}'s`).replace("*", w) === said) return her;
   }
@@ -749,6 +752,8 @@ function readRepair(said: string): DeckIntent | null {
 export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const asked = readMakeOf(text, ctx);
   if (asked) return { kind: "make-of", vessel: asked };
+  const sail = readMakeOf(text, ctx, SAIL_OF_FRAMES);
+  if (sail) return { kind: "make-of", vessel: sail, sail: true };
   const words = wordsOf(text), said = words.join(" ");
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
   const grappled = boatIn(said, GRAPPLE_FRAMES);

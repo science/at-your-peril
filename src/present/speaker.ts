@@ -90,6 +90,8 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   // What the ship sees: the masthead hails it, or the officer of the watch reports it from the deck.
   if (e.type === "Sighted" || e.type === "SightedAgain" || e.type === "MadeOut") return d.by === "masthead" ? "lookout" : "officer-of-the-watch";
   if (e.type === "LostToSight") return "officer-of-the-watch";
+  // A name read (T27): on her stern by the officer of the watch, in her papers by the first lieutenant.
+  if (e.type === "NameRead") return deckOfficer(d.how === "papers" ? "first-lieutenant" : "officer-of-the-watch", world);
   // Real damage: the officer whose matter it is (real-damage.md).
   if (e.type === "DamageReported" || e.type === "SeenOfHer") return deckOfficer(d.by as Speaker, world);
   return deckOfficer(EVENT_SPEAKERS[e.type] ?? "master", world);

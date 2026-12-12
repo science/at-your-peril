@@ -66,7 +66,9 @@ speed. The officers speak from it.
       No. 2 buoy: lost in the fog 3 minutes ago, last seen W by S, 18 cables
 
 - **A sail whose name nobody aboard knows** is "the strange sail". You may call her that, "the
-  sail" or "the stranger"; her own name means nothing to your people until they know it.
+  sail" or "the stranger"; her own name means nothing to your people until they know it. A name
+  nobody aboard knows is answered "I know of no vessel by that name, sir", with the vessels in
+  sight to choose from; answering with one of them alone ("Vigilante") gives the order on her.
 - **An order about a vessel out of sight** ("make for the strange sail", "keep station on her")
   is answered by the master with what he has: "The strange sail was last seen WSW, three miles
   off, twelve minutes ago, sir. I cannot work on her till she is in sight again." A buoy lost in
@@ -84,7 +86,16 @@ your people call her by what they know.
 3. **Her colours,** if she shows any: "The brig is showing French colours, sir." If she changes
    them, or hauls them down, you are told.
 4. **Her force:** "The brig is a brig-sloop of 18 guns, sir." Her ports must be above the horizon
-   and in view, so not when she is end-on. She then answers to "the brig-sloop" as well.
+   and in view, so not when she is end-on. From then on she is "the brig-sloop", and still answers
+   to "the brig".
+5. **Her name:** read on her stern with the glass within two cables, from the deck: "Officer of the
+   watch: The chasse-marée is the Jeune Adèle, sir: I can read her name on her stern." A prize
+   taken is known by her papers: "First lieutenant: Her papers name the chasse-marée the Jeune
+   Adèle, sir." From then on she is called by her name, and answers to it in your orders.
+
+Every officer calls her by the same words at each stage: the officer of the watch, the first
+lieutenant and the master's list alike. Nothing is said of a vessel nobody aboard has sighted,
+and her striking is told once.
 
 The officer of the watch reads her with his glass, so the deck makes her out at about eight
 times the range the eye alone would allow; the masthead lookout sees by eye. The air limits both

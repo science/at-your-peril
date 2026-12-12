@@ -72,10 +72,11 @@ describe("sighting in stages (the-captains-view.md, model 4)", () => {
       "Officer of the watch: The brig is a brig-sloop of 18 guns, sir.",
     ]);
     const k = knownOf(ours(w), "brig")!;
-    expect(nameOf(w, k)).toBe("the brig");
+    // Her force made out, she is the brig-sloop to every officer (T27: one name at each stage).
+    expect(nameOf(w, k)).toBe("the brig-sloop");
     // The order line knows her as the brig and the brig-sloop, never by her name.
     const mark = contextFor(w).marks.find((m) => m.id === "brig")!;
-    expect([mark.name, ...mark.aliases]).toEqual(expect.arrayContaining(["the brig", "brig", "brig-sloop"]));
+    expect([mark.name, ...mark.aliases]).toEqual(expect.arrayContaining(["the brig-sloop", "brig", "brig-sloop"]));
     expect(JSON.stringify(mark)).not.toMatch(/Sylphe/);
   });
 
@@ -88,10 +89,10 @@ describe("sighting in stages (the-captains-view.md, model 4)", () => {
     sail(w, 400);
     showColours(her, "french");
     const changed = sail(w, 60).filter((e) => e.type === "MadeOut").map((e) => describeEvent(e, w));
-    expect(changed).toEqual(["Officer of the watch: The brig has hoisted French colours, sir."]);
+    expect(changed).toEqual(["Officer of the watch: The brig-sloop has hoisted French colours, sir."]);
     showColours(her, "none");
     const down = sail(w, 120).filter((e) => e.type === "MadeOut").map((e) => describeEvent(e, w));
-    expect(down).toEqual(["Officer of the watch: The brig has hauled down her colours, sir."]);
+    expect(down).toEqual(["Officer of the watch: The brig-sloop has hauled down her colours, sir."]);
   });
 
   it("makes nothing out of a vessel known by name: no level built so far gains a line", () => {

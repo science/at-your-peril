@@ -162,17 +162,21 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       const cv = !o ? world.convoy?.vessels.find((x) => x.id === i.target && x.state !== "taken") : undefined;
       const hers = cv && world.ships.find((v) => v.id === cv.id);
       if (hers && !hers.rulings?.beaten) {
-        return hers.cls.armament?.length ? BOARD_ARMED : `${hers.ship.name} has not struck, sir. Bring her to first, and we'll lay her aboard.`;
+        const said = called(hers.id) ?? hers.ship.name;
+        return hers.cls.armament?.length ? BOARD_ARMED : `${said.charAt(0).toUpperCase()}${said.slice(1)} has not struck, sir. Bring her to first, and we'll lay her aboard.`;
       }
       // Struck to a King's ship, she is taken under our own colours: the first lieutenant asks for them first.
       const struck = !world.objects.some((x) => x.id === i.target) && o ? world.ships.find((v) => v.id === i.target) : undefined;
-      if (struck && colours(ours(world)) !== nationOf(ours(world)) && offerColoursToTakeHer(world, struck.ship.name, { how: "lay-aboard", target: struck.id, name: struck.ship.name })) return { offered: true };
+      // Named as her book has her (T27): "the chasse-marée" until her name is read.
+      const herName = struck ? called(struck.id) ?? struck.ship.name : "";
+      if (struck && colours(ours(world)) !== nationOf(ours(world)) && offerColoursToTakeHer(world, herName, { how: "lay-aboard", target: struck.id, name: herName })) return { offered: true };
       if (!o) return unseen(i.target);
       if (!o.motion) return `${o.name.charAt(0).toUpperCase()}${o.name.slice(1)} is no vessel to lay aboard, sir.`;
       // "On her weather side": hers by the wind as it blows now on the course she steers.
       const weather = weatherSide(o, envOf(world).wind.dir);
       const side = i.side ?? (i.of === "weather" ? weather : i.of === "lee" ? (weather === "starboard" ? "larboard" : "starboard") : undefined);
-      return side ? { kind: "lay-aboard", target: i.target, name: o.name, side } : { kind: "lay-aboard", target: i.target, name: o.name };
+      const name = struck ? herName : o.name;
+      return side ? { kind: "lay-aboard", target: i.target, name, side } : { kind: "lay-aboard", target: i.target, name };
     }
     case "match-course": {
       const v = trackedVessel(world, i.target);

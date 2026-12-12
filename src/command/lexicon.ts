@@ -100,6 +100,9 @@ const FRAMES: Frame[] = [
       "hold her steady", "hold your course", "as she goes", "meet her and steady"],
     read: nothing({ kind: "steer", course: { kind: "relative", deg: 0 } }),
   },
+  // The helm orders as they went in 1796 (T27): the tiller to port sends her head to starboard. A point, as "luff".
+  { verb: "steer", phrases: ["port your helm", "port the helm", "port helm"], read: nothing({ kind: "steer", course: { kind: "relative", deg: 11.25 } }) },
+  { verb: "steer", phrases: ["starboard your helm", "starboard the helm", "starboard helm"], read: nothing({ kind: "steer", course: { kind: "relative", deg: -11.25 } }) },
   {
     verb: "full-and-by",
     phrases: ["full and by", "keep her full and by", "close hauled", "bring her close hauled", "haul your wind", "on a wind",
@@ -252,6 +255,9 @@ const FRAMES: Frame[] = [
     read: (rest, ctx) => {
       const { words, range } = trailingDistance(rest);
       const said = ` ${words} `, beam = / (?:on our beam|abeam of us|abeam|on our broadside) /;
+      // On our starboard beam (T27): keeping her course beside her, we are on her larboard beam.
+      const sided = said.match(/ on our (starboard|larboard|port) (?:beam|broadside) /);
+      if (sided) return onHerBeam(said.replace(sided[0], " ").trim(), range, ctx, sided[1] === "starboard" ? "larboard" : "starboard");
       if (!beam.test(said)) return null;
       return onHerBeam(said.replace(beam, " ").trim(), range, ctx);
     },
@@ -665,7 +671,11 @@ function target(rest: string, ctx: ParseContext, ask: string, make: (id: string)
   const id = parseMark(rest, ctx);
   if (id) return make(id);
   const named = rest.replace(/^the /, "").replace(/^(?:no|number) (\d+)$/, "No. $1");
-  return rest.split(" ").length <= 3 ? { missing: `I see no ${named} hereabouts, sir. Which mark?` } : null;
+  if (rest.split(" ").length > 3) return null;
+  // Nothing about but vessels (T27): a name none answers to is not a mark, and is not said back in lower case.
+  const vessels = ctx.vessels ?? [];
+  if (vessels.length && ctx.marks.every((m) => vessels.includes(m.id))) return { missing: `I know of no vessel by that name, sir. ${whichVessel(ctx, false)}` };
+  return { missing: `I see no ${named} hereabouts, sir. Which mark?` };
 }
 
 /** A distance at the end of the words ("at three cables", "two cables off"), and the words before it. */
@@ -693,8 +703,9 @@ function vesselNamed(rest: string, ctx: ParseContext, make: (id: string) => Inte
 }
 
 /** Station on her beam, the side we are on, at the range named or the station's own. */
-function onHerBeam(words: string, range: number | undefined, ctx: ParseContext): SlotResult {
-  return vesselNamed(words, ctx, (t) => ({ kind: "keep-station", target: t, mode: "station", position: range === undefined ? { part: "beam" } : { part: "beam", range } }));
+function onHerBeam(words: string, range: number | undefined, ctx: ParseContext, side?: "starboard" | "larboard"): SlotResult {
+  const position = { part: "beam" as const, ...(side ? { side } : {}), ...(range === undefined ? {} : { range }) };
+  return vesselNamed(words, ctx, (t) => ({ kind: "keep-station", target: t, mode: "station", position }));
 }
 
 /** Phrases that name a sail plan by an action: "reef topsails" means the reefed topsails plan. */

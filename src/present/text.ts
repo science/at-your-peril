@@ -32,6 +32,7 @@ import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { eventSpeaker, ROLE_NAMES, SPEAKER_NAMES, spoken, type Speaker } from "./speaker.ts";
 import { roughWords, surgeonWords, type Finding } from "../orders/damage.ts";
+import { spokenName } from "../orders/known.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesOf } from "../crew/bending.ts";
@@ -214,8 +215,36 @@ export function describeEvent(e: GameEvent, world: World): string | null {
   return words === null ? null : spoken(eventSpeaker(e, world), words);
 }
 
-function eventWords(e: GameEvent, world: World): string | null {
+/** The convoy's events, about a French vessel: named as our book names her (T27). */
+const NAMED_BY_BOOK = new Set(["EngagedStruck", "EscortAlerted", "MerchantCloses", "MerchantRuns", "PrivateSignal", "EscortSignal", "GunsHolding",
+  "MerchantStandsOn", "MerchantTakesCover", "MerchantAlarmSeen", "MerchantEscaped", "MerchantStruck", "PrizeTaken", "EscortBoarding", "EscortPressing"]);
+
+/**
+ * An event's data with the vessels in it named as our people know them (T27: one name for each vessel at each
+ * stage of sighting), or null when they have never sighted her and nothing of her can be told.
+ */
+function namedByBook(e: GameEvent, world: World): Record<string, unknown> | null {
   const d = e.data ?? {};
+  if (!NAMED_BY_BOOK.has(e.type) || typeof d.vessel !== "string") return d;
+  const byName = (n: unknown) => world.ships.find((v) => v.ship.name === n)?.id;
+  const ids = Array.isArray(d.vessels) ? (d.vessels as string[]) : [d.vessel];
+  const names = ids.map((id) => spokenName(world, id)).filter((n): n is string => n !== null);
+  if (!names.length) return null;
+  const out: Record<string, unknown> = { ...d, name: names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] };
+  if (Array.isArray(d.vessels)) out.vessels = ids.filter((id) => spokenName(world, id) !== null);
+  for (const key of ["escort", "struck"]) {
+    const id = byName(d[key]);
+    if (id) { const n = spokenName(world, id); if (n) out[key] = n; else delete out[key]; }
+  }
+  return out;
+}
+
+/** "the Vigilante", "the chasse-marée": a vessel's name with one "the" before it. */
+const theOf = (n: unknown) => (/^the /i.test(String(n)) ? String(n) : `the ${String(n)}`);
+
+function eventWords(e: GameEvent, world: World): string | null {
+  const d = namedByBook(e, world);
+  if (d === null) return null;
   switch (e.type) {
     case "ManoeuvrePhase": {
       const call = CALLS[String(d.phase)]?.replace("the spanker", `the ${spankerName(ours(world).cls)}`);
@@ -307,7 +336,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SparCarriedAway": return `The ${sectionName(String(d.section))} has carried away, sir!`;
     case "ChaseLost": return `We've lost sight of ${String(d.name)}, sir. I'm standing on for where she'd be by her last course.`;
     case "ChaseSighted": return `${capital(String(d.name))} in sight again, sir.`;
-    case "EngagedStruck": return `${d.name} has struck, sir: I leave off engaging her. You have the ship.`;
+    case "EngagedStruck": return `${capital(String(d.name))} has struck, sir: I leave off engaging her. You have the ship.`;
     case "ChaseWindward": return "She's dead to windward of where we'd meet, sir: we'll beat up to her, and she'll likely have gone about by then.";
     case "ChaseDrawingAhead": return d.again ? `She's still drawing ahead of us, sir: ${distanceWords(Number(d.range) / NAUTICAL_MILE)} off now.` : "She's drawing ahead of us, sir.";
     case "StationLostInFog": return `I've lost ${String(d.name)} in the fog, sir. I'll keep my station on where she'd be by her last course and speed.`;
@@ -400,36 +429,36 @@ function eventWords(e: GameEvent, world: World): string | null {
       : `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "EscortAlerted": {
       const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? "She has seen the convoy's alarm."
-        : d.why === "a strike" ? `She has seen the ${d.struck ?? "merchant"} strike to us.` : d.why === "the private signal" ? "She has had no answer to her private signal." : "She has seen what we are.";
-      return `${d.name} has hoisted her colours and is clearing for action, sir. ${why}`;
+        : d.why === "a strike" ? `She has seen ${theOf(d.struck ?? "merchant")} strike to us.` : d.why === "the private signal" ? "She has had no answer to her private signal." : "She has seen what we are.";
+      return `${capital(String(d.name))} has hoisted her colours and is clearing for action, sir. ${why}`;
     }
     case "MerchantCloses": return (d.vessels as string[] | undefined ?? []).length > 1
-      ? `${d.name} have made sail and are standing towards us, sir. They take us for a friend.`
-      : `${d.name} has made sail and is standing towards us, sir. She takes us for a friend.`;
+      ? `${capital(String(d.name))} have made sail and are standing towards us, sir. They take us for a friend.`
+      : `${capital(String(d.name))} has made sail and is standing towards us, sir. She takes us for a friend.`;
     case "MerchantsComeToUs": return "Look at 'em come about, sir, like ducklings to the old duck. They'll find they've mistook their mother, and the Pelicans will make 'em welcome.";
-    case "MerchantRuns": return `${d.name} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "a strike" ? " She has seen one of hers strike to us." : d.why === "the fog signal" || d.why === "every man" ? " She's obeying the brig's signal, I think." : ""}`;
-    case "PrivateSignal": return `${d.name}'s made a signal to us, sir: the private signal, I'd lay money on it. A challenge, and we've no answer to give her.`;
-    case "EscortSignal": return `Deck there! ${d.name} has made a signal to her convoy!`;
+    case "MerchantRuns": return `${capital(String(d.name))} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "a strike" ? " She has seen one of hers strike to us." : d.why === "the fog signal" || d.why === "every man" ? " She's obeying the brig's signal, I think." : ""}`;
+    case "PrivateSignal": return `${capital(String(d.name))}'s made a signal to us, sir: the private signal, I'd lay money on it. A challenge, and we've no answer to give her.`;
+    case "EscortSignal": return `Deck there! ${capital(String(d.name))} has made a signal to her convoy!`;
     case "GunsHolding": return `The guns are holding, sir: ${d.name} is in the line of fire.`;
     case "GunsClear": return "The line is clear, sir: the guns are firing.";
     case "WarningNoLongerBears": return `The gun laid for the warning shot no longer bears on ${/^the /i.test(String(d.name)) ? d.name : `the ${d.name}`}, sir: it is not fired. Put her on our beam, and order it again.`;
-    case "MerchantStandsOn": return `${d.name} stands on, sir: the shot has not brought her to.`;
-    case "MerchantTakesCover": return `${d.name} is making for the ${d.escort}, sir, to get under her guns.`;
-    case "MerchantAlarmSeen": return `Deck there! ${d.name} has a flag at her masthead, and she's fired a musket!`;
+    case "MerchantStandsOn": return `${capital(String(d.name))} stands on, sir: the shot has not brought her to.`;
+    case "MerchantTakesCover": return `${capital(String(d.name))} is making for ${theOf(d.escort)}, sir, to get under her guns.`;
+    case "MerchantAlarmSeen": return `Deck there! ${capital(String(d.name))} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
     case "MerchantStruck": {
       if (d.unowned) return null;
-      // The boat free to go and her officer (ticket T24); with none free, she is laid aboard.
-      const who = String(d.officer ?? "Mr Lisle");
-      return d.officer && !d.boatName ? `${d.name} has struck, sir! Every boat is away: lay her aboard, and ${who} will take possession of her.`
-        : `${d.name} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her.`;
+      // The boat free to go and her officer (ticket T24); with none free, she is laid aboard. Named by our book (T27).
+      const who = String(d.officer ?? "Mr Lisle"), her = capital(String(d.name));
+      return d.officer && !d.boatName ? `${her} has struck, sir! Every boat is away: lay her aboard, and ${who} will take possession of her.`
+        : `${her} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her.`;
     }
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
     case "PrizeTaken": {
       const who = String(d.officer ?? "Mr Lisle"), Who = who.charAt(0).toUpperCase() + who.slice(1), men = countWords(Number(d.men ?? 5)), boat = String(d.boatName ?? "cutter");
       return d.tow
-        ? `${d.name} is ours, sir. ${Who} has gone aboard her with the last ${men} men, and taken the ${boat} in tow astern. He has his orders: to keep two miles from the enemy.`
-        : `${d.name} is ours, sir. ${Who} has put ${men} men aboard her, and our colours fly over hers. Her prize master has his orders: to keep two miles from the enemy.`;
+        ? `${capital(String(d.name))} is ours, sir. ${Who} has gone aboard her with the last ${men} men, and taken the ${boat} in tow astern. He has his orders: to keep two miles from the enemy.`
+        : `${capital(String(d.name))} is ours, sir. ${Who} has put ${men} men aboard her, and our colours fly over hers. Her prize master has his orders: to keep two miles from the enemy.`;
     }
     case "PrizeAnswers": return `The ${d.name} answers, sir: our jack at her main.`;
     case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
@@ -441,8 +470,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `The wreck's aboard, sir: the ${sectionName(String(d.section))} and its yards on the booms${kept}.`;
     }
     case "WreckPounding": return `The wreck's pounding her side, sir: it's stove a plank by the waterline. Cut it away, or it'll do it again.`;
-    case "EscortBoarding": return `The ${d.name}'s coming to lay us aboard, sir: her boarders are mustering in her waist.`;
-    case "EscortPressing": return d.why === "slack" ? `The ${d.name}'s bearing down on us, sir: our guns have been silent, and she takes us for beaten.` : `The ${d.name}'s bearing down on us, sir: she means to board.`;
+    case "EscortBoarding": return `${capital(theOf(d.name))}'s coming to lay us aboard, sir: her boarders are mustering in her waist.`;
+    case "EscortPressing": return d.why === "slack" ? `${capital(theOf(d.name))}'s bearing down on us, sir: our guns have been silent, and she takes us for beaten.` : `${capital(theOf(d.name))}'s bearing down on us, sir: she means to board.`;
     case "Fothered": return `The sail's fothered over the leak, sir: she's taking in a quarter of what she was. The men are back at their ${d.quarters ? "quarters" : "work"}.`;
     case "MastFished": return `The ${d.mast}'s fished, sir: she'll bear more than she did, though not what she was.`;
     case "PrizeGrapnels": return "Alongside her, sir: grapnels away!";
@@ -470,7 +499,15 @@ function eventWords(e: GameEvent, world: World): string | null {
     // What the ship sees (the-captains-view.md, model 3): a new sail hailed, a thing lost in fog and found again.
     case "Sighted": return d.by === "masthead" ? `Sail ho! ${cap(describeRelative(Number(d.rel)))}.` : `A sail, sir, ${describeRelative(Number(d.rel))}.`;
     case "LostToSight": return `We have lost ${d.name} in the fog, sir.`;
-    case "MadeOut": return madeOutWords(d);
+    case "MadeOut": {
+      // Her colours hauled down when she has struck: her striking is told once, by the officer who tells it (T27).
+      const struck = world.convoy?.vessels.find((x) => x.id === d.id)?.state, beaten = world.ships.find((v) => v.id === d.id)?.rulings?.beaten;
+      if (d.detail === "colours" && d.nation === null && (struck === "struck" || struck === "taken" || beaten)) return null;
+      return madeOutWords(d);
+    }
+    case "NameRead": return d.how === "papers"
+      ? `Her papers name ${d.was} ${theOf(d.name)}, sir.`
+      : `${capital(String(d.was))} is ${theOf(d.name)}, sir: I can read her name on her stern.`;
     case "SightedAgain": return d.by === "masthead" ? `Deck there! ${cap(String(d.name))} again, ${describeRelative(Number(d.rel))}.` : `${cap(String(d.name))} again, sir, ${describeRelative(Number(d.rel))}.`;
     case "BoatLyingTo": return `The ${d.name} has lowered her sails, sir: she lies to, waiting for our signal to come alongside and be hoisted in.`; // at the end of her course alone (recalling-the-boat.md, R1)
     case "SignalSeen": return `${ROLE_NAMES.lookout}: Deck there! ${cap(String(d.name))}'s made a signal.`;
@@ -937,7 +974,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "run-out":
       return end("The guns are not run out, sir.");
     case "false-colours":
-      if (f.struck) return end(`${f.struck} has struck to us, sir. We must show our own colours before we take possession of her.`);
+      if (f.struck) return end(`${capital(String(f.struck))} has struck to us, sir. We must show our own colours before we take possession of her.`);
       if (f.alarm) return `That's the alarm given, sir: ${f.alarm} is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?`;
       if (f.colours === "no") return end("We're showing no colours, sir. We must show our own before we fire a gun.");
       return end(`We're under ${f.colours ?? "false"} colours, sir. To fire under them is a ruse no court will pardon.`);

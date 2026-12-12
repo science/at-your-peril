@@ -421,12 +421,37 @@
         "bring her a point to larboard",
         "alter course a point to port",
         "come a point to larboard",
-        "larboard a point"
+        "larboard a point",
+        "starboard your helm",
+        "starboard the helm"
       ],
       "jev": [
         "nudge her a point to port",
         "shift her one point to larboard"
       ],
+      "model": []
+    },
+    {
+      "id": "port-your-helm",
+      "section": "conning",
+      "status": "active",
+      "canonical": "port your helm",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "steer",
+          "course": {
+            "kind": "relative",
+            "deg": 11.25
+          }
+        }
+      },
+      "lexicon": [
+        "port your helm",
+        "port the helm",
+        "port helm"
+      ],
+      "jev": [],
       "model": []
     },
     {
@@ -2588,6 +2613,30 @@
       "model": [
         "I want the hoy kept square on our beam"
       ]
+    },
+    {
+      "id": "hoy-on-our-starboard-beam",
+      "section": "station",
+      "status": "active",
+      "canonical": "keep the hoy on our starboard beam",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "station",
+          "position": {
+            "part": "beam",
+            "side": "larboard"
+          }
+        }
+      },
+      "lexicon": [
+        "keep the hoy on our starboard beam",
+        "hold the hoy on our starboard beam"
+      ],
+      "jev": [],
+      "model": []
     },
     {
       "id": "engage-hoy",
@@ -5073,6 +5122,27 @@
       "model": [
         "how far off is the hoy now, and which way is she heading?"
       ]
+    },
+    {
+      "id": "sail-of-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what sail is the hoy carrying?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-of",
+          "vessel": "hoy",
+          "sail": true
+        }
+      },
+      "lexicon": [
+        "what sail is the hoy carrying?",
+        "what sail has the hoy set?",
+        "what canvas is the hoy carrying?"
+      ],
+      "jev": [],
+      "model": []
     },
     {
       "id": "trim-shiver-main",

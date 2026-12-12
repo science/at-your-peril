@@ -17,6 +17,7 @@
  * research's odds. A struck vessel is taken when the sloop's boat comes alongside her and puts a prize
  * crew aboard, under the sloop's own colours (the-convoy-and-the-summons.md, 5; boat-officer.ts, `possess`).
  */
+import { spokenName } from "./known.ts";
 import { takePrize } from "./prizes.ts";
 import { noteOurShots, stepPress } from "./press.ts";
 import { stepRetake } from "./retake.ts";
@@ -279,7 +280,7 @@ function passTheAlarm(w: World, out: GameEvent[]): void {
   c.alarmOffered = true;
   // A merchant struck to us has the first lieutenant asking for our colours already: once is enough.
   if (w.officers.inquiry?.kind === "false-colours") return;
-  const asked = offerColoursOnAlarm(w, vesselOf(w, told.id)!.ship.name);
+  const asked = offerColoursOnAlarm(w, spokenName(w, told.id) ?? vesselOf(w, told.id)!.ship.name);
   if (asked) out.push(asked);
 }
 
@@ -516,7 +517,7 @@ function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEve
     return;
   }
   out.push(ev(w, "MerchantStruck", 0, { vessel: v.id, name: v.ship.name, why, unowned: true }));
-  const asked = offerColoursToTakeHer(w, v.ship.name);
+  const asked = offerColoursToTakeHer(w, spokenName(w, v.id) ?? v.ship.name);
   if (asked) out.push(asked);
 }
 

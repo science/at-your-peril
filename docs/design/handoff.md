@@ -607,6 +607,19 @@ be quicker. Not tried.
 - **Tools:** a command log is replayed to a moment and traced by a short script calling `resumeGame`
   (`src/cli/play.ts`) and `stepWorld`; it must live under the project folder for tsx to load it as a module.
   Command logs do not record `--damage`: a log played with umpires replays with the level's own (real).
+### T27: one name for each vessel, and reading gaps (2026-12-12, names worktree)
+
+- **Where:** `nameOf`, `spokenName`, `NAME_READ` and the `NameRead` event in `src/orders/known.ts`;
+  `namedByBook` in `src/present/text.ts` (the convoy's events named by our book, dropped when unsighted);
+  the accent-folded `nameKey` in `src/objects/objects.ts`; out-of-sight vessels in `contextFor`
+  (`src/command/context.ts`); "I know of no vessel by that name" in `target()` (`src/command/lexicon.ts`);
+  `completeClarified` in `src/cli/session.ts`; `sailOf` in `src/cli/deck.ts`.
+- **What was found:** the convoy's events carried `v.ship.name`, the truth, and the master's list the book's
+  name, so the two disagreed. `nameOf` stopped at the rig word. The name key dropped accented letters, so a
+  vessel's accented name only ever matched through her id, and that failed once she was a strange sail.
+- **Watch for:** an event about a French vessel that names her should carry `vessel: id` and be added to
+  `NAMED_BY_BOOK`, or it will speak her true name before it is known.
+
 ### T19: the broadside with the chasers shifted, and the gun crews made up (2026-12-12, guns-silent worktree)
 
 - **Where:** `wantedOut` and `fireAsTheyBear` in `src/orders/firing.ts` (`broadsideIn`, `chasePort` on the

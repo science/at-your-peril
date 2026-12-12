@@ -106,7 +106,7 @@ Courses (compass points, quarter points or degrees; "larboard" and "port" both w
   port 15 | steer starboard 10                      (a bare number in a turn is degrees)
   luff a point | bear away two points               (toward the wind | away from it)
   fall off the wind 10 | head up 5 degrees          (the same, in degrees)
-  steady                      (hold the heading she has now)
+  steady                      (hold the heading she has now); port your helm: a point to starboard
 Close to the wind:
   full and by [starboard|larboard]   close to the wind; on the other tack he goes about first
   beat to NE 5                beat to windward, tacking as needed, 5 miles to the NE (or 5 cables)
@@ -481,7 +481,8 @@ her course and speed from them; the master says the figure.
                               figure. "The hoy bears W by N, right ahead, 2 cables off, sir. I
                               make her four knots, steering W by N." Also "where is the hoy",
                               "how does the hoy bear", "how fast is she going", "what is her
-                              course and speed". A buoy may be asked of too (help sight)
+                              course and speed". A buoy may be asked of too (help sight).
+                              "What sail is she carrying?" adds what she is under
 
 How it goes:
   - A first figure takes 45 seconds of watching within seven cables, a minute at a mile, a
@@ -864,7 +865,7 @@ FIRING THE GUNS
   aim at her rigging          (or aim high); aim at her hull (or aim low), the default
   cease firing                (or cease fire, hold your fire)
   engage her                  as they bear, closing on her quarter first; engaging another ends it.
-                              Also: take the weather gauge, keep her on our beam, rake her
+                              Also: take the weather gauge, keep her on our starboard beam, rake her
 
 The guns need something to fire at, the mark or a ship: "There's nothing to fire at, sir." Naming
 another: "We're laid on the cask, sir." Any wording will do, through an officer too.
@@ -1250,9 +1251,10 @@ on the larboard bow"); a thing lost in fog is reported, and reported again when 
                               see, and what was lost in fog: where it was last seen, how long ago
 A sail whose name nobody aboard knows is "the strange sail" (or "the sail"). As she closes she is
 made out by stages, each reported once: her rig ("the strange sail is a brig, sir"; she is then
-"the brig"), her colours if she shows any, and her force ("a brig-sloop of 18 guns"). Her rig is
-not read while she is end-on. An order about a vessel out of sight is answered with where she
-was last seen.
+"the brig"), her colours if she shows any, and her force ("a brig-sloop of 18 guns"; then "the
+brig-sloop"). Her rig is not read while she is end-on. Her name is read on her stern within two
+cables, or from her papers when she is taken. An order about a vessel out of sight is answered
+with where she was last seen.
 
 Ranges are judged by eye and the glass, so they are rounded: to the half cable inside five
 cables, the cable inside two miles, the half mile inside five miles, the mile beyond. A ship

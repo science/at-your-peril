@@ -401,6 +401,54 @@ speed or manoeuvre in hand; cut braces leave the yards as they were braced, whic
 seed 2 the master was keeping station. A mend would be a new step (let fly the sheets of the mast whose braces
 are cut so she comes up, or tell the captain she will not answer); nothing built.
 
+### T27. One name for each vessel; reading gaps (engine-speed's session, worktree `names`)
+
+Item 11 of `docs/review/first-command-playtest.md` and its "Reading gaps". The Jeune Adèle had two or three
+names ("a strange sail", "the lugger", "a chasse-marée", "Jeune Adèle" before she was sighted), her strike
+was told twice, and orders by her name were not read. Mended: one name for each vessel at each stage of
+sighting, the same from every officer, by what the ship knows; nothing told of a vessel never sighted; her
+strike told once; orders by her name read once it is known. Reading gaps for orders that exist, offline.
+
+Built 2026-12-12:
+- `nameOf` (`src/orders/known.ts`) follows the stages: the strange sail, her rig, then her kind once her
+  force is made out ("the chasse-marée", "the brig-sloop"). Each stage's report names her as she was before
+  it ("The lugger is a chasse-marée"). The convoy's events (`MerchantRuns`, `MerchantStruck`, `PrizeTaken`
+  and the rest) name her by our book through `spokenName`, and are not told at all of a vessel nobody aboard
+  has sighted. So are the colours offers, "how many prizes have we?", "Escaped:" and the lay-aboard answer.
+- Her name is read on her stern within two cables, seen from the deck (`NAME_READ`), or from her papers
+  when she is taken, and told: "The chasse-marée is the Jeune Adèle, sir: I can read her name on her
+  stern." / "Her papers name the chasse-marée the Jeune Adèle, sir."
+- "Hauled down her colours" is not told of a vessel that has struck or is beaten: one strike report.
+- Orders by her name: names are now keyed with accents folded (`nameKey` in `src/objects/objects.ts`). The
+  key dropped "è" and "é", so "Jeune Adèle" never met "jeune adele", nor "chasse-marée" "chasse maree";
+  her name only worked through her id.
+- Our taken prizes are known by name when first seen, never hailed as a sail (T24 did the same for every
+  boat of ours).
+- A vessel out of sight is named in the order line however she was lost, so "make for the Sainte-Anne" gets
+  "Sainte-Anne was last seen NE, …", as `docs/player/sight.md` promised. A name nobody aboard knows gets
+  "I know of no vessel by that name, sir. Which vessel, …?" when only vessels are about (a trial's buoys
+  keep "Which mark?").
+- Reading gaps, read offline: "keep the Furet on our starboard beam" (station on her larboard beam);
+  "port your helm" and "starboard your helm"; "what sail is she carrying?" (make-of with `sail`, the master
+  adding "She is under topsails, sir."); a bare "Vigilante" answering "Which vessel, sir?" completes the
+  order asked about (`completeClarified` in `src/cli/session.ts`). Lexicon and fixture lines only, with no
+  Jev or model lines, which would need a paid re-record.
+- Golden unchanged. Tests: `test/orders/one-name.test.ts`, `test/command/reading-gaps.test.ts`; the stages
+  and thick-weather tests now expect "the brig-sloop" after her force is made out.
+
+Questions, each with the default taken:
+1. When is her name known? Default (ESTIMATE): read on her stern within two cables from the deck, or from
+   her papers when taken. Not by hailing her, and not from the captain's briefing: the help lists the
+   convoy's names, but nothing says which sail is which.
+2. "Port your helm": default, as in 1796, the tiller to port, so her head goes a point to starboard
+   ("starboard your helm", a point to port), a point as for a bare "luff". The modern meaning is the reverse.
+   Which should the game take?
+3. After her force is made out she is "the chasse-marée" or "the brig-sloop", and still answers to her rig
+   word. Default: so.
+
+New orders in the reading gaps, not built (waiting for the user): "we surrender", "man the guns", "answer the
+private signal", "how far can we see?", "where is the fog bank?", "tell the prizes to stay out of range of
+the escorts". T19 already reads "how many guns can we work?" and "why are the guns not firing?".
 ### T28. The master's sail words and the status (the balance session)
 
 From `docs/review/first-command-playtest.md`, "Officers silent, wrong or repeating themselves" and "The

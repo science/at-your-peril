@@ -19,7 +19,7 @@ import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type Bac
 import { noTimeToShorten } from "../orders/reckoning.ts";
 import { boardersAway, castOff, grapple, type DeckAnswer } from "../orders/grapnels.ts";
 import type { World } from "../orders/world.ts";
-import { spankerName } from "../ship/ship.ts";
+import { presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
@@ -41,7 +41,7 @@ import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
-import { knownOf, nameOf } from "../orders/known.ts";
+import { knownOf, nameOf, spokenName } from "../orders/known.ts";
 import { bendWords, clockTime, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spokenAll, type Speaker } from "../present/speaker.ts";
@@ -97,6 +97,14 @@ function abackWords(world: World, groups: readonly BackGroup[], r: { first?: str
  * sight: a fixed mark where he reckons it lies now; a vessel where she was last seen, and where she
  * would be on the course and speed he had for her.
  */
+/** What sail she is under, as the master sees it (T27): told when she is in sight and not hull down. */
+function sailOf(world: World, id: string): string {
+  const seen = perceive(world).marks.find((m) => m.id === id), v = world.ships.find((x) => x.id === id);
+  if (!seen || seen.rangeCables === null || !v) return "I can't make out her sail from here, sir.";
+  const plan = presetSet(v.ship, v.cls);
+  return plan ? `She is under ${plan}, sir.` : "Her sails are being worked, sir: she is between one plan and another.";
+}
+
 function makeOf(world: World, id: string): string {
   const me = ours(world), { ship } = me;
   const seen = perceive(world).marks.find((m) => m.id === id), k = knownOf(me, id);
@@ -141,7 +149,7 @@ export function sightAnswer(world: World): string {
   });
   const lost = Object.values(me.known?.list ?? {}).filter((k) => k.lostAt !== undefined && !seen.some((m) => m.id === k.id) && state(k.id) !== "escaped")
     .map((k) => capital(nameOf(world, k)));
-  const gone = world.convoy?.vessels.filter((x) => x.state === "escaped").map((x) => capital(world.ships.find((v) => v.id === x.id)?.ship.name ?? x.id)) ?? [];
+  const gone = world.convoy?.vessels.filter((x) => x.state === "escaped" && spokenName(world, x.id) !== null).map((x) => capital(spokenName(world, x.id)!)) ?? [];
   const parts = [said.length ? `In sight, sir: ${said.join("; ")}.` : "Nothing in sight, sir."];
   if (lost.length) parts.push(`Lost to sight: ${list(lost)}.`);
   if (gone.length) parts.push(`Escaped: ${list(gone)}.`);
@@ -172,12 +180,14 @@ const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"
 export function prizesAnswer(world: World): string {
   const c = world.convoy;
   if (!c) return "We have no prizes, sir.";
-  const name = (vid: string) => world.ships.find((v) => v.id === vid)?.ship.name ?? vid;
+  // As our people know them (T27): a struck sail not yet boarded may be known only by her rig.
+  const name = (vid: string) => spokenName(world, vid) ?? world.ships.find((v) => v.id === vid)?.ship.name ?? vid;
+  const the = (n: string) => (/^the /i.test(n) ? n : `the ${n}`);
   const taken = c.vessels.filter((x) => x.state === "taken").map((x) => name(x.id));
   const waiting = c.vessels.filter((x) => x.state !== "taken" && (x.state === "struck" || (x.role === "escort" && world.ships.find((v) => v.id === x.id)?.rulings?.beaten))).map((x) => name(x.id));
   const n = taken.length;
-  const first = n ? `${COUNT_WORDS[n] ?? String(n)} ${n === 1 ? "prize" : "prizes"}, sir: the ${list(taken)}.` : "No prizes yet, sir.";
-  const rest = waiting.length ? ` ${waiting.length === 1 ? `The ${waiting[0]} has` : `The ${list(waiting)} have`} struck and ${waiting.length === 1 ? "is" : "are"} not yet boarded.` : "";
+  const first = n ? `${COUNT_WORDS[n] ?? String(n)} ${n === 1 ? "prize" : "prizes"}, sir: ${list(taken.map(the))}.` : "No prizes yet, sir.";
+  const rest = waiting.length ? ` ${capital(list(waiting.map(the)))} ${waiting.length === 1 ? "has" : "have"} struck and ${waiting.length === 1 ? "is" : "are"} not yet boarded.` : "";
   return first + rest;
 }
 
@@ -276,9 +286,9 @@ function possessAnswer(world: World, id: string, vessel?: string): string[] {
   const struck = struckPrizes(world);
   const her = vessel ? world.ships.find((v) => v.id === vessel) : struck.length === 1 ? struck[0] : undefined;
   if (!her) return [struck.length ? `Which of them, sir? Name her, and ${boatOfficerName(me.cls, id)} will take the ${name} to her.` : "There's no vessel struck to us, sir."];
-  const cv = world.convoy?.vessels.find((x) => x.id === her.id), hers = her.ship.name;
-  if (cv?.state === "taken") return [`${hers} is ours already, sir.`];
-  if (!cv || cv.state !== "struck") return [`${hers} has not struck, sir. A boat cannot catch a vessel under sail.`];
+  const cv = world.convoy?.vessels.find((x) => x.id === her.id), hers = spokenName(world, her.id) ?? her.ship.name;
+  if (cv?.state === "taken") return [`${capital(hers)} is ours already, sir.`];
+  if (!cv || cv.state !== "struck") return [`${capital(hers)} has not struck, sir. A boat cannot catch a vessel under sail.`];
   // Our colours first: she struck to a King's ship, and is taken under the King's colours.
   if (colours(me) !== nationOf(me) && offerColoursToTakeHer(world, hers, { how: "possess", target: her.id, boat: id })) return [inquiryWords(world.officers.inquiry!, world)];
   const b = me.boats.boats[id];
@@ -572,7 +582,7 @@ export function carryOutDeck(world: World, order: DeckIntent): string[] {
 }
 
 function deckAnswer(world: World, order: DeckIntent): string[] {
-  if (order.kind === "make-of") return [makeOf(world, order.vessel)];
+  if (order.kind === "make-of") return [order.sail ? `${makeOf(world, order.vessel)} ${sailOf(world, order.vessel)}` : makeOf(world, order.vessel)];
   // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
   if (order.kind === "grapple" && order.boat) return [offerRecall(world, order.boat, "own-boat") ? lieutenantAsks(world) : OWN_BOAT];
   if (order.kind === "grapple") return answer(grapple(world), "Grapnels away, sir!", GRAPPLE_SAYS);
@@ -895,7 +905,7 @@ function towAnswer(world: World, vessel: string | null): string {
     return `${capital(name)} is away, sir: recall her first, and she can be veered astern when she's alongside.`;
   }
   const r = passTow(world, her);
-  const name = her.cls.boat ? `the ${her.ship.name}` : her.ship.name;
+  const name = spokenName(world, her.id) ?? (her.cls.boat ? `the ${her.ship.name}` : her.ship.name);
   if (r.ok) return `Take ${name} in tow, aye aye, sir. We'll pass her the hawser: ten minutes, if the boats and the sea allow.`;
   if (r.why === "already") return `${name.charAt(0).toUpperCase()}${name.slice(1)} is in tow already, sir.`;
   if (r.why === "too far") return `We must be within a cable and a half of ${name} to pass a hawser, sir.`;

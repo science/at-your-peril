@@ -71,7 +71,8 @@ export function contextFor(world: World): ParseContext {
   // What the ship knows and the deck cannot see now (the masthead's reports, what was lost in fog) can be named too, so
   // that an order about it is answered with what is known of it (the-captains-view.md, model 3).
   for (const k of Object.values(book?.list ?? {})) {
-    if (k.deck || marks.some((m) => m.id === k.id) || (k.lostAt === undefined && !k.masthead)) continue;
+    // A vessel out of sight is named however she was lost (T27: dropped below the horizon, not only into fog).
+    if (k.deck || marks.some((m) => m.id === k.id) || (k.lostAt === undefined && !k.masthead && k.kind !== "vessel")) continue;
     const names = [nameOf(world, k), ...aliases(k.id)].filter((n) => !claimed.has(nameKey(n)));
     for (const n of names) claimed.add(nameKey(n));
     if (names.length) marks.push({ id: k.id, name: names[0]!, aliases: names.slice(1), ...(strange(k.id) ? { unnamed: true as const } : {}) });

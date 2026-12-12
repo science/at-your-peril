@@ -14,6 +14,7 @@
  *   begin again when the master has her alongside.
  * No chance is drawn.
  */
+import { spokenName } from "./known.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bodyToWorld, worldToBody } from "../ship/outline.ts";
@@ -144,7 +145,7 @@ export function stepBoardPrize(world: World): GameEvent[] {
     if (colours(me) !== nationOf(me)) {
       if (b.asked) return [];
       b.asked = true;
-      const asked = offerColoursToTakeHer(world, v.ship.name);
+      const asked = offerColoursToTakeHer(world, spokenName(world, v.id) ?? v.ship.name);
       return asked ? [asked] : [];
     }
     b.phase = "across";

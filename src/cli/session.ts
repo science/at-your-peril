@@ -45,7 +45,8 @@ import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minut
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
 import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
-import { contextFor } from "../command/context.ts";
+import { contextFor, type ParseContext } from "../command/context.ts";
+import { findObject } from "../objects/objects.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
 import { lexiconWords } from "../command/lexicon.ts";
 import { readDeck } from "../command/deck-lexicon.ts";
@@ -76,6 +77,8 @@ export interface Session {
   trace: Trace | null;
   /** Lines produced by events and reports, drained by execute/tick. */
   pending: string[];
+  /** The order the officer last asked back about (T27): a bare name given next completes it. */
+  clarified?: string;
   lastReport: CaptainView | null;
   lastReportT: number;
   compressing: boolean;
@@ -123,6 +126,23 @@ export interface Session {
 /** Add to the journal row of the line being taken, if it is being journalled. */
 function note(s: Session, fields: Partial<JournalRow>): void {
   if (s.note) Object.assign(s.note, fields);
+}
+
+/**
+ * The order `asked` completed by `name`, the captain's answer to "Which vessel, sir?" (T27): the name in
+ * place of "her" or "she", or after the order. Null unless `name` is only a name the deck knows and the
+ * order is then understood.
+ */
+function completeClarified(asked: string, name: string, ctx: ParseContext): ReturnType<typeof interpretOffline> | null {
+  const bare = name.replace(/[.!?]+$/, "").trim();
+  if (!findObject(ctx.marks, bare)) return null;
+  const tries = [asked.replace(/\b(?:her|she)\b/i, bare), `${asked.replace(/[.!?]+$/, "")} ${bare}`];
+  for (const line of tries) {
+    if (line === asked) continue;
+    const r = interpretOffline(line, ctx);
+    if (!r.unresolved && r.reply.kind === "directive") return r;
+  }
+  return null;
 }
 
 export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
@@ -409,7 +429,11 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     }
     // An order is understood before it is logged: one the paid tiers must read is logged with their reply.
     const command = given === undefined && isCommand(s, cmd, rest, arg, asked);
-    const understood = command || given ? null : interpretOffline(text, contextFor(world));
+    let understood = command || given ? null : interpretOffline(text, contextFor(world));
+    // "Which vessel, sir?" answered with her name alone (T27): the order asked about, on her.
+    const asked0 = s.clarified;
+    delete s.clarified;
+    if (understood?.unresolved && asked0) understood = completeClarified(asked0, text, contextFor(world)) ?? understood;
     if (escalate && understood?.unresolved && s.providers) return ESCALATE;
     const entry: CommandEntry = given && understood === null && !command ? { t: world.t, line: text, reply: given } : { t: world.t, line: text };
     s.history.push(entry);
@@ -418,7 +442,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
 
     const reply = given ?? understood!.reply;
     if (understood) note(s, understood.unresolved ? { tier: null } : { tier: "lexicon", reply });
-    if (reply.kind === "clarify") { note(s, { kind: "clarify" }); return [spoken("officer-of-the-watch", reply.question)]; }
+    if (reply.kind === "clarify") { note(s, { kind: "clarify" }); if (understood) s.clarified = text; return [spoken("officer-of-the-watch", reply.question)]; }
     if (reply.kind === "no-order") {
       note(s, { kind: understood?.unresolved ? "not-understood" : "no-order" });
       return [spoken("officer-of-the-watch", understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message)];

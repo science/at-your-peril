@@ -22,7 +22,7 @@
 import { isOurBoat } from "./boats.ts";
 import { clarity, objectTarget, POSTS, vesselTarget, type Post, type Target } from "./clarity.ts";
 import { reckoningOf } from "../crew/watch.ts";
-import { toKnots } from "../core/units.ts";
+import { CABLE, toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { isOurs, type GameEvent, type Vessel, type World } from "./world.ts";
 import { kindWord, readStages, rigWord, stageWords, type MadeOut } from "./stages.ts";
@@ -66,6 +66,9 @@ export interface KnownBook {
   noticing: Record<string, Partial<Record<Post, number>>>;
 }
 
+/** Her name is read on her stern with the glass within this range, from the deck (m; T27, ESTIMATE). */
+export const NAME_READ = 2 * CABLE;
+
 /** How often the book is brought up to date (s): with the watch's sightings. */
 export const KNOWN_EVERY = 5;
 /** How long a lookout has a new sail before he hails (s): the masthead, and the deck (sighting.md, section 7). */
@@ -99,8 +102,10 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
     let k = book.list[target.id];
     if (!k) {
       if (!by) { delete book.noticing[target.id]; continue; }
-      if (first || ourBoat(target.id) || kind === "mark") {
-        k = book.list[target.id] = record(world, v, target, kind, by, first || ourBoat(target.id));
+      // Our own boats (T24) and our prizes (T27) are known by name, and not hailed as a sail.
+      const own = ourBoat(target.id) || (ours && !!world.convoy?.vessels.some((c) => c.id === target.id && c.state === "taken"));
+      if (first || own || kind === "mark") {
+        k = book.list[target.id] = record(world, v, target, kind, by, first || own);
       } else {
         const noticed = notice(world, book, target.id, seen);
         if (!noticed) continue;
@@ -117,11 +122,19 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       const moving = world.ships.find((x) => x.id === k!.id);
       if (moving) k.seen = motionOf(world, moving);
       const ship = !k.named ? world.ships.find((x) => x.id === k!.id) : undefined;
-      if (ship) {
+      // Her name read on her stern (T27): within NAME_READ, seen from the deck.
+      if (ship && seen.deck > 0 && Math.hypot(target.x - v.ship.x, target.y - v.ship.y) <= NAME_READ) {
+        const was = nameOf(world, k);
+        k.named = true;
+        if (ours) events.push({ t: world.t, type: "NameRead", significance: 1, data: { id: k.id, was, name: nameOf(world, k), how: "stern" } });
+      }
+      if (ship && !k.named) {
         const name = nameOf(world, k);
         for (const r of readStages(world, v, ship, (k.made ??= {}))) {
           if (!ours) continue;
-          const data: Record<string, unknown> = { id: k.id, detail: r.detail, by: r.by, name: r.detail === "rig" ? name : nameOf(world, k), words: stageWords(ship.cls, r.detail, r.nation) };
+          // Named as she was before this stage: "The brig is a brig-sloop of 18 guns", not "The brig-sloop is" (T27).
+          const before = r.detail === "rig" ? name : r.detail === "force" && k.made!.rig !== undefined ? `the ${rigWord(ship.cls)}` : r.detail === "force" ? name : nameOf(world, k);
+          const data: Record<string, unknown> = { id: k.id, detail: r.detail, by: r.by, name: before, words: stageWords(ship.cls, r.detail, r.nation) };
           if (r.detail === "colours") { data.nation = r.nation ?? null; if (r.was !== undefined) data.was = r.was; }
           events.push({ t: world.t, type: "MadeOut", significance: 1, data });
         }
@@ -134,6 +147,14 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       k.lostAt = world.t;
       if (ours) events.push({ t: world.t, type: "LostToSight", significance: 1, data: { id: k.id, kind: k.kind, fog: true, name: nameOf(world, k) } });
     }
+  }
+  // A prize taken: her papers name her (T27).
+  for (const c of world.convoy?.vessels ?? []) {
+    const k = book.list[c.id];
+    if (c.state !== "taken" || !k || k.named || !ours) continue;
+    const was = nameOf(world, k);
+    k.named = true;
+    events.push({ t: world.t, type: "NameRead", significance: 1, data: { id: k.id, was, name: nameOf(world, k), how: "papers" } });
   }
   book.t = world.t;
   return events;
@@ -148,12 +169,24 @@ export function knownByName(world: World, v: Vessel, id: string): boolean {
   return isOurs(world, v) && isOurBoat(world, id);
 }
 
+/**
+ * How our people name a vessel now (T27): as the book has her, her name before the book is first kept, or
+ * null when they have never sighted her (nothing of her is told).
+ */
+export function spokenName(world: World, id: string): string | null {
+  const us = world.ships[0]!, s = world.ships.find((x) => x.id === id);
+  if (!us.known) return s ? (s.cls.boat ? `the ${s.ship.name}` : s.ship.name) : null;
+  const k = us.known.list[id];
+  return k ? nameOf(world, k) : null;
+}
+
 /** How our people speak of a thing they know: by its name if they know it, or as a strange sail. */
 export function nameOf(world: World, k: Known): string {
   if (k.kind === "mark") return world.objects.find((o) => o.id === k.id)?.name ?? k.id;
   if (!k.named) {
     const s = k.made?.rig !== undefined ? world.ships.find((x) => x.id === k.id) : undefined;
-    return s ? `the ${rigWord(s.cls)}` : "the strange sail";
+    // Her kind once her force is made out ("the chasse-marée"), her rig before (T27: one name at each stage).
+    return s ? `the ${k.made?.force !== undefined ? kindWord(s.cls) : rigWord(s.cls)}` : "the strange sail";
   }
   const s = world.ships.find((x) => x.id === k.id);
   if (s) return s.cls.boat ? `the ${s.ship.name}` : s.ship.name;

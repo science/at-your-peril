@@ -77,8 +77,11 @@ export function footprintSegment(o: Pick<SeaObject, "x" | "y" | "heading" | "foo
   return [{ x: o.x - dx, y: o.y - dy }, { x: o.x + dx, y: o.y + dy }];
 }
 
-/** "No. 1", "no 1", "number 1" and "1" all name buoy No. 1; "the mark boat" and "mark boat" alike. */
-const normal = (s: string) => s.toLowerCase().replace(/\b(the|buoy|number)\b/g, "").replace(/\bno\b\.?/g, "").replace(/[^a-z0-9]+/g, "");
+/**
+ * "No. 1", "no 1", "number 1" and "1" all name buoy No. 1; "the mark boat" and "mark boat" alike. Accents
+ * are folded first (T27): "Jeune Adèle" and "chasse-marée" key as they are typed without them.
+ */
+const normal = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(the|buoy|number)\b/g, "").replace(/\bno\b\.?/g, "").replace(/[^a-z0-9]+/g, "");
 /** The form names are compared in: two names with the same key name the same thing. */
 export const nameKey = normal;
 
