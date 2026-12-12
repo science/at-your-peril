@@ -240,6 +240,10 @@ officer whose matter it is, when he would know it:
     every split sail that has a spare, and the boatswain knots the rigging, all a fifth quicker lying
     to. "She's refitted, sir." Any order of the helm or the sails ends it. In the period it took about
     an hour (*Constitution* after *Java*, *Endymion*).
+  - **An enemy presses you** when you are within the reach of her long guns and she is closing, within
+    half that reach, or firing on you. The enemy's captains judge the same way: a French captain badly
+    cut aloft and not pressed hauls off out of your reach, heaves to and refits, and bends a split sail
+    at quarters only when nobody presses him. Close him or fire on him and he fights again at once.
 - `status` lists the damage reported so far (never what nobody has told you) and how long since the
   last report.
 - **Of the enemy** you hear only what your officers can see of her, within two miles and in sight

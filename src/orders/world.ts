@@ -436,6 +436,7 @@ export function stepWorld(world: World): GameEvent[] {
     followCourse(world, v);
     if (v.officer?.kind === "captain") keepWatch(world, v);
     hailed.push(...command(world, v, env));
+    followRefit(world, v); // her master's words are not for our captain
     keepSpares(world, v, env, DT);
     keepBalance(world, v, env);
     steerTow(world, v);

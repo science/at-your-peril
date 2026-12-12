@@ -34,6 +34,8 @@ import { ensureGuns } from "./guns.ts";
 import { ceaseFiring } from "./firing.ts";
 import { issueOrder, issueOrders } from "./orders.ts";
 import { beatRetreat } from "./quarters.ts";
+import { pressing } from "./pressing.ts";
+import { refitWanted } from "./refit.ts";
 import { BRACED, menOut } from "./rulings.ts";
 import { runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
@@ -158,6 +160,8 @@ export interface Captain {
    * stands for, where she would be by her last course and speed when he lost her. Absent while she is seen.
    */
   search?: { since: number; x: number; y: number };
+  /** Hauling off to refit (C7): he has handed the ship to his master until she is refitted or he is pressed. */
+  refit?: true;
   /** How many orders he has given, and how often he has been inside the half-cable limit (looks). */
   orders: number;
   fouls: number;
@@ -419,6 +423,7 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
     c.alarmed = {};
     raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
   }
+  if (refitting(l)) return [];
   learn(l);
   if (l.f.range <= 0.5 * CABLE) c.fouls++;
   // Reflex: inside the limit, or about to be. He hauls off at once, and thinks again after.
@@ -449,6 +454,38 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   if (c.plan) c.status = runRoutine(l);
   workGuns(l);
   return [];
+}
+
+/**
+ * He hauls off to refit (balance-and-spares.md, C7; the user's answer to Q14), as our first lieutenant
+ * would have our captain do: his rig badly cut (`refitWanted`) and nobody pressing him, he puts away his
+ * plan and any question in hand and hands the ship to his master, who stands away, heaves to clear of
+ * the enemy's reach and puts the rig right (refit.ts). His guns still fire as they bear. Pressed again
+ * before she is refitted, he belays it and fights; refitted, he looks at once for a plan.
+ */
+function refitting(l: Look): boolean {
+  const { world, v, c } = l;
+  const o = v.order;
+  let active = o?.spec.kind === "refit" && o.status === "active";
+  if (active && pressing(world, v)) { o!.status = "belayed"; active = false; }
+  // Refitted, or pressed again: the grounds of any plan are gone, and he thinks again at once.
+  if (!active && c.refit) {
+    delete c.refit;
+    c.alarmed = {};
+    raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+    return false;
+  }
+  if (!active && (pressing(world, v) || !refitWanted(world, v))) return false;
+  if (!active) {
+    issueOrder(world, { kind: "refit" }, v);
+    c.plan = null;
+    c.pending = null;
+    c.status = undefined;
+    c.orders++;
+    c.refit = true;
+  }
+  workGuns(l);
+  return true;
 }
 
 /**

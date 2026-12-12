@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createTrial } from "../../src/exercise/trials.ts";
+import { ensureGuns } from "../../src/orders/guns.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { pressing } from "../../src/orders/pressing.ts";
 import { reachOf } from "../../src/orders/tactics.ts";
@@ -36,6 +37,17 @@ describe("pressing (C4)", () => {
     expect(at(r * 0.75, 180)).toBe(true);
     expect(at(r * 0.75, 0)).toBe(false);
     expect(at(r * 0.3, 0)).toBe(true);
+  });
+
+  it("opening the range within her reach, she presses while she fires on us, and not once she ceases", () => {
+    const r = reach(placed(0, 0));
+    const w = placed(r * 0.75, 0), c = w.ships.find((v) => v.id === "circe")!;
+    expect(pressing(w, ours(w))).toBe(false);
+    const g = ensureGuns(c);
+    g.target = ours(w).id; g.fire = "as-they-bear";
+    expect(pressing(w, ours(w))).toBe(true);
+    g.ceased = true;
+    expect(pressing(w, ours(w))).toBe(false);
   });
 
   it("works both ways: the Apollo presses the Circe", () => {
