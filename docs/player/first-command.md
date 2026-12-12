@@ -411,7 +411,9 @@ The day ends when both escorts have struck and every merchant is taken or gone, 
 evening fog comes down, six hours after daybreak. Whatever is neither taken nor struck by then
 is lost in the fog. Your clerk's letter to Admiral Sir Edmund Carrow is read out, from the log,
 with the Admiral's answer. Par is both escorts beaten and one merchant taken. The letter says a prize
-was sent in under a prize crew only if you signalled her to a port; the others are in company.
+was sent in under a prize crew only if you signalled her to a port; the others are in company. It says
+you exchanged fire only if your guns fired. With the umpires it gives the men they ruled out of action,
+and says if they ruled the sloop beaten. A loss of a fifth of your people or more, the Admiral regrets.
 
 **The escorts press a beaten or slack sloop.**
 - **Beaten:** three in five of your people killed or wounded, six feet of water in the well, or the

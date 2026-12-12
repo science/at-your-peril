@@ -12,6 +12,8 @@
  */
 import { NAUTICAL_MILE, knots } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
+import { numberWords } from "../core/words.ts";
+import { menOut } from "../orders/rulings.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { GUN_BRIG } from "../ship/classes/gun-brig.ts";
@@ -94,8 +96,7 @@ export function createFirstCommand(seed = 1): World {
   return world;
 }
 
-const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six"];
-const count = (n: number, one: string, many = `${one}s`) => `${NUMBER_WORDS[n] ?? n} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many = `${one}s`) => `${numberWords(n)} ${n === 1 ? one : many}`;
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const listed = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
@@ -105,7 +106,7 @@ export function convoyStatus(w: World): string {
   const left = Math.max(0, c.endsAt - w.t), h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60);
   const taken = c.vessels.filter((x) => x.state === "taken").length, struck = c.vessels.filter((x) => x.state === "struck").length;
   const sent = w.ships.filter((v) => v.prize?.sentIn !== undefined).length;
-  const prizes = [taken ? `${count(taken, "prize")} taken${sent ? ` (${sent === taken ? (taken === 1 ? "sent in" : "all sent in") : `${NUMBER_WORDS[sent] ?? sent} sent in`})` : ""}` : "", struck ? `${count(struck, "vessel")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
+  const prizes = [taken ? `${count(taken, "prize")} taken${sent ? ` (${sent === taken ? (taken === 1 ? "sent in" : "all sent in") : `${numberWords(sent)} sent in`})` : ""}` : "", struck ? `${count(struck, "vessel")} struck, not yet boarded` : ""].filter(Boolean).join(", ") || "no prizes";
   const day = c.ended ? "the day is done" : `${h ? `${h} h ` : ""}${m} min until the evening fog`;
   return `The convoy: ${prizes}; ${n.escortsBeaten} of ${n.escorts} escorts struck; ${day}.`;
 }
@@ -153,6 +154,9 @@ export function firstCommandVerdict(w: World): FirstCommandVerdict {
   return n.escortsBeaten + n.taken > 0 ? "some" : "nothing";
 }
 
+/** A loss of a fifth of her people or more is heavy, and the Admiral says so (ESTIMATE, as `sloopFought`'s fifth). */
+const HEAVY_LOSS = 5;
+
 /**
  * The day's end: the captain's letter to the admiral, as his clerk wrote it from the log, and the
  * admiral's answer. Said once, when the convoy step ends (orders/convoy.ts, ConvoyEnded).
@@ -171,12 +175,16 @@ export function firstCommandReport(w: World): string[] {
   const unboarded = c.vessels.filter((x) => escortBeaten(x) && x.state !== "taken").length;
   // An escort neither beaten nor struck is named too (playtest 2026-12-11: the Furet was left out).
   const unbeaten = named((x) => x.role === "escort" && x.state === undefined && !w.ships.find((v) => v.id === x.id)?.rulings?.beaten);
-  const us = ours(w).rulings, killed = us?.killed ?? 0, wounded = us?.wounded ?? 0;
-  const fought = killed + wounded > 0 || (ours(w).guns?.powder ? ours(w).guns!.powder!.left < ours(w).guns!.powder!.issued : false) || !!us?.log.length;
+  const us = ours(w).rulings, killed = us?.killed ?? 0, wounded = us?.wounded ?? 0, real = w.damage === "real";
+  // Our guns fired (the convoy's note of our shots), or theirs on us (ticket T30: "We exchanged fire" with none of ours fired).
+  const weFired = c.lastShot !== undefined, firedOn = killed + wounded > 0 || !!us?.log.length || menOut(ours(w)) > 0;
   const lines: string[] = [c.ended === "fog" ? "The evening fog comes down over the sea, and the day is done." : "The work of the day is done."];
   lines.push("", "Your letter to Admiral Sir Edmund Carrow, as your clerk wrote it from the log:", "");
   const p: string[] = ["Sir, I have the honour to acquaint you that His Majesty's sloop under my command, at daybreak this morning, the fog breaking, fell in with a French convoy scattered by the late gale."];
-  if (beaten.length) p.push(`After an action, ${listed(beaten)} struck to the sloop${unboarded ? `, but the fog came down before I could take possession of ${unboarded === 1 && beaten.length === 1 ? "her" : unboarded === beaten.length ? "them" : "all of them"}` : ""}.`);
+  // The escorts not boarded, named when only some were; the fog only if the fog ended the day (ticket T30).
+  const notBoarded = named((x) => escortBeaten(x) && x.state !== "taken");
+  const whom = unboarded === beaten.length ? (unboarded === 1 ? "her" : "them") : `the ${listed(notBoarded)}`;
+  if (beaten.length) p.push(`After an action, ${listed(beaten)} struck to the sloop${unboarded ? (c.ended === "fog" ? `, but the fog came down before I could take possession of ${whom}` : `, but I could not take possession of ${whom}`) : ""}.`);
   // Sent in only when signalled to a port (ticket T24): the rest are in company.
   if (taken.length) {
     const one = taken.length === 1, sent = takenSent(true), kept = takenSent(false), crews = one ? "a prize crew" : "prize crews";
@@ -188,15 +196,20 @@ export function firstCommandReport(w: World): string[] {
   if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before the fog came down.`);
   if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);
   if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);
-  if (!beaten.length && !taken.length) p.push(fought ? "We exchanged fire with the escort, but I was unable to make any of them strike, or to take possession of any."
+  if (!beaten.length && !taken.length) p.push(weFired ? "We exchanged fire with the escort, but I was unable to make any of them strike, or to take possession of any."
+    : firedOn ? "The escort fired on the sloop, but I was unable to make any of them strike, or to take possession of any."
     : "I regret that I was unable to bring any of them to action, or to take possession of any.");
   // The sloop's loss, as the Gazette letters gave it (real-damage.md, step 3).
-  const num = (n: number) => (n ? (NUMBER_WORDS[n] ?? String(n)) : "none");
-  p.push(killed + wounded ? `Our loss is ${num(killed)} killed and ${num(wounded)} wounded.` : "I am happy to say the sloop sustained no loss in men.");
+  const num = (n: number) => (n ? numberWords(n) : "none");
+  // With the umpires, the men they ruled out, and their ruling her beaten (ticket T30).
+  const out = real ? 0 : menOut(ours(w)), ruledBeaten = !real && !!us?.beaten;
+  if (out || ruledBeaten) p.push(`The umpires ruled ${out ? `${numberWords(out)} of our people out of action` : "no man of ours out of action"}${ruledBeaten ? ", and the sloop beaten" : ""}.`);
+  else p.push(killed + wounded ? `Our loss is ${num(killed)} killed and ${num(wounded)} wounded.` : "I am happy to say the sloop sustained no loss in men.");
   if (c.firedUnderFalseColours) p.push(`I must also acquaint you that the sloop's guns were fired while ${c.firedUnder === "none" ? "no" : "French"} colours were flying.`);
   p.push("I have the honour to be, Sir, your most obedient humble servant.");
   for (const x of p) lines.push(`  ${x}`);
   lines.push("");
+  const answerAt = lines.length;
   switch (firstCommandVerdict(w)) {
     case "superseded":
       lines.push(`The Admiral's answer: you are superseded in the command, and are to strike your pennant and come ashore. To fire ${c.firedUnder === "none" ? "without first showing his colours" : "under false colours"} is a thing the service will not forgive, whatever else was done. (The career ends here; a new one may be begun.)`);
@@ -212,6 +225,8 @@ export function firstCommandReport(w: World): string[] {
       lines.push("The Admiral's answer: he has read your letter, and is disappointed. A French convoy lay scattered before you in daylight.");
       break;
   }
+  // A heavy loss, a fifth of her people or more, he speaks of (ticket T30: silent on 33 killed and 57 wounded).
+  if (lines[answerAt] && (killed + wounded + out) * HEAVY_LOSS >= ours(w).cls.complement) lines[answerAt] += " He regrets the sloop's heavy loss.";
   return lines;
 }
 
@@ -225,7 +240,7 @@ function takenReport(w: World): string[] {
   const by = c.takenBy ?? "the French escort", fought = sloopFought(w);
   const byWhom = w.ships.find((v) => v.ship.name === by);
   const kind = byWhom ? byWhom.cls.name.replace(/\s*\(.*\)$/, "").replace(/^French /, "").toLowerCase() : "vessel";
-  const num = (n: number) => (n ? (NUMBER_WORDS[n] ?? String(n)) : "none");
+  const num = (n: number) => (n ? numberWords(n) : "none");
   const takenBy = (sent: boolean) => c.vessels.filter((x) => x.state === "taken" && (w.ships.find((v) => v.id === x.id)?.prize?.sentIn !== undefined) === sent)
     .map((x) => w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id);
   const sentIn = takenBy(true), inCompany = takenBy(false);

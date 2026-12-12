@@ -81,7 +81,7 @@ describe("the first command, played by other plans", () => {
     // the surgeon counts only once no armed enemy lies within her guns' reach of us: at seed 4 the Furet, never engaged
     // by this plan, is still firing on us an hour after, and the loss is the first lieutenant's to tell when asked.
     const after = until(g, () => false, 60);
-    if (!/Surgeon: [\w ]+ killed, sir, and [\w ]+ wounded\./.test(`${fight}\n${after}`)) {
+    if (!/Surgeon: [\w -]+ killed, sir, and [\w -]+ wounded\./.test(`${fight}\n${after}`)) {
       const furet = w.ships.find((v) => v.id === "furet")!;
       expect(range(w, "furet")).toBeLessThan(reachOf(furet.cls).long);
       expect(say(g, "how many men have we lost?")).toMatch(/^First lieutenant: (I can't give you a count in the thick of it|By the surgeon's count)/m);

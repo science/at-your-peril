@@ -65,7 +65,7 @@ describe("the first command's demo script in real damage", () => {
     const end = log.join("\n"); // the letter, whenever the day ended
     expect(end).toContain("After an action, Vigilante and Furet struck to the sloop");
     expect(end).not.toMatch(/Vigilante[^.]*could not be boarded/);
-    expect(end).toMatch(/Our loss is [\w ]+ killed and [\w ]+ wounded\./);
+    expect(end).toMatch(/Our loss is [\w -]+ killed and [\w -]+ wounded\./);
     expect(end).toContain("with great satisfaction");
     expect(log.join("\n")).toMatch(/Surgeon: [^\n]*killed/);
   });
