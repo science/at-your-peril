@@ -251,7 +251,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       const name = vesselName(world, d.vessel), st = ours(world).crew.station;
       const until = d.until === undefined ? st?.until : Number(d.until);
       if (d.mode === "close") return `Closed to ${cablesWords(until ?? CABLE, true)} of ${name}, sir.`;
-      if (d.mode === "separate") return `${capital(cablesWords(until ?? Number(d.range), true))} off ${name}, sir.`;
+      if (d.mode === "separate") return `${capital(cablesWords(until ?? Number(d.range), true))} off ${name}, sir${st?.toSignals ? ": as far as her flags can be read by glass" : ""}.`;
       if (d.lying) return `${capital(name)} lies to, sir: I'll heave to here, astern of her.`;
       if (d.mode === "station" && st?.weather) return `We have the weather gauge of ${name}, sir: ${cablesWords(st.at && "range" in st.at ? st.at.range : CABLE, true)} to windward of her.`;
       if (d.mode === "station") return `On station, sir: ${stationWords((d.at as StationAt | undefined) ?? st?.at, name, true)}.`;

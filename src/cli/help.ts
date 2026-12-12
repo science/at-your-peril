@@ -430,7 +430,7 @@ to the plan for the speed, and spills the rest.
                               quarter, keeping out of her broadside's way. No rate: his best,
                               easing to half a knot at the end. No distance: a cable
   separate from the hoy at 1 knot until 3 cables off
-                              the reverse: "draw off", "haul off". No distance: until you say
+                              the reverse. No distance: as far as her flags are read by glass
   make for the brig           a ship: he steers for her to a cable off; "intercept": where you meet
 
 Distances: cables, yards, miles, half pistol shot (20 m), pistol shot (40 m), half musket shot

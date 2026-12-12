@@ -626,6 +626,12 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   **Found:** in the first command's straight fight in real damage ("close the Vigilante", "fire at the Vigilante as
   they bear"), the gun-brig seldom strikes: over seeds 1 to 6, in two games within 200 minutes before Q6 and one
   after, the rest fought at a cable or two for two hours. The strategies test moved from seed 2 to seed 1.
+- **Ticket T8, separating to signal range** (the user, 2026-12-11): our own "separate" with no distance
+  (`StationOrder.toSignals`, set in `keepStationOrder` for our ship without a coded captain) opens until
+  `clearEquivalent` to her reaches the glass's reading range of her flags broadside on (`readRange(flagHeight,
+  GLASS)`, about 6.2 km for a ship's), and sets `until` there in `followStation`; the station's sliding
+  range is pulled back to it (it had run on past). The other half of T8, a helm order belaying make for,
+  intercept, close, separate and keep station, was already so: tested in `test/orders/separate-signals.test.ts`.
 - **The master's close orders and "engage"** (task 4 and ticket T6, 2026-12-11; plan and "As built" in
   `the-masters-close-orders.md`): "take the weather gauge" (intent `gauge`, a station directly to windward
   of her, `StationOrder.weather`), "keep her on our beam" (lexicon frames to `keep-station` on her beam),

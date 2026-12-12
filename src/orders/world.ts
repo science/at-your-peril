@@ -36,7 +36,8 @@ import type { Visibility } from "../weather/visibility.ts";
 import { keepKnown, knownDue, type KnownBook } from "./known.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
-import { stepSignals, type Hoist } from "./signals.ts";
+import { FLAG_HEIGHT, flagHeight, GLASS, readRange, stepSignals, type Hoist } from "./signals.ts";
+import { clearEquivalent, targetOf as sightTarget } from "./clarity.ts";
 import type { Nation } from "./colours.ts";
 import { stepConvoy, type Convoy } from "./convoy.ts";
 import { stepSignalGun } from "./signal-gun.ts";
@@ -618,6 +619,15 @@ function followStation(world: World, v: Vessel): GameEvent[] {
     return [];
   }
   st.target = seen.at;
+  // Separating to signal range (ticket T8): where her flags, broadside on, would no longer be read by glass, he stops opening.
+  if (st.toSignals && st.mode === "separate" && st.until === undefined) {
+    const her = sightTarget(world, st.vessel), ship = world.ships.find((x) => x.id === st.vessel);
+    const limit = readRange(ship ? flagHeight(ship) : FLAG_HEIGHT.ship, GLASS);
+    if (her && clearEquivalent(world, v, her) >= limit) {
+      st.until = Math.hypot(seen.at.x - v.ship.x, seen.at.y - v.ship.y);
+      if (st.range !== undefined && st.range > st.until) st.range = st.until; // the station, run on ahead of her, comes back to the end
+    }
+  }
   // The weather gauge: directly to windward of her, as the wind blows now (the-masters-close-orders.md).
   if (st.weather && st.at && "bearing" in st.at) st.at = { bearing: Math.round(norm180(world.wind.meanDir + world.wind.veer - seen.at.heading)), range: st.at.range };
   // Engaging her (ticket T6): at gun range on her quarter, he turns to keep her on our beam, where the broadside bears.

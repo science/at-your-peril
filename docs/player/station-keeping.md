@@ -187,8 +187,13 @@ she comes in sight again the watch on her begins again from nothing.
   [Sight](sight.md)).
 - **Separate from her.** `separate from the hoy at 1 knot until 3 cables off`, `open the distance
   from the hoy`, `draw off from her`, `haul off from the hoy to 3 cables`, `stand off from the hoy`.
-  The reverse of closing: "Three cables off the hoy, sir." No distance given, he goes on opening
-  it until you give another order.
+  The reverse of closing: "Three cables off the hoy, sir." No distance given, he opens it as far as
+  her signal flags can still be read by glass, broadside on, in the weather of the moment: some three
+  and a third miles in clear air, nearer in haze or fog. There he keeps station: "3.34 miles off the
+  hoy, sir: as far as her flags can be read by glass."
+- **A helm order ends any of these.** Steering a course, tacking or wearing, or any order for the
+  helm, belays making for her, intercepting her, closing, separating and keeping station alike: the
+  helm is yours again.
 
 ## Distances
 
