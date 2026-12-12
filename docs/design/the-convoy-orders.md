@@ -354,3 +354,9 @@ define-captain-chart-design, 2026-12-11).
    built; should an escort fire a shot across a fleeing prize's bows?
 6. **Searching in fog** (step 9): eager 45 minutes, careful 15; the bell heard within a mile and a gun within
    five. ESTIMATES. The bell is our ship's only (the merchants' are not modelled).
+7. **The master's allowance for a tow** (step 13, Q4): the helm held to half its travel while towing (ESTIMATE)
+   eases the jerks so much that a hulk's hawser now holds in force 8 and a 6 m sea, and parts only in about
+   6.5 m. Is half the right share, or should the allowance be smaller?
+8. **"Fire the bow guns"** (ticket T14) is read as the bow chasers. In a ship with broadside guns in her
+   foremost ports a player may mean those. Default as built; the queue flags it for review before the
+   re-record. The same entry asks whether "tow the X" said in a signal to a prize should be a signal at all.
