@@ -522,10 +522,10 @@ Questions, with the default taken:
 - **The deck's browser tests** (`./scripts/test.sh deck`) pass, 15 of 15. Under a load of 45 the
   graphics bench's 1.2 s cases caught no frame at under one frame a second, and failed with or
   without this change: they are sensitive to a loaded machine.
-- **Two of the god view's browser tests fail** (`./scripts/test.sh viz`), on things this change does
-  not touch: an event's title now begins with its speaker ("08:02:02 Master: Full and by, sir"), and
-  the prediction ghost runs 642 s ahead where the test wants 120. For whoever changed the events'
-  words and the ghost; not mended here.
+- **Two of the god view's browser tests failed** (`./scripts/test.sh viz`), both stale: an event's
+  title begins with its speaker since 1b09626, and the test's seek was left in force when that
+  failed, so the ghost test read the page at the old time (642 s instead of 120). Mended in
+  `test/viz/e2e.test.ts`: the speaker allowed, and the return to live in a `finally`. 22 of 22 pass.
 - **The sea on the deck** could not be made to appear again in a replay (the playtest's picture had
   2° of heel and a wave at the right moment); the mended shader was proved by hiding our hull and
   seeing the water cut to her shape.

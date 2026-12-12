@@ -134,23 +134,28 @@ describe.skipIf(!RUN)("the god-view page", () => {
     await page.click("#gui .lil-controller:has-text('forces by source') input");
     expect(await forces()).toBe(!before);
 
+    // Seeked back, then live again whatever is found, so that a failure here leaves the next test live.
     await viz(() => (window as unknown as { __viz: VizHandle }).__viz.store.seek(120));
-    await page.click("#btn-fwd");
-    await page.waitForTimeout(300);
-    expect(await page.textContent("#clock")).toBe("08:02:02");
-    await page.click("#btn-back");
-    await page.click("#btn-back");
-    await page.waitForTimeout(300);
-    expect(await page.textContent("#clock")).toBe("08:01:58");
+    try {
+      await page.click("#btn-fwd");
+      await page.waitForTimeout(300);
+      expect(await page.textContent("#clock")).toBe("08:02:02");
+      await page.click("#btn-back");
+      await page.click("#btn-back");
+      await page.waitForTimeout(300);
+      expect(await page.textContent("#clock")).toBe("08:01:58");
 
-    expect(await page.locator("#marks i").count()).toBeGreaterThan(0);
-    const title = await page.getAttribute("#marks i >> nth=0", "title");
-    // The first report: the sail set, or full and by (they come together, the sail a moment first).
-    expect(title).toMatch(/^08:\d\d:\d\d (Full and by|She's under plain sail)/);
-    await page.click("#marks i >> nth=0");
-    await page.waitForTimeout(300);
-    expect(await page.textContent("#clock")).toBe(title!.slice(0, 8));
-    await page.click("#btn-live");
+      expect(await page.locator("#marks i").count()).toBeGreaterThan(0);
+      const title = await page.getAttribute("#marks i >> nth=0", "title");
+      // The first report: the sail set, or full and by (they come together, the sail a moment first),
+      // said by its speaker (every line said to the captain names him: 1b09626).
+      expect(title).toMatch(/^08:\d\d:\d\d (\w[\w ]*: )?(Full and by|She's under plain sail)/);
+      await page.click("#marks i >> nth=0");
+      await page.waitForTimeout(300);
+      expect(await page.textContent("#clock")).toBe(title!.slice(0, 8));
+    } finally {
+      await page.click("#btn-live");
+    }
     expect(errors).toEqual([]);
   });
 
