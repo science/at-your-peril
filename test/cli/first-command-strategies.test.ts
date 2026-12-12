@@ -5,6 +5,7 @@
  * under French colours is the demo script (first-command-demo.test.ts); the plans here are the others found by
  * the automated playtest of 2026-12-11 (docs/review/overnight-2026-12-11-questions.md).
  */
+import { reachOf } from "../../src/orders/tactics.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
@@ -77,9 +78,14 @@ describe("the first command, played by other plans", () => {
     // What was told aboard us, each by the officer whose matter it is: the surgeon's count may come after she strikes,
     // and the lugger fights on a while after (her captain presses a sloop that did not answer her fire): 39 minutes
     // after she strikes before T19, 48 with the gun crews made up (the dice of the lugger's fire, not a fault). Since T30
-    // the surgeon counts only once no armed enemy lies within her guns' reach of us: between 60 and 90 minutes here.
-    const after = until(g, () => false, 90);
-    expect(`${fight}\n${after}`).toMatch(/Surgeon: [\w ]+ killed, sir, and [\w ]+ wounded\./);
+    // the surgeon counts only once no armed enemy lies within her guns' reach of us: at seed 4 the Furet, never engaged
+    // by this plan, is still firing on us an hour after, and the loss is the first lieutenant's to tell when asked.
+    const after = until(g, () => false, 60);
+    if (!/Surgeon: [\w ]+ killed, sir, and [\w ]+ wounded\./.test(`${fight}\n${after}`)) {
+      const furet = w.ships.find((v) => v.id === "furet")!;
+      expect(range(w, "furet")).toBeLessThan(reachOf(furet.cls).long);
+      expect(say(g, "how many men have we lost?")).toMatch(/^First lieutenant: (I can't give you a count in the thick of it|By the surgeon's count)/m);
+    }
     expect(`${fight}\n${after}`).toMatch(/Carpenter: The \w+mast is wounded, sir/);
     // The rigging and the sails, by whichever was struck: the boatswain for a rope cut, the master for canvas.
     expect(`${fight}\n${after}`).toMatch(/Boatswain: The [\w ]+ (is|are) cut, sir|Master: Our canvas is holed|Master: The [\w ]+ shot away, sir/);
