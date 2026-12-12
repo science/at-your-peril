@@ -529,6 +529,11 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
   const r: FireAnswer = how === "broadside" ? fireBroadside(world, side) : fireAsTheyBear(world);
   if (r.ok) {
     if (how === "broadside") return [side ? `Fire the ${side} broadside, aye aye, sir!` : "Fire a broadside, aye aye, sir!"];
+    if (r.broadsideIn) {
+      // Only the chase guns are out (T19): they fire as they bear, and he offers to run out the broadside.
+      offerRunOut(world, r.broadsideIn, "as-they-bear");
+      return [`Fire as they bear, aye aye, sir. Only the ${r.chasePort} chasers are run out, sir. Shall I run out the ${r.broadsideIn} guns?`];
+    }
     return [`Fire as they bear, aye aye, sir.${r.ready ? "" : " No gun bears on her yet."}`];
   }
   switch (r.why) {

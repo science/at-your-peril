@@ -113,7 +113,8 @@ export interface Shot {
 }
 
 export type FireAnswer =
-  | { ok: true; ready: number; side?: GunSide }
+  /** `broadsideIn`: fire as they bear with only the chase guns out, the side whose broadside is not (T19): the first lieutenant offers to run it out. */
+  | { ok: true; ready: number; side?: GunSide; broadsideIn?: GunSide; chasePort?: "bow" | "stern" }
   | { ok: false; why: "not at quarters" | "no target" }
   | { ok: false; why: "none run out" | "none bear"; side: GunSide }
   /** No gun of hers is run out or running out (for a broadside, none of that side): the first lieutenant offers to run out `side`. */
@@ -204,11 +205,14 @@ const readyBearing = (world: World, v: Vessel, side?: GunSide) => {
 export function fireAsTheyBear(world: World, v: Vessel = ours(world)): FireAnswer {
   const no = gate(world, v);
   if (no) return no;
-  if (!wantedOut(v)) return { ok: false, why: "none out", side: sideToFight(world, v) };
+  const chasePort = wantedOut(v) ? null : chasersOut(v);
+  if (!wantedOut(v) && !chasePort) return { ok: false, why: "none out", side: sideToFight(world, v) };
   const st = ensureGuns(v);
   st.fire = "as-they-bear";
   st.chasePort = null;
   st.ceased = false;
+  // Only the chase guns out: they fire as they bear, and the broadside is still in (T19).
+  if (chasePort) return { ok: true, ready: readyBearing(world, v), broadsideIn: sideToFight(world, v), chasePort };
   return { ok: true, ready: readyBearing(world, v) };
 }
 
@@ -248,7 +252,20 @@ export function fireBroadside(world: World, side?: GunSide, v: Vessel = ours(wor
 /** How many of her guns (of a side, or both) are run out or wanted out. */
 export function wantedOut(v: Vessel, side?: GunSide): number {
   const st = gunsOf(v);
-  return (v.cls.armament ?? []).filter((g) => (!side || g.side === side) && st.state[g.id]!.want === "run-out").length;
+  return (v.cls.armament ?? []).filter((g) => (!side || g.side === side) && broadsideGun(st, g) && st.state[g.id]!.want === "run-out").length;
+}
+
+/** A gun at its broadside port: not shifted to a chase port, nor being hauled to one (T19: two chasers out are not the broadside out). */
+function broadsideGun(st: GunsState, g: GunSpec): boolean {
+  const s = st.state[g.id]!;
+  return !s.chase && !s.shifting?.to;
+}
+
+/** The chase port whose guns are out or running out, if any (both: the bow). */
+function chasersOut(v: Vessel): "bow" | "stern" | null {
+  const st = gunsOf(v);
+  const ports = (v.cls.armament ?? []).map((g) => st.state[g.id]!).filter((s) => s.chase && s.want === "run-out").map((s) => s.chase!);
+  return ports.includes("bow") ? "bow" : ports[0] ?? null;
 }
 
 /**
