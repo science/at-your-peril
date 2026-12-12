@@ -56,15 +56,29 @@ export function sectionStress(
 ): Record<string, number> {
   const strength = sectionStrengths(cls);
   const out: Record<string, number> = {};
-  for (const sec of cls.sections) {
+  for (const { sec, sails } of bearing(cls)) {
     if (lost[sec.id]) continue;
     let load = 0;
-    for (const sail of cls.sails) {
-      const on = cls.sections.find((x) => x.id === sail.section)!;
-      if (on.mast === sec.mast && on.level >= sec.level) load += (sailForce[sail.id] ?? 0) / (aback?.[sail.id] ? sec.fromAhead ?? 1 : 1);
-    }
+    for (const id of sails) load += (sailForce[id] ?? 0) / (aback?.[id] ? sec.fromAhead ?? 1 : 1);
     out[sec.id] = load / (strength[sec.id]! * Math.max(0.05, wounded?.[sec.id] ?? 1));
   }
+  return out;
+}
+
+const bearingCache = new WeakMap<ShipClass, { sec: ShipClass["sections"][number]; sails: string[] }[]>();
+
+/** Each section, with the sails that bear on it (on its mast, at its level or above), in the class's order of sails. */
+function bearing(cls: ShipClass): { sec: ShipClass["sections"][number]; sails: string[] }[] {
+  let out = bearingCache.get(cls);
+  if (out) return out;
+  out = cls.sections.map((sec) => ({
+    sec,
+    sails: cls.sails.filter((sail) => {
+      const on = cls.sections.find((x) => x.id === sail.section)!;
+      return on.mast === sec.mast && on.level >= sec.level;
+    }).map((sail) => sail.id),
+  }));
+  bearingCache.set(cls, out);
   return out;
 }
 

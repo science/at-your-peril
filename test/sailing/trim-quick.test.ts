@@ -1,0 +1,57 @@
+/**
+ * The trim searches made quicker (T16) give the same brace, to the last bit, as the long way they
+ * replaced: every grid point of the stops scored, the first best kept. The game must not change at
+ * all, so these compare with `toBe`, never `toBeCloseTo`.
+ */
+import { describe, expect, it } from "vitest";
+import { braceRange, cn, liftBrace } from "../../src/sailing/trim.ts";
+import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
+import type { CnTable, RigSpec, SailKind } from "../../src/ship/types.ts";
+
+/** liftBrace as it was: every half degree between the stops scored. */
+function liftBraceLongWay(rig: RigSpec, kind: SailKind, awa: number, from: number): number {
+  const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
+  let best = from, bestScore = Infinity;
+  for (const [lo, hi] of braceRange(rig, kind)) {
+    for (let b = lo; b <= hi + 1e-9; b += 0.5) {
+      const s = Math.abs(cn(table, awa - b)) + 1e-4 * Math.abs(b - from);
+      if (s < bestScore) { bestScore = s; best = b; }
+    }
+  }
+  return best;
+}
+
+/** Wind angles: a fine sweep round the compass at an awkward step, and the edges. */
+const AWAS = [...Array.from({ length: 1000 }, (_, i) => -180 + i * 0.3607), -180, 180, 0, 90, -90, 179.999, -0.001, 1e-9, 360.25, -400.1];
+
+/** Rigs to try: every class's, with the yard's stop shifted as a poor crew's is, and tables of odd shapes. */
+function rigs(): { name: string; rig: RigSpec }[] {
+  const out: { name: string; rig: RigSpec }[] = [];
+  for (const cls of SHIP_CLASSES) {
+    out.push({ name: cls.id, rig: cls.rig });
+    out.push({ name: `${cls.id}, stops shifted`, rig: { ...cls.rig, squareLimit: cls.rig.squareLimit + 3.3, foreAftLimit: cls.rig.foreAftLimit + 0.7 } });
+  }
+  const odd = (cnSquare: CnTable, cnForeAft: CnTable) => ({ ...SHIP_CLASSES[0]!.rig, cnSquare, cnForeAft });
+  out.push({ name: "a table that dips again", rig: odd([[0, 0], [10, 0.8], [30, 0.02], [60, 0.5], [90, 0.01]], [[0, 0], [5, 0.001], [40, 0.6], [90, 0]]) });
+  out.push({ name: "a table that does not start at nothing", rig: odd([[2, 0.1], [20, 0.6], [90, 1]], [[1, -0.2], [30, 1], [90, 1.2]]) });
+  out.push({ name: "a flat table", rig: odd([[0, 0], [90, 0]], [[0, 0], [45, 0], [90, 0]]) });
+  return out;
+}
+
+describe("liftBrace made quick", () => {
+  it("finds the same lifting brace as every half degree scored, for every rig, sail, wind and starting brace", () => {
+    let compared = 0;
+    for (const { name, rig } of rigs()) {
+      for (const kind of ["square", "fore-aft"] as const) {
+        for (const awa of AWAS) {
+          for (const from of [0, 30, 60, 90, 145.5, -45, -88.3, 12.25]) {
+            const want = liftBraceLongWay(rig, kind, awa, from), got = liftBrace(rig, kind, awa, from);
+            if (got !== want) expect({ name, kind, awa, from, got }).toEqual({ name, kind, awa, from, got: want });
+            compared++;
+          }
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(100_000);
+  });
+});

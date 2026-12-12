@@ -131,14 +131,129 @@ export function abackBrace(rig: RigSpec, kind: SailKind, awa: number): number {
  */
 export function liftBrace(rig: RigSpec, kind: SailKind, awa: number, from: number): number {
   const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;
+  const ranges = braceRange(rig, kind);
+  // Every half degree between the stops is a candidate, and the first with the least score wins. Only
+  // those near where the wind is along the chord can win: the score at the candidates nearest those
+  // places, and at the stops, bounds the winner's; from it, how far off the chord a candidate may lie
+  // and still tie (`liftWithin`). The candidates further off are passed over: they could only lose.
+  const bound = liftBound(table);
+  if (bound && ranges.every(([lo]) => Number.isInteger(2 * lo) && Math.abs(lo) < 1e6)) return liftOnGrid(ranges, table, awa, bound, from);
+  let near = Infinity;
+  if (bound) {
+    for (const [lo, hi] of ranges) {
+      let last = lo;
+      for (let b = lo; b <= hi + 1e-9; b += 0.5) {
+        if (b === lo || offChord(awa - b) <= 0.25 + 1e-9) near = Math.min(near, liftScore(table, awa, from, b));
+        last = b;
+      }
+      near = Math.min(near, liftScore(table, awa, from, last));
+    }
+  }
+  const within = bound ? liftWithin(bound, near) : 90;
   let best = from, bestScore = Infinity;
-  for (const [lo, hi] of braceRange(rig, kind)) {
+  for (const [lo, hi] of ranges) {
     for (let b = lo; b <= hi + 1e-9; b += 0.5) {
-      const s = Math.abs(cn(table, awa - b)) + 1e-4 * Math.abs(b - from);
+      if (within < 90 && offChord(awa - b) > within) continue;
+      const s = liftScore(table, awa, from, b);
       if (s < bestScore) { bestScore = s; best = b; }
     }
   }
   return best;
+}
+
+/**
+ * liftBrace where each stop is a whole number of half degrees: the candidates `lo + k / 2` are then
+ * exactly those the half-degree steps reach, so the ones near the chord are found by their number.
+ */
+function liftOnGrid(ranges: [number, number][], table: CnTable, awa: number, bound: LiftBound, from: number): number {
+  // The last step of each range, as `b <= hi + 1e-9` stops the steps.
+  const last = ranges.map(([lo, hi]) => {
+    let k = Math.max(0, Math.floor(2 * (hi - lo)));
+    while (lo + 0.5 * (k + 1) <= hi + 1e-9) k++;
+    while (k > 0 && lo + 0.5 * k > hi + 1e-9) k--;
+    return k;
+  });
+  let near = Infinity;
+  ranges.forEach(([lo, hi], r) => {
+    near = Math.min(near, liftScore(table, awa, from, lo), liftScore(table, awa, from, lo + 0.5 * last[r]!));
+    for (const c of chords(awa, lo, hi, 1)) {
+      const k = Math.round(2 * (c - lo));
+      for (const j of [k - 1, k, k + 1]) if (j >= 0 && j <= last[r]!) near = Math.min(near, liftScore(table, awa, from, lo + 0.5 * j));
+    }
+  });
+  const within = liftWithin(bound, near);
+  let best = from, bestScore = Infinity;
+  ranges.forEach(([lo, hi], r) => {
+    if (within >= 90) {
+      for (let k = 0; k <= last[r]!; k++) {
+        const b = lo + 0.5 * k, s = liftScore(table, awa, from, b);
+        if (s < bestScore) { bestScore = s; best = b; }
+      }
+      return;
+    }
+    let next = 0; // in order, each candidate once, however near two places lie
+    for (const c of chords(awa, lo, hi, within + 1)) {
+      const start = Math.max(next, Math.ceil(2 * (c - within - lo)) - 1), end = Math.min(last[r]!, Math.floor(2 * (c + within - lo)) + 1);
+      next = Math.max(next, end + 1);
+      for (let k = start; k <= end; k++) {
+        const b = lo + 0.5 * k;
+        if (offChord(awa - b) > within) continue;
+        const s = liftScore(table, awa, from, b);
+        if (s < bestScore) { bestScore = s; best = b; }
+      }
+    }
+  });
+  return best;
+}
+
+/** A candidate's score in liftBrace: how much the sail draws, and a little for how far the yard must go. */
+function liftScore(table: CnTable, awa: number, from: number, b: number): number {
+  return Math.abs(cn(table, awa - b)) + 1e-4 * Math.abs(b - from);
+}
+
+/** Where the wind lies along the chord (either face) within `reach` of the range from `lo` to `hi`, lowest first. */
+function chords(awa: number, lo: number, hi: number, reach: number): number[] {
+  const out: number[] = [];
+  for (let n = Math.ceil((awa - hi - reach) / 180); awa - 180 * n >= lo - reach; n++) out.unshift(awa - 180 * n);
+  return out;
+}
+
+/** How far an angle of attack lies from the chord, either face (degrees, 0 to 90): what `cn` reads its table at. */
+function offChord(alpha: number): number {
+  return Math.abs(alpha - 180 * Math.round(alpha / 180));
+}
+
+/** A table's corners, and the least Cn from each corner to 90 degrees: what bounds |Cn| below past an angle. */
+interface LiftBound { m: number[]; v: number[]; least: number[] }
+const liftBounds = new WeakMap<CnTable, LiftBound | null>();
+
+/** The bound for a table, or null where it does not start at nothing or goes below it (then every candidate is scored). */
+function liftBound(table: CnTable): LiftBound | null {
+  let b = liftBounds.get(table);
+  if (b !== undefined) return b;
+  const m = table.map((p) => p[0]), v = table.map((p) => p[1]);
+  const ok = m[0] === 0 && v[0] === 0 && v.every((x) => x >= 0) && m.every((x, i) => i === 0 || x > m[i - 1]!);
+  if (ok) {
+    const least = [...v];
+    for (let i = least.length - 2; i >= 0; i--) least[i] = Math.min(least[i]!, least[i + 1]!);
+    b = { m, v, least };
+  }
+  else b = null;
+  liftBounds.set(table, b);
+  return b;
+}
+
+/**
+ * The furthest off the chord (degrees) |Cn| can be as little as `score`: past it every candidate's
+ * score is greater, with a margin for rounding. 90 where nothing can be ruled out.
+ */
+function liftWithin(bound: LiftBound, score: number): number {
+  const { m, v, least } = bound, s = score + 1e-9, n = m.length - 1;
+  if (!(s < least[n]!)) return 90; // the table's tail is held past its last corner
+  let j = 0;
+  while (least[j + 1]! <= s) j++;
+  // From corner j to j + 1 the table rises from v[j] (no more than s) past s, and stays past it.
+  return m[j]! + ((s - v[j]!) / (v[j + 1]! - v[j]!)) * (m[j + 1]! - m[j]!) + 1e-6;
 }
 
 /** Within this many degrees of its lifting brace, a sail ordered to shiver has lifted and flogs. */
