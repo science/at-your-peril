@@ -67,10 +67,18 @@ describe("the master's inquiry, in the game", () => {
   it("no: he leaves her as she is, and does not ask again for ten minutes", () => {
     const s = running();
     untilAsked(s);
-    expect(execute(s, "no, leave them")).toEqual(["Master: Aye aye, sir."]);
+    expect(execute(s, "no, leave them")).toEqual(["Master: Aye aye, sir. We'll not set all plain sail."]);
     expect(ours(s.clock.world).sailOrder).toBeNull();
     expect(execute(s, "wait 9").some((l) => asks(l))).toBe(false);
     expect(execute(s, "wait 2").some((l) => asks(l))).toBe(true);
+  });
+
+  it("resume at a question is a no, and he says what he will not do (playtest T25)", () => {
+    const s = running();
+    untilAsked(s);
+    expect(execute(s, "resume")).toEqual(["Master: Aye aye, sir. We'll not set all plain sail."]);
+    expect(ours(s.clock.world).sailOrder).toBeNull();
+    expect(s.clock.paused).toBe(false);
   });
 
   it("a new order instead closes the question", () => {

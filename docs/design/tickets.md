@@ -168,7 +168,7 @@ Questions, each with the default taken:
 4. (a) Engaging a new ship within reach, should he close to two cables if she is farther, or keep the range
    she is at? Default: the range she is at, held between one and two cables.
 
-### T21. Laying a prize aboard stalls for two hours (the balance session, in the root folder, new worktree `lay-aboard-stall`)
+### T21. Laying a prize aboard stalls for two hours (the balance session, in the root folder, new worktree `lay-aboard-stall`) *Landed 2026-12-12 (a812a45).*
 
 The second half of item 4. Seed 5 real (`fight/s5r.jsonl` from 11:53): "lay the Marie-Jeanne aboard"
 never got alongside before the fog. The master was under close-reefed topsails in force 3, missed stays
@@ -284,7 +284,9 @@ prize master's standing orders (seed 6 umpires, 09:27 to 10:01); "signal her to 
 cutter is lying by her prize" when she is not; the jolly boat blamed for the cutter's signal. Test-first,
 as T19 to T23.
 
-### T25. `resume` at a question declines it (the main session, worktree `tickets`)
+### T25. `resume` at a question declines it (the main session, worktree `tickets`) *Landed 2026-12-12.*
+
+The user chose to keep `resume` a no, with every plain no naming what is declined (decisions.md).
 
 Item 12 of the playtest report: typed at a yes/no question, `resume` drops the question as a no with a
 bare "Aye aye, sir", though the help says to answer the flag with resume to carry on.

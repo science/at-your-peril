@@ -389,6 +389,15 @@ export function canvasOut(world: World): string[] {
   return out;
 }
 
+/**
+ * What an officer will not do when the captain answers his proposal no (the user, 2026-12-12: a bare
+ * "Aye aye, sir" left the player unsure what was declined): "We'll not set all plain sail."
+ */
+export function declinedWords(spec: OrderSpec): string {
+  const what = spec.kind === "make-sail" ? `set ${spec.preset}` : spec.kind === "pumps" && !spec.stop ? "send men to the pumps" : describeOrder(spec);
+  return `We'll not ${what}.`;
+}
+
 export function describeOrder(spec: OrderSpec): string {
   switch (spec.kind) {
     case "tow": return "take a vessel in tow";

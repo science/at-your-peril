@@ -267,7 +267,8 @@ Alongside a vessel you mean to be close to (one you lay aboard, keep station on,
 engage at quarters) a gentle or firm touch is told once and the game runs on; a hard blow stops it.
 
 When the game stops it calls for orders (⚑). Answer with resume or next to carry on, belay, or
-a new order. While Jev or Claude is reading an order (help speech) the clock stands still.
+a new order. When it stops for an officer's question, resume answers it no. While Jev or
+Claude is reading an order (help speech) the clock stands still.
 More: docs/player/time.md
 ```
 
@@ -296,8 +297,8 @@ question with a proposal, and the clock stops:
 
 Your answer:
   yes | aye | make it so      he carries out his proposal as your order
-  no | not now                he lets it be, and raises it again only after a while (longer
-                              each time you say no) or if it grows worse
+  no | not now | resume       he says what he will not do and lets it be, and raises it again
+                              only after a while (longer each time you say no) or if it grows worse
   I know it | I mean to       noted: he waits four times as long, and speaks sooner only if it
                               grows much worse
   say no more of it           never again about this matter while it lasts

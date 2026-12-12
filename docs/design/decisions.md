@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-12 (T25: `resume` at an officer's question)
+
+- **`resume` at a question stays a no, and every plain no now says what is declined** (the user,
+  2026-12-12, from the pre-UAT playtest). The playtest read `resume` as "carry on" (which is a yes) and
+  lost a change of colours without noticing, because the answer was a bare "Aye aye, sir". Now: "Aye
+  aye, sir. We'll not set all plain sail." (`declinedWords` in `src/present/view.ts`). The help and
+  `officers.md` say that `resume` at a question answers it no.
+
 ## 2026-12-12 (the captain's view overnight, T17: the pitch setting and the position)
 
 - **The pitch setting (T4)** has three steps on F8, as it is, eased to a third, and steadied, rather

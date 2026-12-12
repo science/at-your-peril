@@ -41,7 +41,7 @@ import { accomplishedTasks, type Letter, type Progress } from "../exercise/progr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
-import { agoWords, canvasOut, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, type CaptainView } from "../present/view.ts";
+import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
 import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
@@ -513,7 +513,9 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   resume(s.clock);
   // The officer who asked answers, and carries out what he proposed.
   const who = asked?.role ?? "master";
-  if (!specs) return drain(s, [spoken(who, ANSWERED[answer === "yes" ? "no" : answer])]);
+  // A plain no names what he will not do (the user, 2026-12-12; `resume` at a question is a no).
+  const declined = answer === "no" && asked && !asked.orders ? ` ${declinedWords(asked.proposal)}` : "";
+  if (!specs) return drain(s, [spoken(who, ANSWERED[answer === "yes" ? "no" : answer] + declined)]);
   // Yes to the first lieutenant's offer to recall the boat: the captain's order on deck, said as it is (recalling-the-boat.md, R2).
   const recall = specs.length === 1 && specs[0]!.kind === "recall-boat" ? specs[0]! : null;
   if (recall?.kind === "recall-boat") return drain(s, carryOutDeck(world, { kind: "boat", what: "recall", boat: recall.boat }));
