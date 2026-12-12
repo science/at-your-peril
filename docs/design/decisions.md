@@ -90,6 +90,9 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **The convoy judges by sight, the search by character** (step 9): out of sight a French vessel makes
+  out nothing of the sloop but her guns; an eager captain searches 45 minutes and sweeps, a careful one
+  15, then back to duty, listening for our gun (5 miles) or bell (a mile).
 - **Escorts retake prizes** (step 10): under an escort's guns, within two cables for two minutes, a prize
   crew of five yield; an escort goes for a prize only when it is under half as far as the sloop and the
   sloop is out of her reach, and pressing a beaten sloop comes first.

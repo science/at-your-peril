@@ -1066,7 +1066,7 @@ function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame[
   const x = world.convoy?.vessels.find((c) => c.id === v.id);
   if (!x) return {};
   const master = x.master ? { master: x.master.kind, sure: Math.round(belief(world, x.master) * 100) / 100 } : {};
-  const doing = x.role === "merchant" && x.state ? { doing: doingWords(world, x.state, x.alarmAt !== undefined) } : {};
+  const doing = x.role === "merchant" && x.state ? { doing: x.lostSloop ? "lost sight of the sloop; lying to" : doingWords(world, x.state, x.alarmAt !== undefined) } : {};
   // The commodore's last signal to the convoy, in words.
   const made = world.convoy?.signals?.filter((s) => s.by === x.id).at(-1);
   const ch = world.convoy?.challenge;

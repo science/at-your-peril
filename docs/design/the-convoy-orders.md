@@ -223,6 +223,22 @@ for their belief and for their station on the brig, after the fog comes down. T2
   exercise's start in the sham fight). Having given up he heaves to and listens for guns or a bell, or
   keeps station. This holds for the opposing captain and the escorts alike.
 
+**As built (2026-12-11).**
+- The convoy's look (`stepConvoy`) reads `sightOf(w, v, us)`. Out of sight, her range to the sloop is
+  unknown: no colours read, no build seen through, no joining. A gun is still heard by the true range,
+  and escaping is still judged by it.
+- A running merchant that has lost the sloop `LOST_S` (5 min) lies to (`ConvoyVessel.lostSloop`). Seen
+  again, she flees again. The god view's doing words say "lost sight of the sloop; lying to".
+- Captains (captain.ts `searchFor`):
+  - `SEARCH_S` is 45 min eager, 15 careful.
+  - The eager captain sweeps at `SWEEP_ANGLE` 60° either side of her last course. The legs are
+    `SWEEP_LEG` 5 min, each a quarter longer than the last.
+  - Having given up, an escort keeps station 2 cables astern of the gun-brig, or the brig lies to. In
+    the sham fight he beats back to `Captain.home` (his first look) and lies to there.
+  - He listens: `World.lastGun` within 5 miles, or our bell at each half hour (`BELL_EVERY`) within
+    `BELL_HEARD`, a mile. Either sets a fresh search towards it (`search.heard`).
+- Golden unchanged. Tests in `test/orders/fog-search.test.ts`.
+
 ### 10. Escorts retake prizes
 
 Added by the user (2026-12-11), in place of leaving recapture for later realism. The prize master's
@@ -324,3 +340,5 @@ define-captain-chart-design, 2026-12-11).
 5. **A prize retaken** (step 10): the prize crew yield when an escort has lain within two cables of them
    for two minutes, rather than when she is alongside. The escort does not fire on the prize. Default as
    built; should an escort fire a shot across a fleeing prize's bows?
+6. **Searching in fog** (step 9): eager 45 minutes, careful 15; the bell heard within a mile and a gun within
+   five. ESTIMATES. The bell is our ship's only (the merchants' are not modelled).

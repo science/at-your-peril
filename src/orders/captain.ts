@@ -23,7 +23,7 @@
  */
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo, windwardOf } from "../core/relative.ts";
-import { CABLE, toKnots } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { CrewSkill } from "../ship/types.ts";
@@ -39,6 +39,7 @@ import { refitWanted } from "./refit.ts";
 import { BRACED, menOut } from "./rulings.ts";
 import { runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
+import { GATHER_ON } from "./convoy.ts";
 import { factsOf, FORESEE_S, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
 
@@ -162,7 +163,17 @@ export interface Captain {
    * Her lost to sight (fog-for-every-ship.md, model 4): since when he has searched, and where he
    * stands for, where she would be by her last course and speed when he lost her. Absent while she is seen.
    */
-  search?: { since: number; x: number; y: number };
+  search?: {
+    since: number; x: number; y: number;
+    /** What he heard that set him searching again, having given up (the-convoy-orders.md, 9). */
+    heard?: "gun" | "bell";
+    /** Eager, sweeping across her last course: the leg and when it ends. */
+    sweep?: { leg: number; until: number };
+    /** Given up: when, the half hour last struck, and whether he has come to his duty. */
+    gaveUp?: number; bell?: number; atDuty?: boolean;
+  };
+  /** Where he first looked about him: the exercise's start, his duty when he gives up a search. */
+  home?: { x: number; y: number };
   /** Hauling off to refit (C7): he has handed the ship to his master until she is refitted or he is pressed. */
   refit?: true;
   /** How many orders he has given, and how often he has been inside the half-cable limit (looks). */
@@ -419,6 +430,7 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   const l = lookOf(world, v, c);
   if (!l) return [];
   c.nextLook = world.t + LOOK_EVERY - DT / 2;
+  c.home ??= { x: v.ship.x, y: v.ship.y };
   if (l.her.lost !== undefined) { searchFor(l); return []; }
   if (c.search) {
     // Sighted again: he thinks again at once, the grounds of any plan gone.
@@ -527,9 +539,93 @@ function refitting(l: Look): boolean {
 /** How far ahead he looks for where she would be, searching (s): as his station routine does. */
 export const SEARCH_AHEAD = 600;
 
+/**
+ * Searching by character (the-convoy-orders.md, 9; the user, 2026-12-11): eager, he searches SEARCH_S.eager
+ * and, come to where she would be, sweeps across her last course on legs SWEEP_ANGLE either side; careful, he
+ * searches SEARCH_S.careful and gives up when he comes there. Given up, he goes back to his duty (an escort to
+ * her station on the brig, or lies to if she is the brig; in the sham fight the exercise's start, lying to
+ * there) and listens: our gun within HEARD, or our bell at the half hour within BELL_HEARD, sets him searching
+ * again towards it. ESTIMATES.
+ */
+export const SEARCH_S = { eager: 45 * 60, careful: 15 * 60 } as const;
+export const SWEEP_ANGLE = 60, SWEEP_LEG = 300, SEARCH_THERE = 2 * CABLE;
+export const BELL_EVERY = 1800, BELL_HEARD = NAUTICAL_MILE, GUN_HEARD = 5 * NAUTICAL_MILE;
+
 function searchFor(l: Look): void {
+  const { world, c } = l;
+  const s = c.search;
+  if (!s) { beginSearch(l); return; }
+  if (s.gaveUp !== undefined) { listen(l, s); return; }
+  if (world.t - s.since >= SEARCH_S[c.temperament]) { giveUpSearch(l, s); return; }
+  // Come there, or as long as a careful man would have searched: the careful one gives up, the eager one sweeps.
+  if (!s.sweep && (rangeTo(l.me, s) <= SEARCH_THERE || world.t - s.since >= SEARCH_S.careful)) {
+    if (c.temperament === "careful") { giveUpSearch(l, s); return; }
+    s.sweep = { leg: 0, until: world.t };
+  }
+  if (s.sweep && world.t >= s.sweep.until) {
+    // Across her last course, one side then the other, each leg a little longer: wider as he goes.
+    const her = l.her, course = Math.hypot(her.east, her.north) > 0.2 ? Math.atan2(her.east, her.north) * 180 / Math.PI : l.v.ship.heading;
+    s.sweep.leg++;
+    steerFor(l, course + (s.sweep.leg % 2 ? SWEEP_ANGLE : -SWEEP_ANGLE));
+    s.sweep.until = world.t + SWEEP_LEG * (1 + s.sweep.leg / 4);
+  }
+}
+
+/** Given up: back to his duty, to lie to and listen. */
+function giveUpSearch(l: Look, s: NonNullable<Captain["search"]>): void {
+  const { world, v } = l;
+  s.gaveUp = world.t;
+  s.bell = Math.floor(world.t / BELL_EVERY);
+  delete s.sweep;
+  const cv = world.convoy?.vessels.find((x) => x.id === v.id);
+  const brig = cv?.role === "escort" && v.id !== GATHER_ON ? world.ships.find((x) => x.id === GATHER_ON && !x.rulings?.beaten) : undefined;
+  if (brig) {
+    issueOrder(world, { kind: "keep-station", target: brig.id, name: brig.ship.name, mode: "station", at: { bearing: 180, range: 2 * CABLE } }, v);
+    s.atDuty = true;
+  } else if (cv || !l.c.home) { issueOrder(world, { kind: "heave-to" }, v); s.atDuty = true; }
+  l.c.orders++;
+}
+
+/** Given up, at or making for his duty, he listens for her guns and her bell. */
+function listen(l: Look, s: NonNullable<Captain["search"]>): void {
+  const { world, v, c } = l;
+  const us = world.ships[0]!;
+  const gun = world.lastGun && world.lastGun.t > s.gaveUp! && rangeTo(l.me, world.lastGun) <= GUN_HEARD ? world.lastGun : undefined;
+  const half = Math.floor(world.t / BELL_EVERY);
+  const bell = half > (s.bell ?? half) && rangeTo(l.me, us.ship) <= BELL_HEARD ? { x: us.ship.x, y: us.ship.y } : undefined;
+  s.bell = half;
+  const heard = gun ? "gun" : bell ? "bell" : undefined;
+  if (heard) {
+    const at = gun ?? bell!;
+    c.search = { since: world.t, x: at.x, y: at.y, heard };
+    steerFor(l, bearingTo(l.me, at));
+    c.orders++;
+    return;
+  }
+  // The sham fight: back to the exercise's start, and lie to there.
+  if (!s.atDuty && c.home) {
+    if (rangeTo(l.me, c.home) <= 3 * CABLE) { issueOrder(world, { kind: "heave-to" }, v); s.atDuty = true; c.orders++; }
+    // The master beats back to it as to any point (bearing and distance), again if he stops short.
+    else if (!(v.order?.spec.kind === "beat-to" && v.order.status === "active")) {
+      issueOrder(world, { kind: "beat-to", bearing: Math.round(bearingTo(l.me, c.home)), distanceNm: rangeTo(l.me, c.home) / NAUTICAL_MILE }, v);
+      c.orders++;
+    }
+  }
+}
+
+/** Steer for a heading she can sail, tacking first if the shorter way round is through the wind. */
+function steerFor(l: Look, want: number): void {
+  const { world, v } = l;
+  if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return;
+  const h = Math.round(sailable(l, ((want % 360) + 360) % 360)) % 360;
+  const now = v.ship.heading, turn = norm180(h - now), eye = norm180(l.f.wind.from - now);
+  const throughWind = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
+  if (throughWind) issueOrders(world, [{ kind: "tack" }, { kind: "steer", heading: h }], v);
+  else issueOrder(world, { kind: "steer", heading: h }, v);
+}
+
+function beginSearch(l: Look): void {
   const { world, v, c, her } = l;
-  if (c.search) return;
   // Where she would be by the time he could come up with her there, at his present speed: no more than ten minutes ahead.
   const speed = Math.max(1, Math.hypot(l.me.east, l.me.north));
   const lead = (s: number) => { const dt = Math.min(world.t - her.lost! + s, world.t - her.lost! + SEARCH_AHEAD); return { x: her.x + her.east * dt, y: her.y + her.north * dt }; };
@@ -541,11 +637,7 @@ function searchFor(l: Look): void {
   delete c.status;
   ceaseFiring(world, v);
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return;
-  const h = Math.round(sailable(l, bearingTo(l.me, at))) % 360;
-  const now = v.ship.heading, turn = norm180(h - now), eye = norm180(l.f.wind.from - now);
-  const throughWind = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
-  if (throughWind) issueOrders(world, [{ kind: "tack" }, { kind: "steer", heading: h }], v);
-  else issueOrder(world, { kind: "steer", heading: h }, v);
+  steerFor(l, bearingTo(l.me, at));
   c.orders++;
 }
 

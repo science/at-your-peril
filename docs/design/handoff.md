@@ -663,6 +663,13 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 9: the convoy judges by sight; the search by character (2026-12-11, convoy-orders worktree)
+
+- convoy.ts reads `sightOf` in the look; `LOST_S`, `ConvoyVessel.lostSloop`. captain.ts: `SEARCH_S`,
+  `SWEEP_*`, `BELL_*`, `GUN_HEARD`; `searchFor` split into `beginSearch`, `giveUpSearch`, `listen`,
+  `steerFor`; `Captain.home`; `search.heard/sweep/gaveUp/bell/atDuty`. world.ts `World.lastGun`. frame.ts
+  doing words. Tests `test/orders/fog-search.test.ts`; guide `first-command.md`, "What the French make of you".
+
 ### The convoy orders, step 10: escorts retake prizes (2026-12-11, convoy-orders worktree)
 
 - `src/orders/retake.ts` (see the plan's "As built"); captain.ts `retakingPrize` before `refitting` in

@@ -53,6 +53,21 @@ fly decide most of it (the orders are in [Signals](signals.md#colours)):
 - **A gun fired** is heard five miles off, whatever colours fly.
 - **A merchant seen to strike to you,** her colours down and lying to under bare poles, tells
   any French vessel within two miles (less in fog) what you are.
+- **Only what they can see.** Each French vessel judges you by what her own people see. In fog,
+  or beyond her horizon, she makes out neither your colours nor your build; a gun is still heard.
+- **Lost in the fog.** A merchant running from you that loses sight of you for five minutes stops
+  and lies to. If she sees you again, she runs again. The god view says "lost sight of the sloop;
+  lying to".
+- **An escort that loses you in the fog** searches by her captain's character.
+  - **An eager captain** searches for three quarters of an hour. Once he has searched as long as a
+    careful man would, he sweeps across your last course, on legs that grow longer.
+  - **A careful captain** gives up within a quarter of an hour, or as soon as he reaches where you
+    should be.
+  - **Having given up,** he goes back to his duty: the lugger keeps station astern of the gun-brig,
+    and the gun-brig lies to.
+  - **He listens.** A gun of yours within five miles, or your bell struck at the half hour within
+    a mile, sets him searching again towards the sound. In the sham fight the *Circe* does the
+    same, going back to where the exercise began.
 
 An escort that knows you an enemy hoists her colours, clears for action and fights, commanded
 by the same coded captain as HMS *Circe* in the sham fight, with one duty more: he covers the

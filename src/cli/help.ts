@@ -1042,8 +1042,8 @@ What the French make of you (help colours for the orders):
     three cables, a merchant's master within hail, or he may doubt you inside half a mile; a
     stubborn master never. A merchant nearer you than the gun-brig comes to you, to sail astern
     of you; the rest gather on the gun-brig.
-  - A gun fired is heard five miles off, under any colours; a merchant seen to strike to you
-    tells any French vessel within two miles.
+  - They judge by what they see, not through fog; a gun is heard five miles off. A merchant seen
+    to strike tells all within two miles. An escort that loses you searches, then listens.
   - A merchant who finds you out gives the alarm (an ensign at her masthead, a musket): heard a
     mile off, seen two. Whoever has it knows you, and a merchant passes it on.
   - An escort that knows you clears for action and fights, keeping within half a mile of the

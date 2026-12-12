@@ -35,6 +35,7 @@ import { CHALLENGE_RANGE, endChallenge, gainTime, makeChallenge, type Challenge 
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
+import { sightOf } from "./sight.ts";
 
 export const COLOURS_READ = 2 * NAUTICAL_MILE; // an ensign made out by glass in daylight (ESTIMATE)
 export const HEARD = 5 * NAUTICAL_MILE; // a gun heard over a quiet sea (ESTIMATE)
@@ -47,6 +48,8 @@ export const ACROSS_BOWS = 1.5 * CABLE;
 /** "She stands on" is not said again within this (s). */
 const STOOD_ON_S = 20;
 export const ESCAPED = 9 * NAUTICAL_MILE; // beyond sight, among the fog banks
+/** A merchant running that has lost the sloop this long (s) stops and lies to (ESTIMATE; the-convoy-orders.md, 9). */
+export const LOST_S = 300;
 export const LOOK_EVERY = 10; // s
 /** Musket shot: a hit inside it is point blank (about two hundred yards). */
 export const MUSKET_SHOT = 1 * CABLE;
@@ -100,6 +103,8 @@ export interface ConvoyVessel {
   /** A prize of ours: since when an escort has lain within RETAKE_WITHIN of her; retaken, by whom (retake.ts). */
   under?: number;
   retakenBy?: string;
+  /** Running, she lost the sloop in the fog and lies to (the-convoy-orders.md, 9). */
+  lostSloop?: boolean;
   /** An escort's shots counted, and when she last fired (press.ts: a sloop that does not answer her is slack). */
   shots?: number;
   firedAt?: number;
@@ -539,7 +544,8 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     const v = vesselOf(w, cv.id);
     if (!v) continue;
     const range = rangeTo(us.ship, v.ship);
-    if (heard && range <= HEARD) knowEnemy(w, cv, v, "a gun", out);
+    // A gun is heard, seen or not.
+    if (heard && rangeTo(us.ship, v.ship) <= HEARD) knowEnemy(w, cv, v, "a gun", out);
     if (cv.role !== "merchant" || !free(cv)) continue;
     const hit = hits(v), near = hit + misses(v);
     if (!near) continue;
@@ -581,7 +587,9 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
   for (const cv of c.vessels) {
     const v = vesselOf(w, cv.id);
     if (!v) continue;
-    const range = rangeTo(us.ship, v.ship);
+    // She judges the sloop by what her people see (the-convoy-orders.md, 9): out of sight, she makes out nothing.
+    const seen = sightOf(w, v, us), inSight = !!seen && seen.lost === undefined;
+    const range = inSight ? rangeTo(us.ship, v.ship) : Infinity;
     if (cv.believes === "friend") {
       if (british && range <= COLOURS_READ) knowEnemy(w, cv, v, "colours", out);
       else if (cv.role === "merchant") {
@@ -590,6 +598,14 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
       } else if (range <= (flying === null ? SEEN_THROUGH_NONE : SEEN_THROUGH)) knowEnemy(w, cv, v, "seen through", out);
     }
     if (cv.role === "escort" && cv.state !== "struck") continue;
+    // Running, she loses the sloop in the fog: she stops fleeing and lies to, listening; seen again, she runs again.
+    if (cv.state === "running" && !inSight && seen?.lost !== undefined && w.t - seen.lost >= LOST_S) {
+      cv.state = "lying-to";
+      cv.lostSloop = true;
+      issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
+      continue;
+    }
+    if (cv.lostSloop && inSight) { delete cv.lostSloop; flee(w, cv, v, "sighted again", out); continue; }
     switch (cv.state) {
       case "lying-to":
       case "in-company":
@@ -622,7 +638,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
         break;
       }
       case "running":
-        if (rangeTo(v.ship, c.fog) < CABLE * 3 || range >= ESCAPED) {
+        if (rangeTo(v.ship, c.fog) < CABLE * 3 || rangeTo(us.ship, v.ship) >= ESCAPED) {
           cv.state = "escaped";
           out.push(ev(w, "MerchantEscaped", 1, { vessel: v.id, name: v.ship.name }));
         } else issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, c.fog)) }, v);

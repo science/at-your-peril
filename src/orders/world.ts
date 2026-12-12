@@ -89,6 +89,8 @@ export const DT = 0.5; // s, the fixed simulation step
 export const DEFAULT_ORIGIN: LatLon = { lat: 50, lon: -(4 + 20 / 60) };
 
 export interface World {
+  /** Our last gun fired, where and when: heard by a captain who has lost her in fog (captain.ts, listening). */
+  lastGun?: { t: number; x: number; y: number };
   /**
    * Whose damage: the umpires' rulings, reported at once (drills, the default), or real harm, known only
    * when an officer finds and reports it (docs/design/real-damage.md). Each level sets it.
@@ -489,6 +491,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepGuns(world, me));
   events.push(...stepFiring(world, me));
   events.push(...stepSignalGun(world));
+  if (events.some((e) => e.type === "ShotsFired" || e.type === "SignalGunFired")) world.lastGun = { t, x: me.ship.x, y: me.ship.y };
   events.push(...stepRepairs(world, me));
   // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
   const aboard = new Map(others.map(({ v }) => [v.id, [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
