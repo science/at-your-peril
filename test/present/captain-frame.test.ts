@@ -11,6 +11,8 @@ import { showColours } from "../../src/orders/colours.ts";
 import { goTo } from "../../src/orders/cabin.ts";
 import { chasersFor, shiftChasers } from "../../src/orders/chasers.ts";
 import { engaged, sail } from "../orders/support.ts";
+import { runOut } from "../../src/orders/guns.ts";
+import { fireBroadside } from "../../src/orders/firing.ts";
 
 const json = (w: World) => JSON.stringify(captainFrame(w));
 const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end;) stepWorld(w); return w; };
@@ -145,5 +147,20 @@ describe("where the captain is, in his frame (the-chart-table.md, model 1)", () 
     const chase = captainFrame(w).own.chase;
     expect(chase.map((c) => c.gun).sort()).toEqual(chasersFor(ours(w), "bow").map((g) => g.id).sort());
     expect(chase.every((c) => c.port === "bow" && c.out)).toBe(true);
+  });
+
+  it("gives a strike it shows with the ball's height and what it struck, for the holes drawn in a hull (T17)", () => {
+    const w = engaged({ south: 500 });
+    runOut(w, "starboard");
+    sail(w, 300);
+    fireBroadside(w);
+    sail(w, 3);
+    const strikes = captainFrame(w).falls.filter((f) => f.kind === "strike");
+    expect(strikes.length).toBeGreaterThan(0);
+    for (const f of strikes) {
+      expect(f.part).toBeDefined();
+      expect(f.z).toBeGreaterThanOrEqual(0);
+    }
+    expect(strikes.some((f) => f.part === "hull")).toBe(true);
   });
 });

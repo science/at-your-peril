@@ -83,6 +83,8 @@ export interface ShotEffect {
   t: number;
   /** For a strike: what it struck (the canvas or the cask at a mark). */
   part?: "hull" | "sail" | "mast" | "rigging" | "canvas" | "cask";
+  /** For a strike: the ball's height above the water (m), where it struck. */
+  z?: number;
 }
 
 export interface Gunnery {
@@ -186,7 +188,7 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       }
       for (const st of hit?.strikes ?? []) {
         events.push({ t, type: "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
-        g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part });
+        g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part, z: f.z });
         if (st.part !== "sail" && st.part !== "canvas" && st.part !== "rigging") f.alive = false;
       }
       if (!f.alive) break;

@@ -24,6 +24,7 @@ import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
 import { DeckSound } from "./sound.ts";
 import { WHEEL, wheelChoice } from "./wheel.ts";
 import { muzzleOf, Puffs } from "./puffs.ts";
+import { HoleBook } from "./holes.ts";
 import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
 import { reportLines, type BenchReport, type Layer } from "./bench.ts";
@@ -94,6 +95,8 @@ const sound = new DeckSound();
 let lastShot: PovFrame["shot"] = [];
 /** Sails drawn split though the game has them whole: set only by the browser test's `tear`, to judge the look. */
 const torn = new Set<string>();
+/** Shot holes seen in a hull, ours and others' (holes.ts), kept while the page is open. */
+const holes = new HoleBook();
 /** The guns' smoke: decoration where each gun fires, kept in the water (puffs.ts). */
 const puffs = new Puffs(scene, camera);
 
@@ -152,6 +155,12 @@ function connect(): void {
         puffs.fire({ dx: m.dx + run.east, dy: m.dy + run.north, z: Math.min(sh.z, 4) }, frame.t);
       }
       lastShot = frame.shot;
+      // Strikes seen on a hull become holes in it.
+      const ownShape = shapes[frame.own.shape];
+      if (ownShape) {
+        const others = frame.things.filter((t) => t.kind === "vessel" && shapes[t.shape]).map((t) => ({ id: t.id, dx: t.dx, dy: t.dy, heading: t.heading, lwl: shapes[t.shape]!.hull.lwl, beam: shapes[t.shape]!.hull.beam }));
+        holes.see(frame.t, frame.falls, { heading: frame.own.heading, lwl: ownShape.hull.lwl, beam: ownShape.hull.beam, east: run.east, north: run.north }, others);
+      }
     }
     else if (msg.type === "log") {
       // On connecting the server tells the page everything said so far: it replaces what the page had.
@@ -219,6 +228,7 @@ function clearWorld(): void {
   for (const g of ghosts.values()) scene.remove(g.root);
   vessels.clear(); marks.clear(); ghosts.clear();
   puffs.clear();
+  holes.clear();
   if (own) { scene.remove(own.root); own.dispose(); own = null; ownBow?.dispose(); ownBow = null; }
   if (crew) { crew.dispose(); crew = null; }
   for (const w of [...wakes.values(), ...(ownWake ? [ownWake] : [])]) { scene.remove(w.mesh.mesh); w.mesh.dispose(); }
@@ -273,6 +283,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   own.root.rotation.set((f.own.heel + f.own.roll) * RAD, yawOf(f.own.heading), pitchShown(f.own.pitch ?? 0, look.steadied) * RAD);
   own.root.position.set(0, 0, 0);
   own.update(ownRig(f, wall));
+  own.holes(holes.of("own"));
   own.root.updateMatrixWorld(true);
 
   // The eye: at its station, looking where the captain looks, the glass swaying with her.
@@ -364,6 +375,7 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
   const braces: Record<string, number> = {};
   if (t.trim) for (const [g, b] of Object.entries(t.trim)) if (b !== undefined) braces[g] = b;
   model.update({ braces, sails, lost: [], windFrom: ((f.wind.from - t.heading + 540) % 360) - 180, windSpeed: f.wind.speed, time: wall, colours: t.colours ?? null, pennant: t.colours ?? null });
+  model.holes(holes.of(t.id));
   model.fade(Math.sqrt(t.air), fogColour);
   model.detail(Math.hypot(t.dx, t.dy) / (look.glass ? GLASS_GAIN : 1));
   // Her people, when she is near enough to make them out (or the glass brings her so near).
@@ -906,6 +918,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   send,
   look,
   steadiness: () => swayFactor(steady),
+  /** The shot holes the page has seen, by ship ("own" for ours) (T17). */
+  holes: (id: string) => holes.of(id),
   /** Her guns that may go to a chase port, as drawn (T17). */
   chaseDrawn: () => own?.chaseDrawn() ?? [],
   /** Her pitch as the picture shows it (deg), under the F8 setting. */

@@ -1003,6 +1003,10 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
   heading. Tests: `test/ship/shape.test.ts`, `test/present/captain-frame.test.ts`, `test/deck/puffs.test.ts`.
 - The quarter wave (2026-12-12, T17): `quarterWave` in `wake.ts`, drawn by `BowMesh` with the bow
   wave (now four strips in one mesh). Test: `test/deck/wake.test.ts`.
+- Shot holes (2026-12-12, T17): `ShotEffect.z` (`src/orders/shot.ts`); `PovFrame.falls` gives a
+  strike's `part` and `z`; `tools/deck/src/holes.ts` (`HoleBook`, `holeAt`, `HOLE_SEEN`); the ship
+  model's `holes()` (`ship3d.ts`, with `hullForm` now shared by the hull and the holes); hook
+  `__deck.holes(id)`. Tests: `test/deck/holes.test.ts`, `test/present/captain-frame.test.ts`.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

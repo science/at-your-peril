@@ -71,8 +71,8 @@ export interface PovFrame {
   ghosts: Ghost[];
   /** Shot in flight, where seen: offset (m) and height above the sea (m). */
   shot: { dx: number; dy: number; z: number }[];
-  /** Where shot fell or struck in the last seconds, where seen. */
-  falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" }[];
+  /** Where shot fell or struck in the last seconds, where seen; a strike with what it struck and the ball's height (m), as the eye sees it strike. */
+  falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike"; part?: string; z?: number }[];
   /** What the captain is told: the text game's view of the same beliefs. */
   told: CaptainView;
   /** Where he is (the-chart-table.md, model 1): on deck or below, and where he is going if he is on the ladder. */
@@ -275,7 +275,10 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
   }
   const seenPoint = (x: number, y: number, z: number) => clarity(world, me, "deck", { id: "", x, y, height: Math.max(1, z) }) > 0;
   const shot = (world.gunnery?.flights ?? []).filter((f) => seenPoint(f.flight.x, f.flight.y, f.flight.z)).map((f) => ({ dx: f.flight.x - at.x, dy: f.flight.y - at.y, z: f.flight.z }));
-  const falls = (world.gunnery?.effects ?? []).filter((e) => seenPoint(e.x, e.y, 3)).map((e) => ({ dx: e.x - at.x, dy: e.y - at.y, age: world.t - e.t, kind: e.kind }));
+  const falls = (world.gunnery?.effects ?? []).filter((e) => seenPoint(e.x, e.y, 3)).map((e) => ({
+    dx: e.x - at.x, dy: e.y - at.y, age: world.t - e.t, kind: e.kind,
+    ...(e.kind === "strike" && e.part ? { part: e.part } : {}), ...(e.kind === "strike" && e.z !== undefined ? { z: e.z } : {}),
+  }));
   return { things, reported, ghosts, shot, falls };
 }
 

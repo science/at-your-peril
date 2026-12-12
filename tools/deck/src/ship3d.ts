@@ -59,6 +59,8 @@ export interface ShipModel {
   fade(air: number, toward: THREE.Color): void;
   /** Leave off the fine work (ratlines, running rigging, small fittings) beyond a few cables (m from the eye). */
   detail(distance: number): void;
+  /** Shot holes in her side (holes.ts): each drawn outside and in, where it struck. */
+  holes(list: readonly { x: number; side: 1 | -1; z: number }[]): void;
   /** Each gun that may go to a chase port, as drawn: at its broadside port or the chase port, in or out, and which way it points (body x, y). */
   chaseDrawn(): { gun: string; at: "broadside" | "bow" | "stern"; out: boolean; points: [number, number] }[];
   dispose(): void;
@@ -287,9 +289,41 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     const points: [number, number] = there ? [Math.round(v.x), Math.round(v.z)] : [0, g.side === "starboard" ? 1 : -1];
     return { gun, at: there ? cg.at : "broadside" as const, out, points };
   });
+  // Shot holes (T17): one mesh of instances, two faces a hole, the outside and the inside of her side.
+  const HOLES = 60;
+  const holeMat = new THREE.MeshLambertMaterial({ map: holeMap(), alphaTest: 0.5, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  materials.push({ m: holeMat, base: holeMat.color.clone() });
+  const holeMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.42, 0.42), holeMat, HOLES * 2);
+  holeMesh.count = 0;
+  holeMesh.visible = false;
+  holeMesh.frustumCulled = false;
+  root.add(holeMesh);
+  let holesShown = -1;
+  const form = hullForm(h);
+  const holes = (list: readonly { x: number; side: 1 | -1; z: number }[]) => {
+    if (list.length === holesShown) return;
+    holesShown = list.length;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+    let n = 0;
+    for (const hole of list.slice(0, HOLES)) {
+      const x = Math.max(-h.lwl / 2 + 0.5, Math.min(h.lwl / 2 - 0.5, hole.x));
+      const z = Math.max(0.25, Math.min(form.top + form.sheer(x) - 0.2, hole.z));
+      const half = halfBreadthAt(h.outline, x) * form.tumble(z);
+      for (const face of [1, -1]) {
+        // The plane faces the scene's +z (her starboard): turned for the larboard side, and again for the inside.
+        q.setFromAxisAngle(up, hole.side * face > 0 ? 0 : Math.PI);
+        m.compose(new THREE.Vector3(x + form.rake(x, z), z, hole.side * (half + face * 0.03)), q, one);
+        holeMesh.setMatrixAt(n++, m);
+      }
+    }
+    holeMesh.count = n;
+    holeMesh.visible = n > 0;
+    holeMesh.instanceMatrix.needsUpdate = true;
+  };
   return {
     root,
     chaseDrawn,
+    holes,
     shape,
     update(state) {
       const lost = new Set(state.lost);
@@ -392,14 +426,45 @@ function wheelPlace(shape: ShipShape): { x: number; z: number } {
 }
 
 /** The hull of a decked ship, and all on her decks. */
-function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Group, fine: THREE.Group, k: HullKit): void {
-  const h = shape.hull, L = h.lwl;
+/** Her hull's form above the waterline's plan: the sheer of her rail, her tumblehome and the rake of her stem and counter. */
+function hullForm(h: ShipShape["hull"]) {
+  const L = h.lwl;
   const sheer = (x: number) => 0.35 * (2 * x / L) ** 2; // kept below the eye on the quarterdeck
   // Tumblehome: widest a little above the water, drawn in toward the rail.
   const top = h.raised?.rail ?? h.rail;
   const tumble = (z: number) => (z < 0 ? 1 - 0.25 * Math.min(1, -z / Math.max(0.5, h.draught)) ** 1.5 : 1.02 - 0.07 * Math.min(1, z / top));
   // Rake: the stem raked forward and the counter aft, as they rise.
   const rake = (x: number, z: number) => (x > 0.3 * L ? 0.22 * Math.max(0, z) * (x / L - 0.3) / 0.2 : x < -0.4 * L ? -0.12 * Math.max(0, z) * (-x / L - 0.4) / 0.1 : 0);
+  return { sheer, top, tumble, rake };
+}
+
+/** A shot hole and its splinters: a ragged black hole in a ring of raw wood, clear beyond. */
+let holeTexture: THREE.Texture | null = null;
+function holeMap(): THREE.Texture {
+  if (holeTexture) return holeTexture;
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  let s = 7;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const ragged = (radius: number, jag: number, fill: string) => {
+    g.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const a = (i / 24) * Math.PI * 2, rr = radius * (1 - jag + 2 * jag * r());
+      if (i === 0) g.moveTo(32 + rr * Math.cos(a), 32 + rr * Math.sin(a)); else g.lineTo(32 + rr * Math.cos(a), 32 + rr * Math.sin(a));
+    }
+    g.fillStyle = fill;
+    g.fill();
+  };
+  ragged(27, 0.35, "rgba(201,167,122,1)"); // splintered raw wood
+  ragged(15, 0.2, "rgba(12,9,7,1)"); // the hole
+  holeTexture = new THREE.CanvasTexture(c);
+  return holeTexture;
+}
+
+function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Group, fine: THREE.Group, k: HullKit): void {
+  const h = shape.hull, L = h.lwl;
+  const { sheer, top, tumble, rake } = hullForm(h);
   const at = (p: [number, number], z: number): P3 => [p[0] + rake(p[0], z), p[1] * tumble(z), z];
 
   // The band along the ports: where the upper deck's guns stand, or a little below the rail.

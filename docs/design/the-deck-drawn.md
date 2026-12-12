@@ -281,4 +281,13 @@ ticket:
   Its whiteness goes with the Froude number (her speed for her length), so a long ship at a few knots
   raises little; it is never whiter than her bow wave. From her own deck the rail hides it, as it
   would: it is seen on other ships, and astern of our own only where the eye clears the taffrail.
+- **Shot holes in a hull:** the captain's frame now gives a strike it shows (`falls`) with what it
+  struck and the ball's height (`ShotEffect.z`, kept by `shot.ts`; the god view's frame does not copy
+  it). The page keeps each strike on a hull, seen within 1.5 s of it, as a hole in that ship's own
+  axes (`HoleBook` in `holes.ts`, pure and tested), and draws it on her side, outside and in, as a
+  ragged black hole in a ring of splintered wood (`holes()` on the ship model: one instanced mesh, one
+  draw call a damaged ship). Our own holes from strikes in our side; another ship's only within
+  1,800 m (`HOLE_SEEN`, an ESTIMATE of what the glass would show). Holes are kept while the page is
+  open: a page loaded later has not seen them, and the frame carries no record of old strikes.
+  Through the glass at 500 m it is the pale splinters that show against a black side.
 
