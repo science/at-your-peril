@@ -361,6 +361,57 @@ speed or manoeuvre in hand; cut braces leave the yards as they were braced, whic
 seed 2 the master was keeping station. A mend would be a new step (let fly the sheets of the mast whose braces
 are cut so she comes up, or tell the captain she will not answer); nothing built.
 
+### T28. The master's sail words and the status (the balance session)
+
+From `docs/review/first-command-playtest.md`, "Officers silent, wrong or repeating themselves" and "The
+ships doing something odd". "I must make sail to keep pace with Vigilante, sir: all sail." 14 times in 15
+minutes while under all sail (seed 5, 11:31 to 11:46; about 10 on seed 4), then "...: all plain sail" each
+minute (less sail, not more); "I make Vigilante three and three quarters knots" and "I must shorten sail
+not to overrun Vigilante" in one minute (seed 5, 11:00). All sail, studding sails included, set on a
+mainmast the carpenter says "wants fishing before she carries much sail" (seed 1, 10:55; seed 3). "Hove
+to, sir." with 2 knots on and the wind on the quarter (seed 3, 08:47); hove to astern of the struck
+Vigilante and drifting to half a cable of her (seed 1). The crew status "wearing: come to" twenty minutes
+after the wear (seed 6 umpires). The point of sail flipping between "running before the wind" and
+"sailing large" at the same wind; "all plain sail" shown with three sails shot away.
+
+### T29. The pictures (captains-view)
+
+From the report's "Pictures wrong": two men at the captain's shoulder in every deck picture, clipped huge,
+and an officer on the centre line (check whether T17's rebuilt figures still do it); a patch of sea drawn
+on the deck in the waist (`s1demo.094013.deck.png`); the deck clock reading time since daybreak, not the
+ship's time; deck labels for a hidden vessel at the top edge ("Deux Frères 0 cables"), clipped at the right
+edge, and overlapping; the god view's names, colours and beliefs unreadable in close action; "British
+colours (false)" on our own prizes in the god view. The pictures are in the playtest worktree's `games/pt/`.
+
+### T30. The reports, the losses and the letter (first-command's session)
+
+From the report's "Officers silent, wrong or repeating themselves". "Our guns have been silent" while
+they fired (seeds 1, 2, 4, 5), and the guide's rule for slack missing the escort's own fire and using the
+carronades' reach (`src/orders/press.ts`, `docs/player/first-command.md`). "She'll bear on our starboard
+side in two minutes" every three minutes, naming no vessel, with no order to fire, and contradicting
+"Larboard guns bear" in the same minute. The losses: no count after the surgeon gave one; the surgeon
+counting while men still fall; a line said twice; words and figures mixed. Under the umpires an empty
+damage report and "We've lost no men" with ten ruled out; the umpire's lines not saying whose ship. The
+vessels list (prizes still "struck", ships lost to sight not named, a capital "A" mid-list). Our jolly
+boat in tow sighted as a stranger ("The boat is a boat"). The well "holding steady" as it rises; one shot
+hole in the status against the carpenter's three. Reports out of order. The guns holding for a ship in the
+line without a word. The wording list ("1.66 cables", "4 hours 32 minutes 42 seconds", "0 cables", "Deux
+Frères's", the boom mainsail called the spanker, falling short at 0 to 3° of heel, "has the heels of us"
+just after her fore lug went). The letter: "sent in under a prize crew" with none sent, "the fog came
+down" when one of two was taken or the day ended by work done, "We exchanged fire" with no gun fired, no
+mention of being ruled beaten or of 33 killed. The god view's certainty figure not updated. Items that are
+the user's to judge (slack's rule itself, merchants under our guns) are left, with a note. T24
+(convoy-orders) has the prizes' faults: leave those to it.
+
+### T31. The playtest harness (the playtest session)
+
+From the report's "The harness": `play.ts move` with pictures dies with "Invalid string length" past
+about 13:50, because it writes every frame as one string (`recordingOf`; the frames file reached 524 MB);
+`play.ts` has no `--damage` flag and the command log keeps no damage mode; moves past 11:00 take 40 to 60
+seconds because each replays from 08:00 (a kept snapshot, if the game allows it without changing what is
+played). Playwright missing from the main checkout's `node_modules`: say so in the ticket, do not run
+`npm install` there (the user's call).
+
 ## Underway (handed out 2026-12-12, overnight)
 
 The user (2026-12-12, before going away for the night): work that needs little of them and neither
