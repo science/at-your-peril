@@ -4,8 +4,9 @@
  * - **Who:** an escort that knows the sloop an enemy, fighting, not beaten, not struck, and not pressing her
  *   (pressing a beaten or slack sloop comes first: press.ts).
  * - **When:** a prize of ours (taken, with a prize master aboard) lies much nearer her than the sloop does
- *   (RETAKE_NEARER), and the sloop is out of her long guns' reach. She gives it up when the sloop comes
- *   within RETAKE_GIVE_UP of that reach, or the prize is no longer ours.
+ *   (RETAKE_NEARER), the sloop is out of her long guns' reach, and the prize is out of the sloop's (ticket T24:
+ *   a prize under our guns is not tried for). She gives it up when the sloop comes within RETAKE_GIVE_UP of
+ *   her reach, or of the prize by the sloop's own reach, or the prize is no longer ours.
  * - **How:** her captain chases the prize (captain.ts, `retaking`); the lookout tells it once.
  * - **Retaken:** under her guns, within RETAKE_WITHIN for RETAKE_S, the prize crew yield: the vessel is French
  *   again, her prize crew prisoners, and her master runs as he would from the sloop.
@@ -37,11 +38,12 @@ export function stepRetake(w: World, c: Convoy): GameEvent[] {
     if (cv.role !== "escort" || cv.believes !== "enemy" || cv.state === "struck" || cv.state === "taken") continue;
     const v = shipOf(w, cv.id), cap = captainOf(v);
     if (!v || !cap || !cap.fighting || v.rulings?.beaten) continue;
-    const dS = rangeTo(v.ship, us.ship), reach = reachOf(v.cls).long;
+    const dS = rangeTo(v.ship, us.ship), reach = reachOf(v.cls).long, ourReach = reachOf(us.cls).long;
+    const underOurGuns = (p: Vessel, share = 1) => rangeTo(us.ship, p.ship) <= share * ourReach;
     if (cap.retaking) {
       const prize = c.vessels.find((x) => x.id === cap.retaking);
       const p = prize && shipOf(w, prize.id);
-      if (!p || prize!.state !== "taken" || !p.prize || cap.pressing || dS < RETAKE_GIVE_UP * reach) { giveUp(cap); continue; }
+      if (!p || prize!.state !== "taken" || !p.prize || cap.pressing || dS < RETAKE_GIVE_UP * reach || underOurGuns(p, RETAKE_GIVE_UP)) { giveUp(cap); continue; }
       if (rangeTo(v.ship, p.ship) <= RETAKE_WITHIN) {
         prize!.under ??= w.t;
         if (w.t - prize!.under >= RETAKE_S) out.push(...retaken(w, prize!, p, v));
@@ -51,7 +53,7 @@ export function stepRetake(w: World, c: Convoy): GameEvent[] {
     if (cap.pressing || dS <= reach) continue;
     const near = prizes
       .map((x) => ({ x, d: rangeTo(v.ship, shipOf(w, x.id)!.ship) }))
-      .filter((o) => o.d < RETAKE_NEARER * dS)
+      .filter((o) => o.d < RETAKE_NEARER * dS && !underOurGuns(shipOf(w, o.x.id)!))
       .sort((a, b) => a.d - b.d)[0];
     if (!near) continue;
     cap.retaking = near.x.id;

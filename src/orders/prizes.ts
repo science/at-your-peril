@@ -36,8 +36,8 @@ export const SENT_IN = 6 * NAUTICAL_MILE;
 const LOOK = 10;
 /** Clear of a vessel she keeps from by this much more (nautical miles) before she lies to again. */
 const CLEAR = 0.1;
-/** "Close": she lies within hail of the sloop, this near (m). */
-const HAIL = 1.5 * CABLE;
+/** "Close": she lies within hail of the sloop, this near (m): near enough for a hawser to be passed (tow.ts PASS_RANGE; ticket T24). */
+const HAIL = 0.75 * CABLE;
 /** "Take in tow": she closes the vessel to this (m), then lies to and passes the hawser once the way is off. */
 const TOW_CLOSE = 1 * CABLE;
 /** "Follow": her station astern of the sloop (m). */
@@ -168,7 +168,10 @@ export function stepPrizes(world: World): GameEvent[] {
     p.next = world.t + LOOK;
     const d = p.duty;
     switch (d.kind) {
-      case "standing": {
+      case "standing":
+      // Hove to by our signal, the standing orders still hold (ticket T24): an armed enemy within two miles, she
+      // bears away from it, and lies to again once clear.
+      case "heave-to": {
         const near = world.ships.filter((o) => enemy(world, o)).sort((a, b) => range(v, a) - range(v, b))[0];
         // Bearing away from the nearest; once clear, she waits for it to come within the miles again.
         keepFrom(world, v, p, near, STANDING_MILES);
@@ -193,9 +196,6 @@ export function stepPrizes(world: World): GameEvent[] {
       }
       case "keep-from":
         keepFrom(world, v, p, world.ships.find((o) => o.id === d.vessel), d.miles ?? KEEP_MILES);
-        break;
-      case "heave-to":
-        if (p.doing !== "given") { p.doing = "given"; lieTo(world, v); }
         break;
       case "close":
         if (p.doing !== "given") {

@@ -50,6 +50,25 @@ function scene(prize = 3, sloop = 12): World {
   return w;
 }
 
+describe("not under our guns (ticket T24; the playtest, seed 3)", () => {
+  it("a prize 4 cables from us, the escort 6 cables off and 2 from her: she does not try for her", () => {
+    const w = scene(-2, 6);
+    expect(Math.hypot(ship(w, "marie-jeanne").ship.x - ours(w).ship.x, ship(w, "marie-jeanne").ship.y - ours(w).ship.y)).toBeCloseTo(4 * CABLE, -1);
+    run(w, 30);
+    expect(captainOf(ship(w, "vigilante"))!.retaking).toBeUndefined();
+  });
+
+  it("going for a prize, she gives it up when the sloop brings the prize under her guns", () => {
+    const w = scene();
+    run(w, 30);
+    expect(captainOf(ship(w, "vigilante"))!.retaking).toBe("marie-jeanne");
+    const mj = ship(w, "marie-jeanne"), at = bodyToWorld(mj.ship, -3 * CABLE, 0);
+    Object.assign(ours(w).ship, { x: at.x, y: at.y });
+    run(w, 10);
+    expect(captainOf(ship(w, "vigilante"))!.retaking).toBeUndefined();
+  });
+});
+
 describe("an escort retakes a prize", () => {
   it("the prize much nearer her than the sloop, the sloop out of her reach: she makes for the prize, and the lookout says so", () => {
     const w = scene();

@@ -11,6 +11,8 @@ import { prizeDuty, setPrizeDuty, takePrize, SENT_IN, STANDING_MILES } from "../
 import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
 import { sail } from "./support.ts";
+import { bodyToWorld } from "../../src/ship/outline.ts";
+import { PASS_RANGE, passTow } from "../../src/orders/tow.ts";
 
 const vessel = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
 const range = (a: Vessel, b: Vessel) => Math.hypot(a.ship.x - b.ship.x, a.ship.y - b.ship.y);
@@ -46,6 +48,28 @@ describe("the prize master", () => {
     const brig = vessel(w, "vigilante"), at = { x: brig.ship.x, y: brig.ship.y };
     for (let i = 0; i < 2 * 2400; i++) { Object.assign(brig.ship, at, { u: 0, v: 0 }); stepWorld(w); }
     expect(range(mj, brig)).toBeGreaterThan(1.9 * NAUTICAL_MILE);
+  });
+
+  it("hove to by our signal, an armed enemy within two miles: she bears away by her standing orders (ticket T24; seed 6)", () => {
+    const { w, mj } = taken(1, true);
+    setPrizeDuty(w, mj, [{ kind: "heave-to" }]);
+    const brig = vessel(w, "vigilante"), at = { x: brig.ship.x, y: brig.ship.y };
+    for (let i = 0; i < 2 * 2400; i++) { Object.assign(brig.ship, at, { u: 0, v: 0 }); stepWorld(w); }
+    expect(range(mj, brig)).toBeGreaterThan(1.9 * NAUTICAL_MILE);
+    expect(prizeDuty(mj).kind).toBe("heave-to");
+  });
+
+  it("\"close\": she comes near enough to pass a hawser, and stays there (ticket T24; seeds 4 and 6)", () => {
+    const { w, mj } = taken();
+    const at = bodyToWorld(ours(w).ship, -6 * CABLE, 2 * CABLE);
+    Object.assign(mj.ship, { x: at.x, y: at.y });
+    issueOrder(w, { kind: "heave-to" });
+    setPrizeDuty(w, mj, [{ kind: "close" }]);
+    sail(w, 40 * 60);
+    expect(range(mj, ours(w))).toBeLessThanOrEqual(PASS_RANGE);
+    sail(w, 10 * 60);
+    expect(range(mj, ours(w))).toBeLessThanOrEqual(PASS_RANGE);
+    expect(passTow(w, mj).ok).toBe(true);
   });
 
   it("standing orders with no enemy near: she lies to", () => {
