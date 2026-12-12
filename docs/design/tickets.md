@@ -83,6 +83,92 @@ Each session sends the main session a note when its list is done, and stops ther
 9. Par hidden everywhere: used for grades and letters, never shown as a number. *Landed*: the master
    says "Smartly done, sir", "A fair time, sir, though it can be done quicker" or "Slow, sir".
 
+## Underway (handed out 2026-12-12, overnight)
+
+The user (2026-12-12, before going away for the night): work that needs little of them and neither
+breaks nor rebalances the UAT of the first command they are about to do. Each session works through its
+ticket, lands each green step, and sends the main session (`define-captain-chart-design`) a note when
+done. Questions go to the main session by SendMessage; a session answers its own where a decision
+already taken settles it, and writes the rest in its ticket's section here, with the default it took.
+Nothing here is a paid run.
+
+### T16. The engine made quicker, from profiles (new session, worktree `engine-speed`)
+
+The user: "more instrumentation for performance and then optimizing against the profiled data". The
+second pass over the engine proposed on 2026-12-06 (the handoff log, "the test suite made quick"), now
+led by measurement.
+
+1. **Instrumentation first.** A tool kept in the repo (`./scripts/test.sh profile [case...]`, or a
+   script beside `scripts/bench.ts`) that runs a world under the V8 profiler (`node --cpu-prof`) and
+   prints the functions that cost most, by their own time and with what they call, as text a session
+   can read. Its cases: the bench's, plus the first command (`first-command`, the convoy and escorts:
+   the most ships in one world, in both `--damage umpires` and `--damage real`), the sham fight, and a
+   sail-table ladder. Write it into `CLAUDE.md`'s Commands and the handoff log.
+2. **Then the engine, by the profile's weight.** The 2026-12-06 list is a hint, not the plan: `presetSet`
+   rebuilding every plan at each call, `sectionStress` searching the spars in a double loop each step,
+   the rest of the trim search, `liftBrace`. Profile again after each change.
+3. **The game must not change at all.** `./scripts/test.sh golden save` on main's engine before the
+   first change, `golden check` after every one: every scenario's hash the same. No reordering of
+   draws from the `Rng`, no change in the order of floating-point sums that moves a hash. No memo at a
+   module's top level in `src/` (`test/architecture.test.ts`: a memo of a pure function is kept by
+   object in a `WeakMap`). The sail tables must stay valid (`test/trials/sail-table.test.ts`).
+4. **Keep out of first-command's held work** (the rudder's drag and pitch, task 5, on its branch until
+   after the UAT): `src/sailing/step.ts`, `src/sailing/pitch.ts`, `src/orders/world.ts`,
+   `src/crew/helmsman.ts`. If the profile puts real weight in one of them, write it down as the next
+   step for after the UAT and go on with the rest.
+5. **Then the tests,** if time is left: the small savings named in 2026-12-06 (the lieutenant corpus
+   test running one scenario five times), and a look at the three allowances for a loaded machine.
+6. **Measure honestly:** other sessions share the machine overnight. Give medians of several bench runs
+   and the profile's shares, not one timing, and say what else was running. The handoff log gets the
+   before and after.
+
+### T17. The captain's view, overnight (captains-view)
+
+The user: "more captain's view work, possibly handling bow and stern chasers and continuing to improve
+visual fidelity and performance". `coord sync` first (the branch is far behind main). Nothing here may
+change how a ship sails or fights: `golden check` unchanged, except where T5's new answer is asked for.
+
+1. **The chase guns on deck** (`chasers.md`, `src/orders/chasers.ts`): guns shifted to the bow or stern
+   ports are drawn there, run out through them, and their flash and smoke come from there. Ours from what
+   the captain knows of his own ship; another ship's only as the captain's frame lets him see it (a gun
+   fired from her bow is seen by its smoke). Whatever the captain's frame lacks for this, add it there,
+   with no truth in it.
+2. **T4,** below: a setting that steadies the pitch.
+3. **T5,** below: "what's our position?", from the master's reckoning. A new ask subject: lexicon,
+   fixture lines in every tier, its Jev verb and model kind written and put in
+   `test/command/coverage.test.ts`'s WAITING_FOR_RERECORD and `docs/review/rerecord-queue.md`. No paid
+   run.
+4. **Fidelity, page only:** the quarter wave (`the-deck-drawn.md`, "No quarter wave"), and shot damage
+   drawn on the hull where the captain can see it (our own side; another ship's within the glass's
+   reach), from what the frame carries of the hits. Not night, and not smoke that hides: both change
+   what the captain can see, which is the game, and wait for the user.
+5. **The page's speed.** This VM has only a virtual graphics card (the browser renders in software), so
+   frame times measured here say nothing of the user's machine. Work on what counts in any renderer:
+   draw calls, triangles, shader work per pixel (the sea's shader was dearest under SwiftShader), and
+   the page's own JavaScript per frame. The bench reports draw calls and triangles: give them before
+   and after in `the-deck-drawn.md`. The user runs `/deck/?bench` in their own browser in the morning
+   for real frame rates. (On 2026-12-12 no bench report had been saved under the repo yet.)
+
+### T18. A pre-UAT playtest of the first command (new session, worktree `playtest`)
+
+The user: an agent plays the first command before they do, so the UAT goes to judging the game, not to
+finding faults. **Report only: change nothing in `src/`, the tests or the fixtures**, so the build the user
+tests is the one that was played.
+
+1. Play `first-command` with `npx tsx src/cli/play.ts` a move at a time, as a player who has read the
+   intro and the guide (`docs/player/`), not the code. Seeds 1 to 6, `--damage umpires` and
+   `--damage real`. Plans: the demo's (false colours, close, the warning shot, possession by boat), a
+   straight fight with the gun-brig, a chase with the chase guns, taking prizes and signalling them
+   (follow, heave to, a tow), the escorts pressing a beaten sloop, losing and finding ships in fog,
+   hauling off to refit. Speak as a player would, in your own words: `play.ts` is offline, so a line the
+   lexicon cannot place is noted as a reading gap (with keys Jev and Claude would try it), not a fault.
+2. Look at the pictures `play.ts` saves (the god view, the deck, the chart) at the moments that matter.
+3. Write `docs/review/first-command-playtest.md`: each finding with its seed, damage mode and the orders
+   that reproduce it, what happened and what a player would expect, in groups: stuck or crashed; orders
+   misread or not obeyed; officers silent, wrong or repeating themselves; the ships doing something odd;
+   pictures wrong; reading gaps; and observations of balance and fun, for the user to judge (not faults).
+   Say first which are worth the user's time at the UAT. Land it.
+
 ## Queued: to hand out after the next UAT
 
 **Handed out 2026-12-11 while the user is away** (the user: as much as possible finished for a UAT of
@@ -92,13 +178,13 @@ convoy-orders, T13 and then T12 to balance. They stay here until they land. T9 a
 command re-record ran and landed on 2026-12-11; its opposing-captain half is not approved. T12 waits
 on first-command's rudder drag (task 5), held until after the UAT.
 
-### T4. A setting to steady the pitch in the deck view (captains-view)
+### T4. A setting to steady the pitch in the deck view (captains-view) *Underway 2026-12-12 (T17).*
 
 The user (2026-12-11, evening-questions pitch Q3): wanted. The deck view pitches the ship under the
 captain's eye as it rolls her; a setting steadies it, as the glass is steadied. The deck page
 (`tools/deck`). Hand to the captains-view session.
 
-### T5. "What's our position?" from the master's reckoning (captains-view)
+### T5. "What's our position?" from the master's reckoning (captains-view) *Underway 2026-12-12 (T17).*
 
 The user (2026-12-11, overnight question 20): the master answers on deck from his dead reckoning
 (`src/orders/dead-reckoning.ts`): by account so many miles and a bearing from a known point (the
