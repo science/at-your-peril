@@ -264,6 +264,10 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
       const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
       return by === me ? `The ${name} is in tow astern of us` : `The ${name} is in tow astern of the ${by?.ship.name ?? "prize"}`;
     }
+    if (duty === "possessing" && boatOfficerOf(boatVessel(world, id))!.oars) {
+      const prize = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))!.prize);
+      return `The ${name} is pulling for the ${prize?.ship.name ?? "prize"}`;
+    }
     if (duty === "lying-by") {
       // Said as it is (ticket T24): her prize may have sailed off under her standing orders.
       const o = boatOfficerOf(boatVessel(world, id))!, prize = world.ships.find((v) => v.id === o.prize), boat = boatVessel(world, id)!;

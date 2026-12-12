@@ -28,7 +28,7 @@ import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import type { Rng } from "../core/rng.ts";
 import type { Pt } from "../core/shapes.ts";
-import { CABLE, toKnots } from "../core/units.ts";
+import { CABLE, KNOT, toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
 import { followRoute, keep, navigateTo } from "../crew/pilot.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
@@ -110,6 +110,8 @@ export interface BoatOfficer extends Clearing {
   crews?: number;
   /** In tow: the prize she is towed astern of. */
   towedBy?: string;
+  /** Pulling the last stretch to his prize under oars, her sails down (ticket T24). */
+  oars?: boolean;
   /** The ship's signal to take another vessel, as he has seen it flying: its serial, and when he will have read it (s). */
   told?: { serial: number; lookAt: number };
   /** What he has to report at the next step. */
@@ -126,6 +128,18 @@ const SLOW_FOR_PRIZE = 60;
 const PRIZE_WAY = 1.2;
 /** He comes alongside her lee side this far out from it (m). */
 const PRIZE_GAP = 4;
+/**
+ * Under oars (ticket T24; the playtest found boats circling a prize to windward for an hour): her side within
+ * OARS_FROM and too near the wind to fetch under sail (OARS_UP_WIND of its eye), he lowers his sails and pulls;
+ * beyond OARS_LEAVE he makes sail again. Off the wind he sails, as before. A boat's lugs lie some five points (56 deg)
+ * from the wind: within 50 deg of it she cannot fetch at all. A boat of eight oars or more pulls
+ * OARS_KN[0], a smaller one OARS_KN[1], losing up to OARS_HEAD_WIND of it pulling into a fresh breeze (16 kn) dead
+ * ahead. She turns at OARS_TURN a second and gathers way with a time constant of OARS_TAU, and eases off to
+ * come alongside at OARS_EASE metres a second for every metre off. ESTIMATES: a cutter pulled 3 to 4 knots for a
+ * short distance; a jolly boat less.
+ */
+const OARS_FROM = 4 * CABLE, OARS_LEAVE = 5 * CABLE, OARS_UP_WIND = 50;
+const OARS_KN = [3, 2.5] as const, OARS_HEAD_WIND = 0.4, OARS_TURN = 10, OARS_TAU = 5, OARS_EASE = 0.05;
 
 export type PossessAnswer = { ok: true; how: "away" | "signal" } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" | "on her way" | "no men" | "returning" | "hoisted" };
 
@@ -429,6 +443,8 @@ function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: S
     else lieBy(world, boat, o);
     return;
   }
+  if ((off <= OARS_FROM && upWind(world, boat, at)) || (o.oars && off <= OARS_LEAVE)) { pull(world, boat, o, at, off); return; }
+  if (o.oars) { o.oars = false; setSail(world, boat, o.plan); }
   // The pilot beats up to her if she lies to windward (a boat's legs in working up are reaches, and never need it).
   boat.crew.route = null;
   // A vessel in his way, his own ship among them, he passes clear of (T23: seed 2's jolly boat ran across our bows).
@@ -436,6 +452,31 @@ function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: S
   if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, way, LANE, boat.cls);
   // Closing her he lets fly to check his way, and hauls aft again if she loses it (to windward of her she would stop short).
   sheets(boat, off < SLOW_FOR_PRIZE && boat.ship.u > PRIZE_WAY);
+}
+
+/** Whether a point lies too near the wind for her to fetch it under sail: within OARS_UP_WIND of the wind's eye. */
+function upWind(world: World, boat: Vessel, at: Pt): boolean {
+  return Math.abs(norm180(bearingTo(boat.ship, at) - world.wind.meanDir)) < OARS_UP_WIND;
+}
+
+/** Pulling for her side under oars, sails down: she is turned and driven toward it by her oars (ticket T24). */
+function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number): void {
+  const s = boat.ship;
+  if (!o.oars) {
+    o.oars = true;
+    boat.crew.route = null;
+    boat.crew.manoeuvre = null;
+    setSail(world, boat, "bare poles");
+  }
+  const want = bearingTo(s, at), dh = norm180(want - s.heading);
+  s.heading = (s.heading + Math.max(-OARS_TURN * DT, Math.min(OARS_TURN * DT, dh)) + 360) % 360;
+  const oars = (ours(world).cls.boats?.find((b) => b.id === boat.id)?.crew ?? 10) >= 8 ? OARS_KN[0] : OARS_KN[1];
+  const ahead = Math.max(0, Math.cos(((world.wind.meanDir - s.heading) * Math.PI) / 180)) * Math.min(1, toKnots(world.wind.meanSpeed) / 16);
+  const target = Math.min(oars * (1 - OARS_HEAD_WIND * ahead) * KNOT, OARS_EASE * off + 0.3) * Math.max(0.2, Math.cos((dh * Math.PI) / 180));
+  s.u += (target - s.u) * (1 - Math.exp(-DT / OARS_TAU));
+  s.v *= Math.exp(-DT / OARS_HOLD);
+  s.r = 0;
+  s.rudder = s.rudderCmd = 0;
 }
 
 /** The painter's length from the prize's stern to the boat's stem, in tow (m; ESTIMATE). */
@@ -644,8 +685,11 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   }
   if (o.duty === "making-sail") {
     const rope = me.boatRope;
+    // Her prize within a pull, she shoves off at once under oars, and makes no sail (ticket T24).
+    const her = o.prize ? world.ships.find((v) => v.id === o.prize) : undefined;
+    const pullFor = !!her && Math.hypot(her.ship.x - boat.ship.x, her.ship.y - boat.ship.y) <= OARS_FROM && upWind(world, boat, her.ship);
     if (!rope || rope.vessel !== boat.id) boat.officer = null; // she is no longer on her boat rope: nothing to cast off
-    else if (boat.cls.presets[o.plan]!.every((e) => isSet(boat.ship.sails[e.sail]!))) {
+    else if (pullFor || boat.cls.presets[o.plan]!.every((e) => isSet(boat.ship.sails[e.sail]!))) {
       const lee = Math.sign(rope.y) || 1; // the side of the ship she lies on; the wind is on the other
       me.boatRope = null;
       o.duty = o.prize ? "possessing" : "leading";
@@ -654,6 +698,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
       o.from = { x: boat.ship.x, y: boat.ship.y };
       // Sent to a prize she has no course of turning points: she goes to the vessel named (the user's UAT, 2026-12-10).
       if (!o.prize) o.course = o.given ?? layCourse(rngOf(world, boat), o.from, world.wind.meanDir, lee > 0 ? -1 : 1);
+      if (pullFor) o.clear = true; // pulling, she goes straight for her
       said.push({ type: "BoatAway", significance: 1, data: named(world, boat.id) });
     }
   }
@@ -720,7 +765,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   }
   // Lying to, her crew hold her with the oars: what way the wind gives her along her keel is taken off, and
   // she only drifts to leeward. (Under bare poles alone she drives astern at a knot, down her own wake and
-  // onto a ship following her.) Boats are not yet rowed anywhere: this is all the oars do.
+  // onto a ship following her.) Going to a prize the last half mile is pulled (`pull`, ticket T24).
   if (o.duty === "lying-to" || o.duty === "lying-by") boat.ship.u *= Math.exp(-DT / OARS_HOLD);
   if (o.duty === "returning") said.push(...comeAlongside(world, boat, o, env));
   return said;
