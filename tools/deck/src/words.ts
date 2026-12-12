@@ -2,6 +2,7 @@
  * The deck page's words: the compass card's points, the slate, the clock. Pure, so they are unit
  * tested (test/deck/words.test.ts).
  */
+import { clockWithSeconds } from "../../../src/core/clock.ts";
 import { compassName } from "../../../src/core/angles.ts";
 import type { CaptainView } from "../../../src/present/view.ts";
 
@@ -28,19 +29,20 @@ export function slateLines(v: CaptainView): string[] {
   if (v.alongside) lines.push(`${v.alongside.name}: ${v.alongside.words}`);
   if (v.trial) {
     const n = v.trial.next;
-    lines.push(`${v.trial.title}${v.trial.elapsed !== null ? `, ${clock(v.trial.elapsed)}` : ""}${v.trial.penalties ? `, ${v.trial.penalties} penalty` : ""}`);
+    lines.push(`${v.trial.title}${v.trial.elapsed !== null ? `, ${duration(v.trial.elapsed)}` : ""}${v.trial.penalties ? `, ${v.trial.penalties} penalty` : ""}`);
     if (n) lines.push(`  next: ${n.name}${n.side ? ` to ${n.side}` : ""}, ${n.bearingName}, ${n.rangeCables} cables`);
   }
   for (const d of v.damage) lines.push(`Damage: ${d}`);
   return lines;
 }
 
-/** The clock: the game's time as h:mm:ss, and its rate or that it is stopped. */
+/** The clock: the ship's time of day as hh:mm:ss (T29), and its rate or that it is stopped. */
 export function clockLine(t: number, rate: number, paused: boolean): string {
-  return `${clock(t)}  ${paused ? "stopped" : `×${rate}`}`;
+  return `${clockWithSeconds(t)}  ${paused ? "stopped" : `×${rate}`}`;
 }
 
-function clock(t: number): string {
+/** A length of time as h:mm:ss: a trial's time so far. */
+function duration(t: number): string {
   const s = Math.max(0, Math.round(t)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
   return `${h}:${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }

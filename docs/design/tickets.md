@@ -510,6 +510,28 @@ ship's time; deck labels for a hidden vessel at the top edge ("Deux Frères 0 ca
 edge, and overlapping; the god view's names, colours and beliefs unreadable in close action; "British
 colours (false)" on our own prizes in the god view. The pictures are in the playtest worktree's `games/pt/`.
 
+*Landed 2026-12-12; what was done is in `the-deck-drawn.md`, "The playtest's pictures mended".*
+Questions, with the default taken:
+
+- **How much room the captain keeps:** 2.5 m. Men at 2.5 m still stand large in the picture beside
+  the line ahead, as they would on a brig's crowded quarterdeck at quarters. Default: 2.5 m; more
+  would move the after guns' crews well away from their guns.
+- **The god view's own ship's words** ("reckoned", the order in hand, the colours under her) are
+  still drawn where they always were, apart from the layout, and can touch a vessel's name close
+  under her quarter. Default: left; the vessels' words and the watch's figures are laid out.
+- **The deck's browser tests** (`./scripts/test.sh deck`) pass, 15 of 15. Under a load of 45 the
+  graphics bench's 1.2 s cases caught no frame at under one frame a second, and failed with or
+  without this change: they are sensitive to a loaded machine.
+- **Two of the god view's browser tests fail** (`./scripts/test.sh viz`), on things this change does
+  not touch: an event's title now begins with its speaker ("08:02:02 Master: Full and by, sir"), and
+  the prediction ghost runs 642 s ahead where the test wants 120. For whoever changed the events'
+  words and the ghost; not mended here.
+- **The sea on the deck** could not be made to appear again in a replay (the playtest's picture had
+  2° of heel and a wave at the right moment); the mended shader was proved by hiding our hull and
+  seeing the water cut to her shape.
+- **Fog** (the report's item 7, "no fog anywhere") is not a picture fault: the level has no fog
+  bank in it. Left to whoever has the level.
+
 ### T30. The reports, the losses and the letter (first-command's session)
 
 From the report's "Officers silent, wrong or repeating themselves". "Our guns have been silent" while

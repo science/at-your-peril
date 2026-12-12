@@ -6,6 +6,9 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { stationAt } from "../../tools/deck/src/stations.ts";
+import { CAPTAIN_ROOM } from "../../tools/deck/src/crew.ts";
 import { buildCrew, type CrewState } from "../../tools/deck/src/figures.ts";
 
 const STATE: CrewState = { weather: 1, quarters: true, time: 0, dt: 0.1, eye: { x: -15, y: 2 }, gaze: 0, held: 0, onDeck: true };
@@ -42,6 +45,18 @@ describe("the people drawn (T17)", () => {
     let batch: THREE.BatchedMesh | null = null;
     crew.root.traverse((o) => { if ((o as THREE.BatchedMesh).isBatchedMesh) batch = o as THREE.BatchedMesh; });
     expect(batch!.instanceCount).toBe(many);
+    crew.dispose();
+  });
+
+  it("stands no man at the captain's shoulder from the first picture: in a brig at quarters, the after guns' crews keep clear of him (T29)", () => {
+    const shape = shapeOf(ALBATROSS), eye = stationAt(shape, 0, 2);
+    const crew = buildCrew(shape);
+    crew.update({ ...STATE, weather: -1, eye: { x: eye.x, y: eye.y }, dt: 0.01 });
+    const where = crew.where();
+    for (const p of crew.posts()) {
+      if (p.fixed) continue;
+      expect(Math.hypot(where[p.id]!.x - eye.x, where[p.id]!.y - eye.y), p.id).toBeGreaterThanOrEqual(CAPTAIN_ROOM - 1e-6);
+    }
     crew.dispose();
   });
 });

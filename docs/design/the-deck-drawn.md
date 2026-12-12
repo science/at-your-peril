@@ -324,3 +324,25 @@ ticket:
     - the sea: about 148,000 triangles, now about 123,000.
   The user's bench in a real browser (`/deck/?bench`) gives the frame times; the report is kept in
   `bench/` for comparison with the next.
+
+## The playtest's pictures mended (2026-12-12, T29 in `tickets.md`)
+
+From `docs/review/first-command-playtest.md`, "Pictures wrong". The page only, but for the picture
+harness waiting for the people, and `START_HOUR` moved to `src/core/clock.ts`:
+
+- **No one at the captain's shoulder.** In the brig-sloop the captain's place on the quarterdeck
+  lies among the after guns, and at quarters their crews stood a metre from his eye, filling a
+  third of the picture. No man now stands within 2.5 m of him, wherever he is (the weather side of
+  the quarterdeck was the captain's own). The officer of the watch and the midshipman stand forward
+  of him and inboard, by his place, not on the line ahead of him.
+- **The pictures wait for the people to step aside,** up to six seconds, as a captain looking
+  would.
+- **No sea on the deck.** The brig's deck is a metre above her waterline: the waves rose through it
+  in the waist. The sea leaves out its water inside each hull near the eye, ours and up to three
+  others.
+- **The clock** is the ship's time.
+- **The names** are only of what is in the picture, kept whole inside it, and set one above another
+  where they would overlap, the nearest keeping its place. The god view does the same with each
+  vessel's words (name, colours, what she takes us for, what she is doing) and the watch's figures,
+  and draws a faint line back to a ship whose words were moved.
+- **A prize of ours** flying British colours is no longer said to fly them falsely.

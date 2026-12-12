@@ -32,7 +32,9 @@ You see only what you could see from the deck, and nothing more.
   no name; once her colours are read, her ensign flies at her stern.
 - **Names and ranges.** What the ship knows is labelled with its name and its range as the deck
   judges it, rounded the coarser the further off (sight.md, "Ranges by eye"). A ship whose hull
-  is below the horizon is labelled "hull down": her range cannot be judged.
+  is below the horizon is labelled "hull down": her range cannot be judged. Only what is in the
+  picture is named; names that would lie over each other are set one above the other, the
+  nearest keeping its place, and none runs off the edge.
 - **Things lost.** A buoy or a ship lost in fog is a faint outline where she was last seen,
   labelled with how long ago, and the water she may be on by now is shaded green. The longer she
   is lost, the wider the shading.
@@ -57,8 +59,9 @@ the hands stand and work.
   leaves a **wake** of foam where she has been, whiter the faster she went, which stays in the
   water where she made it.
 - **Her people** stand at their posts: two men at the wheel, the master by the binnacle, the
-  officer of the watch on the weather side, marines along the quarterdeck, the watch in the waist,
-  a lookout at each crosstrees; at quarters, a crew at every gun. **Rest your eye on one bearing
+  officer of the watch on the weather side, a little forward of you and inboard, marines along the
+  quarterdeck, the watch in the waist, a lookout at each crosstrees; at quarters, a crew at every
+  gun. Wherever you stand, no one stands within a few paces of you. **Rest your eye on one bearing
   for a moment and anyone in your way steps aside**, so you can see the sea past them; they drift
   back to their posts when you look elsewhere. The helmsmen never leave the wheel.
 - **The sounds**: the wind in the rigging, rising and whistling as it freshens; the sea along her
@@ -112,7 +115,8 @@ the hands stand and work.
 - **The slate**, on the left: what you are told. Her head by the compass, the speed by the log,
   the wind, her point of sailing and heel, the sail she carries, and the orders in force.
 - **The binnacle**, above the order line: the compass card round her head.
-- **The clock**, at the top right: the time of the day's run, and the rate, or "stopped".
+- **The clock**, at the top right: the ship's time (the game opens at 08:00), and the rate, or
+  "stopped".
 
 ## Thick weather
 

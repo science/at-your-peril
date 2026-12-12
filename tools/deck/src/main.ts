@@ -10,7 +10,8 @@ import type { ShipShape } from "../../../src/ship/shape.ts";
 import { createFeed } from "./feed.ts";
 import { fogDensity, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
-import { buildSea, SUN } from "./sea.ts";
+import { layoutLabels } from "../../../src/core/labels.ts";
+import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, WORDS_FILTERS, type WordsFilter } from "./words.ts";
@@ -312,6 +313,9 @@ function drawFrame(f: PovFrame, wall: number): void {
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
   drawThings(f, wall);
+  const dry = dryPlaces(eye, shape);
+  dryNow = dry.length;
+  sea.dry(dry);
   drawGhosts(f.ghosts);
   drawShot(f);
   const toward = (f.wind.from + 180) * RAD, density = fogDensity(seen);
@@ -327,6 +331,30 @@ function ownRig(f: PovFrame, wall: number): RigState {
     rudder: f.own.rudder, gunsOut: gunsOut(f.told.quarters), colours: f.own.colours ?? null, pennant: f.own.nation ?? "british",
     chase: Object.fromEntries((f.own.chase ?? []).map((c) => [c.gun, { port: c.port, out: c.out }])),
   };
+}
+
+/** The hulls near the eye, nearest first, for the sea to keep its water out of (T29). */
+const dryTables = new WeakMap<ShipShape, DryHull>();
+const DRY_WITHIN = 600;
+let dryNow = 0;
+const dryAxis = new THREE.Vector3(), dryAt = new THREE.Vector3();
+function dryPlaces(eye: THREE.Vector3, ownShape: ShipShape): DryPlace[] {
+  const hulls = [{ root: own!.root, shape: ownShape, scale: 1 }, ...[...vessels.values()].map((v) => ({ root: v.model.root, shape: v.model.shape, scale: v.scale }))];
+  const out: (DryPlace & { d: number })[] = [];
+  for (const h of hulls) {
+    if (!h.root.visible || h.shape.hull.open) continue;
+    h.root.updateWorldMatrix(false, false);
+    dryAt.setFromMatrixPosition(h.root.matrixWorld);
+    const d = Math.hypot(dryAt.x - eye.x, dryAt.z - eye.z);
+    if (d > DRY_WITHIN + h.shape.hull.lwl * h.scale) continue;
+    let table = dryTables.get(h.shape);
+    if (!table) { table = dryHull(h.shape.hull.outline); dryTables.set(h.shape, table); }
+    // Her forward and starboard axes laid flat on the water, in her own metres.
+    dryAxis.set(1, 0, 0).transformDirection(h.root.matrixWorld);
+    const f = Math.hypot(dryAxis.x, dryAxis.z) || 1, fx = dryAxis.x / f, fz = dryAxis.z / f;
+    out.push({ x: dryAt.x, z: dryAt.z, fx: fx / h.scale, fz: fz / h.scale, sx: -fz / h.scale, sz: fx / h.scale, hull: table, d });
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, DRY_MAX);
 }
 
 function drawThings(f: PovFrame, wall: number): void {
@@ -449,17 +477,21 @@ function drawShot(f: PovFrame): void {
 
 // --- The instruments and assists ---------------------------------------------------------------
 const labels = new Map<string, HTMLDivElement>();
+/** How far below the top of the window the labels keep: clear of the compass ribbon (px). */
+const LABELS_TOP = 38;
 function drawLabels(f: PovFrame): void {
   const box = $("labels"), w = window.innerWidth, h = window.innerHeight, used = new Set<string>();
-  const place = (key: string, x: number, y: number, z: number, html: string, cls: string) => {
+  const wanted: { key: string; el: HTMLDivElement; x: number; y: number; order: number }[] = [];
+  // Only a thing whose mark (above her) is in the picture is named (T29: one hidden under the bow was
+  // named at the top edge). Nearest first, so that the nearest keeps her place.
+  const place = (key: string, x: number, y: number, z: number, html: string, cls: string, order: number) => {
     const p = new THREE.Vector3(x, y, z).project(camera);
-    if (p.z > 1 || p.x < -1.1 || p.x > 1.1 || p.y < -1.1 || p.y > 1.1) return;
+    if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) return;
     let el = labels.get(key);
     if (!el) { el = document.createElement("div"); box.appendChild(el); labels.set(key, el); }
     el.className = `label ${cls}`;
-    el.innerHTML = html;
-    el.style.left = `${((p.x + 1) / 2) * w}px`;
-    el.style.top = `${((1 - p.y) / 2) * h - 6}px`;
+    if (el.innerHTML !== html) el.innerHTML = html;
+    wanted.push({ key, el, x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h - 6, order });
     used.add(key);
   };
   if (look.names) {
@@ -467,14 +499,24 @@ function drawLabels(f: PovFrame): void {
       // The range as the deck judges it, never the true one; none when she is hull down.
       const at = offsetToScene(t.dx, t.dy), range = t.range === null ? "hull down" : rangeWords(t.range);
       const top = Math.max(t.height, 3) + 2;
-      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>`, "");
+      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>`, "", Math.hypot(t.dx, t.dy));
     }
     for (const g of f.ghosts) {
       const at = offsetToScene(g.dx, g.dy);
-      place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(capital(g.name))} <small>last seen ${minutes(g.ago)} ago</small>`, "ghost");
+      place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(capital(g.name))} <small>last seen ${minutes(g.ago)} ago</small>`, "ghost", 1e9 + Math.hypot(g.dx, g.dy));
     }
   }
   for (const [k, el] of labels) if (!used.has(k)) { el.remove(); labels.delete(k); }
+  // Each kept whole in the window and clear of the others (src/core/labels.ts). The boxes are measured
+  // as drawn: the style centres a label over its mark and stands it on it.
+  wanted.sort((a, b) => a.order - b.order);
+  const sizes = wanted.map((l) => ({ w: l.el.offsetWidth, h: l.el.offsetHeight }));
+  const at = layoutLabels(wanted.map((l, i) => ({ key: l.key, x: l.x - sizes[i]!.w / 2, y: l.y - sizes[i]!.h, ...sizes[i]! })), { left: 4, top: LABELS_TOP, right: w - 4, bottom: h - 4 }, 3);
+  wanted.forEach((l, i) => {
+    const p = at.get(l.key)!;
+    l.el.style.left = `${p.x + sizes[i]!.w / 2}px`;
+    l.el.style.top = `${p.y + sizes[i]!.h}px`;
+  });
 }
 
 function drawRibbon(f: PovFrame): void {
@@ -874,6 +916,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   words: () => [...words],
   /** Where each of her people stands now (body x, y), and how long the captain's eye has rested. */
   crew: () => crew?.where() ?? {},
+  /** How many hulls the sea keeps its water out of now (T29): ours, and others near the eye. */
+  get dryHulls() { return dryNow; },
   get dwell() { return dwell.held; },
   /** Her people standing in the captain's line of sight now, by id (their posts, not where they have stepped to). */
   inTheWay: () => {

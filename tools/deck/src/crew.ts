@@ -6,6 +6,7 @@
  */
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../../src/core/shapes.ts";
+import { stationAt } from "./stations.ts";
 
 export type Role = "helmsman" | "master" | "officer" | "midshipman" | "marine" | "hand" | "gunner" | "lookout";
 
@@ -58,9 +59,11 @@ export function crewPosts(shape: ShipShape, weather: 1 | -1, quarters: boolean):
   add("helm-1", "helmsman", wheelX - 0.75, -0.45, 0, true);
   add("helm-2", "helmsman", wheelX - 0.75, 0.45, 0, true);
   add("master", "master", wheelX + 1.9, -weather * 0.9, 0);
-  // The officer of the watch on the weather side, a little forward of the captain; a midshipman by him.
-  add("officer", "officer", wheelX + 3.2, weather * 2.2, weather * 70);
-  add("mid", "midshipman", wheelX + 4.4, weather * 1.4, weather * 40);
+  // The officer of the watch on the weather side, a little forward of the captain and inboard of him,
+  // so as not to stand in his gaze ahead (T29: in a brig he stood dead ahead of him); a midshipman by him.
+  const captain = stationAt(shape, weather > 0 ? 1 : 0, 0);
+  add("officer", "officer", captain.x + 3.2, captain.y - weather * 1.5, weather * 70);
+  add("mid", "midshipman", captain.x + 4.4, captain.y - weather * 2.6, weather * 40);
   // Marines along the quarterdeck's nettings, a frigate's only.
   const r = h.raised;
   if (r) {
@@ -100,6 +103,39 @@ export function crewPosts(shape: ShipShape, weather: 1 | -1, quarters: boolean):
     });
   }
   return out;
+}
+
+/**
+ * The room kept clear about the captain (m): the weather side of the quarterdeck is his, and no man
+ * stands at his elbow (T29: in a brig at quarters the after guns' crews stood a metre from his eye and
+ * filled a third of the picture).
+ */
+export const CAPTAIN_ROOM = 2.5;
+
+/**
+ * Where a man stands, kept out of the captain's room: a man inside it steps straight away from him to
+ * its edge, inside the bulwarks; if the bulwark stops him he goes fore or aft along it instead, and
+ * never off her deck. A man already clear stays where he is.
+ */
+export function clearOfCaptain(shape: ShipShape, p: { x: number; y: number }, eyeX: number, eyeY: number, room = CAPTAIN_ROOM): { x: number; y: number } {
+  const dx = p.x - eyeX, dy = p.y - eyeY, d = Math.hypot(dx, dy);
+  if (d >= room) return { x: p.x, y: p.y };
+  // Her deck's ends, a metre in from the outline's.
+  const xs = shape.hull.outline.map((q) => q[0]), aft = Math.min(...xs) + 1, fore = Math.max(...xs) - 1;
+  const off = (x: number) => x < aft || x > fore;
+  // Fore or aft: the way he already stands from the captain, unless that takes him off her deck.
+  let ahead = dx >= 0 ? 1 : -1;
+  const ux = d > 1e-6 ? dx / d : 1, uy = d > 1e-6 ? dy / d : 0;
+  let x = eyeX + ux * room, y = eyeY + uy * room;
+  if (off(x)) { ahead = -ahead; x = eyeX + ahead * Math.abs(ux) * room; }
+  // Stopped by the bulwark: along it, fore or aft, to the room's edge; again where she narrows there.
+  for (let k = 0; k < 6 && Math.abs(y) > roomAt(shape, x) + 1e-9; k++) {
+    y = Math.sign(y) * roomAt(shape, x);
+    const along = Math.sqrt(Math.max(0, room * room - (y - eyeY) ** 2)) + 1e-6;
+    x = eyeX + ahead * along;
+    if (off(x)) { ahead = -ahead; x = eyeX + ahead * along; }
+  }
+  return { x, y };
 }
 
 /** The angle (deg) between the captain's gaze and a man, as seen from the eye (body x, y); and how far off he stands. */

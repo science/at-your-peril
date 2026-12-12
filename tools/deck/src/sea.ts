@@ -13,6 +13,7 @@
  */
 import * as THREE from "three";
 import { curvatureDrop } from "../../../src/core/horizon.ts";
+import { halfBreadthAt } from "../../../src/core/shapes.ts";
 import { heightAt as waveHeightAt, phasesAt, rippleSet, waveSet, WAVE_COUNT, RIPPLES, type Wave } from "./waves.ts";
 
 /** Out to here (m): past where the tallest truck shows over the horizon from the masthead. */
@@ -35,6 +36,34 @@ const FOAM_PERIOD = 512;
 export const SUN = new THREE.Vector3(0.62, 0.55, 0.56).normalize();
 const RIPPLE_COUNT = RIPPLES.length;
 
+/**
+ * The sea kept out of the hulls near the eye (T29: a brig's deck stands a metre above her waterline,
+ * and the waves rose through it in her waist). For each of up to `DRY_MAX` hulls the shader is given
+ * her place, her axes and a table of her half-breadths at `DRY_SAMPLES` stations from stern to stem,
+ * a little inside her side so that no gap shows where she meets the water; it leaves out the water
+ * inside. `dryAt` is the same test, for the tests.
+ */
+export const DRY_SAMPLES = 24, DRY_MAX = 4;
+const DRY_INSIDE = 0.95;
+export interface DryHull { aft: number; fore: number; half: number[] }
+
+export function dryHull(outline: readonly (readonly [number, number])[]): DryHull {
+  const xs = outline.map((p) => p[0]), aft = Math.min(...xs), fore = Math.max(...xs);
+  const half = Array.from({ length: DRY_SAMPLES }, (_, i) => DRY_INSIDE * halfBreadthAt(outline, aft + ((fore - aft) * i) / (DRY_SAMPLES - 1)));
+  return { aft, fore, half };
+}
+
+/** Whether the water at a place in her own axes (m forward of her middle, m to starboard) is inside her hull. */
+export function dryAt(h: DryHull, along: number, across: number): boolean {
+  if (along <= h.aft || along >= h.fore) return false;
+  const u = ((along - h.aft) / (h.fore - h.aft)) * (DRY_SAMPLES - 1), k = Math.floor(u), f = u - k;
+  const half = h.half[k]! + (h.half[Math.min(k + 1, DRY_SAMPLES - 1)]! - h.half[k]!) * f;
+  return Math.abs(across) < half;
+}
+
+/** A hull in the scene for the sea to keep out of: her middle at the waterline, her forward and starboard axes on the water (unit vectors divided by her drawing's scale), and her table. */
+export interface DryPlace { x: number; z: number; fx: number; fz: number; sx: number; sz: number; hull: DryHull }
+
 export interface Sea {
   mesh: THREE.Mesh;
   sky: THREE.Mesh;
@@ -46,6 +75,8 @@ export interface Sea {
   fog(colour: THREE.Color, density: number): void;
   /** The sea's height (m, from her waterline's level) at a place in the scene, for things floating on it. */
   heightAt(x: number, z: number): number;
+  /** The hulls to keep the water out of, nearest first; past `DRY_MAX` they are left out. */
+  dry(places: readonly DryPlace[]): void;
 }
 
 const COMMON = /* glsl */ `
@@ -116,9 +147,27 @@ const SEA_FRAGMENT = /* glsl */ `
   uniform float uFoam;
   uniform float uAmp;
   uniform vec2 uFoamShift;
+  uniform int uDryCount;
+  uniform vec4 uDryAt[${DRY_MAX}];
+  uniform vec2 uDryS[${DRY_MAX}];
+  uniform vec2 uDryEnds[${DRY_MAX}];
+  uniform float uDryHalf[${DRY_MAX * DRY_SAMPLES}];
   varying vec3 vWorld;
   varying vec2 vRest;
   void main() {
+    // No water inside a hull (dryAt in sea.ts).
+    for (int i = 0; i < ${DRY_MAX}; i++) {
+      if (i >= uDryCount) break;
+      vec2 d = vWorld.xz - uDryAt[i].xy;
+      float along = dot(d, uDryAt[i].zw), across = dot(d, uDryS[i]);
+      vec2 e = uDryEnds[i];
+      if (along <= e.x || along >= e.y) continue;
+      float u = (along - e.x) / (e.y - e.x) * ${(DRY_SAMPLES - 1).toFixed(1)};
+      int k = int(floor(u));
+      int base = i * ${DRY_SAMPLES};
+      float hb = mix(uDryHalf[base + k], uDryHalf[base + min(k + 1, ${DRY_SAMPLES - 1})], u - float(k));
+      if (abs(across) < hb) discard;
+    }
     #include <logdepthbuf_fragment>
     vec3 toEye = cameraPosition - vWorld;
     float dist = length(toEye);
@@ -294,6 +343,11 @@ export function buildSea(): Sea {
       uFoam: { value: 0.3 },
       uAmp: { value: 1 },
       uFoamShift: { value: new THREE.Vector2() },
+      uDryCount: { value: 0 },
+      uDryAt: { value: Array.from({ length: DRY_MAX }, () => new THREE.Vector4()) },
+      uDryS: { value: Array.from({ length: DRY_MAX }, () => new THREE.Vector2()) },
+      uDryEnds: { value: Array.from({ length: DRY_MAX }, () => new THREE.Vector2()) },
+      uDryHalf: { value: new Array<number>(DRY_MAX * DRY_SAMPLES).fill(0) },
     },
   });
   // Both faces: where a steep crest leans over, its back must not open a hole to the sky.
@@ -363,6 +417,17 @@ export function buildSea(): Sea {
       const r = Math.hypot(x, z);
       const lift = 1 - smooth(LIFT_FULL, LIFT_NONE, r);
       return -curvatureDrop(r) + (lift > 0 ? waveHeightAt(waves, phases, x, z) * lift : 0);
+    },
+    dry(places) {
+      const u = water.uniforms, n = Math.min(DRY_MAX, places.length), half = u.uDryHalf!.value as number[];
+      u.uDryCount!.value = n;
+      for (let i = 0; i < n; i++) {
+        const p = places[i]!;
+        (u.uDryAt!.value as THREE.Vector4[])[i]!.set(p.x, p.z, p.fx, p.fz);
+        (u.uDryS!.value as THREE.Vector2[])[i]!.set(p.sx, p.sz);
+        (u.uDryEnds!.value as THREE.Vector2[])[i]!.set(p.hull.aft, p.hull.fore);
+        for (let k = 0; k < DRY_SAMPLES; k++) half[i * DRY_SAMPLES + k] = p.hull.half[k]!;
+      }
     },
   };
 }

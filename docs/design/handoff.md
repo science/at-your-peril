@@ -1163,6 +1163,31 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
   Figures before and after in `the-deck-drawn.md`. Scene of the bench: about 200 draw calls toward
   the nearest ship, of which 69 the shadow pass and 87 the *Circe*: her rig and sails, each sail and
   yard its own mesh, are what is left to merge.
+- The pictures mended (2026-12-12, T29, from `docs/review/first-command-playtest.md`):
+  - **The captain's room:** no man stands within `CAPTAIN_ROOM` (2.5 m) of the captain's eye
+    (`clearOfCaptain` in `tools/deck/src/crew.ts`, applied by `buildCrew` in `figures.ts`; a man
+    new to his post is placed there at once). In the brig at quarters the after guns' crews stood a
+    metre from his eye. The officer of the watch and the midshipman are placed from the captain's
+    station (`stationAt`), forward of him and inboard, not dead ahead. Tests: `crew.test.ts`,
+    `figures.test.ts`.
+  - **Pictures wait for the people:** `captureDeck` (`src/cli/picture.ts`) waits up to 6 s for the
+    gaze to rest and the people in it to step aside; before, the picture was taken first.
+  - **No sea on the deck:** the brig's deck stands 1.0 m above her waterline, and the waves came
+    through it. The sea's shader leaves out the water inside up to four hulls near the eye
+    (`dryHull`, `dryAt`, `DryPlace` and `sea.dry()` in `sea.ts`; `dryPlaces` in `main.ts`, within
+    600 m; hook `__deck.dryHulls`). Test: `test/deck/sea.test.ts`. The `discard` cost nothing
+    measurable in frame rate under SwiftShader.
+  - **The ship's time:** `src/core/clock.ts` holds `START_HOUR` (moved from `src/present/text.ts`)
+    and `clockWithSeconds`; the deck's clock is the ship's time, "09:40:13". The slate's trial time
+    is still a duration.
+  - **Labels laid out:** `layoutLabels` in `src/core/labels.ts` (tested in `test/core/labels.test.ts`)
+    keeps each label inside the view and moves a later one up or down clear of those placed. The
+    deck names only things whose mark is in the picture, nearest first (`drawLabels`). The god view
+    writes each vessel's words as one block (`vesselLines` in `tools/viz/src/words.ts`) and lays the
+    blocks out with the watch's figures (`Scene.notes`, `drawBlocks` in `render.ts`), a faint line
+    back to a ship whose block was moved.
+  - **A prize's colours:** `coloursText` (`tools/viz/src/words.ts`) counts British colours on a prize
+    of ours as true.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

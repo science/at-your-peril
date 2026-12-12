@@ -7,7 +7,8 @@ import { shapeOf } from "../../src/ship/shape.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
-import { asideOf, crewPosts, deckAt, dwellStep, offGaze, roomAt, walk, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
+import { asideOf, clearOfCaptain, crewPosts, deckAt, dwellStep, offGaze, roomAt, walk, CAPTAIN_ROOM, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
+import { stationAt } from "../../tools/deck/src/stations.ts";
 
 describe("the people on deck", () => {
   const frigate = shapeOf(APOLLO), brig = shapeOf(ALBATROSS);
@@ -19,6 +20,34 @@ describe("the people on deck", () => {
       expect(helm).toHaveLength(2);
       expect(helm.every((p) => p.fixed)).toBe(true);
       expect(Math.sign(posts.find((p) => p.role === "officer")!.y)).toBe(weather);
+    }
+  });
+
+  it("keeps the captain's room: no man stands within reach of him at any of his places, and none off her deck (T29)", () => {
+    for (const shape of [frigate, brig]) for (const station of [0, 1, 2, 3]) {
+      const eye = stationAt(shape, station, 2);
+      for (const p of crewPosts(shape, station === 1 ? 1 : -1, true)) {
+        if (p.fixed) continue;
+        const at = clearOfCaptain(shape, p, eye.x, eye.y);
+        expect(Math.hypot(at.x - eye.x, at.y - eye.y), `${p.id} at station ${station}`).toBeGreaterThanOrEqual(CAPTAIN_ROOM - 1e-6);
+        expect(Math.abs(at.y), p.id).toBeLessThanOrEqual(roomAt(shape, at.x) + 1e-9);
+        // A man already clear stays where he is; one moved is not moved off her deck (the outline's ends).
+        if (Math.hypot(p.x - eye.x, p.y - eye.y) >= CAPTAIN_ROOM) { expect(at).toEqual({ x: p.x, y: p.y }); continue; }
+        const xs = shape.hull.outline.map((q) => q[0]);
+        expect(at.x, p.id).toBeGreaterThan(Math.min(...xs));
+        expect(at.x, p.id).toBeLessThan(Math.max(...xs));
+      }
+    }
+  });
+
+  it("puts the officer of the watch and the midshipman forward of the captain and inboard of him, not in his gaze ahead (T29)", () => {
+    for (const shape of [frigate, brig]) for (const weather of [1, -1] as const) {
+      const eye = stationAt(shape, weather > 0 ? 1 : 0, 2), posts = crewPosts(shape, weather, true);
+      for (const role of ["officer", "midshipman"] as const) {
+        const p = posts.find((x) => x.role === role)!;
+        expect(p.x, role).toBeGreaterThan(eye.x + 2);
+        expect(offGaze(eye.x, eye.y, 0, p.x, p.y).angle, `${shape.hull.lwl} m ${role}`).toBeGreaterThanOrEqual(15);
+      }
     }
   });
 

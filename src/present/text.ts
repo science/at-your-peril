@@ -9,6 +9,7 @@ import { stormName } from "../ship/storm.ts";
 import type { SalvoFall } from "../orders/guns.ts";
 import { GUN_KINDS, SHOT_NAMES, type ShotKind } from "../ship/guns.ts";
 import { distanceWords } from "../core/distance.ts";
+import { START_HOUR } from "../core/clock.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
@@ -41,7 +42,6 @@ import { CARPENTER_S, menAtPumps, wellDepth, wellWords } from "../orders/water.t
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
 export const NOTHING_ABACK = "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.";
 
-const START_HOUR = 8; // the game opens at eight bells in the morning watch
 const WATCHES: [number, number, string][] = [
   [0, 4, "middle watch"], [4, 8, "morning watch"], [8, 12, "forenoon watch"], [12, 16, "afternoon watch"],
   [16, 18, "first dog watch"], [18, 20, "last dog watch"], [20, 24, "first watch"],

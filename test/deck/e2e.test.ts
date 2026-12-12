@@ -47,6 +47,7 @@ interface DeckHandle {
   bearingOf(id: string): { true: number; relative: number } | null;
   crew(): Record<string, { x: number; y: number }>;
   inTheWay(): string[];
+  dryHulls: number;
   dwell: number;
   screenOfThing(id: string): { x: number; y: number } | null;
   wakes(): { own: number } & Record<string, number>;
@@ -144,6 +145,32 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     // Each steps only as far as clears the line of sight: a man near its edge, a few inches.
     expect(Math.max(...moved)).toBeGreaterThan(0.05);
     await shot("4a-stepped-aside");
+    await deck(() => { const d = (window as unknown as W).__deck; d.look.yaw = 0; d.look.pitch = 0; });
+    expect(errors).toEqual([]);
+  });
+
+  it("names only what is in the picture, each name whole in the window and none over another; keeps the sea out of her hull (T29)", async () => {
+    type W = { __deck: DeckHandle };
+    expect(await deck(() => (window as unknown as W).__deck.dryHulls)).toBeGreaterThanOrEqual(1);
+    let named = 0;
+    for (const yaw of [-90, -45, -20, 0, 20, 45, 90, 180]) {
+      await deck((y: number) => { const d = (window as unknown as W).__deck; d.look.yaw = y; d.look.pitch = -2; }, yaw);
+      await page.waitForTimeout(250);
+      const boxes = await page.evaluate(() => [...document.querySelectorAll("#labels .label")].map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, text: e.textContent }; }));
+      const { w, h } = await page.evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
+      named += boxes.length;
+      for (const b of boxes) {
+        expect(b.x, `${b.text} at ${yaw}`).toBeGreaterThanOrEqual(0);
+        expect(b.x + b.w, `${b.text} at ${yaw}`).toBeLessThanOrEqual(w);
+        expect(b.y, `${b.text} at ${yaw}`).toBeGreaterThanOrEqual(30);
+        expect(b.y + b.h, `${b.text} at ${yaw}`).toBeLessThanOrEqual(h);
+      }
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i]!, b = boxes[j]!;
+        expect(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, `${a.text} over ${b.text}`).toBe(false);
+      }
+    }
+    expect(named).toBeGreaterThan(0);
     await deck(() => { const d = (window as unknown as W).__deck; d.look.yaw = 0; d.look.pitch = 0; });
     expect(errors).toEqual([]);
   });

@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { ShipShape } from "../../../src/ship/shape.ts";
-import { asideOf, crewPosts, walk, DWELL, type Post, type Role } from "./crew.ts";
+import { asideOf, clearOfCaptain, crewPosts, walk, DWELL, type Post, type Role } from "./crew.ts";
 
 const SKIN = [0xd9a77e, 0xc98f68, 0xe2b48f, 0xa8704a, 0xd29a74];
 const SHIRTS = [0x5b6f8c, 0xdedad0, 0x9a3b2e, 0x4d5a48, 0xc9c2ae, 0x7a8ca6];
@@ -103,7 +103,7 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
   const root = new THREE.Group();
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
   const base = mat.color.clone();
-  const men = new Map<string, { post: Post; at: number; x: number; y: number; aside: boolean }>();
+  const men = new Map<string, { post: Post; at: number; x: number; y: number; aside: boolean; fresh: boolean }>();
   let batch: THREE.BatchedMesh | null = null;
   let key = "";
   const ensure = (weather: 1 | -1, quarters: boolean) => {
@@ -124,7 +124,7 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
       const at = batch!.addInstance(batch!.addGeometry(shapes[i]!));
       shapes[i]!.dispose();
       const m = was.get(p.id);
-      men.set(p.id, { post: p, at, x: m?.x ?? p.x, y: m?.y ?? p.y, aside: m?.aside ?? false });
+      men.set(p.id, { post: p, at, x: m?.x ?? p.x, y: m?.y ?? p.y, aside: m?.aside ?? false, fresh: !m });
     });
     root.add(batch);
   };
@@ -135,12 +135,15 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
       ensure(s.weather, s.quarters);
       let i = 0;
       for (const m of men.values()) {
-        const p = m.post;
+        // His place: his post, out of the captain's room (T29); a man new to his post is there at once.
+        const free = !m.post.fixed && s.onDeck;
+        const p = free ? { ...m.post, ...clearOfCaptain(shape, m.post, s.eye.x, s.eye.y) } : m.post;
+        if (m.fresh) { m.x = p.x; m.y = p.y; m.fresh = false; }
         let to: { x: number; y: number } = { x: p.x, y: p.y };
-        if (!p.fixed && s.onDeck && s.held >= DWELL) {
+        if (free && s.held >= DWELL) {
           const aside = asideOf(shape, p, s.eye.x, s.eye.y, s.gaze);
-          if (aside) to = aside;
-        } else if (!p.fixed && s.onDeck && m.aside) {
+          if (aside) to = clearOfCaptain(shape, aside, s.eye.x, s.eye.y);
+        } else if (free && m.aside) {
           // Still in the way of a gaze that has not yet rested: he stays where he went until the captain looks elsewhere.
           const aside = asideOf(shape, p, s.eye.x, s.eye.y, s.gaze);
           if (aside) to = { x: m.x, y: m.y };

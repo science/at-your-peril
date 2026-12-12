@@ -20,9 +20,12 @@ describe("the deck page's words (the-captains-view.md, CV9)", () => {
     expect(text).toMatch(/Sail: /);
   });
 
-  it("gives the clock as the hour of the day's run, its rate, and whether it is stopped", () => {
-    expect(clockLine(3725, 20, false)).toBe("1:02:05  ×20");
-    expect(clockLine(65, 1, true)).toBe("0:01:05  stopped");
+  it("gives the clock as the ship's time of day, its rate, and whether it is stopped (T29)", () => {
+    // The game opens at eight in the morning (START_HOUR): an hour and two minutes in is 09:02.
+    expect(clockLine(3725, 20, false)).toBe("09:02:05  ×20");
+    expect(clockLine(65, 1, true)).toBe("08:01:05  stopped");
+    expect(clockLine(6013, 1, true)).toBe("09:40:13  stopped");
+    expect(clockLine(16 * 3600 + 5, 1, false)).toBe("00:00:05  ×1");
   });
 });
 

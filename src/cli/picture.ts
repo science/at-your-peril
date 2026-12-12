@@ -216,6 +216,9 @@ export async function captureDeck(session: Session, png: string, o: { width?: nu
     await page.waitForFunction("window.__deck && window.__deck.framesIn > 0 && window.__deck.renders > 5 && window.__deck.shapes.length > 0", undefined, { timeout: 30_000 });
     // Below at the table the page shows the chart (the-chart-table.md, CT9): wait until it has been drawn.
     if (atTheChart(session)) await page.waitForFunction("window.__deck.chartDraws > 0", undefined, { timeout: 30_000 });
+    // On deck, the people in the captain's line of sight step aside once his eye has rested (T29: the
+    // pictures were taken before they had): give them up to six seconds, then take it as it is.
+    else await page.waitForFunction("window.__deck.dwell > 1.5 && window.__deck.inTheWay().length === 0", undefined, { timeout: 6_000 }).catch(() => undefined);
     await page.waitForTimeout(500);
     await page.screenshot({ path: png });
     return null;

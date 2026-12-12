@@ -12,6 +12,8 @@ import {
   vesselDrawScale, alongsidePose, stationSpan } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
+import { coloursText, vesselLines, COLOURS_COLOR } from "./words.ts";
+import { layoutLabels } from "../../../src/core/labels.ts";
 
 export interface Layers {
   grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
@@ -73,22 +75,19 @@ export interface Scene {
   labels: Container;
   pool: Text[];
   used: number;
+  /** Short words beside a vessel (the watch's figure for her), laid out with the ships' words at the end of the frame (T29). */
+  notes: { at: Pt; text: string; color: number }[];
 }
 
 export function createScene(app: Application): Scene {
   const bg = new Graphics(), world = new Graphics(), ship = new Graphics(), overlay = new Graphics();
   const labels = new Container();
   app.stage.addChild(bg, world, ship, overlay, labels);
-  return { app, bg, world, ship, overlay, labels, pool: [], used: 0 };
+  return { app, bg, world, ship, overlay, labels, pool: [], used: 0, notes: [] };
 }
 
-/** The colours a vessel flies, as the god view writes them under her name (the-first-command.md, F); empty when she shows none. */
-function coloursText(f: { colours?: "british" | "french" | null; nation?: "british" | "french" }): string {
-  if (!f.colours) return "";
-  const own = (f.nation ?? "british") === f.colours;
-  return `${f.colours === "french" ? "French" : "British"} colours${own ? "" : " (false)"}`;
-}
-const COLOURS_COLOR: Record<string, number> = { french: 0x7aa7ff, british: 0xff7a7a };
+/** Size of the god view's 10 px words: a character's width and a line's height (px), for laying out labels. */
+const CHAR_W = 5.5, LINE_H = 13;
 
 function label(s: Scene, text: string, x: number, y: number, color = 0xd7e3ea, size = 11): void {
   let t = s.pool[s.used];
@@ -103,6 +102,30 @@ function label(s: Scene, text: string, x: number, y: number, color = 0xd7e3ea, s
   t.position.set(Math.round(x), Math.round(y));
   t.visible = true;
   s.used++;
+}
+
+/**
+ * The words beside the ships, laid out so that none lies over another (src/core/labels.ts), nearest our
+ * ship first (ours, then the others by range on the screen); a block moved from beside its ship has a
+ * thin line drawn back to her.
+ */
+function drawBlocks(s: Scene, c: Camera, home: Pt, blocks: { key: string; at: Pt; x: number; y: number; lines: { text: string; color: number }[] }[]): void {
+  if (!blocks.length && !s.notes.length) return;
+  const byRange = (a: { at: Pt }, b: { at: Pt }) => Math.hypot(a.at.x - home.x, a.at.y - home.y) - Math.hypot(b.at.x - home.x, b.at.y - home.y);
+  // The ships' words first, nearest first; then the notes, each wanted above and right of its place.
+  const notes = s.notes.map((n, i) => ({ key: `note:${i}`, at: n.at, x: n.at.x + 12, y: n.at.y - 26, lines: [{ text: n.text, color: n.color }] }));
+  const order = [...[...blocks].sort(byRange), ...notes.sort(byRange)];
+  const boxes = order.map((b) => ({ key: b.key, x: b.x, y: b.y, w: Math.max(...b.lines.map((l) => l.text.length)) * CHAR_W, h: b.lines.length * LINE_H }));
+  const placed = layoutLabels(boxes, { left: 4, top: 4, right: c.width - 4, bottom: c.height - 4 }, 3);
+  order.forEach((b, i) => {
+    const p = placed.get(b.key)!, box = boxes[i]!;
+    if (Math.hypot(p.x - b.x, p.y - b.y) > 4) {
+      const ex = p.x + box.w < b.at.x ? p.x + box.w : p.x > b.at.x ? p.x : p.x + box.w / 2;
+      const ey = Math.max(p.y, Math.min(p.y + box.h, b.at.y));
+      s.overlay.moveTo(ex, ey).lineTo(b.at.x, b.at.y).stroke({ width: 1, color: COLORS.hullEdge, alpha: 0.45 });
+    }
+    b.lines.forEach((l, k) => label(s, l.text, p.x, p.y + k * LINE_H, l.color, 10));
+  });
 }
 
 function arrow(g: Graphics, from: Pt, dir: Pt, len: number, color: number, width = 2, alpha = 1): Pt {
@@ -162,6 +185,7 @@ export function draw(s: Scene, d: DrawInput): void {
   s.bg.clear(); s.world.clear(); s.ship.clear(); s.overlay.clear();
   for (const t of s.pool) t.visible = false;
   s.used = 0;
+  s.notes = [];
   const ship = frame.ships[0]!;
 
   // Recordings made before the chart origin was added have no grid.
@@ -193,14 +217,16 @@ export function draw(s: Scene, d: DrawInput): void {
     const drawn = L.station !== false && (ship.station?.vessel === v.vessel || ship.herCourse?.vessel === v.vessel);
     if (v.estimate) { if (!drawn) drawEstimate(s, c, v.name, v.estimate, view, "watch"); continue; }
     const her = frame.objects?.find((o) => o.id === v.vessel)?.pose ?? frame.ships.find((o) => o.id === v.vessel)?.pose;
-    if (her) { const p = worldToScreen(c, her); label(s, `watch: a figure in ${Math.ceil(v.wait)} s`, p.x + 12, p.y - 26, COLORS.station, 10); }
+    if (her) s.notes.push({ at: worldToScreen(c, her), text: `watch: a figure in ${Math.ceil(v.wait)} s`, color: COLORS.station });
   }
   if (L.events) drawEvents(s.world, c, d.events);
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
   const P = (bx: number, by: number) => shipToScreen(c, ship.pose, ds, bx, by);
+  // The words beside each ship, laid out together at the end so that none lies over another (T29).
+  const blocks: { key: string; at: Pt; x: number; y: number; lines: { text: string; color: number }[] }[] = [];
   const ours = coloursText(ship);
-  if (ours) { const q = P(-ship.dims.lwl * 0.6, 0); label(s, ours, q.x - ours.length * 2.8, q.y + 10, COLOURS_COLOR[ship.colours!] ?? COLORS.hullEdge, 10); }
+  if (ours) { const q = P(-ship.dims.lwl * 0.6, 0); blocks.push({ key: ship.id, at: q, x: q.x - ours.length * 2.8, y: q.y + 4, lines: [{ text: ours, color: COLOURS_COLOR[ship.colours!] ?? COLORS.hullEdge }] }); }
   if (L.hull) {
     drawHull(s.ship, ship, P);
     if (Math.abs(ship.pose.heel) >= 0.5) {
@@ -235,22 +261,14 @@ export function draw(s: Scene, d: DrawInput): void {
     if (L.rig) drawRig(s.ship, other, Q);
     if (L.guns !== false) drawGuns(s.ship, other, Q);
     if (L.flight !== false) drawSweeps(s.ship, other, Q);
-    // Her name on the side away from our ship, so that it is not written across our hull.
+    // Her name, colours, mind and orders on the side away from our ship, so that they are not written
+    // across our hull; laid out with the others' below.
     const at = worldToScreen(c, pose), from = worldToScreen(c, ship.pose);
     const off = (other.dims.lwl / 2) * dso + 6, left = at.x < from.x;
-    label(s, other.name, left ? at.x - off - other.name.length * 5.5 : at.x + off, at.y - 6, COLORS.hullEdge, 10);
-    const flies = coloursText(other);
-    if (flies) label(s, flies, left ? at.x - off - flies.length * 5.5 : at.x + off, at.y + 7, COLOURS_COLOR[other.colours!] ?? COLORS.hullEdge, 10);
-    // The first command: what she takes us for, and what she is doing.
-    if (other.convoy) {
-      const c = other.convoy;
-      const sure = c.master && c.sure !== undefined ? ` (${c.master} master, ${Math.round(c.sure * 100)}% sure we're French)` : "";
-      const doing = [c.doing ?? c.state, c.signal].filter(Boolean).join("; ");
-      const mind = `takes us for ${c.believes === "friend" ? "a friend" : "an enemy"}${sure}${doing ? `; ${doing}` : ""}`;
-      label(s, mind, left ? at.x - off - mind.length * 5.5 : at.x + off, at.y + 20, other.convoy.believes === "enemy" ? 0xe07a5f : 0x9ec5a8, 10);
-    }
-    // A prize of ours: her pendant and her prize master's orders (signalling-prizes.md).
-    if (other.prize) label(s, other.prize.doing, left ? at.x - off - other.prize.doing.length * 5.5 : at.x + off, at.y + 33, 0x9ec5a8, 10);
+    const lines = vesselLines(other);
+    lines[0]!.color = COLORS.hullEdge;
+    const wide = Math.max(...lines.map((l) => l.text.length)) * CHAR_W;
+    blocks.push({ key: other.id, at, x: left ? at.x - off - wide : at.x + off, y: at.y - 6, lines });
     // Her guns holding for a friend in the line (the-convoy-and-the-summons.md, 7): the fouled line drawn to him.
     if (other.holding) {
       const f = frame.ships.find((x) => x.id === other.holding!.vessel);
@@ -258,14 +276,13 @@ export function draw(s: Scene, d: DrawInput): void {
         const to = worldToScreen(c, f.pose);
         s.overlay.moveTo(at.x, at.y).lineTo(to.x, to.y).stroke({ width: 1, color: 0xe0b04f, alpha: 0.7 });
       }
-      const hold = `guns holding: ${other.holding.name} in the line`;
-      label(s, hold, left ? at.x - off - hold.length * 5.5 : at.x + off, at.y + 33, 0xe0b04f, 10);
     }
     if (L.nav && other.officer) drawBoatOfficer(s, c, other, other.officer);
     if (L.signals !== false && other.sight) drawSight(s, worldToScreen(c, ship.pose), worldToScreen(c, pose), other.sight);
     if (L.signals !== false && other.hoists) drawHoists(s, worldToScreen(c, pose), (other.dims.lwl / 2) * dso, other.hoists);
   }
   if (L.signals !== false && ship.hoists) drawHoists(s, worldToScreen(c, ship.pose), (ship.dims.lwl / 2) * ds, ship.hoists);
+  drawBlocks(s, c, worldToScreen(c, ship.pose), blocks);
 
   if (d.bearings) drawBearings(s, c, ship, d.bearings);
   drawScaleBar(s, c, ds !== c.scale);
@@ -714,7 +731,7 @@ function drawEstimate(s: Scene, c: Camera, name: string, est: NonNullable<NonNul
   const col = COLORS.station, e = worldToScreen(c, est);
   s.world.circle(e.x, e.y, 10).stroke({ width: 1.2, color: col, alpha: 0.6 });
   arrow(s.world, e, compassToScreen(est.course, c.rotation), est.speedKn * view.pxPerKnot, col, 1.5, 0.7);
-  label(s, `${whose}: ${name} ${est.speedKn.toFixed(1)} kn`, e.x + 12, e.y - 26, col, 10);
+  s.notes.push({ at: e, text: `${whose}: ${name} ${est.speedKn.toFixed(1)} kn`, color: col });
 }
 
 /**
