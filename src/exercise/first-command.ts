@@ -125,16 +125,29 @@ export function recordFirstCommand(career: Career, w: World): Career {
   for (const x of c.vessels.filter((y) => y.state === "taken")) deed(w.t, `${shipOf(x.id)?.ship.name ?? x.id} taken possession of`);
   const verdict = firstCommandVerdict(w);
   const gazetted = verdict === "par" ? [...career.gazetted, `The ${ship}'s action with the ${listed(escorts.map((v) => v.ship.name))}, off the Breton coast, 1796`] : [...career.gazetted];
-  const stains = verdict === "superseded" ? [...career.stains, c.firedUnder === "none" ? "fired under no colours" : "fired under false colours"] : [...career.stains];
+  const stains = verdict === "superseded" ? [...career.stains, c.firedUnder === "none" ? "fired under no colours" : "fired under false colours"]
+    : verdict === "taken-fought" ? [...career.stains, "lost his ship"]
+    : verdict === "taken-dismissed" ? [...career.stains, "lost his ship without a fight; dismissed the service"] : [...career.stains];
   return { ...career, record, gazetted, stains };
 }
 
-export type FirstCommandVerdict ="superseded" | "par" | "some" | "nothing";
+export type FirstCommandVerdict = "superseded" | "taken-fought" | "taken-dismissed" | "par" | "some" | "nothing";
+
+/**
+ * Whether the sloop fought before she was taken (the-convoy-orders.md, 8), as the court martial judges it: the
+ * enemy harmed by her guns, or her own loss heavy (a fifth of her people; ESTIMATE).
+ */
+export function sloopFought(w: World): boolean {
+  const c = w.convoy!, us = ours(w).rulings;
+  const harmed = c.vessels.some((x) => (w.ships.find((v) => v.id === x.id)?.rulings?.log.length ?? 0) > 0);
+  return harmed || (us?.killed ?? 0) + (us?.wounded ?? 0) >= 0.2 * ours(w).cls.complement;
+}
 
 /** How the day went, for the letter and the career: par (the user's) is both escorts beaten and a merchant taken. */
 export function firstCommandVerdict(w: World): FirstCommandVerdict {
   const c = w.convoy!;
   if (c.firedUnderFalseColours) return "superseded";
+  if (c.ended === "taken") return sloopFought(w) ? "taken-fought" : "taken-dismissed";
   if (parMet(w)) return "par";
   const n = convoyCount(w);
   return n.escortsBeaten + n.taken > 0 ? "some" : "nothing";
@@ -146,6 +159,7 @@ export function firstCommandVerdict(w: World): FirstCommandVerdict {
  */
 export function firstCommandReport(w: World): string[] {
   const c = w.convoy!;
+  if (c.ended === "taken") return takenReport(w);
   const named = (pred: (x: ConvoyVessel) => boolean) =>
     c.vessels.filter(pred).map((x) => w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id);
   const beaten = named((x) => x.role === "escort" && !!w.ships.find((v) => v.id === x.id)?.rulings?.beaten);
@@ -189,5 +203,31 @@ export function firstCommandReport(w: World): string[] {
       lines.push("The Admiral's answer: he has read your letter, and is disappointed. A French convoy lay scattered before you in daylight.");
       break;
   }
+  return lines;
+}
+
+/**
+ * The sloop taken (the-convoy-orders.md, 8; the user's answer, 2026-12-11): he writes from a French prison,
+ * and a court martial follows on his exchange. Fought, he is honourably acquitted and the career goes on with
+ * the stain; taken without a fight, he is dismissed the service and the career ends.
+ */
+function takenReport(w: World): string[] {
+  const c = w.convoy!, us = ours(w).rulings, killed = us?.killed ?? 0, wounded = us?.wounded ?? 0;
+  const by = c.takenBy ?? "the French escort", fought = sloopFought(w);
+  const byWhom = w.ships.find((v) => v.ship.name === by);
+  const kind = byWhom ? byWhom.cls.name.replace(/\s*\(.*\)$/, "").replace(/^French /, "").toLowerCase() : "vessel";
+  const num = (n: number) => (n ? (NUMBER_WORDS[n] ?? String(n)) : "none");
+  const taken = c.vessels.filter((x) => x.state === "taken").map((x) => w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id);
+  const p = [
+    `Sir, it is with the deepest regret that I acquaint you, from a prison in Brest, that His Majesty's sloop late under my command was this day taken by the French ${kind} ${by}, which laid her aboard when she could no longer be defended.`,
+    fought ? `The sloop was fought while she could be. Our loss is ${num(killed)} killed and ${num(wounded)} wounded.`
+      : `She was boarded with ${killed + wounded ? `a loss of ${num(killed)} killed and ${num(wounded)} wounded` : "no loss in men"}.`,
+    ...(taken.length ? [`${listed(taken)}, taken possession of earlier in the day, ${taken.length === 1 ? "was" : "were"} sent in under a prize crew.`] : []),
+    "I have the honour to be, Sir, your most obedient humble servant.",
+  ];
+  const lines = ["The French are aboard. The sloop is taken.", "", "Your letter to Admiral Sir Edmund Carrow, written from a French prison:", "", ...p.map((x) => `  ${x}`), ""];
+  lines.push(fought
+    ? "On your exchange, a court martial tries you for the loss of the sloop. It finds that she was defended as long as she could be, and you are honourably acquitted. (The career goes on, with a stain: lost his ship.)"
+    : "On your exchange, a court martial tries you for the loss of the sloop. It finds that she was given up without a fight, and you are dismissed the service. (The career ends here; a new one may be begun.)");
   return lines;
 }

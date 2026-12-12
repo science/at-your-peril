@@ -663,6 +663,15 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 8: the escorts press a beaten sloop (2026-12-11, convoy-orders worktree)
+
+- `src/orders/press.ts` (see the plan's "As built"); `Captain.pressing`; `RuleFacts.pressing`/`Ranging.pressing`
+  in captain-rules.ts (close range, strategy "close"); `Convoy.lastShot`, `takenBy`, `ended: "taken"`;
+  `ConvoyVessel.active`, `alongsideSince`. `first-command.ts`: `sloopFought`, `takenReport`, the two verdicts
+  and stains. Frame `MindFrame.pressing`, shown in the god view's captain's mind.
+- Tests: `test/orders/escorts-press.test.ts`; the strategies' straight fight still passes. Guide
+  `first-command.md` ("The end of the day").
+
 ### The convoy orders, step 12: the wreck saved or cut away (2026-12-11, convoy-orders worktree)
 
 - `src/orders/wreck.ts`: `orderWreck`, `SAVE_S`, `POUND_SEA`, `POUND_S`; `Wreck.saving`, `Wreck.pounded`;

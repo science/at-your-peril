@@ -1,0 +1,127 @@
+/**
+ * The escorts press a beaten or slack sloop (the-convoy-orders.md, 8): her captain means to close whatever
+ * his odds; the sloop beaten and an escort within a cable of her for a minute, the French board and she is
+ * taken; the letter is written from a French prison, and the court martial acquits or dismisses.
+ */
+import { describe, expect, it } from "vitest";
+import { CABLE } from "../../src/core/units.ts";
+import { newCareer } from "../../src/exercise/career.ts";
+import { createFirstCommand, firstCommandReport, firstCommandVerdict, recordFirstCommand } from "../../src/exercise/first-command.ts";
+import { captainOf } from "../../src/orders/captain.ts";
+import { rangeFor, strategyOn, type RuleFacts } from "../../src/orders/captain-rules.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
+import { showColours } from "../../src/orders/colours.ts";
+import { SLACK_S, TAKEN_S, sloopBeaten } from "../../src/orders/press.ts";
+import { bodyToWorld } from "../../src/ship/outline.ts";
+import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+
+const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
+const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
+function run(w: World, s: number, stop?: (e: GameEvent) => boolean): GameEvent[] {
+  const out: GameEvent[] = [];
+  for (let i = 0; i < s * 2; i++) {
+    const es = stepWorld(w);
+    out.push(...es);
+    if (stop && es.some(stop)) break;
+  }
+  return out;
+}
+
+/** The first command, the Vigilante knowing us and `cables` off our beam; the rest of the convoy far off. */
+function scene(cables = 4): World {
+  const w = createFirstCommand(1);
+  w.officers.enabled = false;
+  for (const v of w.ships.slice(1)) if (v.id !== "vigilante") v.ship.x += 100_000;
+  const vig = ship(w, "vigilante"), at = bodyToWorld(ours(w).ship, 0, cables * CABLE);
+  Object.assign(vig.ship, { x: at.x, y: at.y, heading: ours(w).ship.heading });
+  return w;
+}
+const knowsUs = (w: World) => { cv(w, "vigilante").believes = "enemy"; captainOf(ship(w, "vigilante"))!.fighting = true; };
+const beat = (w: World) => { const r = rulingsOf(ours(w)); r.real = true; r.killed = 40; r.wounded = 40; };
+
+describe("the sloop beaten", () => {
+  it("in real damage: three in five of her men down, or six feet in the well", () => {
+    const w = scene();
+    expect(sloopBeaten(w)).toBeNull();
+    beat(w);
+    expect(sloopBeaten(w)).toBe("men");
+  });
+});
+
+describe("an escort presses her", () => {
+  it("beaten, the escort that knows her means to close, whatever his odds; the first lieutenant warns once", () => {
+    const w = scene();
+    knowsUs(w);
+    beat(w);
+    w.officers.enabled = true;
+    const out = run(w, 2);
+    expect(captainOf(ship(w, "vigilante"))!.pressing).toBe(true);
+    const told = out.filter((e) => e.type === "EscortPressing");
+    expect(told).toHaveLength(1);
+    expect(describeEvent(told[0]!, w)).toBe("First lieutenant: The Vigilante's bearing down on us, sir: she means to board.");
+    expect(run(w, 30).some((e) => e.type === "EscortPressing")).toBe(false);
+  });
+
+  it("pressing, his rules close in: the close range and the strategy to close", () => {
+    const f = { odds: { long: 5, close: 5 }, temperament: "careful", reach: 1000, out: { mine: 0, hers: 0 } } as const;
+    expect(rangeFor({ ...f, pressing: true })).toBe(1.75 * CABLE);
+    expect(rangeFor(f)).toBeGreaterThan(1.75 * CABLE);
+    expect(strategyOn({ ...f, gauge: "mine", pressing: true } as unknown as RuleFacts)).toBe("close");
+  });
+
+  it("slack: our guns silent five minutes with the escort in reach and knowing us", () => {
+    const w = scene(4);
+    knowsUs(w);
+    run(w, SLACK_S - 30);
+    expect(captainOf(ship(w, "vigilante"))!.pressing).toBeFalsy();
+    run(w, 60);
+    expect(captainOf(ship(w, "vigilante"))!.pressing).toBe(true);
+  });
+
+  it("an escort that does not know us does not press", () => {
+    const w = scene(4);
+    showColours(ours(w), "french");
+    beat(w);
+    run(w, 30);
+    expect(cv(w, "vigilante").believes).not.toBe("enemy");
+    expect(captainOf(ship(w, "vigilante"))!.pressing).toBeFalsy();
+  });
+});
+
+describe("taken", () => {
+  function taken(fought: boolean): World {
+    const w = scene(0.6);
+    knowsUs(w);
+    beat(w);
+    if (!fought) { rulingsOf(ours(w)).killed = 0; rulingsOf(ours(w)).wounded = 0; ours(w).ship.water = 1e9; }
+    if (fought) rulingsOf(ship(w, "vigilante")).log.push({ by: "us" } as never);
+    const out = run(w, TAKEN_S + 10, (e) => e.type === "ConvoyEnded");
+    expect(out.find((e) => e.type === "ConvoyEnded")?.data).toMatchObject({ how: "taken", by: "Vigilante" });
+    return w;
+  }
+
+  it("beaten, with an escort within a cable of her for a minute, she is boarded and taken; the day ends", () => {
+    const w = taken(true);
+    expect(w.convoy!.ended).toBe("taken");
+  });
+
+  it("having fought: the letter from a French prison, and the court martial honourably acquits him; the stain 'lost his ship'", () => {
+    const w = taken(true);
+    const letter = firstCommandReport(w).join("\n");
+    expect(letter).toContain("from a prison in Brest");
+    expect(letter).toContain("taken by the French gun-brig Vigilante");
+    expect(letter).toContain("honourably acquitted");
+    expect(firstCommandVerdict(w)).toBe("taken-fought");
+    expect(recordFirstCommand(newCareer("A"), w).stains).toEqual(["lost his ship"]);
+  });
+
+  it("taken without a fight: dismissed the service, and the career ends", () => {
+    const w = taken(false);
+    const letter = firstCommandReport(w).join("\n");
+    expect(letter).toContain("dismissed the service");
+    expect(letter).toContain("The career ends here");
+    expect(firstCommandVerdict(w)).toBe("taken-dismissed");
+    expect(recordFirstCommand(newCareer("A"), w).stains).toEqual(["lost his ship without a fight; dismissed the service"]);
+  });
+});

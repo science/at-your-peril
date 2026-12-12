@@ -196,6 +196,14 @@ worse can happen.
 - **Shows:** the god view labels a pressing escort ("pressing"); the first lieutenant warns once when
   an escort closes on a beaten sloop; the guide's "The end of the day".
 
+**As built (2026-12-11).** `src/orders/press.ts` (`sloopBeaten`, `stepPress`, called from `stepConvoy` before
+the end is judged); `Captain.pressing`, read by `rangeFor` and `strategyOn` through `RuleFacts.pressing`; event
+`EscortPressing` (first lieutenant); `ConvoyEnded` how "taken" with `by`; `takenReport` and the verdicts
+"taken-fought" and "taken-dismissed" in `first-command.ts`, with their stains. The god view's captain's mind
+shows "pressing". Slack was narrowed in building: silent and not closing her by a cable, since a sloop closing
+with her guns not yet run out was pressed on her approach, and the straight fight at seed 1 was lost.
+"Fought" is the enemy harmed by our guns or a fifth of our people down (ESTIMATE).
+
 ### 9. The convoy judges by what it sees, in fog too
 
 Added by the user (2026-12-11). The merchants and the escorts still judge the sloop by her true range
@@ -275,3 +283,15 @@ Each step built test-first and landed on its own, with help, guide and handoff e
    Step 11 after step 8.
 8. Steps 8 and 10: the escorts press a beaten sloop, or retake a prize.
 9. The first command's demo and strategies tests gain the new orders where they belong.
+
+## Questions for the user
+
+Each was answered by a period-sound default, built, and left here for review (the user's direction through
+define-captain-chart-design, 2026-12-11).
+
+1. **A struck vessel laid aboard is hailed to sail on** (step 4): the master's close work cannot range up on
+   one lying at bare poles, so she is told to put the wind on her quarter under her fore lug and mizzen. Is
+   that acceptable, or should the master's close work learn to lie alongside a vessel with no way?
+2. **Beaten** (step 8) is three in five of her people down, six feet in the well, or unmanageable; **slack**
+   is five minutes silent and not closing; **fought** is the enemy harmed or a fifth of ours down. All
+   ESTIMATES: are they the right lines?

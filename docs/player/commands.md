@@ -1094,8 +1094,8 @@ the mainmast, repair her, save or cut away the wreck; badly cut and not pressed:
 Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
 hoists them and fires; no fires under them, which is perfidy: the Admiral will supersede you.
 
-The day ends when both escorts have struck and every merchant is taken or gone, or at the evening
-fog, six hours on; the Admiral reads your letter. Par: both escorts beaten and one merchant taken.
+The day ends when both escorts have struck and every merchant is taken or gone, at the evening fog,
+or when an escort boards you beaten (three in five of you down, or disabled); slack, she presses.
 More: docs/player/first-command.md
 ```
 

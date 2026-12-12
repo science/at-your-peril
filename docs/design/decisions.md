@@ -76,6 +76,9 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **A sloop taken** (step 8): beaten (three in five down, six feet in the well, or unmanageable) with an
+  escort within a cable for a minute; a slack sloop (silent and not closing five minutes) is pressed too.
+  The letter from a French prison and the court martial follow the user's answer.
 - **Repairs by order, the hands to spare first** (step 7): a third of the sail trimmers at quarters are
   surplus and thin nothing; fothering and fishing take twelve men, the boatswain six. The carpenter and
   the boatswain ask through the first lieutenant; the men go only on the captain's yes.

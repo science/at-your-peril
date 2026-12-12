@@ -149,6 +149,8 @@ export interface Captain {
   alarmed: Partial<Record<Why, boolean>>;
   /** When each kind of alarm was last raised (s). */
   lastRaised: Partial<Record<Why, number>>;
+  /** He presses a beaten or slack enemy, closing whatever his odds (press.ts, the-convoy-orders.md, 8). */
+  pressing?: boolean;
   /** What his routine reported at his last look. */
   status?: RoutineStatus;
   /**

@@ -45,6 +45,8 @@ export interface RuleFacts {
   reach: number;
   /** The share of each company ruled out of action. */
   out: { mine: number; hers: number };
+  /** He presses a beaten or slack enemy (the convoy's escorts only: press.ts): he closes, whatever his odds. */
+  pressing?: boolean;
 }
 
 /** His odds at long range and close in, from his look (`RuleFacts.odds`). */
@@ -64,12 +66,12 @@ export function ruleFactsOf(l: Look, d: Pick<Decision, "about" | "why" | "option
     range: f.range, band: f.band, gauge: f.gauge, cpa: { inSeconds: f.cpa.inSeconds, distance: f.cpa.distance },
     iRake: !!f.iRake, iWillRake: !!f.iWillRake, sheRakes: !!f.sheRakes, sheWillRake: !!f.sheWillRake,
     odds: oddsOf(l), reach: reachOf(l.v.cls).long,
-    out: outOf(l),
+    out: outOf(l), ...(c.pressing ? { pressing: true } : {}),
   };
 }
 
 type Wants = Pick<RuleFacts, "odds">;
-type Ranging = Pick<RuleFacts, "odds" | "temperament" | "reach"> & Partial<Pick<RuleFacts, "out">>;
+type Ranging = Pick<RuleFacts, "odds" | "temperament" | "reach"> & Partial<Pick<RuleFacts, "out" | "pressing">>;
 
 /** She has this share of her people out of action, and this many times his share: she is clearly the worse hurt. */
 export const FINISH_SHARE = 0.1, FINISH_RATIO = 2;
@@ -99,12 +101,13 @@ export const ENGAGE_OUTSIDE = 3.5 * CABLE;
 
 /** The range he means to fight at (m): close in for a captain who wants it (nearer if eager), or long, within his long guns' reach. */
 export function rangeFor(r: Ranging): number {
+  if (r.pressing) return 1.75 * CABLE;
   if (closes(r)) return r.temperament === "eager" ? 1.75 * CABLE : 3 * CABLE;
   if (finishing(r)) return 1.75 * CABLE;
   return r.temperament === "eager" ? ENGAGE_OUTSIDE : Math.min(5 * CABLE, 0.85 * r.reach);
 }
 /** The range he means to fight at: the rules', by the figure of his character (V4). */
-export const bestRange = (l: Look): number => rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l) }) * (l.c.character?.range ?? 1);
+export const bestRange = (l: Look): number => rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l), ...(l.c.pressing ? { pressing: true } : {}) }) * (l.c.character?.range ?? 1);
 
 /** The share of each company ruled out of action (`RuleFacts.out`). */
 function outOf(l: Look): RuleFacts["out"] {
@@ -117,7 +120,7 @@ function outOf(l: Look): RuleFacts["out"] {
  * does not. Temperament does not decide it: a raw crew closes whether its captain is eager or careful.
  */
 export function strategyOn(r: RuleFacts): Strategy {
-  if (closes(r)) return "close";
+  if (r.pressing || closes(r)) return "close";
   return r.gauge === "mine" ? "weather-gauge" : "leeward";
 }
 

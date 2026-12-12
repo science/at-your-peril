@@ -605,6 +605,8 @@ export interface MindFrame {
   believes: string;
   fighting: boolean;
   strategy: string | null;
+  /** He presses a beaten or slack enemy (press.ts): absent when not. */
+  pressing?: true;
   /** The plan in hand, since when, how its routine reported at his last look, and the beam and range it keeps. */
   plan: { kind: string; since: number; status: string | null; beam?: number; range?: number; rake?: "bow" | "stern" } | null;
   /** The decision being thought over: why, when it falls due, the options, and who has answered so far. */
@@ -915,7 +917,7 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
     if (seen) for (let s = 0; s <= MIND_AHEAD; s += MIND_STEP) reckoning.push({ x: seen.x + seen.east * s, y: seen.y + seen.north * s });
     const p = c.plan, d = c.pending, last = c.decided.at(-1);
     out.mind = {
-      enemy: c.enemy, temperament: c.temperament, believes: c.believes, fighting: c.fighting, strategy: c.strategy,
+      enemy: c.enemy, temperament: c.temperament, believes: c.believes, fighting: c.fighting, strategy: c.strategy, ...(c.pressing ? { pressing: true as const } : {}),
       plan: p ? { kind: p.kind, since: p.since, status: c.status ?? null, ...(p.beam !== undefined ? { beam: p.beam } : {}), ...(p.range !== undefined ? { range: p.range } : {}), ...(p.rake ? { rake: p.rake } : {}) } : null,
       pending: d ? { about: d.about, why: d.why, raised: d.raised, due: d.due, options: [...d.options], answered: d.answer?.by ?? null } : null,
       last: last ? { about: last.about, why: last.why, at: last.raised, chosen: last.chosen, by: last.by, probs: { ...(last.answer?.probs ?? {}) } } : null,

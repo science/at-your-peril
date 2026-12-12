@@ -18,6 +18,7 @@
  * crew aboard, under the sloop's own colours (the-convoy-and-the-summons.md, 5; boat-officer.ts, `possess`).
  */
 import { takePrize } from "./prizes.ts";
+import { stepPress } from "./press.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
@@ -93,6 +94,9 @@ export interface ConvoyVessel {
   alarmTold?: boolean;
   /** Whether her master obeys each of the commodore's signals: drawn when he first sees it. */
   obeys?: Partial<Record<ConvoySignal, boolean>>;
+  /** An escort: when she first knew the sloop an enemy, and since when she has lain close aboard her beaten (press.ts). */
+  active?: { t: number; range: number };
+  alongsideSince?: number;
 }
 
 export interface Convoy {
@@ -109,7 +113,11 @@ export interface Convoy {
   firedUnderFalseColours: boolean;
   firedUnder?: "french" | "none";
   /** The end, once it has come: why. */
-  ended: null | "all-done" | "fog";
+  ended: null | "all-done" | "fog" | "taken";
+  /** The escort that took the sloop (the-convoy-orders.md, 8). */
+  takenBy?: string;
+  /** When our guns last fired (press.ts: slack). */
+  lastShot?: number;
   /** The master has remarked on the merchants coming to us (once a level; the-merchant-masters.md, MM3). */
   remarked?: boolean;
   /** Each master's own dice, seeded from the world's state and her id, so his chances change nothing else (MM4). */
@@ -628,14 +636,16 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     }
   }
   passTheAlarm(w, out);
+  out.push(...stepPress(w, events));
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");
-  if (n.escortsBeaten === n.escorts && merchantsDone) c.ended = "all-done";
+  if (c.ended === "taken") { /* the sloop boarded and taken (press.ts) */ }
+  else if (n.escortsBeaten === n.escorts && merchantsDone) c.ended = "all-done";
   else if (w.t >= c.endsAt) {
     c.ended = "fog";
     // Whatever was not taken or struck is lost in the fog.
     for (const x of c.vessels) if (x.role === "merchant" && x.state !== "taken" && x.state !== "struck") x.state = "escaped";
   }
-  if (c.ended) out.push(ev(w, "ConvoyEnded", 3, { how: c.ended, ...n }));
+  if (c.ended) out.push(ev(w, "ConvoyEnded", 3, { how: c.ended, ...n, ...(c.takenBy ? { by: c.takenBy } : {}) }));
   return out;
 }

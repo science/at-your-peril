@@ -345,6 +345,20 @@ evening fog comes down, six hours after daybreak. Whatever is neither taken nor 
 is lost in the fog. Your clerk's letter to Admiral Sir Edmund Carrow is read out, from the log,
 with the Admiral's answer. Par is both escorts beaten and one merchant taken.
 
+**The escorts press a beaten or slack sloop.**
+- **Beaten:** three in five of your people killed or wounded, six feet of water in the well, or the
+  wheel gone with two masts' braces cut.
+- **Slack:** your guns silent five minutes while you neither close an escort by a cable nor fire,
+  with her inside your guns' reach.
+- Either way, an escort that knows you bears down to board whatever her odds. The first lieutenant
+  warns you once for each: "The Vigilante's bearing down on us, sir: she means to board."
+- **Taken:** beaten, with an escort within a cable of you for a minute, the French board and the
+  sloop is taken. The day ends there.
+- **The letter** is written from a prison in Brest. On your exchange a court martial tries you for
+  the loss of the sloop. If she fought (the enemy harmed by her guns, or a fifth of her people down),
+  you are honourably acquitted, and the career goes on with the stain "lost his ship". If she was
+  given up without a fight, you are dismissed the service and the career ends.
+
 ## Stood in for, in this first form
 
 - The **career** is written at the day's end: a line in its record for each escort that struck

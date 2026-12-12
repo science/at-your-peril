@@ -423,6 +423,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `The wreck's aboard, sir: the ${sectionName(String(d.section))} and its yards on the booms${kept}.`;
     }
     case "WreckPounding": return `The wreck's pounding her side, sir: it's stove a plank by the waterline. Cut it away, or it'll do it again.`;
+    case "EscortPressing": return d.why === "slack" ? `The ${d.name}'s bearing down on us, sir: our guns have been silent, and she takes us for beaten.` : `The ${d.name}'s bearing down on us, sir: she means to board.`;
     case "Fothered": return `The sail's fothered over the leak, sir: she's taking in a quarter of what she was. The men are back at their ${d.quarters ? "quarters" : "work"}.`;
     case "MastFished": return `The ${d.mast}'s fished, sir: she'll bear more than she did, though not what she was.`;
     case "PrizeGrapnels": return "Alongside her, sir: grapnels away!";
