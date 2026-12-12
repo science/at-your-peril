@@ -16,17 +16,24 @@
  * - **A picture with each move** (picture.ts): the god view at the move's end under the captain's eye,
  *   saved beside the game as `<game>.<time>.png`, with the frames as `<game>.frames.jsonl` for the god
  *   view afterwards. It needs Playwright and a built page; without them the move says so and goes on.
+ * - **A move starts where the last ended** (tickets.md, T31): the game as it stood is kept beside it
+ *   (`<game>.snap`, keep.ts), and the next move starts from it instead of replaying from 08:00, when it was
+ *   kept for exactly that log by exactly this code; else the game is replayed, as before.
+ * - **The damage mode** (`new <level> --damage umpires|real`) is kept in the game's header, and every move
+ *   is played under it.
  * - **Offline:** orders are read by the lexicon alone, and the opposing captain is the coded one.
  *   The same log and seed give the same game, so a match can be replayed and looked at afterwards
  *   (`npm start -- --replay <game> --viz`).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { drawSeed, gameSeed, seedLine } from "./args.ts";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { execute, interruptPrompt, type Session } from "./session.ts";
-import { atTheChart, capture, captureDeck, DECK_DIR, keepFrames, recordingOf } from "./picture.ts";
+import { atTheChart, capture, captureDeck, DECK_DIR, keepFrames, keepFramesTo, pictureRecording } from "./picture.ts";
+import { keepKey, keepSession, restoreSession } from "./keep.ts";
+import { deserialize, serialize } from "node:v8";
 import type { Frame } from "../inspect/frame.ts";
 
 /** Where games are kept unless named (gitignored). */
@@ -40,8 +47,8 @@ export interface PlayOptions {
 }
 
 /** The session for a level and seed: no save is kept, and nothing is journalled. */
-function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null): { session: Session; lines: string[] } {
-  const r = startLevel(level, { seed, autoPause: replay?.header.autoPause ?? "normal", station: replay?.header.station ?? null, save: null, replay, ...(o.par === false ? { par: false } : {}) });
+function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null): { session: Session; lines: string[] } {
+  const r = startLevel(level, { seed, autoPause: replay?.header.autoPause ?? "normal", station: replay?.header.station ?? null, save: null, replay, damage, ...(o.par === false ? { par: false } : {}) });
   if ("error" in r) throw new Error(r.error);
   r.session.history = []; // the opening ("orders") is the game's, not a move: kept out of the log
   return r;
@@ -53,9 +60,9 @@ function logOf(s: Session, header: CommandLog["header"]): CommandLog {
 }
 
 /** A new game of a level: its log, and the lines that open it. */
-export function newGame(level: string, seed: number, o: PlayOptions = {}): { log: CommandLog; lines: string[] } {
-  const { session, lines } = start(level, seed, o, null);
-  const header: CommandLog["header"] = { type: "commands", v: COMMAND_LOG_VERSION, scenario: level, seed, autoPause: session.clock.autoPause };
+export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real" } = {}): { log: CommandLog; lines: string[] } {
+  const { session, lines } = start(level, seed, o, null, o.damage ?? null);
+  const header: CommandLog["header"] = { type: "commands", v: COMMAND_LOG_VERSION, scenario: level, seed, autoPause: session.clock.autoPause, ...(o.damage ? { damage: o.damage } : {}) };
   return { log: logOf(session, header), lines };
 }
 
@@ -67,29 +74,70 @@ export function resumeGame(log: CommandLog, o: PlayOptions = {}, before?: (s: Se
   return { session, lines };
 }
 
+/** The game where its log ends, from a kept session if one is given and can be put back, else played again. */
+function standing(log: CommandLog, o: PlayOptions, from: Buffer | undefined, before?: (s: Session, append: boolean) => void): { session: Session; from: "snapshot" | "replay" } {
+  if (from) {
+    // A fresh session of the level to put it into: its world is replaced whole, so par need not be worked out.
+    const { session } = start(log.header.scenario, log.header.seed, { par: false }, log);
+    try {
+      restoreSession(session, from);
+      before?.(session, true);
+      return { session, from: "snapshot" };
+    } catch { /* not to be had: played again */ }
+  }
+  return { session: resumeGame(log, o, before ? (s) => before(s, false) : undefined).session, from: "replay" };
+}
+
 /**
- * One move: the game played again to where it stands, the orders given in turn, then time run on for
- * at most `minutes` (stopping for anything the auto-pause stops for), then the status. Returns the log
- * with the move in it, and what the player would have read.
+ * One move: the game played again to where it stands (or put back from `from`, a session kept by `keep` at
+ * the end of the last move on this log), the orders given in turn, then time run on for at most `minutes`
+ * (stopping for anything the auto-pause stops for), then the status. Returns the log with the move in it, and
+ * what the player would have read. `frames`: true keeps the god view's frames in `frames`; a file name writes
+ * them there, from the start of the game (or, from a kept session, after those the file holds).
  */
-export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { minutes?: number; frames?: boolean } = {}): { log: CommandLog; lines: string[]; frames: Frame[]; session: Session } {
+export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { minutes?: number; frames?: boolean | string; keep?: boolean; from?: Buffer } = {}): { log: CommandLog; lines: string[]; frames: Frame[]; session: Session; from: "snapshot" | "replay"; snapshot: Buffer | null } {
   let frames: Frame[] = [];
-  const { session } = resumeGame(log, o, o.frames ? (s) => { frames = keepFrames(s); } : undefined);
+  let close = () => {};
+  const meta = { scenario: log.header.scenario, seed: log.header.seed };
+  const watch = o.frames === true ? (s: Session) => { frames = keepFrames(s); } : typeof o.frames === "string" ? (s: Session, append: boolean) => { close = keepFramesTo(s, o.frames as string, append, meta); } : undefined;
+  const { session, from } = standing(log, o, o.from, watch);
+  try {
+    return { ...played(session, log, orders, o.minutes ?? MOVE_MINUTES), frames, from, snapshot: o.keep ? keepSession(session) : null };
+  } finally {
+    close();
+  }
+}
+
+/** The orders given and the time run on, in a session standing where `log` ends: the new log, and what was printed. */
+function played(session: Session, log: CommandLog, orders: string[], minutes: number): { log: CommandLog; lines: string[]; session: Session } {
   const lines: string[] = [];
   for (const order of orders) lines.push(`> ${order}`, ...execute(session, order));
-  const minutes = o.minutes ?? MOVE_MINUTES;
   // A question his orders raised waits on the captain, as the REPL would: the clock does not run on past it.
   if (session.clock.world.officers.inquiry) lines.push(interruptPrompt(session));
   else if (minutes > 0 && !session.quit) lines.push(...execute(session, `next ${minutes}`));
   const status = execute(session, "status");
   session.history = session.history.filter((e) => e.line !== "status"); // looking changes nothing: kept out of the log
   lines.push("", ...status);
-  return { log: logOf(session, log.header), lines, frames, session };
+  return { log: logOf(session, log.header), lines, session };
 }
 
 /** The status, without moving: what the player sees on deck now. */
-export function lookGame(log: CommandLog, o: PlayOptions = {}): string[] {
-  return execute(resumeGame(log, o).session, "status");
+export function lookGame(log: CommandLog, o: PlayOptions & { from?: Buffer } = {}): string[] {
+  return execute(standing(log, o, o.from).session, "status");
+}
+
+/** A kept game as its file holds it: the key it is good for, the session, and whether the frames file runs to where it stands. */
+interface KeptGame { key: string; session: Buffer; frames: boolean }
+
+/** The session kept beside a game, if it was kept for this log by this code. */
+function keptFor(file: string, log: CommandLog): KeptGame | null {
+  if (!existsSync(file)) return null;
+  try {
+    const k = deserialize(readFileSync(file)) as KeptGame;
+    return k.key === keepKey(writeGame(log)) ? k : null;
+  } catch {
+    return null;
+  }
 }
 
 /** A game's log as the file keeps it. */
@@ -103,7 +151,7 @@ export function writeGame(log: CommandLog): string {
 export const readGame = readCommandLog;
 
 const USAGE = `Usage:
-  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>]
+  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real]
   npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
   npx tsx src/cli/play.ts look <game>`;
 
@@ -130,12 +178,14 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
   if (cmd === "new") {
     const given = flag(args, "--seed");
     const named = flag(args, "--game");
+    const damage = flag(args, "--damage");
     const level = args[0];
     const fixed = given === null ? null : Number(given);
     if (!level || (fixed !== null && (!Number.isInteger(fixed) || fixed < 1))) return [USAGE];
+    if (damage !== null && damage !== "umpires" && damage !== "real") return [USAGE];
     const { seed, drawn } = gameSeed(fixed, draw);
     const file = named ?? join(root, GAMES_DIR, `${level}-${seed}.jsonl`);
-    const g = newGame(level, seed);
+    const g = newGame(level, seed, damage ? { damage } : {});
     save(file, g.log);
     return [...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []), `Game saved to ${file}. Next: npx tsx src/cli/play.ts move ${file} "<order>"`];
   }
@@ -146,13 +196,18 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     const file = args.shift();
     if (!file || !existsSync(file)) return [file ? `No game at ${file}.` : USAGE];
     const log = readGame(readFileSync(file, "utf8"));
-    if (cmd === "look") return lookGame(log);
-    const m = moveGame(log, args, { ...(minutes !== null ? { minutes: Number(minutes) } : {}), frames: !noPicture });
-    save(file, m.log);
-    if (noPicture) return m.lines;
     const base = file.replace(/\.jsonl$/, "");
-    const recording = recordingOf(m.frames, { scenario: log.header.scenario, seed: log.header.seed });
-    writeFileSync(`${base}.frames.jsonl`, recording);
+    const snap = `${base}.snap`, framesFile = `${base}.frames.jsonl`;
+    const kept = keptFor(snap, log);
+    if (cmd === "look") return lookGame(log, kept ? { from: kept.session } : {});
+    // With a picture the frames are written too: from the kept game only if its frames file runs to where it stands.
+    const from = kept && (noPicture || (kept.frames && existsSync(framesFile))) ? kept.session : undefined;
+    const m = moveGame(log, args, { ...(minutes !== null ? { minutes: Number(minutes) } : {}), ...(noPicture ? {} : { frames: framesFile }), keep: true, ...(from ? { from } : {}) });
+    save(file, m.log);
+    if (m.snapshot) writeFileSync(snap, serialize({ key: keepKey(writeGame(m.log)), session: m.snapshot, frames: !noPicture || (!!from && kept!.frames) } satisfies KeptGame));
+    else rmSync(snap, { force: true });
+    if (noPicture) return m.lines;
+    const recording = pictureRecording(framesFile);
     const png = `${base}.${stamp(m.log.end ?? 0)}.png`;
     const why = await capture(recording, png);
     // And the same moment from the quarterdeck, when the captain's view is built (the-captains-view.md, CV12).

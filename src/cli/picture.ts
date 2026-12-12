@@ -8,10 +8,11 @@
  * picture is taken and the reason is returned.
  */
 import { stationOf } from "../orders/cabin.ts";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync, writeFileSync, writeSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createRequire } from "node:module";
+import { StringDecoder } from "node:string_decoder";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import type { Session } from "./session.ts";
@@ -32,10 +33,97 @@ export function keepFrames(s: Session): Frame[] {
   return kept;
 }
 
+/** Numbers in a recording to four places. */
+const round = (_k: string, v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e4) / 1e4 : v);
+/** A recording's first line. */
+const recordingHeader = (meta: { scenario: string | null; seed: number | null }) => JSON.stringify({ type: "recording", v: FRAME_VERSION, ...meta });
+
 /** Frames as a god-view recording (the page's Save and Open). */
 export function recordingOf(frames: Frame[], meta: { scenario: string | null; seed: number | null }): string {
-  const round = (_k: string, v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1e4) / 1e4 : v);
-  return [JSON.stringify({ type: "recording", v: FRAME_VERSION, ...meta }), ...frames.map((f) => JSON.stringify(f, round))].join("\n") + "\n";
+  return [recordingHeader(meta), ...frames.map((f) => JSON.stringify(f, round))].join("\n") + "\n";
+}
+
+/**
+ * Keep the god view's frames of a session from now on, as `keepFrames` does, written to the recording
+ * `file` a frame at a time (tickets.md, T31: a whole day's frames as one string passed what a string may
+ * hold). `append`: the file holds the game's frames up to now already; else it is begun afresh. Returns
+ * the function that closes it.
+ */
+export function keepFramesTo(s: Session, file: string, append: boolean, meta: { scenario: string | null; seed: number | null }): () => void {
+  const fd = openSync(file, append ? "a" : "w");
+  if (!append) writeSync(fd, recordingHeader(meta) + "\n");
+  s.observers.push((world, events) => {
+    if (Math.round(world.t / 0.5) % KEEP_EVERY !== 0 && events.length === 0) return;
+    writeSync(fd, JSON.stringify(snapshot(world, events), round) + "\n");
+  });
+  return () => closeSync(fd);
+}
+
+/** Each line of a file, read a piece at a time: a file larger than a string may hold can be read so. */
+function* linesOf(file: string): Generator<string> {
+  const fd = openSync(file, "r");
+  try {
+    const buf = Buffer.alloc(1 << 20), utf8 = new StringDecoder("utf8"); // a character split between two pieces is joined
+    let rest = "";
+    for (let n = readSync(fd, buf); n > 0; n = readSync(fd, buf)) {
+      const parts = (rest + utf8.write(buf.subarray(0, n))).split("\n");
+      rest = parts.pop()!;
+      for (const l of parts) if (l.trim()) yield l;
+    }
+    rest += utf8.end();
+    if (rest.trim()) yield rest;
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** How many lines a file holds, counted by its bytes without reading it as text. */
+function lineCount(file: string): number {
+  const fd = openSync(file, "r");
+  try {
+    const buf = Buffer.alloc(1 << 20);
+    let lines = 0, last = 10;
+    for (let n = readSync(fd, buf); n > 0; n = readSync(fd, buf)) {
+      for (let i = buf.indexOf(10); i >= 0 && i < n; i = buf.indexOf(10, i + 1)) lines++;
+      last = buf[n - 1]!;
+    }
+    return lines + (last === 10 ? 0 : 1);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** The most frames the picture is given: a day of fighting is some ten thousand. */
+export const PICTURE_FRAMES = 900;
+
+/**
+ * The recording `file` thinned for the picture to at most `most` frames, evenly in order, the first and last
+ * kept (tickets.md, T31): her track is drawn from fewer points, the moment itself is whole, and the events of
+ * a frame left out are carried to the next one kept, so none is lost from the map.
+ */
+export function pictureRecording(file: string, most = PICTURE_FRAMES): string {
+  const frames = lineCount(file) - 1;
+  if (frames < 0) return "";
+  let header = "";
+  const every = Math.max(1, Math.ceil((frames - 1) / Math.max(1, most - 1)));
+  const out: string[] = [];
+  let i = -1, carried: unknown[] = [];
+  for (const l of linesOf(file)) {
+    if (i < 0) { i = 0; header = l; continue; }
+    const at = i++;
+    const kept = at % every === 0 || at === frames - 1;
+    if (!kept) {
+      if (!l.includes('"events":[{')) continue; // no events in it: nothing to carry, and nothing to parse
+      const f = JSON.parse(l) as Frame;
+      if (f.events.length) carried.push(...f.events);
+      continue;
+    }
+    if (!carried.length) { out.push(l); continue; }
+    const f = JSON.parse(l) as Frame;
+    out.push(JSON.stringify({ ...f, events: [...carried, ...f.events] }));
+    carried = [];
+  }
+  return [header, ...out].join("\n") + "\n";
 }
 
 /** The few Playwright calls used here. */

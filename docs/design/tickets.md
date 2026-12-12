@@ -443,7 +443,7 @@ mention of being ruled beaten or of 33 killed. The god view's certainty figure n
 the user's to judge (slack's rule itself, merchants under our guns) are left, with a note. T24
 (convoy-orders) has the prizes' faults: leave those to it.
 
-### T31. The playtest harness (the playtest session)
+### T31. The playtest harness (the playtest session) *Landed 2026-12-12.*
 
 From the report's "The harness": `play.ts move` with pictures dies with "Invalid string length" past
 about 13:50, because it writes every frame as one string (`recordingOf`; the frames file reached 524 MB);
@@ -451,6 +451,38 @@ about 13:50, because it writes every frame as one string (`recordingOf`; the fra
 seconds because each replays from 08:00 (a kept snapshot, if the game allows it without changing what is
 played). Playwright missing from the main checkout's `node_modules`: say so in the ticket, do not run
 `npm install` there (the user's call).
+
+*Landed (2026-12-12).* Tests in `test/cli/play-harness.test.ts`, each run red first.
+- **The pictures.** The frames are written to `<game>.frames.jsonl` one at a time as the game runs
+  (`keepFramesTo` in `src/cli/picture.ts`), never as one string. The picture page is given a thinned copy of
+  them (`pictureRecording`): at most 900 frames, evenly spaced, the first and last kept, and the events of a
+  frame left out carried to the next one kept. Tried on the playtest's `chase/s4.jsonl` at 14:30: the frames
+  file is 650 MB, the picture is taken, and thinning it takes about 5 seconds.
+- **`--damage`.** `play.ts new <level> --damage umpires|real` keeps the mode in the game's header, and every
+  move is played under it. The REPL's `record` keeps it too when the game was begun with `--damage`, and
+  `--replay` plays under the mode its log names. A level's own mode (the first command is real) is not written.
+- **Quicker moves.** After each move the session is kept beside the game (`<game>.snap`, about half a MB;
+  `src/cli/keep.ts`), and the next move starts from it. It is used only for the exact log it was kept for, by
+  the exact source of the game and the same Node; otherwise the game is replayed as before. A test proves a
+  move from it is the same game, printed the same, as the move replayed, on the sham fight and the first
+  command. On `chase/s4.jsonl` at 14:30: 103 s for the first move (replayed, with pictures), 2.7 s for a move
+  from the snapshot without pictures, about 12 s with them.
+- **Playwright** is missing from the main checkout's `node_modules`, so `play.ts` there says "No picture:
+  Playwright is not installed". It is a dev dependency: `npm install` in the main checkout, then
+  `npx playwright install chromium`, would bring it. Not run: the user's call. (The worktrees link the main
+  checkout's `node_modules`, so they lack it too; the playtest used a copy installed in its scratchpad and
+  found by `NODE_PATH`.)
+
+Questions, each with the default taken:
+1. **Any change to `src/` throws the snapshots away,** and the next move replays once. Default: so, as the
+   only way to be sure the game is the one the log would play.
+2. **The frames file still grows,** to 650 MB by 14:30. The god view's Open reads a recording as one string,
+   so a file that size would fail there as it did here. Default: left; thinning it, or writing only from the
+   last move, would lose the god view's full replay afterwards (`npm start -- --replay <game> --viz` does not
+   need it). Should the frames file be thinned too?
+3. **The picture's track is coarser** in a long game, one point in about 25 seconds at 14:30, and an event's
+   mark is drawn where she was at the next frame kept. Default: as built.
+4. **`--damage` given with `--replay`:** the log's own mode wins; `--damage` applies only to a log naming none.
 
 ## Underway (handed out 2026-12-12, overnight)
 

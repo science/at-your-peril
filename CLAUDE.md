@@ -298,10 +298,12 @@ are fair game.
   again into the game as it is now, at its recorded game times: what the game says to each line,
   the ship's true state between them (orders, the master's tasks, where she lies from each vessel,
   the sails), and what would have stopped the game. It calls no service.
-- `npx tsx src/cli/play.ts new <level> [--seed N] [--game file]` (no `--seed` draws one), then `play.ts move <game> "<order>"
-  ... [--for minutes]` and `play.ts look <game>`: play a game a move at a time from the command
+- `npx tsx src/cli/play.ts new <level> [--seed N] [--game file] [--damage umpires|real]` (no `--seed` draws one), then `play.ts move <game> "<order>"
+  ... [--for minutes] [--no-picture]` and `play.ts look <game>`: play a game a move at a time from the command
   line (for an agent, or UAT before the user plays). The game is its command log (`games/`,
-  gitignored); each move replays it, gives the orders, runs on at most `--for` game minutes (10)
+  gitignored), with the damage mode in its header; each move starts from the game kept beside it
+  (`<game>.snap`, `src/cli/keep.ts`) when that was kept for exactly this log by exactly this code, else
+  replays it, then gives the orders, runs on at most `--for` game minutes (10)
   stopping for whatever the auto-pause stops for, and prints what the player would read and the
   status. Offline, the coded opposing captain; nothing of his mind is printed. With Playwright and
   a built page each move also saves a picture, the god view under the captain's eye

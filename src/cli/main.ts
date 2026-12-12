@@ -104,13 +104,13 @@ async function main(argv: string[]): Promise<void> {
     const journal = args.journal ? journalFile(name) : null;
     // A new seed for every new game (V1), unless --seed or a replay fixed it for the run.
     const { seed, drawn } = gameSeed(args.seed);
-    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay, providers, journal, captainMind: replay ? null : captainMind });
+    // --damage overrides the level's (real-damage.md); a replay plays under the mode its log names, else under --damage.
+    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, damage: args.damage });
     if ("error" in started) {
       print([started.error, ""]);
       return false;
     }
     const { session } = started;
-    if (args.damage) session.clock.world.damage = args.damage; // --damage overrides the level's (real-damage.md)
     if (args.viz && !viz) {
       if (!existsSync(join(PAGE_DIR, "index.html"))) console.log("(The visualizer page is not built yet: npm run viz:build)");
       if (!existsSync(join(DECK_DIR, "index.html"))) console.log("(The captain's view is not built yet: npm run deck:build)");

@@ -32,6 +32,8 @@ export interface LevelOptions {
   par?: boolean;
   /** Whoever answers for the opposing captain (--live-captain); the coded rules if none. */
   captainMind?: CaptainMind | null;
+  /** Whose damage, overriding the level's (--damage; real-damage.md). A replay plays under its own, if it names one. */
+  damage?: "umpires" | "real" | null;
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -57,6 +59,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const world = scenario.create(o.seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
   });
+  const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
+  if (damage) world.damage = damage;
   let station: string | null = null;
   if (o.station) {
     const st = world.board ? findStation(world.board, o.station) : null;
@@ -68,7 +72,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   }
 
   const session = createSession(world, {
-    autoPause: o.autoPause, scenario: name, seed: o.seed, ...(station ? { station } : {}),
+    autoPause: o.autoPause, scenario: name, seed: o.seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),

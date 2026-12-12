@@ -790,6 +790,17 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### Ticket T31: the play harness, pictures, --damage and kept games (2026-12-12, harness worktree)
+
+- `src/cli/keep.ts`: `keepSession` (a v8 structured clone of the world, the session's and the clock's own
+  state; the Rngs listed and their class put back by `restoreSession`; null if anything else would not come
+  back exactly) and `keepKey` (the log's text, a hash of `src/`, Node's version). `play.ts` keeps it in
+  `<game>.snap` with whether the frames file runs to that point; `moveGame(..., { keep, from, frames: file })`.
+- `src/cli/picture.ts`: `keepFramesTo` writes frames as they come; `pictureRecording` thins a recording file to
+  `PICTURE_FRAMES` (900) reading it a megabyte at a time. `recordingOf` and `capture` are unchanged.
+- The damage mode: `CommandLogHeader.damage`, `LevelOptions.damage` (a replay's header wins), `Session.meta.damage`
+  for `record`; `main.ts` passes `--damage` to `startLevel` instead of setting the world after.
+
 ### Ticket T23: a collision told once, the cry in time, the way kept clear (2026-12-12, collision-stuck worktree)
 
 - `meantTouches` in world.ts holds the rubbing rule (`world.rubs`, `RUB_CLEAR`) for every vessel touched, not

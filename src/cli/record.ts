@@ -29,6 +29,8 @@ export interface CommandLogHeader {
   station?: string;
   /** Working up: the saved progress the day began from, so a replay sails the same day. */
   progress?: Progress;
+  /** Whose damage, when the game was begun with it other than the level's own (--damage; real-damage.md). */
+  damage?: "umpires" | "real";
 }
 /**
  * One command, or (`decision`) an answer the opposing captain's provider gave, at the game time it
