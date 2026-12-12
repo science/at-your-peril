@@ -102,17 +102,14 @@ par in each level are measured before and after, and the landing summary says ho
 ## Status, 2026-12-11 evening: not landed
 
 Built on the first-command branch and not on main. With every class's tables regenerated, eleven tests
-outside these files fail, each tuned to the old helm, several at a threshold:
+outside these files failed (nine now), each tuned to the old helm, several at a threshold:
 
 - the speed keeper and the station (`test/crew/speed-keeper.test.ts`, `station.test.ts`,
   `brig-keeper.test.ts`): matching her speed hunts between steps of the ladder (3.2 to 4.3 knots
   where it held within a third of a knot); the close's timing and the quarter's minute under her guns;
 - the pilot (`pilot.test.ts`): tacking about a mark close aboard;
-- balance (`balance.test.ts`, the Albatross and the gun-brig): with her fore topsail and jib split at
-  75 degrees, her weather helm now crosses `HARD_HELM` (28), the master brails up the whole boom
-  mainsail at once, she then carries 20 to 28 degrees of lee helm and falls off. Below 28 he took it in
-  a band at a time and she held. Each of the four parts alone passes; three together fail. Balance's
-  code, handed to the balance session (its T12 waits on the drag);
+- balance (`balance.test.ts`): mended on main by the balance session (78555ff): a sail brailed up for a helm
+  hard over, when she then pays off with lee helm, is set again close-reefed. Passes on this branch.
 - the smart way at the mark (`ways.test.ts`), and the sham fight's par touching once (`trials.test.ts`).
 
 The waggle measure: the eased band cuts the frigate's rudder travel to a third in a 1 m sea and by a
