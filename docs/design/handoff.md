@@ -1001,6 +1001,8 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
   captain's frame (guns at a chase port and not being shifted); `RigState.chase` and per-gun groups in
   `ship3d.ts` (`chaseDrawn()`, hook `__deck.chaseDrawn()`); `muzzleOf` takes a ship's length and
   heading. Tests: `test/ship/shape.test.ts`, `test/present/captain-frame.test.ts`, `test/deck/puffs.test.ts`.
+- The quarter wave (2026-12-12, T17): `quarterWave` in `wake.ts`, drawn by `BowMesh` with the bow
+  wave (now four strips in one mesh). Test: `test/deck/wake.test.ts`.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

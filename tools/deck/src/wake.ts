@@ -77,7 +77,41 @@ export function bowWave(outline: readonly (readonly [number, number])[], lwl: nu
   return out;
 }
 
-/** Her bow wave drawn: two strips of white water in her own axes (local x forward, y up, z starboard), to go in her model. */
+/**
+ * Her quarter wave (T17), in her body axes, for one side: where her run narrows aft the water closes in
+ * and heaps up along her quarter, breaking white at speed, and runs on past her stern spreading at the
+ * Kelvin angle, into her wake. It begins a quarter of her length forward of the stern and runs a third
+ * of her length past it. Its whiteness goes with her speed for her length (the Froude number
+ * v/√(g·L)): a slow ship hardly raises one; it is always less white than her bow wave. None under a
+ * knot and a half.
+ */
+export function quarterWave(outline: readonly (readonly [number, number])[], lwl: number, speed: number, side: 1 | -1, n = 10): { x: number; inner: number; outer: number; white: number }[] {
+  if (speed < 0.8) return [];
+  const half = (x: number) => halfBreadthAt(outline, x);
+  const stern = -lwl / 2, from = stern + 0.25 * lwl, to = stern - (0.2 + 0.03 * Math.min(speed, 5)) * lwl;
+  const spread = Math.tan((KELVIN * Math.PI) / 180);
+  const froude = speed / Math.sqrt(9.81 * lwl);
+  const strength = 0.75 * Math.min(1, Math.max(0, (froude - 0.05) / 0.25)) * Math.min(1, (speed - 0.5) / 4);
+  const out: { x: number; inner: number; outer: number; white: number }[] = [];
+  for (let i = 0; i <= n; i++) {
+    const f = i / n, x = from + f * (to - from);
+    const hull = half(Math.max(stern, Math.min(lwl / 2, x)));
+    // Along her quarter it lies against the hull; past the stern it stands off and spreads.
+    const past = Math.max(0, stern - x);
+    const off = past * spread * 0.6;
+    const width = 0.25 + 0.8 * f * Math.min(1, speed / 4);
+    // White rising along the quarter to the stern, thinning beyond it.
+    const rise = Math.min(1, (x > stern ? (from - x) / (from - stern) : 1));
+    const fall = x > stern ? 1 : 1 - past / (stern - to);
+    out.push({ x, inner: side * (hull + off), outer: side * (hull + off + width), white: strength * rise ** 1.5 * fall ** 1.2 });
+  }
+  return out;
+}
+
+/**
+ * Her bow and quarter waves drawn: four strips of white water in her own axes (local x forward, y up,
+ * z starboard), one mesh and one draw call, to go in her model.
+ */
 export class BowMesh {
   readonly mesh: THREE.Mesh;
   private readonly pos: Float32Array;
@@ -86,14 +120,14 @@ export class BowMesh {
   private readonly n = 10;
   constructor(material: THREE.Material, private readonly outline: readonly (readonly [number, number])[], private readonly lwl: number) {
     const per = (this.n + 1) * 2, g = new THREE.BufferGeometry();
-    this.pos = new Float32Array(per * 2 * 3);
-    this.alpha = new Float32Array(per * 2);
-    this.uv = new Float32Array(per * 2 * 2);
+    this.pos = new Float32Array(per * 4 * 3);
+    this.alpha = new Float32Array(per * 4);
+    this.uv = new Float32Array(per * 4 * 2);
     g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
     g.setAttribute("alpha", new THREE.BufferAttribute(this.alpha, 1));
     g.setAttribute("uv", new THREE.BufferAttribute(this.uv, 2));
     const idx: number[] = [];
-    for (let s = 0; s < 2; s++) for (let i = 0; i < this.n; i++) { const a = s * per + 2 * i, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
+    for (let s = 0; s < 4; s++) for (let i = 0; i < this.n; i++) { const a = s * per + 2 * i, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
     g.setIndex(idx);
     this.mesh = new THREE.Mesh(g, material);
     this.mesh.frustumCulled = false;
@@ -102,8 +136,8 @@ export class BowMesh {
   /** Lay it for her speed through the water (m/s). */
   update(speed: number): void {
     const per = (this.n + 1) * 2;
-    ([1, -1] as const).forEach((side, s) => {
-      const strip = bowWave(this.outline, this.lwl, speed, side, this.n);
+    ([[1, bowWave], [-1, bowWave], [1, quarterWave], [-1, quarterWave]] as const).forEach(([side, wave], s) => {
+      const strip = wave(this.outline, this.lwl, speed, side, this.n);
       for (let i = 0; i <= this.n; i++) {
         const p = strip[i];
         for (let k = 0; k < 2; k++) {

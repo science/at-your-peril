@@ -2,7 +2,7 @@
  * Wakes (docs/design/the-deck-drawn.md, model 3): a ship's track kept in the water, and the foam along it.
  */
 import { describe, expect, it } from "vitest";
-import { bowWave, foamAt, Track, WAKE_LIFE } from "../../tools/deck/src/wake.ts";
+import { bowWave, foamAt, quarterWave, Track, WAKE_LIFE } from "../../tools/deck/src/wake.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { halfBreadthAt } from "../../src/core/shapes.ts";
@@ -66,5 +66,27 @@ describe("a ship's wake", () => {
     const white = (v: number) => Math.max(...bowWave(outline, lwl, v, 1).map((p) => p.white));
     expect(white(5)).toBeGreaterThan(white(1.5));
     expect(bowWave(outline, lwl, 5, 1).at(-1)!.x).toBeLessThan(bowWave(outline, lwl, 1.5, 1).at(-1)!.x);
+  });
+
+  it("raises a quarter wave where her run narrows aft, outside her side and spreading past her stern, whiter the faster she goes and never whiter than her bow wave (T17)", () => {
+    const { outline, lwl } = shapeOf(APOLLO).hull;
+    expect(quarterWave(outline, lwl, 0.5, 1)).toEqual([]);
+    for (const side of [1, -1] as const) {
+      const w = quarterWave(outline, lwl, 4, side);
+      // It begins on her quarter, forward of the stern, and runs on past it.
+      expect(w[0]!.x).toBeLessThan(-lwl / 4 + 1e-9);
+      expect(w[0]!.x).toBeGreaterThan(-lwl / 2);
+      expect(w.at(-1)!.x).toBeLessThan(-lwl / 2 - 0.1 * lwl);
+      for (const p of w) {
+        const hull = halfBreadthAt(outline, Math.max(-lwl / 2, Math.min(lwl / 2, p.x)));
+        expect(side * p.inner).toBeGreaterThanOrEqual(hull - 1e-9);
+        expect(side * p.outer).toBeGreaterThan(side * p.inner);
+      }
+      // It spreads: the last point stands further out than the first.
+      expect(side * w.at(-1)!.outer).toBeGreaterThan(side * w[0]!.outer);
+    }
+    const white = (v: number) => Math.max(...quarterWave(outline, lwl, v, 1).map((p) => p.white));
+    expect(white(5)).toBeGreaterThan(white(2));
+    for (const v of [2, 4, 6]) expect(white(v)).toBeLessThan(Math.max(...bowWave(outline, lwl, v, 1).map((p) => p.white)));
   });
 });

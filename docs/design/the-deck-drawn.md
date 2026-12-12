@@ -163,7 +163,7 @@ the plan above:
   A far ship (over 9 km) draws none. The bow wave (`bowWave`, `BowMesh`) is a strip of white water
   each side from her stem, standing off her side as it runs aft at the Kelvin angle, longer and
   whiter the faster she goes, none under half a metre a second; it is drawn in her own axes, so it
-  heels with her. **No quarter wave.**
+  heels with her. **No quarter wave** (built 2026-12-12, below).
 - **DD3, hammock nettings:** left off the after part of the quarterdeck and the fore part of the
   forecastle, where the captain stands. Drawn there, with her
   sheer lifting the rail aft, they stood at the captain's eye and hid the sea abeam. His place on
@@ -275,4 +275,10 @@ ticket:
   seen ahead of her smokes at her bow and one astern at her stern; abeam it is as before. In the
   brig-sloop the boat on the booms and the foremast hide the stem from the quarterdeck, so the bow
   chasers are seen from the forecastle (the hook `__deck.chaseDrawn()` reports where each is drawn).
+- **The quarter wave:** `quarterWave` in `wake.ts`, drawn in the same mesh as the bow wave (four
+  strips, one draw call). It begins a quarter of her length forward of her stern, lies against her
+  run, and runs a third of her length past the stern, spreading at the Kelvin angle into her wake.
+  Its whiteness goes with the Froude number (her speed for her length), so a long ship at a few knots
+  raises little; it is never whiter than her bow wave. From her own deck the rail hides it, as it
+  would: it is seen on other ships, and astern of our own only where the eye clears the taffrail.
 
