@@ -29,7 +29,7 @@ import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
 import { castLoose, gunsOf, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
-import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
+import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 import { countWords } from "../present/view.ts";
@@ -429,6 +429,28 @@ function notOurColours(world: World, target?: string | null): boolean {
 }
 
 /** The answer to "fire as they bear" or "fire a broadside"; with a target named, it must be the one the guns are laid on. */
+/** "Fire the bow chasers" (ticket T14): the first lieutenant's answer, asking first under false colours as for any fire. */
+function fireChasersAnswer(world: World, port?: "bow" | "stern", target?: string): string[] {
+  const named = target && !world.exercise ? trackedVessel(world, target) : null;
+  if (named && target) setGunTarget(world, target);
+  const laid = target ? gunTarget(world) : null;
+  if (target && laid && laid.id !== target) return [`We're laid on ${laid.name}, sir.`];
+  const us = ours(world), flying = colours(us);
+  if (notOurColours(world, gunsOf(us).target) && offerOwnColours(world, flying, { how: "chasers", ...(port ? { port } : {}), ...(target ? { target } : {}) })) {
+    return [inquiryWords(world.officers.inquiry!, world)];
+  }
+  const r = fireChasers(world, port);
+  const which = port ? `the ${port} chasers` : "the chase guns";
+  if (r.ok) return [`Fire ${which}, aye aye, sir. The broadside holds its fire.${r.ready ? "" : " They don't bear on her yet."}`];
+  switch (r.why) {
+    case "none shifted": return [port ? `No guns are shifted to the ${port} ports, sir.` : "No guns are shifted to the chase ports, sir."];
+    case "not at quarters": return ["We're not at quarters, sir: the guns are shifted with the ship cleared for action."];
+    case "clearing": return [`We're not cleared for action yet, sir: ${clearingWords(world)} more.`];
+    case "no target": return [!world.exercise && Object.keys(vesselNames(world)).length ? "At which vessel, sir? Name her, and the guns will be laid on her." : "There's nothing to fire at, sir."];
+    default: return ["Aye aye, sir."];
+  }
+}
+
 function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning", side?: GunSide, target?: string): string[] {
   if (how === "warning") return warningAnswer(world, target);
   // Out of a trial (whose orders name the target), a vessel named is the one the guns are laid on (the-first-command.md).
@@ -458,6 +480,7 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
     case "no target": return [!world.exercise && Object.keys(vesselNames(world)).length ? "At which vessel, sir? Name her, and the guns will be laid on her." : "There's nothing to fire at, sir."];
     case "none run out": return [`The ${r.side} guns aren't loaded and run out, sir.`];
     case "none bear": return [`No gun of the ${r.side} side bears on her, sir.`];
+    case "none shifted": return ["No guns are shifted to the chase ports, sir."];
   }
 }
 
@@ -498,6 +521,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "guns") return gunsAnswer(world, order.work, order.side);
   if (order.kind === "load") return order.fresh ? freshAnswer(world, order.side) : loadAnswer(world, order.shot, order.side);
+  if (order.kind === "fire" && order.how === "chasers") return fireChasersAnswer(world, order.port, order.target);
   if (order.kind === "fire") return fireAnswer(world, order.how, order.side, order.target);
   if (order.kind === "aim") { aimAt(world, order.aim); return [`Aim at her ${order.aim}, aye aye, sir.`]; }
   if (order.kind === "cease-fire") return [ceaseFiring(world).ok ? "Cease firing, aye aye, sir." : "We're not firing, sir."];

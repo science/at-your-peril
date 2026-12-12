@@ -245,7 +245,7 @@ model should be asked them at the re-record, and their many cousins reach the pa
   prize; the guard refuses it for a vessel not ours. Jev should learn `signal_vessel` for both.
 - Second batch (2026-12-11): "what do you make of her?", "what ship is that?", "what is she?" (make-of the last sail
   sighted, `ParseContext.sighted`); "state of the ship" (ask damage); "engage the enemy", "fire the bow chasers" (fire
-  as they bear); "fire high", "fire low" (aim); "fire the larboard battery" (broadside); "show no colours", "take in the
+  as they bear; since T14, the chasers alone); "fire high", "fire low" (aim); "fire the larboard battery" (broadside); "show no colours", "take in the
   colours", "haul down the colours" (colours none), "hoist false colours" (French); "man the cutter" (hoist out); "away
   the cutter to the Marie-Jeanne" (possess); "haul the cutter alongside" (recall); "go after", "pursue" (close; these
   were Jev lines in the fixture and are now the lexicon's); "send the Marie-Jeanne into Plymouth" (signal-vessel, port).
@@ -323,6 +323,28 @@ others. The model: a step kind `tow` with `vessel`, in the `signal-prizes` kind'
 kind are not yet changed (no paid run). **Needs the user's review before the re-record:** whether "tow the
 Deux Frères" said to a prize should be a signal at all, or only ever an order to our own ship. As read now,
 "tow the hoy" alone is our own ship's order (`tow-take`), and it is a signal only after "signal ... to".
+
+### "Fire the bow chasers": the chase guns alone (ticket T14, 2026-12-11)
+
+A new shape of the `fire` intent: `{ kind: "fire"; how: "chasers"; port?: "bow" | "stern"; target? }`, an order
+on deck answered by the first lieutenant (`fireChasersAnswer` in `src/cli/deck.ts`, `fireChasers` in
+`src/orders/firing.ts`). The chase guns at that port, or at every chase port, fire as they bear. The broadside
+holds its fire, loaded. Before this ticket the lexicon read "fire the bow chasers" as fire as they bear with
+every gun (the playtest's phrasings above); it now reads it as this order. Fixture groups:
+- `fire-chasers-bow`: "fire the bow chasers", "open fire with the bow chasers";
+- `fire-chasers`: "fire the chase guns";
+- `fire-chasers-stern-at`: "fire the stern chasers at the hoy".
+
+"Fire the bow chasers" was a lexicon line in the as-they-bear group; it is moved to its own group.
+- **Jev:** a verb `fire_chasers` ("fire only the bow or stern chase guns as they bear, the broadside
+  holding its fire"), or the `fire` verb with the port read by decide.ts from "bow"/"stern"
+  "chasers"/"chase guns".
+- **The model:** a kind `fire-chasers` with `port` and `mark`.
+- `fire` is not in `WAITING_FOR_RERECORD`, because its other shapes are recorded. The paid run must
+  re-record the `fire-chasers*` groups.
+- **Needs the user's review before the re-record:** whether "fire the bow guns" should mean the
+  chasers. Read as now, it does; in a ship with guns in her bow broadside ports, a player may mean
+  those.
 
 ## Done
 

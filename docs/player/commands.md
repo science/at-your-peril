@@ -957,6 +957,8 @@ A bow gun on an open deck bears from a little across the stem to four points on 
 bridle port or a stern port, within about 25 degrees of right ahead or astern. In a heavy head sea
 open-deck bow chasers are swamped, and bridle ports are shut in any heavy sea. Beating the retreat
 sends them back to their ports. They fire under "fire as they bear", never in a broadside.
+  fire the bow chasers               the chase guns alone, as they bear; the broadside holds,
+                                     loaded (or fire the stern chasers, fire the chase guns)
 Pointing along her, a chase gun rises and falls with her pitch, not her roll: the gun captain
 fires as the bow passes level for her hull, or as it rises for her rigging.
 Not in the sham fight: the Port Admiral would see the ships fight with their broadsides.

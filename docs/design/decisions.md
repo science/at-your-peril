@@ -90,6 +90,8 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **"Fire the bow chasers" is the chase guns alone** (ticket T14): the broadside holds, loaded; a fire order of
+  its own (`how: "chasers"`), no longer read as fire as they bear.
 - **Towing's answers** (step 13; towing.md Q2 to Q7): the parting line kept; a hulk is unmanned, or manned with
   neither sail nor rudder; the master shortens sail a step in a 2 m sea and holds the helm to half its travel
   while towing (in tow.ts, agreed with first-command); prizes tow by signal; our boat is veered astern on her

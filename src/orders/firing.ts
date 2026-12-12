@@ -118,7 +118,9 @@ export type FireAnswer =
   | { ok: false; why: "none run out" | "none bear"; side: GunSide }
   /** No gun of hers is run out or running out (for a broadside, none of that side): the first lieutenant offers to run out `side`. */
   | { ok: false; why: "none out"; side: GunSide }
-  | { ok: false; why: "clearing"; seconds: number };
+  | { ok: false; why: "clearing"; seconds: number }
+  /** "Fire the chasers" with no chase gun shifted to that port (or any). */
+  | { ok: false; why: "none shifted"; port?: "bow" | "stern" };
 
 /** Something the guns can be fired at: a vessel or a sea object, by id. */
 export function targetOf(world: World, id: string): (Pt & { name: string }) | null {
@@ -205,8 +207,26 @@ export function fireAsTheyBear(world: World, v: Vessel = ours(world)): FireAnswe
   if (!wantedOut(v)) return { ok: false, why: "none out", side: sideToFight(world, v) };
   const st = ensureGuns(v);
   st.fire = "as-they-bear";
+  st.chasePort = null;
   st.ceased = false;
   return { ok: true, ready: readyBearing(world, v) };
+}
+
+/**
+ * "Fire the bow chasers" (ticket T14; the user, 2026-12-11): the chase guns at `port` (or at every chase port)
+ * fire as they bear; the broadside holds its fire, loaded, for when she yaws.
+ */
+export function fireChasers(world: World, port?: "bow" | "stern", v: Vessel = ours(world)): FireAnswer {
+  const no = gate(world, v);
+  if (no) return no;
+  const st = ensureGuns(v);
+  const at = (v.cls.armament ?? []).filter((g) => { const c = st.state[g.id]?.chase; return !!c && (!port || c === port); });
+  if (!at.length) return port ? { ok: false, why: "none shifted", port } : { ok: false, why: "none shifted" };
+  st.fire = "chasers";
+  st.chasePort = port ?? null;
+  st.ceased = false;
+  const target = gunTarget(world, v)!;
+  return { ok: true, ready: at.filter((g) => ready(st, g, world.t) && bears(v, g, target)).length };
 }
 
 /** "Fire a broadside": the side she lies on, unless named; every gun of it ready at the next moment in the roll. */
@@ -634,9 +654,10 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
     }
   }
   // The chase guns fire at will only, each port at its moment in the pitch (chasers.md, model 5).
-  if (st.fire === "as-they-bear") {
+  if (st.fire === "as-they-bear" || st.fire === "chasers") {
     const range = rangeTo(v.ship, target);
     for (const port of ["bow", "stern"] as const) {
+      if (st.fire === "chasers" && st.chasePort && st.chasePort !== port) continue;
       const able = arm.filter((g) => st.state[g.id]!.chase === port && ready(st, g, t) && bears(v, g, target) && withinWill(g, range) && !chaseHindered(world, v, g, port));
       if (!able.length) continue;
       const window = pitchWindowIn(world, v, port, aim);

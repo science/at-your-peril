@@ -173,7 +173,7 @@ the fore topsail"). The master never does it himself: holed sails stay bent unti
 the period. A new reading of the bend order; queued for the re-record if it needs a new intent.
 *Landed 2026-12-11 (balance): no new intent; a holed sail named is shifted (`orderBend`).*
 
-### T14. "Fire the bow chasers": the chase guns alone (convoy-orders or whoever has the chasers)
+### T14. "Fire the bow chasers": the chase guns alone (convoy-orders or whoever has the chasers) *Landed.*
 
 The user (2026-12-11, chasers Q6): its own order. The chase guns fire as they bear while the broadside
 holds its fire, loaded, for when she yaws. Today it is read as fire as they bear with every gun. Its

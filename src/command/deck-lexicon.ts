@@ -553,8 +553,17 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   } else return null;
   // "Fire high", "fire low": where the guns are laid (playtest 2026-12-11).
   if (words[0] === "fire" && rest.length === 1 && (rest[0] === "high" || rest[0] === "low")) return { kind: "aim", aim: AIM_WORDS[rest[0]]! };
-  // "Fire the bow chasers": they fire only as they bear (chasers.md).
-  if (words[0] === "fire" && /^(?:the )?(?:bow|stern) chasers?$/.test(rest.join(" "))) return { kind: "fire", how: "as-they-bear" };
+  // "Fire the bow chasers" (ticket T14): the chase guns alone, as they bear; the broadside holds.
+  const chaseSaid = rest.join(" ");
+  const chase = /^(?:with )?(?:the |our )?(?:(bow|stern) chasers?|(bow|stern) guns|chasers|chase guns)(?: as they bear)?(?: (?:at|on|upon|into) (.+?))?(?: as they bear)?$/.exec(chaseSaid);
+  const chaseOn = /^(?:at|on|upon|into) (.+?) with (?:the |our )?(?:(bow|stern) chasers?|(bow|stern) guns|chasers|chase guns)$/.exec(chaseSaid);
+  if (chase || chaseOn) {
+    const port = (chase ? chase[1] ?? chase[2] : chaseOn![2] ?? chaseOn![3]) as "bow" | "stern" | undefined;
+    const name = chase ? chase[3] : chaseOn![1];
+    const at = name === undefined ? null : readTarget(name, ctx);
+    if (name !== undefined && at === null) return null;
+    return { kind: "fire", how: "chasers", ...(port ? { port } : {}), ...(at && at !== "her" ? { target: at } : {}) };
+  }
   // "Fire at will", "fire when ready": as they bear (playtest 2026-12-11).
   if (/^(?:at will|when ready|when you are ready)$/.test(rest.join(" ")) && given === null) return { kind: "fire", how: "as-they-bear" };
   // The target: after "on", "at", "upon" or "into", up to "as" or the end.

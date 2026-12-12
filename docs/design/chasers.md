@@ -125,3 +125,13 @@ What differs from the plan, and what was found:
 - **"Fire the bow chasers"** as an order of its own is ticket T14.
 - **The re-record:** the `chasers` intent's Jev verb and model kind are queued in
   `docs/review/rerecord-queue.md`.
+
+## As built, ticket T14 (2026-12-11, convoy-orders worktree)
+
+"Fire the bow chasers" is its own order: `{ kind: "fire"; how: "chasers"; port?; target? }`.
+- `fireChasers` sets `GunsState.fire = "chasers"` and `chasePort`. Only the chase guns at that port, or at
+  every chase port, fire as they bear; the broadside guns hold, loaded.
+- It is refused when no gun is shifted to that port: "No guns are shifted to the bow ports, sir."
+- Under false colours the first lieutenant asks first, as for any fire.
+- The status line says "firing the bow chasers at ...".
+- Queued for the re-record. Tests in `test/orders/fire-chasers.test.ts`.

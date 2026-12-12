@@ -116,7 +116,7 @@ export type OrderSpec =
    * Show these colours, done at once (orders/colours.ts), and then fire as ordered: the first lieutenant's
    * offer when the captain orders fire under false colours (the-first-command.md, "False colours").
    */
-  | { kind: "colours"; show: ColoursOrder; then?: { how: "as-they-bear" | "broadside" | "warning"; side?: GunSide; target?: string } | { how: "possess"; target: string; boat: string } | { how: "lay-aboard"; target: string; name: string } }
+  | { kind: "colours"; show: ColoursOrder; then?: { how: "as-they-bear" | "broadside" | "warning"; side?: GunSide; target?: string } | { how: "chasers"; port?: "bow" | "stern"; target?: string } | { how: "possess"; target: string; boat: string } | { how: "lay-aboard"; target: string; name: string } }
   /**
    * When the hands hook on to a boat being hoisted in (crew/boats.ts, BoatWork.hookOn): once the way is off
    * the ship, or at once. Done as said, alongside the orders in force: the first lieutenant's question

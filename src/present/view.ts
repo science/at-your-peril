@@ -282,7 +282,8 @@ function gunsWords(world: World): string {
   let out = "";
   if (s && l && !(s.startsWith("secured") && l.startsWith("secured"))) out =s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
   const target = gunTarget(world);
-  if (guns.fire && target) out += `; firing as they bear at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}`;
+  if (guns.fire === "chasers" && target) out += `; firing the ${guns.chasePort ?? "chase"} ${guns.chasePort ? "chasers" : "guns"} at ${targetName(target.name)}`;
+  else if (guns.fire && target) out += `; firing as they bear at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}`;
   const fell = guns.fell?.decks[0];
   if (fell && world.t - guns.fell!.t < 600) {
     const verdict = fallVerdict(fell);

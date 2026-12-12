@@ -663,6 +663,12 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### Ticket T14: "fire the bow chasers" (2026-12-11, convoy-orders worktree)
+
+- firing.ts `fireChasers`, `GunsState.fire` gains "chasers" and `chasePort`; the chase-gun loop runs for either
+  standing order. deck.ts `fireChasersAnswer`; directive `fire` with `how: "chasers"`; the false-colours offer
+  carries it. Lexicon: the chasers' phrasings (fixture groups `fire-chasers*`), queued. See chasers.md.
+
 ### The convoy orders, step 13: towing's answers (2026-12-11, convoy-orders worktree)
 
 - tow.ts: `towState(v, t)` (hulk rule), `allowForTow` / `easeHelmForTow` (called in world.ts around each

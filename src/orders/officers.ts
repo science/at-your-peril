@@ -564,7 +564,7 @@ export const COLOURS_ASK_AGAIN = 600;
  * lieutenant asks whether to hoist our own first. Yes hoists them and fires; no fires under the
  * colours flying. Asked within COLOURS_ASK_AGAIN, he does not ask: returns false and the guns fire.
  */
-export function offerOwnColours(world: World, flying: Nation | null, then: { how: "as-they-bear" | "broadside" | "warning"; side?: GunSide; target?: string }): boolean {
+export function offerOwnColours(world: World, flying: Nation | null, then: { how: "as-they-bear" | "broadside" | "warning"; side?: GunSide; target?: string } | { how: "chasers"; port?: "bow" | "stern"; target?: string }): boolean {
   const o = world.officers;
   if (o.coloursAskedAt !== undefined && world.t - o.coloursAskedAt < COLOURS_ASK_AGAIN) return false;
   o.coloursAskedAt = world.t;

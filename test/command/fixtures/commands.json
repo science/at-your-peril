@@ -3190,13 +3190,75 @@
         "fire the starboard guns as they bear",
         "fire at will",
         "fire when ready",
-        "engage the enemy",
-        "fire the bow chasers"
+        "engage the enemy"
       ],
       "jev": [
         "let them have it as the guns come to bear",
         "each gun to fire when it bears"
       ],
+      "model": []
+    },
+    {
+      "id": "fire-chasers-bow",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire the bow chasers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "chasers",
+          "port": "bow"
+        }
+      },
+      "lexicon": [
+        "fire the bow chasers",
+        "fire the bow chaser",
+        "open fire with the bow chasers",
+        "fire the bow guns as they bear"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "fire-chasers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire the chase guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "chasers"
+        }
+      },
+      "lexicon": [
+        "fire the chase guns",
+        "fire the chasers",
+        "open fire with the chasers"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "fire-chasers-stern-at",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire the stern chasers at the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "chasers",
+          "port": "stern",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "fire the stern chasers at the hoy",
+        "open fire on the hoy with the stern chasers"
+      ],
+      "jev": [],
       "model": []
     },
     {

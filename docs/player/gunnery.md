@@ -205,6 +205,10 @@ when you are chased, guns are shifted to the chase ports at the bow or the stern
   chasers`, `move the guns forward for chasing`); `man the stern chasers` (or `shift guns to the
   stern ports`, `shift the chase guns aft`); `return the chasers to their broadside ports` (or
   `house the chase guns`). The first lieutenant answers.
+- **Firing the chasers alone:** `fire the bow chasers` (or `fire the stern chasers`, `fire the chase
+  guns`, `fire the bow chasers at the brig`). The chase guns fire as they bear. The broadside holds its
+  fire, loaded, for when she yaws and her side bears. "Fire the bow chasers, aye aye, sir. The broadside
+  holds its fire." `fire as they bear` then lets every gun fire; `cease fire` stops them all.
 - **Which guns:** each class has its own. The Apollo shifts her two forecastle long 9-pounders to
   the bow and her two quarterdeck long 9s to the stern. The Thames shifts the foremost and
   aftermost pairs of her long 12s, the bow pair to the bridle ports on her main deck. The brig-sloop

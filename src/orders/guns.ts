@@ -139,8 +139,9 @@ export interface GunsState {
   last?: Record<string, GunSide>;
   /** What the guns are fired at: a vessel's or a sea object's id (D4). */
   target?: string;
-  /** The standing order to fire as they bear. */
-  fire?: "as-they-bear" | null;
+  /** The standing order to fire as they bear: every gun, or the chase guns alone (ticket T14), at `chasePort` or every chase port. */
+  fire?: "as-they-bear" | "chasers" | null;
+  chasePort?: "bow" | "stern" | null;
   /** The captain has ceased fire and not ordered it again: once the powder is gone, the rounds left in the guns are given up. */
   ceased?: boolean;
   /** A broadside ordered, to be fired at the next moment in the roll. */

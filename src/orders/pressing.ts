@@ -29,7 +29,7 @@ export function foeOf(world: World, v: Vessel, o: Vessel): boolean {
 /** `o` is firing on `v`: her guns laid on her, firing as they bear or a broadside ordered. */
 function firingOn(o: Vessel, v: Vessel): boolean {
   const g = gunsOf(o);
-  return g.target === v.id && !g.ceased && (g.fire === "as-they-bear" || !!g.broadside);
+  return g.target === v.id && !g.ceased && (!!g.fire || !!g.broadside);
 }
 
 const moving = (v: Vessel, world: World) => ({ x: v.ship.x, y: v.ship.y, ...groundVelocity(v.ship, world.current) });
