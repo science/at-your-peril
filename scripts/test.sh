@@ -21,6 +21,10 @@
 #   ./scripts/test.sh bench [case...]
 #                                what one step of the world costs, in microseconds, and how long
 #                                par takes (scripts/bench.ts: before and after a change to the engine)
+#   ./scripts/test.sh profile [case...] [--top 25] [--interval 100] [--save file.cpuprofile]
+#                                the engine under the V8 profiler: the functions that cost most, by
+#                                their own time and with what they call (scripts/profile.ts: which
+#                                part of the engine to make quicker, and whether a change did)
 #   ./scripts/test.sh keeper [course...] [--seeds 1,2] [--turns] [--class id] [--wind kn] [-v]
 #                                how the master holds a speed asked in steps: time to it, how far
 #                                past, how well held, words to the braces, helm (scripts/keeper-bench.ts:
@@ -140,7 +144,7 @@ if [ "${1:-}" = "--quiet" ]; then quiet; exit; fi # for testing the cut on a sav
 
 mode="${1:-all}"
 case "$mode" in
-  golden | bench | keeper | ways | stages | slow | counts) ;;
+  golden | bench | profile | keeper | ways | stages | slow | counts) ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -182,6 +186,9 @@ case "$mode" in
     ;;
   bench)
     npx tsx scripts/bench.ts "${@:2}"
+    ;;
+  profile)
+    npx tsx scripts/profile.ts "${@:2}"
     ;;
   keeper)
     npx tsx scripts/keeper-bench.ts "${@:2}"
