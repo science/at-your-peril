@@ -176,12 +176,12 @@ export function stationLimits(world: World, v: Vessel = ours(world), course?: nu
 export function planSpeeds(world: World, floor: string, course?: number): PlanSpeed[] | null {
   const { cls, crew } = ours(world);
   const terms = sailTerms(world);
-  const least = presetArea(cls, floor);
+  const least = presetArea(cls, floor), spare = spareWounded(ours(world));
   // With `course` (deg), the table is read for that course in place of the one steered: laying a vessel aboard he
   // judges his sail for her course, which he will range up on, whatever he steers for the moment to reach her.
   const twa = course === undefined ? steeredTwa(world) : norm180(world.wind.meanDir + world.wind.veer - course);
   return tabledPlans(cls, toKnots(world.wind.meanSpeed), pointOfSail(twa, crew.weatherliness.closeHauledTwa),
-    (preset) => presetArea(cls, preset) >= least && (!terms || presetWithin(cls, preset, terms)));
+    (preset) => presetArea(cls, preset) >= least && (!terms || presetWithin(cls, preset, terms)) && (!spare || spare(preset)));
 }
 
 /**
@@ -212,10 +212,24 @@ export function tabledPlans(cls: ShipClass, windKn: number, twa: number, allowed
   return out.length ? out : null;
 }
 
+/**
+ * The plans a wounded mast allows (T28): with a mast wounded and not yet fished ("she wants fishing before she
+ * carries much sail"), nothing set above its topsail and no studding sail from it. Null when every mast is sound.
+ */
+export function spareWounded(v: Vessel): ((preset: string) => boolean) | null {
+  const { cls, ship } = v;
+  const fished = v.repairs?.fished ?? [];
+  const masts = new Set(Object.keys(ship.wounded ?? {}).filter((id) => !fished.includes(id)).map((id) => cls.sections.find((x) => x.id === id)?.mast).filter(Boolean));
+  if (!masts.size) return null;
+  const heavy = cls.sails.filter((s) => masts.has(s.mast) && (s.studding || (cls.sections.find((x) => x.id === s.section)?.level ?? 0) >= 2));
+  return (preset) => { const plan = presetPlan(cls, preset); return !heavy.some((s) => plan[s.id]?.set); };
+}
+
 /** What the master would carry now, from the mean wind (not each gust) and the course steered. */
 export function recommendSail(world: World): SailJudgement {
-  const terms = sailTerms(world);
-  const allowed = terms ? presetNames(ours(world).cls).filter((p) => presetWithin(ours(world).cls, p, terms)) : undefined;
+  const terms = sailTerms(world), spare = spareWounded(ours(world));
+  const names = presetNames(ours(world).cls).filter((p) => (!terms || presetWithin(ours(world).cls, p, terms)) && (!spare || spare(p)));
+  const allowed = terms || spare ? names : undefined;
   return judgeSail(ours(world).cls, {
     windKn: toKnots(world.wind.meanSpeed),
     twa: steeredTwa(world),

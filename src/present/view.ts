@@ -17,7 +17,7 @@ import { trackedVessel } from "../orders/tracked.ts";
 import { clarity, judgedRange, objectTarget, vesselTarget, type Target } from "../orders/clarity.ts";
 import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
-import { isSet, presetSet, sectionName, spankerName } from "../ship/ship.ts";
+import { isSet, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type Vessel, type World, ours } from "../orders/world.ts";
@@ -348,21 +348,32 @@ function trialView(world: World): TrialView | null {
   };
 }
 
+/**
+ * The point of sail. Off the wind it goes by the wind's bearing to the nearest point, as the wind is said
+ * (`describeRelative`), so the two never disagree (T28): on the beam, abeam; abaft it to two points on the
+ * quarter, sailing large; a point on the quarter or right astern, running.
+ */
 export function pointOfSail(twa: number, closeHauled: number): string {
-  const a = Math.abs(twa);
+  const a = Math.abs(twa), pts = Math.round(a / 11.25);
   const tack = twa >= 0 ? "starboard" : "larboard";
   if (a < closeHauled - 12) return "in the wind's eye";
   if (a <= closeHauled + 10) return `close-hauled on the ${tack} tack`;
-  if (a < 80) return `on a close reach, ${tack} tack`;
-  if (a <= 100) return `with the wind abeam, ${tack} tack`;
-  if (a < 160) return `sailing large, ${tack} tack`;
+  if (pts < 8) return `on a close reach, ${tack} tack`;
+  if (pts === 8) return `with the wind abeam, ${tack} tack`;
+  if (pts < 15) return `sailing large, ${tack} tack`;
   return "running before the wind";
 }
 
 function sailsSet(world: World): string {
   const { ship, cls } = ours(world);
   const name = presetSet(ship, cls);
-  if (name) return name;
+  if (name) {
+    // The plan's name less what is shot away is not all of it (T28): say what is missing.
+    const plan = presetPlan(cls, name);
+    const gone = cls.sails.filter((s) => plan[s.id]?.set && (ship.sails[s.id]!.split || ship.sails[s.id]!.lost));
+    if (!gone.length) return name;
+    return `${name} but ${gone.length > 2 ? `${countWords(gone.length)} sails` : gone.map((s) => `the ${s.name}`).join(" and ")}`;
+  }
   const n = cls.sails.filter((s) => isSet(ship.sails[s.id]!)).length;
   return `${n} sails set`;
 }

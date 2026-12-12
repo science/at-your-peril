@@ -117,6 +117,7 @@ const IN_IRONS_AWA = 5; // degrees: still this far short of the wind when her wa
 const WEAR_RATE = 2; // deg/s turn while wearing
 const SETTLED_TWA = 10; // degrees from the target
 const SETTLED_RATE = 0.5; // deg/s
+const COME_TO_MOST_S = 180; // s: coming to after a wear, she is as round as she will be after this
 const SETTLED_HOLD = 60; // s steady on the new course and no longer gathering way: round
 const PLATEAU_GAIN = 0.05; // m/s: more than this and she is still gathering way
 const SETTLED_SPEED_FRACTION = 0.4; // she has gathered way again: this fraction of her speed before
@@ -145,6 +146,7 @@ const BOAT_WEAR_RATE = 8; // deg/s turn while wearing
 const BOAT_SETTLED_HOLD = 15; // s steady on the new course and gathering no more way: round
 const HEAVE_TO_HELM = 10; // degrees of rudder a-lee when hove to
 const HOVE_TO_SPEED = 1; // m/s
+const HOVE_TO_MOST_TWA = 90; // degrees: hove to, the wind no further aft than the beam
 const CLEW_UP_COURSES = COURSE_CLEW_UP; // s: the deck job sail handling uses, spill included
 /** The sails hauled up to heave to. */
 export const COURSES = ["fore-course", "main-course"];
@@ -471,6 +473,9 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
     case "come to":
       if (!boat && inIronsAstern) boxOff();
       else if (settled) round();
+      // Three minutes coming to and she will not lie within ten degrees of her new wind (damaged aloft, griping):
+      // she is as round as she will be (T28: the status said "wearing: come to" for twenty minutes).
+      else if (m.phaseT >= COME_TO_MOST_S) round();
       else if (!boat) gripe();
       break;
     case "haul up the courses": {
@@ -507,7 +512,9 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
         else if (off < -BRAKE_OFF || ship.trim.spanker.mode !== "hold" && ship.trim.head.mode !== "luff") { trim(ship, ["head"], "auto"); trim(ship, ["spanker"], "luff"); }
       }
       keepHerQuiet(ship, m, twa, awa, dt, cls, env);
-      if (Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20 && !m.braking) {
+      // Hove to, she lies with the wind forward of her beam: backing the main topsail with the wind aft slows her as
+      // much before she has come up (T28: "Hove to, sir." with two knots on and the wind on her quarter).
+      if (Math.abs(ship.u) < HOVE_TO_SPEED && m.phaseT > 20 && !m.braking && Math.abs(twa) <= HOVE_TO_MOST_TWA) {
         m.phase = "hove to";
         m.done = true;
         events.push({ type: "ManoeuvreCompleted", kind: m.kind });

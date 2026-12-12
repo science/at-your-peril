@@ -27,10 +27,14 @@ In the game: `help status`.
   breeze, force 8 a gale); and where it comes from relative to her ("before the beam" means
   ahead of square-on to her side).
 - **close-hauled on the starboard tack**: her point of sail (how the wind meets her: close-
-  hauled, with the wind abeam, broad reach, running before the wind) and her tack (the side
-  the wind comes over). See [Sea terms](glossary.md).
+  hauled, on a close reach, with the wind abeam, sailing large, running before the wind) and her
+  tack (the side the wind comes over). Off the wind it goes by the wind's words beside it: "on the
+  beam" is abeam, abaft the beam to "two points on the quarter" is sailing large, and "a point on
+  the quarter" or "right astern" is running. See [Sea terms](glossary.md).
 - **topsails**: the sail plan set. Between plans, while the crew are making or taking in sail,
-  it counts the sails set instead ("14 sails set").
+  it counts the sails set instead ("14 sails set"). A sail of the plan split or shot away is named
+  ("all plain sail but the fore topsail"), or counted when there are more than two ("all plain sail
+  but three sails").
 - **heel 0°**: how far she leans over with the wind. About 11° is normal close-hauled under
   plain sail in a fresh breeze.
 - **sea slight**: the state of the sea.

@@ -247,7 +247,9 @@ officer whose matter it is, when he would know it:
     by twelve men in twenty minutes. After it those holes let in a quarter of their water.
   - "Fish the mainmast" (or the foremast, a topmast): a wounded mast is fished with spars and lashings
     by the carpenter's crew and twelve men, in forty minutes for a lower mast and twenty for a
-    topmast. Fished, it has back half of the strength it lost. A mast is fished once.
+    topmast. Fished, it has back half of the strength it lost. A mast is fished once. Until it is,
+    the master sets nothing above that mast's topsail and no studding sail from it, whatever sail
+    he chooses himself ("all the sail she can carry", keeping a speed or a station).
   - The men: at quarters the hands to spare come first, a third of the sail trimmers, and nobody is
     missed. Past them, men come off the after guns' crews, and the first lieutenant says when a gun
     is left without a crew. Not at quarters, the watch does it. Done, they go back.

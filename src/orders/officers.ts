@@ -208,6 +208,8 @@ export interface Officers {
   weatherHelm: number | null;
   /** Under "all the sail she can carry": when the master last judged the sail (he judges again only after a material change). */
   carrying: { judgedAt: number } | null;
+  /** The masts wounded and not fished when he last looked (T28): a change is new conditions for the sail. */
+  wounded?: string;
   /** The first lieutenant's reckoning and memory (lieutenant.ts). */
   lieutenant: LieutenantState;
   /** The lookout's and the signal midshipman's dealings with other vessels' hoists (midshipman.ts). */
@@ -312,7 +314,11 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const windDir = meanWindDir(world);
   const newCourse = Math.abs(norm180(course - o.course)) >= COURSE_CHANGE || pos !== o.pointOfSail;
   const newWind = Math.abs(norm180(windDir - o.windDir)) >= COURSE_CHANGE || events.some((e) => FORCE_REPORTS.includes(e.type));
-  const newConditions = newCourse || newWind;
+  // A mast wounded, or one fished, changes the sail he would carry (T28).
+  const me = ours(world), hurt = Object.keys(me.ship.wounded ?? {}).filter((id) => !me.repairs?.fished?.includes(id)).sort().join(",");
+  const newMast = hurt !== (o.wounded ?? "");
+  o.wounded = hurt;
+  const newConditions = newCourse || newWind || newMast;
   if (newConditions) { o.course = course; o.pointOfSail = pos; o.windDir = windDir; }
   if (newConditions) o.conditionsAt = t;
   if (newConditions || events.some((e) => e.type === "SailPlanSet")) {

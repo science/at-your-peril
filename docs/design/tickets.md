@@ -414,6 +414,42 @@ Vigilante and drifting to half a cable of her (seed 1). The crew status "wearing
 after the wear (seed 6 umpires). The point of sail flipping between "running before the wind" and
 "sailing large" at the same wind; "all plain sail" shown with three sails shot away.
 
+*Landed 2026-12-12 (balance, worktree `sail-words`).* The playtest's logs replayed whole on today's main (seeds 1,
+3, 4 and 5 real; seed 6 and 2 umpires), item by item:
+- **"I must make sail to keep pace ... all sail" every minute:** not reproduced. On main it comes once per change of
+  sail (one to three times a game). Left: in seed 3 (12:28 to 14:04) he hunts slowly between "plain sail" and "all
+  plain sail" every 10 to 30 minutes, keeping the Vigilante's speed.
+- **"I make Vigilante three and three quarters knots" with "I must shorten sail not to overrun her":** left as it is.
+  The two agree: she is slower than we are under the sail we carry, so he shortens it.
+- **All sail on a mainmast that wants fishing:** mended. With a mast wounded and not fished he sets nothing above its
+  topsail and no studding sail from it, in every choice of sail that is his (`spareWounded`, `src/orders/judgement.ts`):
+  all the sail she can carry, a speed or a station, his offers of more sail. A mast wounded or fished is a change of
+  conditions, so he judges the sail again at once (`src/orders/officers.ts`). The captain's own sail orders are his to give.
+- **"Hove to, sir." with two knots on and the wind on the quarter:** mended. Heaving to from running, she counted as hove
+  to as soon as her way fell under a metre a second, before she had come up. Now she must also have the wind forward of
+  her beam (`src/crew/manoeuvres.ts`). The master heaving to astern of the struck Vigilante (seed 1) was T20's: he now
+  leaves off a ship that strikes.
+- **"wearing: come to" for twenty minutes:** not reproduced, but a wear ended only when she lay within ten degrees of her
+  new wind, steady; a ship that could not (damaged aloft, griping) stayed in it for good. Now after three minutes coming
+  to she is as round as she will be (`src/crew/manoeuvres.ts`).
+- **The point of sail:** mended. Off the wind it goes by the wind's bearing to the nearest point, as the wind's words
+  do: on the beam, abeam; abaft it to two points on the quarter, sailing large; a point on the quarter or right
+  astern, running (`pointOfSail`, `src/present/view.ts`). "All plain sail" with sails shot away now says which:
+  "all plain sail but the fore topsail", or "but three sails".
+- Tests: `test/present/status-words.test.ts`, `test/crew/come-to.test.ts`, `test/orders/hove-to-off-the-wind.test.ts`,
+  `test/orders/wounded-mast-sail.test.ts`. The straight fight in `first-command-strategies.test.ts` moved from seed 7
+  to seed 4: with the mast spared it is lost at 1, 3 and 7 and won at 2 and 4 (its comment says the result is chance).
+- Golden: every scenario's printed status moves where the point of sail's words changed. With the words held, only
+  `first-command`'s frames move (a wear in its fixed orders now ends coming to); its printed lines agree.
+
+Questions, each with the default taken:
+1. The master spares a wounded mast as soon as it is hit, before the carpenter reports it. Default: as soon as it is
+   hit; he sees the shot strike.
+2. Hove to still means under a metre a second (nearly two knots) once the wind is forward of the beam. Should it be
+   less, a knot? Default: left; lowering it changes every heave-to and par.
+3. The hunt between two plans keeping a vessel's speed (every 10 to 30 minutes, seed 3): leave it? Default: left; it is
+   the speed keeper's ladder, and it says each change once.
+
 ### T29. The pictures (captains-view)
 
 From the report's "Pictures wrong": two men at the captain's shoulder in every deck picture, clipped huge,

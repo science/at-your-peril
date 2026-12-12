@@ -109,7 +109,8 @@ tack and fill away and steer W."
   That takes her way off quickly: she is under two knots in about a minute from the order,
   sooner in a fresh breeze and later in a light air. Then the mizzen topsail is filled and she
   lies to under the main topsail aback, five to six points off the wind with almost no way on,
-  drifting about a knot to leeward; the crew trim the head yards to keep her there. A mast is
+  drifting about a knot to leeward; the crew trim the head yards to keep her there. Ordered from
+  running, he says she is hove to only once she has come up with the wind forward of the beam. A mast is
   weaker against a sail pressing it from ahead, so in a fresh breeze the master takes in the
   topgallants before he backs the yards and says so: "Topgallants in before we back her, sir."
   In a strong wind he braces the main yards only as far aback as the topmast will bear. She
