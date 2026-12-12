@@ -31,6 +31,8 @@ the sea's.
    the lift times C_L / (π·AR), about 0.4 × δ (radians) times the lift for an effective aspect
    ratio of 3 to 4. Stalled, past 35 degrees, it is a plate in the stream and the drag is the lift
    times tan δ. For the Apollo at 8 knots that is under 1 kN at 10 degrees and some 6 kN at 30.
+   (Now 0.25 × δ: a period rudder is narrow and deep, some 5.5 m by 1.5 m, with the hull above it as
+   an end plate, an effective aspect ratio near 6, and 2/(AR+2) per radian.)
    (Built first as a plate at every angle, the lift times tan δ: two and a half times too much
    below the stall; see "As built".)
 3. **The helm's dampener.** The helmsman does not answer every yaw the sea gives her head. A call for
@@ -96,3 +98,22 @@ par in each level are measured before and after, and the landing summary says ho
   target's label is the period navigators' rule of 1 to 2 points, 11.25 to 22.5 degrees, while the
   encoded 14 plus or minus 6 stopped at 20; it is now 16.875 plus or minus 5.625. A default chosen
   without the user, in `docs/review/first-command-overnight.md`.
+
+## Status, 2026-12-11 evening: not landed
+
+Built on the first-command branch and not on main. With every class's tables regenerated, eleven tests
+outside these files fail, each tuned to the old helm, several at a threshold:
+
+- the speed keeper and the station (`test/crew/speed-keeper.test.ts`, `station.test.ts`,
+  `brig-keeper.test.ts`): matching her speed hunts between steps of the ladder (3.2 to 4.3 knots
+  where it held within a third of a knot); the close's timing and the quarter's minute under her guns;
+- the pilot (`pilot.test.ts`): tacking about a mark close aboard;
+- balance (`balance.test.ts`, the Albatross and the gun-brig): with her fore topsail and jib split at
+  75 degrees, her weather helm now crosses `HARD_HELM` (28), the master brails up the whole boom
+  mainsail at once, she then carries 20 to 28 degrees of lee helm and falls off. Below 28 he took it in
+  a band at a time and she held. Each of the four parts alone passes; three together fail. Balance's
+  code, handed to the balance session (its T12 waits on the drag);
+- the smart way at the mark (`ways.test.ts`), and the sham fight's par touching once (`trials.test.ts`).
+
+The waggle measure: the eased band cuts the frigate's rudder travel to a third in a 1 m sea and by a
+third in 2.5 m; the filtered swing alone barely changes it, but ends a boat's step-to-step chatter.

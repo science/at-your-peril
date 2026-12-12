@@ -104,8 +104,8 @@ export function rudderDrag(cls: ShipClass, u: number, deg: number): number {
   const lift = (cls.rudder.coeff * u * u * Math.abs(rudderLift(deg))) / (cls.hull.lwl / 2);
   return lift * (a <= STALL ? INDUCED * toRad(a) : Math.tan(toRad(Math.min(a, 60))));
 }
-/** The rudder's induced drag over its lift, for each radian of helm (an ESTIMATE: C_L/(π·AR) at AR 3 to 4). */
-const INDUCED = 0.4;
+/** The rudder's induced drag over its lift, for each radian of helm: 2/(AR+2), AR about 6 for a narrow, deep rudder (5.5 by 1.5 m) with the hull above it as an end plate (an ESTIMATE). */
+const INDUCED = 0.25;
 
 
 export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, rng: Rng): Telemetry {
