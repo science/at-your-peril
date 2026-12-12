@@ -43,6 +43,14 @@ describe("the officer's situation, in words", () => {
     expect(s.noticed).toBe("Nothing out of the way.");
     expect(s.captain).toBe("The captain has not had to answer any advice lately.");
   });
+
+  it("going about, says so, and what part of the tack she is in (T15: in stays at a knot is a tack, not a ship stopped)", () => {
+    const w = createTrial("windward-leeward", 1);
+    issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+    issueOrder(w, { kind: "sail-course" });
+    sail(w, 2400.5, () => w.t >= 2400.5);
+    expect(describeSituation(w, null, { declined: 0 }).ship).toBe("Going about, at mainsail haul, in the wind's eye, making about one knot, under plain sail.");
+  });
 });
 
 describe("rough times, in words", () => {

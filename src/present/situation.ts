@@ -76,7 +76,9 @@ export function describeSituation(world: World, finding: Pick<Finding, "kind" | 
     : `The captain ordered ${describeOrder(o.spec)} ${ago(world, o.issuedAt)}.`;
   const close = ours(world).crew.weatherliness.closeHauledTwa;
   const kn = Math.round(toKnots(Math.hypot(ours(world).ship.u, ours(world).ship.v)));
-  const how = ours(world).crew.manoeuvre?.kind === "heave-to" ? "Hove to" : capital(pointOfSail(steeredTwa(world), close));
+  // A tack or a wear in hand is said, with its stage: in stays at a knot is a tack, not a ship stopped (T15).
+  const m = ours(world).crew.manoeuvre, point = pointOfSail(steeredTwa(world), close);
+  const how = m?.kind === "heave-to" ? "Hove to" : m ? `${m.kind === "tack" ? "Going about" : "Wearing"}, at ${m.phase}, ${point}` : capital(point);
   const plan = presetSet(ours(world).ship, ours(world).cls);
   const ship = `${how}, making ${kn < 1 ? "almost no way" : `about ${WORDS[kn] ?? "many"} ${kn === 1 ? "knot" : "knots"}`}${plan ? `, under ${plan}` : ""}.`;
   const noticed = finding ? inquiryWords({ kind: finding.kind, facts: finding.facts, proposal: null }, world) : "Nothing out of the way.";

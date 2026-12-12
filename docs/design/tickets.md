@@ -138,6 +138,16 @@ ship lying in the wind's eye at about a knot under plain sail, forty minutes int
 (`wl-master@2400.5` in `test/fixtures/lieutenant/situations.jsonl`; the coded rule finds nothing to
 raise). A gap in the coded rule: she should be raised, by the master as a matter of sail if that suits
 the roles better (`src/orders/officers.ts`, `lieutenant.ts`). Any session; small.
+*Landed 2026-12-11 (balance), as a fault in the description, not in the rule:* at `wl-master@2400.5`
+the master was tacking (at "mainsail haul", in stays at a knot, a normal tack), but the situation said
+only "In the wind's eye, making about one knot, under plain sail", which reads as a ship stopped head to
+wind. A coded rule raising that would have the first lieutenant interrupt every tack. Now a tack or wear
+in hand is said with its stage ("Going about, at mainsail haul, in the wind's eye, ...";
+`src/present/situation.ts`). The corpus fixture keeps the old words until it is regenerated with the paid
+runs (T11): Jev's recorded answers are keyed by the words. **For the user then:** relabel
+`wl-master@2400.5` and `triangle-master@1200.5` (also a tack) from the true description. Also found:
+regenerating the corpus now would drop four labelled situations (`wl-finish-early@929`, `@1109`,
+`bring-to-drift@197.5`, `@377.5`), whose moments other changes have moved.
 
 ### T11. The paid runs, together (the user's approval of the spend at the time)
 
