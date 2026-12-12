@@ -96,6 +96,21 @@ describe("when he acts", () => {
     expect(at).toBeLessThan(10);
   });
 
+  it("brailed up hard over, then paying off with lee helm: the sail is set again close-reefed, not whole, and he judges on", () => {
+    const b = brig();
+    outOfAction(b.ship, ["jib", "flying-jib", "fore-topmast-staysail"]);
+    b.ship.rudder = -33;
+    let took = null, t = 0;
+    for (; t < 60 && !took; t += 0.5) took = stepBalance(b.state, { ...b, cls: ALBATROSS, dt: 0.5, t, steady: true });
+    expect(took).toMatchObject({ kind: "brail", sail: "spanker" });
+    b.ship.sails.spanker!.stage = "gear"; b.sails.plan = null; // the hands have brailed it up
+    b.ship.rudder = 22; // brailed, she pays off
+    for (const end = t + 300; t < end; t += 0.5) stepBalance(b.state, { ...b, cls: ALBATROSS, dt: 0.5, t, steady: true });
+    const bands = ALBATROSS.sails.find((s) => s.id === "spanker")!.reefFactors.length - 1;
+    expect((b.sails as { plan: Record<string, unknown> | null }).plan?.spanker).toEqual({ stage: "set", reef: bands });
+    expect(b.state.taken.at(-1)).toMatchObject({ kind: "reef", sail: "spanker", reef: bands });
+  });
+
   it("asked first (the captain's sails), the step is left pending and nothing is done", () => {
     const b = brig();
     outOfAction(b.ship, ["spanker"]);

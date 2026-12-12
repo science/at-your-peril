@@ -270,8 +270,19 @@ export function stepBalance(state: BalanceState, c: BalanceContext): BalanceStep
   const want: BalanceSide = (hard ? lee : h) > 0 ? "fore" : "aft";
   const last = state.taken[state.taken.length - 1];
   if (last && last.side !== want && !c.ask) {
-    // Too much taken from the other side: undo the last step, and leave her as she then is.
     state.taken.pop();
+    // Brailed up hard over, and now she pays off: the sail is set again close-reefed, not whole, and he judges
+    // on from there (found with the rudder's drag: the brig with her fore topsail and jib split).
+    const spec = cls.sails.find((s) => s.id === last.sail), bands = (spec?.reefFactors.length ?? 1) - 1, st = ship.sails[last.sail];
+    if (last.kind === "brail" && bands > 0 && st && !st.split && !st.lost) {
+      takeStep(state, { kind: "reef", sail: last.sail, side: last.side, reef: bands, label: last.label }, ship, cls, sails, windKn);
+      state.overFor = 0;
+      state.hardFor = 0;
+      state.lastHard = false;
+      state.waitUntil = t + SETTLE_S;
+      return null;
+    }
+    // Too much taken from the other side: undo the last step, and leave her as she then is.
     undoStep(last, ship, cls, sails, windKn);
     state.locked = true;
     return null;
