@@ -593,6 +593,59 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T16: the engine made quicker, from profiles (2026-12-12 overnight, engine-speed worktree)
+
+- **The tool:** `./scripts/test.sh profile [case...]` (`scripts/profile.ts`, tested in
+  `test/scripts/profile.test.ts`). Its cases are `watched`, `course`, `narrows`, `par`, `first-command`,
+  `first-command-real`, `sham-fight` and `ladder`. It prints own time, total time and callees;
+  `--no-inline`, `--callers <name>` and `--time N` (no profiler, medians) are in CLAUDE.md's Commands.
+  V8's built-ins show as `(native: ...)` with stray names. Under `tsx`, `__name` and
+  `(native: set filename)` are tsx keeping closures' names, which vitest does not do.
+- **Made quicker, each with the golden hashes unchanged** (15 scenarios, checked after every change and
+  at the end against `main` at 965ef90):
+  - `liftBrace` (`trim.ts`) scores only the braces near the chord. Where the stops are whole half
+    degrees, it finds them by number (`liftOnGrid`).
+  - The drive search (`driveSearch`, which replaces `search`) keeps its coarse grid's sines for each pair
+    of stops.
+  - `sectionStress` (`rig-loads.ts`) keeps each section's bearing sails for each class.
+  - `norm360` skips `%` within a turn either way.
+  - `presetPlan` (`ship.ts`) keeps each class's plans, frozen, for `presetSet`, `presetArea`, the speed
+    keeper, `plans.ts`, `spillCombos`, `presetTarget`, `makingSail` and `presetWithin`.
+    `resolvePreset` still gives a fresh plan.
+  - `sailsInHandToRead` (`sail-handling.ts`) is the plan in hand without a `structuredClone`.
+  - `gunsOf` reads guns never worked from one frozen state for each class.
+  - `damageAloft` returns at once for a sound ship.
+  - `stepGuns` works out the roll and the drill's pace once a step, not once a gun (`awashIn`, `paceAt`).
+  - `chasersFor`, `carry`, `gunReach` and `billFor` (`quarter-bill.ts`, frozen) are kept for each class
+    or kind of gun.
+  - The speed keeper asks each group whether it may shiver once a step (`shiverable`) and matches the
+    plan in hand with no entries arrays (`isInHand`).
+  - Tests with `toBe`: `test/sailing/trim-quick.test.ts`, `rig-loads-quick.test.ts`,
+    `test/ship/preset-plan.test.ts`, `test/orders/quick-reads.test.ts` and `test/core/angles.test.ts`.
+- **Before and after** (51ffa0d against this branch; medians, run alternately). The machine was shared
+  all night with the captains-view session's builds and other suites, at a load of 10 to 22 on 18 cores,
+  so the times spread widely.
+  - The bench's step: `watched` 188 to 103 us, `course` 90 to 50, `narrows` 71 to 41. Par:
+    windward-leeward 959 to 526 ms, boat 1041 to 638, hoy 369 to 175, narrows 165 to 78.
+  - `--time 3` in two rounds: `ladder` 2674 to 894 ms and 4303 to 1444; `par` 558 to 340 and 1122 to
+    715; `sham-fight` 14.4 to 10.3 s and 8.0 to 5.0 s.
+  - `first-command` went 15.3 to 11.4 s, then 9.8 to 11.5 s; `first-command-real` 18.0 to 17.2 s, then
+    16.2 to 7.8 s. These are too noisy to read, so take its profile's shares instead.
+  - By profile: `liftBrace` went from 32% of the ladder to under 1%. `resolvePreset` went from 11% of
+    `watched` to nothing. `freshGuns` went from 4 to 6% of a sailing case to nothing.
+  - The bench's game hashes were the same in all 30 runs.
+- **Tests:** `test/cli/lieutenant-corpus.test.ts` runs its short scenario once for the tests that only
+  read it. The file went from 22 and 16 s on main to 10 and 13 s, under load. The three allowances for a
+  loaded machine stay: this night's full runs hit vitest's `onTaskUpdate` timeout 86 times.
+  `test/scripts/test-sh.test.ts` no longer depends on the counts' column padding.
+- **Next, after the UAT (held for first-command's task 5):** the profile now leads with `stepShip`'s own
+  body (`step.ts`: 8 to 35% by case; the per-step `Record`s of sail forces and the string keys of
+  `bests`) and `stepWorld`'s (`world.ts`, 5 to 10%, with `cloneWorld`'s `structuredClone` for the
+  reckoning, 1 to 2%). The first lieutenant's reckoning, which runs the world ahead, carries 61% of the
+  sham fight: running it ahead less often would be the largest saving, but it changes the game. Also,
+  `npm start` could run under Node's own type stripping (golden passes under `node`), saving tsx's
+  `__name`; that is the user's call.
+
 ### The re-record of 2026-12-11 (tickets worktree)
 
 - One paid live run (approved by the user) taught Jev and the model every order in the re-record queue

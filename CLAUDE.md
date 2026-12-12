@@ -230,9 +230,9 @@ entry there, and here change only the line it changes.
   (`src/orders/tow.ts`, `ShipState.pulled`), jerked by the sea, parting past its strength; a hulk
   is the hardest tow, a ship under a little sail the easiest; "take the brig in tow", "cast off the
   tow"; the `tow` intent waits for the paid re-record.
-- **Proposed and not built** (no go-ahead): a second pass over the engine's speed, small savings
-  in tests, and another look at the allowances made for a loaded machine (the entry "the test
-  suite made quick").
+- **Built 2026-12-12, T16, the engine made quicker from profiles** (`./scripts/test.sh profile`;
+  handoff log "T16"): about 1.8 times on the bench's step and 3 on a sail-table ladder, the game
+  unchanged. Next, after the UAT: `stepShip`'s and `stepWorld`'s own bodies (`step.ts`, `world.ts`).
 - **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class
   and nation and whether boarding is in it, then write its plan in the milestone 1 format.
 - **How the work is done:** a plan in the repo, the user's go-ahead, then built test-first. The
