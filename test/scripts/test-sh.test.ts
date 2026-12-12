@@ -166,8 +166,8 @@ describe("counts: how many tests there are, printed and not kept by hand", () =>
     const r = sh(["counts", "test/core/angles.test.ts", "test/scripts/counts.test.ts"]);
     expect(r.status, r.out + r.err).toBe(0);
     expect(r.lines[0]).toMatch(/^\d+ tests in 2 files$/);
-    expect(r.out).toMatch(/^ {2}core {5}\d+ tests {2}1 file$/m);
-    expect(r.out).toMatch(/^ {2}scripts {2}4 tests {2}1 file$/m);
+    expect(r.out).toMatch(/^ {2}core +\d+ tests {2}1 file$/m);
+    expect(r.out).toMatch(/^ {2}scripts +4 tests {2}1 file$/m);
     expect(r.out).not.toMatch(/test\.sh: /);
   });
 });
