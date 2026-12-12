@@ -93,6 +93,8 @@ the hands stand and work.
   your intentions?"). Move onto one and let go to give it; let go in the middle for none. The
   order is sent in its words, exactly as if you had typed it.
 - **F4**: the next filter on the officers' words (or click the bar above them).
+- **F8**: her pitch as the game has it, eased to a third, or steadied (the deck level fore and aft).
+  Only the picture changes; the page remembers the setting.
 - **F9**: the deck's sounds off and on.
 - **F2**: the ribbon of bearings on or off. **F3**: names on what the ship knows on or off. Both
   start on, because orders are typed with bearings.

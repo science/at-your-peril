@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sailLook } from "../../tools/deck/src/geometry.ts";
-import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene, horizonDip, raiseGlass, lowerGlass, steadyStep, swayFactor, STEADY, type Steadying } from "../../tools/deck/src/geometry.ts";
+import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene, horizonDip, raiseGlass, lowerGlass, steadyStep, swayFactor, STEADY, pitchShown, nextPitchSetting, type Steadying } from "../../tools/deck/src/geometry.ts";
 import { curvatureDrop, horizonDistance } from "../../src/core/horizon.ts";
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
@@ -151,5 +151,16 @@ describe("how a sail looks", () => {
     expect(sailLook({ ...sail, split: true })).toEqual({ shown: false, reef: 0, gear: false, flogging: true, torn: true });
     expect(sailLook({ ...sail, split: true, stage: "furled" }).torn).toBe(true);
     expect(sailLook({ ...sail, lost: true, split: true })).toEqual({ shown: false, reef: 0, gear: false, flogging: false, torn: false });
+  });
+});
+
+describe("the pitch steadied (T4, the user 2026-12-11)", () => {
+  it("shows her pitch whole, eased to a third, or not at all, and goes round the three in turn", () => {
+    expect(pitchShown(6, "full")).toBe(6);
+    expect(pitchShown(6, "eased")).toBeCloseTo(2, 6);
+    expect(pitchShown(6, "steady")).toBe(0);
+    expect(nextPitchSetting("full")).toBe("eased");
+    expect(nextPitchSetting("eased")).toBe("steady");
+    expect(nextPitchSetting("steady")).toBe("full");
   });
 });

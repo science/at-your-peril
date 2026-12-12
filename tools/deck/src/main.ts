@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-frame.ts";
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { createFeed } from "./feed.ts";
-import { fogDensity, horizonDip, lowerGlass, offsetToScene, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type Steadying } from "./geometry.ts";
+import { fogDensity, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { buildSea, SUN } from "./sea.ts";
 import { buildFogWall } from "./fog.ts";
@@ -98,7 +98,17 @@ const torn = new Set<string>();
 const puffs = new Puffs(scene, camera);
 
 // --- Looking -----------------------------------------------------------------------------------
-const look = { yaw: 0, pitch: -2, glass: false, eyePitch: -2, station: 0, ribbon: true, names: true };
+const look = { yaw: 0, pitch: -2, glass: false, eyePitch: -2, station: 0, ribbon: true, names: true, steadied: storedPitchSetting() };
+/** The pitch setting (T4), kept in the browser between visits; F8 goes round full, eased and steady. */
+function storedPitchSetting(): PitchSetting {
+  const v = (() => { try { return localStorage.getItem("deck.pitch"); } catch { return null; } })();
+  return v === "eased" || v === "steady" ? v : "full";
+}
+const PITCH_WORDS: Record<PitchSetting, string> = {
+  full: "(Her pitch shown as it is: F8 to ease it.)",
+  eased: "(Her pitch eased to a third: F8 to steady it.)",
+  steady: "(Her pitch steadied: the deck level fore and aft. F8 to show it as it is.)",
+};
 /** The left button held on the picture, and the glass's steadying (geometry.ts, `STEADY`), last stepped at `steadyAt` (wall s). */
 let buttonDown = false;
 let steady: Steadying = { heldFor: 0, effort: 0 };
@@ -257,7 +267,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   ownWake.mesh.update(ownWake.track, { x: stern[0] + water.x, z: stern[2] + water.z }, shape.hull.beam, f.t, water, waterLine);
 
   // Her own ship, from her heading, heel and roll, and her pitch (bow up turns her body's forward x toward y).
-  own.root.rotation.set((f.own.heel + f.own.roll) * RAD, yawOf(f.own.heading), (f.own.pitch ?? 0) * RAD);
+  own.root.rotation.set((f.own.heel + f.own.roll) * RAD, yawOf(f.own.heading), pitchShown(f.own.pitch ?? 0, look.steadied) * RAD);
   own.root.position.set(0, 0, 0);
   own.update(ownRig(f, wall));
   own.root.updateMatrixWorld(true);
@@ -571,6 +581,13 @@ function wireInput(): void {
     sound.start();
     const typing = document.activeElement === input && input.value.length > 0;
     if (e.key === "F9") { e.preventDefault(); sound.setMuted(!sound.muted); addWords([sound.muted ? "(The deck's sounds silenced: F9 for them again.)" : "(The deck's sounds again.)"]); return; }
+    if (e.key === "F8") {
+      e.preventDefault();
+      look.steadied = nextPitchSetting(look.steadied);
+      try { localStorage.setItem("deck.pitch", look.steadied); } catch { /* a private window keeps nothing */ }
+      addWords([PITCH_WORDS[look.steadied]]);
+      return;
+    }
     const step = look.glass ? 1 : 5;
     if (e.key === "Tab") {
       // The glass comes up level on the horizon, on the bearing the eye was looking; lowered, the eye looks where it did.
@@ -885,6 +902,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   send,
   look,
   steadiness: () => swayFactor(steady),
+  /** Her pitch as the picture shows it (deg), under the F8 setting. */
+  shownPitch: () => (own ? own.root.rotation.z / RAD : null),
   vessels: () => [...vessels.keys()],
   marks: () => [...marks.keys()],
   ghosts: () => [...ghosts.keys()],

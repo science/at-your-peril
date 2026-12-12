@@ -71,6 +71,7 @@ export const VERB_OPTIONS = {
   ask_damage: "Ask for a report of our own ship's damage and the repairs in hand: 'what's our damage?', 'damage report', 'how badly are we hit?', 'what's the state of her?', 'are we much cut up?', 'how go the repairs?'.",
   ask_sight: "Ask what vessels are in sight, and where: 'what vessels are in sight?', 'where are the merchants?', 'what can you see?'.",
   ask_prizes: "Ask how many prizes we have taken, and which: 'how many prizes have we?', 'what have we taken?'.",
+  ask_position: "Ask the master for our position by his reckoning, the latitude and longitude by account: 'what's our position?', 'where are we?', 'where do you make us?'.",
   shiver_sails: "Shiver a topsail or the topsails: brace the yards so the wind spills from them and they lift, to check her way: 'shiver the main topsail', 'let the main topsail lift'.",
   fill_sails: "Fill sails that were shivered, spilled or aback, so they draw again: 'fill the sails', 'fill the main topsail', 'let her sails draw again'.",
   back_sails: "Back a topsail, several topsails, or lay all aback: brace the yards round so the wind presses on the fore side of the sails, to check her way or stop her quickly; she is not hove to: 'back the main topsail', 'lay the main topsail to the mast', 'back the main and mizzen topsails', 'lay all aback', 'throw everything aback'.",

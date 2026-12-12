@@ -3,6 +3,21 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-12 (the captain's view overnight, T17: the pitch setting and the position)
+
+- **The pitch setting (T4)** has three steps on F8, as it is, eased to a third, and steadied, rather
+  than an on and off switch: a third keeps the sense of a seaway without the swing. It changes only
+  the picture of her own ship; the roll is not touched (the user asked about the pitch).
+- **"What's our position?" (T5)** is answered from the master's reckoning, never the truth, and
+  reckons from the last fix, or failing one from her departure where the reckoning began. Ushant
+  is not used as the known point: the first command's sea is placed at the default origin, off
+  Plymouth (`DEFAULT_ORIGIN`), so a distance from Ushant would be about 90 miles and wrong for a
+  fight on the Breton coast. Placing that level's origin on the Breton coast changes its frames,
+  so it waits for the user (T17's questions).
+- The ask subject is written into Jev's verbs and the model's kinds now, unrecorded, as `sight`
+  and `prizes` were: the coverage test's `WAITING_FOR_RERECORD` is kept by intent kind, and `ask`
+  already has its verbs, so the queue entry in `rerecord-queue.md` is what holds it.
+
 ## 2026-12-11 (balance and spares, part 3, as built)
 
 - **Storm canvas is bent in place of the ordinary sails, not added as sails of its own** (C8). The

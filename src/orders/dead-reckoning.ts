@@ -50,6 +50,8 @@ export interface Reckoned {
   log: { t: number; kn: number; leeway: number };
   /** The last fix, if any. */
   fix: Fix | null;
+  /** Where the reckoning began, and when: her departure, the known point before any fix. */
+  departure?: { t: number; x: number; y: number };
 }
 
 /** Where the master reckons she is: before he has begun, where she is (he knows his departure). */
@@ -64,7 +66,7 @@ export function reckonedOf(world: World): { x: number; y: number } {
 export function beginReckoning(world: World): void {
   if (world.reckoned) return;
   const s = ours(world).ship;
-  world.reckoned = { x: s.x, y: s.y, log: heave(world), fix: null };
+  world.reckoned = { x: s.x, y: s.y, log: heave(world), fix: null, departure: { t: world.t, x: s.x, y: s.y } };
 }
 
 /** Heave the log: her speed through the water to a tenth of a knot, and the wake's angle to a quarter point. */

@@ -1264,7 +1264,7 @@ More: docs/player/sight.md
 
 ## help chart: Below at the chart table
 
-Also found by: below, cabin, chart table, go below, on deck, erase, pencil. The guide's page: [Below at the chart table](chart.md).
+Also found by: below, cabin, chart table, go below, on deck, erase, pencil, position, where are we. The guide's page: [Below at the chart table](chart.md).
 
 ```text
 BELOW AT THE CHART TABLE
@@ -1294,6 +1294,10 @@ and every vessel where she was last seen (one hailed from the masthead, as a bea
 master pencils her position at each turn of the half-hour glass, and a sail reported while you
 are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
 comes back only if she is seen again. The chart is read and rubbed out only below.
+
+what's our position?         the master's reckoning: latitude and longitude by account, and how
+                              far she has run, and on what bearing, from his last fix or her
+                              departure (also: where are we?, where do you make us?)
 
 orders, on deck or below, ends with how your orders stand: each part (the start, each mark,
 the finish, the time allowed; or each exercise on the board), not begun, in hand, done or
@@ -1325,6 +1329,7 @@ them off, and a sail nobody has made out is a plain grey shape with no name.
   F4, or the bar over words   filter the words: all, orders, captain, officers and crew, ship
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   hold the right button       the wheel of common orders: let go over one to give it
+  F8                          her pitch as it is, eased to a third, or steadied (the picture only)
   F9                          the deck's sounds off and on
   F1                          the keys
 

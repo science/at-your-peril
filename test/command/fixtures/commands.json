@@ -3969,6 +3969,33 @@
       ]
     },
     {
+      "id": "ask-position",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what's our position?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "position"
+        }
+      },
+      "lexicon": [
+        "what's our position?",
+        "where are we?",
+        "where do you make us?",
+        "what's our latitude and longitude?",
+        "how far have we run?"
+      ],
+      "jev": [
+        "whereabouts are we now, master",
+        "put a finger on the chart for me: where is she"
+      ],
+      "model": [
+        "work out where the reckoning puts us and tell me the latitude"
+      ]
+    },
+    {
       "id": "pumps-man",
       "section": "deck",
       "status": "active",

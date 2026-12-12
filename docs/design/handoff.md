@@ -987,6 +987,15 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
   `src/cli/viz-server.ts`, `VizOptions.benchDir`, default `bench/`, gitignored).
   `scripts/deck-bench.ts` prints or compares reports. The scene: `tools/deck/bench/sham-close.jsonl`,
   guarded by `test/cli/deck-bench-scene.test.ts`. How to run it: the plan's last section.
+- T4, the pitch steadied (2026-12-12): F8 goes round full, eased (a third) and steady (none);
+  `pitchShown`, `nextPitchSetting` in `geometry.ts`, kept in the browser's `localStorage` as
+  `deck.pitch`; only the picture of her own ship changes. Hook `__deck.shownPitch()`.
+- T5, "what's our position?" (2026-12-12): `{ kind: "ask", about: "position" }`, answered by the
+  master from his reckoning (`positionAnswer` in `src/cli/deck.ts`): latitude and longitude by
+  account, then miles and a compass bearing from the last fix (named by its two marks) or from
+  her departure (`Reckoned.departure`, set by `beginReckoning`; frames do not carry it). Lexicon
+  frame, fixture group `ask-position`, Jev verb `ask_position` and model kind `ask-position`
+  written and queued in `rerecord-queue.md`. Test: `test/cli/position.test.ts`.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

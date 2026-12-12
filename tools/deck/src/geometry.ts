@@ -122,6 +122,25 @@ export function lowerGlass<G extends Gaze>(g: G): G {
 }
 
 /**
+ * The pitch steadied (T4, the user 2026-12-11): the deck view pitches her under the captain's eye as
+ * the game pitches her; a setting shows it whole, eased to a third, or not at all. Only the picture
+ * changes: her pitch in the game is the same.
+ */
+export type PitchSetting = "full" | "eased" | "steady";
+const PITCH_SHARE: Record<PitchSetting, number> = { full: 1, eased: 1 / 3, steady: 0 };
+const PITCH_NEXT: Record<PitchSetting, PitchSetting> = { full: "eased", eased: "steady", steady: "full" };
+
+/** Her pitch as the deck view shows it under the setting (degrees). */
+export function pitchShown(pitch: number, setting: PitchSetting): number {
+  return pitch * PITCH_SHARE[setting];
+}
+
+/** The setting after this one, round the three in turn. */
+export function nextPitchSetting(setting: PitchSetting): PitchSetting {
+  return PITCH_NEXT[setting];
+}
+
+/**
  * The glass held steady (the user, 2026-12-10): with the left button held, the captain braces and
  * steadies the glass. Its sway settles to a small share over `settle` seconds and stays there while
  * the effort lasts (`hold` seconds of holding in all), then the arms tire and it sways as before

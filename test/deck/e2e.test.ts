@@ -39,7 +39,8 @@ interface DeckHandle {
   connected: boolean; renders: number; framesIn: number; shapes: string[];
   latest(): { t: number; things: { id: string }[]; ghosts: { id: string }[] } | null;
   words(): string[]; send(line: string): void;
-  look: { yaw: number; pitch: number; glass: boolean; station: number; ribbon: boolean; names: boolean };
+  look: { yaw: number; pitch: number; glass: boolean; station: number; ribbon: boolean; names: boolean; steadied: string };
+  shownPitch(): number | null;
   steadiness(): number;
   shownWords(): string[];
   vessels(): string[]; marks(): string[]; ghosts(): string[];
@@ -243,6 +244,20 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(await station()).toBe(1);
     await page.keyboard.press("PageDown");
     expect(await station()).toBe(2);
+    expect(errors).toEqual([]);
+  });
+
+  it("eases and steadies her pitch with F8, and tells the captain each setting (T4)", async () => {
+    const h = () => deck(() => { const d = (window as unknown as { __deck: DeckHandle }).__deck; return { setting: d.look.steadied, shown: d.shownPitch() }; });
+    expect((await h()).setting).toBe("full");
+    await page.keyboard.press("F8");
+    expect((await h()).setting).toBe("eased");
+    await page.keyboard.press("F8");
+    expect((await h()).setting).toBe("steady");
+    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.shownPitch() === 0, undefined, { timeout: 2000 });
+    expect((await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.words())).some((l) => l.startsWith("(Her pitch steadied"))).toBe(true);
+    await page.keyboard.press("F8");
+    expect((await h()).setting).toBe("full");
     expect(errors).toEqual([]);
   });
 

@@ -98,7 +98,7 @@ describe("the orders on deck, Jev naming them", () => {
     it("the questions answered at once: the guns with their side, the losses, the well, the damage, the sails in sight, the prizes", () => {
       expect(read("is anything still charged to larboard", jev("ask_guns", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "guns", side: "larboard" }));
       expect(read("what is left in the lee guns", jev("ask_guns", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "guns", side: "lee" }));
-      for (const [verb, about] of [["ask_losses", "losses"], ["sound_well", "well"], ["ask_damage", "damage"], ["ask_sight", "sight"], ["ask_prizes", "prizes"]] as const) {
+      for (const [verb, about] of [["ask_losses", "losses"], ["sound_well", "well"], ["ask_damage", "damage"], ["ask_sight", "sight"], ["ask_prizes", "prizes"], ["ask_position", "position"]] as const) {
         expect(read("well, how do we stand?", jev(verb, { question: 0.98 }))).toEqual(exact({ kind: "ask", about }));
       }
     });

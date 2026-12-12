@@ -306,7 +306,11 @@ model should be asked them at the re-record, and their many cousins reach the pa
   "where are the merchants?", "what can you see?"; fixture group `ask-sight`, answered by `sightAnswer` in
   `src/cli/deck.ts`) and `{ kind: "ask", about: "prizes" }` ("how many prizes have we?", "what have we taken?";
   `ask-prizes`, `prizesAnswer`). Jev: verbs `ask_sight` and `ask_prizes`; the model: kinds `ask-sight`, `ask-prizes`.
-- Still not read by anyone offline, for the paid tiers to try: "has the cutter answered?", "what's our position?", "what boats have we?", "load round
+- A new ask subject (2026-12-12, T5), lexicon only: `{ kind: "ask", about: "position" }` ("what's our position?",
+  "where are we?", "where do you make us?", "how far have we run?"; fixture group `ask-position`, answered by
+  `positionAnswer` in `src/cli/deck.ts` from the master's reckoning). Jev: a verb `ask_position`; the model: a kind
+  `ask-position`. Both written; neither recorded.
+- Still not read by anyone offline, for the paid tiers to try: "has the cutter answered?", "what boats have we?", "load round
   and grape", "fire a gun to leeward", "keep her on our beam", "take the weather gauge", "board the Marie-Jeanne", "send
   boarders to the Marie-Jeanne", "lie by her", "close the st anne", "take the cutter in tow", "signal general chase", "put
   eight men on each pump", "plug the shot holes", "fother the leak", "repair the rigging", "fish the mainmast", "let her

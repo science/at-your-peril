@@ -112,3 +112,9 @@ compass bearings.
 Everything the ship remembers is placed by his reckoning. A vessel lost in fog is drawn on the
 deck where she was seen from where he reckons the ship was, and when you ask where a buoy out of
 sight lies, he answers from where he reckons the ship is. A reckoning that has drifted shows in both.
+
+Ask him on deck or below, "what's our position?" or "where are we?", and he gives her latitude and
+longitude by account, then how far she has run and how that bears from the last point he was sure
+of: his last fix, named by the two buoys it was taken on, or her departure, where his reckoning
+began. "By account, sir, 50°02′N, 4°19′W: 2.3 miles SSE of our departure at 08:00." It is his
+reckoning, not the truth, and as wrong as his reckoning is.

@@ -129,7 +129,7 @@ describe("the orders on deck from the model", () => {
     it("the questions answered at once", () => {
       expect(deck("ask-guns", "larboard")).toEqual(intent({ kind: "ask", about: "guns", side: "larboard" }));
       expect(deck("ask-guns", "lee")).toEqual(intent({ kind: "ask", about: "guns", side: "lee" }));
-      for (const [kind, about] of [["ask-losses", "losses"], ["sound-well", "well"], ["ask-damage", "damage"], ["ask-sight", "sight"], ["ask-prizes", "prizes"]] as const) {
+      for (const [kind, about] of [["ask-losses", "losses"], ["sound-well", "well"], ["ask-damage", "damage"], ["ask-sight", "sight"], ["ask-prizes", "prizes"], ["ask-position", "position"]] as const) {
         expect(deck(kind)).toEqual(intent({ kind: "ask", about }));
       }
     });

@@ -1230,7 +1230,7 @@ ${more("sight.md")}`,
     examples: { commands: ["status", "marks"] },
   },
   {
-    id: "chart", title: "Below at the chart table", aliases: ["below", "cabin", "chart table", "go below", "on deck", "erase", "pencil"],
+    id: "chart", title: "Below at the chart table", aliases: ["below", "cabin", "chart table", "go below", "on deck", "erase", "pencil", "position", "where are we"],
     summary: "go below to the chart in your cabin, and back on deck; the pencil marks and the eraser",
     guide: "chart.md",
     body: `BELOW AT THE CHART TABLE
@@ -1261,11 +1261,15 @@ master pencils her position at each turn of the half-hour glass, and a sail repo
 are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
 comes back only if she is seen again. The chart is read and rubbed out only below.
 
+what's our position?         the master's reckoning: latitude and longitude by account, and how
+                              far she has run, and on what bearing, from his last fix or her
+                              departure (also: where are we?, where do you make us?)
+
 orders, on deck or below, ends with how your orders stand: each part (the start, each mark,
 the finish, the time allowed; or each exercise on the board), not begun, in hand, done or
 failed, with the time and the words that told you. A part changes only when you are told.
 ${more("chart.md")}`,
-    examples: { commands: ["go below", "status", "chart", "erase older than 30 minutes", "erase all", "go on deck"] },
+    examples: { orders: ["what's our position?"], commands: ["go below", "status", "chart", "erase older than 30 minutes", "erase all", "go on deck"] },
   },
   {
     id: "deck", title: "The captain's view: the game from the quarterdeck", aliases: ["quarterdeck", "3d", "first person", "pov", "view"],
@@ -1290,6 +1294,7 @@ them off, and a sail nobody has made out is a plain grey shape with no name.
   F4, or the bar over words   filter the words: all, orders, captain, officers and crew, ship
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   hold the right button       the wheel of common orders: let go over one to give it
+  F8                          her pitch as it is, eased to a third, or steadied (the picture only)
   F9                          the deck's sounds off and on
   F1                          the keys
 

@@ -9,6 +9,7 @@ import { bearingTo } from "../core/relative.ts";
 import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
 import { orderWreck } from "../orders/wreck.ts";
 import { POINT, norm360 } from "../core/angles.ts";
+import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
@@ -41,7 +42,7 @@ import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { knownOf, nameOf } from "../orders/known.ts";
-import { bendWords, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
+import { bendWords, clockTime, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spokenAll, type Speaker } from "../present/speaker.ts";
 import { agoWords, minutesWords, perceive, secondsWords } from "../present/view.ts";
@@ -143,6 +144,25 @@ export function sightAnswer(world: World): string {
   if (lost.length) parts.push(`Lost to sight: ${list(lost)}.`);
   if (gone.length) parts.push(`Escaped: ${list(gone)}.`);
   return parts.join(" ");
+}
+
+/**
+ * "What's our position?" (T5, the user 2026-12-11, overnight question 20): the master's answer from his reckoning, never
+ * the truth. The latitude and longitude by account, then how far and how she bears from the last known point: the last
+ * fix by cross bearings, named by its marks, or her departure where the reckoning began.
+ */
+export function positionAnswer(world: World): string {
+  const at = reckonedOf(world), r = world.reckoned;
+  const g = toLatLon(world.origin, at);
+  const head = `By account, sir, ${formatLat(g.lat)}, ${formatLon(g.lon)}`;
+  const markName = (id: string) => world.objects.find((o) => o.id === id)?.name ?? id;
+  const from = r?.fix
+    ? { x: r.fix.x, y: r.fix.y, words: `the fix at ${clockTime(r.fix.t)} by cross bearings on ${list(r.fix.marks.map(markName))}`, at: "at the fix" }
+    : r?.departure ? { x: r.departure.x, y: r.departure.y, words: `our departure at ${clockTime(r.departure.t)}`, at: "at our departure" } : null;
+  if (!from) return `${head}, at our departure.`;
+  const dx = at.x - from.x, dy = at.y - from.y, miles = Math.hypot(dx, dy) / NAUTICAL_MILE;
+  if (miles < 0.05) return `${head}, ${from.at}.`;
+  return `${head}: ${miles.toFixed(1)} miles ${compassName(norm360((Math.atan2(dx, dy) * 180) / Math.PI))} of ${from.words}.`;
 }
 
 const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
