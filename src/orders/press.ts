@@ -30,6 +30,9 @@ export const SLACK_S = 300;
 /** Within this of a beaten sloop (m) for this long (s), the escort's people board her (ESTIMATES). */
 export const TAKEN_WITHIN = CABLE, TAKEN_S = 60;
 
+/** A careful captain waits this long (s) after she is beaten, to see she is done, before he lays her aboard (ESTIMATE). */
+export const BOARD_CAREFUL_S = 300;
+
 /** Whether the sloop is beaten, and how: the umpires' ruling, or in real damage her water, her helm or her men. */
 export function sloopBeaten(w: World, v: Vessel = ours(w)): "ruled" | "water" | "unmanageable" | "men" | null {
   const r = v.rulings;
@@ -48,6 +51,23 @@ export function stepPress(w: World, events: readonly GameEvent[]): GameEvent[] {
   const us = ours(w), out: GameEvent[] = [];
   if (events.some((e) => e.type === "ShotsFired" && (e.data?.by ?? us.id) === us.id)) c.lastShot = w.t;
   const beaten = sloopBeaten(w);
+  if (beaten) c.beatenSince ??= w.t; else delete c.beatenSince;
+  // Who boards (ticket T22): the nearest escort able to, so the other keeps to his merchants; a careful captain
+  // only once she has lain beaten BOARD_CAREFUL_S.
+  const able = c.vessels.filter((cv) => cv.role === "escort" && cv.believes === "enemy" && cv.state !== "struck" && cv.state !== "taken")
+    .map((cv) => w.ships.find((x) => x.id === cv.id)).filter((v): v is Vessel => !!v && !!captainOf(v) && !v.rulings?.beaten);
+  const boarder = beaten ? able.sort((a, b) => rangeTo(us.ship, a.ship) - rangeTo(us.ship, b.ship))[0] : undefined;
+  for (const cv of c.vessels) {
+    const ship = w.ships.find((x) => x.id === cv.id), captain = captainOf(ship);
+    if (captain && ship !== boarder) delete captain.boarding;
+  }
+  if (boarder) {
+    const cap = captainOf(boarder)!;
+    if (!cap.boarding && (cap.temperament === "eager" || w.t - c.beatenSince! >= BOARD_CAREFUL_S)) {
+      cap.boarding = true;
+      out.push({ t: w.t, type: "EscortBoarding", significance: 3, data: { vessel: boarder.id, name: boarder.ship.name } });
+    }
+  }
   for (const cv of c.vessels) {
     if (cv.role !== "escort" || cv.believes !== "enemy" || cv.state === "struck" || cv.state === "taken") continue;
     const v = w.ships.find((x) => x.id === cv.id), cap = captainOf(v);

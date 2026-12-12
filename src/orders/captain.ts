@@ -155,6 +155,8 @@ export interface Captain {
   /** He presses a beaten or slack enemy, closing whatever his odds (press.ts, the-convoy-orders.md, 8). */
   pressing?: boolean;
   /** An escort making for a prize of ours to retake her (retake.ts); and done with it, to think again. */
+  /** He lays his beaten enemy aboard to take her (press.ts, ticket T22): his plans and the fight's reflexes are put by. */
+  boarding?: boolean;
   retaking?: string;
   retakeDone?: boolean;
   /** What his routine reported at his last look. */
@@ -422,6 +424,7 @@ export function standDown(world: World, v: Vessel): void {
 /** One step of his command, before his ship is stepped. He says nothing to our captain. */
 export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   const c = captainOf(v)!;
+  if (c.boarding && !world.forecast) { boardEnemy(world, v, c); return []; }
   if (!c.fighting || world.forecast) return [];
   // Either ship ruled beaten: he strikes, or he has won. He fights no more (gunnery.md, model 6).
   const enemy = world.ships.find((x) => x.id === c.enemy);
@@ -479,6 +482,33 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
  * the enemy's reach and puts the rig right (refit.ts). His guns still fire as they bear. Pressed again
  * before she is refitted, he belays it and fights; refitted, he looks at once for a plan.
  */
+/** Laying her aboard: from beyond BOARD_FROM he chases her under all sail; nearer, he closes her side to BOARD_CLOSE. */
+export const BOARD_FROM = 3 * CABLE, BOARD_CLOSE = 0.4 * CABLE;
+
+/**
+ * He boards his beaten enemy (press.ts, ticket T22): the fight's plans, its haul-off reflex and standing down for a
+ * ruled-beaten enemy are put by. Far off he chases her by intercept under all sail; within BOARD_FROM he lays
+ * himself close alongside her, and his people board once he has lain within a cable a minute (press.ts).
+ */
+function boardEnemy(world: World, v: Vessel, c: Captain): void {
+  const her = world.ships.find((x) => x.id === c.enemy);
+  if (!her) return;
+  const o = v.order, active = o?.status === "active";
+  const far = Math.hypot(her.ship.x - v.ship.x, her.ship.y - v.ship.y) > BOARD_FROM;
+  if (far) {
+    if (active && o!.spec.kind === "chase" && o!.spec.target === her.id) return;
+    issueOrder(world, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
+    issueOrder(world, { kind: "chase", target: her.id, name: her.ship.name, how: "intercept" }, v);
+  } else {
+    if (active && o!.spec.kind === "keep-station" && o!.spec.target === her.id && o!.spec.mode === "close") return;
+    issueOrder(world, { kind: "keep-station", target: her.id, name: her.ship.name, mode: "close", until: BOARD_CLOSE }, v);
+  }
+  c.plan = null;
+  c.pending = null;
+  c.status = undefined;
+  c.orders++;
+}
+
 function retakingPrize(l: Look): boolean {
   const { world, v, c } = l;
   if (c.retakeDone) {

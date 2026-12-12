@@ -129,6 +129,8 @@ export interface Convoy {
   /** The escort that took the sloop (the-convoy-orders.md, 8). */
   takenBy?: string;
   /** When our guns last fired (press.ts: slack). */
+  /** When the sloop was first seen beaten (press.ts): a careful escort's captain waits BOARD_CAREFUL_S from then before he boards. */
+  beatenSince?: number;
   lastShot?: number;
   /** The master has remarked on the merchants coming to us (once a level; the-merchant-masters.md, MM3). */
   remarked?: boolean;

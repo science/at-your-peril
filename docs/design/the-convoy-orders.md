@@ -204,6 +204,24 @@ shows "pressing". Slack was narrowed in building: silent and not closing her by 
 with her guns not yet run out was pressed on her approach, and the straight fight at seed 1 was lost.
 "Fought" is the enemy harmed by our guns or a fifth of our people down (ESTIMATE).
 
+**Ticket T22, the escorts board a beaten sloop (2026-12-12).** The pre-UAT playtest reached the taken ending in no
+game. Two reasons, both in captain.ts `commandShip`:
+- A pressing captain's plans and his haul-off reflex (inside 0.75 cable) kept him outside the cable that "taken"
+  needs.
+- A captain whose enemy was ruled beaten stood down, as in the sham fight.
+
+Mended:
+- press.ts picks a boarder (`Captain.boarding`): the escort that knows us, is not beaten and lies nearest the
+  beaten sloop. The other keeps to his merchants.
+- An eager captain boards at once. A careful one waits `BOARD_CAREFUL_S` (5 min, ESTIMATE) from
+  `ConvoyState.beatenSince`.
+- captain.ts `boardEnemy` runs before every other part of `commandShip`. Beyond `BOARD_FROM` (3 cables) the
+  boarder chases by intercept under all sail; within it she keeps station "close" to `BOARD_CLOSE` (0.4 cable).
+- The event `EscortBoarding` is told by the first lieutenant.
+
+Tests: `test/orders/escorts-board.test.ts`, which reaches the taken ending from six cables in the world and
+through the REPL.
+
 ### 9. The convoy judges by what it sees, in fog too
 
 Added by the user (2026-12-11). The merchants and the escorts still judge the sloop by her true range

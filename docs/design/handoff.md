@@ -754,6 +754,14 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### Ticket T22: the escorts board a beaten sloop (2026-12-12, convoy-orders worktree)
+
+- press.ts `BOARD_CAREFUL_S`; `stepPress` chooses the boarder (nearest escort knowing us, not beaten) and sets
+  `Captain.boarding`, event `EscortBoarding`; `ConvoyState.beatenSince`. captain.ts `boardEnemy` (`BOARD_FROM`,
+  `BOARD_CLOSE`), called first in `commandShip`, before the stand-down for a ruled-beaten enemy and the haul-off
+  reflex. Tests `test/orders/escorts-board.test.ts`. The old "taken" tests in escorts-press start at 0.6 cable,
+  which is why they passed while no game reached it.
+
 ### Ticket T7: the sailmaker asks for hands; the work in hand in the god view (2026-12-11, convoy-orders worktree)
 
 - repairs.ts: `SAIL_MEN` (4), `sailmakerQueue`, an order `what: "sails"` drawing party "sails", which speeds the

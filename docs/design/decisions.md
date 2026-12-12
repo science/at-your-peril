@@ -127,6 +127,9 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **The escorts board a beaten sloop** (ticket T22, 2026-12-12): the nearest escort that knows her lays her aboard
+  (eager at once, careful after five minutes), her captain's plans, reflexes and standing down put by; the other
+  keeps to the merchants. A slack sloop is pressed, not boarded.
 - **The sailmaker begs for hands** (ticket T7): with two sails or more sent down to him; four hands double his
   pace (ESTIMATE). The god view's damage panel lists the work in hand.
 - **"Fire the bow chasers" is the chase guns alone** (ticket T14): the broadside holds, loaded; a fire order of

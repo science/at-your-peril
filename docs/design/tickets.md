@@ -149,6 +149,22 @@ keep within half a mile of her merchants wins over boarding. Mended: an escort t
 sloop closes and boards her when her captain's character and his merchants' safety allow, and the taken
 ending is reached in a test.
 
+*Landed (2026-12-12).* The nearest escort that knows the sloop lays a beaten sloop aboard. An eager captain does it
+at once; a careful one after five minutes. The other escort keeps to the merchants. A test reaches the taken ending
+from six cables, in the world and through the REPL (`test/orders/escorts-board.test.ts`). The cause: a pressing
+captain's plans and his haul-off reflex kept him outside the cable that "taken" needs, and a captain whose enemy was
+ruled beaten stood down, as in the sham fight. Golden unchanged. Questions, each with the default taken:
+1. **The player cannot strike.** "Haul down our colours" is refused ("the game gives none"), and "we surrender" is
+   not understood. A player who means to give up must wait to be beaten. Default: not built, because a new order
+   needs a Jev verb and a model kind before the next paid run. Should "strike our colours" be an order, with the
+   nearest escort boarding at once?
+2. **A slack sloop is pressed, not boarded.** Boarding needs her beaten: three in five down, six feet in the well,
+   or unmanageable. Replayed on today's main, seed 6 (`beaten/g2.jsonl`) has 55 of 121 down at 10:44 and her guns
+   silent. That is slack, not beaten, so the escorts press her and stay 5 to 12 cables off; nobody boards.
+   Default as built. Should a sloop silent long enough be boarded too?
+3. **The lines are ESTIMATES:** a careful captain waits five minutes, an eager one none; only the nearest escort
+   boards.
+
 ### T23. The game stuck in a collision, and our own boats and prizes run down unwarned (the playtest session, new worktree `collision-stuck`)
 
 Item 3. Seed 6 real, `s6b-stuck.jsonl` (09:27): after "We've run down the Deux Frères, sir, fair on the

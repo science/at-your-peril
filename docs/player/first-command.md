@@ -393,8 +393,13 @@ with the Admiral's answer. Par is both escorts beaten and one merchant taken.
   wheel gone with two masts' braces cut.
 - **Slack:** your guns silent five minutes while you neither close an escort by a cable nor fire,
   with her inside your guns' reach.
-- Either way, an escort that knows you bears down to board whatever her odds. The first lieutenant
-  warns you once for each: "The Vigilante's bearing down on us, sir: she means to board."
+- Either way, an escort that knows you bears down whatever her odds. The first lieutenant warns you
+  once for each: "The Vigilante's bearing down on us, sir: she means to board."
+- **Laid aboard.** Beaten, the escort nearest you comes to lay you aboard; the other keeps to the
+  merchants. An eager captain comes at once; a careful one waits five minutes to see you are done.
+  "The Vigilante's coming to lay us aboard, sir: her boarders are mustering in her waist." Far off,
+  she chases you under all sail; within three cables she closes your side. Slack and not beaten, you
+  are pressed but not boarded.
 - **Taken:** beaten, with an escort within a cable of you for a minute, the French board and the
   sloop is taken. The day ends there.
 - **The letter** is written from a prison in Brest. On your exchange a court martial tries you for
