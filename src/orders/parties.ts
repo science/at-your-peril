@@ -12,7 +12,7 @@
  *   party has been drawn it stays, empty, so that enforce() goes on restoring the groups.
  * Shared by the pumps (water.ts) and the sail bending of balance-and-spares.md.
  */
-import { quarterBill } from "../crew/quarter-bill.ts";
+import { billFor } from "../crew/quarter-bill.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { atQuarters } from "./quarters.ts";
 import type { Vessel, World } from "./world.ts";
@@ -59,7 +59,7 @@ export function drawParty(world: World, v: Vessel, id: string, men: number, from
     p.from.watch = (p.from.watch ?? 0) + men;
     return (p.last = { ok: true, men, from: "watch", silenced: 0 });
   }
-  const bill = quarterBill(v.cls);
+  const bill = billFor(v.cls);
   const left = (g: { id: string; men: number }) => g.men - (out[g.id] ?? 0) - menAway(v, g.id);
   const guns = from === "guns";
   const groups = guns
@@ -88,7 +88,7 @@ export const SURPLUS_SHARE = 1 / 3;
 
 /** The hands to spare not yet in a party: at quarters only (not at quarters, the watch does the work). */
 export function surplusLeft(v: Vessel): number {
-  const trimmers = quarterBill(v.cls).groups.filter((g) => g.kind === "sail-trimmers").reduce((n, g) => n + g.men, 0);
+  const trimmers = billFor(v.cls).groups.filter((g) => g.kind === "sail-trimmers").reduce((n, g) => n + g.men, 0);
   return Math.max(0, Math.floor(trimmers * SURPLUS_SHARE) - menAway(v, "surplus"));
 }
 

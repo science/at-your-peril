@@ -29,7 +29,7 @@ import { ballsInRound } from "../ballistics/flight.ts";
 import { mastStation } from "../ship/ship.ts";
 import { overTheSide } from "./wreck.ts";
 import { hullOutline } from "../ship/outline.ts";
-import { quarterBill } from "../crew/quarter-bill.ts";
+import { billFor } from "../crew/quarter-bill.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import type { MastId, ShipClass, TrimGroupId } from "../ship/types.ts";
 import { ensureGuns } from "./guns.ts";
@@ -233,7 +233,7 @@ const totalOut = (r: Rulings) => Object.values(r.out).reduce((n, m) => n + m, 0)
 
 /** Put `n` men out of action, one by one, among the groups by weight, never more than a group has. */
 function putOut(rng: Rng, v: Vessel, r: Rulings, weights: Record<string, number>, n: number): number {
-  const bill = quarterBill(v.cls);
+  const bill = billFor(v.cls);
   const men = Object.fromEntries(bill.groups.map((g) => [g.id, g.men]));
   let done = 0;
   for (let i = 0; i < n; i++) {
@@ -509,7 +509,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
 export function enforce(world: World, v: Vessel): void {
   const r = v.rulings;
   if (!r && !v.parties) return;
-  const bill = quarterBill(v.cls);
+  const bill = billFor(v.cls);
   // Men out of action, and men away in a work party (parties.ts): both gone from their station.
   const gone = (id: string) => (r?.out[id] ?? 0) + menAway(v, id);
   if (v.cls.armament?.length) {

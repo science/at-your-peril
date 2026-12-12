@@ -45,8 +45,13 @@ const FORESEE_STEP = 5;
 
 /** The range a gun's shot carries with aim (m): a long gun's first graze at two degrees, a carronade's at one (Adye's tables). */
 export function gunReach(kind: GunKind): number {
-  return printedGraze(kind, "round", kind.carronade ? 1 : 2, 0);
+  let reach = REACH.get(kind);
+  if (reach === undefined) REACH.set(kind, reach = printedGraze(kind, "round", kind.carronade ? 1 : 2, 0));
+  return reach;
 }
+
+/** Each kind of gun's reach, kept: asked for every gun of every ship each step (T16). */
+const REACH = new WeakMap<GunKind, number>();
 
 /** How far her long guns and her carronades carry with aim (m); 0 for a kind she has none of. */
 export function reachOf(cls: ShipClass): { long: number; carronade: number } {

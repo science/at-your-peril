@@ -36,6 +36,22 @@ export interface QuarterBill {
 const MARINES = 0.15;
 const OFFICERS = 0.115;
 
+/** A class's quarter bill, made once and frozen, for reading (T16): what every ship of the class shares. */
+export function billFor(cls: ShipClass): QuarterBill {
+  let bill = BILLS.get(cls);
+  if (!bill) BILLS.set(cls, bill = frozenBill(quarterBill(cls)));
+  return bill;
+}
+
+const BILLS = new WeakMap<ShipClass, QuarterBill>();
+
+function frozenBill(bill: QuarterBill): QuarterBill {
+  for (const g of bill.groups) { if (g.guns) Object.freeze(g.guns); Object.freeze(g); }
+  Object.freeze(bill.groups);
+  Object.freeze(bill.crewOf);
+  return Object.freeze(bill);
+}
+
 export function quarterBill(cls: ShipClass): QuarterBill {
   const groups: QuarterGroup[] = [];
   const crewOf: Record<string, string> = {};

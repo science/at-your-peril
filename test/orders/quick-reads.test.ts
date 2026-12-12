@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { damageAloft } from "../../src/crew/balance.ts";
+import { billFor, quarterBill } from "../../src/crew/quarter-bill.ts";
+import { gunReach } from "../../src/orders/tactics.ts";
 import { chasersFor } from "../../src/orders/chasers.ts";
 import { carry } from "../../src/orders/gun-reports.ts";
 import { ensureGuns, gunsOf } from "../../src/orders/guns.ts";
@@ -55,5 +57,20 @@ describe("what every ship of a class has alike, kept for the class", () => {
     expect(carry(unarmed)).toBe(0);
     expect(chasersFor(unarmed, "bow")).toEqual([]);
     expect(carry(me)).toBe(reach);
+  });
+});
+
+describe("a class's quarter bill and a gun's reach, kept", () => {
+  it("are what quarterBill and the range table give, frozen through, the same object each time", () => {
+    const w = frigateAtSea(), cls = ours(w).cls;
+    const bill = billFor(cls);
+    expect(bill).toEqual(quarterBill(cls));
+    expect(billFor(cls)).toBe(bill);
+    expect(Object.isFrozen(bill) && Object.isFrozen(bill.groups) && Object.isFrozen(bill.crewOf) && bill.groups.every((g) => Object.isFrozen(g) && (!g.guns || Object.isFrozen(g.guns)))).toBe(true);
+    expect(quarterBill(cls)).not.toBe(quarterBill(cls)); // still fresh for a caller that changes it
+    for (const kind of Object.values(GUN_KINDS)) {
+      expect(gunReach(kind)).toBe(printedGraze(kind, "round", kind.carronade ? 1 : 2, 0));
+      expect(gunReach(kind)).toBe(gunReach(kind));
+    }
   });
 });

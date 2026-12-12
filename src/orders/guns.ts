@@ -42,7 +42,7 @@ import { CAST_LOOSE_S, LOAD_S, PORTS_S, POINT_S, RUN_OUT_S, RUN_OUT_UPHILL_S, SE
 import type { Aim } from "../crew/laying.ts";
 import type { Fall } from "./shot.ts";
 import type { Shot } from "./firing.ts";
-import { quarterBill, type QuarterBill } from "../crew/quarter-bill.ts";
+import { billFor, type QuarterBill } from "../crew/quarter-bill.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { maskedByWreck } from "./wreck.ts";
 import { stepChasers, type ChasePort } from "./chasers.ts";
@@ -241,12 +241,7 @@ export function ensureGuns(v: Vessel): GunsState {
 
 const onSide = (g: GunSpec, side?: GunSide) => !side || g.side === side;
 
-const BILLS = new WeakMap<ShipClass, QuarterBill>();
-function billOf(cls: ShipClass): QuarterBill {
-  let bill = BILLS.get(cls);
-  if (!bill) BILLS.set(cls, (bill = quarterBill(cls)));
-  return bill;
-}
+const billOf = (cls: ShipClass): QuarterBill => billFor(cls);
 
 /** The crew that serves a gun and its fellow across the deck. */
 const crewOf = (v: Vessel, g: GunSpec) => billOf(v.cls).crewOf[g.id]!;
