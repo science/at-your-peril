@@ -206,8 +206,9 @@ the chase and intercept steer round a vessel in the way.
   again, and stops the game again, after lying clear of us for 20 seconds, or at a hard blow (over a knot and a
   half). This is the rule that already held for a vessel meant to be close (`alongside-by-hand.md`, A8), now held
   for every vessel. In the playtest's position, half a cable astern of the Deux Frères under plain sail, the game
-  stopped 21 times in 400 seconds; it now stops twice: at the run-down, and when she touches again after drawing
-  clear. Replayed, `s6b-stuck.jsonl` runs on past 09:27.
+  stopped 21 times in 400 seconds; it now stops four times: the cry a minute before, the run-down, and twice more
+  when she touches again after lying clear of us for 20 seconds or more. Replayed, `s6b-stuck.jsonl` runs on past
+  09:27.
 - **The cry comes in time.** The officer of the watch's "close aboard ... her course will touch it" was timed by
   when the two centres would pass closest. Overtaking a vessel slowly, the bow meets her stern minutes before
   that, so the cry came half a second before the blow, or not at all. It is now timed by when the hulls meet, and
