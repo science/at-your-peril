@@ -13,6 +13,9 @@ import { COURSE_KINDS } from "../../src/orders/lieutenant.ts";
 
 const narrows = SCENARIOS.find((s) => s.id === "narrows-at-no1")!;
 const short: CorpusScenario = { ...narrows, seconds: 300 };
+/** The short scenario run once for the tests that only read it (T16); the first test runs it twice of its own. */
+let shortRun: ReturnType<typeof runScenario> | undefined;
+const shortOnce = () => (shortRun ??= runScenario(short));
 
 describe("the first lieutenant's corpus", () => {
   it("is the same every time it is generated", () => {
@@ -20,7 +23,7 @@ describe("the first lieutenant's corpus", () => {
   });
 
   it("samples the moment he asks, and the moments before it when he had it in mind and was waiting", () => {
-    const s = runScenario(short);
+    const s = shortOnce();
     const asked = s.find((x) => x.coded === "ask")!;
     expect(asked.kind).toBe("standing-into-danger");
     expect(asked.state.noticed).toMatch(/No\. one is right ahead, sir/);
@@ -50,7 +53,7 @@ describe("the first lieutenant's corpus", () => {
 
   it("keeps the user's labels when it is written again", () => {
     const file = join(mkdtempSync(join(tmpdir(), "ayp-corpus-")), "situations.jsonl");
-    const s = runScenario(short);
+    const s = shortOnce();
     writeSituations(s, file);
     const labelled = readSituations(file).map((x, i) => (i === 1 ? { ...x, label: "raise" as const } : x));
     writeSituations(labelled, file);
@@ -60,7 +63,7 @@ describe("the first lieutenant's corpus", () => {
   });
 
   it("counts agreement between the coded rules, Jev's recorded answers and the labels", () => {
-    const s = runScenario(short);
+    const s = shortOnce();
     const asked = s.find((x) => x.coded === "ask")!, quiet = s.find((x) => x.coded === "leave")!;
     const rec = new Recording(join(mkdtempSync(join(tmpdir(), "ayp-corpus-")), "jev.json"));
     rec.put(hashOf(lieutenantRequest(asked)), asked.id, { care: 0.9, urgent: 0.8 });
@@ -76,7 +79,7 @@ describe("the first lieutenant's corpus", () => {
 describe("the review document", () => {
   it("lists each situation for the user to label, and reads the labels and notes back", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-review-"));
-    const s = runScenario(short).slice(0, 3);
+    const s = shortOnce().slice(0, 3);
     const rec = new Recording(join(dir, "jev.json"));
     rec.put(hashOf(lieutenantRequest(s[1]!)), s[1]!.id, { care: 0.81, urgent: 0.4 });
     const text = reviewText(s, rec, { all: true });
@@ -97,7 +100,7 @@ describe("the review document", () => {
 
   it("by default lists only the situations worth the user's time: Jev unsure, Jev and the rules at odds, or Jev not asked", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-review-"));
-    const s = runScenario(short);
+    const s = shortOnce();
     const asked = s.find((x) => x.coded === "ask")!, q = s.find((x) => x.coded === "leave")!;
     const quiet = [q, { ...q, id: `odds-${q.id}`, state: { ...q.state, captain: "The captain has declined his officers' advice once lately." } }];
     const rec = new Recording(join(dir, "jev.json"));

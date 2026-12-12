@@ -6,6 +6,7 @@
  *   ./scripts/test.sh profile course --top 40 --interval 200 --save /tmp/x.cpuprofile
  *   ./scripts/test.sh profile course --no-inline
  *   ./scripts/test.sh profile first-command --callers structuredClone
+ *   ./scripts/test.sh profile --time 5          no profiler: each case's median time of five runs
  *
  * Each case is run once to warm the engine (the polar measured, the code compiled), then again
  * with the profiler sampling the stack every `--interval` microseconds (100). Three lists come out:
@@ -258,10 +259,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const interval = Number(option(args, "--interval") ?? 100);
   const save = option(args, "--save");
   const callersOf = option(args, "--callers");
+  const times = Number(option(args, "--time") ?? 0);
   const noInline = args.indexOf("--no-inline");
   if (noInline >= 0) { args.splice(noInline, 1); setFlagsFromString("--no-turbo-inlining"); setFlagsFromString("--no-maglev-inlining"); }
   const names = args.length ? args : Object.keys(CASES);
   for (const n of names) if (!CASES[n]) throw new Error(`no case "${n}" (there are: ${Object.keys(CASES).join(", ")})`);
+  if (times > 0) {
+    // No profiler: each case run `times` times after a warming run, and the median and spread of its time.
+    for (const name of names) {
+      const c = CASES[name]!;
+      c.prepare()();
+      const ms: number[] = [];
+      for (let i = 0; i < times; i++) { const run = c.prepare(), t0 = performance.now(); run(); ms.push(performance.now() - t0); }
+      ms.sort((a, b) => a - b);
+      console.log(`${name.padEnd(20)} median ${ms[Math.floor(ms.length / 2)]!.toFixed(0).padStart(6)} ms  (${ms.map((x) => x.toFixed(0)).join(", ")})`);
+    }
+    process.exit(0);
+  }
   for (const name of names) {
     const c = CASES[name]!;
     c.prepare()(); // warm: the polar measured, the code compiled

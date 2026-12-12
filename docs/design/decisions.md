@@ -17,6 +17,28 @@ settled questions.
 - The ask subject is written into Jev's verbs and the model's kinds now, unrecorded, as `sight`
   and `prizes` were: the coverage test's `WAITING_FOR_RERECORD` is kept by intent kind, and `ask`
   already has its verbs, so the queue entry in `rerecord-queue.md` is what holds it.
+## 2026-12-12 (T16: the engine made quicker from profiles, the game unchanged)
+
+- **Measure by profile, keep by golden.** `./scripts/test.sh profile` (`scripts/profile.ts`) runs the
+  bench's cases, par, the first command (both kinds of damage), the sham fight and a sail-table ladder
+  under the V8 profiler. Each change was taken from its list, and every golden hash was checked after it.
+- **A search made quick scores the same candidates in the same order, or provably loses none.**
+  `liftBrace` scores only the braces near where the wind lies along the chord. The ones it passes over
+  are bounded below by the table's least Cn past that point, with margins of 1e-9 in Cn and 1e-6 degrees,
+  so they could only lose. The drive search keeps its coarse grid's sines for each pair of stops. Each
+  is tested against the long way with `toBe`, never `toBeCloseTo`, over every class's rig and tables of
+  odd shapes.
+- **What every ship of a class shares is kept for the class, frozen** (`presetPlan`, `billFor`, the guns
+  never worked, the chase guns, carry, `gunReach`). Frozen, so a reader that changes what it was given
+  fails loudly instead of altering the next reader's. The functions that gave a fresh object
+  (`resolvePreset`, `quarterBill`, `ensureGuns`) still do, for callers that change it.
+- **Not done, and why:** `stepShip`'s own body (`step.ts`) and `stepWorld`'s (`world.ts`, with the world
+  copied by `structuredClone` for the reckoning) are now the largest shares. They are held for the
+  first command's task 5 until after the UAT. Bounding the drive search by blocks would cost about what
+  it saves. A faster `cn` lookup by index would cost a WeakMap read for each call.
+- **The game runs under Node's own type stripping** (`node scripts/golden.ts check` passes all 15),
+  which drops `tsx`'s `__name` wrapper for each closure (3 to 5% of a sailing case under `tsx`).
+  The start command is left on `tsx`: changing how the game is started is the user's call.
 
 ## 2026-12-11 (balance and spares, part 3, as built)
 

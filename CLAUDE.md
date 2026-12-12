@@ -329,6 +329,14 @@ are fair game.
   long par takes (`scripts/bench.ts`). Nearly all the suite's time is the world step: run it
   before and after a change to the engine, on a quiet machine. Each case prints a hash of the game
   it played, the same on every run of the same code.
+- `./scripts/test.sh profile [case...] [--top 25] [--no-inline] [--callers name] [--time N]`: the
+  engine under the V8 profiler (`scripts/profile.ts`, T16): the functions that cost most by their
+  own time, by their time with what they call, and what the heaviest call. Cases: the bench's,
+  `par`, `first-command` and `first-command-real` (the most ships), `sham-fight`, `ladder` (a sail
+  table's). `--no-inline` stops V8 counting small functions as their callers' own time;
+  `--callers` says who calls a function; `--time N` times each case N times with no profiler, for a
+  before and after. Under `tsx`, `__name` and `(native: set filename)` are its keeping of closures'
+  names, which vitest does not do: hoist a closure out of a hot function if they weigh.
 - `./scripts/test.sh slow [pattern...]`: run the tests and list the folders, files and tests that
   take longest (`scripts/slow.ts`).
 - `./scripts/test.sh counts [pattern...]`: how many tests there are, in all and in each folder,
