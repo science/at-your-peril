@@ -25,7 +25,7 @@ describe("keeping station on a ship lost in fog", () => {
     w.visibility = { clear: 8 * NAUTICAL_MILE, fog: { banks: [{ x: her.ship.x, y: her.ship.y, radius: 1500 }], thick: 50, edge: 50, drift: { east: 0, north: 0 } } };
     issueOrder(w, { kind: "steer", heading: 180 }, her);
     const events = sail(w, 300);
-    const lost = events.filter((e) => e.type === "StationLost");
+    const lost = events.filter((e) => e.type === "StationLostInFog");
     expect(lost).toHaveLength(1);
     expect(describeEvent(lost[0]!, w)).toMatch(/lost Chase in the fog, sir/);
     // His station is on where she would be, not where she is.
@@ -34,7 +34,7 @@ describe("keeping station on a ship lost in fog", () => {
     expect(Math.hypot(st.target.x - her.ship.x, st.target.y - her.ship.y)).toBeGreaterThan(200);
     // The fog lifts: she is seen again, and said so.
     w.visibility = { clear: 8 * NAUTICAL_MILE };
-    const again = sail(w, 120).filter((e) => e.type === "StationSighted");
+    const again = sail(w, 120).filter((e) => e.type === "StationSightedAgain");
     expect(again).toHaveLength(1);
     expect(describeEvent(again[0]!, w)).toMatch(/Chase in sight again, sir/);
   });

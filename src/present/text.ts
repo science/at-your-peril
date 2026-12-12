@@ -306,8 +306,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ChaseSighted": return `${capital(String(d.name))} in sight again, sir.`;
     case "ChaseWindward": return "She's dead to windward of where we'd meet, sir: we'll beat up to her, and she'll likely have gone about by then.";
     case "ChaseDrawingAhead": return d.again ? `She's still drawing ahead of us, sir: ${distanceWords(Number(d.range) / NAUTICAL_MILE)} off now.` : "She's drawing ahead of us, sir.";
-    case "StationLost": return `I've lost ${String(d.name)} in the fog, sir. I'll keep my station on where she'd be by her last course and speed.`;
-    case "StationSighted": return `${capital(String(d.name))} in sight again, sir.`;
+    case "StationLostInFog": return `I've lost ${String(d.name)} in the fog, sir. I'll keep my station on where she'd be by her last course and speed.`;
+    case "StationSightedAgain": return `${capital(String(d.name))} in sight again, sir.`;
     case "WreckOverSide": return d.side === "ahead"
       ? `The wreck of the ${sectionName(String(d.section))} is under her bows, sir. The boatswain's party is cutting it away.`
       : `The wreck of the ${sectionName(String(d.section))} is over the ${d.side} side, sir, and the guns there are masked. The boatswain's party is cutting it away.`;

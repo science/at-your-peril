@@ -633,8 +633,8 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   goes on. Test `test/orders/chase-words.test.ts`. Golden unchanged.
 - **Keeping station on a ship lost in fog** (the user, 2026-12-11; `stationSight` and `followStation` in
   `src/orders/world.ts`): a ship the keeper's book (`sightOf`, `src/orders/known.ts`) has lost is kept on by her
-  last sighting, moved on by her last course and speed; `StationTask.lostTold`; events `StationLost` and
-  `StationSighted`, the master's, said once each. A ship not yet in the book is still taken as she is. Other
+  last sighting, moved on by her last course and speed; `StationTask.lostTold`; events `StationLostInFog` and
+  `StationSightedAgain`, the master's, said once each. A ship not yet in the book is still taken as she is. Other
   ships keep station the same way, silently. Test `test/orders/station-fog.test.ts`. Golden unchanged.
 - **Found:** on her lee quarter he keeps station about 130 degrees from her bow, not 160: working up would
   point his bow at her. Keeping station there he may luff and show her his bow a few seconds. A close at a
