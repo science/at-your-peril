@@ -188,7 +188,7 @@ ruled beaten stood down, as in the sham fight. Golden unchanged. Questions, each
 3. **The lines are ESTIMATES:** a careful captain waits five minutes, an eager one none; only the nearest escort
    boards.
 
-### T23. The game stuck in a collision, and our own boats and prizes run down unwarned (the playtest session, new worktree `collision-stuck`)
+### T23. The game stuck in a collision, and our own boats and prizes run down unwarned (the playtest session, new worktree `collision-stuck`) *Landed 2026-12-12.*
 
 Item 3. Seed 6 real, `s6b-stuck.jsonl` (09:27): after "We've run down the Deux Frères, sir, fair on the
 stem!" every `resume`, `next` and order came back at 09:27 with "We've struck the Deux Frères with the
@@ -199,6 +199,36 @@ word; our jolly boat was run down in seeds 1 and 2, and "intercept the Deux Frè
 Marie-Jeanne a cable ahead (seed 6 umpires, 08:35) with "No damage to report" after. The master (or the
 officer of the watch) warns of a vessel standing into our path, our own boats and prizes included, and
 the chase and intercept steer round a vessel in the way.
+
+*Landed (2026-12-12).* Three mends, each with a test that played the fault first (`test/orders/collision-watch.test.ts`):
+- **Told once.** A vessel we touch and keep touching (run down and pushed along under the bows, or rubbing down the
+  side) is told of at the first touch, which stops the game, and then not again while she rubs. She is told of
+  again, and stops the game again, after lying clear of us for 20 seconds, or at a hard blow (over a knot and a
+  half). This is the rule that already held for a vessel meant to be close (`alongside-by-hand.md`, A8), now held
+  for every vessel. In the playtest's position, half a cable astern of the Deux Frères under plain sail, the game
+  stopped 21 times in 400 seconds; it now stops twice: at the run-down, and when she touches again after drawing
+  clear. Replayed, `s6b-stuck.jsonl` runs on past 09:27.
+- **The cry comes in time.** The officer of the watch's "close aboard ... her course will touch it" was timed by
+  when the two centres would pass closest. Overtaking a vessel slowly, the bow meets her stern minutes before
+  that, so the cry came half a second before the blow, or not at all. It is now timed by when the hulls meet, and
+  comes 45 seconds before, as it does for a vessel crossing. Our own boats and prizes have it like any vessel.
+- **Steering round.** Making for or intercepting a vessel, the master passes clear (40 m off her hull) of any other
+  vessel his track would touch, on the side his track already passes her; a boat sent to take possession does the
+  same, her own ship included (`src/orders/clear-way.ts`). Replayed, the seed 1 and seed 2 jolly boats and the
+  seed 6 Marie-Jeanne are no longer run down.
+
+Golden unchanged. The held file `src/orders/world.ts` has two small changes: the rubbing rule in `meantTouches`
+applied to every vessel, and the close-quarters cry asking the reckoning for the hulls' meeting time. Questions,
+each with the default taken:
+1. **"Again only when it changes"** is read as: after 20 seconds clear, or a hard blow. A change of the part
+   touched (the stem, then the starboard side, then the quarter) is not told. Should it be?
+2. **No harm from a collision.** "No damage to report" after running down the Marie-Jeanne is true to the model:
+   a touch does no damage to either hull or rig, whatever the speed. Default: left so; harm from collisions would
+   be its own piece of work. Should it be?
+3. **Our boats returning to the ship,** and boats leading on a course of turning points, do not steer round other
+   vessels: only a boat going to a prize does. Default: as built, because a boat coming alongside means to touch.
+4. **The lines are ESTIMATES:** 40 m clear of her hull, looking four minutes ahead, 20 seconds clear before a
+   touch is news again.
 
 ### T24. The prizes and the boats (convoy-orders, after T22)
 

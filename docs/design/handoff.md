@@ -754,6 +754,18 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### Ticket T23: a collision told once, the cry in time, the way kept clear (2026-12-12, collision-stuck worktree)
+
+- `meantTouches` in world.ts holds the rubbing rule (`world.rubs`, `RUB_CLEAR`) for every vessel touched, not
+  only one meant to be close; for one not meant, only a hard blow is news while she rubs (the knocks of pushing a
+  vessel along come gentle and firm by turns). Quiet touches still count for the board and the exercise.
+- `closestApproaches(world, horizon, from, { byTouch: true })` in reckoning.ts times a touching vessel by when the
+  hulls meet (`timeToRange`, centres within both half-lengths); only `closeQuarters` asks for it, so `mustBackNow`
+  and the coded captain's routines are unchanged.
+- `roundVessels` (`src/orders/clear-way.ts`): a detour point abeam of a vessel the track would touch, the side kept
+  in a `Clearing` memo (the order's or the boat officer's). Called by `followChase` and the boat officer's
+  `goToPrize`. Tests `test/orders/collision-watch.test.ts`.
+
 ### Ticket T22: the escorts board a beaten sloop (2026-12-12, convoy-orders worktree)
 
 - press.ts `BOARD_CAREFUL_S`; `stepPress` chooses the boarder (nearest escort knowing us, not beaten) and sets
