@@ -21,7 +21,7 @@
  */
 import { norm180, POINT } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
-import { presetArea, presetNames, resolvePreset } from "../ship/ship.ts";
+import { presetArea, presetNames, presetPlan } from "../ship/ship.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { measurePlan, tabledLadder, tabledPlan } from "../trials/sail-table.ts";
 import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
@@ -66,7 +66,7 @@ export function designWindKn(windKn: number): number {
  * least as deep.
  */
 export function presetWithin(cls: ShipClass, preset: string, terms: string): boolean {
-  const p = resolvePreset(cls, preset), t = resolvePreset(cls, terms);
+  const p = presetPlan(cls, preset), t = presetPlan(cls, terms);
   return cls.sails.every((s) => !p[s.id]!.set || (t[s.id]!.set && p[s.id]!.reef >= t[s.id]!.reef));
 }
 

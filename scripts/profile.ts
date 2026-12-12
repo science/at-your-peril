@@ -5,6 +5,7 @@
  *   ./scripts/test.sh profile first-command      only the cases named
  *   ./scripts/test.sh profile course --top 40 --interval 200 --save /tmp/x.cpuprofile
  *   ./scripts/test.sh profile course --no-inline
+ *   ./scripts/test.sh profile first-command --callers structuredClone
  *
  * Each case is run once to warm the engine (the polar measured, the code compiled), then again
  * with the profiler sampling the stack every `--interval` microseconds (100). Three lists come out:
@@ -131,14 +132,15 @@ interface ProfileNode { id: number; callFrame: CallFrame; hitCount?: number; chi
 export interface CpuProfile { nodes: ProfileNode[]; startTime: number; endTime: number; samples?: number[]; timeDeltas?: number[] }
 
 /** One function's line in a report: its own samples, its samples on the stack, and its callees'. */
-export interface FunctionCost { key: string; self: number; total: number; callees: Map<string, number> }
+export interface FunctionCost { key: string; self: number; total: number; callees: Map<string, number>; callers: Map<string, number> }
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 /** Where a function is, as `name file:line`, the line of the TypeScript source where the source map says. */
 function frameKey(f: CallFrame): string {
   const name = f.functionName || "(anonymous)";
-  if (!f.url) return name;
+  // V8's own built-in code (a Math function, a property lookup): its label is often a stray name.
+  if (!f.url) return /^\(.*\)$/.test(name) ? name : `(native: ${name})`;
   let file = f.url, line = f.lineNumber + 1;
   try {
     const map = f.url.startsWith("file:") ? findSourceMap(fileURLToPath(f.url)) : undefined;
@@ -156,7 +158,7 @@ export function costs(profile: CpuProfile, key: (f: CallFrame) => string = frame
   const byId = new Map(profile.nodes.map((n) => [n.id, n]));
   const keyOf = new Map(profile.nodes.map((n) => [n.id, key(n.callFrame)]));
   const fns = new Map<string, FunctionCost>();
-  const fn = (k: string) => { let c = fns.get(k); if (!c) fns.set(k, c = { key: k, self: 0, total: 0, callees: new Map() }); return c; };
+  const fn = (k: string) => { let c = fns.get(k); if (!c) fns.set(k, c = { key: k, self: 0, total: 0, callees: new Map(), callers: new Map() }); return c; };
   // Samples under each node, itself included.
   const under = new Map<number, number>();
   const sum = (id: number): number => {
@@ -176,7 +178,10 @@ export function costs(profile: CpuProfile, key: (f: CallFrame) => string = frame
     for (const s of onStack.keys()) fn(s).total += hits;
     for (const c of n.children ?? []) {
       const ck = keyOf.get(c)!;
-      if (ck !== k && !onStack.has(ck)) fn(k).callees.set(ck, (fn(k).callees.get(ck) ?? 0) + under.get(c)!);
+      if (ck !== k && !onStack.has(ck)) {
+        fn(k).callees.set(ck, (fn(k).callees.get(ck) ?? 0) + under.get(c)!);
+        fn(ck).callers.set(k, (fn(ck).callers.get(k) ?? 0) + under.get(c)!);
+      }
       walk(c, onStack);
     }
     const left = onStack.get(k)! - 1;
@@ -212,6 +217,18 @@ export function report(profile: CpuProfile, top = 25, calleesOf = 12, key?: (f: 
   return lines;
 }
 
+/** Who calls the functions whose line contains `name`, with the share of the whole each call brought. */
+export function callersReport(profile: CpuProfile, name: string, key?: (f: CallFrame) => string): string[] {
+  const { all, fns } = costs(profile, key);
+  const pct = (n: number) => `${((100 * n) / Math.max(1, all)).toFixed(1).padStart(5)}%`;
+  const lines = [`who calls "${name}":`];
+  for (const c of [...fns.values()].filter((x) => x.key.includes(name)).sort((a, b) => b.total - a.total)) {
+    lines.push(`  ${pct(c.total)}  ${c.key}`);
+    for (const [k, n] of [...c.callers].sort((a, b) => b[1] - a[1]).slice(0, 8)) lines.push(`      ${pct(n)}  ${k}`);
+  }
+  return lines;
+}
+
 /** Run `work` under the profiler. */
 export async function profile(work: () => void, intervalUs = 100): Promise<{ profile: CpuProfile; ms: number }> {
   const inspector = new Inspector();
@@ -240,6 +257,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const top = Number(option(args, "--top") ?? 25);
   const interval = Number(option(args, "--interval") ?? 100);
   const save = option(args, "--save");
+  const callersOf = option(args, "--callers");
   const noInline = args.indexOf("--no-inline");
   if (noInline >= 0) { args.splice(noInline, 1); setFlagsFromString("--no-turbo-inlining"); setFlagsFromString("--no-maglev-inlining"); }
   const names = args.length ? args : Object.keys(CASES);
@@ -250,7 +268,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const run = c.prepare();
     const { profile: p, ms } = await profile(run, interval);
     console.log(`=== ${name}: ${c.describe} (${ms.toFixed(0)} ms)`);
-    for (const line of report(p, top)) console.log(line);
+    for (const line of callersOf ? callersReport(p, callersOf) : report(p, top)) console.log(line);
     console.log("");
     if (save) writeFileSync(names.length > 1 ? save.replace(/(\.cpuprofile)?$/, `.${name}.cpuprofile`) : save, JSON.stringify(p));
   }

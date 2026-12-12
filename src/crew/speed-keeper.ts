@@ -42,11 +42,11 @@ import { toKnots } from "../core/units.ts";
 import { floggingLimit } from "../sailing/canvas.ts";
 import type { Env } from "../sailing/step.ts";
 import { nextPlan, reefStep, type SailMap } from "../ship/plans.ts";
-import { planSailArea, presetArea, resolvePreset } from "../ship/ship.ts";
+import { planSailArea, presetArea, presetPlan } from "../ship/ship.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState, type TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import type { CrewState } from "./master.ts";
-import { orderSailPlan, orderSailWork, sailsInHand, type SailTarget } from "./sail-handling.ts";
+import { orderSailPlan, orderSailWork, sailsInHand, sailsInHandToRead, type SailTarget } from "./sail-handling.ts";
 
 export interface SpillStep { group: TrimGroupId; mode: "luff" | "aback" }
 /** The rungs, finest first; a later step for the same group overrides an earlier one. */
@@ -326,7 +326,7 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
   if (k.past && table && !crew.sails.plan && k.t - k.past.since >= DEEP_FOR) {
     // Three minutes past his table, and whole sails could now come in for a plan whose ladder has a step for the speed
     // (the speed wanted has changed since he went past it): that plan.
-    const less = slowerPlan(k, cls!, ship, table.filter((p) => noReefing(cls!, ship, p.preset)), toKnots(planFor), k.past.leastKn, canvas(sailsInHand(crew.sails, ship, cls!), cls!));
+    const less = slowerPlan(k, cls!, ship, table.filter((p) => noReefing(cls!, ship, p.preset)), toKnots(planFor), k.past.leastKn, canvas(sailsInHandToRead(crew.sails, ship, cls!), cls!));
     k.past.since = k.t;
     if (less) { backToTable(k); return shift(k, crew, ship, cls!, limits!, less.preset, false); }
   }
@@ -334,7 +334,7 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
     // Half his canvas shaking, these three minutes: less sail, if less will give the speed.
     k.deep = 0;
     const c = choose(cls!, ship, table, toKnots(planFor));
-    if (c.enough && presetArea(cls!, c.preset) < canvas(sailsInHand(crew.sails, ship, cls!), cls!)) return shift(k, crew, ship, cls!, limits!, c.preset, false);
+    if (c.enough && presetArea(cls!, c.preset) < canvas(sailsInHandToRead(crew.sails, ship, cls!), cls!)) return shift(k, crew, ship, cls!, limits!, c.preset, false);
   }
   let most = cls && limits ? safeRungs(k, ship, cls, limits) : k.ladder.length;
   if (k.past) {
@@ -456,7 +456,7 @@ function byLadder(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipCla
     if (k.t - k.gapSince >= GAP_FOR && !crew.sails.plan) {
       k.gapSince = null;
       const c = choose(cls, ship, table, planKn), now = planInHand(crew, ship, cls, table);
-      if (c.enough && c.preset !== now?.preset && c.states && hasStep(k, c.states, planKn)) return shift(k, crew, ship, cls, limits, c.preset, presetArea(cls, c.preset) > canvas(sailsInHand(crew.sails, ship, cls), cls));
+      if (c.enough && c.preset !== now?.preset && c.states && hasStep(k, c.states, planKn)) return shift(k, crew, ship, cls, limits, c.preset, presetArea(cls, c.preset) > canvas(sailsInHandToRead(crew.sails, ship, cls), cls));
     }
   }
   // At an end of the ladder, with the speed not to be had there by his table and his number: the sail plan.
@@ -495,7 +495,7 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
     // minute. (Tried and given up: spilling past his table for three minutes first, to spare the hands when the speed
     // wanted dips for a moment. Following the cutter he then carried too much sail to the end of her course, was still
     // shortening when she lay to, and could not lie by her.)
-    const less = slowerPlan(k, cls, ship, table.filter((p) => noReefing(cls, ship, p.preset)), toKnots(planFor), end.leastKn, canvas(sailsInHand(crew.sails, ship, cls), cls));
+    const less = slowerPlan(k, cls, ship, table.filter((p) => noReefing(cls, ship, p.preset)), toKnots(planFor), end.leastKn, canvas(sailsInHandToRead(crew.sails, ship, cls), cls));
     // (More than a knot over with no whole sail to take in, he does not wait: by his table no step will do, and canvas
     // spilled is filled again in a moment.)
     if (pinned < PINNED_FAR && (less || errKn <= FAR_OFF_KN)) return [];
@@ -518,7 +518,7 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
   }
   if (table && pinned >= (Math.abs(errKn) > FAR_OFF_KN ? PINNED_FAR : PINNED)) {
     // By his table: the plan the speed needs, if that is a change the right way from the sail she has. Far off the speed, he does not wait long.
-    const c = choose(cls, ship, table, toKnots(planFor)), has = canvas(sailsInHand(crew.sails, ship, cls), cls), area = presetArea(cls, c.preset);
+    const c = choose(cls, ship, table, toKnots(planFor)), has = canvas(sailsInHandToRead(crew.sails, ship, cls), cls), area = presetArea(cls, c.preset);
     const said: CrewEvent[] = [];
     if (change === "more" && !c.enough && k.cannot !== "heels") { k.cannot = "heels"; said.push({ type: "SpeedBeyond", why: "heels" }); }
     if (change === "more" ? area > has : area < has) return [...said, ...shift(k, crew, ship, cls, limits, c.preset, change === "more")];
@@ -597,18 +597,18 @@ const LOWER_KN = 0.3;
 
 /** A plan the hands reach without reefing or shaking out: every sail it sets has the reefs that sail has now. */
 function noReefing(cls: ShipClass, ship: ShipState, preset: string): boolean {
-  return Object.entries(resolvePreset(cls, preset)).every(([id, p]) => !p.set || p.reef === ship.sails[id]!.reef);
+  return Object.entries(presetPlan(cls, preset)).every(([id, p]) => !p.set || p.reef === ship.sails[id]!.reef);
 }
 
 /** The canvas of the sails as they are to end (m²). */
-function canvas(target: SailTarget, cls: ShipClass): number {
+function canvas(target: Readonly<SailTarget>, cls: ShipClass): number {
   return cls.sails.reduce((sum, spec) => sum + planSailArea(spec, { set: target[spec.id]!.stage === "set", reef: target[spec.id]!.reef }), 0);
 }
 
 /** The plan the sails in hand make, if it is one in his table. */
 function planInHand(crew: CrewState, ship: ShipState, cls: ShipClass, table: readonly PlanSpeed[]): PlanSpeed | null {
-  const target = sailsInHand(crew.sails, ship, cls);
-  return table.find((p) => Object.entries(resolvePreset(cls, p.preset)).every(([id, x]) => (target[id]!.stage === "set") === x.set && (!x.set || target[id]!.reef === x.reef))) ?? null;
+  const target = sailsInHandToRead(crew.sails, ship, cls);
+  return table.find((p) => Object.entries(presetPlan(cls, p.preset)).every(([id, x]) => (target[id]!.stage === "set") === x.set && (!x.set || target[id]!.reef === x.reef))) ?? null;
 }
 
 /**
@@ -619,7 +619,7 @@ function planInHand(crew: CrewState, ship: ShipState, cls: ShipClass, table: rea
 function firstChoice(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass, limits: KeepLimits, table: readonly PlanSpeed[], wantKn: number, shorten = true): CrewEvent[] {
   const c = choose(cls, ship, table, wantKn);
   const now = planInHand(crew, ship, cls, table);
-  const has = canvas(sailsInHand(crew.sails, ship, cls), cls), area = presetArea(cls, c.preset);
+  const has = canvas(sailsInHandToRead(crew.sails, ship, cls), cls), area = presetArea(cls, c.preset);
   // A plan not in his table (bare poles, or sails set by name): he goes by the canvas alone when it is less than the least he would carry.
   const fastest = table.reduce((a, b) => (b.speedKn > a.speedKn ? b : a)), slowest = table.reduce((a, b) => (b.speedKn < a.speedKn ? b : a));
   const gives = now?.speedKn ?? (has < presetArea(cls, slowest.preset) ? 0 : has > presetArea(cls, fastest.preset) ? Infinity : null);

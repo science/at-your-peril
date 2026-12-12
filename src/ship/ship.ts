@@ -55,10 +55,27 @@ export function resolvePreset(cls: ShipClass, preset: string): Record<string, { 
   return plan;
 }
 
+/** A plan as `resolvePreset` gives it, frozen: one for each sail of the class, in the class's order. */
+export type PresetPlan = Readonly<Record<string, Readonly<{ set: boolean; reef: number }>>>;
+const plansKept = new WeakMap<ShipClass, Record<string, PresetPlan>>();
+
+/**
+ * A preset's plan, worked out once for each class and kept, frozen (T16): for reading. A caller that
+ * changes the plan it is given takes `resolvePreset`'s fresh one.
+ */
+export function presetPlan(cls: ShipClass, preset: string): PresetPlan {
+  let kept = plansKept.get(cls);
+  if (!kept) plansKept.set(cls, kept = {});
+  if (Object.hasOwn(kept, preset)) return kept[preset]!;
+  const plan = resolvePreset(cls, preset);
+  for (const p of Object.values(plan)) Object.freeze(p);
+  return kept[preset] = Object.freeze(plan);
+}
+
 /** The sail plan she has set now, if it is one of the class's presets (lost sails aside); else null. */
 export function presetSet(ship: ShipState, cls: ShipClass): string | null {
   for (const name of presetNames(cls)) {
-    const plan = resolvePreset(cls, name);
+    const plan = presetPlan(cls, name);
     const match = cls.sails.every((s) => {
       const now = ship.sails[s.id]!, want = plan[s.id]!;
       const set = isSet(now);
@@ -71,7 +88,7 @@ export function presetSet(ship: ShipState, cls: ShipClass): string | null {
 
 /** Set a preset instantly (scenario setup; in play the crew does this over time). Lost sails stay lost. */
 export function applyPreset(ship: ShipState, cls: ShipClass, preset: string): void {
-  const plan = resolvePreset(cls, preset);
+  const plan = presetPlan(cls, preset);
   for (const [id, p] of Object.entries(plan)) {
     const s = ship.sails[id]!;
     s.stage = p.set && !s.lost && !s.split ? "set" : "furled";
@@ -97,7 +114,7 @@ export function planSailArea(spec: SailSpec, entry: { set: boolean; reef: number
 
 /** The canvas a plan sets (m², reefs taken in), whole sails assumed. */
 export function presetArea(cls: ShipClass, preset: string): number {
-  const plan = resolvePreset(cls, preset);
+  const plan = presetPlan(cls, preset);
   return cls.sails.reduce((sum, spec) => sum + planSailArea(spec, plan[spec.id]!), 0);
 }
 

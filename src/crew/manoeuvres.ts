@@ -34,7 +34,7 @@ import { handlingModifiers } from "../sailing/modifiers.ts";
 import { ABACK_SAFE, abackStress, sailsToTakeIn } from "../sailing/rig-loads.ts";
 import { abackBrace, cn } from "../sailing/trim.ts";
 import { stepShip, type Env } from "../sailing/step.ts";
-import { isSet, resolvePreset } from "../ship/ship.ts";
+import { isSet, presetPlan } from "../ship/ship.ts";
 import { createWind, currentWind, stepWind, type WindParams } from "../weather/wind.ts";
 import type { ShipClass, ShipState, TrimMode, TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
@@ -630,7 +630,7 @@ function abackAngle(cls: ShipClass, awa: number, share: number): number {
  * reefs is the work done hove to, as when she heaves to to reef topsails.
  */
 export function makingSail(ship: ShipState, cls: ShipClass, preset: string): boolean {
-  const plan = resolvePreset(cls, preset);
+  const plan = presetPlan(cls, preset);
   let adds = false, takesIn = false;
   for (const spec of cls.sails) {
     const now = ship.sails[spec.id]!, want = plan[spec.id]!;

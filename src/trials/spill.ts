@@ -21,7 +21,7 @@ import { knots, toKnots } from "../core/units.ts";
 import { createHelm, steer } from "../crew/helmsman.ts";
 import type { SpillState, SpillTrim } from "../crew/speed-keeper.ts";
 import { stepShip } from "../sailing/step.ts";
-import { createShip, resolvePreset } from "../ship/ship.ts";
+import { createShip, presetPlan } from "../ship/ship.ts";
 import { TRIM_GROUPS, type ShipClass } from "../ship/types.ts";
 import { probableWaveHeight } from "../weather/beaufort.ts";
 
@@ -78,7 +78,7 @@ export function measureSpilled(cls: ShipClass, trial: { preset: string; twa: num
  * manoeuvre and not a way of holding a speed.) The first is every sail drawing.
  */
 export function spillCombos(cls: ShipClass, preset: string): SpillTrim[] {
-  const plan = resolvePreset(cls, preset);
+  const plan = presetPlan(cls, preset);
   let combos: SpillTrim[] = [{}];
   for (const g of TRIM_GROUPS) {
     const set = cls.sails.filter((s) => s.trim === g && plan[s.id]?.set);

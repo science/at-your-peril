@@ -22,7 +22,7 @@
  */
 import { beaufortForce } from "../weather/beaufort.ts";
 import { handlingModifiers } from "../sailing/modifiers.ts";
-import { resolvePreset } from "../ship/ship.ts";
+import { presetPlan } from "../ship/ship.ts";
 import type { CrewSkill, SailSpec, ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent, SailOp } from "./events.ts";
 
@@ -141,7 +141,7 @@ export function createSailHandling(): SailHandling {
 
 /** A preset as a target: its sails set with their reefs, the rest furled. */
 export function presetTarget(cls: ShipClass, preset: string): SailTarget {
-  const plan = resolvePreset(cls, preset);
+  const plan = presetPlan(cls, preset);
   return Object.fromEntries(Object.entries(plan).map(([id, p]) => [id, { stage: p.set ? "set" : "furled", reef: p.reef }]));
 }
 
@@ -150,7 +150,16 @@ export function presetTarget(cls: ShipClass, preset: string): SailTarget {
  * sail let fly, or spilled, with no work on it is going into its gear (the crew clews it up).
  */
 export function sailsInHand(h: SailHandling, ship: ShipState, cls: ShipClass): SailTarget {
-  if (h.plan) return structuredClone(h.plan);
+  return h.plan ? structuredClone(h.plan) : sailsAsTheyStand(ship, cls);
+}
+
+/** sailsInHand to read only: the plan in hand itself, not a copy (T16). */
+export function sailsInHandToRead(h: SailHandling, ship: ShipState, cls: ShipClass): Readonly<SailTarget> {
+  return h.plan ?? sailsAsTheyStand(ship, cls);
+}
+
+/** Each sail as it stands, a sail flying with no work on it going into its gear. */
+function sailsAsTheyStand(ship: ShipState, cls: ShipClass): SailTarget {
   return Object.fromEntries(cls.sails.map((spec) => {
     const s = ship.sails[spec.id]!;
     const stage = s.stage === "flying" ? "gear" : s.stage;

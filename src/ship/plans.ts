@@ -15,7 +15,7 @@
  *
  * Whole plans otherwise: a step that has no plan to go to is refused, with the reason.
  */
-import { planSailArea, resolvePreset } from "./ship.ts";
+import { planSailArea, presetPlan } from "./ship.ts";
 import type { ShipClass } from "./types.ts";
 
 export type SailChange = "less" | "more" | "reef" | "unreef";
@@ -49,11 +49,11 @@ function topsailReef(cls: ShipClass, m: SailMap): number | null {
 }
 
 export function nextPlan(cls: ShipClass, now: SailMap, change: SailChange): NextPlan {
-  const plans = Object.keys(cls.presets).map((name) => ({ name, map: resolvePreset(cls, name) }));
+  const plans = Object.keys(cls.presets).map((name) => ({ name, map: presetPlan(cls, name) }));
   const canvas = area(cls, now);
   if (change === "less" || change === "more") {
     const ladder = cls.sailLadder;
-    const at = ladder.findIndex((name) => same(cls, resolvePreset(cls, name), now));
+    const at = ladder.findIndex((name) => same(cls, presetPlan(cls, name), now));
     if (change === "less") {
       if (canvas === 0) return { none: "no-sail" };
       if (at >= 0) return at + 1 < ladder.length ? { preset: ladder[at + 1]! } : { none: "no-sail" };
@@ -91,7 +91,7 @@ export function nextPlan(cls: ShipClass, now: SailMap, change: SailChange): Next
  * plan (`nextPlan`).
  */
 export function reefStep(cls: ShipClass, now: SailMap, change: "less" | "more"): { sails: string[]; by: 1 | -1 } | null {
-  if (cls.sailLadder.some((name) => same(cls, resolvePreset(cls, name), now))) return null;
+  if (cls.sailLadder.some((name) => same(cls, presetPlan(cls, name), now))) return null;
   const topsails = cls.sails.filter((s) => isTopsail(cls, s.id) && now[s.id]!.set);
   const sails = topsails.filter((s) => (change === "less" ? now[s.id]!.reef < s.reefFactors.length - 1 : now[s.id]!.reef > 0)).map((s) => s.id);
   return sails.length ? { sails, by: change === "less" ? 1 : -1 } : null;
