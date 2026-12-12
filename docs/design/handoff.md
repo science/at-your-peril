@@ -801,6 +801,22 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - `roundVessels` (`src/orders/clear-way.ts`): a detour point abeam of a vessel the track would touch, the side kept
   in a `Clearing` memo (the order's or the boat officer's). Called by `followChase` and the boat officer's
   `goToPrize`. Tests `test/orders/collision-watch.test.ts`.
+### Ticket T24: the prizes and the boats (2026-12-12, convoy-orders worktree)
+
+- retake.ts: an escort does not try for a prize within our long reach (`reachOf(us.cls).long`), and gives up at
+  `RETAKE_GIVE_UP` of it. prizes.ts: `heave-to` shares `standing`'s `keepFrom`; `HAIL` 0.75 cable.
+- boats.ts: `officerAway`, `shipPrizeOfficer` (Mr Lisle, the master's mate, a midshipman), `boatToSend`
+  (MerchantStruck's `boatName` and `officer`), `isOurBoat` (known.ts names every boat of ours), and boatsReport
+  "lying by the X" or how far off, "pulling for the X". board-prize.ts uses `shipPrizeOfficer`;
+  `SHIP_PRIZE_OFFICER` is gone.
+- signals.ts `Hoist.boat`: set by `possess` and `recallBoat`; boat-officer.ts and midshipman.ts read it.
+- boat-officer.ts `pull` (oars: `OARS_FROM`, `OARS_LEAVE`, `OARS_UP_WIND`, `OARS_KN`), `upWind`; a boat sent to a
+  prize within a pull casts off without making sail. `BoatOfficer.oars`.
+- deck.ts sightAnswer: taken before struck; our boats "ours". first-command.ts: the letter's prizes sent in
+  (`prize.sentIn`) or in company.
+- Tests: `test/orders/prize-officers.test.ts`, `test/orders/boat-to-windward.test.ts`, and additions to
+  retake, prizes, letter and `test/cli/sight-and-prizes.test.ts`. Found: oars everywhere tipped the seed 1 demo
+  (the Furet fight lost); see tickets.md T24, Q1.
 
 ### Ticket T22: the escorts board a beaten sloop (2026-12-12, convoy-orders worktree)
 

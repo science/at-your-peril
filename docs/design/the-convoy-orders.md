@@ -222,6 +222,15 @@ Mended:
 Tests: `test/orders/escorts-board.test.ts`, which reaches the taken ending from six cables in the world and
 through the REPL.
 
+**Ticket T24, the prizes and the boats (2026-12-12).** The playtest's items 9 and 10 and their smaller kin, each
+mended test-first; the list and the questions are in tickets.md, T24. In short:
+- Retaking stops at our guns.
+- A prize hove to keeps her standing orders, and "close" brings her within a tow.
+- Each boat's officer goes with his own boat, and a boat's signal is answered by her alone.
+- Prizes are listed as ours, and every boat of ours is known by name.
+- The letter tells a prize sent in from one in company.
+- A boat pulls under oars to a prize to windward of her.
+
 ### 9. The convoy judges by what it sees, in fog too
 
 Added by the user (2026-12-11). The merchants and the escorts still judge the sloop by her true range

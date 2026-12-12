@@ -305,7 +305,7 @@ each with the default taken:
 4. **The lines are ESTIMATES:** 40 m clear of her hull, looking four minutes ahead, 20 seconds clear before a
    touch is news again.
 
-### T24. The prizes and the boats (convoy-orders, after T22)
+### T24. The prizes and the boats (convoy-orders, after T22) *Landed 2026-12-12.*
 
 Items 9 and 10 of `docs/review/first-command-playtest.md`, with the smaller faults of the same kind in
 its later sections (prizes still listed as "struck" once ours; our jolly boat in tow of a prize sighted
@@ -316,6 +316,46 @@ prize master's standing orders (seed 6 umpires, 09:27 to 10:01); "signal her to 
 11 cables off, too far for a tow; "Mr Lisle" takes two boats and boards a prize while miles off; "the
 cutter is lying by her prize" when she is not; the jolly boat blamed for the cutter's signal. Test-first,
 as T19 to T23.
+
+*Landed (2026-12-12).* Each fault has a test that failed first. The tests are set up from the playtest's
+scenes, not by replaying its logs: the logs diverge on today's main within minutes.
+- **Retaken under our guns.** An escort no longer tries for a prize within the sloop's long reach, and
+  gives one up when the sloop brings it within three quarters of that reach (`retake.ts`).
+- **Hove to by our signal.** The standing orders hold under "heave to": an armed enemy within two miles,
+  she bears away, and lies to again once clear (`prizes.ts`).
+- **"Close".** She now lies within three quarters of a cable, inside the cable and a half a hawser is
+  passed at.
+- **Mr Lisle in two places.** Each boat's officer is named for his own boat: the jolly boat's is the
+  master's mate. With Mr Lisle away, the ship's own prize crew goes under the master's mate, and with
+  both away under a midshipman. The first lieutenant names the boat that is free when a merchant
+  strikes, not the cutter in tow (`boats.ts` `boatToSend`, `shipPrizeOfficer`).
+- **"Lying by her prize".** `status` names the prize, and says how far off she is once she has sailed
+  away.
+- **The jolly boat blamed.** A recall or possession signal carries the boat it is for
+  (`Hoist.boat`). Only she answers it, and the signal midshipman names only her.
+- **Prizes listed as struck.** A prize taken is "our prize", and our boats are "ours".
+- **The jolly boat sighted as a strange sail.** Every boat of ours afloat is known by name, not only
+  the cutter.
+- **The letter.** "Sent in under a prize crew" only for a prize signalled to a port; the rest "are in
+  company". The letter from Brest likewise.
+- **Slow to reach a prize to windward** (item 10's first fault). Boats were never rowed. Now a boat
+  pulls under oars when her prize lies within four cables and within 50 degrees of the wind's eye.
+
+Golden unchanged. Questions, each with the default taken:
+1. **Oars only to windward.** Pulling every short distance was tried first. It took the demo's
+   Marie-Jeanne six minutes sooner, and the demo then lost the Furet: the sloop lost 59 men and her guns
+   fell silent at 135 m. The seed 1 demo is that close to the edge. Default: a boat pulls only when she
+   cannot fetch under sail, within 50 degrees of the wind's eye (a lugsail lies about 56). Should boats
+   pull every short distance? The demo would need setting again.
+2. **The oars' figures are ESTIMATES:** the cutter 3 knots, the jolly boat 2.5, up to two fifths lost
+   pulling into a fresh breeze, from four cables.
+3. **A midshipman, unnamed,** leads the ship's own prize crew when Mr Lisle and the master's mate are both
+   away. Should the Pelican's people name one?
+4. **The jolly boat flies the cutter's pendant.** Only the boat named answers now, but the flags are the
+   same. Default: the same flags. Should each boat have a pendant of her own?
+5. **"Close" stood away (seed 4 real).** Replayed on today's main, the Marie-Jeanne closed from 2.5 miles
+   at 3 to 5 knots while we made under a knot. The 38 minutes were the distance, not standing away.
+   Unchanged, apart from the nearer station of the third point above.
 
 ### T25. `resume` at a question declines it (the main session, worktree `tickets`) *Landed 2026-12-12.*
 

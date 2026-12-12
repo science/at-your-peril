@@ -135,6 +135,10 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **The prizes and the boats** (ticket T24, 2026-12-12): no escort tries to retake a prize under our guns. A prize
+  hove to by our signal keeps her standing orders. "Close" brings her within a hawser's pass. Each boat's officer
+  is named for his own boat, and a signal to a boat is answered by her alone. A boat pulls under oars to a prize
+  she cannot fetch under sail. Oars only to windward, because the seed 1 demo is marginal (tickets.md T24, Q1).
 - **The escorts board a beaten sloop** (ticket T22, 2026-12-12): the nearest escort that knows her lays her aboard
   (eager at once, careful after five minutes), her captain's plans, reflexes and standing down put by; the other
   keeps to the merchants. A slack sloop is pressed, not boarded.

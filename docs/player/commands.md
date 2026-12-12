@@ -704,8 +704,8 @@ A prize taken carries a prize master with written orders. His standing orders: k
 from the enemy, bearing away from the nearest armed enemy when nearer, lying to when clear. Each
 prize has a pendant of her own; name her by her name and the signal midshipman hoists it.
 
-  signal the Marie-Jeanne to heave to          (or lie to)
-  signal the Marie-Jeanne to close             she makes for us and lies within hail
+  signal the Marie-Jeanne to heave to          (or lie to); her standing orders still hold
+  signal the Marie-Jeanne to close             she lies within hail, near enough to tow
   signal the prizes to follow me               all prizes: in our wake, two cables astern
   signal the Deux Frères to steer west for three miles and heave to
                                                a course to the nearest point; three miles
@@ -1112,7 +1112,7 @@ Under French colours, ordered to fire, the first lieutenant asks to hoist your o
 hoists them and fires; no fires under them, which is perfidy: the Admiral will supersede you.
 
 The day ends when all is struck or gone, at the evening fog, or when an escort boards you beaten
-(three in five down, or disabled). Far from you, an escort may retake a prize under her guns.
+(three in five down, or disabled). An escort may retake a prize that is out of your reach.
 More: docs/player/first-command.md
 ```
 

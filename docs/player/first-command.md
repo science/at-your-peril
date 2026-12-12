@@ -135,8 +135,10 @@ shot](gunnery.md#the-warning-shot) across her bows above all, as a master weighs
   escort is fighting within a mile of him or the fog is within half a mile.
 
 Ask "what vessels are in sight?" (or "where are the merchants?") and the master names each vessel the
-deck can see, how she bears and how far off, and whether she has struck or is ours; then those lost to
-sight and those that have escaped. Ask "how many prizes have we?" and the first lieutenant names your
+deck can see, how she bears and how far off, and whether she has struck, is our prize, or is one of
+our boats; then those lost to sight and those that have escaped. A prize is "our prize" though she
+struck first. Our boats, the jolly boat as well as the cutter, are known by name the moment they are
+in the water, and are never reported as a strange sail. Ask "how many prizes have we?" and the first lieutenant names your
 prizes and what has struck and is not yet boarded.
 
 The first lieutenant tells you when she strikes. Struck, she is yours when your boat puts a prize
@@ -146,14 +148,24 @@ her" when only one vessel has struck.
 - **The boat.** On the booms, the cutter is hoisted out first. She is swayed out ready and lowered
   only once the way is off the sloop, so that she is not stove against the side ("We've two and a
   half knots of way on, sir: I'll lower her when it is off the ship."). Manned, she casts off and
-  goes to the vessel named, and to nothing else.
+  goes to the vessel named, and to nothing else. When the vessel lies within four cables and too near
+  the wind for the boat to fetch under sail (within about 50 degrees of it), she does not make sail
+  at all: her crew pull for the prize under oars, the cutter at about three knots, the jolly boat
+  two and a half, less pulling into a fresh breeze (`status`: "The cutter is pulling for the
+  Sainte-Anne"). Off the wind she sails.
 - **Possession.** Mr Lisle, the second lieutenant, takes her alongside the prize's lee side and
   puts five men aboard: "Marie-Jeanne is ours, sir. Mr Lisle has put five men aboard her, and our
   colours fly over hers." The prize lies to under her prize crew.
+- **Which boat the first lieutenant names.** When a merchant strikes he says which boat to send:
+  "Sainte-Anne has struck, sir! Send the jolly boat, and the master's mate will take possession of
+  her." He names the cutter, under Mr Lisle, when she is free. A boat in tow of a prize, or with no
+  prize crew left in her, is not named. With every boat away he says to lay her aboard.
 - **A second prize waits for your signal.** The cutter lies by her first prize. Give the same
   order for another struck vessel, and the signal is made: the cutter's pendant over 80, "take
   possession of the vessel indicated", at the main. Mr Lisle answers it when he has read it and
-  goes to her. The boat's ten men make two prize crews. With the second aboard nobody is left to
+  goes to her. Only the boat it is made to answers it, and if she cannot read it the signal midshipman
+  names her, not another boat. While she lies by her prize, `status` says "The cutter is lying by the
+  Marie-Jeanne"; if the prize has sailed off under her standing orders, it says how far off she is. The boat's ten men make two prize crews. With the second aboard nobody is left to
   sail her: Mr Lisle takes the empty cutter in tow astern of his prize, and she answers no signal
   (`status`: "The cutter is in tow astern of the Deux Frères"). To get her back, lay the sloop
   within a cable of that prize with the way off both (heave to by her, or signal her to close),
@@ -167,7 +179,7 @@ her" when only one vessel has struck.
   steady head; at bare poles her head wanders and he could not range up on her. He lays the sloop on
   her weather side as he would the hoy. Alongside, the first lieutenant has the grapnels away of
   himself ("Alongside her, sir: grapnels away!"); hauled taut and lashed, Mr Lisle goes across with
-  five men, she is taken under your colours, and the lines are cast off. Her prize crew take in her
+  five men (or, with Mr Lisle away in the cutter, the master's mate; with both away, a midshipman), she is taken under your colours, and the lines are cast off. Her prize crew take in her
   sail and lie to, and she goes on as any prize. If she draws out of reach before she is lashed, the
   men leave off after two throws and begin again when the master has her alongside.
 - **An escort is not laid aboard** until she has struck: "Board her, sir? She's fighting yet, and the
@@ -341,10 +353,12 @@ none laid on, the first lieutenant asks which.
 
 An escort that is still fighting may go for one of your prizes rather than for you.
 - **When:** she knows you an enemy, she is not beaten, she is not pressing you, the prize lies much
-  nearer her than you do (less than half as far), and you are out of her long guns' reach.
+  nearer her than you do (less than half as far), you are out of her long guns' reach, and the prize
+  is out of yours. A prize under your guns is not tried for.
 - **The lookout says so:** "The Vigilante's making for the Marie-Jeanne, sir: she means to retake
   her." She makes all sail and steers to cut the prize off.
-- **She gives it up** when you come within three quarters of her guns' reach, and turns to fight you.
+- **She gives it up** when you come within three quarters of her guns' reach, or bring the prize
+  within three quarters of your own, and turns to fight you.
 - **Retaken:** once the escort has lain within two cables of the prize for two minutes, the prize crew
   of five yield, since they cannot fight her. "The Vigilante has retaken the Marie-Jeanne, sir: her prize
   crew are prisoners." The vessel is French again and runs from you, and she may be taken again.
@@ -363,8 +377,10 @@ and clear of her he lies to.
 Each prize is given a pendant of her own as she is taken. You name her by her name; the signal
 midshipman hoists her pendant above the signal, or the Rendezvous flag for all the prizes at once.
 The prize master knows these signals by heart, from his orders:
-- **Heave to** (92): "signal the Marie-Jeanne to heave to".
-- **Close** (102): she makes for the sloop and lies within hail.
+- **Heave to** (92): "signal the Marie-Jeanne to heave to". Her standing orders still hold: an armed
+  enemy coming within two miles, she bears away from it, and lies to again once clear.
+- **Close** (102): she makes for the sloop and lies within hail, inside three quarters of a cable:
+  near enough to pass a hawser for a tow.
 - **Follow me** (88, keep in my wake): two cables astern of the sloop.
 - **A course and distance** (87, the compass quarter flag, and the miles under the number pendant):
   "signal the Deux Frères to steer west for three miles and heave to". The course goes to the nearest
@@ -390,7 +406,8 @@ orders under her.
 The day ends when both escorts have struck and every merchant is taken or gone, or when the
 evening fog comes down, six hours after daybreak. Whatever is neither taken nor struck by then
 is lost in the fog. Your clerk's letter to Admiral Sir Edmund Carrow is read out, from the log,
-with the Admiral's answer. Par is both escorts beaten and one merchant taken.
+with the Admiral's answer. Par is both escorts beaten and one merchant taken. The letter says a prize
+was sent in under a prize crew only if you signalled her to a port; the others are in company.
 
 **The escorts press a beaten or slack sloop.**
 - **Beaten:** three in five of your people killed or wounded, six feet of water in the well, or the
