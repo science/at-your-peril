@@ -200,7 +200,7 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
     // so that he comes up from astern and never across it.
     if (task.keeper.rung || task.keeper.pending) release(ship, task.keeper);
     const quarter = { x: place.x + r.x * s * QUARTER_OUT - f.x * QUARTER_ASTERN, y: place.y + r.y * s * QUARTER_OUT - f.y * QUARTER_ASTERN };
-    navigateTo(crew, ship, env, quarter, 1852);
+    navigateTo(crew, ship, env, quarter, 1852, cls); // her class: he judges whether she will stay (T21)
     // Far off: sail enough to gain on her. Nearly up with her: the sail he can hold her speed under, taken in before he ranges up.
     const gaining = Math.hypot(gv.east, gv.north) - h.speed;
     task.near = nearlyUp(task.near, dist - FAR, gaining);

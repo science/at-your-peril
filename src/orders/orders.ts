@@ -260,8 +260,10 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       // The sail is his from here: a sail order in force ends (the hands go on with what they are at until he orders otherwise).
       if (v.sailOrder) { v.sailOrder.status = "belayed"; v.sailOrder = null; }
       // A struck vessel is hailed to keep a course under a little sail first, so that she has one (board-prize.ts).
+      // Not if she is the one being boarded (hailed already); another prize still lashed or being kept clear of is no
+      // reason (T21: unhailed, she lay under bare poles with the wind on her quarter, and the master could not close her).
       const struck = v === ours(world) ? struckVessel(world, o.id) : undefined;
-      if (struck && !world.boardPrize) hailToSteady(world, struck);
+      if (struck && world.boardPrize?.target !== struck.id) hailToSteady(world, struck);
       const q = struck ? boardingQuarry(world, o.id)! : o;
       layAboard(crew, q.id, targetOf(q), spec.side ?? sideToLay(q, env.wind.dir, ship).side, cls.hull.beam / 2, stationLimits(world, v, q.heading));
       break;

@@ -138,6 +138,29 @@ look) and why the close work fails, and mend it: he lays a struck merchant aboar
 the hoy takes. T20 owns the hail and the sail plan's name; agree any change to `src/crew/alongside.ts`
 with that session.
 
+*Landed 2026-12-12 (balance, worktree `lay-aboard-stall`).* Two faults, neither in the balance or the refit:
+- **She was never hailed.** "lay the Marie-Jeanne aboard" came at 11:53:32, as the Sainte-Anne's prize crew
+  had just gone across (her boarding in its "across" phase, cast off the next step). The hail to keep a
+  course under a little sail was skipped whenever any boarding was in hand, so the Marie-Jeanne lay under
+  bare poles with the wind on her quarter at half a knot. The master's close work matches her course and
+  speed; running free, our square sails cannot be spilled down to half a knot, so he overran her, circled,
+  beat back to her quarter, missed stays and lay in irons. The close-reefed topsails were his "shortening
+  sail not to overrun her". Now she is hailed unless she herself is the one being boarded
+  (`src/orders/orders.ts`, case `lay-aboard`). Replayed, she is alongside at 12:22 and taken at 12:24.
+- **Going about from rest.** From hove to at 11:31 (the logged "lay the Sainte-Anne aboard"; no separate log
+  was kept for the Marie-Jeanne there) he tacked her at once with 0.1 knot of way and she lay in irons. The
+  chase did not pass her class to the pilot, so he could not judge whether she would stay
+  (`goAbout`); now it does, and from rest he wears her (`src/crew/alongside.ts`, one line, agreed with T20).
+- Tests: `test/orders/lay-aboard-after-cast-off.test.ts`, `test/crew/alongside-from-rest.test.ts`. Golden
+  unchanged.
+
+**Question for the user, default taken:** "in the time the hoy takes" is not met as such. Hailed, she runs at
+about two and a half knots with the wind on her quarter; in force 3 the brig closes her by the stern chase at
+a knot and a half more, so from eight cables it took 29 minutes (from hove to at 11:31, 21), against the
+hoy's 13 to 14 minutes for a frigate at six knots. The default is to leave it: the stern chase is the
+master's normal way and par is measured by it. A quicker way would be to hail her to heave to rather than
+run, and range up on her lee side; say if you want that.
+
 ### T22. Escorts never board a beaten sloop (convoy-orders, `coord sync` first) *Landed 2026-12-12 (61b9100).*
 
 Item 2. The "taken" ending (the letter from Brest, the court martial) was reached in no game. Seed 6
