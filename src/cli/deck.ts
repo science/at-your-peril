@@ -581,7 +581,8 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
  */
 function repairDeckAnswer(world: World, order: Extract<DeckIntent, { kind: "repair" }>): string[] {
   const me = ours(world);
-  if (order.what !== "leak" && order.what !== "mast") return repairAnswer(world, order);
+  // The rigging and the sails are answered, unless hands are named for them (ticket T7).
+  if (order.what !== "leak" && order.what !== "mast" && !((order.what === "rigging" || order.what === "sails") && order.men !== undefined)) return repairAnswer(world, order);
   if (order.what === "mast" && !order.section) return repairAnswer(world, order);
   const r = orderRepair(world, me, order);
   enforce(world, me);

@@ -19,7 +19,7 @@ export { sectionName };
 import { drawParty, drawSurplus, partyMen, partyOf, releaseParty, surplusLeft } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
-import type { Vessel, World } from "./world.ts";
+import { DT, type Vessel, type World } from "./world.ts";
 
 export type RepairWhat = "holes" | "leak" | "rigging" | "sails" | "mast";
 export interface RepairOrder { what?: RepairWhat; section?: string; men?: number; from?: "guns" | "trimmers" }
@@ -33,6 +33,12 @@ export const RIGGING_MEN = 6;
 export const rigFactor = (v: Vessel): number => 1 + partyMen(partyOf(v, "rigging")) / RIGGING_MEN;
 const rigWork = (v: Vessel) => (v.rulings?.cut.length ?? 0) + (v.rulings?.stays?.length ?? 0);
 export const FISH_S = { lower: 2400, top: 1200 } as const;
+/** Hands lent the sailmaker: so many double his pace on the sails sent down to him (ticket T7; ESTIMATE). */
+export const SAIL_MEN = 4;
+/** The sails sent down to the sailmaker and waiting on him (crew/bending.ts). */
+export const sailmakerQueue = (v: Vessel) => v.crew.bending?.sailmaker ?? [];
+/** The pace of the sailmaker's work with the hands lent him. */
+const sailFactor = (v: Vessel): number => 1 + partyMen(partyOf(v, "sails")) / SAIL_MEN;
 
 export interface RepairWork {
   /** The party's id: "fother", or "fish:<section>". */
@@ -86,6 +92,13 @@ function ordered(world: World, v: Vessel, o: RepairOrder): RepairResult {
     if (!got.men) { releaseParty(v, "rigging"); return { ok: false, why: "no men" }; }
     return { ok: true, work: "rigging", ...got, seconds: 0 };
   }
+  if (o.what === "sails") {
+    if (!sailmakerQueue(v).length) return { ok: false, why: "nothing" };
+    if (partyOf(v, "sails")) return { ok: false, why: "in hand" };
+    const got = drawWork(world, v, "sails", o.men ?? SAIL_MEN, o.from);
+    if (!got.men) { releaseParty(v, "sails"); return { ok: false, why: "no men" }; }
+    return { ok: true, work: "sails", ...got, seconds: 0 };
+  }
   if (o.what === "mast" && o.section) {
     if (!v.cls.sections.some((s) => s.id === o.section)) return { ok: false, why: "no such mast" };
     if (v.repairs?.fished?.includes(o.section)) return { ok: false, why: "fished" };
@@ -110,6 +123,12 @@ function begin(world: World, v: Vessel, id: string, base: number, men: number, f
 export function stepRepairs(world: World, v: Vessel): GameEvent[] {
   // The rigging all knotted, the hands lent the boatswain go back.
   if (partyOf(v, "rigging") && !rigWork(v)) releaseParty(v, "rigging");
+  // The hands lent the sailmaker speed the sail in his hands; the last done, they go back (ticket T7).
+  if (partyOf(v, "sails")) {
+    const at = sailmakerQueue(v)[0];
+    if (!at) releaseParty(v, "sails");
+    else at.left -= DT * (sailFactor(v) - 1);
+  }
   const r = v.repairs;
   if (!r?.work.length) return [];
   const out: GameEvent[] = [];
@@ -156,7 +175,10 @@ export function repairAnswer(world: World, o: RepairOrder, v: Vessel = world.shi
   };
   const sailmaker = (): string => {
     const shot = Object.entries(v.ship.sails).filter(([, s]) => (s.holes ?? 0) > 0 || s.split).map(([id]) => id.replace(/-/g, " "));
-    if (!shot.length) return "Sailmaker: The sails are whole, sir.";
+    const queue = sailmakerQueue(v);
+    const down = queue.length ? `Sailmaker: ${cap(word(queue.length))} ${queue.length === 1 ? "sail" : "sails"} sent down to me, sir, the ${queue[0]!.sail.replace(/-/g, " ")} in hand.${queue.length >= 2 && !partyOf(v, "sails") ? ` ${cap(word(SAIL_MEN))} more hands would halve it.` : ""}` : "";
+    if (!shot.length) return down || "Sailmaker: The sails are whole, sir.";
+    if (down) return down;
     const named = shot.length === 1 ? `The ${shot[0]} is` : `The ${shot.slice(0, -1).join(", ")} and ${shot.at(-1)} are`;
     return `Sailmaker: ${named} shot through, sir. I'll patch ${shot.length === 1 ? "her" : "them"} when she's handed; to shift ${shot.length === 1 ? "her" : "them"}, bend a new one from the sail room.`;
   };
@@ -177,10 +199,10 @@ export function repairAnswer(world: World, o: RepairOrder, v: Vessel = world.shi
 
 /** The first lieutenant's answer to men sent to a repair. */
 export function repairWords(r: RepairResult, o: RepairOrder): string {
-  const what = o.what === "leak" ? "fother the leak" : o.what === "rigging" ? "help the boatswain at the rigging" : `fish the ${sectionName(o.section ?? "")}`;
+  const what = o.what === "leak" ? "fother the leak" : o.what === "rigging" ? "help the boatswain at the rigging" : o.what === "sails" ? "help the sailmaker" : `fish the ${sectionName(o.section ?? "")}`;
   if (!r.ok) {
     switch (r.why) {
-      case "nothing": return o.what === "leak" ? "The carpenter has come at every hole, sir: there's nothing to fother." : o.what === "rigging" ? "The rigging's all sound, sir." : "Aye aye, sir.";
+      case "nothing": return o.what === "leak" ? "The carpenter has come at every hole, sir: there's nothing to fother." : o.what === "rigging" ? "The rigging's all sound, sir." : o.what === "sails" ? "The sailmaker has no sail in hand, sir." : "Aye aye, sir.";
       case "in hand": return `They're at it already, sir.`;
       case "sound": return `The ${sectionName(o.section ?? "")} is sound, sir: there's nothing to fish.`;
       case "fished": return `The ${sectionName(o.section ?? "")} is fished already, sir.`;
@@ -189,8 +211,8 @@ export function repairWords(r: RepairResult, o: RepairOrder): string {
     }
   }
   const mins = Math.round(r.seconds / 60), minutes = r.seconds ? `${cap(MINUTES[mins] ?? String(mins))} minutes.` : "";
-  const to = o.what === "rigging" ? "the boatswain" : "the carpenter";
-  if (r.watch) return `${cap(o.what === "rigging" ? "repair the rigging" : what)}, aye aye, sir: ${word(r.men)} men of the watch to ${to}.${minutes ? ` ${minutes}` : ""}`;
+  const to = o.what === "rigging" ? "the boatswain" : o.what === "sails" ? "the sailmaker" : "the carpenter";
+  if (r.watch) return `${cap(o.what === "rigging" ? "repair the rigging" : o.what === "sails" ? "repair the sails" : what)}, aye aye, sir: ${word(r.men)} men of the watch to ${to}.${minutes ? ` ${minutes}` : ""}`;
   const off = r.guns ? ` and ${word(r.guns)} from the after guns' crews` : r.trimmers ? ` and ${word(r.trimmers)} from the sail trimmers` : "";
   const of = r.spare ? (off ? `, ${word(r.spare)} of the hands to spare${off}` : ", of the hands to spare") : r.guns ? ", from the after guns' crews" : ", from the sail trimmers";
   const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${word(r.silenced)} aftermost guns a side without crews.`;

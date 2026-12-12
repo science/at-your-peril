@@ -663,6 +663,14 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### Ticket T7: the sailmaker asks for hands; the work in hand in the god view (2026-12-11, convoy-orders worktree)
+
+- repairs.ts: `SAIL_MEN` (4), `sailmakerQueue`, an order `what: "sails"` drawing party "sails", which speeds the
+  first sail in `crew.bending.sailmaker` in `stepRepairs` (balance's bending code untouched) and goes back when
+  the queue is empty. lieutenant.ts handsChecks: "hands-wanted" with `work: "sails"` at two sails waiting.
+  deck.ts: "repair the sails/rigging" with `men` sends a party. frame.ts `ShipFrame.work` (parties with men and
+  done; `sailmaker:<sail>` with seconds left), drawn in the viz damage panel. Tests `test/orders/sailmaker.test.ts`.
+
 ### Ticket T14: "fire the bow chasers" (2026-12-11, convoy-orders worktree)
 
 - firing.ts `fireChasers`, `GunsState.fire` gains "chasers" and `chasePort`; the chase-gun loop runs for either

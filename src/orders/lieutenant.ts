@@ -15,7 +15,7 @@
  * minutes). All of this reads only the world, so it is the same at any rate of time and in a replay.
  */
 import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
-import { FOTHER_MEN, RIGGING_MEN, sectionName, spareFor } from "./repairs.ts";
+import { FOTHER_MEN, RIGGING_MEN, sailmakerQueue, sectionName, spareFor } from "./repairs.ts";
 import { partyOf } from "./parties.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
@@ -272,6 +272,9 @@ function handsChecks(world: World): Seen[] {
     const by = !atQuarters(world) ? "of the watch" : spareFor(me, RIGGING_MEN) ? "of the hands to spare" : "from the after guns' crews";
     return [noticed("hands-wanted", { due: world.t, facts: { work: "rigging", pieces: String(rig), whom: by }, matter: "rigging", proposal: { kind: "repair", what: "rigging" } })];
   }
+  // The sailmaker (ticket T7): two or more sails sent down to him and waiting.
+  const sails = sailmakerQueue(me).length;
+  if (sails >= 2 && !partyOf(me, "sails")) return [noticed("hands-wanted", { due: world.t, facts: { work: "sails", sails: String(sails), whom }, matter: "sails", proposal: { kind: "repair", what: "sails" } })];
   const mast = Object.keys(me.ship.wounded ?? {}).find((sec) => !me.repairs?.fished?.includes(sec) && !partyOf(me, `fish:${sec}`));
   if (mast) return [noticed("hands-wanted", { due: world.t, facts: { work: "mast", mast: sectionName(mast), whom }, matter: `mast:${mast}`, proposal: { kind: "repair", what: "mast", section: mast } })];
   return [];

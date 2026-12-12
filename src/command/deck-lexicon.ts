@@ -727,6 +727,14 @@ function readRepair(said: string): DeckIntent | null {
   const fish = said.match(/^(?:fish|repair|secure|strengthen) (.+)$/);
   const section = fish ? MAST_OF[fish[1]!] : undefined;
   if (section) return { kind: "repair", what: "mast", section };
+  // Hands named for the sails or the rigging (ticket T7): "repair the sails with four men", "give the sailmaker four hands".
+  const work = (w: string): "sails" | "rigging" => (w === "sails" || w === "sailmaker" ? "sails" : "rigging");
+  const withMen = said.match(/^(?:repair|mend|patch|knot and splice|knot) (sails|rigging) with (\d+) (?:more )?(?:men|hands)$/);
+  if (withMen) return { kind: "repair", what: work(withMen[1]!), men: Number(withMen[2]) };
+  const sendTo = said.match(/^(?:send|give|put|lend) (\d+) (?:more )?(?:men|hands) to (?:help )?(sailmaker|boatswain)$/);
+  if (sendTo) return { kind: "repair", what: work(sendTo[2]!), men: Number(sendTo[1]) };
+  const give = said.match(/^(?:give|lend) (sailmaker|boatswain) (\d+) (?:more )?(?:men|hands)$/);
+  if (give) return { kind: "repair", what: work(give[1]!), men: Number(give[2]) };
   for (const [f, what] of REPAIR_FRAMES) if (f.test(said)) return what ? { kind: "repair", what } : { kind: "repair" };
   return null;
 }

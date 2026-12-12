@@ -68,6 +68,7 @@ import { boardOrders, stationPoint, trialOrders } from "../exercise/orders.ts";
 import { bestResult, MARK_PASS, type Grade, type TaskResult } from "../exercise/result.ts";
 import { PARTS, trialInHand } from "../exercise/board.ts";
 import { accomplishedTasks } from "../exercise/progress.ts";
+import { partyMen } from "../orders/parties.ts";
 
 export const FRAME_VERSION = 1;
 
@@ -582,6 +583,11 @@ export interface ShipFrame {
   wrecks?: { mast: string; side: string; aft: number; fore: number; cdA: number; since: number; clearAt: number }[];
   /** The umpires' rulings on her (gunnery.md, D8; absent when none). */
   damage?: DamageFrame;
+  /**
+   * The work in hand (ticket T7): each work party with its men and, for a repair with a set time, when it is done
+   * (s); then the sails waiting on the sailmaker ("sailmaker:<sail>"), seconds of his work left. Absent when none.
+   */
+  work?: { id: string; men: number; done?: number; left?: number }[];
   /** Her own nation, when set (added 2026-12-10, the-first-command.md, F; absent: British). */
   nation?: Nation;
   /** The colours she shows, null when hauled down (added 2026-12-10; absent until she first hoists any). */
@@ -947,6 +953,17 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
   return out;
 }
 
+/** The work in hand: the parties drawn off their stations, and the sailmaker's sails (ShipFrame.work). */
+function workFrame(v: Vessel): Pick<ShipFrame, "work"> {
+  const done = (id: string) => v.repairs?.work.find((w) => w.id === id)?.done;
+  const work: NonNullable<ShipFrame["work"]> = (v.parties ?? []).map((p) => {
+    const d = done(p.id);
+    return { id: p.id, men: partyMen(p), ...(d !== undefined ? { done: d } : {}) };
+  });
+  for (const s of v.crew.bending?.sailmaker ?? []) work.push({ id: `sailmaker:${s.sail}`, men: 0, left: Math.max(0, Math.round(s.left)) });
+  return work.length ? { work } : {};
+}
+
 /** Real damage: what her captain knows of her harm, beside the truth (DamageFrame.told). */
 function toldFrame(world: World, v: Vessel): NonNullable<DamageFrame["told"]> {
   const r = v.rulings!, t = toldOf(r);
@@ -1052,6 +1069,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(isOurs(world, v) ? { con: { ...conOf(world, v), words: conLine(world) } } : {}),
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
     ...mindAndDamage(world, v),
+    ...workFrame(v),
     ...(v.wrecks?.length ? { wrecks: v.wrecks.map((w) => ({ mast: w.mast, side: w.side, aft: w.aft, fore: w.fore, cdA: v.ship.dragging?.find((d) => d.id === w.id)?.cdA ?? 0, since: w.since, clearAt: w.clearAt })) } : {}),
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: spillFrame(crew.speed.keeper), cannot: crew.speed.keeper.cannot } } : {}),
     ...(v.nation ? { nation: v.nation } : {}),

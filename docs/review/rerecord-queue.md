@@ -295,7 +295,10 @@ number; from?: "guns" | "trimmers" }`, an order on deck (`repairDeckAnswer` in `
 `src/orders/repairs.ts`). "Fother the leak" and "fish the mainmast" send a party of men; the rest are
 answered by the carpenter, the boatswain or the sailmaker. The lexicon reads "plug the shot holes", "fother
 the leak", "repair the rigging", "knot and splice the rigging", "repair the sails", "fish the mainmast",
-"fish the main topmast", "repair the damage" (`readRepair`; fixture groups `repair-*`). Jev: a verb `repair`
+"fish the main topmast", "repair the damage" (`readRepair`; fixture groups `repair-*`). Since ticket T7, hands
+named for the sails or the rigging send a party: "repair the sails with four men", "give the sailmaker four
+hands", "send six men to help the boatswain" (`men` with `what` "sails" or "rigging"; fixture group
+`repair-sails-men`). Jev: a verb `repair`
 ("repair damage: plug holes, fother a leak, knot rigging, mend sails, fish a mast"), with `what` read by
 decide.ts from the noun (holes, leak, rigging, sails, a mast's name to `section` as "main-lower",
 "fore-top") and a number of men to `men`. The model: a kind `repair` with the same fields. Listed in

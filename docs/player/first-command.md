@@ -242,6 +242,13 @@ officer whose matter it is, when he would know it:
   - The boatswain's mates knot the cut braces, sheets and stays one at a time. With two or more
     waiting he asks for six hands, and with them the work goes twice as fast. They go back when the
     rigging is sound.
+  - The sailmaker mends the sails sent down to him one at a time. With two or more waiting he asks,
+    through the first lieutenant, for four hands: "The sailmaker asks for hands, sir: two sails sent
+    down to him, and he works them one at a time. Shall I give him four of the watch?" With them his
+    work goes twice as fast, and they go back when the last sail is done. "Repair the sails with four
+    men" sends them unasked; "repair the rigging with six men" does the same for the boatswain.
+  - The god view's damage panel lists the work in hand: each party and its men, with when the
+    fothering or fishing is done, and the sails waiting on the sailmaker.
   - When a hole is out of his reach (asked after a sounding of the well, the pumps first: once they
     are manned or the water is not rising), or a mast is wounded, the carpenter begs for hands through the
     first lieutenant: "The carpenter begs for hands, sir: there's a shot hole below he can't come at.

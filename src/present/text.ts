@@ -756,7 +756,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
     case "cease-fire": return ["Shall I cease firing?", "Shall I cease firing?"];
     case "tow": { const ask = "Shall we take her in tow?"; return [ask, ask]; }
-    case "repair": { const ask = p.what === "rigging" ? `Shall I give him six ${f.whom ?? "of the hands to spare"}?` : `Shall I give him twelve ${f.whom ?? "of the hands to spare"} to ${p.what === "leak" ? "fother it" : "fish it"}?`; return [ask, ask]; }
+    case "repair": { const ask = p.what === "rigging" ? `Shall I give him six ${f.whom ?? "of the hands to spare"}?` : p.what === "sails" ? `Shall I give him four ${f.whom ?? "of the hands to spare"}?` : `Shall I give him twelve ${f.whom ?? "of the hands to spare"} to ${p.what === "leak" ? "fother it" : "fish it"}?`; return [ask, ask]; }
     case "pumps": { const ask = f.whom === "the watch" ? "Shall I turn the watch to the pumps?" : `Shall I send him ${f.whom ?? "the after guns' crews"}?`; return [ask, ask]; }
     case "colours": return p.then ? ["Shall I hoist our own colours first?", "Shall I hoist our own colours first?"] : ["Shall I hoist them?", "Shall I hoist them?"];
     case "hook-on": return ["Shall I wait until the way is off her?", "Shall I wait until the way is off her?"];
@@ -932,6 +932,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "hands-wanted":
       return end(f.work === "leak"
         ? `The carpenter begs for hands, sir: there's ${f.holes === "1" ? "a shot hole" : `${countWords(Number(f.holes))} shot holes`} below he can't come at.`
+        : f.work === "sails" ? `The sailmaker asks for hands, sir: ${countWords(Number(f.sails))} sails sent down to him, and he works them one at a time.`
         : f.work === "rigging" ? `The boatswain asks for hands, sir: ${countWords(Number(f.pieces))} pieces of the rigging cut, and his mates knotting them one by one.`
         : `The carpenter begs for hands, sir: the ${f.mast} is wounded, and he'd fish it.`);
     case "pumps-wanted":

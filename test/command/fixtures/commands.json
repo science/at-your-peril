@@ -5451,6 +5451,27 @@
       "model": []
     },
     {
+      "id": "repair-sails-men",
+      "section": "deck",
+      "status": "active",
+      "canonical": "repair the sails with four men",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repair",
+          "what": "sails",
+          "men": 4
+        }
+      },
+      "lexicon": [
+        "repair the sails with four men",
+        "send four men to help the sailmaker",
+        "give the sailmaker four hands"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "repair-mainmast",
       "section": "deck",
       "status": "active",

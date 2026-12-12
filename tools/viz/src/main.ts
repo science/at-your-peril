@@ -570,9 +570,14 @@ function mindPanel(frame: Frame): void {
 /** The umpires' rulings on each ship (gunnery.md, D8). */
 function damagePanel(frame: Frame): void {
   const box = $("damage");
-  const ruled = frame.ships.filter((x) => x.damage);
+  const ruled = frame.ships.filter((x) => x.damage || x.work?.length);
   (box.parentElement as HTMLElement).hidden = !ruled.length;
   box.innerHTML = ruled.map((v) => {
+    // The work in hand (ticket T7; absent in older recordings): the parties with their men, the sailmaker's sails.
+    const work = v.work?.length ? `<br>work in hand: ${v.work.map((w) => w.id.startsWith("sailmaker:")
+      ? `sailmaker, ${esc(w.id.slice(10).replace(/-/g, " "))} (${dur(w.left ?? 0)} of his work)`
+      : `${esc(w.id.replace(/[-:]/g, " "))}, ${w.men} men${w.done !== undefined ? ` (done ${clock(w.done).slice(0, 5)})` : ""}`).join("; ")}` : "";
+    if (!v.damage) return `<div class="finding"><b>${esc(v.name)}</b>${work}</div>`;
     const d = v.damage!;
     const groups = Object.entries(d.out).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([g, n]) => `${esc(g)} ${n}`).join(", ");
     const cut = d.cut.length ? `; cut: ${d.cut.map((x, i) => `${esc(x.group)}${i === 0 ? ` (knotted ${clock(x.done).slice(0, 5)})` : ""}`).join(", ")}` : "";
@@ -580,7 +585,7 @@ function damagePanel(frame: Frame): void {
     // Real damage: what her captain has been told, beside the truth (absent in the umpires' game and older recordings).
     const told = d.told ? `<br>told her captain: ${d.told.men} men down, ${d.told.guns} guns dismounted${d.told.pending ? `; ${d.told.pending} not yet told` : ""}${d.told.strikeAtMen !== null ? `; strikes at ${d.told.strikeAtMen} men told` : ""}` : "";
     return `<div class="finding"><b>${esc(v.name)}</b>${d.beaten ? ` <b>${d.told ? "struck" : "beaten"}</b> (${esc(d.beaten.why)})` : ""}: ${d.menOut} of ${d.complement} out of action; guns dismounted ${d.dismounted.length}${cut}${d.wheel ? `; wheel shot away (tackles ${clock(d.wheel.tackles).slice(0, 5)})` : ""}${d.leaks ? `; leaks ${d.leaks}` : ""}${wounded ? `; wounded: ${wounded}` : ""}`
-      + told + `${groups ? `<br><span class="dim">${groups}</span>` : ""}</div>`;
+      + told + work + `${groups ? `<br><span class="dim">${groups}</span>` : ""}</div>`;
   }).join("");
 }
 

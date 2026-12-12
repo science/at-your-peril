@@ -54,7 +54,7 @@ Each session sends the main session a note when its list is done, and stops ther
    *Landed.*
 7. Repairs by order, through the work parties: each officer begs for hands, surplus men first, then
    the guns (the first lieutenant says so) or the topmen (the master complains). *Landed* (the
-   sailmaker's asking and a god-view list of repairs not built: T7).
+   sailmaker's asking and a god-view list of repairs: T7, landed).
 8. Escorts press a beaten or slack sloop; taken, a court martial: acquitted if she fought, the stain
    "lost his ship"; dismissed if not. *Landed.*
 9. The convoy judges the sloop by what it sees, in fog too; searching in fog by character. *Landed.*
@@ -114,7 +114,7 @@ master closes her by the close order (on her quarter, out of her raking arc) to 
 to bring the broadside to bear. "Fire at will" alone stays fire as they bear. The other seven defaults
 in that list stay as built (the user, 2026-12-11).
 
-### T7. The sailmaker asks for hands, and the repairs in the god view (convoy-orders)
+### T7. The sailmaker asks for hands, and the repairs in the god view (convoy-orders) *Landed.*
 
 Left over from the repairs by order: the user asked that "the carpenter or an officer or sailmaker
 notices and begs for more crew"; the carpenter and the boatswain do, the sailmaker does not yet. And
