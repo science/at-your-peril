@@ -226,20 +226,22 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   running.frustumCulled = false;
   fine.add(running);
 
-  // The guns, run in and run out, on each side: shown as the frame says. A gun that may be shifted to a
-  // chase port (T17) is drawn on its own, at its broadside port or at the chase port, in or out.
+  // The guns, run in and run out, on each side: shown as the frame says. While no gun stands at a chase
+  // port (T17) each side is drawn whole; once one does, each side is drawn without its chase guns, and
+  // each chase gun on its own, at its broadside port or at the chase port, in or out. So a ship with none
+  // shifted draws no more than before.
   const gunGroups: Record<string, THREE.Group> = {};
   const chaseIds = new Set((shape.chase ?? []).map((c) => c.gun));
   const chaseGroups: Record<string, { broad: THREE.Group[]; port: THREE.Group[]; side: "larboard" | "starboard"; at: "bow" | "stern" }> = {};
   if (shape.guns.length) {
-    for (const side of ["larboard", "starboard"] as const) for (const out of [false, true]) {
+    for (const side of ["larboard", "starboard"] as const) for (const out of [false, true]) for (const whole of chaseIds.size ? [true, false] : [true]) {
       const kit = new Kit();
-      for (const g of shape.guns.filter((x) => x.side === side && !chaseIds.has(x.id))) gun(kit, g, out);
+      for (const g of shape.guns.filter((x) => x.side === side && (whole || !chaseIds.has(x.id)))) gun(kit, g, out);
       const grp = new THREE.Group();
       addKit(kit, grp);
-      grp.visible = !out;
+      grp.visible = whole && !out;
       fine.add(grp);
-      gunGroups[`${side}:${out}`] = grp;
+      gunGroups[`${side}:${out}:${whole}`] = grp;
     }
     for (const c of shape.chase ?? []) {
       const g = shape.guns.find((x) => x.id === c.gun);
@@ -251,7 +253,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
         const grp = new THREE.Group();
         addKit(kit, grp);
         if (atPort) { grp.rotation.y = c.port === "bow" ? Math.PI / 2 : -Math.PI / 2; grp.position.set(c.x, 0, c.y); }
-        grp.visible = !atPort && !out;
+        grp.visible = false;
         fine.add(grp);
         return grp;
       };
@@ -282,7 +284,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   const runningPts: P3[] = [];
   const chaseDrawn = () => Object.entries(chaseGroups).map(([gun, cg]) => {
     const there = cg.port[0]!.visible || cg.port[1]!.visible;
-    const out = there ? cg.port[1]!.visible : cg.broad[1]!.visible;
+    const out = there ? cg.port[1]!.visible : cg.broad[1]!.visible || gunGroups[`${cg.side}:true:true`]!.visible;
     const g = shape.guns.find((x) => x.id === gun)!;
     // At a chase port it is built as a starboard gun (its muzzle to body +y, the scene's +z) and its group turned.
     const v = new THREE.Vector3(0, 0, 1).applyQuaternion(cg.port[0]!.quaternion);
@@ -378,17 +380,21 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
       if (wheels) wheels.rotation.z = 0;
       if (wheels) wheels.children.forEach((c) => { if (c instanceof THREE.Group) c.rotation.z = ((state.rudder ?? 0) * 22 * Math.PI) / 180; });
       if (shape.guns.length) {
+        const shifted = Object.entries(chaseGroups).some(([id, cg]) => state.chase?.[id]?.port === cg.at);
         for (const side of ["larboard", "starboard"] as const) {
           const out = !!state.gunsOut?.[side];
-          gunGroups[`${side}:true`]!.visible = out;
-          gunGroups[`${side}:false`]!.visible = !out;
+          for (const whole of chaseIds.size ? [true, false] : [true]) {
+            const show = whole === !shifted;
+            gunGroups[`${side}:true:${whole}`]!.visible = show && out;
+            gunGroups[`${side}:false:${whole}`]!.visible = show && !out;
+          }
         }
         for (const [id, cg] of Object.entries(chaseGroups)) {
           const at = state.chase?.[id];
           const there = !!at && at.port === cg.at;
           const out = there ? at!.out : !!state.gunsOut?.[cg.side];
-          cg.broad[0]!.visible = !there && !out;
-          cg.broad[1]!.visible = !there && out;
+          cg.broad[0]!.visible = shifted && !there && !out;
+          cg.broad[1]!.visible = shifted && !there && out;
           cg.port[0]!.visible = there && !out;
           cg.port[1]!.visible = there && out;
         }

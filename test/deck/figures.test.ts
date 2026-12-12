@@ -1,0 +1,47 @@
+/**
+ * The people drawn (figures.ts): every man of a ship's company in one batch, one draw call however many
+ * there are (T17, the page's speed), each placed where crew.ts puts him.
+ */
+import { describe, expect, it } from "vitest";
+import * as THREE from "three";
+import { shapeOf } from "../../src/ship/shape.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { buildCrew, type CrewState } from "../../tools/deck/src/figures.ts";
+
+const STATE: CrewState = { weather: 1, quarters: true, time: 0, dt: 0.1, eye: { x: -15, y: 2 }, gaze: 0, held: 0, onDeck: true };
+
+describe("the people drawn (T17)", () => {
+  it("draws the whole company at quarters as one batched mesh, a man for each post", () => {
+    const crew = buildCrew(shapeOf(APOLLO), { shadows: true });
+    crew.update(STATE);
+    const meshes: THREE.Object3D[] = [];
+    crew.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o); });
+    expect(meshes).toHaveLength(1);
+    const batch = meshes[0] as THREE.BatchedMesh;
+    expect(batch.isBatchedMesh).toBe(true);
+    expect(batch.instanceCount).toBe(crew.posts().length);
+    expect(batch.castShadow).toBe(true);
+    // Each man stands where crew.ts has him.
+    const where = crew.where(), m = new THREE.Matrix4(), p = new THREE.Vector3();
+    crew.posts().forEach((post, i) => {
+      batch.getMatrixAt(i, m);
+      p.setFromMatrixPosition(m);
+      expect(p.x).toBeCloseTo(where[post.id]!.x, 3);
+      expect(p.z).toBeCloseTo(where[post.id]!.y, 3);
+    });
+    crew.dispose();
+  });
+
+  it("rebuilds the batch when the posts change, beating to quarters and back", () => {
+    const crew = buildCrew(shapeOf(APOLLO));
+    crew.update({ ...STATE, quarters: false });
+    const few = crew.posts().length;
+    crew.update(STATE);
+    const many = crew.posts().length;
+    expect(many).toBeGreaterThan(few);
+    let batch: THREE.BatchedMesh | null = null;
+    crew.root.traverse((o) => { if ((o as THREE.BatchedMesh).isBatchedMesh) batch = o as THREE.BatchedMesh; });
+    expect(batch!.instanceCount).toBe(many);
+    crew.dispose();
+  });
+});

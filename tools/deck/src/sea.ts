@@ -17,11 +17,16 @@ import { heightAt as waveHeightAt, phasesAt, rippleSet, waveSet, WAVE_COUNT, RIP
 
 /** Out to here (m): past where the tallest truck shows over the horizon from the masthead. */
 export const SEA_RADIUS = 60_000;
-const SEGMENTS = 256, FIRST = 1.5;
-/** Each ring this much further out than the last: finely inside `FINE_TO` m, where the waves lift the surface, coarser beyond. */
-const NEAR_STEP = 0.03, FAR_STEP = 0.08, FINE_TO = 2000;
+/** The first ring (m from her centre) lies under any hull she may be: the sea inside it is never seen. */
+const SEGMENTS = 256, FIRST = 3;
 /** The waves move the surface fully inside the first radius (m), and not at all past the second: where the rings are close enough to carry them. */
 const LIFT_FULL = 160, LIFT_NONE = 480;
+/**
+ * Each ring this much further out than the last: finely inside `FINE_TO` m, a little past where the waves
+ * lift the surface, coarser beyond, where they only light it (T17: out to 2 km before, 26,000 triangles
+ * more for no change in the picture).
+ */
+const NEAR_STEP = 0.03, FAR_STEP = 0.08, FINE_TO = 1.25 * LIFT_NONE;
 /** The waves' light on the surface fades out between these (m). */
 const LIGHT_FULL = 2500, LIGHT_NONE = 14_000;
 /** The white water's pattern repeats every so many metres of sea (its noise is periodic, so it never jumps). */
@@ -124,7 +129,8 @@ const SEA_FRAGMENT = /* glsl */ `
     // The waves' slope, and how far the surface is squeezed (the Jacobian: under one where a crest sharpens).
     vec3 n = vec3(0.0, 1.0, 0.0);
     float jxx = 1.0, jzz = 1.0, jxz = 0.0, crest = 0.0;
-    for (int i = 0; i < ${WAVE_COUNT}; i++) {
+    // Past where the waves light the surface nothing below changes it: skip the work (T17).
+    if (light > 0.0) for (int i = 0; i < ${WAVE_COUNT}; i++) {
       vec4 a = uWaveA[i]; vec2 b = uWaveB[i];
       float th = a.z * dot(a.xy, vRest) + b.y;
       float c = cos(th), s = sin(th), ka = a.z * a.w;
@@ -140,6 +146,7 @@ const SEA_FRAGMENT = /* glsl */ `
     for (int i = 0; i < ${RIPPLE_COUNT}; i++) {
       vec4 a = uRipA[i];
       float len = 6.2831853 / a.z;
+      if (dist >= len * 120.0) continue; // faded out entirely
       float fade = 1.0 - smoothstep(len * 25.0, len * 120.0, dist);
       float th = a.z * dot(a.xy, vRest) + uRipC[i];
       float c = cos(th);
@@ -166,13 +173,20 @@ const SEA_FRAGMENT = /* glsl */ `
     col += vec3(1.0, 0.95, 0.85) * (pow(toSun, 900.0) * 9.0 + pow(toSun, 90.0) * 0.35) * (1.0 - uFog);
     // White water where the crests are squeezed sharpest, broken up; more of it as the wind rises.
     float j = jxx * jzz - jxz * jxz;
-    vec2 q = (vRest + uFoamShift) * 0.45;
-    float breakup = vnoise(q, ${(FOAM_PERIOD * 0.45).toFixed(2)}) * 0.6 + vnoise(q * 2.7, ${(FOAM_PERIOD * 0.45 * 2.7).toFixed(2)}) * 0.4;
-    float edge = mix(0.12, 0.55, uFoam);
-    float foam = smoothstep(edge, edge - 0.22, j) * smoothstep(0.35, 0.75, breakup) * lift;
-    // A few white horses scattered over the far sea, by the wind.
-    float horses = smoothstep(0.82 - 0.2 * uFoam, 0.95, vnoise(q * 0.12, ${(FOAM_PERIOD * 0.45 * 0.12).toFixed(2)})) * smoothstep(0.55, 0.9, breakup) * uFoam * (1.0 - lift) * light;
-    foam = max(foam, horses * 0.7);
+    // Its noise is worked out only where there can be white water: near, or far with wind and light (T17).
+    float foam = 0.0;
+    bool near = lift > 0.0, far = uFoam > 0.0 && lift < 1.0 && light > 0.0;
+    if (near || far) {
+      vec2 q = (vRest + uFoamShift) * 0.45;
+      float breakup = vnoise(q, ${(FOAM_PERIOD * 0.45).toFixed(2)}) * 0.6 + vnoise(q * 2.7, ${(FOAM_PERIOD * 0.45 * 2.7).toFixed(2)}) * 0.4;
+      float edge = mix(0.12, 0.55, uFoam);
+      if (near) foam = smoothstep(edge, edge - 0.22, j) * smoothstep(0.35, 0.75, breakup) * lift;
+      // A few white horses scattered over the far sea, by the wind.
+      if (far) {
+        float horses = smoothstep(0.82 - 0.2 * uFoam, 0.95, vnoise(q * 0.12, ${(FOAM_PERIOD * 0.45 * 0.12).toFixed(2)})) * smoothstep(0.55, 0.9, breakup) * uFoam * (1.0 - lift) * light;
+        foam = max(foam, horses * 0.7);
+      }
+    }
     col = mix(col, vec3(0.92, 0.95, 0.95) * (0.6 + 0.4 * sunUp), foam * 0.85);
     // The haze or the fog, as the scene's fog has it.
     float f = 1.0 - exp(-pow(uFogDensity * dist, 2.0));

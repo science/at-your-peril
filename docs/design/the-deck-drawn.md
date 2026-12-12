@@ -291,3 +291,36 @@ ticket:
   open: a page loaded later has not seen them, and the frame carries no record of old strikes.
   Through the glass at 500 m it is the pale splinters that show against a black side.
 
+- **The page's speed:** measured with the bench's quick run (`__deck.bench({ quick: true })`) on the
+  sham fight's close scene (`bench/sham-close.jsonl`), headless Chromium on SwiftShader. Its frame
+  times are the processor drawing the pixels and mean nothing; the counts are the same in any
+  browser. What was found, and what was done:
+  - **Our people were one mesh a man,** 111 of them at quarters in a frigate, and as many again in
+    the shadow pass. They are now one batched mesh (three's `BatchedMesh`, `buildCrew` in
+    `figures.ts`): each his own figure and place, one draw call, and one in the shadow pass.
+    Another ship near enough to show her people is drawn the same way.
+  - **A ship that may shift guns to a chase port drew each side in three pieces** (the broadside
+    and each chase gun on its own) even with no gun shifted. Each side is now drawn whole until a
+    gun stands at a chase port, and in pieces only then (`ship3d.ts`).
+  - **The sea's fine rings ran out to 2 km,** past where the waves lift its surface (480 m). They
+    now stop at 600 m, and the first ring lies 3 m out, under any hull: about 25,000 triangles
+    fewer, and no change in the picture (compared pixel by pixel from the taffrail: only the fine
+    ripples near the horizon fall a little differently).
+  - **The sea's shader worked out the waves, the ripples and the white water's noise for every
+    pixel,** also where the result is multiplied by nothing: the far sea past where the waves light
+    it, ripples faded out at that distance, foam where there can be none. It now skips them there.
+    The bench does not measure work per pixel; in a real browser it shows as a shorter render time
+    looking out over open sea.
+  - **The page's own JavaScript** was profiled for 6 s looking at the *Circe* (Chrome's profiler
+    through Playwright): about 2 to 3 ms a frame in all, spread thin (placing the people, the
+    sails' points, the flags), with nothing worth a change. The rest of each frame was SwiftShader.
+  - Draw calls and triangles, before and after:
+    - looking toward the nearest ship (the bench's baseline): 339 calls and 297,149 triangles, now
+      202 and 273,840;
+    - ahead: 360 and 288,885, now 137 and 264,965;
+    - the shadow pass: about 186 calls, now about 69;
+    - our people: about 121 calls, now 2;
+    - the other ships: about 95 calls, now about 87;
+    - the sea: about 148,000 triangles, now about 123,000.
+  The user's bench in a real browser (`/deck/?bench`) gives the frame times; the report is kept in
+  `bench/` for comparison with the next.

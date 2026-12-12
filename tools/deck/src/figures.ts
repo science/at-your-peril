@@ -94,29 +94,41 @@ export interface Crew {
   dispose(): void;
 }
 
-/** The ship's people, for her shape. */
+/**
+ * The ship's people, for her shape: every man in one batched mesh (three's BatchedMesh), each his own
+ * figure with his own place, drawn in one call, and one more for the shadows (T17, the page's speed:
+ * a man a mesh was 111 draw calls at quarters in a frigate, and as many again in the shadow pass).
+ */
 export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew {
   const root = new THREE.Group();
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
   const base = mat.color.clone();
-  const men = new Map<string, { post: Post; mesh: THREE.Mesh; x: number; y: number; aside: boolean }>();
+  const men = new Map<string, { post: Post; at: number; x: number; y: number; aside: boolean }>();
+  let batch: THREE.BatchedMesh | null = null;
   let key = "";
   const ensure = (weather: 1 | -1, quarters: boolean) => {
     const k = `${weather}:${quarters}`;
     if (k === key) return;
     key = k;
     const posts = crewPosts(shape, weather, quarters);
-    const ids = new Set(posts.map((p) => p.id));
-    for (const [id, m] of men) if (!ids.has(id)) { root.remove(m.mesh); m.mesh.geometry.dispose(); men.delete(id); }
-    for (const p of posts) {
-      const m = men.get(p.id);
-      if (m) { m.post = p; continue; }
-      const mesh = new THREE.Mesh(figure(p.role, p.id), mat);
-      mesh.castShadow = !!o.shadows;
-      root.add(mesh);
-      men.set(p.id, { post: p, mesh, x: p.x, y: p.y, aside: false });
-    }
+    // A new batch for the new posts; a man still at his post keeps where he stood.
+    const was = new Map(men);
+    men.clear();
+    if (batch) { root.remove(batch); batch.dispose(); }
+    const shapes = posts.map((p) => figure(p.role, p.id));
+    const verts = shapes.reduce((n, g) => n + g.getAttribute("position").count, 0);
+    batch = new THREE.BatchedMesh(Math.max(1, posts.length), Math.max(1, verts), 0, mat);
+    batch.castShadow = !!o.shadows;
+    batch.receiveShadow = false;
+    posts.forEach((p, i) => {
+      const at = batch!.addInstance(batch!.addGeometry(shapes[i]!));
+      shapes[i]!.dispose();
+      const m = was.get(p.id);
+      men.set(p.id, { post: p, at, x: m?.x ?? p.x, y: m?.y ?? p.y, aside: m?.aside ?? false });
+    });
+    root.add(batch);
   };
+  const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, "YXZ"), where = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   return {
     root,
     update(s) {
@@ -138,8 +150,8 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
         const turned = w.moving ? Math.atan2(to.y - m.y, to.x - m.x) : (p.facing * Math.PI) / 180;
         m.x = w.x; m.y = w.y;
         const bob = w.moving ? 0.04 * Math.abs(Math.sin(s.time * 7 + i)) : 0;
-        m.mesh.position.set(m.x, p.z + bob, m.y);
-        m.mesh.rotation.set(0.025 * Math.sin(s.time * 0.6 + i * 1.7), -turned, 0.02 * Math.sin(s.time * 0.45 + i), "YXZ");
+        euler.set(0.025 * Math.sin(s.time * 0.6 + i * 1.7), -turned, 0.02 * Math.sin(s.time * 0.45 + i), "YXZ");
+        batch!.setMatrixAt(m.at, place.compose(where.set(m.x, p.z + bob, m.y), turn.setFromEuler(euler), one));
         i++;
       }
     },
@@ -148,6 +160,6 @@ export function buildCrew(shape: ShipShape, o: { shadows?: boolean } = {}): Crew
       return Object.fromEntries([...men].map(([id, m]) => [id, { x: m.x, y: m.y }]));
     },
     fade(air, toward) { mat.color.copy(base).lerp(toward, 1 - Math.max(0, Math.min(1, air))); },
-    dispose() { for (const m of men.values()) m.mesh.geometry.dispose(); mat.dispose(); },
+    dispose() { batch?.dispose(); mat.dispose(); },
   };
 }

@@ -918,6 +918,18 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   send,
   look,
   steadiness: () => swayFactor(steady),
+  /** What a ship's model draws ("own" for ours): visible meshes and lines, by kind, for the page's speed (T17). */
+  drawn: (id: string) => {
+    const root = id === "own" ? own?.root : vessels.get(id)?.model.root;
+    const out: Record<string, number> = {};
+    root?.traverseVisible((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh && !(o as THREE.Line).isLine && !(o as THREE.Points).isPoints) return;
+      const kind = o.type + ":" + ((Array.isArray(m.material) ? m.material[0] : m.material)?.type ?? "?") + (o.parent && o.parent !== root ? "@" + (o.parent.name || o.parent.type) : "");
+      out[kind] = (out[kind] ?? 0) + 1;
+    });
+    return out;
+  },
   /** The shot holes the page has seen, by ship ("own" for ours) (T17). */
   holes: (id: string) => holes.of(id),
   /** Her guns that may go to a chase port, as drawn (T17). */

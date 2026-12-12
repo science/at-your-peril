@@ -1060,6 +1060,13 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
   strike's `part` and `z`; `tools/deck/src/holes.ts` (`HoleBook`, `holeAt`, `HOLE_SEEN`); the ship
   model's `holes()` (`ship3d.ts`, with `hullForm` now shared by the hull and the holes); hook
   `__deck.holes(id)`. Tests: `test/deck/holes.test.ts`, `test/present/captain-frame.test.ts`.
+- The page's speed (2026-12-12, T17): the people one `BatchedMesh` a ship (`buildCrew`,
+  `figures.ts`; test `test/deck/figures.test.ts`); a ship's sides drawn whole until a gun stands at
+  a chase port (`ship3d.ts`); the sea's fine rings to 600 m, not 2 km, and its shader skipping work
+  that comes to nothing (`sea.ts`); hook `__deck.drawn(id)` counts what a ship model draws, by kind.
+  Figures before and after in `the-deck-drawn.md`. Scene of the bench: about 200 draw calls toward
+  the nearest ship, of which 69 the shadow pass and 87 the *Circe*: her rig and sails, each sail and
+  yard its own mesh, are what is left to merge.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.
