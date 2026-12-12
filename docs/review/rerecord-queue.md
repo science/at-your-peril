@@ -13,16 +13,7 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
-Prepared on branch worktree-tickets (2026-12-11): verbs, kinds and fixture lines in (with storm canvas, repairs with men, tow by signal and the chase guns fired, T14); waiting for the live run.
-
-**For the run after this one** (first-command's orders, built on its branch while its landings wait for
-the user): "take the weather gauge" `{ kind: "gauge"; target; range? }`; "keep her on our beam" (no new
-intent: keep-station, position part "beam"); "cross her stern and rake her" `{ kind: "rake"; target }`,
-one intent, never split at "and"; and T6, "engage her" / "attack her" / "engage the enemy" as `{ kind:
-"fire"; how: "engage"; target? }`, closing to gun range on her quarter before firing. Until then Jev's
-`fire_as_they_bear` and the model's `fire-as-they-bear` take engage and attack, as main's lexicon does;
-at that run they move to how "engage" (descriptions, the prompt, `settleFamily` in decide.ts, and the
-fixture's engage and attack lines).
+Prepared on branch worktree-tickets (2026-12-11): verbs, kinds and fixture lines in (with storm canvas, repairs with men, tow by signal, the chase guns fired (T14), and the master's close orders and engage (T6): Jev's `take_weather_gauge`, `rake` and `engage`, the model's `gauge`, `rake` and `engage`); waiting for the live run.
 
 ### Colours: "hoist French colours", "hoist our colours" (the first command, 2026-12-10)
 
@@ -381,8 +372,8 @@ run.
 "Engage" and "attack" (ticket T6, the user's answer 2026-12-11): `{ kind: "fire"; how: "engage"; target? }`,
 no longer `how: "as-they-bear"`. The master closes her on her quarter to gun range first if she is beyond
 it, then keeps her on our beam; the guns fire as they bear. "Fire at will" and "fire as they bear" stay
-`as-they-bear`. Jev: the `fire_as_they_bear` verb's engage lines move to a description that yields
-`how: "engage"` (or a verb `engage` of its own); the model: `how: "engage"` on the `fire` kind. Fixture
+`as-they-bear`. Jev: the `fire_as_they_bear` verb's engage lines move to a verb `engage` of its own (in the fire family, settled by
+the words in decide.ts); the model: a kind `engage`, read as `how: "engage"` on the `fire` intent. Fixture
 groups `engage-hoy` and `engage`; "engage the enemy", "engage the hoy" and "attack the hoy" moved there from
 the fire-as-they-bear groups, and "attack her" from the `no-order` traps (whose canonical is now "don't
 tack"). The Jev line "engage the hoy with the guns as they bear" stays as-they-bear. Listed with `gauge`

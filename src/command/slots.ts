@@ -252,7 +252,7 @@ const UNTIL = new RegExp(`(?:^| )(?:until|till|til|to within|within|to|down to|o
 const POSITIONS: RegExp[] = [
   new RegExp(`(?:^| )(?:(${DIST}) )?(astern|ahead)(?: of)?(?= |$)`),
   new RegExp(`(?:^| )(?:(${DIST}) )?(?:on|off|upon) (?:the )?(?:(lee|weather|starboard|larboard|port) )?(beam|quarter|bow)(?: (?:at )?(${DIST})(?: off)?)?(?= |$)`),
-  new RegExp(`(?:^| )(?:(${DIST}) )?(abeam)(?: of)?(?: (?:at )?(${DIST})(?: off)?)?(?= |$)`),
+  new RegExp(`(?:^| )(?:(${DIST}) )?(abeam|(?:on|upon) our (?:beam|broadside))(?: of)?(?: (?:at )?(${DIST})(?: off)?)?(?= |$)`),
 ];
 
 const KNOTS = `(${AMOUNT_WORDS}) knots?`;
@@ -357,7 +357,7 @@ export function readStationWords(text: string, ctx: ParseContext): StationWords 
     const m = take(re);
     if (!m) continue;
     const [lead, a, b, c] = re === POSITIONS[1] ? [m[1], m[2], m[3], m[4]] : [m[1], undefined, m[2], m[3]];
-    const part = (b === "abeam" ? "beam" : b) as StationPart;
+    const part = (b === "abeam" || b?.endsWith(" our beam") || b?.endsWith(" our broadside") ? "beam" : b) as StationPart; // "on our beam": she on ours, we on hers
     const pos: StationPosition = { part };
     if (a) pos.side = a === "port" ? "larboard" : (a as StationPosition["side"]);
     const range = lead ?? c;

@@ -106,7 +106,23 @@ describe("the orders on deck, Jev naming them", () => {
     it("a warning shot is fire_as_they_bear's, and never asked about as a broadside", () => {
       expect(read("put one into the water under the hoy's forefoot", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "warning", target: "hoy" }));
       expect(read("send one skipping across her bows", jev("fire_as_they_bear", { second: "fire_broadside", p: 0.5 }))).toEqual(exact({ kind: "fire", how: "warning" }));
-      expect(read("engage the hoy", jev("fire_broadside", { second: "fire_as_they_bear", p: 0.5 }))).toEqual(exact({ kind: "fire", how: "as-they-bear", target: "hoy" }));
+    });
+
+    it("engaging or attacking a vessel is engage, whichever fire verb Jev chose, unless the guns are to fire as they bear (ticket T6)", () => {
+      expect(read("engage the hoy", jev("fire_broadside", { second: "fire_as_they_bear", p: 0.5 }))).toEqual(exact({ kind: "fire", how: "engage", target: "hoy" }));
+      expect(read("go in and attack her", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "engage" }));
+      expect(read("bring the hoy to action", jev("engage"))).toEqual(exact({ kind: "fire", how: "engage", target: "hoy" }));
+      expect(read("engage the hoy with the guns as they bear", jev("engage"))).toEqual(exact({ kind: "fire", how: "as-they-bear", target: "hoy" }));
+      expect(read("fire on the hoy", jev("engage"))).toEqual(exact({ kind: "fire", how: "as-they-bear", target: "hoy" }));
+      expect(read("let fly at the hoy", jev("engage", { second: "fire_as_they_bear", p: 0.5 }))).toEqual({ status: "clarify", verb: "fire", question: "Beg pardon, sir: engage her, or fire as they bear?" });
+    });
+
+    it("the weather gauge and raking her, one order each (the-masters-close-orders.md)", () => {
+      expect(read("work up to windward of the hoy and stay there", jev("take_weather_gauge"))).toEqual(exact({ kind: "gauge", target: "hoy" }));
+      expect(read("get the wind of the hoy, keeping three cables off", jev("take_weather_gauge"))).toEqual(exact({ kind: "gauge", target: "hoy", range: 555.6 }));
+      expect(read("get up to windward of the hoy at three knots", jev("take_weather_gauge"))).toMatchObject({ status: "escalate" });
+      expect(read("get across the hoy's stern and rake her", jev("rake"))).toEqual(exact({ kind: "rake", target: "hoy" }));
+      expect(read("keep the hoy where our broadside bears, on the beam", jev("keep_station"))).toEqual(exact({ kind: "keep-station", target: "hoy", mode: "station", position: { part: "beam" } }));
     });
 
     it("possession: the vessel named, never a mark that is no vessel nor a boat of ours", () => {

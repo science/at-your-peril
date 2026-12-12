@@ -2497,8 +2497,14 @@
         "gain the wind of the hoy",
         "work to windward of the hoy"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "work up to windward of the hoy and stay there",
+        "Mr Hale, I want the wind of the hoy",
+        "put us up to weather of the hoy and hold us there"
+      ],
+      "model": [
+        "I should like to be to windward of the hoy, and to stay there, if you please"
+      ]
     },
     {
       "id": "gauge-hoy-at",
@@ -2517,8 +2523,13 @@
         "take the weather gauge of the hoy at three cables",
         "get to windward of the hoy, three cables off"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get the wind of the hoy, keeping three cables off",
+        "Mr Hale, work us up three cables to windward of the hoy"
+      ],
+      "model": [
+        "put us three cables up to windward of the hoy and keep us there"
+      ]
     },
     {
       "id": "rake-hoy",
@@ -2539,8 +2550,14 @@
         "pass under the hoy's stern and rake her",
         "rake the hoy's stern"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get across the hoy's stern and rake her",
+        "Mr Hale, run under the hoy's stern and give it her down the length of her deck",
+        "cut across the hoy's stern and fire into her as we pass"
+      ],
+      "model": [
+        "take us close under the hoy's stern so the broadside sweeps her from end to end"
+      ]
     },
     {
       "id": "beam-hoy",
@@ -2564,8 +2581,15 @@
         "hold the hoy on our beam",
         "keep abeam of the hoy"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "keep the hoy where our broadside bears, on the beam",
+        "Mr Hale, keep the hoy broad on our beam",
+        "lie alongside the hoy at a distance and keep her abeam of us",
+        "hold the hoy upon our beam, Mr Hale"
+      ],
+      "model": [
+        "I want the hoy kept square on our beam"
+      ]
     },
     {
       "id": "engage-hoy",
@@ -2584,8 +2608,14 @@
         "engage the hoy",
         "attack the hoy"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "bring the hoy to action",
+        "Mr Hale, go in and fight the hoy",
+        "lay us in to engage the hoy"
+      ],
+      "model": [
+        "close with the hoy and give battle"
+      ]
     },
     {
       "id": "engage",
@@ -2604,8 +2634,15 @@
         "attack her",
         "engage"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "go in and attack her",
+        "bring the enemy to close action",
+        "Mr Hale, we will engage",
+        "fall upon the enemy"
+      ],
+      "model": [
+        "let us go in and fight her, Mr Hale"
+      ]
     },
     {
       "id": "which-vessel",
@@ -3338,8 +3375,7 @@
       "jev": [
         "let them have it as the guns come to bear",
         "each gun to fire when it bears",
-        "engage them with every gun that bears",
-        "attack her"
+        "engage them with every gun that bears"
       ],
       "model": []
     },

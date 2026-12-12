@@ -176,9 +176,27 @@ describe("the orders on deck from the model", () => {
       expect(deck("refit")).toEqual(intent({ kind: "refit" }));
     });
 
-    it("no longer tells the model that engaging a vessel is no order", () => {
-      expect(modelRequestKey("engage her", ctx).system).not.toMatch(/"engage her" is a "no-order"/i);
-      expect(modelRequestKey("engage her", ctx).system).toContain('Engaging or attacking a vessel ("engage the hoy", "attack her", "engage the enemy") is an order: "fire-as-they-bear" on her.');
+    it("no longer tells the model that engaging a vessel is no order: it is engage (ticket T6)", () => {
+      const system = modelRequestKey("engage her", ctx).system;
+      expect(system).not.toMatch(/"engage her" is a "no-order"/i);
+      expect(system).toContain('Engaging or attacking a vessel ("engage the hoy", "attack her", "engage the enemy") is an order: "engage".');
+      expect(system).not.toMatch(/"fire-as-they-bear": [^\n]*"attack her"/);
+      expect(system).toContain('"Cross her stern and rake her" is ONE "rake" order, never two.');
+    });
+
+    it("the master's close orders: the weather gauge, raking her, engaging her (the-masters-close-orders.md)", () => {
+      const one = (o: Partial<ModelOutput["orders"][number]>) =>
+        toReply({ kind: "directive", clarify_about: null, reason: "none", words: "", orders: [{ ...blank, ...o } as ModelOutput["orders"][number]] });
+      expect(one({ kind: "gauge", mark: "hoy" })).toEqual(intent({ kind: "gauge", target: "hoy" }));
+      expect(one({ kind: "gauge", mark: "hoy", station_range_words: "three cables" })).toEqual(intent({ kind: "gauge", target: "hoy", range: 555.6 }));
+      expect(one({ kind: "gauge", mark: "hoy", station_range_words: "a fair way" })).toMatchObject({ kind: "clarify", verb: "gauge" });
+      expect(one({ kind: "gauge" })).toMatchObject({ kind: "clarify", verb: "gauge" });
+      expect(one({ kind: "rake", mark: "hoy" })).toEqual(intent({ kind: "rake", target: "hoy" }));
+      expect(one({ kind: "rake" })).toMatchObject({ kind: "clarify", verb: "rake" });
+      expect(deck("engage", "", "hoy")).toEqual(intent({ kind: "fire", how: "engage", target: "hoy" }));
+      expect(deck("engage")).toEqual(intent({ kind: "fire", how: "engage" }));
+      expect(one({ kind: "keep-station", mark: "hoy", station_mode: "station", station_part: "beam" }))
+        .toEqual(intent({ kind: "keep-station", target: "hoy", mode: "station", position: { part: "beam" } }));
     });
   });
 

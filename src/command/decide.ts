@@ -13,7 +13,7 @@ import { findDistance as findRun } from "../core/distance.ts";
 import { herVessel, VESSEL_KINDS, whichVessel, type ParseContext } from "./context.ts";
 import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
-import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
+import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findFiringChasers, findColoursDown, findFresh, findGunSide, findParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
@@ -64,9 +64,9 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   full_and_by: "full-and-by", tack: "tack", wear: "wear", heave_to: "heave-to", make_sail: "make-sail", handle_sail: "handle-sail", carry_sail: "carry-sail",
   beat_to: "beat-to", sail_course: "sail-course", round_mark: "round", make_for: "make-for", bring_to: "bring-to",
   keep_station: "keep-station", match_course: "match-course", keep_speed: "keep-speed", lay_aboard: "lay-aboard", under_way: "under-way",
-  intercept: "intercept", haul_off_refit: "refit", belay: "belay",
+  intercept: "intercept", take_weather_gauge: "gauge", rake: "rake", haul_off_refit: "refit", belay: "belay",
   beat_to_quarters: "quarters", beat_retreat: "quarters", cast_loose_guns: "guns", run_out_guns: "guns", secure_guns: "guns", load_guns: "load",
-  fire_as_they_bear: "fire", fire_chasers: "fire", fire_broadside: "fire", aim_guns: "aim", cease_fire: "cease-fire", grapple: "grapple", cast_off_grapnels: "cast-off",
+  fire_as_they_bear: "fire", engage: "fire", fire_chasers: "fire", fire_broadside: "fire", aim_guns: "aim", cease_fire: "cease-fire", grapple: "grapple", cast_off_grapnels: "cast-off",
   boarders_away: "boarders", muster_boarders: "boarders", hoist_out_boat: "hoist", hoist_in_boat: "hoist", send_boat_away: "boat", recall_boat: "boat",
   take_possession: "boat", answer_signal: "signal", ask_repeat: "signal", ask_con: "ask", ask_intentions: "ask", ask_advice: "ask", ask_signal: "ask", make_of: "make-of",
   ask_guns: "ask", ask_losses: "ask", sound_well: "ask", ask_damage: "ask", ask_sight: "ask", ask_prizes: "ask",
@@ -83,9 +83,9 @@ const SAY: Record<Verb, string> = {
   full_and_by: "full and by", tack: "tack", wear: "wear", heave_to: "heave to", make_sail: "make sail", handle_sail: "work the sails named", carry_sail: "carry all the sail she can",
   beat_to: "beat to windward", sail_course: "sail the course", round_mark: "round the mark", make_for: "make for the mark",
   bring_to: "bring to by the mark", keep_station: "keep station on her", match_course: "steer her course", keep_speed: "hold a speed of our own",
-  lay_aboard: "lay her aboard", under_way: "get her under way", intercept: "intercept her", haul_off_refit: "haul off and refit", belay: "belay",
+  lay_aboard: "lay her aboard", under_way: "get her under way", intercept: "intercept her", take_weather_gauge: "take the weather gauge of her", rake: "cross her stern and rake her", haul_off_refit: "haul off and refit", belay: "belay",
   beat_to_quarters: "beat to quarters", beat_retreat: "beat the retreat", cast_loose_guns: "cast loose the guns", run_out_guns: "run out the guns",
-  secure_guns: "secure the guns", load_guns: "load the guns", fire_as_they_bear: "fire as they bear", fire_chasers: "fire the chase guns", fire_broadside: "fire a broadside",
+  secure_guns: "secure the guns", load_guns: "load the guns", fire_as_they_bear: "fire as they bear", engage: "engage her", fire_chasers: "fire the chase guns", fire_broadside: "fire a broadside",
   aim_guns: "aim the guns", cease_fire: "cease firing", grapple: "grapple her", cast_off_grapnels: "cast off the grapnels", boarders_away: "send the boarders away",
   muster_boarders: "muster the boarders", hoist_out_boat: "hoist out the boat", hoist_in_boat: "hoist in the boat", send_boat_away: "send the boat away",
   recall_boat: "recall the boat", answer_signal: "answer her signal", ask_repeat: "ask her to repeat it", make_of: "tell you what I make of her",
@@ -145,7 +145,7 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
 }
 
 /** Orders on deck that differ only in a value the words say plainly. */
-const FAMILIES: Verb[][] = [["beat_to_quarters", "beat_retreat"], ["boarders_away", "muster_boarders"], ["fire_as_they_bear", "fire_broadside"]];
+const FAMILIES: Verb[][] = [["beat_to_quarters", "beat_retreat"], ["boarders_away", "muster_boarders"], ["fire_as_they_bear", "fire_broadside", "engage"]];
 
 /**
  * Which order of a family the words mean: the order, null if they do not say (the officer asks), or
@@ -159,10 +159,14 @@ function settleFamily(verb: Verb, clause: string): Verb | null | "escalate" {
   if (verb === "boarders_away" || verb === "muster_boarders") {
     return /\b(?:ready|prepare|muster|stand(?:ing)? by)\b/.test(clause) ? "muster_boarders" : "boarders_away";
   }
-  // A warning shot is fire_as_they_bear's (its values read it), and so is a vessel engaged or attacked.
+  // A warning shot is fire_as_they_bear's (its values read it). A vessel engaged or attacked is engage (ticket T6),
+  // unless the guns are told to fire as they bear ("engage the hoy with the guns as they bear").
   if (WARNING_WORDS.test(clause)) return "fire_as_they_bear";
   if (/\bbroadside\b/.test(clause)) return "fire_broadside";
-  if (/\b(?:bears?|open fire|commence|each gun|engage|attack|at will|when ready)\b|\bas (?:they|the guns|you) come\b/.test(clause)) return "fire_as_they_bear";
+  if (/\b(?:bears?|open fire|commence|each gun|at will|when ready)\b|\bas (?:they|the guns|you) come\b/.test(clause)) return "fire_as_they_bear";
+  if (/\b(?:engag\w*|attack\w*|to action|fight)\b/.test(clause)) return "engage";
+  // Guns fired at her, with no engaging said, is not engage ("fire on the hoy").
+  if (verb === "engage" && /\bfir(?:e|ing)\b/.test(clause)) return "fire_as_they_bear";
   return null;
 }
 
@@ -350,6 +354,17 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
       const meant = vesselMeant(clause, ctx, mark());
       return "ask" in meant ? ask(meant.ask) : ok({ kind: "intercept", target: meant.id });
     }
+    case "take_weather_gauge": {
+      // Her name as for keeping station on her, a distance as the lexicon reads it ("three cables off").
+      const meant = vesselMeant(clause, ctx, mark());
+      if ("ask" in meant) return ask(meant.ask);
+      const d = findStationDistance(clause);
+      return ok(d && d.m > 0 ? { kind: "gauge", target: meant.id, range: d.m } : { kind: "gauge", target: meant.id });
+    }
+    case "rake": {
+      const meant = vesselMeant(clause, ctx, mark());
+      return "ask" in meant ? ask(meant.ask) : ok({ kind: "rake", target: meant.id });
+    }
     case "haul_off_refit": return ok({ kind: "refit" });
     default: return deckValues(verb, clause, ctx, ok, ask);
   }
@@ -397,6 +412,11 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
         return ok({ kind: "fire", how: "chasers", ...(port === "bow" || port === "stern" ? { port } : {}), ...at });
       }
       return ok(verb === "fire_broadside" ? sided({ kind: "fire", how: "broadside", ...at }) : { kind: "fire", how: "as-they-bear", ...at });
+    }
+    case "engage": {
+      // "Engage the enemy", "attack her": no target named (ticket T6); a vessel named is engaged.
+      const target = vessel();
+      return ok(target ? { kind: "fire", how: "engage", target } : { kind: "fire", how: "engage" });
     }
     case "aim_guns": {
       const aim = findAim(clause);
@@ -545,6 +565,12 @@ function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): 
   // A signal to a prize holds its steps' distances (rerecord-queue.md).
   if (outcome.status === "exact" && outcome.intent.kind === "signal-vessel" && outcome.intent.steps.some((s) => "miles" in s && s.miles !== undefined)) {
     const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !/^(?:miles?|nm|cables?|leagues?)$/.test(x));
+    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+  }
+  // A weather gauge at a distance holds the distance's words.
+  if (outcome.status === "exact" && outcome.intent.kind === "gauge" && outcome.intent.range !== undefined) {
+    const d = findStationDistance(clause)!;
+    const unused = [...clause.matchAll(MEASURE)].filter((m) => m.index! < d.index || m.index! >= d.index + d.text.length).map((m) => m[0]);
     return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
   }
   // A question back holds no values, so any measure in the words is unused by it.
