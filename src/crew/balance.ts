@@ -90,6 +90,18 @@ export function createBalance(): BalanceState {
 
 /** Her damage aloft, as a key: the sails split or carried away and the spars lost. Empty for a sound ship. */
 export function damageAloft(ship: ShipState): string {
+  if (!soundAloft(ship)) return damageAloftKey(ship);
+  return "";
+}
+
+/** Nothing split, lost or carried away: asked each step, and nearly always so. */
+function soundAloft(ship: ShipState): boolean {
+  for (const id in ship.sails) { const s = ship.sails[id]!; if (s.split || s.lost) return false; }
+  for (const id in ship.sectionsLost) if (ship.sectionsLost[id]) return false;
+  return true;
+}
+
+function damageAloftKey(ship: ShipState): string {
   const sails = Object.entries(ship.sails).filter(([, s]) => s.split || s.lost).map(([id, s]) => `${id}${s.lost ? "!" : ""}`);
   const spars = Object.entries(ship.sectionsLost).filter(([, lost]) => lost).map(([id]) => `#${id}`);
   return [...sails, ...spars].sort().join(",");

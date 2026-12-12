@@ -208,9 +208,25 @@ const ORDER: Record<GunStage, number> = { secured: 0, "cast-loose": 1, "run-out"
 
 /** Her guns' states; all secured if she has never worked them (nothing is stored until she does). */
 export function gunsOf(v: Vessel): GunsState {
-  return v.guns ?? freshGuns(v);
+  if (v.guns) return v.guns;
+  // Never worked: the same for every ship of her class, made once and frozen, for reading (T16).
+  let st = UNWORKED.get(v.cls);
+  if (!st) UNWORKED.set(v.cls, st = frozen(freshGuns(v)));
+  return st;
 }
 
+const UNWORKED = new WeakMap<ShipClass, GunsState>();
+
+/** An object frozen through, so that a reader cannot alter what the next reader is given. */
+function frozen<T>(x: T): T {
+  if (x && typeof x === "object" && !Object.isFrozen(x)) {
+    for (const v of Object.values(x)) frozen(v);
+    Object.freeze(x);
+  }
+  return x;
+}
+
+/** Her guns as they are before she first works them: made from her class alone. */
 function freshGuns(v: Vessel): GunsState {
   const state: Record<string, GunState> = {};
   // Housed loaded, as a ship kept her guns at sea, the charge gone stale (every-order-understood.md, section 3).
