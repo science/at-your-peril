@@ -110,3 +110,34 @@ new sails himself. With the sails yours he asks.
     research's figures (a stopper 2 to 5 minutes, a shroud knotted 15 to 30, a brace rove anew 5 to
     10) were not applied, nor the hove-to saving. Should they be?
    **Answer (2026-12-11):** Yes: the research's times and the saving hove to (C3).
+
+## Part 3: choices made while building (2026-12-11), each built as said, for the user to review
+
+The user was away and asked that questions with a reasonable period default be answered by choosing
+it, building it and writing it here. None blocks anything; each is cheap to change.
+
+16. **Storm canvas is bent in place, not new sails (C8).** The plan said new sails beside the
+    ordinary ones. Built instead: storm canvas is bent *in place of* the fore topmast staysail, main
+    staysail and spanker (a brig: jib, fore topmast staysail, boom mainsail), as the period bent storm
+    staysails on the same stays and the storm mizzen or trysail on the same gaff. A storm sail spreads
+    three fifths of the staysail's canvas (under half the spanker's) and its hazard of splitting is a
+    twentieth. So no class changed and no sail table needed regenerating. **Choice:** in place.
+17. **The gale plans (C8).** The "storm staysails" plan is unchanged (the staysails alone); with the
+    storm canvas bent, it sets the storm sails. The plan's "lying to" (storm staysails and storm
+    mizzen only) and a close-reefed main topsail added to "storm staysails" were not built, because
+    they would change the classes and so every sail table. **Choice:** not yet; first-command's
+    regeneration of every table for the rudder's drag is the time to add them, if wanted.
+18. **When the master offers storm canvas (C8).** At a mean wind of force 10 (a whole gale) and
+    over, and the ordinary canvas again at force 6 and under. In this game the ordinary staysails
+    begin to strain to splitting only at force 12, so the storm canvas mostly takes canvas off her
+    and saves the staysails for a worse wind. **Choice:** force 10 and force 6.
+19. **What presses a ship (C7).** "Not pressing" in the user's answer to Q14 is read as: no armed
+    enemy within her long guns' reach that is closing, within half that reach, or firing on her.
+    Firing was added when the gun-brig hauled off to refit while chased under fire just outside half
+    her reach. **Choice:** firing on her counts as pressing.
+20. **A refitted French captain (C7).** He puts away his plan while refitting; refitted, or pressed
+    again and so belaying it, he chooses a plan afresh at once, as when a lost ship is sighted again.
+    **Choice:** as said.
+21. **A holed sail named in an order (T13).** It is shifted for its spare. Named in general ("bend
+    new topsails"), the split and the holed are shifted; with no sail named, only the split ones.
+    **Choice:** as said.

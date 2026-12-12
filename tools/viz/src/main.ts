@@ -456,7 +456,7 @@ function panels(frame: Frame): void {
 
   // Canvas: each sail out of its furl, by how near it is to splitting (1 = at its limit), worst first.
   // Damaged aloft: a new sail being bent (minutes to go), the spares left, and sails the master holds for her balance.
-  const aloftNote = (x: (typeof s.sails)[number]) => [x.bending !== undefined ? `bending ${Math.ceil(x.bending / 60)} min` : "", x.balance ? `${x.balance} for balance` : "", x.spares !== undefined ? `${x.spares} spare` : "", x.roused === 0 ? "spare in the top" : x.roused !== undefined ? `spare coming up ${Math.ceil(x.roused / 60)} min` : ""].filter(Boolean).join(", ");
+  const aloftNote = (x: (typeof s.sails)[number]) => [x.storm ? "storm canvas" : "", x.bending !== undefined ? `bending ${Math.ceil(x.bending / 60)} min` : "", x.balance ? `${x.balance} for balance` : "", x.spares !== undefined ? `${x.spares} spare` : "", x.roused === 0 ? "spare in the top" : x.roused !== undefined ? `spare coming up ${Math.ceil(x.roused / 60)} min` : ""].filter(Boolean).join(", ");
   const out = s.sails.filter((x) => x.canvas || x.split || x.balance).sort((a, b) => (b.canvas?.ratio ?? 9) - (a.canvas?.ratio ?? 9));
   $("canvas").innerHTML = out.map((x) => {
     const note = aloftNote(x);

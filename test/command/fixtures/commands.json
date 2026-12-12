@@ -3795,6 +3795,49 @@
       "model": []
     },
     {
+      "id": "storm-canvas",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bend the storm canvas",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "bend",
+          "storm": true
+        }
+      },
+      "lexicon": [
+        "bend the storm canvas",
+        "bend the storm staysails",
+        "get the storm sails bent",
+        "shift to the storm canvas",
+        "bend the storm staysails and the storm mizzen"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ordinary-canvas",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bend the ordinary canvas again",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "bend",
+          "storm": false
+        }
+      },
+      "lexicon": [
+        "bend the ordinary canvas again",
+        "unbend the storm canvas",
+        "shift back to the ordinary canvas",
+        "send down the storm sails"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "spares-up",
       "section": "deck",
       "status": "active",

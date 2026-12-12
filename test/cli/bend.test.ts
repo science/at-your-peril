@@ -50,3 +50,21 @@ describe("the order to get the spare topsails up (C5)", () => {
     expect(say(s, "get the spare topsails up")).toMatch(/They're up already, sir\./);
   });
 });
+
+describe("the order to bend the storm canvas (C8) and a holed sail shifted (T13)", () => {
+  it("the master answers with the storm sails and the time, says when each is bent, and that it is bent already", () => {
+    const s = sailDrill();
+    expect(say(s, "bend the storm canvas")).toMatch(/Master: Aye aye, sir: the fore storm staysail, the main storm staysail and the storm mizzen to bend\. About \w+(?:-\w+)? minutes\./);
+    let out = "";
+    for (let i = 0; i < 60 && !/storm mizzen is bent/.test(out); i++) out += say(s, "wait 1");
+    expect(out).toMatch(/Master: The storm mizzen is bent, sir/);
+    expect(say(s, "bend the storm canvas")).toMatch(/The storm canvas is bent already, sir\./);
+    expect(say(s, "shift back to the ordinary canvas")).toMatch(/Master: Aye aye, sir: the fore topmast staysail, the main staysail and the spanker to bend again\./);
+  });
+
+  it("a holed topsail named is shifted for its spare", () => {
+    const s = sailDrill();
+    ours(s.clock.world).ship.sails["fore-topsail"]!.holes = 0.15;
+    expect(say(s, "bend a new fore topsail")).toMatch(/Master: Aye aye, sir: a new fore topsail from the sail room\./);
+  });
+});

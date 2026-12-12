@@ -29,6 +29,8 @@ export interface BendJob {
   bend: number;
   /** Set the new sail when it is bent (the sail plan wants it). */
   set: boolean;
+  /** Storm canvas bent in its place (true), or the ordinary canvas again (false): a shift of canvas, not of a split sail (C8). */
+  storm?: boolean;
 }
 
 export interface Bending {
@@ -106,7 +108,7 @@ export function bendTimes(spec: SailSpec, cls: ShipClass, ship: ShipState, windK
   return { rouse: b.rouse * k, unbend: b.unbend * k, bend: b.bend * k };
 }
 
-export type BendRefusal = "sound" | "no-spare" | "in-hand" | "lost";
+export type BendRefusal = "sound" | "no-spare" | "in-hand" | "lost" | "already";
 
 /**
  * Bend a new sail in place of a split one, if there is a spare. `set`: hoist it when bent. Returns
@@ -115,7 +117,8 @@ export type BendRefusal = "sound" | "no-spare" | "in-hand" | "lost";
 export function orderBend(b: Bending, ship: ShipState, cls: ShipClass, id: string, windKn: number, set: boolean): BendRefusal | null {
   const spec = cls.sails.find((s) => s.id === id)!, st = ship.sails[id]!;
   if (st.lost) return "lost";
-  if (!st.split) return "sound";
+  // A holed sail is shifted when the captain orders it (T13); the master never does it of himself.
+  if (!st.split && !(st.holes ?? 0)) return "sound";
   if (b.jobs.some((j) => j.sail === id)) return "in-hand";
   if (sparesOf(cls, ship, id) < 1) return "no-spare";
   takeSpare(cls, ship, id);
@@ -125,6 +128,19 @@ export function orderBend(b: Bending, ship: ShipState, cls: ShipClass, id: strin
   if (ship.roused?.[id]) { times.rouse = 0; delete ship.roused[id]; }
   else if (coming) { times.rouse = coming.left; b.rousing!.splice(b.rousing!.indexOf(coming), 1); }
   b.jobs.push({ sail: id, lane: spec.mast, ...times, set });
+  return null;
+}
+
+/**
+ * Storm canvas bent in a place, or the ordinary canvas again (C8): the one unbent and stowed (or sent to the
+ * sailmaker if it is split or holed), the other roused up from the sail room and bent, in a shift's time.
+ */
+export function orderStorm(b: Bending, ship: ShipState, cls: ShipClass, id: string, windKn: number, storm: boolean, set: boolean): BendRefusal | null {
+  const spec = cls.sails.find((s) => s.id === id)!, st = ship.sails[id]!;
+  if (st.lost) return "lost";
+  if (b.jobs.some((j) => j.sail === id)) return "in-hand";
+  if (!!st.storm === storm) return "already";
+  b.jobs.push({ sail: id, lane: spec.mast, ...bendTimes(spec, cls, ship, windKn), set, storm });
   return null;
 }
 
@@ -149,6 +165,8 @@ export interface BendEvent {
   type: "SailBent" | "SailRepaired" | "SpareRoused";
   sail: string;
   set?: boolean;
+  /** A shift of canvas (C8): storm canvas bent, or the ordinary again. */
+  storm?: boolean;
 }
 
 /** The jobs whose work aloft is in hand: the first on each mast. */
@@ -170,7 +188,8 @@ export function stepBending(b: Bending, ship: ShipState, cls: ShipClass, dt: num
     if (!up.has(j)) continue;
     if (j.unbend > 0) {
       j.unbend = Math.max(0, j.unbend - dt * still);
-      if (j.unbend === 0) b.sailmaker.push({ sail: j.sail, left: BEND[sailCategory(cls.sails.find((s) => s.id === j.sail)!, cls)].repair });
+      // A sound sail unbent for the other canvas goes to the sail room as it is; a damaged one to the sailmaker.
+      if (j.unbend === 0 && (j.storm === undefined || st.split || (st.holes ?? 0) > 0)) b.sailmaker.push({ sail: j.sail, left: BEND[sailCategory(cls.sails.find((s) => s.id === j.sail)!, cls)].repair });
       continue;
     }
     if (j.rouse > 0) continue;
@@ -180,8 +199,9 @@ export function stepBending(b: Bending, ship: ShipState, cls: ShipClass, dt: num
     st.holes = 0;
     st.letFly = false;
     st.stage = "furled";
+    if (j.storm) st.storm = true; else if (j.storm === false) delete st.storm;
     b.jobs.splice(b.jobs.indexOf(j), 1);
-    events.push({ type: "SailBent", sail: j.sail, set: j.set });
+    events.push({ type: "SailBent", sail: j.sail, set: j.set, ...(j.storm !== undefined ? { storm: j.storm } : {}) });
   }
   for (const r of [...(b.rousing ?? [])]) {
     r.left -= dt;

@@ -33,7 +33,8 @@ import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
 import { ABACK_TWA } from "./deck.ts";
 import { toKnots } from "../core/units.ts";
-import { probableWaveHeight } from "../weather/beaufort.ts";
+import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
+import { stormPlaces } from "../ship/storm.ts";
 import { makeSail } from "../crew/master.ts";
 import { chanceOfStaying } from "../crew/manoeuvres.ts";
 import { chooseCourse, inIrons, MUCH_WEATHER_HELM } from "../crew/under-way.ts";
@@ -342,7 +343,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
   const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
-    ...spareChecks(world), ...sparesUpChecks(world), ...refitChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world)), ...stayChecks(world)]
+    ...spareChecks(world), ...sparesUpChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world)), ...stayChecks(world)]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -856,6 +857,26 @@ function spareChecks(world: World): Seen[] {
   const facts: Record<string, string> = { sails: name, plural: plural ? "yes" : "no", seconds: String(Math.round(seconds)) };
   if (quarters) facts.men = String(men);
   return [noticed("spare-wanted", { grace: SPARE_GRACE, matter: ids.join(","), facts, proposal: { kind: "bend", sails: ids, name } })];
+}
+
+/** The master offers the storm canvas in a whole gale and over (force 10), and the ordinary again at a strong breeze and under (force 6). */
+export const STORM_FROM = 10, ORDINARY_AT = 6;
+/** He gives the wind this long to be sure of it (s). */
+const STORM_GRACE = 120;
+
+/**
+ * The master, a gale come on or gone by (C8; the user's answer to Q5): storm canvas bent in its places, or
+ * the ordinary again. Asked by the mean wind's force; not while any of it is being shifted.
+ */
+function stormChecks(world: World): Seen[] {
+  const v = ours(world);
+  const places = stormPlaces(v.cls);
+  if (!places.length || v.crew.bending?.jobs.some((j) => j.storm !== undefined)) return [];
+  const force = beaufortForce(toKnots(world.wind.meanSpeed));
+  const ordinary = places.filter((id) => !v.ship.sails[id]!.storm && !v.ship.sails[id]!.lost);
+  if (force >= STORM_FROM && ordinary.length) return [noticed("storm-canvas", { grace: STORM_GRACE, matter: "on", facts: { storm: "yes" }, proposal: { kind: "bend", storm: true } })];
+  if (force <= ORDINARY_AT && places.some((id) => v.ship.sails[id]!.storm)) return [noticed("storm-canvas", { grace: STORM_GRACE, matter: "off", facts: { storm: "no" }, proposal: { kind: "bend", storm: false } })];
+  return [];
 }
 
 /** The first lieutenant offers to get the spare topsails up this long after the drum beats to quarters (s). */

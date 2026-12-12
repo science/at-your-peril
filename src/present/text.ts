@@ -5,6 +5,7 @@
  * presentation cannot change what happens.
  */
 import { nameOfSails, sailWorkWords, type SailWork } from "../ship/groups.ts";
+import { stormName } from "../ship/storm.ts";
 import type { SalvoFall } from "../orders/guns.ts";
 import { GUN_KINDS, SHOT_NAMES, type ShotKind } from "../ship/guns.ts";
 import { distanceWords } from "../core/distance.ts";
@@ -314,7 +315,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SailShifted": return `${ROLE_NAMES[d.role as OfficerRole]}: ${shiftWords(d, world)}`;
     case "SailBalanced": return balanceWords(d, world);
     case "SailShifting": return `The ${sailName(world, d.sail)}'s split, sir: I'm having the spare roused up from the sail room and bent.`;
-    case "SailBent": return `The new ${sailName(world, d.sail)} is bent, sir${d.set ? ", and I'm setting it" : ""}.`;
+    case "SailBent": return d.storm === true ? `The ${stormName(ours(world).cls.sails.find((s) => s.id === d.sail)!, ours(world).cls)} is bent, sir${d.set ? ", and I'm setting it" : ""}.`
+      : `The ${d.storm === false ? "" : "new "}${sailName(world, d.sail)} is bent, sir${d.set ? ", and I'm setting it" : ""}.`;
     case "SailRepaired": return `The ${sailName(world, d.sail)} is repaired, sir, and back in the sail room.`;
     case "SparesRoused": return "The spare topsails are up in the tops, sir, ready to bend.";
     case "RefitLyingTo": return "We're clear of her guns, sir. I'm heaving her to to refit.";
@@ -663,7 +665,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
   "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
-  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "spares-below": "the spare topsails below at quarters", "refit-wanted": "the rig badly cut, the enemy not pressing", "stay-gone": "a mast unstayed", "cannot-lie": "a course she will not lie",
+  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "storm-canvas": "storm canvas for a gale, or the ordinary again", "spares-below": "the spare topsails below at quarters", "refit-wanted": "the rig badly cut, the enemy not pressing", "stay-gone": "a mast unstayed", "cannot-lie": "a course she will not lie",
 };
 
 export { ROLE_NAMES };
@@ -733,7 +735,8 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "tack": return q("Shall we go about");
     case "refit": return [`Shall we haul off and refit? About ${roughMinutes(Number(f.seconds))} hove to.`, "Shall we haul off and refit?"];
     case "heave-to": return f.roundTo ? ["Shall I round to?", "Shall I round to?"] : q("Shall we heave to");
-    case "bend": if (p.up) return ["Shall I have them got up into the tops, ready to bend?", "Shall I have the spare topsails got up?"];
+    case "bend": if (p.storm !== undefined) return p.storm ? ["Shall I bend the storm canvas?", "Shall I bend the storm canvas?"] : ["Shall I bend the ordinary canvas again?", "Shall I bend the ordinary canvas again?"];
+      if (p.up) return ["Shall I have them got up into the tops, ready to bend?", "Shall I have the spare topsails got up?"];
       return [`Shall I have ${f.plural === "yes" ? "them" : "it"} bent? About ${roughMinutes(Number(f.seconds))}${f.men ? `, with ${countWords(Number(f.men))} men off the sails` : ""}.`, `Shall I have ${f.plural === "yes" ? "them" : "it"} bent?`];
     case "shiver": return p.groups.length === 1 && p.groups[0] === "spanker" ? q(`Shall I brail up ${p.name}`) : q(`Shall I shiver ${p.name}`);
     case "handle-sail": if (f.balance) {
@@ -814,7 +817,6 @@ const studdingSetNow = (world: World): boolean =>
 /** A sail of our ship by its name. */
 const sailName = (world: World, id: unknown) => ours(world).cls.sails.find((x) => x.id === id)?.name ?? "sail";
 
-/** The master's answer to an order to bend new sails: what is begun, and what cannot be. */
 /** The first lieutenant's answer to "get the spare topsails up" (C5): the topsails sent for, or why none. */
 export function sparesUpWords(world: World, ids: readonly string[]): string {
   if (!ids.length) return Object.keys(ours(world).ship.roused ?? {}).length ? "They're up already, sir." : "There's no spare topsail in the sail room, sir.";
@@ -823,6 +825,19 @@ export function sparesUpWords(world: World, ids: readonly string[]): string {
   return `Aye aye, sir: the spare ${named} up into the tops. About ${roughMinutes(left)}.`;
 }
 
+/** The master's answer to "bend the storm canvas" (C8), or to bending the ordinary canvas again. */
+export function stormWords(world: World, storm: boolean, results: { sail: string; refused: string | null }[]): string {
+  const v = ours(world);
+  if (!results.length) return "She carries no storm canvas, sir: she reefs.";
+  const begun = results.filter((r) => !r.refused);
+  if (!begun.length) return storm ? "The storm canvas is bent already, sir." : "It's the ordinary canvas that's bent, sir.";
+  const names = begun.map((r) => (storm ? stormName(v.cls.sails.find((s) => s.id === r.sail)!, v.cls) : sailName(world, r.sail)));
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", the ")} and the ${names.at(-1)}` : names[0]!;
+  const left = Math.max(0, ...(v.crew.bending?.jobs ?? []).filter((j) => begun.some((r) => r.sail === j.sail)).map((j) => bendLeft(j)));
+  return `Aye aye, sir: the ${list} to bend${storm ? "" : " again"}. About ${roughMinutes(left)}.`;
+}
+
+/** The master's answer to an order to bend new sails: what is begun, and what cannot be. */
 export function bendWords(world: World, results: { sail: string; refused: string | null }[]): string {
   if (!results.length) return "There's no sail split, sir.";
   const v = ours(world), named = (r: { sail: string }) => `the ${sailName(world, r.sail)}`;
@@ -963,6 +978,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("The spare topsails are below in the sail room, sir.");
     case "refit-wanted":
       return end("The rigging's badly cut, sir, and she isn't pressing us.");
+    case "storm-canvas":
+      return end(f.storm === "yes" ? "It's blowing a whole gale, sir, and the ordinary staysails will split in it." : "The gale's taken off, sir, and she's under her storm canvas still.");
     case "spare-wanted":
       return end(`${cap(f.sails!)}${f.plural === "yes" ? " are" : "'s"} split, sir, and there's ${f.plural === "yes" ? "a spare of each" : "a spare"} in the sail room.`);
     case "cannot-lie":

@@ -11,7 +11,8 @@
  *
  * A new sail is set when bent if it was drawing when it split, or if the plan in hand wants it.
  */
-import { createBending, menToBend, orderBend, orderRouse, stepBending, sparesOf, type BendRefusal } from "../crew/bending.ts";
+import { createBending, menToBend, orderBend, orderRouse, orderStorm, stepBending, sparesOf, type BendRefusal } from "../crew/bending.ts";
+import { stormPlaces } from "../ship/storm.ts";
 import { orderSailWork, presetTarget, sailsInHand } from "../crew/sail-handling.ts";
 import { toKnots } from "../core/units.ts";
 import { conOf } from "./con.ts";
@@ -60,6 +61,20 @@ export function bendSails(world: World, v: Vessel, ids?: string[]): BendResult[]
 }
 
 const partyId = (sail: string) => `bend:${sail}`;
+
+/**
+ * "Bend the storm canvas" (C8; the user's answer to Q5): storm canvas bent in each of its places, or the
+ * ordinary canvas again; each by the topmen of its mast, as a split sail is shifted.
+ */
+export function bendStorm(world: World, v: Vessel, storm: boolean): BendResult[] {
+  const windKn = toKnots(world.wind.meanSpeed);
+  const b = (v.crew.bending ??= createBending());
+  return (b.last = stormPlaces(v.cls).map((sail) => {
+    const refused = orderStorm(b, v.ship, v.cls, sail, windKn, storm, wantSet(v, sail));
+    if (!refused) { const spec = v.cls.sails.find((s) => s.id === sail)!; drawParty(world, v, partyId(sail), menToBend(spec, v.cls), `topmen-of:${spec.mast}`); }
+    return { sail, refused };
+  }));
+}
 
 /** Hands to rouse up one spare topsail from the sail room and sway it into the top (ESTIMATE). */
 export const MEN_TO_ROUSE = 6;
@@ -111,7 +126,7 @@ export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameE
       target[e.sail] = { stage: "set", reef: v.ship.sails[e.sail]!.reef };
       orderSailWork(v.crew.sails, v.ship, v.cls, target, toKnots(env.wind.speed), v.crew.sails.target);
     }
-    if (mine) out.push({ t: world.t, type: e.type, significance: 1, data: { role: e.type === "SailBent" ? "master" : "sailmaker", sail: e.sail, set: !!e.set } });
+    if (mine) out.push({ t: world.t, type: e.type, significance: 1, data: { role: e.type === "SailBent" ? "master" : "sailmaker", sail: e.sail, set: !!e.set, ...(e.storm !== undefined ? { storm: e.storm } : {}) } });
   }
   return out;
 }

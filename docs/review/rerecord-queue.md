@@ -183,6 +183,14 @@ from the sail room, one named or every split sail"), the sail read from the word
 `handle_sail`. The model: a kind `bend` with `sails`. Listed in `WAITING_FOR_RERECORD` in
 `test/command/coverage.test.ts` until the run.
 
+### Storm canvas (balance-and-spares.md, C8, 2026-12-11)
+
+No new intent: the `bend` intent gains `storm: true | false` ("bend the storm canvas"; "bend the ordinary
+canvas again"), compiled to `OrderSpec` `bend` with `storm` (`bendStorm` in `src/orders/spares.ts`). The
+lexicon reads the plain phrasings (fixture groups `storm-canvas` and `ordinary-canvas`). Jev: the verb
+already queued for bending, with a `storm` slot (or two verbs, `bend_storm_canvas` and
+`bend_ordinary_canvas`, if a slot is awkward). The model: the `bend` kind gains `storm` (boolean).
+
 ### Hauling off to refit (balance-and-spares.md, C6, 2026-12-11)
 
 Intent `{ kind: "refit" }`, an order of the helm compiled to `OrderSpec` `refit` (`src/orders/refit.ts`): the

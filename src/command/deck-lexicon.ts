@@ -236,6 +236,17 @@ const SPARES_UP_FRAMES = [
   /^spare topsails up(?: (?:into|to|in) (?:the )?tops)?$/,
 ];
 
+/** Storm canvas bent in its places (C8), or the ordinary canvas again. */
+const STORM_ON = [
+  /^(?:bend|shift to|get|send up|have) (?:the |our )?storm (?:canvas|sails|staysails)(?: bent)?$/,
+  /^(?:bend|shift to) (?:the )?storm staysails and (?:the )?storm (?:mizzen|trysail)$/,
+  /^storm canvas$/,
+];
+const STORM_OFF = [
+  /^(?:unbend|send down|shift from|shift out of|take off) (?:the )?storm (?:canvas|sails|staysails)$/,
+  /^(?:bend|shift (?:back )?to|go back to) (?:the |our )?(?:ordinary|usual|working|plain) (?:canvas|sails|staysails)(?: again)?$/,
+];
+
 // ---- Towing (towing.md) ----
 
 const TOW_TAKE = [
@@ -277,6 +288,12 @@ function readChasers(said: string): DeckIntent | null {
     const m = said.match(re);
     if (m) return { kind: "chasers", port: port(m) };
   }
+  return null;
+}
+
+function readStorm(said: string): DeckIntent | null {
+  if (STORM_ON.some((f) => f.test(said))) return { kind: "bend", storm: true };
+  if (STORM_OFF.some((f) => f.test(said))) return { kind: "bend", storm: false };
   return null;
 }
 
@@ -729,7 +746,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (wreck) return wreck;
   const repair = readRepair(said);
   if (repair) return repair;
-  const bend = readSparesUp(said) ?? readBend(said);
+  const bend = readStorm(said) ?? readSparesUp(said) ?? readBend(said);
   if (bend) return bend;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };

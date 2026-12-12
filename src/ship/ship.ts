@@ -1,6 +1,7 @@
 /** Ship instances: creation, sail plans, carrying away. */
 import type { MastId, SailSpec, SailState, ShipClass, ShipState, TrimGroupId } from "./types.ts";
 import { AVERAGE_CREW, TRIM_GROUPS, type CrewSkill } from "./types.ts";
+import { stormArea } from "./storm.ts";
 
 export function createShip(
   cls: ShipClass,
@@ -85,7 +86,7 @@ export function isSet(state: SailState): boolean {
 
 /** The canvas a sail spreads to the wind (m², reefs taken in): nothing unless it is set. */
 export function effectiveSailArea(spec: SailSpec, state: SailState): number {
-  return isSet(state) ? planSailArea(spec, { set: true, reef: state.reef }) * (1 - (state.holes ?? 0)) : 0;
+  return isSet(state) ? planSailArea(spec, { set: true, reef: state.reef }) * (1 - (state.holes ?? 0)) * (state.storm ? stormArea(spec) : 1) : 0;
 }
 
 /** The canvas a plan's entry for a sail spreads (m², reefs taken in), whole sail assumed. */

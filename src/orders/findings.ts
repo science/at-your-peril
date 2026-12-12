@@ -141,6 +141,8 @@ export const FINDINGS = {
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the
   // captain's or the ship at quarters, where the topmen would come off the sails: he asks to bend it.
   "spare-wanted": { role: "master", nature: "harm", about: "canvas", closedBy: "cause" },
+  // The master, a gale come on or gone by: storm canvas bent in its places, or the ordinary again (balance-and-spares.md, C8).
+  "storm-canvas": { role: "master", nature: "strain", about: "canvas", closedBy: "cause" },
   // The first lieutenant clearing for action with an enemy in sight: the spare topsails got up (balance-and-spares.md, C5). Once a commission at quarters.
   // The first lieutenant, the rig badly cut and the enemy not pressing: haul off and refit (balance-and-spares.md, C6).
   "refit-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },

@@ -223,14 +223,19 @@ Split: main topgallant.
 
 A King's ship carried two suits of sails: one bent to the yards and stays, and one spare in the
 sail room on the orlop deck. So the sail room holds one spare of every sail, except the royals
-and studding sails, which have none. Storm canvas is not in the game yet.
+and studding sails, which have none. The storm canvas is a third suit (below).
 
 ```
 bend a new fore topsail       the spare roused up and bent ("shift the fore topsail",
                               "send up a new main topsail", "replace the jib")
 bend new sails                every split sail that has a spare
 get the spare topsails up     the topsails' spares roused up into the tops before action
+bend the storm canvas         storm sails bent in place of the staysails and spanker
+bend the ordinary canvas again   ("shift back to the ordinary canvas") when the gale is over
 ```
+
+A holed sail stays bent and drawing what it can until it splits, as in the period: the master never
+shifts it himself. Named in an order ("bend a new fore topsail") it is shifted for its spare.
 
 Before an action a careful captain had the spare topsails got up from the sail room into the tops,
 ready to bend. `get the spare topsails up` ("rouse up the spare topsails") does it: hands off the
@@ -256,6 +261,17 @@ Who decides:
   a spare in the sail room. Shall I have it bent?"). At quarters the topmen and hands at the
   tackle come off the sail trimmers: twelve men for a topsail, sixteen for a course, fewer for
   the lighter sails. Fewer trimmers make all sail work slower until they go back.
+
+**Storm canvas.** A ship carried one suit of storm sails of the stoutest canvas, bent in a gale in
+place of the ordinary sails on the same stays and gaff. In a ship: the fore and main storm staysails
+in place of the fore topmast staysail and the main staysail, and the storm mizzen in place of the
+spanker. In a brig: a storm jib, the fore storm staysail and a main trysail in place of the boom
+mainsail. Luggers and boats have none; they reef. A storm sail spreads about three fifths of the
+ordinary staysail's canvas (the trysail and storm mizzen under half the spanker's) and hardly ever
+splits. `bend the storm canvas` shifts all three, each by the topmen of its mast in the time a new
+sail takes; the ordinary canvas goes back in the sail room. The "storm staysails" sail plan then
+sets the storm sails. In a whole gale (force 10) the master asks "Shall I bend the storm canvas?",
+and when it has taken off to a strong breeze (force 6), whether to bend the ordinary canvas again.
 
 The sailmaker repairs the split sail once it is sent down, and it goes back in the sail room as
 the spare: some hours for a topsail, a day's work for a course. A sail carried away with its yard

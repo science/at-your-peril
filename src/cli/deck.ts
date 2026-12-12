@@ -41,7 +41,7 @@ import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { knownOf, nameOf } from "../orders/known.ts";
-import { bendWords, sparesUpWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
+import { bendWords, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spokenAll, type Speaker } from "../present/speaker.ts";
 import { agoWords, minutesWords, perceive, secondsWords } from "../present/view.ts";
@@ -518,6 +518,10 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "colours") return [coloursAnswer(world, order.show, !!order.any)];
   if (order.kind === "signal-vessel") return [prizeSignalAnswer(world, order.to, order.steps)];
+  if (order.kind === "bend" && order.storm !== undefined) {
+    issueOrder(world, { kind: "bend", storm: order.storm });
+    return [stormWords(world, order.storm, ours(world).crew.bending?.last ?? [])];
+  }
   if (order.kind === "bend" && order.up) {
     issueOrder(world, { kind: "bend", up: true });
     return [sparesUpWords(world, ours(world).crew.bending?.roused ?? [])];
@@ -527,7 +531,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     const named = order.sails ? sailsNamed(me.cls, order.sails) : null;
     if (order.sails && !named) return ["She carries no such sail, sir."];
     // Sails named in general ("the topsails") are those of them that are split; one sail named is answered for itself.
-    const ids = named && named.ids.length > 1 ? named.ids.filter((id) => me.ship.sails[id]!.split) : named?.ids;
+    const ids = named && named.ids.length > 1 ? named.ids.filter((id) => me.ship.sails[id]!.split || (me.ship.sails[id]!.holes ?? 0) > 0) : named?.ids;
     if (ids && !ids.length) return [`${named!.name.charAt(0).toUpperCase()}${named!.name.slice(1)} are sound, sir.`];
     issueOrder(world, { kind: "bend", ...(ids ? { sails: ids, name: nameOfSails(me.cls, ids).name } : {}) });
     return [bendWords(world, me.crew.bending?.last ?? [])];

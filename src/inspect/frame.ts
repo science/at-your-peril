@@ -512,6 +512,8 @@ export interface ShipFrame {
      * is up in the top ready to bend, or seconds until it is (C5).
      */
     balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number; roused?: number;
+    /** Storm canvas bent in its place (C8). */
+    storm?: true;
     /** Force in body axes (N), or null when not drawing. */
     force: { x: number; y: number } | null;
   }[];
@@ -951,8 +953,9 @@ function toldFrame(world: World, v: Vessel): NonNullable<DamageFrame["told"]> {
 }
 
 /** What the master is doing about a sail because she is damaged aloft: nothing in a frame of a sound ship. */
-function damagedAloft(v: Vessel, id: string): { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number; roused?: number } {
-  const out: { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number; roused?: number } = {};
+function damagedAloft(v: Vessel, id: string): { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number; roused?: number; storm?: true } {
+  const out: { balance?: "hand" | "reef" | "brail" | "set"; bending?: number; spares?: number; roused?: number; storm?: true } = {};
+  if (v.ship.sails[id]?.storm) out.storm = true;
   const held = [...(v.crew.balance?.taken ?? [])].reverse().find((x) => x.sail === id);
   if (held) out.balance = held.kind;
   const job = v.crew.bending?.jobs.find((j) => j.sail === id);

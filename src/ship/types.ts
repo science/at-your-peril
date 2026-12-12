@@ -229,6 +229,8 @@ export interface SailState {
   letFly?: boolean;
   /** The share of its canvas shot through (0 to 1; gunnery.md, D8): it draws so much less. */
   holes?: number;
+  /** Storm canvas bent in its place (ship/storm.ts; balance-and-spares.md, C8): less canvas, far stronger. */
+  storm?: boolean;
 }
 
 /**

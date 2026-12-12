@@ -109,7 +109,7 @@ export type OrderSpec =
    * force: these sails, or every split sail. The master's offer when a sail splits (balance-and-spares.md, S4).
    */
   /** Bend new sails for split ones (balance-and-spares.md, S4); with `up`, get the spare topsails up into the tops before action (C5). */
-  | { kind: "bend"; sails?: string[]; name?: string; up?: true }
+  | { kind: "bend"; sails?: string[]; name?: string; up?: true; storm?: boolean }
   /**
    * Show these colours, done at once (orders/colours.ts), and then fire as ordered: the first lieutenant's
    * offer when the captain orders fire under false colours (the-first-command.md, "False colours").
