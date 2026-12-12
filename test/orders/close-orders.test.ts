@@ -98,6 +98,32 @@ describe("cross her stern and rake her", () => {
   });
 });
 
+describe("cross her stern and rake her, she turning under us (ticket T20 d)", () => {
+  // The playtest's seed 5 (09:47): the Vigilante turned through 140 degrees as we came on, which put us on her other
+  // side 650 m off, and the master said "We've crossed Vigilante's stern" with not a gun fired.
+  it("she turns and puts us on her other side: the rake is not done until he has crossed her wake under her stern", () => {
+    const w = enemy({ east: 800, south: 500 });
+    runOut(w, "starboard");
+    runOut(w, "larboard");
+    issueOrder(w, compiled(w, { kind: "rake", target: "fr" }) as OrderSpec);
+    expect(ours(w).order?.rake).toMatchObject({ from: -1 });
+    sail(w, 5);
+    const fr = w.ships.find((v) => v.id === "fr")!;
+    fr.ship.heading = 200;
+    issueOrder(w, { kind: "steer", heading: 200 }, fr);
+    sail(w, 5);
+    expect(ours(w).order?.status).toBe("active");
+    expect(ours(w).order?.rake?.done).toBeFalsy();
+    expect(ours(w).order?.rake?.from).toBe(1); // the quarter we are on, now she has turned
+    let doneAt = Infinity;
+    for (let s = 0; s < 30 * 60 && ours(w).order?.status === "active"; s += 5) {
+      sail(w, 5);
+      if (ours(w).order?.status !== "active") doneAt = range(w);
+    }
+    expect(doneAt).toBeLessThan(4 * CABLE);
+  });
+});
+
 describe("engage her (ticket T6)", () => {
   it("beyond our guns' reach, the master closes her on her quarter to gun range, and then keeps her on our beam", () => {
     const w = enemy({ east: 2500, south: 1200 });

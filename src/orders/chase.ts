@@ -166,10 +166,14 @@ export function followChase(world: World, v: Vessel): GameEvent[] {
   route.legs[0] = round ? { kind: "reach", point: round, arrival: 0 } : leg;
   const out: GameEvent[] = spec.how === "rake" ? [] : chaseWords(world, v, spec, q);
   const order = v.order!;
-  // Raking her: across her wake and out on her other side, he has crossed her stern (the order is then done).
+  // Raking her: turned across her wake and out on her other side, he has crossed her stern (the order is then done).
+  // Before he turns across, she turning under us may put us on her other side without our crossing anything: the
+  // quarter we are on is then that one, and he works up on it (ticket T20: she turned through 140 degrees, and he
+  // said he had crossed her stern with her 650 m off and not a gun fired).
   if (spec.how === "rake" && order.rake && !order.rake.done) {
     const { aft, out: side } = fromHer(world, v, spec, q);
-    if (aft > 0 && side * order.rake.from < -CABLE / 2) order.rake.done = true;
+    if (order.rake.across) { if (aft > 0 && side * order.rake.from < -CABLE / 2) order.rake.done = true; }
+    else if (side * order.rake.from < -CABLE / 2) order.rake.from = -order.rake.from;
   }
   if (q.lost !== undefined && !order.lostTold) {
     order.lostTold = true;
