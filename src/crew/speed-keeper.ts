@@ -42,7 +42,7 @@ import { toKnots } from "../core/units.ts";
 import { floggingLimit } from "../sailing/canvas.ts";
 import type { Env } from "../sailing/step.ts";
 import { nextPlan, reefStep, type SailMap } from "../ship/plans.ts";
-import { planSailArea, presetArea, presetPlan } from "../ship/ship.ts";
+import { planSailArea, presetArea, presetPlan, type PresetPlan } from "../ship/ship.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState, type TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import type { CrewState } from "./master.ts";
@@ -293,7 +293,8 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
   const table = cls && limits?.plans?.length ? limits.plans : null;
   // The ladder of the plan in hand, by his table: the steps he may use (none that shivers canvas past its limit).
   const plan = table && k.tabled ? planInHand(crew, ship, cls!, table) : null;
-  const every = plan?.states?.length ? plan.states.filter((st, i) => i === 0 || mayShiver(st.trim, ship, cls!, limits!)) : null;
+  const shivers = shiverable(ship, cls!, limits!); // the same for every step of the ladder: each group asked once
+  const every = plan?.states?.length ? plan.states.filter((st, i) => i === 0 || TRIM_GROUPS.every((g) => st.trim[g] !== "luff" || shivers(g))) : null;
   const twa = norm180(env.wind.dir - ship.heading);
   // Past his table, and the sail or the course is another, or the speed wanted is one his table's ladder reaches: back to his table.
   if (k.past && (!every || plan!.preset !== k.past.preset || Math.abs(norm180(twa - k.past.twa)) >= POINT || toKnots(want) > k.past.leastKn + SLACK_KN)) backToTable(k);
@@ -608,7 +609,16 @@ function canvas(target: Readonly<SailTarget>, cls: ShipClass): number {
 /** The plan the sails in hand make, if it is one in his table. */
 function planInHand(crew: CrewState, ship: ShipState, cls: ShipClass, table: readonly PlanSpeed[]): PlanSpeed | null {
   const target = sailsInHandToRead(crew.sails, ship, cls);
-  return table.find((p) => Object.entries(presetPlan(cls, p.preset)).every(([id, x]) => (target[id]!.stage === "set") === x.set && (!x.set || target[id]!.reef === x.reef))) ?? null;
+  return table.find((p) => isInHand(presetPlan(cls, p.preset), target)) ?? null;
+}
+
+/** Whether the sails in hand are this plan: each sail set or not as it says, with its reef. */
+function isInHand(plan: PresetPlan, target: Readonly<SailTarget>): boolean {
+  for (const id in plan) {
+    const x = plan[id]!, t = target[id]!;
+    if ((t.stage === "set") !== x.set || (x.set && t.reef !== x.reef)) return false;
+  }
+  return true;
 }
 
 /**
@@ -768,10 +778,12 @@ function safeRungs(k: SpeedKeeper, ship: ShipState, cls: ShipClass, limits: Keep
   return k.ladder.length;
 }
 
-/** Whether he may use a step of his table's ladder: it shivers no canvas past its limit. */
-function mayShiver(trim: SpillTrim, ship: ShipState, cls: ShipClass, limits: KeepLimits): boolean {
-  return TRIM_GROUPS.every((g) => trim[g] !== "luff" || groupMayShiver(g, ship, cls, limits));
+/** groupMayShiver for her as she is now, each group worked out once when first asked (T16). */
+function shiverable(ship: ShipState, cls: ShipClass, limits: KeepLimits): (g: TrimGroupId) => boolean {
+  const known: Partial<Record<TrimGroupId, boolean>> = {};
+  return (g) => known[g] ??= groupMayShiver(g, ship, cls, limits);
 }
+
 
 function sailMap(ship: ShipState): SailMap {
   const m: SailMap = {};
