@@ -2468,8 +2468,14 @@
         "steer to intercept the hoy",
         "shape a course to intercept the hoy"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get across the hoy's bows before she can weather the point",
+        "lay a course to meet the hoy where she's heading",
+        "cut across and head the hoy off"
+      ],
+      "model": [
+        "don't chase her tail, Mr Holt, steer to fall in with the hoy where she'll be in an hour"
+      ]
     },
     {
       "id": "gauge-hoy",
@@ -2778,7 +2784,8 @@
       ],
       "jev": [
         "is there a charge in any of our guns still",
-        "tell me whether we've anything left to fire"
+        "tell me whether we've anything left to fire",
+        "what have we got loaded and ready"
       ],
       "model": [
         "before we go about I want to know which of our guns are still charged"
@@ -2808,7 +2815,8 @@
       ],
       "jev": [
         "is there anything left to fire on the larboard side",
-        "has the larboard battery fired its last"
+        "has the larboard battery fired its last",
+        "is anything still charged to larboard"
       ],
       "model": [
         "I'd like to know whether the guns to larboard still hold any charges, if you please"
@@ -2834,10 +2842,13 @@
         "don't fire as they bear",
         "do not run out the guns"
       ],
-      "jev": [],
+      "jev": [
+        "tell the hoy to go about"
+      ],
       "model": [
         "tell the gunner to look to his breechings",
-        "don't let a man fire until I give the word"
+        "don't let a man fire until I give the word",
+        "signal the hoy to wear and stand to the southward"
       ]
     },
     {
@@ -2891,7 +2902,8 @@
         "quietly beat to quarters"
       ],
       "jev": [
-        "send the men to their quarters, but no drumming"
+        "send the men to their quarters, but no drumming",
+        "pass the word for quarters without beating the drum"
       ],
       "model": [
         "get the hands to quarters quietly, I don't want the drum heard across the water"
@@ -3197,9 +3209,12 @@
         "load the larboard battery with chain shot"
       ],
       "jev": [
-        "larboard battery to take chain"
+        "larboard battery to take chain",
+        "larboard battery, load chainshot"
       ],
-      "model": []
+      "model": [
+        "for the larboard guns I want chainshot, to cut up her rigging"
+      ]
     },
     {
       "id": "load-bar",
@@ -3322,7 +3337,9 @@
       ],
       "jev": [
         "let them have it as the guns come to bear",
-        "each gun to fire when it bears"
+        "each gun to fire when it bears",
+        "engage them with every gun that bears",
+        "attack her"
       ],
       "model": []
     },
@@ -3410,10 +3427,12 @@
         "tell the gunnery officer to fire on the hoy as the guns bear"
       ],
       "jev": [
-        "engage the hoy with the guns as they bear"
+        "engage the hoy with the guns as they bear",
+        "engage the hoy with all the guns that bear"
       ],
       "model": [
-        "as soon as the guns will reach the hoy, start firing, each in its turn"
+        "as soon as the guns will reach the hoy, start firing, each in its turn",
+        "close with the hoy and engage her"
       ]
     },
     {
@@ -3536,8 +3555,13 @@
         "give the hoy a shot across her bows",
         "fire another warning shot at the hoy"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "put one into the water under the hoy's forefoot",
+        "let the hoy have a warning shot from the bow chaser"
+      ],
+      "model": [
+        "try a gun across the hoy's bows and see if she'll heave to"
+      ]
     },
     {
       "id": "warning-shot",
@@ -3566,8 +3590,13 @@
         "another shot across her bows",
         "fire another warning shot"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "send one skipping across her forefoot as a warning",
+        "let her have one across her bows to make her think"
+      ],
+      "model": [
+        "she's not stopping, show her a shot across the bows to bring her to"
+      ]
     },
     {
       "id": "possess-hoy",
@@ -3596,8 +3625,14 @@
         "send a prize crew to the hoy",
         "away the cutter to the hoy"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "go and board the hoy with a prize crew in the cutter",
+        "the hoy has struck, send the cutter over to take her",
+        "put five good men into the hoy as a prize crew"
+      ],
+      "model": [
+        "she's struck her colours, get a boat over to the hoy and put a midshipman and some hands aboard her"
+      ]
     },
     {
       "id": "possess",
@@ -3621,8 +3656,14 @@
         "send the cutter to take her",
         "send a boat to take possession of her"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "the boat to take possession, Mr Holt",
+        "send a party over and secure her as a prize",
+        "tell the cutter to go across and take possession of her"
+      ],
+      "model": [
+        "she's struck, send someone over to take charge of her"
+      ]
     },
     {
       "id": "stall",
@@ -3644,7 +3685,11 @@
         "keep her guessing",
         "buy us some time"
       ],
-      "jev": [],
+      "jev": [
+        "drag your feet with the flags, Mr Holt",
+        "fumble the answer",
+        "delay the reply as long as you can"
+      ],
       "model": []
     },
     {
@@ -3668,8 +3713,13 @@
         "hoist something slowly",
         "make a wrong signal"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "send up some rubbish and take all day about it",
+        "answer her with any old flags and be slow about it"
+      ],
+      "model": [
+        "we haven't their private signal, so hoist the first flags to hand and be as slow as you like about it"
+      ]
     },
     {
       "id": "stall-foul",
@@ -3692,8 +3742,13 @@
         "let the hoist jam",
         "foul the halliards"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "make it look as if our halyards are in a tangle",
+        "let the signal halyards jam halfway up"
+      ],
+      "model": [
+        "pretend the halyard's jammed, anything to buy us a few minutes"
+      ]
     },
     {
       "id": "stall-muddle",
@@ -3716,8 +3771,13 @@
         "run the flags up and down",
         "confuse her with flags"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "give her something to puzzle over",
+        "run a few flags up and down in confusion"
+      ],
+      "model": [
+        "we've no answer, so make a pig's breakfast of the signal and let her wonder"
+      ]
     },
     {
       "id": "ask-losses",
@@ -3739,8 +3799,14 @@
         "what's the butcher's bill?",
         "how many men down?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "what has it cost us in men",
+        "how many of our people are hurt",
+        "what is the toll among the hands"
+      ],
+      "model": [
+        "before we go in again I must know how many of our people have been killed or wounded"
+      ]
     },
     {
       "id": "ask-well",
@@ -3761,8 +3827,14 @@
         "what's the carpenter's report?",
         "sound the pump well"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "have the carpenter sound the well",
+        "what depth of water is there in her",
+        "is she leaking badly"
+      ],
+      "model": [
+        "ask the carpenter how much water we have in the hold and whether it's gaining on us"
+      ]
     },
     {
       "id": "ask-damage",
@@ -3788,8 +3860,14 @@
         "full damage report",
         "give me a damage report"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "how badly are we hit",
+        "what's the state of her",
+        "are we much cut up"
+      ],
+      "model": [
+        "let me know how much harm she's done us and what the men are doing about it"
+      ]
     },
     {
       "id": "ask-sight",
@@ -3810,8 +3888,13 @@
         "where is the convoy?",
         "anything in sight?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "what's around us",
+        "sing out every sail you can see"
+      ],
+      "model": [
+        "tell me every ship the lookouts can make out and where they lie"
+      ]
     },
     {
       "id": "ask-prizes",
@@ -3831,8 +3914,13 @@
         "list our prizes",
         "what have we taken?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "how many vessels have struck to us",
+        "how does our tally of prizes stand"
+      ],
+      "model": [
+        "remind me how many prizes we have in company now"
+      ]
     },
     {
       "id": "pumps-man",
@@ -3854,8 +3942,14 @@
         "pump ship",
         "man both pumps"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "turn the hands to at the pumps",
+        "set the hands to pumping",
+        "rig both pumps and keep them at it"
+      ],
+      "model": [
+        "she's making water fast, I want those pumps working at once"
+      ]
     },
     {
       "id": "pumps-men",
@@ -3875,8 +3969,13 @@
         "man the pumps with ten men",
         "put ten hands on the pumps"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "ten men at the pumps",
+        "send ten hands down to pump"
+      ],
+      "model": [
+        "find me ten men for the pumps and keep them at it"
+      ]
     },
     {
       "id": "pumps-trimmers",
@@ -3894,8 +3993,13 @@
         "send the waisters to the pumps",
         "put the sail trimmers on the pumps"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "take the sail trimmers and set them pumping",
+        "the waisters are to work the pumps"
+      ],
+      "model": [
+        "the sail trimmers have nothing to do just now, put them on the pumps"
+      ]
     },
     {
       "id": "pumps-guns",
@@ -3913,8 +4017,13 @@
         "send the after guns' crews to the pumps",
         "put the gun crews on the pumps"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "take hands from the guns and put them to pumping",
+        "the after guns' crews to the pumps"
+      ],
+      "model": [
+        "we can spare the gun crews from the after guns, set them to pumping"
+      ]
     },
     {
       "id": "pumps-stop",
@@ -3934,8 +4043,13 @@
         "belay the pumps",
         "send the pumpers back to their guns"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "enough pumping, send the men back",
+        "knock off at the pumps"
+      ],
+      "model": [
+        "she's dry enough now, stop pumping and send the men back to their guns"
+      ]
     },
     {
       "id": "bend-one",
@@ -3957,8 +4071,14 @@
         "bend the spare fore topsail",
         "replace the fore topsail"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "have the sailmaker give us a new fore topsail",
+        "the fore topsail is split, bend the spare",
+        "replace the fore topsail from the sail room"
+      ],
+      "model": [
+        "the fore topsail's in rags, have the sailmaker send up the spare and bend it"
+      ]
     },
     {
       "id": "refit",
@@ -3979,8 +4099,13 @@
         "bear away and refit",
         "haul off and knot and splice"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "take us out of her reach and set the rigging to rights",
+        "draw off out of gunshot and make good the damage aloft"
+      ],
+      "model": [
+        "we can't fight her like this, get us clear of her guns and put the rig to rights before we go in again"
+      ]
     },
     {
       "id": "storm-canvas",
@@ -4045,8 +4170,13 @@
         "send up the spare topsails",
         "spare topsails up"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "have the spare topsails sent aloft before we engage",
+        "get the spare topsails into the tops ready"
+      ],
+      "model": [
+        "before we go into action I'd like the spare topsails up in the tops ready for bending"
+      ]
     },
     {
       "id": "bend-jib",
@@ -4065,8 +4195,13 @@
         "shift the jib for a new one",
         "bend a fresh jib from the sail room"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "the jib has blown out, bend another",
+        "get a fresh jib on her"
+      ],
+      "model": [
+        "put a new jib on her, the old one's split"
+      ]
     },
     {
       "id": "bend-all",
@@ -4086,8 +4221,13 @@
         "replace the split sails",
         "send up new sails"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "replace every split sail",
+        "bend new canvas where the old is torn"
+      ],
+      "model": [
+        "have the sailmaker replace whatever canvas has been shot through"
+      ]
     },
     {
       "id": "prizes-port",
@@ -4113,8 +4253,13 @@
         "make a signal to our prizes to proceed to Plymouth",
         "send the prizes into plymouth"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "have the prizes shape a course for plymouth",
+        "all the prizes are to make their way to plymouth"
+      ],
+      "model": [
+        "send every prize we have off to plymouth"
+      ]
     },
     {
       "id": "prizes-home",
@@ -4137,7 +4282,10 @@
         "signal the prizes to make for port",
         "signal all our prizes to head home"
       ],
-      "jev": [],
+      "jev": [
+        "the prizes are to make for home",
+        "order our prizes home to england"
+      ],
       "model": []
     },
     {
@@ -4164,8 +4312,14 @@
         "order the hoy to lie to",
         "signal hoy heave to"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "make the hoy's signal to stop where she is",
+        "have the hoy lie to",
+        "hail the hoy and have her heave to"
+      ],
+      "model": [
+        "tell the prize master in the hoy to heave to and wait for us"
+      ]
     },
     {
       "id": "prize-course",
@@ -4197,7 +4351,9 @@
         "order the hoy to sail west for 3 miles, then heave to"
       ],
       "jev": [],
-      "model": []
+      "model": [
+        "signal the hoy to run three miles west and then lie to"
+      ]
     },
     {
       "id": "prize-course-only",
@@ -4223,7 +4379,11 @@
         "signal the hoy to steer north-east",
         "signal the hoy to stand to the NE"
       ],
-      "jev": [],
+      "jev": [
+        "the hoy is to stand away north-east",
+        "have the hoy bear away north-east",
+        "make the signal for the hoy to take course north-east"
+      ],
       "model": []
     },
     {
@@ -4248,8 +4408,13 @@
         "signal all prizes to keep in my wake",
         "signal the prizes to keep company"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "all prizes to follow in our wake",
+        "have the prizes keep company with us"
+      ],
+      "model": [
+        "the prizes are to follow us, make it so"
+      ]
     },
     {
       "id": "prize-close",
@@ -4275,8 +4440,13 @@
         "signal the hoy to close with us",
         "order the hoy to come within hail"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "call the hoy down to us",
+        "have the hoy come within hail"
+      ],
+      "model": [
+        "make the signal for the hoy to close us"
+      ]
     },
     {
       "id": "prize-keep-from-us",
@@ -4303,7 +4473,10 @@
         "signal the hoy to keep two miles from us",
         "order the hoy to stay 2 miles away from us"
       ],
-      "jev": [],
+      "jev": [
+        "tell the hoy to stay two miles off us",
+        "the hoy is to keep two miles clear of us"
+      ],
       "model": []
     },
     {
@@ -4328,7 +4501,10 @@
         "signal the prizes to keep clear of the hoy",
         "signal all prizes to keep away from the hoy"
       ],
-      "jev": [],
+      "jev": [
+        "the prizes are to give the hoy a wide berth",
+        "all prizes to keep clear of the hoy"
+      ],
       "model": []
     },
     {
@@ -4378,7 +4554,10 @@
         "signal the prizes annul",
         "signal all prizes to annul that signal"
       ],
-      "jev": [],
+      "jev": [
+        "cancel the last signal to the prizes",
+        "the prizes are to disregard my last signal"
+      ],
       "model": []
     },
     {
@@ -4711,7 +4890,8 @@
         "haul the cutter alongside"
       ],
       "jev": [
-        "signal the cutter to return to the ship"
+        "signal the cutter to return to the ship",
+        "signal the cutter to come back to us"
       ],
       "model": [
         "bring the cutter back to us"
@@ -4796,7 +4976,9 @@
         "what of the hoy?"
       ],
       "jev": [
-        "how is the hoy getting on?"
+        "how is the hoy getting on?",
+        "how far off is the hoy now",
+        "give me the range and bearing of the hoy"
       ],
       "model": [
         "how far off is the hoy now, and which way is she heading?"
@@ -5248,7 +5430,8 @@
         "hoist false colours"
       ],
       "jev": [
-        "let's fly the French flag and see if they take us for one of theirs"
+        "let's fly the French flag and see if they take us for one of theirs",
+        "show them the frog colours"
       ],
       "model": [
         "get the Frenchman's flag up so they think we're one of their own"
@@ -5282,7 +5465,8 @@
         "hoist the King's colours"
       ],
       "jev": [
-        "time to show them who we really are, up with our own flag"
+        "time to show them who we really are, up with our own flag",
+        "up with the red ensign"
       ],
       "model": [
         "get the French rag down and our own ensign up before we fire"
@@ -5331,8 +5515,12 @@
         "take in the colours",
         "haul down the colours"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "fly no flag at all"
+      ],
+      "model": [
+        "I'd sooner show no colours for now, take ours down"
+      ]
     },
     {
       "id": "chasers-bow",
@@ -5355,8 +5543,14 @@
         "shift the long nines to the bow ports",
         "move the guns forward for chasing"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "we want guns pointing ahead, get two of them forward",
+        "run a couple of nines forward to fire ahead",
+        "shift two long nines forward for chasing"
+      ],
+      "model": [
+        "we'll be chasing her, get a couple of guns run out through the bow ports"
+      ]
     },
     {
       "id": "chasers-stern",
@@ -5376,8 +5570,13 @@
         "rig the stern chasers",
         "shift the chase guns aft"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get two guns aft to the stern ports",
+        "shift the chasers into the cabin to fire astern"
+      ],
+      "model": [
+        "she's chasing us, I want guns at the stern ports to fire on her"
+      ]
     },
     {
       "id": "chasers-back",
@@ -5397,8 +5596,13 @@
         "house the chase guns",
         "return the chase guns"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "put the chase guns back in the broadside",
+        "shift the chasers back where they belong"
+      ],
+      "model": [
+        "we've done with chasing, return the guns from the bow ports to the broadside"
+      ]
     },
     {
       "id": "tow-take",
@@ -5420,8 +5624,14 @@
         "tow the hoy",
         "send a hawser across to the hoy"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get a line across to the hoy, we will tow her",
+        "we'll take the hoy in tow",
+        "make the hoy fast astern and tow her"
+      ],
+      "model": [
+        "the hoy can't sail, pass her a hawser and we'll take her along with us"
+      ]
     },
     {
       "id": "tow-cast-off",
@@ -5442,8 +5652,14 @@
         "let go the hawser",
         "cut her adrift"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "let the hoy go and take in the hawser",
+        "cut her loose from us",
+        "slip the hawser now"
+      ],
+      "model": [
+        "the tow's doing us no good, let her go and haul the hawser in"
+      ]
     },
     {
       "id": "gun-leeward",
@@ -5467,8 +5683,13 @@
         "give her a gun to leeward",
         "fire a salute to leeward"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "a gun to leeward to show we're friends",
+        "let off a gun on the lee side"
+      ],
+      "model": [
+        "show them we mean no harm, fire a gun to leeward"
+      ]
     },
     {
       "id": "gun-windward",
@@ -5490,8 +5711,13 @@
         "give her a gun to windward",
         "fire a gun to weather"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "a gun to windward, let her know we mean to fight",
+        "fire a challenge to windward"
+      ],
+      "model": [
+        "throw down the gauntlet with a gun to windward"
+      ]
     },
     {
       "id": "repair-holes",
@@ -5511,8 +5737,13 @@
         "plug the holes",
         "stop up the shot holes"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get the carpenter to plug the holes",
+        "the carpenter is to see to the holes below"
+      ],
+      "model": [
+        "have the carpenter's crew plug every shot hole below the waterline"
+      ]
     },
     {
       "id": "repair-leak",
@@ -5532,8 +5763,13 @@
         "fother a sail over the leak",
         "get a sail under her"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get a sail under her and fother that leak",
+        "fother her quickly"
+      ],
+      "model": [
+        "pass a sail under her bottom and fother the leak before she fills"
+      ]
     },
     {
       "id": "repair-rigging",
@@ -5553,8 +5789,13 @@
         "knot the braces",
         "splice the rigging"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get the bosun to splice the cut rigging",
+        "set the rigging to rights"
+      ],
+      "model": [
+        "get the bosun's mates aloft to knot and splice what's been cut away"
+      ]
     },
     {
       "id": "repair-sails",
@@ -5573,8 +5814,13 @@
         "mend the sails",
         "patch the sails"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "patch up the torn canvas",
+        "have the sailmaker mend the sails"
+      ],
+      "model": [
+        "the sails are shot through, have the sailmaker patch them up"
+      ]
     },
     {
       "id": "repair-sails-men",
@@ -5615,8 +5861,13 @@
         "fish the main mast",
         "secure the mainmast"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get a fish on the mainmast",
+        "the mainmast is wounded, fish it"
+      ],
+      "model": [
+        "the mainmast is badly wounded, have the carpenter fish it before it goes"
+      ]
     },
     {
       "id": "repair-topmast",
@@ -5654,7 +5905,10 @@
         "fish the foremast",
         "fish the fore mast"
       ],
-      "jev": [],
+      "jev": [
+        "get the foremast fished",
+        "fish that foremast at once"
+      ],
       "model": []
     },
     {
@@ -5674,8 +5928,13 @@
         "repair her",
         "make good the damage"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "set about making good our hurts",
+        "set the carpenter and boatswain to their repairs"
+      ],
+      "model": [
+        "put everything to rights as fast as you can"
+      ]
     },
     {
       "id": "wreck-save",
@@ -5696,8 +5955,13 @@
         "save the spars and sails",
         "save what we can from the wreck"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get the wreckage in over the side",
+        "salvage the spars from the wreck"
+      ],
+      "model": [
+        "don't lose those spars, get the wreck aboard and save what you can of the sails"
+      ]
     },
     {
       "id": "wreck-cut",
@@ -5718,8 +5982,13 @@
         "cut the wreck adrift",
         "more hands to the wreck"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "take axes to the wreck",
+        "cut the wreckage clear of the side"
+      ],
+      "model": [
+        "the wreck's pounding our side, cut it all away now"
+      ]
     }
   ]
 }

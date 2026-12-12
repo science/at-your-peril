@@ -77,16 +77,28 @@ export function findSailWork(text: string): { work: SailWork; sails: string } | 
   const t = plain(text);
   const work = SAIL_WORK_WORDS.find(([, re]) => re.test(t))?.[0];
   if (!work) return null;
-  const words = t.replace(/\b(?:sheets?|halyards?)\b/g, "").split(" ").filter(Boolean);
+  const sails = sailsIn(t.replace(/\b(?:sheets?|halyards?)\b/g, ""), work === "let-fly");
+  return sails ? { work, sails } : null;
+}
+
+/**
+ * The sails named anywhere in the words, by the longest run of words that names them ("the topgallant
+ * sails" before "sails"), as canonical words; null if none. `plural`: a single sail's name read as its
+ * kind too ("let fly the topgallant sheets").
+ */
+export const findSails = (text: string, plural = false): string | null => sailsIn(plain(text), plural);
+
+function sailsIn(text: string, plural: boolean): string | null {
+  const words = text.split(" ").filter(Boolean);
   let best: string | null = null, bestLen = 0;
   for (let i = 0; i < words.length; i++) {
     for (let n = Math.min(4, words.length - i); n > bestLen - 1 && n > 0; n--) {
       const run = words.slice(i, i + n).join(" ");
-      const found = canonicalSails(run) ?? (work === "let-fly" ? canonicalSails(`${run}s`) : null);
+      const found = canonicalSails(run) ?? (plural ? canonicalSails(`${run}s`) : null);
       if (found && n > bestLen) { best = found; bestLen = n; }
     }
   }
-  return best ? { work, sails: best } : null;
+  return best;
 }
 
 export function findSailStep(text: string): SailChange | null {

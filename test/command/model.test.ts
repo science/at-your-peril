@@ -102,6 +102,79 @@ describe("the orders on deck from the model", () => {
     expect(deck("ask-intentions")).toEqual(intent({ kind: "ask", about: "intentions" }));
   });
 
+  describe("the kinds taught at the re-record of 2026-12-11 (rerecord-queue.md)", () => {
+    const withCtx = (kind: ModelOutput["orders"][number]["kind"], detail = "", mark: string | null = null) =>
+      toReply({ kind: "directive", clarify_about: null, reason: "none", words: "", orders: [{ ...blank, kind, detail_words: detail, mark }] }, ctx);
+
+    it("the colours, hoisted or hauled down; ours hauled down is left to the deck", () => {
+      expect(deck("hoist-colours", "French")).toEqual(intent({ kind: "colours", show: "french" }));
+      expect(deck("hoist-colours", "own")).toEqual(intent({ kind: "colours", show: "own" }));
+      expect(deck("hoist-colours", "")).toEqual(intent({ kind: "colours", show: "own" }));
+      expect(deck("haul-down-colours", "French")).toEqual(intent({ kind: "colours", show: "none" }));
+      expect(deck("haul-down-colours", "own")).toEqual(intent({ kind: "colours", show: "none", any: true }));
+    });
+
+    it("quarters quietly, the warning shot, possession", () => {
+      expect(deck("beat-to-quarters", "quietly")).toEqual(intent({ kind: "quarters", beat: "to", quietly: true }));
+      expect(deck("fire-warning", "", "hoy")).toEqual(intent({ kind: "fire", how: "warning", target: "hoy" }));
+      expect(deck("fire-warning")).toEqual(intent({ kind: "fire", how: "warning" }));
+      expect(deck("take-possession", "the cutter", "hoy")).toEqual(intent({ kind: "boat", what: "possess", boat: "first-cutter", vessel: "hoy" }));
+      expect(deck("take-possession", "", "first-cutter")).toEqual(intent({ kind: "boat", what: "possess", boat: "first-cutter" }));
+    });
+
+    it("the questions answered at once", () => {
+      expect(deck("ask-guns", "larboard")).toEqual(intent({ kind: "ask", about: "guns", side: "larboard" }));
+      expect(deck("ask-guns", "lee")).toEqual(intent({ kind: "ask", about: "guns", side: "lee" }));
+      for (const [kind, about] of [["ask-losses", "losses"], ["sound-well", "well"], ["ask-damage", "damage"], ["ask-sight", "sight"], ["ask-prizes", "prizes"]] as const) {
+        expect(deck(kind)).toEqual(intent({ kind: "ask", about }));
+      }
+    });
+
+    it("gaining time, the pumps", () => {
+      expect(deck("gain-time", "foul")).toEqual(intent({ kind: "signal", what: "stall", ruse: "foul" }));
+      expect(deck("gain-time", "")).toEqual(intent({ kind: "signal", what: "stall" }));
+      expect(deck("man-pumps", "ten men from the guns")).toEqual(intent({ kind: "pumps", men: 10, from: "guns" }));
+      expect(deck("man-pumps", "the sail trimmers")).toEqual(intent({ kind: "pumps", from: "trimmers" }));
+      expect(deck("secure-pumps")).toEqual(intent({ kind: "pumps", stop: true }));
+    });
+
+    it("a signal to a prize or to all of them, its steps read from the captain's words", () => {
+      expect(withCtx("signal-prize", "steer west for three miles then heave to", "hoy"))
+        .toEqual(intent({ kind: "signal-vessel", to: ["hoy"], steps: [{ kind: "course", heading: 270, miles: 3 }, { kind: "heave-to" }] }));
+      expect(withCtx("signal-all-prizes", "keep two miles from the hoy")).toEqual(intent({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "keep-from", vessel: "hoy", miles: 2 }] }));
+      expect(withCtx("signal-all-prizes", "make for Plymouth")).toEqual(intent({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "port", port: "Plymouth" }] }));
+      expect(withCtx("signal-prize", "heave to")).toMatchObject({ kind: "clarify", verb: "signal-vessel" });
+      expect(withCtx("signal-prize", "dance a hornpipe", "hoy")).toMatchObject({ kind: "clarify", verb: "signal-vessel" });
+    });
+
+    it("sails bent, the spares got up, the chase guns, the tow, a signal gun, repairs, the wreck, intercept and refit", () => {
+      expect(deck("bend-sails", "the fore topsail")).toEqual(intent({ kind: "bend", sails: "fore topsail" }));
+      expect(deck("bend-sails", "")).toEqual(intent({ kind: "bend" }));
+      expect(deck("spares-up")).toEqual(intent({ kind: "bend", up: true }));
+      expect(deck("shift-chasers", "bow")).toEqual(intent({ kind: "chasers", port: "bow" }));
+      expect(deck("shift-chasers", "")).toMatchObject({ kind: "clarify", verb: "chasers" });
+      expect(deck("return-chasers")).toEqual(intent({ kind: "chasers", port: "back" }));
+      expect(deck("take-in-tow", "", "hoy")).toEqual(intent({ kind: "tow", what: "take", vessel: "hoy" }));
+      expect(deck("take-in-tow")).toMatchObject({ kind: "clarify", verb: "tow" });
+      expect(deck("cast-off-tow")).toEqual(intent({ kind: "tow", what: "cast-off" }));
+      expect(deck("signal-gun", "leeward")).toEqual(intent({ kind: "gun", to: "leeward" }));
+      expect(deck("signal-gun")).toMatchObject({ kind: "clarify", verb: "gun" });
+      expect(deck("repair", "the fore topmast, ten men")).toEqual(intent({ kind: "repair", what: "mast", section: "fore-top", men: 10 }));
+      expect(deck("repair", "the leak")).toEqual(intent({ kind: "repair", what: "leak" }));
+      expect(deck("repair", "")).toEqual(intent({ kind: "repair" }));
+      expect(deck("save-wreck")).toEqual(intent({ kind: "wreck", how: "save" }));
+      expect(deck("cut-away-wreck")).toEqual(intent({ kind: "wreck", how: "cut" }));
+      expect(deck("intercept", "", "hoy")).toEqual(intent({ kind: "intercept", target: "hoy" }));
+      expect(deck("intercept")).toMatchObject({ kind: "clarify", verb: "intercept" });
+      expect(deck("refit")).toEqual(intent({ kind: "refit" }));
+    });
+
+    it("no longer tells the model that engaging a vessel is no order", () => {
+      expect(modelRequestKey("engage her", ctx).system).not.toMatch(/"engage her" is a "no-order"/i);
+      expect(modelRequestKey("engage her", ctx).system).toContain('Engaging or attacking a vessel ("engage the hoy", "attack her", "engage the enemy") is an order: "fire-as-they-bear" on her.');
+    });
+  });
+
   it("asks when a value the order needs is not given, naming the order it is", () => {
     expect(deck("aim-guns")).toMatchObject({ kind: "clarify", verb: "aim" });
     expect(deck("back-sails", "")).toMatchObject({ kind: "clarify", verb: "trim-sail" });

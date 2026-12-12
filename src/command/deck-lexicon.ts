@@ -10,7 +10,8 @@
  * the clause only if it accounts for every word in it; anything else goes to the tiers above.
  */
 import type { PrizeStep } from "../orders/prizes.ts";
-import { parseCourse } from "./compass.ts";
+import { findCourse, parseCourse } from "./compass.ts";
+import { findDistance as findRun } from "../core/distance.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import type { Aim } from "../crew/laying.ts";
@@ -48,7 +49,7 @@ const CAST_OFF_WORDS = ["cast off", "cast her off", "let go grapnels", "cast off
 const QUIET_BEFORE = ["quietly"];
 const QUIET_AFTER = ["quietly", "and quietly", "but quietly", "without the drum", "without drum", "without the drums", "no drum", "and no drum"];
 /** Quarters without the drum, in Jev's clause or the model's detail words. */
-export const QUIET = /\bquiet(?:ly)?\b|\bwithout (?:the )?drums?\b|\bno drums?\b/;
+export const QUIET = /\bquiet(?:ly)?\b|\bsilent(?:ly)?\b|\bwithout (?:\w+ )?(?:the )?drum\w*\b|\bno drum\w*\b/;
 /** "Beat to quarters, quietly": the quarters order, without the drum. */
 function readQuiet(said: string): DeckIntent | null {
   for (const q of QUIET_BEFORE) if (said.startsWith(`${q} `) && QUARTERS_WORDS.includes(said.slice(q.length + 1))) return { kind: "quarters", beat: "to", quietly: true };
@@ -856,6 +857,141 @@ export function findVessel(clause: string, ctx: ParseContext, find: (c: string, 
 }
 /** "Her" in a question about a vessel: the one in hand, else the only one known. */
 export const askedHer = (ctx: ParseContext) => (ctx.watch ? ctx.watch.her : herVessel(ctx));
+
+// ---- Values of the orders taught to Jev and the model at the re-record of 2026-12-11 (rerecord-queue.md) ----
+
+/** Whose colours the words name anywhere: the French (false colours, the enemy's, the tricolour), ours, or neither. */
+export function findColours(clause: string): "french" | "own" | undefined {
+  if (/\b(?:french|frenchman's|false|enemy's|enemy|tricolou?r|republican|frog|frogs)\b/.test(clause)) return "french";
+  return clause.split(" ").some((w) => OWN_COLOURS.has(w)) ? "own" : undefined;
+}
+/** Colours hauled down, struck or taken in, or none shown, rather than hoisted. */
+export const findColoursDown = (clause: string) =>
+  /\b(?:haul|hauled|take|get|bring|pull|have) (?:[\w']+ ){0,5}down\b|\bdown with\b|\b(?:strike|struck|lower|take in)\b|\bno (?:colours|colors|flag|ensign)\b/.test(clause);
+
+/** The side asked after in a question about the guns: a broadside named, or the lee or weather side. */
+export function findAskedSide(clause: string): GunSide | "lee" | "weather" | undefined {
+  return findGunSide(clause) ?? (/\b(?:lee|leeward)\b/.test(clause) ? "lee" : /\b(?:weather|windward)\b/.test(clause) ? "weather" : undefined);
+}
+
+/** The ruse named against a private signal: wrong flags, the halyards fouled, or a muddle of flags; none if the words name none. */
+export function findRuse(clause: string): "wrong" | "foul" | "muddle" | undefined {
+  if (/\b(?:foul|fouled|jam|jammed|tangle|tangled|snarl|snarled|kink|kinked)\b/.test(clause)) return "foul";
+  if (/\b(?:muddle|muddled|confus\w*|puzzle\w*|up and down|hoist and lower|breakfast|mess)\b/.test(clause)) return "muddle";
+  if (/\b(?:wrong|rubbish|nonsense|gibberish|any old|something|slowly)\b/.test(clause)) return "wrong";
+  return undefined;
+}
+
+/** A party of men named anywhere in the words: so many, from the guns' crews or from the sail trimmers. */
+export function findParty(clause: string): { men?: number; from?: "guns" | "trimmers" } {
+  const n = /\b(\d+) (?:more |of (?:the |our )?)?(?:men|hands|seamen)\b/.exec(clause);
+  const from = /\b(?:waisters|trimmers|afterguard|after guard|topmen|idlers)\b/.test(clause) ? "trimmers"
+    : /\b(?:from|off) (?:the )?(?:after |aftermost )?guns?\b|\bguns?'? crews?\b|\bgunners\b/.test(clause) ? "guns" : undefined;
+  return { ...(n ? { men: Number(n[1]) } : {}), ...(from ? { from } : {}) };
+}
+/** The pumps secured and their men sent back, rather than manned. */
+export const findPumpsStop = (clause: string) =>
+  /\b(?:secure|stop|avast|belay|enough|knock off|leave off)\b|\bback to (?:their |the )?(?:guns|quarters|stations)\b|\b(?:off|from) (?:the )?pumps\b/.test(clause);
+
+/** A step of a signal to a prize found among its plain words, once the lexicon's reading of it has failed: the step and where it begins. */
+const LOOSE_STEPS: [RegExp, (m: RegExpExecArray, part: string, ctx: ParseContext) => PrizeStep | null][] = [
+  [/\b(?:annul|disregard|cancel)\b/, () => ({ kind: "annul" })],
+  [/\b(?:heave to|heave-to|hove to|lie to|lay to|bring to|lie by|stop)\b/, () => ({ kind: "heave-to" })],
+  [/\b(?:follow|wake|keep company)\b/, () => ({ kind: "follow" })],
+  [/\b(?:close|join|rejoin|within hail|(?:come|run|bear) down (?:to|on) us|down to us|come to us)\b/, () => ({ kind: "close" })],
+  [/\b(plymouth|falmouth|portsmouth)\b/, (m) => ({ kind: "port", port: PORT_NAMES[m[1]!]! })],
+  [/\b(?:home|into port|nearest port|harbour|england)\b/, () => ({ kind: "port" })],
+  [/\b(?:keep|stay|clear|distance)\b.*\b(?:from|of|off)\b (.+)$|\bgive (.+?) a (?:wide |good )?berth\b/, (m, part, ctx) => {
+    const name = (m[1] ?? m[2])!.replace(/^the /, "").trim();
+    const vessel = /^(?:me|us|the sloop|sloop|ourselves|our ship)$/.test(name) ? "us" : readTarget(name, ctx);
+    if (!vessel || vessel === "her") return null;
+    const run = findRun(part);
+    return run ? { kind: "keep-from", vessel, miles: run.nm } : { kind: "keep-from", vessel };
+  }],
+  [/\b(?:course|steer|head|stand|bear|run|sail)\b/, (_m, part) => {
+    const heading = findCourse(part);
+    if (heading === null) return null;
+    const run = findRun(part);
+    return run ? { kind: "course", heading, miles: run.nm } : { kind: "course", heading };
+  }],
+];
+
+/** The one step in a part of a signal: read as the lexicon reads a step from the first word that begins one, else by its plain words. */
+function stepIn(part: string, ctx: ParseContext): { step: PrizeStep; at: number } | null {
+  const words = part.split(" ").filter(Boolean);
+  for (let i = 0; i < words.length; i++) {
+    const step = readPrizeStep(words.slice(i).join(" "), ctx);
+    if (step) return { step, at: i };
+  }
+  for (const [re, read] of LOOSE_STEPS) {
+    const m = re.exec(part);
+    const step = m ? read(m, part, ctx) : null;
+    if (step) return { step, at: part.slice(0, m!.index).split(" ").filter(Boolean).length };
+  }
+  return null;
+}
+
+/**
+ * A signal's steps found among the words (signalling-prizes.md, PS6), once Jev or the model has named the
+ * order: each part between "and" and "then" holds one. `before`: the words before the first step, where the
+ * prize signalled is named ("tell the Marie-Jeanne to ..."). Null if a part after the first holds no step.
+ */
+export function findPrizeSteps(clause: string, ctx: ParseContext): { steps: PrizeStep[]; before: string } | null {
+  const parts = clause.trim().split(STEP_SPLIT).filter(Boolean);
+  const steps: PrizeStep[] = [];
+  let before = "";
+  for (const [n, part] of parts.entries()) {
+    const found = stepIn(part, ctx);
+    if (!found) {
+      // The first part may only name her: "the Marie-Jeanne, heave to".
+      if (n === 0 && parts.length > 1) { before = part; continue; }
+      return null;
+    }
+    if (n === 0) before = part.split(" ").filter(Boolean).slice(0, found.at).join(" ");
+    steps.push(found.step);
+  }
+  return steps.length ? { steps, before } : null;
+}
+
+/** The chase guns' ports named: the bow or the stern, or back to the broadside. */
+export function findChaserPort(clause: string): "bow" | "stern" | "back" | undefined {
+  if (/\b(?:back|return\w*|house|broadsides?|unship|run in)\b/.test(clause)) return "back";
+  if (/\b(?:bow|bows|forward|forrard|ahead|forecastle|fo'c'sle)\b/.test(clause)) return "bow";
+  if (/\b(?:stern|aft|astern|after|quarterdeck|cabin)\b/.test(clause)) return "stern";
+  return undefined;
+}
+
+/** The side a gun with no shot is fired to: to leeward in friendship, to windward as a challenge. */
+export const findSignalGunSide = (clause: string): "leeward" | "windward" | undefined => clause.split(" ").map((w) => GUN_SIDE[w]).find(Boolean);
+
+/** A tow cast off, slipped or cut, rather than taken. */
+export const findTowCastOff = (clause: string) => /\b(?:cast (?:off|loose)|cast (?:her|it|the tow) off|slip|slipped|cut|let (?:[\w']+ ){0,2}go|drop|adrift|take in (?:the )?(?:hawser|tow))\b/.test(clause);
+
+/**
+ * The repair named anywhere in the words: a mast section fished, the leak fothered, the shot holes plugged,
+ * the rigging knotted, the sails mended; nothing named, every repair. Null when a mast is to be fished and
+ * the words do not say which.
+ */
+export function findRepair(clause: string): { what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string } | null {
+  const mast = Object.keys(MAST_OF).sort((a, b) => b.length - a.length).find((n) => has(clause, n));
+  if (mast) return { what: "mast", section: MAST_OF[mast]! };
+  if (/\b(?:fish|fished|mast|masts|topmast)\b/.test(clause)) return null;
+  if (/\b(?:fother\w*|leak|leaks|leaking)\b/.test(clause)) return { what: "leak" };
+  if (/\b(?:holes?|plug|plugs|plugged)\b/.test(clause)) return { what: "holes" };
+  if (/\b(?:rigging|braces|stays|shrouds|backstays|sheets|knot|knotted|splice|spliced|running rigging|standing rigging)\b/.test(clause)) return { what: "rigging" };
+  if (/\b(?:sails|sail|canvas|patch)\b/.test(clause)) return { what: "sails" };
+  return {};
+}
+
+/** The wreck of a fallen mast got aboard, or cut away. */
+export function findWreck(clause: string): "save" | "cut" | undefined {
+  if (/\b(?:cut|clear|axes?|hack|adrift|loose|free)\b/.test(clause)) return "cut";
+  if (/\b(?:save|aboard|recover|inboard|salvage|get|haul|hoist|bring)\b/.test(clause)) return "save";
+  return undefined;
+}
+
+/** A single sail named by its kind but not its mast ("a new topsail"): the officer asks which. */
+export const namesSailKindOnly = (clause: string) => /\b(?:topsail|topgallant|royal|course|staysail)\b/.test(clause) && !/\b(?:fore|main|mizzen)\b/.test(clause);
 
 /** The boats' ids, for checking a directive (reply.ts). */
 export const BOAT_IDS = new Set(Object.values(BOAT_WORDS));

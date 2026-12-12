@@ -82,6 +82,104 @@ describe("the orders on deck, Jev naming them", () => {
     expect(read("back the spanker", jev("back_sails")).status).toBe("clarify");
   });
 
+  describe("the orders taught at the re-record of 2026-12-11 (rerecord-queue.md)", () => {
+    it("colours: French, ours, the French hauled down, and ours hauled down left to the deck", () => {
+      expect(read("show them the frog colours", jev("hoist_colours"))).toEqual(exact({ kind: "colours", show: "french" }));
+      expect(read("up with the king's colours", jev("hoist_colours"))).toEqual(exact({ kind: "colours", show: "own" }));
+      expect(read("get that french flag down from aloft", jev("hoist_colours"))).toEqual(exact({ kind: "colours", show: "none" }));
+      expect(read("strike our colours", jev("hoist_colours"))).toEqual(exact({ kind: "colours", show: "none", any: true }));
+    });
+
+    it("quarters without the drum, however it is said", () => {
+      expect(read("send the men to their quarters, but no drumming", jev("beat_to_quarters"))).toEqual(exact({ kind: "quarters", beat: "to", quietly: true }));
+      expect(read("pass the word for quarters without beating the drum", jev("beat_to_quarters"))).toEqual(exact({ kind: "quarters", beat: "to", quietly: true }));
+    });
+
+    it("the questions answered at once: the guns with their side, the losses, the well, the damage, the sails in sight, the prizes", () => {
+      expect(read("is anything still charged to larboard", jev("ask_guns", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "guns", side: "larboard" }));
+      expect(read("what is left in the lee guns", jev("ask_guns", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "guns", side: "lee" }));
+      for (const [verb, about] of [["ask_losses", "losses"], ["sound_well", "well"], ["ask_damage", "damage"], ["ask_sight", "sight"], ["ask_prizes", "prizes"]] as const) {
+        expect(read("well, how do we stand?", jev(verb, { question: 0.98 }))).toEqual(exact({ kind: "ask", about }));
+      }
+    });
+
+    it("a warning shot is fire_as_they_bear's, and never asked about as a broadside", () => {
+      expect(read("put one into the water under the hoy's forefoot", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "warning", target: "hoy" }));
+      expect(read("send one skipping across her bows", jev("fire_as_they_bear", { second: "fire_broadside", p: 0.5 }))).toEqual(exact({ kind: "fire", how: "warning" }));
+      expect(read("engage the hoy", jev("fire_broadside", { second: "fire_as_they_bear", p: 0.5 }))).toEqual(exact({ kind: "fire", how: "as-they-bear", target: "hoy" }));
+    });
+
+    it("possession: the vessel named, never a mark that is no vessel nor a boat of ours", () => {
+      expect(read("the hoy has struck, send the cutter over to take her", jev("take_possession"))).toEqual(exact({ kind: "boat", what: "possess", boat: "first-cutter", vessel: "hoy" }));
+      expect(read("send the launch to take charge of her", jev("take_possession"))).toEqual(exact({ kind: "boat", what: "possess", boat: "launch" }));
+      expect(read("send a party to the mark and take her", jev("take_possession"))).toEqual(exact({ kind: "boat", what: "possess", boat: "first-cutter" }));
+    });
+
+    it("gaining time: the ruse from the words", () => {
+      expect(read("fumble the answer", jev("gain_time"))).toEqual(exact({ kind: "signal", what: "stall" }));
+      expect(read("send up some rubbish and take all day about it", jev("gain_time"))).toEqual(exact({ kind: "signal", what: "stall", ruse: "wrong" }));
+      expect(read("make it look as if our halyards are in a tangle", jev("gain_time"))).toEqual(exact({ kind: "signal", what: "stall", ruse: "foul" }));
+      expect(read("give her something to puzzle over", jev("gain_time"))).toEqual(exact({ kind: "signal", what: "stall", ruse: "muddle" }));
+    });
+
+    it("the pumps: so many men, from a station, or secured", () => {
+      expect(read("ten men at the pumps", jev("man_pumps"))).toEqual(exact({ kind: "pumps", men: 10 }));
+      expect(read("the after guns' crews to the pumps", jev("man_pumps"))).toEqual(exact({ kind: "pumps", from: "guns" }));
+      expect(read("the waisters are to work the pumps", jev("man_pumps"))).toEqual(exact({ kind: "pumps", from: "trimmers" }));
+      expect(read("knock off at the pumps", jev("man_pumps"))).toEqual(exact({ kind: "pumps", stop: true }));
+    });
+
+    it("a signal to the prizes: whom it is made to, and its steps found among the words", () => {
+      expect(read("make the hoy's signal to stop where she is", jev("signal_prizes"))).toEqual(exact({ kind: "signal-vessel", to: ["hoy"], steps: [{ kind: "heave-to" }] }));
+      expect(read("have the prizes shape a course for plymouth", jev("signal_prizes"))).toEqual(exact({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "port", port: "Plymouth" }] }));
+      expect(read("tell the hoy to stay two miles off us", jev("signal_prizes"))).toEqual(exact({ kind: "signal-vessel", to: ["hoy"], steps: [{ kind: "keep-from", vessel: "us", miles: 2 }] }));
+      expect(read("the prizes are to give the hoy a wide berth", jev("signal_prizes"))).toEqual(exact({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "keep-from", vessel: "hoy" }] }));
+      expect(read("cancel the last signal to the prizes", jev("signal_prizes"))).toEqual(exact({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "annul" }] }));
+      expect(read("send her into plymouth", jev("signal_prizes"))).toEqual(exact({ kind: "signal-vessel", to: ["hoy"], steps: [{ kind: "port", port: "Plymouth" }] }));
+      expect(read("make a signal to her", jev("signal_prizes"))).toMatchObject({ status: "clarify", verb: "signal-vessel" });
+    });
+
+    it("a signal to a boat of ours is asked about, never made as to a prize", () => {
+      const ours: ParseContext = { ...CTX, ours: { boats: ["hoy"], prizes: [] } };
+      expect(decide(normalise("tell the hoy to lie to").text, jev("signal_prizes"), ours, { single: true })).toMatchObject({ status: "clarify" });
+    });
+
+    it("new sails: the sail named, every split sail, or a question when only its kind is named", () => {
+      expect(read("the jib has blown out, bend another", jev("bend_sail"))).toEqual(exact({ kind: "bend", sails: "jib" }));
+      expect(read("bend new canvas where the old is torn", jev("bend_sail"))).toEqual(exact({ kind: "bend" }));
+      expect(read("bend a new topsail", jev("bend_sail"))).toMatchObject({ status: "clarify", verb: "bend" });
+      expect(read("get the spare topsails into the tops ready", jev("get_spares_up"))).toEqual(exact({ kind: "bend", up: true }));
+    });
+
+    it("the chase guns, the tow, a gun to leeward, the wreck", () => {
+      expect(read("run a couple of nines forward to fire ahead", jev("shift_chasers"))).toEqual(exact({ kind: "chasers", port: "bow" }));
+      expect(read("shift the chasers into the cabin to fire astern", jev("shift_chasers"))).toEqual(exact({ kind: "chasers", port: "stern" }));
+      expect(read("shift the chasers back where they belong", jev("shift_chasers"))).toEqual(exact({ kind: "chasers", port: "back" }));
+      expect(read("make the hoy fast astern and tow her", jev("tow"))).toEqual(exact({ kind: "tow", what: "take", vessel: "hoy" }));
+      expect(read("let the hoy go and take in the hawser", jev("tow"))).toEqual(exact({ kind: "tow", what: "cast-off" }));
+      expect(read("tow the mark", jev("tow"))).toMatchObject({ status: "clarify", verb: "tow" });
+      expect(read("let off a gun on the lee side", jev("signal_gun"))).toEqual(exact({ kind: "gun", to: "leeward" }));
+      expect(read("fire a challenge to windward", jev("signal_gun"))).toEqual(exact({ kind: "gun", to: "windward" }));
+      expect(read("fire a gun", jev("signal_gun"))).toMatchObject({ status: "clarify", verb: "gun" });
+      expect(read("take axes to the wreck", jev("wreck"))).toEqual(exact({ kind: "wreck", how: "cut" }));
+      expect(read("salvage the spars from the wreck", jev("wreck"))).toEqual(exact({ kind: "wreck", how: "save" }));
+    });
+
+    it("repairs: what is repaired, the mast section fished, and a party of men", () => {
+      expect(read("get a sail under her and fother that leak", jev("repair"))).toEqual(exact({ kind: "repair", what: "leak" }));
+      expect(read("get a fish on the mainmast with ten men from the guns", jev("repair"))).toEqual(exact({ kind: "repair", what: "mast", section: "main-lower", men: 10, from: "guns" }));
+      expect(read("fish the main topmast", jev("repair"))).toEqual(exact({ kind: "repair", what: "mast", section: "main-top" }));
+      expect(read("fish the mast", jev("repair"))).toMatchObject({ status: "clarify", verb: "repair" });
+      expect(read("set about making good our hurts", jev("repair"))).toEqual(exact({ kind: "repair" }));
+    });
+
+    it("intercept a vessel, and haul off to refit", () => {
+      expect(read("cut across and head the hoy off", jev("intercept"))).toEqual(exact({ kind: "intercept", target: "hoy" }));
+      expect(read("cut across and head off the cask", jev("intercept"))).toMatchObject({ status: "clarify", verb: "intercept" });
+      expect(read("take us out of her reach and set the rigging to rights", jev("haul_off_refit"))).toEqual(exact({ kind: "refit" }));
+    });
+  });
+
   it("takes the questions to the master about the con as orders, not as a reason to send them up (the-con.md)", () => {
     expect(read("is the helm mine or yours?", jev("ask_con", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "con" }));
     expect(read("what will you do next, master?", jev("ask_intentions", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "intentions" }));

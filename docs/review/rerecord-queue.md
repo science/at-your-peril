@@ -13,6 +13,8 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+Prepared on branch worktree-tickets (2026-12-11): verbs, kinds and fixture lines in; waiting for the live run.
+
 ### Colours: "hoist French colours", "hoist our colours" (the first command, 2026-12-10)
 
 The signal midshipman hoists French colours, our own, or hauls the French down (`coloursAnswer`,

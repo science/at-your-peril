@@ -11,7 +11,7 @@ import { normalise } from "./normalise.ts";
 import type { Reply } from "./reply.ts";
 
 /** The words that address another vessel, then her name. */
-const ADDRESS = /^(?:make (?:a )?signal to|make the signal to|signal to|signal|tell|order|hail|call)\s+(?:the\s+)?/;
+const ADDRESS = /^(?:make (?:a |the )?signal (?:to|for)|signal to|signal for|signal|tell|order|hail|call)\s+(?:the\s+)?/;
 /** The intents that are orders for another vessel, or our signals to her. */
 const FOR_HER = new Set(["boat", "signal", "signal-vessel"]);
 
@@ -39,7 +39,7 @@ export function addressee(text: string, ctx: ParseContext): Addressee | null {
 
 /** The answer to an order addressed to a vessel that cannot be given her. */
 function answerFor(a: Addressee): string {
-  const name = `the ${a.name}`;
+  const name = `the ${a.name.replace(/^the /i, "")}`;
   if (a.kind === "boat") return `We've no signal to ${name} for that, sir. She can be sent to take possession of a struck vessel, or recalled.`;
   if (a.kind === "prize") return `We've no signal ${name}'s prize crew could read for that, sir: her orders have signals to heave to, close, follow, steer a course, make for port and keep her distance.`;
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} is not ours to order, sir.`;
