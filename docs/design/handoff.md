@@ -961,8 +961,40 @@ Questions for the user: `docs/review/balance-and-spares-questions.md`.
   already holding her course with 20° of helm. The brig under reefed topsails in force 5 carries 14° to
   18° of lee helm undamaged. A brig in force 5 with her head sails gone flies into irons before any step
   can act, as she does without the rule.
-- **Not built:** B4 (the damaged weatherliness), S5 (rigging times), the question "what spare sails have
-  we?", storm canvas, a demo script of its own.
+- **Not built (part 1 and 2):** B4 (the damaged weatherliness), the question "what spare sails have we?",
+  a demo script of its own. S5 and storm canvas came with part 3.
+- **Part 3, the user's answers (2026-12-11), built C1 to C8 and ticket T13** (`balance-and-spares.md`, "Part 3"
+  and its "As built, part 3"):
+  - C1, bending by crew: `bendScale` in `src/crew/bending.ts` (a crack crew shifts a topsail in about 8 minutes,
+    an average one in about 17). C2, lockers: `ShipClass.locker: "few"` (the lugger, the chasse-marée: spares of
+    the small sails only), out of the sail tables' fingerprint; the convoy's merchants have none (`keepSpares`).
+  - C3, the boatswain's times: `src/orders/rig-work.ts` (`RIG_WORK`, `rigWorkSeconds`, with a party factor that
+    convoy-orders passes for its rigging party), used by `repair()` in `rulings.ts`; stays get a preventer first.
+  - C4, pressing: `src/orders/pressing.ts` (`foeOf`, `presses`, `pressing`): an armed enemy within her long
+    reach that closes, is within half of it, or fires on her. The French bend at quarters only when not pressed.
+  - C5, the spare topsails got up: the `bend` intent with `up` ("get the spare topsails up"), `rouseSpares`,
+    `ShipState.roused`; the first lieutenant's `spares-below`, asked once at quarters with a foe in sight,
+    giving way to any matter of harm or danger come due.
+  - C6, haul off and refit: `src/orders/refit.ts` (`refitSeconds`, `refitWanted` at 15 minutes' work,
+    `followRefit` for every ship); the intent and OrderSpec `refit`; the first lieutenant's `refit-wanted`.
+    The master stands away (never closer than close-hauled) to half as far again as her long reach, heaves to,
+    bends and knots, and says "She's refitted".
+  - C7, the coded captain refits: `refitting()` in `commandShip` (`captain.ts`, `Captain.refit`); refitted or
+    pressed again, he chooses a plan afresh (why "assumption"). convoy-orders guards a captain who is himself
+    pressing a beaten sloop (`Captain.pressing`, a different thing from `pressing()`).
+  - C8, storm canvas: `src/ship/storm.ts`, `SailState.storm`, bent in place of the staysails and spanker (the
+    brig's jib, fore topmast staysail and boom mainsail): three fifths of the canvas, a twentieth of the hazard
+    of splitting, read in `effectiveSailArea` and the canvas hazards of `sailing/step.ts`. The `bend` intent
+    with `storm` ("bend the storm canvas", "bend the ordinary canvas again"); the master's `storm-canvas` at
+    force 10 and back at force 6. No class or sail table changed.
+  - T13: a holed sail named in an order is shifted for its spare (`orderBend`); the master never does it himself.
+  - **Found:** in this game the ordinary staysails strain to splitting only at force 12, so storm canvas
+    mostly takes canvas off her. The gun-brig hauled off to refit while chased under fire at 600 m (just
+    outside half her reach) until firing on her counted as pressing.
+  - **Not built:** B4 (the damaged weatherliness); the "lying to" plan and a close-reefed main topsail in
+    "storm staysails" (they change the classes and so every sail table: with first-command's regeneration,
+    if wanted); T12 (the master balances a sound ship) waits on first-command's rudder drag. Choices made
+    for the user's review: questions 16 to 21 in `docs/review/balance-and-spares-questions.md`.
 
 ### The overnight of 2026-12-11: prizes signalled, the journal, damage steps 5 and 6, the playtest's faults (first-command worktree)
 

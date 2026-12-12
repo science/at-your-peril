@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (balance and spares, part 3, as built)
+
+- **Storm canvas is bent in place of the ordinary sails, not added as sails of its own** (C8). The
+  period bent storm staysails on the same stays and the storm mizzen or trysail on the same gaff, and a
+  flag on the sail's state leaves every class and sail table as it was. A storm sail spreads three fifths
+  of the staysail's canvas (under half the spanker's) with a twentieth of its hazard of splitting. The
+  "lying to" plan waits for a regeneration of every table (question 17).
+- **An enemy firing on her presses her** (C7). Within her long reach, an enemy presses a ship when
+  closing, within half the reach, or firing on her. Without firing, the gun-brig hauled off to refit while
+  chased under fire just outside half her reach. The French captain's refit and bending at quarters, and
+  the first lieutenant's offer to haul off, all read the one function.
+- **A refit ends the captain's plan** (C7). He chooses afresh once refitted or pressed again, as when a
+  lost ship is sighted again, so the choice is not counted as a routine review.
+
 ## 2026-12-11 (the user's decisions by interview)
 
 - **Questions go to the user by interview, and the answers become tickets** (the user, 2026-12-11:

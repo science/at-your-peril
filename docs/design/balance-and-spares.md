@@ -484,3 +484,28 @@ handoff entry, `decisions.md`, CLAUDE.md's line, and this plan's "As built".
 
 C1, C2, C3, C4 (land `pressing.ts` and tell convoy-orders), C5, C6, C7 (unless convoy-orders has
 started it), C8, C9. Land after each green step.
+
+## As built, part 3 (2026-12-11)
+
+C1 to C8 and ticket T13 are built and landed, each green step on its own; what differs from the steps
+above:
+
+- **C4:** an enemy firing on her within her reach presses her too (found in C7: the gun-brig hauled off
+  to refit while chased under fire at 600 m, just outside half her reach).
+- **C5:** no new kind of order: the `bend` intent and OrderSpec gain `up`. The first lieutenant's offer,
+  left unanswered, gives way to any matter of harm or danger come due (the carpenter's call for hands
+  waited behind it in the real-damage games).
+- **C6:** as planned. The first lieutenant offers it at fifteen minutes' work on the rig, with the time
+  hove to (`refitSeconds` × the hove-to saving).
+- **C7:** in `captain.ts` (`refitting()` in `commandShip`), not in `captain-rules.ts`, so it is a coded
+  reflex beside the haul-off reflex and not one of his plans: no plan kind, no corpus or label changes.
+  Refitted, or pressed again, he chooses a plan afresh (why "assumption"). convoy-orders guards a captain
+  who is himself pressing a beaten sloop.
+- **C8:** storm canvas is bent *in place of* the ordinary sails (`SailState.storm`, `src/ship/storm.ts`),
+  not as sails of their own, so no class and no sail table changed; "storm staysails" sets the storm sails
+  once they are bent. Not built: the "lying to" plan and a close-reefed main topsail in "storm staysails"
+  (they change every table). The master offers the storm canvas at force 10 and the ordinary again at
+  force 6. In this game the ordinary staysails strain to splitting only at force 12.
+- **T13:** a holed sail named in an order is shifted for its spare; the master's own shifting still
+  takes only split sails.
+- The choices made for the user's review are questions 16 to 21 in the questions file.

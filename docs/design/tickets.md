@@ -161,6 +161,7 @@ par change.
 The user (2026-12-11, balance Q12): the captain may order a holed sail shifted for its spare ("shift
 the fore topsail"). The master never does it himself: holed sails stay bent until they split, as in
 the period. A new reading of the bend order; queued for the re-record if it needs a new intent.
+*Landed 2026-12-11 (balance): no new intent; a holed sail named is shifted (`orderBend`).*
 
 ### T14. "Fire the bow chasers": the chase guns alone (convoy-orders or whoever has the chasers)
 

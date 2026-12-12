@@ -215,13 +215,16 @@ entry there, and here change only the line it changes.
   signals he knows by heart (heave to, close, follow, a course and distance, sail to port, keep distance,
   annul), read and answered with the jack; the deck order `signal-vessel`. Work parties
   (`src/orders/parties.ts`), shared with the balance worktree's sail bending, hold the pumps' men.
-- **Built, waiting on the user's answers: balance and spare sails** (`balance-and-spares.md`, the
-  user's direction 2026-12-10): the master keeps a damaged ship balanced with the sails
+- **Built: balance and spare sails** (`balance-and-spares.md`, the
+  user's direction 2026-12-10, answers 2026-12-11): the master keeps a damaged ship balanced with the sails
   (`src/crew/balance.ts`, proved on every class by `./scripts/test.sh balance`); sails taken out of
   action in a test (`src/trials/damaged.ts`); spare sails bent from the sail room by the mast's topmen,
   a party off the sail trimmers at quarters, and the sailmaker (`src/crew/bending.ts`,
-  `src/orders/spares.ts`; "bend a new fore topsail"). B4 and S5 are not built. Questions:
-  `docs/review/balance-and-spares-questions.md`.
+  `src/orders/spares.ts`; "bend a new fore topsail"). Part 3, built: bending by crew, lockers by
+  class, the boatswain's times (`src/orders/rig-work.ts`), what presses a ship (`src/orders/pressing.ts`),
+  the spare topsails got up, hauling off to refit, ours and the coded captain's (`src/orders/refit.ts`),
+  storm canvas bent in place (`src/ship/storm.ts`), and T13. B4 is not built; T12 waits on the rudder's
+  drag. Choices for the user's review: questions 16 to 21 in `docs/review/balance-and-spares-questions.md`.
 - **Built 2026-12-11, towing** (`towing.md`): a hawser between two ships as a damped spring
   (`src/orders/tow.ts`, `ShipState.pulled`), jerked by the sea, parting past its strength; a hulk
   is the hardest tow, a ship under a little sail the easiest; "take the brig in tow", "cast off the
