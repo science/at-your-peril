@@ -54,6 +54,8 @@ export interface Known {
   lostAt?: number;
   /** Known by name from the start (in sight when the book was first kept, or our own boat); otherwise "a strange sail". */
   named: boolean;
+  /** A prize named by her papers: what our people called her before (T27), for the report that she is ours. */
+  was?: string;
   /** What has been made out of a strange sail: her rig, colours and force (stages.ts). Absent for one known by name. */
   made?: MadeOut;
 }
@@ -148,13 +150,12 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
       if (ours) events.push({ t: world.t, type: "LostToSight", significance: 1, data: { id: k.id, kind: k.kind, fog: true, name: nameOf(world, k) } });
     }
   }
-  // A prize taken: her papers name her (T27).
+  // A prize taken: her papers name her (T27). The report that she is ours says so (text.ts, PrizeTaken).
   for (const c of world.convoy?.vessels ?? []) {
     const k = book.list[c.id];
     if (c.state !== "taken" || !k || k.named || !ours) continue;
-    const was = nameOf(world, k);
+    k.was = nameOf(world, k);
     k.named = true;
-    events.push({ t: world.t, type: "NameRead", significance: 1, data: { id: k.id, was, name: nameOf(world, k), how: "papers" } });
   }
   book.t = world.t;
   return events;
@@ -175,9 +176,24 @@ export function knownByName(world: World, v: Vessel, id: string): boolean {
  */
 export function spokenName(world: World, id: string): string | null {
   const us = world.ships[0]!, s = world.ships.find((x) => x.id === id);
-  if (!us.known) return s ? (s.cls.boat ? `the ${s.ship.name}` : s.ship.name) : null;
+  const own = s ? (s.cls.boat ? `the ${s.ship.name}` : s.ship.name) : null;
+  if (!us.known) return own;
+  // A prize of ours is known by her papers from the moment she is taken.
+  if (world.convoy?.vessels.some((c) => c.id === id && c.state === "taken")) return own;
   const k = us.known.list[id];
-  return k ? nameOf(world, k) : null;
+  if (k) return nameOf(world, k);
+  // Not in the book yet, the lookout not yet sure of her: as the deck sees her now, if it does.
+  if (!s) return null;
+  const t = vesselTarget(s), deck = clarity(world, us, "deck", t);
+  if (deck <= 0) return null;
+  return Math.hypot(t.x - us.ship.x, t.y - us.ship.y) <= NAME_READ ? own : "the strange sail";
+}
+
+/** What our people called a prize before her papers named her, if they called her otherwise (T27). */
+export function calledBefore(world: World, id: string): string | null {
+  const k = world.ships[0]!.known?.list[id];
+  if (!k) return null;
+  return k.was ?? (k.named ? null : nameOf(world, k));
 }
 
 /** How our people speak of a thing they know: by its name if they know it, or as a strange sail. */

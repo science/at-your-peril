@@ -90,8 +90,8 @@ your people call her by what they know.
    to "the brig".
 5. **Her name:** read on her stern with the glass within two cables, from the deck: "Officer of the
    watch: The chasse-marée is the Jeune Adèle, sir: I can read her name on her stern." A prize
-   taken is known by her papers: "First lieutenant: Her papers name the chasse-marée the Jeune
-   Adèle, sir." From then on she is called by her name, and answers to it in your orders.
+   taken is known by her papers: "First lieutenant: The chasse-marée is ours, sir: her papers name
+   her the Jeune Adèle." From then on she is called by her name, and answers to it in your orders.
 
 Every officer calls her by the same words at each stage: the officer of the watch, the first
 lieutenant and the master's list alike. Nothing is said of a vessel nobody aboard has sighted,

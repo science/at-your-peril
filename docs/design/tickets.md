@@ -417,7 +417,8 @@ Built 2026-12-12:
   has sighted. So are the colours offers, "how many prizes have we?", "Escaped:" and the lay-aboard answer.
 - Her name is read on her stern within two cables, seen from the deck (`NAME_READ`), or from her papers
   when she is taken, and told: "The chasse-marée is the Jeune Adèle, sir: I can read her name on her
-  stern." / "Her papers name the chasse-marée the Jeune Adèle, sir."
+  stern." / "The chasse-marée is ours, sir: her papers name her the Jeune Adèle." A vessel in sight that
+  the lookout has not yet hailed is named as the deck sees her (her name within two cables).
 - "Hauled down her colours" is not told of a vessel that has struck or is beaten: one strike report.
 - Orders by her name: names are now keyed with accents folded (`nameKey` in `src/objects/objects.ts`). The
   key dropped "è" and "é", so "Jeune Adèle" never met "jeune adele", nor "chasse-marée" "chasse maree";
@@ -434,7 +435,9 @@ Built 2026-12-12:
   order asked about (`completeClarified` in `src/cli/session.ts`). Lexicon and fixture lines only, with no
   Jev or model lines, which would need a paid re-record.
 - Golden unchanged. Tests: `test/orders/one-name.test.ts`, `test/command/reading-gaps.test.ts`; the stages
-  and thick-weather tests now expect "the brig-sloop" after her force is made out.
+  and thick-weather tests now expect "the brig-sloop" after her force is made out, and T24's possession test
+  "The strange sail is ours, sir: her papers name her the Marie-Jeanne" (its scene keeps the convoy out of
+  sight until she is put beside us).
 
 Questions, each with the default taken:
 1. When is her name known? Default (ESTIMATE): read on her stern within two cables from the deck, or from

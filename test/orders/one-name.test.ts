@@ -68,13 +68,16 @@ describe("one name for each vessel at each stage", () => {
     expect(describeEvent(runs(w), w)).toMatch(/^Officer of the watch: Jeune Adèle has made all sail/);
   });
 
-  it("taken, she is known by her papers", () => {
+  it("taken, she is known by her papers, and the report that she is ours says so", () => {
     const w = createFirstCommand(3);
     sighted(w, { rig: 0, force: 0 });
     w.convoy!.vessels.find((x) => x.id === "jeune-adele")!.state = "taken";
-    const said = keepKnown(w, ours(w));
+    const taken: GameEvent = { t: w.t, type: "PrizeTaken", significance: 2, data: { vessel: "jeune-adele", name: "Jeune Adèle", officer: "Mr Lisle", men: 5 } };
+    expect(describeEvent(taken, w)).toMatch(/^First lieutenant: The chasse-marée is ours, sir: her papers name her the Jeune Adèle\. Mr Lisle has put five men aboard her/);
+    keepKnown(w, ours(w));
     expect(bookOf(ours(w)).list["jeune-adele"]!.named).toBe(true);
-    expect(said.filter((e) => e.type === "NameRead").map((e) => describeEvent(e, w))).toEqual(["First lieutenant: Her papers name the chasse-marée the Jeune Adèle, sir."]);
+    expect(describeEvent(taken, w)).toMatch(/^First lieutenant: The chasse-marée is ours, sir: her papers name her the Jeune Adèle\./);
+    expect(describeEvent(runs(w), w)).toMatch(/^Officer of the watch: Jeune Adèle has made all sail/);
   });
 
   it("her striking is told once: her colours hauled down are not told again when she has struck", () => {

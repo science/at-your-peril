@@ -32,7 +32,7 @@ import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { eventSpeaker, ROLE_NAMES, SPEAKER_NAMES, spoken, type Speaker } from "./speaker.ts";
 import { roughWords, surgeonWords, type Finding } from "../orders/damage.ts";
-import { spokenName } from "../orders/known.ts";
+import { calledBefore, spokenName } from "../orders/known.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesOf } from "../crew/bending.ts";
@@ -232,6 +232,8 @@ function namedByBook(e: GameEvent, world: World): Record<string, unknown> | null
   if (!names.length) return null;
   const out: Record<string, unknown> = { ...d, name: names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] };
   if (Array.isArray(d.vessels)) out.vessels = ids.filter((id) => spokenName(world, id) !== null);
+  // A prize named by her papers as she is taken: what she was called before (T27).
+  if (e.type === "PrizeTaken") { const was = calledBefore(world, d.vessel); if (was && was !== out.name) out.was = was; }
   for (const key of ["escort", "struck"]) {
     const id = byName(d[key]);
     if (id) { const n = spokenName(world, id); if (n) out[key] = n; else delete out[key]; }
@@ -456,9 +458,11 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
     case "PrizeTaken": {
       const who = String(d.officer ?? "Mr Lisle"), Who = who.charAt(0).toUpperCase() + who.slice(1), men = countWords(Number(d.men ?? 5)), boat = String(d.boatName ?? "cutter");
+      // Known before only by her rig or kind (T27): "The chasse-marée is ours, sir: her papers name her the Jeune Adèle."
+      const ours0 = d.was ? `${capital(String(d.was))} is ours, sir: her papers name her ${theOf(d.name)}.` : `${capital(String(d.name))} is ours, sir.`;
       return d.tow
-        ? `${capital(String(d.name))} is ours, sir. ${Who} has gone aboard her with the last ${men} men, and taken the ${boat} in tow astern. He has his orders: to keep two miles from the enemy.`
-        : `${capital(String(d.name))} is ours, sir. ${Who} has put ${men} men aboard her, and our colours fly over hers. Her prize master has his orders: to keep two miles from the enemy.`;
+        ? `${ours0} ${Who} has gone aboard her with the last ${men} men, and taken the ${boat} in tow astern. He has his orders: to keep two miles from the enemy.`
+        : `${ours0} ${Who} has put ${men} men aboard her, and our colours fly over hers. Her prize master has his orders: to keep two miles from the enemy.`;
     }
     case "PrizeAnswers": return `The ${d.name} answers, sir: our jack at her main.`;
     case "PrizeSignalUnread": return `The ${d.name} has not answered our signal, sir: ${unreadWords({ ours: "yes", why: String(d.why ?? "too-far") })}.`;
@@ -505,9 +509,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.detail === "colours" && d.nation === null && (struck === "struck" || struck === "taken" || beaten)) return null;
       return madeOutWords(d);
     }
-    case "NameRead": return d.how === "papers"
-      ? `Her papers name ${d.was} ${theOf(d.name)}, sir.`
-      : `${capital(String(d.was))} is ${theOf(d.name)}, sir: I can read her name on her stern.`;
+    case "NameRead": return `${capital(String(d.was))} is ${theOf(d.name)}, sir: I can read her name on her stern.`;
     case "SightedAgain": return d.by === "masthead" ? `Deck there! ${cap(String(d.name))} again, ${describeRelative(Number(d.rel))}.` : `${cap(String(d.name))} again, sir, ${describeRelative(Number(d.rel))}.`;
     case "BoatLyingTo": return `The ${d.name} has lowered her sails, sir: she lies to, waiting for our signal to come alongside and be hoisted in.`; // at the end of her course alone (recalling-the-boat.md, R1)
     case "SignalSeen": return `${ROLE_NAMES.lookout}: Deck there! ${cap(String(d.name))}'s made a signal.`;
