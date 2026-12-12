@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-11 (the user's decisions by interview)
+
+- **Questions go to the user by interview, and the answers become tickets** (the user, 2026-12-11:
+  "this method is working to get answers from me"). The questions files under `docs/review/` had
+  fallen behind; asked a few at a time, with a recommended answer first and room for the user's own,
+  about fifty were settled in one sitting. A consultant session runs the interview, keeps the answers
+  in `tickets.md`, and hands the tickets to the building sessions only between the user's UATs, so
+  what the user is testing does not change under them. Any session that sees questions piling up
+  suggests starting one. The practice is written down in `the-consultant.md`.
+
 ## 2026-12-11 (par hidden everywhere)
 
 - **Par is never shown as a number** (the user, 2026-12-11, after "can be an undisclosed number for now"

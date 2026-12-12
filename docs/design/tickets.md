@@ -4,9 +4,10 @@ The user's decisions from the interviews, kept as work to hand out (begun 2026-1
 answers questions in an interview with the main session in place of the questions files under
 `docs/review/`, which had fallen behind. Answers become tickets here. A ticket is handed to a session
 only between the user's UATs: the work underway finishes, the user plays it, and meanwhile the next
-tickets go out. So nothing here is being built unless it is under "Underway".
+tickets go out. So nothing here is being built unless it is under "Underway". How the interview
+is run and the tickets handed out is in [`the-consultant.md`](the-consultant.md).
 
-Each ticket says what the user decided (his words where they matter), what to build, where it lives,
+Each ticket says what the user decided (their words where they matter), what to build, where it lives,
 and which questions file it settles. When a ticket is handed out it moves to "Underway" with the
 session's name; when it lands, its summary goes to the handoff log and it is deleted here.
 

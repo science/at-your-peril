@@ -237,6 +237,12 @@ entry there, and here change only the line it changes.
   user does UAT in the god view, so each new system lands with its god-view layer and a REPL demo
   script. Land on `main` after each green phase; keep the decision log and the handoff log
   current.
+- **The user's decisions come by interview** (the user, 2026-12-11): a consultant session asks the
+  questions a few at a time and keeps the answers as tickets in `docs/design/tickets.md`, handed
+  out between UATs (`docs/design/the-consultant.md`). When questions pile up (three or more
+  questions files under `docs/review/` with open questions, or work in several sessions waiting on
+  the user), say so to the user in one line and suggest starting one. While a consultant is
+  running, send questions to it rather than writing a new questions file.
 - **Every order goes through the parser** (decided 2026-12-07): no order is matched by a fixed
   list of phrases. A new order needs an `Intent`, a lexicon frame, fixture lines in every tier, a
   Jev verb, the model's kind and a live re-record (`command-system.md`, "Every order goes through
