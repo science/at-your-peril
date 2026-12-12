@@ -138,7 +138,7 @@ look) and why the close work fails, and mend it: he lays a struck merchant aboar
 the hoy takes. T20 owns the hail and the sail plan's name; agree any change to `src/crew/alongside.ts`
 with that session.
 
-### T22. Escorts never board a beaten sloop (convoy-orders, `coord sync` first)
+### T22. Escorts never board a beaten sloop (convoy-orders, `coord sync` first) *Landed 2026-12-12 (61b9100).*
 
 Item 2. The "taken" ending (the letter from Brest, the court martial) was reached in no game. Seed 6
 umpires (`beaten/g2.jsonl`): "bearing down on us ... she takes us for beaten" at 08:59, then the escorts
