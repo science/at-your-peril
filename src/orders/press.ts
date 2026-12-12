@@ -44,12 +44,20 @@ export function sloopBeaten(w: World, v: Vessel = ours(w)): "ruled" | "water" | 
   return null;
 }
 
+/**
+ * Our guns fired this step: noted every step, for the escorts' rule of slack (ticket T30: noted only on the convoy's
+ * look, one step in twenty, it said "our guns have been silent" while they fired).
+ */
+export function noteOurShots(w: World, events: readonly GameEvent[]): void {
+  const c = w.convoy, us = ours(w);
+  if (c && events.some((e) => e.type === "ShotsFired" && (e.data?.by ?? us.id) === us.id)) c.lastShot = w.t;
+}
+
 /** One step of the escorts against the sloop: who presses her, and whether she is taken. */
-export function stepPress(w: World, events: readonly GameEvent[]): GameEvent[] {
+export function stepPress(w: World): GameEvent[] {
   const c = w.convoy;
   if (!c) return [];
   const us = ours(w), out: GameEvent[] = [];
-  if (events.some((e) => e.type === "ShotsFired" && (e.data?.by ?? us.id) === us.id)) c.lastShot = w.t;
   const beaten = sloopBeaten(w);
   if (beaten) c.beatenSince ??= w.t; else delete c.beatenSince;
   // Who boards (ticket T22): the nearest escort able to, so the other keeps to his merchants; a careful captain

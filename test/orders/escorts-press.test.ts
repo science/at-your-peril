@@ -11,7 +11,9 @@ import { captainOf } from "../../src/orders/captain.ts";
 import { rangeFor, strategyOn, type RuleFacts } from "../../src/orders/captain-rules.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { showColours } from "../../src/orders/colours.ts";
-import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import { runOut } from "../../src/orders/guns.ts";
+import { carryOutDeck } from "../../src/cli/deck.ts";
 import { SLACK_S, TAKEN_S, sloopBeaten } from "../../src/orders/press.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
@@ -82,6 +84,30 @@ describe("an escort presses her", () => {
     expect(w.gunnery?.next.vigilante).toBeGreaterThan(1);
     run(w, 60);
     expect(captainOf(vig)!.pressing).toBe(true);
+  });
+
+  // Ticket T30, the playtest (seeds 1, 2, 4, 5): "our guns have been silent" while they fired. Our shots were
+  // noted only on the convoy's look steps, one step in twenty.
+  it("not slack while our guns fire on her, though no shot falls on the convoy's look", () => {
+    const w = scene(4);
+    showColours(ours(w), "own");
+    beatToQuarters(w);
+    run(w, CLEAR_FOR_ACTION + 1);
+    runOut(w, "starboard");
+    runOut(w, "larboard");
+    knowsUs(w);
+    delete cv(w, "vigilante").active; // her watch on our guns begins now she knows us, not while we cleared for action
+    const vig = ship(w, "vigilante");
+    beatToQuarters(w, vig);
+    vig.quarters!.readyAt = w.t;
+    carryOutDeck(w, { kind: "fire", how: "as-they-bear", target: "vigilante" });
+    const out: GameEvent[] = [];
+    for (let s = 0; s < 2 * SLACK_S; s += 30) {
+      cv(w, "vigilante").firedAt = w.t; // she fires on us throughout (her own gunnery is not what is tried here)
+      out.push(...run(w, 30));
+    }
+    expect(out.filter((e) => e.type === "ShotsFired").length).toBeGreaterThan(3);
+    expect(captainOf(vig)!.pressing).toBeFalsy();
   });
 
   it("not slack while she has not fired on us: a sloop manoeuvring for her position is not taken for beaten", () => {

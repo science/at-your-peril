@@ -18,7 +18,7 @@
  * crew aboard, under the sloop's own colours (the-convoy-and-the-summons.md, 5; boat-officer.ts, `possess`).
  */
 import { takePrize } from "./prizes.ts";
-import { stepPress } from "./press.ts";
+import { noteOurShots, stepPress } from "./press.ts";
 import { stepRetake } from "./retake.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { Rng } from "../core/rng.ts";
@@ -526,6 +526,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
   if (!c || c.ended) return [];
   const out: GameEvent[] = [];
   const us = ours(w);
+  noteOurShots(w, events);
   // Any gun of ours fired: heard far off. Under false colours it is perfidy (the plan: dismissed the service).
   const fired = events.some((e) => e.type === "ShotsFired" || e.type === "BroadsideFell");
   // With no colours shown it is the same (the user, 2026-12-11): a ship showed her own before she fired.
@@ -679,7 +680,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     }
   }
   passTheAlarm(w, out);
-  out.push(...stepPress(w, events));
+  out.push(...stepPress(w));
   out.push(...stepRetake(w, c));
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");

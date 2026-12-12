@@ -415,7 +415,8 @@ was sent in under a prize crew only if you signalled her to a port; the others a
 - **Beaten:** three in five of your people killed or wounded, six feet of water in the well, or the
   wheel gone with two masts' braces cut.
 - **Slack:** your guns silent five minutes while you neither close an escort by a cable nor fire,
-  with her inside your guns' reach.
+  with her inside the reach of your long guns (not the carronades'), and she has fired on you in those
+  five minutes. Any gun of yours fired at anything counts as firing.
 - Either way, an escort that knows you bears down whatever her odds. The first lieutenant warns you
   once for each: "The Vigilante's bearing down on us, sir: she means to board."
 - **Laid aboard.** Beaten, the escort nearest you comes to lay you aboard; the other keeps to the
