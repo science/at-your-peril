@@ -9,6 +9,7 @@ import { alongsideStage } from "../crew/alongside.ts";
 import { planOf } from "../crew/under-way.ts";
 import { envOf } from "../orders/world.ts";
 import { conOf, sameHands, type Con } from "../orders/con.ts";
+import { nearestFoe } from "../orders/refit.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import { ours, type World } from "../orders/world.ts";
 import { describeOrder } from "./view.ts";
@@ -39,6 +40,12 @@ function aims(world: World, con: Con, brief = false): string[] {
       : phase === "dropping" ? `drop back until ${name} is abreast of us on her ${side} side, and lay her aboard`
       : phase === "closing" ? `close ${possessive(name)} ${side} side and lay her aboard`
       : `keep ${name} alongside until she is grappled`);
+    return out;
+  }
+  if (con.helmWork === "refit" && v.order?.spec.kind === "refit") {
+    const o = nearestFoe(world, v);
+    out.push(v.order.refit === "opening" ? `stand away from ${o ? named(world, o.id) : "the enemy"} out of her reach, then heave to and refit`
+      : "lie to while the new sails are bent and the rigging knotted, and report her refitted");
     return out;
   }
   if (con.helmWork === "under-way" && crew.underWay) {

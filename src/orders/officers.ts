@@ -19,7 +19,8 @@ import { causeOf } from "./balance.ts";
 import { shiftable } from "./spares.ts";
 import { bendTimes, menToBend, sparesBelow, STILL_FACTOR } from "../crew/bending.ts";
 import { foeOf, pressing } from "./pressing.ts";
-import { refitSeconds, refitWanted } from "./refit.ts";
+import { nearestFoe, refitSeconds, refitWanted } from "./refit.ts";
+import { reachOf } from "./tactics.ts";
 import { knownOf } from "./known.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
@@ -48,7 +49,7 @@ import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
 import { createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
 import { createMidshipman, signalChecks, type MidshipmanState } from "./midshipman.ts";
-import type { World } from "./world.ts";
+import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters } from "./quarters.ts";
 import { wantedOut } from "./firing.ts";
@@ -902,8 +903,29 @@ const REFIT_GRACE = 30;
  * The first lieutenant, the rig badly cut and the enemy in sight and not pressing (balance-and-spares.md,
  * C6; the user's answer to Q14): he suggests hauling off to refit, with the time it would take hove to.
  */
+/** Standing away to refit this long (s) and still within her reach, he says he will not get clear of her (T26). */
+const REFIT_STALL = 5 * 60;
+
+/**
+ * While he refits (T26): hove to, an enemy he can see within her long reach, and he offers to stand away again
+ * (the order given again: not clear of her, he stands away); standing away five minutes and still within it,
+ * he says she follows.
+ */
+function refittingChecks(world: World, v: Vessel): Seen[] {
+  const o = nearestFoe(world, v), order = v.order!;
+  const k = o ? knownOf(v, o.id) : undefined;
+  if (!o || !k || !(k.deck || k.masthead)) return [];
+  const range = Math.hypot(o.ship.x - v.ship.x, o.ship.y - v.ship.y);
+  if (range > reachOf(o.cls).long) return [];
+  const facts = { name: o.ship.name, range: String(Math.round(range)) };
+  if (order.refit === "lying-to") return [noticed("refit-in-reach", { grace: 0, matter: "", facts, proposal: { kind: "refit" } })];
+  if (world.t - (order.refitFrom ?? world.t) < REFIT_STALL) return [];
+  return [noticed("refit-followed", { grace: 0, matter: "", facts, proposal: null })];
+}
+
 function refitChecks(world: World): Seen[] {
   const v = ours(world);
+  if (v.order?.spec.kind === "refit" && v.order.status === "active") return refittingChecks(world, v);
   if (!v.quarters || v.order?.spec.kind === "refit" || pressing(world, v) || !refitWanted(world, v)) return [];
   const seen = (id: string) => { const k = knownOf(v, id); return !!k && (k.deck || k.masthead); };
   if (!world.ships.some((o) => foeOf(world, v, o) && seen(o.id))) return [];

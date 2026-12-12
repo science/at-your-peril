@@ -85,6 +85,7 @@ export function beginRefit(world: World, v: Vessel): void {
   if (clearOf(v, o)) { orderManoeuvre(v.crew, v.ship, env, "heave-to", false); v.order!.refit = "lying-to"; return; }
   orderHelmRound(v.crew, v.ship, env, { kind: "course", heading: awayFrom(world, v, o!) }, v.cls);
   v.order!.refit = "opening";
+  v.order!.refitFrom = world.t;
 }
 
 /** One step of hauling off to refit: steer away until clear, heave to, and say when she is refitted. */
@@ -98,8 +99,9 @@ export function followRefit(world: World, v: Vessel): GameEvent[] {
       order.refit = "lying-to";
       return [{ t: world.t, type: "RefitLyingTo", significance: 2, data: { role: "master" } }];
     }
+    // Not while a turn is in hand: the wear holds the helm until she is round (T26: the wheel shot away, it was begun again each step).
     const heading = awayFrom(world, v, o!), helm = v.crew.helm.order;
-    if (helm.kind !== "course" || Math.abs(norm180(helm.heading - heading)) > REFIT_YAW) orderHelmRound(v.crew, v.ship, env, { kind: "course", heading }, v.cls);
+    if (!v.crew.manoeuvre && (helm.kind !== "course" || Math.abs(norm180(helm.heading - heading)) > REFIT_YAW)) orderHelmRound(v.crew, v.ship, env, { kind: "course", heading }, v.cls);
     return [];
   }
   // Lying to: what splits meanwhile is bent too; done when nothing is left.

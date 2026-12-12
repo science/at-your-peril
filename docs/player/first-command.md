@@ -261,7 +261,11 @@ officer whose matter it is, when he would know it:
     wind than close-hauled) until she is half as far again out of the enemy's reach, heaves to, bends
     every split sail that has a spare, and the boatswain knots the rigging, all a fifth quicker lying
     to. "She's refitted, sir." Any order of the helm or the sails ends it. In the period it took about
-    an hour (*Constitution* after *Java*, *Endymion*).
+    an hour (*Constitution* after *Java*, *Endymion*). The ship is his until then: "who has the con?"
+    and "what are your intentions?" say what he is about. If an enemy comes within her reach of you while
+    he lies to, he says so and asks "Shall I stand away out of her reach?"; if she follows him for five
+    minutes as he stands away, he tells you he will not get clear of her to refit while she does, and the
+    choice to fight or go on is yours.
   - **An enemy presses you** when you are within the reach of her long guns and she is closing, within
     half that reach, or firing on you. The enemy's captains judge the same way: a French captain badly
     cut aloft and not pressed hauls off out of your reach, heaves to and refits, and bends a split sail

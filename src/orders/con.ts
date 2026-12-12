@@ -16,7 +16,7 @@ import { ours, type Vessel, type World } from "./world.ts";
 
 export type Holder = "captain" | "master";
 /** A piece of the master's work that holds the helm, the sails or both. */
-export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail" | "under-way";
+export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail" | "under-way" | "refit";
 export interface Con {
   helm: Holder;
   sails: Holder;
@@ -29,14 +29,18 @@ export interface Con {
 export function conOf(world: World, v: Vessel = ours(world)): Con {
   const { crew } = v;
   const alongside = crew.task?.kind === "alongside";
-  const helmWork: ConWork | null = crew.underWay ? "under-way"
+  // Hauling off to refit, the ship is his until she is refitted (T26).
+  const refit = v.order?.spec.kind === "refit" && v.order.status === "active";
+  const helmWork: ConWork | null = refit ? "refit"
+    : crew.underWay ? "under-way"
     : alongside ? "alongside"
     : crew.station?.conned ? "station"
     : crew.route ? "route"
     : crew.task?.kind === "beat" ? "beat"
     : crew.herCourse ? "her-course"
     : null;
-  const sailWork: ConWork | null = crew.underWay ? "under-way"
+  const sailWork: ConWork | null = refit ? "refit"
+    : crew.underWay ? "under-way"
     : alongside ? "alongside"
     : crew.station ? (crew.station.conned ? "station" : "her-speed")
     : crew.speed ? "own-speed"

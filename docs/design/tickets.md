@@ -324,6 +324,43 @@ The user chose to keep `resume` a no, with every plain no naming what is decline
 Item 12 of the playtest report: typed at a yes/no question, `resume` drops the question as a no with a
 bare "Aye aye, sir", though the help says to answer the flag with resume to carry on.
 
+### T26. Hauling off to refit: the con, the intentions and an enemy closing (the balance session, worktree `refit-con`)
+
+Item 8. Seed 3 real (`chase/s3.jsonl`, "haul off and refit" at 10:09:42). *Landed 2026-12-12 (balance).*
+- **The con.** An active refit order is the master's work for both the helm and the sails (`src/orders/con.ts`,
+  `ConWork` "refit"). "what are your intentions?" and "who has the con?" say "I have the ship, sir. I intend to
+  stand away from Furet out of her reach, then heave to and refit", and hove to "lie to while the new sails are
+  bent and the rigging knotted, and report her refitted" (`src/present/con.ts`). Refitted, the ship is the
+  captain's again. On main the order's reply no longer says "you have the ship": he was keeping station on
+  the Furet, so he keeps it, and says only that he leaves off the station.
+- **The turn away ordered every step.** With the wheel shot away (10:13) the wear stalled at "up helm", and the
+  refit's step began it again every half second: 134 "Hands wear ship!" in a minute. It now orders no turn
+  while one is in hand (`src/orders/refit.ts`).
+- **An enemy within reach.** Two findings of the master's (`src/orders/officers.ts`, `refittingChecks`): hove to,
+  a foe he can see within her long reach: "Circe's within reach of us, sir, four cables off. Shall I stand away
+  out of her reach?" (yes gives the refit order again, and not clear of her he stands away; the bending goes
+  on); standing away five minutes and still within her reach: "Vigilante's keeping within reach of us, sir:
+  I'll not get clear of her to refit while she follows", once, whichever escort is nearest.
+- Replayed on main, the escorts never let her get clear in this game: she never heaves to, and he says so at
+  10:14. (The playtest's game, on an older main, did heave to and refit by 10:47.)
+- Tests: `test/orders/refit-con.test.ts`; `findings.test.ts` lists the two kinds. The guide's refit paragraph says
+  the same (`docs/player/first-command.md`).
+
+Questions, each with the default taken:
+1. Hove to, an enemy within reach: should he stand away of himself rather than ask? Default: he asks, as a
+   danger the captain decides; it is raised at once (no grace).
+2. Not getting clear: should he offer to give up the refit (the ship back to the captain)? Default: he says so
+   and offers nothing; the captain can belay the order or fight. No order to give up a refit exists apart from
+   belay.
+3. "Within reach" is her long guns' reach (`reachOf(cls).long`), and "following" five minutes of standing away.
+   Default: those figures.
+
+T20's question 1 (cut fore braces kept her stern to the Vigilante, seed 2): the balance work does not cover it.
+It acts only on sails split or carried away (`damageAloft`), and only steady on a course with no station,
+speed or manoeuvre in hand; cut braces leave the yards as they were braced, which it does not see, and in
+seed 2 the master was keeping station. A mend would be a new step (let fly the sheets of the mast whose braces
+are cut so she comes up, or tell the captain she will not answer); nothing built.
+
 ## Underway (handed out 2026-12-12, overnight)
 
 The user (2026-12-12, before going away for the night): work that needs little of them and neither

@@ -149,6 +149,10 @@ export const FINDINGS = {
   // The first lieutenant clearing for action with an enemy in sight: the spare topsails got up (balance-and-spares.md, C5). Once a commission at quarters.
   // The first lieutenant, the rig badly cut and the enemy not pressing: haul off and refit (balance-and-spares.md, C6).
   "refit-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
+  // The master's while he refits (T26): hove to, an enemy come within her reach, and he offers to stand away
+  // again; standing away and not getting clear of her, he says so.
+  "refit-in-reach": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
+  "refit-followed": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
   "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
 } as const satisfies Record<string, FindingSpec>;
 
