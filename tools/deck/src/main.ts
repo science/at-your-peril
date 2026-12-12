@@ -144,7 +144,10 @@ function connect(): void {
         if (lastShot.some((p) => Math.hypot(p.dx - sh.dx, p.dy - sh.dy) < 600)) continue;
         sound.gun(`${Math.round(frame.t)}:${Math.round(sh.dx / 25)}:${Math.round(sh.dy / 25)}`, Math.hypot(sh.dx, sh.dy), (msg.rate as number) || 1);
         // Its flash and smoke at the side of the ship that fired it, kept where it was in the water.
-        const near = [{ dx: 0, dy: 0, half: (shapes[frame.own.shape]?.hull.beam ?? 10) / 2 }, ...frame.things.filter((t) => t.kind === "vessel" && shapes[t.shape]).map((t) => ({ dx: t.dx, dy: t.dy, half: shapes[t.shape]!.hull.beam / 2 }))];
+        // Each ship's outline along her heading, so a ball from her bow or stern chasers smokes at her bow or stern.
+        const ownHull = shapes[frame.own.shape]?.hull;
+        const near = [{ dx: 0, dy: 0, half: (ownHull?.beam ?? 10) / 2, ...(ownHull ? { length: ownHull.lwl, heading: frame.own.heading } : {}) },
+          ...frame.things.filter((t) => t.kind === "vessel" && shapes[t.shape]).map((t) => ({ dx: t.dx, dy: t.dy, half: shapes[t.shape]!.hull.beam / 2, length: shapes[t.shape]!.hull.lwl, heading: t.heading }))];
         const m = muzzleOf(sh, near);
         puffs.fire({ dx: m.dx + run.east, dy: m.dy + run.north, z: Math.min(sh.z, 4) }, frame.t);
       }
@@ -311,6 +314,7 @@ function ownRig(f: PovFrame, wall: number): RigState {
     braces: Object.fromEntries(Object.entries(f.own.trim).map(([g, t]) => [g, t.brace])), sails, lost: f.own.lost,
     windFrom: f.wind.apparentAngle, windSpeed: f.wind.apparentSpeed, time: wall,
     rudder: f.own.rudder, gunsOut: gunsOut(f.told.quarters), colours: f.own.colours ?? null, pennant: f.own.nation ?? "british",
+    chase: Object.fromEntries((f.own.chase ?? []).map((c) => [c.gun, { port: c.port, out: c.out }])),
   };
 }
 
@@ -902,6 +906,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   send,
   look,
   steadiness: () => swayFactor(steady),
+  /** Her guns that may go to a chase port, as drawn (T17). */
+  chaseDrawn: () => own?.chaseDrawn() ?? [],
   /** Her pitch as the picture shows it (deg), under the F8 setting. */
   shownPitch: () => (own ? own.root.rotation.z / RAD : null),
   vessels: () => [...vessels.keys()],

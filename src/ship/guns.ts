@@ -221,3 +221,14 @@ export function printedElevation(kind: GunKind, shot: ShotKind, range: number, h
   }
   return points.at(-1)![0];
 }
+
+/** A bow port's distance abaft the stem, and a stern port's inside the stern (m, ESTIMATE; chasers.md). */
+export const CHASE_PORT_IN = { bow: 1, stern: 0.5 } as const;
+/** How far to its side of the centre line a chase gun stands (m, ESTIMATE): beside the stem at the bow, wider at the stern. */
+export const CHASE_PORT_OUT = { bow: 0.8, stern: 1.2 } as const;
+
+/** A chase port in her body (m): x forward of midships, y to starboard, for a gun of `side` at the `port`. */
+export function chasePortBody(lwl: number, side: GunSide, port: "bow" | "stern"): { x: number; y: number } {
+  const half = lwl / 2;
+  return { x: port === "bow" ? half - CHASE_PORT_IN.bow : -(half - CHASE_PORT_IN.stern), y: (side === "starboard" ? 1 : -1) * CHASE_PORT_OUT[port] };
+}

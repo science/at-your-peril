@@ -44,6 +44,8 @@ export interface RigState {
   rudder?: number;
   /** Her guns run out on each side. */
   gunsOut?: { larboard: boolean; starboard: boolean };
+  /** Her guns standing at a chase port, by gun id, and whether each is run out there (T17). Absent: every gun at its broadside port. */
+  chase?: Record<string, { port: "bow" | "stern"; out: boolean }>;
   /** The colours she shows (a nation), or none; and the nation whose pennant she wears, if it is known. */
   colours?: string | null;
   pennant?: string | null;
@@ -57,6 +59,8 @@ export interface ShipModel {
   fade(air: number, toward: THREE.Color): void;
   /** Leave off the fine work (ratlines, running rigging, small fittings) beyond a few cables (m from the eye). */
   detail(distance: number): void;
+  /** Each gun that may go to a chase port, as drawn: at its broadside port or the chase port, in or out, and which way it points (body x, y). */
+  chaseDrawn(): { gun: string; at: "broadside" | "bow" | "stern"; out: boolean; points: [number, number] }[];
   dispose(): void;
 }
 
@@ -220,17 +224,36 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   running.frustumCulled = false;
   fine.add(running);
 
-  // The guns, run in and run out, on each side: shown as the frame says.
+  // The guns, run in and run out, on each side: shown as the frame says. A gun that may be shifted to a
+  // chase port (T17) is drawn on its own, at its broadside port or at the chase port, in or out.
   const gunGroups: Record<string, THREE.Group> = {};
+  const chaseIds = new Set((shape.chase ?? []).map((c) => c.gun));
+  const chaseGroups: Record<string, { broad: THREE.Group[]; port: THREE.Group[]; side: "larboard" | "starboard"; at: "bow" | "stern" }> = {};
   if (shape.guns.length) {
     for (const side of ["larboard", "starboard"] as const) for (const out of [false, true]) {
       const kit = new Kit();
-      for (const g of shape.guns.filter((x) => x.side === side)) gun(kit, g, out);
+      for (const g of shape.guns.filter((x) => x.side === side && !chaseIds.has(x.id))) gun(kit, g, out);
       const grp = new THREE.Group();
       addKit(kit, grp);
       grp.visible = !out;
       fine.add(grp);
       gunGroups[`${side}:${out}`] = grp;
+    }
+    for (const c of shape.chase ?? []) {
+      const g = shape.guns.find((x) => x.id === c.gun);
+      if (!g) continue;
+      const make = (atPort: boolean, out: boolean) => {
+        const kit = new Kit();
+        // At the chase port: built as a starboard gun at the origin, then turned to point fore or aft.
+        gun(kit, atPort ? { ...g, x: 0, y: 0 } : g, out);
+        const grp = new THREE.Group();
+        addKit(kit, grp);
+        if (atPort) { grp.rotation.y = c.port === "bow" ? Math.PI / 2 : -Math.PI / 2; grp.position.set(c.x, 0, c.y); }
+        grp.visible = !atPort && !out;
+        fine.add(grp);
+        return grp;
+      };
+      chaseGroups[c.gun] = { broad: [make(false, false), make(false, true)], port: [make(true, false), make(true, true)], side: g.side, at: c.port };
     }
   }
 
@@ -255,8 +278,18 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
 
   const levelOf = (section: string) => (section.endsWith("-topgallant") ? 2 : section.endsWith("-top") ? 1 : 0);
   const runningPts: P3[] = [];
+  const chaseDrawn = () => Object.entries(chaseGroups).map(([gun, cg]) => {
+    const there = cg.port[0]!.visible || cg.port[1]!.visible;
+    const out = there ? cg.port[1]!.visible : cg.broad[1]!.visible;
+    const g = shape.guns.find((x) => x.id === gun)!;
+    // At a chase port it is built as a starboard gun (its muzzle to body +y, the scene's +z) and its group turned.
+    const v = new THREE.Vector3(0, 0, 1).applyQuaternion(cg.port[0]!.quaternion);
+    const points: [number, number] = there ? [Math.round(v.x), Math.round(v.z)] : [0, g.side === "starboard" ? 1 : -1];
+    return { gun, at: there ? cg.at : "broadside" as const, out, points };
+  });
   return {
     root,
+    chaseDrawn,
     shape,
     update(state) {
       const lost = new Set(state.lost);
@@ -315,6 +348,15 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
           const out = !!state.gunsOut?.[side];
           gunGroups[`${side}:true`]!.visible = out;
           gunGroups[`${side}:false`]!.visible = !out;
+        }
+        for (const [id, cg] of Object.entries(chaseGroups)) {
+          const at = state.chase?.[id];
+          const there = !!at && at.port === cg.at;
+          const out = there ? at!.out : !!state.gunsOut?.[cg.side];
+          cg.broad[0]!.visible = !there && !out;
+          cg.broad[1]!.visible = !there && out;
+          cg.port[0]!.visible = there && !out;
+          cg.port[1]!.visible = there && out;
         }
       }
       flags.update(state.colours ?? null, state.pennant ?? null, state.windFrom, state.windSpeed ?? 6, state.time);

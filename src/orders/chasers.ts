@@ -14,7 +14,7 @@ import { norm180 } from "../core/angles.ts";
 import { relativeBearing, type Pt } from "../core/relative.ts";
 import { CABLE } from "../core/units.ts";
 import { reachOf } from "./tactics.ts";
-import { GUN_KINDS, type GunSpec } from "../ship/guns.ts";
+import { chasePortBody, GUN_KINDS, type GunSpec } from "../ship/guns.ts";
 import type { ChaseMount } from "../ship/types.ts";
 import { ensureGuns, gunPace, type GunsState } from "./guns.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
@@ -43,10 +43,6 @@ export const CHASE_MIN = 3 * CABLE;
 /** A chase is both ships running the same way: their headings within this (deg) to begin it, and CHASE_KEEP to keep on (ESTIMATE). */
 export const CHASE_SAME_WAY = 60;
 
-/** A bow port's distance abaft the stem, and a stern port's inside the stern (m, ESTIMATE). */
-const BOW_IN = 1, STERN_IN = 0.5;
-/** How far to its side of the centre line a chase gun stands (m, ESTIMATE): beside the stem at the bow, wider at the stern. */
-const BOW_OUT = 0.8, STERN_OUT = 1.2;
 
 export type ShiftAnswer =
   | { ok: true; port: ChasePort | null; guns: number; seconds: number }
@@ -66,9 +62,8 @@ export function chasePortOf(st: GunsState | undefined, g: GunSpec): ChasePort | 
 
 /** Where a chase gun stands (m, x east, y north), or its muzzle `out` m beyond it, along the ship. */
 export function chasePortAt(v: Vessel, g: GunSpec, port: ChasePort, out = 0): Pt {
-  const h = (v.ship.heading * Math.PI) / 180, half = v.cls.hull.lwl / 2;
-  const along = port === "bow" ? half - BOW_IN + out : -(half - STERN_IN + out);
-  const across = (g.side === "starboard" ? 1 : -1) * (port === "bow" ? BOW_OUT : STERN_OUT);
+  const h = (v.ship.heading * Math.PI) / 180, at = chasePortBody(v.cls.hull.lwl, g.side, port);
+  const along = at.x + (port === "bow" ? out : -out), across = at.y;
   return { x: v.ship.x + along * Math.sin(h) + across * Math.cos(h), y: v.ship.y + along * Math.cos(h) - across * Math.sin(h) };
 }
 

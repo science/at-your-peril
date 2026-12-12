@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { drawnArea, shapeOf } from "../../src/ship/shape.ts";
+import { chasePortBody } from "../../src/ship/guns.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
@@ -39,6 +40,20 @@ describe("a ship's shape for the captain's view (the-captains-view.md, model 6)"
           expect(g.length).toBeGreaterThan(g.carronade ? 0.8 : 1.5);
         }
         expect(shape.boats.map((b) => b.length)).toEqual((cls.boats ?? []).map((b) => b.lengthFt * 0.3048));
+      });
+
+      it("names each gun, and stands each chase gun at its port, its carriage inboard of it on the centre line's side (T17)", () => {
+        expect(shape.guns.map((g) => g.id)).toEqual((cls.armament ?? []).map((g) => g.id));
+        expect(shape.chase.map((c) => c.gun)).toEqual((cls.chasers ?? []).map((c) => c.gun));
+        const half = shape.hull.lwl / 2;
+        for (const c of shape.chase) {
+          const g = shape.guns.find((x) => x.id === c.gun)!;
+          const port = chasePortBody(shape.hull.lwl, g.side, c.port);
+          expect(Math.sign(c.y)).toBe(g.side === "starboard" ? 1 : -1);
+          expect(c.y).toBeCloseTo(port.y, 6);
+          if (c.port === "bow") { expect(c.x).toBeLessThan(port.x); expect(c.x).toBeGreaterThan(port.x - g.length); expect(port.x).toBeCloseTo(half - 1, 6); }
+          else { expect(c.x).toBeGreaterThan(port.x); expect(c.x).toBeLessThan(port.x + g.length); expect(port.x).toBeCloseTo(-(half - 0.5), 6); }
+        }
       });
 
       it("puts her rail above the water and her masts in order from forward", () => {

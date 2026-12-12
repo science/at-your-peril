@@ -9,6 +9,8 @@ import { estimateWeatherliness } from "../../src/orders/orders.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { goTo } from "../../src/orders/cabin.ts";
+import { chasersFor, shiftChasers } from "../../src/orders/chasers.ts";
+import { engaged, sail } from "../orders/support.ts";
 
 const json = (w: World) => JSON.stringify(captainFrame(w));
 const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end;) stepWorld(w); return w; };
@@ -129,5 +131,19 @@ describe("where the captain is, in his frame (the-chart-table.md, model 1)", () 
     expect(captainFrame(w).captain).toEqual({ at: "deck", to: "below" });
     run(w, 20);
     expect(captainFrame(w).captain).toEqual({ at: "below", to: null });
+  });
+
+  it("lists his own guns at the chase ports, each with whether it is run out there; none before they are shifted (T17)", () => {
+    const w = engaged({ south: 0, east: 900 });
+    expect(captainFrame(w).own.chase).toEqual([]);
+    const r = shiftChasers(w, "bow");
+    expect(r).toMatchObject({ ok: true });
+    sail(w, 10);
+    // Being hauled forward: not at the bow yet.
+    expect(captainFrame(w).own.chase).toEqual([]);
+    sail(w, (r as { seconds: number }).seconds + 120);
+    const chase = captainFrame(w).own.chase;
+    expect(chase.map((c) => c.gun).sort()).toEqual(chasersFor(ours(w), "bow").map((g) => g.id).sort());
+    expect(chase.every((c) => c.port === "bow" && c.out)).toBe(true);
   });
 });

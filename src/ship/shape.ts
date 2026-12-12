@@ -26,7 +26,7 @@ import { mastStation } from "./ship.ts";
 import { heightsOf } from "./heights.ts";
 import { hullOutline, type BodyPt } from "./outline.ts";
 import type { MastId, SailSpec, ShipClass, TrimGroupId } from "./types.ts";
-import { GUN_KINDS, type GunDeck, type GunSide } from "./guns.ts";
+import { chasePortBody, GUN_KINDS, type GunDeck, type GunSide } from "./guns.ts";
 import { halfBreadthAt } from "../core/shapes.ts";
 
 export interface ShipShape {
@@ -38,12 +38,27 @@ export interface ShipShape {
   sails: SailShape[];
   /** Every gun she carries, at its port (the-deck-drawn.md, model 4). */
   guns: GunShape[];
+  /** Where each gun her class may shift to a chase port stands there (chasers.md; T17). */
+  chase: ChaseShape[];
   /** The boats on her booms: their lengths (m). */
   boats: { length: number }[];
 }
 
+/**
+ * A chase gun at its chase port: the carriage's centre (body x, y), inboard of the port along her length,
+ * its barrel fore and aft. The deck and the bore's height are the gun's own (`GunShape`).
+ */
+export interface ChaseShape {
+  gun: string;
+  port: "bow" | "stern";
+  x: number;
+  y: number;
+}
+
 /** A gun as the picture draws it: its port's place and the deck its carriage stands on. */
 export interface GunShape {
+  /** The gun's id in her armament. */
+  id: string;
   /** Body x forward of midships, y to starboard (the carriage's centre, inboard of the side), z the bore's axis above the water (m). */
   x: number;
   y: number;
@@ -131,6 +146,7 @@ export const PLAIN_SAIL: ShipShape = {
   masts: [{ id: "main", x: 0, rake: 0, tops: [12, 24, 30], radius: 0.3 }],
   sails: [{ id: "sail", mast: "main", group: "main", kind: "square", points: [[0, -9, 4], [0, 9, 4], [0, 7, 28], [0, -7, 28]], pivot: 0, area: 400 }],
   guns: [],
+  chase: [],
   boats: [],
 };
 
@@ -178,7 +194,7 @@ function build(cls: ShipClass): ShipShape {
     if (sail) sails.push(sail);
   }
   const boats = (cls.boats ?? []).map((b) => ({ length: b.lengthFt * FOOT }));
-  return { id: cls.id, hull, masts, ...(bowsprit ? { bowsprit } : {}), sails, guns: gunsOf(cls, hull), boats };
+  return { id: cls.id, hull, masts, ...(bowsprit ? { bowsprit } : {}), sails, guns: gunsOf(cls, hull), chase: chaseOf(cls, hull), boats };
 }
 
 /**
@@ -195,7 +211,20 @@ function gunsOf(cls: ShipClass, hull: HullShape): GunShape[] {
     const half = halfBreadthAt(hull.outline, g.x);
     const inboard = Math.min(0.55 * length + 0.25, 0.8 * half);
     const y = (g.side === "starboard" ? 1 : -1) * (half - inboard);
-    return { x: g.x, y, z: Math.max(g.sill + 0.25, deck + 0.55), side: g.side, deckId: g.deck, deck, carronade: kind.carronade, length, bore };
+    return { id: g.id, x: g.x, y, z: Math.max(g.sill + 0.25, deck + 0.55), side: g.side, deckId: g.deck, deck, carronade: kind.carronade, length, bore };
+  });
+}
+
+/** Each chase gun at its chase port: its carriage as far inboard of the port as at its broadside port (`gunsOf`). */
+function chaseOf(cls: ShipClass, hull: HullShape): ChaseShape[] {
+  return (cls.chasers ?? []).flatMap((c) => {
+    const g = (cls.armament ?? []).find((x) => x.id === c.gun);
+    if (!g) return [];
+    const kind = GUN_KINDS[g.kind]!;
+    const length = kind.carronade ? 0.75 + 0.015 * kind.shotLb : 1.6 + 0.065 * kind.shotLb;
+    const inboard = 0.55 * length + 0.25;
+    const at = chasePortBody(hull.lwl, g.side, c.port);
+    return [{ gun: c.gun, port: c.port, x: at.x + (c.port === "bow" ? -inboard : inboard), y: at.y }];
   });
 }
 

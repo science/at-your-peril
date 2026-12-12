@@ -255,3 +255,24 @@ reads 16.7 ms). The report says so when the baseline is within 10% of the ceilin
 with `--disable-gpu-vsync --disable-frame-rate-limit` runs uncapped. In headless SwiftShader (no GPU,
 so its figures say nothing of a real machine's) the sea's shader was by far the dearest part of the
 picture, then the resolution, as a fill-bound page would be.
+
+## Overnight, 2026-12-12 (T17 in `tickets.md`)
+
+The page only: `golden check` unchanged after each step. What was built, and how it differs from the
+ticket:
+
+- **The pitch steadied (T4):** F8 goes round her pitch as the game has it, eased to a third, and
+  steadied (`pitchShown`, `nextPitchSetting` in `geometry.ts`), kept in the browser. The roll is not
+  touched.
+- **The chase guns on deck:** each gun her class may shift to a chase port is drawn on its own: at
+  its broadside port, in or out as the side's guns are, or at its chase port with its barrel fore and
+  aft, run out through it when it is (`ShipShape.chase` from `chaseOf` in `src/ship/shape.ts`; the
+  port's place, `chasePortBody`, now in `src/ship/guns.ts` and shared with `chasers.ts`). Which guns
+  stand there comes from the captain's frame, `own.chase`, what he sees of his own deck; a gun still
+  being hauled forward is drawn at its broadside port until it is there. Another ship's chase guns
+  are not drawn: what the captain sees of them is their smoke. **The smoke** of every ship now comes
+  from her outline taken as an ellipse along her heading (`muzzleOf` in `puffs.ts`), so a ball first
+  seen ahead of her smokes at her bow and one astern at her stern; abeam it is as before. In the
+  brig-sloop the boat on the booms and the foremast hide the stem from the quarterdeck, so the bow
+  chasers are seen from the forecastle (the hook `__deck.chaseDrawn()` reports where each is drawn).
+

@@ -25,16 +25,28 @@ export function puffAt(age: number, wind: number): { flash: number; radius: numb
  * near (their centres and half-breadths): at the side of a ship within 80 m, toward the ball; else
  * where the ball was seen.
  */
-export function muzzleOf(ball: { dx: number; dy: number }, ships: readonly { dx: number; dy: number; half: number }[]): { dx: number; dy: number } {
-  let best: { d: number; s: { dx: number; dy: number; half: number } } | null = null;
+export function muzzleOf(ball: { dx: number; dy: number }, ships: readonly MuzzleShip[]): { dx: number; dy: number } {
+  let best: { d: number; s: MuzzleShip } | null = null;
   for (const s of ships) {
     const d = Math.hypot(ball.dx - s.dx, ball.dy - s.dy);
-    if (d < 80 && (!best || d < best.d)) best = { d, s };
+    if (d < 80 + (s.length ?? 0) / 2 && (!best || d < best.d)) best = { d, s };
   }
   if (!best || best.d < 1e-6) return { dx: ball.dx, dy: ball.dy };
-  const k = (best.s.half * 1.1) / best.d;
-  return { dx: best.s.dx + (ball.dx - best.s.dx) * k, dy: best.s.dy + (ball.dy - best.s.dy) * k };
+  const s = best.s, ex = ball.dx - s.dx, ey = ball.dy - s.dy;
+  // Her outline as an ellipse along her heading, half her length by half her breadth: a ball seen ahead
+  // came from her bow chasers, one seen abeam from her broadside (T17). With no heading, a circle.
+  let reach = s.half;
+  if (s.length !== undefined && s.heading !== undefined) {
+    const h = (s.heading * Math.PI) / 180;
+    const along = (ex * Math.sin(h) + ey * Math.cos(h)) / best.d, across = (ex * Math.cos(h) - ey * Math.sin(h)) / best.d;
+    reach = 1 / Math.hypot(along / (s.length / 2), across / s.half);
+  }
+  const k = (reach * 1.1) / best.d;
+  return { dx: s.dx + ex * k, dy: s.dy + ey * k };
 }
+
+/** A ship near a ball: her centre (m east, m north of ours), half her breadth, and her length and heading (deg) if known. */
+export interface MuzzleShip { dx: number; dy: number; half: number; length?: number; heading?: number }
 
 let smokeTexture: THREE.Texture | null = null;
 function smoke(): THREE.Texture {

@@ -29,6 +29,14 @@ describe("the guns' smoke", () => {
     // First seen 30 m west of the other ship: fired from her side facing it.
     const hers = muzzleOf({ dx: 470, dy: 0 }, ships)!;
     expect(hers.dx).toBeCloseTo(500 - 5.5, 6);
+    // A ship's length counts when her heading is known: a ball first seen 60 m north of a ship 42 m long
+    // heading north came from her bow chasers, at her stem; one seen 60 m south, from her stern.
+    const long = [{ dx: 0, dy: 0, half: 6, length: 42, heading: 0 }];
+    const bow = muzzleOf({ dx: 0, dy: 60 }, long);
+    expect(bow.dy).toBeCloseTo(21 * 1.1, 1);
+    expect(muzzleOf({ dx: 0, dy: -60 }, long).dy).toBeCloseTo(-21 * 1.1, 1);
+    // Abeam she is as broad as before.
+    expect(muzzleOf({ dx: 40, dy: 0 }, long).dx).toBeCloseTo(6.6, 6);
     // Far from any ship: where it was first seen.
     expect(muzzleOf({ dx: 250, dy: 300 }, ships)).toEqual({ dx: 250, dy: 300 });
   });

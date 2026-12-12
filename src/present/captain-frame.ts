@@ -44,6 +44,12 @@ import { stationOf, type Where } from "../orders/cabin.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { spread } from "../core/regions.ts";
 
+/** Her guns at the chase ports, from her guns' state. */
+function chaseGuns(me: Vessel): OwnShip["chase"] {
+  const st = me.guns?.state ?? {};
+  return Object.entries(st).filter(([, s]) => s.chase && !s.shifting).map(([gun, s]) => ({ gun, port: s.chase!, out: s.stage === "run-out" }));
+}
+
 export const POV_VERSION = 1;
 
 export interface PovFrame {
@@ -100,6 +106,11 @@ export interface OwnShip {
   /** Her nation, whose pennant she wears at the masthead, and the colours she shows (none, or false ones). */
   nation: Nation;
   colours: Nation | null;
+  /**
+   * Her guns standing at the chase ports (chasers.md; T17), each with whether it is run out there: what the
+   * captain sees of his own deck. A gun being hauled to or from a chase port is in neither list until it is there.
+   */
+  chase: { gun: string; port: "bow" | "stern"; out: boolean }[];
 }
 
 export interface OwnSail {
@@ -211,6 +222,7 @@ function ownShip(world: World, me: Vessel): OwnShip {
     hoists: hoistsOf(world, me),
     nation: me.nation ?? "british",
     colours: colours(me),
+    chase: chaseGuns(me),
   };
 }
 

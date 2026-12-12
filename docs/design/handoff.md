@@ -996,6 +996,11 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
   her departure (`Reckoned.departure`, set by `beginReckoning`; frames do not carry it). Lexicon
   frame, fixture group `ask-position`, Jev verb `ask_position` and model kind `ask-position`
   written and queued in `rerecord-queue.md`. Test: `test/cli/position.test.ts`.
+- The chase guns on deck (2026-12-12, T17): `ShipShape.chase` (`chaseOf`, `src/ship/shape.ts`),
+  `GunShape.id`, `chasePortBody` (`src/ship/guns.ts`, used by `chasers.ts`); `OwnShip.chase` in the
+  captain's frame (guns at a chase port and not being shifted); `RigState.chase` and per-gun groups in
+  `ship3d.ts` (`chaseDrawn()`, hook `__deck.chaseDrawn()`); `muzzleOf` takes a ship's length and
+  heading. Tests: `test/ship/shape.test.ts`, `test/present/captain-frame.test.ts`, `test/deck/puffs.test.ts`.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.
