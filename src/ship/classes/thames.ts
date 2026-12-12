@@ -66,7 +66,8 @@ export const THAMES: ShipClass = {
   ]),
   // Carronades above, so her chase guns are long 12s from the ends of the main battery (chase-guns.md, INFERENCE).
   chasers: [
-    { gun: "upper-larboard-1", port: "bow" }, { gun: "upper-starboard-1", port: "bow" },
+    // Her main deck's bridle ports, under the forecastle (docs/references/chase-guns.md).
+    { gun: "upper-larboard-1", port: "bow", under: true }, { gun: "upper-starboard-1", port: "bow", under: true },
     { gun: "upper-larboard-13", port: "stern" }, { gun: "upper-starboard-13", port: "stern" },
   ],
   // ESTIMATE: the Apollo's boats, a size smaller. None is in use.

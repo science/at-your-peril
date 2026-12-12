@@ -250,6 +250,14 @@ opposing captain shift guns to their chase ports and fire them when chasing or c
 fires astern at the chaser's rigging, a chaser fires ahead. Chasers stay forbidden in the exercises, so
 the sham fight and working up come out as they do now.
 
+**As built (2026-12-11).** `docs/design/chasers.md`, "As built, the second pass", says what was built and
+found; the research is `docs/references/chase-guns.md`, "A sourced pass". In short: the gun-brig's long 6
+forward; `ChaseMount.under` for bridle ports (the Thames); arcs by where the gun stood; bow chasers swamped in
+a head sea of 2.5 m, bridle ports shut in a sea of 2 m (`chaseHindered`, `ChasersSwamped`); the retreat
+sends them back (`returnChasers`); the coded captains shift them in a chase only (`chaseWanted`,
+`workChasers`), never in an exercise. Slack (step 8) now also needs the escort to have fired on the sloop
+in those five minutes: a sloop manoeuvring was taken for beaten as her guns ran out.
+
 ### 12. Orders for the wreck of a fallen mast
 
 Added by the user (2026-12-11; `the-wreck.md`), with the repairs:
@@ -295,3 +303,12 @@ define-captain-chart-design, 2026-12-11).
 2. **Beaten** (step 8) is three in five of her people down, six feet in the well, or unmanageable; **slack**
    is five minutes silent and not closing; **fought** is the enemy harmed or a fifth of ours down. All
    ESTIMATES: are they the right lines?
+3. **The straight fight in real damage is usually lost** (found building step 11). Closing the gun-brig
+   bow-on and firing as they bear, the sloop is taken in about ten seeds of twelve, with the gun-brig's
+   chaser and without it: her broadside rakes us while ours seldom bears. Before step 8 such a fight went on
+   until one ship struck, so the loss was not seen. The demo to par, which brings the broadside to bear,
+   still wins. Default: left as it is, since it is how the fight is fought that loses it. Should the
+   sloop be harder to take, or the master's "close" keep her off our bow?
+4. **Chase guns in a heavy sea** (step 11): bow chasers on an open deck are swamped in a head sea of 2.5 m
+   from within 60° of the bow; a bridle port is shut in any sea of 2 m. Stern chasers are never hindered.
+   ESTIMATES from the research; are they the right lines?

@@ -207,15 +207,30 @@ when you are chased, guns are shifted to the chase ports at the bow or the stern
   `house the chase guns`). The first lieutenant answers.
 - **Which guns:** each class has its own. The Apollo shifts her two forecastle long 9-pounders to
   the bow and her two quarterdeck long 9s to the stern. The Thames shifts the foremost and
-  aftermost pairs of her long 12s. The brig-sloop shifts her two long 6-pounders to the bow only.
-  A carronade is never shifted, and the smaller French vessels have none listed.
+  aftermost pairs of her long 12s, the bow pair to the bridle ports on her main deck. The brig-sloop
+  shifts her two long 6-pounders to the bow only. The French gun-brig has one long 6 forward. A
+  carronade is never shifted, and the lugger and the chasse-marée have none.
 - **How long:** at quarters and cleared for action, each gun is run in and hauled to its new port
   by its own crew, about 8 seconds for every hundredweight of gun (3½ minutes for a long 9, a
   little over 2 for a long 6), less for a well-drilled crew. Then it is loaded and run out there.
   The first lieutenant gives the time when you order it, and says "The bow chasers are run out,
   sir: two long 9-pounders" when they are ready.
-- **What they bear on:** right ahead (or right astern), about 25 degrees either way. A shifted gun
-  no longer bears on the beam, and a broadside never includes it.
+- **What they bear on:** it depends on where the gun stands.
+  - A bow gun on an open deck (a forecastle, or a sloop's or brig's flush deck) fires through a port
+    in the bulwark beside the head. It bears from a little across the stem to four points on its
+    own bow.
+  - A bridle port on a frigate's main deck bears about right ahead, 25 degrees either way.
+  - A stern port bears right astern, 25 degrees either way.
+  - A shifted gun no longer bears on the beam, and a broadside never includes it.
+- **The sea:** in a heavy head sea (waves of about 2½ metres and more, coming from within five
+  points of the bow) green water comes over the bow, and bow chasers on an open deck cannot be worked.
+  A bridle port is kept shut in any sea of 2 metres or more. The first lieutenant says so once:
+  "The sea's coming green over the bow, sir: the bow chasers can't be worked." Stern chasers are
+  not stopped.
+- **Beating the retreat** sends the chase guns back to their broadside ports, in the time a shift
+  takes: "Beat the retreat, aye aye, sir. The chase guns go back to their ports: three minutes."
+- **The enemy's chase guns:** a French captain chasing you shifts his bow chasers and fires at your
+  rigging; fleeing, his stern chasers. He shifts them back when you come abeam.
 - **Firing:** under `fire as they bear` a chase gun fires when it is ready, the chase lies in its
   arc and within reach. Pointing along the ship, it rises and falls with her pitch, not her roll.
   The gun captain fires as the bow (or stern) passes level for her hull, or as it rises for her

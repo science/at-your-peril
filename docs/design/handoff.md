@@ -663,6 +663,18 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - **Tests:** `test/cli/brig-close.test.ts`, `test/crew/brig-keeper.test.ts`, `test/orders/brig-match.test.ts`,
   `test/crew/brig-sails.test.ts`, `test/present/brig-words.test.ts`.
 
+### The convoy orders, step 11: coded captains use the chase guns (2026-12-11, convoy-orders worktree)
+
+- `src/orders/chasers.ts`: `chaseHindered`, `chaseWanted`, `chasePortInUse`, `returnChasers` (and the
+  private `shift`), constants HEAD_SEA_M, HEAD_SEA_ARC, BRIDLE_SHUT_M, CHASE_ON, CHASE_KEEP, CHASE_MIN,
+  CHASE_SAME_WAY; `chaseBears` now reads `ChaseMount.under`. `firing.ts` skips a hindered chase gun.
+  `quarters.ts` `beatRetreat` returns `chasers` seconds. `routines.ts` `workChasers` in `workGuns`.
+  Event `ChasersSwamped` (first lieutenant). The gun-brig's `chasers`; the Thames's bow mounts `under`.
+- Step 8 changed with it: slack needs the escort's own shots (`ConvoyVessel.shots`, `firedAt`).
+- Tests: `test/orders/coded-chasers.test.ts`; the strategies' straight fight moved to seed 7 (see the
+  plan's question 3: that plan loses about ten seeds in twelve).
+- Docs: `chasers.md` "As built, the second pass"; `chase-guns.md` "A sourced pass"; guide `gunnery.md`.
+
 ### The convoy orders, step 8: the escorts press a beaten sloop (2026-12-11, convoy-orders worktree)
 
 - `src/orders/press.ts` (see the plan's "As built"); `Captain.pressing`; `RuleFacts.pressing`/`Ranging.pressing`

@@ -197,7 +197,7 @@ const clearingWords = (world: World) => minutesWords(Math.max(1, Math.ceil(clear
 
 function quartersAnswer(world: World, r: QuartersAnswer, quietly?: true): string[] {
   const beat = quietly ? "Quietly, aye aye, sir: no drum. Pass the word to quarters!" : "Beat to quarters, aye aye, sir!";
-  if (r.ok) return [r.seconds ? `${beat} She'll be cleared for action in ${minutesWords(r.seconds)}.` : "Beat the retreat, aye aye, sir."];
+  if (r.ok) return [r.seconds ? `${beat} She'll be cleared for action in ${minutesWords(r.seconds)}.` : r.chasers ? `Beat the retreat, aye aye, sir. The chase guns go back to their ports: ${minutesWords(r.chasers)}.` : "Beat the retreat, aye aye, sir."];
   if (r.why === "at quarters") return [clearedForAction(world) ? "We're at quarters already, sir, and cleared for action." : `We're at quarters already, sir: cleared for action in ${clearingWords(world)} more.`];
   return [r.why === "boarders across" ? "The boarders are still across, sir." : "We're not at quarters, sir."];
 }

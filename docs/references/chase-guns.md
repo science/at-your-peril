@@ -29,3 +29,72 @@ ESTIMATE. A sourced pass would be worth doing before the chase becomes a level o
 - **Use.** The chaser fired at the chase's rigging to bring down a spar and slow her; the chased
   fired from her stern ports at the chaser's rigging and bows. The chaser's own bow gun firing
   could slow her a little by the shock (period lore, not modelled).
+
+## A sourced pass (2026-12-11): where the chase guns stood, and the sea
+
+Asked by the user, through define-captain-chart-design, to test his assertion: "Most ships have bow
+guns on deck, not firing from gun ports... 3rd rates might have ports for bow guns... in heavy seas the
+bow chase guns cannot fire because they are constantly being swamped with water." A web search on
+2026-12-11. Where no source settles a point it is marked INFERENCE.
+
+What the sources say:
+
+- **Bridle ports.** A bridle port was a square port cut in the bow, either side of the stem, first for
+  the mooring bridles. For a chase a gun was moved into it from the port next aft, to fire as nearly
+  right ahead as could be ([Oxford Reference, "bridle-port"](https://www.oxfordreference.com/display/10.1093/oi/authority.20110803095527190)).
+  The 1805 Club's dictionary calls it a port in the bow "through which bridles could be run or chase guns
+  fired", also called the **main-deck chase-port** ([The 1805 Club Dictionary](https://www.1805club.org/resources/1805_www4/books/Dictionary/42-43/)).
+  So the bridle port belonged to a gun deck under a deck above: a ship of the line's gun decks and a
+  frigate's main deck. It was not a ship of the line's alone.
+- **On a gun deck the bow was crowded.** On a three-decker the bow's shape and the anchor cables took
+  the foremost lower-deck ports, and the chase guns used the next ports aft
+  ([Sovereign of the Seas](https://en.wikipedia.org/wiki/English_ship_Sovereign_of_the_Seas)).
+- **On an open deck.** A bow chaser could be a gun brought up from the gun deck and fired through ports
+  cut beside the bowsprit, or a long gun mounted in the bow; a period illustration shows two openings in
+  the forecastle bulwark, letting guns fire either side of the bow
+  ([Chase gun](https://en.wikipedia.org/wiki/Chase_gun)). A Cruizer-class brig-sloop carried her two long
+  6-pounders in the foremost ports, on the open deck
+  ([Model Ship World, Cruizer-class brig-sloops](https://modelshipworld.com/topic/1036-cruizer-class-brig-sloops-of-the-royal-navy)).
+- **Frigates.** From 1799 Royal Navy frigates were given two bow and two stern chasers as a rule, being
+  the ships most often in a chase ([Chase gun](https://en.wikipedia.org/wiki/Chase_gun)).
+- **Gun-brigs.** The gun-brigs of 1797 had their heavy pair of forward-firing guns replaced by lighter bow
+  chasers; the Bold class carried two long guns in the chase position and ten carronades on the broadside
+  ([Gun-brigs of the Royal Navy](https://en.wikipedia.org/wiki/Gunbrig), [Bold-class gun-brig](https://www.wikiwand.com/en/articles/Bold-class_gun-brig)).
+- **Accuracy** was poor: one British crew fired seventy-two shots from its bow chasers before hitting
+  the sails of the ship it chased ([Chase gun](https://en.wikipedia.org/wiki/Chase_gun)).
+- **Ports shut in a seaway.** In a heavy sea the lower battery's ports had to be closed lest the sea flood
+  the deck. The French *Thésée* and *Superbe* foundered at Quiberon Bay (1759) with their lower ports open,
+  and the *Droits de l'Homme* in 1797 had to close her lower battery, keeping only her upper guns
+  ([Gun port](https://en.wikipedia.org/wiki/Gun_port)). No source found says in so many words that a
+  bridle port was shut in a seaway; it was a port low in the bow, where the sea comes first (INFERENCE).
+- **Bow guns swamped in a head sea.** No source found says it outright for chase guns. It follows from a
+  bow plunging into a head sea, with green water coming over the forecastle and the head (INFERENCE,
+  and the user's own knowledge of the sea).
+
+Where the user's assertion holds:
+
+- In the classes the game has most (sloops, brigs, gun-brigs, a frigate's forecastle guns), the bow
+  chasers stood **on an open deck**, not on a covered gun deck.
+- In a heavy head sea such guns **could not be worked**: INFERENCE, but sound, and the game models it.
+- Ports for bow guns on a covered gun deck (**bridle ports**) belonged to the larger ships.
+
+Where it does not hold, or needs a qualification:
+
+- **Bow guns on deck still fired through ports:** ports cut in the bulwark of the forecastle or the head,
+  beside the bowsprit. They did not fire over the rail.
+- **Bridle ports were not only the third rates':** every ship of the line had them on her gun decks, and
+  a frigate had them on her main deck under the forecastle (the "main-deck chase-port"). The Thames, a
+  32-gun frigate whose main battery stands under the forecastle, shifts her bow guns to bridle ports.
+- **Stern chasers** fired from ports in the stern (the gunroom's or the cabin's). The sources found
+  say nothing of their being shut in a following sea, and the game leaves them free.
+
+What the game takes (`src/orders/chasers.ts`, `ChaseMount.under`; ESTIMATES):
+
+- **An open deck's bow chaser** (the Apollo's forecastle long 9s, the Albatross's long 6s, the gun-brig's
+  long 6) fires through a port in the bulwark beside the head. It bears from 5° across the stem to 45°
+  on its own bow (its carriage's 25° about a line 20° to its side). It cannot be worked when the sea
+  is 2.5 m or more and comes from within 60° of the bow.
+- **A bridle port's gun** (the Thames's main-deck 12s, `under: true`) bears within 25° of right ahead.
+  Its port is shut whenever the sea is 2 m or more, from any quarter.
+- **The gun-brig** has one long 6 forward, shifted to a port in the bow bulwark (the user's answer,
+  2026-12-11). The lugger and the chasse-marée have none.

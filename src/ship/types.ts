@@ -345,4 +345,14 @@ export interface Drag {
 }
 
 /** A gun she may shift to a chase port: its id in her armament, and the port, at the bow or the stern (docs/design/chasers.md). */
-export interface ChaseMount { gun: string; port: "bow" | "stern" }
+export interface ChaseMount {
+  gun: string;
+  port: "bow" | "stern";
+  /**
+   * A bridle port on a gun deck, under a deck above (docs/references/chase-guns.md): it bears about right
+   * ahead and is shut in a seaway. Absent, the gun stands on an open deck (a forecastle, or a flush deck's
+   * bow ports in the bulwarks): it bears from a little across the stem to four points on its own bow, and
+   * cannot be worked in a heavy head sea.
+   */
+  under?: true;
+}

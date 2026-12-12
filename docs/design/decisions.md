@@ -90,6 +90,11 @@ given through the interviewing session; the plan is `the-convoy-orders.md`.
   false colours. Under French colours it tells the French nothing, and against the private signal it is a
   fourth ruse (a minute, the same halves and chance of being seen through; the midshipman's "gain time"
   never chooses it). To windward, or under our own colours or none, it is heard as any gun.
+- **Chase guns by where they stood** (step 11, the research in `chase-guns.md`): open-deck bow chasers
+  bear from across the stem to four points on their side and are swamped in a heavy head sea; bridle
+  ports (gun decks under a deck: the Thames) bear right ahead and are shut in a seaway. The gun-brig
+  has one long 6 forward. Coded captains shift chasers only in a chase (both ships running the same
+  way), never in an exercise. The retreat sends chasers back.
 - **A sloop taken** (step 8): beaten (three in five down, six feet in the well, or unmanageable) with an
   escort within a cable for a minute; a slack sloop (silent and not closing five minutes) is pressed too.
   The letter from a French prison and the court martial follow the user's answer.

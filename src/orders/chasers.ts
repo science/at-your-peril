@@ -12,17 +12,37 @@
  */
 import { norm180 } from "../core/angles.ts";
 import { relativeBearing, type Pt } from "../core/relative.ts";
+import { CABLE } from "../core/units.ts";
+import { reachOf } from "./tactics.ts";
 import { GUN_KINDS, type GunSpec } from "../ship/guns.ts";
 import type { ChaseMount } from "../ship/types.ts";
 import { ensureGuns, gunPace, type GunsState } from "./guns.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
-import { ours, type Vessel, type World } from "./world.ts";
+import { isOurs, ours, type Vessel, type World } from "./world.ts";
+import { currentWind } from "../weather/wind.ts";
 
 export type ChasePort = ChaseMount["port"];
 
 /** Seconds of shifting for each hundredweight of gun, an average crew (ESTIMATE). */
 export const SHIFT_S_PER_CWT = 8;
+/**
+ * The sea (m) at which green water comes over the bow of a ship heading into it, so that a bow chaser on an
+ * open deck cannot be worked (ESTIMATE: Beaufort 6's large waves; the user's assertion, chase-guns.md), and
+ * how far off the bow the sea must come from (deg, ESTIMATE).
+ */
+export const HEAD_SEA_M = 2.5, HEAD_SEA_ARC = 60;
+/** The sea (m) in which a bridle port on a gun deck is kept shut, whatever her heading (ESTIMATE, chase-guns.md). */
+export const BRIDLE_SHUT_M = 2;
+/** An open-deck bow gun's arc is centred this far (deg) to its own side of right ahead: it fires through the bulwark beside the head. */
+const OPEN_BOW_OUT = 20;
+/** The coded captains (`chaseWanted`): she within this of a chase port's line to shift to it, and drawn this far off it to shift back (deg; ESTIMATES). */
+export const CHASE_ON = 30, CHASE_KEEP = 75;
+/** Nor within this range (m): close aboard the broadside serves (ESTIMATE). */
+export const CHASE_MIN = 3 * CABLE;
+/** A chase is both ships running the same way: their headings within this (deg) to begin it, and CHASE_KEEP to keep on (ESTIMATE). */
+export const CHASE_SAME_WAY = 60;
+
 /** A bow port's distance abaft the stem, and a stern port's inside the stern (m, ESTIMATE). */
 const BOW_IN = 1, STERN_IN = 0.5;
 /** How far to its side of the centre line a chase gun stands (m, ESTIMATE): beside the stem at the bow, wider at the stern. */
@@ -52,10 +72,54 @@ export function chasePortAt(v: Vessel, g: GunSpec, port: ChasePort, out = 0): Pt
   return { x: v.ship.x + along * Math.sin(h) + across * Math.cos(h), y: v.ship.y + along * Math.cos(h) - across * Math.sin(h) };
 }
 
-/** Whether a target lies within a chase gun's arc: its carriage's training about right ahead, or right astern. */
+/** The mount a gun of hers is listed at for a port. */
+const mountOf = (v: Vessel, g: GunSpec, port: ChasePort) => v.cls.chasers?.find((c) => c.gun === g.id && c.port === port);
+
+/**
+ * Whether a target lies within a chase gun's arc, its carriage's training about the line it fires along: right
+ * astern at a stern port, right ahead at a bridle port, and at an open deck's bow port a little to its own side,
+ * so that it bears from a little across the stem to four points on its own bow (chase-guns.md).
+ */
 export function chaseBears(v: Vessel, g: GunSpec, port: ChasePort, target: Pt): boolean {
   const rel = relativeBearing(v.ship, target);
-  return Math.abs(norm180(rel - (port === "bow" ? 0 : 180))) <= GUN_KINDS[g.kind]!.train;
+  const line = port === "stern" ? 180 : mountOf(v, g, port)?.under ? 0 : (g.side === "starboard" ? OPEN_BOW_OUT : -OPEN_BOW_OUT);
+  return Math.abs(norm180(rel - line)) <= GUN_KINDS[g.kind]!.train;
+}
+
+/**
+ * Whether the sea stops a chase gun (chase-guns.md): at a bridle port on a gun deck, shut in a seaway; at an
+ * open deck's bow port, swamped in a heavy head sea. Stern ports are not hindered (not modelled).
+ */
+export function chaseHindered(world: World, v: Vessel, g: GunSpec, port: ChasePort): "shut" | "swamped" | null {
+  if (port !== "bow") return null;
+  const h = world.sea.waveHeight;
+  if (mountOf(v, g, port)?.under) return h >= BRIDLE_SHUT_M ? "shut" : null;
+  const seaFrom = currentWind(world.wind).dir;
+  return h >= HEAD_SEA_M && Math.abs(norm180(seaFrom - v.ship.heading)) <= HEAD_SEA_ARC ? "swamped" : null;
+}
+
+/**
+ * The chase port a coded captain wants (the-convoy-orders.md, 11), given where his enemy lies off his bow
+ * (`rel`, deg), her range, and how far her heading differs from his (`across`, deg): in a chase only, both
+ * running the same way, the bow with her ahead, chasing, the stern with her astern, fleeing; between CHASE_MIN
+ * and his long guns' reach, and only with guns listed for it. A port in use is kept until she draws CHASE_KEEP
+ * off its line or turns as far across his course, then the guns go back (null). A fight, not a chase, is
+ * fought with the broadside.
+ */
+export function chaseWanted(v: Vessel, rel: number, range: number, across: number, now: ChasePort | null): ChasePort | null {
+  const off = (p: ChasePort) => Math.abs(norm180(rel - (p === "bow" ? 0 : 180)));
+  const reach = reachOf(v.cls).long, turned = Math.abs(norm180(across));
+  if (turned <= CHASE_SAME_WAY && range >= CHASE_MIN && range <= reach)
+    for (const p of ["bow", "stern"] as const) if (chasersFor(v, p).length && off(p) <= CHASE_ON) return p;
+  return now && off(now) <= CHASE_KEEP && turned <= CHASE_KEEP && range <= reach ? now : null;
+}
+
+/** The chase port her guns stand at or are being shifted to, if any. */
+export function chasePortInUse(v: Vessel): ChasePort | null {
+  const st = v.guns;
+  if (!st) return null;
+  for (const s of Object.values(st.state)) { const p = s.shifting ? s.shifting.to : s.chase; if (p) return p; }
+  return null;
 }
 
 /** How far a chase gun is raised (deg) by her pitch (+ bow up): the bow's gun with it, the stern's against it. */
@@ -74,6 +138,23 @@ export function shiftChasers(world: World, to: ChasePort | null, v: Vessel = our
   if (!clearedForAction(world, v)) return { ok: false, why: "clearing", seconds: clearingLeft(world, v) };
   const moving = guns.filter((g) => { const s = st.state[g.id]!; return !s.dismounted && (s.shifting ? s.shifting.to !== to : (s.chase ?? null) !== to); });
   if (!moving.length) return { ok: false, why: "already" };
+  const seconds = shift(world, v, moving, to);
+  return { ok: true, port: to, guns: moving.length, seconds };
+}
+
+/**
+ * The retreat beaten: every chase gun hauled back to its broadside port, in the time a shift takes (the user,
+ * 2026-12-11), there to be secured. No quarters needed. The seconds it takes, or 0 with none shifted.
+ */
+export function returnChasers(world: World, v: Vessel): number {
+  const st = v.guns;
+  if (!st) return 0;
+  const guns = (v.cls.armament ?? []).filter((g) => { const s = st.state[g.id]!; return !s.dismounted && (s.chase || (s.shifting && s.shifting.to)); });
+  return guns.length ? shift(world, v, guns, null) : 0;
+}
+
+function shift(world: World, v: Vessel, moving: readonly GunSpec[], to: ChasePort | null): number {
+  const st = ensureGuns(v);
   let seconds = 0;
   for (const g of moving) {
     const s = st.state[g.id]!, pace = gunPace(v, st, g) ?? 1;
@@ -87,7 +168,7 @@ export function shiftChasers(world: World, to: ChasePort | null, v: Vessel = our
     s.shifting = { to, until: world.t + secs };
   }
   if (to) delete (st.chaseTold ??= {})[to];
-  return { ok: true, port: to, guns: moving.length, seconds };
+  return seconds;
 }
 
 /**
@@ -106,6 +187,12 @@ export function stepChasers(world: World, v: Vessel): GameEvent[] {
     if (to) { s.chase = to; s.want = "run-out"; s.load = true; }
     else if (s.want === "run-out") s.want = "cast-loose";
   }
+  // Ours: the first lieutenant says once that the sea stops the bow chasers, and again only after it has eased.
+  const bow = chasersFor(v, "bow").filter((g) => st.state[g.id]!.chase === "bow" && !st.state[g.id]!.dismounted);
+  const hindered = bow.length && isOurs(world, v) ? chaseHindered(world, v, bow[0]!, "bow") : null;
+  if (hindered && !st.chaseHinderedTold) out.push({ t: world.t, type: "ChasersSwamped", significance: 1, data: { vessel: v.id, how: hindered } });
+  if (hindered) st.chaseHinderedTold = true;
+  else delete st.chaseHinderedTold;
   for (const port of ["bow", "stern"] as const) {
     const guns = chasersFor(v, port).filter((g) => st.state[g.id]!.chase === port && !st.state[g.id]!.dismounted);
     if (!guns.length || st.chaseTold?.[port]) continue;

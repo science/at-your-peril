@@ -166,6 +166,8 @@ export interface GunsState {
   told?: Partial<Record<GunSide, string>>;
   /** The chase ports whose guns have been told run out since they were shifted there (chasers.md). */
   chaseTold?: Partial<Record<ChasePort, boolean>>;
+  /** The first lieutenant has said the sea stops the bow chasers (chasers.ts), until it eases. */
+  chaseHinderedTold?: true;
   /** What the officers have told the captain of his guns and of her (gun-reports.ts, D10). */
   reports?: GunReports;
   /** Firing at a mark: since when it has been out of every run-out gun's arc, and whether that was told (the-mark-scored.md, K6). */

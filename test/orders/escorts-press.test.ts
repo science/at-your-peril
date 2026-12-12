@@ -11,6 +11,7 @@ import { captainOf } from "../../src/orders/captain.ts";
 import { rangeFor, strategyOn, type RuleFacts } from "../../src/orders/captain-rules.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { showColours } from "../../src/orders/colours.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { SLACK_S, TAKEN_S, sloopBeaten } from "../../src/orders/press.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
@@ -70,13 +71,25 @@ describe("an escort presses her", () => {
     expect(strategyOn({ ...f, gauge: "mine", pressing: true } as unknown as RuleFacts)).toBe("close");
   });
 
-  it("slack: our guns silent five minutes with the escort in reach and knowing us", () => {
+  it("slack: our guns silent five minutes with the escort in reach, knowing us and firing on us", () => {
     const w = scene(4);
     knowsUs(w);
+    const vig = ship(w, "vigilante");
+    beatToQuarters(w, vig);
+    vig.quarters!.readyAt = w.t;
     run(w, SLACK_S - 30);
-    expect(captainOf(ship(w, "vigilante"))!.pressing).toBeFalsy();
+    expect(captainOf(vig)!.pressing).toBeFalsy();
+    expect(w.gunnery?.next.vigilante).toBeGreaterThan(1);
     run(w, 60);
-    expect(captainOf(ship(w, "vigilante"))!.pressing).toBe(true);
+    expect(captainOf(vig)!.pressing).toBe(true);
+  });
+
+  it("not slack while she has not fired on us: a sloop manoeuvring for her position is not taken for beaten", () => {
+    const w = scene(4);
+    knowsUs(w);
+    run(w, SLACK_S + 60);
+    expect(w.gunnery?.next.vigilante ?? 1).toBe(1);
+    expect(captainOf(ship(w, "vigilante"))!.pressing).toBeFalsy();
   });
 
   it("an escort that does not know us does not press", () => {

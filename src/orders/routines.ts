@@ -18,6 +18,7 @@ import { closestApproaches } from "./reckoning.ts";
 import { atQuarters, beatToQuarters, clearedForAction } from "./quarters.ts";
 import { CLOSE, reachOf, TOO_CLOSE } from "./tactics.ts";
 import type { OrderSpec } from "./types.ts";
+import { chasePortInUse, chaseWanted, shiftChasers, type ChasePort } from "./chasers.ts";
 
 export type RoutineStatus = "going" | "succeeded" | "failed";
 
@@ -328,11 +329,26 @@ export function workGuns(l: Look): void {
   if (!clearedForAction(world, v)) return;
   const st = gunsOf(v);
   if (st.target !== c.enemy) setGunTarget(world, c.enemy, v);
-  const want = shotAndAim(l);
+  // The chase guns (the-convoy-orders.md, 11): shifted to the bow with her ahead, chasing, or to the stern with
+  // her astern, fleeing; back when she draws abeam. Laid on her rigging, to slow her. Never in an exercise.
+  const chasing = world.exercise ? null : workChasers(l);
+  const want = chasing ? { shot: shotAndAim(l).shot, aim: "rigging" as const } : shotAndAim(l);
   if (st.aim !== want.aim) aimAt(world, want.aim, v);
   if (f.mySide && !wantedOut(v, f.mySide)) runOutAndFire(world, f.mySide, "as-they-bear", v);
   if (f.mySide && (v.cls.armament ?? []).some((g) => g.side === f.mySide && st.state[g.id]?.shot !== want.shot)) loadWith(world, want.shot, f.mySide, v);
   const inReach = f.range <= reachOf(v.cls).long;
   if (inReach && wantedOut(v) && gunsOf(v).fire !== "as-they-bear") fireAsTheyBear(world, v);
   if (!inReach && gunsOf(v).fire === "as-they-bear") ceaseFiring(world, v);
+}
+
+/** His chase guns shifted as `chaseWanted` says; the port in use after it. */
+function workChasers(l: Look): ChasePort | null {
+  const { world, v, f } = l;
+  if (!v.cls.chasers?.length) return null;
+  const now = chasePortInUse(v);
+  const wanted = chaseWanted(v, relativeBearing(v.ship, l.her), f.range, l.her.heading - v.ship.heading, now);
+  if (wanted === now) return now;
+  // Another port wanted: those in use go back first, and he shifts to it at a later look.
+  const r = shiftChasers(world, now && wanted ? null : wanted, v);
+  return r.ok ? r.port : now;
 }

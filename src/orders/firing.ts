@@ -42,7 +42,7 @@ import { bearingTo, rangeTo, relativeBearing, type Pt } from "../core/relative.t
 import { aimHeight, correctionShare, fallScatter, firingLag, judgedMiss, judgedRange, judgingSpread, lay, shotSpread, type Aim } from "../crew/laying.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { pitchAt } from "../sailing/pitch.ts";
-import { chaseBears, chasePortAt, pitchRaised, type ChasePort } from "./chasers.ts";
+import { chaseBears, chaseHindered, chasePortAt, pitchRaised, type ChasePort } from "./chasers.ts";
 import { gunnersGraze } from "../ballistics/table.ts";
 import { CANVAS } from "../ballistics/strike.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
@@ -637,7 +637,7 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   if (st.fire === "as-they-bear") {
     const range = rangeTo(v.ship, target);
     for (const port of ["bow", "stern"] as const) {
-      const able = arm.filter((g) => st.state[g.id]!.chase === port && ready(st, g, t) && bears(v, g, target) && withinWill(g, range));
+      const able = arm.filter((g) => st.state[g.id]!.chase === port && ready(st, g, t) && bears(v, g, target) && withinWill(g, range) && !chaseHindered(world, v, g, port));
       if (!able.length) continue;
       const window = pitchWindowIn(world, v, port, aim);
       if (window === null) continue;

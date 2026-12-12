@@ -20,6 +20,7 @@ import { clearGuns } from "./guns.ts";
 import { nationOf } from "./colours.ts";
 import { knownOf } from "./known.ts";
 import { liftRulings } from "./rulings.ts";
+import { returnChasers } from "./chasers.ts";
 
 /**
  * How long she takes to clear for action (s), casting the guns loose included: 6 minutes for a skilled
@@ -38,7 +39,7 @@ export interface Quarters {
   then?: { how: "as-they-bear" | "broadside"; side?: GunSide };
 }
 
-export type QuartersAnswer = { ok: true; seconds?: number } | { ok: false; why: "at quarters" | "not at quarters" | "boarders across" };
+export type QuartersAnswer = { ok: true; seconds?: number; chasers?: number } | { ok: false; why: "at quarters" | "not at quarters" | "boarders across" };
 
 export function atQuarters(world: World, v: Vessel = ours(world)): boolean {
   return !!v.quarters;
@@ -118,9 +119,11 @@ export function beatRetreat(world: World, v: Vessel = ours(world)): QuartersAnsw
   if (!v.quarters) return { ok: false, why: "not at quarters" };
   if (isOurs(world, v) && world.grapple?.phase === "boarding") return { ok: false, why: "boarders across" };
   v.quarters = null;
+  // The chase guns hauled back to their broadside ports, to be secured there (the user, 2026-12-11).
+  const chasers = returnChasers(world, v);
   // Ours: the umpires lift every ruling of notional shot, aboard both ships (gunnery.md, D8).
   if (isOurs(world, v)) for (const s of world.ships) liftRulings(world, s);
-  return { ok: true };
+  return chasers ? { ok: true, chasers } : { ok: true };
 }
 
 /**

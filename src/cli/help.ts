@@ -912,14 +912,18 @@ chase ports at the bow or the stern:
   return the chasers                 back to their broadside ports (or house the chase guns)
 
 Which guns: the Apollo's long 9s, the forecastle's to the bow and the quarterdeck's to the stern;
-the Thames's end pairs of long 12s; the brig-sloop's two long 6s, to the bow only. Carronades are
-not shifted. At quarters and cleared for action, each is run in, hauled to its new port by its
-crew (about 3½ minutes for a long 9, quicker for a well-drilled crew), then loaded and run out
-there. The first lieutenant says how long, and "The bow chasers are run out, sir" when they are.
+the Thames's end pairs of long 12s (her bow pair at bridle ports); the brig-sloop's two long 6s
+and the gun-brig's one, to the bow only. Carronades are not shifted. At quarters and cleared for
+action, each is run in, hauled to its new port by its crew (about 3½ minutes for a long 9,
+quicker for a well-drilled crew), then loaded and run out there. The first lieutenant says how
+long, and "The bow chasers are run out, sir" when they are.
 
-A chase gun bears within about 25 degrees of right ahead (or astern). It fires under "fire as
-they bear", never in a broadside. Pointing along her, it rises and falls with her pitch, not her
-roll: the gun captain fires as the bow passes level for her hull, or as it rises for her rigging.
+A bow gun on an open deck bears from a little across the stem to four points on its own bow; at a
+bridle port or a stern port, within about 25 degrees of right ahead or astern. In a heavy head sea
+open-deck bow chasers are swamped, and bridle ports are shut in any heavy sea. Beating the retreat
+sends them back to their ports. They fire under "fire as they bear", never in a broadside.
+Pointing along her, a chase gun rises and falls with her pitch, not her roll: the gun captain
+fires as the bow passes level for her hull, or as it rises for her rigging.
 Not in the sham fight: the Port Admiral would see the ships fight with their broadsides.
 ${more("gunnery.md")}`,
     examples: { commands: ["shift guns to the bow ports", "man the stern chasers", "return the chasers"] },

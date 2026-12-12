@@ -96,6 +96,9 @@ export interface ConvoyVessel {
   obeys?: Partial<Record<ConvoySignal, boolean>>;
   /** An escort: when she first knew the sloop an enemy, and since when she has lain close aboard her beaten (press.ts). */
   active?: { t: number; range: number };
+  /** An escort's shots counted, and when she last fired (press.ts: a sloop that does not answer her is slack). */
+  shots?: number;
+  firedAt?: number;
   alongsideSince?: number;
 }
 

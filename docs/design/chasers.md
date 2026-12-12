@@ -84,8 +84,44 @@ What differs from the plan, and what was found:
   shot in the test was fired within 0.3° of the bow passing level.
 - **The god view:** a chase gun is drawn at the bow or the stern, its muzzle along the ship, with
   a ring while it is being shifted (`GunFrame.chase`, `GunFrame.shifting`).
-- **Not built:** the coded captain does not shift or use chasers; beating the retreat leaves a
-  shifted gun at its chase port (secured there); "fire the bow chasers" as an order of its own is
-  not read (they fire under "fire as they bear"); the lugger, chasse-marée and gun-brig have none.
+- **Not built then (2026-12-10):** the coded captain did not shift or use chasers; beating the retreat
+  left a shifted gun at its chase port; "fire the bow chasers" was not an order of its own; the
+  lugger, chasse-marée and gun-brig had none.
+
+### As built, the second pass (2026-12-11, the-convoy-orders.md step 11)
+
+- **The research** (`docs/references/chase-guns.md`, "A sourced pass"): bow chasers stood on an open
+  deck in sloops, brigs and a frigate's forecastle, firing through ports in the bulwark by the head.
+  Bridle ports, the "main-deck chase-ports", belonged to covered gun decks: every ship of the line's,
+  and a frigate's main deck under the forecastle. Lower ports were shut in a heavy sea.
+- **Where they stood** (`ChaseMount.under`): the Thames's bow guns stand at bridle ports (`under:
+  true`). Every other bow chaser stands on an open deck.
+- **The arcs** (`chaseBears`): a bridle port's gun bears within its training of right ahead. An open
+  deck's gun bears about a line 20° to its own side, so from 5° across the stem to 45° on its own bow.
+  Stern ports bear about right astern, as before.
+- **The sea** (`chaseHindered`): an open deck's bow chaser cannot be worked in a sea of 2.5 m or more
+  coming from within 60° of the bow. A bridle port is shut in a sea of 2 m or more from any quarter
+  (ESTIMATES). They do not fire. Ours, the first lieutenant says so once, until the sea eases:
+  "The sea's coming green over the bow, sir: the bow chasers can't be worked." Stern chasers are not
+  hindered.
+- **The gun-brig** has her foremost larboard long 6 listed for the bow. The lugger and the
+  chasse-marée have none. Her sail table is unchanged, as chasers are left out of the fingerprint.
+- **The retreat** (`returnChasers`, called by `beatRetreat`): every shifted gun is hauled back to its
+  broadside port in the time a shift takes, then secured. This holds for ours and for a coded
+  captain. Ours is answered "Beat the retreat, aye aye, sir. The chase guns go back to their ports:
+  N minutes."
+- **The coded captains** (`chaseWanted`, `workChasers` in `routines.ts`): only in a chase, with both
+  ships running the same way (headings within 60°), she between three cables and his long guns'
+  reach. With her within 30° of his bow, he shifts to the bow; within 30° of his stern, to the stern.
+  He keeps a port until she draws 75° off its line or turns that far across his course, then shifts
+  back. While a port is in use his guns are laid on her rigging. Never in an exercise, so the sham
+  fight and working up are unchanged (golden unchanged).
+- **Found:** the first version shifted the chasers in a close fight whenever she lay within 30° of
+  the bow. That took a gun out of the broadside for minutes. A chase is now required, both ships
+  running the same way. Over twelve seeds of the first command's straight fight in real damage,
+  closing the gun-brig bow-on, the sloop is taken in about ten with the chaser and without it. The
+  chaser changes which seeds are lost, not how many. That plan seldom brings our guns to bear while
+  she rakes us. It is a question for the user ("Questions for the user" in the-convoy-orders.md).
+- **"Fire the bow chasers"** as an order of its own is ticket T14.
 - **The re-record:** the `chasers` intent's Jev verb and model kind are queued in
   `docs/review/rerecord-queue.md`.

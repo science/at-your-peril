@@ -4,7 +4,8 @@
  * - **Beaten:** ruled beaten by the umpires; in real damage, disabled (six feet in the well, or unmanageable,
  *   as `strikesWhy` judges any ship) or three in five of her men down.
  * - **Slack:** her guns silent SLACK_S and not closing the escort by a cable in that time, with an escort that
- *   knows her within her own guns' reach: a sloop that keeps off and does not fight.
+ *   knows her within her own guns' reach and has fired on her in that time: a sloop that does not answer fire
+ *   is taken for beaten.
  * - **Pressing:** an escort that knows her, not beaten, means to close whatever his odds (`Captain.pressing`,
  *   read by captain-rules.ts `rangeFor` and `strategyOn`). The first lieutenant warns once, for each escort.
  * - **Taken:** the sloop beaten and an escort not beaten within TAKEN_WITHIN of her for TAKEN_S: the French
@@ -52,7 +53,12 @@ export function stepPress(w: World, events: readonly GameEvent[]): GameEvent[] {
     // Slack: our guns silent, and not closing her, since she knew us (or since our last shot, or our last cable gained), with her in our reach.
     const ref = (cv.active ??= { t: w.t, range });
     if (range < ref.range - CABLE || (c.lastShot ?? -Infinity) > ref.t) { ref.t = Math.max(w.t, c.lastShot ?? -Infinity); ref.range = range; }
-    const slack = range <= reachOf(us.cls).long && w.t - ref.t >= SLACK_S;
+    // Her own guns' shots, counted by the shot in flight's numbering (shot.ts `loose`).
+    const shots = w.gunnery?.next[v.id] ?? 1;
+    if (cv.shots !== undefined && shots !== cv.shots) cv.firedAt = w.t;
+    cv.shots = shots;
+    const firedOn = cv.firedAt !== undefined && w.t - cv.firedAt <= SLACK_S;
+    const slack = range <= reachOf(us.cls).long && w.t - ref.t >= SLACK_S && firedOn;
     if ((beaten || slack) && !cap.pressing) {
       cap.pressing = true;
       out.push({ t: w.t, type: "EscortPressing", significance: 2, data: { vessel: v.id, name: v.ship.name, why: beaten ? "beaten" : "slack" } });

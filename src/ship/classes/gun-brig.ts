@@ -62,6 +62,9 @@ export const GUN_BRIG: ShipClass = {
   armament: armament([
     { deck: "upper", kind: "french-long-6", each: 6, fore: 8.5, aft: -8, sill: feet(4) },
   ]),
+  // A long gun forward, shifted to a port in the bow bulwark for a chase (the user, 2026-12-11; the gunboats
+  // carried a heavy gun firing ahead: docs/references/chase-guns.md). Her foremost larboard long 6.
+  chasers: [{ gun: "upper-larboard-1", port: "bow" }],
   boats: [{ id: "boat", name: "boat", lengthFt: 18 }],
   hull: {
     lwl: 24.7, // no. 93's waterline
