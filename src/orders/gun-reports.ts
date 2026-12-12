@@ -36,6 +36,8 @@ export interface GunReports {
   gone: Partial<Record<GunSide, number>>;
   /** When the first lieutenant last said she would bear. */
   willBear?: number;
+  /** She has borne on a side since he last said it (ticket T30: he says it once for each time she comes). */
+  boreSince?: boolean;
   /** When each side's firing over or short was last told, by "side how". */
   laidOff?: Record<string, number>;
   /** Her sails seen flying loose. */
@@ -50,6 +52,10 @@ export const REBEAR = 60;
 export const WILL_BEAR_LOOK = 180;
 const WILL_BEAR_STEP = 10;
 export const WILL_BEAR_TELL = 120;
+/** Said, he says it again only once she has borne since, or after this long (s) (ticket T30). */
+export const WILL_BEAR_AGAIN = 600;
+/** Turning faster than this (rad/s), we are mid-turn: the reckoning holds our head fixed, and he says nothing. */
+const TURNING = (0.5 * Math.PI) / 180;
 /** Firing over or short is told again for a side after this long (s). */
 export const LAID_OFF_AGAIN = 300;
 /** Her fire is weighed over windows this long (s): slackening when a window's shot falls to half the last one's, she bearing on us through most of both. */
@@ -163,6 +169,7 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
       if (r.bore[side] !== undefined) continue;
       const lately = r.gone[side] !== undefined && t - r.gone[side]! < REBEAR;
       r.bore[side] = t;
+      r.boreSince = true;
       delete r.gone[side];
       // Firing as they bear on a side run out, the guns themselves say it.
       if (lately || (st.fire === "as-they-bear" && out.has(side))) continue;
@@ -178,10 +185,13 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
   // The first lieutenant: she will bear, by dead reckoning. Not as she hangs on the edge of the arc,
   // and not again until his last forecast is long past.
   const lately = SIDES.some((s) => r.gone[s] !== undefined && t - r.gone[s]! < REBEAR);
-  if (!bearing && !lately && (r.willBear === undefined || t - r.willBear > WILL_BEAR_LOOK)) {
+  // Not again for the same coming (ticket T30), nor while we are turning, when the reckoning says nothing true.
+  const again = r.willBear === undefined || r.boreSince || t - r.willBear > WILL_BEAR_AGAIN;
+  if (!bearing && !lately && again && Math.abs(me.ship.r) < TURNING) {
     const soon = willBear(world, me, her, arc, reach);
     if (soon && soon.inSeconds <= WILL_BEAR_TELL) {
       r.willBear = t;
+      r.boreSince = false;
       events.push({ t, type: "WillBear", significance: 1, data: { side: soon.side, name, minutes: Math.max(1, Math.round(soon.inSeconds / 60)), ready: out.has(soon.side) } });
     }
   }

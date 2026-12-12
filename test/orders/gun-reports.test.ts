@@ -78,8 +78,28 @@ describe("the first lieutenant: she will bear", () => {
     her.u = 3; // crossing toward our beam
     const e = wait(w, 1);
     expect(of(e, "GunsBear")).toEqual([]);
-    expect(words(w, e, "WillBear")).toEqual([expect.stringMatching(/^First lieutenant: She'll bear on our starboard side in (a minute|two minutes), sir, and those guns are not run out\.$/)]);
+    expect(words(w, e, "WillBear")).toEqual([expect.stringMatching(/^First lieutenant: The Target will bear on our starboard side in (a minute|two minutes), sir, and those guns are not run out\.$/)]);
     expect(of(wait(w, 5), "WillBear")).toEqual([]);
+  });
+
+  // Ticket T30, the playtest: "She'll bear on our starboard side in two minutes, sir" every three minutes, naming no
+  // vessel; and said as we swung hove to, with "Larboard guns bear" in the same minute.
+  it("says it once for her coming: not again while she has not borne, unless ten minutes have passed", () => {
+    const w = engaged({ east: 460, south: 655 });
+    const her = target(w).ship;
+    her.heading = 270;
+    her.u = 3;
+    expect(of(wait(w, 1), "WillBear")).toHaveLength(1);
+    expect(of(wait(w, 9 * 60), "WillBear")).toEqual([]);
+  });
+
+  it("says nothing of it while we are turning: the reckoning holds our head where it is", () => {
+    const w = engaged({ east: 460, south: 655 });
+    const her = target(w).ship;
+    her.heading = 270;
+    her.u = 3;
+    ours(w).ship.r = (2 * Math.PI) / 180; // two degrees a second
+    expect(of(wait(w, 1), "WillBear")).toEqual([]);
   });
 });
 

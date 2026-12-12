@@ -531,8 +531,9 @@ Cleared for action against a ship, the officers tell you what they see without b
   not run out he says so, and which side is: "The Circe bears to starboard, sir, and our guns are
   run out to larboard." He says nothing while you fire as they bear on that side, for the guns say
   it, and nothing again until she has been out of the arc for a minute.
-- The first lieutenant, by dead reckoning of both ships as they go: "She'll bear on our starboard
-  side in two minutes, sir."
+- The first lieutenant, by dead reckoning of both ships as they go: "The Circe will bear on our
+  starboard side in two minutes, sir." He says it once for each time she comes, and not while we are
+  turning, when a reckoning on our present head would be wrong.
 - The lieutenant of the deck, when the heel keeps his guns from being laid on her: "We're firing
   over her, sir: with this heel the larboard guns won't depress enough to bear on her hull" (the
   weather side, close aboard), or "Our starboard guns are falling short, sir" (the lee side, far
