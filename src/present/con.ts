@@ -4,6 +4,7 @@
  * your intentions?". The words are the period's: the helm (conning is directing it), the sails,
  * and the ship for both together.
  */
+import { possessive } from "../core/words.ts";
 import { compassName } from "../core/angles.ts";
 import { alongsideStage } from "../crew/alongside.ts";
 import { planOf } from "../crew/under-way.ts";
@@ -14,7 +15,6 @@ import { trackedVessel } from "../orders/tracked.ts";
 import { ours, type World } from "../orders/world.ts";
 import { describeOrder } from "./view.ts";
 
-const possessive = (name: string) => `${name}'s`;
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** A vessel's name, as the order named her or as she is known. */

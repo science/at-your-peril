@@ -532,7 +532,7 @@ Questions, with the default taken:
 - **Fog** (the report's item 7, "no fog anywhere") is not a picture fault: the level has no fog
   bank in it. Left to whoever has the level.
 
-### T30. The reports, the losses and the letter (first-command's session)
+### T30. The reports, the losses and the letter (first-command's session) *Landed 2026-12-12.*
 
 From the report's "Officers silent, wrong or repeating themselves". "Our guns have been silent" while
 they fired (seeds 1, 2, 4, 5), and the guide's rule for slack missing the escort's own fire and using the
@@ -551,6 +551,68 @@ down" when one of two was taken or the day ended by work done, "We exchanged fir
 mention of being ruled beaten or of 33 killed. The god view's certainty figure not updated. Items that are
 the user's to judge (slack's rule itself, merchants under our guns) are left, with a note. T24
 (convoy-orders) has the prizes' faults: leave those to it.
+
+*Landed (2026-12-12), in three batches.* Each fault has a test that failed first, set up from the playtest's
+logs where the fault needed a game, and from the state the log showed where a few lines would do.
+
+- **Slack.** Our shots are noted on every step (`noteOurShots`, `src/orders/press.ts`). They were seen only
+  on the convoy's look, one step in twenty, so "our guns have been silent" was said while they fired. The
+  guide gives the rule as the code has it: the long guns' reach, and the escort must have fired on you.
+- **The forecast.** "The Vigilante will bear on our larboard side in two minutes": it names her, is said once
+  each time she comes round to bear (`GunReports.boreSince`, `WILL_BEAR_AGAIN`), and not while we turn faster
+  than half a degree a second. That turn was the seed 3 contradiction: she was swinging as she hove to.
+- **Guns bear on a struck prize.** `engaged()` leaves out struck and taken escorts (`src/orders/quarters.ts`).
+- **The losses.** In action the first lieutenant gives the surgeon's last count ("and more are down since").
+  The surgeon counts only when no armed enemy is within her long guns' reach (`actionOver`,
+  `src/orders/damage.ts`). Men down in one report are said once, by the whole. Numbers in words to 99
+  (`src/core/words.ts`), in the reports, the status and the letter.
+- **The umpires.** The damage report gives holed canvas and the shot ruled into our side. "How many men have we
+  lost?" gives the men ruled out of action. A ruling on her names her ("The Vigilante's mainstay ruled cut"),
+  and a sheet is named by our own sail ("Our boom mainsail sheet").
+- **The vessels list.** No capital mid-list. An escaped vessel still in sight is named once, as escaped. A
+  vessel run out of sight in clear air is named under "Lost to sight". One lying close is "close aboard",
+  not "0 cables".
+- **The strange boat.** "The boat shows no guns, sir", not "The boat is a boat". Our jolly boat sighted as a
+  stranger was T24's, already mended.
+- **The well and the status.** The trend is judged by the inches read: two or more since the last sounding,
+  gaining; one, rising slowly; none, holding steady. The status counts the holes the carpenter has found,
+  and how many are plugged.
+- **Reports out of order.** An escort alerted by an alarm our lookout has not yet seen: "I can't make out what
+  has alarmed her." A merchant "stands on" is said a minute after the shot (`STOOD_ON_TELL`), and not if she
+  has struck by then.
+- **Wording.** The master closes "to 1.75 cables" (to the quarter cable, as the orders line says). Long repairs
+  are given to the quarter hour ("four hours and a half"). Possessives: "the Deux Frères' pendant", by one
+  `possessive()` in `src/core/words.ts`, used only where a noun follows (a `'s` meaning "is" or "has" is
+  left). The boatswain does not report the sheet of a sail shot away. "Falling short" with the deck within
+  four degrees of level: "she's at the edge of their reach, and they're laid as high as they'll go".
+- **The letter.** "We exchanged fire" only if our guns fired; otherwise "The escort fired on the sloop". The
+  escorts not boarded are named when only some were, and the fog is blamed only if the fog ended the day.
+  With the umpires, the men they ruled out of action and their ruling the sloop beaten. The Admiral regrets a
+  loss of a fifth of her people or more. "sent in" was T24's.
+- **The god view.** A master who knows us for an enemy is 0% sure we are French.
+
+Findings, not mended:
+
+- **The guns holding for a ship in the line (seed 5, 10:32).** The frames show only the French ships held
+  fire in that game: the Furet for the Vigilante at 10:32, and later each for another. Our guns never held,
+  so the first lieutenant rightly said nothing. The god view's "guns holding" line was the Furet's.
+
+Questions, each with the default taken:
+
+1. **The forecast with no order to fire.** "The Vigilante will bear … in two minutes" is still said cleared
+   for action with no fire order, and with the guns not run out. Default: kept, as the words then say "and
+   those guns are not run out", which is what the captain needs to hear.
+2. **The surgeon's count.** He waits while an armed enemy is within her long guns' reach, however long the
+   fight lasts; the first lieutenant's rough word stands in. Default: yes.
+3. **"Has the heels of us" just after her fore lug went (seed 1).** Left. The master judges her speed by the
+   watch's figure, which takes some minutes to show a loss of sail, and he says it once. Holding the line
+   back until her figure is newer than her last loss of sail is the alternative.
+4. **"Falling short" on a level deck.** Below 4° of tilt (`SMALL_HEEL`, ESTIMATE) the heel is not named.
+   Default: 4°.
+5. **"Stands on".** Said a minute after the shot (`STOOD_ON_TELL`, ESTIMATE). Default: a minute.
+6. **A heavy loss.** The Admiral speaks of it from a fifth of her people killed, wounded or ruled out
+   (`HEAVY_LOSS`, ESTIMATE, as the court martial's fifth). Default: a fifth.
+7. **Slack's rule itself** is the user's to judge, and is left as it is.
 
 ### T31. The playtest harness (the playtest session) *Landed 2026-12-12.*
 

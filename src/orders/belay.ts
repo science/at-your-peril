@@ -17,6 +17,7 @@
  *
  * Not here: a boat being hoisted, which has no way to stop half way (boats.ts).
  */
+import { possessive } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
 import { ceaseFiring } from "./firing.ts";
@@ -36,7 +37,6 @@ export interface Belayable {
   at: number;
 }
 
-const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
 /** A helm or manoeuvre order, as the thing to belay. */
 function helmLabel(spec: OrderSpec): string {

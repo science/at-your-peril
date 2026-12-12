@@ -54,6 +54,8 @@ const WILL_BEAR_STEP = 10;
 export const WILL_BEAR_TELL = 120;
 /** Said, he says it again only once she has borne since, or after this long (s) (ticket T30). */
 export const WILL_BEAR_AGAIN = 600;
+/** Under this tilt of the deck (deg) a gun laid to its limit is at the edge of its reach, and the heel goes unnamed: ESTIMATE (ticket T30). */
+export const SMALL_HEEL = 4;
 /** Turning faster than this (rad/s), we are mid-turn: the reckoning holds our head fixed, and he says nothing. */
 const TURNING = (0.5 * Math.PI) / 180;
 /** Firing over or short is told again for a side after this long (s). */
@@ -206,7 +208,10 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
       r.laidOff ??= {};
       if (r.laidOff[key] !== undefined && t - r.laidOff[key]! < LAID_OFF_AGAIN) continue;
       r.laidOff[key] = t;
-      events.push({ t, type: "LaidOff", significance: 1, data: { side, how, guns: n, name } });
+      // The most the deck tilted against the guns so laid (deg): under SMALL_HEEL the heel is not worth naming (ticket T30).
+      const shots = ((e.data!.shots as { laid?: string; carriage?: number; elevation?: number }[] | undefined) ?? []).filter((x) => x.laid === how && x.carriage !== undefined && x.elevation !== undefined);
+      const heel = shots.length ? Math.max(...shots.map((x) => Math.abs(x.elevation! - x.carriage!))) : undefined;
+      events.push({ t, type: "LaidOff", significance: 1, data: { side, how, guns: n, name, ...(heel !== undefined ? { heel } : {}) } });
     }
   }
 

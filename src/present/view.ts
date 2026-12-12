@@ -3,7 +3,7 @@
  * presentation sees the world, so fog of war slots in here when there are other ships.
  * No true position: at sea without sights there is only dead reckoning.
  */
-import { NUMBER_WORDS, numberWords } from "../core/words.ts";
+import { NUMBER_WORDS, numberWords, possessive } from "../core/words.ts";
 import { colours, NATION_NAMES } from "../orders/colours.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { SHOT_NAMES } from "../ship/guns.ts";
@@ -233,6 +233,12 @@ export const secondsWords = (seconds: number) => {
   const s = Math.max(5, Math.round(seconds / 5) * 5);
   return s < 60 ? `${countWords(s)} seconds` : minutesWords(Math.max(60, seconds)).replace(/^one minute$/, "a minute");
 };
+/** A long time to the quarter hour: "an hour", "four hours and a half" (ticket T30: "4 hours 32 minutes 42 seconds"). */
+export function hoursWords(seconds: number): string {
+  const q = Math.max(4, Math.round(seconds / 900)), h = Math.floor(q / 4), part = ["", " and a quarter", " and a half", " and three quarters"][q % 4];
+  return `${h === 1 ? "an hour" : `${countWords(h)} hours`}${part}`;
+}
+
 /** How long ago, as a captain would hear it: "a minute ago", "12 minutes ago", "just now". */
 export function agoWords(s: number): string {
   const m = Math.round(s / 60);
@@ -460,7 +466,6 @@ export function cablesWords(m: number, spoken = false): string {
   return `${c} cables`;
 }
 
-const possessive = (name: string) => `${name}'s`;
 
 /** Where a station lies on her: "2 cables astern of the hoy", "on the hoy's starboard beam, half a cable off" (`spoken`: "a cable on the hoy's larboard quarter"). */
 export function stationWords(at: StationAt | undefined, name: string, spoken = false): string {

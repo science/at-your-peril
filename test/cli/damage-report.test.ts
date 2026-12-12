@@ -67,6 +67,33 @@ describe("the damage report", () => {
     expect(by("Master")).toMatch(/The fore topsail and jib are holed, and will stand, sir\./);
   });
 
+  // Ticket T30: the brig's boom mainsail called "the spanker" in an umpire's ruling.
+  it("an umpire names our sheet by our own sail: the boom mainsail's, not the spanker's", () => {
+    const w = createFirstCommand(1);
+    const said = describeEvent({ t: 0, type: "Ruled", significance: 1, data: { on: ours(w).id, name: ours(w).ship.name, ours: true, through: 0, lodged: 0, glanced: 0, men: 0, guns: [], away: [], holed: false, cut: ["spanker"], stays: [], masts: [], wheel: false, leaks: 0 } }, w);
+    expect(said).toMatch(/Our boom mainsail sheet ruled cut/);
+  });
+
+  // Ticket T30: "the boom mainsail sheet is cut" with the boom mainsail shot away.
+  it("a sheet is not reported cut when its sail is shot away", () => {
+    const w = createFirstCommand(1), v = ours(w), r = rulingsOf(v);
+    w.t = 3600;
+    r.cut = [{ group: "spanker", done: w.t + 150 }];
+    r.told = [{ t: w.t - 60, items: [{ what: "braces", by: "boatswain", after: 0, group: "spanker" }] }];
+    expect(damageReport(w).join("\n")).toMatch(/boom mainsail sheet is cut/);
+    for (const sp of v.cls.sails.filter((x) => x.trim === "spanker")) v.ship.sails[sp.id]!.lost = true;
+    expect(damageReport(w).join("\n")).not.toMatch(/boom mainsail sheet/);
+  });
+
+  // Ticket T30: "mended in 4 hours 32 minutes 42 seconds".
+  it("a long repair is given to the quarter hour", () => {
+    const w = hurt(), r = rulingsOf(ours(w));
+    r.wheel = { tackles: w.t - 60, repaired: w.t + 4 * 3600 + 32 * 60 + 42 };
+    expect(damageReport(w).join("\n")).toMatch(/the wheel will be repaired in four hours and a half/i);
+    r.wheel = { tackles: w.t - 60, repaired: w.t + 3600 + 5 * 60 };
+    expect(damageReport(w).join("\n")).toMatch(/the wheel will be repaired in an hour/i);
+  });
+
   it("a sound ship: nothing to report", () => {
     expect(damageReport(createFirstCommand(1))).toEqual(["First lieutenant: No damage to report, sir."]);
   });

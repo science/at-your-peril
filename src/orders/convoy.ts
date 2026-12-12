@@ -50,6 +50,11 @@ export const STRIKE_RANGE = 2 * CABLE;
 export const ACROSS_BOWS = 1.5 * CABLE;
 /** "She stands on" is not said again within this (s). */
 const STOOD_ON_S = 20;
+/**
+ * Whether a shot has brought her to is seen only after a while (s): her report waits so long, and is not made if she
+ * has struck by then (ticket T30: "stands on" and "has struck" in one minute). ESTIMATE.
+ */
+export const STOOD_ON_TELL = 60;
 export const ESCAPED = 9 * NAUTICAL_MILE; // beyond sight, among the fog banks
 /** A merchant running that has lost the sloop this long (s) stops and lies to (ESTIMATE; the-convoy-orders.md, 9). */
 export const LOST_S = 300;
@@ -97,6 +102,8 @@ export interface ConvoyVessel {
   shotsNear?: number;
   /** When the first lieutenant last said she stands on (s). */
   stoodOnAt?: number;
+  /** When her standing on is to be told (STOOD_ON_TELL after the shot), if she is still free then. */
+  standsOnDue?: number;
   /** Merchants: our masthead has reported her alarm (MM5). */
   alarmTold?: boolean;
   /** Whether her master obeys each of the commodore's signals: drawn when he first sees it. */
@@ -319,7 +326,9 @@ function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Game
     beatToQuarters(w, v);
     const c = captainOf(v);
     if (c) c.fighting = true;
-    out.push(ev(w, "EscortAlerted", 2, { vessel: v.id, name: v.ship.name, why, ...(struck ? { struck } : {}) }));
+    // An alarm our own lookout has not yet seen is not ours to name (ticket T30: told before the lookout's report).
+    const unseen = why === "the alarm" && !w.convoy!.vessels.some((x) => x.alarmTold);
+    out.push(ev(w, "EscortAlerted", 2, { vessel: v.id, name: v.ship.name, why, ...(struck ? { struck } : {}), ...(unseen ? { unseen } : {}) }));
   } else if (free(cv)) {
     cv.alarmAt = w.t;
     out.push(ev(w, "MerchantAlarm", 0, { vessel: v.id, name: v.ship.name }));
@@ -576,8 +585,14 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     // Said once for shot falling together (playtest 2026-12-11: twice in a second).
     if (!weighStriking(w, cv, v, cause, "fired on", out) && !hit && !(w.t < (cv.stoodOnAt ?? -Infinity) + STOOD_ON_S)) {
       cv.stoodOnAt = w.t;
-      out.push(ev(w, "MerchantStandsOn", 1, { vessel: v.id, name: v.ship.name }));
+      cv.standsOnDue ??= w.t + STOOD_ON_TELL;
     }
+  }
+  for (const cv of c.vessels) {
+    if (cv.standsOnDue === undefined || w.t + 1e-9 < cv.standsOnDue) continue;
+    delete cv.standsOnDue;
+    const v = vesselOf(w, cv.id);
+    if (v && free(cv)) out.push(ev(w, "MerchantStandsOn", 1, { vessel: v.id, name: v.ship.name }));
   }
   // An escort beaten: her colours come down, and our guns cease firing on her, at once (the umpires'
   // ruling stands in for real harm, G1). Firing on in a sham fight is stopped by the trial's end; here, by this.

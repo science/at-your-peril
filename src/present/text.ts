@@ -4,6 +4,8 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { possessive } from "../core/words.ts";
+import { SMALL_HEEL } from "../orders/gun-reports.ts";
 import { nameOfSails, sailWorkWords, type SailWork } from "../ship/groups.ts";
 import { stormName } from "../ship/storm.ts";
 import type { SalvoFall } from "../orders/guns.ts";
@@ -17,7 +19,7 @@ import { compassName, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
-import { cablesWords, countWords, describeOrder, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
+import { cablesWords, countWords, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -121,7 +123,7 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
   if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
   if (kind === "beat-to") return "We've fetched the mark, sir.";
-  if (kind === "chase" && d.how === "rake") return `We've crossed ${String(d.name)}'s stern, sir. Steady on ${compassName(v.heading)}.`;
+  if (kind === "chase" && d.how === "rake") return `We've crossed ${possessive(String(d.name))} stern, sir. Steady on ${compassName(v.heading)}.`;
   if (kind === "chase") return `We're up with ${String(d.name)}, sir: a cable off.`;
   if (kind === "lay-aboard") {
     // The frigate's side toward her is the other hand from the side of the vessel she lies on.
@@ -301,7 +303,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "CourseMatched": {
       const name = vesselName(world, d.vessel), course = compassName(Number(d.course));
-      if (d.first) return `Steering ${name}'s course, sir: ${course}.`;
+      if (d.first) return `Steering ${possessive(name)} course, sir: ${course}.`;
       return `${capital(name)} ${d.change === "up" ? "hauls her wind" : "bears away"}, sir. I follow her: ${course}.`;
     }
     case "CourseBeyond": return `${capital(vesselName(world, d.vessel))} lies closer to the wind than we can, sir. Full and by: ${compassName(Number(d.steering))}.`;
@@ -409,7 +411,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ChasersSwamped": return d.how === "shut" ? "The bridle ports are shut in this sea, sir: the bow chasers can't be worked." : "The sea's coming green over the bow, sir: the bow chasers can't be worked.";
     case "ChasersRunOut": return `The ${d.port} chasers are run out, sir: ${countWords(Number(d.guns))} ${GUN_KINDS[String(d.kind)]?.name ?? "guns"}${Number(d.guns) === 1 ? "" : "s"}.`;
     case "ShotsFired": return d.broadside ? `${cap(String(d.side))} broadside fired, sir: ${countWords(Number(d.guns))} guns.` : null; // as they bear: the guns are heard, not reported
-    case "Ruled": return rulingWords(d);
+    case "Ruled": return rulingWords(d, world);
     case "DamageReported": return damageWords(d, ours(world).cls);
     case "SeenOfHer": return seenWords(d);
     case "RuledBeaten": return world.damage === "real" ? `${d.name} has struck her colours, sir! Cease firing!` : d.on === world.ships[0]?.id
@@ -419,18 +421,22 @@ function eventWords(e: GameEvent, world: World): string | null {
       : d.ready === "other" ? `The ${d.name} bears to ${d.side}, sir, and our guns are run out to ${d.other}.`
       : `The ${d.name} bears to ${d.side}, sir. Our guns are not run out.`;
     case "WillBear": return `The ${d.name} will bear on our ${d.side} side in ${Number(d.minutes) === 1 ? "a minute" : `${countWords(Number(d.minutes))} minutes`}, sir${d.ready ? "" : ", and those guns are not run out"}.`;
-    case "LaidOff": return d.how === "over"
-      ? `We're firing over her, sir: with this heel the ${d.side} guns won't depress enough to bear on her hull.`
-      : `Our ${d.side} guns are falling short, sir: with this heel they won't elevate enough to reach her.`;
-    case "HerSailsLetFly": return `The ${d.name}'s ${String(d.sails).replace(/^the /, "")} ${d.plural ? "are" : "is"} flying loose, sir: she has let fly the sheets.`;
+    case "LaidOff": {
+      const level = d.heel !== undefined && Number(d.heel) < SMALL_HEEL; // the deck near level: no heel to blame (ticket T30)
+      if (d.how === "over") return level ? `We're firing over her, sir: she's too close under the ${d.side} guns, and they're laid as low as they'll go.`
+        : `We're firing over her, sir: with this heel the ${d.side} guns won't depress enough to bear on her hull.`;
+      return level ? `Our ${d.side} guns are falling short, sir: she's at the edge of their reach, and they're laid as high as they'll go.`
+        : `Our ${d.side} guns are falling short, sir: with this heel they won't elevate enough to reach her.`;
+    }
+    case "HerSailsLetFly": return `The ${possessive(d.name)} ${String(d.sails).replace(/^the /, "")} ${d.plural ? "are" : "is"} flying loose, sir: she has let fly the sheets.`;
     case "MarkNoLongerBears": return `${cap(String(d.name))} no longer bears, sir: ${countWords(Number(d.guns))} gun${Number(d.guns) === 1 ? " has" : "s have"} a round in ${Number(d.guns) === 1 ? "it" : "them"}.`;
-    case "HerFireSlackens": return `The ${d.name}'s fire is slackening, sir.`;
+    case "HerFireSlackens": return `The ${possessive(d.name)} fire is slackening, sir.`;
     case "PowderLow": return `The gunner reports a quarter of the powder left, sir: ${countWords(Number(d.left))} rounds${d.blank ? " of blank" : ""}.`;
     case "PowderOut": return Number(d.inGuns ?? 0) > 0
       ? `That's the last of the powder served out, sir: ${countWords(Number(d.inGuns))} guns have a round in them still.`
       : `The powder's all gone, sir: the gunner has no more ${d.blank ? "blank" : "filled"} cartridges.`;
     case "EscortAlerted": {
-      const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? "She has seen the convoy's alarm."
+      const why = d.why === "colours" ? "She has made out our colours." : d.why === "a gun" ? "She heard our guns." : d.why === "the alarm" ? (d.unseen ? "I can't make out what has alarmed her." : "She has seen the convoy's alarm.")
         : d.why === "a strike" ? `She has seen ${theOf(d.struck ?? "merchant")} strike to us.` : d.why === "the private signal" ? "She has had no answer to her private signal." : "She has seen what we are.";
       return `${capital(String(d.name))} has hoisted her colours and is clearing for action, sir. ${why}`;
     }
@@ -515,14 +521,14 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SignalSeen": return `${ROLE_NAMES.lookout}: Deck there! ${cap(String(d.name))}'s made a signal.`;
     case "SignalRead":
       return d.late
-        ? `${ROLE_NAMES["signal-midshipman"]}: I have ${d.name}'s signal now, sir: number ${d.number}, ${d.words}. Answered, though late.`
+        ? `${ROLE_NAMES["signal-midshipman"]}: I have ${possessive(d.name)} signal now, sir: number ${d.number}, ${d.words}. Answered, though late.`
         : d.repeat
           ? `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} repeats her signal, sir: number ${d.number}, ${d.words}. I have answered it.`
           : `${ROLE_NAMES["signal-midshipman"]}: Signal from ${d.name}, sir: number ${d.number}, ${d.words}. I have answered it.`;
     case "RecallAnswered": return `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} answers our recall, sir.`;
     case "SignalExecuted":
       return d.read
-        ? `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))}'s preparative is down, sir: she alters course.`
+        ? `${ROLE_NAMES["signal-midshipman"]}: ${possessive(cap(String(d.name)))} preparative is down, sir: she alters course.`
         : `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} has hauled down her preparative, sir: she carries out a signal I never made out.`;
     case "BoatAlongside": return `The ${d.name}'s alongside, sir, on her boat rope.`;
     case "BoatStandingOff": return d.far ? `The ${d.name}'s coming back, sir, but she'll not come up with us while we have this way on.`
@@ -734,7 +740,7 @@ export function lastSignalWords(ls: LastSignal): string {
     case "unread": return `${mid}${cap(ls.name)} has a signal flying, sir, but I have not made it out${ls.why ? `: ${unreadWords({ why: ls.why })}` : " yet"}.`;
     case "read": {
       const turn = ls.turn === "pending" ? " Her preparative is still up: she has not turned yet." : ls.turn === "done" ? " She has turned." : "";
-      return `${mid}${cap(ls.name)}'s last signal, sir, at ${clockTime(ls.at)}: number ${ls.number}, ${ls.words}.${turn}`;
+      return `${mid}${possessive(cap(ls.name))} last signal, sir, at ${clockTime(ls.at)}: number ${ls.number}, ${ls.words}.${turn}`;
     }
   }
 }
@@ -1147,7 +1153,9 @@ const groupName = (cls: ShipClass, group: string) => (group === "spanker" ? `${s
  * what he makes of our fire on her. A ball that lodges is said to have done nothing, so the captain
  * learns the range at which his shot cannot pierce her.
  */
-function rulingWords(d: Record<string, unknown>): string | null {
+function rulingWords(d: Record<string, unknown>, world?: World): string | null {
+  // Each sheet by the ship's own sail (ticket T30: the brig's boom mainsail called "the spanker").
+  const cls = world?.ships.find((x) => x.id === d.on)?.cls, sheet = (c: string) => (cls ? groupName(cls, c) : GROUP_NAME[c] ?? c);
   const men = Number(d.men), through = Number(d.through), lodged = Number(d.lodged), glanced = Number(d.glanced ?? 0);
   const guns = (d.guns as string[]) ?? [], away = (d.away as string[]) ?? [], cut = (d.cut as string[]) ?? [], stays = (d.stays as string[]) ?? [];
   const masts = [...new Map(((d.masts as { mast: string; away: boolean }[]) ?? []).map((m) => [m.mast, m])).values()]; // the worst of each mast: shot away after wounded
@@ -1158,7 +1166,7 @@ function rulingWords(d: Record<string, unknown>): string | null {
     if (men) parts.push(`${cap(countWords(men))} of our people ruled out of action, sir, marked with red lead and sent below.`);
     for (const g of guns) parts.push(`${gunName(g).replace(/^the /, "Our ")} ruled dismounted.`);
     for (const s of away) parts.push(`Our ${SAIL_NAME(s)} ruled shot away: the hands are letting fly its sheets.`);
-    for (const c of cut) parts.push(`Our ${GROUP_NAME[c] ?? c} ruled cut; the boatswain's mates are knotting them.`);
+    for (const c of cut) parts.push(`Our ${sheet(c)} ruled cut; the boatswain's mates are knotting ${sheet(c).endsWith("s") ? "them" : "it"}.`);
     for (const m of stays) parts.push(`Our ${STAY_NAME(m)} ruled cut, sir: the boatswain's mates are knotting it.`);
     for (const m of masts) parts.push(m.away ? `Our ${m.mast}mast ruled shot away, sir.` : `Our ${m.mast}mast ruled wounded, sir.`);
     if (d.wheel) parts.push("Our wheel ruled shot away, sir: rigging the relieving tackles.");
@@ -1169,20 +1177,20 @@ function rulingWords(d: Record<string, unknown>): string | null {
     return parts.length ? `Umpire: ${parts.join(" ")}` : null;
   }
   const name = `the ${d.name}`;
-  if (through && rakedFrom) parts.push(`I make it ${countWords(through)} shot in at ${name}'s ${rakedFrom === "ahead" ? "bow" : "stern"}, raking her fore and aft, sir.`);
-  else if (through) parts.push(`I make it ${countWords(through)} shot through ${name}'s side${d.raking ? ", raking her" : ""}, sir.`);
-  if (lodged) parts.push(through ? `${cap(countWords(lodged))} more lodged without going through.` : `${cap(countWords(lodged))} shot lodged in ${name}'s side without going through, sir.`);
+  if (through && rakedFrom) parts.push(`I make it ${countWords(through)} shot in at ${possessive(name)} ${rakedFrom === "ahead" ? "bow" : "stern"}, raking her fore and aft, sir.`);
+  else if (through) parts.push(`I make it ${countWords(through)} shot through ${possessive(name)} side${d.raking ? ", raking her" : ""}, sir.`);
+  if (lodged) parts.push(through ? `${cap(countWords(lodged))} more lodged without going through.` : `${cap(countWords(lodged))} shot lodged in ${possessive(name)} side without going through, sir.`);
   if (glanced) parts.push(through || lodged ? `${cap(countWords(glanced))} more glanced off.` : `${cap(countWords(glanced))} shot glanced off ${name} without going in, sir.`);
   if (men) parts.push(`I rule ${countWords(men)} of her people out of action.`);
   for (const g of guns) parts.push(`${gunName(g).replace(/^the /, "Her ")} ruled dismounted.`);
   for (const s of away) parts.push(`Her ${SAIL_NAME(s)} is ruled shot away.`);
-  for (const c of cut) parts.push(`Her ${GROUP_NAME[c] ?? c} ruled cut.`);
+  for (const c of cut) parts.push(`Her ${sheet(c)} ruled cut.`);
   for (const m of stays) parts.push(`Her ${STAY_NAME(m)} ruled cut.`);
   for (const m of masts) parts.push(m.away ? `Her ${m.mast}mast ruled shot away!` : `Her ${m.mast}mast ruled wounded.`);
   if (d.wheel) parts.push("Her wheel ruled shot away.");
-  if (!parts.length && d.holed) parts.push(`${cap(name)}'s canvas holed, sir.`);
+  if (!parts.length && d.holed) parts.push(`${possessive(cap(name))} canvas holed, sir.`);
   // Nothing before names her: the first "Her" does (ticket T30: "Umpire: Her mainstay ruled cut.").
-  if (parts[0]?.startsWith("Her ")) parts[0] = `${cap(name)}'s ${parts[0].slice(4)}`;
+  if (parts[0]?.startsWith("Her ")) parts[0] = `${possessive(cap(name))} ${parts[0].slice(4)}`;
   return parts.length ? `Umpire: ${parts.join(" ")}` : null;
 }
 
@@ -1230,10 +1238,10 @@ function seenWords(d: Record<string, unknown>): string {
   return items.map((f, i) => {
     const first = i === 0;
     switch (f.what) {
-      case "sail": return first ? `${who}'s ${SAIL_NAME(f.sail!)} is shot away, sir!` : `Her ${SAIL_NAME(f.sail!)} is shot away!`;
-      case "mast": return first ? `${who}'s ${f.mast}mast is gone by the board, sir!` : `Her ${f.mast}mast is gone by the board!`;
+      case "sail": return first ? `${possessive(who)} ${SAIL_NAME(f.sail!)} is shot away, sir!` : `Her ${SAIL_NAME(f.sail!)} is shot away!`;
+      case "mast": return first ? `${possessive(who)} ${f.mast}mast is gone by the board, sir!` : `Her ${f.mast}mast is gone by the board!`;
       case "low": return first ? `${who} is low in the water, sir, and sluggish: she's making water.` : "She's low in the water and sluggish: she's making water.";
-      default: return f.stage === 2 ? `${who}'s fire is half what it was, sir: there's little left of her broadside.` : `${who}'s fire is slackening, sir: she has guns dismounted.`;
+      default: return f.stage === 2 ? `${possessive(who)} fire is half what it was, sir: there's little left of her broadside.` : `${possessive(who)} fire is slackening, sir: she has guns dismounted.`;
     }
   }).join(" ");
 }
@@ -1249,7 +1257,7 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
   const r = v.rulings, t = world.t, real = world.damage === "real";
   const found: Finding[] = real && r ? [...(r.told ?? []).flatMap((x) => x.items), ...(r.found ?? []).filter((f) => (f.due ?? Infinity) <= t)] : [];
   const knows = (p: (f: Finding) => boolean) => !real || found.some(p);
-  const inTime = (s: number) => (s >= 3600 ? duration(s) : minutesWords(Math.max(1, Math.ceil(s / 60)) * 60));
+  const inTime = (s: number) => (s >= 3600 ? hoursWords(s) : minutesWords(Math.max(1, Math.ceil(s / 60)) * 60));
   const lines: string[] = [];
   const say = (role: Speaker, said: string[]) => {
     if (!said.length) return;
@@ -1274,7 +1282,9 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
   // The boatswain: braces and stays cut and knotting, and the wheel.
   const bo: string[] = [];
   if (r) {
-    const cut = r.cut.filter((c) => knows((f) => f.what === "braces" && f.group === c.group));
+    // A sheet whose every sail is shot away is no news (ticket T30: "the boom mainsail sheet is cut" with the sail gone).
+    const gone = (group: string) => { const of = v.cls.sails.filter((x) => x.trim === group); return of.length > 0 && of.every((x) => v.ship.sails[x.id]?.lost); };
+    const cut = r.cut.filter((c) => knows((f) => f.what === "braces" && f.group === c.group) && !gone(c.group));
     cut.forEach((c, i) => {
       const name = groupName(v.cls, c.group), many = name.endsWith("s");
       bo.push(r.cut[0] === c ? `the ${name} ${many ? "are" : "is"} cut: my mates are knotting ${many ? "them" : "it"}, done in ${inTime(c.done - t)}`

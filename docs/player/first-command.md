@@ -136,7 +136,8 @@ shot](gunnery.md#the-warning-shot) across her bows above all, as a master weighs
 
 Ask "what vessels are in sight?" (or "where are the merchants?") and the master names each vessel the
 deck can see, how she bears and how far off, and whether she has struck, is our prize, or is one of
-our boats; then those lost to sight and those that have escaped. A prize is "our prize" though she
+our boats; then those lost to sight (in fog, or run out of sight) and those that have escaped and are
+out of sight. A vessel close aboard is said to be so. A prize is "our prize" though she
 struck first. Our boats, the jolly boat as well as the cutter, are known by name the moment they are
 in the water, and are never reported as a strange sail. Ask "how many prizes have we?" and the first lieutenant names your
 prizes and what has struck and is not yet boarded.

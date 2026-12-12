@@ -11,7 +11,7 @@ import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { belief, DOUBT_RANGE, drawMaster, MASTER_KINDS, PLAIN_RANGE, strikeChance, type MasterKind } from "../../src/orders/merchant-master.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
-import { ACROSS_BOWS, ALARM_HEARD, ALARM_UP, COLOURS_READ, COVER, LOOK_EVERY, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
+import { ACROSS_BOWS, ALARM_HEARD, ALARM_UP, COLOURS_READ, COVER, LOOK_EVERY, STOOD_ON_TELL, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
@@ -77,6 +77,9 @@ describe("the merchant masters", () => {
     const f = snapshot(w).ships.find((s) => s.id === "marie-jeanne")!;
     expect(f.convoy?.master).toMatch(/^(timid|ordinary|stubborn)$/);
     expect(f.convoy?.sure).toBeGreaterThan(0.5);
+    // Ticket T30, the playtest's seed 6: "takes us for an enemy (ordinary master, 90% sure we're French)".
+    w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.believes = "enemy";
+    expect(snapshot(w).ships.find((s) => s.id === "marie-jeanne")!.convoy?.sure).toBe(0);
   });
 });
 
@@ -237,6 +240,23 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     expect(one.length + two.length).toBeLessThanOrEqual(1);
   });
 
+  // Ticket T30, the playtest's seed 5: "stands on, sir: the shot has not brought her to" and "has struck" in one minute.
+  it("she is said to stand on a minute after the shot, and not if she has struck by then", () => {
+    const standsOn = (e: GameEvent) => e.type === "MerchantStandsOn";
+    const after = (w: World) => { const told: GameEvent[] = []; for (let s = 0; s < 90; s += 0.5) { w.t += 0.5; told.push(...stepConvoy(w, []).filter(standsOn)); } return told; };
+    const w = createFirstCommand(1);
+    masterOf(w, "marie-jeanne", "stubborn");
+    expect(stepConvoy(w, [fell(w, "marie-jeanne")]).filter(standsOn)).toEqual([]);
+    const told = after(w);
+    expect(told).toHaveLength(1);
+    expect(told[0]!.t).toBeGreaterThanOrEqual(STOOD_ON_TELL);
+    const w2 = createFirstCommand(1);
+    masterOf(w2, "marie-jeanne", "stubborn");
+    stepConvoy(w2, [fell(w2, "marie-jeanne")]);
+    cvOf(w2, "marie-jeanne").state = "struck";
+    expect(after(w2)).toEqual([]);
+  });
+
   it("a shot near her that does not make her strike sets her running, and she counts it: the next is the second shot", () => {
     const w = createFirstCommand(1);
     masterOf(w, "marie-jeanne", "stubborn");
@@ -245,7 +265,9 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     expect(cvOf(w, "marie-jeanne").state).toMatch(/^(running|covering)$/); // fled: for the fog or the brig (MM6)
     expect(cvOf(w, "marie-jeanne").shotsNear).toBe(1);
     w.t += 30; // the next gun, half a minute on
-    expect(describeEvent(stepConvoy(w, [fell(w, "marie-jeanne", 30)]).find((e) => e.type === "MerchantStandsOn")!, w)).toBe("First lieutenant: Marie-Jeanne stands on, sir: the shot has not brought her to.");
+    stepConvoy(w, [fell(w, "marie-jeanne", 30)]);
+    w.t = STOOD_ON_TELL; // told a minute after the first shot (ticket T30)
+    expect(describeEvent(stepConvoy(w, []).find((e) => e.type === "MerchantStandsOn")!, w)).toBe("First lieutenant: Marie-Jeanne stands on, sir: the shot has not brought her to.");
     expect(cvOf(w, "marie-jeanne").shotsNear).toBe(2);
     stepConvoy(w, [fell(w, "marie-jeanne"), fell(w, "marie-jeanne", -40), fell(w, "marie-jeanne", 60)]); // two more after the two
     expect(cvOf(w, "marie-jeanne").state).toBe("struck"); // three in one fall: a broadside, point blank
@@ -335,6 +357,21 @@ describe("the alarm heard and seen (MM5)", () => {
     const told = out.find((e) => e.type === "EscortAlerted")!;
     expect(told.data?.why).toBe("the alarm");
     expect(describeEvent(told, w)).toBe("Officer of the watch: Vigilante has hoisted her colours and is clearing for action, sir. She has seen the convoy's alarm.");
+  });
+
+  // Ticket T30, the playtest's seeds 5 and 6 at 08:00: "She has seen the convoy's alarm" before our lookout reported it.
+  it("an escort alerted by an alarm we have not seen: the officer of the watch cannot say what alarmed her", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    for (const v of w.ships.slice(1)) v.ship.x += 40 * 1852;
+    const mj = cvOf(w, "marie-jeanne");
+    mj.believes = "enemy";
+    mj.alarmAt = w.t;
+    near(w, "vigilante", "marie-jeanne", 60, ALARM_HEARD - CABLE);
+    const told = look(w).find((e) => e.type === "EscortAlerted")!;
+    expect(told.data?.why).toBe("the alarm");
+    expect(mj.alarmTold).toBeFalsy();
+    expect(describeEvent(told, w)).toBe("Officer of the watch: Vigilante has hoisted her colours and is clearing for action, sir. I can't make out what has alarmed her.");
   });
 
   it("a merchant's colours seen to come down as she strikes tell an escort within two miles, though she flew no alarm (the summons plan, section 6)", () => {

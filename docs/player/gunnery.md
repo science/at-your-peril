@@ -297,7 +297,8 @@ ahead of her"; with no vessel named, at the one the guns are laid on.
 
 The gun is heard five miles off, like any other, and it can hit her. In the first command a
 merchant's master weighs it as a shot fallen near him; if he does not strike, the first
-lieutenant says so: "Deux Frères stands on, sir: the shot has not brought her to."
+lieutenant says so a minute after the shot, if she has not struck by then: "Deux Frères stands on, sir:
+the shot has not brought her to."
 
 ## Firing at a mark
 
@@ -538,7 +539,9 @@ Cleared for action against a ship, the officers tell you what they see without b
   over her, sir: with this heel the larboard guns won't depress enough to bear on her hull" (the
   weather side, close aboard), or "Our starboard guns are falling short, sir" (the lee side, far
   off). Once in five minutes for each side, and only when the heel is the cause: a gun that could
-  not reach her even on an even keel is not the heel's fault, and he says nothing of it.
+  not reach her even on an even keel is not the heel's fault, and he says nothing of it. With the
+  deck within four degrees of level he does not name the heel: "she's at the edge of their reach, and
+  they're laid as high as they'll go" (or, over her, "she's too close under the guns").
 - The officer of the watch, of what can be seen of her: "The Circe's fore topsail is flying loose,
   sir: she has let fly the sheets" (the umpire has ruled it shot away), and "The Circe's fire is
   slackening, sir" (half the shot of the three minutes before, she bearing on you throughout).

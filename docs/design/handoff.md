@@ -593,6 +593,24 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T30: the reports, the losses and the letter (2026-12-12, reports worktree)
+
+- **What changed, and where:** `docs/design/tickets.md`, T30, has each fault, its mend and the questions. In
+  short: our shots noted every step for slack (`noteOurShots`, `src/orders/press.ts`); the forecast named, once
+  each coming, not while turning (`src/orders/gun-reports.ts`); `engaged()` without struck escorts; the
+  surgeon counts only with no armed enemy within reach (`actionOver`, `src/orders/damage.ts`); numbers in
+  words and one `possessive()` (`src/core/words.ts`); the umpires' report, losses and rulings
+  (`damageReport`, `lossesAnswer`, `rulingWords`); the vessels list (`sightAnswer`, `src/cli/deck.ts`); the
+  well's trend by inches (`wellTrend`, `src/orders/water.ts`); "stands on" a minute late
+  (`STOOD_ON_TELL`, `src/orders/convoy.ts`); an unseen alarm not named (`EscortAlerted.unseen`); the letter
+  (`firstCommandReport`, `src/exercise/first-command.ts`); the god view's certainty (`convoyFrame`).
+- **Found:** `stepConvoy` returns early except on its look, one step in twenty: anything that must see every
+  step's events goes before that return. Not every `${name}'s` in the words is a possessive: many mean "is" or
+  "has" ("Furet's made a signal"), and a name ending in s must keep those. The god view's "guns holding" can be
+  a French ship's: in seed 5 ours never held.
+- **Tools:** the frames a playtest kept (`games/.../*.frames.jsonl`) say which ship did what without a replay,
+  and a replay of the command log now diverges from the game as played.
+
 ### T20: engage, the master's offers in action, the rake's end, and the struck brig's hail (2026-12-12, close-fixes worktree)
 
 - **What changed, and where:** `docs/design/tickets.md`, T20, has each fault, its mend, its test and the

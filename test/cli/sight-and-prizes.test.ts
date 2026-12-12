@@ -66,6 +66,27 @@ describe("the list of vessels in sight (ticket T30)", () => {
     expect(out).not.toMatch(/; (?:A|The) strange sail/);
   });
 
+  // Ticket T30: "Marie-Jeanne SSE, 0 cables".
+  it("a vessel lying close is close aboard, not nought cables off", () => {
+    const s = play(), w = s.clock.world, us = w.ships[0]!.ship, mj = w.ships.find((v) => v.id === "marie-jeanne")!.ship;
+    say(s, "wait 1");
+    Object.assign(mj, { x: us.x + 20, y: us.y - 20 });
+    const out = say(s, "what vessels are in sight?");
+    expect(out).not.toMatch(/\b0 cables/);
+    expect(out).toMatch(/Marie-Jeanne [NESW]+[^;]*, close aboard/);
+  });
+
+  // Ticket T30, the playtest: vessels that ran or fell astern dropped out of the list without being named.
+  it("a vessel run out of sight in clear air is named as lost to sight", () => {
+    const s = play(), w = s.clock.world, us = w.ships[0]!.ship;
+    say(s, "wait 1");
+    Object.assign(w.ships.find((v) => v.id === "marie-jeanne")!.ship, { x: us.x + 30 * 1852, y: us.y });
+    say(s, "wait 1");
+    const out = say(s, "what vessels are in sight?");
+    expect(out).not.toMatch(/In sight, sir: [^.]*Marie-Jeanne/);
+    expect(out).toMatch(/Lost to sight: [^.]*Marie-Jeanne/);
+  });
+
   it("an escaped vessel still in sight is named once, as escaped", () => {
     const s = play(), w = s.clock.world;
     say(s, "wait 1");

@@ -117,6 +117,17 @@ describe("the lieutenant of the deck: what the heel does to his guns", () => {
     expect(of(wait(w, 1, undefined, (i) => (i === 0 ? [fired(3, 0)] : [])), "LaidOff")).toHaveLength(1);
   });
 
+  // Ticket T30, the playtest's seed 1: "with this heel they won't elevate enough" at a heel of 0 to 3 degrees in force 3.
+  it("with the deck near level, the guns are at the edge of their reach, not held by the heel", () => {
+    const w = engaged({ south: 900 });
+    wait(w, 1);
+    const tilted = (tilt: number): GameEvent => ({ t: 0, type: "ShotsFired", significance: 1, data: { side: "starboard", broadside: true, guns: 2, over: 0, short: 2,
+      shots: [{ laid: "short", carriage: 8, elevation: 8 + tilt, wanted: 7.5 }, { laid: "short", carriage: 8, elevation: 8 + tilt, wanted: 7.9 }] } });
+    expect(words(w, wait(w, 1, undefined, (i) => (i === 0 ? [tilted(-1.5)] : [])), "LaidOff")).toEqual(["Lieutenant of the main deck: Our starboard guns are falling short, sir: she's at the edge of their reach, and they're laid as high as they'll go."]);
+    wait(w, LAID_OFF_AGAIN);
+    expect(words(w, wait(w, 1, undefined, (i) => (i === 0 ? [tilted(-7)] : [])), "LaidOff")).toEqual(["Lieutenant of the main deck: Our starboard guns are falling short, sir: with this heel they won't elevate enough to reach her."]);
+  });
+
   it("blames the heel only when the heel is the cause: not a ship beyond the guns' reach on an even keel (P9 matches)", async () => {
     const { fireBroadside } = await import("../../src/orders/firing.ts");
     const { runOut } = await import("../../src/orders/guns.ts");

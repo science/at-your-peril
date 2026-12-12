@@ -5,6 +5,7 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { possessive } from "../core/words.ts";
 import { bearingTo } from "../core/relative.ts";
 import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
 import { orderWreck } from "../orders/wreck.ts";
@@ -33,7 +34,7 @@ import { castLoose, gunsOf, loadWith, reloadFresh, runOut, secureGuns, type Guns
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
-import { countWords } from "../present/view.ts";
+import { cablesWords, countWords } from "../present/view.ts";
 import { chaseBears, chasersFor, shiftChasers } from "../orders/chasers.ts";
 import { castOffTow, passTow } from "../orders/tow.ts";
 import { GUN_KINDS } from "../ship/guns.ts";
@@ -146,9 +147,12 @@ export function sightAnswer(world: World): string {
     const what = state(m.id) === "taken" || v?.prize ? ", our prize" : v && v !== me && (isOurs(world, v) || !!boatOfficerOf(v)) ? ", ours"
       : state(m.id) === "struck" || v?.rulings?.beaten ? ", struck" : state(m.id) === "escaped" ? ", escaped" : "";
     // No capital mid-list (ticket T30: "; A strange sail"): a name is capitalised already.
-    return `${m.name} ${m.bearingName}, ${m.rangeCables === null ? "hull down" : rangeWords(m.rangeCables / 10)}${what}`;
+    // Under half a cable she is close aboard (ticket T30: "0 cables").
+    return `${m.name} ${m.bearingName}, ${m.rangeCables === null ? "hull down" : m.rangeCables < 0.5 ? "close aboard" : rangeWords(m.rangeCables / 10)}${what}`;
   });
-  const lost = Object.values(me.known?.list ?? {}).filter((k) => k.lostAt !== undefined && !seen.some((m) => m.id === k.id) && state(k.id) !== "escaped")
+  // Lost in the fog, or run out of sight in clear air (ticket T30: those dropped out of the list unnamed).
+  const lost = Object.values(me.known?.list ?? {}).filter((k) => (k.lostAt !== undefined || (k.kind === "vessel" && !k.deck && !k.masthead && trackedVessel(world, k.id)))
+    && !seen.some((m) => m.id === k.id) && state(k.id) !== "escaped")
     .map((k) => capital(nameOf(world, k)));
   // Escaped and still in sight, she is named above, once (ticket T30).
   const gone = world.convoy?.vessels.filter((x) => x.state === "escaped" && !seen.some((m) => m.id === x.id) && spokenName(world, x.id) !== null).map((x) => capital(spokenName(world, x.id)!)) ?? [];
@@ -337,7 +341,7 @@ function boatAnswer(world: World, what: "away" | "recall" | "possess", id: strin
     }
   }
   const r = recallBoat(world, id);
-  if (r.ok && r.veered) return [`Aye aye, sir: the ${world.ships.find((v) => v.id === r.veered)?.ship.name ?? "prize"}'s people are veering the ${name} down to us on her painter. We'll take her line and haul her alongside.`];
+  if (r.ok && r.veered) return [`Aye aye, sir: the ${possessive(world.ships.find((v) => v.id === r.veered)?.ship.name ?? "prize")} people are veering the ${name} down to us on her painter. We'll take her line and haul her alongside.`];
   if (r.ok && makingSail) return [`The ${name}'s to lie alongside, aye aye, sir.`];
   if (r.ok) {
     // The ship's way is the master's: keeping station on her he heaves to of himself; else, with too much on, he offers to.
@@ -488,11 +492,12 @@ function engageAnswer(world: World, target?: string): string[] {
     const onHerStarboard = norm180(bearingTo(seen, us.ship) - seen.heading) > 0;
     const at = { bearing: onHerStarboard ? 90 : -90, range: Math.max(CABLE, Math.min(ENGAGE_AT, Math.round(range))) };
     issueOrder(world, { kind: "keep-station", target: her.id, name, mode: "station", at, engage: true });
-    return [`Master: I'll keep ${name} on our beam, sir, ${rangeWords(at.range / NAUTICAL_MILE)} off.`, ...fire];
+    return [`Master: I'll keep ${name} on our beam, sir, ${cablesWords(at.range, true)} off.`, ...fire];
   }
   const until = Math.min(ENGAGE_AT, Math.round(reach * 0.6));
   issueOrder(world, { kind: "keep-station", target: her.id, name, mode: "close", until, engage: true });
-  return [`Master: ${capital(name)} is beyond our guns, sir: I'll close her on her quarter to ${rangeWords(until / NAUTICAL_MILE)}, and bring her on our beam.`, ...fire];
+  // To the quarter cable, as the orders line gives it (ticket T30: "1.66 cables" against "1.75 cables").
+  return [`Master: ${capital(name)} is beyond our guns, sir: I'll close her on her quarter to ${cablesWords(until, true)}, and bring her on our beam.`, ...fire];
 }
 
 /** "Engage" closes to this range at most (m): two cables, the plan's default (the-masters-close-orders.md, T6). */
@@ -829,7 +834,7 @@ const milesWords = (n: number) => (Number.isInteger(n) ? countWords(n) : String(
 /** How the signal midshipman names the vessel a signal is about. */
 function denoteWords(world: World, id: string): string {
   const us = ours(world), o = world.ships.find((x) => x.id === id);
-  return !o ? "the vessel" : o === us ? "our answering pendant for ourselves" : o.prize ? `the ${o.ship.name}'s pendant` : `the ${quarterWords(bearingTo(us.ship, o.ship))} quarter flag for the ${o.ship.name}, as she bears from us`;
+  return !o ? "the vessel" : o === us ? "our answering pendant for ourselves" : o.prize ? `the ${possessive(o.ship.name)} pendant` : `the ${quarterWords(bearingTo(us.ship, o.ship))} quarter flag for the ${o.ship.name}, as she bears from us`;
 }
 
 /**
@@ -853,7 +858,7 @@ function prizeSignalAnswer(world: World, to: string[] | "prizes", given: PrizeSt
     if (r.why === "sent in") return `The ${r.name ?? "prize"} is gone, sir: she's bound in for port.`;
     return `The ${r.name ?? "vessel"} is not one of our prizes, sir: she has no orders of ours to read a signal by.`;
   }
-  const whom = to === "prizes" ? "the Rendezvous flag, for all our prizes" : r.to.length === 1 ? `the ${r.to[0]!.ship.name}'s pendant` : "their pendants";
+  const whom = to === "prizes" ? "the Rendezvous flag, for all our prizes" : r.to.length === 1 ? `the ${possessive(r.to[0]!.ship.name)} pendant` : "their pendants";
   const words = steps.map((s) => {
     switch (s.kind) {
       case "annul": return "the annul";
