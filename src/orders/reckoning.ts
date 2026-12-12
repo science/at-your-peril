@@ -126,13 +126,22 @@ export function reckoningSeed(world: World): number {
 }
 
 /**
+ * How long (s) until the ship comes within `r` of the object, moving at (rx, ry) relative to it from
+ * (dx, dy) short of it: 0 if she is within it already.
+ */
+function timeToRange(rel: { dx: number; dy: number; rx: number; ry: number }, r: number): number {
+  const { dx, dy, rx, ry } = rel;
+  const a = rx * rx + ry * ry, b = -2 * (dx * rx + dy * ry), c = dx * dx + dy * dy - r * r;
+  return c <= 0 ? 0 : Math.max(0, (-b - Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a));
+}
+
+/**
  * How fast the ship closes the object straight toward it (knots) when she comes within `r` of it,
  * moving at (rx, ry) relative to it from (dx, dy) short of it: the rate the gap falls as they meet.
  */
 function closingAtTouch(rel: { dx: number; dy: number; rx: number; ry: number }, r: number): number {
   const { dx, dy, rx, ry } = rel;
-  const a = rx * rx + ry * ry, b = -2 * (dx * rx + dy * ry), c = dx * dx + dy * dy - r * r;
-  const t = c <= 0 ? 0 : Math.max(0, (-b - Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a));
+  const t = timeToRange(rel, r);
   // The ship seen from the object at that moment, and the rate she closes it.
   const px = -dx + rx * t, py = -dy + ry * t, d = Math.hypot(px, py) || 1;
   return Math.max(0, -(px * rx + py * ry) / d) / KNOT;
@@ -140,7 +149,7 @@ function closingAtTouch(rel: { dx: number; dy: number; rx: number; ry: number },
 
 export interface Approach {
   object: string;
-  /** How close her track (midships) passes the object's footprint (m), and in how long (s). */
+  /** How close her track (midships) passes the object's footprint (m), and in how long (s): or, `byTouch`, how long until the hulls meet. */
   distance: number;
   inSeconds: number;
   /** Whether her hull would touch it on this course: the track passes inside her half-beam. */
@@ -164,8 +173,12 @@ export function overGround(ship: ShipState, current: { east: number; north: numb
 /**
  * Dead reckoning: every object she is closing, by her course and speed over the ground, and every
  * vessel or other ship closing her, by both their courses and speeds; nearest in time first.
+ *
+ * `byTouch`: a vessel she would touch is timed by when the two hulls first meet (their centres within
+ * both half-lengths), not by when the centres pass closest. Overtaking a vessel slowly, the bow meets
+ * her stern minutes before the centres would pass (tickets.md, T23: the Deux Frères run down unwarned).
  */
-export function closestApproaches(world: World, horizon = 600, from: Vessel = ours(world)): Approach[] {
+export function closestApproaches(world: World, horizon = 600, from: Vessel = ours(world), o: { byTouch?: boolean } = {}): Approach[] {
   const { ship, cls } = from, { current } = world;
   const g = overGround(ship, current), vx = g.east, vy = g.north;
   const out: Approach[] = [];
@@ -174,11 +187,13 @@ export function closestApproaches(world: World, horizon = 600, from: Vessel = ou
     if (v === from) continue;
     const other = overGround(v.ship, current);
     const cpa = closestApproach({ x: ship.x, y: ship.y, east: vx, north: vy }, { x: v.ship.x, y: v.ship.y, east: other.east, north: other.north });
-    if (cpa.t <= 0 || cpa.t > horizon) continue;
+    if (cpa.t <= 0) continue;
     const distance = Math.max(0, cpa.distance - v.cls.hull.lwl / 2);
     const touches = distance < cls.hull.beam / 2 + TOUCH_MARGIN;
     const rel = { dx: v.ship.x - ship.x, dy: v.ship.y - ship.y, rx: vx - other.east, ry: vy - other.north };
-    out.push({ object: v.id, distance, inSeconds: cpa.t, touches, ...(touches ? { closingKn: closingAtTouch(rel, v.cls.hull.lwl / 2 + cls.hull.beam / 2 + TOUCH_MARGIN) } : {}) });
+    const when = o.byTouch && touches ? timeToRange(rel, v.cls.hull.lwl / 2 + cls.hull.lwl / 2) : cpa.t;
+    if (when > horizon) continue;
+    out.push({ object: v.id, distance, inSeconds: when, touches, ...(touches ? { closingKn: closingAtTouch(rel, v.cls.hull.lwl / 2 + cls.hull.beam / 2 + TOUCH_MARGIN) } : {}) });
   }
   for (const o of world.objects) {
     // A vessel lashed alongside moves with her; one under way has her own course and speed, and the same current.

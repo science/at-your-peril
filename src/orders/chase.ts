@@ -13,6 +13,7 @@ import { norm180 } from "../core/angles.ts";
 import { bearingTo, interceptTime, rangeTo, type Pt } from "../core/relative.ts";
 import type { RouteLeg } from "../crew/pilot.ts";
 import { bestMadeGoodKn } from "./objectives.ts";
+import { roundVessels } from "./clear-way.ts";
 import { sightOf } from "./sight.ts";
 import { trackedVessel } from "./tracked.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
@@ -160,7 +161,9 @@ export function followChase(world: World, v: Vessel): GameEvent[] {
   if (spec?.kind !== "chase" || v.order?.status !== "active" || !route || route.legs.length !== 1) return [];
   const q = quarryOf(world, v, spec.target);
   if (!q) return [];
-  route.legs[0] = chaseLeg(world, v, spec, q);
+  const leg = chaseLeg(world, v, spec, q);
+  const round = roundVessels(world, v, leg.point, [spec.target, v.boatRope?.vessel], v.order!);
+  route.legs[0] = round ? { kind: "reach", point: round, arrival: 0 } : leg;
   const out: GameEvent[] = spec.how === "rake" ? [] : chaseWords(world, v, spec, q);
   const order = v.order!;
   // Raking her: across her wake and out on her other side, he has crossed her stern (the order is then done).

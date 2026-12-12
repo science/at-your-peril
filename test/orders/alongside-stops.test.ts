@@ -1,7 +1,8 @@
 /**
  * Fewer stops alongside a vessel meant to be close (docs/design/alongside-by-hand.md, A8; the user's
  * decision 3): touching her is the purpose, so a gentle or firm touch is told once and the game runs
- * on; a hard blow still stops it, as does any touch of a vessel that is not meant.
+ * on; a hard blow still stops it, as does the first touch of a vessel that is not meant (told once while
+ * she rubs along the side: T23).
  */
 import { describe, expect, it } from "vitest";
 import { issueOrder } from "../../src/orders/orders.ts";
@@ -22,12 +23,13 @@ const touches = (events: GameEvent[]) => events.filter((e) => e.type === "Contac
 const stops = (events: GameEvent[], mode: "normal" | "aggressive" = "normal") => events.filter((e) => interrupts(e, 1, mode));
 
 describe("touching a vessel that is not meant to be close", () => {
-  it("stops the game at every touch, as before", () => {
+  it("stops the game at the first touch, and not again while she rubs along the side (T23)", () => {
     const w = edgingDown(3, false);
     const hits = touches(sail(w, 80));
     expect(hits.length).toBeGreaterThanOrEqual(3);
-    expect(stops(hits)).toHaveLength(hits.length);
+    expect(stops(hits)).toEqual([hits[0]]);
     expect(describeEvent(hits[0]!, w)).toBe("Officer of the watch: The hoy has scraped down our larboard side, sir.");
+    for (const h of hits.slice(1)) expect(describeEvent(h, w)).toBeNull();
   });
 });
 

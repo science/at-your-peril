@@ -112,8 +112,9 @@ export interface World {
   /** What the ship's hull is touching now. */
   contacts: ContactState;
   /**
-   * Vessels meant to be close that have touched her: how hard the last knock told of was, and when she
-   * last drew clear (null while she touches). She is told of once while she rubs along the side.
+   * Things that have touched her: how hard the last knock told of was, and when it last drew clear (null
+   * while it touches). It is told of once while it rubs along the side (T23: a vessel run down and pushed
+   * along under our bows stopped the game at every touch).
    */
   rubs: Record<string, { how: Blow; clearAt: number | null }>;
   /** The sea trial being sailed, if any. */
@@ -728,10 +729,12 @@ export const blowOf = (kn: number): Blow => (kn <= GENTLE_KN ? "gentle" : kn <= 
 const RUB_CLEAR = 20;
 
 /**
- * Touches of a vessel meant to be close (`meantVessels`; docs/design/alongside-by-hand.md, A8): touching
- * her is the purpose. Each is marked `meant` with how hard it was, so that normal auto-pause runs on for
- * a gentle or firm one (`isRoutine`); and while she rubs along the side she is told of once, and again
- * only for a harder knock or after she has been clear a while (`quiet`, of no significance).
+ * Touches told once (docs/design/alongside-by-hand.md, A8; tickets.md, T23). While a thing rubs along the
+ * side, or is pushed along under our bows, it is told of once, and again only for a harder knock or after it
+ * has been clear a while (`quiet`, of no significance): the first touch of a vessel not meant to be close
+ * stops the game, the knocks that follow do not. A vessel meant to be close (`meantVessels`) is touched on
+ * purpose: each touch is marked `meant` with how hard it was, so that normal auto-pause runs on for a gentle
+ * or firm one (`isRoutine`).
  */
 function meantTouches(world: World, events: GameEvent[]): GameEvent[] {
   if (!events.length) return events;
@@ -739,12 +742,15 @@ function meantTouches(world: World, events: GameEvent[]): GameEvent[] {
   return events.map((e) => {
     const id = String(e.data!.object), rub = world.rubs[id];
     if (e.type === "ContactEnded") { if (rub) rub.clearAt = e.t; return e; }
-    if (!meant.has(id)) { delete world.rubs[id]; return e; }
     const how = blowOf(Number(e.data!.closingKn ?? e.data!.speedKn));
     const rubbing = rub && (rub.clearAt === null || e.t - rub.clearAt < RUB_CLEAR);
-    const quiet = rubbing && BLOWS.indexOf(how) <= BLOWS.indexOf(rub.how);
-    world.rubs[id] = { how: quiet ? rub.how : how, clearAt: null };
-    return { ...e, significance: quiet ? 0 : e.significance, data: { ...e.data, meant: true, how, ...(quiet ? { quiet: true } : {}) } };
+    // Pushing along a vessel not meant to be close, the knocks come gentle and firm by turns: only a hard one is news.
+    const harder = meant.has(id) ? BLOWS.indexOf(how) > BLOWS.indexOf(rub?.how ?? "gentle") : how === "hard" && rub?.how !== "hard";
+    const quiet = !!rubbing && !harder;
+    world.rubs[id] = { how: quiet ? rub!.how : how, clearAt: null };
+    const told = quiet ? { quiet: true } : {};
+    if (!meant.has(id)) return quiet ? { ...e, significance: 0, data: { ...e.data, how, ...told } } : e;
+    return { ...e, significance: quiet ? 0 : e.significance, data: { ...e.data, meant: true, how, ...told } };
   });
 }
 
@@ -832,7 +838,7 @@ function closeQuarters(world: World): GameEvent[] {
   const w = world.watch, t = world.t, events: GameEvent[] = [];
   const meant = meantVessels(world), fighting = engaged(world);
   const cry = (a: Approach) => a.touches && (!meant.has(a.object) || (a.object === fighting && (a.closingKn ?? 0) > HARD_KN));
-  const touching = closestApproaches(world, CLOSE_QUARTERS * 2).filter(cry);
+  const touching = closestApproaches(world, CLOSE_QUARTERS * 2, ours(world), { byTouch: true }).filter(cry);
   for (const a of touching) {
     if (a.inSeconds > CLOSE_QUARTERS || w.closeQuarters[a.object]) continue;
     w.closeQuarters[a.object] = true;

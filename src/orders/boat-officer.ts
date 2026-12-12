@@ -36,6 +36,7 @@ import type { Env } from "../sailing/step.ts";
 import { bodyToWorld, worldToBody } from "../ship/outline.ts";
 import { isSet } from "../ship/ship.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
+import { roundVessels, type Clearing } from "./clear-way.ts";
 import { ALONGSIDE_GAP, boatName, boatOfficerName, boatVessel, FIRST_CUTTER, prizeCrewsOf } from "./boats.ts";
 import {
   answerTo, executeHoist, GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, MOST_POINTS, NOTICE_TIME, numberFor, READ_TIME,
@@ -58,7 +59,7 @@ export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null 
 /** "in-tow": her last prize crew gone aboard a prize, the empty boat towed astern of her (UAT, 2026-12-11; a stand-in for towing.md). */
 export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow";
 
-export interface BoatOfficer {
+export interface BoatOfficer extends Clearing {
   /** His kind of commander (orders/commander.ts). */
   kind: "boat";
   duty: BoatDuty;
@@ -430,7 +431,9 @@ function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: S
   }
   // The pilot beats up to her if she lies to windward (a boat's legs in working up are reaches, and never need it).
   boat.crew.route = null;
-  if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, at, LANE, boat.cls);
+  // A vessel in his way, his own ship among them, he passes clear of (T23: seed 2's jolly boat ran across our bows).
+  const way = roundVessels(world, boat, at, [her.id], o) ?? at;
+  if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, way, LANE, boat.cls);
   // Closing her he lets fly to check his way, and hauls aft again if she loses it (to windward of her she would stop short).
   sheets(boat, off < SLOW_FOR_PRIZE && boat.ship.u > PRIZE_WAY);
 }

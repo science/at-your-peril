@@ -164,6 +164,8 @@ export interface Order {
   windwardTold?: boolean;
   /** A chase: the range (m) when the master last said she draws ahead with no meeting point left. */
   aheadAt?: number;
+  /** A chase: a vessel lying in the way that he is passing, and on which side of his track he passes her (`clear-way.ts`). */
+  clearing?: { vessel: string; side: 1 | -1 };
   /** Raking her: the side of her we began on (1 starboard, -1 larboard); whether the guns were set to fire as they bear, or why not. */
   rake?: { from: number; guns: "firing" | "colours" | "not ready"; across?: boolean; done?: boolean };
 }
