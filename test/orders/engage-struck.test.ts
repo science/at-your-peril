@@ -11,7 +11,7 @@ import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { runOut } from "../../src/orders/guns.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import { beatToQuarters, CLEAR_FOR_ACTION, engaged } from "../../src/orders/quarters.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -86,3 +86,18 @@ describe("engage, with another ship engaged already (ticket T20 a)", () => {
     expect(ours(w).crew.station).toBeNull();
   });
 });
+
+// Ticket T30, the playtest's seed 4: "Larboard guns bear, sir." stopped the game four times while we laid a struck
+// prize aboard. In real damage no umpire rules her beaten, and a struck escort stayed the ship engaged.
+describe("a struck escort is not the ship engaged (ticket T30)", () => {
+  it("the nearer escort struck, the ship engaged is the other, and the guns are not said to bear on the struck one", () => {
+    const w = scene(8);
+    for (const id of ["vigilante", "furet"]) cv(w, id).believes = "enemy";
+    expect(engaged(w)).toBe("vigilante");
+    cv(w, "vigilante").state = "struck";
+    expect(engaged(w)).toBe("furet");
+    const said = run(w, 30).filter((e) => e.type === "GunsBear" || e.type === "WillBear");
+    expect(said.every((e) => e.data?.name !== "Vigilante")).toBe(true);
+  });
+});
+
