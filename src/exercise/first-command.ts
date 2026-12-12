@@ -165,6 +165,7 @@ export function firstCommandReport(w: World): string[] {
   const beaten = named((x) => x.role === "escort" && !!w.ships.find((v) => v.id === x.id)?.rulings?.beaten);
   // A beaten escort is told once, in the action's sentence (step 7: she was named again as struck and not boarded).
   const escortBeaten = (x: ConvoyVessel) => x.role === "escort" && !!w.ships.find((v) => v.id === x.id)?.rulings?.beaten;
+  const takenSent = (sent: boolean) => named((x) => x.state === "taken" && (w.ships.find((v) => v.id === x.id)?.prize?.sentIn !== undefined) === sent);
   const taken = named((x) => x.state === "taken"), struck = named((x) => x.state === "struck" && !escortBeaten(x)), escaped = named((x) => x.state === "escaped" && !x.retakenBy);
   const retaken = c.vessels.filter((x) => x.retakenBy && x.state !== "taken").map((x) => `the ${w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id}, taken possession of, was retaken by the ${x.retakenBy}`);
   const unboarded = c.vessels.filter((x) => escortBeaten(x) && x.state !== "taken").length;
@@ -176,7 +177,13 @@ export function firstCommandReport(w: World): string[] {
   lines.push("", "Your letter to Admiral Sir Edmund Carrow, as your clerk wrote it from the log:", "");
   const p: string[] = ["Sir, I have the honour to acquaint you that His Majesty's sloop under my command, at daybreak this morning, the fog breaking, fell in with a French convoy scattered by the late gale."];
   if (beaten.length) p.push(`After an action, ${listed(beaten)} struck to the sloop${unboarded ? `, but the fog came down before I could take possession of ${unboarded === 1 && beaten.length === 1 ? "her" : unboarded === beaten.length ? "them" : "all of them"}` : ""}.`);
-  if (taken.length) p.push(`${capital(count(taken.length, "vessel"))} of the convoy, ${listed(taken)}, ${taken.length === 1 ? "was" : "were"} taken possession of and sent in under a prize crew.`);
+  // Sent in only when signalled to a port (ticket T24): the rest are in company.
+  if (taken.length) {
+    const one = taken.length === 1, sent = takenSent(true), kept = takenSent(false), crews = one ? "a prize crew" : "prize crews";
+    const how = !kept.length ? ` and sent in under ${crews}` : !sent.length ? ` under ${crews}, and ${one ? "is" : "are"} in company`
+      : ` under prize crews: ${listed(sent)} I sent in, and ${listed(kept)} ${kept.length === 1 ? "is" : "are"} in company`;
+    p.push(`${capital(count(taken.length, "vessel"))} of the convoy, ${listed(taken)}, ${one ? "was" : "were"} taken possession of${how}.`);
+  }
   if (retaken.length) p.push(`I regret that ${listed(retaken)}, her prize crew being made prisoners.`);
   if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before the fog came down.`);
   if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);
@@ -219,12 +226,16 @@ function takenReport(w: World): string[] {
   const byWhom = w.ships.find((v) => v.ship.name === by);
   const kind = byWhom ? byWhom.cls.name.replace(/\s*\(.*\)$/, "").replace(/^French /, "").toLowerCase() : "vessel";
   const num = (n: number) => (n ? (NUMBER_WORDS[n] ?? String(n)) : "none");
-  const taken = c.vessels.filter((x) => x.state === "taken").map((x) => w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id);
+  const takenBy = (sent: boolean) => c.vessels.filter((x) => x.state === "taken" && (w.ships.find((v) => v.id === x.id)?.prize?.sentIn !== undefined) === sent)
+    .map((x) => w.ships.find((v) => v.id === x.id)?.ship.name ?? x.id);
+  const sentIn = takenBy(true), inCompany = takenBy(false);
   const p = [
     `Sir, it is with the deepest regret that I acquaint you, from a prison in Brest, that His Majesty's sloop late under my command was this day taken by the French ${kind} ${by}, which laid her aboard when she could no longer be defended.`,
     fought ? `The sloop was fought while she could be. Our loss is ${num(killed)} killed and ${num(wounded)} wounded.`
       : `She was boarded with ${killed + wounded ? `a loss of ${num(killed)} killed and ${num(wounded)} wounded` : "no loss in men"}.`,
-    ...(taken.length ? [`${listed(taken)}, taken possession of earlier in the day, ${taken.length === 1 ? "was" : "were"} sent in under a prize crew.`] : []),
+    // Sent in only when signalled to a port (ticket T24); the rest were in company.
+    ...(sentIn.length ? [`${listed(sentIn)}, taken possession of earlier in the day, ${sentIn.length === 1 ? "was" : "were"} sent in under a prize crew.`] : []),
+    ...(inCompany.length ? [`${listed(inCompany)}, taken possession of earlier in the day, ${inCompany.length === 1 ? "was" : "were"} in company under a prize crew when the sloop was taken.`] : []),
     "I have the honour to be, Sir, your most obedient humble servant.",
   ];
   const lines = ["The French are aboard. The sloop is taken.", "", "Your letter to Admiral Sir Edmund Carrow, written from a French prison:", "", ...p.map((x) => `  ${x}`), ""];

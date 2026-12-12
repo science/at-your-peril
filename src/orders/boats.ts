@@ -14,7 +14,8 @@
  */
 import { boatOfficerOf, possess } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
-import { toKnots } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { byEye, rangeWords } from "../core/distance.ts";
 import { boatWorkInHand, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind } from "../crew/boats.ts";
 import type { Weatherliness } from "../crew/master.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
@@ -68,6 +69,11 @@ export function boatVessel(world: World, id: string = FIRST_CUTTER): Vessel | nu
   return world.ships.slice(1).find((v) => v.id === id) ?? null;
 }
 
+/** Whether a vessel afloat is one of our own boats (any of them, not only the cutter). */
+export function isOurBoat(world: World, id: string): boolean {
+  return !!ours(world).cls.boats?.some((b) => b.id === id) && !!boatVessel(world, id);
+}
+
 /** The boat on her boat rope, if one is: lying alongside, or with the line and being hauled in (see boatInPlace). */
 export function boatAlongside(world: World): string | null {
   return ours(world).boatRope?.vessel ?? null;
@@ -96,6 +102,40 @@ export function prizeCrewsOf(cls: ShipClass, id: string): { crews: number; men: 
 
 /** Who commands the boat away, in the officers' words. */
 export const boatOfficerName = (cls: ShipClass, id: string): string => cls.boats?.find((x) => x.id === id)?.officer ?? "Mr Lisle";
+
+/**
+ * Whether a boat's officer is away from the ship (ticket T24): in her, afloat and off her boat rope, or gone from her
+ * into a prize. On the booms, or alongside on the rope, he is aboard.
+ */
+export function officerAway(world: World, id: string): boolean {
+  return !!boatVessel(world, id) && ours(world).boatRope?.vessel !== id;
+}
+
+/** Who leads a prize crew across from the ship herself (board-prize.ts): Mr Lisle, or, with him away in a boat, the next. */
+export function shipPrizeOfficer(world: World): string {
+  const cls = ours(world).cls;
+  const away = new Set((cls.boats ?? []).filter((b) => b.vessel && officerAway(world, b.id)).map((b) => boatOfficerName(cls, b.id)));
+  return ["Mr Lisle", "the master's mate", "a midshipman"].find((n) => !away.has(n))!;
+}
+
+/**
+ * The boat to send to a vessel newly struck, and who would take possession (ticket T24): the first of her sailing
+ * boats free of other work (on the booms, alongside, or lying by a prize with men left in her), else the first on
+ * her way to another with men left. A boat in tow of a prize, or with no prize crew left, is not sent.
+ */
+export function boatToSend(world: World): { boat: string; name: string; officer: string } | null {
+  const cls = ours(world).cls, sailing = (cls.boats ?? []).filter((b) => b.vessel);
+  const able = sailing.filter((b) => {
+    const o = boatOfficerOf(boatVessel(world, b.id));
+    return !o || (o.duty !== "in-tow" && (o.crews ?? 1) > 0);
+  });
+  const busy = (id: string) => boatOfficerOf(boatVessel(world, id))?.duty === "possessing";
+  const b = able.find((x) => !busy(x.id)) ?? able[0];
+  return b ? { boat: b.id, name: boatName(cls, b.id), officer: boatOfficerName(cls, b.id) } : null;
+}
+
+/** A boat this near her prize (m) is lying by her (boatsReport). */
+const LYING_BY = 1.5 * CABLE;
 
 /** "Hoist in the cutter": only when she lies alongside on her boat rope. */
 export function hoistIn(world: World, id: string = FIRST_CUTTER): HoistAnswer {
@@ -224,7 +264,13 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
       const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
       return by === me ? `The ${name} is in tow astern of us` : `The ${name} is in tow astern of the ${by?.ship.name ?? "prize"}`;
     }
-    if (duty === "lying-by") return `The ${name} is lying by her prize`;
+    if (duty === "lying-by") {
+      // Said as it is (ticket T24): her prize may have sailed off under her standing orders.
+      const o = boatOfficerOf(boatVessel(world, id))!, prize = world.ships.find((v) => v.id === o.prize), boat = boatVessel(world, id)!;
+      if (!prize) return `The ${name} is away, lying to`;
+      const r = Math.hypot(prize.ship.x - boat.ship.x, prize.ship.y - boat.ship.y);
+      return r <= LYING_BY ? `The ${name} is lying by the ${prize.ship.name}` : `The ${name} is lying to, ${rangeWords(byEye(r / NAUTICAL_MILE))} from the ${prize.ship.name}`;
+    }
     const recall = (me.hoists ?? []).some((h) => h.kind === "recall" && h.down === undefined) ? "; the recall is flying" : "";
     return `${duty === "lying-to" ? `The ${name} is away, lying to` : `The ${name} is away, standing on her course`}${recall}`;
   }

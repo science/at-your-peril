@@ -398,7 +398,7 @@ export function possess(world: World, prize: string, id: string = FIRST_CUTTER):
     if (o.prize !== undefined && (o.crews ?? 0) <= 0) return { ok: false, why: "no men" };
     if (o.duty !== "lying-by") return { ok: false, why: o.duty === "possessing" || o.duty === "making-sail" ? "on her way" : "away" };
     if (hoistsOf(ours(world)).some((h) => (h.kind === "possess" || h.kind === "recall") && h.down === undefined)) return { ok: false, why: "hoisted" };
-    makeHoist(world, ours(world), { kind: "possess", indicated: prize, dice: boat! });
+    makeHoist(world, ours(world), { kind: "possess", indicated: prize, dice: boat!, boat: id });
     return { ok: true, how: "signal" };
   }
   const r = awayBoat(world, id);
@@ -549,7 +549,7 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
     obeyRecall(world, boat, o, null);
     return { ok: true, hailed: true };
   }
-  makeHoist(world, ours(world), { kind: "recall", dice: boat });
+  makeHoist(world, ours(world), { kind: "recall", dice: boat, boat: boat.id });
   return { ok: true };
 }
 
@@ -671,7 +671,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   }
   // Lying by a prize: the ship's signal to take another, seen and read as the recall is; he answers it and goes.
   if (o.duty === "lying-by") {
-    const told = hoistsFlying(me, world.t).find((h) => h.kind === "possess");
+    const told = hoistsFlying(me, world.t).find((h) => h.kind === "possess" && (h.boat ?? boat.id) === boat.id);
     if (!told) delete o.told;
     else if (o.told?.serial !== told.serial) {
       const dice = rngOf(world, boat);
@@ -694,7 +694,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   // The recall. He sees a hoist at the ship's masthead some seconds after it flies, if she is near enough for
   // her flags to be noticed by eye; then he puts his glass on it, and obeys it once he can read it from where he is.
   if (o.duty === "leading" || o.duty === "lying-to" || o.duty === "possessing" || o.duty === "lying-by") {
-    const recall = hoistsFlying(me, world.t).find((h) => h.kind === "recall");
+    const recall = hoistsFlying(me, world.t).find((h) => h.kind === "recall" && (h.boat ?? boat.id) === boat.id);
     if (!recall) delete o.recall;
     else if (o.recall?.serial !== recall.serial) {
       const dice = rngOf(world, boat);

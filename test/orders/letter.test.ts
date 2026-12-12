@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createFirstCommand, firstCommandReport } from "../../src/exercise/first-command.ts";
+import { takePrize } from "../../src/orders/prizes.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
@@ -39,4 +40,14 @@ describe("the letter to the Admiral", () => {
     const some = ended((w) => { cv(w, "marie-jeanne").state = "taken"; });
     expect(some).not.toContain("escort crippled");
   });
+
+  it("prizes kept in company are in company under prize crews; only one signalled to a port was sent in (ticket T24)", () => {
+    const letter = ended((w) => {
+      for (const id of ["marie-jeanne", "deux-freres"]) { cv(w, id).state = "taken"; takePrize(w, w.ships.find((v) => v.id === id)!); }
+      w.ships.find((v) => v.id === "deux-freres")!.prize!.sentIn = 100;
+    });
+    expect(letter).toContain("Two vessels of the convoy, Marie-Jeanne and Deux Frères, were taken possession of under prize crews: Deux Frères I sent in, and Marie-Jeanne is in company.");
+    expect(letter).not.toContain("were taken possession of and sent in");
+  });
 });
+

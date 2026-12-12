@@ -19,7 +19,7 @@
  * What is in sight when the book is first kept is known from the start, and is not hailed, so the
  * levels built before it gain no new reports. Our own boats are known. No chance is drawn.
  */
-import { boatVessel } from "./boats.ts";
+import { isOurBoat } from "./boats.ts";
 import { clarity, objectTarget, POSTS, vesselTarget, type Post, type Target } from "./clarity.ts";
 import { reckoningOf } from "../crew/watch.ts";
 import { toKnots } from "../core/units.ts";
@@ -91,15 +91,16 @@ export function knownDue(world: World, dt: number): boolean {
 /** Bring `v`'s book up to date; the reports, for our ship. */
 export function keepKnown(world: World, v: Vessel): GameEvent[] {
   const book = bookOf(v), events: GameEvent[] = [], first = book.t === -Infinity, ours = isOurs(world, v);
-  const ourBoat = ours ? boatVessel(world)?.id : undefined;
+  // Every boat of ours afloat, the jolly boat as well as the cutter (ticket T24): known by name from the start.
+  const ourBoat = (id: string) => ours && isOurBoat(world, id);
   for (const [target, kind] of targets(world, v)) {
     const seen = { deck: clarity(world, v, "deck", target) , masthead: clarity(world, v, "masthead", target) };
     const by: Post | null = seen.deck > 0 ? "deck" : seen.masthead > 0 ? "masthead" : null;
     let k = book.list[target.id];
     if (!k) {
       if (!by) { delete book.noticing[target.id]; continue; }
-      if (first || target.id === ourBoat || kind === "mark") {
-        k = book.list[target.id] = record(world, v, target, kind, by, first || target.id === ourBoat);
+      if (first || ourBoat(target.id) || kind === "mark") {
+        k = book.list[target.id] = record(world, v, target, kind, by, first || ourBoat(target.id));
       } else {
         const noticed = notice(world, book, target.id, seen);
         if (!noticed) continue;
@@ -144,7 +145,7 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
  */
 export function knownByName(world: World, v: Vessel, id: string): boolean {
   if (!v.known || knownOf(v, id)?.named) return true;
-  return isOurs(world, v) && boatVessel(world)?.id === id;
+  return isOurs(world, v) && isOurBoat(world, id);
 }
 
 /** How our people speak of a thing they know: by its name if they know it, or as a strange sail. */

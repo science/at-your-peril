@@ -417,7 +417,13 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantTakesCover": return `${d.name} is making for the ${d.escort}, sir, to get under her guns.`;
     case "MerchantAlarmSeen": return `Deck there! ${d.name} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
-    case "MerchantStruck": return d.unowned ? null : `${d.name} has struck, sir! Send the cutter, and Mr Lisle will take possession of her.`;
+    case "MerchantStruck": {
+      if (d.unowned) return null;
+      // The boat free to go and her officer (ticket T24); with none free, she is laid aboard.
+      const who = String(d.officer ?? "Mr Lisle");
+      return d.officer && !d.boatName ? `${d.name} has struck, sir! Every boat is away: lay her aboard, and ${who} will take possession of her.`
+        : `${d.name} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her.`;
+    }
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
     case "PrizeTaken": {
       const who = String(d.officer ?? "Mr Lisle"), Who = who.charAt(0).toUpperCase() + who.slice(1), men = countWords(Number(d.men ?? 5)), boat = String(d.boatName ?? "cutter");
@@ -440,7 +446,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "Fothered": return `The sail's fothered over the leak, sir: she's taking in a quarter of what she was. The men are back at their ${d.quarters ? "quarters" : "work"}.`;
     case "MastFished": return `The ${d.mast}'s fished, sir: she'll bear more than she did, though not what she was.`;
     case "PrizeGrapnels": return "Alongside her, sir: grapnels away!";
-    case "PrizeFast": return `Fast, sir: she's lashed alongside. ${d.officer ?? "Mr Lisle"} is going across with ${countWords(Number(d.men ?? 5))} men.`;
+    case "PrizeFast": return `Fast, sir: she's lashed alongside. ${cap(String(d.officer ?? "Mr Lisle"))} is going across with ${countWords(Number(d.men ?? 5))} men.`;
     case "PrizeCastOff": return "Cast off, sir. She lies clear of us under her prize crew.";
     case "SignalGunFired": return `The gun to ${d.to === "windward" ? "windward" : "leeward"}, sir.`;
     case "GunRuse":

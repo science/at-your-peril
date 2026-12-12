@@ -24,8 +24,8 @@ import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
-import { boatAlongside, boatInPlace, boatName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
-import { awayBoat, officerOf, possess, recallBoat, veerAstern } from "../orders/boat-officer.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
+import { awayBoat, boatOfficerOf, officerOf, possess, recallBoat, veerAstern } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
@@ -134,7 +134,9 @@ export function sightAnswer(world: World): string {
   const state = (id: string) => world.convoy?.vessels.find((x) => x.id === id)?.state;
   const said = seen.map((m) => {
     const v = world.ships.find((x) => x.id === m.id);
-    const what = v && v !== me && isOurs(world, v) ? (state(m.id) === "taken" ? ", our prize" : ", ours") : state(m.id) === "struck" || v?.rulings?.beaten ? ", struck" : "";
+    // Ours before struck (ticket T24): a prize taken is ours though she struck, and an escort ruled beaten and taken too.
+    const what = state(m.id) === "taken" || v?.prize ? ", our prize" : v && v !== me && (isOurs(world, v) || !!boatOfficerOf(v)) ? ", ours"
+      : state(m.id) === "struck" || v?.rulings?.beaten ? ", struck" : "";
     return `${capital(m.name)} ${m.bearingName}, ${m.rangeCables === null ? "hull down" : rangeWords(m.rangeCables / 10)}${what}`;
   });
   const lost = Object.values(me.known?.list ?? {}).filter((k) => k.lostAt !== undefined && !seen.some((m) => m.id === k.id) && state(k.id) !== "escaped")
@@ -273,7 +275,7 @@ function possessAnswer(world: World, id: string, vessel?: string): string[] {
   const me = ours(world), name = boatName(me.cls, id), Name = capital(name);
   const struck = struckPrizes(world);
   const her = vessel ? world.ships.find((v) => v.id === vessel) : struck.length === 1 ? struck[0] : undefined;
-  if (!her) return [struck.length ? `Which of them, sir? Name her, and Mr Lisle will take the ${name} to her.` : "There's no vessel struck to us, sir."];
+  if (!her) return [struck.length ? `Which of them, sir? Name her, and ${boatOfficerName(me.cls, id)} will take the ${name} to her.` : "There's no vessel struck to us, sir."];
   const cv = world.convoy?.vessels.find((x) => x.id === her.id), hers = her.ship.name;
   if (cv?.state === "taken") return [`${hers} is ours already, sir.`];
   if (!cv || cv.state !== "struck") return [`${hers} has not struck, sir. A boat cannot catch a vessel under sail.`];
@@ -287,10 +289,10 @@ function possessAnswer(world: World, id: string, vessel?: string): string[] {
     me.boats.work!.hookOn = "way-off";
     me.boats.sendTo = { boat: id, vessel: her.id };
     const wayKn = Math.abs(toKnots(me.ship.u)), wait = wayKn > SAFE_WAY ? ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.` : "";
-    return [`Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}, and Mr Lisle will take her to ${hers}.${wait}`];
+    return [`Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}, and ${boatOfficerName(me.cls, id)} will take her to ${hers}.${wait}`];
   }
   const r = possess(world, her.id, id);
-  if (r.ok) return [r.how === "away" ? `Away the ${name}, aye aye, sir. Mr Lisle will take possession of ${hers}.` : `Signal the ${name} to take possession of ${hers}, aye aye, sir: her pendant over eight-nought, at the main.`];
+  if (r.ok) return [r.how === "away" ? `Away the ${name}, aye aye, sir. ${capital(boatOfficerName(me.cls, id))} will take possession of ${hers}.` : `Signal the ${name} to take possession of ${hers}, aye aye, sir: her pendant over eight-nought, at the main.`];
   const prize = officerOf(world, id)?.prize, going = prize ? world.ships.find((v) => v.id === prize)?.ship.name : undefined;
   switch (r.why) {
     case "not afloat": return [`The ${name}'s on the booms, sir.`];

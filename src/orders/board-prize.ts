@@ -22,12 +22,12 @@ import { colours, nationOf } from "./colours.ts";
 import { offerColoursToTakeHer } from "./officers.ts";
 import type { GameEvent } from "./types.ts";
 import { issueOrder } from "./orders.ts";
+import { shipPrizeOfficer } from "./boats.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { bodyOf, ours, type Vessel, type World } from "./world.ts";
 
-/** The men of a prize crew put across from the ship, and who leads them (the cutter's figures). */
+/** The men of a prize crew put across from the ship (the cutter's figures); who leads them is `shipPrizeOfficer` (ticket T24). */
 export const SHIP_PRIZE_CREW = 5;
-export const SHIP_PRIZE_OFFICER = "Mr Lisle";
 /** Cast off, she is ours to keep clear of until she lies this far off (m) or this long has passed (s). */
 const CLEAR_AT = 185, CLEAR_FOR = 120;
 
@@ -136,7 +136,7 @@ export function stepBoardPrize(world: World): GameEvent[] {
     b.lashed = { x: at.x, y: at.y, dh: v.ship.heading - me.ship.heading };
     b.phase = "fast";
     b.next = t + GRAPPLE.board;
-    return [ev(world, "PrizeFast", 2, { vessel: v.id, name: v.ship.name, men: SHIP_PRIZE_CREW, officer: SHIP_PRIZE_OFFICER })];
+    return [ev(world, "PrizeFast", 2, { vessel: v.id, name: v.ship.name, men: SHIP_PRIZE_CREW, officer: shipPrizeOfficer(world) })];
   }
   if (b.phase === "fast") {
     if (t < b.next) return [];
@@ -148,7 +148,7 @@ export function stepBoardPrize(world: World): GameEvent[] {
       return asked ? [asked] : [];
     }
     b.phase = "across";
-    return [ev(world, "PrizeBoarded", 0, { vessel: v.id, men: SHIP_PRIZE_CREW, officer: SHIP_PRIZE_OFFICER, fromShip: true })];
+    return [ev(world, "PrizeBoarded", 0, { vessel: v.id, men: SHIP_PRIZE_CREW, officer: shipPrizeOfficer(world), fromShip: true })];
   }
   if (b.phase === "clear") {
     if (t >= b.next || Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) > CLEAR_AT) world.boardPrize = null;

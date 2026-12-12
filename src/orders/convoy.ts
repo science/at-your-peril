@@ -25,6 +25,7 @@ import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
+import { boatToSend, shipPrizeOfficer } from "./boats.ts";
 import { gunsOf } from "./guns.ts";
 import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
 import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merchant-master.ts";
@@ -510,7 +511,8 @@ function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEve
   showColours(v, "none");
   issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
   if (underOurColours(w)) {
-    out.push(ev(w, "MerchantStruck", 2, { vessel: v.id, name: v.ship.name, why }));
+    const send = boatToSend(w);
+    out.push(ev(w, "MerchantStruck", 2, { vessel: v.id, name: v.ship.name, why, ...(send ? { boatName: send.name, officer: send.officer } : { officer: shipPrizeOfficer(w) }) }));
     return;
   }
   out.push(ev(w, "MerchantStruck", 0, { vessel: v.id, name: v.ship.name, why, unowned: true }));

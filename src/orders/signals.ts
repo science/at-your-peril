@@ -173,6 +173,8 @@ export interface Hoist {
   repeat?: true;
   /** "Take possession of the vessel indicated": the vessel (the-convoy-and-the-summons.md, 5). */
   indicated?: string;
+  /** A recall or a possession signal: the boat it is made to (ticket T24). Only she answers it. */
+  boat?: string;
   /** A ruse: the halyard fouled, the hoist jammed half-way (the-private-signal.md). */
   fouled?: boolean;
   /** A signal to prizes (signalling-prizes.md): the vessels addressed, and what it tells them. */
@@ -268,7 +270,7 @@ export function hoistsFlying(v: Vessel, t: number): Hoist[] {
  * `dice`'s: what our ship hoists on a boat's account (her recall, the answer to her signal) is drawn from the
  * boat's dice, so that sending a boat away leaves the ship's own chance, and the weather's, as it was.
  */
-export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist; dice?: Vessel; repeat?: boolean; indicated?: string; flags?: FlagId[]; to?: string[]; steps?: PrizeStep[] }): Hoist {
+export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; number?: number; preparative?: boolean; answers?: Hoist; dice?: Vessel; repeat?: boolean; indicated?: string; boat?: string; flags?: FlagId[]; to?: string[]; steps?: PrizeStep[] }): Hoist {
   const flags: FlagId[] = what.flags ? what.flags
     : what.kind === "answer" ? ["answering"]
     : what.kind === "recall" ? ["cutter-pendant", "weft"]
@@ -285,6 +287,7 @@ export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; numb
     ...(what.number !== undefined ? { number: what.number } : {}),
     ...(what.answers ? { answers: { vessel: what.answers.vessel, serial: what.answers.serial } } : {}),
     ...(what.to ? { to: what.to } : {}),
+    ...(what.boat ? { boat: what.boat } : {}),
     ...(what.steps ? { steps: what.steps } : {}),
     ...(what.repeat ? { repeat: true as const } : {}),
     ...(what.indicated ? { indicated: what.indicated } : {}),

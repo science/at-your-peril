@@ -34,4 +34,21 @@ describe("what is in sight, and our prizes", () => {
     expect(say(s, "how many prizes have we?")).toContain("No prizes yet, sir. The Marie-Jeanne has struck and is not yet boarded.");
     expect(say(s, "what's in sight?")).toMatch(/Marie-Jeanne [^;]*, struck/);
   });
+
+  it("a prize taken is \"our prize\", an escort taken too, and a struck one not yet ours \"struck\" (ticket T24; seed 1)", async () => {
+    const { takePrize } = await import("../../src/orders/prizes.ts");
+    const s = play(), w = s.clock.world;
+    for (const id of ["marie-jeanne", "furet"]) {
+      w.convoy!.vessels.find((x) => x.id === id)!.state = "taken";
+      takePrize(w, w.ships.find((v) => v.id === id)!);
+    }
+    w.ships.find((v) => v.id === "furet")!.rulings = { ...(w.ships.find((v) => v.id === "furet")!.rulings ?? {}), beaten: true } as never;
+    w.convoy!.vessels.find((x) => x.id === "deux-freres")!.state = "struck";
+    say(s, "wait 1");
+    const out = say(s, "what vessels are in sight?");
+    expect(out).toMatch(/Marie-Jeanne [^;]*, our prize/);
+    expect(out).not.toMatch(/Furet [^;]*, struck/);
+    expect(out).toMatch(/Deux Frères [^;]*, struck/);
+  });
 });
+
