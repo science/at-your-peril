@@ -37,7 +37,7 @@ import { calledBefore, spokenName } from "../orders/known.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesOf } from "../crew/bending.ts";
-import { CARPENTER_S, menAtPumps, wellDepth, wellWords } from "../orders/water.ts";
+import { CARPENTER_S, menAtPumps, wellDepth, wellTrend, wellWords } from "../orders/water.ts";
 
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
 export const NOTHING_ABACK = "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.";
@@ -1181,6 +1181,8 @@ function rulingWords(d: Record<string, unknown>): string | null {
   for (const m of masts) parts.push(m.away ? `Her ${m.mast}mast ruled shot away!` : `Her ${m.mast}mast ruled wounded.`);
   if (d.wheel) parts.push("Her wheel ruled shot away.");
   if (!parts.length && d.holed) parts.push(`${cap(name)}'s canvas holed, sir.`);
+  // Nothing before names her: the first "Her" does (ticket T30: "Umpire: Her mainstay ruled cut.").
+  if (parts[0]?.startsWith("Her ")) parts[0] = `${cap(name)}'s ${parts[0].slice(4)}`;
   return parts.length ? `Umpire: ${parts.join(" ")}` : null;
 }
 
@@ -1208,7 +1210,10 @@ export function damageStatus(world: World): string | null {
   if (masts) parts.push(`${counted(masts, "mast", "masts")} shot away`);
   if (wounded) parts.push(`${counted(wounded, "mast", "masts")} wounded`);
   if (n("wheel")) parts.push("the wheel shot away");
-  if (holes) parts.push(`${counted(holes, "shot hole", "shot holes")} below the water (plugged)`);
+  // The holes the carpenter has found, as the damage report counts them (ticket T30: one here where he had found three).
+  const found = (r.holes ?? []).filter((h) => world.t >= h.at + CARPENTER_S - 1e-9), plugged = found.filter((h) => h.plugged !== undefined).length;
+  const k = Math.max(holes, found.length);
+  if (k) parts.push(`${counted(k, "shot hole", "shot holes")} below the water${plugged === k ? " (plugged)" : plugged ? ` (${countWords(plugged)} plugged)` : ""}`);
   if (r.sounded) parts.push(`${wellWords(r.sounded.feet, r.sounded.feet).replace(/ in the well, sir, and holding steady\.$/, "").toLowerCase()} in the well at the last sounding`);
   const men = (r.killed ?? 0) + (r.wounded ?? 0);
   if (r.countedAs) parts.push(`${countWords(r.countedAs.killed)} killed and ${countWords(r.countedAs.wounded)} wounded (the surgeon)${men > (r.counted ?? 0) && n("men") ? ", more men down since" : ""}`);
@@ -1294,9 +1299,14 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
         const parts = [plugged ? `${countWords(plugged)} plugged` : "", plugging ? `${countWords(plugging)} I'm plugging now` : "", cannot ? `${countWords(cannot)} I can't come at` : ""].filter(Boolean);
         ca.push(`${countWords(holes.length)} shot ${holes.length === 1 ? "hole" : "holes"} below the water: ${parts.join(", ").replace(/, ([^,]*)$/, ", and $1")}`);
       }
-    } else if (r.leaks) ca.push(`${r.leaks === 1 ? "a leak" : `${countWords(r.leaks)} leaks`} below the water`);
+    } else {
+      // The shot the umpires ruled into her side (ticket T30: five lodged, and "No damage to report").
+      const into = r.log.filter((x) => x.kind === "through" || x.kind === "lodged"), through = into.filter((x) => x.kind === "through").length;
+      if (into.length) ca.push(`${countWords(into.length)} shot ruled into our side, ${through ? `${through === into.length ? "all" : `${countWords(through)} of them`} through` : "none of them through"}`);
+      if (r.leaks) ca.push(`${r.leaks === 1 ? "a leak" : `${countWords(r.leaks)} leaks`} below the water`);
+    }
     if (r.sounded) {
-      const g = r.sounded.gain ?? 0, trend = g > 1 / 12 ? "gaining" : g < -1 / 12 ? "falling" : "holding steady";
+      const trend = wellTrend(r.sounded.feet - (r.sounded.gain ?? 0), r.sounded.feet);
       const ago = t - r.sounded.t;
       ca.push(`${wellDepth(r.sounded.feet)} in the well at the last sounding, ${ago < 60 ? "just now" : `${minutesWords(Math.floor(ago / 60) * 60)} ago`}, and ${trend}`);
     }
@@ -1320,7 +1330,7 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
     const st = v.ship.sails[spec.id];
     if (!st) continue;
     const job = bending?.jobs.find((j) => j.sail === spec.id), mending = bending?.sailmaker.find((x) => x.sail === spec.id);
-    const harmed = st.lost || st.split;
+    const harmed = st.lost || st.split || (st.holes ?? 0) > 0; // with the umpires, holed canvas too (ticket T30)
     if (!(real ? known.has(spec.id) : harmed) && !job) continue;
     const name = SAIL_NAME(spec.id);
     // Holed and no worse, nothing doing: told together, below.
@@ -1404,6 +1414,11 @@ function madeOutWords(d: Record<string, unknown>): string {
   if (d.detail === "colours") {
     if (d.nation === null) return `${hail}${who} has hauled down her colours, sir.`;
     return d.was !== undefined && d.was !== null ? `${hail}${who} has hoisted ${d.words}, sir.` : `${hail}${who} is showing ${d.words}, sir.`;
+  }
+  // Her force, with her name the word for her kind ("the boat", "a boat"): not "the boat is a boat" (ticket T30).
+  const kind = /^an? ([\w-]+)(, and | of )(.*)$/.exec(String(d.words));
+  if (d.detail === "force" && kind && String(d.name).toLowerCase() === `the ${kind[1]}`) {
+    return `${hail}${who} ${kind[2] === " of " ? `carries ${kind[3]}` : kind[3]}, sir.`;
   }
   return `${hail}${who} is ${d.words}, sir.`;
 }

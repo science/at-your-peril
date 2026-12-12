@@ -12,7 +12,8 @@ import { rulingsOf } from "../../src/orders/rulings.ts";
 import { bendSails } from "../../src/orders/spares.ts";
 import { manPumps } from "../../src/orders/water.ts";
 import { ours, type World } from "../../src/orders/world.ts";
-import { damageReport } from "../../src/present/text.ts";
+import { damageReport, describeEvent } from "../../src/present/text.ts";
+import { lossesAnswer } from "../../src/orders/damage.ts";
 
 /** The sloop an hour into her fight: harm found and told, harm not yet found, and repairs in hand. */
 function hurt(): World {
@@ -80,6 +81,40 @@ describe("the damage report", () => {
     expect(report).toMatch(/First lieutenant: Four men out of action of /);
     expect(report).toMatch(/number two gun of the starboard battery is dismounted/);
     expect(report).toMatch(/Carpenter: [^\n]*a leak/i);
+  });
+
+  // Ticket T30, the playtest's seed 2 umpires: "No damage to report, sir" after "canvas ruled holed", "spanker sheet
+  // ruled cut" and five shot lodged; "We've lost no men" with ten ruled out of action.
+  it("with the umpires: holed canvas and the shot ruled into her side are reported too", () => {
+    const w = createFirstCommand(1), v = ours(w), r = rulingsOf(v);
+    w.damage = "umpires";
+    v.ship.sails["fore-topsail"]!.holes = 3;
+    for (let i = 0; i < 5; i++) r.log.push({ t: 0, by: "vigilante", kind: "lodged", men: 0 });
+    r.log.push({ t: 0, by: "vigilante", kind: "through", men: 0 });
+    const report = damageReport(w).join("\n");
+    expect(report).not.toMatch(/No damage to report/);
+    expect(report).toMatch(/Master: The fore topsail is holed, and will stand, sir\./);
+    expect(report).toMatch(/Carpenter: [^\n]*six shot ruled into our side, one of them through/i);
+  });
+
+  it("with the umpires: the men they have ruled out of action are our loss", () => {
+    const w = createFirstCommand(1), r = rulingsOf(ours(w));
+    w.damage = "umpires";
+    r.out = { "upper-starboard-2": 4, "upper-larboard-3": 6 };
+    expect(lossesAnswer(w)).toEqual(["First lieutenant: The umpires have ruled ten of our people out of action, sir."]);
+  });
+
+  it("an umpire's ruling on her names her when nothing before it does", () => {
+    const w = createFirstCommand(1);
+    const said = describeEvent({ t: 0, type: "Ruled", significance: 1, data: { on: "vigilante", name: "Vigilante", ours: false, through: 0, lodged: 0, glanced: 0, men: 0, guns: [], away: [], holed: false, cut: [], stays: ["main"], masts: [], wheel: false, leaks: 0 } }, w);
+    expect(said).toBe("Umpire: The Vigilante's mainstay ruled cut.");
+  });
+
+  // Ticket T30, the playtest's seed 1: "The strange sail is a boat, sir.", then "The boat is a boat, and shows no guns".
+  it("a boat made out: her force is said without calling the boat a boat", () => {
+    const w = createFirstCommand(1);
+    expect(describeEvent({ t: 0, type: "MadeOut", significance: 1, data: { id: "x", detail: "force", by: "deck", name: "the boat", words: "a boat, and shows no guns" } }, w)).toBe("Officer of the watch: The boat shows no guns, sir.");
+    expect(describeEvent({ t: 0, type: "MadeOut", significance: 1, data: { id: "x", detail: "force", by: "deck", name: "the brig", words: "a gun-brig of 14 guns" } }, w)).toBe("Officer of the watch: The brig is a gun-brig of 14 guns, sir.");
   });
 
   it("is asked for in the game in a captain's words", () => {

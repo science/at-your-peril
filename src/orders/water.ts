@@ -91,10 +91,19 @@ export function wellDepth(feet: number): string {
   return `${word(ft)} ${ft === 1 ? "foot" : "feet"}${inch ? ` ${word(inch)} ${inch === 1 ? "inch" : "inches"}` : ""}`;
 }
 
+/**
+ * How the well goes between two soundings, by the inches the carpenter reads (ticket T30: an inch a sounding was
+ * "holding steady" as it rose): two or more, gaining; one, rising slowly; none, holding steady; less, falling.
+ */
+export function wellTrend(before: number, now: number): string {
+  const d = Math.round(now * 12) - Math.round(before * 12);
+  return d >= 2 ? "gaining" : d === 1 ? "rising slowly" : d === 0 ? "holding steady" : "falling";
+}
+
 /** The carpenter's report of the well: "Three feet six inches in the well, sir, and gaining." */
 export function wellWords(before: number, now: number): string {
   const depth = wellDepth(now);
-  const trend = now > before + 1 / 12 ? "gaining" : now < before - 1 / 12 ? "falling" : "holding steady";
+  const trend = wellTrend(before, now);
   return `${depth.charAt(0).toUpperCase()}${depth.slice(1)} in the well, sir, and ${trend}.`;
 }
 

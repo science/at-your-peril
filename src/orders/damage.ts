@@ -17,7 +17,7 @@ import { numberWords } from "../core/words.ts";
 import { armedEnemy } from "./enemies.ts";
 import { reachOf } from "./tactics.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
-import type { Ruling, Rulings } from "./rulings.ts";
+import { menOut, type Ruling, type Rulings } from "./rulings.ts";
 import { CARPENTER_S, noteHoles } from "./water.ts";
 
 /** Seen from the quarterdeck: told within this (s), a broadside's harm together. */
@@ -171,6 +171,11 @@ function actionOver(world: World, r: Rulings, v: Vessel): boolean {
  * go over the side); after it, the surgeon's count. Speaker first, as the session prints it.
  */
 export function lossesAnswer(world: World, v: Vessel = world.ships[0]!): string[] {
+  // With the umpires, the men they have ruled out of action (ticket T30: "We've lost no men" with ten ruled out).
+  if (world.damage !== "real") {
+    const out = menOut(v);
+    if (out) return [`First lieutenant: The umpires have ruled ${said(out)} of our people out of action, sir.`];
+  }
   const r = casualtiesOf(v), men = r.killed + r.wounded;
   if (!men) return ["First lieutenant: We've lost no men, sir."];
   if (!actionOver(world, r, v)) {

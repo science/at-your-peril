@@ -209,11 +209,25 @@ describe("status: what has been reported (step 2)", () => {
     const w = createFirstCommand(1);
     expect(damageStatus(w)).toBeNull();
     const gun = ours(w).cls.armament![0]!.id;
-    noteFindings(w, ours(w), [ruling({ kind: "sail", sail: "fore-topsail", away: true }), ruling({ kind: "through", guns: [gun], gun }), ruling({ kind: "through", leak: true }), ruling({ men: 4 })]);
+    noteFindings(w, ours(w), [ruling({ kind: "sail", sail: "fore-topsail", away: true }), ruling({ kind: "through", guns: [gun], gun }), ruling({ kind: "through", leak: true, hole: { z: -0.6, side: "starboard", d: 0.13 } }), ruling({ men: 4 })]);
     tellOver(w, SEEN_S + 1);
     expect(damageStatus(w)).toBe("Damage reported: one gun dismounted, one sail shot away, men down (not yet counted); the last report a few seconds ago.");
     tellOver(w, QUIET_S + 120);
-    expect(damageStatus(w)).toMatch(/^Damage reported: one gun dismounted, one sail shot away, one shot hole below the water \(plugged\); \w+ killed and \w+ wounded \(the surgeon\); the last report \d+ min ago\.$/);
+    expect(damageStatus(w)).toMatch(/^Damage reported: one gun dismounted, one sail shot away, one shot hole below the water(?: \(plugged\))?; \w+ killed and \w+ wounded \(the surgeon\); the last report \d+ min ago\.$/);
+  });
+
+  // Ticket T30, the playtest's seed 5: the status gave one shot hole where the carpenter had found three.
+  it("the status counts the shot holes the carpenter has found, and how many are plugged", async () => {
+    const { damageStatus } = await import("../../src/present/text.ts");
+    const w = createFirstCommand(1), r = rulingsOf(ours(w));
+    w.t = 3600;
+    r.told = [{ t: w.t - 60, items: [{ what: "leak", by: "carpenter", after: 0 }] }];
+    r.holes = [
+      { z: -0.4, side: "larboard", d: 0.13, at: w.t - 900, plugged: w.t - 600 },
+      { z: -0.6, side: "larboard", d: 0.13, at: w.t - 900, unreachable: true },
+      { z: -0.5, side: "larboard", d: 0.13, at: w.t - 900 },
+    ];
+    expect(damageStatus(w)).toMatch(/^Damage reported: three shot holes below the water \(one plugged\); /);
   });
 });
 

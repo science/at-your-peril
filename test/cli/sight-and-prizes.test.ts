@@ -52,3 +52,26 @@ describe("what is in sight, and our prizes", () => {
   });
 });
 
+// Ticket T30, the playtest: "; A strange sail" with a capital mid-list, and an escaped vessel still in sight named
+// twice ("Deux Frères ESE, 4 miles; ... Escaped: ... Deux Frères").
+describe("the list of vessels in sight (ticket T30)", () => {
+  it("a strange sail mid-list is not capitalised", () => {
+    const s = play(), w = s.clock.world;
+    say(s, "wait 1");
+    const book = w.ships[0]!.known!.list;
+    const last = Object.keys(book).filter((id) => w.ships.some((v) => v.id === id)).pop()!;
+    book[last]!.named = false;
+    const out = say(s, "what vessels are in sight?");
+    expect(out).toMatch(/; the strange sail /);
+    expect(out).not.toMatch(/; (?:A|The) strange sail/);
+  });
+
+  it("an escaped vessel still in sight is named once, as escaped", () => {
+    const s = play(), w = s.clock.world;
+    say(s, "wait 1");
+    w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state = "escaped";
+    const out = say(s, "what vessels are in sight?");
+    expect(out.match(/Marie-Jeanne/g)).toHaveLength(1);
+    expect(out).toMatch(/Marie-Jeanne [^;]*, escaped/);
+  });
+});

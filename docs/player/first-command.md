@@ -226,6 +226,7 @@ officer whose matter it is, when he would know it:
 - **Water.** A shot below the water, or near it when she heels toward it, lets the sea in. The
   carpenter plugs each hole he finds, but about one in four lies where he cannot come at it. His mate
   sounds the well every ten minutes in action: "Two feet three inches in the well, sir, and gaining."
+  Gaining is two inches or more since the last sounding, rising slowly one, holding steady none.
   Fifteen inches is a dry ship. The water's weight makes her slower and slower on her helm. Ask
   "sound the well" (or "how much water is in the hold?") at any time. An enemy with six feet in her
   hold is disabled, and strikes.

@@ -74,6 +74,9 @@ describe("water in the hull", () => {
     expect(said).toHaveLength(1);
     expect(said[0]).toMatch(/^Carpenter: \w+ (?:foot|feet)(?: \w+ inches?)? in the well, sir, and gaining\.$/);
     expect(wellWords(1.25, 1.25)).toBe("One foot three inches in the well, sir, and holding steady.");
+    // Ticket T30, the playtest's seed 1: "One foot three inches", then four, five and six, each "holding steady".
+    expect(wellWords(15 / 12, 16 / 12)).toBe("One foot four inches in the well, sir, and rising slowly.");
+    expect(wellWords(16 / 12, 15 / 12)).toBe("One foot three inches in the well, sir, and falling.");
     expect(wellWords(2, 3.5)).toBe("Three feet six inches in the well, sir, and gaining.");
   });
 
