@@ -231,6 +231,15 @@ officer whose matter it is, when he would know it:
     are manned or the water is not rising), or a mast is wounded, the carpenter begs for hands through the
     first lieutenant: "The carpenter begs for hands, sir: there's a shot hole below he can't come at.
     Shall I give him twelve of the hands to spare to fother it?" Yes sends them.
+  - **Hauling off to refit.** With the rig badly cut (a quarter of an hour's work and more: new sails
+    to bend, braces and stays to knot) and the enemy not pressing you (out of her reach, or opening the
+    range beyond half of it), the first lieutenant suggests it: "The rigging's badly cut, sir, and she
+    isn't pressing us. Shall we haul off and refit? About forty minutes hove to." Yes, or "haul off and
+    refit", hands the ship to the master. He stands away with the enemy astern (never closer to the
+    wind than close-hauled) until she is half as far again out of the enemy's reach, heaves to, bends
+    every split sail that has a spare, and the boatswain knots the rigging, all a fifth quicker lying
+    to. "She's refitted, sir." Any order of the helm or the sails ends it. In the period it took about
+    an hour (*Constitution* after *Java*, *Endymion*).
 - `status` lists the damage reported so far (never what nobody has told you) and how long since the
   last report.
 - **Of the enemy** you hear only what your officers can see of her, within two miles and in sight

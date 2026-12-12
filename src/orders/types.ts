@@ -24,6 +24,8 @@ export type OrderSpec =
   | { kind: "wear" }
   /** `atOnce`: the yards are backed with everything set, not waiting for sail to come in (laying-aback.md). */
   | { kind: "heave-to"; atOnce?: boolean }
+  /** Haul off out of the enemy's reach, heave to and put the rig right (balance-and-spares.md, C6): the master's until refitted. */
+  | { kind: "refit" }
   /** Set a sail plan (runs alongside the helm order). */
   | { kind: "make-sail"; preset: string }
   /**
@@ -149,6 +151,8 @@ export interface Order {
   why?: string;
   /** A chase: the master has said she is out of sight (make-for-and-intercept.md). */
   lostTold?: boolean;
+  /** Hauling off to refit (refit.ts): opening the range, or lying to while the rig is put right. */
+  refit?: "opening" | "lying-to";
 }
 
 /**

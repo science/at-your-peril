@@ -183,6 +183,14 @@ from the sail room, one named or every split sail"), the sail read from the word
 `handle_sail`. The model: a kind `bend` with `sails`. Listed in `WAITING_FOR_RERECORD` in
 `test/command/coverage.test.ts` until the run.
 
+### Hauling off to refit (balance-and-spares.md, C6, 2026-12-11)
+
+Intent `{ kind: "refit" }`, an order of the helm compiled to `OrderSpec` `refit` (`src/orders/refit.ts`): the
+master stands away out of the enemy's reach, heaves to and puts the rig right, then says she is refitted.
+The lexicon reads the plain phrasings (fixture group `refit`). Jev: a verb `haul_off_refit` ("draw off out of
+the enemy's gunshot, heave to and repair the sails and rigging"). The model: a kind `refit`. Listed in
+`WAITING_FOR_RERECORD`.
+
 ### The spare topsails got up (balance-and-spares.md, C5, 2026-12-11)
 
 Intent `{ kind: "bend"; up: true }`, an order on deck answered by the first lieutenant (`src/cli/deck.ts`,

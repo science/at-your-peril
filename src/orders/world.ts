@@ -21,6 +21,7 @@ import { stepBacking, stepStopping, type Backing } from "./deck.ts";
 import { engageSeen, stepRulings, type Rulings } from "./rulings.ts";
 import { overTheSide, stepWrecks, type Wreck } from "./wreck.ts";
 import { followChase } from "./chase.ts";
+import { followRefit } from "./refit.ts";
 import { steerTow, stepTows, type Tow } from "./tow.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
@@ -411,7 +412,7 @@ export function stepWorld(world: World): GameEvent[] {
   const me = ours(world);
   const hands = conOf(world, me); // who has the helm and the sails as the step begins
   followQuarry(world, me, env);
-  const chased = followChase(world, me);
+  const chased = [...followChase(world, me), ...followRefit(world, me)];
   const kept = followStation(world, me);
   followCourse(world, me);
   keepWatch(world, me);
@@ -826,7 +827,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "SailShifting", "SailBent", "SailRepaired", "SparesRoused"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "SailShifting", "SailBent", "SailRepaired", "SparesRoused", "RefitLyingTo"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,

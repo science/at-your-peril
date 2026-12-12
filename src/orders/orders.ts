@@ -44,6 +44,7 @@ import { hookOnWhen } from "../crew/boats.ts";
 import type { Order, OrderSpec } from "./types.ts";
 import { manPumps, stopPumps } from "./water.ts";
 import { bendSails, rouseSpares } from "./spares.ts";
+import { beginRefit } from "./refit.ts";
 import { enforce } from "./rulings.ts";
 
 /**
@@ -239,6 +240,9 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     case "bring-to":
       crew.manoeuvre = null;
       followRoute(crew, routeLegs(world, v, spec));
+      break;
+    case "refit":
+      beginRefit(world, v);
       break;
     case "chase": {
       // Steering for her, or for where they will meet: a route of one leg, moved as she moves (make-for-and-intercept.md).
@@ -644,6 +648,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "round":
     case "make-for":
     case "bring-to":
+    case "refit": // when the rig is put right
     case "chase": // when she is up with her
     case "lay-aboard": // when she lies alongside
     case "under-way": // when she is under command, or he gives up

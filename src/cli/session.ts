@@ -1023,6 +1023,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "tack": return spec.regardless ? "We'll try her, sir. Ready about!" : "Ready about, sir. Aye aye.";
     case "wear": return "Wear ship, aye aye, sir.";
     case "heave-to": return "Heave to, aye aye, sir.";
+    case "refit": return ours(world).order?.refit === "lying-to" ? "Aye aye, sir: she's clear of their guns, so I'll heave to and refit here." : "Haul off and refit, aye aye, sir: I'll stand away out of their reach and heave to.";
     case "make-sail": return `Aye aye, sir: ${spec.preset}. All hands to ${presetArea(ours(world).cls, spec.preset) < canvas ? "shorten" : "make"} sail.`;
     case "carry-sail": return "Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves.";
     case "handle-sail": {

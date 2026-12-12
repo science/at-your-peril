@@ -317,6 +317,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SailBent": return `The new ${sailName(world, d.sail)} is bent, sir${d.set ? ", and I'm setting it" : ""}.`;
     case "SailRepaired": return `The ${sailName(world, d.sail)} is repaired, sir, and back in the sail room.`;
     case "SparesRoused": return "The spare topsails are up in the tops, sir, ready to bend.";
+    case "RefitLyingTo": return "We're clear of her guns, sir. I'm heaving her to to refit.";
+    case "Refitted": return `She's refitted, sir: the new sails bent and the rigging knotted. Lying to.${d.pressed ? " She's pressing us again, sir." : ""}`;
     case "BalanceRestored": return `Setting the ${nameList(d.names as string[])} again, sir: she'll bear ${(d.names as string[]).length > 1 ? "them" : "it"} now.`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "Remark": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords({ kind: d.kind as Inquiry["kind"], facts: d.facts as Record<string, string>, proposal: null }, world)}`;
@@ -660,7 +662,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
   "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
-  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "spares-below": "the spare topsails below at quarters", "stay-gone": "a mast unstayed", "cannot-lie": "a course she will not lie",
+  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "spares-below": "the spare topsails below at quarters", "refit-wanted": "the rig badly cut, the enemy not pressing", "stay-gone": "a mast unstayed", "cannot-lie": "a course she will not lie",
 };
 
 export { ROLE_NAMES };
@@ -728,6 +730,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
     case "tack": return q("Shall we go about");
+    case "refit": return [`Shall we haul off and refit? About ${roughMinutes(Number(f.seconds))} hove to.`, "Shall we haul off and refit?"];
     case "heave-to": return f.roundTo ? ["Shall I round to?", "Shall I round to?"] : q("Shall we heave to");
     case "bend": if (p.up) return ["Shall I have them got up into the tops, ready to bend?", "Shall I have the spare topsails got up?"];
       return [`Shall I have ${f.plural === "yes" ? "them" : "it"} bent? About ${roughMinutes(Number(f.seconds))}${f.men ? `, with ${countWords(Number(f.men))} men off the sails` : ""}.`, `Shall I have ${f.plural === "yes" ? "them" : "it"} bent?`];
@@ -957,6 +960,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.helm === "lee" ? `She's carrying her helm a-lee${balanceCause(f.cause ? f.cause.split("|") : [])}, sir, and paying off.` : `She's griping up${balanceCause(f.cause ? f.cause.split("|") : [])}, sir, with her helm hard a-weather.`);
     case "spares-below":
       return end("The spare topsails are below in the sail room, sir.");
+    case "refit-wanted":
+      return end("The rigging's badly cut, sir, and she isn't pressing us.");
     case "spare-wanted":
       return end(`${cap(f.sails!)}${f.plural === "yes" ? " are" : "'s"} split, sir, and there's ${f.plural === "yes" ? "a spare of each" : "a spare"} in the sail room.`);
     case "cannot-lie":

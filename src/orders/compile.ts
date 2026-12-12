@@ -74,7 +74,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       return i.distanceNm === undefined ? { kind: "steer", heading } : { kind: "steer", heading, distanceNm: i.distanceNm };
     }
     case "full-and-by": return i.tack ? { kind: "full-and-by", tack: i.tack } : { kind: "full-and-by" };
-    case "tack": case "wear": case "heave-to": return { kind: i.kind };
+    case "tack": case "wear": case "heave-to": case "refit": return { kind: i.kind };
     case "under-way": return i.tack ? { kind: "under-way", tack: i.tack } : { kind: "under-way" };
     case "make-sail": return { kind: "make-sail", preset: i.preset };
     case "carry-sail": return { kind: "carry-sail" };

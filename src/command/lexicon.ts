@@ -126,6 +126,12 @@ const FRAMES: Frame[] = [
     phrases: ["heave to", "heave her to", "lie to", "lay to", "bring her to", "stop her heave to", "take the way off her", "take the way off"],
     read: nothing({ kind: "heave-to" }),
   },
+  {
+    verb: "refit",
+    phrases: ["haul off and refit", "haul off to refit", "haul off and repair", "haul off to repair", "haul off and repair the rigging",
+      "draw off and refit", "stand off and refit", "bear away and refit", "get out of range and refit", "haul off and knot and splice", "refit"],
+    read: nothing({ kind: "refit" }),
+  },
   { verb: "beat-to", phrases: ["beat to", "beat up", "beat"], read: (rest) => beat(rest) },
   {
     verb: "make-sail",

@@ -49,7 +49,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
           && (i.position.range === undefined || i.position.range > 0)));
     case "ask": return (ASK_ABOUT as readonly string[]).includes(i.about) && (i.side === undefined || (i.about === "guns" && ["starboard", "larboard", "lee", "weather"].includes(i.side)));
     case "under-way": return i.tack === undefined || i.tack === "larboard" || i.tack === "starboard";
-    case "tack": case "wear": case "heave-to": case "sail-course": case "carry-sail": case "belay": return true;
+    case "tack": case "wear": case "heave-to": case "refit": case "sail-course": case "carry-sail": case "belay": return true;
     // The orders on deck (every-order-understood.md, O3).
     case "quarters": return i.beat === "to" || i.beat === "retreat";
     case "guns": return ["cast-loose", "run-out", "secure"].includes(i.work) && side(i.side);

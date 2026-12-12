@@ -45,6 +45,8 @@ export type Intent =
   | { kind: "tack" }
   | { kind: "wear" }
   | { kind: "heave-to" }
+  /** "Haul off and refit" (balance-and-spares.md, C6): out of her reach, hove to, the rig put right. */
+  | { kind: "refit" }
   | { kind: "make-sail"; preset: string }
   /** "Make all sail she can carry": a standing order; the master keeps the sail he judges best set. */
   | { kind: "carry-sail" }

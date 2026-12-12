@@ -3773,6 +3773,28 @@
       "model": []
     },
     {
+      "id": "refit",
+      "section": "manoeuvres",
+      "status": "active",
+      "canonical": "haul off and refit",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "refit"
+        }
+      },
+      "lexicon": [
+        "haul off and refit",
+        "haul off to refit",
+        "haul off and repair",
+        "stand off and refit",
+        "bear away and refit",
+        "haul off and knot and splice"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "spares-up",
       "section": "deck",
       "status": "active",

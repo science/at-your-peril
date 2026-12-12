@@ -142,6 +142,8 @@ export const FINDINGS = {
   // captain's or the ship at quarters, where the topmen would come off the sails: he asks to bend it.
   "spare-wanted": { role: "master", nature: "harm", about: "canvas", closedBy: "cause" },
   // The first lieutenant clearing for action with an enemy in sight: the spare topsails got up (balance-and-spares.md, C5). Once a commission at quarters.
+  // The first lieutenant, the rig badly cut and the enemy not pressing: haul off and refit (balance-and-spares.md, C6).
+  "refit-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
   "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
 } as const satisfies Record<string, FindingSpec>;
 
