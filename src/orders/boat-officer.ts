@@ -443,12 +443,13 @@ function goToPrize(world: World, boat: Vessel, o: BoatOfficer, env: Env, said: S
     else lieBy(world, boat, o);
     return;
   }
-  if ((off <= OARS_FROM && upWind(world, boat, at)) || (o.oars && off <= OARS_LEAVE)) { pull(world, boat, o, at, off); return; }
+  // A vessel in his way, his own ship among them, he passes clear of (T23: seed 2's jolly boat ran across our bows),
+  // under oars as under sail.
+  const way = roundVessels(world, boat, at, [her.id], o) ?? at;
+  if ((off <= OARS_FROM && upWind(world, boat, at)) || (o.oars && off <= OARS_LEAVE)) { pull(world, boat, o, way, off); return; }
   if (o.oars) { o.oars = false; setSail(world, boat, o.plan); }
   // The pilot beats up to her if she lies to windward (a boat's legs in working up are reaches, and never need it).
   boat.crew.route = null;
-  // A vessel in his way, his own ship among them, he passes clear of (T23: seed 2's jolly boat ran across our bows).
-  const way = roundVessels(world, boat, at, [her.id], o) ?? at;
   if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, way, LANE, boat.cls);
   // Closing her he lets fly to check his way, and hauls aft again if she loses it (to windward of her she would stop short).
   sheets(boat, off < SLOW_FOR_PRIZE && boat.ship.u > PRIZE_WAY);
@@ -459,7 +460,10 @@ function upWind(world: World, boat: Vessel, at: Pt): boolean {
   return Math.abs(norm180(bearingTo(boat.ship, at) - world.wind.meanDir)) < OARS_UP_WIND;
 }
 
-/** Pulling for her side under oars, sails down: she is turned and driven toward it by her oars (ticket T24). */
+/**
+ * Pulling for her side under oars, sails down: she is turned toward `at` (her side, or a point clear of a vessel in
+ * the way) and driven by her oars, easing as `off`, her distance from the prize's side, closes (ticket T24).
+ */
 function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number): void {
   const s = boat.ship;
   if (!o.oars) {
