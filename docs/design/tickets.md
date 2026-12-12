@@ -83,6 +83,84 @@ Each session sends the main session a note when its list is done, and stops ther
 9. Par hidden everywhere: used for grades and letters, never shown as a number. *Landed*: the master
    says "Smartly done, sir", "A fair time, sir, though it can be done quicker" or "Slow, sir".
 
+## Underway (handed out 2026-12-12): the playtest's five faults
+
+The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
+the user's time", items 1 to 5) are bugs to be mended before the UAT, by sessions working at once in
+their own worktrees. Every one replays exactly: the game is seeded and `play.ts` keeps it as its
+command log. The logs are in the `playtest` worktree, `.claude/worktrees/playtest/games/pt/`: copy one
+into your own worktree's `games/` before replaying it (`npx tsx src/cli/play.ts look <log>`, or
+`npm start -- --replay <log> --viz`), and do not end or change the `playtest` worktree.
+
+For every ticket: first a failing test that plays the fault (a REPL or world test at the seed, cut down
+to the fewest orders that show it), then the mend, then the tests beside it and `coord land`. These are
+fixes, not rebalancing: the golden hashes may move where the fault was in the fixed orders, and the
+landing summary says which and why. Each session sends the main session
+(`define-captain-chart-design`) a note when its ticket lands, and stops. Questions with the default
+taken go in the ticket's section here. Keep out of `src/sailing/step.ts`, `src/sailing/pitch.ts`,
+`src/orders/world.ts` and `src/crew/helmsman.ts` (first-command's held task 5) unless the mend is
+there; then keep the change small and say so in the summary.
+
+### T19. The broadside silent after the chasers are shifted (engine-speed's session, worktree `guns-silent`)
+
+Item 1. After "shift guns to the bow ports" only the chasers are out; "fire as they bear", "engage" and
+"keep her on our beam" fire nothing from the broadside, and the first lieutenant never offers to run the
+guns out (two chasers count as some). Seed 3 real: no gun fired from 10:47 to 14:06 while 90 of 121
+fell, "run out the larboard guns" and "load the guns" acknowledged and nothing fired, the only word
+"The guns are short-handed" (guess: too many men away in boats and parties). Mended: the broadside can
+be run out and fought with the chasers shifted; the offer to run out counts the broadside; when guns
+cannot be worked for want of men, the first lieutenant says so and what would free them. Owns the
+guns, the quarter bill, the gun crews and `src/orders/chasers.ts`. T20 is mending "engage" beside it:
+agree any change to `engageAnswer` in `src/cli/deck.ts` with that session.
+
+### T20. "Engage" and the master's offers in action, and "lay the Vigilante aboard" (first-command's session, new worktree `close-fixes` off main)
+
+Item 5 and the first half of item 4. (a) After the Vigilante struck, "engage the Furet" with her 2 cables
+off left the master on "engage Vigilante", hove to astern of the struck brig, while the Furet raked us
+(seed 1 real, `s1demo-1052.jsonl`); an engage order on a new ship replaces the old, and a struck ship is
+no target. (b) "Yes" to his offer to alter course to dodge a rake ends the engagement ("you have the
+ship"): the dodge is a step within it, and the close order resumes (station keeping likewise, seed 2).
+(c) "keep the Vigilante on our beam" chose her far beam and we were raked from astern (seed 2, 10:02).
+(d) "cross her stern and rake her" reported "We've crossed Vigilante's stern" with her 1 to 3 cables
+ahead and no gun fired (seed 5 real, 09:47 and 09:57; pictures `s5r.095031.png`, `s5r.101131.png`).
+(e) "lay the Vigilante aboard" answers "unknown sail plan "fore lug and mizzen"" and leaves an order no
+one steers by (seed 1 real, `s1demo-1224.jsonl`, `s1demo-1306.jsonl`): the hail names a chasse-marée's
+sails for a brig. The held branch `worktree-first-command` (task 5) is left as it is.
+
+### T21. Laying a prize aboard stalls for two hours (the balance session, in the root folder, new worktree `lay-aboard-stall`)
+
+The second half of item 4. Seed 5 real (`fight/s5r.jsonl` from 11:53): "lay the Marie-Jeanne aboard"
+never got alongside before the fog. The master was under close-reefed topsails in force 3, missed stays
+twice, "She's lain ten minutes in irons, sir" twice, then at 45 yards "We'll overrun Marie-Jeanne, sir,
+even with every sail spilled"; the same order from hove to went straight into irons (11:31). Find why
+he is close-reefed in force 3 (the balance work's reefed steps and the refit are the first places to
+look) and why the close work fails, and mend it: he lays a struck merchant aboard in force 3 in the time
+the hoy takes. T20 owns the hail and the sail plan's name; agree any change to `src/crew/alongside.ts`
+with that session.
+
+### T22. Escorts never board a beaten sloop (convoy-orders, `coord sync` first)
+
+Item 2. The "taken" ending (the letter from Brest, the court martial) was reached in no game. Seed 6
+umpires (`beaten/g2.jsonl`): "bearing down on us ... she takes us for beaten" at 08:59, then the escorts
+lay 4 to 5 cables off for an hour; "The umpires rule us beaten" at 10:23 with the Vigilante half a cable
+off, and she drew off to 13 to 15 cables. Seed 5 real: "bearing down" 10:17, then "Vigilante has the
+heels of us" by 11:09. Seed 3 real: 90 of 121 down and no escort came. Guess, unconfirmed: her duty to
+keep within half a mile of her merchants wins over boarding. Mended: an escort that presses a beaten
+sloop closes and boards her when her captain's character and his merchants' safety allow, and the taken
+ending is reached in a test.
+
+### T23. The game stuck in a collision, and our own boats and prizes run down unwarned (the playtest session, new worktree `collision-stuck`)
+
+Item 3. Seed 6 real, `s6b-stuck.jsonl` (09:27): after "We've run down the Deux Frères, sir, fair on the
+stem!" every `resume`, `next` and order came back at 09:27 with "We've struck the Deux Frères with the
+starboard bow, sir", the clock moving half a second; only "autopause off" got her clear. Mended: a
+contact that goes on is reported once (and again only when it changes), and the game runs on under the
+normal auto-pause. Then the warnings: the Deux Frères lay half a cable ahead for five minutes with no
+word; our jolly boat was run down in seeds 1 and 2, and "intercept the Deux Frères" ran down the struck
+Marie-Jeanne a cable ahead (seed 6 umpires, 08:35) with "No damage to report" after. The master (or the
+officer of the watch) warns of a vessel standing into our path, our own boats and prizes included, and
+the chase and intercept steer round a vessel in the way.
+
 ## Underway (handed out 2026-12-12, overnight)
 
 The user (2026-12-12, before going away for the night): work that needs little of them and neither
