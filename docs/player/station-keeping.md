@@ -321,8 +321,9 @@ Three orders for the master in action (the-masters-close-orders.md):
   cable and a half out just abaft her stern, then crosses her wake half a cable under it and runs on
   to her other side. With the guns run out and our own colours flying, they fire as they bear as he
   crosses, down her length from aft; otherwise he says why not, and you may order them. "We've crossed
-  her stern, sir" when he is across, and he holds that course. Only an enemy is raked: "She's no enemy
-  of ours, sir."
+  her stern, sir" when he is across, and he holds that course. If she turns and puts us on her other
+  side before he has turned across her wake, he works round onto the quarter we are now on: we have
+  not crossed her stern until he has. Only an enemy is raked: "She's no enemy of ours, sir."
 
 ## Lost in fog
 

@@ -89,6 +89,13 @@ I'll close her on her quarter to 2 cables, and bring her on our beam." `fire at 
 they bear` only fire: the helm stays yours. See also taking the weather gauge and raking her
 ([Keeping station](station-keeping.md)).
 
+Engaging another ship while the master is engaging one, or keeping station on one, replaces that
+order. If the new ship is already within reach, he keeps her on our beam on the side we are on, at
+the range she is (one to two cables): "I'll keep the Furet on our beam, sir, 2 cables off." When the
+ship he is fighting strikes, he leaves off, and the helm is yours: "Vigilante has struck, sir: I
+leave off engaging her. You have the ship." A ship that has struck is no target: "engage the
+Vigilante" is answered "Vigilante has struck, sir."
+
 ## Firing
 
 - `fire as they bear` (or `fire as you bear`, `open fire`, `fire on the cask as they bear`, `fire
@@ -528,7 +535,10 @@ Cleared for action against a ship, the officers tell you what they see without b
   and rake us. Shall we alter course four points to starboard, sir?": the turn that brings her
   abeam); and when the heel keeps the guns of the side bearing on her from reaching her ("She's
   heeling too much for the starboard guns to reach the Circe, sir. Shall I shorten sail to
-  double-reefed topsails?"). Answer `yes` or `no`, or give another order.
+  double-reefed topsails?"). Answer `yes` or `no`, or give another order. While he is closing her
+  or keeping station on her, `yes` to the turn is a step within that order. He steers the turn for
+  the minute and then takes up the order again: "Aye aye, sir: I'll steer NW for the minute, and
+  then close Vigilante again." With no such order in hand, the turn is your course.
 
 "Guns run out, sir" is said once for each order, not again as the guns run out after each round.
 

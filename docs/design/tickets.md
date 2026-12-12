@@ -127,6 +127,47 @@ ahead and no gun fired (seed 5 real, 09:47 and 09:57; pictures `s5r.095031.png`,
 one steers by (seed 1 real, `s1demo-1224.jsonl`, `s1demo-1306.jsonl`): the hail names a chasse-marée's
 sails for a brig. The held branch `worktree-first-command` (task 5) is left as it is.
 
+Built (2026-12-12), each with a test that plays the fault, red first:
+
+- (a) `test/orders/engage-struck.test.ts`. Engage on a ship within reach, while the master cons a station
+  or a chase on another ship, now becomes a station on the new ship's beam, on the side we are on, at the
+  present range held between one and two cables (`engageAnswer`, `src/cli/deck.ts`, agreed with T19). The
+  captain at the helm still gets "fire as they bear" alone. A struck or taken ship named is refused ("Vigilante has
+  struck, sir."). When the ship the master is engaging, holding the gauge of or raking strikes, he leaves off and
+  the helm is the captain's (`leaveOffStruck` in `src/orders/convoy.ts`, event `EngagedStruck`).
+- (b) `test/cli/dodge-rake.test.ts`. Yes to the rake-coming offer while the master cons a station sets
+  `StationTask.dodge` (`dodgeWithin`, `src/crew/station.ts`): he steers the offered heading for `DODGE_S`
+  (60 s), the sail as it is, then takes up the station again. With no station, the turn is the captain's
+  course as before.
+- (d) In `test/orders/close-orders.test.ts`. The rake is done only after the master has turned across her wake
+  (`rake.across`). Before that, if she turns so that we lie on her other side, `rake.from` changes to that side
+  and he works up on that quarter (`followChase`, `src/orders/chase.ts`). In seed 5 she turned through 140
+  degrees, from 150 to 291, which met the old test 650 m off.
+- (e) In `test/orders/board-prize.test.ts`. `steadySail(cls)` in `src/orders/board-prize.ts` replaces
+  `STEADY_SAIL`: fore lug and mizzen where the class has it, close-reefed topsails for a square-rigger, else the
+  least sail on her ladder short of bare poles. The hail's words name the same.
+- Golden: all 15 hashes unchanged. Nothing in `step.ts`, `pitch.ts`, `world.ts` or `helmsman.ts`.
+
+Found, not mended (c). The side was right: the master chose the Vigilante's starboard beam, the side we were
+on. Replaying `fight/s2u.jsonl` to 09:59 (with real damage, as the log does not record the umpires the
+playtest used), the fore braces were cut until t=7494. With the fore yards braced square for running, she
+could not come up from a run (head 356, wind from 202) toward close-hauled at about 265, with the helm hard over
+for five minutes and her stern to the Vigilante. Once the braces were spliced she came up to 280 within a minute
+and kept the station. A guard keeping our bow and stern off her while in her broadside's arc was tried and
+changed nothing in the replay, so it was not landed.
+
+Questions, each with the default taken:
+
+1. (c) Should the master, with a mast's braces cut, let fly that mast's sheets (or otherwise unbalance the sail)
+   so she will come up, or tell the captain she will not answer? Default: left as it is for now, as cut braces
+   are the balance session's work (`src/crew/balance.ts`); the captain sees it in the damage report.
+2. (b) Is a minute right for the dodge, or should he hold the turn until she no longer threatens to rake?
+   Default: one minute, the time the offer speaks of ("within the minute").
+3. (b) The dodge applies to a station or a close the master cons. A rake order (a chase) answered yes still
+   becomes the captain's course. Default: left so, as the rake is itself a turn across her.
+4. (a) Engaging a new ship within reach, should he close to two cables if she is farther, or keep the range
+   she is at? Default: the range she is at, held between one and two cables.
+
 ### T21. Laying a prize aboard stalls for two hours (the balance session, in the root folder, new worktree `lay-aboard-stall`)
 
 The second half of item 4. Seed 5 real (`fight/s5r.jsonl` from 11:53): "lay the Marie-Jeanne aboard"

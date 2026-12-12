@@ -593,6 +593,21 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T20: engage, the master's offers in action, the rake's end, and the struck brig's hail (2026-12-12, close-fixes worktree)
+
+- **What changed, and where:** `docs/design/tickets.md`, T20, has each fault, its mend, its test and the
+  questions. In short: engage on another ship within reach takes her on our beam (`engageAnswer`,
+  `src/cli/deck.ts`); the master leaves off a ship that strikes (`leaveOffStruck`, `src/orders/convoy.ts`,
+  event `EngagedStruck`); yes to dodging a rake is `StationTask.dodge` for a minute (`dodgeWithin`,
+  `src/crew/station.ts`); the rake is done only after `rake.across` (`followChase`, `src/orders/chase.ts`);
+  a struck vessel is hailed under `steadySail(cls)` (`src/orders/board-prize.ts`).
+- **Found:** the dodge must be checked before the watch has her figure (`est.ready`), or it waits on a
+  sighting. Hard over at 2.7 knots the sloop turns about a degree a second, so eight points takes about
+  ninety seconds. (c) was cut fore braces, not the station's side: see T20's questions.
+- **Tools:** a command log is replayed to a moment and traced by a short script calling `resumeGame`
+  (`src/cli/play.ts`) and `stepWorld`; it must live under the project folder for tsx to load it as a module.
+  Command logs do not record `--damage`: a log played with umpires replays with the level's own (real).
+
 ### T16: the engine made quicker, from profiles (2026-12-12 overnight, engine-speed worktree)
 
 - **The tool:** `./scripts/test.sh profile [case...]` (`scripts/profile.ts`, tested in

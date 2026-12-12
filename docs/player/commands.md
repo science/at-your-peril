@@ -862,8 +862,8 @@ FIRING THE GUNS
   fire a broadside            (or give her a broadside): every ready gun of that side, together
   aim at her rigging          (or aim high); aim at her hull (or aim low), the default
   cease firing                (or cease fire, hold your fire)
-  engage her                  as they bear, closing on her quarter first; also: take the weather
-                              gauge, keep her on our beam, cross her stern and rake her
+  engage her                  as they bear, closing on her quarter first; engaging another ends it.
+                              Also: take the weather gauge, keep her on our beam, rake her
 
 The guns need something to fire at, the mark or a ship: "There's nothing to fire at, sir." Naming
 another: "We're laid on the cask, sir." Any wording will do, through an officer too.
