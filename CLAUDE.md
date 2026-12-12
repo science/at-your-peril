@@ -138,14 +138,12 @@ entry there, and here change only the line it changes.
   one fight in forty, by "unmanageable", which the user keeps as luck: par's fight is then fought
   again with fresh dice, and a lost sham fight offers a rematch).
 - **Waiting on the user:** the paid re-record, with what waits for it in `docs/review/rerecord-queue.md`
-  (the guns question's Jev verb and model kind). The hoy's intercept: the master's
-  close work was rebuilt eleven ways (2026-12-08) and none landed; the user chose fewer dice in the
-  grapnels (built 2026-12-11), which narrowed par but left the intercept short of beating it at every
-  seed; a different chase or the close work rebuilt is still the user's to choose (`the-smart-way.md`). Par is hidden everywhere (the user, 2026-12-11): no trial, report,
+  (the guns question's Jev verb and model kind). The hoy's intercept is settled (the user,
+  2026-12-11): left as it is, with fewer dice in the grapnels, as the hoy is optional training and par
+  is hidden (`the-smart-way.md`). Par is hidden everywhere (the user, 2026-12-11): no trial, report,
   letter, status or god view shows it as a number; the master says "smartly done", "a fair time" or
   "slow". The four defaults at the end of
-  `keeping-station.md`; `docs/review/lieutenant-labels.txt` (15 close calls) and
-  `docs/review/alongside-wording.txt` (neither blocking); their UAT journals under `journal/`
+  `keeping-station.md`. The UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
 - **Found and not yet mended:** par for following the cutter still varies widely (43 to 55
   minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once

@@ -291,10 +291,14 @@ more than 12 m run past his place, and no contact. As landed, at seeds 1, 2, 3 a
 astern 286 to 409 s; from her quarter 327 to 402 s; from her beam 352 to 707 s with the helm
 hard over for 68 to 205 s, and 15 m run past his place at two seeds.
 
+**Settled (the user, 2026-12-11): the hoy is left as it is.** It is optional training and par is
+hidden everywhere, so the intercept not beating par at every seed costs the player nothing. Neither
+a different chase nor the close work rebuilt is planned.
+
 ## For the user to decide (as it was put, 2026-12-08)
 
 1. **The hoy:** whether to plan the rebuilding of the master's close work (1 above), change the
-   chase (2), or leave the hoy without a smart way for now.
+   chase (2), or leave the hoy without a smart way for now. *Answered 2026-12-11: left as it is.*
 2. **Whether "carry all the sail she will bear" counts as a smart way,** or whether a level's
    smart way should be an idea particular to that level. If it counts, four levels are done. If
    not, they are proved beatable and still owed an idea each.

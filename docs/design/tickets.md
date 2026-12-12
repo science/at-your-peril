@@ -38,6 +38,10 @@ Each session sends the main session a note when its list is done, and stops ther
    sails in a head sea, and pitch follows the encounter period. The sail tables regenerated once for
    all of it (agreed with balance).
 
+8. Handed out 2026-12-11 while the user is away, after the list above: T6 (engage closes to gun
+   range on her quarter) and T8 (separate stops at signal range; a helm order belays every master's
+   order).
+
 ### convoy-orders (worktree `convoy-orders`, plan `the-convoy-orders.md`)
 
 1. Firing under no colours asks first, as under false ones; the letter treats it the same. *Landed.*
@@ -81,6 +85,12 @@ Each session sends the main session a note when its list is done, and stops ther
 
 ## Queued: to hand out after the next UAT
 
+**Handed out 2026-12-11 while the user is away** (the user: as much as possible finished for a UAT of
+the first command), each to follow its session's list above: T6 and T8 to first-command, T7 and T14 to
+convoy-orders, T13 and then T12 to balance. They stay here until they land. T9 and T10 are done
+(main session); T15 is what T10 left. T11's command re-record is approved and runs once every
+session's orders are in; its opposing-captain half is not approved.
+
 ### T4. A setting to steady the pitch in the deck view (captains-view)
 
 The user (2026-12-11, evening-questions pitch Q3): wanted. The deck view pitches the ship under the
@@ -121,22 +131,13 @@ weather of the moment (the rule of sight, `clarity()`, and the signal ranges in
 chase, intercept, separate, close and keep station alike, and make it so where it does not. Closing
 with no rate stays as built (easing from three cables, station kept at one).
 
-### T9. CLAUDE.md: the hoy's intercept is settled
+### T15. The first lieutenant's coded rule: a ship nearly in irons under plain sail
 
-The user (2026-12-11): leave the hoy's close work as it is; the hoy is optional training and par is
-hidden. Remove the hoy's intercept from CLAUDE.md's "Waiting on the user" and say so in
-the-smart-way.md. A small docs change for whichever session lands next.
-
-### T10. The first lieutenant's labels, from the user's answers
-
-The user answered `docs/review/lieutenant-labels.txt`'s 15 close calls as four rules (2026-12-11), and
-every one is **raise**: gaining little on the next mark ten minutes after the order, even well inside
-the time; losing ground on it; hove to with the clock running and drifting off the station; and lying
-in the wind's eye at a knot under plain sail forty minutes in (block 1, where the coded rule finds
-nothing to raise). Time at risk or run out (blocks 10, 11, 15): raise. Write `raise` on every LABEL
-line, run `npx tsx src/cli/lieutenant-corpus.ts import`, and see what the labels move. Block 1 is a gap
-in the coded rule: a ship nearly in irons under plain sail should be raised (by the master, as a
-matter of sail, if that suits the roles better). Delete the review file once imported.
+From T10 (done 2026-12-11): the one label the coded rules do not agree with is the user's "raise" for a
+ship lying in the wind's eye at about a knot under plain sail, forty minutes into windward and leeward
+(`wl-master@2400.5` in `test/fixtures/lieutenant/situations.jsonl`; the coded rule finds nothing to
+raise). A gap in the coded rule: she should be raised, by the master as a matter of sail if that suits
+the roles better (`src/orders/officers.ts`, `lieutenant.ts`). Any session; small.
 
 ### T11. The paid runs, together (the user's approval of the spend at the time)
 

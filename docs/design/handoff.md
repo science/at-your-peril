@@ -525,13 +525,15 @@ be quicker. Not tried.
 - **Whether par should be hidden where it is shown today** (`course`, the master's words at the
   finish, the guide's page on the trials). The user said par "can be an undisclosed number for
   now"; nothing new discloses it, and what was there was left.
-- **Labels and journals:** `docs/review/lieutenant-labels.txt`, now only the 15 close calls,
-  nearly all the first lieutenant's "we gain nothing on the mark". `npx tsx
-  src/cli/lieutenant-corpus.ts import` reads the labels back. Their UAT journals under
-  `journal/`: read them with the report after a session of play.
+- **Labels and journals:** the 15 close calls were labelled by the user (2026-12-11, all "raise")
+  and imported; eight had moved by about 20 s since the review was written and were matched to the
+  same run, finding and words. The coded rules now agree with 14 of 15; the one left is ticket T15.
+  The review file is deleted. The UAT journals under `journal/`: read them with the report after a
+  session of play.
 - **Keeping station's four defaults,** at the end of `keeping-station.md` (close with no rate or
   distance, separate with no distance, conned against match, make for a vessel as close).
-- **The wording of alongside by hand's new lines,** `docs/review/alongside-wording.txt` (not blocking).
+- **The wording of alongside by hand's new lines:** kept as built (the user, 2026-12-11); the review
+  file is deleted.
 - **The opposing captain's corpus (P7's gate):** labelled (364, in `labelled.jsonl`). Approval
   for the paid Jev run over the labelled situations (`LIVE_JEV=1 npx tsx
   src/cli/captain-corpus.ts jev`, 728 requests, a few cents), and perhaps Claude over the ones Jev
