@@ -2,6 +2,7 @@
  * One fixed step of the sailing model for one ship: a rigid body in the horizontal plane with
  * three degrees of freedom (surge u, sway v, yaw r). See docs/design/milestone-1-a-ship-that-sails.md.
  */
+import { pitchDriveLoss } from "./pitch.ts";
 import { norm360, toDeg, toRad } from "../core/angles.ts";
 import type { Rng } from "../core/rng.ts";
 import { G, knots, RHO_AIR, RHO_SEA, toKnots } from "../core/units.ts";
@@ -77,6 +78,28 @@ const STERN_RESISTANCE = 2;
 const STERN_KNEE = knots(1); // m/s
 const BLANKETING = 1.0; // fraction of a sail's drive lost when fully in the lee of the sails abaft it
 const YAW_DAMPING_SPEED_FLOOR = 0.3; // m/s: the hull still resists turning at rest
+
+/**
+ * The rudder's lift, as an angle's worth (rad): the angle itself up to 30 degrees, half as fast from 30 to 35,
+ * falling away past 35 as it stalls (docs/design/rudder-and-pitch.md; ESTIMATES shaped to a plate's stall).
+ */
+export function rudderLift(deg: number): number {
+  const a = Math.abs(deg);
+  const lift = toRad(Math.min(a, 30)) + 0.5 * toRad(Math.max(0, Math.min(a, 35) - 30)) - 1.5 * toRad(Math.max(0, a - 35));
+  return Math.sign(deg) * Math.max(0, lift);
+}
+
+/**
+ * The rudder's drag along her (N, always against her way): a plate at an angle feels a force square to it,
+ * whose part across her is the lift that turns her and whose part along her is that lift times tan δ. The
+ * lift is the turning moment over the arm, half her waterline length.
+ */
+export function rudderDrag(cls: ShipClass, u: number, deg: number): number {
+  if (deg === 0 || u === 0) return 0;
+  const lift = (cls.rudder.coeff * u * u * Math.abs(rudderLift(deg))) / (cls.hull.lwl / 2);
+  return lift * Math.tan(toRad(Math.min(Math.abs(deg), 60)));
+}
+
 
 export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, rng: Rng): Telemetry {
   const { hull, rudder } = cls;
@@ -180,6 +203,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
       sailForce[spec.id] = sailForce[spec.id]! + FLOGGING_LOAD * full * floggingLoadShare(ratio);
     }
   }
+  // Pitching in a head sea shakes the wind out of her sails: part of their drive is lost (the user, 2026-12-11).
+  if (X > 0) X *= 1 - pitchDriveLoss(cls, ship, env);
   const sails: Force = { x: X, y: Y, n: N };
   const windage: Force = { x: 0, y: 0, n: 0 };
   // Windage of hull, spars and rigging: drag along the apparent wind.
@@ -251,7 +276,9 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
 
   // Rudder, yaw damping, sea disturbance.
   const iz = m * hull.yawGyration ** 2;
-  const rudderForce: Force = { x: 0, y: 0, n: rudder.coeff * u * Math.abs(u) * toRad(ship.rudder) };
+  // The rudder turns her by its lift, and drags her back by it (the user, 2026-12-11: "charge for helm").
+  const rudderForce: Force = { x: -Math.sign(u) * toRest(rudderDrag(cls, u, ship.rudder), mx, u, dt), y: 0, n: rudder.coeff * u * Math.abs(u) * rudderLift(ship.rudder) };
+  X += rudderForce.x;
   const turn = Math.abs(ship.r);
   const damping: Force = {
     x: 0, y: 0,

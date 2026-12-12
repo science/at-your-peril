@@ -327,6 +327,8 @@ export interface ShipState {
    * at a point of her (m forward of midships, m to starboard). Set before each step by whoever pulls.
    */
   pulled?: { fx: number; fy: number; x: number; y: number };
+  /** Her pitch's phase (rad) at `t` (s), and the frequency she meets the waves at (rad/s): kept so it never jumps (sailing/pitch.ts). */
+  pitchClock?: { t: number; phase: number; w: number };
   /** Trim groups whose braces or sheets are cut: the yards and sails hold as they are until knotted (D8). */
   fouled?: Partial<Record<TrimGroupId, boolean>>;
   /** The rudder's rate as a share of the class's: 0.4 steered by relieving tackles with the wheel shot away (D8). */

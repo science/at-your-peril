@@ -6,6 +6,7 @@
  * Event detectors (after each step) and order completion live here; issuing orders lives in
  * orders.ts.
  */
+import { advancePitch } from "../sailing/pitch.ts";
 import { stepPrizes, type PrizeMaster } from "./prizes.ts";
 import type { Party } from "./parties.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
@@ -435,6 +436,7 @@ export function stepWorld(world: World): GameEvent[] {
   easeHelmForTow(world, me);
   const prev = { x: me.ship.x, y: me.ship.y, heading: me.ship.heading };
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
+  advancePitch(world.t + DT, me.cls, me.ship, env, me.id); // her pitch at the encounter period, kept so it never jumps
   me.tel = tel;
   // The other ships sail in the same wind, each on her own chance, over the same step.
   const hailed: Said[] = []; // what our boats' officers report to the ship
@@ -453,6 +455,7 @@ export function stepWorld(world: World): GameEvent[] {
     const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
     easeHelmForTow(world, v);
     v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
+    advancePitch(world.t + DT, v.cls, v.ship, env, v.id);
     return { v, crew, tel: v.tel };
   });
   world.t += DT;

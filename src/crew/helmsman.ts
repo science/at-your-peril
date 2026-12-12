@@ -25,6 +25,8 @@ export interface HelmState {
   integral: number;
   /** The helmsman's current error in judging the heading (degrees), an OU process. */
   wander: number;
+  /** The helm he holds (degrees of rudder), eased toward what the moment calls for (the dampener). */
+  held?: number;
 }
 
 const KP = 3; // degrees of rudder per degree of heading error
@@ -35,6 +37,13 @@ const INTEGRATE_WITHIN = 10; // only integrate when this close to the course (de
 const WANDER_TAU = 20; // s
 const KP_TURN = 20; // degrees of rudder per degree/second of turn-rate error
 const KI_TURN = 4; // degrees of rudder per degree of accumulated turn-rate error
+/**
+ * The helm's dampener (the user, 2026-12-11): a call for helm within this many degrees of what he holds he eases
+ * toward over HELM_EASE seconds, not answering every yaw the sea gives her head; a call beyond it he answers at once.
+ * ESTIMATES.
+ */
+export const HELM_BAND = 12;
+const HELM_EASE = 2;
 
 export function createHelm(order: HelmOrder): HelmState {
   return { order, integral: 0, wander: 0 };
@@ -83,7 +92,14 @@ export function steer(helm: HelmState, ship: ShipState, env: Env, dt: number, rn
   if (Math.abs(error) < INTEGRATE_WITHIN) {
     helm.integral = Math.max(-INTEGRAL_LIMIT / KI, Math.min(INTEGRAL_LIMIT / KI, helm.integral + error * dt));
   }
-  const cmd = KP * error + KI * helm.integral - KD * toDeg(ship.r);
+  const cmd = ease(helm, KP * error + KI * helm.integral - KD * toDeg(ship.r), dt);
   // Going astern the rudder works the other way: shift the helm.
   ship.rudderCmd = ship.u < -0.1 ? -cmd : cmd;
+}
+
+/** The dampener: within the band of the helm he holds he eases toward the call; beyond it he takes it at once. */
+export function ease(helm: HelmState, call: number, dt: number): number {
+  const held = helm.held;
+  helm.held = held === undefined || Math.abs(call - held) > HELM_BAND ? call : held + (call - held) * (1 - Math.exp(-dt / HELM_EASE));
+  return helm.held;
 }

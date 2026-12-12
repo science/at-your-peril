@@ -53,15 +53,60 @@ export function pitchAmplitude(waveHeight: number, heading: number, seaFrom: num
   return Math.min(MAX_PITCH, slope * cut * (ABEAM + (1 - ABEAM) * endOn));
 }
 
+/** The encounter period is held to at most this many times the sea's own: riding nearly with a following wave. */
+const MOST_ENCOUNTER = 4;
+
+/**
+ * The period she meets the waves at (s) (the user, 2026-12-11): ω_e = |ω + ω²·V·cos μ / g|, with ω the sea's own
+ * frequency, V her speed through the water ahead, and μ the angle from where the sea comes to her heading (0 head
+ * to it). Head to the sea she meets them faster; running before it, slower, at most four times the sea's period.
+ */
+export function encounterPeriod(seaPeriod: number, speed: number, heading: number, seaFrom: number): number {
+  const w = (2 * Math.PI) / seaPeriod;
+  const we = Math.abs(w + (w * w * speed * Math.cos(toRad(norm180(heading - seaFrom)))) / G);
+  return Math.min(MOST_ENCOUNTER * seaPeriod, (2 * Math.PI) / Math.max(we, 1e-9));
+}
+
+/**
+ * Where her pitch stands now, kept from step to step (`ShipState.pitchClock`): its phase at `t` and the frequency
+ * she meets the waves at. Her way changes the frequency; the phase goes on from where it was, so the pitch never
+ * jumps. Called once a step by the world, with the world's time.
+ */
+export function advancePitch(t: number, cls: ShipClass, ship: ShipState, env: Env, id: string): void {
+  const w = (2 * Math.PI) / encounterPeriod(seaYawSpectrum(env.waveHeight).period, ship.u, ship.heading, env.wind.dir);
+  const c = ship.pitchClock;
+  const phase = c ? c.phase + c.w * (t - c.t) : w * t + phases(`${id}/pitch`)[0];
+  ship.pitchClock = { t, phase: phase % (2 * Math.PI), w };
+  void cls;
+}
+
 /** Her pitch at time `t` (s). `id` fixes where in her pitch she is, so each ship pitches in her own time. */
 export function pitchAt(t: number, cls: ShipClass, ship: ShipState, env: Env, id: string): Pitch {
-  const period = seaYawSpectrum(env.waveHeight).period;
+  const sea = seaYawSpectrum(env.waveHeight).period;
   const a0 = pitchAmplitude(env.waveHeight, ship.heading, env.wind.dir, cls);
-  if (a0 === 0) return { angle: 0, rate: 0, amplitude: 0, period };
   const [p1, p2] = phases(`${id}/pitch`);
-  const w = (2 * Math.PI) / period, wm = w / WANDER_PITCHES;
+  // At the encounter period, from the phase kept on her (or, before it is kept, as a ship lying still).
+  const c = ship.pitchClock;
+  const w = c ? c.w : (2 * Math.PI) / sea, phase = c ? c.phase + c.w * (t - c.t) : w * t + p1;
+  const period = (2 * Math.PI) / w;
+  if (a0 === 0) return { angle: 0, rate: 0, amplitude: 0, period };
+  const wm = (2 * Math.PI) / sea / WANDER_PITCHES;
   const env1 = 1 - WANDER + WANDER * Math.sin(wm * t + p2);
   const dEnv = WANDER * wm * Math.cos(wm * t + p2);
-  const s = Math.sin(w * t + p1), c = Math.cos(w * t + p1);
-  return { angle: a0 * env1 * s, rate: a0 * (dEnv * s + env1 * w * c), amplitude: a0 * env1, period };
+  const s = Math.sin(phase), co = Math.cos(phase);
+  return { angle: a0 * env1 * s, rate: a0 * (dEnv * s + env1 * w * co), amplitude: a0 * env1, period };
+}
+
+/** Pitching in a head sea costs this share of her sails' drive for each degree she pitches either way, at most the most (ESTIMATES). */
+const DRIVE_PER_DEGREE = 0.02;
+const MOST_DRIVE_LOST = 0.15;
+
+/**
+ * The share of her sails' drive pitching shakes out of them (the user, 2026-12-11): head to the sea, as her masts
+ * swing fore and aft; nothing with the sea abeam or abaft.
+ */
+export function pitchDriveLoss(cls: ShipClass, ship: ShipState, env: Env): number {
+  const head = Math.cos(toRad(norm180(ship.heading - env.wind.dir)));
+  if (head <= 1e-9 || env.waveHeight <= 0) return 0;
+  return Math.min(MOST_DRIVE_LOST, DRIVE_PER_DEGREE * pitchAmplitude(env.waveHeight, ship.heading, env.wind.dir, cls) * head);
 }
