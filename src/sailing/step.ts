@@ -80,25 +80,32 @@ const BLANKETING = 1.0; // fraction of a sail's drive lost when fully in the lee
 const YAW_DAMPING_SPEED_FLOOR = 0.3; // m/s: the hull still resists turning at rest
 
 /**
- * The rudder's lift, as an angle's worth (rad): the angle itself up to 30 degrees, half as fast from 30 to 35,
- * falling away past 35 as it stalls (docs/design/rudder-and-pitch.md; ESTIMATES shaped to a plate's stall).
+ * The rudder's lift, as an angle's worth (rad): the angle itself up to 35 degrees, falling away past 35 as it
+ * stalls (docs/design/rudder-and-pitch.md; an ESTIMATE shaped to a plate's stall).
  */
+const STALL = 35;
 export function rudderLift(deg: number): number {
   const a = Math.abs(deg);
-  const lift = toRad(Math.min(a, 30)) + 0.5 * toRad(Math.max(0, Math.min(a, 35) - 30)) - 1.5 * toRad(Math.max(0, a - 35));
+  const lift = toRad(Math.min(a, STALL)) - 2 * toRad(Math.max(0, a - STALL));
   return Math.sign(deg) * Math.max(0, lift);
 }
 
 /**
- * The rudder's drag along her (N, always against her way): a plate at an angle feels a force square to it,
- * whose part across her is the lift that turns her and whose part along her is that lift times tan δ. The
- * lift is the turning moment over the arm, half her waterline length.
+ * The rudder's drag along her (N, always against her way). The lift is the turning moment over the arm, half her
+ * waterline length. Below its stall the rudder is a foil, and its drag is the induced drag of its lift: the lift
+ * times C_L / (π·AR), which for a lift slope of about 2π·AR/(AR+2) is about INDUCED × δ (radians) times the lift,
+ * for an effective aspect ratio of 3 to 4 with the hull above it. Stalled, past 35 degrees, it is a plate in the
+ * stream, the force square to it: the lift times tan δ. (The hull's own resistance holds the rudder's drag at
+ * the helm amidships.)
  */
 export function rudderDrag(cls: ShipClass, u: number, deg: number): number {
   if (deg === 0 || u === 0) return 0;
+  const a = Math.abs(deg);
   const lift = (cls.rudder.coeff * u * u * Math.abs(rudderLift(deg))) / (cls.hull.lwl / 2);
-  return lift * Math.tan(toRad(Math.min(Math.abs(deg), 60)));
+  return lift * (a <= STALL ? INDUCED * toRad(a) : Math.tan(toRad(Math.min(a, 60))));
 }
+/** The rudder's induced drag over its lift, for each radian of helm (an ESTIMATE: C_L/(π·AR) at AR 3 to 4). */
+const INDUCED = 0.4;
 
 
 export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, rng: Rng): Telemetry {

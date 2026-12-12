@@ -98,8 +98,8 @@ export function pitchAt(t: number, cls: ShipClass, ship: ShipState, env: Env, id
 }
 
 /** Pitching in a head sea costs this share of her sails' drive for each degree she pitches either way, at most the most (ESTIMATES). */
-const DRIVE_PER_DEGREE = 0.02;
-const MOST_DRIVE_LOST = 0.15;
+const DRIVE_PER_DEGREE = 0.015;
+const MOST_DRIVE_LOST = 0.08;
 
 /**
  * The share of her sails' drive pitching shakes out of them (the user, 2026-12-11): head to the sea, as her masts

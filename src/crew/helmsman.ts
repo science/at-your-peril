@@ -27,6 +27,8 @@ export interface HelmState {
   wander: number;
   /** The helm he holds (degrees of rudder), eased toward what the moment calls for (the dampener). */
   held?: number;
+  /** Her swing as he feels it (degrees/second): her yaw rate, smoothed over about a second. */
+  swing?: number;
 }
 
 const KP = 3; // degrees of rudder per degree of heading error
@@ -44,6 +46,11 @@ const KI_TURN = 4; // degrees of rudder per degree of accumulated turn-rate erro
  */
 export const HELM_BAND = 12;
 const HELM_EASE = 2;
+/**
+ * He answers her swing as he feels it over about this long (s), not each instant: a boat answers her helm within a
+ * step, and a helm set against each instant's swing flips from one side to the other every step.
+ */
+const SWING_FELT = 0.5;
 
 export function createHelm(order: HelmOrder): HelmState {
   return { order, integral: 0, wander: 0 };
@@ -92,7 +99,9 @@ export function steer(helm: HelmState, ship: ShipState, env: Env, dt: number, rn
   if (Math.abs(error) < INTEGRATE_WITHIN) {
     helm.integral = Math.max(-INTEGRAL_LIMIT / KI, Math.min(INTEGRAL_LIMIT / KI, helm.integral + error * dt));
   }
-  const cmd = ease(helm, KP * error + KI * helm.integral - KD * toDeg(ship.r), dt);
+  const r = toDeg(ship.r);
+  helm.swing = helm.swing === undefined ? r : helm.swing + (r - helm.swing) * (1 - Math.exp(-dt / SWING_FELT));
+  const cmd = ease(helm, KP * error + KI * helm.integral - KD * helm.swing, dt);
   // Going astern the rudder works the other way: shift the helm.
   ship.rudderCmd = ship.u < -0.1 ? -cmd : cmd;
 }

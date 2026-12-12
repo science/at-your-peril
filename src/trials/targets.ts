@@ -37,7 +37,7 @@ export const FRIGATE_TARGETS: readonly Target[] = [
   // Period navigators' rule (secondhand, see sailing-models.md): about 1 point of leeway with
   // topgallants handed, 2 points under close-reefed topsails. Without it, calibration reaches
   // 4 kn by stalling the hull at over 20° leeway.
-  { label: "F7 close-hauled leeway (period rule, 1–2 points)", preset: "double-reefed topsails and topgallants", windKn: F7, twa: 67.5, metric: "leewayDeg", value: 14, tolerance: 6 },
+  { label: "F7 close-hauled leeway (period rule, 1–2 points)", preset: "double-reefed topsails and topgallants", windKn: F7, twa: 67.5, metric: "leewayDeg", value: 16.875, tolerance: 5.625 }, // 1 to 2 points, as the rule says (11.25 to 22.5 degrees; rudder-and-pitch.md)
 ];
 
 const F3 = 8.5; // knots, mid force 3

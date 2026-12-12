@@ -264,9 +264,11 @@ Each was answered with a period-sound default so the work could go on; each is o
     in haze or fog (ticket T8). Broadside on is the easiest reading; end on she would be harder to read
     sooner.
 11. **The helm's dampener:** a call for helm within 12 degrees of what the helmsman holds he eases
-    toward over two seconds; beyond that he answers at once. **The rudder's stall** is past 35 degrees
-    only. **Pitching's cost:** 1.5 percent of the sails' drive for each degree of pitch, head to the
-    sea, at most 8 percent (`rudder-and-pitch.md`).
+    toward over two seconds; beyond that he answers at once; and he answers her swing as he feels it
+    over half a second, not each instant. **The rudder's stall** is past 35 degrees only, and its drag
+    below the stall is a foil's (some 40 percent of a flat plate's). **Pitching's cost:** 1.5 percent
+    of the sails' drive for each degree of pitch, head to the sea, at most 8 percent
+    (`rudder-and-pitch.md`).
 12. **The force 7 leeway target** (`src/trials/targets.ts`) is now the rule its label names, 1 to 2
     points (11.25 to 22.5 degrees). It was 14 plus or minus 6, whose upper limit of 20 the Apollo
     already sat at; with any drive lost to pitching she reads 20.9. The alternative was to refit the

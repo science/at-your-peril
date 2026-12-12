@@ -8,17 +8,16 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createHelm, ease, HELM_BAND } from "../../src/crew/helmsman.ts";
 import { rudderDrag, rudderLift } from "../../src/sailing/step.ts";
 
-describe("the rudder's lift: as before to 30 degrees, stalling past 35", () => {
-  it("the same as the angle (radians) up to 30 degrees, either way", () => {
-    for (const d of [0, 5, 10, 20, 30]) {
+describe("the rudder's lift: as before to 35 degrees, stalling past it", () => {
+  it("the same as the angle (radians) up to 35 degrees, either way", () => {
+    for (const d of [0, 5, 10, 20, 30, 35]) {
       expect(rudderLift(d)).toBeCloseTo(toRad(d), 6);
       expect(rudderLift(-d)).toBeCloseTo(-toRad(d), 6);
     }
   });
-  it("growing more slowly from 30 to 35, and falling away past 35", () => {
-    expect(rudderLift(35) - rudderLift(30)).toBeLessThan(toRad(5) * 0.6);
-    expect(rudderLift(35)).toBeGreaterThan(rudderLift(30));
-    expect(rudderLift(45)).toBeLessThan(rudderLift(35));
+  it("falling away past 35", () => {
+    expect(rudderLift(40)).toBeLessThan(rudderLift(35));
+    expect(rudderLift(45)).toBeLessThan(rudderLift(30));
   });
 });
 
@@ -31,12 +30,13 @@ describe("the rudder's drag", () => {
     expect(rudderDrag(APOLLO, u, -20)).toBeCloseTo(rudderDrag(APOLLO, u, 20), 6);
   });
   it("as the square of the speed", () => expect(rudderDrag(APOLLO, 2 * u, 15)).toBeCloseTo(4 * rudderDrag(APOLLO, u, 15), 3));
-  it("the Apollo at eight knots: some 1.7 kN at 10 degrees and 17 kN at 30", () => {
-    expect(rudderDrag(APOLLO, u, 10)).toBeGreaterThan(1200);
-    expect(rudderDrag(APOLLO, u, 10)).toBeLessThan(2300);
-    expect(rudderDrag(APOLLO, u, 30)).toBeGreaterThan(13000);
-    expect(rudderDrag(APOLLO, u, 30)).toBeLessThan(21000);
+  it("the Apollo at eight knots: under 1 kN at 10 degrees and some 6 kN at 30, a foil's induced drag", () => {
+    expect(rudderDrag(APOLLO, u, 10)).toBeGreaterThan(500);
+    expect(rudderDrag(APOLLO, u, 10)).toBeLessThan(1000);
+    expect(rudderDrag(APOLLO, u, 30)).toBeGreaterThan(5000);
+    expect(rudderDrag(APOLLO, u, 30)).toBeLessThan(8000);
   });
+  it("stalled past 35 degrees, much more: a plate in the stream", () => expect(rudderDrag(APOLLO, u, 40)).toBeGreaterThan(2 * rudderDrag(APOLLO, u, 35)));
 });
 
 describe("the helm's dampener (the user, 2026-12-11)", () => {

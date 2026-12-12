@@ -26,11 +26,13 @@ the sea's.
    only if a class is given more. (A first try made the last five degrees worth half: a brig with
    her courses and spanker shot away could then no longer hold her course 70 degrees off the wind,
    which `test/trials/damaged.test.ts` holds her to.)
-2. **The rudder's drag.** A rudder at an angle δ is a plate in the stream: the force on it is square
-   to it, so its lift across the ship comes with a drag along her of the lift times tan δ. The lift is
-   the turning moment divided by the arm, half her waterline length. At 10 degrees the drag is under a
-   fifth of the lift; at 30 it is more than half. For the Apollo at 8 knots that is some 1.7 kN at
-   10 degrees and 17 kN at 30: a few percent of her resistance at small helm, a good deal hard over.
+2. **The rudder's drag.** The lift is the turning moment divided by the arm, half her waterline
+   length. Below its stall the rudder is a foil, and its drag is the induced drag of that lift:
+   the lift times C_L / (π·AR), about 0.4 × δ (radians) times the lift for an effective aspect
+   ratio of 3 to 4. Stalled, past 35 degrees, it is a plate in the stream and the drag is the lift
+   times tan δ. For the Apollo at 8 knots that is under 1 kN at 10 degrees and some 6 kN at 30.
+   (Built first as a plate at every angle, the lift times tan δ: two and a half times too much
+   below the stall; see "As built".)
 3. **The helm's dampener.** The helmsman does not answer every yaw the sea gives her head. A call for
    helm within 12 degrees of the helm he holds he eases toward over two seconds; a call beyond that
    band he answers at once. (ESTIMATES: the band and the time. A deadband on the rudder itself was
@@ -65,6 +67,17 @@ par in each level are measured before and after, and the landing summary says ho
 
 ## As built
 
+- **The rudder's drag is a foil's below its stall.** The plate's figure, lift times tan δ, was built
+  first. It made the boat miss stays and the brig fall off, and it was wrong: below its stall a
+  rudder is a foil, whose drag is the induced drag of its lift, some 40 percent of the plate's.
+- **The helmsman feels her swing over half a second.** His rate term (`KD`, 40 degrees of helm for
+  each degree a second of swing) read each instant's yaw. A boat answers her helm within a step, so
+  her yaw flipped each step and his helm with it: the rudder chattered from +6 to -1.4 degrees for a
+  minute while he called for -60, and her wear took 105 s. Felt over half a second the chatter goes,
+  the wear takes 55 s, and the frigate holds her course as well or better (4.0 degrees rms against
+  4.8 with the sea on the bow). A second was too long for a boat: the cutter wandered 7.4 degrees
+  close-hauled.
+
 - **The dampener is the helmsman's, not the rudder's.** Measured over ten minutes on a course in a
   seaway, the rudder reversed 20 to 34 times a minute: the controller's rate term answers each yaw the
   sea gives her head. Slowing the rudder near its order cut its travel by under a third and left the
@@ -74,9 +87,9 @@ par in each level are measured before and after, and the landing summary says ho
   two to a wave, the helm answering the sea itself.
 - **The stall is past 35 degrees only.** A lift growing half as fast from 30 to 35 left a brig with her
   courses and spanker split unable to hold her course 75 degrees off the wind.
-- **The rudder's drag is felt.** That brig, at 70 degrees off the wind, needed 25 degrees of helm and made
-  3.9 knots without it; with it she slows to 3.2, needs 34, and falls off. She holds 75 degrees with 27 of
-  helm. `test/trials/damaged.test.ts` moved from 70 to 75 (agreed with balance).
+- **The rudder's drag is felt.** That brig, at 70 degrees off the wind, needs 27 degrees of helm and makes
+  3.7 knots (3.9 without the drag). With the plate's drag she slowed to 3.2, needed 34 and fell off; the
+  foil's leaves her holding it.
 - **The force 7 leeway target moved to its own rule.** The Apollo's leeway close-hauled in force 7 settles
   at 19.9 degrees with no loss of drive, against the target's upper limit of 20 (its 15-minute trial
   read 18.2, unsettled). Any drive lost to pitching crossed it: 20.9 at 1.5 percent a degree. The
