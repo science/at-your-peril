@@ -43,7 +43,7 @@ describe("the officers-who-notice demo", () => {
     expect(s.clock.world.t - t1).toBeGreaterThanOrEqual(300);
 
     // No: he lets it be. The wind veers a point, which the officer of the watch reports; not enough to ask again.
-    expect(say("no")).toBe("Master: Aye aye, sir.");
+    expect(say("no")).toBe("Master: Aye aye, sir. We'll not set all sail.");
     // (The shift is made here, so that the test does not wait on the chance of one.)
     const wind = s.clock.world.wind;
     scheduleWindChange(wind, { at: s.clock.world.t + 120, over: 120, toDir: norm360(wind.meanDir + 14) });
