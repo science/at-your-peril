@@ -74,8 +74,9 @@ describe("the first command, played by other plans", () => {
     expect(w.ships.find((v) => v.id === "vigilante")!.rulings?.beaten?.why).toBeDefined();
     expect(fight).toMatch(/Vigilante has struck her colours, sir! Cease firing!/);
     // What was told aboard us, each by the officer whose matter it is: the surgeon's count may come after she strikes,
-    // and the lugger fights on a while after (her captain presses a sloop that did not answer her fire).
-    const after = until(g, () => false, 45);
+    // and the lugger fights on a while after (her captain presses a sloop that did not answer her fire): 39 minutes
+    // after she strikes before T19, 48 with the gun crews made up (the dice of the lugger's fire, not a fault).
+    const after = until(g, () => false, 60);
     expect(`${fight}\n${after}`).toMatch(/Surgeon: [\w ]+ killed, sir, and [\w ]+ wounded\./);
     expect(`${fight}\n${after}`).toMatch(/Carpenter: The \w+mast is wounded, sir/);
     // The rigging and the sails, by whichever was struck: the boatswain for a rope cut, the master for canvas.

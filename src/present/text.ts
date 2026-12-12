@@ -32,6 +32,7 @@ import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { eventSpeaker, ROLE_NAMES, SPEAKER_NAMES, spoken, type Speaker } from "./speaker.ts";
 import { roughWords, surgeonWords, type Finding } from "../orders/damage.ts";
+import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, wellDepth, wellWords } from "../orders/water.ts";
@@ -1291,6 +1292,23 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
   return lines.length ? lines : [`${ROLE_NAMES["first-lieutenant"]}: No damage to report, sir.`];
 }
 
+/**
+ * Guns silent for want of men (T19): "The number six, seven and eight guns can't be worked, sir: I've no
+ * more hands to make up their crews." Then what would free men: the pumps secured, other work done, or
+ * else only men from the sails or the marines.
+ */
+function silentWords(f: { crews: string[]; free: { pumps: number; other: number } }, cls: ShipClass): string {
+  const and = (xs: string[]) => xs.length === 1 ? xs[0]! : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+  const split = f.crews.map((id) => ({ deck: id.slice(0, id.lastIndexOf("-")), n: countWords(Number(id.slice(id.lastIndexOf("-") + 1))) }));
+  const upper = split.filter((c) => c.deck === "upper").map((c) => c.n);
+  const list = and([...(upper.length ? [`number ${and(upper)}`] : []), ...split.filter((c) => c.deck !== "upper").map((c) => `${c.deck} number ${c.n}`)]);
+  const free: string[] = [];
+  if (f.free.pumps) free.push(`Securing the pumps would give me ${countWords(f.free.pumps)}.`);
+  if (f.free.other) free.push(`${cap(countWords(f.free.other))} more are at work about the ship, and come back to the guns when it is done.`);
+  if (!free.length) free.push(billFor(cls).groups.some((g) => g.kind === "marines") ? "Only men from the sails or the marines would man them." : "Only men from the sails would man them.");
+  return [`The ${list} guns can't be worked, sir: I've no more hands to make up their crews.`, ...free].join(" ");
+}
+
 /** Real damage, told by the officer whose matter it is (real-damage.md): each finding in his words. */
 function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null {
   const items = (d.items as { what: string; sail?: string; away?: boolean; group?: string; mast?: string; gun?: string; men?: number; killed?: number; wounded?: number; unreachable?: boolean; shots?: number; hits?: number }[]) ?? [];
@@ -1312,6 +1330,7 @@ function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null 
       case "wheel": parts.push("The wheel's shot away, sir! Rigging the relieving tackles."); break;
       case "gun": parts.push(`${cap(gunName(f.gun!))} is dismounted, sir.`); break;
       case "men": { const w = roughWords(f.men ?? 0); if (w) parts.push(w); break; }
+      case "crews": parts.push(silentWords(f as unknown as { crews: string[]; free: { pumps: number; other: number } }, cls)); break;
       case "mast": parts.push(f.away ? `The ${f.mast}mast's shot away, sir!`
         : f.shots && f.hits === f.shots ? `The ${f.mast}mast is wounded, sir: ${countWords(f.shots)} shots in it. She wants fishing before she carries much sail.`
         : f.shots && f.hits ? `The ${f.mast}mast is hit ${f.hits === 2 ? "twice" : `${countWords(f.hits)} times`} more, sir: ${countWords(f.shots)} shots in it now. She wants fishing before she carries much sail.`

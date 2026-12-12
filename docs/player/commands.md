@@ -820,8 +820,8 @@ and 14 32-pounder carronades on the quarterdeck and forecastle. help firing for 
                               Clearing for action does it already: "All the guns are loaded
                               with fresh powder already, sir"
   status                      names the guns once they are worked
-  which guns are loaded?      (or how much powder have we left?) the first lieutenant says what
-                              each side's guns hold and the powder left; name a side to ask of it
+  which guns are loaded?      (or how much powder have we left? how many guns can we work?) what
+                              each side's guns hold, the powder, any silent; name a side to ask
 
 Name a side (starboard, larboard, or port) to work only that side; without one, both.
 
@@ -829,11 +829,11 @@ Loading and running out take an average crew about a minute and three quarters f
 18-pounder (with pointing, a round in two minutes); a crack crew about a minute. A lighter gun
 is quicker, a carronade quickest. One crew serves each pair of guns, one on either side of the
 deck, and loads one at a time: loading both broadsides takes twice as long. Guns are housed
-loaded. With men missing a gun is slower, and with fewer than half its crew it cannot be worked.
+loaded. Short of men a gun is slower, under half its crew it cannot be worked: at quarters the
+first lieutenant makes it up from others, or says which guns are silent and what would free men.
 
-The powder: 80 rounds a gun in every ship (an exercise's allowance in its place); shot uncounted.
-Each gun loaded takes a cartridge; the gunner reports a quarter left and none, and then guns
-ordered out are run out empty. status shows what is left.
+The powder: 80 rounds a gun (an exercise's allowance in its place), shot uncounted, in status.
+Each gun loaded takes a cartridge; the gunner reports a quarter left and none, then guns run empty.
 
 The guns are kept loaded at sea, housed and lashed for sea. Beating to quarters casts them loose
 as she clears for action (six minutes; help boarding), and the officers of the quarters draw the
@@ -958,6 +958,7 @@ A bow gun on an open deck bears from a little across the stem to four points on 
 bridle port or a stern port, within about 25 degrees of right ahead or astern. In a heavy head sea
 open-deck bow chasers are swamped, and bridle ports are shut in any heavy sea. Beating the retreat
 sends them back to their ports. They fire under "fire as they bear", never in a broadside.
+With only the chasers out, "fire as they bear" fires them and he offers to run out the broadside.
   fire the bow chasers               the chase guns alone, as they bear; the broadside holds,
                                      loaded (or fire the stern chasers, fire the chase guns)
 Pointing along her, a chase gun rises and falls with her pitch, not her roll: the gun captain

@@ -135,6 +135,10 @@ export interface GunsState {
   powder?: Powder;
   /** Men at each gun crew's station where fewer than the quarter bill's, by crew id. */
   men?: Record<string, number>;
+  /** The crews the first lieutenant has made up (T19), with the men at each: what a shot among them can strike. */
+  madeUp?: Record<string, number>;
+  /** The crews made up to none: too few to work their guns, and no men to make them up (T19). */
+  silent?: string[];
   /** The side each crew loaded last, so that it serves its pair turn about. */
   last?: Record<string, GunSide>;
   /** What the guns are fired at: a vessel's or a sea object's id (D4). */

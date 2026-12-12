@@ -1039,14 +1039,16 @@ export const BOAT_IDS = new Set(Object.values(BOAT_WORDS));
  * guns hold. Read whole: it opens as a question, every word is one of these, it names the guns or the
  * powder, and it asks what they hold. A side, if one is named.
  */
-const ASK_OPENERS = new Set(["are", "is", "which", "how", "what", "what's", "whats", "do", "does", "have", "has", "any", "report", "tell"]);
+const ASK_OPENERS = new Set(["are", "is", "which", "how", "what", "what's", "whats", "why", "do", "does", "have", "has", "any", "report", "tell"]);
 /** Openers that begin orders too ("have the guns loaded", "tell the guns to load"): a question only so. */
 const ASK_OPENS_SO: Record<string, string[]> = { have: ["we"], has: ["we"], tell: ["me", "us"], report: ["the", "me", "us"] };
-const ASK_HOLD = new Set(["loaded", "load", "round", "rounds", "charge", "charges", "charged", "shot", "powder", "cartridge", "cartridges", "empty", "state", "ammunition", "fired", "left"]);
+const ASK_HOLD = new Set(["loaded", "load", "round", "rounds", "charge", "charges", "charged", "shot", "powder", "cartridge", "cartridges", "empty", "state", "ammunition", "fired", "left",
+  // Whether they can be worked (T19: "why are the guns not firing?", "how many guns can we work?").
+  "firing", "silent", "work", "worked", "working", "manned"]);
 const ASK_GUNS = new Set(["guns", "gun", "battery", "broadside", "side", "powder", "cartridge", "cartridges", "rounds", "ammunition", "charges"]);
 const ASK_FILL = new Set(["the", "any", "still", "with", "and", "on", "in", "them", "it", "there", "a", "an", "many", "much", "remaining", "of", "our", "we", "us", "me",
   "sir", "all", "yet", "gone", "have", "has", "got", "holding", "hold", "are", "is", "do", "does", "which", "what", "how", "great", "to", "serve", "served", "be", "been",
-  "fire", "out"]);
+  "fire", "out", "can", "not", "cannot"]);
 const ASK_SIDES: Record<string, GunSide | "lee" | "weather"> = { ...GUN_SIDES, lee: "lee", weather: "weather" };
 
 export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; side?: GunSide | "lee" | "weather" } | null {

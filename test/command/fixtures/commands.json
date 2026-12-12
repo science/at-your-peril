@@ -2815,7 +2815,9 @@
         "is the powder all gone?",
         "how many rounds are left?",
         "have we any powder left?",
-        "Mr Pullings, which guns have a round in them?"
+        "Mr Pullings, which guns have a round in them?",
+        "why are the guns not firing?",
+        "how many guns can we work?"
       ],
       "jev": [
         "is there a charge in any of our guns still",

@@ -37,6 +37,10 @@ describe("asking what is in the guns", () => {
     expect(intentOf(w, "are the lee guns loaded?")).toEqual({ kind: "ask", about: "guns", side: "lee" });
     expect(intentOf(w, "how much powder have we left?")).toEqual({ kind: "ask", about: "guns" });
     expect(intentOf(w, "report the state of the guns")).toEqual({ kind: "ask", about: "guns" });
+    // The pre-UAT playtest's (T19), when the guns fell silent for want of men.
+    expect(intentOf(w, "why are the guns not firing?")).toEqual({ kind: "ask", about: "guns" });
+    expect(intentOf(w, "how many guns can we work?")).toEqual({ kind: "ask", about: "guns" });
+    expect(intentOf(w, "why are the larboard guns silent?")).toEqual({ kind: "ask", about: "guns", side: "larboard" });
   });
 
   it("is not read into orders to the guns, or other questions about them", () => {
@@ -44,7 +48,7 @@ describe("asking what is in the guns", () => {
     expect(intentOf(w, "load the larboard guns")).toMatchObject({ kind: "load", side: "larboard" });
     expect(intentOf(w, "Mr Hale, have the guns loaded, if you please")).not.toMatchObject({ kind: "ask" });
     expect(intentOf(w, "tell the larboard guns to load")).not.toMatchObject({ kind: "ask" });
-    for (const line of ["are the guns run out?", "are the guns loaded with grape?", "how many rounds have we fired at the cask?", "is the cask in range?"]) {
+    for (const line of ["man the guns", "are the guns run out?", "are the guns loaded with grape?", "how many rounds have we fired at the cask?", "is the cask in range?"]) {
       expect(intentOf(w, line), line).not.toMatchObject({ kind: "ask", about: "guns" });
     }
   });

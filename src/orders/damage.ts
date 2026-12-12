@@ -69,7 +69,7 @@ export function gunInSight(cls: ShipClass, id: string): boolean {
 export type FindingBy = "master" | "boatswain" | "first-lieutenant" | "deck-lieutenant" | "carpenter";
 
 export interface Finding {
-  what: "sail" | "braces" | "stay" | "wheel" | "gun" | "leak" | "mast" | "men";
+  what: "sail" | "braces" | "stay" | "wheel" | "gun" | "leak" | "mast" | "men" | "crews";
   by: FindingBy;
   /** How long after the harm it is told (s). */
   after: number;
@@ -84,6 +84,10 @@ export interface Finding {
   men?: number;
   /** A shot hole the carpenter cannot come at. */
   unreachable?: boolean;
+  /** Gun crews too few to work their guns and not to be made up (T19), by the quarter bill's id. */
+  crews?: string[];
+  /** What would free men for them: the hands at the pumps, and those in other work parties. */
+  free?: { pumps: number; other: number };
   /** A wounded mast: the shots told in it, this one with them (2 and more: "hit again"). */
   shots?: number;
   /** A wounded mast: the shots in it told together in this report, when more than one. */

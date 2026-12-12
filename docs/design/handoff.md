@@ -607,6 +607,27 @@ be quicker. Not tried.
 - **Tools:** a command log is replayed to a moment and traced by a short script calling `resumeGame`
   (`src/cli/play.ts`) and `stepWorld`; it must live under the project folder for tsx to load it as a module.
   Command logs do not record `--damage`: a log played with umpires replays with the level's own (real).
+### T19: the broadside with the chasers shifted, and the gun crews made up (2026-12-12, guns-silent worktree)
+
+- **Where:** `wantedOut` and `fireAsTheyBear` in `src/orders/firing.ts` (`broadsideIn`, `chasePort` on the
+  answer), the offer in `fireAnswer` (`src/cli/deck.ts`); `makeUpCrews` and `noteSilent` in
+  `src/orders/rulings.ts`, called from `enforce` and `stepRulings`; `GunsState.madeUp` and `silent`
+  (`src/orders/guns.ts`); the party `gun-crews` (`GUN_CREWS`, `setGunCrewsDraft` in `src/orders/parties.ts`);
+  the finding `crews` (`src/orders/damage.ts`) and its words (`silentWords`, `src/present/text.ts`); the
+  silent guns in `gunsInHand` (`src/present/guns-state.ts`).
+- **What was found:** `wantedOut` counted the chase guns, so with only the chasers out "fire as they bear"
+  succeeded and nobody offered to run out the broadside. Seed 3 real's long silence was not parties or
+  boats: shot had put out nearly every gun crew (four-man crews in the brig-sloop, two needed), and
+  nothing moved men between crews, though the first lieutenant said he was.
+- **How the make-up works:** each step at quarters, from the men out (`rulings.out`) and away in parties.
+  Crews with men in a work party take no part, so the pumps' draw on the after guns still silences them.
+  The spare hands used are held as a party, so the pumps and repairs cannot count them free. Hands
+  struck at a made-up crew (out beyond its own number) are spent from the spare. `rule()` sees a
+  made-up crew's men, so a shot among them strikes the men who are there.
+- **Tests:** `test/orders/broadside-with-chasers.test.ts`, `test/orders/making-up-crews.test.ts`, lines
+  in `test/cli/ask-guns.test.ts`. The surgeon's window after the Vigilante strikes in
+  `first-command-strategies.test.ts` went from 45 to 60 minutes: with the crews made up, the lugger
+  goes on firing 48 minutes, against 39 before.
 
 ### T16: the engine made quicker, from profiles (2026-12-12 overnight, engine-speed worktree)
 

@@ -45,5 +45,8 @@ export function gunsInHand(world: World, asked?: GunSide | "lee" | "weather"): s
     more.push(`we have fired ${countWords(ex.progress.fired)} of the ${countWords(allowed)} shot allowed at ${targetName(mark?.name ?? "the mark")}`);
   }
   if (more.length) parts.push(`${cap(more.join(", and "))}.`);
+  // Crews too few to work their guns, and none to make them up (T19).
+  const silent = (v.cls.armament ?? []).filter((g) => st.silent?.includes(`${g.deck}-${g.number}`) && !st.state[g.id]?.dismounted).length;
+  if (silent) parts.push(`${cap(countWords(silent))} of our guns can't be worked for want of men.`);
   return `First lieutenant: ${parts.join(" ")}`;
 }

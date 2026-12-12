@@ -113,6 +113,39 @@ cannot be worked for want of men, the first lieutenant says so and what would fr
 guns, the quarter bill, the gun crews and `src/orders/chasers.ts`. T20 is mending "engage" beside it:
 agree any change to `engageAnswer` in `src/cli/deck.ts` with that session.
 
+Built 2026-12-12 (worktree `guns-silent`):
+- The broadside counts apart from the chase guns (`wantedOut` in `src/orders/firing.ts`). With only the
+  chasers out, "fire as they bear" and "engage" keep the chasers firing, and the first lieutenant asks
+  "Only the bow chasers are run out, sir. Shall I run out the starboard guns?" (the side she would fight).
+  Yes runs it out and it fires as it bears. `engageAnswer` was not touched: it reaches this through
+  `fireAnswer` (agreed with T20). "Keep her on our beam" gives no order to fire, as before.
+- The seed 3 silence was not parties or boats: shot had struck the gun crews themselves, all but the bow
+  pair under half, and "I'm making up the crews" was words only. Now, at quarters, the first lieutenant
+  makes up each crew fallen under half by its losses (`makeUpCrews`, `src/orders/rulings.ts`), from crews
+  that can no longer work a gun and then from the hands to spare (a third of the sail trimmers, held as
+  the work party `gun-crews`). Men drawn to a crew can be struck there. A crew thinned by a work party the
+  captain ordered (the pumps) is left as it is.
+- With no men left to make one up, he says which guns are silent and what would free men, once each time
+  more fall silent: "The number five, six and eight guns can't be worked, sir: I've no more hands to make
+  up their crews. Securing the pumps would give me seven." (or "Only men from the sails or the marines
+  would man them."). "How many guns can we work?" and "why are the guns not firing?" are read as the
+  question about the guns, whose answer says how many cannot be worked.
+- Seed 3's log played again: he names the silent guns at 11:31, and the Vigilante strikes at 13:18.
+  Golden unchanged.
+
+Questions, each with the default taken:
+1. (The playtest's question 4.) Should "fire as they bear" and "engage" run the broadside out of
+   themselves when only the chasers are out? Default: no. The first lieutenant asks, as he does when no
+   gun is out, and the chasers fire meanwhile.
+2. Which men make up the crews? Default: the men of crews that can no longer work a gun, then the hands
+   to spare; not the marines and not the sail trimmers' working hands. There is no order to send more
+   hands from the sails or the marines to the guns. A new order needs the parser's whole stack and a
+   paid re-record, so he only names it as what would free men. Should there be one ("man the guns")?
+3. Which crews first? Default (ESTIMATE): those with most men left, then the forward ones. A crew that
+   cannot be brought to half gives its men to the others.
+4. The words on silent guns are told under real damage only, where findings are told. Under the umpires
+   the crews are made up all the same, and "how are the guns?" names the silent ones.
+
 ### T20. "Engage" and the master's offers in action, and "lay the Vigilante aboard" (first-command's session, new worktree `close-fixes` off main)
 
 Item 5 and the first half of item 4. (a) After the Vigilante struck, "engage the Furet" with her 2 cables

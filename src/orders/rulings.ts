@@ -17,7 +17,8 @@
  */
 import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { strikesWhy } from "./strike.ts";
-import { menAway } from "./parties.ts";
+import { GUN_CREWS, menAway, partyOf, setGunCrewsDraft, surplusLeft } from "./parties.ts";
+import { atQuarters } from "./quarters.ts";
 import { rigWorkSeconds } from "./rig-work.ts";
 import { rigFactor } from "./repairs.ts";
 import { toKnots } from "../core/units.ts";
@@ -33,7 +34,7 @@ import { billFor } from "../crew/quarter-bill.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import type { MastId, ShipClass, TrimGroupId } from "../ship/types.ts";
 import { ensureGuns } from "./guns.ts";
-import { castles, noteFindings, tellFindings, type Finding } from "./damage.ts";
+import { castles, noteFindings, SEEN_S, tellFindings, type Finding } from "./damage.ts";
 import { DISABLED_FEET, NEAR_WATER, stepWater, wellFeet, type Hole } from "./water.ts";
 import type { EngageSeen } from "../exercise/exercise.ts";
 import type { GameEvent } from "./types.ts";
@@ -208,6 +209,8 @@ export interface Rulings {
   holesToldAt?: number;
   /** Real damage: the shots told in each wounded mast (damage.ts), so a second is "hit again". */
   mastShots?: Record<string, number>;
+  /** Real damage: the gun crews the first lieutenant has said cannot be worked for want of men (T19). */
+  silentTold?: string[];
   /** Real damage: what our officers have remarked of her harm, seen from our deck (seen.ts). */
   seenFromUs?: SeenOfHer;
 }
@@ -233,8 +236,9 @@ const totalOut = (r: Rulings) => Object.values(r.out).reduce((n, m) => n + m, 0)
 
 /** Put `n` men out of action, one by one, among the groups by weight, never more than a group has. */
 function putOut(rng: Rng, v: Vessel, r: Rulings, weights: Record<string, number>, n: number): number {
-  const bill = billFor(v.cls);
-  const men = Object.fromEntries(bill.groups.map((g) => [g.id, g.men]));
+  const bill = billFor(v.cls), madeUp = v.guns?.madeUp;
+  // A crew made up (T19) has the men at it now, beside those already struck: what a shot can strike.
+  const men = Object.fromEntries(bill.groups.map((g) => [g.id, madeUp?.[g.id] !== undefined ? madeUp[g.id]! + (r.out[g.id] ?? 0) : g.men]));
   let done = 0;
   for (let i = 0; i < n; i++) {
     const ids = Object.keys(weights).filter((id) => (men[id] ?? 0) - (r.out[id] ?? 0) > 0 && weights[id]! > 0);
@@ -505,6 +509,53 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
   return null;
 }
 
+/**
+ * "I'm making up the crews from the others" (T19; ESTIMATE of the practice): each gun crew too few to work
+ * its gun (under half its number) with a gun still mounted is made up to its number, from the men of crews
+ * that cannot work a gun and then from the hands to spare (`spare`). Crews with men away in a work party
+ * (parties.ts) take no part: the pumps' men are drawn from the after guns to leave them silent. The crews with most men left go
+ * first, then the forward ones; a crew that cannot be brought to half gives its men to the others. Null
+ * when no crew needs it. `men` is each crew's men after it, `spare` the hands to spare it took.
+ */
+export function makeUpCrews(v: Vessel, gone: (id: string) => number, spare: number): { men: Record<string, number>; spare: number; silent: string[] } | null {
+  // A crew with men away in a work party is left as the party left it: the captain's order thinned it.
+  const crews = billFor(v.cls).groups.filter((g) => g.kind === "gun-crew" && !menAway(v, g.id));
+  const dismounted = new Set(v.rulings?.dismounted ?? []);
+  const fights = (g: { guns?: string[] }) => (g.guns ?? []).some((id) => !dismounted.has(id));
+  const left = (g: { id: string; men: number }) => Math.max(0, g.men - gone(g.id));
+  const half = (g: { men: number }) => Math.ceil(g.men / 2);
+  const short = crews.filter((g) => fights(g) && left(g) < half(g));
+  if (!short.length) return null;
+  const forward = (g: { guns?: string[] }) => Math.max(...(g.guns ?? []).map((id) => v.cls.armament?.find((x) => x.id === id)?.x ?? 0));
+  const idle = crews.filter((g) => !fights(g));
+  const own = [...short, ...idle].reduce((n, g) => n + left(g), 0);
+  let pool = own + Math.max(0, spare), given = 0;
+  const men: Record<string, number> = {}, silent: string[] = [];
+  for (const g of idle) men[g.id] = 0;
+  for (const g of [...short].sort((a, b) => left(b) - left(a) || forward(b) - forward(a))) {
+    const n = pool >= half(g) ? Math.min(g.men, pool) : 0;
+    men[g.id] = n;
+    if (!n) silent.push(g.id);
+    pool -= n;
+    given += n;
+  }
+  return { men, spare: Math.max(0, given - own), silent: crews.filter((g) => silent.includes(g.id)).map((g) => g.id) };
+}
+
+/**
+ * Gun crews fallen silent for want of men, none to make them up (T19): the first lieutenant says which,
+ * and what would free men, when more fall silent than he last said. Fewer, and that is the new mark.
+ */
+function noteSilent(world: World, v: Vessel): void {
+  const r = v.rulings!, silent = v.guns?.silent ?? [], told = r.silentTold ?? [];
+  if (silent.length <= told.length) { if (silent.length < told.length) r.silentTold = silent; return; }
+  r.silentTold = silent;
+  const pumps = partyOf(v, "pumps"), other = (v.parties ?? []).filter((p) => p.id !== "pumps" && p.id !== GUN_CREWS);
+  const sum = (from: Record<string, number>) => Object.values(from).reduce((n, x) => n + x, 0);
+  const free = { pumps: pumps ? sum(pumps.from) : 0, other: other.reduce((n, p) => n + sum(p.from), 0) };
+  (r.found ??= []).push({ what: "crews", by: "first-lieutenant", after: SEEN_S, due: world.t + SEEN_S, crews: silent, free });
+}
+
 /** Bring the ship into line with her rulings: the groups' numbers, her hands, her rigging, her steering. */
 export function enforce(world: World, v: Vessel): void {
   const r = v.rulings;
@@ -514,14 +565,24 @@ export function enforce(world: World, v: Vessel): void {
   const gone = (id: string) => (r?.out[id] ?? 0) + menAway(v, id);
   if (v.cls.armament?.length) {
     const st = ensureGuns(v);
-    for (const g of bill.groups) if (g.kind === "gun-crew") {
-      const out = gone(g.id);
-      if (out > 0) (st.men ??= {})[g.id] = Math.max(0, g.men - out);
-      else if (st.men) delete st.men[g.id];
-    }
     for (const id of r?.dismounted ?? []) {
       const s = st.state[id];
       if (s) s.dismounted = true;
+    }
+    // At quarters the first lieutenant makes up the crews too few to work their guns (T19).
+    // The hands to spare, less those already drawn to the guns and struck there (struck past a crew's own number).
+    const struck = bill.groups.reduce((n, g) => n + (g.kind === "gun-crew" ? Math.max(0, (r?.out[g.id] ?? 0) - g.men) : 0), 0);
+    const spare = surplusLeft(v) + (partyOf(v, GUN_CREWS)?.from.surplus ?? 0) - struck;
+    const made = atQuarters(world, v) ? makeUpCrews(v, gone, spare) : null;
+    // The party holds the hands at the guns and those struck there: gone from the spare either way.
+    const drawn = (made?.spare ?? 0) + struck;
+    if (drawn || partyOf(v, GUN_CREWS)) setGunCrewsDraft(world, v, drawn);
+    if (made) st.madeUp = made.men; else delete st.madeUp;
+    if (made?.silent.length) st.silent = made.silent; else delete st.silent;
+    for (const g of bill.groups) if (g.kind === "gun-crew") {
+      const men = made?.men[g.id] ?? Math.max(0, g.men - gone(g.id));
+      if (men !== g.men) (st.men ??= {})[g.id] = men;
+      else if (st.men) delete st.men[g.id];
     }
   }
   const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0, outT = gone("sail-trimmers");
@@ -604,6 +665,7 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     // Real damage: no umpire; each harm is told by the officer whose matter it is, when he would know it (damage.ts).
     if (world.damage === "real") {
       if (fresh.length) noteFindings(world, v, fresh);
+      noteSilent(world, v);
       for (const e of tellFindings(world, v)) tell(v.id, e);
       for (const e of stepWater(world, v, DT)) tell(v.id, e);
       for (const e of lookAtHer(world, v)) tell(world.ships[0]!.id, e); // what our deck sees of her (step 5)

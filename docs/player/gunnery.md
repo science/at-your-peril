@@ -70,8 +70,15 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   long as one, and fighting both sides will fire each at half the rate. Casting loose, running out
   and securing need fewer hands, and both guns of a pair are worked together.
 - **Men missing.** A gun with men missing from its crew is worked slower, and with fewer than half
-  of them it cannot be worked at all. (Men are taken from the guns by the umpires' rulings, in the
-  sham fight to come.)
+  of them it cannot be worked at all. Men are taken from the guns by the umpires' rulings in the sham
+  fight, by shot in a real fight, and by work parties such as the pumps.
+- **Making up the crews.** At quarters the first lieutenant makes up a crew fallen under half by its
+  losses, to its full number: from crews that can no longer work their guns, then from the hands to
+  spare among the sail trimmers. The crews with most men left are made up first, then the forward
+  ones. A crew thinned by a work party you ordered (the pumps) is left as you thinned it. With no
+  men left to make a crew up, he says which guns are silent and what would free men: "The number
+  five, six and eight guns can't be worked, sir: I've no more hands to make up their crews. Securing
+  the pumps would give me seven." Ask `how many guns can we work?` or `why are the guns not firing?`.
 - **Housed loaded.** Securing the guns does not draw their charges: a ship kept her guns loaded.
 - **Fresh and stale powder.** A charge left in a gun at sea goes damp in the sea air and is stale.
   Clearing for action, the officers of the quarters draw every stale charge and load fresh from the
@@ -226,6 +233,10 @@ when you are chased, guns are shifted to the chase ports at the bow or the stern
   guns`, `fire the bow chasers at the brig`). The chase guns fire as they bear. The broadside holds its
   fire, loaded, for when she yaws and her side bears. "Fire the bow chasers, aye aye, sir. The broadside
   holds its fire." `fire as they bear` then lets every gun fire; `cease fire` stops them all.
+- **The broadside with the chasers out:** two chasers run out are not the broadside. Ordered to fire
+  as they bear (or to engage) with only the chasers out, the first lieutenant has them fire and asks
+  "Only the bow chasers are run out, sir. Shall I run out the starboard guns?", naming the side she
+  would fight. Yes runs that broadside out, and it fires as it bears.
 - **Which guns:** each class has its own. The Apollo shifts her two forecastle long 9-pounders to
   the bow and her two quarterdeck long 9s to the stern. The Thames shifts the foremost and
   aftermost pairs of her long 12s, the bow pair to the bridle ports on her main deck. The brig-sloop

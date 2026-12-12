@@ -103,6 +103,17 @@ export function drawSurplus(world: World, v: Vessel, id: string, men: number): n
   return n;
 }
 
+/** The hands to spare drawn to make up the gun crews (T19): kept as a party, so that no other work counts them free. */
+export const GUN_CREWS = "gun-crews";
+
+/** The hands to spare at the guns, as many as `men` now (none: the party stays, empty, as every party does). */
+export function setGunCrewsDraft(world: World, v: Vessel, men: number): void {
+  let p = partyOf(v, GUN_CREWS);
+  if (!p && !men) return;
+  if (!p) (v.parties ??= []).push((p = { id: GUN_CREWS, from: {}, since: world.t }));
+  p.from.surplus = men;
+}
+
 /** The party's men go back to their stations; how many there were. */
 export function releaseParty(v: Vessel, id: string): number {
   const p = partyOf(v, id);
