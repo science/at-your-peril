@@ -92,7 +92,13 @@ done. Questions go to the main session by SendMessage; a session answers its own
 already taken settles it, and writes the rest in its ticket's section here, with the default it took.
 Nothing here is a paid run.
 
-### T16. The engine made quicker, from profiles (new session, worktree `engine-speed`)
+### T16. The engine made quicker, from profiles (new session, worktree `engine-speed`) *Landed 2026-12-12 (05a490a).*
+
+Golden unchanged (15 scenarios); `./scripts/test.sh profile [case]` built. By medians on a loaded
+machine: the bench's step about 1.8 times quicker, par 1.6 to 2, a sail-table ladder 3, the sham fight
+1.4 to 1.6. `stepShip`'s and `stepWorld`'s own bodies are now the largest shares: the next step after
+the UAT (the handoff log's T16 entry). **For the user:** the game passes golden under plain node
+(Node 24's own type stripping), which would save tsx's wrapper, 3 to 5%; `npm start` is left on tsx.
 
 The user: "more instrumentation for performance and then optimizing against the profiled data". The
 second pass over the engine proposed on 2026-12-06 (the handoff log, "the test suite made quick"), now
@@ -178,13 +184,13 @@ convoy-orders, T13 and then T12 to balance. They stay here until they land. T9 a
 command re-record ran and landed on 2026-12-11; its opposing-captain half is not approved. T12 waits
 on first-command's rudder drag (task 5), held until after the UAT.
 
-### T4. A setting to steady the pitch in the deck view (captains-view) *Underway 2026-12-12 (T17).*
+### T4. A setting to steady the pitch in the deck view (captains-view) *Landed 2026-12-12 (T17).*
 
 The user (2026-12-11, evening-questions pitch Q3): wanted. The deck view pitches the ship under the
 captain's eye as it rolls her; a setting steadies it, as the glass is steadied. The deck page
 (`tools/deck`). Hand to the captains-view session.
 
-### T5. "What's our position?" from the master's reckoning (captains-view) *Underway 2026-12-12 (T17).*
+### T5. "What's our position?" from the master's reckoning (captains-view) *Landed 2026-12-12 (T17).*
 
 The user (2026-12-11, overnight question 20): the master answers on deck from his dead reckoning
 (`src/orders/dead-reckoning.ts`): by account so many miles and a bearing from a known point (the
