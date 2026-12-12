@@ -1040,7 +1040,16 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "sail-course": return "Sail the course, aye aye, sir.";
     case "round": return `Round ${spec.name}${spec.side ? `, leaving it to ${spec.side}` : ""}. Aye aye, sir.`;
     case "make-for": return `Make for ${spec.name}, aye aye, sir.`;
-    case "chase": return spec.how === "intercept" ? `Aye aye, sir: I'll steer to head off ${spec.name}.` : `Make for ${spec.name}, aye aye, sir.`;
+    case "chase": {
+      if (spec.how === "intercept") return `Aye aye, sir: I'll steer to head off ${spec.name}.`;
+      if (spec.how !== "rake") return `Make for ${spec.name}, aye aye, sir.`;
+      // Raking her: the master crosses her stern; the guns fire as they bear if they can (the-masters-close-orders.md).
+      const guns = ours(world).order?.rake?.guns;
+      const then = guns === "firing" ? " The guns will fire as they bear as we cross."
+        : guns === "colours" ? " We're not under our own colours, sir: hoist them, and order the guns to fire as we cross."
+        : " The guns are not run out, sir: we'll cross her stern, and they'll fire as you order.";
+      return `Aye aye, sir: I'll cross ${spec.name}'s stern, half a cable under it.${then}`;
+    }
     case "bring-to": return `Bring to by ${spec.name}, aye aye, sir.`;
     case "lay-aboard": {
       const task = ours(world).crew.task;

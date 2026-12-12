@@ -825,8 +825,8 @@ ${more("gunnery.md")}`,
     examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "reload with fresh powder", "which guns are loaded?", "status"] },
   },
   {
-    id: "firing", title: "Firing the guns", aliases: ["fire", "broadside", "bear", "aim", "cease", "heel", "roll", "elevation", "range"],
-    summary: "fire as they bear, a broadside, aim at hull or rigging; heel and roll",
+    id: "firing", title: "Firing the guns", aliases: ["fire", "broadside", "bear", "aim", "cease", "heel", "roll", "elevation", "range", "engage", "rake", "gauge"],
+    summary: "fire as they bear, a broadside, aim; engage her, the weather gauge, raking her",
     guide: "gunnery.md",
     body: `FIRING THE GUNS
 
@@ -835,14 +835,14 @@ ${more("gunnery.md")}`,
                               of the beam) and within reach. "No gun bears on her yet" if none does.
                               With none run out, the first lieutenant offers to run them out.
                               Also: fire on the cask as they bear, open fire, fire at her
-  fire a broadside            (or fire the starboard broadside, give her a broadside): every gun
-                              of that side that is ready fires together, once
+  fire a broadside            (or give her a broadside): every ready gun of that side, together
   aim at her rigging          (or aim high); aim at her hull (or aim low), the default
   cease firing                (or cease fire, hold your fire)
+  engage her                  as they bear, closing on her quarter first; also: take the weather
+                              gauge, keep her on our beam, cross her stern and rake her
 
-The guns need something to fire at: the mark in the great-guns exercise (help mark), or the ship
-in the sham fight, to come. Without one: "There's nothing to fire at, sir." Naming another: "We're
-laid on the cask, sir." Any wording will do, through an officer too ("tell the gunner to ...").
+The guns need something to fire at, the mark or a ship: "There's nothing to fire at, sir." Naming
+another: "We're laid on the cask, sir." Any wording will do, through an officer too.
 
 A gun's captain knows where his gun throws its shot, and lays it for the range he judges. He
 misjudges it more the farther she is, and keeps his misjudgement from round to round until he

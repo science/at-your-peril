@@ -19,7 +19,7 @@ import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel, weatherSide } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
-import { chaseLeg, quarryOf } from "./chase.ts";
+import { chaseLeg, fromHer, quarryOf } from "./chase.ts";
 import { orderRepair } from "./repairs.ts";
 import { boardingQuarry, hailToSteady, struckVessel } from "./board-prize.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
@@ -35,9 +35,9 @@ import { startCarrying } from "./officers.ts";
 import { beatRetreat, beatToQuarters } from "./quarters.ts";
 import { back, shiver, type BackGroup } from "./deck.ts";
 import { noTimeToShorten } from "./reckoning.ts";
-import { ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, runOutAndFire } from "./firing.ts";
+import { ceaseFiring, fireAsTheyBear, fireBroadside, fireWarningShot, runOutAndFire, setGunTarget } from "./firing.ts";
 import { possess } from "./boat-officer.ts";
-import { showColours } from "./colours.ts";
+import { colours, nationOf, showColours } from "./colours.ts";
 import { runOut } from "./guns.ts";
 import { recallBoat } from "./boat-officer.ts";
 import { hookOnWhen } from "../crew/boats.ts";
@@ -249,6 +249,7 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
       const q = quarryOf(world, v, spec.target);
       if (!q) throw new Error(`there is no ${spec.target} in sight`);
       crew.manoeuvre = null;
+      if (spec.how === "rake") v.order!.rake = { from: fromHer(world, v, spec, q).out >= 0 ? 1 : -1, guns: rakeGuns(world, v, spec.target) };
       followRoute(crew, [chaseLeg(world, v, spec, q)]);
       break;
     }
@@ -384,6 +385,8 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   if (spec.rateKn !== undefined) s.rateKn = spec.rateKn;
   if (spec.until !== undefined) s.until = spec.until;
   if (spec.gainKn !== undefined && spec.mode === "match") s.gainKn = spec.gainKn;
+  if (spec.weather) s.weather = true;
+  if (spec.engage) s.engage = true;
   // Closing an armed enemy he ends on her quarter, out of her broadside; any other vessel on her beam (the user, 2026-12-11).
   const herVessel = spec.mode === "close" ? world.ships.find((x) => x.id === spec.target) : undefined;
   const quarter = herVessel ? closeQuarter(world, v, herVessel) : undefined;
@@ -392,6 +395,16 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   if (spec.mode === "close" && isOurs(world, v) && v.officer?.kind !== "captain") s.letsHerCome = true;
   keepStation(crew, s, target, stationLimits(world, v), carried);
   return order;
+}
+
+/**
+ * Raking her: the guns laid on her to fire as they bear as we cross (the-masters-close-orders.md), if they are run
+ * out and we fly our own colours; else why not, for the master to say.
+ */
+function rakeGuns(world: World, v: Vessel, target: string): "firing" | "colours" | "not ready" {
+  if (colours(v) !== nationOf(v)) return "colours";
+  setGunTarget(world, target, v);
+  return fireAsTheyBear(world, v).ok ? "firing" : "not ready";
 }
 
 /** A speed order: a speed of our own, or matching a vessel's (with so much over or under it). The helm stays the captain's. */

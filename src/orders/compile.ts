@@ -5,6 +5,8 @@
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
 import { compassName, norm180, norm360 } from "../core/angles.ts";
+import { armedEnemy } from "./enemies.ts";
+import { enemyOf } from "./gun-reports.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knownOf, nameOf } from "./known.ts";
 import { shipSees, targetOf } from "./clarity.ts";
@@ -61,7 +63,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
   const unseen = (id: string) => `I see no ${id.replace(/-/g, " ")} hereabouts, sir.`; // an id in words: "first-cutter" is the first cutter
   // An order about a vessel the ship knows and cannot see now: the master says what he has of her (the-captains-view.md, model 3).
   const target = "target" in i && typeof i.target === "string" ? i.target : null;
-  if (target && (i.kind === "make-for" || i.kind === "intercept" || i.kind === "bring-to" || i.kind === "keep-station" || i.kind === "lay-aboard" || i.kind === "match-course")) {
+  if (target && (i.kind === "make-for" || i.kind === "intercept" || i.kind === "gauge" || i.kind === "rake" || i.kind === "bring-to" || i.kind === "keep-station" || i.kind === "lay-aboard" || i.kind === "match-course")) {
     const lost = outOfSight(world, target);
     if (lost) return lost;
   }
@@ -115,6 +117,20 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       if (!q) return unseen(i.target);
       if (!meetingPoint(world, q)) return CANNOT_INTERCEPT;
       return { kind: "chase", target: i.target, name, how: "intercept" };
+    }
+    case "gauge": {
+      // Take the weather gauge: station directly to windward of her (the-masters-close-orders.md).
+      const v = trackedVessel(world, i.target);
+      if (!v) { const name = named(i.target); return name ? `${capital(name)} is no vessel to take the wind of, sir.` : unseen(i.target); }
+      const bearing = Math.round(norm180(world.wind.meanDir + world.wind.veer - v.heading));
+      return { kind: "keep-station", target: i.target, name: called(i.target) ?? v.name, mode: "station", at: { bearing, range: i.range ?? GAUGE_RANGE }, weather: true };
+    }
+    case "rake": {
+      // Cross her stern and rake her: a ship, and an enemy (the-masters-close-orders.md).
+      const her = world.ships.find((x) => x.id === i.target && x !== ours(world));
+      if (!her) { const name = named(i.target); return name ? `${capital(name)} is no ship to rake, sir.` : unseen(i.target); }
+      if (!armedEnemy(world, ours(world), her) && enemyOf(world) !== her) return NO_ENEMY;
+      return { kind: "chase", target: her.id, name: called(her.id) ?? her.ship.name, how: "rake" };
     }
     case "keep-speed": return { kind: "keep-speed", kn: i.kn };
     case "keep-station": {
@@ -176,6 +192,11 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       return "That's an order on deck, sir: give it on its own.";
   }
 }
+
+/** The weather gauge is taken this far to windward of her, with no distance named (m): the plan's default, for the user's review. */
+export const GAUGE_RANGE = 3 * CABLE;
+/** Raking a vessel that is not our enemy. */
+export const NO_ENEMY = "She's no enemy of ours, sir.";
 
 /** Bearings off her head of the stations by name. */
 const PART_BEARING: Record<StationPart, number> = { ahead: 0, bow: 45, beam: 90, quarter: 135, astern: 180 };

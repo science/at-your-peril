@@ -54,6 +54,10 @@ export interface StationOrder {
   quarter?: { reach: number };
   /** Closing for the captain: with his station well astern of us and her gaining, he lets her come (Q6). Not for another ship's master, nor a coded captain's close. */
   letsHerCome?: boolean;
+  /** Taking the weather gauge: the station is directly to windward of her, worked again from the wind each step (orders/world.ts). */
+  weather?: true;
+  /** Engaging her (ticket T6): the close's end reached, he keeps her on our beam (orders/world.ts). */
+  engage?: true;
   /**
    * A station astern conned by the officer of the watch, who follows her motions: he is this late (s) with
    * the helm. He steers for where the station would be had it gone on as it went that long ago, so on a

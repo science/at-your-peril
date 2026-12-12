@@ -298,6 +298,27 @@ He closes her as usual once she is within a cable and a half of the distance he 
 longer coming on. This is for your own close only: station keeping, and the other ships' masters,
 go on as before.
 
+## Working against a ship
+
+Three orders for the master in action (the-masters-close-orders.md):
+
+- **Take the weather gauge.** `take the weather gauge of the brig`, `get to windward of her`, `gain the
+  wind of her`, with a distance if you like (`at four cables`). He keeps station directly to windward
+  of her, three cables off unless you name a distance, beating up to it if he must, and says "We have
+  the weather gauge of the brig, sir: three cables to windward of her" when he is there. He keeps it,
+  as a station, until your next order. The ship to windward chooses when to bear down, and her smoke
+  blows clear of her guns.
+- **Keep her on our beam.** `keep her on our beam`, `keep the brig abeam`, `hold her on our beam at
+  two cables`. Station on her beam, on the side we are on now, a cable off unless you name a distance:
+  every gun of the broadside bears there.
+- **Cross her stern and rake her.** `cross her stern and rake her`, `rake her`, `cross the brig's
+  stern`. He works round onto her quarter on the side we are on, never across her bows, comes up a
+  cable and a half out just abaft her stern, then crosses her wake half a cable under it and runs on
+  to her other side. With the guns run out and our own colours flying, they fire as they bear as he
+  crosses, down her length from aft; otherwise he says why not, and you may order them. "We've crossed
+  her stern, sir" when he is across, and he holds that course. Only an enemy is raked: "She's no enemy
+  of ours, sir."
+
 ## Lost in fog
 
 If the ship you keep station on is lost to sight, the master says "I've lost the Vigilante in the fog,

@@ -54,7 +54,8 @@ export type OrderSpec =
   /** Make for an object (by id): beating up to it if it lies to windward. */
   | { kind: "make-for"; target: string; name: string }
   /** Go after a vessel under way (by id): steer for her ("pursue") or for where the two would meet ("intercept"), until up with her (make-for-and-intercept.md). */
-  | { kind: "chase"; target: string; name: string; how: "pursue" | "intercept" }
+  /** "rake": crossing her wake close under her stern, the guns firing as they bear (the-masters-close-orders.md). */
+  | { kind: "chase"; target: string; name: string; how: "pursue" | "intercept" | "rake" }
   /** Work up to an object and heave to close to windward of it. */
   | { kind: "bring-to"; target: string; name: string }
   /** Lay her aboard a vessel under way (by id): chase her and come alongside at her speed, on the side given or her lee side. */
@@ -68,6 +69,10 @@ export type OrderSpec =
    * until another order ends it.
    */
   | { kind: "keep-station"; target: string; name: string; mode: StationMode; at?: StationAt; rateKn?: number; until?: number;
+      /** Taking the weather gauge: the station kept directly to windward of her, its bearing worked again from the wind (the-masters-close-orders.md). */
+      weather?: true;
+      /** Engaging her (ticket T6): closed to gun range on her quarter, he then keeps her on our beam for the guns. */
+      engage?: true;
       /** "Follow her motions": the officer of the watch cons her in the vessel's wake, a little late with the helm. */
       follow?: true;
       /** Matching her speed (mode "match") with so much over, or under (less than 0), in knots: he holds no distance, and the frigate gains or drops back at that rate. */
@@ -159,6 +164,8 @@ export interface Order {
   windwardTold?: boolean;
   /** A chase: the range (m) when the master last said she draws ahead with no meeting point left. */
   aheadAt?: number;
+  /** Raking her: the side of her we began on (1 starboard, -1 larboard); whether the guns were set to fire as they bear, or why not. */
+  rake?: { from: number; guns: "firing" | "colours" | "not ready"; across?: boolean; done?: boolean };
 }
 
 /**

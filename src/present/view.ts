@@ -406,7 +406,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "sail-course": return "sail the course";
     case "round": return `round ${spec.name}${spec.side ? ` to ${spec.side}` : ""}`;
     case "make-for": return `make for ${spec.name}`;
-    case "chase": return spec.how === "intercept" ? `intercept ${spec.name}` : `make for ${spec.name}`;
+    case "chase": return spec.how === "intercept" ? `intercept ${spec.name}` : spec.how === "rake" ? `cross ${possessive(spec.name)} stern and rake her` : `make for ${spec.name}`;
     case "bring-to": return `bring to by ${spec.name}`;
     case "lay-aboard": return `lay ${spec.name} aboard${spec.side ? `, on her ${spec.side} side` : ""}`;
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
@@ -472,6 +472,8 @@ export function knotsWords(kn: number): string {
 
 /** The order to keep station, as the officers say it back and `status` shows it. */
 export function stationOrderWords(spec: Extract<OrderSpec, { kind: "keep-station" }>): string {
+  if (spec.weather) return `take the weather gauge of ${spec.name}, ${cablesWords(spec.at && "range" in spec.at ? spec.at.range : CABLE)} to windward`;
+  if (spec.engage) return `engage ${spec.name}, closing on her quarter to ${cablesWords(spec.until ?? CABLE)}`;
   switch (spec.mode) {
     case "match":
       if (spec.gainKn !== undefined) return `${amountOfKnots(Math.abs(spec.gainKn))} ${spec.gainKn > 0 ? "over" : "under"} ${possessive(spec.name)} speed`;

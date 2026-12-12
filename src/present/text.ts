@@ -119,6 +119,7 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
   if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
   if (kind === "beat-to") return "We've fetched the mark, sir.";
+  if (kind === "chase" && d.how === "rake") return `We've crossed ${String(d.name)}'s stern, sir. Steady on ${compassName(v.heading)}.`;
   if (kind === "chase") return `We're up with ${String(d.name)}, sir: a cable off.`;
   if (kind === "lay-aboard") {
     // The frigate's side toward her is the other hand from the side of the vessel she lies on.
@@ -252,6 +253,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.mode === "close") return `Closed to ${cablesWords(until ?? CABLE, true)} of ${name}, sir.`;
       if (d.mode === "separate") return `${capital(cablesWords(until ?? Number(d.range), true))} off ${name}, sir.`;
       if (d.lying) return `${capital(name)} lies to, sir: I'll heave to here, astern of her.`;
+      if (d.mode === "station" && st?.weather) return `We have the weather gauge of ${name}, sir: ${cablesWords(st.at && "range" in st.at ? st.at.range : CABLE, true)} to windward of her.`;
       if (d.mode === "station") return `On station, sir: ${stationWords((d.at as StationAt | undefined) ?? st?.at, name, true)}.`;
       return null;
     }

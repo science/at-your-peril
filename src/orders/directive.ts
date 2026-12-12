@@ -68,6 +68,10 @@ export type Intent =
   | { kind: "make-for"; target: string }
   /** Steer to meet a vessel under way where she will be (make-for-and-intercept.md). */
   | { kind: "intercept"; target: string }
+  /** Take the weather gauge of a vessel: station directly to windward of her, `range` m off (the-masters-close-orders.md). */
+  | { kind: "gauge"; target: string; range?: number }
+  /** Cross her stern and rake her: the master crosses her wake close under her stern, the guns firing as they bear (the-masters-close-orders.md). */
+  | { kind: "rake"; target: string }
   | { kind: "bring-to"; target: string }
   /** Lay her aboard a vessel under way: "lay her aboard", "lay alongside the hoy, larboard side to". */
   /** `side` is the side of HER the ship is laid on; `of`, that side named by the wind ("on her weather side"), settled when compiled. */
@@ -119,7 +123,8 @@ export type DeckIntent =
   /** Load with a shot if named; one side if named. `fresh`: draw any stale charge and load fresh powder. */
   | { kind: "load"; shot?: ShotKind; side?: GunSide; fresh?: true }
   /** Fire as they bear, or a broadside; a side and the target if named ("fire on the cask as they bear"). */
-  | { kind: "fire"; how: "as-they-bear" | "broadside" | "warning"; side?: GunSide; target?: string }
+  /** "engage" (ticket T6): fire as they bear, closing her on her quarter to gun range first if she is beyond it. */
+  | { kind: "fire"; how: "as-they-bear" | "broadside" | "warning" | "engage"; side?: GunSide; target?: string }
   /** "Fire the bow chasers" (ticket T14): the chase guns at that port, or every chase port, as they bear; the broadside holds. */
   | { kind: "fire"; how: "chasers"; port?: "bow" | "stern"; target?: string }
   | { kind: "aim"; aim: Aim }

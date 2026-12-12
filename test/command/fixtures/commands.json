@@ -2472,6 +2472,136 @@
       "model": []
     },
     {
+      "id": "gauge-hoy",
+      "section": "station",
+      "status": "active",
+      "canonical": "take the weather gauge of the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "gauge",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "take the weather gauge of the hoy",
+        "get the weather gauge of the hoy",
+        "gain the weather gauge of the hoy",
+        "get to windward of the hoy",
+        "gain the wind of the hoy",
+        "work to windward of the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "gauge-hoy-at",
+      "section": "station",
+      "status": "active",
+      "canonical": "take the weather gauge of the hoy at three cables",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "gauge",
+          "target": "hoy",
+          "range": 555.6
+        }
+      },
+      "lexicon": [
+        "take the weather gauge of the hoy at three cables",
+        "get to windward of the hoy, three cables off"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "rake-hoy",
+      "section": "station",
+      "status": "active",
+      "canonical": "cross the hoy's stern and rake her",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rake",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "cross the hoy's stern and rake her",
+        "rake the hoy",
+        "cross the hoy's stern",
+        "pass under the hoy's stern and rake her",
+        "rake the hoy's stern"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "beam-hoy",
+      "section": "station",
+      "status": "active",
+      "canonical": "keep the hoy on our beam",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "station",
+          "position": {
+            "part": "beam"
+          }
+        }
+      },
+      "lexicon": [
+        "keep the hoy on our beam",
+        "keep the hoy abeam",
+        "hold the hoy on our beam",
+        "keep abeam of the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "engage-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "engage the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "engage",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "engage the hoy",
+        "attack the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "engage",
+      "section": "deck",
+      "status": "active",
+      "canonical": "engage the enemy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "engage"
+        }
+      },
+      "lexicon": [
+        "engage the enemy",
+        "attack her",
+        "engage"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "which-vessel",
       "section": "station",
       "status": "active",
@@ -2688,12 +2818,11 @@
       "id": "no-order",
       "section": "traps",
       "status": "active",
-      "canonical": "attack her",
+      "canonical": "don't tack",
       "expect": {
         "kind": "no-order"
       },
       "lexicon": [
-        "attack her",
         "don't tack",
         "do not wear yet",
         "what's our heading?",
@@ -3189,8 +3318,7 @@
         "tell the gunner to fire as they bear",
         "fire the starboard guns as they bear",
         "fire at will",
-        "fire when ready",
-        "engage the enemy"
+        "fire when ready"
       ],
       "jev": [
         "let them have it as the guns come to bear",
@@ -3279,9 +3407,7 @@
         "fire greatguns on the hoy as they bear",
         "fire at the hoy",
         "fire as they bear on the hoy",
-        "tell the gunnery officer to fire on the hoy as the guns bear",
-        "engage the hoy",
-        "attack the hoy"
+        "tell the gunnery officer to fire on the hoy as the guns bear"
       ],
       "jev": [
         "engage the hoy with the guns as they bear"

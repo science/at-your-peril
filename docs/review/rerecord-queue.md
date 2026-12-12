@@ -349,6 +349,34 @@ every gun (the playtest's phrasings above); it now reads it as this order. Fixtu
   chasers. Read as now, it does; in a ship with guns in her bow broadside ports, a player may mean
   those.
 
+### The master's close orders, and "engage" (the-masters-close-orders.md, ticket T6, 2026-12-11)
+
+Intent `{ kind: "gauge"; target: string; range?: number }`: take the weather gauge of a vessel, kept as a
+station directly to windward of her, three cables off unless a distance is named (`range`, metres).
+The lexicon reads "take/get/gain/win/keep/hold the weather gauge (of)", "get/work to windward of",
+"gain/get/take the wind of" (fixture groups `gauge-hoy`, `gauge-hoy-at`). Jev: a verb `take_weather_gauge`
+("work to windward of a vessel and hold station there"), its target read by decide.ts as for
+`keep_station`, a distance as for `close`. The model: a kind `gauge` with `mark` and `range`.
+
+Intent `{ kind: "rake"; target: string }`: cross her stern and rake her, one order, never split at "and".
+The lexicon reads "cross (under) her stern (and rake her)", "pass under her stern and rake her", "rake her",
+"rake her stern" (fixture group `rake-hoy`). Jev: a verb `rake` ("cross close under an enemy's stern so that
+the broadside fires down her length"), its target as for `make_for`. The model: a kind `rake` with `mark`.
+
+"Keep her on our beam" needs no new verb or kind: it is `keep-station` with `position: { part: "beam" }`
+and no side (fixture group `beam-hoy`); the Jev and model lines can be recorded for `keep_station` in the
+run.
+
+"Engage" and "attack" (ticket T6, the user's answer 2026-12-11): `{ kind: "fire"; how: "engage"; target? }`,
+no longer `how: "as-they-bear"`. The master closes her on her quarter to gun range first if she is beyond
+it, then keeps her on our beam; the guns fire as they bear. "Fire at will" and "fire as they bear" stay
+`as-they-bear`. Jev: the `fire_as_they_bear` verb's engage lines move to a description that yields
+`how: "engage"` (or a verb `engage` of its own); the model: `how: "engage"` on the `fire` kind. Fixture
+groups `engage-hoy` and `engage`; "engage the enemy", "engage the hoy" and "attack the hoy" moved there from
+the fire-as-they-bear groups, and "attack her" from the `no-order` traps (whose canonical is now "don't
+tack"). The Jev line "engage the hoy with the guns as they bear" stays as-they-bear. Listed with `gauge`
+and `rake` in `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
+
 ## Done
 
 (none yet)

@@ -37,7 +37,7 @@ import { chaseBears, chasersFor, shiftChasers } from "../orders/chasers.ts";
 import { castOffTow, passTow } from "../orders/tow.ts";
 import { GUN_KINDS } from "../ship/guns.ts";
 import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
-import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { knownOf, nameOf } from "../orders/known.ts";
@@ -48,7 +48,9 @@ import { agoWords, minutesWords, perceive, secondsWords } from "../present/view.
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { issueOrder, stopAlongside, stopStation } from "../orders/orders.ts";
-import { isOurs, ours } from "../orders/world.ts";
+import { isOurs, ours, type Vessel } from "../orders/world.ts";
+import { reachOf } from "../orders/tactics.ts";
+import { enemyOf } from "../orders/gun-reports.ts";
 
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
 /** A sail the captain may shiver, by her own name for it: a brig's boom mainsail for the spanker (S6 step 6). */
@@ -428,6 +430,34 @@ function notOurColours(world: World, target?: string | null): boolean {
   return flying === null ? (!!her && nationOf(her) !== nationOf(us)) || enemyInSight(world) : flying !== nationOf(us);
 }
 
+/**
+ * The answer to "engage her" (ticket T6, the user 2026-12-11): fire as they bear; and if she is beyond our
+ * broadside's reach, the master closes her on her quarter to gun range first, then keeps her on our beam.
+ */
+function engageAnswer(world: World, target?: string): string[] {
+  const us = ours(world);
+  const id = target ?? gunsOf(us).target ?? enemyOf(world)?.id ?? null;
+  const her = id ? world.ships.find((x) => x.id === id && x !== us) : undefined;
+  const seen = her ? trackedVessel(world, her.id) : null;
+  if (!her || !seen) return ["At which vessel, sir? Name her, and the guns will be laid on her."];
+  const fire = fireAnswer(world, "as-they-bear", undefined, her.id);
+  const reach = broadsideReach(us);
+  if (Math.hypot(seen.x - us.ship.x, seen.y - us.ship.y) <= reach) return fire;
+  const until = Math.min(ENGAGE_AT, Math.round(reach * 0.6));
+  const k = knownOf(us, her.id), name = k ? nameOf(world, k) : seen.name;
+  issueOrder(world, { kind: "keep-station", target: her.id, name, mode: "close", until, engage: true });
+  return [`Master: ${capital(name)} is beyond our guns, sir: I'll close her on her quarter to ${rangeWords(until / NAUTICAL_MILE)}, and bring her on our beam.`, ...fire];
+}
+
+/** "Engage" closes to this range at most (m): two cables, the plan's default (the-masters-close-orders.md, T6). */
+const ENGAGE_AT = 2 * CABLE;
+
+/** How far our broadside carries (m): the carronades' reach, if the broadside is carronades, else the long guns'. */
+function broadsideReach(v: Vessel): number {
+  const r = reachOf(v.cls);
+  return r.carronade > 0 ? r.carronade : r.long;
+}
+
 /** The answer to "fire as they bear" or "fire a broadside"; with a target named, it must be the one the guns are laid on. */
 /** "Fire the bow chasers" (ticket T14): the first lieutenant's answer, asking first under false colours as for any fire. */
 function fireChasersAnswer(world: World, port?: "bow" | "stern", target?: string): string[] {
@@ -522,7 +552,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "guns") return gunsAnswer(world, order.work, order.side);
   if (order.kind === "load") return order.fresh ? freshAnswer(world, order.side) : loadAnswer(world, order.shot, order.side);
   if (order.kind === "fire" && order.how === "chasers") return fireChasersAnswer(world, order.port, order.target);
-  if (order.kind === "fire") return fireAnswer(world, order.how, order.side, order.target);
+  if (order.kind === "fire") return order.how === "engage" ? engageAnswer(world, order.target) : fireAnswer(world, order.how, order.side, order.target);
   if (order.kind === "aim") { aimAt(world, order.aim); return [`Aim at her ${order.aim}, aye aye, sir.`]; }
   if (order.kind === "cease-fire") return [ceaseFiring(world).ok ? "Cease firing, aye aye, sir." : "We're not firing, sir."];
   if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world), order.quietly);

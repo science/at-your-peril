@@ -37,7 +37,7 @@ Type help <topic> for any of these:
   warning-shot one gun fired a cable ahead of a vessel, to bring her to
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
-  firing     fire as they bear, a broadside, aim at hull or rigging; heel and roll
+  firing     fire as they bear, a broadside, aim; engage her, the weather gauge, raking her
   towing     take a ship in tow, cast it off; when the tow line parts
   chasers    shift guns to the bow or stern ports to fire ahead or astern
   mark       Broke's cask: four rounds a gun, shot close enough to be called effective
@@ -849,7 +849,7 @@ More: docs/player/gunnery.md
 
 ## help firing: Firing the guns
 
-Also found by: fire, broadside, bear, aim, cease, heel, roll, elevation, range. The guide's page: [Firing the guns](gunnery.md).
+Also found by: fire, broadside, bear, aim, cease, heel, roll, elevation, range, engage, rake, gauge. The guide's page: [Firing the guns](gunnery.md).
 
 ```text
 FIRING THE GUNS
@@ -859,14 +859,14 @@ FIRING THE GUNS
                               of the beam) and within reach. "No gun bears on her yet" if none does.
                               With none run out, the first lieutenant offers to run them out.
                               Also: fire on the cask as they bear, open fire, fire at her
-  fire a broadside            (or fire the starboard broadside, give her a broadside): every gun
-                              of that side that is ready fires together, once
+  fire a broadside            (or give her a broadside): every ready gun of that side, together
   aim at her rigging          (or aim high); aim at her hull (or aim low), the default
   cease firing                (or cease fire, hold your fire)
+  engage her                  as they bear, closing on her quarter first; also: take the weather
+                              gauge, keep her on our beam, cross her stern and rake her
 
-The guns need something to fire at: the mark in the great-guns exercise (help mark), or the ship
-in the sham fight, to come. Without one: "There's nothing to fire at, sir." Naming another: "We're
-laid on the cask, sir." Any wording will do, through an officer too ("tell the gunner to ...").
+The guns need something to fire at, the mark or a ship: "There's nothing to fire at, sir." Naming
+another: "We're laid on the cask, sir." Any wording will do, through an officer too.
 
 A gun's captain knows where his gun throws its shot, and lays it for the range he judges. He
 misjudges it more the farther she is, and keeps his misjudgement from round to round until he

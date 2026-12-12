@@ -71,8 +71,50 @@ export function meetingPoint(world: World, q: Quarry): Pt | null {
   return t === null ? null : { x: at.x + q.east * t, y: at.y + q.north * t };
 }
 
+/** Raking her: how far abaft her stern he crosses her wake (m), and how far out on her quarters he works round and runs on (m). */
+export const RAKE_ASTERN = CABLE / 2;
+const RAKE_OUT = 3 * CABLE;
+
+/** Her centre's frame for the rake: her heading's unit, her starboard's unit, and where her stern is, abaft her centre (m). */
+function herFrame(world: World, q: Quarry, id: string): { u: Pt; p: Pt; stern: number } {
+  const her = world.ships.find((s) => s.id === id);
+  const h = ((her?.ship.heading ?? 0) * Math.PI) / 180; // her heading as the watch sees her
+  return { u: { x: Math.sin(h), y: Math.cos(h) }, p: { x: Math.cos(h), y: -Math.sin(h) }, stern: (her?.cls.hull.lwl ?? 30) / 2 };
+}
+
+/** Where we lie from her: abaft her centre (m, + astern) and out on her side (m, + starboard). */
+export function fromHer(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): { aft: number; out: number } {
+  const at = reckoned(q, world.t), f = herFrame(world, q, spec.target);
+  const d = { x: v.ship.x - at.x, y: v.ship.y - at.y };
+  return { aft: -(d.x * f.u.x + d.y * f.u.y), out: d.x * f.p.x + d.y * f.p.y };
+}
+
+/** Raking her, he comes up on her quarter this far out from her line (m) before he turns across her wake. */
+const RAKE_QUARTER = 1.5 * CABLE;
+
+/**
+ * The leg for raking her (the-masters-close-orders.md), in three parts: from forward of her stern, out and astern on
+ * the quarter we are on, never across her bows; then up on that quarter, just abaft her stern and a cable and a half
+ * out; then across her wake half a cable under her stern, running on to the other side.
+ */
+function rakeLeg(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): Extract<RouteLeg, { kind: "reach" }> {
+  const at = reckoned(q, world.t), f = herFrame(world, q, spec.target), rake = v.order?.rake, from = rake?.from ?? 1;
+  const { aft, out } = fromHer(world, v, spec, q);
+  const astern = f.stern + RAKE_ASTERN;
+  let along: number, side: number;
+  if (rake?.across) { along = astern; side = -from * RAKE_OUT; }
+  else if (aft < astern - CABLE / 2) { along = astern + 2 * CABLE; side = from * 2 * CABLE; }
+  else {
+    along = astern; side = from * RAKE_QUARTER;
+    // On her quarter, abreast of the point: he turns across.
+    if (rake && Math.abs(aft - astern) < CABLE && Math.abs(out - side) < CABLE) rake.across = true;
+  }
+  return { kind: "reach", point: { x: at.x - f.u.x * along + f.p.x * side, y: at.y - f.u.y * along + f.p.y * side }, arrival: 0 };
+}
+
 /** The leg he sails now, for the chase in hand: her place (pursuit, or close in), or where they meet. */
 export function chaseLeg(world: World, v: Vessel, spec: ChaseSpec, q: Quarry): Extract<RouteLeg, { kind: "reach" }> {
+  if (spec.how === "rake") return rakeLeg(world, v, spec, q);
   const at = reckoned(q, world.t);
   if (spec.how === "intercept" && rangeTo(v.ship, at) > CLOSE_IN) {
     const meet = meetingPoint(world, q);
@@ -119,8 +161,13 @@ export function followChase(world: World, v: Vessel): GameEvent[] {
   const q = quarryOf(world, v, spec.target);
   if (!q) return [];
   route.legs[0] = chaseLeg(world, v, spec, q);
-  const out: GameEvent[] = chaseWords(world, v, spec, q);
+  const out: GameEvent[] = spec.how === "rake" ? [] : chaseWords(world, v, spec, q);
   const order = v.order!;
+  // Raking her: across her wake and out on her other side, he has crossed her stern (the order is then done).
+  if (spec.how === "rake" && order.rake && !order.rake.done) {
+    const { aft, out: side } = fromHer(world, v, spec, q);
+    if (aft > 0 && side * order.rake.from < -CABLE / 2) order.rake.done = true;
+  }
   if (q.lost !== undefined && !order.lostTold) {
     order.lostTold = true;
     out.push({ t: world.t, type: "ChaseLost", significance: 2, data: { vessel: spec.target, name: spec.name } });

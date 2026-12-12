@@ -79,6 +79,16 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   officers would leave the stale charges in and fire them, with more misfires. Every officer
   aboard is skilled for now.)
 
+## Engaging her
+
+`engage the brig`, `attack her`, `engage the enemy`: the guns fire as they bear on her. If she is
+beyond the reach of our broadside (the carronades' reach, in a ship armed with them), the master first
+closes her on her quarter, out of her broadside's arc, to two cables (or less, for short guns), and
+then keeps her on our beam, where the broadside bears. He says so: "The brig is beyond our guns, sir:
+I'll close her on her quarter to 2 cables, and bring her on our beam." `fire at will` and `fire as
+they bear` only fire: the helm stays yours. See also taking the weather gauge and raking her
+([Keeping station](station-keeping.md)).
+
 ## Firing
 
 - `fire as they bear` (or `fire as you bear`, `open fire`, `fire on the cask as they bear`, `fire

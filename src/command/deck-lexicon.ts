@@ -538,9 +538,14 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   let rest: string[];
   let given: string | null = null; // the target, after "give"
   if (words[0] === "fire") rest = words.slice(1);
-  // "Engage the Vigilante", "attack her" (playtest 2026-12-11): fire as they bear on her.
-  else if ((words[0] === "engage" || words[0] === "attack") && /^(?:the )?enem(?:y|ies)$/.test(words.slice(1).join(" "))) return { kind: "fire", how: "as-they-bear" };
-  else if ((words[0] === "engage" || words[0] === "attack") && words.length > 1 && !HER_WORDS.includes(words.slice(1).join(" "))) rest = ["on", ...words.slice(1)];
+  // "Engage the Vigilante", "attack her" (ticket T6, the user 2026-12-11): fire at will, closing to gun range on her quarter first.
+  else if (words[0] === "engage" || words[0] === "attack") {
+    const said = words.slice(1).join(" ");
+    if (said === "" || /^(?:the )?enem(?:y|ies)$/.test(said) || HER_WORDS.includes(said)) return { kind: "fire", how: "engage" };
+    const target = readTarget(said, ctx);
+    if (target === null) return null;
+    return target === "her" ? { kind: "fire", how: "engage" } : { kind: "fire", how: "engage", target };
+  }
   else if (words[0] === "open" && words[1] === "fire") rest = words.slice(2);
   else if (words[0] === "commence" && words[1] === "firing") rest = words.slice(2);
   else if (words[0] === "give") {

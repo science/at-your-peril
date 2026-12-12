@@ -47,9 +47,10 @@ import { beginReckoning, keepReckoning, type Reckoned } from "./dead-reckoning.t
 import { keepChart, type ChartRecord } from "./chart.ts";
 import { keepOrderBook, type OrderSection } from "./order-book.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
+import { bearingTo } from "../core/relative.ts";
 import type { LatLon } from "../core/geo.ts";
 import { Rng } from "../core/rng.ts";
-import { KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
+import { CABLE, KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { rigCheck } from "../sailing/rig-loads.ts";
 import { canvasCheck } from "../sailing/canvas.ts";
@@ -617,6 +618,15 @@ function followStation(world: World, v: Vessel): GameEvent[] {
     return [];
   }
   st.target = seen.at;
+  // The weather gauge: directly to windward of her, as the wind blows now (the-masters-close-orders.md).
+  if (st.weather && st.at && "bearing" in st.at) st.at = { bearing: Math.round(norm180(world.wind.meanDir + world.wind.veer - seen.at.heading)), range: st.at.range };
+  // Engaging her (ticket T6): at gun range on her quarter, he turns to keep her on our beam, where the broadside bears.
+  if (st.engage && st.mode === "close" && st.until !== undefined && Math.hypot(seen.at.x - v.ship.x, seen.at.y - v.ship.y) <= st.until + CABLE / 2) {
+    const side = norm180(bearingTo(seen.at, v.ship) - seen.at.heading) >= 0 ? 1 : -1;
+    st.mode = "station";
+    st.at = { bearing: 90 * side, range: st.until };
+    delete st.quarter; delete st.letsHerCome; delete st.swing;
+  }
   if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) st.limits = stationLimits(world, v);
   if (seen.lost === !!st.lostTold) return [];
   st.lostTold = seen.lost;
@@ -875,7 +885,7 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     const data: Record<string, unknown> = { orderId: o.id, kind: o.spec.kind };
     if (o.spec.kind === "steer" && o.spec.distanceNm !== undefined) data.distanceNm = o.spec.distanceNm;
     if (o.spec.kind === "under-way" && crewEvents.some((e) => e.type === "UnderWayFailed")) data.failed = true;
-    if (o.spec.kind === "chase") data.name = o.spec.name;
+    if (o.spec.kind === "chase") { data.name = o.spec.name; if (o.spec.how === "rake") data.how = "rake"; }
     if (o.spec.kind === "handle-sail") { data.work = o.spec.work; data.name = o.spec.name; data.sails = o.spec.sails; }
     // In a sequence, the next order follows at once: a step, not a call for orders.
     if (v.queue?.after === o.id) {
@@ -914,7 +924,8 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     case "make-for":
     case "bring-to":
     case "chase":
-      done = crewEvents.some((e) => e.type === "RouteDone");
+      // Raking her, done when she has crossed her stern (chase.ts); the route has no end of its own.
+      done = o.spec.kind === "chase" && o.spec.how === "rake" ? !!o.rake?.done : crewEvents.some((e) => e.type === "RouteDone");
       break;
     case "lay-aboard":
       // Or, a struck vessel, when the first lieutenant has the grapnels across (board-prize.ts).

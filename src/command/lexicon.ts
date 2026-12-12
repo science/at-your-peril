@@ -10,7 +10,7 @@ import type { Intent, IntentKind } from "../orders/directive.ts";
 import { parseCourse } from "./compass.ts";
 import { findDistance, parseDistance } from "../core/distance.ts";
 import { herVessel, whichVessel, type ParseContext } from "./context.ts";
-import { FOLLOW_ASTERN, parseAmount, parseMark, parsePreset, parseRelative, parseSide, readGain, readOwnSpeed, readStationWords } from "./slots.ts";
+import { FOLLOW_ASTERN, findStationDistance, parseAmount, parseMark, parsePreset, parseRelative, parseSide, readGain, readOwnSpeed, readStationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { POINT } from "../core/angles.ts";
 import type { Hand } from "../core/marks.ts";
@@ -232,6 +232,51 @@ const FRAMES: Frame[] = [
     verb: "intercept",
     phrases: ["intercept", "cut off", "head off", "steer to intercept", "shape a course to intercept", "set a course to intercept"],
     read: (rest, ctx) => target(rest, ctx, "Intercept what, sir?", (t) => ({ kind: "intercept", target: t })),
+  },
+  {
+    // Take the weather gauge of her: station directly to windward of her (the-masters-close-orders.md).
+    verb: "gauge",
+    phrases: ["take the weather gauge of", "take the weather gauge from", "take the weather gauge", "get the weather gauge of", "get the weather gauge",
+      "gain the weather gauge of", "gain the weather gauge", "win the weather gauge of", "win the weather gauge", "take the weather gage of",
+      "take the weather gage", "get the weather gage of", "get the weather gage", "get to windward of", "work to windward of", "gain the wind of",
+      "get the wind of", "take the wind of", "keep the weather gauge of", "keep the weather gauge", "hold the weather gauge of", "hold the weather gauge"],
+    read: (rest, ctx) => {
+      const { words, range } = trailingDistance(rest);
+      return vesselNamed(words, ctx, (t) => (range === undefined ? { kind: "gauge", target: t } : { kind: "gauge", target: t, range }));
+    },
+  },
+  {
+    // Keep her on our beam (the-masters-close-orders.md): station on her beam, on the side we are on.
+    verb: "keep-station",
+    phrases: ["keep", "hold"],
+    read: (rest, ctx) => {
+      const { words, range } = trailingDistance(rest);
+      const said = ` ${words} `, beam = / (?:on our beam|abeam of us|abeam|on our broadside) /;
+      if (!beam.test(said)) return null;
+      return onHerBeam(said.replace(beam, " ").trim(), range, ctx);
+    },
+  },
+  {
+    verb: "keep-station",
+    phrases: ["keep abeam of", "hold abeam of", "stay abeam of", "keep on the beam of", "stay on the beam of"],
+    read: (rest, ctx) => {
+      const { words, range } = trailingDistance(rest);
+      return onHerBeam(words, range, ctx);
+    },
+  },
+  {
+    // Cross her stern and rake her (the-masters-close-orders.md): one order, read whole, never split at "and".
+    verb: "rake",
+    phrases: [""],
+    whole: true,
+    keepsHer: true,
+    read: (rest, ctx) => {
+      const m = /^(?:cross|cross under|pass under|pass across|run under|get under|work under) (?:(.+?)(?:'s|s')? )?stern(?: and (?:rake|fire into) (?:her|him|them|it))?$/.exec(rest)
+        ?? /^(?:rake the stern of|rake) (.*?)(?:'s|s')?(?: stern)?$/.exec(rest);
+      if (!m) return null;
+      const who = (m[1] ?? "").replace(/^(?:her|him)$/, "");
+      return vesselNamed(who, ctx, (t) => ({ kind: "rake", target: t }));
+    },
   },
   {
     // "beat to no 1": only when a mark in sight is named, never asked about ("beat to quarters").
@@ -610,6 +655,35 @@ function target(rest: string, ctx: ParseContext, ask: string, make: (id: string)
   if (id) return make(id);
   const named = rest.replace(/^the /, "").replace(/^(?:no|number) (\d+)$/, "No. $1");
   return rest.split(" ").length <= 3 ? { missing: `I see no ${named} hereabouts, sir. Which mark?` } : null;
+}
+
+/** A distance at the end of the words ("at three cables", "two cables off"), and the words before it. */
+function trailingDistance(rest: string): { words: string; range?: number } {
+  const ws = rest.split(" ").filter(Boolean);
+  for (let k = Math.min(5, ws.length); k >= 1; k--) {
+    let tail = ws.slice(-k);
+    if (tail[tail.length - 1] === "off") tail = tail.slice(0, -1);
+    if (tail[0] === "at") tail = tail.slice(1);
+    const d = tail.length ? findStationDistance(tail.join(" ")) : null;
+    if (d && d.m > 0 && d.text === tail.join(" ")) return { words: ws.slice(0, -k).filter((w) => w !== "at").join(" "), range: d.m };
+  }
+  return { words: rest };
+}
+
+/** A vessel in sight, named or "her" (the quarry, the vessel kept on, the one in sight): the order made for her, or which. */
+function vesselNamed(rest: string, ctx: ParseContext, make: (id: string) => Intent): SlotResult {
+  const w = readStationWords(rest, ctx);
+  const unread = w.rest.filter((x) => !STATION_FILL.has(x));
+  if (unread.length && !w.vessel && looksLikeName(unread)) return { missing: whichVessel(ctx) };
+  if (unread.length || w.position || w.rateKn !== undefined || w.until !== undefined) return null;
+  if (w.vessel && !ctx.vessels?.includes(w.vessel)) return null;
+  const t = w.vessel ?? herVessel(ctx);
+  return t ? make(t) : { missing: whichVessel(ctx) };
+}
+
+/** Station on her beam, the side we are on, at the range named or the station's own. */
+function onHerBeam(words: string, range: number | undefined, ctx: ParseContext): SlotResult {
+  return vesselNamed(words, ctx, (t) => ({ kind: "keep-station", target: t, mode: "station", position: range === undefined ? { part: "beam" } : { part: "beam", range } }));
 }
 
 /** Phrases that name a sail plan by an action: "reef topsails" means the reefed topsails plan. */

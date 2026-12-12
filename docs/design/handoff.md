@@ -626,6 +626,14 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   **Found:** in the first command's straight fight in real damage ("close the Vigilante", "fire at the Vigilante as
   they bear"), the gun-brig seldom strikes: over seeds 1 to 6, in two games within 200 minutes before Q6 and one
   after, the rest fought at a cable or two for two hours. The strategies test moved from seed 2 to seed 1.
+- **The master's close orders and "engage"** (task 4 and ticket T6, 2026-12-11; plan and "As built" in
+  `the-masters-close-orders.md`): "take the weather gauge" (intent `gauge`, a station directly to windward
+  of her, `StationOrder.weather`), "keep her on our beam" (lexicon frames to `keep-station` on her beam),
+  "cross her stern and rake her" (intent `rake`, the chase's `how: "rake"`, `rakeLeg` in `src/orders/chase.ts`,
+  `Order.rake`), and "engage" (`fire` with `how: "engage"`, `engageAnswer` in `src/cli/deck.ts`, the close's
+  `engage` turning to her beam at gun range in `followStation`). `gauge`, `rake` and `how: "engage"` wait for
+  the paid re-record (`rerecord-queue.md`). "Attack her" left the no-order traps for `engage`. Tests
+  `test/orders/close-orders.test.ts`.
 - **The master's words in a chase** (the user, 2026-12-11; `chaseWords` in `src/orders/chase.ts`): intercepting with
   the meeting point inside our close-hauled angle of the wind, `ChaseWindward` once (`Order.windwardTold`); in any
   chase with no meeting point at our best speed, `ChaseDrawingAhead` once, and again each time the range has opened a
