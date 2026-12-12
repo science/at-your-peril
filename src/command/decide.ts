@@ -15,7 +15,7 @@ import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
-import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findFiringChasers, findColoursDown, findFresh, findGunSide, findParty, findPrizeSteps,
+import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
@@ -52,7 +52,7 @@ const WARNING_WORDS = /\bwarning (?:shot|gun)\b|\bas a warning\b|\b(?:across|ove
  */
 const POSSESS_WORDS = /\bpossession\b|\bprize\b/;
 /** Words addressing a prize or the prizes: the order that follows is a flag signal to them, not our ship's. */
-const SIGNALLED = /^(?:signal|make (?:a |the )?signal|order|tell|hail|have the prizes)\b|\b(?:all (?:our |the )?prizes|the prizes (?:are )?to)\b/;
+const SIGNALLED = /^(?:signal|make (?:a |the )?signal|order|tell|hail)\b|\b(?:have (?:all )?(?:our |the )?prizes|all (?:our |the )?prizes|the prizes (?:are )?to)\b/;
 
 export type JevOutcome =
   | { status: "exact"; intent: Intent }
@@ -136,6 +136,15 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
     const plan = confident(a.preset);
     if ((plan && ctx.presets.includes(plan)) || findPreset(clause, ctx)) return unusedMeasure(clause, values("make_sail", clause, a, ctx), ctx);
   }
+  // Torn between a signal to the prizes and an order of our own: the words of a signal settle it, when they read whole.
+  if (second && top![1] + second[1] >= T.pair && pair!.has("signal_prizes") && (SIGNALLED.test(clause) || /\bsignal\b/.test(clause))) {
+    const signal = values("signal_prizes", clause, a, ctx);
+    if (signal.status === "exact") return unusedMeasure(clause, signal, ctx);
+  }
+  // Torn between two ways of firing, the words naming a warning shot: it is a warning shot, whatever gun fires it.
+  if (second && top![1] + second[1] >= T.pair && VERB_KIND[top![0]] === "fire" && VERB_KIND[second[0]] === "fire" && WARNING_WORDS.test(clause)) {
+    return unusedMeasure(clause, values("fire_as_they_bear", clause, a, ctx), ctx);
+  }
   if (second && top![1] + second[1] >= T.pair) {
     const question = `Beg pardon, sir: ${SAY[top![0]]}, or ${SAY[second[0]]}?`;
     const [k1, k2] = [VERB_KIND[top![0]], VERB_KIND[second[0]]];
@@ -163,7 +172,7 @@ function settleFamily(verb: Verb, clause: string): Verb | null | "escalate" {
   // unless the guns are told to fire as they bear ("engage the hoy with the guns as they bear").
   if (WARNING_WORDS.test(clause)) return "fire_as_they_bear";
   if (/\bbroadside\b/.test(clause)) return "fire_broadside";
-  if (/\b(?:bears?|open fire|commence|each gun|at will|when ready)\b|\bas (?:they|the guns|you) come\b/.test(clause)) return "fire_as_they_bear";
+  if (/\b(?:bears?|open fire|commence|each gun|at will|when ready)\b|\bas (?:they|the guns|you) come\b|\bstart(?:ing)? (?:to )?fir\w*|\beach in (?:its|his|her) turn\b/.test(clause)) return "fire_as_they_bear";
   if (/\b(?:engag\w*|attack\w*|to action|fight)\b/.test(clause)) return "engage";
   // Guns fired at her, with no engaging said, is not engage ("fire on the hoy").
   if (verb === "engage" && /\bfir(?:e|ing)\b/.test(clause)) return "fire_as_they_bear";
@@ -296,6 +305,8 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
     }
     case "make_for": {
       const id = mark();
+      // "Stop by the mark boat", "heave to by No. 2": brought to by it.
+      if (/\b(?:stop|bring to|heave to|lie to|brought to)\b/.test(clause) && !(id && ctx.vessels?.includes(id))) return values("bring_to", clause, a, ctx);
       // Making for a vessel is closing on her: steering for where she is now would never fetch her.
       if (id && ctx.vessels?.includes(id)) return values("keep_station", clause, a, ctx, "close");
       return id ? ok({ kind: "make-for", target: id }) : ask("Make for what, sir?");
@@ -463,6 +474,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "hoist_colours": {
       // Our own hauled down, or none shown, is `any`: answered on deck, and refused in sight of an enemy (it is to strike).
       const whose = findColours(clause);
+      // "The French rag down and our own ensign up": our own going up wins.
+      if (findOwnUp(clause)) return ok({ kind: "colours", show: "own" });
       if (findColoursDown(clause)) return ok(whose === "french" ? { kind: "colours", show: "none" } : { kind: "colours", show: "none", any: true });
       return ok({ kind: "colours", show: whose === "french" ? "french" : "own" });
     }
@@ -480,7 +493,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "bend_sail": {
       const storm = findStorm(clause);
       if (storm !== undefined) return ok({ kind: "bend", storm });
-      const sails = findSails(clause);
+      // "The fore topsail's in rags": the sail named with its possessive.
+      const sails = findSails(clause.replace(/'s\b/g, ""));
       if (sails && sails !== "everything") return ok({ kind: "bend", sails });
       return namesSailKindOnly(clause) ? ask("Which sail, sir?") : ok({ kind: "bend" });
     }
@@ -491,7 +505,13 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     }
     case "tow": {
       // A prize told to take a vessel in tow is a flag signal to her (the user, 2026-12-11); else the tow is our own ship's.
-      if (SIGNALLED.test(clause)) return deckValues("signal_prizes", clause, ctx, ok, ask);
+      if (SIGNALLED.test(clause)) {
+        // "The hoy can't sail, have our prizes pass her a hawser": "her" in the step is the vessel named before it.
+        const to = findPrizeSteps(clause, ctx) || findTowCastOff(clause) ? null : prizesSignalled("", clause, ctx);
+        const towed = to ? vesselMeant(clause, ctx, vessel() ?? null) : null;
+        if (to && towed && "id" in towed) return ok({ kind: "signal-vessel", to, steps: [{ kind: "tow", vessel: towed.id }] });
+        return deckValues("signal_prizes", clause, ctx, ok, ask);
+      }
       if (findTowCastOff(clause)) return ok({ kind: "tow", what: "cast-off" });
       const meant = vesselMeant(clause, ctx, vessel() ?? null);
       return "ask" in meant ? ask(meant.ask) : ok({ kind: "tow", what: "take", vessel: meant.id });

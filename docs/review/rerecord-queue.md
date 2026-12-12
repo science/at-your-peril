@@ -13,9 +13,53 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
-Prepared on branch worktree-tickets (2026-12-11): verbs, kinds and fixture lines in (with storm canvas, repairs with men, tow by signal, the chase guns fired (T14), and the master's close orders and engage (T6): Jev's `take_weather_gauge`, `rake` and `engage`, the model's `gauge`, `rake` and `engage`); waiting for the live run.
+(none)
 
-### Colours: "hoist French colours", "hoist our colours" (the first command, 2026-12-10)
+## Done
+
+### The re-record of 2026-12-11 (branch worktree-tickets, done 2026-12-11)
+
+Every item below was taught in one paid run (`./scripts/test.sh live`, approved by the user), made
+from the tickets worktree. Scorecard of the live run: Jev right 347, asked 17, wrong 13; the model
+right 92, asked 5, wrong 9. After the readings were mended in code and the fixture's fair
+alternatives moved or dropped (below), offline from the new recordings: lexicon right 1112, Jev right
+360, asked 13, wrong 0; the model right 101, asked 4, wrong 0.
+
+The safety fault the run found: lines addressed to another vessel without "signal" or "tell" ("have the
+hoy lie to", "the hoy is to stand away north-east", "call the hoy down to us") were read as orders to
+our own ship. The addressee guard (`src/command/addressee.ts`) now catches "have the X ..." and "the X is
+to ..." when what follows is a step a vessel can be signalled, never lets a boat order through for a
+vessel that is not our boat, and gives the signal to her when she is a prize (or nothing is known of
+what is ours), else the refusal. "Have our prizes ..." is the prizes' signal (`SIGNALLED`, decide.ts).
+
+Readings mended in `src/command/decide.ts` and the deck readers: our own colours going up win over the
+French hauled down (`findOwnUp`); "the fore topsail's" names the sail; "heavy weather canvas" is storm
+canvas (`findStorm`); "stop by the mark boat" with Jev's `make_for` is bring-to; "start firing, each in
+its turn" is as they bear; a warning shot torn between two fire verbs is the warning shot; torn between
+a signal to the prizes and an order of our own, words of a signal that read whole settle it.
+
+Fixture lines moved to the group they were read as (a fair reading):
+- "fumble the answer": `stall` to `stall-muddle`.
+- "we haven't their private signal, so hoist the first flags to hand and be as slow as you like about
+  it" (model): `stall-wrong` to `stall`.
+- "have the sailmaker replace whatever canvas has been shot through" (model): `bend-all` to
+  `repair-sails`.
+- "she's not stopping, show her a shot across the bows to bring her to" (model): `warning-shot` to
+  `warning-shot-hoy` (the model named the hoy for "her", which is right here).
+
+Fixture lines dropped (fair alternative readings, or ambiguous):
+- "bring us up on the hoy's windward side" (`lay-aboard-weather`, Jev: read as the weather gauge).
+- "get across the hoy's bows before she can weather the point" (`intercept-hoy`, Jev: read as rake).
+- "back to our working canvas" (`ordinary-canvas`, Jev: asked which sail plan).
+- "cut her loose from us" (`tow-cast-off`, Jev: read as casting off the grapnels).
+- "keep the broadside quiet and let the bow chasers try her as we come up" (`fire-chasers-bow`, model:
+  the hoy named for "her"; no group holds the bow chasers at the hoy).
+
+Asked, and left asked (allowed, noted for a later look): "tell the prize master in the hoy to heave to and
+wait for us" (no step reads "wait for us"); "case shot in the larboard guns" (case shot is not read as
+canister); the rest are true choices between two orders.
+
+#### Colours: "hoist French colours", "hoist our colours" (the first command, 2026-12-10)
 
 The signal midshipman hoists French colours, our own, or hauls the French down (`coloursAnswer`,
 `src/cli/deck.ts`; the state in `src/orders/colours.ts`). Intent `{ kind: "colours", show: "french" |
@@ -42,7 +86,7 @@ order (no order of the game yet).
   now reads any of our, own, true, British, English, navy, naval, national, King's, royal, and the
   red, white and blue ensigns. Jev's verb and the model's prompt should give these names too.
 
-### "Beat to quarters, quietly" (the user's UAT, 2026-12-10)
+#### "Beat to quarters, quietly" (the user's UAT, 2026-12-10)
 
 Intent `{ kind: "quarters", beat: "to", quietly: true }`, read by the lexicon now (`readQuiet`,
 `src/command/deck-lexicon.ts`). Jev's verb is the same (`beat_to_quarters`) and `decide.ts` reads
@@ -51,7 +95,7 @@ from `detail_words`. So nothing in the schema changes. At the run: Jev's verb de
 model's prompt should mention "quietly, without the drum"; the fixture group `quarters-quietly` has
 its `jev` and `model` lines skipped as unrecorded until then.
 
-### "Which guns are loaded?" (the user's UAT, 2026-12-10)
+#### "Which guns are loaded?" (the user's UAT, 2026-12-10)
 
 The first lieutenant answers what each side's guns hold, the powder left, and at the mark the shot
 fired of those allowed (`gunsInHand`, `src/present/guns-state.ts`). Intent `{ kind: "ask", about:
@@ -75,7 +119,7 @@ fired of those allowed (`gunsInHand`, `src/present/guns-state.ts`). Intent `{ ki
   `case "ask-guns": return { kind: "ask", about: "guns", ...side }`.
 - `test/command/coverage.test.ts` needs nothing: `ask` has its verbs already.
 
-### The warning shot: "fire a warning shot at the Deux Frères", "a shot across her bows" (the first command, 2026-12-10)
+#### The warning shot: "fire a warning shot at the Deux Frères", "a shot across her bows" (the first command, 2026-12-10)
 
 The first lieutenant fires one gun a cable ahead of the vessel named (`fireWarningShot`,
 `src/orders/firing.ts`; answered by `warningAnswer`, `src/cli/deck.ts`). Intent `{ kind: "fire",
@@ -90,7 +134,7 @@ fixture groups `warning-shot` and `warning-shot-hoy`).
   cable ahead of a vessel to bring her to", read with its mark as the target; lines to the `model`
   lists.
 
-### Taking possession by boat: "send the cutter to take possession of the Marie-Jeanne", "take possession of her" (the first command, 2026-12-10)
+#### Taking possession by boat: "send the cutter to take possession of the Marie-Jeanne", "take possession of her" (the first command, 2026-12-10)
 
 The cutter goes to the struck vessel named and puts five men aboard (`possess`,
 `src/orders/boat-officer.ts`; answered by `possessAnswer`, `src/cli/deck.ts`). Intent `{ kind: "boat",
@@ -105,7 +149,7 @@ and `possess-hoy`). With the cutter lying by a prize, the same order is carried 
   to put a prize crew aboard a struck vessel", read with its mark as the vessel; lines to the `model`
   lists.
 
-### Gaining time against the private signal: "gain time", "foul the halyards", "run up a wrong signal slowly" (the first command, 2026-12-10)
+#### Gaining time against the private signal: "gain time", "foul the halyards", "run up a wrong signal slowly" (the first command, 2026-12-10)
 
 The user expects these to be said in many ways and asked for Jev to read them (`the-private-signal.md`,
 PS4). Intent `{ kind: "signal", what: "stall", ruse? }`, `ruse` one of "wrong", "foul", "muddle"
@@ -124,7 +168,7 @@ reads the plain phrasings (`readStall`; fixture groups `stall`, `stall-wrong`, `
 - "Answer it" while a private signal flies keeps its intent; the signal midshipman's reply says there is
   no answer and offers the ruses.
 
-### Orders addressed to another vessel (the user's UAT, 2026-12-11)
+#### Orders addressed to another vessel (the user's UAT, 2026-12-11)
 
 "Signal cutter to heave to" was read by Jev as `heave_to` (0.93) and carried out by our ship; "signal
 deux freres to take course 150" as `steer_course`. The guard in `src/command/addressee.ts` now answers
@@ -134,7 +178,7 @@ re-record: lines in the fixture whose words address another vessel ("signal the 
 readings are checked against the guard. The model's kind for taking possession (`take-possession`) and
 for the warning shot (`fire-warning`) are still to be added to `src/command/model.ts`.
 
-### "How many men have we lost?" (real damage, step 3, 2026-12-11)
+#### "How many men have we lost?" (real damage, step 3, 2026-12-11)
 
 Intent `{ kind: "ask", about: "losses" }`, answered by `lossesAnswer` (`src/orders/damage.ts`): in action
 the first lieutenant's rough word, after it the surgeon's count. The lexicon reads the plain phrasings
@@ -142,14 +186,14 @@ the first lieutenant's rough word, after it the surgeon's count. The lexicon rea
 wounded: 'what's our loss?', 'how many men down?', 'the butcher's bill?'"; not the enemy's). The model:
 a kind `ask-losses`.
 
-### "Sound the well" (real damage, step 4, 2026-12-11)
+#### "Sound the well" (real damage, step 4, 2026-12-11)
 
 Intent `{ kind: "ask", about: "well" }`, answered by `wellAnswer` (`src/orders/water.ts`): the carpenter's
 reading in feet and inches, gaining, holding or falling since his last sounding. The lexicon reads the
 plain phrasings (fixture group `ask-well`). Jev: a verb `sound_well` ("have the well sounded, ask how much
 water is in our hold or whether she is making water"). The model: a kind `sound-well`.
 
-### The pumps (real damage, step 4b, 2026-12-11)
+#### The pumps (real damage, step 4b, 2026-12-11)
 
 Intent `{ kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }`, an order on deck answered
 by the first lieutenant (`src/cli/deck.ts`, `manPumps` in `src/orders/water.ts`): men to the pumps, so many
@@ -160,7 +204,7 @@ pumps, so many or from a station named, or secure them and send the men back"), 
 read from the words by decide.ts. The model: a kind `pumps` with `men`, `from` and `stop`. Listed in
 `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
 
-### Signals to the prizes (signalling-prizes.md, PS6, 2026-12-11)
+#### Signals to the prizes (signalling-prizes.md, PS6, 2026-12-11)
 
 Intent `{ kind: "signal-vessel"; to: string[] | "prizes"; steps: PrizeStep[] }`, an order on deck answered by
 the signal midshipman (`prizeSignalAnswer` in `src/cli/deck.ts`, `signalPrizes` in `src/orders/prizes.ts`).
@@ -175,7 +219,7 @@ read from the words by decide.ts with the lexicon's `readPrizeStep`. The model: 
 master to clear off two miles", "have the prizes shape a course for Plymouth". Listed in
 `WAITING_FOR_RERECORD` until the run.
 
-### Bending new sails (balance-and-spares.md, S4, 2026-12-11)
+#### Bending new sails (balance-and-spares.md, S4, 2026-12-11)
 
 Intent `{ kind: "bend"; sails?: string }`, an order on deck answered by the master (`src/cli/deck.ts`,
 `bendSails` in `src/orders/spares.ts`): split sails shifted for the spares in the sail room, the sails named
@@ -185,7 +229,7 @@ from the sail room, one named or every split sail"), the sail read from the word
 `handle_sail`. The model: a kind `bend` with `sails`. Listed in `WAITING_FOR_RERECORD` in
 `test/command/coverage.test.ts` until the run.
 
-### Storm canvas (balance-and-spares.md, C8, 2026-12-11)
+#### Storm canvas (balance-and-spares.md, C8, 2026-12-11)
 
 No new intent: the `bend` intent gains `storm: true | false` ("bend the storm canvas"; "bend the ordinary
 canvas again"), compiled to `OrderSpec` `bend` with `storm` (`bendStorm` in `src/orders/spares.ts`). The
@@ -193,7 +237,7 @@ lexicon reads the plain phrasings (fixture groups `storm-canvas` and `ordinary-c
 already queued for bending, with a `storm` slot (or two verbs, `bend_storm_canvas` and
 `bend_ordinary_canvas`, if a slot is awkward). The model: the `bend` kind gains `storm` (boolean).
 
-### Hauling off to refit (balance-and-spares.md, C6, 2026-12-11)
+#### Hauling off to refit (balance-and-spares.md, C6, 2026-12-11)
 
 Intent `{ kind: "refit" }`, an order of the helm compiled to `OrderSpec` `refit` (`src/orders/refit.ts`): the
 master stands away out of the enemy's reach, heaves to and puts the rig right, then says she is refitted.
@@ -201,7 +245,7 @@ The lexicon reads the plain phrasings (fixture group `refit`). Jev: a verb `haul
 the enemy's gunshot, heave to and repair the sails and rigging"). The model: a kind `refit`. Listed in
 `WAITING_FOR_RERECORD`.
 
-### The spare topsails got up (balance-and-spares.md, C5, 2026-12-11)
+#### The spare topsails got up (balance-and-spares.md, C5, 2026-12-11)
 
 Intent `{ kind: "bend"; up: true }`, an order on deck answered by the first lieutenant (`src/cli/deck.ts`,
 `rouseSpares` in `src/orders/spares.ts`): every topsail's spare still in the sail room roused up into its
@@ -210,7 +254,7 @@ verb `get_spares_up` ("have the spare topsails got up from the sail room into th
 before an action"). The model: the kind `bend` gains `up: true` (no sails with it). `bend` is already in
 `WAITING_FOR_RERECORD`.
 
-### Intercepting a vessel (make-for-and-intercept.md, 2026-12-11)
+#### Intercepting a vessel (make-for-and-intercept.md, 2026-12-11)
 
 Intent `{ kind: "intercept"; target: string }`: steer to meet a vessel under way where she will be,
 compiled to the `chase` order with `how: "intercept"` (`src/orders/chase.ts`). The lexicon reads
@@ -220,7 +264,7 @@ decide.ts as for `make_for`. The model: a kind `intercept` with `mark`. "Make fo
 verb: the make-for intent is now compiled to a chase when its target is a ship. Listed in
 `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
 
-### The chase guns (chasers.md, 2026-12-11)
+#### The chase guns (chasers.md, 2026-12-11)
 
 Intent `{ kind: "chasers"; port: "bow" | "stern" | "back" }`, an order on deck answered by the first
 lieutenant (`src/cli/deck.ts`, `shiftChasers` in `src/orders/chasers.ts`): the class's chase guns shifted
@@ -230,7 +274,7 @@ guns to the bow or stern ports to fire ahead or astern, or back to the broadside
 the words by decide.ts ("bow"/"forward", "stern"/"aft", "back"/"return"/"house"). The model: a kind
 `chasers` with `port`. Listed in `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
 
-### The playtest's phrasings (2026-12-11, first-command worktree)
+#### The playtest's phrasings (2026-12-11, first-command worktree)
 
 From the automated playtest of the first command (ten games, offline). The lexicon now reads them; Jev and the
 model should be asked them at the re-record, and their many cousins reach the paid tiers:
@@ -268,7 +312,7 @@ model should be asked them at the re-record, and their many cousins reach the pa
   eight men on each pump", "plug the shot holes", "fother the leak", "repair the rigging", "fish the mainmast", "let her
   run". Several want intents of their own (repairs, the weather gauge, a gun to leeward): see the questions file.
 
-### Towing (towing.md, 2026-12-11)
+#### Towing (towing.md, 2026-12-11)
 
 Intent `{ kind: "tow"; what: "take"; vessel } | { kind: "tow"; what: "cast-off" }`, an order on deck
 answered by the first lieutenant (`src/cli/deck.ts`, `passTow` and `castOffTow` in `src/orders/tow.ts`).
@@ -278,7 +322,7 @@ the tow", "slip the tow", "cut her adrift" (fixture groups `tow-take`, `tow-cast
 "cast off"/"slip"/"cut" read by decide.ts. The model: a kind `tow` with `what` and `mark`. Listed in
 `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
 
-### A gun to leeward or to windward (the-convoy-orders.md, 6, 2026-12-11)
+#### A gun to leeward or to windward (the-convoy-orders.md, 6, 2026-12-11)
 
 Intent `{ kind: "gun"; to: "leeward" | "windward" }`, an order on deck answered by the first lieutenant
 (`signalGunAnswer` in `src/cli/deck.ts`; `fireSignalGun` in `src/orders/signal-gun.ts`): a gun fired with
@@ -290,7 +334,7 @@ lee/leeward or weather/windward. The model: a kind `signal-gun` with a field `to
 "windward"); never a warning shot, which is fired ahead of a vessel with shot. Listed in
 `WAITING_FOR_RERECORD` until the run.
 
-### Repairs by order (the-convoy-orders.md, 7, 2026-12-11)
+#### Repairs by order (the-convoy-orders.md, 7, 2026-12-11)
 
 Intent `{ kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?:
 number; from?: "guns" | "trimmers" }`, an order on deck (`repairDeckAnswer` in `src/cli/deck.ts`;
@@ -306,7 +350,7 @@ decide.ts from the noun (holes, leak, rigging, sails, a mast's name to `section`
 "fore-top") and a number of men to `men`. The model: a kind `repair` with the same fields. Listed in
 `WAITING_FOR_RERECORD` until the run.
 
-### The wreck saved or cut away (the-convoy-orders.md, 12, 2026-12-11)
+#### The wreck saved or cut away (the-convoy-orders.md, 12, 2026-12-11)
 
 Intent `{ kind: "wreck"; how: "save" | "cut" }`, an order on deck answered by the first lieutenant
 (`wreckAnswer` in `src/cli/deck.ts`; `orderWreck` in `src/orders/wreck.ts`). The lexicon reads "save the
@@ -316,7 +360,7 @@ wreck", "get the spars aboard", "save the spars and sails", "cut away the wreck"
 or cut/clear. The model: a kind `wreck` with a field `how` ("save", "cut"). Listed in
 `WAITING_FOR_RERECORD` until the run.
 
-### Tow by signal: "signal the Marie-Jeanne to take the Deux Frères in tow" (towing.md Q5, 2026-12-11)
+#### Tow by signal: "signal the Marie-Jeanne to take the Deux Frères in tow" (towing.md Q5, 2026-12-11)
 
 A new step in the `signal-vessel` intent: `{ kind: "tow"; vessel }`. The prize master closes the vessel to
 a cable, lies to and passes the hawser; with the tow fast he takes the next step signalled ("..., then
@@ -329,7 +373,7 @@ kind are not yet changed (no paid run). **Needs the user's review before the re-
 Deux Frères" said to a prize should be a signal at all, or only ever an order to our own ship. As read now,
 "tow the hoy" alone is our own ship's order (`tow-take`), and it is a signal only after "signal ... to".
 
-### "Fire the bow chasers": the chase guns alone (ticket T14, 2026-12-11)
+#### "Fire the bow chasers": the chase guns alone (ticket T14, 2026-12-11)
 
 A new shape of the `fire` intent: `{ kind: "fire"; how: "chasers"; port?: "bow" | "stern"; target? }`, an order
 on deck answered by the first lieutenant (`fireChasersAnswer` in `src/cli/deck.ts`, `fireChasers` in
@@ -351,7 +395,7 @@ every gun (the playtest's phrasings above); it now reads it as this order. Fixtu
   chasers. Read as now, it does; in a ship with guns in her bow broadside ports, a player may mean
   those.
 
-### The master's close orders, and "engage" (the-masters-close-orders.md, ticket T6, 2026-12-11)
+#### The master's close orders, and "engage" (the-masters-close-orders.md, ticket T6, 2026-12-11)
 
 Intent `{ kind: "gauge"; target: string; range?: number }`: take the weather gauge of a vessel, kept as a
 station directly to windward of her, three cables off unless a distance is named (`range`, metres).
@@ -378,7 +422,3 @@ groups `engage-hoy` and `engage`; "engage the enemy", "engage the hoy" and "atta
 the fire-as-they-bear groups, and "attack her" from the `no-order` traps (whose canonical is now "don't
 tack"). The Jev line "engage the hoy with the guns as they bear" stays as-they-bear. Listed with `gauge`
 and `rake` in `WAITING_FOR_RERECORD` in `test/command/coverage.test.ts` until the run.
-
-## Done
-
-(none yet)

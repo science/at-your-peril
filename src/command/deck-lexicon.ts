@@ -865,6 +865,9 @@ export function findColours(clause: string): "french" | "own" | undefined {
   if (/\b(?:french|frenchman's|false|enemy's|enemy|tricolou?r|republican|frog|frogs)\b/.test(clause)) return "french";
   return clause.split(" ").some((w) => OWN_COLOURS.has(w)) ? "own" : undefined;
 }
+/** Our own colours named going up: "our own ensign up", "hoist our colours" (wins over the French hauled down). */
+export const findOwnUp = (clause: string) =>
+  /\b(?:our|own|true|british|english|king's|kings|national) (?:[\w']+ ){0,2}(?:ensign|colours|colors|flag|jack) (?:up|aloft)\b|\b(?:hoist|run up|show|break out|fly|raise) (?:[\w']+ ){0,2}(?:our|own|true|british|english|king's|kings|national)\b/.test(clause);
 /** Colours hauled down, struck or taken in, or none shown, rather than hoisted. */
 export const findColoursDown = (clause: string) =>
   /\b(?:haul|hauled|take|get|bring|pull|have) (?:[\w']+ ){0,5}down\b|\bdown with\b|\b(?:strike|struck|lower|take in)\b|\bno (?:colours|colors|flag|ensign)\b/.test(clause);
@@ -1020,7 +1023,7 @@ export function findWreck(clause: string): "save" | "cut" | undefined {
  */
 export function findStorm(clause: string): boolean | undefined {
   if (/\b(?:ordinary|usual|working|regular|fair[- ]weather)\b/.test(clause)) return false;
-  if (!/\bstorm\b/.test(clause)) return undefined;
+  if (!/\bstorm\b|\bheavy[- ]weather (?:canvas|sails?)\b|\bgale (?:canvas|sails?)\b/.test(clause)) return undefined;
   return !/\b(?:unbend|unbent|down|off|out of|away|back|done with|finished with)\b|\bshift from\b/.test(clause);
 }
 

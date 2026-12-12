@@ -117,6 +117,23 @@ describe("the orders on deck, Jev naming them", () => {
       expect(read("let fly at the hoy", jev("engage", { second: "fire_as_they_bear", p: 0.5 }))).toEqual({ status: "clarify", verb: "fire", question: "Beg pardon, sir: engage her, or fire as they bear?" });
     });
 
+    it("readings mended after the re-record of 2026-12-11", () => {
+      expect(read("get the French rag down and our own ensign up before we fire", jev("hoist_colours"))).toEqual(exact({ kind: "colours", show: "own" }));
+      expect(read("the fore topsail's in rags, have the sailmaker send up the spare and bend it", jev("bend_sail"))).toEqual(exact({ kind: "bend", sails: "fore topsail" }));
+      expect(read("this gale will tear the staysails to ribbons, have the bosun bend the heavy weather canvas", jev("bend_sail"))).toEqual(exact({ kind: "bend", storm: true }));
+      expect(read("stop by the cask", jev("make_for"))).toEqual(exact({ kind: "bring-to", target: "cask" }));
+      expect(read("make for the cask", jev("make_for"))).toEqual(exact({ kind: "make-for", target: "cask" }));
+      expect(read("the hoy can't sail, have our prizes pass her a hawser and take her in tow", jev("tow"))).toEqual(exact({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "tow", vessel: "hoy" }] }));
+      expect(read("as soon as the guns will reach the hoy, start firing, each in its turn", jev("fire_as_they_bear", { second: "engage", p: 0.5 })))
+        .toEqual(exact({ kind: "fire", how: "as-they-bear", target: "hoy" }));
+      expect(read("let the hoy have a warning shot from the bow chaser", jev("fire_as_they_bear", { second: "fire_chasers", p: 0.5 })))
+        .toEqual(exact({ kind: "fire", how: "warning", target: "hoy" }));
+      expect(read("all prizes to keep clear of the hoy", jev("keep_station", { second: "signal_prizes", p: 0.5 })))
+        .toEqual(exact({ kind: "signal-vessel", to: "prizes", steps: [{ kind: "keep-from", vessel: "hoy" }] }));
+      // A signal that does not read whole is still asked about.
+      expect(read("signal them to do as they please", jev("heave_to", { second: "signal_prizes", p: 0.5 }))).toMatchObject({ status: "clarify" });
+    });
+
     it("the weather gauge and raking her, one order each (the-masters-close-orders.md)", () => {
       expect(read("work up to windward of the hoy and stay there", jev("take_weather_gauge"))).toEqual(exact({ kind: "gauge", target: "hoy" }));
       expect(read("get the wind of the hoy, keeping three cables off", jev("take_weather_gauge"))).toEqual(exact({ kind: "gauge", target: "hoy", range: 555.6 }));

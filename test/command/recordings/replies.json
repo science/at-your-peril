@@ -4,12 +4,12 @@
   "answer": {
    "choice": "silence",
    "probabilities": {
-    "yes": 0.02,
-    "no": 0.03,
+    "yes": 0.03,
+    "no": 0.04,
     "noted": 0.01,
     "silence": 0.72,
-    "silence-kind": 0.16,
-    "order": 0.05,
+    "silence-kind": 0.13,
+    "order": 0.06,
     "unclear": 0.01
    }
   }
@@ -35,12 +35,12 @@
    "choice": "silence-kind",
    "probabilities": {
     "yes": 0,
-    "no": 0.02,
+    "no": 0.01,
     "noted": 0.09,
-    "silence": 0.23,
-    "silence-kind": 0.63,
+    "silence": 0.21,
+    "silence-kind": 0.67,
     "order": 0.01,
-    "unclear": 0.02
+    "unclear": 0.01
    }
   }
  },
@@ -54,8 +54,8 @@
     "noted": 0.01,
     "silence": 0.01,
     "silence-kind": 0,
-    "order": 0.03,
-    "unclear": 0.95
+    "order": 0.02,
+    "unclear": 0.96
    }
   }
  },
@@ -64,9 +64,9 @@
   "answer": {
    "choice": "noted",
    "probabilities": {
-    "yes": 0.01,
-    "no": 0.05,
-    "noted": 0.91,
+    "yes": 0.02,
+    "no": 0.06,
+    "noted": 0.89,
     "silence": 0,
     "silence-kind": 0,
     "order": 0.01,
@@ -79,12 +79,12 @@
   "answer": {
    "choice": "yes",
    "probabilities": {
-    "yes": 0.97,
+    "yes": 0.96,
     "no": 0,
     "noted": 0,
     "silence": 0,
     "silence-kind": 0,
-    "order": 0.03,
+    "order": 0.04,
     "unclear": 0
    }
   }
@@ -94,12 +94,12 @@
   "answer": {
    "choice": "yes",
    "probabilities": {
-    "yes": 0.93,
+    "yes": 0.92,
     "no": 0,
     "noted": 0,
     "silence": 0,
     "silence-kind": 0,
-    "order": 0.07,
+    "order": 0.08,
     "unclear": 0
    }
   }
@@ -140,12 +140,12 @@
    "choice": "noted",
    "probabilities": {
     "yes": 0,
-    "no": 0,
-    "noted": 0.99,
+    "no": 0.01,
+    "noted": 0.97,
     "silence": 0,
     "silence-kind": 0,
     "order": 0,
-    "unclear": 0.01
+    "unclear": 0.02
    }
   }
  },
@@ -187,8 +187,8 @@
     "yes": 0,
     "no": 0.01,
     "noted": 0,
-    "silence": 0.95,
-    "silence-kind": 0.03,
+    "silence": 0.96,
+    "silence-kind": 0.02,
     "order": 0,
     "unclear": 0.01
    }
@@ -230,8 +230,8 @@
    "choice": "no",
    "probabilities": {
     "yes": 0,
-    "no": 0.92,
-    "noted": 0.07,
+    "no": 0.9,
+    "noted": 0.09,
     "silence": 0,
     "silence-kind": 0,
     "order": 0.01,
@@ -244,13 +244,13 @@
   "answer": {
    "choice": "no",
    "probabilities": {
-    "yes": 0.01,
-    "no": 0.65,
-    "noted": 0.07,
+    "yes": 0,
+    "no": 0.72,
+    "noted": 0.06,
     "silence": 0,
     "silence-kind": 0,
     "order": 0,
-    "unclear": 0.27
+    "unclear": 0.22
    }
   }
  },
@@ -290,8 +290,8 @@
    "choice": "noted",
    "probabilities": {
     "yes": 0,
-    "no": 0.07,
-    "noted": 0.93,
+    "no": 0.09,
+    "noted": 0.91,
     "silence": 0,
     "silence-kind": 0,
     "order": 0,
@@ -317,15 +317,15 @@
  "ebddb8b6132985e5": {
   "input": "Time is against us, sir. At this rate I fear we shall be outside the time allowed by ten minutes. Shall the master sail the rest of the course, sir? | Let him have her, then",
   "answer": {
-   "choice": "yes",
+   "choice": "no",
    "probabilities": {
-    "yes": 0.46,
-    "no": 0.34,
+    "yes": 0.4,
+    "no": 0.4,
     "noted": 0.01,
     "silence": 0.01,
     "silence-kind": 0,
-    "order": 0.07,
-    "unclear": 0.11
+    "order": 0.06,
+    "unclear": 0.12
    }
   }
  },
@@ -337,8 +337,8 @@
     "yes": 0,
     "no": 0,
     "noted": 0,
-    "silence": 0.08,
-    "silence-kind": 0.91,
+    "silence": 0.06,
+    "silence-kind": 0.93,
     "order": 0.01,
     "unclear": 0
    }

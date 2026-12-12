@@ -9,6 +9,7 @@ import type { Intent } from "../orders/directive.ts";
 import type { ParseContext } from "./context.ts";
 import { normalise } from "./normalise.ts";
 import type { Reply } from "./reply.ts";
+import { findPrizeSteps } from "./deck-lexicon.ts";
 
 /** The words that address another vessel, then her name. */
 const ADDRESS = /^(?:make (?:a |the )?signal (?:to|for)|signal to|signal for|signal|tell|order|hail|call)\s+(?:the\s+)?/;
@@ -23,9 +24,13 @@ export interface Addressee {
 
 /** The vessel a line (as normalised) is addressed to, if it names one after "signal", "tell" and the like; else null. */
 export function addressee(text: string, ctx: ParseContext): Addressee | null {
+  // "Signal the hoy ...", "tell the hoy ...": addressed to her whatever follows. "Have the hoy lie to" and "the hoy
+  // is to stand away north-east" address her only when what follows is a step a vessel can be signalled (the
+  // re-record of 2026-12-11 read both as orders to our own ship); "have the hoy on our beam" is our own order.
   const m = ADDRESS.exec(text);
-  if (!m) return null;
-  const rest = text.slice(m[0].length);
+  const have = m ? null : /^have\s+(?:the\s+)?/.exec(text);
+  const isTo = !m && !have;
+  const rest = m ? text.slice(m[0].length) : have ? text.slice(have[0].length) : text.replace(/^the\s+/, "");
   const vessels = new Set(ctx.vessels ?? []);
   const names = ctx.marks.filter((x) => vessels.has(x.id))
     .flatMap((x) => [x.name, ...x.aliases].map((n) => ({ id: x.id, name: x.name, key: normalise(n).text.replace(/^the /, "") })))
@@ -33,7 +38,10 @@ export function addressee(text: string, ctx: ParseContext): Addressee | null {
     .sort((a, b) => b.key.length - a.key.length);
   const hit = names.find((n) => rest === n.key || rest.startsWith(`${n.key} `));
   if (!hit) return null;
+  if (isTo && !/^(?:is|are) to /.test(rest.slice(hit.key.length + 1))) return null;
   const kind = ctx.ours?.boats.includes(hit.id) ? "boat" : ctx.ours?.prizes.includes(hit.id) ? "prize" : "other";
+  // "Have the cutter hoisted in" is our own work on our own boat.
+  if (!m && (kind === "boat" || !findPrizeSteps(text, ctx))) return null;
   return { id: hit.id, name: hit.name, kind };
 }
 
@@ -46,8 +54,9 @@ function answerFor(a: Addressee): string {
 }
 
 /**
- * The reply, kept if the line is addressed to no other vessel, or if every order in it is for her; else the
- * answer that says it cannot be given her.
+ * The reply, kept if the line is addressed to no other vessel, or if every order in it is for her; else, to a
+ * vessel that can be signalled (a prize of ours, or any vessel when nothing is known of what is ours), the
+ * signal to her that the words make; else the answer that says it cannot be given her.
  */
 export function guardAddressee(text: string, ctx: ParseContext, reply: Reply): Reply | null {
   const a = addressee(text, ctx);
@@ -58,7 +67,14 @@ export function guardAddressee(text: string, ctx: ParseContext, reply: Reply): R
     // A signal to prizes passes only when it is made to ours: an enemy or a stranger is not ours to signal.
     // With nothing known of what is ours (no game), the signal midshipman's answer decides.
     const ourSignal = (i: Intent) => i.kind !== "signal-vessel" || i.to === "prizes" || !ctx.ours || i.to.every((id) => ctx.ours!.prizes.includes(id));
-    if (intents.every((i) => FOR_HER.has(i.kind) && ourSignal(i))) return null;
+    // A boat's order passes only when it is our boat addressed: "call the hoy down to us" never recalls the cutter.
+    const herBoat = (i: Intent) => i.kind !== "boat" || a.kind === "boat" || i.boat === a.id;
+    if (intents.every((i) => FOR_HER.has(i.kind) && ourSignal(i) && herBoat(i))) return null;
+  }
+  // Read as an order for our own ship, though addressed to her: the signal to her, when she is one we can signal.
+  if (a.kind === "prize" || (a.kind === "other" && !ctx.ours)) {
+    const found = findPrizeSteps(text, ctx);
+    if (found) return { kind: "directive", directive: { intent: { kind: "signal-vessel", to: [a.id], steps: found.steps } } };
   }
   return { kind: "no-order", message: answerFor(a) };
 }

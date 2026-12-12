@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { ParseContext } from "../../src/command/context.ts";
+import { addressee } from "../../src/command/addressee.ts";
 import { interpret, interpretOffline } from "../../src/command/interpret.ts";
 import type { Classifier, JevAnswers } from "../../src/command/jev.ts";
 import { lexiconWords } from "../../src/command/lexicon.ts";
@@ -64,6 +65,43 @@ describe("an order addressed to another vessel", () => {
     expect(interpretOffline("recall the cutter", ctx).reply).toMatchObject({ kind: "directive", directive: { intent: { kind: "boat", what: "recall" } } });
     expect(interpretOffline("heave to", ctx).reply).toMatchObject({ kind: "directive", directive: { intent: { kind: "heave-to" } } });
     expect(interpretOffline("tell the master to heave to", ctx).reply).toMatchObject({ kind: "directive", directive: { intent: { kind: "heave-to" } } });
+  });
+});
+
+describe("lines addressed to another vessel that the re-record of 2026-12-11 read as orders to our ship", () => {
+  const intent = (r: { reply: unknown }) => (r.reply as { directive?: { intent: unknown } }).directive?.intent;
+
+  it("'have the Deux Frères lie to', read by Jev as our heave-to, is the signal to her prize master", async () => {
+    const r = await interpret("have the deux freres lie to", ctx, { jev: sure("heave_to") });
+    expect(intent(r)).toEqual({ kind: "signal-vessel", to: ["deux-freres"], steps: [{ kind: "heave-to" }] });
+  });
+
+  it("'the Marie-Jeanne is to stand away north-east' is a course for her, not for us", async () => {
+    const r = await interpret("the marie jeanne is to stand away north-east", ctx, { jev: sure("steer_course") });
+    expect(intent(r)).toEqual({ kind: "signal-vessel", to: ["marie-jeanne"], steps: [{ kind: "course", heading: 45 }] });
+  });
+
+  it("'call the Marie-Jeanne down to us' never recalls our cutter", async () => {
+    const r = await interpret("call the marie jeanne down to us", ctx, { jev: sure("recall_boat") });
+    expect(intent(r)).toEqual({ kind: "signal-vessel", to: ["marie-jeanne"], steps: [{ kind: "close" }] });
+  });
+
+  it("an enemy so addressed is refused, never obeyed by our ship", async () => {
+    expect(message(await interpret("have the vigilante lie to", ctx, { jev: sure("heave_to") }))).toBe("The Vigilante is not ours to order, sir.");
+    expect(message(await interpret("the vigilante is to stand away north-east", ctx, { jev: sure("steer_course") }))).toBe("The Vigilante is not ours to order, sir.");
+  });
+
+  it("with nothing known of what is ours, the signal the words make is given", async () => {
+    const bare = { ...ctx, ours: undefined };
+    const r = await interpret("hail the vigilante and have her heave to", bare, { jev: sure("heave_to") });
+    expect(intent(r)).toEqual({ kind: "signal-vessel", to: ["vigilante"], steps: [{ kind: "heave-to" }] });
+  });
+
+  it("'have' with no step for her is our own order: our boat hoisted in, a vessel kept on our beam", async () => {
+    expect(addressee("have the cutter hoisted in", ctx)).toBeNull();
+    expect(addressee("have the marie jeanne on our beam", ctx)).toBeNull();
+    const beam = await interpret("have the marie jeanne on our beam", ctx, { jev: sure("keep_station") });
+    expect(intent(beam)).toMatchObject({ kind: "keep-station", target: "marie-jeanne" });
   });
 });
 

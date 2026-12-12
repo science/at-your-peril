@@ -593,6 +593,25 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The re-record of 2026-12-11 (tickets worktree)
+
+- One paid live run (approved by the user) taught Jev and the model every order in the re-record queue
+  (`docs/review/rerecord-queue.md`, now all under "Done" with the lines moved and dropped): colours,
+  quiet quarters, the questions (guns, losses, well, damage, sight, prizes), the warning shot, possession
+  by boat, gaining time, the pumps, signals to the prizes (tow by signal too), bending sails and storm
+  canvas, the spares, refit, intercept, the chase guns shifted and fired, towing, the signal gun, repairs
+  with men, the wreck, the weather gauge, raking, "on our beam", and engage (T6: Jev's verb `engage` in
+  the fire family, the model's kind `engage`). `WAITING_FOR_RERECORD` is empty.
+- Live: Jev right 347, asked 17, wrong 13; the model right 92, asked 5, wrong 9. Offline after the
+  mending: Jev right 360, asked 13, wrong 0; the model right 101, asked 4, wrong 0.
+- Safety fault found and mended: "have the hoy lie to", "the hoy is to stand away north-east" and "call
+  the hoy down to us" were orders to our own ship. `src/command/addressee.ts` catches "have the X ..." and
+  "the X is to ..." when a signal step follows, lets a boat order through only for our boat, and turns an
+  order for our ship addressed to a prize into the signal to her (else the refusal).
+- Readings mended in `decide.ts` (own colours up, "fore topsail's", heavy weather canvas, "stop by",
+  "have our prizes", "each in its turn", the warning shot and the prizes' signal when Jev is torn), and
+  `slots.ts` reads "on our beam". Still asked: "wait for us" as a prize's step, and "case shot".
+
 ### The master's close work (2026-12-11, first-command worktree)
 
 The user's answers to overnight questions 6, 8 and 9 (decisions.md). Measured before and after with the
