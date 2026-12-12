@@ -425,7 +425,7 @@ describe("the rulings in a fight", () => {
     expect(line).toBe("Umpire: Our fore braces ruled cut; the boatswain's mates are knotting them. Our mainmast ruled wounded, sir.");
     const gun = (ours: boolean) => describeEvent({ t: w.t, type: "Ruled", significance: 1, data: { ours, name: "Target", men: 0, through: 0, lodged: 0, guns: ["upper-starboard-5"] } }, w);
     expect(gun(true)).toBe("Umpire: Our number five gun of the starboard battery ruled dismounted.");
-    expect(gun(false)).toBe("Umpire: Her number five gun of the starboard battery ruled dismounted.");
+    expect(gun(false)).toBe("Umpire: The Target's number five gun of the starboard battery ruled dismounted.");
   });
 
   it("says where a rake came in, ours or hers (raking-fire.md, R6)", () => {

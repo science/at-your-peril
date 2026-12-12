@@ -49,6 +49,6 @@ describe("tow by signal", () => {
   it("the signal midshipman says what he hoists", () => {
     const { w, df } = scene();
     const out = carryOutDeck(w, { kind: "signal-vessel", to: ["marie-jeanne"], steps: [{ kind: "tow", vessel: df.id }] }).join("\n");
-    expect(out).toContain("our private signal to take a vessel in tow, the Deux Frères's pendant");
+    expect(out).toContain("our private signal to take a vessel in tow, the Deux Frères' pendant");
   });
 });
