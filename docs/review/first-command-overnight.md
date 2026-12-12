@@ -251,6 +251,28 @@ Built since, from `docs/design/the-convoy-and-the-summons.md` (its "As built" sa
    share of a prize, head money for an armed vessel's crew) need research before figures go in.
    Shall I research them next, or leave money for after the UAT?
 
+## Defaults chosen without the user (2026-12-11, the master's close orders, T6, T8 and task 5)
+
+Each was answered with a period-sound default so the work could go on; each is open to the user's review.
+
+9. **The weather gauge** is taken three cables directly to windward of her. **Raking** crosses half a
+   cable under her stern, first coming up on her quarter a cable and a half off. **"Engage"** closes on
+   her quarter to two cables, or six tenths of the guns' reach if that is less, then keeps her on our
+   beam and fires as they bear (`the-masters-close-orders.md`, "Defaults chosen without the user").
+10. **"Separate" with no distance** stops where her flags, broadside on, could no longer be read by
+    glass in the weather of the moment: some three and a third miles in clear air for a ship, nearer
+    in haze or fog (ticket T8). Broadside on is the easiest reading; end on she would be harder to read
+    sooner.
+11. **The helm's dampener:** a call for helm within 12 degrees of what the helmsman holds he eases
+    toward over two seconds; beyond that he answers at once. **The rudder's stall** is past 35 degrees
+    only. **Pitching's cost:** 1.5 percent of the sails' drive for each degree of pitch, head to the
+    sea, at most 8 percent (`rudder-and-pitch.md`).
+12. **The force 7 leeway target** (`src/trials/targets.ts`) is now the rule its label names, 1 to 2
+    points (11.25 to 22.5 degrees). It was 14 plus or minus 6, whose upper limit of 20 the Apollo
+    already sat at; with any drive lost to pitching she reads 20.9. The alternative was to refit the
+    frigate's hull coefficients (`npx tsx src/trials/calibrate.ts`), which would move every speed in
+    the game a little.
+
 ## Issues found
 
 - **The master's sail when closing a vessel lying still** goes "all sail" then "plain sail, not

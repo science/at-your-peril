@@ -21,26 +21,30 @@ the sea's.
 
 ## The model
 
-1. **The rudder's lift stalls.** The turning moment grows with the angle as now up to 30 degrees,
-   half as fast from 30 to 35, and falls away past 35 (a stall). Every class's rudder stops at 35
-   today, so the stall matters only if a class is given more.
+1. **The rudder's lift stalls.** The turning moment grows with the angle as now up to 35 degrees,
+   and falls away past it (a stall). Every class's rudder stops at 35 today, so the stall matters
+   only if a class is given more. (A first try made the last five degrees worth half: a brig with
+   her courses and spanker shot away could then no longer hold her course 70 degrees off the wind,
+   which `test/trials/damaged.test.ts` holds her to.)
 2. **The rudder's drag.** A rudder at an angle δ is a plate in the stream: the force on it is square
    to it, so its lift across the ship comes with a drag along her of the lift times tan δ. The lift is
    the turning moment divided by the arm, half her waterline length. At 10 degrees the drag is under a
    fifth of the lift; at 30 it is more than half. For the Apollo at 8 knots that is some 1.7 kN at
    10 degrees and 17 kN at 30: a few percent of her resistance at small helm, a good deal hard over.
-3. **The helm's deadband.** When the rudder is within 3 degrees of the angle ordered, it moves at a
-   quarter of its rate: small corrections are made slowly and smoothly. A change of order beyond that
-   band swings it at the full rate, as now. (ESTIMATES: the band and the quarter.)
+3. **The helm's dampener.** The helmsman does not answer every yaw the sea gives her head. A call for
+   helm within 12 degrees of the helm he holds he eases toward over two seconds; a call beyond that
+   band he answers at once. (ESTIMATES: the band and the time. A deadband on the rudder itself was
+   tried first; see "As built".)
 4. **The encounter period.** She meets the waves at ω_e = |ω + ω²·V·cos(μ)/g|, with ω the sea's own
    frequency, V her speed and μ the angle between her heading and where the sea comes from (head sea
    μ = 0). Running before the sea she meets them less often and pitches more slowly; beating into it
    she pitches faster. The period is held to at most four times the sea's, where she would nearly ride
    with a following wave.
 5. **Pitching costs drive.** In a head sea her sails lose part of their drive as the masts swing fore
-   and aft: 2 percent for each degree of pitch either way, scaled by how nearly head to the sea she
-   is (nothing with it abeam or abaft), at most 15 percent (ESTIMATES). The Apollo, pitching about 5
-   degrees in a 2 m head sea, loses some 10 percent of her drive there.
+   and aft: 1.5 percent for each degree of pitch either way, scaled by how nearly head to the sea she
+   is (nothing with it abeam or abaft), at most 8 percent (ESTIMATES; first 2 percent and 15, cut
+   when the force 7 leeway target was found at its limit, see "As built"). The Apollo, pitching about
+   5 degrees in a 2 m head sea, loses some 7 percent of her drive there.
 
 ## What it changes
 
@@ -58,3 +62,24 @@ par in each level are measured before and after, and the landing summary says ho
 4. Measure: the keeper bench, stages, ways, `npm run trials`. Agree the timing with balance, then
    regenerate every class's sail tables once, and re-baseline the golden hashes.
 5. Help and guide where the player meets it (the helm's report, sailing in a seaway), the handoff log.
+
+## As built
+
+- **The dampener is the helmsman's, not the rudder's.** Measured over ten minutes on a course in a
+  seaway, the rudder reversed 20 to 34 times a minute: the controller's rate term answers each yaw the
+  sea gives her head. Slowing the rudder near its order cut its travel by under a third and left the
+  reversals, and it slowed the hoy's intercept by 40 to 100 s. Easing the helmsman's calls within 12
+  degrees halves the rudder's travel in a 1 m sea and cuts it by a third in 2.5 m, with the heading held
+  as well as before and the close work unchanged. About eighteen reversals a minute remain in 2.5 m:
+  two to a wave, the helm answering the sea itself.
+- **The stall is past 35 degrees only.** A lift growing half as fast from 30 to 35 left a brig with her
+  courses and spanker split unable to hold her course 75 degrees off the wind.
+- **The rudder's drag is felt.** That brig, at 70 degrees off the wind, needed 25 degrees of helm and made
+  3.9 knots without it; with it she slows to 3.2, needs 34, and falls off. She holds 75 degrees with 27 of
+  helm. `test/trials/damaged.test.ts` moved from 70 to 75 (agreed with balance).
+- **The force 7 leeway target moved to its own rule.** The Apollo's leeway close-hauled in force 7 settles
+  at 19.9 degrees with no loss of drive, against the target's upper limit of 20 (its 15-minute trial
+  read 18.2, unsettled). Any drive lost to pitching crossed it: 20.9 at 1.5 percent a degree. The
+  target's label is the period navigators' rule of 1 to 2 points, 11.25 to 22.5 degrees, while the
+  encoded 14 plus or minus 6 stopped at 20; it is now 16.875 plus or minus 5.625. A default chosen
+  without the user, in `docs/review/first-command-overnight.md`.

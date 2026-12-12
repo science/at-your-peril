@@ -297,6 +297,18 @@ Lose sails at one end, and the helm has to hold her against the others. With her
 or spanker gone she carries lee helm and falls off; with her head sails gone she gripes up into
 the wind. Too much helm and she will not keep her course at all.
 
+Helm costs her way. A rudder put over drags against the water as it turns her: little with a few
+degrees of helm, a good deal hard over. A ship that must carry hard helm to hold her course is
+slowed by it, and slowed she answers her helm less, so she needs more. The rudder turns her more
+the further it is put over, up to about 35 degrees; past that it stalls. The helmsman does not
+chase every yaw the sea gives her head: small corrections he makes slowly, a large one at once.
+
+Pitching costs her drive. Head to a sea she pitches, and her masts swing fore and aft, shaking
+some of the wind out of her sails: a few percent in a moderate head sea, at most about one part in
+twelve. With the sea on the beam or abaft she loses nothing by it. She pitches at the period she
+meets the waves: faster when beating into the sea, slower running before it, which the bow and
+stern chasers feel when they are laid.
+
 Damaged aloft, the master keeps her in balance with the sails, as the period's seamanship books
 direct: if she carries hard helm for a minute, or is flying up into the wind, he takes in sail on
 the side that overpowers her, one sail at a time, the farthest from her middle first. Forward that
