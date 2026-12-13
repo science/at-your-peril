@@ -198,6 +198,72 @@ Questions, each with the default taken:
 3. A stop for the same question again (the captain types `wait 5` with it standing) puts it in full,
    since it was not spoken in those lines. *Default: as the ticket's item 2.*
 
+### T35, T36 and T37: the boats got into the water faster (the user, UAT, 2026-12-13)
+
+The user: taking possession waits about 8 minutes for the cutter to be hoisted out; a warship could
+prepare and do it faster. The research (`docs/references/ships-boats.md`, sections 4 and 5) supports
+three changes, and the user wants all three. Every one of them changes game times, so the golden hashes
+and the first command's par and demo tests may move: say which and why in the landing summary. T35 and
+T37 are one session's (they share `src/crew/boats.ts`); T36 is another's, working at the same time.
+Both touch `src/orders/boats.ts`, the lexicon, the fixture and `docs/review/rerecord-queue.md`: sync
+often. Each sends the main session (`define-captain-chart-design`) a note when it lands, and stops.
+
+#### T35. Boats at davits lowered as davit boats (convoy-orders)
+
+Every boat is hoisted out by the frigate's sequence from the booms (`HOIST_OUT` in `src/crew/boats.ts`:
+clear away 180 s, hook on, sway up, sway out, lower, man the boat; about 8 minutes). The Albatross's own
+estimate (`src/ship/classes/albatross.ts`, from `first-command-ships.md` 1.6) puts her two cutters at the
+quarter davits, and her jolly boat probably at a stern davit (the reference says; decide and note it). From
+davits the research gives: lower 75 s (smart 45; poor 180), hoist in 150 s (90; 300), 10 to 12 men
+(ships-boats.md section 6), then manning the boat and making sail as now. About 3 minutes in all.
+- Each boat in a class says where she is stowed (`ShipClass.boats`: booms, quarter davits, stern davit),
+  and its stages are that stowage's. The Apollo's boats stay on the booms; every class in
+  `SHIP_CLASSES` is given its stowage from its reference note, the booms where nothing is known.
+- `status`, the god view and the reports name the davit stages ("lowering the first cutter").
+- The sea factors and the chance of a stove boat apply as now.
+
+#### T36. The cutter towed astern, hauled up, manned and sent (names)
+
+Period practice: boats were hoisted out before an action and towed astern, out of the way of shot
+(Steel 1794, "should always be hoisted out from each ship before the engagement begins"; the Nile, where
+the boats left on the booms were shot through; ships-boats.md section 5). The game has "take the cutter in
+tow" (`veerAstern`, `src/orders/boat-officer.ts`), but only for a boat already afloat, and a boat in tow
+astern of us is never sent to take possession (`boatToSend` in `src/orders/boats.ts` leaves out every
+`in-tow` boat). To build, as one evolution the crew works:
+1. **"Hoist out the cutter and tow her astern"** (and "take the cutter in tow" said of a boat still
+   stowed): hoisted out, then veered astern on her painter, without a crew in her, without the order
+   having to be given twice.
+2. **Sent from tow:** "send the cutter to take possession of the X", "take possession of her", or
+   sending her anywhere, with the cutter in tow astern of us: she is hauled up alongside on her boat
+   rope, her crew and the prize crew go down the side, and she is cast off and makes sail. Estimate
+   about 1½ to 2 minutes (the hauling 30 to 60 s, the manning and making sail as now); write the
+   figures and their reasoning into ships-boats.md section 6 as ESTIMATE. Hauling up needs little way
+   on (the existing `TOO_MUCH_WAY`, 2 knots, or a reasoned figure): with more, the first lieutenant asks
+   to shorten sail or heave to, as he does for the recall (recalling-the-boat.md).
+3. **"Haul the cutter up alongside"** and **"cast off the cutter"**, if the parser does not already read
+   them: each its own order through the parser, queued for the re-record.
+4. **Costs of the tow,** each a question with your default: a small drag on our speed while she tows
+   (default: an estimate from her wetted hull at our speed, written into towing.md); in force 5 or more
+   a chance her painter parts or she swamps (default: as the hoisting's sea dice); a boat lying
+   alongside on the side whose guns are to fire is in the way (default: the first lieutenant says so
+   before firing on that side).
+5. `help` and `docs/player/` (the boats' page), `npx tsx src/cli/help.ts --write`; a REPL test in the
+   first command: towed before the escorts are engaged, a merchant strikes, possession is taken in about
+   2 minutes from the order rather than about 8.
+
+#### T37. "Clear away the cutter": a boat made ready to hoist out (convoy-orders, after T35)
+
+A real order of the period: gripes and cover off, the purchases rigged, the boat's crew told off, so that
+the hoisting out, when ordered, starts from the hook on (from the booms, about 3 of the 8 minutes saved; at
+davits, little, as texture). A new order: "clear away the cutter" (also "prepare to hoist out the cutter",
+"get the cutter ready for lowering"), Intent, lexicon frame, fixture lines in every tier, Jev verb and
+model kind queued in `docs/review/rerecord-queue.md`. The boat keeps a stage "cleared away" (`status`
+says so) and "hoist out the cutter" starts after it. "Secure the cutter" (or "stand down the cutter")
+returns her to stowed. Questions with your default: does a boat cleared away on the booms hamper the
+yards (default: no); does the readiness lapse (default: no, until secured or hoisted out); does the first
+lieutenant offer it when quarters are beaten with a vessel likely to strike in sight (default: no, the
+captain's own foresight, like the spare topsails unasked).
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
