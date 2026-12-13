@@ -5,7 +5,6 @@
  * (exercise/exercise.ts, `BoatSeen`), so it can be tested without a world.
  */
 import { boatOfficerOf } from "./boat-officer.ts";
-import { HOIST_IN, HOIST_OUT } from "../crew/boats.ts";
 import type { BoatHappening, BoatSeen } from "../exercise/exercise.ts";
 import { boatVessel } from "./boats.ts";
 import type { GameEvent } from "./types.ts";
@@ -17,8 +16,8 @@ export function boatSeen(world: World, events: readonly GameEvent[], id: string)
   for (const e of events) {
     if (e.data?.boat !== id) continue;
     // The first stage of each evolution is its beginning.
-    if (e.type === "BoatStage" && e.data.kind === "hoist-out" && e.data.stage === HOIST_OUT[0]!.stage) happened.push("hoisting-out");
-    else if (e.type === "BoatStage" && e.data.kind === "hoist-in" && e.data.stage === HOIST_IN[0]!.stage) happened.push("hoisting-in");
+    if (e.type === "BoatStage" && e.data.kind === "hoist-out" && e.data.begins) happened.push("hoisting-out");
+    else if (e.type === "BoatStage" && e.data.kind === "hoist-in" && e.data.begins) happened.push("hoisting-in");
     else if (e.type === "BoatHoistedOut") happened.push("manned");
     else if (e.type === "BoatAway") happened.push("away");
     else if (e.type === "BoatStowed") happened.push("stowed");

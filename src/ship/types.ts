@@ -119,13 +119,22 @@ export interface PresetEntry {
   reef?: number;
 }
 
-/** A boat a ship carries on her booms (crew/boats.ts). */
+/** Where a ship's boat is stowed (ships-boats.md, section 1, "Where they were stowed"). */
+export type BoatStowage = "booms" | "quarter-davits" | "stern-davit";
+
+/** A boat a ship carries, on her booms or at her davits (crew/boats.ts). */
 export interface BoatSpec {
   id: string;
   name: string;
   lengthFt: number;
   /** The id of the vessel class she sails as when hoisted out. Left out, the boat is not in use. */
   vessel?: string;
+  /**
+   * Where she is stowed, which sets how she is got into the water and out of it (crew/boats.ts, T35): on the
+   * booms amidships, hoisted out with the yard and stay tackles; or hanging at the quarter davits or a stern
+   * davit, lowered from them. Left out, the booms.
+   */
+  stowage?: BoatStowage;
   /** Her crew, and the prize crews she carries and their men (the-convoy-orders.md, 5). Left out: ten, two of five. */
   crew?: number;
   prizeCrews?: number;

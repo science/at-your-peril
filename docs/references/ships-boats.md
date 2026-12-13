@@ -664,7 +664,9 @@ brackets):
   90); sway in 60 s (40; 120); lower into the chocks and gripe 90 s (60; 180). Total about
   4½ minutes (3; 9). Add 180 s (120; 360) to rig the purchases if they were sent down, and about
   120 s (60; 240) for the boat's own approach.
-- **From davits:** lower 75 s (45; 180); hoist in 150 s (90; 300).
+- **From davits:** lower 75 s (45; 180); hoist in 150 s (90; 300). The game (T35) adds manning the
+  boat, 120 s as from the booms, to the lowering, and splits the hoisting in as hook on 45 s, hoist up
+  60 s and secure at the davits 45 s (Estimate).
 - **Men:** 35 to 45 from the booms, 10 to 12 at davits. Estimate.
 - **Way on:** under 1 knot to hook on or unhook; over 2 knots, the boat is liable to be dragged
   or torn from the tackles unless a quarter hawser is rigged (the special case in Luce). Sourced

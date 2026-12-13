@@ -15,6 +15,9 @@ and she can carry one prize crew of three. Name her in the order: "hoist out the
 the jolly boat to the Marie-Jeanne". Only one boat at a time lies alongside on the boat rope: hoist
 the other out once the first has gone away or come in.
 The brig-sloop *Pelican* has a launch, two cutters and a jolly boat, with the same two in use.
+Her launch is on the booms, but her cutters hang at the quarter davits and her jolly boat at a
+stern davit (a davit is a small crane over the side or the stern, with a tackle at its end that
+the boat hangs from), so they are lowered rather than hoisted out: see [From davits](#from-davits).
 
 You can hoist the cutter out, send her away under her own officer, recall her, and hoist her in
 again. She signals each turn of her course with flags, and your lookout and signal midshipman
@@ -47,6 +50,22 @@ rope, a line from well forward in the ship to her bow, and goes wherever the shi
 
 `status` names the stage and the minutes left: "Hoisting out the cutter: swaying out, three
 minutes more." The stages are not reported one by one.
+
+## From davits
+
+A boat hanging at davits is ready to lower, and ten or a dozen men work her, not the forty that
+hoisting out from the booms takes. The sloop's cutters and jolly boat go into the water in two
+stages:
+
+1. **Lower** (a minute and a quarter): the falls are eased together and she takes the water and
+   is unhooked. With way on the ship, or in a sea, she may be stove against the side, as from the
+   booms.
+2. **Man the boat** (two minutes), as from the booms.
+
+About three minutes for an average crew in a light breeze. Hoisting her in to the davits is
+hook on (45 seconds), hoist up (a minute) and secure at the davits (45 seconds): two and a half
+minutes. `status` says "Lowering the cutter: lowering, two minutes more", or "Hoisting up the
+cutter: hooking on, ...". Still only one boat is worked at a time.
 
 ## Hoisting in
 

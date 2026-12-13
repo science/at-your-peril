@@ -593,6 +593,16 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T35: boats at davits (2026-12-13, convoy-orders)
+
+- **What changed, and where:** `BoatStowage` and `BoatSpec.stowage` (`src/ship/types.ts`); `BoatState.stowage`,
+  `stagesOf(kind, stowage)`, `LOWER_FROM_DAVITS`, `HOIST_TO_DAVITS` and `BoatStage.begins` (`src/crew/boats.ts`);
+  the Albatross's boats' stowage (`src/ship/classes/albatross.ts`); `boatsReport`'s "Lowering ..." and "Hoisting
+  up ..." (`src/orders/boats.ts`). The working-up board's `hoistingOut` (`src/orders/world.ts`) and `boatSeen`
+  (`src/orders/boat-seen.ts`) read `begins`, not the name of `HOIST_OUT`'s first stage, so an evolution that
+  starts at another stage (a davit boat; T37's boat cleared away) is still seen to begin.
+- **Tests:** `test/crew/boats.test.ts` ("boats at davits"), `test/orders/davit-boats.test.ts`.
+
 ### T34: the call for orders after an officer's question (2026-12-13, convoy-orders)
 
 - **What changed, and where:** `interruptPrompt` in `src/cli/session.ts` takes the lines printed with it

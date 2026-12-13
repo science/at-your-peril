@@ -212,7 +212,7 @@ export function stepBoatWork(world: World): GameEvent[] {
   const out = raw.map((e: BoatEvent): GameEvent => {
     const data = { boat: e.boat, name: boatName(me.cls, e.boat), kind };
     switch (e.type) {
-      case "BoatStage": return { t, type: "BoatStage", significance: 0, data: { ...data, stage: e.stage } };
+      case "BoatStage": return { t, type: "BoatStage", significance: 0, data: { ...data, stage: e.stage, ...(e.begins ? { begins: true } : {}) } };
       case "BoatInWater":
         launch(world, e.boat);
         return { t, type: "BoatInWater", significance: 0, data };
@@ -239,6 +239,7 @@ export function stepBoatWork(world: World): GameEvent[] {
 const STAGE_WORDS: Record<string, string> = {
   "clear away": "clearing away", "hook on": "hooking on", "sway up": "swaying up", "sway out": "swaying out",
   lower: "lowering", "man the boat": "manning her", "sway in": "swaying in", "lower into the chocks": "lowering her into the chocks",
+  "hoist up": "hoisting her up", "secure at the davits": "securing her at the davits",
 };
 
 /**
@@ -250,7 +251,12 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
   const me = ours(world), work = boatWorkInHand(me.boats);
   if (work) {
     const left = minutes(Math.max(1, Math.round(work.left / 60)) * 60);
-    return `Hoisting ${work.kind === "hoist-out" ? "out" : "in"} the ${boatName(me.cls, work.boat)}: ${STAGE_WORDS[work.stage] ?? work.stage}, ${left} more`;
+    const name = boatName(me.cls, work.boat);
+    // A boat at davits is lowered and hoisted up to them, not hoisted out and in (T35).
+    if (me.boats.boats[work.boat]?.stowage !== "booms") {
+      return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}: ${STAGE_WORDS[work.stage] ?? work.stage}, ${left} more`;
+    }
+    return `Hoisting ${work.kind === "hoist-out" ? "out" : "in"} the ${name}: ${STAGE_WORDS[work.stage] ?? work.stage}, ${left} more`;
   }
   for (const [id, b] of Object.entries(me.boats.boats)) {
     const name = boatName(me.cls, id);

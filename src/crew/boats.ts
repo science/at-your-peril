@@ -16,12 +16,17 @@
  * lowered and unhooked, and as she is hooked on again. With way on the ship, or in a sea, she
  * may be stove (her planking broken in) against the side, on the world's seeded dice.
  *
+ * A boat at davits (T35: the Albatross's cutters at the quarter davits, her jolly boat at a stern davit)
+ * hangs ready: she is lowered by the davit tackles and unhooked, then manned, about 3 minutes; hoisted in,
+ * she is hooked on, hoisted up to the davits and secured, about 2½ (ships-boats.md, section 6). Ten or a
+ * dozen men work her, not the forty of a hoisting from the booms; still one boat is worked at a time.
+ *
  * This module is the evolution only. Putting the boat in the world as a vessel when she takes
  * the water, and taking her out of it, is the orders layer's work.
  */
 import type { Rng } from "../core/rng.ts";
 import { handlingModifiers } from "../sailing/modifiers.ts";
-import { AVERAGE_CREW, type CrewSkill, type ShipClass } from "../ship/types.ts";
+import { AVERAGE_CREW, type BoatStowage, type CrewSkill, type ShipClass } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 
 /** Where a boat is: on the booms, in the tackles going out or coming in, in the water, or stove. */
@@ -29,6 +34,8 @@ export type BoatStage = "stowed" | "hoisting out" | "afloat" | "hoisting in" | "
 
 export interface BoatState {
   stage: BoatStage;
+  /** Where she is stowed, from her class: the stages of hoisting her out and in are that stowage's. */
+  stowage: BoatStowage;
   /** The vessel class she sails as once afloat. A boat without one is not in use. */
   vessel?: string;
 }
@@ -38,7 +45,7 @@ export type BoatWorkKind = "hoist-out" | "hoist-in";
 export interface BoatWork {
   boat: string;
   kind: BoatWorkKind;
-  /** The stage in hand: an index into HOIST_OUT or HOIST_IN. */
+  /** The stage in hand: an index into the stages of her stowage (stagesOf). */
   step: number;
   /** Work done in that stage, in seconds of an average crew's work in smooth water. */
   done: number;
@@ -89,7 +96,30 @@ export const HOIST_IN: readonly StageSpec[] = [
   { stage: "lower into the chocks", seconds: 90 }, // and the gripes passed
 ];
 
-const stagesOf = (kind: BoatWorkKind) => (kind === "hoist-out" ? HOIST_OUT : HOIST_IN);
+/** Lowering from davits, to the boat manned and under sail: about 3 minutes (ships-boats.md, section 6). */
+export const LOWER_FROM_DAVITS: readonly StageSpec[] = [
+  { stage: "lower", seconds: 75 }, // the falls eased together, the boat-keepers in her, unhooked
+  { stage: "man the boat", seconds: 120 }, // as from the booms
+];
+
+/**
+ * Hoisting in to the davits, from the boat alongside: about 2½ minutes. ESTIMATE: the research gives
+ * 150 s in all; the split is ours.
+ */
+export const HOIST_TO_DAVITS: readonly StageSpec[] = [
+  { stage: "hook on", seconds: 45 }, // the falls hooked on, her crew up the side but the boat-keepers
+  { stage: "hoist up", seconds: 60 }, // run up to the davit heads
+  { stage: "secure at the davits", seconds: 45 }, // the gripes passed, the falls belayed
+];
+
+/** The stages of an evolution for a boat so stowed. */
+export function stagesOf(kind: BoatWorkKind, stowage: BoatStowage = "booms"): readonly StageSpec[] {
+  if (stowage === "booms") return kind === "hoist-out" ? HOIST_OUT : HOIST_IN;
+  return kind === "hoist-out" ? LOWER_FROM_DAVITS : HOIST_TO_DAVITS;
+}
+
+/** The stages of the evolution in hand. */
+const stagesIn = (boats: BoatsState, w: BoatWork) => stagesOf(w.kind, boats.boats[w.boat]?.stowage);
 
 /** The last force in which a boat is hoisted at all. */
 const WORST_FORCE = 6;
@@ -110,8 +140,8 @@ const RUINOUS_WAY = 4;
 const WAY_STOVE_MOST = 0.9;
 
 export type BoatEvent =
-  /** A stage of the evolution begins. */
-  | { type: "BoatStage"; boat: string; kind: BoatWorkKind; stage: string }
+  /** A stage of the evolution begins; `begins`, the first stage worked, the evolution with it. */
+  | { type: "BoatStage"; boat: string; kind: BoatWorkKind; stage: string; begins?: true }
   /** Hoisting out: she is in the water and unhooked. */
   | { type: "BoatInWater"; boat: string }
   /** Hoisting out is done: she is manned and her masts stepped, lying alongside on her boat rope. */
@@ -133,7 +163,7 @@ export type BoatAnswer =
 /** Her boats, all stowed. A class with none (a boat herself) has an empty list. */
 export function createBoats(cls: ShipClass): BoatsState {
   return {
-    boats: Object.fromEntries((cls.boats ?? []).map((b): [string, BoatState] => [b.id, { stage: "stowed", ...(b.vessel ? { vessel: b.vessel } : {}) }])),
+    boats: Object.fromEntries((cls.boats ?? []).map((b): [string, BoatState] => [b.id, { stage: "stowed", stowage: b.stowage ?? "booms", ...(b.vessel ? { vessel: b.vessel } : {}) }])),
     work: null,
   };
 }
@@ -176,7 +206,7 @@ function begin(boats: BoatsState, id: string, kind: BoatWorkKind, windKn: number
   const scale = scaleFor(crew, windKn);
   boat.stage = kind === "hoist-out" ? "hoisting out" : "hoisting in";
   boats.work = { boat: id, kind, step: 0, done: 0, scale, announced: false };
-  return { ok: true, seconds: stagesOf(kind).reduce((sum, s) => sum + s.seconds, 0) * scale };
+  return { ok: true, seconds: stagesOf(kind, boat.stowage).reduce((sum, s) => sum + s.seconds, 0) * scale };
 }
 
 /** "Hoist out the cutter": begin, or say why not. The ship should be hove to (see stoveChance). */
@@ -198,7 +228,7 @@ export function hookOnWhen(boats: BoatsState, when: "way-off" | "now"): void {
 export function boatWorkInHand(boats: BoatsState): { boat: string; kind: BoatWorkKind; stage: string; left: number } | null {
   const w = boats.work;
   if (!w) return null;
-  const stages = stagesOf(w.kind);
+  const stages = stagesIn(boats, w);
   const left = stages.slice(w.step).reduce((sum, s) => sum + s.seconds, 0) - w.done;
   return { boat: w.boat, kind: w.kind, stage: stages[w.step]!.stage, left: left * w.scale };
 }
@@ -214,10 +244,10 @@ export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: numbe
   const w = boats.work;
   if (!w) return [];
   const events: BoatEvent[] = [];
-  const stages = stagesOf(w.kind), boat = boats.boats[w.boat]!;
+  const stages = stagesIn(boats, w), boat = boats.boats[w.boat]!;
   if (!w.announced) {
     w.announced = true;
-    events.push({ type: "BoatStage", boat: w.boat, kind: w.kind, stage: stages[w.step]!.stage });
+    events.push({ type: "BoatStage", boat: w.boat, kind: w.kind, stage: stages[w.step]!.stage, begins: true });
   }
   w.scale = scaleFor(now.crew, now.windKn);
   w.done += dt / w.scale;

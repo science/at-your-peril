@@ -564,12 +564,12 @@ THE SHIP'S BOATS
 
 In use: the cutter, and the jolly boat if named (slower, one prize crew of three). One at a time.
 
-  hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). Six stages,
-                              eight minutes for an average crew in a light breeze, then "The
-                              cutter's in the water, sir, manned and lying alongside under our
-                              lee". She lies on her boat rope and goes where the ship goes
+  hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). From the
+                              booms six stages, eight minutes in a light breeze; from davits (the
+                              sloop's boats) lowered and manned, three. Then "The cutter's in the
+                              water, sir, manned and lying alongside under our lee", on her rope
   hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside. Four
-                              stages, four and a quarter minutes: "The cutter's stowed, sir"
+                              stages, four and a quarter minutes (to davits, two and a half)
   away the cutter             (or send her away). Her midshipman makes sail, casts off and
                               sails a course you are not told: four reaches of three to five
                               cables, a signal a cable before each turn (help signals), then lies to

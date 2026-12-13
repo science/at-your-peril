@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Rng } from "../../src/core/rng.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { AVERAGE_CREW, type CrewSkill } from "../../src/ship/types.ts";
 import {
   boatWorkInHand, createBoats, HOIST_IN, HOIST_OUT, hookOnWhen, SAFE_WAY, startHoistIn, startHoistOut, stepBoats, stoveChance,
@@ -319,5 +320,54 @@ describe("a boat stove against the side", () => {
     boats.boats["first-cutter"]!.stage = "stove";
     expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "stove" });
     expect(startHoistIn(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "stove" });
+  });
+});
+
+describe("boats at davits (T35)", () => {
+  it("each boat says where she is stowed: the Apollo's all on the booms; the Albatross's launch on the booms, her cutters at the quarter davits, her jolly boat at a stern davit", () => {
+    expect(Object.values(createBoats(APOLLO).boats).every((b) => b.stowage === "booms")).toBe(true);
+    const a = createBoats(ALBATROSS).boats;
+    expect(Object.fromEntries(Object.entries(a).map(([id, b]) => [id, b.stowage]))).toEqual({
+      launch: "booms", "first-cutter": "quarter-davits", "second-cutter": "quarter-davits", "jolly-boat": "stern-davit",
+    });
+  });
+
+  it("a davit boat is lowered and manned: two stages, about three minutes for an average crew in force 3", () => {
+    const boats = createBoats(ALBATROSS);
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: true, seconds: 195 });
+    const run = work(boats);
+    expect(run.stages).toEqual([{ stage: "lower", seconds: 75 }, { stage: "man the boat", seconds: 120 }]);
+    expect(run.total).toBe(195);
+    const kinds = run.events.map((e) => (e.type === "BoatStage" ? e.stage : e.type));
+    expect(kinds).toEqual(["lower", "BoatInWater", "man the boat", "BoatManned"]);
+    expect(boats.boats["first-cutter"]!.stage).toBe("afloat");
+  });
+
+  it("the first stage announced of an evolution says it begins, whatever the stage", () => {
+    const boats = createBoats(ALBATROSS);
+    startHoistOut(boats, "jolly-boat", FORCE_KN[3]);
+    const stages = work(boats).events.filter((e) => e.type === "BoatStage");
+    expect(stages.map((e) => e.type === "BoatStage" && !!e.begins)).toEqual([true, false]);
+  });
+
+  it("hoisted in to her davits: hooked on, hoisted up and secured, about two and a half minutes", () => {
+    const boats = createBoats(ALBATROSS);
+    startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+    work(boats);
+    expect(startHoistIn(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: true, seconds: 150 });
+    const run = work(boats);
+    expect(run.stages.map((s) => s.stage)).toEqual(["hook on", "hoist up", "secure at the davits"]);
+    expect(run.total).toBe(150);
+    expect(boats.boats["first-cutter"]!.stage).toBe("stowed");
+  });
+
+  it("lowered with way on, she may be stove as from the booms: the dice at the lower stage", () => {
+    let stove = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const boats = createBoats(ALBATROSS);
+      startHoistOut(boats, "first-cutter", FORCE_KN[3]);
+      if (work(boats, { wayKn: 4, seed }).events.some((e) => e.type === "BoatStove")) stove++;
+    }
+    expect(stove).toBeGreaterThan(10);
   });
 });

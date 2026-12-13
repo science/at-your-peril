@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-13 (T35: boats at davits)
+
+- **A boat at davits is lowered, not hoisted out** (the user, UAT 2026-12-13). Each boat of a class says where
+  she is stowed; the Albatross's cutters hang at the quarter davits and her jolly boat at a stern davit, so
+  they are in the water and manned in about three minutes, not eight. Hoisting in to davits is about two and
+  a half minutes. The Apollo's boats stay on the booms. The figures are the research's (ships-boats.md,
+  section 6); the sea and the dice of a stove boat apply as from the booms. One boat is still worked at a time.
+
 ## 2026-12-13 (T34: the call for orders after an officer's question)
 
 - **The ⚑ call for orders does not put an officer's question twice** (the user, UAT 2026-12-13). Just

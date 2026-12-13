@@ -128,14 +128,15 @@ export const ALBATROSS: ShipClass = {
   // Her long 6s are her bow chasers, shifted from the foremost ports for a chase (first-command-ships.md, 6.1).
   chasers: [{ gun: "upper-larboard-1", port: "bow" }, { gun: "upper-starboard-1", port: "bow" }],
   // ESTIMATE (first-command-ships.md, 1.6): a launch on the booms, two cutters at the quarter davits,
-  // a jolly boat. The first cutter sails as the 25 ft cutter class until a smaller boat is built.
+  // a jolly boat. The first cutter sails as the 25 ft cutter class until a smaller boat is built. The jolly
+  // boat hangs at a stern davit (T35): the sloop *Atalante*'s jolly boat did in 1807 (ships-boats.md, 1).
   boats: [
     { id: "launch", name: "launch", lengthFt: 22 },
-    { id: "first-cutter", name: "first cutter", lengthFt: 21, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle" },
-    { id: "second-cutter", name: "second cutter", lengthFt: 18 },
+    { id: "first-cutter", name: "first cutter", lengthFt: 21, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle", stowage: "quarter-davits" },
+    { id: "second-cutter", name: "second cutter", lengthFt: 18, stowage: "quarter-davits" },
     // The jolly boat (the-convoy-orders.md, 5): a coxswain and four oars, one prize crew of three. She sails as
     // the cutter with a drag that slows her on every point and is drawn at her length, 16 ft of the cutter's 25.
-    { id: "jolly-boat", name: "jolly boat", lengthFt: 16, vessel: "cutter", crew: 5, prizeCrews: 1, prizeCrew: 3, officer: "the master's mate", drag: JOLLY_DRAG, drawn: 16 / 25 },
+    { id: "jolly-boat", name: "jolly boat", lengthFt: 16, vessel: "cutter", crew: 5, prizeCrews: 1, prizeCrew: 3, officer: "the master's mate", drag: JOLLY_DRAG, drawn: 16 / 25, stowage: "stern-davit" },
   ],
   hull: {
     lwl: 26.4, // estimate: the Cruizer's 90 ft waterline for her 100 ft gundeck, scaled to 96

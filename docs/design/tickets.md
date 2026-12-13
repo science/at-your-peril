@@ -240,7 +240,7 @@ T37 are one session's (they share `src/crew/boats.ts`); T36 is another's, workin
 Both touch `src/orders/boats.ts`, the lexicon, the fixture and `docs/review/rerecord-queue.md`: sync
 often. Each sends the main session (`define-captain-chart-design`) a note when it lands, and stops.
 
-#### T35. Boats at davits lowered as davit boats (convoy-orders)
+#### T35. Boats at davits lowered as davit boats (convoy-orders) *Landed 2026-12-13.*
 
 Every boat is hoisted out by the frigate's sequence from the booms (`HOIST_OUT` in `src/crew/boats.ts`:
 clear away 180 s, hook on, sway up, sway out, lower, man the boat; about 8 minutes). The Albatross's own
@@ -253,6 +253,29 @@ davits the research gives: lower 75 s (smart 45; poor 180), hoist in 150 s (90; 
   `SHIP_CLASSES` is given its stowage from its reference note, the booms where nothing is known.
 - `status`, the god view and the reports name the davit stages ("lowering the first cutter").
 - The sea factors and the chance of a stove boat apply as now.
+
+As built: `BoatSpec.stowage` ("booms", "quarter-davits", "stern-davit"; left out, the booms) and
+`BoatState.stowage`; `stagesOf(kind, stowage)` in `src/crew/boats.ts` gives `LOWER_FROM_DAVITS` (lower 75 s,
+man the boat 120 s: 195 s) and `HOIST_TO_DAVITS` (hook on 45, hoist up 60, secure at the davits 45: 150 s) for
+a davit boat. The Albatross's cutters are at the quarter davits and her jolly boat at a stern davit; every other
+class keeps the booms. `status` says "Lowering the cutter: lowering, three minutes more" and "Hoisting up the
+cutter: ..."; the god view shows the stage as it is. The first `BoatStage` of an evolution carries `begins`,
+which the working-up board (`src/orders/world.ts`, one line) and `boatSeen` now read instead of the first
+stage's name. What moved: in the first command, the cutter and the jolly boat are manned about five minutes
+sooner ("manned in three minutes"); the demos still pass and the golden hashes do not move (no fixed order
+there hoists out a sloop's boat). `test/orders/possession.test.ts`'s prize is now named by her rig when
+taken, since she is reached sooner.
+
+Questions, each with the default taken:
+1. The jolly boat at a stern davit: the sloop *Atalante*'s was in 1807 (Hall, ships-boats.md section 1).
+   *Default: stern davit, worked as the quarter davits.*
+2. Still one boat worked at a time, though the davits want ten or a dozen men and the booms forty. *Default:
+   one at a time, as before.*
+3. The first lieutenant repeats the order as given ("Hoist out the cutter, aye aye, sir") for a boat he will
+   lower. *Default: so; `status` says "Lowering".*
+4. The hoist-in to davits split (45, 60, 45 s) is ours; the research gives 150 s in all. *ESTIMATE.*
+5. The Apollo keeps all six boats on the booms, though the research allows a jolly boat at the quarter davits
+   by 1800 to 1805; the Thames and the gun-brig have nothing known and keep the booms. *Default: as the ticket.*
 
 #### T36. The cutter towed astern, hauled up, manned and sent (names)
 
