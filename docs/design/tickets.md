@@ -162,6 +162,38 @@ Also check, from a first-command log, that the offer to get them up is raised on
 The user saw it twice: the spoken line and the ⚑ call for orders, which restates the question. That
 is the REPL's usual stop and not a second offer, but confirm it.
 
+*Landed 2026-12-13 (balance, worktree `sail-words`).*
+- **The offer after the retreat:** a new finding, `spares-aloft` (the first lieutenant's, nature objective, asked
+  once each time the retreat is beaten: `sparesAloftChecks` in `src/orders/officers.ts`). A minute after "beat the
+  retreat", with any spare topsail in the tops, every first lieutenant says "The spare topsails are still in the
+  tops, sir. Shall I have them struck down into the sail room?"; yes is the order. Told no, he does not ask again
+  until the next retreat. The table of findings has no "rigging" for what a finding is about, so it is filed with
+  `spares-below` under quarters.
+- **The order:** "strike the spare topsails below" (`{ kind: "bend", down: true }`; also "send the spare topsails
+  down", "strike the spares down into the sail room", "spare topsails below"). A party of the watch, six men a
+  topsail (off the sail trimmers at quarters), takes them down in the rouse time, all together
+  (`orderStrike` in `src/crew/bending.ts`, `strikeSpares` in `src/orders/spares.ts`). The first lieutenant
+  answers with the time and says when the last is below. A spare on its way up when the order comes goes back
+  down in the time it has been going up, and the reverse for "get them up" while they go down; a topsail shot
+  through while its spare is going down is bent with it brought back up. At quarters with an enemy in sight he
+  says "We're at quarters with the Circe in sight, sir, and they'll be wanted aloft if a topsail's shot away.
+  Shall I strike them below all the same?" (`askStrikeSpares`). Lexicon frames and fixture group `spares-down`;
+  the Jev verb `strike_spares_down` and the model kind `spares-down` are queued in `rerecord-queue.md`.
+  `SparesStruck` is a routine report (one word in `ROUTINE_EVENTS`, `src/orders/world.ts`).
+- **Got up unasked:** tested (`test/orders/spares-struck.test.ts`). Given before the drum and with no enemy in
+  sight, the spares go up; then at quarters with the Circe in sight the first lieutenant does not offer it. This
+  already worked: the tests passed on first run.
+- **Once per beat to quarters:** confirmed from the UAT journal (`journal/2026-12-13T23-24-09-first-command.jsonl`):
+  one `spares-below` Inquiry event, after "beat to quarters, quietly"; the ⚑ line after it is the REPL's call
+  for orders restating the question ("Shall I have the spare topsails got up?"), which T34 has since stopped.
+  The replayed playtest games show one offer each.
+- Golden: 15 of 15 unchanged. Help (`sails`), `docs/player/sails.md`, `commands.md` regenerated.
+
+Questions, each with the default taken:
+1. After the retreat he waits a minute before offering, and asks whatever the enemy is doing (she may still be in
+   sight). Default: a minute, and no condition on the enemy: the captain has stood the ship down.
+2. The god view shows a spare going down as still in its top until it is below. Default: left.
+
 ### T34. The ⚑ call for orders does not repeat a question just asked (convoy-orders) *Landed 2026-12-13.*
 
 The user (UAT, 2026-12-13): the first lieutenant's offer of the spare topsails read as given twice: his
