@@ -83,6 +83,40 @@ Each session sends the main session a note when its list is done, and stops ther
 9. Par hidden everywhere: used for grades and letters, never shown as a number. *Landed*: the master
    says "Smartly done, sir", "A fair time, sir, though it can be done quicker" or "Slow, sir".
 
+## Underway (handed out 2026-12-13): the UAT of the first command
+
+The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
+goes out as a ticket at once, to the session that knows the code, in its own worktree. For every
+ticket: a failing test first where the code allows one, then the mend, the tests beside it and
+`coord land`. Send the main session (`define-captain-chart-design`) a note when it lands, and stop.
+
+### T32. God view: labels of vessels off the screen (captains-view)
+
+The user (UAT, 2026-12-13): "the god view mode has ship/object labels that are broken. When I zoom
+out the labels stay visible, and the notes are so long that they are unusable. Steps to repro: load
+first-command. Move the viewport so the Jeune Adele is off the viewport to the left. The label stays
+on the screen including the very long third line 'takes us for a friend (stubborn master, 90%...'.
+That line should be truncated when a ship is off map so it's about the same length as 'French
+colours'."
+
+The cause: T29's `layoutLabels` (`src/core/labels.ts`) clamps every block inside the view, so a
+vessel off the screen keeps her whole block pinned to the edge (`drawBlocks`, `tools/viz/src/render.ts`;
+her lines from `vesselLines`, `tools/viz/src/words.ts`).
+
+To build:
+1. A vessel whose hull is off the screen keeps a short block at the edge on her side: each line cut to
+   about the length of "French colours" (14 characters), with an ellipsis, and the thin line or an
+   arrow pointing towards her, so she can still be found.
+2. On the screen, her block is as it is now.
+3. Test the cutting in `test/viz` (pure, beside `words.ts`), and the off-screen case in the browser test
+   if it is cheap. `./scripts/test.sh viz` before landing (the main checkout lacks Playwright; your
+   worktree has it).
+
+Questions, with your default taken: whether the long third line should also be shortened on the
+screen (the user called the notes "so long that they are unusable"; default: leave it whole on the
+screen, and say in the note how long it runs at its longest); whether a vessel far off the screen
+should lose her label entirely (default: no, keep the short one).
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
