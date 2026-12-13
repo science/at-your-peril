@@ -154,6 +154,8 @@ export const FINDINGS = {
   "refit-in-reach": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
   "refit-followed": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
   "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
+  // The first lieutenant, the retreat beaten with spare topsails still in the tops: strike them below (T33). Once each retreat.
+  "spares-aloft": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

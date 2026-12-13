@@ -159,7 +159,7 @@ watches the strain and will ask to shorten sail. A mast carried away drags along
 
 A split sail draws no more until a new one is bent: one spare of each but royals and studding sails.
   bend a new fore topsail     a quarter of an hour, less hove to; "bend new sails" for every one
-  get the spare topsails up   into the tops before action, ready to bend (offered at quarters)
+  get the spare topsails up   before action; "strike the spare topsails below" after (both offered)
   bend the storm canvas       storm staysails and mizzen (a brig's storm jib, trysail); offered
 The master shifts a split sail (a holed one only by order) and, damaged aloft, balances her.
 
@@ -176,7 +176,7 @@ ${more("sails.md")}`,
       "shorten sail", "take in sail", "take in sails", "make more sail", "take another reef", "shake out a reef", "make all sail she can carry",
       "clew up the topgallants", "haul up the courses", "brail up the spanker", "haul down the jib", "furl the royals", "hand the royals",
       "set the courses", "sheet home the topsails", "let fly the topgallant sheets", "reef the fore topsail", "take a reef in the main topsail",
-      "spill the sails and set topsails", "bend a new fore topsail", "shift the jib", "bend new sails", "get the spare topsails up", "bend the storm canvas"],
+      "spill the sails and set topsails", "bend a new fore topsail", "shift the jib", "bend new sails", "get the spare topsails up", "strike the spare topsails below", "bend the storm canvas"],
     commands: ["sails", "shiver the main topsail", "fill the main topsail", "shiver the topsails", "fill the topsails", "fill the sails", "spill the sails", "spill everything"] },
   },
   {

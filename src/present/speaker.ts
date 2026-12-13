@@ -77,6 +77,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   SailRepaired: "sailmaker",
   // The spare topsails got up before action (C5): the first lieutenant's, as quarters are.
   SparesRoused: "first-lieutenant",
+  SparesStruck: "first-lieutenant",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.
   SignalSeen: "lookout", SignalRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", PrizeAnswers: "signal-midshipman", PrizeSignalUnread: "signal-midshipman", PrizeHoveTo: "master", PrizeSentIn: "lookout", SignalExecuted: "signal-midshipman",
 };
@@ -85,7 +86,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
 const LIEUTENANT_ORDERS = new Set<OrderSpec["kind"]>(["quarters", "hook-on", "recall-boat", "guns", "cease-fire", "colours"]);
 
 /** Who answers an order of the captain's. */
-export const orderSpeaker = (spec: OrderSpec): Speaker => (LIEUTENANT_ORDERS.has(spec.kind) || (spec.kind === "bend" && spec.up) ? "first-lieutenant" : "master");
+export const orderSpeaker = (spec: OrderSpec): Speaker => (LIEUTENANT_ORDERS.has(spec.kind) || (spec.kind === "bend" && (spec.up || spec.down)) ? "first-lieutenant" : "master");
 
 /** Who reports an event to the captain. */
 export function eventSpeaker(e: GameEvent, world: World): Speaker {

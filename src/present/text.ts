@@ -38,7 +38,7 @@ import { roughWords, surgeonWords, type Finding } from "../orders/damage.ts";
 import { calledBefore, spokenName } from "../orders/known.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
-import { bendLeft, sparesOf } from "../crew/bending.ts";
+import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, wellDepth, wellTrend, wellWords } from "../orders/water.ts";
 
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
@@ -358,6 +358,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       : `The ${d.storm === false ? "" : "new "}${sailName(world, d.sail)} is bent, sir${d.set ? ", and I'm setting it" : ""}.`;
     case "SailRepaired": return `The ${sailName(world, d.sail)} is repaired, sir, and back in the sail room.`;
     case "SparesRoused": return "The spare topsails are up in the tops, sir, ready to bend.";
+    case "SparesStruck": return "The spare topsails are struck down into the sail room, sir.";
     case "RefitLyingTo": return "We're clear of her guns, sir. I'm heaving her to to refit.";
     case "Refitted": return `She's refitted, sir: the new sails bent and the rigging knotted. Lying to.${d.pressed ? " She's pressing us again, sir." : ""}`;
     case "BalanceRestored": return `Setting the ${nameList(d.names as string[])} again, sir: she'll bear ${(d.names as string[]).length > 1 ? "them" : "it"} now.`;
@@ -727,7 +728,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
   "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
-  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "storm-canvas": "storm canvas for a gale, or the ordinary again", "spares-below": "the spare topsails below at quarters", "refit-wanted": "the rig badly cut, the enemy not pressing", "refit-in-reach": "an enemy within reach while refitting", "refit-followed": "not getting clear of an enemy to refit", "stay-gone": "a mast unstayed", "cannot-lie": "a course she will not lie",
+  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "storm-canvas": "storm canvas for a gale, or the ordinary again", "spares-below": "the spare topsails below at quarters", "spares-aloft": "the spare topsails still in the tops", "refit-wanted": "the rig badly cut, the enemy not pressing", "refit-in-reach": "an enemy within reach while refitting", "refit-followed": "not getting clear of an enemy to refit", "stay-gone": "a mast unstayed", "cannot-lie": "a course she will not lie",
 };
 
 export { ROLE_NAMES };
@@ -800,6 +801,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "heave-to": return f.roundTo ? ["Shall I round to?", "Shall I round to?"] : q("Shall we heave to");
     case "bend": if (p.storm !== undefined) return p.storm ? ["Shall I bend the storm canvas?", "Shall I bend the storm canvas?"] : ["Shall I bend the ordinary canvas again?", "Shall I bend the ordinary canvas again?"];
       if (p.up) return ["Shall I have them got up into the tops, ready to bend?", "Shall I have the spare topsails got up?"];
+      if (p.down) return f.foe ? ["Shall I strike them below all the same?", "Shall I strike the spare topsails below?"] : ["Shall I have them struck down into the sail room?", "Shall I strike the spare topsails below?"];
       return [`Shall I have ${f.plural === "yes" ? "them" : "it"} bent? About ${roughMinutes(Number(f.seconds))}${f.men ? `, with ${countWords(Number(f.men))} men off the sails` : ""}.`, `Shall I have ${f.plural === "yes" ? "them" : "it"} bent?`];
     case "shiver": return p.groups.length === 1 && p.groups[0] === "spanker" ? q(`Shall I brail up ${p.name}`) : q(`Shall I shiver ${p.name}`);
     case "handle-sail": if (f.balance) {
@@ -887,6 +889,14 @@ export function sparesUpWords(world: World, ids: readonly string[]): string {
   const left = Math.max(0, ...(ours(world).crew.bending?.rousing ?? []).map((r) => r.left));
   const named = nameOfSails(ours(world).cls, [...ids]).name.replace(/^the /, "").replace(/ and the /g, " and ");
   return `Aye aye, sir: the spare ${named} up into the tops. About ${roughMinutes(left)}.`;
+}
+
+/** The first lieutenant's answer to "strike the spare topsails below" (T33): the topsails sent down, or why none. */
+export function sparesDownWords(world: World, ids: readonly string[]): string {
+  if (!ids.length) return sparesBelow(ours(world).cls, ours(world).ship, ours(world).crew.bending).length ? "They're below in the sail room, sir." : "We have no spare topsails, sir.";
+  const left = Math.max(0, ...(ours(world).crew.bending?.striking ?? []).map((r) => r.left));
+  const named = nameOfSails(ours(world).cls, [...ids]).name.replace(/^the /, "").replace(/ and the /g, " and ");
+  return `Aye aye, sir: the spare ${named} struck down into the sail room. About ${roughMinutes(left)}.`;
 }
 
 /** The master's answer to "bend the storm canvas" (C8), or to bending the ordinary canvas again. */
@@ -1043,6 +1053,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.helm === "lee" ? `She's carrying her helm a-lee${balanceCause(f.cause ? f.cause.split("|") : [])}, sir, and paying off.` : `She's griping up${balanceCause(f.cause ? f.cause.split("|") : [])}, sir, with her helm hard a-weather.`);
     case "spares-below":
       return end("The spare topsails are below in the sail room, sir.");
+    case "spares-aloft":
+      return end(f.foe ? `We're at quarters with the ${f.foe} in sight, sir, and they'll be wanted aloft if a topsail's shot away.` : "The spare topsails are still in the tops, sir.");
     case "refit-wanted":
       return end("The rigging's badly cut, sir, and she isn't pressing us.");
     case "refit-in-reach":

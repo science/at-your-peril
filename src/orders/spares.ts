@@ -11,7 +11,7 @@
  *
  * A new sail is set when bent if it was drawing when it split, or if the plan in hand wants it.
  */
-import { createBending, menToBend, orderBend, orderRouse, orderStorm, stepBending, sparesOf, type BendRefusal } from "../crew/bending.ts";
+import { createBending, menToBend, orderBend, orderRouse, orderStorm, orderStrike, stepBending, sparesOf, type BendRefusal } from "../crew/bending.ts";
 import { stormPlaces } from "../ship/storm.ts";
 import { orderSailWork, presetTarget, sailsInHand } from "../crew/sail-handling.ts";
 import { toKnots } from "../core/units.ts";
@@ -89,7 +89,22 @@ export function rouseSpares(world: World, v: Vessel): string[] {
   const b = (v.crew.bending ??= createBending());
   const ids = orderRouse(b, v.ship, v.cls, toKnots(world.wind.meanSpeed));
   b.roused = ids;
-  if (ids.length) drawParty(world, v, ROUSE_PARTY, MEN_TO_ROUSE * ids.length, "trimmers");
+  if (ids.length) { releaseParty(v, STRIKE_PARTY); drawParty(world, v, ROUSE_PARTY, MEN_TO_ROUSE * ids.length, "trimmers"); }
+  return ids;
+}
+
+const STRIKE_PARTY = "strike-spares";
+
+/**
+ * "Strike the spare topsails below" (T33): every spare topsail in the tops, or on its way up, struck down into
+ * the sail room by a party of the watch (off the sail trimmers at quarters), as many hands as got them up.
+ * Returns the sails sent down.
+ */
+export function strikeSpares(world: World, v: Vessel): string[] {
+  const b = (v.crew.bending ??= createBending());
+  const ids = orderStrike(b, v.ship, v.cls, toKnots(world.wind.meanSpeed));
+  b.struck = ids;
+  if (ids.length) { releaseParty(v, ROUSE_PARTY); drawParty(world, v, STRIKE_PARTY, MEN_TO_ROUSE * ids.length, "trimmers"); }
   return ids;
 }
 
@@ -119,8 +134,12 @@ export function keepSpares(world: World, v: Vessel, env: Env, dt: number): GameE
     releaseParty(v, ROUSE_PARTY);
     if (mine && events.some((e) => e.type === "SpareRoused")) out.push({ t: world.t, type: "SparesRoused", significance: 1, data: { role: "first-lieutenant" } });
   }
+  if (!b.striking?.length && v.parties?.some((p) => p.id === STRIKE_PARTY)) {
+    releaseParty(v, STRIKE_PARTY);
+    if (mine && events.some((e) => e.type === "SpareStruck")) out.push({ t: world.t, type: "SparesStruck", significance: 1, data: { role: "first-lieutenant" } });
+  }
   for (const e of events) {
-    if (e.type === "SpareRoused") continue;
+    if (e.type === "SpareRoused" || e.type === "SpareStruck") continue;
     if (e.type === "SailBent" && e.set) {
       const target = sailsInHand(v.crew.sails, v.ship, v.cls);
       target[e.sail] = { stage: "set", reef: v.ship.sails[e.sail]!.reef };

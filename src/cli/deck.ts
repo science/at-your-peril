@@ -23,7 +23,7 @@ import type { World } from "../orders/world.ts";
 import { presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, askStrikeSpares, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, officerOf, possess, recallBoat, veerAstern } from "../orders/boat-officer.ts";
@@ -43,7 +43,7 @@ import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { knownOf, nameOf, spokenName } from "../orders/known.ts";
-import { bendWords, clockTime, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
+import { bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spokenAll, type Speaker } from "../present/speaker.ts";
 import { agoWords, minutesWords, perceive, secondsWords } from "../present/view.ts";
@@ -575,7 +575,7 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
  * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
  */
 function deckSpeaker(order: DeckIntent): Speaker {
-  if (order.kind === "make-of" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up)) return "master";
+  if (order.kind === "make-of" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
   if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel") return "signal-midshipman";
   return "first-lieutenant";
 }
@@ -631,6 +631,12 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "bend" && order.storm !== undefined) {
     issueOrder(world, { kind: "bend", storm: order.storm });
     return [stormWords(world, order.storm, ours(world).crew.bending?.last ?? [])];
+  }
+  // At quarters with an enemy in sight he asks first (T33).
+  if (order.kind === "bend" && order.down) {
+    if (askStrikeSpares(world)) return [inquiryWords(world.officers.inquiry!, world)];
+    issueOrder(world, { kind: "bend", down: true });
+    return [sparesDownWords(world, ours(world).crew.bending?.struck ?? [])];
   }
   if (order.kind === "bend" && order.up) {
     issueOrder(world, { kind: "bend", up: true });

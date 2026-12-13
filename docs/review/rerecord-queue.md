@@ -13,7 +13,16 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
-(none)
+### The spare topsails struck below (T33, 2026-12-13)
+
+Intent `{ kind: "bend"; down: true }`, an order on deck answered by the first lieutenant (`src/cli/deck.ts`,
+`strikeSpares` in `src/orders/spares.ts`): every spare topsail in the tops struck down into the sail room
+again, after action. The lexicon reads the plain phrasings (fixture group `spares-down`, with Jev and model
+lines unrecorded until the run). Jev: a verb `strike_spares_down` ("have the spare topsails struck down from
+the tops into the sail room, after an action: 'strike the spare topsails below', 'send the spares down'"),
+read in `decide.ts` as `{ kind: "bend", down: true }`. The model: a kind `spares-down`, mapped to `bend` in
+model.ts's kind table and read as `{ kind: "bend", down: true }`, beside `spares-up`. `bend` already has its
+verb and kind, so nothing is listed in `WAITING_FOR_RERECORD`.
 
 ## Done
 

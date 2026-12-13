@@ -230,6 +230,8 @@ bend a new fore topsail       the spare roused up and bent ("shift the fore tops
                               "send up a new main topsail", "replace the jib")
 bend new sails                every split sail that has a spare
 get the spare topsails up     the topsails' spares roused up into the tops before action
+strike the spare topsails below   struck down into the sail room again ("send the spare
+                              topsails down", "strike the spares down into the sail room")
 bend the storm canvas         storm sails bent in place of the staysails and spanker
 bend the ordinary canvas again   ("shift back to the ordinary canvas") when the gale is over
 ```
@@ -241,7 +243,16 @@ Before an action a careful captain had the spare topsails got up from the sail r
 ready to bend. `get the spare topsails up` ("rouse up the spare topsails") does it: hands off the
 sail trimmers at quarters (six for each topsail), or the watch, about seven minutes for an average
 crew. A topsail shot through afterwards is shifted without waiting for its spare to come up. When you
-beat to quarters with an enemy in sight, the first lieutenant offers it once.
+beat to quarters with an enemy in sight, the first lieutenant offers it once; if they are up already,
+got up before the drum beat, he does not.
+
+When the action is over they go back below, out of the weather. After you beat the retreat with
+spares still in the tops, the first lieutenant offers once to strike them down into the sail room.
+`strike the spare topsails below` does it at any time: a party of the watch (off the sail trimmers
+at quarters), in about the time they took to get up, and he says when the last is below. A spare on
+its way up comes back down in the time it has been going. Ordered at quarters with an enemy in sight,
+he says they will be wanted aloft if a topsail is shot away, and asks whether you want it done all
+the same.
 
 Bending a new sail takes three pieces of work. The watch on deck rouses the spare up from the
 sail room while the topmen of its mast unbend the split sail and send it down. Then the topmen

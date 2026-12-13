@@ -51,6 +51,20 @@ describe("the order to get the spare topsails up (C5)", () => {
   });
 });
 
+describe("the order to strike the spare topsails below (T33)", () => {
+  it("the first lieutenant answers with the topsails sent down and the time, says when they are below, and answers again that they are", () => {
+    const s = sailDrill();
+    expect(say(s, "strike the spare topsails below")).toMatch(/First lieutenant: We have no spare topsails, sir\.|They're below in the sail room, sir\./);
+    say(s, "get the spare topsails up");
+    for (let i = 0; i < 20 && !/up in the tops/.test(say(s, "wait 1")); i++);
+    expect(say(s, "send the spare topsails down")).toMatch(/First lieutenant: Aye aye, sir: the spare topsails struck down into the sail room\. About (?:five|ten) minutes\./);
+    let out = "";
+    for (let i = 0; i < 20 && !/struck down into the sail room, sir/.test(out); i++) out = say(s, "wait 1");
+    expect(out).toMatch(/First lieutenant: The spare topsails are struck down into the sail room, sir\./);
+    expect(say(s, "strike the spares down into the sail room")).toMatch(/They're below in the sail room, sir\./);
+  });
+});
+
 describe("the order to bend the storm canvas (C8) and a holed sail shifted (T13)", () => {
   it("the master answers with the storm sails and the time, says when each is bent, and that it is bent already", () => {
     const s = sailDrill();

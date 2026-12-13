@@ -243,6 +243,12 @@ const SPARES_UP_FRAMES = [
   /^(?:get|have|rouse|send|sway|bring|pass)(?: up)? (?:the |our |all )?spare topsails(?: (?:up|got up|roused up|sent up|swayed up|brought up))?(?: from (?:the )?sail ?room)?(?: (?:into|to|in) (?:the )?tops)?(?:,? ready to bend)?$/,
   /^spare topsails up(?: (?:into|to|in) (?:the )?tops)?$/,
 ];
+/** "Strike the spare topsails below" (T33): struck down from the tops into the sail room after action. */
+const SPARES_DOWN_FRAMES = [
+  /^(?:strike|send|get|have|lower|take|bring|sway)(?: down)? (?:the |our |all )?spare(?:s| topsails)(?: (?:down|below|struck down|struck below|sent down|got down|swayed down|taken down))?(?: (?:from|out of) (?:the )?tops)?(?: (?:in)?to (?:the )?sail ?room| below)?$/,
+  /^spare(?:s| topsails) (?:down|below)(?: (?:in)?to (?:the )?sail ?room)?$/,
+];
+const DOWN_WORD = /\b(?:down|below|sail ?room)\b|^strike /;
 
 /** Storm canvas bent in its places (C8), or the ordinary canvas again. */
 const STORM_ON = [
@@ -307,6 +313,10 @@ function readStorm(said: string): DeckIntent | null {
 
 function readSparesUp(said: string): DeckIntent | null {
   return SPARES_UP_FRAMES.some((f) => f.test(said)) ? { kind: "bend", up: true } : null;
+}
+
+function readSparesDown(said: string): DeckIntent | null {
+  return SPARES_DOWN_FRAMES.some((f) => f.test(said)) && DOWN_WORD.test(said) ? { kind: "bend", down: true } : null;
 }
 
 function readBend(said: string): DeckIntent | null {
@@ -781,7 +791,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (wreck) return wreck;
   const repair = readRepair(said);
   if (repair) return repair;
-  const bend = readStorm(said) ?? readSparesUp(said) ?? readBend(said);
+  const bend = readStorm(said) ?? readSparesDown(said) ?? readSparesUp(said) ?? readBend(said);
   if (bend) return bend;
   if (ANSWER_WORDS.includes(said)) return { kind: "signal", what: "answer" };
   if (REPEAT_WORDS.includes(said)) return { kind: "signal", what: "repeat" };
@@ -1078,6 +1088,6 @@ export function deckLexiconWords(): string[] {
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"],
     // The possession and warning-shot frames are patterns, not lists: their words (UAT, 2026-12-11: "posession" was not mended).
     ["possession", "possess", "prize", "crew", "warning", "shot", "across", "bows", "ahead"], PUMP_WORDS,
-    ["signal", "prizes", "plymouth", "falmouth", "portsmouth", "port", "home", "follow", "wake", "company", "close", "hail", "rejoin", "annul", "miles", "distance", "clear", "away", "steer", "head", "course"], BEND_WORDS, ["topsails", "tops", "got", "swayed", "roused"]];
+    ["signal", "prizes", "plymouth", "falmouth", "portsmouth", "port", "home", "follow", "wake", "company", "close", "hail", "rejoin", "annul", "miles", "distance", "clear", "away", "steer", "head", "course"], BEND_WORDS, ["topsails", "tops", "got", "swayed", "roused"], ["strike", "struck", "down", "below", "spares", "lower", "taken"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
 }

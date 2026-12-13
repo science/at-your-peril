@@ -210,6 +210,9 @@ export interface Officers {
   carrying: { judgedAt: number } | null;
   /** The masts wounded and not fished when he last looked (T28): a change is new conditions for the sail. */
   wounded?: string;
+  /** Whether she was at quarters when he last looked, and when the retreat was last beaten (T33). */
+  quartered?: boolean;
+  retreatAt?: number;
   /** The first lieutenant's reckoning and memory (lieutenant.ts). */
   lieutenant: LieutenantState;
   /** The lookout's and the signal midshipman's dealings with other vessels' hoists (midshipman.ts). */
@@ -350,7 +353,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
   const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
-    ...spareChecks(world), ...sparesUpChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world)), ...stayChecks(world)]
+    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world)), ...stayChecks(world)]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -368,7 +371,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (o.inquiry?.kind === "hook-on-with-way" && !waitingToHookOn(world)) o.inquiry = null; // hooked on, or the hoisting given up
   if (o.inquiry?.kind === "aback-strain" && !ours(world).backing) o.inquiry = null; // the yards backed, or the order given up
   // The spare topsails can wait (C5): left unanswered, the offer gives way to a matter of harm or danger come due.
-  if (o.inquiry?.kind === "spares-below" && o.findings.some((f) => f.proposal && world.t >= f.dueAt && PRIORITY[f.nature] <= PRIORITY.harm)) o.inquiry = null;
+  if ((o.inquiry?.kind === "spares-below" || o.inquiry?.kind === "spares-aloft") && o.findings.some((f) => f.proposal && world.t >= f.dueAt && PRIORITY[f.nature] <= PRIORITY.harm)) o.inquiry = null;
   if (o.inquiry?.kind === "nothing-aback" && (m !== null || Math.abs(norm180(envOf(world).wind.dir - ours(world).ship.heading)) <= ABACK_TWA)) o.inquiry = null; // rounding to, or the wind no longer aft
   if (o.inquiry) return said;
 
@@ -900,6 +903,37 @@ function sparesUpChecks(world: World): Seen[] {
   const seen = (id: string) => { const k = knownOf(v, id); return !!k && (k.deck || k.masthead); };
   if (!world.ships.some((o) => foeOf(world, v, o) && seen(o.id))) return [];
   return [noticed("spares-below", { grace: SPARES_UP_GRACE, matter: `quarters:${v.quarters.since}`, facts: {}, proposal: { kind: "bend", up: true } })];
+}
+
+/** The first lieutenant offers to strike the spare topsails below this long after the retreat is beaten (s). */
+const SPARES_DOWN_GRACE = 60;
+
+/**
+ * The first lieutenant, the retreat beaten with spare topsails still in the tops (T33): he offers to have them
+ * struck down into the sail room. Asked once each time the retreat is beaten.
+ */
+function sparesAloftChecks(world: World): Seen[] {
+  const v = ours(world), o = world.officers;
+  if (o.quartered && !v.quarters) o.retreatAt = world.t;
+  o.quartered = !!v.quarters;
+  if (v.quarters || o.retreatAt === undefined || !Object.keys(v.ship.roused ?? {}).length || v.crew.bending?.striking?.length) return [];
+  return [noticed("spares-aloft", { grace: SPARES_DOWN_GRACE, matter: `retreat:${o.retreatAt}`, facts: {}, proposal: { kind: "bend", down: true } })];
+}
+
+/**
+ * The captain orders the spare topsails struck below at quarters with an enemy in sight (T33): the first
+ * lieutenant says they will be wanted aloft and asks whether that is the captain's wish; yes is the order.
+ * Returns whether he asked.
+ */
+export function askStrikeSpares(world: World): boolean {
+  const v = ours(world), o = world.officers;
+  if (!v.quarters || !o.enabled || o.silenced.includes("spares-aloft")) return false;
+  if (!Object.keys(v.ship.roused ?? {}).length && !v.crew.bending?.rousing?.length) return false;
+  const seen = (id: string) => { const k = knownOf(v, id); return !!k && (k.deck || k.masthead); };
+  const foe = world.ships.find((x) => foeOf(world, v, x) && seen(x.id));
+  if (!foe) return false;
+  o.inquiry = { ...ofKind("spares-aloft"), facts: { foe: foe.ship.name }, proposal: { kind: "bend", down: true }, at: world.t, matter: "strike at quarters", offered: true };
+  return true;
 }
 
 /** The first lieutenant gives the captain this long to see the rig is cut before he offers to haul off (s). */

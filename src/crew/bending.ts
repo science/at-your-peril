@@ -43,6 +43,10 @@ export interface Bending {
   rousing?: { sail: string; left: number }[];
   /** The sails the last order to get the spares up sent for, for the first lieutenant's answer. */
   roused?: string[];
+  /** Spare topsails being struck down from the tops into the sail room (T33): seconds still to go. Deck work, all together. */
+  striking?: { sail: string; left: number }[];
+  /** The sails the last order to strike the spares below sent down, for the first lieutenant's answer. */
+  struck?: string[];
 }
 
 /** Seconds of each step, by kind of sail (estimates from docs/references/spare-sails.md, section 2). */
@@ -123,9 +127,11 @@ export function orderBend(b: Bending, ship: ShipState, cls: ShipClass, id: strin
   if (sparesOf(cls, ship, id) < 1) return "no-spare";
   takeSpare(cls, ship, id);
   const times = bendTimes(spec, cls, ship, windKn);
-  // A spare already up in the top needs no rousing; one on its way up has only the rest of the way to come.
-  const coming = b.rousing?.find((r) => r.sail === id);
-  if (ship.roused?.[id]) { times.rouse = 0; delete ship.roused[id]; }
+  // A spare already up in the top needs no rousing; one on its way up has only the rest of the way to come, and one
+  // on its way down only the way it has gone.
+  const coming = b.rousing?.find((r) => r.sail === id), going = b.striking?.find((r) => r.sail === id);
+  if (going) { times.rouse = Math.max(0, times.rouse - going.left); b.striking!.splice(b.striking!.indexOf(going), 1); delete ship.roused![id]; }
+  else if (ship.roused?.[id]) { times.rouse = 0; delete ship.roused[id]; }
   else if (coming) { times.rouse = coming.left; b.rousing!.splice(b.rousing!.indexOf(coming), 1); }
   b.jobs.push({ sail: id, lane: spec.mast, ...times, set });
   return null;
@@ -157,12 +163,34 @@ export function sparesBelow(cls: ShipClass, ship: ShipState, b: Bending | undefi
  */
 export function orderRouse(b: Bending, ship: ShipState, cls: ShipClass, windKn: number): string[] {
   const ids = sparesBelow(cls, ship, b);
-  for (const id of ids) (b.rousing ??= []).push({ sail: id, left: bendTimes(cls.sails.find((s) => s.id === id)!, cls, ship, windKn).rouse });
+  const rouse = (id: string) => bendTimes(cls.sails.find((s) => s.id === id)!, cls, ship, windKn).rouse;
+  for (const id of ids) (b.rousing ??= []).push({ sail: id, left: rouse(id) });
+  // One on its way down comes back up the way it has gone.
+  for (const r of b.striking ?? []) { delete ship.roused![r.sail]; (b.rousing ??= []).push({ sail: r.sail, left: Math.max(0, rouse(r.sail) - r.left) }); ids.push(r.sail); }
+  delete b.striking;
+  return ids;
+}
+
+/**
+ * "Strike the spare topsails below" (T33): every spare topsail in the tops, or on its way up, struck down into
+ * the sail room, all together, in the time rousing it up takes (one on its way up, in the time it has been going
+ * up). Returns the sails sent down.
+ */
+export function orderStrike(b: Bending, ship: ShipState, cls: ShipClass, windKn: number): string[] {
+  const rouse = (id: string) => bendTimes(cls.sails.find((s) => s.id === id)!, cls, ship, windKn).rouse;
+  const ids: string[] = [];
+  for (const id of Object.keys(ship.roused ?? {})) {
+    if (b.striking?.some((r) => r.sail === id)) continue;
+    (b.striking ??= []).push({ sail: id, left: rouse(id) });
+    ids.push(id);
+  }
+  for (const r of b.rousing ?? []) { (ship.roused ??= {})[r.sail] = true; (b.striking ??= []).push({ sail: r.sail, left: Math.max(0, rouse(r.sail) - r.left) }); ids.push(r.sail); }
+  delete b.rousing;
   return ids;
 }
 
 export interface BendEvent {
-  type: "SailBent" | "SailRepaired" | "SpareRoused";
+  type: "SailBent" | "SailRepaired" | "SpareRoused" | "SpareStruck";
   sail: string;
   set?: boolean;
   /** A shift of canvas (C8): storm canvas bent, or the ordinary again. */
@@ -211,6 +239,14 @@ export function stepBending(b: Bending, ship: ShipState, cls: ShipClass, dt: num
     events.push({ type: "SpareRoused", sail: r.sail });
   }
   if (b.rousing && !b.rousing.length) delete b.rousing;
+  for (const r of [...(b.striking ?? [])]) {
+    r.left -= dt;
+    if (r.left > 0) continue;
+    b.striking!.splice(b.striking!.indexOf(r), 1);
+    delete ship.roused![r.sail];
+    events.push({ type: "SpareStruck", sail: r.sail });
+  }
+  if (b.striking && !b.striking.length) delete b.striking;
   const at = b.sailmaker[0];
   if (at) {
     at.left -= dt;

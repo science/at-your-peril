@@ -4286,6 +4286,34 @@
       ]
     },
     {
+      "id": "spares-down",
+      "section": "deck",
+      "status": "active",
+      "canonical": "strike the spare topsails below",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "bend",
+          "down": true
+        }
+      },
+      "lexicon": [
+        "strike the spare topsails below",
+        "send the spare topsails down",
+        "strike the spares down into the sail room",
+        "strike down the spare topsails",
+        "get the spare topsails down from the tops",
+        "spare topsails below"
+      ],
+      "jev": [
+        "the action's over, have the spare topsails sent back down to the sail room",
+        "take the spares out of the tops and stow them below"
+      ],
+      "model": [
+        "now we've stood down I'd like those spare topsails struck back down into the sail room"
+      ]
+    },
+    {
       "id": "spares-up",
       "section": "deck",
       "status": "active",

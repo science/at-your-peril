@@ -181,7 +181,7 @@ watches the strain and will ask to shorten sail. A mast carried away drags along
 
 A split sail draws no more until a new one is bent: one spare of each but royals and studding sails.
   bend a new fore topsail     a quarter of an hour, less hove to; "bend new sails" for every one
-  get the spare topsails up   into the tops before action, ready to bend (offered at quarters)
+  get the spare topsails up   before action; "strike the spare topsails below" after (both offered)
   bend the storm canvas       storm staysails and mizzen (a brig's storm jib, trysail); offered
 The master shifts a split sail (a holed one only by order) and, damaged aloft, balances her.
 
