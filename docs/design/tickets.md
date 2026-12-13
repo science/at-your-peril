@@ -144,6 +144,25 @@ Also check, from a first-command log, that the offer to get them up is raised on
 The user saw it twice: the spoken line and the ⚑ call for orders, which restates the question. That
 is the REPL's usual stop and not a second offer, but confirm it.
 
+### T34. The ⚑ call for orders does not repeat a question just asked (convoy-orders)
+
+The user (UAT, 2026-12-13): the first lieutenant's offer of the spare topsails read as given twice: his
+spoken line, then the ⚑ call for orders restating it ("⚑ First lieutenant: Shall I have the spare
+topsails got up? (yes; no; or a new order)"). The deck page's words panel shows both lines too
+(`tools/deck/src/main.ts`, `addWords`), so it is not only the REPL's.
+
+To build (`src/cli/session.ts`, the ⚑ line near `inquiryQuestion`):
+1. When the officer's question was spoken in the same lines just printed, the ⚑ line names only whom
+   to answer and how, not the question again: for example "⚑ Answer the first lieutenant: yes; no; or a
+   new order". The wording is yours; keep it short and in the game's voice.
+2. When the question is not among the lines just printed (the stop is shown again after `status`, a
+   `look`, a reconnect of the page, or it was asked earlier), the ⚑ line keeps the question in full.
+3. The officer of the watch's "Your orders, sir?" is unchanged.
+4. Update the examples in `src/cli/help.ts` and `docs/player/` (the ⚑ examples near lines 47 and 278),
+   `npx tsx src/cli/help.ts --write`, and the demo tests that expect the old line. The golden hashes
+   will move (printed lines change): say so in the landing summary. `lineKinds` in
+   `src/cli/viz-server.ts` must still class the new line as the officer's.
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
