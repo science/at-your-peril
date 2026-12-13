@@ -29,6 +29,7 @@ import { bearingTo } from "../core/relative.ts";
 import type { Rng } from "../core/rng.ts";
 import type { Pt } from "../core/shapes.ts";
 import { CABLE, KNOT, toKnots } from "../core/units.ts";
+import { boatWorkScale } from "../crew/boats.ts";
 import { makeSail } from "../crew/master.ts";
 import { followRoute, keep, navigateTo } from "../crew/pilot.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
@@ -112,6 +113,14 @@ export interface BoatOfficer extends Clearing {
   towedBy?: string;
   /** Pulling the last stretch to his prize under oars, her sails down (ticket T24). */
   oars?: boolean;
+  /**
+   * In tow astern of us and sent (T36): what she is to do once hauled up alongside and manned, a prize to take or a
+   * course to sail. She is hauled up when the ship has no more than TOO_MUCH_WAY on her.
+   */
+  send?: { prize?: string; course?: Pt[] };
+  /** Hauled up from tow to be sent: no sail is made until her people are down the side into her, at `manned` (s). */
+  hauled?: true;
+  manned?: number;
   /** The ship's signal to take another vessel, as he has seen it flying: its serial, and when he will have read it (s). */
   told?: { serial: number; lookAt: number };
   /** What he has to report at the next step. */
@@ -141,12 +150,12 @@ const PRIZE_GAP = 4;
 const OARS_FROM = 4 * CABLE, OARS_LEAVE = 5 * CABLE, OARS_UP_WIND = 50;
 const OARS_KN = [3, 2.5] as const, OARS_HEAD_WIND = 0.4, OARS_TURN = 10, OARS_TAU = 5, OARS_EASE = 0.05;
 
-export type PossessAnswer = { ok: true; how: "away" | "signal" } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" | "on her way" | "no men" | "returning" | "hoisted" };
+export type PossessAnswer = { ok: true; how: "away" | "signal" | "from-tow" } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" | "on her way" | "no men" | "returning" | "hoisted" };
 
 /** A report for the captain, to be stamped with the time of the step it is made in. */
 export type Said = Omit<GameEvent, "t">;
 
-export type AwayAnswer = { ok: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
+export type AwayAnswer = { ok: true; fromTow?: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
 /** `hailed`: she was within hail, called back by speaking trumpet, and has answered (recalling-the-boat.md, R4). */
 export type RecallAnswer = { ok: true; hailed?: true; veered?: string } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
 
@@ -390,6 +399,11 @@ export function awayBoat(world: World, id: string = FIRST_CUTTER, course?: Pt[])
   if (b?.stage === "stove") return { ok: false, why: "stove" };
   const boat = boatVessel(world, id);
   if (!b || b.stage !== "afloat" || !boat) return { ok: false, why: "not afloat" };
+  const towing = boatOfficerOf(boat);
+  if (towing?.duty === "in-tow" && towing.towedBy === me.id) {
+    sendFromTow(world, boat, towing, course ? { course } : {});
+    return { ok: true, fromTow: true };
+  }
   if (me.boatRope?.vessel === id && me.boatRope.to) return { ok: false, why: "hauling in" }; // she has the line, and is not yet in her place
   if (boat.officer || me.boatRope?.vessel !== id) return { ok: false, why: "away" };
   const plan = planFor(windKn(world));
@@ -408,6 +422,10 @@ export function awayBoat(world: World, id: string = FIRST_CUTTER, course?: Pt[])
 export function possess(world: World, prize: string, id: string = FIRST_CUTTER): PossessAnswer {
   const boat = boatVessel(world, id), o = boatOfficerOf(boat);
   if (o) {
+    if (o.duty === "in-tow" && o.towedBy === ours(world).id) {
+      sendFromTow(world, boat!, o, { prize });
+      return { ok: true, how: "from-tow" };
+    }
     if (o.duty === "returning") return { ok: false, why: "returning" };
     if (o.prize !== undefined && (o.crews ?? 0) <= 0) return { ok: false, why: "no men" };
     if (o.duty !== "lying-by") return { ok: false, why: o.duty === "possessing" || o.duty === "making-sail" ? "on her way" : "away" };
@@ -538,14 +556,47 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
   return { ok: true };
 }
 
-/** Each step, every boat in tow is held astern of her prize (called after the ships have moved). */
+/**
+ * Each step, every boat in tow is held astern of her prize (called after the ships have moved). One astern of us
+ * that has been sent is hauled up alongside once the ship has little enough way on her (T36).
+ */
 export function holdInTow(world: World): void {
+  const me = ours(world);
   for (const boat of world.ships) {
     const o = boatOfficerOf(boat);
     if (o?.duty !== "in-tow") continue;
+    if (o.send && o.towedBy === me.id && !me.boatRope && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY) { haulUp(world, boat, o); continue; }
     const her = world.ships.find((v) => v.id === o.towedBy);
     if (her) holdTow(world, boat, her);
   }
+}
+
+/**
+ * Seconds for her crew, and a prize crew if she takes one, to go down the side into a boat hauled up from tow, for an
+ * average crew in smooth water (ESTIMATE, ships-boats.md section 6): her masts were stepped and her rudder shipped
+ * before she was veered astern, so it is only the men. Lengthened by the sea and a poor crew as the hoisting is.
+ */
+export const MAN_FROM_TOW = 30;
+
+/**
+ * Sent from tow (T36): to take a prize or to sail a course. She is hauled up alongside on her boat rope (now, or
+ * when the way is off the ship), manned, and then makes sail and casts off as from her boat rope.
+ */
+function sendFromTow(world: World, boat: Vessel, o: BoatOfficer, send: { prize?: string; course?: Pt[] }): void {
+  o.send = send;
+  const me = ours(world);
+  if (!me.boatRope && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY) haulUp(world, boat, o);
+}
+
+/** The painter is led forward along the lee side and she is hauled up to her place; she will be manned there. */
+function haulUp(world: World, boat: Vessel, o: BoatOfficer): void {
+  const send = o.send ?? {};
+  takeLine(world, boat);
+  const plan = planFor(windKn(world));
+  boat.officer = { kind: "boat", duty: "making-sail", since: world.t, course: [], leg: 0, plan, clear: false, sheer: 0, standingOff: false, runIn: false, say: [], hauled: true };
+  if (send.course) boat.officer.given = send.course;
+  if (send.prize) { boat.officer.prize = send.prize; boat.officer.crews = prizeCrewsOf(ours(world).cls, boat.id).crews; }
+  void o;
 }
 
 /** Within this of the ship a boat standing off for our way lies under our lee; farther, she is still coming (m; ESTIMATE). */
@@ -665,8 +716,10 @@ function inReachOfALine(world: World, boat: Vessel): boolean {
 
 /** The line is hove and caught: she is hauled in from where she lies to her place, and her sails come down. */
 function takeLine(world: World, boat: Vessel, prefer?: WayIn): void {
-  const me = ours(world), { b, marks } = besideHer(world, boat, prefer);
+  const me = ours(world), { b, marks, half } = besideHer(world, boat, prefer);
   me.boatRope = { vessel: boat.id, x: b.x, y: b.y, to: marks.place, yaw: norm180(boat.ship.heading - me.ship.heading) };
+  // Astern of her (a boat in tow): hauled out to her lee quarter first, clear of the stern, then up along the side.
+  if (b.x < -half) me.boatRope.via = { x: b.x, y: marks.place.y };
   boat.officer = null;
   boat.crew.manoeuvre = null;
   boat.crew.route = null;
@@ -680,6 +733,15 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   if (!o) return [];
   const said = o.say.splice(0);
   const me = ours(world);
+  // Hauled up from tow (T36): along the side on the line, then her people go down into her; only then is sail made.
+  if (o.hauled) {
+    const rope = me.boatRope;
+    if (rope?.vessel !== boat.id) { delete o.hauled; delete o.manned; }
+    else if (rope.to) return said;
+    else if (o.manned === undefined) { o.manned = world.t + MAN_FROM_TOW * boatWorkScale(me.ship.crew, windKn(world)); return said; }
+    else if (world.t < o.manned) return said;
+    else { delete o.hauled; delete o.manned; o.plan = planFor(windKn(world)); setSail(world, boat, o.plan); }
+  }
   if (o.duty !== "lying-to" && o.duty !== "lying-by" && o.duty !== "in-tow") {
     const plan = planFor(windKn(world), o.plan);
     if (plan !== o.plan) {

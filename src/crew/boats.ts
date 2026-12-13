@@ -77,6 +77,8 @@ export interface BoatsState {
   work: BoatWork | null;
   /** Hoisted out to take possession of a struck vessel: when manned she goes to her (orders/boats.ts). */
   sendTo?: { boat: string; vessel: string } | null;
+  /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */
+  towOut?: string | null;
 }
 
 interface StageSpec {
@@ -192,6 +194,9 @@ function seaFactor(windKn: number): number {
 function scaleFor(crew: CrewSkill, windKn: number): number {
   return seaFactor(windKn) / handlingModifiers(crew).handling;
 }
+
+/** The same, for boat work done outside the hoisting (orders/boat-officer.ts: a boat hauled up from tow and manned, T36). */
+export const boatWorkScale = (crew: CrewSkill, windKn: number): number => scaleFor(crew, windKn);
 
 function wayStove(wayKn: number): number {
   const way = Math.abs(wayKn);

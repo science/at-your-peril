@@ -12,7 +12,7 @@
  * - Stove against the side, she is lost for the day: hoisting out, no vessel ever appears;
  *   hoisting in, the vessel is gone.
  */
-import { boatOfficerOf, possess } from "./boat-officer.ts";
+import { boatOfficerOf, possess, veerAstern } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
@@ -50,6 +50,8 @@ export interface BoatRope {
   x: number;
   y: number;
   to?: { x: number; y: number };
+  /** A point she is hauled to first, on her way to `to`: out to the lee quarter from astern (T36). */
+  via?: { x: number; y: number };
   yaw?: number;
 }
 
@@ -105,6 +107,16 @@ export function secureCleared(world: World, id: string = FIRST_CUTTER): SecureAn
   return secureBoat(ours(world).boats, id);
 }
 
+/**
+ * "Hoist out the cutter and tow her astern" (T36): hoisted out as for any service, her masts stepped and rudder
+ * shipped, and then, without a second order, veered astern on her painter with nobody in her.
+ */
+export function hoistOutToTow(world: World, id: string = FIRST_CUTTER): HoistAnswer {
+  const r = hoistOut(world, id);
+  if (r.ok) ours(world).boats.towOut = id;
+  return r;
+}
+
 /** The prize crews a boat carries, and the men in each (BoatSpec; the cutter's two of five when left out). */
 export function prizeCrewsOf(cls: ShipClass, id: string): { crews: number; men: number } {
   const b = cls.boats?.find((x) => x.id === id);
@@ -131,14 +143,15 @@ export function shipPrizeOfficer(world: World): string {
 
 /**
  * The boat to send to a vessel newly struck, and who would take possession (ticket T24): the first of her sailing
- * boats free of other work (on the booms, alongside, or lying by a prize with men left in her), else the first on
- * her way to another with men left. A boat in tow of a prize, or with no prize crew left, is not sent.
+ * boats free of other work (on the booms, alongside, in tow astern of us, or lying by a prize with men left in her),
+ * else the first on her way to another with men left. A boat in tow of a prize, or with no prize crew left, is not sent.
  */
 export function boatToSend(world: World): { boat: string; name: string; officer: string } | null {
   const cls = ours(world).cls, sailing = (cls.boats ?? []).filter((b) => b.vessel);
   const able = sailing.filter((b) => {
     const o = boatOfficerOf(boatVessel(world, b.id));
-    return !o || (o.duty !== "in-tow" && (o.crews ?? 1) > 0);
+    // In tow astern of us she is free (T36): hauled up and manned, she goes; in tow of a prize she has no men left.
+    return !o || (o.duty === "in-tow" ? o.towedBy === ours(world).id : (o.crews ?? 1) > 0);
   });
   const busy = (id: string) => boatOfficerOf(boatVessel(world, id))?.duty === "possessing";
   const b = able.find((x) => !busy(x.id)) ?? able[0];
@@ -166,9 +179,13 @@ export function holdBoat(world: World): Omit<GameEvent, "t">[] {
   const boat = boatVessel(world, rope.vessel);
   if (!boat) { me.boatRope = null; return said; }
   if (rope.to) {
-    const dx = rope.to.x - rope.x, dy = rope.to.y - rope.y, d = Math.hypot(dx, dy), step = HAUL_IN * DT;
-    if (d <= step) { rope.x = rope.to.x; rope.y = rope.to.y; }
-    else { rope.x += (dx / d) * step; rope.y += (dy / d) * step; }
+    const goal = rope.via ?? rope.to;
+    const dx = goal.x - rope.x, dy = goal.y - rope.y, d0 = Math.hypot(dx, dy), step = HAUL_IN * DT;
+    if (d0 <= step) { rope.x = goal.x; rope.y = goal.y; }
+    else { rope.x += (dx / d0) * step; rope.y += (dy / d0) * step; }
+    const turned = !!rope.via && d0 <= step;
+    if (turned) delete rope.via;
+    const d = turned || rope.via ? Infinity : d0;
     const yaw = rope.yaw ?? 0;
     rope.yaw = Math.abs(yaw) <= HAUL_SLEW * DT ? 0 : yaw - Math.sign(yaw) * HAUL_SLEW * DT;
     if (d <= step && rope.yaw === 0) {
@@ -227,7 +244,10 @@ export function stepBoatWork(world: World): GameEvent[] {
       case "BoatInWater":
         launch(world, e.boat);
         return { t, type: "BoatInWater", significance: 0, data };
-      case "BoatManned": return { t, type: "BoatHoistedOut", significance: 2, data };
+      // Hoisted out to be towed (T36): rigged, she is veered astern rather than manned and reported hoisted out.
+      case "BoatManned":
+        if (me.boats.towOut === e.boat) return { t, type: "BoatVeered", significance: 2, data };
+        return { t, type: "BoatHoistedOut", significance: 2, data };
       case "BoatOutOfWater":
         unship(world, e.boat);
         return { t, type: "BoatOutOfWater", significance: 0, data };
@@ -241,6 +261,12 @@ export function stepBoatWork(world: World): GameEvent[] {
     }
   });
   if (send && raw.some((e) => e.type === "BoatStove" && e.boat === send.boat)) me.boats.sendTo = null;
+  const tow = me.boats.towOut;
+  if (tow && raw.some((e) => e.type === "BoatStove" && e.boat === tow)) me.boats.towOut = null;
+  if (tow && raw.some((e) => e.type === "BoatManned" && e.boat === tow)) {
+    me.boats.towOut = null;
+    veerAstern(world, tow);
+  }
   if (send && raw.some((e) => e.type === "BoatManned" && e.boat === send.boat)) {
     me.boats.sendTo = null;
     possess(world, send.vessel, send.boat);
