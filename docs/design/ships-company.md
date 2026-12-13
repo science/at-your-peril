@@ -127,6 +127,13 @@ the list honest and testable. Proposed skills, with the model each one feeds:
   action, casting the guns loose included, is **6 minutes for a skilled company, 8 for an average
   one, 12 for a raw one**. Until the company is built this ship's company is skilled at it: a
   fixed 6 minutes. The hook is `CLEAR_FOR_ACTION` in `src/orders/quarters.ts`.
+- **The first lieutenant: foresight in clearing for action** (the user, 2026-12-13, at the UAT of the
+  first command): a skilled and willing first lieutenant offers to get the spare topsails up into the
+  tops when she beats to quarters (finding `spares-below`, `balance-and-spares.md` C5); a sullen or
+  incompetent one does not, and the captain must think of it himself ("get the spare topsails up").
+  Its consumer: whether `spares-below` is raised. Striking them below again after the retreat (T33,
+  finding `spares-aloft`) is offered by every first lieutenant, whatever his skill. Until the company
+  is built he always offers both.
 - **The marines:** musketry, boarding and repelling boarders.
 - **The boats' crews:** pulling speed, and a quiet approach (muffled oars) for cutting out.
 

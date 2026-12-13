@@ -117,6 +117,33 @@ screen (the user called the notes "so long that they are unusable"; default: lea
 screen, and say in the note how long it runs at its longest); whether a vessel far off the screen
 should lose her label entirely (default: no, keep the short one).
 
+### T33. The spare topsails struck below after action (sail-words)
+
+The user (UAT, 2026-12-13), on the first lieutenant's offer at quarters ("The spare topsails are below
+in the sail room, sir. Shall I have them got up into the tops, ready to bend?"): the offer is sensible
+and stays. Three things to add:
+
+1. **The first lieutenant notices the spares still in the tops after the retreat is beaten, and offers
+   to strike them below.** Every first lieutenant does this, whatever his skill (when the company is
+   built, only the offer to get them up will depend on his skill: `ships-company.md`, section 2). A new
+   finding (`spares-aloft`, the first lieutenant's, about the rigging), raised once after "beat the
+   retreat" while any spare is roused (`ShipState.roused`). Words in the period's manner, for example
+   "The spare topsails are still in the tops, sir. Shall I have them struck down into the sail room?"
+2. **"Strike the spare topsails below"** (also "send the spare topsails down", "strike the spares down
+   into the sail room"): an order the captain can give at any time, offered or not. It goes through the
+   parser like every order: Intent, lexicon frame, fixture lines in every tier, the Jev verb and model
+   kind queued in `docs/review/rerecord-queue.md` for the next paid re-record. Worked by a party of the
+   watch, taking about the rouse time (`src/orders/spares.ts`, `src/crew/bending.ts`); the first
+   lieutenant says when the last is below. Not at quarters with an enemy in sight: he says why and asks
+   whether to go ahead. `help` and `docs/player/` updated, `npx tsx src/cli/help.ts --write`.
+3. **"Get the spare topsails up" without the offer.** The order exists (C5, `balance-and-spares.md`).
+   Add a test that it works given before the drum beats and with no enemy in sight, and that the
+   first lieutenant does not then offer it at quarters.
+
+Also check, from a first-command log, that the offer to get them up is raised once per beat to quarters.
+The user saw it twice: the spoken line and the ⚑ call for orders, which restates the question. That
+is the REPL's usual stop and not a second offer, but confirm it.
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
