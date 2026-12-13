@@ -25,7 +25,7 @@
  *   log     { lines, kinds, backlog: true }        on connecting: what was said before the page came
  * From the deck page: command { line }, as from the god view.
  */
-import { attributed } from "../present/speaker.ts";
+import { answering, attributed } from "../present/speaker.ts";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
@@ -92,7 +92,8 @@ export type LineKind = "captain" | "officer" | "officer-reply" | "ship" | "ship-
 export function lineKinds(lines: readonly string[], reply = false): LineKind[] {
   return lines.map((l) => {
     if (l.startsWith("> ")) return "captain";
-    const who = attributed(l.replace(/^[⚑■]\s*/, "")) ? "officer" : "ship";
+    const said = l.replace(/^[⚑■]\s*/, "");
+    const who = attributed(said) || answering(said) ? "officer" : "ship";
     return reply ? (`${who}-reply` as const) : who;
   });
 }

@@ -274,8 +274,8 @@ ${more("time.md")}`,
   The officer of the watch  cries out when she is about to touch something
 
 An officer gives a matter a little time before he speaks (a gust is not a reason), then puts a
-question with a proposal, and the clock stops:
-  ⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)
+question with a proposal, and the clock stops. The call for orders (⚑) says whom to answer, or,
+shown again later, puts the question in full: ⚑ Answer the master: yes; no; or a new order
 
 Your answer:
   yes | aye | make it so      he carries out his proposal as your order

@@ -279,8 +279,8 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
   it("says of each line who it is from, the captain, an officer or the ship, and whether it answers an order", () => {
     expect(lineKinds(["> steer S", "Master: Aye aye, sir.", "08:00 | S (180°) | 4.0 kn", "Orders: steer S"], true))
       .toEqual(["captain", "officer-reply", "ship-reply", "ship-reply"]);
-    expect(lineKinds(["[08:05] Officer of the watch: We have lost No. 1 buoy in the fog, sir.", "⚑ Master: Shall I set the studding sails? (yes; no; or a new order)", "Time ×100.", "Thick weather: HMS Apollo under topsails."], false))
-      .toEqual(["officer", "officer", "ship", "ship"]);
+    expect(lineKinds(["[08:05] Officer of the watch: We have lost No. 1 buoy in the fog, sir.", "⚑ Master: Shall I set the studding sails? (yes; no; or a new order)", "⚑ Answer the first lieutenant: yes; no; or a new order", "Time ×100.", "Thick weather: HMS Apollo under topsails."], false))
+      .toEqual(["officer", "officer", "officer", "ship", "ship"]);
   });
 
   it("sends each line's kind with it, to the deck page and in what it tells a page that comes late", async () => {

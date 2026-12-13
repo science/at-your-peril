@@ -18,7 +18,8 @@ captain> steer ESE
 Master: Aye aye, sir.
 [08:02] Master: Steady, sir: ESE.
 [08:14] First lieutenant: Guns cast loose, sir.
-⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)
+[08:31] Master: The wind's on the beam now, sir. ... Shall I take them in?
+⚑ Answer the master: yes; no; or a new order
 ```
 
 - **The master** answers your orders for the ship's sailing (courses, sail, manoeuvres, laying a
@@ -174,6 +175,12 @@ When he speaks, the clock stops (unless auto-pause is off) and he puts his quest
 
     [08:31] Master: The wind's on the beam now, sir. The studding sails are doing no good, and
     the booms won't stand it long. Shall I take them in and leave her under all plain sail?
+    ⚑ Answer the master: yes; no; or a new order
+
+The call for orders (⚑) does not put his question twice: it says whom to answer. When the call
+is shown again, or the question was asked earlier and is not among the lines just printed, it
+puts the question in full:
+
     ⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)
 
 A danger on the course reads like this:

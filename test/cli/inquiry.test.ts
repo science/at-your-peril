@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readCommandLog, replayCommands } from "../../src/cli/record.ts";
 import { demo } from "../../src/cli/scenarios.ts";
-import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { createSession, execute, interruptPrompt, type Session } from "../../src/cli/session.ts";
 import { frigateAtSea } from "../orders/support.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { submit } from "../../src/cli/session.ts";
@@ -42,8 +42,15 @@ describe("the master's inquiry, in the game", () => {
     const said = out.find((l) => asks(l));
     expect(said).toMatch(/studding sails/);
     expect(said).toMatch(/Shall I take them in/);
-    expect(out.at(-1)).toBe("⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)");
+    // The question was just spoken: the call for orders says only whom to answer (T34).
+    expect(out.at(-1)).toBe("⚑ Answer the master: yes; no; or a new order");
     expect(s.clock.paused).toBe(true);
+  });
+
+  it("the call for orders shown again, the question no longer among the lines printed, puts it in full (T34)", () => {
+    const s = running();
+    untilAsked(s);
+    expect(interruptPrompt(s)).toBe("⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)");
   });
 
   it("make it so: he carries out his proposal, as the captain's order", () => {
@@ -120,7 +127,7 @@ describe("the master's inquiry, in the game", () => {
     execute(s, "steer south");
     const out = execute(s, "wait 15");
     expect(out.find((l) => asks(l))).toMatch(/The Mewstone buoy is right ahead, sir\. As she lies, I fear/);
-    expect(out.at(-1)).toMatch(/^⚑ Master: Shall we alter course a point to (larboard|starboard)\? \(yes; no; or a new order\)$/);
+    expect(out.at(-1)).toBe("⚑ Answer the master: yes; no; or a new order");
     // "I know" is noted: he does not warn again as it nears.
     expect(execute(s, "I know, sir")).toEqual(["Master: Very good, sir."]);
     const cry = execute(s, "wait 15");

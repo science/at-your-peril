@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-13 (T34: the call for orders after an officer's question)
+
+- **The ⚑ call for orders does not put an officer's question twice** (the user, UAT 2026-12-13). Just
+  after he has spoken, it says only whom to answer: "⚑ Answer the first lieutenant: yes; no; or a new
+  order". When the question was asked earlier and is not among the lines printed with the call, the call
+  puts it in full, as before. "Your orders, sir?" is unchanged. The test is the question's identity
+  (`inquiryKey`) against the one standing when lines were last printed, and a line of that officer's
+  among those printed now, not a match of his words: his spoken question is worded differently from the
+  call's ("Shall I take them in?" against "Shall I take in the studding sails?").
+
 ## 2026-12-12 (T25: `resume` at an officer's question)
 
 - **`resume` at a question stays a no, and every plain no now says what is declined** (the user,

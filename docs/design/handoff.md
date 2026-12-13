@@ -593,6 +593,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T34: the call for orders after an officer's question (2026-12-13, convoy-orders)
+
+- **What changed, and where:** `interruptPrompt` in `src/cli/session.ts` takes the lines printed with it
+  and the question that stood before them (`Session.heard`, set in `drain`; `inquiryKey`). With a new
+  question spoken by its officer in those lines it gives "⚑ Answer the master: yes; no; or a new order"
+  (`answerTo`, `src/present/speaker.ts`); otherwise the full question. `play.ts`'s `played` passes the
+  move's lines and the question standing before its orders. `lineKinds` (`src/cli/viz-server.ts`) classes
+  the short line as the officer's by `answering`. The golden script (`scripts/golden.ts`) answers no to a ⚑
+  line holding "yes; no", either form.
+- **Found:** the golden script recognised a question by "(yes; no" in the ⚑ line, so a change to that line's
+  wording would have changed the fixed play, not only the printed lines. With the ⚑ lines taken out, the
+  fifteen scenarios print the same lines as before.
+
 ### T30: the reports, the losses and the letter (2026-12-12, reports worktree)
 
 - **What changed, and where:** `docs/design/tickets.md`, T30, has each fault, its mend and the questions. In

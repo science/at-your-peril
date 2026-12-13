@@ -29,6 +29,15 @@ export function attributed(line: string): boolean {
   return NAMES.some((n) => said.startsWith(`${n}: `));
 }
 
+/**
+ * The call for orders when the officer's question was just spoken (T34): whom to answer, not the
+ * question again ("Answer the first lieutenant: yes; no; or a new order").
+ */
+export const answerTo = (who: Speaker): string => `Answer the ${SPEAKER_NAMES[who].toLowerCase()}`;
+
+/** Whether a line is such a call: it is the officer's, though it does not begin with his name. */
+export const answering = (line: string): boolean => NAMES.some((n) => line.startsWith(`Answer the ${n.toLowerCase()}: `));
+
 /** A line as its speaker says it: his name first, unless it is there already. Empty lines are left so. */
 export function spoken(who: Speaker, line: string): string {
   return !line || attributed(line) ? line : `${SPEAKER_NAMES[who]}: ${line}`;

@@ -162,7 +162,7 @@ Also check, from a first-command log, that the offer to get them up is raised on
 The user saw it twice: the spoken line and the ⚑ call for orders, which restates the question. That
 is the REPL's usual stop and not a second offer, but confirm it.
 
-### T34. The ⚑ call for orders does not repeat a question just asked (convoy-orders)
+### T34. The ⚑ call for orders does not repeat a question just asked (convoy-orders) *Landed 2026-12-13.*
 
 The user (UAT, 2026-12-13): the first lieutenant's offer of the spare topsails read as given twice: his
 spoken line, then the ⚑ call for orders restating it ("⚑ First lieutenant: Shall I have the spare
@@ -180,6 +180,23 @@ To build (`src/cli/session.ts`, the ⚑ line near `inquiryQuestion`):
    `npx tsx src/cli/help.ts --write`, and the demo tests that expect the old line. The golden hashes
    will move (printed lines change): say so in the landing summary. `lineKinds` in
    `src/cli/viz-server.ts` must still class the new line as the officer's.
+
+As built: `interruptPrompt` (`src/cli/session.ts`) gives "⚑ Answer the master: yes; no; or a new order"
+when the question is new since lines were last handed to the captain (`Session.heard`, the standing
+question's `inquiryKey`, set by every drain) and a line of that officer's is among the lines printed with
+the call. Otherwise it puts the question in full, as before. `play.ts move` does the same for a question
+its orders raised, and puts in full one standing from an earlier move. `lineKinds` classes the new line as
+the officer's (`answering`, `src/present/speaker.ts`). The golden script answers no to either form, so
+the fixed play is unchanged: with the ⚑ lines taken out, all fifteen scenarios print the same lines.
+
+Questions, each with the default taken:
+1. The wording: "⚑ Answer the master: yes; no; or a new order", the officer by his office in lower
+   case ("the first lieutenant", "the signal midshipman"). *Default: as written.*
+2. `status` and `play.ts look` print no ⚑ line at all, before or now, so there is nothing to put in full
+   there. The deck page reconnecting is sent the last lines as they were said, the officer's question and
+   then the short call, so it reads right. *Default: left so.*
+3. A stop for the same question again (the captain types `wait 5` with it standing) puts it in full,
+   since it was not spoken in those lines. *Default: as the ticket's item 2.*
 
 ## Underway (handed out 2026-12-12): the playtest's five faults
 

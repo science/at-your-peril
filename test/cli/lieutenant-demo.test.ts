@@ -22,7 +22,7 @@ describe("the first lieutenant's demo", () => {
     expect(master(warned)).toEqual([expect.stringMatching(
       /Master: No\. 1 is right ahead, sir\. As she lies, I fear we shall run on board of it\. Shall we take her round it, leaving it to larboard, sir\?$/,
     )]);
-    expect(warned).toMatch(/⚑ Master: Shall we round No\. 1 to larboard\? \(yes; no; or a new order\)$/);
+    expect(warned).toMatch(/⚑ Answer the master: yes; no; or a new order$/);
     expect(say("no")).toBe("Master: Aye aye, sir. We'll not round No. 1 to larboard.");
     // Two minutes from it, a level worse, he warns once more.
     const again = say("wait 15");
@@ -54,7 +54,7 @@ describe("the first lieutenant's demo", () => {
     const over = say("wait 15");
     // His words grow with how far she has stood on past the lay line before he speaks.
     expect(master(over)).toEqual([expect.stringMatching(/(I believe we have stood on a little|We have stood on) too far, sir\. She would fetch the gate on the other tack now\. Shall we go about, sir\?$/)]);
-    expect(over).toMatch(/⚑ Master: Shall we go about\?/);
+    expect(over).toMatch(/Shall we go about, sir\?\n[\s\S]*⚑ Answer the master: yes; no; or a new order/);
     expect(say("no")).toBe("Master: Aye aye, sir. We'll not come about.");
     // She stands on; he speaks again only as she stands on a good deal further, and never of it as "no ground made".
     const on = say("wait 10");

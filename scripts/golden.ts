@@ -67,7 +67,7 @@ export function goldenRun(name: string, seed = 1): GoldenRun {
     return printed;
   };
   // A question from an officer would stop every wait after it: answer no, and go on.
-  const answer = (printed: string[]): void => { if (printed.some((x) => x.startsWith("⚑") && x.includes("(yes; no"))) type("no"); };
+  const answer = (printed: string[]): void => { if (printed.some((x) => x.startsWith("⚑") && x.includes("yes; no"))) type("no"); };
   for (const line of SCRIPTS[name] ?? [...TRIAL, ...COMMON]) {
     const minutes = /^wait (\d+)$/.exec(line);
     if (!minutes) { answer(type(line)); continue; }

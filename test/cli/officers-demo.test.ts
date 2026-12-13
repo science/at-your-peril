@@ -27,7 +27,7 @@ describe("the officers-who-notice demo", () => {
     const reach = say("wait 15");
     expect(master(reach)).toHaveLength(1);
     expect(master(reach)[0]).toMatch(/The wind's on the beam now, sir\. The studding sails are doing no good.*Shall I take them in and leave her under all plain sail\?/);
-    expect(reach).toMatch(/⚑ Master: Shall I take in the studding sails\? \(yes; no; or a new order\)$/);
+    expect(reach).toMatch(/⚑ Answer the master: yes; no; or a new order$/);
     expect(s.clock.world.t - t0).toBeGreaterThanOrEqual(120);
     expect(s.clock.world.t - t0).toBeLessThan(300);
 
@@ -39,7 +39,7 @@ describe("the officers-who-notice demo", () => {
     const t1 = s.clock.world.t;
     const run = say("wait 15");
     expect(master(run)[0]).toMatch(/She'd carry her studding sails, sir, with the wind aft.*Shall I set them\?/);
-    expect(run).toMatch(/⚑ Master: Shall I set the studding sails\?/);
+    expect(run).toMatch(/Shall I set them\?[^\n]*\n[\s\S]*⚑ Answer the master: yes; no; or a new order/);
     expect(s.clock.world.t - t1).toBeGreaterThanOrEqual(300);
 
     // No: he lets it be. The wind veers a point, which the officer of the watch reports; not enough to ask again.
@@ -62,7 +62,7 @@ describe("the officers-who-notice demo", () => {
     say("steer SE");
     const reach = say("wait 10");
     expect(reach).toMatch(/Master: Taking in the studding sails, sir, now we've the wind on the beam/);
-    expect(reach).not.toMatch(/⚑ Master: Shall I/);
+    expect(reach).not.toMatch(/⚑ (Master: Shall I|Answer the master)/);
     say("wait 10");
     expect(ours(s.clock.world).ship.sails["main-topmast-studding"]!.stage).not.toBe("set");
     expect(ours(s.clock.world).sailOrder?.spec).toEqual({ kind: "carry-sail" }); // it stands

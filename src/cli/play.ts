@@ -30,7 +30,7 @@ import { dirname, join } from "node:path";
 import { drawSeed, gameSeed, seedLine } from "./args.ts";
 import { startLevel } from "./game.ts";
 import { COMMAND_LOG_VERSION, readCommandLog, replayCommands, type CommandLog } from "./record.ts";
-import { execute, interruptPrompt, type Session } from "./session.ts";
+import { execute, inquiryKey, interruptPrompt, type Session } from "./session.ts";
 import { atTheChart, capture, captureDeck, DECK_DIR, keepFrames, keepFramesTo, pictureRecording } from "./picture.ts";
 import { keepKey, keepSession, restoreSession } from "./keep.ts";
 import { deserialize, serialize } from "node:v8";
@@ -111,9 +111,11 @@ export function moveGame(log: CommandLog, orders: string[], o: PlayOptions & { m
 /** The orders given and the time run on, in a session standing where `log` ends: the new log, and what was printed. */
 function played(session: Session, log: CommandLog, orders: string[], minutes: number): { log: CommandLog; lines: string[]; session: Session } {
   const lines: string[] = [];
+  const before = inquiryKey(session.clock.world.officers.inquiry);
   for (const order of orders) lines.push(`> ${order}`, ...execute(session, order));
   // A question his orders raised waits on the captain, as the REPL would: the clock does not run on past it.
-  if (session.clock.world.officers.inquiry) lines.push(interruptPrompt(session));
+  // Asked in this move's lines, the call says only whom to answer; standing from before, it puts it again.
+  if (session.clock.world.officers.inquiry) lines.push(interruptPrompt(session, lines, before));
   else if (minutes > 0 && !session.quit) lines.push(...execute(session, `next ${minutes}`));
   const status = execute(session, "status");
   session.history = session.history.filter((e) => e.line !== "status"); // looking changes nothing: kept out of the log

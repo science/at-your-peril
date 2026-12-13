@@ -24,10 +24,10 @@ import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders
 import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
+import { answerTo, orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
 import { clockTime, damageReport, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
-import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type ReplyKind } from "../orders/officers.ts";
+import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
@@ -77,6 +77,8 @@ export interface Session {
   trace: Trace | null;
   /** Lines produced by events and reports, drained by execute/tick. */
   pending: string[];
+  /** The officer's question standing when lines were last handed to the captain (inquiryKey), for the call for orders (T34). */
+  heard?: string | null;
   /** The order the officer last asked back about (T27): a bare name given next completes it. */
   clarified?: string;
   lastReport: CaptainView | null;
@@ -211,8 +213,12 @@ function flushTrace(trace: Trace): void {
 function drain(s: Session, extra: string[] = []): string[] {
   const out = [...s.pending, ...extra];
   s.pending = [];
+  s.heard = inquiryKey(s.clock.world.officers.inquiry);
   return out;
 }
+
+/** One question put to the captain, told from another, or from the same asked again. */
+export const inquiryKey = (q: Inquiry | null): string | null => (q ? `${q.kind}|${q.matter}|${q.at}` : null);
 
 /** Advance real time by `wallSeconds` (call from a timer). */
 export function tick(s: Session, wallSeconds: number): string[] {
@@ -225,9 +231,17 @@ export function tick(s: Session, wallSeconds: number): string[] {
   return drain(s, extra);
 }
 
-/** The call for orders; "next" is offered only when there is an order with a definite end to see through. */
-export const interruptPrompt = (s: Session) => {
+/**
+ * The call for orders; "next" is offered only when there is an order with a definite end to see through.
+ * An officer's question asked since `before` (the question standing when lines were last handed over) and
+ * spoken by him in `printed`, the lines shown with this call, is not put again: the call says only whom to
+ * answer (T34). Otherwise, the call shown again or the question asked earlier, it is put in full.
+ */
+export const interruptPrompt = (s: Session, printed: readonly string[] = s.pending, before: string | null | undefined = s.heard) => {
   const q = s.clock.world.officers.inquiry;
+  if (q && inquiryKey(q) !== before && printed.some((l) => l.replace(/^\[\d\d:\d\d\] /, "").startsWith(`${SPEAKER_NAMES[q.role]}: `))) {
+    return `⚑ ${answerTo(q.role)}: yes; no; or a new order`;
+  }
   if (q) return `⚑ ${spoken(q.role, inquiryQuestion(q, s.clock.world))} (yes; no; or a new order)`;
   return `⚑ ${SPEAKER_NAMES["officer-of-the-watch"]}: Your orders, sir? (resume${objectiveInHand(s.clock.world) ? " or next" : ""} to stay the course; belay; or a new order)`;
 };

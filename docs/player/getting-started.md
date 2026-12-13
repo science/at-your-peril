@@ -39,9 +39,13 @@ same orders always give the same result.
 
        ⚑ Officer of the watch: Your orders, sir? (resume or next to stay the course; belay; or a new order)
 
-   or, when an officer has asked something:
+   or, when an officer has just asked something, whom to answer:
 
-       ⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)
+       [08:31] Master: The wind's on the beam now, sir. ... Shall I take them in?
+       ⚑ Answer the master: yes; no; or a new order
+
+   A question asked earlier, or the call shown again, is put in full:
+   `⚑ Master: Shall I take in the studding sails? (yes; no; or a new order)`.
 
 4. **You answer**, and time runs on.
 
