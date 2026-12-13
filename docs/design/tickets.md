@@ -117,6 +117,24 @@ screen (the user called the notes "so long that they are unusable"; default: lea
 screen, and say in the note how long it runs at its longest); whether a vessel far off the screen
 should lose her label entirely (default: no, keep the short one).
 
+Built (captains-view, 2026-12-13), both defaults taken:
+- A vessel whose place is off the screen gets a block at the edge on her side: each line cut at a
+  word to at most 16 characters with its ellipsis ("takes us for a…"), the colours of the lines kept
+  (green for a friend, red for an enemy), and an arrow before her name pointing toward her
+  ("← Jeune Adèle"). The watch's notes off the screen ("watch: Furet…") are cut the same way.
+  `shortLines`, `offView` and `towards` in `tools/viz/src/words.ts`, used by `drawBlocks`.
+- On the screen the long line is left whole. At its longest it runs to 96 characters: "takes us for
+  an enemy (stubborn master, 90% sure we're French); alarm given; running for the fog". If the user
+  wants it shorter there too, the master's character and his certainty could go to a fourth line, or
+  be shown only when the vessel is hovered.
+- Every vessel far off the screen keeps her short block. In close action with the view panned well
+  away, the blocks of a whole convoy stack down one edge, about 40 pixels each.
+- Not in the browser test: the labels are drawn as Pixi text, which the page does not expose, so
+  the cutting is tested in `test/viz/words.test.ts` and was checked by a picture of first-command
+  panned east of the Jeune Adèle.
+- Found, not changed: the legend along the foot of the view covers a block pushed to the bottom
+  edge, because the layout's view runs to 4 pixels from the bottom.
+
 ### T33. The spare topsails struck below after action (sail-words)
 
 The user (UAT, 2026-12-13), on the first lieutenant's offer at quarters ("The spare topsails are below

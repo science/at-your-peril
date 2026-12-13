@@ -38,3 +38,36 @@ export function vesselLines(f: Partial<Words> & { name: string }): { text: strin
   if (f.holding) lines.push({ text: `guns holding: ${f.holding.name} in the line`, color: HOLD });
   return lines;
 }
+
+/**
+ * The most characters a line of a vessel off the screen runs to, its ellipsis included (T32): about the
+ * length of "French colours", so that her block at the edge says who she is without covering the view.
+ */
+export const SHORT = 16;
+
+/**
+ * Her lines cut short for a block at the edge of the view (T32): a line longer than SHORT is cut at
+ * the last word that fits, or mid-word if none does, and ends in an ellipsis. Colours are kept.
+ */
+export function shortLines(lines: readonly { text: string; color: number }[]): { text: string; color: number }[] {
+  return lines.map((l) => {
+    if (l.text.length <= SHORT) return { ...l };
+    const room = l.text.slice(0, SHORT);
+    const space = room.lastIndexOf(" ");
+    const cut = (space >= SHORT / 2 ? room.slice(0, space) : room.slice(0, SHORT - 1)).trimEnd();
+    return { text: `${cut}…`, color: l.color };
+  });
+}
+
+/** Whether a place on the screen lies outside the view (T32): a vessel there gets the short block. */
+export function offView(at: { x: number; y: number }, view: { width: number; height: number }): boolean {
+  return at.x < 0 || at.y < 0 || at.x > view.width || at.y > view.height;
+}
+
+const ARROWS = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
+
+/** An arrow from a label toward her place, to the nearest eighth, on the screen's axes (y down) (T32). */
+export function towards(from: { x: number; y: number }, to: { x: number; y: number }): string {
+  const eighth = Math.round(Math.atan2(to.y - from.y, to.x - from.x) / (Math.PI / 4));
+  return ARROWS[((eighth % 8) + 8) % 8]!;
+}

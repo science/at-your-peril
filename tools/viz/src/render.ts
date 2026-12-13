@@ -12,7 +12,7 @@ import {
   vesselDrawScale, alongsidePose, stationSpan } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
-import { coloursText, vesselLines, COLOURS_COLOR } from "./words.ts";
+import { coloursText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 
 export interface Layers {
@@ -114,12 +114,20 @@ function drawBlocks(s: Scene, c: Camera, home: Pt, blocks: { key: string; at: Pt
   const byRange = (a: { at: Pt }, b: { at: Pt }) => Math.hypot(a.at.x - home.x, a.at.y - home.y) - Math.hypot(b.at.x - home.x, b.at.y - home.y);
   // The ships' words first, nearest first; then the notes, each wanted above and right of its place.
   const notes = s.notes.map((n, i) => ({ key: `note:${i}`, at: n.at, x: n.at.x + 12, y: n.at.y - 26, lines: [{ text: n.text, color: n.color }] }));
-  const order = [...[...blocks].sort(byRange), ...notes.sort(byRange)];
+  // A vessel off the screen keeps a short block at the edge on her side, each line cut and her name
+  // led by an arrow toward her (T32); "→ " holds the arrow's room until her block's place is known.
+  const order = [...[...blocks].sort(byRange), ...notes.sort(byRange)].map((b) => {
+    if (!offView(b.at, c)) return { ...b, off: false };
+    const lines = shortLines(b.lines);
+    lines[0] = { ...lines[0]!, text: `→ ${lines[0]!.text}` };
+    return { ...b, lines, off: true };
+  });
   const boxes = order.map((b) => ({ key: b.key, x: b.x, y: b.y, w: Math.max(...b.lines.map((l) => l.text.length)) * CHAR_W, h: b.lines.length * LINE_H }));
   const placed = layoutLabels(boxes, { left: 4, top: 4, right: c.width - 4, bottom: c.height - 4 }, 3);
   order.forEach((b, i) => {
     const p = placed.get(b.key)!, box = boxes[i]!;
-    if (Math.hypot(p.x - b.x, p.y - b.y) > 4) {
+    if (b.off) b.lines[0] = { ...b.lines[0]!, text: `${towards({ x: p.x + box.w / 2, y: p.y + box.h / 2 }, b.at)}${b.lines[0]!.text.slice(1)}` };
+    else if (Math.hypot(p.x - b.x, p.y - b.y) > 4) {
       const ex = p.x + box.w < b.at.x ? p.x + box.w : p.x > b.at.x ? p.x : p.x + box.w / 2;
       const ey = Math.max(p.y, Math.min(p.y + box.h, b.at.y));
       s.overlay.moveTo(ex, ey).lineTo(b.at.x, b.at.y).stroke({ width: 1, color: COLORS.hullEdge, alpha: 0.45 });

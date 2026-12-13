@@ -1206,6 +1206,11 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     back to a ship whose block was moved.
   - **A prize's colours:** `coloursText` (`tools/viz/src/words.ts`) counts British colours on a prize
     of ours as true.
+  - **Labels of vessels off the screen** (2026-12-13, T32, the user's UAT): a block whose place is
+    outside the view (`offView`) is cut short at the edge: each line at most `SHORT` (16)
+    characters with an ellipsis (`shortLines`, cut at a word), and an arrow before the first line
+    pointing toward her (`towards`), in place of the faint line. The watch's notes off the screen
+    are cut the same way. On the screen nothing changes. Tests: `test/viz/words.test.ts`.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.
