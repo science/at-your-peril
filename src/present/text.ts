@@ -15,7 +15,7 @@ import { START_HOUR } from "../core/clock.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
-import { compassName, describeRelative } from "../core/angles.ts";
+import { compassName, compassWords, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
@@ -462,6 +462,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.officer && !d.boatName ? `${her} has struck, sir! Every boat is away: lay her aboard, and ${who} will take possession of her.`
         : `${her} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her.`;
     }
+    case "BoatAnswersSignal": return `The ${d.name ?? "cutter"} answers our signal, sir.`;
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
     case "PrizeTaken": {
       const who = String(d.officer ?? "Mr Lisle"), Who = who.charAt(0).toUpperCase() + who.slice(1), men = countWords(Number(d.men ?? 5)), boat = String(d.boatName ?? "cutter");
@@ -986,7 +987,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "signal-unread":
       return `${cap(f.name ?? "she")} has made a signal, sir, but I cannot make it out: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "recall-unanswered":
-      return `${cap(f.name ?? "she")} has not answered our ${f.prize ? `signal to take possession of ${/^the /i.test(f.prize) ? f.prize : `the ${f.prize}`}` : "recall"}, sir: ${unreadWords(f)}.`;
+      return `${cap(f.name ?? "she")} has not answered our ${f.prize ? `signal to take possession of ${/^the /i.test(f.prize) ? f.prize : `the ${f.prize}`}` : f.signal ? "signal" : "recall"}, sir: ${unreadWords(f)}.`;
     case "signals-blind":
       return `Should ${f.name ?? "she"} signal now, sir, I could not read it: ${unreadWords(f)}.${q.proposal ? remedyWords(f)[0] : ""}`;
     case "to-quarters":
@@ -1449,11 +1450,4 @@ function madeOutWords(d: Record<string, unknown>): string {
   return `${hail}${who} is ${d.words}, sir.`;
 }
 
-/** "north-north-west": a bearing as the lookout says it. */
-function compassWords(deg: number): string {
-  const name = compassName(deg);
-  const word: Record<string, string> = { N: "north", S: "south", E: "east", W: "west" };
-  if (name.includes(" by ")) { const [a, b] = name.split(" by "); return `${a!.split("").map((c) => word[c]).join("-")} by ${word[b!]}`; }
-  return name.length === 3 ? `${word[name[0]!]}-${word[name[1]!]}${word[name[2]!]}` : name.split("").map((c) => word[c]).join("");
-}
 

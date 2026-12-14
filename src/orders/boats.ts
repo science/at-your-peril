@@ -12,7 +12,7 @@
  * - Stove against the side, she is lost for the day: hoisting out, no vessel ever appears;
  *   hoisting in, the vessel is gone.
  */
-import { boatOfficerOf, possess, veerAstern } from "./boat-officer.ts";
+import { boatOfficerOf, possess, signalledWords, veerAstern } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
@@ -319,6 +319,11 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
       if (by === me && bo?.send) return `The ${name} is in tow astern of us, to be hauled up when the way is off the ship`;
       return by === me ? `The ${name} is in tow astern of us` : `The ${name} is in tow astern of the ${by?.ship.name ?? "prize"}`;
     }
+    // What we signalled or hailed her to do (T38), and our signal to her if it flies unanswered.
+    const told = boatOfficerOf(boatVessel(world, id));
+    const flying = (me.hoists ?? []).some((h) => h.kind === "prize" && h.boat === id && h.down === undefined && !told?.answered?.includes(h.serial)) ? "; our signal to her is flying" : "";
+    if (told?.signalled) return `The ${name} is ${signalledWords(world, told)}${flying}`;
+    if (flying) return `The ${name} is away${flying}`;
     if (duty === "possessing" && boatOfficerOf(boatVessel(world, id))!.oars) {
       const prize = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))!.prize);
       return `The ${name} is pulling for the ${prize?.ship.name ?? "prize"}`;

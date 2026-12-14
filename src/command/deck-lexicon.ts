@@ -160,7 +160,9 @@ function readPumps(said: string): DeckIntent | null {
  * and heave to", "signal the prizes to make for Plymouth", "order the Deux Frères to keep two miles from the
  * Vigilante". The vessel is named after the verb; the steps follow, joined by "and", "then" or commas.
  */
-const SIGNAL_VERB = /^(?:signal|signal to|make (?:a )?signal to|make (?:the )?signal to|order|tell|hoist (?:a )?signal (?:to|for)|signal for)\s+/;
+const SIGNAL_VERB = /^(?:signal|signal to|make (?:a )?signal to|make (?:the )?signal to|order|tell|hail|hoist (?:a )?signal (?:to|for)|signal for)\s+/;
+/** "Hail the cutter and tell them to heave to" (T38): what follows the name, the hail's words. */
+const HAIL_TELL = /^(?:,\s*)?(?:and\s+)?(?:tell|order|bid)\s+(?:them|her|him|it|the (?:boat|crew|officer|coxswain|midshipman|cox))\s+/;
 const ALL_PRIZES = /^(?:all (?:our |the )?prizes|our prizes|prizes|all of prizes|every prize|both prizes|prize crews|all prize crews)\b/;
 const PORT_NAMES: Record<string, string> = { plymouth: "Plymouth", falmouth: "Falmouth", portsmouth: "Portsmouth" };
 const STEP_SPLIT = /\s*(?:,\s*(?:and\s+)?(?:then\s+)?|\s+and\s+then\s+|\s+then\s+|\s+and\s+)/;
@@ -224,10 +226,9 @@ function readSignalVessel(said: string, ctx: ParseContext): DeckIntent | null {
     const found = known.sort((a, b) => b[0].length - a[0].length).find(([n]) => rest === n || rest.startsWith(`${n} `));
     if (!found) return null;
     const [name, id] = found;
-    // Our own boat is not signalled so: her signals are the boat's (the-boat-ahead.md).
-    if (ctx.ours?.boats.includes(id)) return null;
+    // Our own boat away is signalled so too (T38): she reads a prize master's signals that a boat can carry out.
     to = [id];
-    after = rest.slice(name.length);
+    after = rest.slice(name.length).trim().replace(HAIL_TELL, "");
   }
   const clauses = after.trim().replace(/^to\s+/, "").split(STEP_SPLIT).filter(Boolean);
   if (!clauses.length) return null;

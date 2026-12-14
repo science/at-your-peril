@@ -245,13 +245,13 @@ export function signalChecks(world: World): Seen[] {
   // it from where she is, he says so, and why.
   const me = ours(world);
   for (const r of hoistsOf(me)) {
-    if ((r.kind !== "recall" && r.kind !== "possess") || r.down !== undefined || r.up > world.t) continue;
+    if ((r.kind !== "recall" && r.kind !== "possess" && !(r.kind === "prize" && r.boat)) || r.down !== undefined || r.up > world.t) continue;
     for (const boat of world.ships.slice(1)) {
       const bo = boatOfficerOf(boat);
       if (!bo || bo.duty === "returning" || (r.boat !== undefined && r.boat !== boat.id)) continue;
       const why: Unreadable | null = !inSight(world, me, boat) ? "too-far" : legible(world, me, boat, GLASS).why ?? null;
       if (!why) continue; // she can read it: her answer is only a matter of seconds
-      const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes", ...(r.kind === "possess" && r.indicated ? { prize: nameOf(world, r.indicated) } : {}) };
+      const facts: Record<string, string> = { name: nameOf(world, boat.id), why, ours: "yes", ...(r.kind === "possess" && r.indicated ? { prize: nameOf(world, r.indicated) } : {}), ...(r.kind === "prize" ? { signal: "yes" } : {}) };
       if (why === "edge-on") facts.toward = blowsToward(world, me, boat) ? "yes" : "no";
       out.push(noticed("recall-unanswered", { matter: `${boat.id}#${r.serial}`, due: r.up + RECALL_UNANSWERED, facts, proposal: null }));
     }

@@ -40,7 +40,7 @@ import { recommendSail } from "../orders/judgement.ts";
 import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { boatName } from "../orders/boats.ts";
-import { boatOfficerOf, returnMarks, type BoatDuty } from "../orders/boat-officer.ts";
+import { boatOfficerOf, returnMarks, signalledWords, type BoatDuty } from "../orders/boat-officer.ts";
 import { captainOf, foreseeOf } from "../orders/captain.ts";
 import { menOut, BEATEN_MEN } from "../orders/rulings.ts";
 import { resolveOf, toldOf, MOST_MEN } from "../orders/strike.ts";
@@ -344,6 +344,8 @@ export interface BoatFrame {
 /** A boat's officer, in the boat's own frame: what he is about and where he means to go. The captain is told none of it. */
 export interface BoatOfficerFrame {
   duty: BoatDuty;
+  /** What we signalled or hailed her to do, in words, while she does it (T38): "lying to by our signal". */
+  told?: string;
   /** The sail plan he has ordered. */
   plan: string;
   /** The turning points of his course (m), and the one he is making for (its length when the course is run). */
@@ -845,7 +847,8 @@ function officerFrame(world: World, v: Vessel): BoatOfficerFrame | null {
   const o = boatOfficerOf(v);
   if (!o) return null;
   const marks = returnMarks(world, v);
-  return { duty: o.duty, plan: o.plan, course: o.course.map((p) => ({ x: p.x, y: p.y })), leg: o.leg, ...(marks ? { marks } : {}) };
+  const told = signalledWords(world, o);
+  return { duty: o.duty, plan: o.plan, course: o.course.map((p) => ({ x: p.x, y: p.y })), leg: o.leg, ...(marks ? { marks } : {}), ...(told ? { told } : {}) };
 }
 
 const flagFrame = (id: FlagId): FlagFrame => {

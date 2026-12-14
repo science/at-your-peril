@@ -48,7 +48,7 @@ export function addressee(text: string, ctx: ParseContext): Addressee | null {
 /** The answer to an order addressed to a vessel that cannot be given her. */
 function answerFor(a: Addressee): string {
   const name = `the ${a.name.replace(/^the /i, "")}`;
-  if (a.kind === "boat") return `We've no signal to ${name} for that, sir. She can be sent to take possession of a struck vessel, or recalled.`;
+  if (a.kind === "boat") return `We've no signal to ${name} for that, sir. She can be sent to take possession of a struck vessel, recalled, or signalled to heave to, steer a course, keep her distance, or the annul.`;
   if (a.kind === "prize") return `We've no signal ${name}'s prize crew could read for that, sir: her orders have signals to heave to, close, follow, steer a course, make for port and keep her distance.`;
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} is not ours to order, sir.`;
 }
@@ -66,13 +66,13 @@ export function guardAddressee(text: string, ctx: ParseContext, reply: Reply): R
     for (let d: typeof reply.directive | undefined = reply.directive; d; d = d.then) intents.push(d.intent);
     // A signal to prizes passes only when it is made to ours: an enemy or a stranger is not ours to signal.
     // With nothing known of what is ours (no game), the signal midshipman's answer decides.
-    const ourSignal = (i: Intent) => i.kind !== "signal-vessel" || i.to === "prizes" || !ctx.ours || i.to.every((id) => ctx.ours!.prizes.includes(id));
+    const ourSignal = (i: Intent) => i.kind !== "signal-vessel" || i.to === "prizes" || !ctx.ours || i.to.every((id) => ctx.ours!.prizes.includes(id) || ctx.ours!.boats.includes(id));
     // A boat's order passes only when it is our boat addressed: "call the hoy down to us" never recalls the cutter.
     const herBoat = (i: Intent) => i.kind !== "boat" || a.kind === "boat" || i.boat === a.id;
     if (intents.every((i) => FOR_HER.has(i.kind) && ourSignal(i) && herBoat(i))) return null;
   }
   // Read as an order for our own ship, though addressed to her: the signal to her, when she is one we can signal.
-  if (a.kind === "prize" || (a.kind === "other" && !ctx.ours)) {
+  if (a.kind === "prize" || a.kind === "boat" || (a.kind === "other" && !ctx.ours)) {
     const found = findPrizeSteps(text, ctx);
     if (found) return { kind: "directive", directive: { intent: { kind: "signal-vessel", to: [a.id], steps: found.steps } } };
   }

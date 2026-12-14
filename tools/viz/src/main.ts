@@ -488,7 +488,9 @@ function panels(frame: Frame): void {
     const mind = !o ? "" : o.duty === "leading" ? ` (leg ${Math.min(o.leg + 1, o.course.length)} of ${o.course.length}, ${o.plan})`
       : o.duty === "returning" ? ` (${o.marks?.runIn ? "running in to her place" : "making for the gate"}, ${o.plan})`
       : o.duty === "lying-to" ? " (course run)" : "";
-    return `<div><b>${b.name}</b> ${how}${mind}</div>`;
+    // What we signalled or hailed her to do (T38).
+    const told = o?.told ? `, ${o.told}` : "";
+    return `<div><b>${b.name}</b> ${how}${mind}${told}</div>`;
   }).join("");
   (boats.parentElement as HTMLElement).hidden = !s.boats?.length;
 

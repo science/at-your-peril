@@ -259,14 +259,22 @@ function denoteFlag(world: World, id: string): FlagId {
 
 /** The flags of a signal to the prizes, top first: the addressee, then each step's. */
 export function prizeFlags(world: World, to: readonly Vessel[] | "all", steps: readonly PrizeStep[]): FlagId[] {
-  const flags: FlagId[] = to === "all" ? ["rendezvous"] : to.map((v) => pendantFlag(v.prize?.pendant ?? 1));
+  return [...(to === "all" ? ["rendezvous" as const] : to.map((v) => pendantFlag(v.prize?.pendant ?? 1))), ...stepFlags(world, steps)];
+}
+
+/** The miles a signal's numeral flags can show: whole miles, at least one (a part of a mile has no flag; T38). */
+const flagMiles = (miles: number) => Math.max(1, Math.round(miles));
+
+/** The flags of a signal's steps, top first (a boat's signal flies them under her pendant: T38). */
+export function stepFlags(world: World, steps: readonly PrizeStep[]): FlagId[] {
+  const flags: FlagId[] = [];
   for (const s of steps) {
     if (s.kind === "annul") { flags.push("annul"); continue; }
     flags.push(...flagsFor(NUMBER[s.kind]));
-    if (s.kind === "course") flags.push(quarterFlag(s.heading), ...flagsFor(s.miles ?? COURSE_MILES), "number-pendant");
+    if (s.kind === "course") flags.push(quarterFlag(s.heading), ...flagsFor(flagMiles(s.miles ?? COURSE_MILES)), "number-pendant");
     if (s.kind === "port") flags.push(...flagsFor(PORT_NUMBER[s.port ?? DEFAULT_PORT] ?? 1));
     if (s.kind === "keep-from") {
-      flags.push(denoteFlag(world, s.vessel), ...flagsFor(s.miles ?? KEEP_MILES), "number-pendant");
+      flags.push(denoteFlag(world, s.vessel), ...flagsFor(flagMiles(s.miles ?? KEEP_MILES)), "number-pendant");
     }
     if (s.kind === "tow") flags.push(denoteFlag(world, s.vessel));
   }

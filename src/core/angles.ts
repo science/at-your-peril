@@ -41,6 +41,14 @@ export function compassName(deg: number): string {
   return POINT_NAMES[Math.round(norm360(deg) / POINT) % 32]!;
 }
 
+/** "north-north-west": a bearing as the lookout says it. */
+export function compassWords(deg: number): string {
+  const name = compassName(deg);
+  const word: Record<string, string> = { N: "north", S: "south", E: "east", W: "west" };
+  if (name.includes(" by ")) { const [a, b] = name.split(" by "); return `${a!.split("").map((c) => word[c]).join("-")} by ${word[b!]}`; }
+  return name.length === 3 ? `${word[name[0]!]}-${word[name[1]!]}${word[name[2]!]}` : name.split("").map((c) => word[c]).join("");
+}
+
 /** Degrees for a compass point name ("SE by E", or as charts write it, "SEbE"; any case) or a number of degrees; null if neither. */
 export function parseCompass(text: string): number | null {
   const t = text.trim().toLowerCase();

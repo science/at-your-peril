@@ -79,7 +79,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   SparesRoused: "first-lieutenant",
   SparesStruck: "first-lieutenant",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.
-  SignalSeen: "lookout", SignalRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", PrizeAnswers: "signal-midshipman", PrizeSignalUnread: "signal-midshipman", PrizeHoveTo: "master", PrizeSentIn: "lookout", SignalExecuted: "signal-midshipman",
+  SignalSeen: "lookout", SignalRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", BoatAnswersSignal: "signal-midshipman", PrizeAnswers: "signal-midshipman", PrizeSignalUnread: "signal-midshipman", PrizeHoveTo: "master", PrizeSentIn: "lookout", SignalExecuted: "signal-midshipman",
 };
 
 /** Orders the first lieutenant answers: quarters, the guns and the boats. The master answers the rest, the ship's sailing. */

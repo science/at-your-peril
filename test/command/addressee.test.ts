@@ -32,10 +32,14 @@ function sure(verb: string): Classifier {
 const message = (r: { reply: { kind: string } }) => (r.reply as { message?: string }).message;
 
 describe("an order addressed to another vessel", () => {
-  it("'signal the cutter to heave to', read by Jev as heave-to, is not an order to our ship: there is no such signal to her", async () => {
+  it("'signal the cutter to heave to', read by Jev as heave-to, is not an order to our ship: it is our signal to her (T38)", async () => {
     const r = await interpret("signal cutter to heave to", ctx, { jev: sure("heave_to") });
-    expect(r.reply.kind).toBe("no-order");
-    expect(message(r)).toBe("We've no signal to the cutter for that, sir. She can be sent to take possession of a struck vessel, or recalled.");
+    expect(r.reply).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "heave-to" }] } } });
+  });
+
+  it("our boat asked for what a boat has no signal for: the answer lists hers", async () => {
+    const r = await interpret("signal the cutter to make more sail", ctx, { jev: sure("handle_sail") });
+    expect(message(r)).toBe("We've no signal to the cutter for that, sir. She can be sent to take possession of a struck vessel, recalled, or signalled to heave to, steer a course, keep her distance, or the annul.");
   });
 
   it("'signal the Deux Frères to take course 150' is not a course for our ship: it is a signal to her prize master", async () => {
@@ -56,8 +60,14 @@ describe("an order addressed to another vessel", () => {
     expect(message(r)).toBe("The Vigilante is not ours to order, sir.");
   });
 
-  it("offline, a line nothing places is left unresolved for slips to be mended (the session's) and the paid tiers to try", () => {
-    expect(interpretOffline("signal the cutter to heave to", ctx).unresolved).toBe(true);
+  it("offline, the user's signals and hails to the cutter (T38, UAT 2026-12-13) are read as signals to her", () => {
+    const to = (line: string) => interpretOffline(line, ctx).reply;
+    expect(to("signal the cutter to heave to")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "heave-to" }] } } });
+    expect(to("signal the cutter to head course 000")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "course", heading: 0 }] } } });
+    expect(to("hail the cutter and tell them to set course 000")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "course", heading: 0 }] } } });
+    expect(to("hail the cutter and tell her to heave to")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "heave-to" }] } } });
+    expect(to("signal the cutter to keep a mile clear of us")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "keep-from", vessel: "us", miles: 1 }] } } });
+    expect(to("signal the cutter annul")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "annul" }] } } });
   });
 
   it("orders meant for the boat still pass, and plain orders to our ship are untouched", () => {

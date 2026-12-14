@@ -1,0 +1,61 @@
+/**
+ * Ticket T38: our signals to a boat of ours away, in the world. She keeps her distance from us by a signal,
+ * closes us by one (the recall), and is told what she cannot do. A signal she cannot see is reported unanswered.
+ */
+import { describe, expect, it } from "vitest";
+import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { officerOf, signalBoat, signalledWords } from "../../src/orders/boat-officer.ts";
+import { boatVessel, boatsReport, FIRST_CUTTER, hoistOut } from "../../src/orders/boats.ts";
+import { hoistsFlying } from "../../src/orders/signals.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+import { cutterLyingBy, frigateAtSea, sail } from "./support.ts";
+
+const range = (w: World) => { const b = boatVessel(w)!.ship, me = ours(w).ship; return Math.hypot(b.x - me.x, b.y - me.y); };
+
+describe("a boat's signals in the world (T38)", () => {
+  it("signalled to keep half a mile from us, she reads it, answers, stands away to it and lies to again", () => {
+    const w = cutterLyingBy(400, 0);
+    expect(signalBoat(w, FIRST_CUTTER, [{ kind: "keep-from", vessel: ours(w).id, miles: 0.5 }])).toEqual({ ok: true, hailed: false });
+    expect(hoistsFlying(ours(w), w.t + 120).find((h) => h.kind === "prize")?.flags[0]).toBe("cutter-pendant");
+    sail(w, 300, (t) => t.includes("BoatAnswersSignal"));
+    expect(officerOf(w)?.signalled).toEqual({ kind: "keep-from", vessel: ours(w).id, miles: 0.5 });
+    expect(signalledWords(w, officerOf(w)!)).toBe("keeping 5 cables from us by our signal");
+    expect(snapshot(w).ships.find((s) => s.id === FIRST_CUTTER)?.officer?.told).toBe("keeping 5 cables from us by our signal");
+    sail(w, 30 * 60, () => range(w) >= 0.5 * NAUTICAL_MILE);
+    expect(range(w)).toBeGreaterThanOrEqual(0.5 * NAUTICAL_MILE);
+    sail(w, 10 * 60, () => officerOf(w)?.away === false);
+    expect(officerOf(w)?.away).toBe(false);
+  });
+
+  it("signalled to close, she obeys it as the recall", () => {
+    const w = cutterLyingBy(400, 0);
+    signalBoat(w, FIRST_CUTTER, [{ kind: "close" }]);
+    sail(w, 300, () => officerOf(w)?.duty === "returning");
+    expect(officerOf(w)?.duty).toBe("returning");
+    expect(officerOf(w)?.signalled).toBeUndefined();
+  });
+
+  it("what a boat cannot do, and a boat that cannot be signalled, are refused", () => {
+    const w = cutterLyingBy(400, 0);
+    expect(signalBoat(w, FIRST_CUTTER, [{ kind: "follow" }])).toEqual({ ok: false, why: "cannot" });
+    expect(signalBoat(w, FIRST_CUTTER, [{ kind: "port" }])).toEqual({ ok: false, why: "cannot" });
+    expect(signalBoat(w, "jolly-boat", [{ kind: "heave-to" }])).toEqual({ ok: false, why: "not away" });
+    const v = frigateAtSea({ preset: "bare poles", speedKn: 0, windKn: 8.5, heading: 90, seed: 1 });
+    hoistOut(v);
+    sail(v, 2400, (t) => t.includes("BoatHoistedOut"));
+    expect(signalBoat(v, FIRST_CUTTER, [{ kind: "heave-to" }])).toEqual({ ok: false, why: "on the rope" });
+  });
+
+  it("out of sight of our flags she does not answer, and the signal midshipman says so", () => {
+    const w = cutterLyingBy(0, 4 * NAUTICAL_MILE);
+    w.officers.enabled = true;
+    signalBoat(w, FIRST_CUTTER, [{ kind: "heave-to" }]);
+    const events = sail(w, 10 * 60, (t) => t.includes("Remark"));
+    const q = events.find((e) => e.type === "Remark" && e.data?.kind === "recall-unanswered");
+    expect(q && describeEvent(q, w)).toMatch(/^Signal midshipman: The cutter has not answered our signal, sir: /);
+    expect(officerOf(w)?.signalled).toBeUndefined();
+    expect(boatsReport(w, (s) => `${s / 60} minutes`)).toMatch(/our signal to her is flying/);
+  });
+});
