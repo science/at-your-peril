@@ -620,13 +620,14 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
   }
   const r: FireAnswer = how === "broadside" ? fireBroadside(world, side) : fireAsTheyBear(world);
   if (r.ok) {
-    if (how === "broadside") return [side ? `Fire the ${side} broadside, aye aye, sir!` : "Fire a broadside, aye aye, sir!"];
+    const boat = boatInTheWay(world, side);
+    if (how === "broadside") return [`${side ? `Fire the ${side} broadside, aye aye, sir!` : "Fire a broadside, aye aye, sir!"}${boat}`];
     if (r.broadsideIn) {
       // Only the chase guns are out (T19): they fire as they bear, and he offers to run out the broadside.
       offerRunOut(world, r.broadsideIn, "as-they-bear");
       return [`Fire as they bear, aye aye, sir. Only the ${r.chasePort} chasers are run out, sir. Shall I run out the ${r.broadsideIn} guns?`];
     }
-    return [`Fire as they bear, aye aye, sir.${r.ready ? "" : " No gun bears on her yet."}`];
+    return [`Fire as they bear, aye aye, sir.${r.ready ? "" : " No gun bears on her yet."}${boat}`];
   }
   switch (r.why) {
     case "not at quarters":
@@ -641,6 +642,20 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
     case "none bear": return [`No gun of the ${r.side} side bears on her, sir.`];
     case "none shifted": return ["No guns are shifted to the chase ports, sir."];
   }
+}
+
+/**
+ * A boat of ours lying alongside on the side to fire (T36): the guns abreast her hold their fire while she is there,
+ * as for any friend in the line (firing.ts), and the first lieutenant says so with the order. The side is the one
+ * named, else the side the target bears on. Empty when no boat is in the way.
+ */
+function boatInTheWay(world: World, side?: GunSide): string {
+  const me = ours(world), rope = me.boatRope;
+  if (!rope) return "";
+  const ropeSide: GunSide = rope.y > 0 ? "starboard" : "larboard", t = gunTarget(world);
+  const to = side ?? (t ? (norm180(bearingTo(me.ship, t) - me.ship.heading) > 0 ? "starboard" : "larboard") : undefined);
+  if (to !== ropeSide) return "";
+  return ` The ${boatName(me.cls, rope.vessel)} lies alongside to ${ropeSide}, sir: the guns abreast her will hold their fire while she's there.`;
 }
 
 /**

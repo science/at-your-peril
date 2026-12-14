@@ -29,13 +29,15 @@ import { bearingTo } from "../core/relative.ts";
 import type { Rng } from "../core/rng.ts";
 import type { Pt } from "../core/shapes.ts";
 import { CABLE, KNOT, toKnots } from "../core/units.ts";
-import { boatWorkScale } from "../crew/boats.ts";
+import { boatWorkScale, stoveChance } from "../crew/boats.ts";
 import { makeSail } from "../crew/master.ts";
 import { followRoute, keep, navigateTo } from "../crew/pilot.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import type { Env } from "../sailing/step.ts";
 import { bodyToWorld, worldToBody } from "../ship/outline.ts";
 import { isSet } from "../ship/ship.ts";
+import type { ShipClass } from "../ship/types.ts";
+import { beaufortForce } from "../weather/beaufort.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { roundVessels, type Clearing } from "./clear-way.ts";
 import { ALONGSIDE_GAP, boatName, boatOfficerName, boatVessel, FIRST_CUTTER, HAUL_IN, prizeCrewsOf } from "./boats.ts";
@@ -45,7 +47,7 @@ import {
 } from "./signals.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
-import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
+import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 
 /** The officer of a boat, if she has one (a ship's captain is no boat's officer). */
 export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null {
@@ -122,6 +124,8 @@ export interface BoatOfficer extends Clearing {
   /** Hauled up from tow to be sent: no sail is made until her people are down the side into her, at `manned` (s). */
   hauled?: true;
   manned?: number;
+  /** In tow astern of us in force 5 or more: when the sea's dice are next thrown for her (s; T36). */
+  seaAt?: number;
   /** The ship's signal to take another vessel, as he has seen it flying: its serial, and when he will have read it (s). */
   told?: { serial: number; lookAt: number };
   /** What he has to report at the next step. */
@@ -559,17 +563,64 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
 
 /**
  * Each step, every boat in tow is held astern of her prize (called after the ships have moved). One astern of us
- * that has been sent is hauled up alongside once the ship has little enough way on her (T36).
+ * (T36) that has been sent is hauled up alongside once the ship has little enough way on her; one still in tow drags
+ * a little at our stern, and in force 5 or more may swamp. What our officers say of it is returned.
  */
-export function holdInTow(world: World): void {
-  const me = ours(world);
-  for (const boat of world.ships) {
+export function holdInTow(world: World): Said[] {
+  const me = ours(world), said: Said[] = [], towing: string[] = [];
+  for (const boat of [...world.ships]) {
     const o = boatOfficerOf(boat);
     if (o?.duty !== "in-tow") continue;
-    if (o.send && o.towedBy === me.id && !me.boatRope && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY) { haulUp(world, boat, o); continue; }
+    if (o.towedBy === me.id) {
+      if (o.send && !me.boatRope && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY) { haulUp(world, boat, o); continue; }
+      if (swamps(world, boat, o)) {
+        me.boats.boats[boat.id]!.stage = "stove";
+        removeVessel(world, boat.id);
+        said.push({ type: "BoatSwamped", significance: 3, data: named(world, boat.id) });
+        continue;
+      }
+      towing.push(boat.id);
+    }
     const her = world.ships.find((v) => v.id === o.towedBy);
     if (her) holdTow(world, boat, her);
   }
+  dragAstern(me, towing);
+  return said;
+}
+
+/**
+ * A boat towed empty astern, her drag at our stern (cdA, m²; ESTIMATE, towing.md "A boat in tow astern"): the
+ * cutter's, about 200 N at five knots, from her wetted hull with its wave-making and her sheering on the painter.
+ * Another boat's by her length squared.
+ */
+export const TOWED_DRAG = 0.06;
+const TOWED_DRAG_FT = 25;
+/** In force 5 or more the sea's dice are thrown for a boat in tow this often (s; ESTIMATE): the hoisting's chance each time. */
+export const TOW_SEA_EVERY = 1800;
+
+const towedDrag = (cls: ShipClass, id: string) => TOWED_DRAG * ((cls.boats?.find((b) => b.id === id)?.lengthFt ?? TOWED_DRAG_FT) / TOWED_DRAG_FT) ** 2;
+
+/** Our boats in tow drag at our stern, along the keel, and no others. */
+function dragAstern(me: Vessel, towing: string[]): void {
+  const s = me.ship, ids = new Set(towing.map((id) => `towed-${id}`));
+  if (!s.dragging && !ids.size) return;
+  const kept = (s.dragging ?? []).filter((d) => !d.id.startsWith("towed-") || ids.has(d.id));
+  for (const id of towing) {
+    if (!kept.some((d) => d.id === `towed-${id}`)) kept.push({ id: `towed-${id}`, x: -me.cls.hull.lwl / 2, y: 0, cdA: towedDrag(me.cls, id), keel: true });
+  }
+  s.dragging = kept;
+}
+
+/**
+ * In force 5 or more a boat in tow may swamp, or her painter part, at the chance the sea gives of a boat stove in
+ * hoisting her (crew/boats.ts), thrown every TOW_SEA_EVERY while it blows so; with the boat's own dice.
+ */
+function swamps(world: World, boat: Vessel, o: BoatOfficer): boolean {
+  if (beaufortForce(windKn(world)) < 5) { delete o.seaAt; return false; }
+  if (o.seaAt === undefined) { o.seaAt = world.t + TOW_SEA_EVERY; return false; }
+  if (world.t < o.seaAt) return false;
+  o.seaAt = world.t + TOW_SEA_EVERY;
+  return rngOf(world, boat).chance(stoveChance(windKn(world), 0), "boat swamped in tow");
 }
 
 /**

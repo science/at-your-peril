@@ -61,7 +61,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   ShotsFired: "first-lieutenant", WillBear: "first-lieutenant", MarkNoLongerBears: "first-lieutenant", RuledBeaten: "first-lieutenant",
   PowderLow: "first-lieutenant", PowderOut: "first-lieutenant", GunsFiredOut: "first-lieutenant", Fouled: "first-lieutenant",
   FiringBegun: "first-lieutenant", WreckOverSide: "first-lieutenant", ChaseLost: "master", ChasersRunOut: "first-lieutenant", ChasersSwamped: "first-lieutenant", EscortRetaking: "officer-of-the-watch", PrizeRetaken: "first-lieutenant", TowFast: "first-lieutenant", TowParted: "first-lieutenant", TowSailShortened: "master", ChaseSighted: "master",  EngagedStruck: "master", ChaseWindward: "master", ChaseDrawingAhead: "master", StationLostInFog: "master", StationSightedAgain: "master", WreckCutAway: "first-lieutenant",
-  BoatHoistedOut: "first-lieutenant", BoatVeered: "first-lieutenant", BoatStowed: "first-lieutenant", BoatClearedAway: "first-lieutenant", BoatHeld: "first-lieutenant", BoatAway: "first-lieutenant",
+  BoatHoistedOut: "first-lieutenant", BoatVeered: "first-lieutenant", BoatSwamped: "first-lieutenant", BoatStowed: "first-lieutenant", BoatClearedAway: "first-lieutenant", BoatHeld: "first-lieutenant", BoatAway: "first-lieutenant",
   BoatLyingTo: "first-lieutenant", BoatAlongside: "first-lieutenant", BoatStandingOff: "first-lieutenant", BoatStove: "first-lieutenant",
   GrapnelThrown: "first-lieutenant", GrapnelsGivenUp: "first-lieutenant", Fast: "first-lieutenant", GrapnelsParted: "first-lieutenant",
   Boarded: "first-lieutenant",

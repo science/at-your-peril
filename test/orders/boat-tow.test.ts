@@ -13,7 +13,7 @@ import { showColours } from "../../src/orders/colours.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
-import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { ours, removeVessel, stepWorld, type World } from "../../src/orders/world.ts";
 
 const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
 const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
@@ -139,4 +139,50 @@ describe("the cutter towed astern (T36)", () => {
     expect(officerOf(w)).toBeNull();
     expect(ours(w).boatRope?.vessel).toBe("first-cutter");
   });
+});
+
+describe("the costs of the tow (T36)", () => {
+  /** Our ship alone with the cutter, under all plain sail: the convoy taken out of the world. */
+  function alone(tow: boolean, windKn?: number): World {
+    const w = lyingTo();
+    if (tow) towed(w);
+    w.convoy = undefined;
+    w.ships = w.ships.filter((v) => v === ours(w) || v.id === "first-cutter");
+    if (windKn !== undefined) w.wind.meanSpeed = windKn * KNOT;
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    return w;
+  }
+
+  it("a boat in tow drags a little at our stern: a few hundredths of a knot, no more", () => {
+    // Both towed to the same moment, then the cutter taken out of the one: the same wind and sea after.
+    const free = alone(true), towing = alone(true);
+    removeVessel(free, "first-cutter");
+    run(free, 900);
+    run(towing, 900);
+    expect(ours(towing).ship.dragging?.some((d) => d.id === "towed-first-cutter")).toBe(true);
+    const lost = (ours(free).ship.u - ours(towing).ship.u) / ours(free).ship.u;
+    // About 0.3 percent at three knots in force 2 (towing.md, "A boat in tow astern").
+    expect(lost).toBeGreaterThan(0.001);
+    expect(lost).toBeLessThan(0.03);
+  });
+
+  it("hauled up alongside, she drags at our stern no more", () => {
+    const w = alone(true);
+    ours(w).ship.u = 0;
+    issueOrder(w, { kind: "make-sail", preset: "bare poles" });
+    recallBoat(w, "first-cutter");
+    run(w, 1);
+    expect(ours(w).ship.dragging?.some((d) => d.id === "towed-first-cutter") ?? false).toBe(false);
+  });
+
+  it("in force 6 she swamps in tow sooner or later, and is cut adrift; in force 4 never", () => {
+    const rough = alone(true, 24);
+    const out = run(rough, 3 * 3600, has("BoatSwamped"));
+    expect(out.some((e) => e.type === "BoatSwamped")).toBe(true);
+    expect(boatVessel(rough)).toBeNull();
+    expect(ours(rough).boats.boats["first-cutter"]!.stage).toBe("stove");
+    expect(ours(rough).ship.dragging?.some((d) => d.id === "towed-first-cutter") ?? false).toBe(false);
+    const fair = alone(true, 14);
+    expect(run(fair, 3 * 3600).some((e) => e.type === "BoatSwamped")).toBe(false);
+  }, 600_000);
 });

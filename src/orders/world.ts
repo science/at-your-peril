@@ -459,7 +459,7 @@ export function stepWorld(world: World): GameEvent[] {
   holdLashed(world);
   holdPrize(world);
   hailed.push(...holdBoat(world));
-  holdInTow(world);
+  hailed.push(...holdInTow(world));
   stepSignals(world);
   const signalled = stepMidshipman(world);
 

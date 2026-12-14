@@ -500,6 +500,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
+    case "BoatSwamped": return `The ${d.name}'s swamped astern, sir, in this sea: we've had to cut her adrift.`;
     case "BoatVeered": return `The ${d.name}'s in the water, sir, and veered astern: she tows on her painter, rigged and ready.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
     case "BoatClearedAway": return `The ${d.name}'s cleared away, sir: ready to hoist out.`;
