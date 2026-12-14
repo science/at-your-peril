@@ -701,10 +701,11 @@ function boatChecks(world: World): Seen[] {
     // Coming back, or recalled where she can read the recall: one she cannot read brings her nowhere (playtest
     // 2026-12-11: four miles off, he asked six times).
     const reads = bo.recalled !== undefined && inSight(world, me, boat) && legible(world, me, boat, GLASS).ok;
-    if ((bo.duty === "returning" || reads) && !bo.standingOff && !lyingToForHer(world)) {
+    // Neither officer asks while she lies to or stands away by our signal (T45): we stopped her to pass ahead of her.
+    if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world)) {
       out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: (bo.recalled ?? bo.since) + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
     }
-    if (bo.duty === "returning" && bo.standingOff && bo.standingSince !== undefined && !wayNoMatter(world)) {
+    if (bo.duty === "returning" && bo.standingOff && !bo.signalled && bo.standingSince !== undefined && !wayNoMatter(world)) {
       const way = Math.abs(toKnots(me.ship.u));
       out.push(noticed("way-on-for-boat", { matter: `standing ${boat.id}`, due: bo.standingSince + BOAT_WAITING, facts: { way: way.toFixed(2), name, standing: "yes" }, proposal: { kind: "heave-to" } }));
     }

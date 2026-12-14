@@ -1002,7 +1002,6 @@ function boatSignalAnswer(world: World, id: string, steps: PrizeStep[], note: st
       case "not away": return `The ${name}'s not away, sir.`;
       case "on the rope": return `The ${name}'s alongside, sir.`;
       case "in tow": return `There's nobody in the ${name} to read a signal, sir: she's in tow astern, and her people are all prize crews.`;
-      case "returning": return `The ${name}'s on her way back to us already, sir.`;
       case "cannot": return `A boat has no signal for that, sir: the ${name} can be signalled to heave to, steer a course, close us, keep her distance, or the annul.`;
     }
   }

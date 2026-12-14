@@ -313,7 +313,7 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     if (me.boatRope?.vessel === id && bo?.hauled) return `The ${name} lies alongside under our lee, her people going down into her`;
     if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;
     if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
-    if (duty === "returning") return `The ${name} is returning`;
+    if (duty === "returning") return bo?.signalled ? `The ${name} is returning, and ${signalledWords(world, bo)}` : `The ${name} is returning`;
     if (duty === "in-tow") {
       const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
       if (by === me && bo?.send) return `The ${name} is in tow astern of us, to be hauled up when the way is off the ship`;

@@ -711,6 +711,8 @@ A boat of ours away reads these signals too, under her pendant, as she reads the
   signal the cutter to keep a mile from us     she stands away to it, then lies to
   signal the cutter to close                   the recall
   signal the cutter annul                      back to the errand she was on
+  - Coming back to us she obeys them too: heave her to so as to pass ahead of her.
+    The annul brings her on to our side.
   - Within a cable the officer of the watch hails her instead, and she does it at once:
     "hail the cutter and tell them to heave to". She keeps a signal until another, or the annul.
 ${more("first-command.md")}`,

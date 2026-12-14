@@ -186,8 +186,8 @@ is moving, so the angle usually changes of itself; if she is too far, go after h
 
 ## Other signals to a boat away
 
-A boat of ours away from the ship, going to a prize, lying by one, or on her course, reads the
-signals in a prize master's orders that a boat can carry out. Your signalmen hoist her pendant
+A boat of ours away from the ship, going to a prize, lying by one, on her course, or coming back
+to you, reads the signals in a prize master's orders that a boat can carry out. Your signalmen hoist her pendant
 over the signal's flags, and she sees and reads it exactly as she does the recall, then answers
 with her pendant: "The cutter answers our signal, sir."
 
@@ -198,7 +198,8 @@ with her pendant: "The cutter answers our signal, sir."
 - `signal the cutter to keep a mile from us` (or from another vessel): she stands away until she
   is that far off, then lies to.
 - `signal the cutter to close`: the recall.
-- `signal the cutter annul`: she goes back to the errand she was on.
+- `signal the cutter annul`: she goes back to the errand she was on. Coming back to you, she comes
+  on to your side again.
 
 She keeps a signal until another comes or the annul. The flags show whole miles: "keep five
 cables from us" flies as one mile, though she keeps the five cables you said.
@@ -206,8 +207,13 @@ cables from us" flies as one mile, though she keeps the five cables you said.
 Within a cable no flag goes up: the officer of the watch hails her ("Cutter ahoy! Heave to!") and
 she does it at once. "Hail the cutter and tell them to steer north" is the same order. If she
 cannot read the signal, the signal midshipman says so after a minute and a half, as for the
-recall. She cannot be signalled while she lies alongside, while she is coming back, or in tow
-astern of a prize with nobody in her.
+recall. She cannot be signalled while she lies alongside or in tow astern of a prize with nobody
+in her.
+
+Coming back to you, she obeys a signal as she would on her errand. Heave her to when you want to
+pass ahead of her, or to keep her off your side while you are busy; the annul brings her on. While
+she lies to by your signal neither the first lieutenant nor the master asks you to heave to for
+her. `status` says "The cutter is returning, and lying to by our signal".
 
 ## Colours
 

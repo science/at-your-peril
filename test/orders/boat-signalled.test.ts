@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
-import { officerOf, signalBoat, signalledWords } from "../../src/orders/boat-officer.ts";
+import { officerOf, recallBoat, signalBoat, signalledWords } from "../../src/orders/boat-officer.ts";
 import { boatVessel, boatsReport, FIRST_CUTTER, hoistOut } from "../../src/orders/boats.ts";
 import { hoistsFlying } from "../../src/orders/signals.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
@@ -57,5 +57,48 @@ describe("a boat's signals in the world (T38)", () => {
     expect(q && describeEvent(q, w)).toMatch(/^Signal midshipman: The cutter has not answered our signal, sir: /);
     expect(officerOf(w)?.signalled).toBeUndefined();
     expect(boatsReport(w, (s) => `${s / 60} minutes`)).toMatch(/our signal to her is flying/);
+  });
+});
+
+describe("a boat on her way back obeys our signals (T45)", () => {
+  /** The cutter recalled from two cables ahead and on her way back to us. */
+  function returning(): World {
+    const w = cutterLyingBy(400, 0);
+    recallBoat(w);
+    sail(w, 15 * 60, () => officerOf(w)?.duty === "returning");
+    if (officerOf(w)?.duty !== "returning") throw new Error("the cutter did not answer the recall");
+    sail(w, 60);
+    return w;
+  }
+
+  it("signalled to heave to, she reads it, answers and lies to, still returning; the annul sends her on to the ship", () => {
+    const w = returning();
+    expect(officerOf(w)?.duty).toBe("returning");
+    expect(signalBoat(w, FIRST_CUTTER, [{ kind: "heave-to" }])).toEqual({ ok: true, hailed: false });
+    sail(w, 300, (t) => t.includes("BoatAnswersSignal"));
+    expect(officerOf(w)).toMatchObject({ duty: "returning", signalled: { kind: "heave-to" } });
+    const at = range(w);
+    sail(w, 120);
+    expect(Math.abs(boatVessel(w)!.ship.u)).toBeLessThan(0.4);
+    expect(Math.abs(range(w) - at)).toBeLessThan(60);
+    expect(boatsReport(w, (s) => `${s / 60} minutes`)).toMatch(/The cutter is returning, and lying to by our signal/);
+    expect(signalBoat(w, FIRST_CUTTER, [{ kind: "annul" }])).toEqual({ ok: true, hailed: false });
+    sail(w, 300, (t) => t.includes("BoatAnswersSignal"));
+    expect(officerOf(w)?.signalled).toBeUndefined();
+    sail(w, 30 * 60, () => ours(w).boatRope?.vessel === FIRST_CUTTER);
+    expect(ours(w).boatRope?.vessel).toBe(FIRST_CUTTER);
+  });
+
+  it("signalled a course, she steers it; to keep her distance, she keeps it", () => {
+    const w = returning();
+    signalBoat(w, FIRST_CUTTER, [{ kind: "course", heading: 0 }]);
+    sail(w, 300, (t) => t.includes("BoatAnswersSignal"));
+    expect(officerOf(w)?.signalled).toEqual({ kind: "course", heading: 0 });
+    const v = returning();
+    signalBoat(v, FIRST_CUTTER, [{ kind: "keep-from", vessel: ours(v).id, miles: 0.5 }]);
+    sail(v, 300, (t) => t.includes("BoatAnswersSignal"));
+    expect(officerOf(v)?.signalled).toMatchObject({ kind: "keep-from" });
+    sail(v, 30 * 60, () => range(v) >= 0.5 * NAUTICAL_MILE);
+    expect(range(v)).toBeGreaterThanOrEqual(0.5 * NAUTICAL_MILE);
   });
 });

@@ -140,6 +140,16 @@ describe("R8: the first lieutenant asks to heave to for her, naming the side she
     expect(until(s, again, 3)).toMatch(again); // the master, three minutes after she began to stand off
   });
 
+  it("nothing asked while she lies to by our signal (T45): we hove her to so as to pass ahead of her", () => {
+    const s = underWay();
+    say(s, "recall the cutter");
+    expect(until(s, ask, 3)).toMatch(ask);
+    say(s, "no");
+    expect(say(s, "signal the cutter to heave to")).toMatch(/the cutter's pendant, and ninety-two, heave to/);
+    expect(until(s, /The cutter answers our signal, sir\./, 6)).toMatch(/answers our signal/);
+    expect(until(s, again, 6)).not.toMatch(again);
+  });
+
   it("nothing asked when she is hove to", () => {
     const s = underWay();
     say(s, "heave to");

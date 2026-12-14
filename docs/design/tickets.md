@@ -154,6 +154,20 @@ distance and the annul (refused today: "She's coming back to us, sir"). The annu
 ship. The use: heave her to so the ship can pass ahead of her. A boat in tow or on the boat rope still
 refuses. A REPL test: a recalled cutter hove to by signal, then annulled, and she comes alongside.
 
+Landed 2026-12-14 (balance, worktree `boat-obey`). `signalBoat` no longer refuses a boat coming back; she
+watches for our signals as on her errand (`commandBoat`'s `busy` takes in "returning"), and while a signal
+holds her she does not come alongside. The annul sends her on to the ship, finding her way in to the lee side
+afresh. `status`: "The cutter is returning, and lying to by our signal". On the boat rope or in tow she still
+refuses. Tests: `test/orders/boat-signalled.test.ts` (heave to, a course, keep distance, the annul and
+alongside) and `test/cli/boat-signals.test.ts` (the REPL test the ticket asks for). Golden 15 of 15 unchanged.
+
+Questions, with the default taken:
+1. While she lies to by our signal, neither the first lieutenant (R8) nor the master (R3) asks to heave to for
+   her: we stopped her to pass ahead of her. Default: silent until the annul, then they may ask again.
+2. The signal midshipman now reports a signal she cannot read while she is coming back (the recall he still
+   leaves alone, as she has no use for it). Default: as built.
+3. A swamped boat bailing out (T42) reads no signal until she is bailed. Default: as built.
+
 ### T46. The pilot wears where a wear serves (captains-view)
 
 Found in T41 and the user wants it mended (2026-12-14). The course pilot tacks whenever its route turns

@@ -14,6 +14,7 @@ import { showColours } from "../../src/orders/colours.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { cutterLyingBy } from "../orders/support.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 /** Run on a minute at a time, up to `minutes`, until a line matches or `done` says so; all that was said. */
@@ -81,5 +82,22 @@ describe("signals to the cutter away (T38)", () => {
     expect(fromShip(s)).toBeLessThan(CABLE);
     expect(say(s, "hail the cutter and tell them to heave to")).toMatch(/“Cutter ahoy! Heave to!” She answers the hail, sir\./);
     expect(officerOf(w)?.signalled).toEqual({ kind: "heave-to" });
+  });
+});
+
+describe("a boat on her way back obeys our signals (T45)", () => {
+  it("the cutter recalled is hove to by signal, so the ship may pass ahead of her; the annul, and she comes alongside", () => {
+    const s = createSession(cutterLyingBy(400, 0)), w = s.clock.world;
+    w.officers.enabled = false;
+    expect(say(s, "recall the cutter")).toMatch(/Recall the cutter, aye aye, sir\. Her pendant over the weft/);
+    until(s, null, 10, () => officerOf(w)?.duty === "returning");
+    expect(officerOf(w)?.duty).toBe("returning");
+    expect(say(s, "signal the cutter to heave to")).toMatch(/Aye aye, sir: the cutter's pendant, and ninety-two, heave to\./);
+    expect(until(s, /The cutter answers our signal, sir\./, 6)).toMatch(/The cutter answers our signal, sir\./);
+    say(s, "wait 1");
+    expect(toKnots(Math.abs(cutter(s).ship.u))).toBeLessThan(0.8);
+    expect(say(s, "status")).toMatch(/The cutter is returning, and lying to by our signal/);
+    expect(say(s, "signal the cutter to annul")).toMatch(/the cutter's pendant, and the annul/);
+    expect(until(s, /The cutter's alongside, sir, on her boat rope\./, 30)).toMatch(/on her boat rope/);
   });
 });
