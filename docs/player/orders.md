@@ -44,8 +44,8 @@ lose their drive.
   close-hauled and tacking as needed. `beat to NE 5 cables` for a shorter distance. The master
   chooses when to tack, and where he judges she will not stay (a light air, a heavy sea, her
   canvas forward gone) he wears instead: "She'll not stay in this, sir: I'll wear her round."
-  Running or on a broad reach, he wears onto the other tack rather than luffing up to tack: the
-  turn through the stern is the shorter one from there.
+  Running or on a broad reach, when she must go onto the other tack he wears her rather than luffing
+  up to tack: the turn through the stern is the shorter one from there.
 
 A course inside the closest she will lie (about six points, 67°, from the wind) the master
 questions when you give it: "She'll not lie N, sir: the wind's dead ahead. Full and by on the

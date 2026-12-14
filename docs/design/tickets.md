@@ -223,13 +223,14 @@ is stated in the code. Every ship uses the pilot, so check the golden hashes, th
 
 *Built 2026-12-14 (pilot-wear).* The surer wear was there already (`goAbout` judges whether she will stay). The
 quicker one is new: lying more than 180 less close-hauled degrees off the wind (about 120: a broad reach or a
-run), going onto the other tack is a shorter turn through the stern, so `goAbout` wears; and `windward`, with the
-point on the other tack's side and her that far off the wind, goes about at once instead of luffing up to tack
-later. What moved: golden hashes none; the keeper bench nothing; par only in windward and leeward at seed 3, 110.4
-to 105.8 minutes; the other trials' par and smart ways to the tenth of a minute. The first-command demos: the
+run), going onto the other tack is a shorter turn through the stern, so `goAbout` wears. (A rule that also had
+`windward` go about at once from off the wind was dropped: within the lane, luffing up on her own tack is the
+shorter turn.) What moved: golden hashes none; the keeper bench nothing; `./scripts/test.sh ways` nothing, par
+and smart ways the same to the tenth of a minute. The first-command demos: the
 Vigilante fight is won or lost on the dice by when it begins (closed 0, 3, 4, 5 or 6 minutes after the prize is
 taken it is won, 1 or 2 not), so both scripts wait 4 minutes, and the letter may say the escorts could not be
-taken without the fog's words. That fragility is the demo's, and T50 may move it again.
+taken without the fog's words. That fragility is the demo's, and T50 may move it again. The prize-signals test
+keeps station on the Marie-Jeanne's lee beam, as "astern" of her left our flags end-on to her.
 
 ### T47. A boat cast off turns for her prize once she is clear (captains-view)
 

@@ -41,25 +41,33 @@ describe("going about: the quicker turn (T46)", () => {
 });
 
 describe("working up to a point on the other tack's side, from off the wind (T46)", () => {
-  it("running, he wears onto the other tack at once, not luffing up on this one to tack later", () => {
+  // A point 2 km off, 20 degrees on the larboard-tack side of the wind's eye: in the dead angle, and on the other side
+  // of the wind from the tack she is on. 684 m across the wind's line through it.
+  const b = (norm360(WIND + 20) * Math.PI) / 180;
+  const ahead = (s: Scenario) => ({ x: s.ship.x + 2000 * Math.sin(b), y: s.ship.y + 2000 * Math.cos(b) });
+
+  it("running, out of her lane, she must go onto the other tack: he wears her, the shorter turn", () => {
     const s = lying(160);
     const crew = createCrew({ closeHauledTwa: CLOSE_HAULED, madeGoodTwa: 70 }, s.helm.order);
     crew.helm = s.helm;
-    // A point 2 km off, 20 degrees on the larboard-tack side of the wind's eye: in the dead angle, and on the
-    // other side of the wind from the tack she is running on, well within the lane.
-    const b = (norm360(WIND + 20) * Math.PI) / 180;
-    const target = { x: s.ship.x + 2000 * Math.sin(b), y: s.ship.y + 2000 * Math.cos(b) };
-    windward(crew, s.ship, envOf(s), target, 1500, APOLLO);
+    windward(crew, s.ship, envOf(s), ahead(s), 500, APOLLO);
     expect(crew.manoeuvre?.kind).toBe("wear");
+  });
+
+  it("running, within her lane, he luffs up on the tack she is on: one tack is wanted either way, and the luff is the shorter turn", () => {
+    const s = lying(160);
+    const crew = createCrew({ closeHauledTwa: CLOSE_HAULED, madeGoodTwa: 70 }, s.helm.order);
+    crew.helm = s.helm;
+    windward(crew, s.ship, envOf(s), ahead(s), 1500, APOLLO);
+    expect(crew.manoeuvre).toBeNull();
+    expect(crew.helm.order).toEqual({ kind: "wind", twa: CLOSE_HAULED });
   });
 
   it("close-hauled on the tack she is on, within the lane, he stands on as before", () => {
     const s = lying(CLOSE_HAULED);
     const crew = createCrew({ closeHauledTwa: CLOSE_HAULED, madeGoodTwa: 70 }, s.helm.order);
     crew.helm = s.helm;
-    const b = (norm360(WIND + 20) * Math.PI) / 180;
-    const target = { x: s.ship.x + 2000 * Math.sin(b), y: s.ship.y + 2000 * Math.cos(b) };
-    windward(crew, s.ship, envOf(s), target, 1500, APOLLO);
+    windward(crew, s.ship, envOf(s), ahead(s), 1500, APOLLO);
     expect(crew.manoeuvre).toBeNull();
     expect(crew.helm.order).toEqual({ kind: "wind", twa: CLOSE_HAULED });
   });

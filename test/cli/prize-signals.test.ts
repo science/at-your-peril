@@ -5,6 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
+import { legible } from "../../src/orders/signals.ts";
+import { ours } from "../../src/orders/world.ts";
 
 function takenMarieJeanne(): Session {
   const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
@@ -31,9 +33,13 @@ describe("signalling the prizes, played", () => {
   it("'signal the Marie-Jeanne to steer west for three miles and heave to': her pendant, 87 and the west flag; she answers with the jack", () => {
     const s = takenMarieJeanne();
     // Where the sloop lies once she is taken depends on the close; dead to windward or leeward of her, our flags blow
-    // end-on to her and she cannot read them (a rule of its own). From two cables astern of her she can.
-    say(s, "keep station two cables astern of the Marie-Jeanne");
+    // end-on to her and she cannot read them (a rule of its own). Close-hauled, the sloop cannot work into her wake
+    // (since T46 the prize is under way by then, and "astern" left the sloop dead to leeward); on her lee beam, two
+    // cables off, our flags stand well across her line of sight. Wait there until they can be read.
+    say(s, "keep station on the Marie-Jeanne's starboard beam, two cables off");
+    const w = s.clock.world, mj = w.ships.find((v) => v.id === "marie-jeanne")!;
     say(s, "wait 6");
+    for (let i = 0; i < 20 && !legible(w, ours(w), mj).ok; i++) say(s, "wait 1");
     expect(say(s, "signal the Marie-Jeanne to steer west for three miles and heave to")).toBe(
       "Signal midshipman: Aye aye, sir: the Marie-Jeanne's pendant, and eighty-seven with the west quarter flag, the course W, and three under the number pendant for the miles; then ninety-two, heave to.");
     expect(say(s, "wait 2")).toContain("Signal midshipman: The Marie-Jeanne answers, sir: our jack at her main.");
