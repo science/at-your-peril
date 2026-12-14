@@ -576,6 +576,32 @@ about 10 m of it. This holds from the davits and from tow, for the cutter and th
 red first. Say in the landing summary whether golden hashes or the first command's times move. Send
 the main session (`define-captain-chart-design`) a note when it lands, and stop.
 
+Built (boat-pull worktree, 2026-12-13):
+- **The case is not at seed 1 any more.** In `test/cli/sent-from-tow.test.ts`'s flow on today's main, the
+  Marie-Jeanne lies to leeward of the ship when she strikes, about 240 m off. So the cutter sails to her, from the
+  davits and from tow, and takes to her oars only on the last approach to the prize's lee side. Neither case
+  scrapes now. The test is therefore a world test on T24's scene, the sloop lying to with the Sainte-Anne struck
+  dead to windward: `test/orders/boat-pulls-clear.test.ts`, the cutter and the jolly boat, from the booms or
+  davits and from tow, the prize at 1.5 and 3 cables. Before the fix all eight scraped our starboard side two
+  seconds after casting off.
+- **Why she scraped:** she lay 1.8 m off our side and turned on the spot for the prize, 105°, under oars. Her
+  quarter swung into us.
+- **The fix** (`pullOff` in `src/orders/boat-officer.ts`). She is shoved off square to our side, keeping her
+  heading, until 4 m of water lies between the hulls. Then she pulls out off the lee quarter (35° off the reverse
+  of the ship's heading) until she is 60 m clear. Then she turns for the prize, round the ship by T39's rule.
+  The ticket offered "off the lee quarter, or ahead or astern as the ship lies". I took the lee quarter every
+  time: a ship lying to drifts to leeward onto a boat off her lee bow, and a ship with way on draws ahead of
+  a boat off her quarter.
+- **How close now:** she leaves the 10 m mark 19 to 21 s after casting off and never comes back inside it.
+- **Times:** the prize is taken 5 to 6 minutes after casting off at 1.5 cables and 9 to 11 at 3 cables. T24's
+  limits (12 and 20 minutes) still hold.
+- Golden 15 of 15 unchanged, and the first command's demos and their times unchanged: none of their boats pull
+  from the side.
+- **Found, not mended:** in that seed-1 flow from the davits, the cutter is in irons head to wind about two and a
+  half minutes after she is away. The sloop, still keeping station on the Marie-Jeanne, turns onto her: "Cutter
+  close aboard, ahead, sir!". The ship does not give way to her own boat. A boat that has lost her way cannot
+  get out of it.
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth

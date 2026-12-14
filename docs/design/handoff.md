@@ -907,6 +907,15 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
   same rule. Tests `test/orders/clear-way.test.ts` and `test/cli/boat-passes-astern.test.ts`, the user's journal
   (seed 90556) cut at "course 045" in `test/fixtures/journals/t39-cutter-astern.jsonl`, for the cutter and the
   jolly boat. `commandBoat` and the sheer (`SHEER`, `CLEAR`) are unchanged.
+- T40 (2026-12-13, boat-pull worktree): a boat casting off to pull for a prize (`pullFor` in `commandBoat`) is no
+  longer marked clear at once. She takes to her oars at once (`o.oars`, bare poles) and `pullOff` in
+  boat-officer.ts takes her off the side. First she is shoved off square to our side, keeping her heading, at
+  `SHOVE_SPEED` until `SHOVE_ROOM` (4 m) lies between the hulls. Then she pulls out on `o.sheer`, which for oars
+  is `SHEER` off the reverse of the ship's heading (off the lee quarter), until `CLEAR`. After that `goToPrize`
+  and `roundVessels` take her round the ship. Before, she turned for the prize on the spot, 1.8 m off our side,
+  and her quarter swung into us ("The cutter has scraped down our starboard side, sir"). A boat that sails off
+  keeps the old sheer under the helm. Test `test/orders/boat-pulls-clear.test.ts`: the cutter and the jolly
+  boat, from the booms or davits and from tow, a prize 1.5 and 3 cables dead to windward.
 ### Ticket T24: the prizes and the boats (2026-12-12, convoy-orders worktree)
 
 - retake.ts: an escort does not try for a prize within our long reach (`reachOf(us.cls).long`), and gives up at

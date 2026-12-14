@@ -211,6 +211,12 @@ const REPEAT_UP = 60, REPEAT_ANSWERED = 10;
 /** Casting off, he sheers this far off the ship's heading, to leeward (deg), until he is this far from her (m). */
 const SHEER = 35;
 const CLEAR = 60;
+/**
+ * Casting off under oars (T40), she is first shoved off the side, square to it and keeping her heading, at this
+ * speed (m/s), until this much water (m) lies between her side and ours: room to turn without her quarter
+ * swinging into us. Then she pulls off the lee quarter, `SHEER` off the reverse of the ship's heading, until `CLEAR`.
+ */
+const SHOVE_SPEED = 0.6, SHOVE_ROOM = 4;
 
 /** Lying to on her oars, her way along her keel dies away with this time constant (s). */
 const OARS_HOLD = 3;
@@ -525,6 +531,25 @@ function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number): 
   s.v *= Math.exp(-DT / OARS_HOLD);
   s.r = 0;
   s.rudder = s.rudderCmd = 0;
+}
+
+/**
+ * Off the side under oars (T40): shoved off square to the ship's side, keeping her heading, until `SHOVE_ROOM` lies
+ * between her side and ours; then pulling out on `o.sheer`, off the lee quarter, until she is `CLEAR` of the ship.
+ */
+function pullOff(world: World, boat: Vessel, o: BoatOfficer, me: Vessel): void {
+  const s = boat.ship, at = worldToBody(me.ship, s);
+  const out = Math.sign(at.y) || 1, room = Math.abs(at.y) - me.cls.hull.beam / 2 - boat.cls.hull.beam / 2;
+  if (room < SHOVE_ROOM && Math.abs(at.x) < me.cls.hull.lwl / 2 + boat.cls.hull.lwl / 2) {
+    // Out from our side, in her own axes: her bow and her starboard hand.
+    const h = ((me.ship.heading - s.heading) * Math.PI) / 180;
+    s.u = -SHOVE_SPEED * out * Math.sin(h);
+    s.v = SHOVE_SPEED * out * Math.cos(h);
+    s.r = 0;
+    s.rudder = s.rudderCmd = 0;
+    return;
+  }
+  pull(world, boat, o, bodyToWorld({ x: s.x, y: s.y, heading: o.sheer }, CLEAR, 0), Infinity);
 }
 
 /** The painter's length from the prize's stern to the boat's stem, in tow (m; ESTIMATE). */
@@ -864,7 +889,15 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
       o.from = { x: boat.ship.x, y: boat.ship.y };
       // Sent to a prize she has no course of turning points: she goes to the vessel named (the user's UAT, 2026-12-10).
       if (!o.prize) o.course = o.given ?? layCourse(rngOf(world, boat), o.from, world.wind.meanDir, lee > 0 ? -1 : 1);
-      if (pullFor) o.clear = true; // pulling, she goes straight for her
+      // Pulling (T24), her sails stay down and her oars take her off the side, out and aft off the lee quarter, before
+      // she turns for her prize (T40: she turned for her at once, with our hull between them, and scraped down our side).
+      if (pullFor) {
+        o.oars = true;
+        boat.crew.route = null;
+        boat.crew.manoeuvre = null;
+        setSail(world, boat, "bare poles");
+        o.sheer = me.ship.heading + lee * (180 - SHEER);
+      }
       said.push({ type: "BoatAway", significance: 1, data: named(world, boat.id) });
     }
   }
@@ -880,8 +913,9 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   }
   if (o.duty === "possessing" && !o.signalled) {
     if (!o.clear) {
-      if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) < CLEAR) keep(boat.crew, { kind: "course", heading: o.sheer });
-      else o.clear = true;
+      if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) >= CLEAR) o.clear = true;
+      else if (o.oars) pullOff(world, boat, o, me);
+      else keep(boat.crew, { kind: "course", heading: o.sheer });
     } else goToPrize(world, boat, o, env, said);
   }
   // Lying by a prize: the ship's signal to take another, seen and read as the recall is; he answers it and goes.

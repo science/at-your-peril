@@ -153,7 +153,9 @@ her" when only one vessel has struck.
   the wind for the boat to fetch under sail (within about 50 degrees of it), she does not make sail
   at all: her crew pull for the prize under oars, the cutter at about three knots, the jolly boat
   two and a half, less pulling into a fresh breeze (`status`: "The cutter is pulling for the
-  Sainte-Anne"). Off the wind she sails.
+  Sainte-Anne"). She is shoved off our side first and pulls out off the lee quarter until she is
+  clear, then turns for the prize: with the prize to windward the ship lies between them. Off the
+  wind she sails.
 - **The boat keeps clear of the ships.** A vessel under way that lies across her path, the sloop
   among them, she passes astern of: she bears away out and aft until the ship has drawn ahead, then
   crosses her wake. She crosses ahead of a vessel making way only a cable or more ahead of her. So
