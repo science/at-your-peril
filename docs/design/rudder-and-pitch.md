@@ -100,18 +100,37 @@ par in each level are measured before and after, and the landing summary says ho
   encoded 14 plus or minus 6 stopped at 20; it is now 16.875 plus or minus 5.625. A default chosen
   without the user, in `docs/review/first-command-overnight.md`.
 
-## Status, 2026-12-11 evening: not landed
+## Status: landed 2026-12-14 (ticket T50)
 
-Built on the first-command branch and not on main. With every class's tables regenerated, eleven tests
-outside these files failed (nine now), each tuned to the old helm, several at a threshold:
+Held on the first-command branch for the UAT, then cherry-picked onto main by the root session (worktree
+`rudder-pitch`) on the user's word of 2026-12-14, with every class's sail tables regenerated and the tests
+retuned. Two mends came with it: the helm he holds is kept under a rudder or turn order, so a course given after
+a boat's tack is eased from the helm she has (`helmsman.ts`), and a step his table gave up for its helm is not
+made again from his fixed ladder while a sail plan is in hand (`speed-keeper.ts`).
 
-- the speed keeper and the station (`test/crew/speed-keeper.test.ts`, `station.test.ts`,
-  `brig-keeper.test.ts`): matching her speed hunts between steps of the ladder (3.2 to 4.3 knots
-  where it held within a third of a knot); the close's timing and the quarter's minute under her guns;
-- the pilot (`pilot.test.ts`): tacking about a mark close aboard;
-- balance (`balance.test.ts`): mended on main by the balance session (78555ff): a sail brailed up for a helm
-  hard over, when she then pays off with lee helm, is set again close-reefed. Passes on this branch.
-- the smart way at the mark (`ways.test.ts`), and the sham fight's par touching once (`trials.test.ts`).
+What it moved, measured against main before it landed (each by switching one part off at a time):
 
-The waggle measure: the eased band cuts the frigate's rudder travel to a third in a 1 m sea and by a
-third in 2.5 m; the filtered swing alone barely changes it, but ends a boat's step-to-step chatter.
+- **Every golden hash** (15 of 15): small, a degree of heading, seconds at a buoy, a knot at a moment.
+- **Par**, seeds 1 to 3: the buoy courses 0.2 to 0.6 minutes longer (one or two percent); windward and leeward and
+  the triangle up or down by seed (86.6, 101.4, 118.9 minutes against 85.8, 111.2, 110.4); following the cutter
+  45.0, 44.6, 55.0 (48.6, 40.7, 50.0); the sham fight 51.5, 36.5, 58.7 (40.9, 47.2, 45.5).
+- **The keeper bench**: the frigate unchanged (139 s to come within a quarter knot, 0.20 kn rms against 0.21);
+  the Albatross 96 s, 0.35 kn rms (99 s, 0.32).
+- **The coded sham fights run longer**, by the rudder's drag: seeds 1 to 20, the coded Apollo won 19 (20 on main)
+  in 70.7 minutes on average (50.8); with the drag off, 48.8. In close action both ships carry more than 20
+  degrees of helm a third to half of the time, and the Apollo now goes at 3.8 to 4.3 knots there (4.4 to 5.3
+  without the drag). The helm itself is the coded captains' close-action steering, as on main; the drag makes
+  them pay for it, as the user asked.
+- **Beating to a mark is slower**, by pitch's cost in a head sea: the pilot's beat round a windward mark in force
+  5 takes 39 to 72 minutes over six seeds (37 to 76 on main; with the pitch's cost off, 37 to 57).
+- **Stays**: the master's odds of staying in a 3 m swell are lower; half of seeds 1 to 10 are now an inquiry
+  rather than his "can't promise" remark.
+- **The boats (T42)**: tacks the same or half a second longer, wears up to 1.5 s longer (force 4: 22.5 s), the
+  turning circle up to 0.2 lengths wider. **Giving way to our own boat (T41)**: the same words and clearance
+  (38 to 45 m), no touch; she comes out of it a quarter knot slower.
+
+Found and not mended (handoff log, T50): the master's choice of tack close aboard a mark does not look at where the
+turn carries her (on main it cleared No. 1 by 40 m in the trial test's seed); the speed keeper close-reefs all three
+topsails at once to shed a few tenths of a knot, and she goes at two knots under staysails for the fourteen minutes
+of reefing (seed-dependent, on main too); a struck escort that learns we are the enemy still clears for action
+(`convoy.ts` `knowEnemy`).

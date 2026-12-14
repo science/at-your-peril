@@ -308,6 +308,28 @@ stale, and land. It changes how every ship handles. Say which golden hashes, par
 figures and first-command demos move, and why. Tell the main session if the boats' new handling (T42)
 or the give-way rule (T41) behave differently with it.
 
+Landed 2026-12-14 (root session, worktree `rudder-pitch`): the five commits cherry-picked cleanly, every
+class's tables regenerated (3 workers, one class at a time, for the memory), two mends (the helm he holds kept
+under rudder and turn orders; a step given up for its helm not made again from the fixed ladder), and about
+thirty tests retuned, each with a "T50:" comment giving its figures. The figures, and what each part of the
+change moves (measured by switching one part off at a time), are in `rudder-and-pitch.md`, "Status":
+- Every golden hash moves (15 of 15), by small amounts.
+- Par: the buoy courses a minute or less longer; the beats and the sham fight up or down by seed.
+- Keeper bench: the frigate unchanged; the Albatross a little looser (0.35 kn rms from 0.32).
+- The first-command demos (`first-command-demo`, `first-command-real`) pass unchanged. Of the other plans, the
+  warning shot moved from seed 3 to 7 and the straight fight in real damage from 4 to 6: the gun-brig strikes
+  within three hours at 3 of seeds 1 to 8 (5 on main), a small sample, in line with the longer sham fights.
+- The coded sham fights run about 40 percent longer (70.7 minutes against 50.8 over seeds 1 to 20; one loss, at
+  seed 6, by braces cut), by the rudder's drag: both captains carry hard helm a third to half of close action.
+- T42's boats: the same tacks, wears up to 1.5 s longer. T41's giving way: the same words and clearance.
+
+Questions, with the default taken:
+1. The coded captains carry more than 20 degrees of helm for much of close action, and now pay for it in way.
+   Default: left as is; a ticket to look at their close-action steering if the user wants the fights shorter.
+2. Three faults found and not mended (handoff log, T50): the pilot's tack close aboard a mark ignores where the
+   turn carries her; the speed keeper close-reefs all three topsails at once for a few tenths of a knot; a struck
+   escort still clears for action on learning we are the enemy. Default: tickets for after the UAT.
+
 ### T52. After giving way to his boat, the master forgets the captain's course (sail-words, after T44) (found by T47, 2026-12-14)
 
 Found by the T47 session and noted in the handoff log under T47. The fault is in T41's `giveWay`

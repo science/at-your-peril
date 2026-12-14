@@ -846,9 +846,24 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   steady against an upper limit of 20 (the trial's 15 minutes read 18.2 unsettled); any loss of drive crossed
   it. Set to the rule its label names, 1 to 2 points (16.875 plus or minus 5.625). Not mended: the master's
   forecast of staying in a fluky wind reads some 15 points high (0.59 against 0.44 in `test/crew/stays.test.ts`,
-  whose tolerance is now 0.2); the narrows' par at seed 3 is 2916 s against about 1100 at other seeds, as she
-  just fails to lay mark 4 and must tack under topsails at 4 knots (the pilot's layline, a knife edge).
-  At the table's closest column, 45 degrees, a ladder may make no way (the Albatross, plain sail, force 5).
+  whose tolerance is now 0.2). At the table's closest column, 45 degrees, a ladder may make no way (the
+  Albatross, plain sail, force 5).
+  **Landed 2026-12-14 (T50)**, cherry-picked from the first-command branch in the `rudder-pitch` worktree, every
+  table regenerated, about thirty tests retuned (each says why, "T50:"). Two mends: `steer` keeps `HelmState.held`
+  under rudder and turn orders, so a course after a boat's tack is eased from the helm she has; the keeper's
+  exclusion of steps given up for their helm (`k.shunned`) applies on the fixed ladder while a sail plan is in hand,
+  not only past his table (`keepSpeed`, `speed-keeper.ts`). What moved, and why, is in `rudder-and-pitch.md`, "Status": every
+  golden hash; par by a minute or two on the buoy courses; the coded sham fights about 40 percent longer by the
+  rudder's drag (both captains carry hard helm a third to half of close action); beating to a mark slower by the
+  pitch's cost; the boats (T42) and giving way (T41) nearly unchanged. The narrows' par at seed 3 is 18 minutes,
+  as at the other seeds. Found, not mended: (1) the pilot's tack close aboard a mark (`beatRound`, `pilot.ts`)
+  does not look at where the turn carries her: unwinding the captain's wrong-side pass in the windward-leeward
+  trial (`test/cli/trial.test.ts` at seed 1) she ran down No. 1, which main cleared by 40 m; the test moved to
+  seed 4. (2) The speed keeper, half his canvas shaking three minutes, close-reefs all three topsails at once, and
+  for the fourteen minutes of reefing she makes two knots under staysails (station test, matching her speed
+  abeam at four knots: seeds 1 and 2 here, 3 and 4 on main; the test now asks four and a half). (3) A struck
+  escort that has not yet learned we are the enemy clears for action when she does (`knowEnemy`, `convoy.ts`,
+  no check of `state`), so a struck gun-brig fires on us (`board-prize.test.ts` now has her know us).
 - **Ticket T8, separating to signal range** (the user, 2026-12-11): our own "separate" with no distance
   (`StationOrder.toSignals`, set in `keepStationOrder` for our ship without a coded captain) opens until
   `clearEquivalent` to her reaches the glass's reading range of her flags broadside on (`readRange(flagHeight,

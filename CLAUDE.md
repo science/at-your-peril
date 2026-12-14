@@ -224,8 +224,12 @@ entry there, and here change only the line it changes.
   `src/orders/spares.ts`; "bend a new fore topsail"). Part 3, built: bending by crew, lockers by
   class, the boatswain's times (`src/orders/rig-work.ts`), what presses a ship (`src/orders/pressing.ts`),
   the spare topsails got up, hauling off to refit, ours and the coded captain's (`src/orders/refit.ts`),
-  storm canvas bent in place (`src/ship/storm.ts`), and T13. B4 is not built; T12 waits on the rudder's
-  drag. Choices for the user's review: questions 16 to 21 in `docs/review/balance-and-spares-questions.md`.
+  storm canvas bent in place (`src/ship/storm.ts`), and T13. B4 is not built; T12 may go ahead now that the
+  rudder's drag has landed (T50). Choices for the user's review: questions 16 to 21 in `docs/review/balance-and-spares-questions.md`.
+- **Built 2026-12-14, the rudder's drag and pitch** (`rudder-and-pitch.md`, ticket T50): helm costs her way
+  (`rudderDrag`, a foil's induced drag, stalling past 35 degrees), the helmsman eases small calls for helm
+  (`ease`), she pitches at the encounter period and pitching in a head sea costs drive (`pitch.ts`); every sail
+  table regenerated. Its "Status" says what moved and the faults found.
 - **Built 2026-12-11, towing** (`towing.md`): a hawser between two ships as a damped spring
   (`src/orders/tow.ts`, `ShipState.pulled`), jerked by the sea, parting past its strength; a hulk
   is the hardest tow, a ship under a little sail the easiest; "take the brig in tow", "cast off the
