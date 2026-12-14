@@ -451,6 +451,52 @@ Questions, each with your default:
 Tests: a REPL test in the first command, the cutter sent to a prize and then signalled to heave to, to
 steer north, and the annul, each obeyed. A hail within a cable is obeyed at once.
 
+*Landed 2026-12-13 (balance, worktree `boat-signals`).*
+- **The boat's side** (`src/orders/boat-officer.ts`): `signalBoat` beside `recallBoat`. Within a cable (the
+  recall's `HAIL`) she is hailed and does it at once. Beyond, our hoist is a "prize" hoist with `boat` set:
+  the cutter's pendant over the steps' flags. `watchSignal` sees and reads it as the recall is (noticed,
+  then read with the glass), she answers with her pendant ("The cutter answers our signal, sir."), and
+  `carryOutSignal` sets `BoatOfficer.signalled`: heave to (sails down, the oars holding her, as `lying-to`),
+  a course (steered as near as she will lie), or keep distance (she stands away, then lies to once clear by a
+  tenth of a mile more). Close is the recall. The annul clears it: going to a prize or on her course she makes
+  sail and goes on; lying by or lying to she lies to again.
+- **What changed in `commandBoat`:** a boat away (leading, possessing, lying to, lying by) watches for our
+  signal each step; while `signalled` is set she does it in place of her errand (the leading, possessing and
+  sheering-off branches are skipped; the lying-by branch still reads the possession signal, which clears
+  `signalled` as a new errand). Hove to by signal, the plan is not re-set and the oars hold her. The recall
+  clears `signalled`. With no signal flying to her, nothing changes: golden 15 of 15 unchanged.
+- **The deck** (`boatSignalAnswer` in `src/cli/deck.ts`): the officer of the watch's hail ("“Cutter ahoy!
+  Heave to!” She answers the hail, sir."), or the signal midshipman naming her pendant ("Aye aye, sir: the
+  cutter's pendant, and ninety-two, heave to."). Refused in words: not away, alongside, coming back, in tow,
+  and steps a boat cannot do (follow, port, tow).
+- **The parser:** the lexicon no longer leaves our own boat out of a signal to a vessel, reads "hail the
+  cutter and tell them (her) to ...", and "drop sails" as lie to. The addressee guard passes signals to our
+  boats. The user's three lines parse offline (`test/command/addressee.test.ts`). No new Jev verb or model
+  kind: `signal-vessel` already has both.
+- **Status and god view:** "The cutter is lying to by our signal", "steering north by our signal", "keeping a
+  mile from us by our signal", and "; our signal to her is flying" until she answers. The god view's boat
+  line adds the same (`BoatOfficerFrame.told`). Unread, the signal midshipman says "The cutter has not
+  answered our signal, sir: ..." after a minute and a half, as for the recall.
+- **Found and mended:** a distance under a whole mile ("keep five cables from us", to a prize or a boat) made
+  a numeral flag that does not exist, and the god view's snapshot threw. The flags now show whole miles, at
+  least one; the vessel keeps the distance said.
+- `compassWords` moved from `present/text.ts` to `core/angles.ts` (the status says "steering north").
+- Tests: `test/cli/boat-signals.test.ts` (the REPL test asked for: heave to, north, the annul and the prize
+  taken; the hail), `test/orders/boat-signalled.test.ts` (keep distance, close, refusals, unread).
+- Help (`prize-signals`; the signals topic is full), `docs/player/signals.md`, `boats.md`, `commands.md`.
+
+Questions, each with the default taken:
+1. Defaults kept as the ticket gave them: she keeps the last signal until another or the annul; a boat in tow
+   is refused in words; out of sight, the midshipman says she has not answered, and the hoist keeps flying.
+2. A boat coming back to us (`returning`) is not signalled: "She's on her way back to us already, sir."
+   Default: refused. Heave to for a returning boat might be wanted to let the ship pass ahead of her.
+3. A course signalled to a boat carries no miles: she steers it until told otherwise, and the signal
+   midshipman names no distance. Default: so; a prize still runs her miles and heaves to.
+4. Annulled while lying by a prize after a course, she lies to where she is rather than going back to her
+   prize. Default: so.
+5. Of a signal with several steps ("steer north, then heave to"), a boat carries out the first only.
+   Default: so.
+
 #### T39. A boat passes astern of a ship under way, and keeps clear of her own (captains-view)
 
 Seamanlike behaviour is to pass under the stern of a vessel under way that lies across her way, never to
