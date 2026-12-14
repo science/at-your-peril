@@ -140,7 +140,7 @@ describe("in the game", () => {
     holed(w, [false]);
     execute(s, "man the pumps");
     const said = execute(s, "wait 11").join("\n");
-    expect(said).toContain("First lieutenant: The carpenter begs for hands, sir: there's a shot hole below he can't come at. Shall I give him twelve of the hands to spare to fother it?");
+    expect(said).toContain("Mr Ashby (1st Lieut.): The carpenter begs for hands, sir: there's a shot hole below he can't come at. Shall I give him twelve of the hands to spare to fother it?");
     const yes = execute(s, "yes").join("\n");
     expect(yes).toContain("Twelve men to fother the leak, aye aye, sir, of the hands to spare.");
     expect(partyMen(partyOf(ours(w), "fother"))).toBe(12);
@@ -149,6 +149,6 @@ describe("in the game", () => {
   it("'fish the mainmast' is answered and the men sent", () => {
     const s = play();
     ours(s.clock.world).ship.wounded = { "main-lower": 0.5 };
-    expect(execute(s, "fish the mainmast").join("\n")).toContain("First lieutenant: Fish the mainmast, aye aye, sir: twelve men of the watch to the carpenter. Forty minutes.");
+    expect(execute(s, "fish the mainmast").join("\n")).toContain("Mr Robert Ashby, first lieutenant: Fish the mainmast, aye aye, sir: twelve men of the watch to the carpenter. Forty minutes.");
   });
 });

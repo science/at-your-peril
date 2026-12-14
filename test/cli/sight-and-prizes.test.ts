@@ -19,7 +19,7 @@ describe("what is in sight, and our prizes", () => {
     const s = play();
     say(s, "wait 1");
     const out = say(s, "what vessels are in sight?");
-    expect(out).toMatch(/^Master: In sight, sir: /m);
+    expect(out).toMatch(/^Mr Penhallow \(Master\): In sight, sir: /m);
     expect(out).toMatch(/Marie-Jeanne [NESW][^,;]*, [^;]*(?:cables|miles?)/);
     expect(out).toContain("Vigilante");
     expect(say(s, "where are the merchants?")).toMatch(/In sight, sir/);
@@ -27,7 +27,7 @@ describe("what is in sight, and our prizes", () => {
 
   it("a struck vessel is said to be struck, and a prize ours; the first lieutenant counts them", () => {
     const s = play();
-    expect(say(s, "how many prizes have we?")).toContain("First lieutenant: No prizes yet, sir.");
+    expect(say(s, "how many prizes have we?")).toContain("Mr Robert Ashby, first lieutenant: No prizes yet, sir.");
     const mj = s.clock.world.convoy!.vessels.find((x) => x.id === "marie-jeanne")!;
     mj.state = "struck";
     say(s, "wait 1");

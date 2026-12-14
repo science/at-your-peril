@@ -31,9 +31,9 @@ describe("the first lieutenant offers a tow", () => {
   it("a prize that cannot make sail, near enough: he offers once; yes passes the tow", () => {
     const { s, w } = scene("lost");
     const out = execute(s, "wait 1").join("\n");
-    expect(out).toContain("First lieutenant: The Marie-Jeanne can't make sail, sir: her canvas is all gone. Shall we take her in tow?");
+    expect(out).toContain("Mr Robert Ashby, first lieutenant: The Marie-Jeanne can't make sail, sir: her canvas is all gone. Shall we take her in tow?");
     const yes = execute(s, "yes").join("\n");
-    expect(yes).toMatch(/First lieutenant: .*tow/i);
+    expect(yes).toMatch(/Mr Ashby \(1st Lieut\.\): .*tow/i);
     expect(w.tows?.some((t) => t.towed === "marie-jeanne")).toBe(true);
   });
 

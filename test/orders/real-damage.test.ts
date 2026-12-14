@@ -199,7 +199,7 @@ describe("asking the losses at the REPL (step 3)", () => {
   it("'how many men have we lost?' is read by the lexicon and answered by the first lieutenant", async () => {
     const { createSession, execute } = await import("../../src/cli/session.ts");
     const s = createSession(createFirstCommand(1));
-    expect(execute(s, "how many men have we lost?")).toEqual(["First lieutenant: We've lost no men, sir."]);
+    expect(execute(s, "how many men have we lost?")).toEqual(["Mr Robert Ashby, first lieutenant: We've lost no men, sir."]);
   });
 });
 

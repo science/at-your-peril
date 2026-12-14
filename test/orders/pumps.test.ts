@@ -119,7 +119,7 @@ describe("the carpenter presses for men", () => {
     execute(s, "beat to quarters");
     holed(w, 3);
     const first = execute(s, "wait 10").join("\n");
-    expect(first).toMatch(/First lieutenant: The carpenter's asking for men at the pumps, sir: \w+ feet[\w ]* in the well and gaining\. Shall I send him the after guns' crews\?/);
+    expect(first).toMatch(/Mr Ashby \(1st Lieut\.\): The carpenter's asking for men at the pumps, sir: \w+ feet[\w ]* in the well and gaining\. Shall I send him the after guns' crews\?/);
     execute(s, "no");
     const second = execute(s, "wait 10").join("\n");
     expect(second).toMatch(/The carpenter's asking for men at the pumps again, sir/);

@@ -83,7 +83,7 @@ describe("the first command, played", () => {
     df.y = us.y + Math.cos(r90) * 150;
     const said = execute(s, "wait 1").join("\n");
     expect(said).toContain("Deux Frères has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
-    expect(execute(s, "yes").join("\n")).toContain("First lieutenant: Hoist our colours! Aye aye, sir.");
+    expect(execute(s, "yes").join("\n")).toContain("Mr Ashby (1st Lieut.): Hoist our colours! Aye aye, sir.");
     expect(colours(ours(w))).toBe("british");
   });
 
@@ -96,7 +96,7 @@ describe("the first command, played", () => {
     df.y = us.y - 150;
     const said = execute(s, "wait 1").join("\n");
     expect(said).toContain("Lookout: Deck there! Deux Frères has a flag at her masthead, and she's fired a musket!");
-    expect(said).toContain("First lieutenant: That's the alarm given, sir: Deux Frères is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?");
+    expect(said).toContain("Mr Robert Ashby, first lieutenant: That's the alarm given, sir: Deux Frères is telling the convoy what we are. Our French colours will deceive nobody now. Shall I hoist our own?");
     expect(execute(s, "yes").join("\n")).toContain("Hoist our colours! Aye aye, sir.");
     expect(colours(ours(w))).toBe("british");
   });
@@ -168,7 +168,7 @@ describe("the first command, played", () => {
   it("ordered to fire with no colours flying, the first lieutenant asks to hoist our own first; no fires as ordered (the-convoy-orders.md, 1)", () => {
     const { s } = play();
     say(s, "show no colours");
-    expect(say(s, "fire at the Vigilante as they bear")).toContain("First lieutenant: We're showing no colours, sir. We must show our own before we fire a gun. Shall I hoist our own colours first?");
+    expect(say(s, "fire at the Vigilante as they bear")).toContain("Mr Robert Ashby, first lieutenant: We're showing no colours, sir. We must show our own before we fire a gun. Shall I hoist our own colours first?");
     say(s, "no");
     expect(colours(ours(s.clock.world))).toBe(null);
     expect(say(s, "fire a warning shot at the Vigilante")).not.toContain("showing no colours");
@@ -183,10 +183,10 @@ describe("the first command, played", () => {
     say(s, "hoist French colours");
     say(s, "wait 1");
     const due = w.convoy!.challenge!.due;
-    expect(say(s, "fire a gun to leeward")).toContain("First lieutenant: A gun to leeward, aye aye, sir: the gunner will have one primed with powder only and fired in a minute.");
+    expect(say(s, "fire a gun to leeward")).toContain("Mr Robert Ashby, first lieutenant: A gun to leeward, aye aye, sir: the gunner will have one primed with powder only and fired in a minute.");
     expect(say(s, "fire a gun to windward")).toContain("There's a gun to be fired already, sir.");
     const after = say(s, "wait 2");
-    expect(after).toContain("First lieutenant: The gun to leeward, sir.");
+    expect(after).toContain("Mr Ashby (1st Lieut.): The gun to leeward, sir.");
     expect(after).toContain("Signal midshipman: She's taken our gun for a friend's, sir");
     expect(w.convoy!.challenge!.due).toBe(due + 60);
   });
@@ -198,17 +198,17 @@ describe("the first command, played", () => {
     Object.assign(mj.ship, { x: at.x, y: at.y, u: 0 });
     w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state = "struck";
     issueOrder(w, { kind: "make-sail", preset: "bare poles" }, mj);
-    expect(say(s, "lay the Vigilante aboard")).toBe("First lieutenant: Board her, sir? She's fighting yet, and the boarders' work is for another day: make her strike first.");
+    expect(say(s, "lay the Vigilante aboard")).toBe("Mr Robert Ashby, first lieutenant: Board her, sir? She's fighting yet, and the boarders' work is for another day: make her strike first.");
     expect(say(s, "lay the Marie-Jeanne aboard")).toContain("Shall I hoist our own colours first?");
     const yes = say(s, "yes");
-    expect(yes).toContain("First lieutenant: Hoist our colours!");
-    expect(yes).toContain("Master: Lay Marie-Jeanne aboard, aye aye, sir.");
+    expect(yes).toContain("Mr Ashby (1st Lieut.): Hoist our colours!");
+    expect(yes).toContain("Mr Josiah Penhallow, master: Lay Marie-Jeanne aboard, aye aye, sir.");
     expect(yes).toContain("We'll hail her to put the wind on her quarter under her fore lug and mizzen");
     const later = say(s, "wait 40");
-    expect(later).toContain("First lieutenant: Alongside her, sir: grapnels away!");
-    expect(later).toContain("First lieutenant: Fast, sir: she's lashed alongside. Mr Lisle is going across with five men.");
+    expect(later).toContain("Mr Ashby (1st Lieut.): Alongside her, sir: grapnels away!");
+    expect(later).toContain("Mr Ashby (1st Lieut.): Fast, sir: she's lashed alongside. Mr Lisle is going across with five men.");
     expect(later).toContain("Marie-Jeanne is ours, sir. Mr Lisle has put five men aboard her");
-    expect(later).toContain("First lieutenant: Cast off, sir. She lies clear of us under her prize crew.");
+    expect(later).toContain("Mr Ashby (1st Lieut.): Cast off, sir. She lies clear of us under her prize crew.");
     expect(later).not.toContain("close aboard");
     expect(w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state).toBe("taken");
   });
@@ -221,11 +221,11 @@ describe("the first command, played", () => {
   it("ordered to fire under French colours, the first lieutenant asks to hoist our own first; yes hoists them", () => {
     const { s } = play();
     say(s, "hoist French colours");
-    expect(say(s, "fire at the Vigilante as they bear")).toContain("First lieutenant: We're under French colours, sir. To fire under them is a ruse no court will pardon. Shall I hoist our own colours first?");
+    expect(say(s, "fire at the Vigilante as they bear")).toContain("Mr Robert Ashby, first lieutenant: We're under French colours, sir. To fire under them is a ruse no court will pardon. Shall I hoist our own colours first?");
     const yes = say(s, "yes");
     expect(colours(ours(s.clock.world))).toBe("british");
     // Then the fire order as given, answered as any is: here she is not at quarters.
-    expect(yes).toContain("First lieutenant: Hoist our colours!");
+    expect(yes).toContain("Mr Ashby (1st Lieut.): Hoist our colours!");
     expect(yes).toContain("We're not at quarters, sir.");
   });
 
@@ -241,7 +241,7 @@ describe("the first command, played", () => {
 
   it("the names of French vessels are understood without their accents", () => {
     const { s } = play();
-    expect(say(s, "what do you make of Deux Freres?")).toMatch(/^Master: Deux Frères bears/);
+    expect(say(s, "what do you make of Deux Freres?")).toMatch(/^Mr Josiah Penhallow, master: Deux Frères bears/);
   });
 
   it("the evening fog ends the day, and the captain's letter to the admiral is read", () => {

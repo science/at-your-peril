@@ -110,7 +110,7 @@ describe("in the game", () => {
     const out: string[] = [];
     for (let i = 0; i < 12 && !w.convoy!.ended; i++) out.push(...execute(s, "heave to"), ...execute(s, "wait 5"));
     const said = out.join("\n");
-    expect(said).toContain("First lieutenant: The Vigilante's coming to lay us aboard, sir: her boarders are mustering in her waist.");
+    expect(said).toContain("Mr Robert Ashby, first lieutenant: The Vigilante's coming to lay us aboard, sir: her boarders are mustering in her waist.");
     expect(w.convoy!.ended).toBe("taken");
     expect(said).toContain("from a prison in Brest");
   });

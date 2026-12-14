@@ -27,7 +27,7 @@ describe("the sailmaker asks for hands", () => {
   it("two sails waiting on him: the first lieutenant puts it to the captain; yes sends four hands", () => {
     const { s, w } = scene();
     const out = execute(s, "wait 1").join("\n");
-    expect(out).toContain("First lieutenant: The sailmaker asks for hands, sir: two sails sent down to him, and he works them one at a time. Shall I give him four of the watch?");
+    expect(out).toContain("Mr Robert Ashby, first lieutenant: The sailmaker asks for hands, sir: two sails sent down to him, and he works them one at a time. Shall I give him four of the watch?");
     execute(s, "yes");
     expect(partyOf(ours(w), "sails")).toBeDefined();
   });
@@ -47,7 +47,7 @@ describe("the sailmaker asks for hands", () => {
   it("\"repair the sails with four men\" sends them unasked, and the first lieutenant says so", () => {
     const { s: session, w } = scene();
     const out = execute(session, "repair the sails with four men").join("\n");
-    expect(out).toMatch(/First lieutenant: Repair the sails, aye aye, sir: four men of the watch to the sailmaker\./);
+    expect(out).toMatch(/Mr Robert Ashby, first lieutenant: Repair the sails, aye aye, sir: four men of the watch to the sailmaker\./);
     expect(partyOf(ours(w), "sails")).toBeDefined();
   });
 

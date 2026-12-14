@@ -73,6 +73,6 @@ describe("the first command's demo script in real damage", () => {
     expect(end).not.toMatch(/Vigilante[^.]*could not be boarded/);
     expect(end).toMatch(/Our loss is [\w -]+ killed and [\w -]+ wounded\./);
     expect(end).toContain("with great satisfaction");
-    expect(log.join("\n")).toMatch(/Surgeon: [^\n]*killed/);
+    expect(log.join("\n")).toMatch(/(?:Mr Alexander Rennie, surgeon|Mr Rennie \(Surgeon\)): [^\n]*killed/);
   });
 });

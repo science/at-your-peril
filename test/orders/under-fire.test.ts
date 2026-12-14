@@ -24,7 +24,7 @@ describe("under fire, not at quarters", () => {
     const s = play();
     execute(s, "wait 1");
     hit(s);
-    expect(execute(s, "wait 1").join("\n")).toMatch(/First lieutenant: The Vigilante.s firing into us, sir, and we.re not at quarters\. Shall I beat to quarters, sir\?/);
+    expect(execute(s, "wait 1").join("\n")).toMatch(/Mr Robert Ashby, first lieutenant: The Vigilante.s firing into us, sir, and we.re not at quarters\. Shall I beat to quarters, sir\?/);
     expect(execute(s, "yes").join("\n")).toMatch(/Beat to quarters, aye aye, sir/);
   });
 

@@ -90,11 +90,11 @@ describe("the first command, played by other plans", () => {
     if (!/Surgeon: [\w -]+ killed, sir, and [\w -]+ wounded\./.test(`${fight}\n${after}`)) {
       const furet = w.ships.find((v) => v.id === "furet")!;
       expect(range(w, "furet")).toBeLessThan(reachOf(furet.cls).long);
-      expect(say(g, "how many men have we lost?")).toMatch(/^First lieutenant: (I can't give you a count in the thick of it|By the surgeon's count)/m);
+      expect(say(g, "how many men have we lost?")).toMatch(/^Mr Ashby \(1st Lieut\.\): (I can't give you a count in the thick of it|By the surgeon's count)/m);
     }
     expect(`${fight}\n${after}`).toMatch(/Carpenter: The \w+mast is wounded, sir/);
     // The rigging and the sails, by whichever was struck: the boatswain for a rope cut, the master for canvas.
-    expect(`${fight}\n${after}`).toMatch(/Boatswain: The [\w ]+ (is|are) cut, sir|Master: Our canvas is holed|Master: The [\w ]+ shot away, sir/);
+    expect(`${fight}\n${after}`).toMatch(/[Bb]oatswain\)?: The [\w ]+ (is|are) cut, sir|[Mm]aster\)?: Our canvas is holed|[Mm]aster\)?: The [\w ]+ shot away, sir/);
     // Not said over and over: holed canvas at most every five minutes.
     const holed = fight.split("\n").filter((l) => /Our canvas is holed/.test(l)).map((l) => l.slice(1, 6));
     expect(new Set(holed).size).toBe(holed.length);

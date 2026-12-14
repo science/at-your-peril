@@ -9,7 +9,8 @@
  *   ./scripts/test.sh golden check    play them again; fail and say where a scenario differs
  *   ./scripts/test.sh golden          only print the hashes
  *
- * Scenario names after the mode play only those; `-v` prints every line. The baseline
+ * Scenario names after the mode play only those; `-v` prints every line; `--no-names` prints the officers by
+ * their posts alone, as before they were named (T49), so a baseline saved before then checks the rest. The baseline
  * (`.golden/baseline.json`, gitignored) belongs to the checkout it was saved in. A hash that
  * changes is not a fault by itself: a change meant to alter the game alters them, and the check
  * says which scenarios it reached and the first printed line that differs.
@@ -48,10 +49,11 @@ const STEP_S = 0.5;
 const MAX_WAITS = 12;
 
 /** Play one scenario through its list of orders. Par is not measured: it is not part of play. */
-export function goldenRun(name: string, seed = 1): GoldenRun {
+export function goldenRun(name: string, seed = 1, o: { names?: boolean } = {}): GoldenRun {
   const scenario = SCENARIOS[name];
   if (!scenario) throw new Error(`No scenario "${name}". There are: ${Object.keys(SCENARIOS).join(", ")}.`);
   const session = createSession(scenario.create(seed, { par: false }), { scenario: name, seed });
+  if (o.names === false) session.naming = null;
   const hash = createHash("sha1");
   session.observers.push((world, events) => {
     if (Math.round(world.t / STEP_S) % HASH_EVERY_STEPS === 0 || events.length) {
@@ -109,12 +111,12 @@ const BASELINE = join(import.meta.dirname, "..", ".golden", "baseline.json");
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
-  const verbose = args.includes("-v");
-  const words = args.filter((a) => a !== "-v");
+  const verbose = args.includes("-v"), named = !args.includes("--no-names");
+  const words = args.filter((a) => a !== "-v" && a !== "--no-names");
   const mode = words[0] === "save" || words[0] === "check" ? words.shift() : "print";
   const names = words.length ? words : Object.keys(SCENARIOS);
   const runs = names.map((name) => {
-    const r = goldenRun(name);
+    const r = goldenRun(name, 1, { names: named });
     console.log(`${r.name} t=${r.t} ${r.hash}`);
     if (verbose) console.log(r.lines.join("\n"));
     return r;

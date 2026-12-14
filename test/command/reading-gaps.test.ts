@@ -39,7 +39,7 @@ describe("the playtest's reading gaps", () => {
     expect(intentOf(w, "what sail has the Vigilante set?")).toEqual({ kind: "make-of", vessel: "vigilante", sail: true });
     execute(s, "keep station on the Vigilante");
     expect(intentOf(w, "what sail is she carrying?")).toEqual({ kind: "make-of", vessel: "vigilante", sail: true });
-    expect(execute(s, "what sail is the Vigilante carrying?").join("\n")).toMatch(/^Master: Vigilante bears .* She is under topsails, sir\.$/);
+    expect(execute(s, "what sail is the Vigilante carrying?").join("\n")).toMatch(/^Mr Penhallow \(Master\): Vigilante bears .* She is under topsails, sir\.$/);
   });
 
   it("Vigilante, as the answer to 'Which vessel, sir?': the order asked about, on her", () => {
