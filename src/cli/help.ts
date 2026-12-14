@@ -540,8 +540,8 @@ ${more("officers.md")}`,
     examples: { orders: ["who has the helm?", "who has the con?", "who has the sails?", "who has the ship?", "what are your intentions?", "master, what are your intentions?", "what do you intend?", "master, what are you about?", "what would you advise?", "master, what would serve?", "what do you recommend?"] },
   },
   {
-    id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "jolly", "hoist", "hoisting", "stove", "away", "recall"],
-    summary: "hoist the cutter or the jolly boat out and in, send her away and recall her",
+    id: "boats", title: "The ship's boats", aliases: ["boat", "cutter", "jolly", "hoist", "hoisting", "stove", "away", "recall", "veer", "painter"],
+    summary: "hoist the cutter or jolly boat out and in, tow her astern, send her away, recall her",
     guide: "boats.md",
     body: `THE SHIP'S BOATS
 
@@ -555,12 +555,13 @@ In use: the cutter, and the jolly boat if named (slower, one prize crew of three
                               stages, four and a quarter minutes (to davits, two and a half)
   clear away the cutter       (or prepare to hoist out the cutter) made ready aboard, three minutes:
                               hoisting out then starts from the hook on. secure the cutter: stowed
-  away the cutter             (or send her away). Her midshipman makes sail, casts off and
-                              sails a course you are not told: four reaches of three to five
-                              cables, a signal a cable before each turn (help signals), then lies to
-  keep station two cables astern of the cutter
-                              the master follows in her wake and heaves to astern of her when
-                              she lowers her sails; or follow her motions (help station)
+  away the cutter             (or send her away). Her midshipman sails a course you are not told,
+                              signalling each turn (help signals), then lies to
+  hoist out the cutter and tow her astern
+                              (or take the cutter in tow): lowered with the way off, veered astern
+                              empty, out of the way of shot. Sent, she is hauled up, manned and
+                              away in two minutes; recalled ("haul the cutter up alongside") she
+                              lies there; two knots or less. She drags a little; force 5+, may swamp
   recall the cutter           (or call her back). Hailed within a cable, else her pendant over a
                               weft at the main. She sails to your lee side and is hauled in on a
                               line; within a line's throw already, she is hove one. With over two
@@ -573,22 +574,21 @@ Heave to first: the danger is the boat alongside with a tackle on her, lowered o
   - More way: she may be stove (her planking broken in) against the side. One chance in four at
     two knots, nearly certain at four. Force 5: the sea alone may do it, one time in ten; force
     6, one in three. A stove boat is lost for the day.
-  - Hoisting out, the first lieutenant names the danger as he acknowledges the order. Hoisting
-    in with too much way on, he makes ready and asks: "Shall I wait until the way is off her?"
-    Yes, or no answer: the hands hook on when it is. No: they hook on at once.
+  - Hoisting out, the first lieutenant names the danger. Hoisting in with too much way on, he
+    asks: "Shall I wait until the way is off her?" Yes, or no answer: then. No: at once.
 
 How it goes:
   - The work takes 1.3 times as long in force 4, 1.7 in force 5, 2.5 in force 6. In force 7 it
     is refused. A well-drilled crew is quicker, a poor one slower.
-  - One boat is in the tackles at a time, and the evolution runs to its end once begun. With a
-    boat in the tackles, alongside or coming back, the master does not propose more sail.
+  - One boat in the tackles at a time, the evolution run to its end. A boat alongside on the
+    side to fire: the guns abreast her hold their fire, and the first lieutenant says so.
   - She comes to your lee side. Recalled with the ship not hove to, the first lieutenant names
     the side and offers to heave to. Over two knots on she stands by till the way falls.
   - She waits for your signal: three minutes lying to at the end of her course and the first
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.
 ${more("boats.md")}`,
-    examples: { commands: ["hoist out the cutter", "clear away the cutter", "secure the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "status", "marks"] },
+    examples: { commands: ["hoist out the cutter", "clear away the cutter", "secure the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "hoist out the cutter and tow her astern", "haul the cutter up alongside", "status", "marks"] },
   },
   {
     id: "signals", title: "Signals", aliases: ["signal", "flags", "flag", "lookout", "midshipman", "pendant", "preparative", "answering"],

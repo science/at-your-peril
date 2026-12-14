@@ -606,6 +606,25 @@ be quicker. Not tried.
 - **Tests:** `test/crew/boats.test.ts` ("clearing away a boat"), `test/cli/clear-away.test.ts`,
   `test/orders/davit-boats.test.ts` (the god view; the exercise's clock).
 - **Waiting:** the Jev verbs and model kinds, at the next paid re-record (`docs/review/rerecord-queue.md`).
+### T36: the cutter towed astern, hauled up, manned and sent (2026-12-13, boat-tow)
+
+- **What changed, and where:** `hoistOutToTow` and `BoatsState.towOut` (`src/orders/boats.ts`,
+  `src/crew/boats.ts`): hoisted out, then veered astern at `BoatManned` (event `BoatVeered`). In
+  `src/orders/boat-officer.ts`: `sendFromTow`, `haulUp`, `BoatOfficer.send`/`hauled`/`manned`/`seaAt`,
+  `MAN_FROM_TOW`, `fromTowSeconds`, `waitingToHaulUp`; `possess` and `awayBoat` send a boat in tow astern of
+  us from tow; `recallBoat` hauls her up (`hauled: "now" | "way-off"`); `holdInTow` returns what is said, hauls
+  up a boat sent once the way is off, drags at our stern (`dragAstern`, `TOWED_DRAG`) and throws the sea's
+  dice (`swamps`, `BoatSwamped`). `takeLine` leads a boat from astern out to the lee quarter first
+  (`BoatRope.via`, `holdBoat`). `boatToSend` counts a boat in tow astern of us as free. `boatWorkScale`
+  exported from crew/boats.ts. On deck (`src/cli/deck.ts`): `towBoatAnswer`, `fromTowAnswer`, `veerAnswer`,
+  `hoistDanger`, `boatInTheWay`. Parser: `tow?: true` on the hoist intent, `TOW_BOAT_FRAMES` and new recall
+  and away frames (deck-lexicon.ts), `TOW_ASTERN` and the tow verb of one of our boats (decide.ts).
+  `wayAtRecall(..., "haul")` and its words.
+- **Tests:** `test/orders/sent-from-tow.test.ts`, `test/cli/sent-from-tow.test.ts` (the first command at seed
+  1: away from tow in two minutes, from the davits four). `test/orders/boat-tow.test.ts` is towing.md Q6's
+  and unchanged.
+- **Found:** a boat leaving our side under oars for a prize to windward scrapes down our side (the T24 pull
+  skips the sheer off); in the ticket, not mended.
 
 ### T35: boats at davits (2026-12-13, convoy-orders)
 

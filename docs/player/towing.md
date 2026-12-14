@@ -17,8 +17,11 @@ ship towed can do for herself.
 
 - `take the cutter in tow`: your own boat, lying alongside or close by with the way off her, is veered
   astern on her painter and tows there, under sail or not. "Veer the cutter astern, aye aye, sir: she'll
-  tow on her painter." Away under her officer, she must be recalled first. `recall the cutter` (or
-  `hoist in the cutter`) hauls her up alongside again, with the way off you.
+  tow on her painter." On the booms or at her davits she is hoisted out first, and veered astern when
+  rigged. Away under her officer, she must be recalled first. `recall the cutter` (or `hoist in the
+  cutter`, `haul the cutter up alongside`) hauls her up alongside again, with two knots or less on you;
+  sent from tow she is hauled up, manned and away in about two minutes. See
+  [the ship's boats](boats.md#towed-astern).
 - **A prize can tow for you,** by signal: `signal the Marie-Jeanne to take the Deux Frères in tow, then
   follow`. Her prize master closes the vessel named, lies to and passes the hawser. With the tow fast,
   he takes the next step signalled. "The Marie-Jeanne has the Deux Frères in tow, sir." The signal is a

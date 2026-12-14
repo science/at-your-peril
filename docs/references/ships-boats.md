@@ -673,6 +673,20 @@ brackets):
   in kind (Luce, Boyd, Totten); thresholds estimated.
 - **Sea state:** time multipliers ×1 (force 0–3), ×1.3 (force 4), ×1.7 (force 5), ×2.5 (force
   6); damage possible from force 5, likely in force 6; refused in force 7. Estimate.
+- **Sent from tow (T36), a boat towed astern rigged and empty:** haul her up alongside on her painter
+  and boat rope, 30 to 60 s (the line hauled in at about a metre a second, out to the lee quarter and
+  up the side to abreast the main mast: about 35 s for the sloop); her crew and the prize crew down
+  the side by the man ropes, 30 s (20; 60), lengthened by the sea as the hoisting is; then making sail
+  and casting off as from the boat rope, about 25 s for the cutter in force 3 (measured in the game).
+  About 1½ minutes in all, against about 3 from davits and 8 from the booms. **ESTIMATE**: no period
+  figure was found. The reasoning: the "man the boat" stage of hoisting out (120 s) includes stepping
+  the masts and shipping the rudder, done before she is veered astern, so only the men remain. Hauled
+  up only with two knots or less on the ship, as for any boat coming alongside (Luce, Boyd: with more
+  she is liable to be dragged or torn from her fastenings).
+- **Towed astern:** a little drag (about 200 N at five knots for the cutter, from her wetted hull with
+  its wave-making and her sheering on the painter; about 0.06 m² as a drag area, a longer or shorter
+  boat by her length squared); in force 5 or more she may swamp or her painter part, at the hoisting's
+  sea chance once in each half hour. **ESTIMATE.**
 - **Approach rule for the boat's officer:** come up ahead and to leeward, round to, lower masts,
   drop down under the lee on oars, catch the bow rope, hook on forward first; never go alongside
   while the ship has sternway. Sourced (Boyd 1860, pp. 375–376, 389; Brady 1848, p. 153).

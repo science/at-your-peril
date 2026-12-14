@@ -5105,7 +5105,8 @@
         "send her away",
         "send the boat away",
         "away the boat",
-        "send her on ahead"
+        "send her on ahead",
+        "cast the cutter off"
       ],
       "jev": [],
       "model": []
@@ -5132,7 +5133,9 @@
         "recall the boat",
         "call her back",
         "bring her back",
-        "haul the cutter alongside"
+        "haul the cutter alongside",
+        "haul the cutter up alongside",
+        "haul up the cutter"
       ],
       "jev": [
         "signal the cutter to return to the ship",
@@ -5141,6 +5144,31 @@
       "model": [
         "bring the cutter back to us"
       ]
+    },
+    {
+      "id": "boat-tow-cutter",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hoist out the cutter and tow her astern",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "out",
+          "boat": "first-cutter",
+          "tow": true
+        }
+      },
+      "lexicon": [
+        "hoist out the cutter and tow her astern",
+        "take the cutter in tow",
+        "tow the cutter astern",
+        "veer the cutter astern",
+        "hoist out the cutter to tow",
+        "tow her astern"
+      ],
+      "jev": [],
+      "model": []
     },
     {
       "id": "signal-answer",

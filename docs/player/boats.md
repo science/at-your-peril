@@ -83,6 +83,39 @@ hoist out".
 The hands clearing her away are the hoisting's own, so no other boat is worked meanwhile. In the
 exercise of following the cutter, clearing her away starts the clock, as hoisting her out does.
 
+## Towed astern
+
+Before an action boats were hoisted out and towed astern, out of the way of shot: those left on
+the booms were shot through. A boat in tow is ready to send in a minute or two.
+
+- `hoist out the cutter and tow her astern` (or `take the cutter in tow`, `tow the cutter astern`,
+  `veer the cutter astern`). On the booms or at her davits she is hoisted out as for any service,
+  her masts stepped and rudder shipped, and then veered astern on her painter with nobody in her:
+  "The cutter's in the water, sir, and veered astern: she tows on her painter, rigged and ready."
+  She is lowered only when the way is off the ship ("We've three knots of way on, sir: I'll lower
+  her when it is off the ship"), so heave to, or wait until you slow. Already in the water, she is veered
+  astern at once. `status` says "The cutter is in tow astern of us".
+- **Sent from tow.** `send the cutter to take possession of the Marie-Jeanne`, `away the cutter`
+  or `cast off the cutter`: the painter is led forward along the lee side and she is hauled up
+  to her place (half a minute), her crew and the prize crew go down the side into her (half a
+  minute, longer in a sea or with a poor crew), and she makes sail and casts off. "Haul up the
+  cutter, aye aye, sir. She'll be alongside, manned and away in two minutes." From the davits
+  the same takes about four, from the booms nine.
+- `recall the cutter` (or `haul the cutter up alongside`, `haul up the cutter`): she is hauled up
+  alongside and lies there on her boat rope, as a boat hoisted out does.
+- **Not with way on.** She is hauled up only with two knots or less on the ship. With more, the
+  order is kept, she is hauled up when the way comes off, and the master says so and offers to
+  heave to: "We've three knots of way on, sir: the cutter can't be hauled up alongside and manned
+  with more than two. Shall I heave her to?"
+- **What the tow costs.** She drags a little at your stern: a few hundredths of a knot. In force
+  5 or more she may swamp, or her painter part, at the chance a boat has of being stove in
+  hoisting her in that sea (one in ten in force 5, one in three in force 6, each half hour): "The
+  cutter's swamped astern, sir, in this sea: we've had to cut her adrift." She is lost for the day.
+- **Alongside on the side you fire.** A boat lying alongside is in the line of the guns abreast
+  her, and they hold their fire while she is there, as for any friend. Ordered to fire on her
+  side, the first lieutenant says so: "The cutter lies alongside to starboard, sir: the guns
+  abreast her will hold their fire while she's there."
+
 ## Hoisting in
 
 - `hoist in the cutter` (or `in cutter`, `get the cutter in`).

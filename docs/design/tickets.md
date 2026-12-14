@@ -277,7 +277,7 @@ Questions, each with the default taken:
 5. The Apollo keeps all six boats on the booms, though the research allows a jolly boat at the quarter davits
    by 1800 to 1805; the Thames and the gun-brig have nothing known and keep the booms. *Default: as the ticket.*
 
-#### T36. The cutter towed astern, hauled up, manned and sent (names)
+#### T36. The cutter towed astern, hauled up, manned and sent (names) *Landed 2026-12-13.*
 
 Period practice: boats were hoisted out before an action and towed astern, out of the way of shot
 (Steel 1794, "should always be hoisted out from each ship before the engagement begins"; the Nile, where
@@ -305,6 +305,47 @@ astern of us is never sent to take possession (`boatToSend` in `src/orders/boats
 5. `help` and `docs/player/` (the boats' page), `npx tsx src/cli/help.ts --write`; a REPL test in the
    first command: towed before the escorts are engaged, a merchant strikes, possession is taken in about
    2 minutes from the order rather than about 8.
+
+As built (the boat-tow worktree): "hoist out the cutter and tow her astern" (also "take the cutter in tow",
+"tow the cutter astern", "veer the cutter astern") is the hoist intent with `tow: true`; on the booms or at
+her davits she is hoisted out, lowered only with the way off the ship, and veered astern once rigged ("The
+cutter's in the water, sir, and veered astern: she tows on her painter, rigged and ready"). Sent from tow
+(possession, away, "cast off the cutter") she is led to her lee quarter and hauled up the side, manned, and
+makes sail: about 1½ minutes in a light breeze (35 s hauled up, 30 s manned, 25 s making sail). In the first
+command at seed 1 she is away two minutes after the order; lowered from her davits (T35 landed meanwhile)
+the same takes four. With more than two knots on, the order waits for the way to come off and the master
+offers to heave to. "Recall the cutter", "haul the cutter up alongside" or "haul up the cutter" hauls her
+up to lie alongside. The costs: drag at our stern (about 0.3 percent of our speed at three knots in force 2);
+in force 5 or more the sea's dice each half hour, swamped and cut adrift; a boat alongside on the side to
+fire holds the guns abreast her (they already treated our boats as friends in the line), and the first
+lieutenant says so with the order. No new intent: the haul up and cast off were already read as the recall
+and away orders; the `tow` flag is queued for the re-record. Golden: unchanged, as no scenario tows a boat.
+
+Questions, each with the default taken:
+1. **Manning from tow, 30 seconds** for an average crew in smooth water, lengthened by the sea and a poor
+   crew as the hoisting is. Her masts were stepped and rudder shipped before she was veered astern (the
+   hoisting's "man the boat" stage does it), so only the men go down the side. *Default: 30 s, ESTIMATE in
+   ships-boats.md section 6.*
+2. **The drag of a boat in tow:** about 200 N at five knots for the cutter, a drag area of 0.06 m², by
+   length squared for another boat. It costs the sloop about 0.3 percent of her speed in force 2, less than
+   the ticket's guess of "a little". *Default: as estimated; raise it if the tow should be felt.*
+3. **The sea's dice:** in force 5 or more, once each half hour in tow, the chance the sea gives of a boat
+   stove in hoisting her (one in ten in force 5, one in three in force 6), with the boat's own dice. Only
+   for a boat in tow astern of us: a boat towed by a prize is left as it was. *Default: as built.*
+4. **A boat alongside on the firing side:** the guns abreast her already held their fire for her (our
+   boats are friends in the line, `friendsOf` in firing.ts). The first lieutenant now says so with the order
+   to fire on her side. *Default: he says so, and the guns hold as they did.*
+5. **Who asks to heave to** when she cannot be hauled up for the way on: the master, as he does for the
+   recall (`way-on-for-boat`), not the first lieutenant. "Shorten sail" is not offered, only heaving to.
+   *Default: as for the recall.*
+6. **The tow order with way on:** the cutter is hoisted out but lowered only when the way is off, as for
+   a boat sent for a prize; the ticket's REPL scene gives the order after "keep station on her beam", and
+   she is lowered when the ship slows beside the merchant. *Default: as built.*
+
+Found, not mended: a boat leaving our side under oars for a prize to windward (T24's pull) scrapes down
+our side ("The cutter has scraped down our starboard side, sir") at seed 1 in the first command, from the
+davits as from tow. Her pull goes straight for the prize without the sheer off; `roundVessels` does not
+keep her clear of the ship she has just left.
 
 #### T37. "Clear away the cutter": a boat made ready to hoist out (convoy-orders, after T35) *Landed 2026-12-13.*
 

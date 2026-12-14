@@ -131,6 +131,16 @@ The user's answers to questions 2 to 7:
   as it does from a prize. Also mended:
   - the old refusal of our own boats in deck.ts never fired, because `isOurs` is true only of our ship;
   - a boat in tow no longer sets sail with the wind (`commandBoat`).
+- **T36, the cutter towed astern and sent from tow (2026-12-13).** "Hoist out the cutter and tow her
+  astern" (or "take the cutter in tow" of a boat stowed) hoists her out, lowered only with the way off,
+  and veers her astern once rigged (`hoistOutToTow`, `BoatsState.towOut`). Sent from tow (possession,
+  away, cast off) she is hauled up her lee side, manned and away in about 1½ minutes (`sendFromTow`,
+  `haulUp`, `MAN_FROM_TOW` in boat-officer.ts); recalled, she is hauled up and lies there. With more than
+  two knots on, the order waits for the way to come off (`BoatOfficer.send`), and the master offers to
+  heave to. **A boat in tow astern:** a drag at our stern along the keel, `TOWED_DRAG` 0.06 m² for a
+  25 ft boat by her length squared: about 0.3 percent of our speed at three knots in force 2. In force 5
+  or more the boat's own dice are thrown each half hour at the hoisting's sea chance: swamped, she is
+  cut adrift (`BoatSwamped`). Tests: `test/orders/sent-from-tow.test.ts`, `test/cli/sent-from-tow.test.ts`.
 - **Q7, the first lieutenant offers a tow** (finding `tow-offered`, `towChecks` in lieutenant.ts). The
   vessel is a prize of ours not sent in, or a ship under our colours. She cannot make sail (every sail
   lost or split) and lies within `PASS_RANGE` with under `PASS_SPEED_KN` between us; we tow nothing and

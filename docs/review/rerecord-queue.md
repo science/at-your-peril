@@ -40,6 +40,18 @@ putting her in the water yet: 'clear away the cutter', 'prepare to hoist out the
 table and read the same, beside `hoist-out-boat`. `hoist` already has its verbs and kinds, so nothing is listed
 in `WAITING_FOR_RERECORD`.
 
+### The cutter towed astern (T36, 2026-12-13)
+
+The intent `hoist` gained `tow: true` (`{ kind: "hoist"; way: "out"; boat; tow: true }`): "hoist out the
+cutter and tow her astern", "take the cutter in tow" of a boat on the booms or at her davits, "tow the
+cutter astern", "veer the cutter astern". The lexicon reads them (fixture group `boat-tow-cutter`, Jev and
+model lines to be written at the run). Jev: no new verb; `hoist_out_boat` with "tow" or "veer" in the line
+is read with `tow` in `decide.ts`, and `tow` naming one of our boats is read the same; the verb's
+description wants "'hoist out the cutter and tow her astern'" added. The model: its `hoist-out-boat` kind
+wants a `tow` flag (model.ts), or "take-in-tow" of a boat id read as this. "Haul the cutter up alongside"
+and "cast the cutter off" are the recall and away orders (lines added to `boat-recall-cutter` and the away
+group), nothing new to teach. Nothing in `WAITING_FOR_RERECORD`.
+
 ## Done
 
 ### The re-record of 2026-12-11 (branch worktree-tickets, done 2026-12-11)
