@@ -30,8 +30,11 @@ describe("a boat cast off turns for her prize once she is clear of the side (T47
     ["jolly-boat", "the jolly boat"],
   ] as const)("%s is making towards the Deux Frères within 30 s of being clear of the sloop's side", (id, boatName) => {
     const swap = (r: JournalRow, line: string): JournalRow => ({ ...r, line, reply: undefined, tier: "lexicon" });
+    // T50: since the rudder's drag she closes the convoy a little slower, and the alarm (with the first lieutenant's
+    // "Shall I hoist our own?") comes a few seconds after the "yes" that answered it: our colours are ordered outright.
     const rows = readJournal(readFileSync(JOURNAL, "utf8")).map((r) =>
-      !boatName ? r
+      r.inquiry?.kind === "false-colours" ? { ...swap(r, "hoist our colours"), kind: "order" as const, inquiry: undefined, answer: undefined }
+      : !boatName ? r
       : /^put the cutter in the water/.test(r.line) ? swap(r, `hoist out ${boatName}`)
       : /^send the cutter/.test(r.line) ? swap(r, `send ${boatName} to take possession of the deux freres`) : r);
     let castOff = -1, clearAt = -1, towards = -1, closest = Infinity;
