@@ -4,6 +4,7 @@
  * irons (or with the ship the one closing), he bears up or luffs to pass her, says so, and then goes on.
  */
 import { describe, expect, it } from "vitest";
+import { norm180 } from "../../src/core/angles.ts";
 import { CABLE, KNOT } from "../../src/core/units.ts";
 import { worldToBody } from "../../src/ship/outline.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
@@ -63,5 +64,38 @@ describe("the ship gives way to her own boat (T41)", () => {
     const w = keepingStation(120);
     const { events } = run(w, 240);
     expect(events.some((e) => e.type === "GivingWay")).toBe(false);
+  });
+});
+
+describe("back on the captain's course after giving way (T52)", () => {
+  it("on course 045 he gives way to the cutter lying to across the bows; past her he steers 045 again, and says so", () => {
+    const w = cutterLyingBy(0, 600);
+    w.officers.enabled = false;
+    const me = ours(w).ship;
+    issueOrder(w, { kind: "make-sail", preset: "topsails" });
+    me.u = 4 * KNOT;
+    issueOrder(w, { kind: "steer", heading: 45 });
+    for (let i = 0; i < 240; i++) stepWorld(w);
+    const b = boatVessel(w)!.ship, h = (me.heading * Math.PI) / 180;
+    b.x = me.x + 250 * Math.sin(h) + 5 * Math.cos(h);
+    b.y = me.y + 250 * Math.cos(h) - 5 * Math.sin(h);
+    const events: GameEvent[] = [];
+    let passed: number | null = null;
+    for (let i = 0; i < 600 * 2 && passed === null; i++) {
+      events.push(...stepWorld(w));
+      if (events.some((e) => e.type === "GivingWay") && !ours(w).crew.giveWay) passed = w.t;
+    }
+    expect(events.filter((e) => e.type === "GivingWay")).toHaveLength(1);
+    expect(passed).not.toBeNull();
+    // Within a minute of passing her he is steering 045 again. At two knots, the way she lost in turning, a frigate
+    // hard over turns about a quarter of a degree a second, so she is steady on it within three minutes.
+    const off = () => Math.abs(norm180(ours(w).ship.heading - 45));
+    const atPass = off(), back: GameEvent[] = [];
+    for (let i = 0; i < 60 * 2; i++) back.push(...stepWorld(w));
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: 45 });
+    expect(off()).toBeLessThan(atPass - 10);
+    for (let i = 0; i < 120 * 2; i++) back.push(...stepWorld(w));
+    expect(off()).toBeLessThan(5);
+    expect([...events, ...back].filter((e) => e.type === "BackOnCourse").map((e) => describeEvent(e, w))).toEqual(["Master: Back on northeast, sir."]);
   });
 });

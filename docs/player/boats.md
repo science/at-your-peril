@@ -395,7 +395,8 @@ station, chasing, steering after a vessel, or on a course), and his course would
 ship within about twenty metres of such a boat in the next two and a half minutes, he gives
 way. He bears up if any turn that way will pass her, else he luffs. He turns by as little as
 will do it, and tells you: "Bearing up to clear the cutter, sir." Once she is abaft the beam
-he goes back to his work. He does not give way to the boat he is keeping station on, which he
+he goes back to his work: his station, his chase or his route; or, on a course you gave him, he
+steers it again and says so: "Back on northeast, sir." He does not give way to the boat he is keeping station on, which he
 means to be near, nor to one coming back alongside. Once he has begun heaving to, he carries it
 through. The officer of the watch still cries out if the ship's straight course would touch her.
 

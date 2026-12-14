@@ -11,12 +11,14 @@
  * cannot. The officer of the watch's cry at close quarters (world.ts) is the floor, and is as it was.
  */
 import { norm180 } from "../core/angles.ts";
+import { setHelmOrder } from "../crew/helmsman.ts";
 import { bearingTo, closestApproach } from "../core/relative.ts";
 import { boatOfficerOf, meantClose } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
 import { overGround } from "./reckoning.ts";
 import type { GameEvent } from "./types.ts";
 import type { Vessel, World } from "./world.ts";
+import type { HelmOrder } from "../crew/helmsman.ts";
 
 /**
  * He looks this far ahead (s: a ship answers her helm slowly at a few knots, and the officer of the watch cries out
@@ -97,6 +99,16 @@ function past(world: World, me: Vessel, boat: Vessel): boolean {
   return passing(world, me, boat, me.ship.heading).t <= 0;
 }
 
+/**
+ * She is past (T52): under the captain's own course or wind, the master steers it again and says so ("Back on
+ * northeast, sir"). A station, chase or route takes back its own helm, and nothing is said.
+ */
+function backOnCourse(world: World, me: Vessel, order: HelmOrder | undefined): GameEvent[] {
+  if (!order || (order.kind !== "course" && order.kind !== "wind")) return [];
+  setHelmOrder(me.crew.helm, order);
+  return [{ t: world.t, type: "BackOnCourse", significance: 1, data: order.kind === "course" ? { heading: order.heading } : { wind: true } }];
+}
+
 /** Each step, before the crew's: give way to a boat of ours his course runs down, or go back to his work once she is past. */
 export function giveWay(world: World, me: Vessel): GameEvent[] {
   const crew = me.crew, held = crew.giveWay;
@@ -104,7 +116,7 @@ export function giveWay(world: World, me: Vessel): GameEvent[] {
   if (!conning || crew.manoeuvre || crew.task?.kind === "alongside" || me.boatRope) { delete crew.giveWay; return []; }
   if (held) {
     const boat = world.ships.find((v) => v.id === held.vessel);
-    if (!boat || !boatOfficerOf(boat) || past(world, me, boat)) { delete crew.giveWay; return []; }
+    if (!boat || !boatOfficerOf(boat) || past(world, me, boat)) { delete crew.giveWay; return backOnCourse(world, me, held.order); }
     // She may have drifted into his new way: he turns further, the same way.
     const cpa = passing(world, me, boat, held.heading);
     if (Math.abs(norm180(held.heading - me.ship.heading)) < STEADY && cpa.t > 0 && cpa.distance < room(me, boat)) held.heading = clearHeading(world, me, boat, held.from, held.side).heading;
@@ -113,7 +125,9 @@ export function giveWay(world: World, me: Vessel): GameEvent[] {
   const boat = inTheWay(world, me, me.ship.heading);
   if (!boat) return [];
   const { heading, side } = clearHeading(world, me, boat, me.ship.heading);
-  crew.giveWay = { vessel: boat.id, heading, from: Math.round(me.ship.heading), side };
+  // Under the captain's own course or wind, with no station, chase or route to go back to, he keeps it to steer again (T52).
+  const own = !crew.station && !crew.herCourse && !crew.route ? { order: { ...crew.helm.order } } : {};
+  crew.giveWay = { vessel: boat.id, heading, from: Math.round(me.ship.heading), side, ...own };
   const wind = world.wind.meanDir, up = Math.abs(norm180(wind - heading)) > Math.abs(norm180(wind - me.ship.heading));
   return [{ t: world.t, type: "GivingWay", significance: 2, data: { boat: boat.id, name: boatName(me.cls, boat.id), up } }];
 }

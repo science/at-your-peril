@@ -310,6 +310,19 @@ on north-east, sir").
 Test: a ship on "course 045" gives way to a boat lying to across her bows. She is back on 045 within
 a minute of passing the boat. Say whether the golden hashes move.
 
+Landed 2026-12-14 (balance, worktree `give-way-back`). When he gives way under the captain's own course or wind
+(no station, chase or route), `giveWay` (`src/orders/give-way.ts`) keeps that helm order in `CrewState.giveWay.order`.
+Once the boat is past he steers it again. The master says so with the event `BackOnCourse`, routine for the
+auto-pause: "Back on northeast, sir." ("Back on the wind, sir." for a wind order.) The test is in
+`test/orders/give-way.test.ts`. Golden 15 of 15 unchanged.
+
+Questions, with the default taken:
+1. "Within a minute": the ticket's test asked that she be back on 045 a minute after passing. She is steering 045 at
+   once, and closing on it, but she lost way in the turn and makes two knots. Hard over at that speed a frigate
+   turns about a quarter of a degree a second, so the last of 30 degrees takes two to three minutes. The test holds
+   the helm to 045 within the minute, and the heading within 5 degrees in three. Default: as built.
+2. The words use the game's compass words, "northeast", as every officer's line does, not "north-east".
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each

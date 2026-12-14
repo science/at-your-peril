@@ -58,9 +58,10 @@ export interface CrewState {
   speed: SpeedTask | null;
   /**
    * Giving way to a boat of ours (T41, src/orders/give-way.ts): the heading he steers in place of his station's, the
-   * vessel's or his own course until she is passed; the sails are worked as before.
+   * vessel's or his own course until she is passed; the sails are worked as before. `order`: the captain's own
+   * course or wind, under no station, chase or route, which he steers again once she is past (T52).
    */
-  giveWay?: { vessel: string; heading: number; from: number; side: 1 | -1 };
+  giveWay?: { vessel: string; heading: number; from: number; side: 1 | -1; order?: HelmOrder };
   /** The watch on vessels: a reckoning of every vessel in sight, kept up all the time (crew/watch.ts). */
   watch: Watch;
   weatherliness: Weatherliness;
