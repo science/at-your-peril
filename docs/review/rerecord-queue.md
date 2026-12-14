@@ -24,6 +24,22 @@ read in `decide.ts` as `{ kind: "bend", down: true }`. The model: a kind `spares
 model.ts's kind table and read as `{ kind: "bend", down: true }`, beside `spares-up`. `bend` already has its
 verb and kind, so nothing is listed in `WAITING_FOR_RERECORD`.
 
+### Clear away a boat, and secure her again (T37, 2026-12-13)
+
+Intent `{ kind: "hoist"; way: "clear" | "secure"; boat }`, an order on deck answered by the first lieutenant
+(`readyAnswer` in `src/cli/deck.ts`; `startClearAway` and `secureBoat` in `src/crew/boats.ts`): the boat made
+ready aboard to hoist out (gripes and cover off, tackles rigged, crew told off), so that hoisting her out starts
+from the hook on; and stowed again. The lexicon reads the plain phrasings (`CLEAR_AWAY_FRAMES`,
+`SECURE_BOAT_FRAMES`; fixture groups `clear-away-cutter`, `clear-away-jolly-boat` and `secure-cutter`, with Jev
+and model lines unrecorded until the run). "clear away the cutter" was a hoist-out frame before: it is now this.
+Jev: verbs `clear_away_boat` ("have a boat made ready to hoist out, gripes off and tackles rigged, without
+putting her in the water yet: 'clear away the cutter', 'prepare to hoist out the jolly boat'") and
+`secure_boat` ("stand a boat cleared away down again, griped in her place: 'secure the cutter'"), read in
+`decide.ts` as `{ kind: "hoist", way: "clear" }` and `{ kind: "hoist", way: "secure" }` with the boat named, as
+`hoist_out_boat` is. The model: kinds `clear-away-boat` and `secure-boat`, mapped to `hoist` in model.ts's kind
+table and read the same, beside `hoist-out-boat`. `hoist` already has its verbs and kinds, so nothing is listed
+in `WAITING_FOR_RERECORD`.
+
 ## Done
 
 ### The re-record of 2026-12-11 (branch worktree-tickets, done 2026-12-11)

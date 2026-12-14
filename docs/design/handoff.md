@@ -593,6 +593,20 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T37: clear away the cutter (2026-12-13, convoy-orders)
+
+- **What changed, and where:** `src/crew/boats.ts`: `BoatWorkKind` "clear-away", `BoatStage` "cleared away",
+  `aboard()`, `DAVIT_CLEAR`, `startClearAway`, `secureBoat`, and `begin` starting a hoist-out from where the
+  clearing stands. `src/orders/boats.ts`: `clearAway`, `secureCleared`, the `BoatClearedAway` event, and
+  `boatsReport`'s words. `src/cli/deck.ts`: `readyAnswer`; `possessAnswer` takes a boat cleared away.
+  `src/command/deck-lexicon.ts`: `CLEAR_AWAY_FRAMES`, `SECURE_BOAT_FRAMES`. The intent is `hoist` with `way`
+  "clear" or "secure" (`src/orders/directive.ts`, `src/command/reply.ts`). The god view shows a boat being
+  cleared away (`boatFrames`, `src/inspect/frame.ts`; `tools/viz/src/main.ts`). `boatSeen` and the board's
+  `hoistingOut` (`src/orders/world.ts`) count a clearing away begun as the hoisting out begun.
+- **Tests:** `test/crew/boats.test.ts` ("clearing away a boat"), `test/cli/clear-away.test.ts`,
+  `test/orders/davit-boats.test.ts` (the god view; the exercise's clock).
+- **Waiting:** the Jev verbs and model kinds, at the next paid re-record (`docs/review/rerecord-queue.md`).
+
 ### T35: boats at davits (2026-12-13, convoy-orders)
 
 - **What changed, and where:** `BoatStowage` and `BoatSpec.stowage` (`src/ship/types.ts`); `BoatState.stowage`,

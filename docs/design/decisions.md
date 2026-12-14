@@ -3,6 +3,14 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-13 (T37: clear away the cutter)
+
+- **"Clear away the cutter" is an order of its own** (the user, UAT 2026-12-13): the first stage of hoisting out
+  done in advance, the boat left cleared away aboard until she is hoisted out (from the hook on, about five
+  minutes from the booms instead of eight) or secured. It is the `hoist` intent with the way `clear` (and
+  `secure`), as T33 added `down` to `bend`, so no new intent waits on the re-record. In the exercise of
+  following the cutter, clearing away starts the clock, so that the exercise's time is unchanged by it.
+
 ## 2026-12-13 (T35: boats at davits)
 
 - **A boat at davits is lowered, not hoisted out** (the user, UAT 2026-12-13). Each boat of a class says where

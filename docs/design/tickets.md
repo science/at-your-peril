@@ -306,7 +306,7 @@ astern of us is never sent to take possession (`boatToSend` in `src/orders/boats
    first command: towed before the escorts are engaged, a merchant strikes, possession is taken in about
    2 minutes from the order rather than about 8.
 
-#### T37. "Clear away the cutter": a boat made ready to hoist out (convoy-orders, after T35)
+#### T37. "Clear away the cutter": a boat made ready to hoist out (convoy-orders, after T35) *Landed 2026-12-13.*
 
 A real order of the period: gripes and cover off, the purchases rigged, the boat's crew told off, so that
 the hoisting out, when ordered, starts from the hook on (from the booms, about 3 of the 8 minutes saved; at
@@ -318,6 +318,32 @@ returns her to stowed. Questions with your default: does a boat cleared away on 
 yards (default: no); does the readiness lapse (default: no, until secured or hoisted out); does the first
 lieutenant offer it when quarters are beaten with a vessel likely to strike in sight (default: no, the
 captain's own foresight, like the spare topsails unasked).
+
+As built: a third evolution, `clear-away` (`startClearAway`, `src/crew/boats.ts`): from the booms HOIST_OUT's
+own "clear away" stage, 180 s; at davits `DAVIT_CLEAR`, 30 s (ESTIMATE, as texture). It leaves the boat
+"cleared away", still aboard (`aboard()`). Hoisting out from there starts at the hook on (from the booms, 305 s
+in place of 485) or 30 s into the lowering (at davits, 165 s in place of 195); ordered while the clearing is in
+hand, the hoisting goes on from where it has got to. `secureBoat` stows her again at once, or stops the
+clearing. The order is the `hoist` intent's new ways `clear` and `secure` (`CLEAR_AWAY_FRAMES` and
+`SECURE_BOAT_FRAMES` in the lexicon; "clear away the cutter" used to be read as hoisting out); the Jev verbs
+and model kinds are queued in `docs/review/rerecord-queue.md`. The first lieutenant answers ("Clear away the
+cutter, aye aye, sir. She'll be ready to hoist out in three minutes.") and reports "The cutter's cleared away,
+sir: ready to hoist out." `status` says "The cutter is cleared away, ready to hoist out", or "Clearing away the
+cutter, two minutes more"; the god view shows a boat being cleared away. "Send the cutter to take possession"
+takes a cleared-away cutter as from the booms, the shorter by the clearing. What moved: nothing in a game that
+does not give the order (the golden hashes do not move).
+
+Questions, each with the default taken:
+1. Does a boat cleared away on the booms hamper the yards? *Default: no, as the ticket.*
+2. Does the readiness lapse? *Default: no, until secured or hoisted out.*
+3. Does the first lieutenant offer it at quarters with a vessel likely to strike in sight? *Default: no, the
+   captain's own foresight.*
+4. Securing is at once, with no time for passing the gripes again. *Default: at once.*
+5. In the exercise of following the cutter, clearing her away starts the clock, as hoisting her out does
+   (`boatSeen`, and the working-up board's start at the mark boat), so that it buys nothing off the time.
+   Begun by "begin boat", the cutter must still be stowed, not cleared away. *Default: so; say if the
+   captain's foresight should count there as a smart way instead.*
+6. Clearing away takes the hoisting's hands, so no other boat is worked meanwhile. *Default: so.*
 
 ### T38 and T39: the cutter could not be signalled, and ran along beside the sloop (the user, UAT, 2026-12-13)
 
