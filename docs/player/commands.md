@@ -596,14 +596,14 @@ Heave to first: the danger is the boat alongside with a tackle on her, lowered o
 How it goes:
   - The work takes 1.3 times as long in force 4, 1.7 in force 5, 2.5 in force 6. In force 7 it
     is refused. A well-drilled crew is quicker, a poor one slower.
-  - One boat in the tackles at a time, the evolution run to its end. A boat alongside on the
-    side to fire: the guns abreast her hold their fire, and the first lieutenant says so.
+  - One boat in the tackles at a time. Guns abreast a boat alongside hold their fire.
   - She comes to your lee side. Recalled with the ship not hove to, the first lieutenant names
     the side and offers to heave to. Over two knots on she stands by till the way falls.
   - She waits for your signal: three minutes lying to at the end of her course and the first
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.
   - She tacks in seconds, an oar taking her head round. Helpless in our way, the master gives way.
+  - Force 6, or 5 running before the sea: she may swamp, so she makes for us (her signal 71).
 More: docs/player/boats.md
 ```
 

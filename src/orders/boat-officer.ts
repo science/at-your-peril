@@ -47,6 +47,7 @@ import {
   signalFor, type Hoist, type Signal,
 } from "./signals.ts";
 import type { GameEvent } from "./types.ts";
+import { casualtiesOf } from "./damage.ts";
 import { stepFlags, type PrizeStep } from "./prizes.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
@@ -128,8 +129,10 @@ export interface BoatOfficer extends Clearing {
   /** Hauled up from tow to be sent: no sail is made until her people are down the side into her, at `manned` (s). */
   hauled?: true;
   manned?: number;
-  /** In tow astern of us in force 5 or more: when the sea's dice are next thrown for her (s; T36). */
+  /** In tow astern of us, or away, in a sea she is at risk in (`seaRisk`): when the sea's dice are next thrown for her (s; T36, T42). */
   seaAt?: number;
+  /** Swamped (T42): her people bail her out until then (s), lying where she is; then she comes back to the ship. */
+  bailing?: number;
   /** The ship's signal to take another vessel, as he has seen it flying: its serial, and when he will have read it (s). */
   told?: { serial: number; lookAt: number };
   /**
@@ -668,15 +671,89 @@ function dragAstern(me: Vessel, towing: string[]): void {
 }
 
 /**
- * In force 5 or more a boat in tow may swamp, or her painter part, at the chance the sea gives of a boat stove in
- * hoisting her (crew/boats.ts), thrown every TOW_SEA_EVERY while it blows so; with the boat's own dice.
+ * A boat in tow is empty, with nobody to bail her or meet the sea, and is at risk by `seaRisk` from force 5: she may
+ * swamp, or her painter part.
  */
-function swamps(world: World, boat: Vessel, o: BoatOfficer): boolean {
-  if (beaufortForce(windKn(world)) < 5) { delete o.seaAt; return false; }
+const swamps = (world: World, boat: Vessel, o: BoatOfficer): boolean =>
+  seaDice(world, boat, o, seaRisk(windKn(world), { empty: true }), "boat swamped in tow");
+
+/**
+ * The sea is an open boat's danger (T42; the user, 2026-12-13: "The issue with these boats is heavy seas and being
+ * swamped: they are open boats"). ESTIMATE (ships-boats.md section 6). A boat away, manned, is at risk from force 6
+ * (two reefs is the most she carries, and the hoisting is risky). She is at risk from force 5 if she is running
+ * before the sea (the wind within RUNNING_OFF of her stern), where a steep sea may fill her over the stern or broach
+ * her. An empty boat in tow (T36) is at risk from force 5 as well: nobody is in her to bail or to meet the sea.
+ */
+export function seaRisk(windKn: number, how: { running?: boolean; empty?: boolean } = {}): boolean {
+  return beaufortForce(windKn) >= (how.running || how.empty ? SEA_RISK_FORCE - 1 : SEA_RISK_FORCE);
+}
+export const SEA_RISK_FORCE = 6;
+/** Running before the sea: the wind this near her stern (degrees off it). */
+const RUNNING_OFF = 45;
+/** Swamped, her people bail her out in this long (s; ESTIMATE: a tub of a ton or two of water, eight men with buckets and the bailer, and the sea coming aboard as they work). */
+export const BAIL_TIME = 300;
+/** Swamped, each of her people is lost with this chance (ESTIMATE: thrown out as she fills; most hold to her gunwale, for she floats). */
+const MAN_LOST = 0.05;
+
+/**
+ * While she is at risk (`danger`) the sea's dice are thrown for her every TOW_SEA_EVERY, the first time that long
+ * after the risk began, at the chance the sea gives of a boat stove in hoisting her (crew/boats.ts): the hoisting's
+ * dice, with the boat's own random stream.
+ */
+function seaDice(world: World, boat: Vessel, o: BoatOfficer, danger: boolean, why: string): boolean {
+  if (!danger) { delete o.seaAt; return false; }
   if (o.seaAt === undefined) { o.seaAt = world.t + TOW_SEA_EVERY; return false; }
   if (world.t < o.seaAt) return false;
   o.seaAt = world.t + TOW_SEA_EVERY;
-  return rngOf(world, boat).chance(stoveChance(windKn(world), 0), "boat swamped in tow");
+  return rngOf(world, boat).chance(stoveChance(windKn(world), 0), why);
+}
+
+/**
+ * A boat away in a sea (T42). At risk by `seaRisk`, her officer gives up his errand before it comes to swamping: he
+ * makes for the ship and hoists "too much sea for the boat: I am returning to you". (He reefs as the wind rises by
+ * his plan, `planFor`.) While she is at risk the sea's dice are thrown for her; swamped, `swampBoat`.
+ */
+function meetTheSea(world: World, boat: Vessel, o: BoatOfficer, env: Env): Said[] {
+  if (o.duty === "in-tow") return []; // thrown for in holdInTow
+  if (o.duty === "making-sail" || ours(world).boatRope?.vessel === boat.id) { delete o.seaAt; return []; }
+  const running = Math.abs(norm180(env.wind.dir - boat.ship.heading)) > 180 - RUNNING_OFF;
+  const danger = seaRisk(windKn(world), { running });
+  if (danger && o.duty !== "returning") {
+    obeyRecall(world, boat, o, null);
+    // (Within a heaving line's throw of the ship she is hauled in instead, and makes no signal.)
+    if ((o.duty as BoatDuty) === "returning") o.signal = makeHoist(world, boat, { kind: "signal", number: numberFor({ kind: "returning" }), preparative: true }).serial;
+  }
+  return seaDice(world, boat, o, danger, "boat swamped away") ? swampBoat(world, boat) : [];
+}
+
+/**
+ * Swamped (T42): she fills and lies with her gunwale awash. Her errand is lost; her sails come down while her people
+ * bail her out (`BAIL_TIME`), each lost with the chance MAN_LOST (counted with the ship's killed); then she comes back
+ * to the ship. What the lookout reports is returned.
+ */
+export function swampBoat(world: World, boat: Vessel): Said[] {
+  const o = boatOfficerOf(boat);
+  if (!o) return [];
+  const dice = rngOf(world, boat);
+  let lost = 0;
+  for (let i = 0; i < boat.cls.complement; i++) if (dice.chance(MAN_LOST, "man lost from a swamped boat")) lost++;
+  if (lost) casualtiesOf(ours(world)).killed += lost;
+  for (const h of hoistsOf(boat)) if (h.kind === "signal") haulDown(world, h);
+  delete o.signal;
+  delete o.signalled;
+  delete o.irons;
+  delete o.oars;
+  o.duty = "returning";
+  o.since = world.t;
+  o.clear = true;
+  o.standingOff = false;
+  o.runIn = false;
+  delete o.wayIn;
+  o.bailing = world.t + BAIL_TIME;
+  boat.crew.route = null;
+  boat.crew.manoeuvre = null;
+  setSail(world, boat, "bare poles");
+  return [{ type: "BoatSwampedAway", significance: 3, data: { ...named(world, boat.id), lost } }];
 }
 
 /**
@@ -868,6 +945,12 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   if (!o) return [];
   const said = o.say.splice(0);
   const me = ours(world);
+  // Swamped (T42): she lies where she is while her people bail her out, her oars holding her; then she comes back.
+  if (o.bailing !== undefined) {
+    if (world.t < o.bailing) { boat.ship.u *= Math.exp(-DT / OARS_HOLD); return said; }
+    delete o.bailing;
+    setSail(world, boat, o.plan);
+  }
   // Hauled up from tow (T36): along the side on the line, then her people go down into her; only then is sail made.
   if (o.hauled) {
     const rope = me.boatRope;
@@ -983,6 +1066,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   // onto a ship following her.) Going to a prize the last half mile is pulled (`pull`, ticket T24).
   if (((o.duty === "lying-to" || o.duty === "lying-by") && !o.signalled) || lyingBySignal(o)) boat.ship.u *= Math.exp(-DT / OARS_HOLD);
   if (o.duty === "returning") said.push(...comeAlongside(world, boat, o, env));
+  said.push(...meetTheSea(world, boat, o, env));
   outOfIrons(world, boat, o, env);
   return said;
 }

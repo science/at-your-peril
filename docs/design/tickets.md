@@ -717,6 +717,71 @@ and the T41 tests. A boat away in force 7 is at risk; one in force 4 is not. Say
 first-command times move and why. Send the main session (`define-captain-chart-design`) a note when it
 lands, and stop.
 
+*Landed 2026-12-13 (balance, worktree `boat-handling`): parts 1, 2 and 4 in two landings; part 3 not built.*
+- **Going about in seconds** (`src/crew/manoeuvres.ts`, boats only). With under three knots of way, two oars
+  help her head round the way it is going: the bow oar pulled and the stroke backed, 1,200 N·m. That is
+  `BOAT_OAR_MOMENT`, and it pulls her round no faster than 12° a second. It works in a tack's "helm's a-lee",
+  "pay off" and "let draw", and in a wear's "up helm", "gybe" and "come to". Past head to wind the main lug is
+  let fly, so it does not hold her head up, and the helm is shifted when she has sternway. In a gybe her lugs go
+  across in one swing; eased at the sheets' rate they lay aback for 13 s and stopped her. Coming to, she is
+  turned at her wearing rate (now 14° a second, was 8) until within 20° of her course, then steered by the wind.
+  The helmsman's own approach was too slow for a boat; he is not touched.
+- The figures measured (ESTIMATE, written into `ships-boats.md` section 6 with the reasoning):
+  - **Tack:** 12 to 14 s in force 4 to 5, about 17 s in force 2 to 3 and in force 6 under two reefs. Timed
+    from the helm going down until she lies within 10° of close-hauled on the new tack; the coxswain's "ready
+    about" adds 5 s before it. It was 43 to 55 s in force 2 and 22 to 25 s in force 3.
+  - **Wear:** 17 to 21 s in force 4 to 6, 29 to 35 s in force 2 to 3 (it was 34 to 52 s). Not as quick as a
+    tack: she turns through about 236° against a tack's 124°, and the water's resistance to her turning holds her
+    to 6 or 7° a second at no way, even with the oars (question 2).
+  - **Turning circle:** 2.3 to 2.8 of her lengths across, hard over (unchanged: her rudder's).
+  - **In irons:** she never lies head to wind with no way and her head not coming round for more than 5 s.
+  `test/crew/boat-going-about.test.ts`: red first for the tack and the wear. The circle test already passed on
+  main and is a guard.
+- **No waiting in irons**: `IRONS_OARS` is 3 s, not 20 (T41's question 4 is superseded). `outOfIrons` is kept as
+  the guard, and T41's tests pass. New: the cutter and the jolly boat put head to wind with no way are out in
+  under 20 s (red at 20 and 23.5 s first). The journal fixture (`test/cli/boat-passes-astern.test.ts`) is now
+  watched every half second, and checks that she never lies in irons under sail for over 5 s. It passes.
+- **Three old tests changed their meaning** (`test/crew/boat-manoeuvres.test.ts`). Under double-reefed lugs in
+  force 6, under the fore lug alone, and with no way on her, the cutter used to miss stays and wear round. Now
+  her oars take her through the wind and she tacks, which is the user's point. The tests now say so.
+- **The sea** (`seaRisk`, `meetTheSea` and `swampBoat` in `src/orders/boat-officer.ts`; ESTIMATE, section 6):
+  - A boat away is at risk from force 6, or from force 5 running before the sea (the wind within 45° of her
+    stern). An empty boat in tow is at risk from force 5. T36's tow swamping now reads this same rule; its
+    figure is unchanged.
+  - While she is at risk the hoisting's dice are thrown once each half hour: one in ten in force 5, one in
+    three in force 6 or more.
+  - Her officer acts first. At risk by the mean wind, he gives up his errand, makes for the ship as on a
+    recall, and hoists a new signal in the boat's book, 71: "too much sea for the boat: I am returning to
+    you". The signal midshipman reads it.
+  - Swamped, she loses her errand and lies bailing for 300 s, held by her oars. Each of her people is lost at
+    1 in 20, counted with the ship's killed. Then she comes back. The lookout: "The cutter's swamped, sir! Her
+    people are bailing her out. One man is lost."
+  - `test/orders/boat-sea.test.ts`, red first: the rule; force 7 sends her back with signal 71, while force 4
+    does not; the swamping's effects; kept away in force 7 she swamps within 3 h, in force 4 never.
+- **Part 3, goose-winged lugs running, not built.** The lugs are standing lugs, sheeted to leeward by the trim
+  model (`leeSheets`), and the fore lug is blanketed running. Goose-winging means a sail sheeted to windward in
+  `src/sailing/trim.ts` and the step's blanketing, which also touches `step.ts`, and the cutter's sail table
+  would need regenerating. Left for a ticket of its own (question 5).
+- Golden 15 of 15 unchanged in both landings: no fixed order sends a boat about or into force 6. The
+  first-command demos, strategies and real damage, working up, and every boat test pass.
+- Help (`boats`): one line for going about and one for the sea; the tackles bullet was cut to one line to keep
+  the topic within 45 lines (the guide keeps the detail). `docs/player/boats.md`: "Going about, and never in
+  irons" and "The sea is her danger".
+
+Questions, each with the default taken:
+1. The tack is timed from the helm going down, not from the order: about 5 s of "ready about" comes first, so 17
+   to 22 s from the order in force 2 to 3. Default: so, the usual measure of a tack.
+2. A wear is not "about as quick" as a tack: 17 to 21 s in a breeze, 29 to 35 s in a light air, because she turns
+   twice as far. More would need more oars or a stronger rudder than the class has. Default: left so.
+3. The oars are two men's (1,200 N·m), used whenever she goes about with under three knots. Default: so. A smart
+   or poor crew scales it by their handling.
+4. Her officer gives up his errand at the first step the mean wind puts her at risk. He makes for the ship, even
+   when his prize is nearer, and even when that means running before a force 5 sea. Default: so. He might instead
+   lie to under a reef, or run for the prize.
+5. Goose-winged lugs running (part 3) not built. Default: left for its own ticket.
+6. Swamped: 300 s bailing, 1 man in 20 lost, the lost counted in "how many men have we lost?" with the killed,
+   and her errand abandoned. Default: so.
+
 ### The paid re-record of 2026-12-13 (convoy-orders) (approved by the user, 2026-12-13)
 
 The user approved one paid re-record (`./scripts/test.sh live`) on 2026-12-13 for the items queued in

@@ -672,6 +672,25 @@ The cutter (C3):
     (the class's note).
   - A boat that does lie in irons (headed with no way, not going about) has her oars out after
     3 s, not the 20 s of T41.
+- **The sea, T42 (ESTIMATE; the user, 2026-12-13: "The issue with these boats is heavy seas and
+  being swamped: they are open boats").** One rule, `seaRisk` in `src/orders/boat-officer.ts`:
+  - A boat away and manned is at risk from force 6. That is the force in which she carries her
+    last reef, and hoisting a boat out is risky (section 4).
+  - She is at risk from force 5 if she is running before the sea, with the wind within 45° of
+    her stern. A steep following sea may fill her over the stern or broach her.
+  - An empty boat in tow (T36) is at risk from force 5 as well, because nobody is in her to bail
+    or to meet the sea. This is T36's figure, now read through the same rule.
+  - While she is at risk the hoisting's dice for the sea are thrown for her once each half hour:
+    one in ten in force 5, one in three in force 6 or more.
+  - Her officer acts before it comes to that. As soon as she is at risk by the mean wind, he
+    gives up his errand, makes for the ship and hoists signal 71, "too much sea for the boat: I
+    am returning to you". He has already reefed by his plan as the wind rose.
+  - Swamped, she lies with her gunwale awash while her people bail her out, for 300 s: a ton or
+    two of water, eight men with buckets and the bailer, and the sea coming aboard as they work.
+    Her errand is lost. Each of her people is lost with a chance of 1 in 20: they are thrown out
+    as she fills, and most hold on to her gunwale, for she floats. The lost are counted with
+    the ship's killed. Then she comes back to the ship.
+  - No period figure was found for any of these.
 
 The frigate's part:
 

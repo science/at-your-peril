@@ -4,7 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
-import { possessive } from "../core/words.ts";
+import { numberWords, possessive } from "../core/words.ts";
 import { SMALL_HEEL } from "../orders/gun-reports.ts";
 import { nameOfSails, sailWorkWords, type SailWork } from "../ship/groups.ts";
 import { stormName } from "../ship/storm.ts";
@@ -503,6 +503,10 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
     case "BoatSwamped": return `The ${d.name}'s swamped astern, sir, in this sea: we've had to cut her adrift.`;
+    case "BoatSwampedAway": {
+      const lost = Number(d.lost ?? 0);
+      return `The ${d.name}'s swamped, sir! Her people are bailing her out.${lost ? ` ${lost === 1 ? "One man is" : `${numberWords(lost).replace(/^./, (c) => c.toUpperCase())} men are`} lost.` : ""}`;
+    }
     case "BoatVeered": return `The ${d.name}'s in the water, sir, and veered astern: she tows on her painter, rigged and ready.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
     case "BoatClearedAway": return `The ${d.name}'s cleared away, sir: ready to hoist out.`;

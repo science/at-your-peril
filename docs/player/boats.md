@@ -408,5 +408,17 @@ a light air), her crew put out oars at once and pull her head round. That is ont
 was going about to, or else off the side the wind is on, and once her sails draw she goes on.
 Hard over, she turns in a circle about two and a half of her lengths across.
 
+**The sea is her danger.** An open boat is not stopped by the wind but by the sea. Away from the
+ship in force 6 or more, or in force 5 running before the sea, she may fill. Her officer does
+not wait for that. As soon as it blows so (he reefs as the wind rises before then), he gives up
+his errand, makes for the ship and hoists signal 71: "too much sea for the boat: I am returning
+to you". The signal midshipman reads it to you. While she is out in such a sea she runs the
+same chance of swamping as a boat being hoisted out in it, once in each half hour: one in three
+in force 6 or more, one in ten in force 5. Swamped, she lies with her gunwale awash while her
+people bail her out, about five minutes, and her errand is lost. Each man in her has one
+chance in twenty of being lost, and the lookout reports it: "The cutter's swamped, sir! Her
+people are bailing her out." Then she comes back to the ship. An empty boat in tow astern has
+nobody to bail her, and is at risk from force 5.
+
 The times and chances here are the game's estimates. Period manuals describe the evolution in
 detail, but none gives a timed drill.

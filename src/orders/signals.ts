@@ -84,12 +84,14 @@ export type Signal =
   | { kind: "make-more-sail" }
   | { kind: "heaving-to" }
   | { kind: "course-completed" }
+  /** The boat's: too much sea for her, and she is making for the ship (T42). */
+  | { kind: "returning" }
   | { kind: "come-alongside" };
 
 /** The most points of alteration one signal can order: the second flag is a numeral from 1 to this. */
 export const MOST_POINTS = 8;
 const FIXED: [number, Signal["kind"]][] = [
-  [40, "stand-on"], [45, "danger"], [50, "shorten-sail"], [51, "make-more-sail"], [60, "heaving-to"], [70, "course-completed"], [90, "come-alongside"],
+  [40, "stand-on"], [45, "danger"], [50, "shorten-sail"], [51, "make-more-sail"], [60, "heaving-to"], [70, "course-completed"], [71, "returning"], [90, "come-alongside"],
 ];
 
 /** The number in the book for a signal: 2N alters course N points to starboard, 3N to larboard. */
@@ -121,6 +123,7 @@ export function signalWords(s: Signal): string {
     case "make-more-sail": return "make more sail: you are dropping astern";
     case "heaving-to": return "I am heaving to: heave to";
     case "course-completed": return "my course is completed: prepare to hoist me in";
+    case "returning": return "too much sea for the boat: I am returning to you";
     case "come-alongside": return "come alongside under my lee, to be hoisted in";
   }
 }
