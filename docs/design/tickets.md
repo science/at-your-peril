@@ -323,6 +323,19 @@ Questions, with the default taken:
    the helm to 045 within the minute, and the heading within 5 degrees in three. Default: as built.
 2. The words use the game's compass words, "northeast", as every officer's line does, not "north-east".
 
+The user's answers (2026-12-14): the slower return to the heading is acceptable. "I've noticed it
+takes a long time to come around to a stable heading generally, which is probably fine as long as all
+ships suffer the same limits, proportional to their sailing qualities (smaller ships typically handle
+better)." The compass words stay "northeast", as every officer's line has them (T53 makes the "by" points
+agree).
+
+### T53. "Northeast by east", not "north-east by east" (sail-words) (the user, 2026-12-14)
+
+`compassWords` (`src/core/angles.ts`) says "northeast" and "north-northeast", but hyphenates the "by"
+points: "north-east by east". The user chose "northeast" for every compass word, so the "by" points
+read "northeast by east". Change the rule and the tests that expect the hyphen, and say whether the
+golden hashes move.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
