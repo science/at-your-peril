@@ -379,6 +379,31 @@ quarter point: "northeast by east", "southwest by south". No test expected the h
 `test/core/angles.test.ts` covers the cardinal, intercardinal, three-letter and by points. Golden 15 of 15
 unchanged. No questions.
 
+The user's answers on T50's questions (2026-12-14): the struck escort and the keeper's reefing are mended
+before the re-record and the UAT (T54, T55); the tack close aboard a mark and the coded captains'
+close-action steering wait until after the UAT (T56, T57, queued below).
+
+### T54. A struck escort does not fight again (captains-view) (found by T50, 2026-12-14)
+
+An escort that has struck, and then learns we are the enemy, still clears for action, fires on us and
+can take our beaten sloop: `knowEnemy` in `src/orders/convoy.ts` has no check of her state. A vessel
+that has struck stays struck. She does not clear for action, run out or fire, and her commander's
+belief that we are the enemy changes only what she would do if she had not struck (for example, she
+may still try to slip away if the strike module allows it; say what it does now). Check every other
+path that can make a struck vessel fight (the commander's routines, the escort's signals, the opposing
+captain's rules). Test: an escort strikes under false colours, then learns we are the enemy, and never
+fires. Say what moves in the first-command tests and the golden hashes.
+
+### T55. The speed keeper does not close-reef all three topsails for a few tenths of a knot (sail-words) (found by T50, 2026-12-14)
+
+To shed a few tenths of a knot, the speed keeper (`src/crew/speed-keeper.ts`) can close-reef all three
+topsails at once. She then makes 2 knots under staysails for the 14 minutes the reefing takes. It
+depends on the seed, and happens on main before T50 too (the handoff log's T50 entry has the case).
+Shedding a little speed should take a little sail work: a sail spilled, a reef in one topsail, or a
+step down his ladder. Reefing all three is for a rising wind, not a small excess. Weigh the time the
+change takes, and what she makes while it is in hand, against the gain. Prove the case red first, and
+check the keeper bench (`./scripts/test.sh keeper`) before and after.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
@@ -1786,6 +1811,20 @@ convoy-orders, T13 and then T12 to balance. They stay here until they land. T9 a
 (main session); T15 is what T10 left (landed by balance as a fix to the officers' words). T11's
 command re-record ran and landed on 2026-12-11; its opposing-captain half is not approved. T12 waits
 on first-command's rudder drag (task 5), held until after the UAT.
+
+### T56. The pilot's tack close aboard a mark allows for where the turn carries her (after the UAT) (found by T50, 2026-12-14)
+
+The pilot tacks close aboard a mark without allowing for the ground her turn covers. In T50 the
+windward-leeward trial at seed 1 ran down No. 1 (main cleared it by only 40 m), and the test moved to
+seed 4. The pilot should judge the tack by where the turn carries her, and stand on or tack sooner.
+
+### T57. The coded captains' steering in close action (after the UAT) (the user, 2026-12-14)
+
+With the rudder's drag (T50) the coded sham fights are about 40% longer: both captains carry more than
+20 degrees of helm a third to half of close action and lose way by it. The coded Apollo loses about one
+fight in ten (seeds 6 and 12, ruled unmanageable with her braces cut), where the user kept one in forty
+as luck. Look at their close-action steering (less helm, keeping her way), and see whether the losses
+come back toward one in forty.
 
 ### T51. Goose-winged lugs before the wind (after the UAT) (the user, 2026-12-14)
 
