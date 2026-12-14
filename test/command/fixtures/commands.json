@@ -5003,8 +5003,12 @@
         "clear away the jolly boat",
         "prepare to hoist out the jolly boat"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "cast the gripes off the jolly boat and rig her tackles, ready to lower when I say"
+      ],
+      "model": [
+
+      ]
     },
     {
       "id": "secure-cutter",
@@ -5028,7 +5032,7 @@
         "secure her"
       ],
       "jev": [
-        "we shan't want the cutter after all, have her griped down again"
+        "the cutter is to be griped down again where she was, we've done with her"
       ],
       "model": [
         "belay the boat, we won't be needing her: secure the cutter where she is"
@@ -5167,8 +5171,12 @@
         "hoist out the cutter to tow",
         "tow her astern"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "put the cutter in the water and veer her astern on her painter"
+      ],
+      "model": [
+        "I want the cutter over the side and towing astern of us, so she's handy when we close the convoy"
+      ]
     },
     {
       "id": "signal-answer",

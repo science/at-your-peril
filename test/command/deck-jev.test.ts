@@ -42,6 +42,10 @@ describe("the orders on deck, Jev naming them", () => {
   it("reads the target named, and the boat, the cutter if none is named", () => {
     expect(read("engage the hoy with the guns as they bear", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "as-they-bear", target: "hoy" }));
     expect(read("put the launch in the water", jev("hoist_out_boat"))).toEqual(exact({ kind: "hoist", way: "out", boat: "launch" }));
+    // Clear away and secure (T37); the cutter towed astern (T36).
+    expect(read("have the cutter's gripes cast off ready to go over the side", jev("clear_away_boat"))).toEqual(exact({ kind: "hoist", way: "clear", boat: "first-cutter" }));
+    expect(read("the jolly boat can be griped down again where she was", jev("secure_boat"))).toEqual(exact({ kind: "hoist", way: "secure", boat: "jolly-boat" }));
+    expect(read("put the cutter in the water and veer her astern", jev("hoist_out_boat"))).toEqual(exact({ kind: "hoist", way: "out", boat: "first-cutter", tow: true }));
     expect(read("get her back aboard", jev("hoist_in_boat"))).toEqual(exact({ kind: "hoist", way: "in", boat: "first-cutter" }));
   });
 
@@ -182,6 +186,7 @@ describe("the orders on deck, Jev naming them", () => {
       expect(read("bend new canvas where the old is torn", jev("bend_sail"))).toEqual(exact({ kind: "bend" }));
       expect(read("bend a new topsail", jev("bend_sail"))).toMatchObject({ status: "clarify", verb: "bend" });
       expect(read("get the spare topsails into the tops ready", jev("get_spares_up"))).toEqual(exact({ kind: "bend", up: true }));
+      expect(read("take the spares out of the tops and stow them below", jev("strike_spares_down"))).toEqual(exact({ kind: "bend", down: true }));
     });
 
     it("the chase guns fired alone, whichever fire verb Jev names, and a warning shot from one is still a warning (T14)", () => {

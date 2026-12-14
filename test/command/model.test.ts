@@ -156,6 +156,7 @@ describe("the orders on deck from the model", () => {
       expect(deck("bend-sails", "the fore topsail")).toEqual(intent({ kind: "bend", sails: "fore topsail" }));
       expect(deck("bend-sails", "")).toEqual(intent({ kind: "bend" }));
       expect(deck("spares-up")).toEqual(intent({ kind: "bend", up: true }));
+      expect(deck("spares-down")).toEqual(intent({ kind: "bend", down: true }));
       expect(deck("bend-storm-canvas")).toEqual(intent({ kind: "bend", storm: true }));
       expect(deck("bend-ordinary-canvas")).toEqual(intent({ kind: "bend", storm: false }));
       expect(deck("shift-chasers", "bow")).toEqual(intent({ kind: "chasers", port: "bow" }));
@@ -163,6 +164,12 @@ describe("the orders on deck from the model", () => {
       expect(deck("return-chasers")).toEqual(intent({ kind: "chasers", port: "back" }));
       expect(deck("take-in-tow", "", "hoy")).toEqual(intent({ kind: "tow", what: "take", vessel: "hoy" }));
       expect(deck("take-in-tow")).toMatchObject({ kind: "clarify", verb: "tow" });
+      // One of our own boats taken in tow is hoisted out and veered astern (T36).
+      expect(deck("take-in-tow", "", "first-cutter")).toEqual(intent({ kind: "hoist", way: "out", boat: "first-cutter", tow: true }));
+      expect(deck("take-in-tow", "the jolly boat")).toEqual(intent({ kind: "hoist", way: "out", boat: "jolly-boat", tow: true }));
+      expect(deck("hoist-out-boat", "the cutter, tow")).toEqual(intent({ kind: "hoist", way: "out", boat: "first-cutter", tow: true }));
+      expect(deck("clear-away-boat", "the jolly boat")).toEqual(intent({ kind: "hoist", way: "clear", boat: "jolly-boat" }));
+      expect(deck("secure-boat", "the cutter")).toEqual(intent({ kind: "hoist", way: "secure", boat: "first-cutter" }));
       expect(deck("cast-off-tow")).toEqual(intent({ kind: "tow", what: "cast-off" }));
       expect(deck("signal-gun", "leeward")).toEqual(intent({ kind: "gun", to: "leeward" }));
       expect(deck("signal-gun")).toMatchObject({ kind: "clarify", verb: "gun" });

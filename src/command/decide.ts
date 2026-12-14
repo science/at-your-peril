@@ -15,7 +15,7 @@ import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
-import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
+import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
@@ -51,8 +51,6 @@ const WARNING_WORDS = /\bwarning (?:shot|gun)\b|\bas a warning\b|\b(?:across|ove
  * verb, take_possession; send_boat_away with these words is still taken as possession, not the boat sent ahead.
  */
 const POSSESS_WORDS = /\bpossession\b|\bprize\b/;
-/** A boat hoisted out to be towed astern (T36): "hoist out the cutter and tow her astern". */
-const TOW_ASTERN = /\b(?:tow|towing|towed|veer|veered)\b/;
 /** Words addressing a prize or the prizes: the order that follows is a flag signal to them, not our ship's. */
 const SIGNALLED = /^(?:signal|make (?:a |the )?signal|order|tell|hail)\b|\b(?:have (?:all )?(?:our |the )?prizes|all (?:our |the )?prizes|the prizes (?:are )?to)\b/;
 
@@ -69,11 +67,11 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   intercept: "intercept", take_weather_gauge: "gauge", rake: "rake", haul_off_refit: "refit", belay: "belay",
   beat_to_quarters: "quarters", beat_retreat: "quarters", cast_loose_guns: "guns", run_out_guns: "guns", secure_guns: "guns", load_guns: "load",
   fire_as_they_bear: "fire", engage: "fire", fire_chasers: "fire", fire_broadside: "fire", aim_guns: "aim", cease_fire: "cease-fire", grapple: "grapple", cast_off_grapnels: "cast-off",
-  boarders_away: "boarders", muster_boarders: "boarders", hoist_out_boat: "hoist", hoist_in_boat: "hoist", send_boat_away: "boat", recall_boat: "boat",
+  boarders_away: "boarders", muster_boarders: "boarders", hoist_out_boat: "hoist", hoist_in_boat: "hoist", clear_away_boat: "hoist", secure_boat: "hoist", send_boat_away: "boat", recall_boat: "boat",
   take_possession: "boat", answer_signal: "signal", ask_repeat: "signal", ask_con: "ask", ask_intentions: "ask", ask_advice: "ask", ask_signal: "ask", make_of: "make-of",
   ask_guns: "ask", ask_losses: "ask", sound_well: "ask", ask_damage: "ask", ask_sight: "ask", ask_prizes: "ask", ask_position: "ask",
   shiver_sails: "trim-sail", fill_sails: "trim-sail", back_sails: "trim-sail", spill_sails: "trim-sail",
-  hoist_colours: "colours", gain_time: "signal", man_pumps: "pumps", signal_prizes: "signal-vessel", bend_sail: "bend", get_spares_up: "bend",
+  hoist_colours: "colours", gain_time: "signal", man_pumps: "pumps", signal_prizes: "signal-vessel", bend_sail: "bend", get_spares_up: "bend", strike_spares_down: "bend",
   shift_chasers: "chasers", tow: "tow", signal_gun: "gun", repair: "repair", wreck: "wreck",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
@@ -89,7 +87,7 @@ const SAY: Record<Verb, string> = {
   beat_to_quarters: "beat to quarters", beat_retreat: "beat the retreat", cast_loose_guns: "cast loose the guns", run_out_guns: "run out the guns",
   secure_guns: "secure the guns", load_guns: "load the guns", fire_as_they_bear: "fire as they bear", engage: "engage her", fire_chasers: "fire the chase guns", fire_broadside: "fire a broadside",
   aim_guns: "aim the guns", cease_fire: "cease firing", grapple: "grapple her", cast_off_grapnels: "cast off the grapnels", boarders_away: "send the boarders away",
-  muster_boarders: "muster the boarders", hoist_out_boat: "hoist out the boat", hoist_in_boat: "hoist in the boat", send_boat_away: "send the boat away",
+  muster_boarders: "muster the boarders", hoist_out_boat: "hoist out the boat", hoist_in_boat: "hoist in the boat", clear_away_boat: "clear away the boat", secure_boat: "secure the boat", send_boat_away: "send the boat away",
   recall_boat: "recall the boat", answer_signal: "answer her signal", ask_repeat: "ask her to repeat it", make_of: "tell you what I make of her",
   ask_con: "tell you who has the helm", ask_intentions: "tell you what I intend", ask_advice: "tell you what I'd advise",
   ask_signal: "tell you her last signal", take_possession: "send the boat to take possession", ask_guns: "tell you what the guns hold",
@@ -97,7 +95,7 @@ const SAY: Record<Verb, string> = {
   ask_prizes: "tell you our prizes", ask_position: "give you our position by account",
   shiver_sails: "shiver the topsails", fill_sails: "fill the sails", back_sails: "lay the yards aback", spill_sails: "spill the sails",
   hoist_colours: "hoist colours", gain_time: "gain time against her signal", man_pumps: "man the pumps", signal_prizes: "signal the prize",
-  bend_sail: "bend new sails", get_spares_up: "get the spare topsails up", shift_chasers: "shift the chase guns", tow: "take her in tow",
+  bend_sail: "bend new sails", get_spares_up: "get the spare topsails up", strike_spares_down: "strike the spare topsails below", shift_chasers: "shift the chase guns", tow: "take her in tow",
   signal_gun: "fire a signal gun", repair: "see to the repairs", wreck: "see to the wreck",
 };
 
@@ -443,6 +441,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     // "Hoist out the cutter and tow her astern" (T36): veered astern on her painter once she is in the water.
     case "hoist_out_boat": return ok(TOW_ASTERN.test(clause) ? { kind: "hoist", way: "out", boat, tow: true } : { kind: "hoist", way: "out", boat });
     case "hoist_in_boat": return ok({ kind: "hoist", way: "in", boat });
+    case "clear_away_boat": return ok({ kind: "hoist", way: "clear", boat });
+    case "secure_boat": return ok({ kind: "hoist", way: "secure", boat });
     case "send_boat_away": return POSSESS_WORDS.test(clause) ? possess() : ok({ kind: "boat", what: "away", boat });
     case "take_possession": return possess();
     case "recall_boat": return ok({ kind: "boat", what: "recall", boat });
@@ -503,6 +503,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       return namesSailKindOnly(clause) ? ask("Which sail, sir?") : ok({ kind: "bend" });
     }
     case "get_spares_up": return ok({ kind: "bend", up: true });
+    case "strike_spares_down": return ok({ kind: "bend", down: true });
     case "shift_chasers": {
       const port = findChaserPort(clause);
       return port ? ok({ kind: "chasers", port }) : ask("To the bow ports, sir, or the stern?");

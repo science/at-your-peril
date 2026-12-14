@@ -855,6 +855,8 @@ export function findAim(clause: string): Aim | undefined {
   return name ? AIM_WORDS[name] : undefined;
 }
 /** A boat named anywhere in the words, the longest name first ("first cutter" before "cutter"). */
+/** A boat to be towed astern on her painter once in the water (T36): "hoist out the cutter and tow her astern", "veer the cutter astern". */
+export const TOW_ASTERN = /\b(?:tow|towing|towed|veer|veered)\b/;
 export function findBoat(clause: string): string | undefined {
   const name = Object.keys(BOAT_WORDS).sort((a, b) => b.length - a.length).find((n) => has(clause, n));
   return name ? BOAT_WORDS[name] : undefined;
