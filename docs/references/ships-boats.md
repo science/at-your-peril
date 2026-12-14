@@ -645,7 +645,33 @@ The cutter (C3):
   force 5. Estimate.
 - **Under oars:** 4 knots for a short spell, 2.5 to 3 knots sustained. Estimate.
 - **Tacking (dipping both lugs):** 20 s smart, 35 s average, 60 s or more poor, with a chance of
-  missing stays for a poor crew. Estimate.
+  missing stays for a poor crew. Estimate. (The first figure, for lugs dipped round the mast. The
+  game's lugs are standing lugs, and T42 below supersedes it.)
+- **Going about, T42 (ESTIMATE; the user, 2026-12-13: "you can always rotate out of irons" in a boat
+  this size).** A tack takes 12 to 14 s in force 4 to 5, and about 17 s in force 2 to 3 and in
+  force 6 under two reefs. That is timed from the helm going down until she lies within 10° of
+  close-hauled on the other tack; "ready about" adds about 5 s before it. A wear takes 17 to
+  21 s in force 4 to 6, and 29 to 35 s in force 2 to 3: she turns through about 236° against a
+  tack's 124°, so it cannot be as quick at the same rate of turn. Hard over on a beam reach she
+  turns on a circle 2.3 to 2.8 of her lengths across (18 to 21 m). Her tactical diameter, the
+  ground she makes square to her old course by the time she has turned 180°, is 3 to 5 lengths,
+  more at speed. She never lies head to wind with no way for more than a few seconds. All of
+  this is measured in the game (`test/crew/boat-going-about.test.ts`). The reasoning:
+  - Her hands sit at their stations, so the helm goes down at the word. The fore lug's sheet is
+    held as she passes the wind, and is pushed aback by hand to pay her head off. The main
+    sheet is let fly once she is head to wind, so the main lug does not hold her head up. With
+    sternway on her the helm is shifted.
+  - With under three knots of way, two oars help her head round: the bow oar pulled on one side
+    and the stroke oar backed on the other. Each man puts about 200 N on his blade about 3 m
+    from her middle, about 1,200 N·m between them. Against the water's resistance to her
+    turning, that holds her at 6 to 7° a second with no way on her. It is the "little motor" the
+    user offered, which historically was the oars.
+  - In a gybe the lugs go across with the wind in one swing. Eased across at the sheets' rate,
+    they lay aback for some seconds and stopped her.
+  - The turning circle is her rudder's, unchanged: about 10° a second hard over at four knots
+    (the class's note).
+  - A boat that does lie in irons (headed with no way, not going about) has her oars out after
+    3 s, not the 20 s of T41.
 
 The frigate's part:
 

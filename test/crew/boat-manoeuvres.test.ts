@@ -62,23 +62,24 @@ describe("tacking a boat", () => {
     }
   });
 
-  it("in force 6 and its sea she misses stays under double-reefed lugs, and wears round instead", () => {
+  // T42: these three missed stays and wore round until her oars helped her through the wind (the user, 2026-12-13:
+  // "you can always rotate out of irons"). She now goes about as a boat's crew would take her round.
+  it("in force 6 and its sea, under double-reefed lugs, her oars take her through the wind", () => {
     const s = boatCloseHauled({ windKn: 24, preset: "double-reefed lugs" });
     const { events, elapsed } = tack(s);
-    expect(missed(events)).toBe(true);
-    expect(phases(events)).toContain("gybe");
+    expect(missed(events)).toBe(false);
     expect(completed(events)).toBe(true);
-    expect(elapsed).toBeLessThan(120);
+    expect(elapsed).toBeLessThan(45);
     expect(twaOf(s)).toBeLessThan(0);
   });
 
-  it("under the fore lug alone she will not stay: ordered to tack, she misses and wears round", () => {
+  it("under the fore lug alone her oars take her head through the wind, and the fore lug fills on the new tack", () => {
     for (const windKn of [13.5, 24]) {
       const s = boatCloseHauled({ windKn, preset: "double-reefed fore lug" });
       const { events, elapsed } = tack(s);
-      expect(missed(events), `${windKn} knots`).toBe(true);
+      expect(missed(events), `${windKn} knots`).toBe(false);
       expect(completed(events), `${windKn} knots`).toBe(true);
-      expect(elapsed, `${windKn} knots`).toBeLessThan(180);
+      expect(elapsed, `${windKn} knots`).toBeLessThan(90);
       expect(twaOf(s)).toBeLessThan(0);
     }
   });
@@ -99,12 +100,13 @@ describe("tacking a boat", () => {
     expect(smart).toBeLessThan(poor);
   });
 
-  it("with no way on her she misses stays, and gets round by wearing or falling off on the new tack", () => {
+  it("with no way on her, her oars take her head round onto the new tack", () => {
     const s = boatCloseHauled({ windKn: 5, waveHeight: 1.2 });
     s.ship.u = 0.2;
-    const { events } = tack(s, 600);
-    expect(missed(events)).toBe(true);
+    const { events, elapsed } = tack(s, 600);
+    expect(missed(events)).toBe(false);
     expect(completed(events)).toBe(true);
+    expect(elapsed).toBeLessThan(60);
     expect(twaOf(s)).toBeLessThan(0);
   });
 });

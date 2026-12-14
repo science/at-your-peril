@@ -142,8 +142,21 @@ const BOAT_HELM_ALEE = 30; // degrees of rudder
 const BOAT_LET_DRAW_AT = 25; // apparent wind this far round on the new side: let the fore lug draw
 const BOAT_STALL_GAIN = 1; // degrees: the wind this much further round her bow is a gain
 const BOAT_STALL_LIMIT = 10; // s with no gain = missed stays
-const BOAT_WEAR_RATE = 8; // deg/s turn while wearing
+const BOAT_WEAR_RATE = 14; // deg/s turn while wearing
 const BOAT_SETTLED_HOLD = 15; // s steady on the new course and gathering no more way: round
+/**
+ * A boat's oars (T42; ships-boats.md section 6, ESTIMATE). With little way on her, going about, the bow oar is
+ * pulled on one side and the stroke oar backed on the other, and her head comes round where her rudder has no
+ * hold: "you can always rotate out of irons" (the user, 2026-12-13). Each man puts some 200 N on his blade about
+ * 3 m from her middle. Under this way (m/s, three knots) they help her; they pull her round no faster than
+ * BOAT_OAR_RATE, and are boated when she is within BOAT_OAR_NEAR of where she is going.
+ */
+const BOAT_OAR_MOMENT = 1200; // N·m
+const BOAT_OAR_WAY = 1.5; // m/s
+const BOAT_OAR_RATE = 12; // deg/s
+const BOAT_OAR_NEAR = 10; // degrees
+/** A boat coming to her new course is steered round at her wearing rate until she is this near it (degrees), then by the wind. */
+const BOAT_COME_TO_NEAR = 20;
 const HEAVE_TO_HELM = 10; // degrees of rudder a-lee when hove to
 const HOVE_TO_SPEED = 1; // m/s
 const HOVE_TO_MOST_TWA = 90; // degrees: hove to, the wind no further aft than the beam
@@ -525,7 +538,64 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
       keepHerQuiet(ship, m, twa, awa, dt, cls, env);
       break;
   }
+  if (boat && !m.done) {
+    // A lug gybes in one swing: as the wind comes across her stern, her sheets are taken across with it. (Eased
+    // across at the sheets' rate they lay aback for some seconds and stopped her.)
+    if (m.phase === "gybe" && awa * s < 0) for (const g of Object.values(ship.trim)) if (g.brace * s > 0) g.brace = -g.brace;
+    if (m.phase === "helm's a-lee") {
+      // Past head to wind the main sheet is let fly, so that the main lug does not hold her head up to the wind
+      // while the fore lug, held aback, pays it off; it is sheeted again as she lets draw.
+      if (awa * s < 0 && ship.trim.spanker.mode !== "luff") trim(ship, ["spanker"], "luff");
+      // With sternway on her the helm is shifted, or it turns her back the way she came.
+      const angle = (ship.u < -STERNWAY ? -s : s) * BOAT_HELM_ALEE;
+      if (helm.order.kind !== "rudder" || helm.order.angle !== angle) setHelmOrder(helm, { kind: "rudder", angle });
+    }
+    const turn = boatTurn(m, twa);
+    if (cls && turn) pullOar(ship, cls, turn, dt);
+    if ((m.phase === "let draw" || m.phase === "come to") && turn) comeTo(m, helm, twa);
+  }
   return events;
+}
+
+/**
+ * Which way a boat's head is to go round (+1 to starboard, −1 to larboard), or 0 once she is within BOAT_OAR_NEAR
+ * of her new course. Tacking, she goes round through the wind; wearing, away from it until she has gybed.
+ */
+function boatTurn(m: ManoeuvreState, twa: number): -1 | 0 | 1 {
+  const s = m.side, offNew = twa * Math.sign(m.targetTwa);
+  switch (m.phase) {
+    case "helm's a-lee":
+    case "pay off":
+      return s;
+    case "let draw":
+      return offNew < Math.abs(m.targetTwa) - BOAT_OAR_NEAR ? s : 0;
+    case "up helm":
+    case "gybe":
+      return -s as -1 | 1;
+    case "come to": {
+      const err = norm180(twa - m.targetTwa); // + : her head must go to starboard
+      return Math.abs(err) < BOAT_OAR_NEAR ? 0 : err > 0 ? 1 : -1;
+    }
+  }
+  return 0;
+}
+
+/** An oar pulls her head round the way it is to go, while she has too little way for her rudder (see BOAT_OAR_MOMENT). */
+function pullOar(ship: ShipState, cls: ShipClass, turn: 1 | -1, dt: number): void {
+  if (ship.u >= BOAT_OAR_WAY || toDeg(ship.r) * turn >= BOAT_OAR_RATE) return;
+  const iz = cls.hull.displacement * cls.hull.yawGyration ** 2;
+  ship.r += (turn * BOAT_OAR_MOMENT / iz) * dt * handlingModifiers(ship.crew).handling;
+}
+
+/**
+ * A boat coming to her new course after a tack or a wear is put round at her wearing rate until she is near it,
+ * and only then steered by the wind: the helmsman's steering by the wind eases her up to it as he would a ship.
+ */
+function comeTo(m: ManoeuvreState, helm: HelmState, twa: number): void {
+  const err = norm180(twa - m.targetTwa);
+  if (Math.abs(err) > BOAT_COME_TO_NEAR) {
+    if (helm.order.kind !== "turn" || Math.sign(helm.order.rate) !== Math.sign(err)) setHelmOrder(helm, { kind: "turn", rate: Math.sign(err) * BOAT_WEAR_RATE });
+  } else if (helm.order.kind !== "wind") setHelmOrder(helm, { kind: "wind", twa: m.targetTwa });
 }
 
 /** The fore lug sheeted this far to windward of the centreline, hove to (degrees; the rig's limits clamp it). */

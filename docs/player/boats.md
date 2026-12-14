@@ -397,10 +397,16 @@ he goes back to his work. He does not give way to the boat he is keeping station
 means to be near, nor to one coming back alongside. Once he has begun heaving to, he carries it
 through. The officer of the watch still cries out if the ship's straight course would touch her.
 
-**In irons.** A boat that comes head to wind and loses her way (a tack that will not go, with
-little way on her) lies there no longer than twenty seconds. Then her crew put out oars and
-pull her head round, onto the tack she was going about to, or else off the side the wind is on.
-Once her sails draw she goes on with her errand.
+**Going about, and never in irons.** A boat goes about in seconds. From the helm going down,
+a tack takes her about 13 seconds in force 4 or 5 and about 17 in a light air. The coxswain's
+"ready about" comes first, about 5 seconds more. A wear takes about 20 seconds in a breeze and
+30 to 35 in a light air, because she turns twice as far. Her fore lug is held aback by hand to
+pay her head off. With little way on her, the bow oar is pulled on one side and the stroke oar
+backed on the other, to bring her head round. She may be taken aback and gather sternway for a
+moment, but she does not stop head to wind. If she ever does lie there with no way (headed in
+a light air), her crew put out oars at once and pull her head round. That is onto the tack she
+was going about to, or else off the side the wind is on, and once her sails draw she goes on.
+Hard over, she turns in a circle about two and a half of her lengths across.
 
 The times and chances here are the game's estimates. Period manuals describe the evolution in
 detail, but none gives a timed drill.

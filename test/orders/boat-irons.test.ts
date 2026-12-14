@@ -61,4 +61,22 @@ describe("a boat in irons (T41)", () => {
       expect(es.some((e) => e.type === "PrizeTaken")).toBe(true);
     });
   }
+
+  // T42: no waiting in irons. Her oars go out as soon as she lies head to wind with no way, not after 20 s.
+  for (const boat of ["first-cutter", "jolly-boat"]) {
+    it(`the ${boat}, head to wind with no way, is out of irons within 20 s`, () => {
+      const w = sent(boat, 90);
+      const c = ship(w, boat);
+      Object.assign(c.ship, { heading: (w.wind.meanDir - 3 + 360) % 360, u: 0, v: 0, r: 0 });
+      c.crew.manoeuvre = null;
+      const t0 = w.t;
+      let out: number | null = null;
+      run(w, 60, () => {
+        if (out === null && Math.abs(norm180(w.wind.meanDir - c.ship.heading)) > 60 && c.ship.u > 0.5) out = w.t - t0;
+        return out !== null;
+      });
+      expect(out).not.toBeNull();
+      expect(out!).toBeLessThan(20);
+    });
+  }
 });

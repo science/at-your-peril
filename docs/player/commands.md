@@ -603,7 +603,7 @@ How it goes:
   - She waits for your signal: three minutes lying to at the end of her course and the first
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.
-  - In irons 20 s, her oars pull her head round. Helpless in our way, the master gives way to her.
+  - She tacks in seconds, an oar taking her head round. Helpless in our way, the master gives way.
 More: docs/player/boats.md
 ```
 

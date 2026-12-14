@@ -10,6 +10,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readJournal, type JournalRow } from "../../src/cli/journal.ts";
 import { replayJournal } from "../../src/cli/journal-replay.ts";
+import { norm180, toDeg } from "../../src/core/angles.ts";
+import { isSet } from "../../src/ship/ship.ts";
 import { officerOf } from "../../src/orders/boat-officer.ts";
 import { ours, type Vessel, type World } from "../../src/orders/world.ts";
 
@@ -35,7 +37,7 @@ describe("a boat sent to a prize astern while her ship gets under way (T39)", ()
       !boatName ? r
       : /^put the cutter in the water/.test(r.line) ? swap(r, `hoist out ${boatName}`)
       : /^send the cutter/.test(r.line) ? swap(r, `send ${boatName} to take possession of the deux freres`) : r);
-    let closest = Infinity, closestAt = 0, reached = -1, clearAt = -1;
+    let closest = Infinity, closestAt = 0, reached = -1, clearAt = -1, irons = 0, worstIrons = 0;
     const seen: string[] = [];
     const observe = (w: World): string[] => {
       const me = ours(w), boat = w.ships.find((v) => v.id === id), o = officerOf(w, id);
@@ -47,13 +49,18 @@ describe("a boat sent to a prize astern while her ship gets under way (T39)", ()
       }
       if (reached < 0 && o && o.duty !== "possessing" && clearAt >= 0) reached = w.t;
       seen.push(`${Math.round(w.t)} ${o?.duty ?? "-"} gap ${gapTo(me, boat).toFixed(0)}`);
+      // T42: in irons, the wind within 35° of her bow, no way on her and her head not coming round.
+      const b = boat.ship, inIrons = Math.abs(norm180(w.wind.meanDir - b.heading)) < 35 && Math.abs(b.u) < 0.25 && Math.abs(toDeg(b.r)) < 2;
+      irons = inIrons && o?.duty === "possessing" && boat.cls.sails.some((x) => isSet(b.sails[x.id]!)) ? irons + 0.5 : 0;
+      worstIrons = Math.max(worstIrons, irons);
       return [];
     };
-    const r = replayJournal(rows, { every: 5, from: 2200, extra: 1200, observe });
+    const r = replayJournal(rows, { every: 0.5, from: 2200, extra: 1200, observe });
     const text = r.lines.join("\n");
     expect(clearAt, seen.join("\n")).toBeGreaterThan(0);
     expect(reached, seen.join("\n")).toBeGreaterThan(0);
     expect(closest, `closest ${closest.toFixed(1)} m at ${closestAt}\n${seen.join("\n")}`).toBeGreaterThanOrEqual(20);
     expect(text).not.toMatch(/(Cutter|[Jj]olly boat) close aboard/);
+    expect(worstIrons, "the longest she lay in irons under sail (s)").toBeLessThanOrEqual(5);
   }, 600_000);
 });

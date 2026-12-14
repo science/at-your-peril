@@ -586,7 +586,7 @@ How it goes:
   - She waits for your signal: three minutes lying to at the end of her course and the first
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.
-  - In irons 20 s, her oars pull her head round. Helpless in our way, the master gives way to her.
+  - She tacks in seconds, an oar taking her head round. Helpless in our way, the master gives way.
 ${more("boats.md")}`,
     examples: { commands: ["hoist out the cutter", "clear away the cutter", "secure the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "hoist out the cutter and tow her astern", "haul the cutter up alongside", "status", "marks"] },
   },

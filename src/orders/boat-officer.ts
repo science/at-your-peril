@@ -223,8 +223,10 @@ const SHOVE_SPEED = 0.6, SHOVE_ROOM = 4;
 /**
  * In irons (T41): her head inside her close-hauled angle with less way than this (m/s, half a knot), for `IRONS_OARS`
  * seconds, and her crew put out oars and pull her head round, to this far beyond close-hauled (deg); then she sails on.
+ * T42: the oars go out as soon as she lies there (3 s, not 20: "never stuck in irons", the user, 2026-12-13). Going
+ * about, her own oar takes her through the wind first (crew/manoeuvres.ts); this is the guard.
  */
-const IRONS_WAY = 0.25, IRONS_OARS = 20, IRONS_OFF = 10, IRONS_PULL = 0.5;
+const IRONS_WAY = 0.25, IRONS_OARS = 3, IRONS_OFF = 10, IRONS_PULL = 0.5;
 
 /** Lying to on her oars, her way along her keel dies away with this time constant (s). */
 const OARS_HOLD = 3;
