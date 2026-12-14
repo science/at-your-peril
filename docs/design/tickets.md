@@ -602,6 +602,31 @@ Built (boat-pull worktree, 2026-12-13):
   close aboard, ahead, sir!". The ship does not give way to her own boat. A boat that has lost her way cannot
   get out of it.
 
+### T41. A boat in irons stays there, and the ship does not give way to her own boat (sail-words) (found by the T40 session, 2026-12-13)
+
+Found by the T40 session in `test/cli/sent-from-tow.test.ts`'s seed-1 flow, from the davits. About
+two and a half minutes after she is away, the cutter is in irons head to wind. She cannot get out of
+it. The sloop is still keeping station on the Marie-Jeanne, and she turns onto her own boat. The
+officer of the watch calls "Cutter close aboard, ahead, sir!", but nothing gives way.
+1. **A boat out of irons.** A boat that has lost her way head to wind gets her head off. She backs a
+   sail, or her crew put out oars and pull her head round, as a boat's crew would at once. Then she
+   goes on with her errand. Find why she came head to wind in the first place (her course to the
+   prize, a tack she could not make, or the sheet work in `goToPrize`) and mend that if it is a fault.
+   A boat in irons should be rare. Default: oars out after 20 s without way, back to sail once she
+   lies off the wind.
+2. **The ship gives way to her own boat.** When the master is keeping station, chasing, or holding a
+   course of his own, and his course will bring the ship within close quarters of a boat of ours, he
+   gives way. He bears up or luffs to pass her, and says so ("Bearing up to clear the cutter, sir").
+   He may not run her down. Default: he gives way whenever she is helpless (in irons, lying to, or
+   pulling) or the ship is the one closing. T39 makes the boat keep clear when she can, so it is the
+   ship that gives way to a boat that cannot. The officer of the watch's warning stays as it is.
+
+Tests: the seed-1 flow as it happens now, proved red first. The cutter gets out of irons and takes
+her prize, and the sloop never comes within about 20 m of her. Also a world test: a boat lying to
+across the ship's course while the master keeps station, and the ship passes clear. Say which golden
+hashes or first-command times move and why. Send the main session (`define-captain-chart-design`) a
+note when it lands, and stop.
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
