@@ -109,6 +109,11 @@ starts at the hoist out, not when the clearing away begins (`boatSeen` and the b
 changed by T37 to count the clearing away). Add it to that trial's entry in `SMART_WAYS`
 (`src/exercise/ways.ts`), with a test that proves it beats par, as `the-smart-way.md` requires.
 
+*Built 2026-12-14 (clear-smart).* The clock starts at the order to hoist her out (`boatSeen`, the board's
+`hoistingOut`), and `begin boat` is allowed with the cutter cleared away. The smart way, "clear the cutter away
+before the order to hoist her out", saves 234 s at seeds 1 to 4 (par 40.7 to 50.0 minutes), proved at seeds 1 and
+2. Par, the golden hashes and the first-command times do not move: the master never clears her away.
+
 ### T44. A boat in a dangerous sea: her officer's judgement (sail-words)
 
 The user (2026-12-14), answering T42's question 4:

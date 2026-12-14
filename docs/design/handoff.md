@@ -606,6 +606,13 @@ be quicker. Not tried.
 - **Tests:** `test/crew/boats.test.ts` ("clearing away a boat"), `test/cli/clear-away.test.ts`,
   `test/orders/davit-boats.test.ts` (the god view; the exercise's clock).
 - **Waiting:** the Jev verbs and model kinds, at the next paid re-record (`docs/review/rerecord-queue.md`).
+- **Changed by T43 (2026-12-14, clear-smart worktree):** clearing away no longer starts the exercise's clock: `boatSeen`
+  and the board's `hoistingOut` count only a hoist-out begun. `beginStation` accepts the cutter cleared away
+  (`aboard()`), and the master's `leadingOrders` (par.ts) hoists out a cutter cleared away as one stowed. In
+  `SMART_WAYS` (`src/exercise/ways.ts`) the boat trial's smart way is `clearAwayFirst`: clear her away at the start,
+  then the normal way; it saves 234 s at seeds 1 to 4 (`./scripts/test.sh ways boat`), proved at seeds 1 and 2 in
+  `test/exercise/ways.test.ts`. Tests `test/exercise/boat-cleared-away.test.ts`. Golden 15 of 15 unchanged; par
+  does not move (the master never clears her away).
 ### T36: the cutter towed astern, hauled up, manned and sent (2026-12-13, boat-tow)
 
 - **What changed, and where:** `hoistOutToTow` and `BoatsState.towOut` (`src/orders/boats.ts`,

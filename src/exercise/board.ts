@@ -20,6 +20,7 @@ import { createObject, findObject, type SeaObject } from "../objects/objects.ts"
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { belay, estimateWeatherliness } from "../orders/orders.ts";
 import { orderHelm } from "../crew/master.ts";
+import { aboard } from "../crew/boats.ts";
 import { createWorld, type World, ours } from "../orders/world.ts";
 import { crossesExerciseStart, exerciseObjects, type Exercise } from "./exercise.ts";
 import { computePar } from "./par.ts";
@@ -222,7 +223,9 @@ export function beginStation(world: World, id: string): string | null {
   const cur = trialInHand(world);
   if (cur && cur.progress.started && cur.trial !== id) return `We're in the middle of ${lowerFirst(cur.title)}, sir. Shall we give it up first?`;
   if (cur && cur.progress.started) return `We're sailing ${lowerFirst(cur.title)} now, sir.`;
-  if (s.exercise.kind === "lead" && ours(world).boats.boats[s.exercise.leading.boat]?.stage !== "stowed") {
+  // On the booms, cleared away or not (T43: clearing her away first is the captain's foresight; the time runs from the
+  // order to hoist her out).
+  if (s.exercise.kind === "lead" && !aboard(ours(world).boats.boats[s.exercise.leading.boat])) {
     return `The ${boatName(ours(world).cls, s.exercise.leading.boat)} is to be on the booms when the exercise begins, sir: the time runs from the order to hoist her out.`;
   }
   world.exercise = structuredClone(s.exercise);

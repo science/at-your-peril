@@ -1,8 +1,8 @@
 # The normal way and the smart way
 
-Status: **the mechanism is built, and four trials have a proved smart way** (2026-12-08). The
-hoy's does not yet beat par; what was tried and found is below, with what it needs. The other
-five trials have none yet. "For the user to decide", near the end, has the open questions.
+Status: **the mechanism is built, and six trials have a proved smart way** (2026-12-08; following
+the cutter 2026-12-14, T43). The hoy's does not yet beat par; what was tried and found is below,
+with what it needs. The other three trials have none yet. "For the user to decide", near the end, has the open questions.
 
 ## The idea (the user, 2026-12-08)
 
@@ -63,8 +63,12 @@ Measured 2026-12-08. Times are minutes; "saves" is par less the other way's time
   to carry sail changes nothing in it (the same time to the half second). Owed: an idea of
   pilotage in the channel.
 - **The hoy: none yet.** The next section.
-- **Follow the cutter, the great guns at a mark, the sham fight: none tried.** Each is listed
-  in `SMART_WAYS` with what it would need.
+- **Follow the cutter: clear her away before the order to hoist her out** (T43, the user,
+  2026-12-14). The time runs from that order, so the clearing away done first (three minutes from
+  the booms, while the ship heaves to) comes off the clock and the hoisting starts from the hook on.
+  Saves 234 seconds at seeds 1 to 4. Proved at seeds 1 and 2.
+- **The sham fight: none tried.** It is listed in `SMART_WAYS` with what it would need. (The great
+  guns at a mark have theirs, judged on hits: `approaches`.)
 
 One idea serves four trials. That proves the mechanism and proves those levels can be beaten,
 but it is the same lesson four times. The roadmap's intent, an idea of its own for each level,

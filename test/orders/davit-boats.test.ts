@@ -61,11 +61,11 @@ describe("the god view of a boat cleared away (T37)", () => {
   });
 });
 
-describe("the exercise's clock and a boat cleared away (T37)", () => {
-  it("clearing her away begins the hoisting out, as the judges see it", async () => {
+describe("the exercise's clock and a boat cleared away (T37, changed by T43)", () => {
+  it("clearing her away is not the hoisting out begun, as the judges see it: the clock waits for the order to hoist her out", async () => {
     const { boatSeen } = await import("../../src/orders/boat-seen.ts");
     const w = hove();
     const e: GameEvent = { t: w.t, type: "BoatStage", significance: 0, data: { boat: "first-cutter", kind: "clear-away", stage: "clear away", begins: true } };
-    expect(boatSeen(w, [e], "first-cutter").happened).toEqual(["hoisting-out"]);
+    expect(boatSeen(w, [e], "first-cutter").happened).toEqual([]);
   });
 });

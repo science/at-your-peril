@@ -81,7 +81,9 @@ goes on from where the clearing has got to. `status` says "The cutter is cleared
 hoist out".
 
 The hands clearing her away are the hoisting's own, so no other boat is worked meanwhile. In the
-exercise of following the cutter, clearing her away starts the clock, as hoisting her out does.
+exercise of following the cutter the clock starts at the order to hoist her out, not at the clearing
+away: a cutter cleared away beforehand is your own foresight, and is hoisted out the sooner. You may
+say `begin boat` with her cleared away.
 
 ## Towed astern
 

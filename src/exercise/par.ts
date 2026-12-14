@@ -172,7 +172,7 @@ export function leadingOrders(w: World): void {
   const me = ours(w), id = ex.leading.boat, p = ex.progress;
   const stage = me.boats.boats[id]?.stage, boat = boatVessel(w, id), duty = boatOfficerOf(boat)?.duty;
   if (me.boats.work) return; // the hands are at the tackles
-  if (stage === "stowed") {
+  if (stage === "stowed" || stage === "cleared away") { // cleared away by the captain's foresight (T43)
     if (p.started) return;
     const hove = me.crew.manoeuvre?.kind === "heave-to" && me.crew.manoeuvre.phase === "hove to";
     if (hove && Math.abs(me.ship.u) <= HOIST_OUT_WAY) hoistOut(w, id); // with way on she might be stove

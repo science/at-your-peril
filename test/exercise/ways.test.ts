@@ -14,7 +14,7 @@ import { CANDIDATE_WAYS, normalWay, sailBy, SMART_WAYS, type Way } from "../../s
 import { seedsOf } from "../../scripts/ways.ts";
 
 /** Seeds each smart way is proved at. The long trials at one seed, for the suite's time. */
-const SEEDS: Record<string, number[]> = { "out-and-back": [1, 2], "out-and-back-tide": [1], "bring-to": [1], triangle: [1], "great-guns": [1, 2, 3, 4] };
+const SEEDS: Record<string, number[]> = { "out-and-back": [1, 2], "out-and-back-tide": [1], "bring-to": [1], triangle: [1], "great-guns": [1, 2, 3, 4], boat: [1, 2] };
 
 const isWay = (x: Way | { owed: string }): x is Way => "begin" in x;
 

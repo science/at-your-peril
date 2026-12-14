@@ -14,8 +14,9 @@ import { atQuarters, beatToQuarters, clearedForAction } from "../orders/quarters
 import { ceaseFiring, fireAsTheyBear, gunTarget } from "../orders/firing.ts";
 import { gunsOf, runOut } from "../orders/guns.ts";
 import { relativeBearing } from "../core/relative.ts";
+import { clearAway } from "../orders/boats.ts";
 import { ours, type World } from "../orders/world.ts";
-import { boardingOrders, normalWay, type Way } from "./par.ts";
+import { boardingOrders, leadingOrders, normalWay, type Way } from "./par.ts";
 
 export { normalWay, sailBy, type Way, type Sailed } from "./par.ts";
 
@@ -27,6 +28,22 @@ const crackOn: Way = {
   name: "carry all the sail she will bear",
   idea: "Par is sailed under plain sail. Give the standing order to carry all she will bear, and she is faster on every leg off the wind.",
   begin: (w: World) => normalWay(w.exercise!, { carry: true }).begin(w),
+};
+
+/**
+ * Following the cutter with her cleared away first (T43, the user, 2026-12-14): the time runs from the order to hoist
+ * her out, so the gripes and cover cast off, the purchases rigged and her crew told off beforehand take the clearing
+ * away (three minutes from the booms) off the clock. Then the normal way's orders: the hoisting starts from the hook on.
+ */
+const clearAwayFirst: Way = {
+  name: "clear the cutter away before the order to hoist her out",
+  idea: "The time runs from the order to hoist her out. Clear her away first, while the ship heaves to, and the hoisting starts from the hook on: three minutes off the clock.",
+  begin: (w: World) => {
+    const ex = w.exercise;
+    if (ex?.kind === "lead") clearAway(w, ex.leading.boat);
+    leadingOrders(w);
+  },
+  step: leadingOrders,
 };
 
 /** The intercept's aim: a point this far astern of the hoy and this far out on her weather side (m); the order to lay her aboard is given this near it. */
@@ -167,7 +184,7 @@ export const SMART_WAYS: Record<string, Way | { owed: string }> = {
   "windward-leeward": { owed: "Carrying all she will bear was tried: the beat to the weather mark varies by half an hour from one seed to the next either way, so it proves nothing. Owed: the master's beat made steady first; then a way of the beat itself (the favoured tack, the lay line)." },
   narrows: { owed: "The trial is sailed under topsails by its orders, and the standing order to carry sail changes nothing in it. Owed: an idea of pilotage in the channel (the tide, or the side of it)." },
   hoy: { owed: "Steering for where she will be (the intercept) and then laying her aboard: it is up with her a minute or more sooner, and the master's close work then loses more than that about half the time. Owed: his close work made quick and steady from any quarter of her, or the hoy started so that the stern chase is plainly the long way." },
-  boat: { owed: "None tried. Par itself varies from 43 to 55 minutes (the handoff log). Owed: par made steady; then an idea in recalling and recovering the cutter." },
+  boat: clearAwayFirst,
   "great-guns": approaches(),
   "sham-fight": { owed: "None tried: par is the master and first lieutenant's own fight by the coded tactics. Owed: a tactic that beats them (raking her, the weather gauge), proved against the coded captain." },
 };
