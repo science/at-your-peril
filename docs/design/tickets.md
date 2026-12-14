@@ -83,6 +83,133 @@ Each session sends the main session a note when its list is done, and stops ther
 9. Par hidden everywhere: used for grades and letters, never shown as a number. *Landed*: the master
    says "Smartly done, sir", "A fair time, sir, though it can be done quicker" or "Slow, sir".
 
+## Underway (handed out 2026-12-14): before the next UAT
+
+The user's interview of 2026-12-14, on the questions left by T32 to T42. The order of work is the
+user's: **these fixes land first, then the paid re-record** (prepared on the `rerecord` branch,
+waiting in the convoy-orders session), **then the next UAT**. The first command's task 5 (the rudder's
+drag and the pitch) also lands **before** the next UAT (T50).
+
+Answers that need no work (kept as built):
+- T32: the long third line on the screen stays whole. Only labels off the screen are cut short.
+- T35: one boat worked at a time. T37: securing is instant. T36: the tow's drag stays small (0.3%).
+- T42: swamping as built (5 minutes bailing, 1 man in 20 lost, from force 6). Goose-winged lugs: a
+  ticket after the UAT (T51, queued below).
+- Every other default in T32 to T42's sections stands, except those changed by the tickets below.
+
+Each session: `coord sync`, then `coord start <name>`, build test-first, and land. Send the main session
+(`define-captain-chart-design`) a note when you land, and stop. Say in the landing summary which golden
+hashes and first-command times move, and why.
+
+### T43. Clearing away early is a smart way in "follow the cutter" (captains-view)
+
+The user (2026-12-14), answering T37's question 5: in working up's boat exercise, clearing away the
+cutter early should count as a smart way, not as part of the exercise's work. The exercise's clock
+starts at the hoist out, not when the clearing away begins (`boatSeen` and the board's `hoistingOut`,
+changed by T37 to count the clearing away). Add it to that trial's entry in `SMART_WAYS`
+(`src/exercise/ways.ts`), with a test that proves it beats par, as `the-smart-way.md` requires.
+
+### T44. A boat in a dangerous sea: her officer's judgement (sail-words)
+
+The user (2026-12-14), answering T42's question 4:
+
+"Making for the ship might be equally dangerous. First he would hoist a flag 'vessel in distress' and
+then would likely take the less dangerous of two options: run downwind with the weather (safest way to
+keep afloat) or make to intercept back to the ship if that's feasible (beating up to the ship would be
+more dangerous than running down to the prize ship or just into the weather). There's a judgment call
+here about safety and it's a tricky thing for even real professional sailors, so we need some
+mechanism to figure this out relatively deterministically, but it could have several different
+outcomes depending on the relative danger of the possible routes, with the worst strategic option
+being 'run down with the wind' but if all other options are too dangerous, then that's the one he has
+to choose. Obviously he'd sail downwind as slow as possible while being safe, to minimize distance and
+increase chance of discovery by the ship later."
+
+To build, replacing T42's "makes for the ship at once" (`meetTheSea` in `src/orders/boat-officer.ts`):
+1. **The signal of distress.** A boat at risk first hoists the period's signal of distress. Find what a
+   ship's boat flew in the 1790s (the ensign union down, a weft, or a gun or musket fired) and write it
+   into `docs/references/ships-boats.md` with sources. The ship's lookout and officers report it when
+   they see it ("The cutter's flying a signal of distress, sir").
+2. **His choice of route, by a coded rule, deterministic for the same situation.** He weighs each route
+   by its danger: how long he spends at risk, and his heading to the sea (beating into it is worst,
+   running before it is safest), the sea's force, and how far away the shelter is. The routes:
+   - back to the ship, if he can reach her without beating into the sea;
+   - to the nearer prize or other friendly vessel, to lie in her lee or go aboard;
+   - running before the sea, the last choice, taken when every other route is too dangerous.
+   The danger figures and the threshold for "too dangerous" are ESTIMATE figures with their reasoning.
+   Several outcomes must be possible: a test sets up each, and shows the rule picks it.
+3. **Running before the sea, slowly.** He runs under the least sail that keeps her safe (a reefed fore
+   lug, or bare poles with a drogue if the period had one), to cover the least distance. He keeps the
+   distress signal flying. The ship can find him. He can still be ordered by signal if one can be read.
+4. When the sea goes down below the risk, he resumes: back to the ship, or his errand if it still stands
+   (default: back to the ship).
+5. `status`, the god view and the reports say what he is doing and why ("Running before the sea under a
+   reefed fore lug"). Add the signal of distress to `help` and `docs/player/`.
+
+Swamping's figures stay as T42 built them.
+
+### T45. A boat on her way back obeys our signals (sail-words)
+
+The user (2026-12-14), answering T38's question 2: a returning boat obeys heave to, a course, keep
+distance and the annul (refused today: "She's coming back to us, sir"). The annul sends her back to the
+ship. The use: heave her to so the ship can pass ahead of her. A boat in tow or on the boat rope still
+refuses. A REPL test: a recalled cutter hove to by signal, then annulled, and she comes alongside.
+
+### T46. The pilot wears where a wear serves (captains-view)
+
+Found in T41 and the user wants it mended (2026-12-14). The course pilot tacks whenever its route turns
+through the wind, even where a wear would be quicker or surer: a boat with little way, or a ship in a
+light air who may miss stays. A wear is chosen when it is the quicker or the surer turn, and the reason
+is stated in the code. Every ship uses the pilot, so check the golden hashes, the trials' par
+(`./scripts/test.sh ways`), the keeper bench and the first-command demos, and say what moved and why.
+
+### T47. A boat cast off turns for her prize once she is clear (captains-view)
+
+Seen in the user's own game, replayed (2026-12-14): cast off on the side away from her prize, the cutter
+sheered west, away from the Deux Frères, for about two minutes before she turned east. Once she is clear
+of the side, she turns for her prize at once, passing astern of the ship by T39's rule. Use the journal
+fixture `test/fixtures/journals/t39-cutter-astern.jsonl`: she is heading for the Deux Frères within
+about 30 s of being clear, and T39's and T40's tests still pass.
+
+### T48. The spare topsails struck below once things have settled (sail-words)
+
+The user (2026-12-14), changing T33's default: the first lieutenant offers to strike the spares below
+later than a minute after the retreat. He waits until things have settled: ten minutes or more after
+the retreat, the decks cleared, and the prizes seen to (no boat away on a possession, no merchant
+struck and not yet taken). Say what counts as settled, and test it.
+
+### T49. The officers named in their lines (names)
+
+The user (2026-12-14): "where available, for the officer's dialog to include their name, so the captain
+can start learning NPC names and personalities". The career save names them (`src/exercise/career.ts`:
+Mr Robert Ashby, first lieutenant; Mr Josiah Penhallow, master; Mr Henry Lisle, second lieutenant; the
+surgeon, the purser, and others). How a line names its speaker:
+- The first time each officer speaks in a game: his name and his post in full ("Mr Robert Ashby, first
+  lieutenant: The cutter's away, sir.").
+- After that: his name with his post shortened as the period wrote it. The user suggested "Mr Ashby (1st
+  Lt)" and asked for the period's own form if it can be found. Find it in letters, logs and muster books
+  (for example "1st Lieut.", "Lieut.", "Mast.", "Surg.") and write it into `docs/references/` with
+  sources. Default: "Mr Ashby (1st Lieut.)".
+- The ⚑ call names him: "⚑ Answer Mr Ashby: yes; no; or a new order" (T34's wording, changed).
+- The officer of the watch, the signal midshipman, the lookout and others with no name keep their post,
+  unless the career gives the officer of the watch a name. Then the officer of the watch is the
+  lieutenant whose watch it is. Default: keep "Officer of the watch" if the watch bill is not modelled.
+- Levels with no career (working up's Apollo) keep the post alone, unless names exist there too.
+- Everything that prints a speaker reads one function: the REPL, the deck page's words panel, the
+  journal, the reports and `play.ts`. Tests that expect "First lieutenant:" change. Golden hashes will
+  move in every scenario with an officer's line; check that with the names taken out the lines are
+  identical. Update `help` and `docs/player/`.
+
+### T50. The rudder's drag and the hull's pitch, landed before the UAT (root session)
+
+The first command's task 5 (`docs/design/rudder-and-pitch.md`), built on branch `worktree-first-command`
+(5 commits ahead of main, about 87 behind) and held for the UAT. The user (2026-12-14): land it **before**
+the next UAT. Do not use the `first-command` worktree or its branch: its session is idle and they are
+not yours. Make a fresh worktree and cherry-pick the 5 commits (`coord start rudder-pitch`; the memory
+note "land part of a branch"), resolve the 87 commits' changes, regenerate any sail table that goes
+stale, and land. It changes how every ship handles. Say which golden hashes, par times, keeper-bench
+figures and first-command demos move, and why. Tell the main session if the boats' new handling (T42)
+or the give-way rule (T41) behave differently with it.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
@@ -1490,6 +1617,14 @@ convoy-orders, T13 and then T12 to balance. They stay here until they land. T9 a
 (main session); T15 is what T10 left (landed by balance as a fix to the officers' words). T11's
 command re-record ran and landed on 2026-12-11; its opposing-captain half is not approved. T12 waits
 on first-command's rudder drag (task 5), held until after the UAT.
+
+### T51. Goose-winged lugs before the wind (after the UAT) (the user, 2026-12-14)
+
+T42's part 3, left for its own ticket. A lug boat ran with her sails goose-winged, one each side. The
+model lets the main lug blanket the fore lug, so a boat running is slower than she should be.
+`ships-boats.md` gives 3.75 knots in force 3 and 4.75 in force 4 running. This needs the sail trim
+(`src/sailing/trim.ts`) and the step (`step.ts`) to set a sail out on the side away from the other, the
+cutter's targets for running added, and her sail table regenerated.
 
 ### T4. A setting to steady the pitch in the deck view (captains-view) *Landed 2026-12-12 (T17).*
 
