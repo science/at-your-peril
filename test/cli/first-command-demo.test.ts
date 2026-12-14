@@ -53,10 +53,11 @@ describe("the first command's demo script", () => {
     // The cutter hoisted out and sent to her: Mr Lisle puts a prize crew aboard, and lies by her.
     expect(say(s, "send the cutter to take possession of the Marie-Jeanne", log)).toContain("and Mr Lisle will take her to Marie-Jeanne.");
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
-    // Two minutes to see the prize crew settled before going down on the gun-brig. A fixed script at a fixed seed: since
-    // the cutter turns for her prize as soon as she is clear (T47) the prize is taken three and a half minutes sooner, and
-    // closing the Vigilante at once draws a fight lost on the dice; one to five minutes later it is won every time.
-    say(s, "wait 2", log);
+    // Four minutes to see the prize crew settled before going down on the gun-brig. A fixed script at a fixed seed, and
+    // the fight with the Vigilante is won or lost on the dice by when it begins: since the pilot wears where a wear is
+    // the shorter turn (T46), closing her 0, 3, 4, 5 or 6 minutes after the prize is taken wins it, 1 or 2 does not
+    // (with T47 alone, 1 to 5 won and 0 did not). Any change to the timeline before it may move this again.
+    say(s, "wait 4", log);
     // The alarm is given: the escorts know us. Down on the gun-brig.
     say(s, "close the Vigilante", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
@@ -81,7 +82,8 @@ describe("the first command's demo script", () => {
     // The evening fog, and the letter.
     // The merchants not taken have reached the fog by now, so the Furet's colours coming down may end the day.
     const end = second + until(s, (w) => !!w.convoy!.ended, log, 360);
-    expect(end).toContain("After an action, Vigilante and Furet struck to the sloop, but the fog came down before I could take possession of them.");
+    // Struck and not taken: the fog may come down first, or the day end with the convoy gone (T46: the fights end sooner).
+    expect(end).toMatch(/After an action, Vigilante and Furet struck to the sloop, but (?:the fog came down before I could|I could not) take possession of them\./);
     expect(end).toMatch(/vessels? of the convoy, [^.]*Marie-Jeanne, (?:was|were) taken possession of/);
     expect(end).toContain("with great satisfaction");
     expect(s.clock.world.convoy!.firedUnderFalseColours).toBe(false);

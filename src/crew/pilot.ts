@@ -16,7 +16,7 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import { setHelmOrder, type HelmOrder } from "./helmsman.ts";
-import { goAbout, heaveToCarry, startHeaveTo } from "./manoeuvres.ts";
+import { goAbout, heaveToCarry, startHeaveTo, wearsFrom } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
 import { bearingTo } from "../core/relative.ts";
 
@@ -207,7 +207,11 @@ export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt,
   }
   const standingAway = markTwa * side < 0;
   const outOfLane = standingAway && dist * Math.sin((Math.abs(markTwa) * Math.PI) / 180) > lane;
-  if (fetchOn === -side || outOfLane) {
+  // Far off the wind with the point on the other tack's side, luffing up onto this tack to tack later turns her
+  // further than wearing onto the other now (T46: |twa| - close-hauled, then a tack's 2 close-hauled, against
+  // 360 - |twa| - close-hauled): goAbout wears her.
+  const offTheWind = standingAway && Math.abs(norm180(env.wind.dir - ship.heading)) > wearsFrom(closeHauledTwa);
+  if (fetchOn === -side || outOfLane || offTheWind) {
     crew.manoeuvre = goAbout(ship, crew.helm, cls, env, closeHauledTwa, crew.boat);
     return;
   }

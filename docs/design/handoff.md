@@ -2311,6 +2311,19 @@ Found, not mended:
   demo plays it, and its `todo` is gone. At the user's decision the master judges his own tacks
   on a route as well (`goAbout`, called from `pilot.ts`): he wears where he thinks she will not
   stay, and says so (`WearsInstead`). Par is his run, so it never holds a missed tack.
+  T46 (2026-12-14, pilot-wear worktree): `goAbout` also wears where the wear is the quicker turn: lying further off
+  the wind than `wearsFrom` (180 less close-hauled, about 120 degrees), the turn through the stern onto close-hauled
+  on the other tack is the shorter (no `WearsInstead` report: it is not for fear of missing stays). `windward`
+  (`pilot.ts`), working up to a point on the other tack's side from that far off the wind, goes about at once (a
+  wear) instead of luffing up on her tack to tack later. Found in T41: a cutter running for a point to windward was
+  luffed up and tacked with little way. Tests `test/crew/pilot-wears.test.ts`. What moved: golden 15 of 15
+  unchanged; the keeper bench (`--turns`) identical; `./scripts/test.sh ways` identical but windward-leeward's par
+  at seed 3 (110.4 to 105.8 minutes). The first-command demos: the prize is taken at 2760 s, and the Vigilante is
+  beaten when closed 0, 3, 4, 5 or 6 minutes after the prize is taken, not 1 or 2: both scripts now wait 4 minutes;
+  the fights end before the evening fog, so the letter says "but I could not take possession of them", which the
+  umpires demo accepts as well as the fog's words. Not changed: the returning boat calls `navigateTo` with no class
+  (`boat-officer.ts`, near "RETURN_LANE"), so the master cannot judge her stays there (a boat's oars bring her
+  round in any case, T42).
 - **Done 2026-12-06 (the frigate's sheets to leeward, after a false "taken aback" in the hoy):**
   `leeSheets` on the Apollo (decisions.md): her jib, staysails and spanker stay to leeward
   instead of being hauled across on the quarter; about half a knot more there. Sail table and

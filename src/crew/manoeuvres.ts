@@ -195,15 +195,26 @@ export function startTack(ship: ShipState, env: Env, closeHauledTwa: number, boa
 }
 
 /**
- * The master's own tack, on a route: he judges first whether she will stay (chanceOfStaying), and
- * if he thinks not he wears her instead, and says so (`insteadOfTack`, the WearsInstead report as
- * the wear begins). Par is his run, so it is careful seamanship, not the fastest that might come
- * off. Without her class he cannot judge, and tacks.
+ * The master's own going about, onto close-hauled on the other tack, by the quicker or the surer turn (T46).
+ * - The quicker: a tack turns her through the wind, her angle off it and the close-hauled angle beyond; a wear
+ *   through the stern, the rest of the circle. Lying further off the wind than `wearsFrom` (180 less close-hauled,
+ *   about 120 degrees: on a broad reach or running) the wear is the shorter turn, and she keeps her way through it,
+ *   so he wears. (Found in T41: a cutter running for a point to windward was luffed up and tacked with little way.)
+ * - The surer: closer to the wind he judges whether she will stay (chanceOfStaying), and if he thinks not he
+ *   wears her instead, and says so (`insteadOfTack`, the WearsInstead report as the wear begins). Par is his run,
+ *   so it is careful seamanship, not the fastest that might come off. Without her class he cannot judge, and tacks.
  */
 export function goAbout(ship: ShipState, helm: HelmState, cls: ShipClass | undefined, env: Env, closeHauledTwa: number, boat = false): ManoeuvreState {
+  if (Math.abs(norm180(env.wind.dir - ship.heading)) > wearsFrom(closeHauledTwa)) return startWear(ship, env, closeHauledTwa, boat);
   if (!cls || chanceOfStaying(ship, helm, cls, env, closeHauledTwa, judgeSeed(ship), boat) >= 0.5) return startTack(ship, env, closeHauledTwa, boat);
   return { ...startWear(ship, env, closeHauledTwa, boat), insteadOfTack: true };
 }
+
+/**
+ * Off the wind further than this (degrees), going onto close-hauled on the other tack is a shorter turn through
+ * the stern than through the wind: |twa| + close-hauled against 360 - |twa| - close-hauled.
+ */
+export const wearsFrom = (closeHauledTwa: number): number => 180 - closeHauledTwa;
 
 /**
  * In irons with sternway and no manoeuvre in hand (taken aback, or griping up into the wind with
