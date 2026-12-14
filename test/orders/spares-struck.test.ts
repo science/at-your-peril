@@ -7,7 +7,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { sparesBelow } from "../../src/crew/bending.ts";
-import { answerInquiry, askStrikeSpares } from "../../src/orders/officers.ts";
+import { answerInquiry, askStrikeSpares, unsettled } from "../../src/orders/officers.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { FIRST_CUTTER } from "../../src/orders/boats.ts";
+import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { partyOf } from "../../src/orders/parties.ts";
 import { ours, type GameEvent, type World } from "../../src/orders/world.ts";
@@ -57,10 +60,11 @@ describe("the offer to strike the spares below after the retreat (T33, item 1)",
     expect(asked(sail(w, 20 * 60), "spares-aloft")).toHaveLength(0);
   });
 
-  it("once the retreat is beaten with spares in the tops, he offers once; yes is the order", () => {
+  it("once the retreat is beaten with spares in the tops, he offers once when things have settled; yes is the order", () => {
     const w = sparesUpAtQuarters();
     beatRetreat(w);
-    const events = sail(w, 300, (types) => types.includes("Inquiry"));
+    expect(asked(sail(w, 9 * 60), "spares-aloft")).toHaveLength(0); // T48: ten minutes or more after the retreat
+    const events = sail(w, 5 * 60, (types) => types.includes("Inquiry"));
     const q = asked(events, "spares-aloft");
     expect(q).toHaveLength(1);
     expect(describeEvent(q[0]!, w)).toBe("First lieutenant: The spare topsails are still in the tops, sir. Shall I have them struck down into the sail room?");
@@ -70,13 +74,53 @@ describe("the offer to strike the spares below after the retreat (T33, item 1)",
   it("told no, he does not ask again; after the next retreat he does", () => {
     const w = sparesUpAtQuarters();
     beatRetreat(w);
-    sail(w, 300, (types) => types.includes("Inquiry"));
+    sail(w, 15 * 60, (types) => types.includes("Inquiry"));
     answerInquiry(w, false);
     expect(asked(sail(w, 20 * 60), "spares-aloft")).toHaveLength(0);
     beatToQuarters(w);
     sail(w, 60);
     beatRetreat(w);
-    expect(asked(sail(w, 300, (types) => types.includes("Inquiry")), "spares-aloft")).toHaveLength(1);
+    expect(asked(sail(w, 15 * 60, (types) => types.includes("Inquiry")), "spares-aloft")).toHaveLength(1);
+  });
+});
+
+describe("things settled before he offers (T48)", () => {
+  /** The first command after an action: the retreat beaten, the sloop's spares in the tops. */
+  function afterAction(): World {
+    const w = createFirstCommand(1);
+    for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
+    beatToQuarters(w);
+    w.officers.silenced.push("spares-below");
+    issueOrder(w, { kind: "bend", up: true });
+    sail(w, 15 * 60, (types) => types.includes("SparesRoused"));
+    beatRetreat(w);
+    sail(w, 1);
+    return w;
+  }
+
+  it("settled: the retreat ten minutes past, the guns secured, no boat away on a possession, no prize waiting to be taken", () => {
+    const w = afterAction();
+    expect(unsettled(w)).toBe("retreat");
+    sail(w, 10 * 60);
+    expect(unsettled(w)).toBeNull();
+    const gun = Object.values(ours(w).guns!.state)[0]!;
+    gun.stage = "cast-loose";
+    expect(unsettled(w)).toBe("guns");
+    gun.stage = "secured";
+    ours(w).boats.sendTo = { boat: FIRST_CUTTER, vessel: "marie-jeanne" };
+    expect(unsettled(w)).toBe("possession");
+    ours(w).boats.sendTo = null;
+    w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state = "struck";
+    expect(unsettled(w)).toBe("prize");
+  });
+
+  it("a merchant struck and not yet taken: he waits; once she is taken, he offers", () => {
+    const w = afterAction();
+    const cv = w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!;
+    cv.state = "struck";
+    expect(asked(sail(w, 15 * 60), "spares-aloft")).toHaveLength(0);
+    cv.state = "taken";
+    expect(asked(sail(w, 2 * 60, (types) => types.includes("Inquiry")), "spares-aloft")).toHaveLength(1);
   });
 });
 

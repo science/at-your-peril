@@ -247,7 +247,9 @@ beat to quarters with an enemy in sight, the first lieutenant offers it once; if
 got up before the drum beat, he does not.
 
 When the action is over they go back below, out of the weather. After you beat the retreat with
-spares still in the tops, the first lieutenant offers once to strike them down into the sail room.
+spares still in the tops, the first lieutenant offers once to strike them down into the sail room,
+when things have settled: ten minutes or more after the retreat, every gun secured, no boat of yours
+away taking possession of a prize, and no vessel struck to you and not yet taken.
 `strike the spare topsails below` does it at any time: a party of the watch (off the sail trimmers
 at quarters), in about the time they took to get up, and he says when the last is below. A spare on
 its way up comes back down in the time it has been going. Ordered at quarters with an enemy in sight,

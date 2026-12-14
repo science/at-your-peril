@@ -907,19 +907,43 @@ function sparesUpChecks(world: World): Seen[] {
   return [noticed("spares-below", { grace: SPARES_UP_GRACE, matter: `quarters:${v.quarters.since}`, facts: {}, proposal: { kind: "bend", up: true } })];
 }
 
-/** The first lieutenant offers to strike the spare topsails below this long after the retreat is beaten (s). */
-const SPARES_DOWN_GRACE = 60;
+/**
+ * The first lieutenant offers to strike the spare topsails below no sooner than this after the retreat is beaten
+ * (s; T48, the user, 2026-12-14: "ten minutes or more"). Another enemy may yet come on in that time.
+ */
+const SPARES_DOWN_AFTER = 10 * 60;
+
+/**
+ * Whether things have settled after an action, so that the spare topsails may go below (T48); if not, why not:
+ * - "retreat": less than SPARES_DOWN_AFTER since the retreat was beaten;
+ * - "guns": the decks not yet cleared: a gun not yet secured, or a chase gun still being shifted back to its port;
+ * - "possession": a boat of ours being sent to a prize, on her way to one, or hauled up from tow to go;
+ * - "prize": a vessel struck to us and not yet taken possession of (her people may yet think better of it).
+ * Null when settled, or with no retreat beaten since she was last at quarters.
+ */
+export function unsettled(world: World): "retreat" | "guns" | "possession" | "prize" | null {
+  const v = ours(world), o = world.officers;
+  if (o.retreatAt === undefined) return null;
+  if (world.t < o.retreatAt + SPARES_DOWN_AFTER) return "retreat";
+  if (Object.values(v.guns?.state ?? {}).some((g) => !g.dismounted && (g.stage !== "secured" || g.shifting))) return "guns";
+  const sending = world.ships.slice(1).some((b) => { const bo = boatOfficerOf(b); return bo?.duty === "possessing" || !!bo?.send?.prize; });
+  if (v.boats.sendTo || sending) return "possession";
+  if (world.convoy?.vessels.some((x) => x.state === "struck")) return "prize";
+  return null;
+}
 
 /**
  * The first lieutenant, the retreat beaten with spare topsails still in the tops (T33): he offers to have them
- * struck down into the sail room. Asked once each time the retreat is beaten.
+ * struck down into the sail room once things have settled (T48, `unsettled`). Asked once each time the retreat
+ * is beaten.
  */
 function sparesAloftChecks(world: World): Seen[] {
   const v = ours(world), o = world.officers;
   if (o.quartered && !v.quarters) o.retreatAt = world.t;
   o.quartered = !!v.quarters;
   if (v.quarters || o.retreatAt === undefined || !Object.keys(v.ship.roused ?? {}).length || v.crew.bending?.striking?.length) return [];
-  return [noticed("spares-aloft", { grace: SPARES_DOWN_GRACE, matter: `retreat:${o.retreatAt}`, facts: {}, proposal: { kind: "bend", down: true } })];
+  if (unsettled(world)) return [];
+  return [noticed("spares-aloft", { due: world.t, matter: `retreat:${o.retreatAt}`, facts: {}, proposal: { kind: "bend", down: true } })];
 }
 
 /**

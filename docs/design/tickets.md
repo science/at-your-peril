@@ -191,6 +191,21 @@ later than a minute after the retreat. He waits until things have settled: ten m
 the retreat, the decks cleared, and the prizes seen to (no boat away on a possession, no merchant
 struck and not yet taken). Say what counts as settled, and test it.
 
+Landed 2026-12-14 (balance, worktree `spares-settled`). `unsettled(world)` in `src/orders/officers.ts` says
+what counts as settled; the offer (`sparesAloftChecks`) waits until it returns null, then comes at once.
+Not settled while:
+- "retreat": less than ten minutes since the retreat was beaten (`SPARES_DOWN_AFTER`);
+- "guns": the decks not cleared: a gun not yet secured, or a chase gun still being shifted back to its port;
+- "possession": a boat of ours being hoisted out to take possession, on her way to a prize (duty possessing),
+  or hauled up from tow to be sent to one;
+- "prize": a vessel of the convoy struck and not yet taken.
+Tests in `test/orders/spares-struck.test.ts`. Golden 15 of 15 unchanged.
+
+Questions, with the default taken:
+1. A struck escort waiting to be taken counts as a prize unseen to, as a merchant does. Default: as built.
+2. A boat lying by a prize she has taken (duty "lying-by") counts as settled: the possession is done.
+3. Once everything has settled he offers at once, with no further grace. Default: as built.
+
 ### T49. The officers named in their lines (names)
 
 The user (2026-12-14): "where available, for the officer's dialog to include their name, so the captain
