@@ -24,7 +24,7 @@ import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders
 import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { answerTo, orderSpeaker, SPEAKER_NAMES, spoken } from "../present/speaker.ts";
+import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming } from "../present/speaker.ts";
 import { clockTime, damageReport, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
@@ -123,6 +123,8 @@ export interface Session {
   desk: Desk | null;
   /** A "next" stopped to wait for an answer: the game time still to run, taken up again once it comes. */
   resume: { left: number; stopOnCompletion: boolean } | null;
+  /** The officers' names in this game and who has spoken yet (T49); null in a level that names none. Every line handed out is named here. */
+  naming: Naming | null;
 }
 
 /** Add to the journal row of the line being taken, if it is being journalled. */
@@ -154,7 +156,8 @@ export function createSession(world: World, opts: { autoPause?: AutoPause | bool
     meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
-    startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, resume: null };
+    startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, resume: null,
+    naming: world.people?.length ? naming(castOf(world.people)) : null };
   attach(s, clock);
   if (opts.captainMind) attachMind(s, opts.captainMind);
   if (s.journal) {
@@ -222,6 +225,10 @@ export const inquiryKey = (q: Inquiry | null): string | null => (q ? `${q.kind}|
 
 /** Advance real time by `wallSeconds` (call from a timer). */
 export function tick(s: Session, wallSeconds: number): string[] {
+  return namedAll(s.naming, ticked(s, wallSeconds));
+}
+
+function ticked(s: Session, wallSeconds: number): string[] {
   if (s.inFlight > 0) return drain(s); // the captain's order is being understood: time stands still
   if (s.clock.waiting?.()) { const alert = waitingAlert(s.desk!, s.clock.world); return drain(s, alert ? [alert] : []); }
   if (s.resume) { const r = s.resume; s.resume = null; return compress(s, r.left, r.stopOnCompletion); }
@@ -239,7 +246,7 @@ export function tick(s: Session, wallSeconds: number): string[] {
  */
 export const interruptPrompt = (s: Session, printed: readonly string[] = s.pending, before: string | null | undefined = s.heard) => {
   const q = s.clock.world.officers.inquiry;
-  if (q && inquiryKey(q) !== before && printed.some((l) => l.replace(/^\[\d\d:\d\d\] /, "").startsWith(`${SPEAKER_NAMES[q.role]}: `))) {
+  if (q && inquiryKey(q) !== before && printed.some((l) => !l.startsWith("⚑") && speakerOf(l) === q.role)) {
     return `⚑ ${answerTo(q.role)}: yes; no; or a new order`;
   }
   if (q) return `⚑ ${spoken(q.role, inquiryQuestion(q, s.clock.world))} (yes; no; or a new order)`;
@@ -259,7 +266,7 @@ export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "status
  * stored reply (from a command log), apply that instead of parsing the line.
  */
 export function execute(s: Session, line: string, reply?: Reply, answer?: ReplyKind): string[] {
-  return run(s, line, reply, false, answer) as string[];
+  return namedAll(s.naming, run(s, line, reply, false, answer) as string[]);
 }
 
 /**
@@ -273,7 +280,7 @@ export function submit(s: Session, line: string): Promise<string[]> {
     const world = s.clock.world, t = world.t, q = world.officers.inquiry;
     s.note = s.journal ? { ...(q ? { inquiry: { kind: q.kind, role: q.role, question: inquiryWords(q, world) } } : {}) } : null;
     try {
-      const out = await understand(s, line);
+      const out = namedAll(s.naming, await understand(s, line));
       writeJournal(s, line, t, out);
       return out;
     } finally {

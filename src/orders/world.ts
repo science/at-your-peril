@@ -101,6 +101,11 @@ export interface World {
   damage?: "umpires" | "real";
   /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */
   casualtyDice?: Record<string, Rng>;
+  /**
+   * Our people the level names (T49): the career's officers ("Mr Robert Ashby", "Mr Ashby"), each by his post. Absent
+   * where the level names none (working up's Apollo): there the officers speak by their posts alone.
+   */
+  people?: { role: string; name: string; short: string }[];
   /** A copy of the world sailed ahead for a forecast (reckoning.ts): other ships' commanders give no new orders in it. */
   forecast?: boolean;
   /** Each ship's umpire's own chance, by her id (orders/rulings.ts): seeded the first time he rules. */

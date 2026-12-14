@@ -23,20 +23,102 @@ export const ROLE_NAMES: Record<OfficerRole, string> = SPEAKER_NAMES;
 
 const NAMES = Object.values(SPEAKER_NAMES);
 
-/** Whether a line already names its speaker, after its time if it has one ("[08:02] Master: ..."). */
+/**
+ * Each post as the period wrote it short after a man's name (T49; docs/references/officers-named.md): the
+ * lieutenant abbreviated, as the Gazette's tables and the logs have him ("Lieut. Wm. Selby", "1st Lieut."),
+ * the warrant officers in full, as the Gazette names them ("Mr. Thomas Troughton, Master"). Posts no one
+ * named holds (the officer of the watch, the lookout) keep their own words.
+ */
+export const POST_SHORT: Record<Speaker, string> = {
+  ...SPEAKER_NAMES, "first-lieutenant": "1st Lieut.", "deck-lieutenant": "Lieut.",
+};
+
+/** The officers the level names, by post: his name in full ("Mr Robert Ashby") and as he is named short ("Mr Ashby"). */
+export type Cast = Partial<Record<Speaker, { name: string; short: string }>>;
+
+/** Who of a ship's people the level names (the career's, exercise/career.ts): those with a post that speaks. */
+export function castOf(people: readonly { role: string; name: string; short: string }[]): Cast {
+  const cast: Cast = {};
+  for (const p of people) if (p.role in SPEAKER_NAMES) cast[p.role as Speaker] = { name: p.name, short: p.short };
+  return cast;
+}
+
+/** The names in a game: the cast, and who has spoken already (named in full once, then short). */
+export interface Naming { cast: Cast; met: Speaker[] }
+export const naming = (cast: Cast): Naming => ({ cast, met: [] });
+
+const SPEAKERS = Object.keys(SPEAKER_NAMES) as Speaker[];
+const STAMP = /^((?:\[\d\d:\d\d\] )?(?:⚑ )?)/;
+const fullPost = (who: Speaker) => SPEAKER_NAMES[who].toLowerCase();
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A line opening with an officer's name and his post, in full or short: "Mr Robert Ashby, first lieutenant: ", "Mr Ashby (1st Lieut.): ". */
+const NAMED = new RegExp(`^([A-Z][^:,()]*?)(?:, (${SPEAKERS.map((w) => escape(fullPost(w))).join("|")})| \\((${SPEAKERS.map((w) => escape(POST_SHORT[w])).join("|")})\\)): `);
+
+/** Who speaks a line, after its time or a question's flag: by his post ("Master: ...") or his name and post. Null for any other line. */
+export function speakerOf(line: string): Speaker | null {
+  const said = line.replace(STAMP, "");
+  const post = SPEAKERS.find((w) => said.startsWith(`${SPEAKER_NAMES[w]}: `));
+  if (post) return post;
+  const m = NAMED.exec(said);
+  if (!m) return null;
+  return SPEAKERS.find((w) => (m[2] !== undefined ? fullPost(w) === m[2] : POST_SHORT[w] === m[3])) ?? null;
+}
+
+/** Whether a line already names its speaker, after its time if it has one ("[08:02] Master: ...", "Mr Ashby (1st Lieut.): ..."). */
 export function attributed(line: string): boolean {
   const said = line.replace(/^\[\d\d:\d\d\] /, "");
-  return NAMES.some((n) => said.startsWith(`${n}: `));
+  return NAMES.some((n) => said.startsWith(`${n}: `)) || NAMED.test(said);
 }
 
 /**
  * The call for orders when the officer's question was just spoken (T34): whom to answer, not the
- * question again ("Answer the first lieutenant: yes; no; or a new order").
+ * question again ("Answer the first lieutenant: yes; no; or a new order"; named, "Answer Mr Ashby: ...").
  */
 export const answerTo = (who: Speaker): string => `Answer the ${SPEAKER_NAMES[who].toLowerCase()}`;
 
 /** Whether a line is such a call: it is the officer's, though it does not begin with his name. */
-export const answering = (line: string): boolean => NAMES.some((n) => line.startsWith(`Answer the ${n.toLowerCase()}: `));
+export const answering = (line: string): boolean => NAMES.some((n) => line.startsWith(`Answer the ${n.toLowerCase()}: `)) || /^Answer Mr [^:]+: /.test(line);
+
+/**
+ * A line as the captain reads it, with its speaker named (T49): the first time an officer of the cast speaks in
+ * the game, his name and post in full ("Mr Robert Ashby, first lieutenant: ..."), after that his name and his
+ * post short ("Mr Ashby (1st Lieut.): ..."); the call to answer him by his name ("Answer Mr Ashby: ..."). Every
+ * line the game hands the captain passes through here once (the session's), so each place that prints one, the
+ * REPL, the deck page's words, the journal, the reports and the play harness, reads the same. A line by an
+ * officer with no name, a line already named, and every line in a level with no names, is left as it is.
+ */
+export function named(n: Naming | null, line: string): string {
+  if (!n || !line) return line;
+  const stamp = STAMP.exec(line)![1]!, said = line.slice(stamp.length);
+  for (const who of SPEAKERS) {
+    const man = n.cast[who];
+    if (!man) continue;
+    const call = `Answer the ${fullPost(who)}: `;
+    if (said.startsWith(call)) return `${stamp}Answer ${man.short}: ${said.slice(call.length)}`;
+    const post = `${SPEAKER_NAMES[who]}: `;
+    if (!said.startsWith(post)) continue;
+    const first = !n.met.includes(who);
+    if (first) n.met.push(who);
+    return `${stamp}${first ? `${man.name}, ${fullPost(who)}` : `${man.short} (${POST_SHORT[who]})`}: ${said.slice(post.length)}`;
+  }
+  return line;
+}
+
+/** Each line, named, in turn. */
+export const namedAll = (n: Naming | null, lines: readonly string[]): string[] => (n ? lines.map((l) => named(n, l)) : [...lines]);
+
+/** A named line with the names taken out again: as the game printed it before T49 (for proving that nothing else changed). */
+export function unnamed(cast: Cast, line: string): string {
+  const stamp = STAMP.exec(line)![1]!, said = line.slice(stamp.length);
+  for (const who of SPEAKERS) {
+    const man = cast[who];
+    if (!man) continue;
+    for (const [from, to] of [[`Answer ${man.short}: `, `Answer the ${fullPost(who)}: `], [`${man.name}, ${fullPost(who)}: `, `${SPEAKER_NAMES[who]}: `], [`${man.short} (${POST_SHORT[who]}): `, `${SPEAKER_NAMES[who]}: `]] as const) {
+      if (said.startsWith(from)) return `${stamp}${to}${said.slice(from.length)}`;
+    }
+  }
+  return line;
+}
 
 /** A line as its speaker says it: his name first, unless it is there already. Empty lines are left so. */
 export function spoken(who: Speaker, line: string): string {
