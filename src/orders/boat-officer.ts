@@ -217,9 +217,22 @@ const REPEAT_UP = 60, REPEAT_ANSWERED = 10;
 const SHEER = 35;
 const CLEAR = 60;
 /**
+ * Sent to a prize, she is clear of the side once this much water (m) lies between her hull and ours (T47: sheering
+ * on until she was `CLEAR` of the ship's centre, the cutter stood two minutes away from the Deux Frères while the
+ * sloop came round after her). Then she turns for her prize at once, passing astern of the ship by T39's rule.
+ * ESTIMATE: two of her own lengths, room for the ship to swing without touching her.
+ */
+const SIDE_CLEAR = 20;
+
+/** The water (m) between a boat's hull and the ship's, taking the ship as her centreline from stern to stem. */
+function waterBetween(me: Vessel, boat: Vessel): number {
+  const at = worldToBody(me.ship, boat.ship);
+  return Math.hypot(Math.max(0, Math.abs(at.x) - me.cls.hull.lwl / 2), at.y) - me.cls.hull.beam / 2 - boat.cls.hull.beam / 2;
+}
+/**
  * Casting off under oars (T40), she is first shoved off the side, square to it and keeping her heading, at this
  * speed (m/s), until this much water (m) lies between her side and ours: room to turn without her quarter
- * swinging into us. Then she pulls off the lee quarter, `SHEER` off the reverse of the ship's heading, until `CLEAR`.
+ * swinging into us. Then she pulls off the lee quarter, `SHEER` off the reverse of the ship's heading, until `SIDE_CLEAR`.
  */
 const SHOVE_SPEED = 0.6, SHOVE_ROOM = 4;
 
@@ -548,7 +561,7 @@ function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number): 
 
 /**
  * Off the side under oars (T40): shoved off square to the ship's side, keeping her heading, until `SHOVE_ROOM` lies
- * between her side and ours; then pulling out on `o.sheer`, off the lee quarter, until she is `CLEAR` of the ship.
+ * between her side and ours; then pulling out on `o.sheer`, off the lee quarter, until she is clear of the side (`SIDE_CLEAR`).
  */
 function pullOff(world: World, boat: Vessel, o: BoatOfficer, me: Vessel): void {
   const s = boat.ship, at = worldToBody(me.ship, s);
@@ -1006,9 +1019,14 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   }
   if (o.duty === "possessing" && !o.signalled) {
     if (!o.clear) {
-      if (Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) >= CLEAR) o.clear = true;
+      if (waterBetween(me, boat) >= SIDE_CLEAR) o.clear = true;
       else if (o.oars) pullOff(world, boat, o, me);
-      else keep(boat.crew, { kind: "course", heading: o.sheer });
+      else {
+        // Sheering off the side she lies on, from the ship's head as it is now: a ship coming round toward her would
+        // otherwise turn onto her course and run with her (T47).
+        o.sheer = me.ship.heading + (Math.sign(worldToBody(me.ship, boat.ship).y) || 1) * SHEER;
+        keep(boat.crew, { kind: "course", heading: o.sheer });
+      }
     } else goToPrize(world, boat, o, env, said);
   }
   // Lying by a prize: the ship's signal to take another, seen and read as the recall is; he answers it and goes.

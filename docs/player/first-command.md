@@ -155,7 +155,8 @@ her" when only one vessel has struck.
   two and a half, less pulling into a fresh breeze (`status`: "The cutter is pulling for the
   Sainte-Anne"). She is shoved off our side first and pulls out off the lee quarter until she is
   clear, then turns for the prize: with the prize to windward the ship lies between them. Off the
-  wind she sails.
+  wind she sails, sheering off your side until twenty metres of water lie between you, and then
+  turns for the prize at once.
 - **The boat keeps clear of the ships.** A vessel under way that lies across her path, the sloop
   among them, she passes astern of: she bears away out and aft until the ship has drawn ahead, then
   crosses her wake. She crosses ahead of a vessel making way only a cable or more ahead of her. So

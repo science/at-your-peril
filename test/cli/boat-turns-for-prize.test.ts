@@ -1,0 +1,66 @@
+/**
+ * A boat cast off turns for her prize once she is clear of the side (tickets.md, T47). The user's game (seed 90556,
+ * the T39 journal): cast off on the side away from her prize, the cutter sheered west, away from the Deux Frères,
+ * for about two minutes before she turned east. She sheered until she was 60 m from the sloop's centre on a heading
+ * fixed at casting off, while the sloop came round toward her; then, judged by the sloop's drifting track and not
+ * her hull, she was sent round the sloop's far side and beat away to windward.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { readJournal, type JournalRow } from "../../src/cli/journal.ts";
+import { replayJournal } from "../../src/cli/journal-replay.ts";
+import { officerOf } from "../../src/orders/boat-officer.ts";
+import { ours, type Vessel, type World } from "../../src/orders/world.ts";
+
+const JOURNAL = join(import.meta.dirname, "..", "fixtures", "journals", "t39-cutter-astern.jsonl");
+
+/** The water (m) between the boat's centre and the ship's hull, taken as her centreline from stern to stem less half her beam. */
+function gapTo(ship: Vessel, boat: Vessel): number {
+  const s = ship.ship, h = (s.heading * Math.PI) / 180, half = ship.cls.hull.lwl / 2;
+  const fx = Math.sin(h), fy = Math.cos(h);
+  const along = Math.max(-half, Math.min(half, (boat.ship.x - s.x) * fx + (boat.ship.y - s.y) * fy));
+  return Math.hypot(boat.ship.x - (s.x + fx * along), boat.ship.y - (s.y + fy * along)) - ship.cls.hull.beam / 2;
+}
+
+describe("a boat cast off turns for her prize once she is clear of the side (T47)", () => {
+  // The cutter as the user sent her, and the jolly boat hoisted out and sent at the same moments.
+  it.each([
+    ["first-cutter", null],
+    ["jolly-boat", "the jolly boat"],
+  ] as const)("%s is making towards the Deux Frères within 30 s of being clear of the sloop's side", (id, boatName) => {
+    const swap = (r: JournalRow, line: string): JournalRow => ({ ...r, line, reply: undefined, tier: "lexicon" });
+    const rows = readJournal(readFileSync(JOURNAL, "utf8")).map((r) =>
+      !boatName ? r
+      : /^put the cutter in the water/.test(r.line) ? swap(r, `hoist out ${boatName}`)
+      : /^send the cutter/.test(r.line) ? swap(r, `send ${boatName} to take possession of the deux freres`) : r);
+    let castOff = -1, clearAt = -1, towards = -1, closest = Infinity;
+    const seen: string[] = [];
+    const observe = (w: World): string[] => {
+      const me = ours(w), boat = w.ships.find((v) => v.id === id), o = officerOf(w, id);
+      const prize = w.ships.find((v) => v.ship.name === "Deux Frères");
+      if (!boat || !prize || o?.duty !== "possessing") return [];
+      if (castOff < 0) castOff = w.t;
+      const gap = gapTo(me, boat) - boat.cls.hull.beam / 2, b = boat.ship;
+      // Clear of the side: 20 m of water between her hull and ours.
+      if (clearAt < 0 && gap >= 20) clearAt = w.t;
+      // Making towards her: her way over the ground closes the Deux Frères.
+      const h = (b.heading * Math.PI) / 180;
+      const vx = b.u * Math.sin(h) + b.v * Math.cos(h), vy = b.u * Math.cos(h) - b.v * Math.sin(h);
+      const dx = prize.ship.x - b.x, dy = prize.ship.y - b.y;
+      const closing = (vx * dx + vy * dy) / Math.hypot(dx, dy);
+      if (clearAt >= 0 && towards < 0 && closing > 0.3) towards = w.t;
+      // Once clear, and until she is well on her way, she keeps her distance as the sloop comes round.
+      if (clearAt >= 0 && w.t - clearAt < 120) closest = Math.min(closest, gap);
+      seen.push(`${w.t} gap ${gap.toFixed(0)} heading ${b.heading.toFixed(0)} closing ${closing.toFixed(2)} | sloop ${me.ship.heading.toFixed(0)}`);
+      return [];
+    };
+    replayJournal(rows, { every: 0.5, from: 2200, extra: 300, observe });
+    const log = seen.filter((_, i) => i % 6 === 0).join("\n");
+    expect(castOff, log).toBeGreaterThan(0);
+    expect(clearAt, log).toBeGreaterThan(0);
+    expect(towards, log).toBeGreaterThan(0);
+    expect(towards - clearAt, log).toBeLessThanOrEqual(30);
+    expect(closest, log).toBeGreaterThanOrEqual(15);
+  }, 600_000);
+});

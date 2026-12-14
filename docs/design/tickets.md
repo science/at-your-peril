@@ -184,6 +184,16 @@ of the side, she turns for her prize at once, passing astern of the ship by T39'
 fixture `test/fixtures/journals/t39-cutter-astern.jsonl`: she is heading for the Deux Frères within
 about 30 s of being clear, and T39's and T40's tests still pass.
 
+*Built 2026-12-14 (boat-sheer).* Three faults made the two minutes. She sheered until she was 60 m from the
+sloop's centre; she now turns once 20 m of water lies between the hulls (`SIDE_CLEAR`, an ESTIMATE: two of her
+lengths). Her sheer was a heading fixed at casting off, and the sloop came round toward her onto it; it now
+follows the ship's head. And T39's rule judged which side of the sloop she was on by the sloop's track, which ran
+30 degrees off her head as she gathered way with leeway, and sent her round the far side, across the stem, into a
+beat to windward; it now goes by the hull. In the journal both boats close the Deux Frères 20 to 22 s after they
+are clear (the cutter 62 s after casting off, against 138 s before) and keep at least 20 m from the sloop. The
+leading boat of working up keeps the old sheer. Golden hashes unchanged. Found and not mended: after giving way
+(T41) under the captain's plain "course 045", the master leaves the helm on the give-way heading (handoff log, T47).
+
 ### T48. The spare topsails struck below once things have settled (sail-words)
 
 The user (2026-12-14), changing T33's default: the first lieutenant offers to strike the spares below

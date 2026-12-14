@@ -69,7 +69,29 @@ describe("passing a vessel in the way (T39)", () => {
     const { w, me, boat, aim } = scene(3, 20, -27, [-100, 500]);
     const memo: Clearing = {};
     roundVessels(w, boat, aim, [], memo);
-    expect(memo.clearing).toEqual({ vessel: me.id, side: -1 });
+    expect(memo.clearing).toEqual({ vessel: me.id, side: -1, astern: true });
+  });
+
+  it("takes the side of her hull the boat is on by her head, not by her track (T47)", () => {
+    // The sloop gathering way with leeway, her track some 30 degrees to starboard of her head; the boat on her
+    // starboard bow by her hull, though to larboard of her track. Her prize lies astern of the sloop.
+    const { w, me, boat, aim } = scene(1.5, 40, 12, [-300, 0]);
+    me.ship.v = knots(0.9);
+    const memo: Clearing = {};
+    const p = roundVessels(w, boat, aim, [], memo);
+    expect(p).not.toBeNull();
+    expect(memo.clearing?.side).toBe(1);
+    expect(frame(me, p!).out).toBeGreaterThan(12); // out on the starboard side she is on, never across the stem
+  });
+
+  it("chooses the side again when the vessel she was passing on his own track's side gathers way (T47)", () => {
+    // Kept from when the sloop lay still: larboard of the boat's track. Now she makes way, and the boat is on her
+    // starboard bow: she passes astern of her on that side.
+    const { w, me, boat, aim } = scene(3, 20, 27, [-100, -500]);
+    const memo: Clearing = { clearing: { vessel: me.id, side: -1 } };
+    const p = roundVessels(w, boat, aim, [], memo);
+    expect(memo.clearing).toEqual({ vessel: me.id, side: 1, astern: true });
+    expect(frame(me, p!).out).toBeGreaterThan(27);
   });
 
   it("passes a vessel lying still on the side chosen, as before", () => {

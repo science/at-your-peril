@@ -916,6 +916,19 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
   and her quarter swung into us ("The cutter has scraped down our starboard side, sir"). A boat that sails off
   keeps the old sheer under the helm. Test `test/orders/boat-pulls-clear.test.ts`: the cutter and the jolly
   boat, from the booms or davits and from tow, a prize 1.5 and 3 cables dead to windward.
+- T47 (2026-12-14, boat-sheer worktree): a boat sent to a prize is clear of the side once `SIDE_CLEAR` (20 m) of
+  water lies between the hulls (`waterBetween` in boat-officer.ts), not at `CLEAR` (60 m) from the ship's centre,
+  and under sail her sheer is taken each step from the ship's head as it is then, off the side she lies on (it was
+  fixed at casting off, so a ship coming round toward her ran with her). The leading boat of working up keeps the
+  old sheer and `CLEAR`. In clear-way.ts, `astern` takes the side of a vessel by her heading, not her track (the
+  sloop gathering way with leeway made good a track 30 degrees off her head, and the cutter on her starboard bow
+  was sent round to larboard, across her stem); and a side kept by the plain rule, from before she made way, is
+  chosen again (`Clearing.clearing.astern`). In the user's game (seed 90556) the cutter now closes the Deux Frères
+  about 20 s after she is clear, 62 s after casting off; before, 105 s after clear and 138 s after casting off.
+  Test `test/cli/boat-turns-for-prize.test.ts` (cutter and jolly boat), two more in `test/orders/clear-way.test.ts`.
+  Golden 15 of 15 unchanged. Found, not mended (T41's `giveWay`): giving way under the captain's own "course 045",
+  the master puts the helm on the give-way heading and nothing puts it back once the boat is past, so the ship
+  stays on it; a station, a chase or a route steer again each step and are not affected.
 ### Ticket T24: the prizes and the boats (2026-12-12, convoy-orders worktree)
 
 - retake.ts: an escort does not try for a prize within our long reach (`reachOf(us.cls).long`), and gives up at
