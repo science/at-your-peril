@@ -252,6 +252,19 @@ stale, and land. It changes how every ship handles. Say which golden hashes, par
 figures and first-command demos move, and why. Tell the main session if the boats' new handling (T42)
 or the give-way rule (T41) behave differently with it.
 
+### T52. After giving way to his boat, the master forgets the captain's course (sail-words, after T44) (found by T47, 2026-12-14)
+
+Found by the T47 session and noted in the handoff log under T47. The fault is in T41's `giveWay`
+(`src/orders/give-way.ts`). Under a plain captain's order such as "course 045", the helm stays on the
+give-way heading once the boat is past. Station keeping, chases and routes go back to their own helm,
+but a plain course does not.
+
+The fix: after giving way, the master returns to the course the captain ordered, and says so ("Back
+on north-east, sir").
+
+Test: a ship on "course 045" gives way to a boat lying to across her bows. She is back on 045 within
+a minute of passing the boat. Say whether the golden hashes move.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
