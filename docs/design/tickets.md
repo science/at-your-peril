@@ -627,6 +627,57 @@ across the ship's course while the master keeps station, and the ship passes cle
 hashes or first-command times move and why. Send the main session (`define-captain-chart-design`) a
 note when it lands, and stop.
 
+*Landed 2026-12-13 (balance, worktree `boat-irons`).*
+- **The seed-1 flow no longer replays the fault on main.** Played from the davits as `sent-from-tow.test.ts`
+  does (and through the REPL minute by minute), the cutter is never stuck. With main's code before T40's landed
+  change it is not stuck either, so what the T40 session saw was most likely its own work in progress. What does
+  happen now: the cutter is clear at about 08:40 with the sloop 60 m astern of her and steering at her. T39's rule
+  sends her to pass astern of the ship, a point 57 degrees off the wind on her starboard hand. She was running, and
+  could have borne away onto it without tacking. Instead the pilot (`navigateTo`) beats for it on the tack she is
+  on and tacks her with a knot and a half of way. Then the sloop turns west to heave to by the Marie-Jeanne, the
+  point astern of the ship moves to the north-west, and she tacks straight back with a knot on. That second tack is
+  where she lay head to wind with sternway for about 20 s, 50 m from the sloop. The officer of the watch cried
+  out at 08:43; the nearest she came was 21 m from our side. I left the pilot alone: it is shared with every ship,
+  and the oars below bound the harm (question 1).
+  So `test/cli/boat-irons.test.ts` (the flow: prize taken, never 20 m from our side, never over 25 s in irons)
+  passes on main as well: it is a guard, not a red test. The red tests are the world tests.
+- **Out of irons** (`outOfIrons` in `src/orders/boat-officer.ts`, run at the end of `commandBoat`): a boat under
+  sail on an errand (leading, possessing, returning; not under oars or a signal) whose head is inside her
+  close-hauled angle with under half a knot of way for 20 s puts out oars. They pull her head round at the
+  oars' turning rate, onto the tack she was going about to (or else off the side the wind is on), to 10 degrees
+  beyond close-hauled. Her trims go back to auto (a tack given up leaves a lug backed), and she sails on. Red
+  first: put head to wind on the way to a prize, the cutter and the jolly boat took 56 to 68 s to get out by the
+  tack machinery; now about 32 s, and they take their prize (`test/orders/boat-irons.test.ts`).
+- **The ship gives way** (`src/orders/give-way.ts`, new; `giveWay` is called in `stepWorld` before the crew's
+  step: two lines and one import in `src/orders/world.ts`, and `GivingWay` added to its routine events). When
+  the master has the helm (a station, a vessel's course, a route or chase, or a course or wind order) and no
+  manoeuvre is in hand, he looks 150 s along his course at the present speed. If a boat of ours away would pass
+  within her half-length, ours and 20 m, and she cannot keep clear (lying to or by, under oars, in irons, under
+  a signal, under a knot of way, or the ship closing her faster than she closes the ship), he takes the least
+  turn that clears her. He bears up if any turn that way will do it, else he luffs, never inside close-hauled.
+  He says "Bearing up to clear the cutter, sir." (or "Luffing to clear ..."; the master, a routine report). He
+  holds it until she is abaft the beam or opening, then goes back to his work. `CrewState.giveWay` carries the
+  heading, and `stepCrew` (`src/crew/master.ts`) steers it in place of the station's helm. He does not give way
+  to the boat he keeps station on or steers after, nor to one shoving off, coming back, on the rope or in tow.
+  Red first: keeping station on a hoy with the cutter lying to on his track 5 or 15 m to starboard, the frigate
+  ran her down (the officer's cry, then contact). Now he bears up 30 degrees, gives her 55 m, and takes up his
+  station again (`test/orders/give-way.test.ts`). Built to luff first, he could not: under topsails, working
+  her sails for the station, she would not come up for 40 s at full helm: hence bearing up first.
+- Golden: 15 of 15 unchanged. The first-command demos, the strategies and real damage, the boat tests and
+  working up all pass unchanged.
+- Help (`boats`, one line), `docs/player/boats.md` ("While a boat is out"), `station-keeping.md`.
+
+Questions, each with the default taken:
+1. The cutter's pilot beats for a point she could reach by bearing away, and tacks with little way, close by her
+   ship (the cause of the head-to-wind in the flow). Default: left as it is; the oars get her out in 20 s. Mending
+   it means changing `navigateTo`, which every ship's master uses.
+2. Once the master has begun heaving to, he carries it through and does not give way: in the flow he luffs away
+   from the cutter as he heaves to, and the officer of the watch still cries out from the ship's straight course.
+   Default: so.
+3. He bears up before he luffs, even where luffing is the smaller turn. Default: so (a ship working her sails for
+   a station may not come up).
+4. Oars after 20 s without way, and back to sail once 10 degrees beyond close-hauled (the ticket's default).
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
