@@ -678,6 +678,54 @@ Questions, each with the default taken:
    a station may not come up).
 4. Oars after 20 s without way, and back to sail once 10 degrees beyond close-hauled (the ticket's default).
 
+### T42. A ship's boat is never stuck in irons; her danger is the sea (sail-words) (the user, UAT, 2026-12-13)
+
+The user: "These are tiny boats handled by competent sailors: they can effectively have sails physically
+pushed and held by hand to any position, and in my own experience in boats this size, you can always
+rotate out of irons. The issue with these boats is heavy seas and being swamped: they are open boats.
+Tacking might be tricky in some cases (they might be taken aback), but never stuck in irons. If we have
+to engineer a little 'motor' to prevent that (which historically could just be oars), I'm open to it."
+
+Where things stand. The cutter (`src/ship/classes/cutter.ts`, 25 ft, two lugs) is calibrated for speed,
+leeway and heel close-hauled and reaching in forces 3 to 5 (`CUTTER_TARGETS`, `src/trials/targets.ts`).
+Her sail table is generated. The jolly boat sails as the cutter with a drag. She has no targets for
+turning or tacking, and none for running: the model blankets the fore lug instead of goose-winging. She
+tacks and wears by the same manoeuvre code as a frigate. T41's `outOfIrons` waits 20 s head to wind
+before her oars pull her round. Swamping exists only for a boat in tow (and the hoisting's dice).
+
+Build:
+1. **Going about in a boat** (a boat's own manoeuvre, or the shared one with a boat's figures): she
+   comes through the wind in a few seconds. Her fore lug is held aback by hand to pay her head off, and
+   an oar helps when she has little way. She can be taken aback and lose way for a moment. She never
+   stops head to wind. Calibrate a tack time and a turning circle for a 25 ft lug boat, with ESTIMATE
+   figures and their reasoning written into `docs/references/ships-boats.md` section 6. Default: a tack
+   in 10 to 20 s, turning in two to three boat's lengths, and a wear about as quick.
+2. **No waiting in irons.** `IRONS_OARS` (20 s) goes to the moment she has no way head to wind, or the
+   case cannot arise because of part 1. Keep `outOfIrons` as the guard, and keep T41's tests.
+3. **Running** (optional, say if you leave it): goose-winged lugs before the wind, so a boat running
+   does not lose a sail's drive.
+4. **The sea is her danger.** An open boat away under sail or oars in force 6 or more (default: from
+   force 6; force 5 if she is running before a steep sea) has a chance to ship water and, by the
+   hoisting's dice, to swamp. Her officer reefs, runs off or makes for the ship before that, and says so
+   in his signal. A boat swamped loses her crew's work and may lose men. Each figure is a question with
+   your default. Check the tow's swamping (T36) reads the same rule.
+5. `help` and `docs/player/` (the boats' page), if what the player sees changes.
+
+Tests: a boat tacks in under 20 s from close-hauled in force 2 to 5, and never sits head to wind with
+no way for more than about 5 s. Replay the user's journal fixture (`test/fixtures/journals/t39-cutter-astern.jsonl`)
+and the T41 tests. A boat away in force 7 is at risk; one in force 4 is not. Say which golden hashes and
+first-command times move and why. Send the main session (`define-captain-chart-design`) a note when it
+lands, and stop.
+
+### The paid re-record of 2026-12-13 (convoy-orders) (approved by the user, 2026-12-13)
+
+The user approved one paid re-record (`./scripts/test.sh live`) on 2026-12-13 for the items queued in
+`docs/review/rerecord-queue.md`: T33 (strike the spare topsails below), T37 (clear away and secure a
+boat), T36 (the cutter towed astern), and anything else queued when it starts. Follow the queue's
+"Before the run" steps and the 2026-12-11 run's pattern (its "Done" entry): add the verbs and kinds,
+link the credentials folder (memory note), run it, mend the readings it shows wrong, make sure
+`./scripts/test.sh command` is green offline, and move the items to "Done" with the scorecard.
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
