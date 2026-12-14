@@ -90,7 +90,11 @@ describe("laying a struck merchant aboard", () => {
     const w = scene();
     const v = ship(w, "vigilante"), at = bodyToWorld(ours(w).ship, 4 * CABLE, -CABLE);
     Object.assign(v.ship, { x: at.x, y: at.y, u: 0, heading: ours(w).ship.heading });
+    // Struck to us, she knows us for an enemy. (T50: left believing us a friend, she learned it on the first step and
+    // cleared for action though struck, convoy.ts knowEnemy, on main too: her fire's damage then decided whether we
+    // came alongside.)
     cv(w, "vigilante").state = "struck";
+    cv(w, "vigilante").believes = "enemy";
     showColours(v, "none");
     const c = layAboard(w, "vigilante") as { specs: OrderSpec[] };
     expect(c.specs).toBeDefined();

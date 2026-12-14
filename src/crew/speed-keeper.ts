@@ -338,11 +338,12 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
     if (c.enough && presetArea(cls!, c.preset) < canvas(sailsInHandToRead(crew.sails, ship, cls!), cls!)) return shift(k, crew, ship, cls!, limits!, c.preset, false);
   }
   let most = cls && limits ? safeRungs(k, ship, cls, limits) : k.ladder.length;
-  if (k.past) {
-    // No set of sails that he gave up on his table for the helm it cost; and if the wind has risen until the table's
-    // last step may not be shivered, his table again.
-    for (let n = k.past.base + 1; n <= most; n++) if (k.shunned?.steps.includes(spilledKey(trimOf(k.ladder, n)))) { most = n - 1; break; }
-    if (most < k.past.base) { backToTable(k); return []; }
+  if (k.past || (k.tabled && k.shunned)) {
+    // No set of sails that he gave up on his table for the helm it cost, whether he is past his table or on his fixed
+    // ladder while a sail plan is in hand (T50); and if the wind has risen until the table's last step may not be
+    // shivered, his table again.
+    for (let n = (k.past?.base ?? 0) + 1; n <= most; n++) if (k.shunned?.steps.includes(spilledKey(trimOf(k.ladder, n)))) { most = n - 1; break; }
+    if (k.past && most < k.past.base) { backToTable(k); return []; }
   }
   if (k.tabled) {
     // His fixed ladder knows nothing of her balance (the-con.md, K2): a rung at which she carries much helm on a steady

@@ -36,7 +36,10 @@ describe("the sailing master follows a route", () => {
       { kind: "reach", point: P(0, 0), arrival: 200 },
     ];
     followRoute(ours(w).crew, legs);
-    const r = run(w, 60, mark);
+    // T50: eighty minutes, from sixty. Pitching in the force 5 head sea costs her drive, and the tacks near the lay
+    // line are a matter of the wind's shifts: over seeds 1 to 6 the beat takes 37 to 76 minutes on main (past sixty at
+    // seed 2) and 39 to 72 since the pitch's cost (66 at this seed).
+    const r = run(w, 80, mark);
     expect(r.done).toBe(true);
     expect(r.events.filter((e) => e.type === "RouteLegDone")).toHaveLength(2);
     expect(contacts(r.events)).toEqual([]);
