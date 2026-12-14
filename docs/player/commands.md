@@ -33,7 +33,7 @@ Type help <topic> for any of these:
   boats      hoist the cutter or jolly boat out and in, tow her astern, send her away, recall her
   signals    the cutter's flag signals, who reads them, and what happens when they cannot be read
   colours    the national flag she flies: French colours as a ruse, and your own before you fire
-  prize-signals flag signals to prizes of ours: heave to, close, follow, a course and distance, port
+  prize-signals flag signals to our prizes and boats: heave to, close, a course, keep distance
   warning-shot one gun fired a cable ahead of a vessel, to bring her to
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
@@ -696,7 +696,7 @@ More: docs/player/signals.md
 
 ## help prize-signals: Signalling the prizes
 
-Also found by: prize-master, pendants, plymouth, sent-in. The guide's page: [Signalling the prizes](first-command.md).
+Also found by: prize-master, pendants, plymouth, sent-in, hail. The guide's page: [Signalling the prizes](first-command.md).
 
 ```text
 SIGNALLING THE PRIZES
@@ -724,6 +724,15 @@ prize has a pendant of her own; name her by her name and the signal midshipman h
   - Only these signals are in her orders. A prize sent in still counts as taken.
   - The cutter in tow astern of a prize: lay us within a cable of her with the way off both,
     then recall the cutter (or hoist her in): the prize crew veer her down to us.
+
+A boat of ours away reads these signals too, under her pendant, as she reads the recall:
+  signal the cutter to heave to                she lies to, her crew holding her with the oars
+  signal the cutter to steer north             she steers it until told otherwise
+  signal the cutter to keep a mile from us     she stands away to it, then lies to
+  signal the cutter to close                   the recall
+  signal the cutter annul                      back to the errand she was on
+  - Within a cable the officer of the watch hails her instead, and she does it at once:
+    "hail the cutter and tell them to heave to". She keeps a signal until another, or the annul.
 More: docs/player/first-command.md
 ```
 

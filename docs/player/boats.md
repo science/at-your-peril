@@ -193,7 +193,9 @@ in force 6, and comes down to the double-reefed fore lug alone above that.
 
 `status` says what she is about: "The cutter is away, standing on her course", "The cutter is
 away, lying to", or "The cutter is returning". While your recall is up and she has not yet
-turned back, it adds "; the recall is flying".
+turned back, it adds "; the recall is flying". Signalled or hailed to heave to, steer a course or
+keep her distance ([Signals](signals.md)), it says so: "The cutter is lying to by our signal",
+"The cutter is steering north by our signal"; and "; our signal to her is flying" until she answers.
 
 ## Following her
 

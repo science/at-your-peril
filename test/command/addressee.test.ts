@@ -67,6 +67,7 @@ describe("an order addressed to another vessel", () => {
     expect(to("hail the cutter and tell them to set course 000")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "course", heading: 0 }] } } });
     expect(to("hail the cutter and tell her to heave to")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "heave-to" }] } } });
     expect(to("signal the cutter to keep a mile clear of us")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "keep-from", vessel: "us", miles: 1 }] } } });
+    expect(to("hail the cutter and tell them to drop sails")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "heave-to" }] } } });
     expect(to("signal the cutter annul")).toMatchObject({ kind: "directive", directive: { intent: { kind: "signal-vessel", to: ["first-cutter"], steps: [{ kind: "annul" }] } } });
   });
 

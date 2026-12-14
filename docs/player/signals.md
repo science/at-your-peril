@@ -184,6 +184,31 @@ signal midshipman tells you why: "The cutter has not answered our recall, sir: o
 straight toward her", or "...she is too far off to read it." He has no remedy to propose. She
 is moving, so the angle usually changes of itself; if she is too far, go after her.
 
+## Other signals to a boat away
+
+A boat of ours away from the ship, going to a prize, lying by one, or on her course, reads the
+signals in a prize master's orders that a boat can carry out. Your signalmen hoist her pendant
+over the signal's flags, and she sees and reads it exactly as she does the recall, then answers
+with her pendant: "The cutter answers our signal, sir."
+
+- `signal the cutter to heave to` (or "lie to", "drop sails"): her sails come down and her crew
+  hold her with the oars.
+- `signal the cutter to steer north` (or "head course 000"): she steers it, as near as she will
+  lie, until told otherwise.
+- `signal the cutter to keep a mile from us` (or from another vessel): she stands away until she
+  is that far off, then lies to.
+- `signal the cutter to close`: the recall.
+- `signal the cutter annul`: she goes back to the errand she was on.
+
+She keeps a signal until another comes or the annul. The flags show whole miles: "keep five
+cables from us" flies as one mile, though she keeps the five cables you said.
+
+Within a cable no flag goes up: the officer of the watch hails her ("Cutter ahoy! Heave to!") and
+she does it at once. "Hail the cutter and tell them to steer north" is the same order. If she
+cannot read the signal, the signal midshipman says so after a minute and a half, as for the
+recall. She cannot be signalled while she lies alongside, while she is coming back, or in tow
+astern of a prize with nobody in her.
+
 ## Colours
 
 Colours are the national flag a ship flies. Yours shows none until you hoist them, and the status

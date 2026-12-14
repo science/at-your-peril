@@ -676,8 +676,8 @@ ${more("signals.md")}`,
     examples: { orders: ["hoist French colours", "hoist our colours", "haul down the French colours", "gain time", "foul the signal halyards", "run up a wrong signal slowly", "hoist and lower some flags", "fire a gun to leeward", "fire a gun to windward"], commands: ["status"] },
   },
   {
-    id: "prize-signals", title: "Signalling the prizes", aliases: ["prize-master", "pendants", "plymouth", "sent-in"],
-    summary: "flag signals to prizes of ours: heave to, close, follow, a course and distance, port",
+    id: "prize-signals", title: "Signalling the prizes", aliases: ["prize-master", "pendants", "plymouth", "sent-in", "hail"],
+    summary: "flag signals to our prizes and boats: heave to, close, a course, keep distance",
     guide: "first-command.md",
     body: `SIGNALLING THE PRIZES
 
@@ -704,6 +704,15 @@ prize has a pendant of her own; name her by her name and the signal midshipman h
   - Only these signals are in her orders. A prize sent in still counts as taken.
   - The cutter in tow astern of a prize: lay us within a cable of her with the way off both,
     then recall the cutter (or hoist her in): the prize crew veer her down to us.
+
+A boat of ours away reads these signals too, under her pendant, as she reads the recall:
+  signal the cutter to heave to                she lies to, her crew holding her with the oars
+  signal the cutter to steer north             she steers it until told otherwise
+  signal the cutter to keep a mile from us     she stands away to it, then lies to
+  signal the cutter to close                   the recall
+  signal the cutter annul                      back to the errand she was on
+  - Within a cable the officer of the watch hails her instead, and she does it at once:
+    "hail the cutter and tell them to heave to". She keeps a signal until another, or the annul.
 ${more("first-command.md")}`,
     examples: { orders: ["signal the prizes to make for Plymouth", "signal the prizes to follow me"], commands: [] },
   },

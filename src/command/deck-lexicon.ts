@@ -169,7 +169,7 @@ const STEP_SPLIT = /\s*(?:,\s*(?:and\s+)?(?:then\s+)?|\s+and\s+then\s+|\s+then\s
 
 function readPrizeStep(clause: string, ctx: ParseContext): PrizeStep | null {
   const c = clause.replace(/^(?:to|please)\s+/, "").replace(/\s+(?:at once|immediately|now)$/, "").trim();
-  if (/^(?:heave to|heave-to|lie to|bring to|lay to|stop|heave her to|lie by)$/.test(c)) return { kind: "heave-to" };
+  if (/^(?:heave to|heave-to|lie to|bring to|lay to|stop|heave her to|lie by|(?:drop|lower|down|take in) (?:her |your |the |their )?sails?)$/.test(c)) return { kind: "heave-to" };
   if (/^(?:close|close me|close us|close with (?:me|us)|close on (?:me|us)|close the sloop|come within hail|come to (?:me|us)|come down to (?:me|us)|join (?:me|us)|rejoin|rejoin (?:me|us)|close up)$/.test(c)) return { kind: "close" };
   if (/^(?:follow|follow me|follow us|follow (?:in )?(?:my|our) wake|keep (?:in )?(?:my|our) wake|keep company|keep company with (?:me|us)|stay with (?:me|us)|follow the sloop|come after (?:me|us)|follow astern)$/.test(c)) return { kind: "follow" };
   if (/^(?:annul|annul (?:that|the|last|my) signal|annul it|belay that signal|cancel (?:that|the|last) signal|disregard (?:that|the|last) signal)$/.test(c)) return { kind: "annul" };
