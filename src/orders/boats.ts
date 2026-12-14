@@ -56,7 +56,7 @@ export interface BoatRope {
 }
 
 /** A boat on the line is hauled in at this speed (m/s), and her head comes round to the ship's at this rate (deg/s). */
-const HAUL_IN = 1;
+export const HAUL_IN = 1;
 const HAUL_SLEW = 8;
 
 export type HoistAnswer = BoatAnswer | { ok: false; why: "not alongside" | "making sail" | "rope taken" };
@@ -191,7 +191,9 @@ export function holdBoat(world: World): Omit<GameEvent, "t">[] {
     if (d <= step && rope.yaw === 0) {
       delete rope.to;
       delete rope.yaw;
-      said.push({ type: "BoatAlongside", significance: 2, data: { boat: rope.vessel, name: boatName(me.cls, rope.vessel) } });
+      // Hauled up from tow to be sent (T36), her people now go down into her.
+      const manning = boatOfficerOf(boat)?.hauled ? { manning: true } : {};
+      said.push({ type: "BoatAlongside", significance: 2, data: { boat: rope.vessel, name: boatName(me.cls, rope.vessel), ...manning } });
     }
   }
   const at = bodyToWorld(me.ship, rope.x, rope.y);
@@ -291,23 +293,30 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     const left = minutes(Math.max(1, Math.round(work.left / 60)) * 60);
     const name = boatName(me.cls, work.boat);
     if (work.kind === "clear-away") return `Clearing away the ${name}, ${left} more`;
+    // Hoisted out to be towed (T36): her last stage rigs her, and nobody stays in her.
+    const tow = work.kind === "hoist-out" && me.boats.towOut === work.boat;
+    const stage = tow && /^man\b/.test(work.stage) ? "rigging her" : STAGE_WORDS[work.stage] ?? work.stage, towing = tow ? " to tow astern" : "";
     // A boat at davits is lowered and hoisted up to them, not hoisted out and in (T35).
     if (me.boats.boats[work.boat]?.stowage !== "booms") {
-      return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}: ${STAGE_WORDS[work.stage] ?? work.stage}, ${left} more`;
+      return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}${towing}: ${stage}, ${left} more`;
     }
-    return `Hoisting ${work.kind === "hoist-out" ? "out" : "in"} the ${name}: ${STAGE_WORDS[work.stage] ?? work.stage}, ${left} more`;
+    return `Hoisting ${work.kind === "hoist-out" ? "out" : "in"} the ${name}${towing}: ${stage}, ${left} more`;
   }
   for (const [id, b] of Object.entries(me.boats.boats)) {
     const name = boatName(me.cls, id);
     if (b.stage === "stove") return `The ${name} is stove`;
     if (b.stage === "cleared away") return `The ${name} is cleared away, ready to hoist out`;
     if (b.stage !== "afloat") continue;
-    const duty = boatOfficerOf(boatVessel(world, id))?.duty;
+    const bo = boatOfficerOf(boatVessel(world, id)), duty = bo?.duty;
+    // Hauled up from tow to be sent (T36): along the side, then manned.
+    if (me.boatRope?.vessel === id && me.boatRope.to && bo?.hauled) return `The ${name} is being hauled up alongside from astern, to be manned`;
+    if (me.boatRope?.vessel === id && bo?.hauled) return `The ${name} lies alongside under our lee, her people going down into her`;
     if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;
     if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
     if (duty === "returning") return `The ${name} is returning`;
     if (duty === "in-tow") {
       const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
+      if (by === me && bo?.send) return `The ${name} is in tow astern of us, to be hauled up when the way is off the ship`;
       return by === me ? `The ${name} is in tow astern of us` : `The ${name} is in tow astern of the ${by?.ship.name ?? "prize"}`;
     }
     if (duty === "possessing" && boatOfficerOf(boatVessel(world, id))!.oars) {

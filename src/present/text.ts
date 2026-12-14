@@ -500,6 +500,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
+    case "BoatVeered": return `The ${d.name}'s in the water, sir, and veered astern: she tows on her painter, rigged and ready.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
     case "BoatClearedAway": return `The ${d.name}'s cleared away, sir: ready to hoist out.`;
     case "LaidAback": {
@@ -532,7 +533,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.read
         ? `${ROLE_NAMES["signal-midshipman"]}: ${possessive(cap(String(d.name)))} preparative is down, sir: she alters course.`
         : `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} has hauled down her preparative, sir: she carries out a signal I never made out.`;
-    case "BoatAlongside": return `The ${d.name}'s alongside, sir, on her boat rope.`;
+    case "BoatAlongside": return d.manning ? `The ${d.name}'s alongside, sir: her people are going down into her.` : `The ${d.name}'s alongside, sir, on her boat rope.`;
     case "BoatStandingOff": return d.far ? `The ${d.name}'s coming back, sir, but she'll not come up with us while we have this way on.`
       : `The ${d.name}'s standing by under our lee, sir: she'll not come alongside while we have this way on.`;
     case "BoatStove": {
@@ -1032,6 +1033,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return ironsWords(f.phase ?? "", Number(f.minutes ?? 10));
     case "way-on-for-boat":
       if (f.standing === "yes") return end(`The ${f.name ?? "boat"}'s still standing by under our lee, sir: we have ${knotsWords(Number(f.way))} of way on.`);
+      if (f.haul === "yes") return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} can't be hauled up alongside and manned with more than two.`);
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than two.`);
     case "boat-coming-back":
       return end(`The ${f.name ?? "boat"}'s coming back to us, sir, and we're not hove to. Hove to on the ${f.tack} tack she'll come to our ${f.lee} side, and I'll have the boat rope ready there.`);

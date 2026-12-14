@@ -38,7 +38,7 @@ import { bodyToWorld, worldToBody } from "../ship/outline.ts";
 import { isSet } from "../ship/ship.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
 import { roundVessels, type Clearing } from "./clear-way.ts";
-import { ALONGSIDE_GAP, boatName, boatOfficerName, boatVessel, FIRST_CUTTER, prizeCrewsOf } from "./boats.ts";
+import { ALONGSIDE_GAP, boatName, boatOfficerName, boatVessel, FIRST_CUTTER, HAUL_IN, prizeCrewsOf } from "./boats.ts";
 import {
   answerTo, executeHoist, GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, MOST_POINTS, NOTICE_TIME, numberFor, READ_TIME,
   signalFor, type Hoist, type Signal,
@@ -115,9 +115,10 @@ export interface BoatOfficer extends Clearing {
   oars?: boolean;
   /**
    * In tow astern of us and sent (T36): what she is to do once hauled up alongside and manned, a prize to take or a
-   * course to sail. She is hauled up when the ship has no more than TOO_MUCH_WAY on her.
+   * course to sail; or, recalled, only to lie alongside (`stay`). She is hauled up when the ship has no more than
+   * TOO_MUCH_WAY on her.
    */
-  send?: { prize?: string; course?: Pt[] };
+  send?: { prize?: string; course?: Pt[]; stay?: true };
   /** Hauled up from tow to be sent: no sail is made until her people are down the side into her, at `manned` (s). */
   hauled?: true;
   manned?: number;
@@ -157,7 +158,7 @@ export type Said = Omit<GameEvent, "t">;
 
 export type AwayAnswer = { ok: true; fromTow?: true } | { ok: false; why: "not afloat" | "in hand" | "stove" | "away" | "hauling in" };
 /** `hailed`: she was within hail, called back by speaking trumpet, and has answered (recalling-the-boat.md, R4). */
-export type RecallAnswer = { ok: true; hailed?: true; veered?: string } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
+export type RecallAnswer = { ok: true; hailed?: true; veered?: string; hauled?: "now" | "way-off" } | { ok: false; why: "not away" | "returning" | "hoisted" | "in tow" };
 
 /** The reaching band: how far off the wind every leg lies (deg). ships-boats.md: she is at her best on a reach. */
 const BAND: [number, number] = [70, 140];
@@ -592,11 +593,30 @@ function sendFromTow(world: World, boat: Vessel, o: BoatOfficer, send: { prize?:
 function haulUp(world: World, boat: Vessel, o: BoatOfficer): void {
   const send = o.send ?? {};
   takeLine(world, boat);
+  if (send.stay) return; // recalled: she lies alongside
   const plan = planFor(windKn(world));
   boat.officer = { kind: "boat", duty: "making-sail", since: world.t, course: [], leg: 0, plan, clear: false, sheer: 0, standingOff: false, runIn: false, say: [], hauled: true };
   if (send.course) boat.officer.given = send.course;
   if (send.prize) { boat.officer.prize = send.prize; boat.officer.crews = prizeCrewsOf(ours(world).cls, boat.id).crews; }
-  void o;
+}
+
+/** About how long making sail from the boat rope takes her, once manned (s; measured, T36: 24 s in force 3). For the words. */
+const SAIL_FROM_ROPE = 25;
+
+/**
+ * About how long a boat in tow astern of us takes, sent, to be hauled up, manned and away (s), as things are: for the
+ * first lieutenant's answer. The haul is out to the quarter and up the side at the rate the line is hauled in.
+ */
+export function fromTowSeconds(world: World, boat: Vessel): number {
+  const me = ours(world), { b, marks } = besideHer(world, boat);
+  const haul = (Math.abs(marks.place.y - b.y) + Math.abs(marks.place.x - b.x)) / HAUL_IN;
+  return haul + MAN_FROM_TOW * boatWorkScale(me.ship.crew, windKn(world)) + SAIL_FROM_ROPE;
+}
+
+/** Whether a boat in tow astern of us has been sent, or recalled, and waits for the way to come off the ship to be hauled up. */
+export function waitingToHaulUp(world: World, id: string): boolean {
+  const o = officerOf(world, id);
+  return o?.duty === "in-tow" && o.towedBy === ours(world).id && !!o.send;
 }
 
 /** Within this of the ship a boat standing off for our way lies under our lee; farther, she is still coming (m; ESTIMATE). */
@@ -623,6 +643,12 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
   const boat = boatVessel(world, id), o = boatOfficerOf(boat);
   if (!boat || !o) return { ok: false, why: "not away" };
   if (o.duty === "returning") return { ok: false, why: "returning" };
+  if (o.duty === "in-tow" && o.towedBy === ours(world).id) {
+    // In tow astern of us (T36): hauled up alongside on her boat rope, now or when the way is off the ship.
+    if (!ours(world).boatRope && toKnots(Math.abs(ours(world).ship.u)) <= TOO_MUCH_WAY) { takeLine(world, boat); return { ok: true, hauled: "now" }; }
+    o.send = { stay: true };
+    return { ok: true, hauled: "way-off" };
+  }
   if (o.duty === "in-tow") {
     // Laid within hail of her prize with the way off both, the prize crew veer her down to us on her painter
     // (the user, 2026-12-11): we take her line as we do a returning boat's.

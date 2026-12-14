@@ -51,6 +51,8 @@ const WARNING_WORDS = /\bwarning (?:shot|gun)\b|\bas a warning\b|\b(?:across|ove
  * verb, take_possession; send_boat_away with these words is still taken as possession, not the boat sent ahead.
  */
 const POSSESS_WORDS = /\bpossession\b|\bprize\b/;
+/** A boat hoisted out to be towed astern (T36): "hoist out the cutter and tow her astern". */
+const TOW_ASTERN = /\b(?:tow|towing|towed|veer|veered)\b/;
 /** Words addressing a prize or the prizes: the order that follows is a flag signal to them, not our ship's. */
 const SIGNALLED = /^(?:signal|make (?:a |the )?signal|order|tell|hail)\b|\b(?:have (?:all )?(?:our |the )?prizes|all (?:our |the )?prizes|the prizes (?:are )?to)\b/;
 
@@ -438,7 +440,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "cast_off_grapnels": return ok({ kind: "cast-off" });
     case "boarders_away": return ok({ kind: "boarders", what: "away" });
     case "muster_boarders": return ok({ kind: "boarders", what: "muster" });
-    case "hoist_out_boat": return ok({ kind: "hoist", way: "out", boat });
+    // "Hoist out the cutter and tow her astern" (T36): veered astern on her painter once she is in the water.
+    case "hoist_out_boat": return ok(TOW_ASTERN.test(clause) ? { kind: "hoist", way: "out", boat, tow: true } : { kind: "hoist", way: "out", boat });
     case "hoist_in_boat": return ok({ kind: "hoist", way: "in", boat });
     case "send_boat_away": return POSSESS_WORDS.test(clause) ? possess() : ok({ kind: "boat", what: "away", boat });
     case "take_possession": return possess();
@@ -514,6 +517,9 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
         return deckValues("signal_prizes", clause, ctx, ok, ask);
       }
       if (findTowCastOff(clause)) return ok({ kind: "tow", what: "cast-off" });
+      // One of our own boats taken in tow is veered astern, hoisted out first if she is on the booms (T36).
+      const ownBoat = findBoat(clause);
+      if (ownBoat) return ok({ kind: "hoist", way: "out", boat: ownBoat, tow: true });
       const meant = vesselMeant(clause, ctx, vessel() ?? null);
       return "ask" in meant ? ask(meant.ask) : ok({ kind: "tow", what: "take", vessel: meant.id });
     }

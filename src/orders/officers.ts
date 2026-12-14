@@ -641,9 +641,10 @@ function waitingToHookOn(world: World): boolean {
  *   keeping station on a boat that is coming back is to be led about by her;
  * - otherwise, with too much way on, he says so and offers to heave to (yes does it);
  * - heaving to or hove to already, or with little way on, he has nothing to say.
+ * `haul`: the boat is in tow astern of us, to be hauled up alongside (T36), not coming back of herself.
  * The order to heave to is for the caller to give (orders.ts gives orders; this module is below it).
  */
-export function wayAtRecall(world: World, boat: string, name: string): "heave-to" | "asked" | null {
+export function wayAtRecall(world: World, boat: string, name: string, haul?: "haul"): "heave-to" | "asked" | null {
   const me = ours(world), o = world.officers;
   if (me.crew.manoeuvre?.kind === "heave-to") return null;
   if (me.crew.station?.conned && me.crew.station.target.id === boat) return "heave-to";
@@ -652,7 +653,7 @@ export function wayAtRecall(world: World, boat: string, name: string): "heave-to
   // Asked now, the first lieutenant's own question about heaving to for her waits its re-ask time (R8).
   o.memory[`boat-coming-back|coming ${boat}`] = { kind: "boat-coming-back", nature: "objective", raises: 1, at: world.t, level: 0, goneSince: null };
   o.inquiry = {
-    ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name }, proposal: { kind: "heave-to" },
+    ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name, ...(haul ? { haul: "yes" } : {}) }, proposal: { kind: "heave-to" },
     at: world.t, matter: `recall ${boat}`, offered: true,
   };
   return "asked";
