@@ -256,19 +256,20 @@ ${more("time.md")}`,
     examples: { commands: ["pause", "resume", "go", "x5", "x7", "next 30", "wait 10", "autopause normal", "autopause aggressive", "autopause off", "autopause"] },
   },
   {
-    id: "officers", title: "Officers and their questions", aliases: ["officer", "answer", "answers", "reply", "master", "lieutenant", "silence", "questions", "inquiry"],
+    id: "officers", title: "Officers and their questions", aliases: ["officer", "answer", "answers", "reply", "master", "lieutenant", "silence", "questions", "inquiry", "names", "name"],
     summary: "who speaks up and why, answering their questions, silencing them",
     guide: "officers.md",
-    body: `OFFICERS (every line said to you begins with who says it: "Master: Steady, sir: ESE.")
+    body: `OFFICERS (every line said to you begins with who says it: "Master: Steady, sir: ESE."; officers
+with names, in the first command, are named in full the first time ("Mr Robert Ashby, first
+lieutenant:"), then short ("Mr Ashby (1st Lieut.):", "⚑ Answer Mr Ashby"); the rest by post.)
 
-  The master         sail (too much, too little, studding sails forward of the beam, headed,
-                      canvas flogging in a wind that will split it), a tack she will not
-                      stay through (asked when you order it), a course she will not lie (asked
-                      when you order it), lying in irons or stalled under your orders (he offers
-                      to get her under way), griping up with her helm hard over (he offers to
-                      brail up the spanker), and dangers on the
-                      course: a buoy ahead, a mark on the wrong hand, finishing early,
-                      standing on too far, losing the station
+  The master         sail (too much, too little, studding sails forward of the beam, headed, canvas
+                      flogging in a wind that will split it), a tack she will not stay through
+                      (asked when you order it), a course she will not lie (asked when you order
+                      it), lying in irons or stalled under your orders (he offers to get her under
+                      way), griping up with her helm hard over (he offers to brail up the spanker),
+                      and dangers on the course: a buoy ahead, a mark on the wrong hand, finishing
+                      early, standing on too far, losing the station
   The first lieutenant  your aims: ground made toward the mark, the time allowed; beating to
                       quarters with a vessel to board, and the retreat with none left
   The officer of the watch  cries out when she is about to touch something

@@ -326,7 +326,7 @@ are fair game.
 - `./scripts/test.sh check <test file>...`: one red or green step, the type check and the tests
   named in one call. `./scripts/test.sh`: the type check and every test, the gate for landing
   (see Running Tests for which to run when).
-- `./scripts/test.sh golden [save|check] [scenario...] [-v]`: the golden-hash check
+- `./scripts/test.sh golden [save|check] [scenario...] [-v] [--no-names]`: the golden-hash check
   (`scripts/golden.ts`). It plays every scenario through fixed orders at seed 1 and prints one
   hash each, of every frame and printed line. `save` keeps them as this checkout's baseline
   (`.golden/`, gitignored); `check` fails and names the first printed line that differs. For

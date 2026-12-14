@@ -40,6 +40,27 @@ Master: Aye aye, sir.
 
 When you answer an officer's question, he is the one who replies and carries it out.
 
+### Officers by name
+
+Where your ship's officers have names (the *Pelican*, in the first command, and the career after
+it), each is named in full the first time he speaks in the game, and after that by his name with
+his post written short, as the period wrote it after a man's name. The call for orders names him
+too:
+
+```
+[08:06] Mr Robert Ashby, first lieutenant: Cleared for action, sir.
+[08:09] Mr Josiah Penhallow, master: Ranging up on her larboard quarter, sir.
+[08:15] Mr Penhallow (Master): Abreast of her, sir: edging in.
+[08:18] Mr Ashby (1st Lieut.): Alongside her, sir: grapnels away!
+⚑ Answer Mr Ashby: yes; no; or a new order
+```
+
+The lieutenant's post is written short ("1st Lieut."), and the master's, surgeon's and
+boatswain's in full, as the Gazette and the ships' logs of the 1790s write them. The officer of
+the watch, the lookout, the signal midshipman, the carpenter and the sailmaker have no names and
+speak by their posts. In working up, the *Apollo*'s officers have no names either, and every line
+begins with the post alone.
+
 ## Who speaks of what
 
 - **The master** (the sailing master, responsible for her navigation and sailing):

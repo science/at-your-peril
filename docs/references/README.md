@@ -52,6 +52,10 @@ were deliberately left out.
   pointing, hoisting out and in from the booms and from davits with stage times and sea-state
   limits, and boats sent ahead to sound; for C3 and C4 of `docs/design/working-up.md`
   (researched 2026-12-05)
+- `officers-named.md`: how an officer's post was written after his name in the 1790s (the
+  Gazette's lists of killed and wounded, the logs of the great sea fights): "Lieut." and "1st
+  Lieut." short, the master, surgeon and boatswain in full; for T49, the officers named in their
+  lines (researched 2026-12-14)
 - `signals.md`: signalling 1790 to 1815 (Howe's numeral system and the 1796 signal book,
   Popham's code, the preparative and the executive, in succession and together, the answering
   pendant, signals not answered), boats' flags, wefts and recalls, who read signals, legibility

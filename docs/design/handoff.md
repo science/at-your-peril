@@ -608,6 +608,25 @@ be quicker. Not tried.
 - **Tests:** `test/orders/struck-stays.test.ts` (three, each proved red). Golden 15 of 15 unchanged; the
   first-command, convoy, escort and prize-signal tests pass unchanged. A struck escort lies to under bare poles until
   taken; nothing has her slip away.
+### T49: the officers named in their lines (2026-12-14, officer-names)
+
+- **What changed, and where:** `src/present/speaker.ts`: `named(naming, line)`, the one function that names a
+  line's speaker (in full the first time in the game, then short with `POST_SHORT`; the ⚑ call "Answer Mr
+  Ashby"); `namedAll`, `castOf`, `naming`, `speakerOf` (who speaks a line, named or not), `unnamed` (the names
+  taken out again); `attributed` and `answering` know named lines. `World.people` (`src/orders/world.ts`), set
+  by `createFirstCommand` from the career's `PELICAN_PEOPLE`; `Session.naming` (`src/cli/session.ts`) made
+  from it, null in a level with none. The session names its lines at its exits only (`execute`, `submit`
+  before the journal row, `tick`), so the REPL, the deck page's words, the journal, the reports and the
+  replays all read the same lines; `play.ts` names the ⚑ call it builds itself. Every line is built with the
+  post as before. `interruptPrompt` finds the officer's line with `speakerOf`. `scripts/golden.ts
+  --no-names` plays with the names off.
+- **Proof:** `golden --no-names` hashes all 15 scenarios as main did before T49; with names only
+  `first-command` moves. `test/cli/officer-names.test.ts` plays the demo's opening twice and finds every line
+  equal with the names taken out.
+- **Tests:** `test/present/speaker-names.test.ts`, `test/cli/officer-names.test.ts`; twelve first-command
+  test files now expect the names.
+- **Research:** `docs/references/officers-named.md` (the Gazette of 1797 and the logs of the great sea
+  fights): "1st Lieut." short; master, surgeon and boatswain in full.
 
 ### T37: clear away the cutter (2026-12-13, convoy-orders)
 

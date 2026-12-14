@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-14 (T49: the officers named in their lines)
+
+- **The officers speak by name where the level names them** (the user, 2026-12-14): the first time each
+  speaks in a game, "Mr Robert Ashby, first lieutenant: ..."; after that "Mr Ashby (1st Lieut.): ...";
+  the call "⚑ Answer Mr Ashby: ...". The short posts are the period's (`docs/references/officers-named.md`):
+  the Gazette and the logs shorten the lieutenant ("Lieut.", "1st Lieut.") and write the master, surgeon and
+  boatswain in full after the name, so those keep their posts in full. The officer of the watch (no watch
+  bill), the signal midshipman, the lookout, the carpenter and the sailmaker keep their posts, and so does
+  every officer in working up, where none is named. The names are put in at one place, where the session
+  hands its lines out, so a line is built as before and only its speaker changes: with the names taken out
+  every line is the same.
+
 ## 2026-12-13 (T37: clear away the cutter)
 
 - **"Clear away the cutter" is an order of its own** (the user, UAT 2026-12-13): the first stage of hoisting out

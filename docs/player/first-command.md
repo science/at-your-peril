@@ -17,6 +17,11 @@ and her officers, your orders from Admiral Sir Edmund Carrow, and the gale, the 
 fog. Enter turns the page; `skip` goes straight on deck. Next time your career is read back and
 the pages begin at once. A replayed game (`--replay`) goes straight to sea.
 
+On deck the *Pelican*'s officers speak by name: Mr Robert Ashby, the first lieutenant, Mr Josiah
+Penhallow, the master, and Mr Alexander Rennie, the surgeon, are named in full the first time
+each speaks, then "Mr Ashby (1st Lieut.)", "Mr Penhallow (Master)" ([Officers by
+name](officers.md#officers-by-name)).
+
 ## The situation
 
 It is 1796. You are a commander, and HMS *Pelican*, an Albatross-class brig-sloop of sixteen

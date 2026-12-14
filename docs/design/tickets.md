@@ -275,7 +275,7 @@ Questions, with the default taken:
 2. A boat lying by a prize she has taken (duty "lying-by") counts as settled: the possession is done.
 3. Once everything has settled he offers at once, with no further grace. Default: as built.
 
-### T49. The officers named in their lines (names)
+### T49. The officers named in their lines (names) *Landed 2026-12-14.*
 
 The user (2026-12-14): "where available, for the officer's dialog to include their name, so the captain
 can start learning NPC names and personalities". The career save names them (`src/exercise/career.ts`:
@@ -296,6 +296,24 @@ surgeon, the purser, and others). How a line names its speaker:
   journal, the reports and `play.ts`. Tests that expect "First lieutenant:" change. Golden hashes will
   move in every scenario with an officer's line; check that with the names taken out the lines are
   identical. Update `help` and `docs/player/`.
+
+As built (the officer-names worktree): `named()` in `src/present/speaker.ts` names a line's speaker, and
+the session calls it where it hands its lines out (`execute`, `submit`, `tick`), so every place that prints a
+line reads the same; `play.ts` names its own ⚑ call. The names come from `World.people`, set by the first
+command from the career's people; a level without it (working up, the trials) keeps the posts. The short
+posts (`docs/references/officers-named.md`): "1st Lieut." from the logs; the master, surgeon and boatswain
+in full, as the Gazette of 1797 writes them after a name ("Mr. Thomas Troughton, Master"); no period
+"Mast." or "Surg." was found. Golden: with `--no-names` all 15 scenarios hash as before; with names only
+`first-command` moves. Questions, each with the default taken:
+- The officer of the watch stays unnamed (no watch bill). Default: kept. A watch bill would name the
+  lieutenant whose watch it is (Mr Ashby or Mr Lisle) or the master.
+- Mr Lisle, the second lieutenant, does not speak as himself: he is named in the first lieutenant's reports
+  ("Mr Lisle has put five men aboard her"). Default: kept.
+- A saved career's people are not read: the names are the Pelican's own (`PELICAN_PEOPLE`), the same in
+  every career today, so a replay and the play harness name them alike. Default: kept until a career can
+  change its people.
+- The first full naming is per game, not per career: each new day of the first command introduces them
+  again. Default: kept.
 
 ### T50. The rudder's drag and the hull's pitch, landed before the UAT (root session)
 
