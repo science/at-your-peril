@@ -37,7 +37,7 @@ const within = (cls: ShipClass, inner: SailMap, outer: SailMap) =>
   cls.sails.every((s) => !inner[s.id]!.set || (outer[s.id]!.set && inner[s.id]!.reef >= outer[s.id]!.reef));
 
 /** The topsails: square sails on the second spar of a mast. */
-const isTopsail = (cls: ShipClass, id: string) => {
+export const isTopsail = (cls: ShipClass, id: string) => {
   const s = cls.sails.find((x) => x.id === id)!;
   return s.kind === "square" && !s.studding && cls.sections.find((x) => x.id === s.section)?.level === 1;
 };

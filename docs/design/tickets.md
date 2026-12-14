@@ -415,6 +415,22 @@ step down his ladder. Reefing all three is for a rising wind, not a small excess
 change takes, and what she makes while it is in hand, against the gain. Prove the case red first, and
 check the keeper bench (`./scripts/test.sh keeper`) before and after.
 
+**Landed 2026-12-14 (sail-words, worktree keeper-reef).** The case was the fixed ladder's last resort in
+`sailAtAnEnd`: from topsails, a plan off the Apollo's sail ladder, "the next plan down" is close-reefed
+topsails. Now he weighs one reef in one topsail, one in every topsail, and that plan against bearing the
+excess, each by the knots off the speed while in hand times its time, plus the knots off after it over a
+quarter of an hour (handoff log, T55). Red first: a new test (fresh `Rng(1)`, four knots abeam) fell to 2.0
+knots; now he reefs the fore topsail once and holds 3.8 to 4.3. T50's station test is back at four knots (red
+on the old keeper too). The keeper bench is identical before and after, and so are all 15 golden hashes: neither
+reaches this path. Notes and questions, with the default taken:
+1. Whole sails taken in (a jib, the spanker) are not among the choices, because each moves her balance and the
+   keeper's helm checks look only at his spilling. Default: reefs and plans only.
+2. The weighing uses a rule of thumb for her speed (as the square root of the canvas drawing) and a horizon of
+   a quarter of an hour. Default: those; a sail table would do better where he has one.
+3. The "half his canvas shaking for three minutes" shift by his table (`k.deep`) can still choose a plan that
+   reefs, when no whole-sail plan gives the speed. It costs canvas shaking, not speed, so it is left as it is.
+   Default: unchanged; a ticket if the UAT finds it.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each

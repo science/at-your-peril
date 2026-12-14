@@ -877,9 +877,23 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   trial (`test/cli/trial.test.ts` at seed 1) she ran down No. 1, which main cleared by 40 m; the test moved to
   seed 4. (2) The speed keeper, half his canvas shaking three minutes, close-reefs all three topsails at once, and
   for the fourteen minutes of reefing she makes two knots under staysails (station test, matching her speed
-  abeam at four knots: seeds 1 and 2 here, 3 and 4 on main; the test now asks four and a half). (3) A struck
+  abeam at four knots: seeds 1 and 2 here, 3 and 4 on main; the test now asks four and a half; mended by T55,
+  below, and the test is at four knots again). (3) A struck
   escort that has not yet learned we are the enemy clears for action when she does (`knowEnemy`, `convoy.ts`,
   no check of `state`), so a struck gun-brig fires on us (`board-prize.test.ts` now has her know us).
+- **Ticket T55, a few tenths shed with a little sail work** (2026-12-14): when the keeper's spilling is at an end
+  and she is still too fast, the last resort in `sailAtAnEnd` (`src/crew/speed-keeper.ts`) was the next plan down
+  (`nextPlan`), which from topsails, a plan off the Apollo's ladder, is close-reefed topsails: three reefs in all
+  three, fourteen minutes at two knots under staysails. Now `shedding` weighs, for "less", one reef in each topsail
+  alone, one reef in every topsail, and that next plan against bearing the excess. Each is costed as the knots off
+  the speed while it is in hand (her speed reckoned by the square root of the canvas drawing; the sails being
+  worked out of it; what he has spilled filled if she would be slow) times the work's time (the longest lane in
+  `planSailWork`), plus the knots off once done times `WEIGH_FOR`, a quarter of an hour; bearing costs the excess
+  over the same span. The best saving wins; none, and he bears it, weighing again after `PINNED`. At the case's
+  dice (`test/crew/station.test.ts`, "a few tenths fast", fresh `Rng(1)`) he reefs the fore topsail once and holds
+  3.8 to 4.3 knots through it. `isTopsail` is exported from `src/ship/plans.ts`. Not changed: the "half his canvas
+  shaking" shift by his table (`k.deep`) and the "more" side. The keeper bench and the golden hashes do not reach
+  this path and are identical.
 - **Ticket T8, separating to signal range** (the user, 2026-12-11): our own "separate" with no distance
   (`StationOrder.toSignals`, set in `keepStationOrder` for our ship without a coded captain) opens until
   `clearEquivalent` to her reaches the glass's reading range of her flags broadside on (`readRange(flagHeight,

@@ -36,14 +36,14 @@ function setup(her: Her, order: StationOrder | null, us = { x: 0, y: 0, heading:
 const target = (r: Run) => ({ id: "hoy", x: r.her.x, y: r.her.y, heading: r.her.heading, east: Math.sin(rad(r.her.heading)) * r.her.kn * KNOT, north: Math.cos(rad(r.her.heading)) * r.her.kn * KNOT, halfBeam: 3, ...(r.her.lyingTo ? { lyingTo: true } : {}) });
 const rng = new Rng(1);
 /** Run `seconds`; `turn(t)` may change her course. */
-function run(r: Run, seconds: number, turn?: (t: number, her: Her) => void) {
+function run(r: Run, seconds: number, turn?: (t: number, her: Her) => void, dice = rng) {
   for (let s = 0; s < seconds; s += DT) {
     turn?.(r.t, r.her);
     r.her.x += Math.sin(rad(r.her.heading)) * r.her.kn * KNOT * DT;
     r.her.y += Math.cos(rad(r.her.heading)) * r.her.kn * KNOT * DT;
     if (r.crew.station) { r.crew.station.target = target(r); r.crew.station.limits = LIMITS; }
-    for (const e of stepCrew(r.crew, r.ship, env, DT, rng, APOLLO)) r.events.push({ t: r.t, e });
-    stepShip(r.ship, APOLLO, env, DT, rng);
+    for (const e of stepCrew(r.crew, r.ship, env, DT, dice, APOLLO)) r.events.push({ t: r.t, e });
+    stepShip(r.ship, APOLLO, env, DT, dice);
     r.t += DT;
     r.ranges.push(Math.hypot(r.her.x - r.ship.x, r.her.y - r.ship.y));
     r.track.push({ x: r.ship.x, y: r.ship.y });
@@ -61,16 +61,14 @@ describe("match her speed, the captain at the helm", () => {
   // Her speed and nothing more (the-con.md, K1): no place on her is held. Once she has her speed she slides
   // along her side only as fast as the watch's figure is out, a quarter of a knot (eight metres a minute) at most.
   it("abeam of her on the same course, she takes her speed and keeps it; he never touches the helm", () => {
-    // T50: at four knots, with the helm's dampener, this file's dice now find a weakness the keeper has on main at
-    // other dice: his fourth rung barred for helm and his third 0.3 kn fast, half his canvas shaking three minutes, he
-    // close-reefs all three topsails at once, and for the fourteen minutes of reefing she goes at two knots under her
-    // staysails (handoff log, T50). Her speed here is four and a half knots.
-    const r = setup({ x: 0, y: -150, heading: 90, kn: 4.5 }, { mode: "match", vessel: "hoy" });
+    // (T50 moved her to four and a half knots: at four these dice had him close-reef all three topsails for a few
+    // tenths. T55 mended that, and she is at four again.)
+    const r = setup({ x: 0, y: -150, heading: 90, kn: 4 }, { mode: "match", vessel: "hoy" });
     run(r, 300);
     const at = fromHer(r).ahead;
     run(r, 600);
     expect(Math.abs(fromHer(r).ahead - at)).toBeLessThan(80);
-    expect(Math.abs(toKnots(r.ship.u) - 4.5)).toBeLessThan(0.35);
+    expect(Math.abs(toKnots(r.ship.u) - 4)).toBeLessThan(0.35);
     expect(r.crew.helm.order).toMatchObject({ kind: "course", heading: 90 });
   });
 
@@ -90,6 +88,23 @@ describe("match her speed, the captain at the helm", () => {
     expect(e.length).toBe(1);
     expect(e[0]!.t).toBeLessThan(90);
     expect((e[0]!.e as { speedKn: number }).speedKn).toBeCloseTo(4, 0);
+  });
+});
+
+describe("a few tenths fast at the end of his ladder (T55)", () => {
+  // At these dice his fourth rung is barred for the helm it costs and his third leaves her 0.3 kn fast. Before T55 he
+  // then went down a plan, which from topsails is close-reefed topsails: three reefs in all three, fourteen minutes
+  // under staysails at two knots. A little excess is shed with a little sail work, or borne.
+  it("abeam of her at four knots, he never takes the way off her to shed it", () => {
+    const dice = new Rng(1);
+    const r = setup({ x: 0, y: -150, heading: 90, kn: 4 }, { mode: "match", vessel: "hoy" });
+    run(r, 300, undefined, dice);
+    let least = Infinity;
+    for (let s = 0; s < 1200; s += 30) { run(r, 30, undefined, dice); least = Math.min(least, toKnots(r.ship.u)); }
+    expect(least).toBeGreaterThan(3.5);
+    expect(Math.abs(toKnots(r.ship.u) - 4)).toBeLessThan(0.35);
+    const reefs = Object.values(r.ship.sails).reduce((n, s) => n + s.reef, 0);
+    expect(reefs).toBeLessThanOrEqual(2);
   });
 });
 

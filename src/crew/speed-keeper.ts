@@ -16,6 +16,10 @@
  * - **He never shivers canvas past its limit:** a rung that would is not used, so in strong winds
  *   he shortens sail sooner.
  * - **When he cannot,** he says so once: she has the heels of us, or we shall overrun her.
+ * - **Too fast with his spilling at an end** (T55), he weighs the sail work against the excess: a
+ *   reef in one topsail, a reef in all, or the next plan down, by how far off the speed she would
+ *   be while the hands are at it and for a quarter of an hour after (`shedding`). A few tenths
+ *   over, that is one reef in the topsail drawing, or nothing; never the three close-reefed.
  * - **By his table** (docs/design/alongside-by-hand.md, A1), when he has one for this wind and
  *   course (`KeepLimits.plans`): he chooses the plan the speed needs and does not feel his way a
  *   step at a time. It is the least plan that gives the speed and a knot over, the knot being what
@@ -41,12 +45,12 @@ import { norm180, POINT } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import { floggingLimit } from "../sailing/canvas.ts";
 import type { Env } from "../sailing/step.ts";
-import { nextPlan, reefStep, type SailMap } from "../ship/plans.ts";
+import { isTopsail, nextPlan, reefStep, type SailMap } from "../ship/plans.ts";
 import { planSailArea, presetArea, presetPlan, type PresetPlan } from "../ship/ship.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState, type TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import type { CrewState } from "./master.ts";
-import { orderSailPlan, orderSailWork, sailsInHand, sailsInHandToRead, type SailTarget } from "./sail-handling.ts";
+import { orderSailPlan, orderSailWork, planSailWork, presetTarget, sailsInHand, sailsInHandToRead, type SailTarget } from "./sail-handling.ts";
 
 export interface SpillStep { group: TrimGroupId; mode: "luff" | "aback" }
 /** The rungs, finest first; a later step for the same group overrides an earlier one. */
@@ -549,6 +553,23 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
   const beyond = !("preset" in next)
     || (change === "more" && ladder.includes(limits.ceiling) && ladder.indexOf(next.preset) < ladder.indexOf(limits.ceiling))
     || (change === "less" && ladder.includes(limits.floor) && ladder.includes(next.preset) && ladder.indexOf(next.preset) > ladder.indexOf(limits.floor));
+  if (change === "less") {
+    // Too fast with his spilling at an end (T55): the sail work worth its cost, a reef or the next plan down, or none.
+    const plan = beyond || !("preset" in next) ? null : presetTarget(cls, next.preset);
+    const work = shedding(ship, cls, crew, limits, errKn, toKnots(going), plan);
+    if (work && work !== plan) {
+      orderSailWork(crew.sails, ship, cls, work, limits.windKn);
+      k.seen = {};
+      k.pinnedSince = null;
+      k.changedAt = k.t;
+      return [];
+    }
+    if (!work && !beyond) {
+      // Nothing is worth its cost: he bears the excess, and weighs it again after the full wait.
+      k.pinnedSince = null;
+      return [];
+    }
+  }
   if (beyond) {
     // By his table's ladder there is no slower step that leaves her handy: he says how slow he can hold her (K5).
     const why = change === "more" ? "heels" : "overrun";
@@ -561,6 +582,62 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
   k.pinnedSince = null;
   k.changedAt = k.t;
   return [];
+}
+
+/** Over how long he weighs what a change of sail would gain him, against what it costs while in hand (s): a quarter of an hour. */
+export const WEIGH_FOR = 15 * 60;
+
+/**
+ * Too fast by `overKn`, at `uKn`, with his spilling at an end (T55): the sail work worth doing for
+ * it. Each change is weighed against bearing the excess: the knots she would be off the speed
+ * while the hands are at it, times the time it takes, and once done, over `WEIGH_FOR`. The changes:
+ * one reef in one topsail, a reef in every topsail, or `plan`, the next plan down (null if he may
+ * not go to one). Her speed under other canvas he reckons by the square root of the canvas drawing
+ * (the drive goes as the canvas, her resistance as her speed squared). While a change is in hand he
+ * fills what he has spilled as he needs to; after it, the sails he has spilled stay so. A reef in a
+ * sail he has spilled sheds nothing. Returns the work chosen (`plan` itself, if that), or null:
+ * none is worth its cost, and he bears the excess.
+ */
+function shedding(ship: ShipState, cls: ShipClass, crew: CrewState, limits: KeepLimits, overKn: number, uKn: number, plan: SailTarget | null): SailTarget | null {
+  const now = sailsInHand(crew.sails, ship, cls);
+  const drawing = (target: Readonly<SailTarget>, out: ReadonlySet<string>, spilled: boolean) =>
+    cls.sails.reduce((sum, spec) => {
+      const t = target[spec.id]!, s = ship.sails[spec.id]!;
+      if (t.stage !== "set" || s.lost || s.split || out.has(spec.id) || (spilled && spillMode(ship, spec.trim) !== "auto")) return sum;
+      return sum + planSailArea(spec, { set: true, reef: t.reef });
+    }, 0);
+  const D = drawing(now, new Set(), true);
+  if (D <= 0) return plan;
+  const wantKn = uKn - overKn;
+  const at = (area: number) => uKn * Math.sqrt(area / D);
+  // Off the speed under these sails: too fast with what he has spilled, or too slow with everything drawing.
+  const off = (target: Readonly<SailTarget>, out: ReadonlySet<string>) => {
+    const spilled = at(drawing(target, out, true));
+    return spilled > wantKn ? spilled - wantKn : Math.max(0, wantKn - at(drawing(target, out, false)));
+  };
+  const choices: SailTarget[] = [];
+  const reefed = (ids: string[]) => {
+    const t = structuredClone(now);
+    for (const id of ids) t[id] = { stage: "set", reef: t[id]!.reef + 1 };
+    return t;
+  };
+  const topsails = cls.sails.filter((s) => isTopsail(cls, s.id) && now[s.id]!.stage === "set" && now[s.id]!.reef < s.reefFactors.length - 1).map((s) => s.id);
+  for (const id of topsails) choices.push(reefed([id]));
+  if (topsails.length > 1) choices.push(reefed(topsails));
+  const floor = cls.presets[limits.floor] ? presetArea(cls, limits.floor) : 0;
+  const allowed = choices.filter((t) => canvas(t, cls) >= floor);
+  if (plan) allowed.push(plan);
+  let best: SailTarget | null = null, saving = 0;
+  for (const t of allowed) {
+    const jobs = planSailWork(ship, cls, t, limits.windKn);
+    const lanes: Record<string, number> = {};
+    for (const a of jobs) lanes[a.lane] = (lanes[a.lane] ?? 0) + a.duration;
+    const takes = Math.max(0, ...Object.values(lanes));
+    const cost = off(now, new Set(jobs.map((a) => a.sail))) * takes + off(t, new Set()) * WEIGH_FOR;
+    const gain = overKn * (takes + WEIGH_FOR) - cost;
+    if (gain > saving + 1e-9) { best = t; saving = gain; }
+  }
+  return best;
 }
 
 /**

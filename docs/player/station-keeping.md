@@ -258,8 +258,13 @@ knots".
   course and keep her handy, sir." Then he goes past his table: he spills the sails its slowest
   set leaves drawing, and she carries more helm for it (he bears up to twenty-five degrees). She
   is slower and she is less handy. If you want her handy, alter course, shorten sail yourself or
-  take the way off her (heave to). He reefs of himself only when everything is spilled and she
-  has still been too fast for two and a half minutes.
+  take the way off her (heave to). He reefs of himself only when everything he may spill is
+  spilled and she has still been too fast for two and a half minutes. Then he weighs the work
+  against the excess: a reef in one topsail, a reef in all of them, or the next plan down, each by
+  how far off the speed she would be while the hands are at it and for a quarter of an hour after.
+  A few tenths too fast, he reefs one topsail, the one drawing, and fills what he had spilled
+  while it is done; or he bears it. He no longer close-reefs all three topsails for a few tenths,
+  which left her at two knots under staysails for a quarter of an hour.
 - **Close-hauled he works by eye.** With the wind forward of the beam by a point and a half or
   more there is little she can spill and stay in balance, and his table has no set there, or one
   or two. He spills sail in his old fixed order (mizzen topsail first, the headsails last) and
