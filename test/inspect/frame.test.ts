@@ -158,7 +158,9 @@ describe("the god-view frame", () => {
     const [near, far] = snapshot(w).ships[0]!.watch!;
     expect(near).toMatchObject({ vessel: "hoy", fix: true, wait: 0 });
     expect(near!.estimate!.speedKn).toBeCloseTo(4, 0);
-    expect(near!.estimate!.course).toBeCloseTo(90, 0);
+    // Her course within a degree. (T50: since the rudder's drag and the helm's dampener the watch's figure here is 89.46,
+    // just past the half degree it was held to.)
+    expect(Math.abs(near!.estimate!.course - 90)).toBeLessThan(1);
     const hoy = w.objects.find((o) => o.id === "hoy")!;
     expect(Math.hypot(near!.estimate!.x - hoy.x, near!.estimate!.y - hoy.y)).toBeLessThan(15); // beside her true place
     expect(far).toMatchObject({ vessel: "other", fix: false, estimate: null });

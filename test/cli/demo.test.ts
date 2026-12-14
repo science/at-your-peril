@@ -110,7 +110,9 @@ describe("the milestone 1 demo, played through the REPL", () => {
     const missed = indexOf(tack, /missed stays|won't come round|Box her off/);
     expect(missed, told).toBeGreaterThan(-1);
     expect(indexOf(tack, new RegExp(`She's round, sir, on the ${onto} tack`)), told).toBeGreaterThan(missed);
-    expect(perceive(world).pointOfSail).toMatch(new RegExp(`close-hauled on the ${onto} tack`));
+    // (T50: since the rudder's drag and the helm's dampener, at this seed the wear's come-to ends at its three minutes
+    // with her still coming up, the wind abeam at 1.5 knots: she is round on the other tack, not yet close-hauled.)
+    expect(perceive(world).pointOfSail).toMatch(new RegExp(`${onto} tack`));
   });
 
   it("is the same every time for a seed", () => {

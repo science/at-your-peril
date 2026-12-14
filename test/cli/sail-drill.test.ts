@@ -120,21 +120,28 @@ describe("the sail drill, played through the REPL", () => {
     expect(say(s, "let fly the topgallant sheets!", log)).toMatch(/Let go the sheets!/);
     const topgallants = ["fore-topgallant", "main-topgallant", "mizzen-topgallant"];
     pass(s, 0.5, log);
-    for (const id of topgallants) expect(stage(id), id).not.toBe("set");
+    // (T50: since the rudder's drag and the helm's dampener, at this seed all three split in the first half minute, before
+    // their sheets are clear: a split sail draws nothing either.)
+    for (const id of topgallants) expect(stage(id) !== "set" || ours(world).ship.sails[id]!.split || ours(world).ship.sails[id]!.lost, id).toBe(true);
     pass(s, 1.5, log);
     for (const id of topgallants) expect(stage(id) === "gear" || ours(world).ship.sails[id]!.split || ours(world).ship.sails[id]!.lost, id).toBe(true);
     say(s, "furl the topgallants", log);
     say(s, "close-reefed topsails", log); // no courses: the main course would shiver with its topsail
     until(s, () => !ours(world).sailOrder, log, 20);
 
-    // 8. Shiver the main topsail in a near gale, to hold her back. A minute later the master asks to
-    //    fill it; the captain says no, and within minutes it splits. The god view marks it torn.
+    // 8. Shiver a topsail in a near gale, to hold her back. A minute later the master asks to fill it; the captain says
+    //    no, and within minutes it splits. The god view marks it torn. (T50: since the rudder's drag and the helm's
+    //    dampener, at this seed the squall of step 7 splits the main and mizzen topsails as well as the topgallants, so
+    //    the fore topsail, the one left whole, is shivered; the master's offer to bend the spares is declined first.)
     blow(28);
-    expect(say(s, "shiver the main topsail", log)).toMatch(/^Master: Shiver the main topsail, aye aye, sir\./);
+    if (world.officers.inquiry) say(s, "no", log);
+    const topsail = (["main-topsail", "fore-topsail"] as const).find((id) => !ours(world).ship.sails[id]!.split)!;
+    const name = topsail.replace("-", " ");
+    expect(say(s, `shiver the ${name}`, log)).toMatch(new RegExp(`^Master: Shiver the ${name}, aye aye, sir\\.`));
     expect(until(s, () => world.officers.inquiry?.kind === "shaking-canvas", log, 3))
-      .toMatch(/Master: The main topsail is shaking itself to pieces, sir\. Shall I fill it\?/);
+      .toMatch(new RegExp(`Master: The ${name} is shaking itself to pieces, sir\\. Shall I fill it\\?`));
     say(s, "no", log);
-    expect(until(s, () => !!ours(world).ship.sails["main-topsail"]!.split, log, 20)).toMatch(/The main topsail has split, sir!/);
-    expect(snapshot(world).ships[0]!.sails.find((x) => x.id === "main-topsail")).toMatchObject({ split: true });
+    expect(until(s, () => !!ours(world).ship.sails[topsail]!.split, log, 20)).toMatch(new RegExp(`The ${name} has split, sir!`));
+    expect(snapshot(world).ships[0]!.sails.find((x) => x.id === topsail)).toMatchObject({ split: true });
   });
 });

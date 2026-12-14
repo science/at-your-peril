@@ -6,9 +6,9 @@
 {"t":180,"line":"steer towards the circe"}
 {"t":180,"line":"next 1"}
 {"t":240,"line":"beat to quarters"}
-{"t":240,"line":"next 15"}
-{"t":1140,"line":"run out the guns"}
-{"t":1140,"line":"steer S"}
-{"t":1140,"line":"wait 2"}
-{"t":1260,"line":"where is the circe?"}
-{"type":"end","t":1260}
+{"t":240,"line":"next 8"}
+{"t":720,"line":"run out the guns"}
+{"t":720,"line":"steer 220"}
+{"t":720,"line":"wait 2"}
+{"t":840,"line":"where is the circe?"}
+{"type":"end","t":840}

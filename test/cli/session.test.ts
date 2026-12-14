@@ -485,7 +485,8 @@ describe("'next' only runs unasked when there is a definite end to wait for", ()
 
 describe("a tack the master cannot promise (the-first-command.md, 'Missing stays')", () => {
   it("the tack is put in hand, and he says his doubt after the order is acknowledged; nothing waits on the captain", () => {
-    const world = createWorld({ cls: APOLLO, name: "Apollo", preset: "topsails", heading: 62, speedKn: 4, wind: { from: 0, kn: 10 }, waveHeight: 3, seed: 3, weatherliness: F5_WEATHERLINESS });
+    // (T50: seed 6, his chance 0.7; since the rudder's drag and the helm's dampener seed 3's fell to 0.2, an inquiry.)
+    const world = createWorld({ cls: APOLLO, name: "Apollo", preset: "topsails", heading: 62, speedKn: 4, wind: { from: 0, kn: 10 }, waveHeight: 3, seed: 6, weatherliness: F5_WEATHERLINESS });
     issueOrder(world, { kind: "full-and-by" });
     sail(world, 240);
     const s = createSession(world);

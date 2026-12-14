@@ -77,7 +77,8 @@ describe("the boat ahead, played through the REPL", () => {
     expect(until(s, "wait 1", /\] Master: Finished, sir!/, log, 12)).toBe(true);
     expect(has(log, /The cutter's stowed, sir\./, from)).toBe(true);
     const finished = log.find((l) => /\] Master: Finished, sir!/.test(l))!;
-    expect(finished).toMatch(/Finished, sir! 4\d minutes \d+ seconds?, and \d+ minutes? \d+ seconds? for the time out of her station: \d+ minutes \d+ seconds?, inside the 1½ hours allowed\. (Smartly done|A fair time|Slow), sir/);
+    // (T50: since the rudder's drag and the helm's dampener she keeps her station better: 33 seconds out of it at seed 1.)
+    expect(finished).toMatch(/Finished, sir! 4\d minutes \d+ seconds?, and (\d+ minutes? )?\d+ seconds? for the time out of her station: \d+ minutes \d+ seconds?, inside the 1½ hours allowed\. (Smartly done|A fair time|Slow), sir/);
     expect(finished).toMatch(/She was in her station \d+ minutes \d+ seconds? of the \d+ minutes \d+ seconds? the boat led us; turned where she turned at each of her three turns; and answered each of her four signals, in \d+ seconds on the average, sir\.$/);
     expect(has(log, /run foul|We've struck|run down|scraped/i)).toBe(false);
     expect(has(log, /cannot make it out|could not read it/)).toBe(false); // in her wake on her reaches her flags show well

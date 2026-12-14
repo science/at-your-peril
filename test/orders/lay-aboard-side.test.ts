@@ -61,7 +61,10 @@ describe("the order given from her beam, standing in for her", () => {
     issueOrder(w, LAY);
     const made = sail(w, 300).filter((e) => e.type === "SailForSpeed" && e.data!.more);
     expect(made.map((e) => e.data!.preset)).toEqual([]);
-    // And he is up with her: within half a cable of her, on her course.
+    // And he is up with her: within half a cable of her, on her course. (T50: a minute on. Since the rudder's drag she loses
+    // a fifth of a knot more in the turn down for her quarter, and comes within three quarters of a cable at 350 s; on the
+    // old helm, at 300 s, the moment this looked, with 2 m to spare.)
+    sail(w, 60);
     expect(Math.hypot(from(w).ahead, from(w).toLarboard)).toBeLessThan(0.75 * CABLE);
   });
 });

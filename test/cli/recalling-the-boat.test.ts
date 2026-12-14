@@ -108,9 +108,19 @@ describe("R8: the first lieutenant asks to heave to for her, naming the side she
     expect(say(s, "wait 10")).toMatch(/Shall I make her recall\?/); // R2, left unanswered: the recall is the answer
     return s;
   };
+  /**
+   * The same, her way then held at a knot by the master. (T50: she was gathering way through the knot and a half at
+   * which the cutter stands off rather than come alongside; since the rudder's drag and the helm's dampener the
+   * cutter answers the recall within the first lieutenant's minute, at two knots, and stands off before he asks.)
+   */
+  const atAKnot = () => {
+    const s = underWay();
+    expect(say(s, "make one knot")).toMatch(/^Master: Make one knot, aye aye, sir\./);
+    return s;
+  };
 
   it("recalled with a knot or so on, the master says nothing; a minute on the first lieutenant asks, and yes heaves her to", () => {
-    const s = underWay();
+    const s = atAKnot();
     const way = toKnots(ours(s.clock.world).ship.u);
     expect(way).toBeGreaterThan(0.5);
     expect(way).toBeLessThanOrEqual(2);
@@ -122,7 +132,7 @@ describe("R8: the first lieutenant asks to heave to for her, naming the side she
   });
 
   it("no, and he asks again after three minutes", () => {
-    const s = underWay();
+    const s = atAKnot();
     say(s, "recall the cutter");
     expect(until(s, ask, 3)).toMatch(ask);
     say(s, "no");
@@ -141,7 +151,7 @@ describe("R8: the first lieutenant asks to heave to for her, naming the side she
   });
 
   it("nothing asked while she lies to by our signal (T45): we hove her to so as to pass ahead of her", () => {
-    const s = underWay();
+    const s = atAKnot();
     say(s, "recall the cutter");
     expect(until(s, ask, 3)).toMatch(ask);
     say(s, "no");

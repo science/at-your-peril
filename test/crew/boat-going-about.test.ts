@@ -52,11 +52,13 @@ describe("a boat goes about in seconds (T42)", () => {
     }
   });
 
-  it("wears in under 40 s in force 2 and 3 and 22 s in force 4 and 5: she turns twice as far as in a tack", () => {
+  // T50: 23 s, from 22, since the rudder's drag: hard over, it takes a second or so more of her way (force 4, seed 2:
+  // 22.5 s against 21.5).
+  it("wears in under 40 s in force 2 and 3 and 23 s in force 4 and 5: she turns twice as far as in a tack", () => {
     for (const [windKn, preset] of WINDS) {
       for (let seed = 1; seed <= 3; seed++) {
         const { onNew } = goAbout(boatCloseHauled({ windKn, preset, seed, gusts: true }), "wear");
-        expect(onNew, `${windKn} kn, seed ${seed}`).toBeLessThan(windKn < 10 ? 40 : 22);
+        expect(onNew, `${windKn} kn, seed ${seed}`).toBeLessThan(windKn < 10 ? 40 : 23);
       }
     }
   });

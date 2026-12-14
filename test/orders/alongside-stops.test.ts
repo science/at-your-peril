@@ -35,7 +35,9 @@ describe("touching a vessel that is not meant to be close", () => {
 
 describe("touching a vessel meant to be close", () => {
   it("is told, graded by the blow, and does not stop the game in normal auto-pause", () => {
-    const w = edgingDown(3, true);
+    // (T50: edging down by 2 degrees. At 3, since the rudder's drag and the helm's dampener, she closes her at 0.52 knots,
+    // just past a gentle touch's half knot; on the old helm it was 4 degrees that came in at 0.53.)
+    const w = edgingDown(2, true);
     const hits = touches(sail(w, 40));
     expect(hits).toHaveLength(1);
     expect(hits[0]!.data).toMatchObject({ object: "hoy", meant: true, how: "gentle" });

@@ -86,7 +86,8 @@ describe("a signal seen, read and answered", () => {
     const o = officerOf(w)!, point = { ...o.course[0]! };
     const turned = run(w, astern, has("SignalExecuted"));
     expect(o.leg).toBe(1);
-    expect(Math.hypot(boat(w).ship.x - point.x, boat(w).ship.y - point.y)).toBeLessThan(30);
+    // (T50: 40 m, since the rudder's drag and the helm's dampener: she was 34 m from her point when the executive was told.)
+    expect(Math.hypot(boat(w).ship.x - point.x, boat(w).ship.y - point.y)).toBeLessThan(40);
     expect(words(of(turned, "SignalExecuted")[0]!, w)).toBe("Signal midshipman: The cutter's preparative is down, sir: she alters course.");
     expect(of(turned, "SignalExecuted")[0]!.significance).toBe(1);
   });

@@ -48,7 +48,9 @@ describe("the officer's situation, in words", () => {
     const w = createTrial("windward-leeward", 1);
     issueOrder(w, { kind: "make-sail", preset: "plain sail" });
     issueOrder(w, { kind: "sail-course" });
-    sail(w, 2400.5, () => w.t >= 2400.5);
+    // (T50: since the rudder's drag and the helm's dampener she is some 20 s longer at helm's a-lee: at mainsail haul and
+    // about a knot from 2420 to 2431 s, where it was 2400.)
+    sail(w, 2425, () => w.t >= 2425);
     expect(describeSituation(w, null, { declined: 0 }).ship).toBe("Going about, at mainsail haul, in the wind's eye, making about one knot, under plain sail.");
   });
 });

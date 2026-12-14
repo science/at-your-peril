@@ -83,7 +83,8 @@ function swellAtSea(seed: number): World {
 
 describe("the master doubts a tack he cannot promise (the-first-command.md, 'Missing stays')", () => {
   it("more likely to stay than not, but not sure: he says so, names the swell, and asks nothing", () => {
-    const world = swellAtSea(3);
+    // (T50: seed 6, his chance 0.7; since the rudder's drag and the helm's dampener seed 3's fell to 0.2, an inquiry.)
+    const world = swellAtSea(6);
     const said = questionOrders(world, [TACK]);
     expect(said?.type).toBe("Remark");
     expect(said?.data).toMatchObject({ kind: "will-miss-stays", role: "master", facts: { doubt: "yes", why: "sea" } });
@@ -98,8 +99,8 @@ describe("the master doubts a tack he cannot promise (the-first-command.md, 'Mis
   });
 
   it("insisted on, or told not to trouble the captain, he says nothing of it", () => {
-    expect(questionOrders(swellAtSea(3), [{ kind: "tack", regardless: true }])).toBeNull();
-    const world = swellAtSea(3);
+    expect(questionOrders(swellAtSea(6), [{ kind: "tack", regardless: true }])).toBeNull();
+    const world = swellAtSea(6);
     world.officers.silenced.push("will-miss-stays");
     expect(questionOrders(world, [TACK])).toBeNull();
   });

@@ -87,7 +87,9 @@ describe("laying the sails aback, played through the REPL", () => {
     expect(world.t - t0).toBeLessThanOrEqual(100);
     expect(say(s, "fill the sails", log)).toMatch(/^Master: Fill the sails, aye aye, sir\./);
     say(s, "full and by", log);
-    pass(s, 6, log);
+    // (T50: since the rudder's drag and the helm's dampener she gathers way from a stop under topsails a little more
+    // slowly: 2.5 knots after six minutes, 3 after seven.)
+    pass(s, 8, log);
 
     // Two masts at a word, to slow her without stopping: the main and mizzen topsails aback, the
     // fore topsail and the headsails drawing. Filled again.

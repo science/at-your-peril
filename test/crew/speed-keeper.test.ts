@@ -550,7 +550,10 @@ describe("from a step of his table to his eye", () => {
     const plans = tabledPlans(APOLLO, 14, 123.75, carried)!, ladder = plans.find((p) => p.preset === "all plain sail")!.states!, want = ladder[10]!.speedKn;
     const r = keep("all plain sail", want, 420, { heading: 123.75, limits: { plans } });
     expect(r.keeper.state).not.toBeNull();
-    expect(r.keeper.rung).toBeGreaterThan(8);
+    // Three groups of sails or more spilled. (T50: with the tables made since the rudder's drag, he comes to the speed by
+    // a smaller plan's ladder, at its eighth of ten steps, the main and head sails shivered and the mizzen aback; on the old
+    // tables, by all plain sail's, past its eighth step.)
+    expect(Object.keys(r.keeper.state!.trim).length).toBeGreaterThanOrEqual(3);
     const e = env(14), rng = new Rng(5), few = plans.map((p) => ({ ...p, states: p.states!.slice(0, 2) }));
     const limits: KeepLimits = { ceiling: "all plain sail", floor: "topsails", windKn: 14, topKn: 15.4, plans: few };
     let least = Infinity;

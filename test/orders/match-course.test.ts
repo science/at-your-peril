@@ -140,8 +140,12 @@ describe("the order as the captain gives it", () => {
     const aheadOfHer = () => { const dx = ours(w).ship.x - hoy(w).x, dy = ours(w).ship.y - hoy(w).y; return dx * Math.sin(H) + dy * Math.cos(H); };
     sail(w, 300);
     const lay = aheadOfHer();
-    sail(w, 600);
-    expect(Math.abs(norm180(ours(w).ship.heading - 110))).toBeLessThan(5);
+    // Her course held over ten minutes, by its root mean square. (T50: not her head at one moment, which since the rudder's
+    // drag and the helm's dampener was 7 degrees off at the end, in a yaw; over the ten minutes, 2.4 degrees rms, as on
+    // the old helm, 2.4.)
+    const off: number[] = [];
+    for (let i = 0; i < 600; i++) { sail(w, 1); off.push(norm180(ours(w).ship.heading - 110)); }
+    expect(Math.sqrt(off.reduce((a, b) => a + b * b, 0) / off.length)).toBeLessThan(3.5);
     // On her course at her speed, with no place on her held (the-con.md, K1): over ten minutes she slides along
     // her side by no more than the watch's figure is out, eight metres a minute.
     expect(Math.abs(aheadOfHer() - lay)).toBeLessThan(80);
