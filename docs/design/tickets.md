@@ -319,6 +319,102 @@ yards (default: no); does the readiness lapse (default: no, until secured or hoi
 lieutenant offer it when quarters are beaten with a vessel likely to strike in sight (default: no, the
 captain's own foresight, like the spare topsails unasked).
 
+### T38 and T39: the cutter could not be signalled, and ran along beside the sloop (the user, UAT, 2026-12-13)
+
+What the user did (journal `journal/2026-12-13T23-24-09-first-command.jsonl` in the main checkout,
+seed 90556, gitignored: copy what a test needs). The wind was from 200°, about 6 knots. The *Pelican*
+was hove to on 255° with the cutter manned and lying alongside under her lee. The Deux Frères had
+struck, about 550 m to the east, nearly dead astern of us. At 2224 s the user ordered "send the cutter
+to take possession of the Deux Frères". Then came "full and by", "make all sail she can bear" and
+"course 045": the sloop wore round through north onto 045. At 2632 s the officer of the watch called
+"Cutter close aboard, ahead, sir! Her course will touch it." The user paused and tried three orders:
+"signal the cutter to heave to", "signal the cutter to head course 000" and "hail the cutter and tell
+them to set course 000". The parser read all three correctly as `signal-vessel` to `first-cutter`. All
+three were answered "We have no prizes to signal, sir."
+
+What the replay shows (`npx tsx src/cli/journal.ts replay <file> --from 2200`, with the cutter's
+officer printed by `observe`):
+- At 2249 s she cast off, duty `possessing`, and sheered to 294°. That is 35° off the ship's heading
+  on the side she lay on, which is away from her prize (`o.sheer` in `commandBoat`,
+  `src/orders/boat-officer.ts`).
+- At 2370 s she was 60 m clear and began `goToPrize`. Her turn toward the prize (about 100°) went
+  through north, a wear, which is right with the wind from 200°.
+- The sloop, wearing onto 045° at the same time, came between the cutter and the Deux Frères.
+  `roundVessels` (`src/orders/clear-way.ts`) then gave the cutter a point to pass the ship by. That
+  point is where the ship will be at the closest approach, plus a sideways offset. It moves with the
+  ship. The ship ran on 045° at 2½ to 3 knots, about the cutter's own speed. So the cutter chased a
+  point that kept pace with her. For four minutes she held 045° to 050°, 50 m off the ship, closing
+  slowly to 29 m. She was never going to get past.
+- She was still `possessing` the Deux Frères throughout. Nothing she did was a decision to follow us.
+
+#### T38. Signals and hails to our own boats (sail-words)
+
+`signal-vessel` goes only to prize masters (`signalPrizes`, `src/orders/prizes.ts`). The deck's answer
+(`prizeSignalAnswer`, `src/cli/deck.ts`) says "We have no prizes to signal" for a boat of ours. Today
+the only signals a boat of ours reads from the ship are the recall, "take possession of the vessel
+indicated" and the interrogative.
+
+Build: a boat of ours away from the ship (leading, lying to, possessing, lying by, and returning where
+it makes sense) reads the same signals as a prize master: heave to, close, course, keep distance from
+a vessel, and annul. She sees and reads them as she does the recall: noticed some seconds after they
+fly, then read through the glass when they are legible.
+- **Heave to** is "lie to" for a boat: sails down, her crew holding her with the oars, as `lying-to`
+  does now. The user's "drop sails" is this.
+- **Course:** she steers the course given.
+- **Close:** the recall.
+- **Keep distance from us:** she keeps clear of the ship by the distance given.
+- **Annul:** she resumes the errand she was on.
+- **Within hail** (the recall's hail distance, a cable): the captain hails, and she obeys at once, with
+  no flags and no reading. "Hail the cutter and tell them..." is read as `signal-vessel` today. Within
+  hail the officer of the watch hails. Out of hail the signal midshipman hoists the signal, and says so.
+- The signal midshipman's words name the boat's pendant, as the possession signal does.
+- `status` and the god view show what she was told.
+- `help` and `docs/player/` (the boats' page and the signals page), and `npx tsx src/cli/help.ts --write`.
+- If a step needs a new frame or Jev verb, queue it in `docs/review/rerecord-queue.md`. The three lines
+  above already parse.
+
+Questions, each with your default:
+- After heave to or a course, does she resume her errand by herself? Default: no. She keeps the last
+  signal until another comes or the annul, then resumes.
+- A boat in tow or on the boat rope: default, the signal is refused in words ("She's in tow astern,
+  sir").
+- A signal to a boat out of sight or too far to read: default, as for a prize. The midshipman says
+  she has not answered, and it keeps flying.
+
+Tests: a REPL test in the first command, the cutter sent to a prize and then signalled to heave to, to
+steer north, and the annul, each obeyed. A hail within a cable is obeyed at once.
+
+#### T39. A boat passes astern of a ship under way, and keeps clear of her own (captains-view)
+
+Seamanlike behaviour is to pass under the stern of a vessel under way that lies across her way, never to
+race her for her bow. A boat is the handier vessel and keeps clear of her own ship.
+1. **Clearing a moving vessel** (`roundVessels`): with that vessel making way (more than about a knot),
+   the boat passes astern of her. Aim for a point on the vessel's wake a safe distance (`need`) behind
+   her stern. Taking it relative to the moving vessel is fine, provided the point is behind her, so
+   the boat cannot be carried along beside her. The boat must not hold a course parallel to and
+   converging with a vessel she is clearing. Ahead of a vessel is allowed only when the boat would
+   cross well ahead of her track (default: a cable or more). A vessel stopped or hove to is passed as
+   now, on the side chosen.
+2. **Our own ship's new course across her.** When the ship's course brings her within close quarters of
+   her own boat, the boat gives way. She bears up or lets fly to pass astern, or lies to until the
+   ship is by. The officer of the watch's warning stays as it is.
+3. **The sheer on casting off** (`o.sheer`): sent to a prize on the other side of the ship, or astern
+   of her, she still sheers off on her own side, as she must. Once clear she must reach the prize
+   without fouling the ship. Decide whether the 60 m `CLEAR` should be larger when the ship is getting
+   under way, and say why.
+4. Check the jolly boat and the second cutter take the same path (they share `goToPrize`).
+
+Test: rebuild the situation from the journal (seed 90556, the orders at their times up to 2282 s, or a
+fixture built to match). The cutter must reach the Deux Frères. She must never come within about 20 m
+of the sloop after she is clear of the boat rope. The "close aboard" warning about her must not fire.
+Run it before the fix to prove it fails. Also run the convoy tests that send boats
+(`test/cli/first-command*.test.ts`, the boat tests in `test/orders/`). Say in the landing summary which
+golden hashes move and why.
+
+T38 and T39 both touch `src/orders/boat-officer.ts` (`commandBoat`). So does T36's `boat-tow` worktree.
+Commit small, `coord sync` when either lands, and say in the summary what changed in `commandBoat`. Each
+session sends the main session (`define-captain-chart-design`) a note when it lands, and stops.
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
