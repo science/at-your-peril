@@ -336,6 +336,11 @@ points: "north-east by east". The user chose "northeast" for every compass word,
 read "northeast by east". Change the rule and the tests that expect the hyphen, and say whether the
 golden hashes move.
 
+Landed 2026-12-14 (balance, worktree `compass-words`). `compassWords` joins a by point's first half as it does a
+quarter point: "northeast by east", "southwest by south". No test expected the hyphen; a new one in
+`test/core/angles.test.ts` covers the cardinal, intercardinal, three-letter and by points. Golden 15 of 15
+unchanged. No questions.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each

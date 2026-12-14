@@ -45,7 +45,8 @@ export function compassName(deg: number): string {
 export function compassWords(deg: number): string {
   const name = compassName(deg);
   const word: Record<string, string> = { N: "north", S: "south", E: "east", W: "west" };
-  if (name.includes(" by ")) { const [a, b] = name.split(" by "); return `${a!.split("").map((c) => word[c]).join("-")} by ${word[b!]}`; }
+  // "northeast by east", as the game writes "northeast" (T53, the user, 2026-12-14).
+  if (name.includes(" by ")) { const [a, b] = name.split(" by "); return `${a!.split("").map((c) => word[c]).join("")} by ${word[b!]}`; }
   return name.length === 3 ? `${word[name[0]!]}-${word[name[1]!]}${word[name[2]!]}` : name.split("").map((c) => word[c]).join("");
 }
 

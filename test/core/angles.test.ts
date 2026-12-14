@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  angleDiff, compassName, degToPoints, describeRelative, norm360, norm180, pointsToDeg,
+  angleDiff, compassName, compassWords, degToPoints, describeRelative, norm360, norm180, pointsToDeg,
   relativeBearing,
 } from "../../src/core/angles.ts";
 
@@ -82,5 +82,16 @@ describe("norm360 and norm180 made quick (T16)", () => {
       expect(Object.is(norm360(deg), longWay360(deg))).toBe(true);
       expect(Object.is(norm180(deg), longWay180(deg))).toBe(true);
     }
+  });
+});
+
+describe("compassWords (T53)", () => {
+  it("names a point in words, unhyphenated as the game writes them: northeast, north-northeast, northeast by east", () => {
+    expect(compassWords(0)).toBe("north");
+    expect(compassWords(45)).toBe("northeast");
+    expect(compassWords(22.5)).toBe("north-northeast");
+    expect(compassWords(56.25)).toBe("northeast by east");
+    expect(compassWords(213.75)).toBe("southwest by south");
+    expect(compassWords(11.25)).toBe("north by east");
   });
 });
