@@ -30,7 +30,8 @@ the sea's.
    length. Below its stall the rudder is a foil, and its drag is the induced drag of that lift:
    the lift times C_L / (π·AR), about 0.4 × δ (radians) times the lift for an effective aspect
    ratio of 3 to 4. Stalled, past 35 degrees, it is a plate in the stream and the drag is the lift
-   times tan δ. For the Apollo at 8 knots that is under 1 kN at 10 degrees and some 6 kN at 30.
+   times tan δ. For the Apollo at 8 knots that was under 1 kN at 10 degrees and some 6 kN at 30; at 0.25 × δ, some
+   0.4 kN at 10 degrees and 4 kN at 30.
    (Now 0.25 × δ: a period rudder is narrow and deep, some 5.5 m by 1.5 m, with the hull above it as
    an end plate, an effective aspect ratio near 6, and 2/(AR+2) per radian.)
    (Built first as a plate at every angle, the lift times tan δ: two and a half times too much

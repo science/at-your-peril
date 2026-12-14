@@ -51,10 +51,10 @@ describe("pitching costs drive in a head sea", () => {
     expect(pitchDriveLoss(APOLLO, frigate("topsails", 90), env(0, 12, 2))).toBe(0);
     expect(pitchDriveLoss(APOLLO, frigate("topsails", 180), env(0, 12, 2))).toBe(0);
   });
-  it("head to a two-metre sea, the Apollo loses some ten percent of her drive", () => {
+  it("head to a two-metre sea, the Apollo loses some seven percent of her drive", () => {
     const loss = pitchDriveLoss(APOLLO, frigate("topsails", 0), env(0, 12, 2));
     expect(loss).toBeGreaterThan(0.06);
     expect(loss).toBeLessThan(0.14);
   });
-  it("never more than fifteen percent", () => expect(pitchDriveLoss(APOLLO, frigate("topsails", 0), env(0, 40, 8))).toBeLessThanOrEqual(0.15));
+  it("never more than eight percent", () => expect(pitchDriveLoss(APOLLO, frigate("topsails", 0), env(0, 40, 8))).toBeLessThanOrEqual(0.08));
 });

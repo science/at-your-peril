@@ -831,7 +831,7 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
 - **Task 5, the rudder's drag, the helm's dampener and pitch that costs drive** (`rudder-and-pitch.md`; the
   user's answers of 2026-12-11 to balance Q2 and the evening pitch Q1 and Q2). In `src/sailing/step.ts`:
   `rudderLift` (the angle to 35 degrees, falling past it) and `rudderDrag` (the lift, the moment over half her
-  waterline length, times 0.4 × δ in radians below the stall, a foil's induced drag; times tan δ past it), an X
+  waterline length, times 0.25 × δ in radians below the stall, a foil's induced drag; times tan δ past it), an X
   force in the rudder's `Force`. In `src/crew/helmsman.ts`: `ease`, the dampener (a call within `HELM_BAND` = 12
   degrees of the helm he holds, `HelmState.held`, is eased toward over 2 s; beyond it, taken at once), and the
   rate term read from her swing felt over half a second (`HelmState.swing`). In `src/sailing/pitch.ts`:

@@ -93,8 +93,7 @@ export function rudderLift(deg: number): number {
 /**
  * The rudder's drag along her (N, always against her way). The lift is the turning moment over the arm, half her
  * waterline length. Below its stall the rudder is a foil, and its drag is the induced drag of its lift: the lift
- * times C_L / (π·AR), which for a lift slope of about 2π·AR/(AR+2) is about INDUCED × δ (radians) times the lift,
- * for an effective aspect ratio of 3 to 4 with the hull above it. Stalled, past 35 degrees, it is a plate in the
+ * times C_L / (π·AR), which for a lift slope of about 2π·AR/(AR+2) is about INDUCED × δ (radians) times the lift. Stalled, past 35 degrees, it is a plate in the
  * stream, the force square to it: the lift times tan δ. (The hull's own resistance holds the rudder's drag at
  * the helm amidships.)
  */

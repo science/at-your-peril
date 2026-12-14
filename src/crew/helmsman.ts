@@ -25,7 +25,7 @@ export interface HelmState {
   integral: number;
   /** The helmsman's current error in judging the heading (degrees), an OU process. */
   wander: number;
-  /** The helm he holds (degrees of rudder), eased toward what the moment calls for (the dampener). */
+  /** The helm he holds (degrees of rudder, as called going ahead), eased toward what the moment calls for (the dampener); set too by a rudder or turn order, so a course given after one is eased from the helm she has. */
   held?: number;
   /** Her swing as he feels it (degrees/second): her yaw rate, smoothed over about a second. */
   swing?: number;
@@ -83,27 +83,30 @@ export function steer(helm: HelmState, ship: ShipState, env: Env, dt: number, rn
   const a = Math.exp(-dt / WANDER_TAU);
   helm.wander = helm.wander * a + sd * Math.sqrt(1 - a * a) * rng.normal();
 
+  const r = toDeg(ship.r);
+  helm.swing = helm.swing === undefined ? r : helm.swing + (r - helm.swing) * (1 - Math.exp(-dt / SWING_FELT));
+  const astern = ship.u < -0.1;
   const order = helm.order;
   if (order.kind === "rudder") {
     ship.rudderCmd = order.angle;
+    helm.held = astern ? -order.angle : order.angle; // the helm he holds, as he would call it going ahead
     return;
   }
   if (order.kind === "turn") {
-    const rateError = order.rate - toDeg(ship.r);
+    const rateError = order.rate - r;
     helm.integral = Math.max(-35 / KI_TURN, Math.min(35 / KI_TURN, helm.integral + rateError * dt));
     const turnCmd = KP_TURN * rateError + KI_TURN * helm.integral;
-    ship.rudderCmd = ship.u < -0.1 ? -turnCmd : turnCmd;
+    helm.held = turnCmd;
+    ship.rudderCmd = astern ? -turnCmd : turnCmd;
     return;
   }
   const error = norm180(desiredHeading(order, env, ship.heading) - ship.heading) + helm.wander;
   if (Math.abs(error) < INTEGRATE_WITHIN) {
     helm.integral = Math.max(-INTEGRAL_LIMIT / KI, Math.min(INTEGRAL_LIMIT / KI, helm.integral + error * dt));
   }
-  const r = toDeg(ship.r);
-  helm.swing = helm.swing === undefined ? r : helm.swing + (r - helm.swing) * (1 - Math.exp(-dt / SWING_FELT));
   const cmd = ease(helm, KP * error + KI * helm.integral - KD * helm.swing, dt);
   // Going astern the rudder works the other way: shift the helm.
-  ship.rudderCmd = ship.u < -0.1 ? -cmd : cmd;
+  ship.rudderCmd = astern ? -cmd : cmd;
 }
 
 /** The dampener: within the band of the helm he holds he eases toward the call; beyond it he takes it at once. */
