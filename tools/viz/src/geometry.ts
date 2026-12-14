@@ -309,6 +309,8 @@ export function flagParts(design: { colors: string[]; pattern: string; pendant?:
   const field: FlagPart = { color: c0, poly: rect(0, 0, w, h) };
   const t = Math.min(w, h) / 4; // the breadth of a cross, a stripe or a border
   switch (design.pattern) {
+    // The ensign hoisted union down (T44): its canton at the lower corner by the staff.
+    case "ensign-inverted": return [field, { color: c1, poly: rect(0, h / 2, w / 2, h) }];
     case "stopped": return [{ color: c0, poly: [0, 0, w / 2, h / 2, 0, h] }, { color: c0, poly: [w, 0, w / 2, h / 2, w, h] }];
     case "vertical-halves": return [{ color: c0, poly: rect(0, 0, w / 2, h) }, { color: c1, poly: rect(w / 2, 0, w, h) }];
     case "quartered": return [

@@ -44,6 +44,11 @@ at her masthead, with the preparative above it:
 - **31 to 38**: the same to larboard (the left side).
 - **70**: my course is completed. She makes it before her last point, and lowers her sails there.
 
+In a sea too heavy for an open boat (force 6 or more) any boat of yours away flies two more:
+- **Her ensign union down**: the signal of distress. It has no number; the signal midshipman reports
+  "The cutter's flying a signal of distress, sir: her ensign union down", and answers it.
+- **71**: too much sea for the boat: I am returning to you. See [The ship's boats](boats.md).
+
 At the turning point her midshipman looks for your answering pendant. If it flies he hauls the
 preparative down and turns at once. If it does not he stands on for up to a minute, then turns
 anyway, and the rest of his course moves with him.

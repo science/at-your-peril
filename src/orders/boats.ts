@@ -12,7 +12,7 @@
  * - Stove against the side, she is lost for the day: hoisting out, no vessel ever appears;
  *   hoisting in, the vessel is gone.
  */
-import { boatOfficerOf, possess, signalledWords, veerAstern } from "./boat-officer.ts";
+import { boatOfficerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
@@ -313,7 +313,10 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     if (me.boatRope?.vessel === id && bo?.hauled) return `The ${name} lies alongside under our lee, her people going down into her`;
     if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;
     if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
-    if (duty === "returning") return bo?.signalled ? `The ${name} is returning, and ${signalledWords(world, bo)}` : `The ${name} is returning`;
+    // In a heavy sea (T44): what her officer chose, and his signal of distress.
+    const distress = bo?.distress !== undefined ? ", flying a signal of distress" : "";
+    if (duty === "returning") return bo?.signalled ? `The ${name} is returning${distress}, and ${signalledWords(world, bo)}` : `The ${name} is returning${distress}`;
+    if (duty === "weathering" && !bo!.signalled) return `The ${name} is ${weatherWords(world, bo!)}${distress}`;
     if (duty === "in-tow") {
       const by = world.ships.find((v) => v.id === boatOfficerOf(boatVessel(world, id))?.towedBy);
       if (by === me && bo?.send) return `The ${name} is in tow astern of us, to be hauled up when the way is off the ship`;

@@ -29,14 +29,16 @@ export type FlagId =
   // For the prizes (signalling-prizes.md, PS2): their pendants, the Rendezvous flag (all prizes), the compass
   // quarter flags, the "number only" pendant, and the British jack a prize answers with.
   | "pendant-1" | "pendant-2" | "pendant-3" | "pendant-4" | "pendant-5" | "pendant-6"
-  | "rendezvous" | "compass-n" | "compass-e" | "compass-s" | "compass-w" | "number-pendant" | "jack";
+  | "rendezvous" | "compass-n" | "compass-e" | "compass-s" | "compass-w" | "number-pendant" | "jack"
+  // A boat's signal of distress (T44): her ensign hoisted union down (docs/references/ships-boats.md).
+  | "ensign-union-down";
 
 /** A flag as the god view draws it: its colours, and how they are laid out. */
 export interface FlagDesign {
   name: string;
   colors: string[];
   /** How the colours are arranged; "plain" when there is one. */
-  pattern: "plain" | "cross" | "vertical-stripe" | "border" | "quartered" | "diagonal" | "saltire" | "vertical-halves" | "horizontal-stripes" | "centre" | "stopped";
+  pattern: "plain" | "cross" | "vertical-stripe" | "border" | "quartered" | "diagonal" | "saltire" | "vertical-halves" | "horizontal-stripes" | "centre" | "stopped" | "ensign-inverted";
   /** A pendant: long and tapering, not a square flag. */
   pendant?: true;
 }
@@ -73,6 +75,7 @@ export const FLAGS: Record<FlagId, FlagDesign> = {
   "compass-w": { name: "the west quarter flag", colors: ["yellow", "blue"], pattern: "quartered" },
   "number-pendant": { name: "the number pendant", colors: ["white", "red"], pattern: "horizontal-stripes", pendant: true },
   jack: { name: "the jack", colors: ["blue", "red", "white"], pattern: "saltire" },
+  "ensign-union-down": { name: "the ensign, union down", colors: ["red", "blue"], pattern: "ensign-inverted" },
 };
 
 /** What a numbered signal means. */
@@ -150,7 +153,7 @@ export function numberOf(flags: readonly FlagId[]): number | null {
 /** Where a hoist flies: a boat's one masthead; in a ship, signals at the main and the answer at the mizzen, never read as one. */
 export type HoistPlace = "masthead" | "main-topgallant" | "mizzen-topgallant";
 /** "private": an escort's private signal, the secret recognition signal of the day; "muddle": our flags run up to gain time against it (the-private-signal.md). */
-export type HoistKind = "signal" | "answer" | "recall" | "interrogative" | "possess" | "private" | "muddle" | "prize";
+export type HoistKind = "signal" | "answer" | "recall" | "interrogative" | "possess" | "private" | "muddle" | "prize" | "distress";
 
 export interface Hoist {
   /** Its number among this vessel's hoists, from 1. */
@@ -279,6 +282,7 @@ export function makeHoist(world: World, v: Vessel, what: { kind: HoistKind; numb
     : what.kind === "recall" ? ["cutter-pendant", "weft"]
     : what.kind === "possess" ? ["cutter-pendant", "n8", "n0"]
     : what.kind === "interrogative" ? ["interrogative"]
+    : what.kind === "distress" ? ["ensign-union-down"]
     : flagsFor(what.number!);
   const pendant = what.kind === "answer" || what.kind === "interrogative";
   const [least, most] = pendant ? BEND_ON.pendant : v.cls.boat ? BEND_ON.boat : BEND_ON.ship;

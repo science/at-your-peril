@@ -277,6 +277,13 @@ describe("signal flags (the-boat-ahead.md, G2)", () => {
     expect(flagParts({ colors: ["red"], pattern: "plain" }, 12, 9)).toEqual([{ color: "red", poly: [0, 0, 12, 0, 12, 9, 0, 9] }]);
   });
 
+  it("the ensign union down (T44): its canton in the lower quarter by the hoist", () => {
+    expect(flagParts({ colors: ["red", "blue"], pattern: "ensign-inverted" }, 12, 9)).toEqual([
+      { color: "red", poly: [0, 0, 12, 0, 12, 9, 0, 9] },
+      { color: "blue", poly: [0, 4.5, 6, 4.5, 6, 9, 0, 9] },
+    ]);
+  });
+
   it("halves, quarters and stripes share the flag between their colours", () => {
     const halves = flagParts({ colors: ["yellow", "blue"], pattern: "vertical-halves" }, 12, 9);
     expect(halves.map((p) => [p.color, area(p.poly)])).toEqual([["yellow", 54], ["blue", 54]]);

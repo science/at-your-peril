@@ -535,6 +535,7 @@ function eventWords(e: GameEvent, world: World): string | null {
         : d.repeat
           ? `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} repeats her signal, sir: number ${d.number}, ${d.words}. I have answered it.`
           : `${ROLE_NAMES["signal-midshipman"]}: Signal from ${d.name}, sir: number ${d.number}, ${d.words}. I have answered it.`;
+    case "DistressRead": return `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))}'s flying a signal of distress, sir: her ensign union down.`;
     case "RecallAnswered": return `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} answers our recall, sir.`;
     case "SignalExecuted":
       return d.read

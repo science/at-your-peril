@@ -603,7 +603,7 @@ How it goes:
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.
   - She tacks in seconds, an oar taking her head round. Helpless in our way, the master gives way.
-  - Force 6, or 5 running before the sea: she may swamp, so she makes for us (her signal 71).
+  - Force 6: she may swamp. Ensign union down (distress); she makes for us, a prize, or runs.
 More: docs/player/boats.md
 ```
 

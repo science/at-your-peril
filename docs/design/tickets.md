@@ -147,6 +147,46 @@ To build, replacing T42's "makes for the ship at once" (`meetTheSea` in `src/ord
 
 Swamping's figures stay as T42 built them.
 
+Landed 2026-12-14 (balance, worktree `boat-distress`). In `src/orders/boat-officer.ts`, `meetTheSea` now acts in
+three steps:
+- At risk (force 6, by the mean wind), he hoists the signal of distress, her ensign union down (a new hoist kind
+  "distress" and flag "ensign-union-down" in `signals.ts`). The signal midshipman reads it, with the event
+  `DistressRead`: "The cutter's flying a signal of distress, sir: her ensign union down." The research is in
+  `docs/references/ships-boats.md` section 6.
+- He chooses his route by `seaRoute`, a coded rule (ESTIMATE figures, with their reasoning, in the same section):
+  - each route's danger is the chance of her swamping on the way;
+  - her heading scales the sea's dice (`seaFactor`): 1.5 beating, 1 reaching, 0.5 running;
+  - a route that would have her beat into the sea is not taken;
+  - the least dangerous of the ship and our prizes is taken, if its danger is not over `TOO_DANGEROUS` (0.3),
+    the ship winning a tie;
+  - otherwise he runs before the sea.
+- He acts on it:
+  - the ship: as T42, returning, with signal 71;
+  - a prize: the new duty "weathering", making for her lee side, then taken in tow astern of her (his people
+    aboard);
+  - running: duty "weathering" under the double-reefed fore lug, before the mean wind.
+  He obeys our recall and signals throughout. The sea gone below force 6, the distress signal comes down, and a
+  weathering boat comes back to the ship.
+`status` and the god view say what he is doing: "The cutter is running before the sea under a double-reefed
+fore lug, flying a signal of distress". The help, `boats.md` and `signals.md` are updated. Tests:
+`test/orders/boat-distress.test.ts` (each outcome of the rule, and each route in the world), with T42's tests in
+`boat-sea.test.ts` brought up to date. Golden 15 of 15 unchanged; the first-command demos pass.
+
+Questions, with the default taken:
+1. T42 had a boat running before the sea at risk from force 5. The user holds running the safest heading, so
+   running no longer lowers the force. Instead her heading scales the chance (beating 1.5, reaching 1,
+   running 0.5). Default: as built.
+2. The threshold and speeds (0.3, 4 knots reaching, 3 running) make the ship a refuge within about a mile and
+   two thirds on a reach, or two and three quarters downwind. Default: as built.
+3. He steers for the ship where she is, not for where she will be. Our ship is usually hove to by then.
+4. Shelters are our prizes in hand; the game has no other friendly vessels yet.
+5. Taken in tow under a prize, she stays there when the sea goes down. The captain recovers her as from any
+   tow of a prize: lay us within hail, or signal the prize to close.
+6. No drogue: none was found for a ship's boat in the period, and under bare poles she would broach.
+7. He chooses once, when the risk begins, and does not change his mind unless his prize is gone (then he
+   runs). His errand, if he had one, is not resumed: he comes back to the ship (the ticket's default).
+8. The god view draws her ensign union down at her masthead with her other signals, not at a stern staff.
+
 ### T45. A boat on her way back obeys our signals (sail-words)
 
 The user (2026-12-14), answering T38's question 2: a returning boat obeys heave to, a course, keep

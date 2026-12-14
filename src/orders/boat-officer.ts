@@ -48,7 +48,7 @@ import {
 } from "./signals.ts";
 import type { GameEvent } from "./types.ts";
 import { casualtiesOf } from "./damage.ts";
-import { stepFlags, type PrizeStep } from "./prizes.ts";
+import { prizesInHand, stepFlags, type PrizeStep } from "./prizes.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 
@@ -63,7 +63,7 @@ export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null 
  * waiting for the ship's signal (the-convoy-and-the-summons.md, 5).
  */
 /** "in-tow": her last prize crew gone aboard a prize, the empty boat towed astern of her (UAT, 2026-12-11; a stand-in for towing.md). */
-export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow";
+export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow" | "weathering";
 
 export interface BoatOfficer extends Clearing {
   /** His kind of commander (orders/commander.ts). */
@@ -133,6 +133,13 @@ export interface BoatOfficer extends Clearing {
   seaAt?: number;
   /** Swamped (T42): her people bail her out until then (s), lying where she is; then she comes back to the ship. */
   bailing?: number;
+  /**
+   * In a dangerous sea and not making for the ship (T44, duty "weathering"): making for a prize's lee, to lie in tow
+   * under it, or running before the sea; by his choice, `seaRoute`.
+   */
+  weather?: { route: "prize" | "run"; vessel?: string };
+  /** In a dangerous sea (T44): the serial of his signal of distress, her ensign union down. */
+  distress?: number;
   /** The ship's signal to take another vessel, as he has seen it flying: its serial, and when he will have read it (s). */
   told?: { serial: number; lookAt: number };
   /**
@@ -697,12 +704,78 @@ const swamps = (world: World, boat: Vessel, o: BoatOfficer): boolean =>
  * before the sea (the wind within RUNNING_OFF of her stern), where a steep sea may fill her over the stern or broach
  * her. An empty boat in tow (T36) is at risk from force 5 as well: nobody is in her to bail or to meet the sea.
  */
-export function seaRisk(windKn: number, how: { running?: boolean; empty?: boolean } = {}): boolean {
-  return beaufortForce(windKn) >= (how.running || how.empty ? SEA_RISK_FORCE - 1 : SEA_RISK_FORCE);
+export function seaRisk(windKn: number, how: { empty?: boolean } = {}): boolean {
+  return beaufortForce(windKn) >= (how.empty ? SEA_RISK_FORCE - 1 : SEA_RISK_FORCE);
 }
 export const SEA_RISK_FORCE = 6;
-/** Running before the sea: the wind this near her stern (degrees off it). */
-const RUNNING_OFF = 45;
+/**
+ * Her heading to the sea, and the sea's dice (T44; the user, 2026-12-14: "beating up to the ship would be more
+ * dangerous than running down"): the chance of the sea's dice is multiplied by this for her heading, by how far off
+ * the wind she lies (deg). ESTIMATE: an open boat beating into a steep sea ships it green over the bow at every
+ * plunge; on a reach the seas come at her beam, as T42 figured it; running before it, slowly, she rises to them.
+ */
+export function seaFactor(offWind: number): number {
+  return offWind < BEATING_OFF ? 1.5 : offWind < RUNNING_FROM ? 1 : 0.5;
+}
+/** Nearer the wind than this (deg) she is beating into the sea: a route that asks it is not taken (T44). */
+const BEATING_OFF = 80;
+/** Further off the wind than this (deg) she is running before the sea (T44). */
+const RUNNING_FROM = 135;
+/** Her speed through a heavy sea under her storm canvas, reaching and running (knots; ESTIMATE: kept slow, to ride the seas). */
+const SEA_SPEED = { reach: 4, run: 3 };
+/**
+ * Running before the sea for shelter that is nowhere, he must reckon to be at risk this long (hours; ESTIMATE: a
+ * blow of force 6 or 7 at sea seldom eases in less, and the ship must find him).
+ */
+const RUN_HOURS = 2;
+/**
+ * A route to shelter with a greater chance than this of her swamping on the way is too dangerous, and he runs
+ * before the sea instead (ESTIMATE: about one chance in three; a prudent officer would not take a worse one, but
+ * running for hours is no better, and leaves his people far from the ship).
+ */
+export const TOO_DANGEROUS = 0.3;
+
+/** The sea she is in: the mean wind's speed (knots) and where it blows from (deg). */
+export interface Sea { windKn: number; windDir: number }
+/** A shelter from the sea: our ship, or a prize of ours to lie under. */
+export interface Shelter { id: string; kind: "ship" | "prize"; at: Pt }
+/** His choice of route in a dangerous sea, and its chance of her swamping. */
+export interface SeaRoute { route: "ship" | "prize" | "run"; vessel?: string; danger: number }
+
+/**
+ * The chance of her swamping on a route `miles` long, `offWind` degrees off the wind (T44): the sea's dice thrown
+ * each TOW_SEA_EVERY she is at risk, at the hoisting's chance times her heading's `seaFactor`. Null for a route
+ * that would have her beat into the sea.
+ */
+export function routeDanger(sea: Sea, offWind: number, miles: number): number | null {
+  if (offWind < BEATING_OFF) return null;
+  const hours = miles / (offWind >= RUNNING_FROM ? SEA_SPEED.run : SEA_SPEED.reach);
+  return chanceOver(sea, offWind, hours);
+}
+
+/** The chance of her swamping in `hours` at risk, `offWind` degrees off the wind. */
+function chanceOver(sea: Sea, offWind: number, hours: number): number {
+  const p = Math.min(1, stoveChance(sea.windKn, 0) * seaFactor(offWind));
+  return 1 - (1 - p) ** ((hours * 3600) / TOW_SEA_EVERY);
+}
+
+/**
+ * His choice of route in a dangerous sea (T44), by a coded rule, the same for the same situation: of the ship and
+ * the prizes, the shelter with the least danger on the way that he can reach without beating into the sea and
+ * whose danger is not over TOO_DANGEROUS (the ship before a prize when they are equal); else he runs before the sea,
+ * the last choice, under the least sail that keeps her safe.
+ */
+export function seaRoute(sea: Sea, from: Pt, shelters: readonly Shelter[]): SeaRoute {
+  let best: SeaRoute | null = null;
+  for (const h of shelters) {
+    const off = Math.abs(norm180(bearingTo(from, h.at) - sea.windDir));
+    const danger = routeDanger(sea, off, Math.hypot(h.at.x - from.x, h.at.y - from.y) / NAUTICAL_MILE);
+    if (danger === null || danger > TOO_DANGEROUS) continue;
+    if (!best || danger < best.danger || (danger === best.danger && h.kind === "ship" && best.route !== "ship")) best = { route: h.kind, vessel: h.id, danger };
+  }
+  return best ?? { route: "run", danger: chanceOver(sea, 180, RUN_HOURS) };
+}
+
 /** Swamped, her people bail her out in this long (s; ESTIMATE: a tub of a ton or two of water, eight men with buckets and the bailer, and the sea coming aboard as they work). */
 export const BAIL_TIME = 300;
 /** Swamped, each of her people is lost with this chance (ESTIMATE: thrown out as she fills; most hold to her gunwale, for she floats). */
@@ -713,30 +786,106 @@ const MAN_LOST = 0.05;
  * after the risk began, at the chance the sea gives of a boat stove in hoisting her (crew/boats.ts): the hoisting's
  * dice, with the boat's own random stream.
  */
-function seaDice(world: World, boat: Vessel, o: BoatOfficer, danger: boolean, why: string): boolean {
+function seaDice(world: World, boat: Vessel, o: BoatOfficer, danger: boolean, why: string, factor = 1): boolean {
   if (!danger) { delete o.seaAt; return false; }
   if (o.seaAt === undefined) { o.seaAt = world.t + TOW_SEA_EVERY; return false; }
   if (world.t < o.seaAt) return false;
   o.seaAt = world.t + TOW_SEA_EVERY;
-  return rngOf(world, boat).chance(stoveChance(windKn(world), 0), why);
+  return rngOf(world, boat).chance(Math.min(1, stoveChance(windKn(world), 0) * factor), why);
 }
 
+/** Running before the sea he carries the least sail that keeps her ahead of the seas and answering her helm (T44). */
+const RUN_PLAN = "double-reefed fore lug";
+
 /**
- * A boat away in a sea (T42). At risk by `seaRisk`, her officer gives up his errand before it comes to swamping: he
- * makes for the ship and hoists "too much sea for the boat: I am returning to you". (He reefs as the wind rises by
- * his plan, `planFor`.) While she is at risk the sea's dice are thrown for her; swamped, `swampBoat`.
+ * A boat away in a sea (T42, T44). At risk by `seaRisk`, her officer first hoists the signal of distress, her ensign
+ * union down, and chooses his route by `seaRoute`: the ship (with signal 71, "too much sea for the boat: I am
+ * returning to you"), a prize's lee, or running before the sea. While she is at risk the sea's dice are thrown for
+ * her, by her heading to the sea (`seaFactor`); swamped, `swampBoat`. The sea gone down below the risk, his signal
+ * comes down and he comes back to the ship.
  */
 function meetTheSea(world: World, boat: Vessel, o: BoatOfficer, env: Env): Said[] {
   if (o.duty === "in-tow") return []; // thrown for in holdInTow
   if (o.duty === "making-sail" || ours(world).boatRope?.vessel === boat.id) { delete o.seaAt; return []; }
-  const running = Math.abs(norm180(env.wind.dir - boat.ship.heading)) > 180 - RUNNING_OFF;
-  const danger = seaRisk(windKn(world), { running });
-  if (danger && o.duty !== "returning") {
-    obeyRecall(world, boat, o, null);
-    // (Within a heaving line's throw of the ship she is hauled in instead, and makes no signal.)
-    if ((o.duty as BoatDuty) === "returning") o.signal = makeHoist(world, boat, { kind: "signal", number: numberFor({ kind: "returning" }), preparative: true }).serial;
+  const danger = seaRisk(windKn(world));
+  if (danger && o.distress === undefined && o.bailing === undefined) chooseRoute(world, boat, o);
+  if (!danger && o.distress !== undefined) {
+    haulDownDistress(world, boat, o);
+    if (o.duty === "weathering") obeyRecall(world, boat, o, null);
   }
-  return seaDice(world, boat, o, danger, "boat swamped away") ? swampBoat(world, boat) : [];
+  const factor = seaFactor(Math.abs(norm180(env.wind.dir - boat.ship.heading)));
+  return seaDice(world, boat, o, danger, "boat swamped away", factor) ? swampBoat(world, boat) : [];
+}
+
+/** At risk: his route chosen and taken, his signal of distress hoisted (none if he is hauled in under our lee). */
+function chooseRoute(world: World, boat: Vessel, o: BoatOfficer): void {
+  const me = ours(world);
+  const shelters: Shelter[] = [{ id: me.id, kind: "ship", at: { x: me.ship.x, y: me.ship.y } }];
+  for (const v of prizesInHand(world)) shelters.push({ id: v.id, kind: "prize", at: { x: v.ship.x, y: v.ship.y } });
+  const r = seaRoute({ windKn: windKn(world), windDir: world.wind.meanDir }, boat.ship, shelters);
+  delete o.weather;
+  if (r.route === "ship") {
+    if (o.duty !== "returning") obeyRecall(world, boat, o, null);
+    if ((o.duty as BoatDuty) !== "returning") return; // within a heaving line's throw: hauled in
+  } else {
+    for (const h of hoistsOf(boat)) if (h.kind === "signal") haulDown(world, h);
+    delete o.signal;
+    delete o.signalled;
+    delete o.away;
+    delete o.irons;
+    delete o.oars;
+    o.duty = "weathering";
+    o.since = world.t;
+    o.clear = true;
+    o.weather = r.route === "prize" ? { route: "prize", vessel: r.vessel! } : { route: "run" };
+    o.plan = r.route === "run" ? RUN_PLAN : planFor(windKn(world), o.plan);
+    boat.crew.route = null;
+    setSail(world, boat, o.plan);
+  }
+  o.distress = makeHoist(world, boat, { kind: "distress" }).serial;
+  if (r.route === "ship" && !hoistsOf(boat).some((h) => h.kind === "signal" && h.down === undefined)) {
+    o.signal = makeHoist(world, boat, { kind: "signal", number: numberFor({ kind: "returning" }), preparative: true }).serial;
+  }
+}
+
+function haulDownDistress(world: World, boat: Vessel, o: BoatOfficer): void {
+  for (const h of hoistsOf(boat)) if (h.kind === "distress" && h.down === undefined) haulDown(world, h);
+  delete o.distress;
+}
+
+/**
+ * Weathering a dangerous sea (T44): running before it, as slowly as is safe, on the mean wind; or making for his
+ * prize's lee side, where she is taken in tow astern of her and his people go aboard her. Her prize gone, he runs.
+ */
+function weatherTheSea(world: World, boat: Vessel, o: BoatOfficer, env: Env): void {
+  const w = o.weather;
+  const her = w?.route === "prize" ? world.ships.find((v) => v.id === w.vessel) : undefined;
+  if (w?.route === "prize" && !her) {
+    o.weather = { route: "run" };
+    o.plan = RUN_PLAN;
+    setSail(world, boat, o.plan);
+  }
+  if (!her) { steerCourse(boat, (world.wind.meanDir + 180) % 360, env); return; }
+  const at = prizeSide(world, her, boat);
+  if (Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y) <= SHELTER_REACH) {
+    haulDownDistress(world, boat, o);
+    delete o.weather;
+    delete o.seaAt;
+    takeInTow(world, boat, o, her);
+    return;
+  }
+  if (!boat.crew.manoeuvre) navigateTo(boat.crew, boat.ship, env, at, RETURN_LANE);
+}
+
+/** Within this of her lee side (m) a line is hove to him from the prize's deck, and he is under her lee (T44; ESTIMATE). */
+const SHELTER_REACH = 40;
+
+/** What he is doing in a heavy sea, for the status and the god view: "running before the sea under a double-reefed fore lug". */
+export function weatherWords(world: World, o: BoatOfficer): string | null {
+  if (o.duty !== "weathering" || !o.weather) return null;
+  if (o.weather.route === "run") return `running before the sea under ${o.plan.startsWith("double") ? "a " : ""}${o.plan}`;
+  const her = world.ships.find((v) => v.id === o.weather!.vessel);
+  return `making for the ${her?.ship.name ?? "prize"}'s lee in a heavy sea`;
 }
 
 /**
@@ -756,6 +905,7 @@ export function swampBoat(world: World, boat: Vessel): Said[] {
   delete o.signalled;
   delete o.irons;
   delete o.oars;
+  delete o.weather;
   o.duty = "returning";
   o.since = world.t;
   o.clear = true;
@@ -1008,7 +1158,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
     }
   }
   // A signal of ours, read or hailed: he carries it out in place of his errand (T38), or of coming back (T45).
-  const busy = o.duty === "leading" || o.duty === "possessing" || o.duty === "lying-to" || o.duty === "lying-by" || o.duty === "returning";
+  const busy = o.duty === "leading" || o.duty === "possessing" || o.duty === "lying-to" || o.duty === "lying-by" || o.duty === "returning" || o.duty === "weathering";
   if (busy) watchSignal(world, boat, o, said);
   if (busy && o.signalled) obeySignal(world, boat, o, env);
   else if (o.duty === "leading") {
@@ -1054,7 +1204,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   }
   // The recall. He sees a hoist at the ship's masthead some seconds after it flies, if she is near enough for
   // her flags to be noticed by eye; then he puts his glass on it, and obeys it once he can read it from where he is.
-  if (o.duty === "leading" || o.duty === "lying-to" || o.duty === "possessing" || o.duty === "lying-by") {
+  if (o.duty === "leading" || o.duty === "lying-to" || o.duty === "possessing" || o.duty === "lying-by" || o.duty === "weathering") {
     const recall = hoistsFlying(me, world.t).find((h) => h.kind === "recall" && (h.boat ?? boat.id) === boat.id);
     if (!recall) delete o.recall;
     else if (o.recall?.serial !== recall.serial) {
@@ -1084,6 +1234,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   // onto a ship following her.) Going to a prize the last half mile is pulled (`pull`, ticket T24).
   if (((o.duty === "lying-to" || o.duty === "lying-by") && !o.signalled) || lyingBySignal(o)) boat.ship.u *= Math.exp(-DT / OARS_HOLD);
   if (o.duty === "returning" && !o.signalled) said.push(...comeAlongside(world, boat, o, env));
+  if (o.duty === "weathering" && !o.signalled) weatherTheSea(world, boat, o, env);
   said.push(...meetTheSea(world, boat, o, env));
   outOfIrons(world, boat, o, env);
   return said;
@@ -1098,7 +1249,7 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
  */
 function outOfIrons(world: World, boat: Vessel, o: BoatOfficer, env: Env): void {
   const s = boat.ship, close = boat.crew.weatherliness.closeHauledTwa, off = norm180(env.wind.dir - s.heading);
-  const sailing = (o.duty === "leading" || o.duty === "possessing" || o.duty === "returning") && !o.oars && !o.signalled
+  const sailing = (o.duty === "leading" || o.duty === "possessing" || o.duty === "returning" || o.duty === "weathering") && !o.oars && !o.signalled
     && boat.cls.presets[o.plan]!.some((e) => isSet(s.sails[e.sail]!));
   if (!sailing) { delete o.irons; return; }
   if (o.irons?.to === undefined) {

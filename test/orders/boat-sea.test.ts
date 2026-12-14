@@ -1,8 +1,8 @@
 /**
  * T42, part 4: the sea is an open boat's danger (the user, 2026-12-13: "The issue with these boats is heavy seas and
- * being swamped: they are open boats"). A boat away is at risk from force 6, or from force 5 running before the sea;
- * an empty boat in tow from force 5 (T36), by the same rule. Her officer makes for the ship before it comes to that,
- * and says so by signal. Swamped, she loses her errand, lies bailing, may lose men, and comes back.
+ * being swamped: they are open boats"). A boat away is at risk from force 6; an empty boat in tow from force 5
+ * (T36), by the same rule. Her officer acts before it comes to that (his choice of route is T44's,
+ * boat-distress.test.ts). Swamped, she loses her errand, lies bailing, may lose men, and comes back.
  */
 import { describe, expect, it } from "vitest";
 import { KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
@@ -35,25 +35,22 @@ const RETURNING = numberFor({ kind: "returning" });
 const flying = (w: World, n: number) => hoistsOf(boatVessel(w)!).some((h) => h.kind === "signal" && h.number === n && h.down === undefined);
 
 describe("the sea, an open boat's danger (T42)", () => {
-  it("a boat away is at risk from force 6, or force 5 running before the sea; an empty boat in tow from force 5; none in force 4", () => {
+  it("a boat away is at risk from force 6; an empty boat in tow from force 5; none in force 4", () => {
+    // (T44: running before the sea is her safest heading, not a risk from force 5: the user, 2026-12-14.)
     expect(seaRisk(30)).toBe(true); // force 7
     expect(seaRisk(24)).toBe(true); // force 6
     expect(seaRisk(19)).toBe(false); // force 5
-    expect(seaRisk(19, { running: true })).toBe(true);
     expect(seaRisk(19, { empty: true })).toBe(true);
     expect(seaRisk(13.5)).toBe(false); // force 4
-    expect(seaRisk(13.5, { running: true, empty: true })).toBe(false);
+    expect(seaRisk(13.5, { empty: true })).toBe(false);
   });
 
-  it("in force 7 her officer gives up his errand and makes for the ship, and says so by signal", () => {
+  it("in force 7 her officer gives up his errand and hoists the signal of distress (his route is T44's)", () => {
     const w = leading();
     w.wind.meanSpeed = 30 * KNOT;
     run(w, 30);
-    expect(officerOf(w, "first-cutter")?.duty).toBe("returning");
-    expect(flying(w, RETURNING)).toBe(true);
-    const es = run(w, 600, (all) => all.some((e) => e.type === "SignalRead"));
-    const read = es.find((e) => e.type === "SignalRead");
-    expect(read && describeEvent(read, w)).toMatch(/too much sea/);
+    expect(officerOf(w, "first-cutter")?.duty).not.toBe("leading");
+    expect(hoistsOf(boatVessel(w)!).some((h) => h.kind === "distress" && h.down === undefined)).toBe(true);
   });
 
   it("in force 4 she goes on with her errand", () => {

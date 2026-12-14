@@ -676,8 +676,8 @@ The cutter (C3):
   being swamped: they are open boats").** One rule, `seaRisk` in `src/orders/boat-officer.ts`:
   - A boat away and manned is at risk from force 6. That is the force in which she carries her
     last reef, and hoisting a boat out is risky (section 4).
-  - She is at risk from force 5 if she is running before the sea, with the wind within 45° of
-    her stern. A steep following sea may fill her over the stern or broach her.
+  - (Superseded by T44: running before the sea no longer puts her at risk from force 5. The user
+    holds it her safest heading; see below.)
   - An empty boat in tow (T36) is at risk from force 5 as well, because nobody is in her to bail
     or to meet the sea. This is T36's figure, now read through the same rule.
   - While she is at risk the hoisting's dice for the sea are thrown for her once each half hour:
@@ -691,6 +691,48 @@ The cutter (C3):
     as she fills, and most hold on to her gunwale, for she floats. The lost are counted with
     the ship's killed. Then she comes back to the ship.
   - No period figure was found for any of these.
+- **The signal of distress, T44 (sources below; that a boat flew it is an ESTIMATE).** A boat at
+  risk hoists her ensign union down. The period's signal of distress was something unusual
+  displayed with the ensign:
+  - Vice-Admiral Arbuthnot's "Additional Signals for the North American Station" (as quoted in
+    Hilary Mead, *Sea Flags*, 1938): "When any ship is in distress she will hoist her Ensign,
+    Union downwards."
+  - A pocket book of "Signals to be made by One Man", which Mead dates to the very beginning of
+    the nineteenth century: the ensign at the peak end, union down, "the ship to be in a sinking
+    state"; the ensign at the main with the fly fastened, "the greatest distress".
+  - Earlier and alongside it, the waft or wheft: an ensign stopped or knotted. Lord Howe's
+    *Signals and Instructions* (1776) makes a wheft "by stopping the Head-part of the Flag only,
+    and leaving the Fly loose", and uses one at the fore topgallant masthead, with two guns, for a
+    ship needing another's attendance into port. Falconer's *Dictionary of the Marine* (1780,
+    "WAFT") gives the waft's commonest use as summoning a ship's boats off from the shore.
+  - Guns fired as a signal of distress are in Howe's book and later codes. A boat has no gun.
+  The game uses the ensign union down: a boat carried an ensign at her stern, and the waft is
+  already the game's recall (the cutter's pendant over a weft), so a knotted ensign would read
+  as that. No source names a ship's boat making any of these signals. Sources: the Flags of the
+  World page "Flags flown upside down" (fotw.info/flags/xf-flip.html, quoting Mead, Howe, Perrin
+  and Gordon); Falconer, *An Universal Dictionary of the Marine*, 1780 edition, "WAFT".
+- **Her officer's judgement in a dangerous sea, T44 (ESTIMATE; the user, 2026-12-14: "beating up
+  to the ship would be more dangerous than running down to the prize ship or just into the
+  weather ... the worst strategic option being 'run down with the wind' but if all other options
+  are too dangerous, then that's the one he has to choose").** `seaRoute` in
+  `src/orders/boat-officer.ts`:
+  - Her heading to the sea multiplies the sea's dice (`seaFactor`): 1.5 beating into it (nearer
+    the wind than 80°: she ships it green over the bow at every plunge), 1 on a reach (T42's
+    figure, the seas on her beam), 0.5 running before it (more than 135° off the wind, slowly,
+    rising to the seas).
+  - A route's danger is the chance of her swamping on the way: her time at risk at 4 knots on a
+    reach or 3 running, a throw each half hour. A route that would have her beat into the sea is
+    not taken.
+  - Of the ship and our prizes, he makes for the least dangerous shelter, the ship before a prize
+    when equal, if its danger is not over 0.3 (`TOO_DANGEROUS`). In force 6 or more that is the
+    ship or a prize within about a mile and two thirds on a reach, or two and three quarters
+    downwind.
+  - Otherwise he runs before the sea, the last choice, under the double-reefed fore lug: the least
+    sail that keeps her ahead of the seas and answering her helm (under bare poles she would
+    broach). No period drogue for a ship's boat was found, so none is used.
+  - At a prize, within 40 m of her lee side a line is hove to him: she is taken in tow astern of
+    the prize, and her people go aboard. In tow under a prize she is not thrown for.
+  - The sea gone down below force 6, his signal comes down and he makes for the ship.
 
 The frigate's part:
 

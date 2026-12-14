@@ -40,7 +40,7 @@ import { recommendSail } from "../orders/judgement.ts";
 import { matterOf, reaskWait, type Raised } from "../orders/officers.ts";
 import { atQuarters, clearedForAction } from "../orders/quarters.ts";
 import { boatName } from "../orders/boats.ts";
-import { boatOfficerOf, returnMarks, signalledWords, type BoatDuty } from "../orders/boat-officer.ts";
+import { boatOfficerOf, returnMarks, signalledWords, weatherWords, type BoatDuty } from "../orders/boat-officer.ts";
 import { captainOf, foreseeOf } from "../orders/captain.ts";
 import { menOut, BEATEN_MEN } from "../orders/rulings.ts";
 import { resolveOf, toldOf, MOST_MEN } from "../orders/strike.ts";
@@ -847,7 +847,7 @@ function officerFrame(world: World, v: Vessel): BoatOfficerFrame | null {
   const o = boatOfficerOf(v);
   if (!o) return null;
   const marks = returnMarks(world, v);
-  const told = signalledWords(world, o);
+  const told = signalledWords(world, o) ?? weatherWords(world, o);
   return { duty: o.duty, plan: o.plan, course: o.course.map((p) => ({ x: p.x, y: p.y })), leg: o.leg, ...(marks ? { marks } : {}), ...(told ? { told } : {}) };
 }
 

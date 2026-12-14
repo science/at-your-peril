@@ -94,7 +94,7 @@ export function stepMidshipman(world: World): GameEvent[] {
 
   for (const v of world.ships.slice(1)) {
     for (const h of hoistsOf(v)) {
-      if (h.kind !== "signal") continue;
+      if (h.kind !== "signal" && h.kind !== "distress") continue;
       const flying = h.up <= t && h.down === undefined;
       let s = sightingOf(m, h);
       if (!s) {
@@ -118,6 +118,8 @@ export function stepMidshipman(world: World): GameEvent[] {
           s.late = s.failed !== undefined;
           delete s.failed;
           if (!answered(world, h)) makeHoist(world, me, { kind: "answer", answers: h, dice: v }); // unless the captain had it answered already
+          // A boat's signal of distress (T44): her ensign union down, no number in the book.
+          if (h.kind === "distress") { speak("DistressRead", 3, { role: "signal-midshipman", vessel: v.id, name: nameOf(world, v.id) }); continue; }
           const signal = signalFor(h.number!);
           speak("SignalRead", 2, {
             role: "signal-midshipman", vessel: v.id, name: nameOf(world, v.id), number: h.number, late: s.late, repeat: !!h.repeat,
