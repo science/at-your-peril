@@ -437,6 +437,38 @@ Run it before the fix to prove it fails. Also run the convoy tests that send boa
 (`test/cli/first-command*.test.ts`, the boat tests in `test/orders/`). Say in the landing summary which
 golden hashes move and why.
 
+Built (boat-clear worktree, 2026-12-13). What was chosen, and why:
+- **Passing astern** (`astern` in `src/orders/clear-way.ts`). A vessel making more than about a knot
+  (`MAKING_WAY`, 0.5 m/s over the ground) is passed astern. The boat works in the vessel's own frame, on the
+  side of her the boat is on, kept once chosen. Forward of her quarter and inside the passing distance, the
+  boat bears away out and aft. Out on her beam, she runs down outside her to her quarter, 40 m abaft her
+  stern. From there her straight way to the prize crosses the wake, and the way is clear. Abaft the quarter,
+  a track parallel to hers, outside her. The point the ticket named, on her wake behind the stern, was not
+  used: a straight line to it from forward on her beam runs past her quarter at close quarters. The quarter
+  point keeps the boat out at the passing distance all the way.
+- **Crossing ahead:** only at a cable or more (`CROSS_AHEAD`). A vessel lying still is passed as before.
+- **Our own ship's new course across her** (point 2): the same rule. The boat's watch on the ship is
+  `roundVessels`, which looks at every vessel she can see and her own ship among them. In the user's game
+  she now bears away to larboard as the sloop wears toward her, and passes 128 m under the sloop's stern.
+  The closest she comes to the sloop's hull after she is clear of the side is about 47 m, at the moment of
+  clearing. She did not need to lie to. The
+  officer of the watch's warning is unchanged and does not fire. Only a boat going to a prize (`goToPrize`,
+  under sail or oars) steers this way. A boat leading the ship keeps her course of turning points, as before.
+- **The sheer** (point 3): unchanged, `SHEER` 35° to her own side until `CLEAR`, 60 m. A larger `CLEAR`
+  while the ship gets under way would do harm: during the sheer she holds a fixed heading and does not
+  watch the ship. Once clear she steers round the ship like any other vessel. In the user's game the sloop
+  wore toward the side the cutter had sheered to. The cutter was clear at 61 m, across the sloop's bow,
+  and the new rule took her out and aft at once.
+- **The jolly boat** (point 4) takes the same path: the regression test hoists her out and sends her at the
+  user's times and she passes the same checks. The sloop's second cutter has no crew of her own and cannot
+  be sent.
+- The master's chase (`followChase`, "make for the brig") calls the same function, so the ship now also
+  passes astern of a vessel making way that lies in her chase.
+- Golden hashes: 15 of 15 unchanged. None of the fixed orders sends a boat across a ship under way.
+- Tests: `test/orders/clear-way.test.ts`, and `test/cli/boat-passes-astern.test.ts` on the user's journal cut
+  at "course 045" (`test/fixtures/journals/t39-cutter-astern.jsonl`). Before the fix the cutter came within
+  0.2 m of the sloop, and on today's main the sloop's larboard quarter touched her.
+
 T38 and T39 both touch `src/orders/boat-officer.ts` (`commandBoat`). So does T36's `boat-tow` worktree.
 Commit small, `coord sync` when either lands, and say in the summary what changed in `commandBoat`. Each
 session sends the main session (`define-captain-chart-design`) a note when it lands, and stops.

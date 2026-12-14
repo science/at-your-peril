@@ -154,6 +154,11 @@ her" when only one vessel has struck.
   at all: her crew pull for the prize under oars, the cutter at about three knots, the jolly boat
   two and a half, less pulling into a fresh breeze (`status`: "The cutter is pulling for the
   Sainte-Anne"). Off the wind she sails.
+- **The boat keeps clear of the ships.** A vessel under way that lies across her path, the sloop
+  among them, she passes astern of: she bears away out and aft until the ship has drawn ahead, then
+  crosses her wake. She crosses ahead of a vessel making way only a cable or more ahead of her. So
+  you may get under way and steer as you please once she has cast off: she will not race you for
+  your bow. A vessel lying still she passes on whichever side is nearer her way.
 - **Possession.** Mr Lisle, the second lieutenant, takes her alongside the prize's lee side and
   puts five men aboard: "Marie-Jeanne is ours, sir. Mr Lisle has put five men aboard her, and our
   colours fly over hers." The prize lies to under her prize crew.

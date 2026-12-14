@@ -880,6 +880,14 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
 - `roundVessels` (`src/orders/clear-way.ts`): a detour point abeam of a vessel the track would touch, the side kept
   in a `Clearing` memo (the order's or the boat officer's). Called by `followChase` and the boat officer's
   `goToPrize`. Tests `test/orders/collision-watch.test.ts`.
+- T39 (2026-12-13, boat-clear worktree): a vessel making way (over `MAKING_WAY`, about a knot) is passed astern
+  (`astern` in clear-way.ts), in her own frame, on the side of her he is on: forward of her quarter and inside the
+  passing distance he bears away out and aft; out on her beam he runs down outside her to her quarter,
+  `PASS_CLEAR` abaft her stern; abaft that, a track parallel to hers outside her. Crossing ahead of her wants
+  `CROSS_AHEAD` (a cable). A vessel lying still is passed as before. The master's chase (`followChase`) gets the
+  same rule. Tests `test/orders/clear-way.test.ts` and `test/cli/boat-passes-astern.test.ts`, the user's journal
+  (seed 90556) cut at "course 045" in `test/fixtures/journals/t39-cutter-astern.jsonl`, for the cutter and the
+  jolly boat. `commandBoat` and the sheer (`SHEER`, `CLEAR`) are unchanged.
 ### Ticket T24: the prizes and the boats (2026-12-12, convoy-orders worktree)
 
 - retake.ts: an escort does not try for a prize within our long reach (`reachOf(us.cls).long`), and gives up at
