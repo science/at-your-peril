@@ -44,6 +44,10 @@ describe("the first command's demo script in real damage", () => {
     say(s, "yes", log);
     say(s, "send the cutter to take possession of the Marie-Jeanne", log);
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
+    // Two minutes to see the prize crew settled before going down on the gun-brig. A fixed script at a fixed seed: since
+    // the cutter turns for her prize as soon as she is clear (T47) the prize is taken three and a half minutes sooner, and
+    // closing the Vigilante at once draws a fight lost on the dice; one to five minutes later it is won every time.
+    say(s, "wait 2", log);
 
     say(s, "close the Vigilante", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).

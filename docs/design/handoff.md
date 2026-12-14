@@ -926,7 +926,10 @@ keeper bench for any class (`./scripts/test.sh keeper --class albatross [--wind 
   chosen again (`Clearing.clearing.astern`). In the user's game (seed 90556) the cutter now closes the Deux Frères
   about 20 s after she is clear, 62 s after casting off; before, 105 s after clear and 138 s after casting off.
   Test `test/cli/boat-turns-for-prize.test.ts` (cutter and jolly boat), two more in `test/orders/clear-way.test.ts`.
-  Golden 15 of 15 unchanged. Found, not mended (T41's `giveWay`): giving way under the captain's own "course 045",
+  Golden 15 of 15 unchanged. The first-command demos (`first-command-demo`, `first-command-real`) wait two minutes
+  after the Marie-Jeanne is taken: taken 210 s sooner, the Vigilante closed at once was a fight lost on the dice, and
+  with one to five minutes' delay it is won every time (at t 7140 to 8520, against 12150 on main before). Found, not
+  mended (T41's `giveWay`): giving way under the captain's own "course 045",
   the master puts the helm on the give-way heading and nothing puts it back once the boat is past, so the ship
   stays on it; a station, a chase or a route steer again each step and are not affected.
 ### Ticket T24: the prizes and the boats (2026-12-12, convoy-orders worktree)

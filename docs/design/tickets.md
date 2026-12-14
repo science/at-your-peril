@@ -191,7 +191,10 @@ follows the ship's head. And T39's rule judged which side of the sloop she was o
 30 degrees off her head as she gathered way with leeway, and sent her round the far side, across the stem, into a
 beat to windward; it now goes by the hull. In the journal both boats close the Deux Frères 20 to 22 s after they
 are clear (the cutter 62 s after casting off, against 138 s before) and keep at least 20 m from the sloop. The
-leading boat of working up keeps the old sheer. Golden hashes unchanged. Found and not mended: after giving way
+leading boat of working up keeps the old sheer. Golden hashes unchanged. The first-command demos (umpires and real
+damage) take the Marie-Jeanne three and a half minutes sooner, and closing the Vigilante at once then drew a fight
+lost on the dice (one to five minutes later it is won every time, and sooner than before): both scripts wait two
+minutes after the prize is taken. Found and not mended: after giving way
 (T41) under the captain's plain "course 045", the master leaves the helm on the give-way heading (handoff log, T47).
 
 ### T48. The spare topsails struck below once things have settled (sail-words)
