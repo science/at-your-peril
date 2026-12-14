@@ -123,8 +123,8 @@ What it moved, measured against main before it landed (each by switching one par
   them pay for it, as the user asked.
 - **Beating to a mark is slower**, by pitch's cost in a head sea: the pilot's beat round a windward mark in force
   5 takes 39 to 72 minutes over six seeds (37 to 76 on main; with the pitch's cost off, 37 to 57).
-- **The first-command demos**: the wait after the Marie-Jeanne is taken is five minutes, from two; at two or three
-  (with T47's prize taken sooner) the fight that follows is lost, our sloop beaten and taken.
+- **The first-command demos**: the wait after the Marie-Jeanne is taken is five minutes (T46 had four); at two or
+  three, with T46 and T47, the fight that follows is lost, our sloop beaten and taken.
 - **Stays**: the master's odds of staying in a 3 m swell are lower; half of seeds 1 to 10 are now an inquiry
   rather than his "can't promise" remark.
 - **The boats (T42)**: tacks the same or half a second longer, wears up to 1.5 s longer (force 4: 22.5 s), the

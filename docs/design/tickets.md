@@ -317,8 +317,8 @@ change moves (measured by switching one part off at a time), are in `rudder-and-
 - Par: the buoy courses a minute or less longer; the beats and the sham fight up or down by seed.
 - Keeper bench: the frigate unchanged; the Albatross a little looser (0.35 kn rms from 0.32).
 - The first-command demos (`first-command-demo`, `first-command-real`): their wait after the Marie-Jeanne is
-  taken moved from two minutes to five. With T47 and T50 together, waiting two or three minutes draws a fight in
-  which our sloop is beaten and taken; none, one, four, five or six minutes wins. Of the other plans, the
+  taken is five minutes (four after T46). With T46, T47 and T50 together, waiting two or three minutes draws a
+  fight in which our sloop is beaten and taken; none, one, four, five or six minutes wins. Of the other plans, the
   warning shot moved from seed 3 to 7 and the straight fight in real damage from 4 to 6: the gun-brig strikes
   within three hours at 3 of seeds 1 to 8 (5 on main), a small sample, in line with the longer sham fights.
 - The coded sham fights run about 40 percent longer (70.7 minutes against 50.8 over seeds 1 to 20; one loss, at
