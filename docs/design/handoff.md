@@ -593,6 +593,22 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T54: a struck escort does not fight again (2026-12-14, struck-stays)
+
+- **What changed, and where:** `hasStruck` in `src/orders/strike.ts`: her convoy state is struck or taken. It goes
+  by the state because our beating the retreat lifts every umpires' ruling (`liftRulings` deletes `v.rulings`), the
+  escort's "beaten" with them, and after that only her state says she struck. Guards: `beatToQuarters`
+  (`quarters.ts`) refuses her, `why: "struck"`, so she never clears for action, runs out or fires; `knowEnemy`
+  (`convoy.ts`) changes only her belief, her colours staying down and no `EscortAlerted`; `commodore` (`convoy.ts`):
+  the gun-brig struck makes only "every-man", never the challenge or "close-on-me", and another escort struck counts
+  as beaten for "make-for-fog"; `commandShip` (`captain.ts`): her commander struck stands down.
+- **Found:** T50, in `test/orders/board-prize.test.ts`: a gun-brig marked struck while believing us a friend learned
+  we were the enemy on the first step and cleared for action. That test still sets her belief to "enemy" (T50's
+  retune), now unneeded.
+- **Tests:** `test/orders/struck-stays.test.ts` (three, each proved red). Golden 15 of 15 unchanged; the
+  first-command, convoy, escort and prize-signal tests pass unchanged. A struck escort lies to under bare poles until
+  taken; nothing has her slip away.
+
 ### T37: clear away the cutter (2026-12-13, convoy-orders)
 
 - **What changed, and where:** `src/crew/boats.ts`: `BoatWorkKind` "clear-away", `BoatStage` "cleared away",

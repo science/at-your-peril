@@ -394,6 +394,17 @@ path that can make a struck vessel fight (the commander's routines, the escort's
 captain's rules). Test: an escort strikes under false colours, then learns we are the enemy, and never
 fires. Say what moves in the first-command tests and the golden hashes.
 
+*Built 2026-12-14 (struck-stays).* `hasStruck` (`src/orders/strike.ts`): her convoy state is struck or taken. The
+check is by state because our beating the retreat lifts every umpires' ruling, the escort's "beaten" with them
+(`liftRulings`), after which her state alone says she struck. Four guards: `beatToQuarters` refuses a struck vessel
+(`why: "struck"`), so she never clears for action, runs out or fires; `knowEnemy` changes only her belief, her colours
+staying down and no `EscortAlerted`; the commodore struck makes only "every man for himself", never the challenge or
+"close on me", and an escort struck counts as beaten for "make for the fog"; her commander struck stands down
+(`commandShip`). The escorts' pressing and retaking skipped struck vessels already, and the coded captain's rules run
+only while he is fighting. What she does now: she lies to under bare poles until taken; nothing has her slip away.
+Tests `test/orders/struck-stays.test.ts`, each proved red. Golden 15 of 15 unchanged; the first-command tests, the
+convoy's, the escorts' and the prize signals' all pass unchanged.
+
 ### T55. The speed keeper does not close-reef all three topsails for a few tenths of a knot (sail-words) (found by T50, 2026-12-14)
 
 To shed a few tenths of a knot, the speed keeper (`src/crew/speed-keeper.ts`) can close-reef all three

@@ -39,6 +39,7 @@ import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
 import { sightOf } from "./sight.ts";
+import { hasStruck } from "./strike.ts";
 
 export const COLOURS_READ = 2 * NAUTICAL_MILE; // an ensign made out by glass in daylight (ESTIMATE)
 export const HEARD = 5 * NAUTICAL_MILE; // a gun heard over a quiet sea (ESTIMATE)
@@ -316,6 +317,8 @@ function weighStriking(w: World, cv: ConvoyVessel, v: Vessel, cause: StrikeCause
 function knowEnemy(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[], struck?: string): void {
   if (cv.believes === "enemy") return;
   cv.believes = "enemy";
+  // Struck or taken, she knows us now and that is all: her colours stay down, and she does not fight (T54).
+  if (cv.state === "struck" || cv.state === "taken") return;
   showColours(v, "own");
   // Told by the commodore's signal, the convoy knows already: no alarm of her own.
   if (cv.role === "merchant" && why === "the signal" && free(cv)) {
@@ -476,11 +479,12 @@ function challenge(w: World, brig: Vessel, mine: ConvoyVessel, out: GameEvent[])
 function commodore(w: World, out: GameEvent[]): void {
   const c = w.convoy!, brig = vesselOf(w, GATHER_ON), mine = c.vessels.find((x) => x.id === GATHER_ON);
   if (!brig || !mine) return;
-  if (brig.rulings?.beaten) { signal(w, "every-man", brig, out); return; }
+  // Beaten, or struck (her rulings lifted when we beat the retreat, T54): every man for himself, and no signal to fight.
+  if (brig.rulings?.beaten || hasStruck(w, brig)) { signal(w, "every-man", brig, out); return; }
   challenge(w, brig, mine, out);
   if (mine.believes !== "enemy") return;
   signal(w, "close-on-me", brig, out);
-  if (c.vessels.some((x) => x.role === "escort" && x.id !== GATHER_ON && vesselOf(w, x.id)?.rulings?.beaten)) signal(w, "make-for-fog", brig, out);
+  if (c.vessels.some((x) => x.role === "escort" && x.id !== GATHER_ON && (vesselOf(w, x.id)?.rulings?.beaten || x.state === "struck" || x.state === "taken"))) signal(w, "make-for-fog", brig, out);
   for (const cv of c.vessels) {
     const v = vesselOf(w, cv.id);
     if (!v || cv.role !== "merchant" || !free(cv) || cv.believes === "enemy") continue;

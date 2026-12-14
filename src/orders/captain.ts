@@ -35,6 +35,7 @@ import { ceaseFiring } from "./firing.ts";
 import { issueOrder, issueOrders } from "./orders.ts";
 import { beatRetreat } from "./quarters.ts";
 import { pressing } from "./pressing.ts";
+import { hasStruck } from "./strike.ts";
 import { refitWanted } from "./refit.ts";
 import { BRACED, menOut } from "./rulings.ts";
 import { runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
@@ -426,9 +427,10 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   const c = captainOf(v)!;
   if (c.boarding && !world.forecast) { boardEnemy(world, v, c); return []; }
   if (!c.fighting || world.forecast) return [];
-  // Either ship ruled beaten: he strikes, or he has won. He fights no more (gunnery.md, model 6).
+  // Either ship ruled beaten: he strikes, or he has won. He fights no more (gunnery.md, model 6). Struck to us
+  // (her rulings lifted when we beat the retreat), likewise: she stays struck (T54).
   const enemy = world.ships.find((x) => x.id === c.enemy);
-  if (v.rulings?.beaten || enemy?.rulings?.beaten) { standDown(world, v); return []; }
+  if (v.rulings?.beaten || enemy?.rulings?.beaten || hasStruck(world, v)) { standDown(world, v); return []; }
   if (world.t + 1e-9 < c.nextLook && !(c.pending && world.t + 1e-9 >= c.pending.due)) return [];
   const l = lookOf(world, v, c);
   if (!l) return [];

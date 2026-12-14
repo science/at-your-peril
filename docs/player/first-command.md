@@ -312,7 +312,10 @@ little sooner, and either gives in sooner once his consort has struck. Disabled,
 water in her hold or unmanageable (no wheel and two masts' braces cut), she strikes whatever her
 captain's temper. "Vigilante has struck her colours,
 sir! Cease firing!" Her colours come down, your guns cease firing on her, and she lies to under bare
-poles: she is a prize, taken in the same way as a merchant. Your own ship is never ruled beaten:
+poles: she is a prize, taken in the same way as a merchant. Struck, she stays struck: if she struck
+while she still took you for a friend and learns the truth after, she does not hoist her colours
+again, clear for action or fire, and the gun-brig struck makes no signal to her convoy but "every
+man for himself". Your own ship is never ruled beaten:
 striking is yours, and not an order the game reads.
 
 **The brig's signals to her convoy.** The gun-brig is the convoy's commodore. Once she knows you

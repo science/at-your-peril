@@ -11,6 +11,15 @@ import { DISABLED_FEET, wellFeet } from "./water.ts";
 import type { Vessel, World } from "./world.ts";
 import type { GunSide } from "../ship/guns.ts";
 
+/**
+ * She has struck to us, or been taken: a convoy vessel's state says so (ticket T54). A vessel that has struck stays
+ * struck: she does not clear for action, run out or fire, whatever she comes to believe of us.
+ */
+export function hasStruck(world: World, v: Vessel): boolean {
+  const state = world.convoy?.vessels.find((x) => x.id === v.id)?.state;
+  return state === "struck" || state === "taken";
+}
+
 /** His resolve by temperament: the umpires' thresholds are multiplied by it (ESTIMATES). */
 export const RESOLVE = { eager: 1.25, careful: 0.9 } as const;
 /** His consort has struck: his resolve is this much less (ESTIMATE). */

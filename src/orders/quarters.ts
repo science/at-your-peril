@@ -21,6 +21,7 @@ import { nationOf } from "./colours.ts";
 import { knownOf } from "./known.ts";
 import { liftRulings } from "./rulings.ts";
 import { returnChasers } from "./chasers.ts";
+import { hasStruck } from "./strike.ts";
 
 /**
  * How long she takes to clear for action (s), casting the guns loose included: 6 minutes for a skilled
@@ -39,7 +40,7 @@ export interface Quarters {
   then?: { how: "as-they-bear" | "broadside"; side?: GunSide };
 }
 
-export type QuartersAnswer = { ok: true; seconds?: number; chasers?: number } | { ok: false; why: "at quarters" | "not at quarters" | "boarders across" };
+export type QuartersAnswer = { ok: true; seconds?: number; chasers?: number } | { ok: false; why: "at quarters" | "not at quarters" | "boarders across" | "struck" };
 
 export function atQuarters(world: World, v: Vessel = ours(world)): boolean {
   return !!v.quarters;
@@ -96,6 +97,7 @@ export function engaged(world: World, v: Vessel = ours(world)): string | null {
 /** "Beat to quarters": at once, and how long until she is cleared for action. */
 export function beatToQuarters(world: World, v: Vessel = ours(world)): QuartersAnswer {
   if (v.quarters) return { ok: false, why: "at quarters" };
+  if (hasStruck(world, v)) return { ok: false, why: "struck" }; // she stays struck (T54)
   const seconds = clearingTime(world, v);
   v.quarters = { since: world.t, readyAt: world.t + seconds };
   return { ok: true, seconds };
