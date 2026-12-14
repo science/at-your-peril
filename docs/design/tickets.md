@@ -514,6 +514,22 @@ T38 and T39 both touch `src/orders/boat-officer.ts` (`commandBoat`). So does T36
 Commit small, `coord sync` when either lands, and say in the summary what changed in `commandBoat`. Each
 session sends the main session (`define-captain-chart-design`) a note when it lands, and stops.
 
+### T40. A boat pulling for a prize to windward scrapes down our side (captains-view) (found by the T36 session, 2026-12-13)
+
+At seed 1 in the first command, a boat sent under oars to a prize that lies to windward runs down our
+own side before she gets clear. It happens from the davits as well as from tow. The cause is T24's pull:
+when the prize is within `OARS_FROM` and up wind, `commandBoat` (`src/orders/boat-officer.ts`, "pulling,
+she goes straight for her") sets `o.clear = true` at once. That skips the sheer off the side, and she
+turns for the prize with the ship's hull in the way. Under oars she should first pull clear of the side
+(off the lee quarter, or ahead or astern as the ship lies), and only then turn for the prize, passing her
+own ship by T39's rule (`roundVessels`, which `pull` already uses for its aim).
+
+Test: the T36 session's seed 1 case (`test/cli/sent-from-tow.test.ts` shows the scrape). After she
+leaves the side, a boat pulling for a prize to windward never touches our hull and never comes within
+about 10 m of it. This holds from the davits and from tow, for the cutter and the jolly boat. Prove it
+red first. Say in the landing summary whether golden hashes or the first command's times move. Send
+the main session (`define-captain-chart-design`) a note when it lands, and stop.
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
