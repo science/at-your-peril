@@ -1,0 +1,67 @@
+/**
+ * Ticket T41, part 2: the master gives way to a boat of ours that cannot keep clear of the ship. Keeping station,
+ * chasing or holding a course, with his course bringing her within close quarters of a boat lying to, pulling or in
+ * irons (or with the ship the one closing), he bears up or luffs to pass her, says so, and then goes on.
+ */
+import { describe, expect, it } from "vitest";
+import { CABLE, KNOT } from "../../src/core/units.ts";
+import { worldToBody } from "../../src/ship/outline.ts";
+import { boatVessel } from "../../src/orders/boats.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { cutterLyingBy, hoyUnderWay } from "./support.ts";
+
+/** How near the boat comes to our hull (m): her centre from the box of our waterline and beam. */
+function clearOfHull(w: World): number {
+  const me = ours(w), b = boatVessel(w)!.ship, at = worldToBody(me.ship, b);
+  return Math.hypot(Math.max(0, Math.abs(at.x) - me.cls.hull.lwl / 2), Math.max(0, Math.abs(at.y) - me.cls.hull.beam / 2));
+}
+
+function run(w: World, seconds: number): { events: GameEvent[]; least: number } {
+  const events: GameEvent[] = [];
+  let least = Infinity;
+  for (let i = 0; i < seconds * 2; i++) { events.push(...stepWorld(w)); least = Math.min(least, clearOfHull(w)); }
+  return { events, least };
+}
+
+/**
+ * The frigate under topsails, about east at three knots, keeping station two cables astern of a hoy; once she is
+ * settled on it, her cutter lying to 200 m ahead of her on her heading and `out` m to starboard. With nothing
+ * done, 5 or 15 m out the frigate runs her down (the officer of the watch cries out, and they touch).
+ */
+function keepingStation(out: number): World {
+  const w = cutterLyingBy(0, 600);
+  w.officers.enabled = false;
+  const me = ours(w).ship;
+  hoyUnderWay(w, { x: me.x + 250 + 3 * CABLE, y: me.y, course: 90, kn: 4 });
+  issueOrder(w, { kind: "make-sail", preset: "topsails" });
+  me.u = 4 * KNOT;
+  issueOrder(w, { kind: "keep-station", target: "hoy", name: "the hoy", mode: "station", at: { astern: 2 * CABLE } });
+  for (let i = 0; i < 120; i++) stepWorld(w);
+  const b = boatVessel(w)!.ship, h = (me.heading * Math.PI) / 180;
+  b.x = me.x + 200 * Math.sin(h) + out * Math.cos(h);
+  b.y = me.y + 200 * Math.cos(h) - out * Math.sin(h);
+  return w;
+}
+
+describe("the ship gives way to her own boat (T41)", () => {
+  for (const out of [5, 15]) it(`keeping station, with the cutter lying to ahead on her way (${out} m to starboard), the master turns to pass her clear and says so`, () => {
+    const w = keepingStation(out);
+    const { events, least } = run(w, 240);
+    const said = events.filter((e) => e.type === "GivingWay").map((e) => describeEvent(e, w));
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(/^Master: (Bearing up|Luffing) to clear the cutter, sir\.$/);
+    expect(events.some((e) => e.type === "CloseQuarters" || e.type === "ContactStarted")).toBe(false);
+    expect(least).toBeGreaterThanOrEqual(20);
+    // Past her, he goes back to his station.
+    expect(ours(w).crew.giveWay).toBeUndefined();
+    expect(ours(w).crew.station?.vessel).toBe("hoy");
+  });
+
+  it("a boat well off his track is no matter: he holds on and says nothing", () => {
+    const w = keepingStation(120);
+    const { events } = run(w, 240);
+    expect(events.some((e) => e.type === "GivingWay")).toBe(false);
+  });
+});

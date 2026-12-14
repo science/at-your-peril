@@ -117,6 +117,8 @@ export interface BoatOfficer extends Clearing {
   towedBy?: string;
   /** Pulling the last stretch to his prize under oars, her sails down (ticket T24). */
   oars?: boolean;
+  /** In irons under sail (T41): since when she has lain head to wind with no way; then the heading her oars pull her head to. */
+  irons?: { since: number; to?: number };
   /**
    * In tow astern of us and sent (T36): what she is to do once hauled up alongside and manned, a prize to take or a
    * course to sail; or, recalled, only to lie alongside (`stay`). She is hauled up when the ship has no more than
@@ -217,6 +219,12 @@ const CLEAR = 60;
  * swinging into us. Then she pulls off the lee quarter, `SHEER` off the reverse of the ship's heading, until `CLEAR`.
  */
 const SHOVE_SPEED = 0.6, SHOVE_ROOM = 4;
+
+/**
+ * In irons (T41): her head inside her close-hauled angle with less way than this (m/s, half a knot), for `IRONS_OARS`
+ * seconds, and her crew put out oars and pull her head round, to this far beyond close-hauled (deg); then she sails on.
+ */
+const IRONS_WAY = 0.25, IRONS_OARS = 20, IRONS_OFF = 10, IRONS_PULL = 0.5;
 
 /** Lying to on her oars, her way along her keel dies away with this time constant (s). */
 const OARS_HOLD = 3;
@@ -973,7 +981,45 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   // onto a ship following her.) Going to a prize the last half mile is pulled (`pull`, ticket T24).
   if (((o.duty === "lying-to" || o.duty === "lying-by") && !o.signalled) || lyingBySignal(o)) boat.ship.u *= Math.exp(-DT / OARS_HOLD);
   if (o.duty === "returning") said.push(...comeAlongside(world, boat, o, env));
+  outOfIrons(world, boat, o, env);
   return said;
+}
+
+/**
+ * Out of irons (T41): a boat under sail on her errand that lies head to wind with no way for `IRONS_OARS` seconds
+ * (a tack that would not go, or headed with no way on her) has her head pulled round by her oars, onto the tack she
+ * was going about to, or else off the side the wind is on, until she lies `IRONS_OFF` beyond close-hauled; then
+ * her sails draw and she goes on as before. (Found at seed 1 in the first command: the cutter lay in irons by her
+ * own ship, which turned onto her.)
+ */
+function outOfIrons(world: World, boat: Vessel, o: BoatOfficer, env: Env): void {
+  const s = boat.ship, close = boat.crew.weatherliness.closeHauledTwa, off = norm180(env.wind.dir - s.heading);
+  const sailing = (o.duty === "leading" || o.duty === "possessing" || o.duty === "returning") && !o.oars && !o.signalled
+    && boat.cls.presets[o.plan]!.some((e) => isSet(s.sails[e.sail]!));
+  if (!sailing) { delete o.irons; return; }
+  if (o.irons?.to === undefined) {
+    if (Math.abs(off) >= close || s.u >= IRONS_WAY) { delete o.irons; return; }
+    o.irons ??= { since: world.t };
+    if (world.t - o.irons.since < IRONS_OARS) return;
+    const m = boat.crew.manoeuvre, side = m && m.kind !== "heave-to" ? Math.sign(m.targetTwa) || 1 : Math.sign(off || 1);
+    o.irons.to = (env.wind.dir - side * Math.max(close + IRONS_OFF, m && m.kind !== "heave-to" ? Math.abs(m.targetTwa) : 0) + 720) % 360;
+    // The tack given up, her sheets are trimmed for the course again (a tack leaves a lug backed or let fly).
+    for (const g of Object.values(s.trim)) g.mode = "auto";
+  }
+  const dh = norm180(o.irons.to - s.heading);
+  if (Math.abs(off) >= close + IRONS_OFF / 2 && Math.abs(dh) < IRONS_OFF) {
+    delete o.irons;
+    keep(boat.crew, { kind: "course", heading: Math.round(s.heading) });
+    return;
+  }
+  boat.crew.manoeuvre = null;
+  boat.crew.route = null;
+  keep(boat.crew, { kind: "course", heading: o.irons.to });
+  s.heading = (s.heading + Math.max(-OARS_TURN * DT, Math.min(OARS_TURN * DT, dh)) + 360) % 360;
+  s.u += (IRONS_PULL - s.u) * (1 - Math.exp(-DT / OARS_TAU));
+  s.v *= Math.exp(-DT / OARS_HOLD);
+  s.r = 0;
+  s.rudder = s.rudderCmd = 0;
 }
 
 export type BoatSignalAnswer = { ok: true; hailed: boolean } | { ok: false; why: "not away" | "on the rope" | "in tow" | "returning" | "cannot" };

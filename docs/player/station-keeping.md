@@ -287,6 +287,9 @@ knots".
   quickest way to stop a ship, and from five knots she still carries her way for more than a
   cable, so a station two cables astern leaves her about half a cable short of the vessel. The
   order stands while she lies there.
+- **A boat of ours in his way** that cannot keep clear of the ship (lying to, pulling, or in
+  irons): he bears up or luffs to pass her, says so ("Bearing up to clear the cutter, sir."), and
+  takes up his station again once she is past ([The ship's boats](boats.md)).
 - **From hove to.** An order he cons (a station, close, separate, follow her motions) given while
   you lie hove to trims the yards again and gets her under way. Matching her speed does not: that
   leaves the helm, and the heaving to, with you.

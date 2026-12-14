@@ -462,6 +462,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.officer && !d.boatName ? `${her} has struck, sir! Every boat is away: lay her aboard, and ${who} will take possession of her.`
         : `${her} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her.`;
     }
+    case "GivingWay": return `${d.up ? "Bearing up" : "Luffing"} to clear the ${d.name ?? "cutter"}, sir.`;
     case "BoatAnswersSignal": return `The ${d.name ?? "cutter"} answers our signal, sir.`;
     case "BoatTakesSignal": return `The ${d.name ?? "cutter"} answers our signal, sir: she's going to the ${d.prize ?? "vessel indicated"}.`;
     case "PrizeTaken": {

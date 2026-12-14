@@ -386,5 +386,21 @@ purpose, so the master does not propose making more sail. Nobody warns of the bo
 close while she lies alongside, shoves off or comes back. Once she is clear and away, she is a
 vessel like any other, and the watch will cry out if you stand into her.
 
+**She keeps clear of the ship if she can.** Under way she passes astern of a ship making way,
+never racing her for her bow. A boat that cannot keep clear is the ship's to avoid: lying to,
+pulling under oars, in irons, or with no way on her. Whenever the master has the helm (keeping
+station, chasing, steering after a vessel, or on a course), and his course would bring the
+ship within about twenty metres of such a boat in the next two and a half minutes, he gives
+way. He bears up if any turn that way will pass her, else he luffs. He turns by as little as
+will do it, and tells you: "Bearing up to clear the cutter, sir." Once she is abaft the beam
+he goes back to his work. He does not give way to the boat he is keeping station on, which he
+means to be near, nor to one coming back alongside. Once he has begun heaving to, he carries it
+through. The officer of the watch still cries out if the ship's straight course would touch her.
+
+**In irons.** A boat that comes head to wind and loses her way (a tack that will not go, with
+little way on her) lies there no longer than twenty seconds. Then her crew put out oars and
+pull her head round, onto the tack she was going about to, or else off the side the wind is on.
+Once her sails draw she goes on with her errand.
+
 The times and chances here are the game's estimates. Period manuals describe the evolution in
 detail, but none gives a timed drill.

@@ -586,8 +586,7 @@ In use: the cutter, and the jolly boat if named (slower, one prize crew of three
   status                      names the stage and the minutes left, or what the cutter is about
 
 Heave to first: the danger is the boat alongside with a tackle on her, lowered or hooked on.
-  - Under a knot and a half of way ahead or astern, in force 4 or less: no danger. Drifting
-    sideways, as a ship hove to does, is not way.
+  - Under a knot and a half of way, in force 4 or less: no danger (drifting sideways is not way).
   - More way: she may be stove (her planking broken in) against the side. One chance in four at
     two knots, nearly certain at four. Force 5: the sea alone may do it, one time in ten; force
     6, one in three. A stove boat is lost for the day.
@@ -604,6 +603,7 @@ How it goes:
   - She waits for your signal: three minutes lying to at the end of her course and the first
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.
+  - In irons 20 s, her oars pull her head round. Helpless in our way, the master gives way to her.
 More: docs/player/boats.md
 ```
 

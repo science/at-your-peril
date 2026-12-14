@@ -56,6 +56,11 @@ export interface CrewState {
   herCourse: CourseTask | null;
   /** Holding a speed of our own through the water, "make four knots": the master works the sails for it (crew/speed-keeper.ts). */
   speed: SpeedTask | null;
+  /**
+   * Giving way to a boat of ours (T41, src/orders/give-way.ts): the heading he steers in place of his station's, the
+   * vessel's or his own course until she is passed; the sails are worked as before.
+   */
+  giveWay?: { vessel: string; heading: number; from: number; side: 1 | -1 };
   /** The watch on vessels: a reckoning of every vessel in sight, kept up all the time (crew/watch.ts). */
   watch: Watch;
   weatherliness: Weatherliness;
@@ -199,6 +204,10 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
   }
   if (crew.herCourse && !crew.manoeuvre) events.push(...stepMatchCourse(crew, crew.herCourse, ship, env));
   if (crew.speed && cls && !crew.manoeuvre) events.push(...keepSpeed(crew.speed.keeper, crew, ship, cls, env, crew.speed.kn * KNOT, dt, crew.speed.limits));
+  if (crew.giveWay && !crew.manoeuvre) {
+    const h = crew.helm.order;
+    if (h.kind !== "course" || h.heading !== crew.giveWay.heading) setHelmOrder(crew.helm, { kind: "course", heading: crew.giveWay.heading });
+  }
   steer(crew.helm, ship, env, dt, rng);
   if (!crew.boat && !crew.manoeuvre && (ship.u < -HELM_AMIDSHIPS_KN * KNOT || (crew.helmAmidships && ship.u < 0))) {
     ship.rudderCmd = 0;
