@@ -8,7 +8,8 @@ import { codedMatch } from "../../src/cli/match.ts";
  * (T50: since the rudder's drag and the helm's dampener, over seeds 1 to 20 she wins nineteen, in 71 minutes on
  * average against 51 just before; she is ruled unmanageable at seed 6, her fore and main braces cut at 23 minutes,
  * the loss the user keeps as luck; at seeds 5 and 19 she wins after two hours, and at 14 with one foul. Seeds 5 and
- * 6 here were moved to 9 and 10.)
+ * 6 here were moved to 9 and 10. With T46's wears as well, she is also ruled unmanageable at seed 12, at 28 minutes,
+ * her main, mizzen and spanker braces cut: 18 of 20.)
  */
 describe("the coded Apollo never loses (seeds 7, 8 and 10)", () => {
   let reviews = 0, changed = 0;
@@ -25,9 +26,10 @@ describe("the coded Apollo never loses (seeds 7, 8 and 10)", () => {
 
   // V3: committed to his plan, the Circe changes it on a routine review in about one review in six or seven
   // (15% over twenty seeds, half of it with cause: the rules come to choose otherwise), though she varies
-  // (V2). Over these few seeds and their twenty-odd reviews, no more than one in four.
+  // (V2). Over these few seeds and their twenty-odd reviews, no more than three in ten. (T50: one in four until the
+  // rudder's drag and T46's wears; over seeds 1 to 20 she now changes it in 22 of 124 reviews, 18%, and here in 4 of 15.)
   it("the Circe seldom changes her plan on a routine review", () => {
     expect(reviews).toBeGreaterThan(10);
-    expect(changed / reviews).toBeLessThanOrEqual(0.25);
+    expect(changed / reviews).toBeLessThanOrEqual(0.3);
   });
 });

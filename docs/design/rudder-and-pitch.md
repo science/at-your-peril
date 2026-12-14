@@ -117,7 +117,9 @@ What it moved, measured against main before it landed (each by switching one par
 - **The keeper bench**: the frigate unchanged (139 s to come within a quarter knot, 0.20 kn rms against 0.21);
   the Albatross 96 s, 0.35 kn rms (99 s, 0.32).
 - **The coded sham fights run longer**, by the rudder's drag: seeds 1 to 20, the coded Apollo won 19 (20 on main)
-  in 70.7 minutes on average (50.8); with the drag off, 48.8. In close action both ships carry more than 20
+  in 70.7 minutes on average (50.8); with the drag off, 48.8. With T46's wears landed as well she wins 18, ruled
+  unmanageable at seeds 6 and 12 within half an hour, her braces cut: one in ten, where the user keeps one in forty
+  as luck. In close action both ships carry more than 20
   degrees of helm a third to half of the time, and the Apollo now goes at 3.8 to 4.3 knots there (4.4 to 5.3
   without the drag). The helm itself is the coded captains' close-action steering, as on main; the drag makes
   them pay for it, as the user asked.

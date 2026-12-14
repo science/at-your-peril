@@ -321,13 +321,16 @@ change moves (measured by switching one part off at a time), are in `rudder-and-
   fight in which our sloop is beaten and taken; none, one, four, five or six minutes wins. Of the other plans, the
   warning shot moved from seed 3 to 7 and the straight fight in real damage from 4 to 6: the gun-brig strikes
   within three hours at 3 of seeds 1 to 8 (5 on main), a small sample, in line with the longer sham fights.
-- The coded sham fights run about 40 percent longer (70.7 minutes against 50.8 over seeds 1 to 20; one loss, at
-  seed 6, by braces cut), by the rudder's drag: both captains carry hard helm a third to half of close action.
+- The coded sham fights run about 40 percent longer (70.7 minutes against 50.8 over seeds 1 to 20), by the
+  rudder's drag: both captains carry hard helm a third to half of close action. The coded Apollo now loses 2 of
+  20 (seeds 6 and 12, with T46's wears), each ruled unmanageable within half an hour by braces cut.
 - T42's boats: the same tacks, wears up to 1.5 s longer. T41's giving way: the same words and clearance.
 
 Questions, with the default taken:
 1. The coded captains carry more than 20 degrees of helm for much of close action, and now pay for it in way.
    Default: left as is; a ticket to look at their close-action steering if the user wants the fights shorter.
+   The coded Apollo's losses by "unmanageable" are now about one in ten, where the user kept one in forty as luck
+   (`captain-by-the-labels.md`, V5). Default: kept as luck, as decided; the tests play seeds she wins.
 2. Three faults found and not mended (handoff log, T50): the pilot's tack close aboard a mark ignores where the
    turn carries her; the speed keeper close-reefs all three topsails at once for a few tenths of a knot; a struck
    escort still clears for action on learning we are the enemy. Default: tickets for after the UAT.
