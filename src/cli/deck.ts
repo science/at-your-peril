@@ -25,7 +25,7 @@ import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, askStrikeSpares, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, hoistIn, hoistOut, type HoistAnswer } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, clearAway, hoistIn, hoistOut, secureCleared, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, officerOf, possess, recallBoat, veerAstern } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -38,7 +38,7 @@ import { cablesWords, countWords } from "../present/view.ts";
 import { chaseBears, chasersFor, shiftChasers } from "../orders/chasers.ts";
 import { castOffTow, passTow } from "../orders/tow.ts";
 import { GUN_KINDS } from "../ship/guns.ts";
-import { SAFE_WAY, stoveChance } from "../crew/boats.ts";
+import { aboard, SAFE_WAY, stoveChance } from "../crew/boats.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
@@ -242,10 +242,30 @@ function quartersAnswer(world: World, r: QuartersAnswer, quietly?: true): string
   return [r.why === "boarders across" ? "The boarders are still across, sir." : "We're not at quarters, sir."];
 }
 
+/**
+ * "Clear away the cutter" and "secure the cutter" (T37): made ready aboard to hoist out, and stowed again. The
+ * first lieutenant answers; the hands that clear her away are the hoisting's own.
+ */
+function readyAnswer(world: World, way: "clear" | "secure", id: string): string[] {
+  const me = ours(world), name = boatName(me.cls, id), b = me.boats.boats[id];
+  if (way === "secure") {
+    const s = secureCleared(world, id);
+    if (s.ok) return [`Secure the ${name}, aye aye, sir.`];
+    if (s.why === "no such boat") return [`We carry no ${name}, sir.`];
+    return [aboard(b) ? `The ${name}'s not cleared away, sir.` : `The ${name}'s not aboard, sir.`];
+  }
+  const r = clearAway(world, id);
+  if (r.ok) return [`Clear away the ${name}, aye aye, sir. She'll be ready to hoist out in ${minutesWords(r.seconds)}.`];
+  if (r.why === "cleared away") return [`The ${name}'s cleared away already, sir.`];
+  if (r.why === "in hand" && me.boats.work?.kind === "clear-away" && me.boats.work.boat === id) return [`They're clearing her away now, sir.`];
+  return hoistAnswer(world, "out", id, r);
+}
+
 /** The answer to "hoist out the cutter" or "hoist in the cutter": the time it will take and the danger, or why not. */
-function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
+function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: string, refused?: HoistAnswer): string[] {
+  if (way === "clear" || way === "secure") return readyAnswer(world, way, id);
   const me = ours(world), name = boatName(me.cls, id);
-  const r: HoistAnswer = way === "out" ? hoistOut(world, id) : hoistIn(world, id);
+  const r: HoistAnswer = refused ?? (way === "out" ? hoistOut(world, id) : hoistIn(world, id));
   if (!r.ok) {
     switch (r.why) {
       case "no such boat": return [`We carry no ${name}, sir.`];
@@ -259,10 +279,11 @@ function hoistAnswer(world: World, way: "out" | "in", id: string): string[] {
       case "making sail": return [`The ${name}'s making sail to go away, sir: recall her first.`];
       case "rope taken": return [`The ${boatName(me.cls, me.boatRope!.vessel)} lies on the boat rope, sir: she must go away or come in first.`];
       case "blowing too hard": return ["It's blowing too hard to hoist a boat, sir: I'd not answer for her."];
+      case "cleared away": return [`The ${name}'s cleared away already, sir.`];
     }
   }
   const aye = way === "out" ? `Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}.`
-    : `Hoist in the ${name}, aye aye, sir. She'll be on the booms in ${minutesWords(r.seconds)}.`;
+    : `Hoist in the ${name}, aye aye, sir. She'll be ${me.boats.boats[id]?.stowage === "booms" ? "on the booms" : "at her davits"} in ${minutesWords(r.seconds)}.`;
   const wayKn = Math.abs(toKnots(me.ship.u)), windKn = toKnots(world.wind.meanSpeed);
   // Hoisting in with way on, the first lieutenant will not hook on until it is off her, and asks if that is wanted.
   if (way === "in" && askHookOn(world, id)) return [`${aye} ${inquiryWords(world.officers.inquiry!, world)}`];
@@ -298,7 +319,8 @@ function possessAnswer(world: World, id: string, vessel?: string): string[] {
   // Our colours first: she struck to a King's ship, and is taken under the King's colours.
   if (colours(me) !== nationOf(me) && offerColoursToTakeHer(world, hers, { how: "possess", target: her.id, boat: id })) return [inquiryWords(world.officers.inquiry!, world)];
   const b = me.boats.boats[id];
-  if (b?.stage === "stowed" && !me.boats.work) {
+  // Aboard, or cleared away, or being cleared away (T37): hoisted out from where she stands.
+  if (aboard(b) && (!me.boats.work || (me.boats.work.kind === "clear-away" && me.boats.work.boat === id))) {
     // Sent for a prize she is lowered only when the way is off the ship, so that she is not stove (the plan, section 5).
     const r = hoistOut(world, id);
     if (!r.ok) return hoistAnswer(world, "out", id);

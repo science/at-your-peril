@@ -16,7 +16,7 @@ import { boatOfficerOf, possess } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
-import { boatWorkInHand, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind } from "../crew/boats.ts";
+import { aboard, boatWorkInHand, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
 import type { Weatherliness } from "../crew/master.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
 import { bodyToWorld } from "../ship/outline.ts";
@@ -90,8 +90,19 @@ export const boatShapeId = (cls: string, drawn: number): string => `${cls}@${dra
  */
 export function hoistOut(world: World, id: string = FIRST_CUTTER): HoistAnswer {
   const me = ours(world);
-  if (me.boatRope && me.boatRope.vessel !== id && me.boats.boats[id]?.stage === "stowed") return { ok: false, why: "rope taken" };
+  if (me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
   return startHoistOut(me.boats, id, windKn(world), me.ship.crew);
+}
+
+/** "Clear away the cutter" (T37): made ready aboard, so that hoisting her out starts from the hook on. */
+export function clearAway(world: World, id: string = FIRST_CUTTER): BoatAnswer {
+  const me = ours(world);
+  return startClearAway(me.boats, id, windKn(world), me.ship.crew);
+}
+
+/** "Secure the cutter" (T37): a boat cleared away stowed again. */
+export function secureCleared(world: World, id: string = FIRST_CUTTER): SecureAnswer {
+  return secureBoat(ours(world).boats, id);
 }
 
 /** The prize crews a boat carries, and the men in each (BoatSpec; the cutter's two of five when left out). */
@@ -221,6 +232,7 @@ export function stepBoatWork(world: World): GameEvent[] {
         unship(world, e.boat);
         return { t, type: "BoatOutOfWater", significance: 0, data };
       case "BoatStowed": return { t, type: "BoatStowed", significance: 2, data };
+      case "BoatClearedAway": return { t, type: "BoatClearedAway", significance: 2, data };
       case "BoatStove":
         unship(world, e.boat);
         return { t, type: "BoatStove", significance: 3, data: { ...data, cause: e.cause } };
@@ -252,6 +264,7 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
   if (work) {
     const left = minutes(Math.max(1, Math.round(work.left / 60)) * 60);
     const name = boatName(me.cls, work.boat);
+    if (work.kind === "clear-away") return `Clearing away the ${name}, ${left} more`;
     // A boat at davits is lowered and hoisted up to them, not hoisted out and in (T35).
     if (me.boats.boats[work.boat]?.stowage !== "booms") {
       return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}: ${STAGE_WORDS[work.stage] ?? work.stage}, ${left} more`;
@@ -261,6 +274,7 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
   for (const [id, b] of Object.entries(me.boats.boats)) {
     const name = boatName(me.cls, id);
     if (b.stage === "stove") return `The ${name} is stove`;
+    if (b.stage === "cleared away") return `The ${name} is cleared away, ready to hoist out`;
     if (b.stage !== "afloat") continue;
     const duty = boatOfficerOf(boatVessel(world, id))?.duty;
     if (me.boatRope?.vessel === id && me.boatRope.to) return `The ${name} has our line, and is hauling alongside`;

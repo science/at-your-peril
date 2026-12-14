@@ -47,3 +47,25 @@ describe("the sloop's boats at davits (T35)", () => {
     expect(boatsReport(w, words)).toMatch(/^Hoisting out the launch: clearing away/);
   });
 });
+
+describe("the god view of a boat cleared away (T37)", () => {
+  it("shows her while she is being cleared away, and once cleared away", async () => {
+    const { snapshot } = await import("../../src/inspect/frame.ts");
+    const { clearAway } = await import("../../src/orders/boats.ts");
+    const w = hove();
+    expect(clearAway(w, "first-cutter")).toMatchObject({ ok: true });
+    stepWorld(w);
+    expect(snapshot(w).ships[0]!.boats).toEqual([expect.objectContaining({ id: "first-cutter", stage: "stowed", work: expect.objectContaining({ kind: "clear-away", stage: "clear away" }) })]);
+    until(w, "BoatClearedAway", 120);
+    expect(snapshot(w).ships[0]!.boats).toEqual([expect.objectContaining({ id: "first-cutter", stage: "cleared away" })]);
+  });
+});
+
+describe("the exercise's clock and a boat cleared away (T37)", () => {
+  it("clearing her away begins the hoisting out, as the judges see it", async () => {
+    const { boatSeen } = await import("../../src/orders/boat-seen.ts");
+    const w = hove();
+    const e: GameEvent = { t: w.t, type: "BoatStage", significance: 0, data: { boat: "first-cutter", kind: "clear-away", stage: "clear away", begins: true } };
+    expect(boatSeen(w, [e], "first-cutter").happened).toEqual(["hoisting-out"]);
+  });
+});

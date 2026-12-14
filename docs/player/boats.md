@@ -67,6 +67,22 @@ hook on (45 seconds), hoist up (a minute) and secure at the davits (45 seconds):
 minutes. `status` says "Lowering the cutter: lowering, two minutes more", or "Hoisting up the
 cutter: hooking on, ...". Still only one boat is worked at a time.
 
+## Clearing away
+
+- `clear away the cutter` (or `prepare to hoist out the cutter`, `get the cutter ready for lowering`).
+- `secure the cutter` (or `stand down the cutter`).
+
+You can have the first stage of hoisting out done in advance: the gripes and cover off, the
+tackles rigged, her crew told off. From the booms that takes three minutes, and she stays on the
+booms, cleared away, until you order her hoisted out or secured. Hoisting her out then starts from
+the hook on: about five minutes instead of eight. At davits clearing away is half a minute, and
+saves as much of the lowering. Ordered out while she is still being cleared away, the hoisting
+goes on from where the clearing has got to. `status` says "The cutter is cleared away, ready to
+hoist out".
+
+The hands clearing her away are the hoisting's own, so no other boat is worked meanwhile. In the
+exercise of following the cutter, clearing her away starts the clock, as hoisting her out does.
+
 ## Hoisting in
 
 - `hoist in the cutter` (or `in cutter`, `get the cutter in`).

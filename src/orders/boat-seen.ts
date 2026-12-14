@@ -15,8 +15,9 @@ export function boatSeen(world: World, events: readonly GameEvent[], id: string)
   const happened: BoatHappening[] = [];
   for (const e of events) {
     if (e.data?.boat !== id) continue;
-    // The first stage of each evolution is its beginning.
-    if (e.type === "BoatStage" && e.data.kind === "hoist-out" && e.data.begins) happened.push("hoisting-out");
+    // The first stage of each evolution is its beginning. Clearing her away in advance (T37) is the hoisting out
+    // begun: the time runs from it, so that it buys nothing off the clock.
+    if (e.type === "BoatStage" && (e.data.kind === "hoist-out" || e.data.kind === "clear-away") && e.data.begins) happened.push("hoisting-out");
     else if (e.type === "BoatStage" && e.data.kind === "hoist-in" && e.data.begins) happened.push("hoisting-in");
     else if (e.type === "BoatHoistedOut") happened.push("manned");
     else if (e.type === "BoatAway") happened.push("away");

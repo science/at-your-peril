@@ -553,18 +553,18 @@ In use: the cutter, and the jolly boat if named (slower, one prize crew of three
                               water, sir, manned and lying alongside under our lee", on her rope
   hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside. Four
                               stages, four and a quarter minutes (to davits, two and a half)
+  clear away the cutter       (or prepare to hoist out the cutter) made ready aboard, three minutes:
+                              hoisting out then starts from the hook on. secure the cutter: stowed
   away the cutter             (or send her away). Her midshipman makes sail, casts off and
                               sails a course you are not told: four reaches of three to five
                               cables, a signal a cable before each turn (help signals), then lies to
   keep station two cables astern of the cutter
                               the master follows in her wake and heaves to astern of her when
                               she lowers her sails; or follow her motions (help station)
-  recall the cutter           (or call her back). Within a cable she is hailed and answers at
-                              once; farther off her pendant over a weft goes up at the main.
-                              She sails to your lee side and is hauled in on a line: "The
-                              cutter's alongside, sir, on her boat rope". Lying within a line's
-                              throw of your lee side already, she is hove a line and hauled in.
-                              With over two knots of way on, the master offers to heave to
+  recall the cutter           (or call her back). Hailed within a cable, else her pendant over a
+                              weft at the main. She sails to your lee side and is hauled in on a
+                              line; within a line's throw already, she is hove one. With over two
+                              knots of way on, the master offers to heave to
   status                      names the stage and the minutes left, or what the cutter is about
 
 Heave to first: the danger is the boat alongside with a tackle on her, lowered or hooked on.
@@ -588,7 +588,7 @@ How it goes:
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.
 ${more("boats.md")}`,
-    examples: { commands: ["hoist out the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "status", "marks"] },
+    examples: { commands: ["hoist out the cutter", "clear away the cutter", "secure the cutter", "away the cutter", "recall the cutter", "hoist in the cutter", "status", "marks"] },
   },
   {
     id: "signals", title: "Signals", aliases: ["signal", "flags", "flag", "lookout", "midshipman", "pendant", "preparative", "answering"],

@@ -135,7 +135,8 @@ export type DeckIntent =
   /** Boarders away, or the question whether they are mustered ("prepare boarders"). */
   | { kind: "boarders"; what: "away" | "muster" }
   /** Hoist a boat out or in, by her id in the ship's class. */
-  | { kind: "hoist"; way: "out" | "in"; boat: string }
+  /** Hoisted out or in; or, in advance, cleared away ready to hoist out, and secured again (T37). */
+  | { kind: "hoist"; way: "out" | "in" | "clear" | "secure"; boat: string }
   /** Send a boat away under her own officer, or recall her. */
   | { kind: "boat"; what: "away" | "recall" | "possess"; boat: string; vessel?: string }
   /** Our signals to a boat away: answer hers, or ask her to repeat it. */

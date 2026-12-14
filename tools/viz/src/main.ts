@@ -477,7 +477,7 @@ function panels(frame: Frame): void {
   const boats = $("boats");
   boats.innerHTML = (s.boats ?? []).map((b) => {
     const mins = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
-    const how = b.work ? `${b.work.kind === "hoist-out" ? "hoisting out" : "hoisting in"}: ${b.work.stage}, ${mins(b.work.left)} left`
+    const how = b.work ? `${b.work.kind === "hoist-out" ? "hoisting out" : b.work.kind === "clear-away" ? "clearing away" : "hoisting in"}: ${b.work.stage}, ${mins(b.work.left)} left`
       : b.stage !== "afloat" ? b.stage
       : b.duty === "making-sail" ? "alongside, making sail to go away"
       : b.hauling ? "has the ship's line, hauling alongside"

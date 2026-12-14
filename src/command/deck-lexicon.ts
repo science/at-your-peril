@@ -65,7 +65,11 @@ const BOAT_WORDS: Record<string, string> = {
   launch: "launch", barge: "barge", pinnace: "pinnace", "jolly boat": "jolly-boat", jolly: "jolly-boat",
 };
 /** The ways of ordering a boat out or in, with `*` where her name goes. */
-const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side", "man *", "clear away *"];
+const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side", "man *"];
+/** Making her ready to hoist out, in advance, and standing her down again (T37). */
+const CLEAR_AWAY_FRAMES = ["clear away *", "clear * away", "prepare to hoist out *", "prepare to hoist * out", "prepare to lower *", "get * ready for lowering",
+  "get * ready to hoist out", "get * ready for hoisting out", "make * ready to hoist out", "make * ready for lowering", "have * cleared away", "get * cleared away"];
+const SECURE_BOAT_FRAMES = ["secure *", "secure * again", "stand down *", "stand * down", "gripe * down", "gripe * down again", "gripe down *"];
 const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *", "take in *", "take * in", "take * aboard"];
 /** Grappling one of our own boats (recalling-the-boat.md, R7): understood, so that the first lieutenant can say she comes to us. */
 const GRAPPLE_FRAMES = ["grapple *", "throw grapnels into *", "heave grapnels into *"];
@@ -88,6 +92,7 @@ const REPEAT_WORDS = ["repeat", "repeat it", "repeat signal", "ask her to repeat
  */
 const BOAT_PRONOUNS: Record<string, string> = { her: "first-cutter", boat: "first-cutter" };
 const PRONOUN_FRAMES = new Set(["hoist out *", "hoist * out", "hoist * in", "hoist in *", "hoist * aboard", "hoist * inboard", "recover *",
+  "clear away *", "clear * away", "secure *", "secure * again",
   "away *", "send * away", "send away *", "send * ahead", "send * on ahead", "recall *", "call * back", "bring * back"]);
 
 /** "hoist the cutter out" (its words, without "the") → the cutter's id, if the words fit one of the frames. */
@@ -801,6 +806,9 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (guns) return guns;
   const prize = readPossess(said, ctx);
   if (prize) return prize;
+  const clear = boatIn(said, CLEAR_AWAY_FRAMES), secure = clear ? null : boatIn(said, SECURE_BOAT_FRAMES);
+  if (clear) return { kind: "hoist", way: "clear", boat: clear };
+  if (secure) return { kind: "hoist", way: "secure", boat: secure };
   const out = boatIn(said, HOIST_OUT_FRAMES), inboard = out ? null : boatIn(said, HOIST_IN_FRAMES);
   if (out) return { kind: "hoist", way: "out", boat: out };
   if (inboard) return { kind: "hoist", way: "in", boat: inboard };
@@ -1081,7 +1089,7 @@ export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; si
 
 /** Every word the deck orders are made of (for slips of the pen, slips.ts). */
 export function deckLexiconWords(): string[] {
-  const lists = [GRAPPLE_WORDS, BOARD_WORDS, MUSTER_WORDS, TOPSAILS_WORDS, CAST_OFF_WORDS, QUARTERS_WORDS, RETREAT_WORDS, HOIST_OUT_FRAMES, HOIST_IN_FRAMES,
+  const lists = [GRAPPLE_WORDS, BOARD_WORDS, MUSTER_WORDS, TOPSAILS_WORDS, CAST_OFF_WORDS, QUARTERS_WORDS, RETREAT_WORDS, HOIST_OUT_FRAMES, HOIST_IN_FRAMES, CLEAR_AWAY_FRAMES, SECURE_BOAT_FRAMES,
     AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, EVERY_SAIL, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS, Object.keys(SHOT_WORDS),
     STOP_WORDS, AFTER_WORDS, AT_ONCE, COLOURS_WORDS, QUIET_AFTER, ["mainsail", "yard", "and"], [...ASK_OPENERS, ...ASK_HOLD, ...ASK_GUNS, ...ASK_FILL, ...Object.keys(ASK_SIDES)],
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",

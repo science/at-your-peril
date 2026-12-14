@@ -4957,6 +4957,84 @@
       "model": []
     },
     {
+      "id": "clear-away-cutter",
+      "section": "deck",
+      "status": "active",
+      "canonical": "clear away the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "clear",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "clear away the cutter",
+        "prepare to hoist out the cutter",
+        "get the cutter ready for lowering",
+        "get the cutter ready to hoist out",
+        "make the cutter ready to hoist out",
+        "clear the cutter away",
+        "clear away the boat",
+        "clear her away"
+      ],
+      "jev": [
+        "have the cutter's gripes cast off and the tackles rigged, ready to go over the side when I say"
+      ],
+      "model": [
+        "we may want a boat in a hurry presently: get the cutter cleared away so she can be in the water at a word"
+      ]
+    },
+    {
+      "id": "clear-away-jolly-boat",
+      "section": "deck",
+      "status": "active",
+      "canonical": "clear away the jolly boat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "clear",
+          "boat": "jolly-boat"
+        }
+      },
+      "lexicon": [
+        "clear away the jolly boat",
+        "prepare to hoist out the jolly boat"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "secure-cutter",
+      "section": "deck",
+      "status": "active",
+      "canonical": "secure the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "secure",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "secure the cutter",
+        "stand down the cutter",
+        "secure the cutter again",
+        "gripe the cutter down again",
+        "secure the boat",
+        "secure her"
+      ],
+      "jev": [
+        "we shan't want the cutter after all, have her griped down again"
+      ],
+      "model": [
+        "belay the boat, we won't be needing her: secure the cutter where she is"
+      ]
+    },
+    {
       "id": "hoist-in-cutter",
       "section": "deck",
       "status": "active",

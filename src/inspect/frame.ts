@@ -828,7 +828,8 @@ function reckoningFrame(world: World): OfficersFrame["reckoning"] {
 
 function boatFrames(world: World, v: Vessel): BoatFrame[] {
   const work = boatWorkInHand(v.boats);
-  return Object.entries(v.boats.boats).filter(([, b]) => b.stage !== "stowed").map(([id, b]): BoatFrame => {
+  // A boat being cleared away (T37) is still stowed, and shown for her work.
+  return Object.entries(v.boats.boats).filter(([id, b]) => b.stage !== "stowed" || work?.boat === id).map(([id, b]): BoatFrame => {
     const duty = boatOfficerOf(world.ships.find((x) => x.id === id))?.duty;
     return {
       id, name: boatName(v.cls, id), stage: b.stage,

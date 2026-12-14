@@ -29,8 +29,14 @@ import { handlingModifiers } from "../sailing/modifiers.ts";
 import { AVERAGE_CREW, type BoatStowage, type CrewSkill, type ShipClass } from "../ship/types.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 
-/** Where a boat is: on the booms, in the tackles going out or coming in, in the water, or stove. */
-export type BoatStage = "stowed" | "hoisting out" | "afloat" | "hoisting in" | "stove";
+/**
+ * Where a boat is: stowed, or stowed and cleared away ready to hoist out (T37), in the tackles going out or
+ * coming in, in the water, or stove. While she is being cleared away she is still "stowed".
+ */
+export type BoatStage = "stowed" | "cleared away" | "hoisting out" | "afloat" | "hoisting in" | "stove";
+
+/** Still aboard, on the booms or at the davits, cleared away or not. */
+export const aboard = (b: BoatState | undefined): boolean => b?.stage === "stowed" || b?.stage === "cleared away";
 
 export interface BoatState {
   stage: BoatStage;
@@ -40,7 +46,8 @@ export interface BoatState {
   vessel?: string;
 }
 
-export type BoatWorkKind = "hoist-out" | "hoist-in";
+/** Clearing away (T37) is the first stage of hoisting out, done in advance and left so. */
+export type BoatWorkKind = "hoist-out" | "hoist-in" | "clear-away";
 
 export interface BoatWork {
   boat: string;
@@ -112,8 +119,15 @@ export const HOIST_TO_DAVITS: readonly StageSpec[] = [
   { stage: "secure at the davits", seconds: 45 }, // the gripes passed, the falls belayed
 ];
 
+/**
+ * Clearing away a boat at davits (T37): the gripes cast off, the falls cleared, the boat-keepers in her.
+ * ESTIMATE, as texture: it is the first half minute of LOWER_FROM_DAVITS's lowering, done in advance.
+ */
+export const DAVIT_CLEAR = 30;
+
 /** The stages of an evolution for a boat so stowed. */
 export function stagesOf(kind: BoatWorkKind, stowage: BoatStowage = "booms"): readonly StageSpec[] {
+  if (kind === "clear-away") return [{ stage: "clear away", seconds: stowage === "booms" ? HOIST_OUT[0]!.seconds : DAVIT_CLEAR }];
   if (stowage === "booms") return kind === "hoist-out" ? HOIST_OUT : HOIST_IN;
   return kind === "hoist-out" ? LOWER_FROM_DAVITS : HOIST_TO_DAVITS;
 }
@@ -148,6 +162,8 @@ export type BoatEvent =
   | { type: "BoatManned"; boat: string }
   /** Hoisting in: she is hooked on and leaves the water. */
   | { type: "BoatOutOfWater"; boat: string }
+  /** Clearing away is done: she is ready to hoist out, from the hook on (T37). */
+  | { type: "BoatClearedAway"; boat: string }
   /** Hoisting in is done: she is in her chocks and griped down. */
   | { type: "BoatStowed"; boat: string }
   /** She was stove against the side, by the ship's way or by the sea. */
@@ -158,7 +174,7 @@ export type BoatEvent =
 export type BoatAnswer =
   /** Begun; about how long it will take as things are (s). */
   | { ok: true; seconds: number }
-  | { ok: false; why: "no such boat" | "not in use" | "stove" | "in hand" | "not stowed" | "not afloat" | "blowing too hard" };
+  | { ok: false; why: "no such boat" | "not in use" | "stove" | "in hand" | "not stowed" | "not afloat" | "blowing too hard" | "cleared away" };
 
 /** Her boats, all stowed. A class with none (a boat herself) has an empty list. */
 export function createBoats(cls: ShipClass): BoatsState {
@@ -199,14 +215,46 @@ function begin(boats: BoatsState, id: string, kind: BoatWorkKind, windKn: number
   if (!boat) return { ok: false, why: "no such boat" };
   if (!boat.vessel) return { ok: false, why: "not in use" };
   if (boat.stage === "stove") return { ok: false, why: "stove" };
-  if (boats.work) return { ok: false, why: "in hand" };
-  if (kind === "hoist-out" && boat.stage !== "stowed") return { ok: false, why: "not stowed" };
+  // Hoisting out a boat being cleared away goes on from where the clearing has got to (T37).
+  const clearing = boats.work?.kind === "clear-away" && boats.work.boat === id ? boats.work.done : null;
+  if (boats.work && !(kind === "hoist-out" && clearing !== null)) return { ok: false, why: "in hand" };
+  if (kind === "clear-away" && boat.stage === "cleared away") return { ok: false, why: "cleared away" };
+  if (kind === "clear-away" && boat.stage !== "stowed") return { ok: false, why: "not stowed" };
+  if (kind === "hoist-out" && !aboard(boat)) return { ok: false, why: "not stowed" };
   if (kind === "hoist-in" && boat.stage !== "afloat") return { ok: false, why: "not afloat" };
   if (beaufortForce(windKn) > WORST_FORCE) return { ok: false, why: "blowing too hard" };
-  const scale = scaleFor(crew, windKn);
-  boat.stage = kind === "hoist-out" ? "hoisting out" : "hoisting in";
-  boats.work = { boat: id, kind, step: 0, done: 0, scale, announced: false };
-  return { ok: true, seconds: stagesOf(kind, boat.stowage).reduce((sum, s) => sum + s.seconds, 0) * scale };
+  const scale = scaleFor(crew, windKn), stages = stagesOf(kind, boat.stowage);
+  // Where the work starts: cleared away, from the booms after the clearing away, at davits that much into the lowering.
+  const davits = boat.stowage !== "booms";
+  const cleared = clearing ?? (boat.stage === "cleared away" ? (davits ? DAVIT_CLEAR : HOIST_OUT[0]!.seconds) : 0);
+  let step = 0, done = kind === "hoist-out" ? (davits ? Math.min(cleared, DAVIT_CLEAR) : cleared) : 0;
+  if (done >= stages[0]!.seconds - 1e-6) { step = 1; done = 0; }
+  if (kind !== "clear-away") boat.stage = kind === "hoist-out" ? "hoisting out" : "hoisting in";
+  boats.work = { boat: id, kind, step, done, scale, announced: false };
+  const left = stages.slice(step).reduce((sum, s) => sum + s.seconds, 0) - done;
+  return { ok: true, seconds: left * scale };
+}
+
+/**
+ * "Clear away the cutter" (T37): the gripes and cover off, the purchases rigged, her crew told off, so that
+ * hoisting her out, when it is ordered, starts from the hook on. She stays aboard, cleared away, until she is
+ * hoisted out or secured.
+ */
+export function startClearAway(boats: BoatsState, id: string, windKn: number, crew: CrewSkill = AVERAGE_CREW): BoatAnswer {
+  return begin(boats, id, "clear-away", windKn, crew);
+}
+
+export type SecureAnswer = { ok: true } | { ok: false; why: "no such boat" | "not cleared away" };
+
+/** "Secure the cutter" (T37): a boat cleared away, or being cleared away, is stowed again as she was. */
+export function secureBoat(boats: BoatsState, id: string): SecureAnswer {
+  const boat = boats.boats[id];
+  if (!boat) return { ok: false, why: "no such boat" };
+  const clearing = boats.work?.kind === "clear-away" && boats.work.boat === id;
+  if (!clearing && boat.stage !== "cleared away") return { ok: false, why: "not cleared away" };
+  if (clearing) boats.work = null;
+  boat.stage = "stowed";
+  return { ok: true };
 }
 
 /** "Hoist out the cutter": begin, or say why not. The ship should be hove to (see stoveChance). */
@@ -234,7 +282,7 @@ export function boatWorkInHand(boats: BoatsState): { boat: string; kind: BoatWor
 }
 
 /** The stage whose end is the moment of danger: the boat in the water with a tackle on her. */
-const DANGER: Record<BoatWorkKind, string> = { "hoist-out": "lower", "hoist-in": "hook on" };
+const DANGER: Record<BoatWorkKind, string | null> = { "hoist-out": "lower", "hoist-in": "hook on", "clear-away": null };
 
 /**
  * One step of the evolution in hand. `wayKn` is the ship's speed through the water. The dice
@@ -277,8 +325,8 @@ export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: numbe
     events.push({ type: "BoatStage", boat: w.boat, kind: w.kind, stage: stages[w.step]!.stage });
     return events;
   }
-  boat.stage = w.kind === "hoist-out" ? "afloat" : "stowed";
+  boat.stage = w.kind === "hoist-out" ? "afloat" : w.kind === "clear-away" ? "cleared away" : "stowed";
   boats.work = null;
-  events.push({ type: w.kind === "hoist-out" ? "BoatManned" : "BoatStowed", boat: w.boat });
+  events.push({ type: w.kind === "hoist-out" ? "BoatManned" : w.kind === "clear-away" ? "BoatClearedAway" : "BoatStowed", boat: w.boat });
   return events;
 }

@@ -5,7 +5,7 @@ import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { AVERAGE_CREW, type CrewSkill } from "../../src/ship/types.ts";
 import {
-  boatWorkInHand, createBoats, HOIST_IN, HOIST_OUT, hookOnWhen, SAFE_WAY, startHoistIn, startHoistOut, stepBoats, stoveChance,
+  boatWorkInHand, createBoats, HOIST_IN, HOIST_OUT, hookOnWhen, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, stoveChance,
   type BoatEvent, type BoatsState,
 } from "../../src/crew/boats.ts";
 
@@ -369,5 +369,67 @@ describe("boats at davits (T35)", () => {
       if (work(boats, { wayKn: 4, seed }).events.some((e) => e.type === "BoatStove")) stove++;
     }
     expect(stove).toBeGreaterThan(10);
+  });
+});
+
+describe("clearing away a boat (T37)", () => {
+  it("from the booms: three minutes, and she is left cleared away, still aboard", () => {
+    const boats = createBoats(APOLLO);
+    expect(startClearAway(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: true, seconds: 180 });
+    const run = work(boats);
+    expect(run.stages).toEqual([{ stage: "clear away", seconds: 180 }]);
+    expect(run.events.map((e) => e.type)).toEqual(["BoatStage", "BoatClearedAway"]);
+    expect(boats.boats["first-cutter"]!.stage).toBe("cleared away");
+  });
+
+  it("hoisting her out, cleared away, starts from the hook on: about five minutes, not eight", () => {
+    const boats = createBoats(APOLLO);
+    startClearAway(boats, "first-cutter", FORCE_KN[3]);
+    work(boats);
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: true, seconds: 305 });
+    const run = work(boats);
+    expect(run.stages.map((s) => s.stage)).toEqual(["hook on", "sway up", "sway out", "lower", "man the boat"]);
+    expect(run.events[0]).toMatchObject({ type: "BoatStage", stage: "hook on", begins: true });
+    expect(boats.boats["first-cutter"]!.stage).toBe("afloat");
+  });
+
+  it("ordered out while she is being cleared away, the hoisting goes on from where the clearing has got to", () => {
+    const boats = createBoats(APOLLO);
+    startClearAway(boats, "first-cutter", FORCE_KN[3]);
+    work(boats, { limit: 100 });
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: true, seconds: 385 });
+    expect(boatWorkInHand(boats)).toMatchObject({ kind: "hoist-out", stage: "clear away" });
+  });
+
+  it("at davits: half a minute, and the lowering is the shorter by it", () => {
+    const boats = createBoats(ALBATROSS);
+    expect(startClearAway(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: true, seconds: 30 });
+    work(boats);
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: true, seconds: 165 });
+    expect(work(boats).total).toBe(165);
+  });
+
+  it("secured, she is stowed again; so too if the clearing away is still in hand", () => {
+    const boats = createBoats(APOLLO);
+    startClearAway(boats, "first-cutter", FORCE_KN[3]);
+    work(boats);
+    expect(secureBoat(boats, "first-cutter")).toEqual({ ok: true });
+    expect(boats.boats["first-cutter"]!.stage).toBe("stowed");
+    startClearAway(boats, "first-cutter", FORCE_KN[3]);
+    work(boats, { limit: 60 });
+    expect(secureBoat(boats, "first-cutter")).toEqual({ ok: true });
+    expect(boats.work).toBeNull();
+    expect(boats.boats["first-cutter"]!.stage).toBe("stowed");
+  });
+
+  it("refused: a boat in the water, one already cleared away, securing one not cleared away", () => {
+    const boats = afloat();
+    expect(startClearAway(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "not stowed" });
+    expect(secureBoat(boats, "first-cutter")).toEqual({ ok: false, why: "not cleared away" });
+    const b2 = createBoats(APOLLO);
+    startClearAway(b2, "first-cutter", FORCE_KN[3]);
+    work(b2);
+    expect(startClearAway(b2, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "cleared away" });
+    expect(secureBoat(createBoats(APOLLO), "first-cutter")).toEqual({ ok: false, why: "not cleared away" });
   });
 });

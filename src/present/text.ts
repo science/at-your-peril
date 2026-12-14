@@ -501,6 +501,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
     case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
+    case "BoatClearedAway": return `The ${d.name}'s cleared away, sir: ready to hoist out.`;
     case "LaidAback": {
       const g = d.groups as string[];
       return g.length > 1 ? `The ${g.slice(0, -1).join(", ")} and ${g[g.length - 1]} topsails are aback, sir.` : `The ${g[0]} topsail is aback, sir.`;

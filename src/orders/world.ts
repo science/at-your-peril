@@ -522,7 +522,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...signalled);
   const now = { x: me.ship.x, y: me.ship.y };
   // may begin a trial whose start line she crosses now, or end the day at the rendezvous
-  const hoistingOut = events.some((e) => e.type === "BoatStage" && e.data?.kind === "hoist-out" && e.data.begins);
+  const hoistingOut = events.some((e) => e.type === "BoatStage" && (e.data?.kind === "hoist-out" || e.data?.kind === "clear-away") && e.data.begins);
   if (world.board && stepBoard(world, prev, now, touched, hoistingOut)) {
     events.push({ t, type: "DayEnded", significance: 3, data: { how: world.board.ended!.how, letters: world.board.letters.length } });
   }
