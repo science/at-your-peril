@@ -15,7 +15,7 @@ import { apparentWind, groundVelocity } from "./apparent.ts";
 import { CN_RATING, sectionStress, strengthLeft } from "./rig-loads.ts";
 import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
-import { abackBrace, bestBrace, braceSide, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal, wingBrace } from "./trim.ts";
+import { abackBrace, bestBrace, braceSide, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal, WING_TURN, wingBrace } from "./trim.ts";
 
 export interface Env {
   wind: { dir: number; speed: number };
@@ -130,8 +130,11 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     const t = ship.trim[g];
     let target = t.brace;
     if (t.mode === "auto") {
-      // Running, a goose-winged group is set out on the side away from the other (T51).
-      const wing = rig.gooseWing?.group === g ? wingBrace(rig, ref.awa, t.brace, ship.trim[rig.gooseWing.of].brace) : null;
+      // Running, a goose-winged group is set out on the side away from the other (T51): only with the other's sail
+      // set, and not while she turns, as in wearing.
+      const gw = rig.gooseWing;
+      const wing = gw?.group === g && Math.abs(toDeg(ship.r)) < WING_TURN && cls.sails.some((s) => s.trim === gw.of && effectiveSailArea(s, ship.sails[s.id]!) > 0)
+        ? wingBrace(rig, ref.awa, t.brace, ship.trim[gw.of].brace) : null;
       // The search is the same for every group of a kind on the same side: made once a step for each.
       const key = `${kind}${braceSide(rig, kind, ref.awa, t.brace)}`;
       const best = wing ?? (bests[key] ??= bestBrace(rig, kind, ref.awa, t.brace));

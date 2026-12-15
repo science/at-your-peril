@@ -143,6 +143,8 @@ function leeRange(rig: RigSpec, awa: number, from?: number): [number, number][] 
 
 /** Goose-winged once the wind is this far round the stern (degrees off the bow), and back to leeward inside the second. */
 export const WING_OUT = BY_THE_LEE, WING_IN = 150;
+/** Turning faster than this (degrees a second), as in wearing, she is not goose-winged: the sails go across together. */
+export const WING_TURN = 3;
 
 /**
  * The brace of a sail set out on the side away from another sail (`other`, that sail's brace), one each side
