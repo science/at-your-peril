@@ -113,6 +113,26 @@ describe("the sailing master follows a route", () => {
     expect(closest).toBeGreaterThan(40);
   });
 
+  it("unwinding a windward mark close aboard, judges the turn by where it leaves her, and stands clear of the mark (T56)", () => {
+    // The windward-leeward trial at seed 3, turned so the wind is from the north: having passed No. 1 the wrong way,
+    // she is running large on the larboard tack 208 m from it, north-east of it. Going about for the other tack, she
+    // wore round, came to heading straight at the mark 44 m off with two knots on, then wore again and struck it.
+    const w = frigateAtSea({ heading: 151, speedKn: 6.8, windKn: 13 });
+    const mark = P(0, 0);
+    ours(w).ship.x = 208 * Math.sin((40 * Math.PI) / 180); ours(w).ship.y = 208 * Math.cos((40 * Math.PI) / 180);
+    w.objects.push(createObject("can", { id: "1", name: "No. 1", ...mark }));
+    followRoute(ours(w).crew, [{ kind: "round", mark, side: "larboard", ray: 0, clearance: 150, net: -1 }]);
+    let closest = Infinity;
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 40 * 60 && ours(w).crew.route; i++) {
+      events.push(...sail(w, 1));
+      closest = Math.min(closest, Math.hypot(ours(w).ship.x, ours(w).ship.y));
+    }
+    expect(ours(w).crew.route).toBeNull();
+    expect(contacts(events)).toEqual([]);
+    expect(closest).toBeGreaterThan(50);
+  });
+
   it("goes through a narrow gate near its middle, clear of both buoys, even coming down outside one end of it", () => {
     // Running down the wind from the north toward a gate 120 m wide, from 70 m outside its west end.
     const w = frigateAtSea({ heading: 180, speedKn: 6 });

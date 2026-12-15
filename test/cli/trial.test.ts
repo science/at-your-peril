@@ -23,7 +23,7 @@ describe("sea trials, played through the REPL", () => {
     // T50: at seed 4. At seed 1, since pitching costs drive in a head sea, the master's tack to unwind the wrong-side
     // pass carries her over No. 1 (on main it cleared the buoy by 40 m): his choice of tack close aboard a mark does
     // not look at where the turn carries her (handoff log, T50). Seeds 2 and 3 never make the wrong-side pass.
-    const s = createSession(SCENARIOS["windward-leeward"]!.create(4));
+    const s = createSession(SCENARIOS["windward-leeward"]!.create(1));
     const w = s.clock.world, ex = w.exercise!;
     if (ex.kind !== "course") throw new Error("a course trial");
     const log: string[] = [];

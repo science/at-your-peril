@@ -16,6 +16,7 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import { setHelmOrder, type HelmOrder } from "./helmsman.ts";
+import { lookAhead } from "./look-ahead.ts";
 import { goAbout, heaveToCarry, startHeaveTo } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
 import { bearingTo } from "../core/relative.ts";
@@ -40,6 +41,11 @@ export interface RouteTask {
   aim: Pt | null;
   /** How far either side of the wind's line through a point to windward she may stand (m). */
   lane: number;
+  /**
+   * Close aboard a mark, his last judgement of whether to go about, and where she was when he made it: he looks
+   * again once she has gone JUDGE_EVERY metres (T56).
+   */
+  judged?: { at: Pt; go: boolean };
 }
 
 const LEAD = 60; // degrees round the clearance circle ahead of her
@@ -49,6 +55,12 @@ const LINE_BEYOND = 185; // m: aim this far short of a line, when coming back to
 const LINE_CARRY = 60; // m: aim this far on past a line, along her approach
 const CLOSE_ABOARD = 3; // clearances from a mark: inside this, beat round it by the way round
 const TACK_MARGIN = 0.3; // how much better the other tack must be before he tacks round a mark
+const TURN_AHEAD = 240; // s: the longest he looks ahead along a turn close aboard a mark (a wear takes two minutes or more)
+const TURN_AFTER = 45; // s: and on along the tack it leaves her on
+const JUDGE_EVERY = 15; // m: close aboard a mark, he judges the turn again each time she has gone this far
+const MORE_ROOM = 20; // m: with neither way clear of the mark, he changes his choice only for this much more room
+const LINE_WITHIN = 15; // degrees: within this of close-hauled, standing on is a straight track
+const LINE_SLACK = 30; // m: a straight track this much clearer than he needs wants no closer look (the helm wanders, she makes leeway)
 const LINE_LANE = 250; // m: the narrowest lane when working up to a line
 const DEFAULT_LANE = 1852 * 0.6;
 
@@ -86,6 +98,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
     events.push({ type: "RouteLegDone", index: task.index });
     task.index++;
     task.net = startNet(task.legs[task.index]);
+    delete task.judged;
     if (task.index >= task.legs.length) {
       crew.route = null;
       if (!crew.manoeuvre) keep(crew, { kind: "course", heading: ship.heading });
@@ -96,7 +109,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   if (!steer || crew.manoeuvre) return events;
   const now = task.legs[task.index]!;
   task.aim = aimFor(now, pos);
-  if (now.kind === "round" && beatRound(crew, ship, env, now, pos, cls)) return events;
+  if (now.kind === "round" && beatRound(crew, task, ship, env, now, pos, cls)) return events;
   // Working up to a line, keep within its ends rather than standing off across the wind.
   const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : task.lane;
   navigateTo(crew, ship, env, task.aim, lane, cls);
@@ -121,20 +134,71 @@ function stopsAt(ship: ShipState, leg: Extract<RouteLeg, { kind: "heave-to" }>, 
  * Instead he wants to go round the mark the ordered way (along the tangent of a circle about
  * it), and of the two tacks takes the one that best carries her that way. A tack costs a
  * frigate minutes and a cable or more, so he tacks only when the other tack is clearly better.
+ *
+ * And he judges the turn by where it will carry her (T56): a wear from large sweeps two cables
+ * round, and a ship that comes to on the new tack heading for the mark with little way on may not
+ * stay. So before he goes about he looks ahead along the turn and the tack it leaves her on, and
+ * along the tack she is on; if the turn would carry her within half the clearance of the mark and
+ * standing on would not, he stands on and goes about later; if standing on would carry her there
+ * and the turn would not, he goes about sooner. When both would, he keeps to his choice unless the
+ * other leaves her clearly more room.
  * Returns false when this does not apply.
  */
-function beatRound(crew: CrewState, ship: ShipState, env: Env, leg: Extract<RouteLeg, { kind: "round" }>, pos: Pt, cls?: ShipClass): boolean {
+function beatRound(crew: CrewState, task: RouteTask, ship: ShipState, env: Env, leg: Extract<RouteLeg, { kind: "round" }>, pos: Pt, cls?: ShipClass): boolean {
   const d = Math.hypot(pos.x - leg.mark.x, pos.y - leg.mark.y);
-  if (d > CLOSE_ABOARD * leg.clearance) return false;
   const { closeHauledTwa, madeGoodTwa } = crew.weatherliness;
   const way = leg.side === "larboard" ? -1 : 1; // anticlockwise (bearings from the mark falling) or clockwise
   const want = bearingTo(leg.mark, pos) + way * 90;
-  if (Math.abs(norm180(env.wind.dir - want)) >= madeGoodTwa) return false;
+  if (d > CLOSE_ABOARD * leg.clearance || Math.abs(norm180(env.wind.dir - want)) >= madeGoodTwa) {
+    delete task.judged;
+    return false;
+  }
   const tack = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1; // +1: the wind on her starboard side
   const goodness = (t: number) => Math.cos(((env.wind.dir - t * closeHauledTwa - want) * Math.PI) / 180);
-  if (goodness(-tack) > goodness(tack) + TACK_MARGIN) crew.manoeuvre = goAbout(ship, crew.helm, cls, env, closeHauledTwa, crew.boat);
-  else keep(crew, { kind: "wind", twa: tack * closeHauledTwa });
+  const stand = { kind: "wind" as const, twa: tack * closeHauledTwa };
+  const j = task.judged;
+  if (!j || Math.hypot(pos.x - j.at.x, pos.y - j.at.y) >= JUDGE_EVERY) {
+    task.judged = { at: pos, go: judgeTurn(crew, ship, env, leg, stand, goodness(-tack) > goodness(tack) + TACK_MARGIN, cls) };
+  }
+  if (task.judged!.go) {
+    crew.manoeuvre = goAbout(ship, crew.helm, cls, env, closeHauledTwa, crew.boat);
+    delete task.judged;
+  } else keep(crew, stand);
   return true;
+}
+
+/**
+ * Whether to go about now, close aboard a mark: `wanted` by the way round, unless that would carry
+ * her within half the clearance of the mark and the other would not, or would leave her MORE_ROOM
+ * more. Standing on close-hauled, her track is a straight line, and he looks along it first: clear
+ * of the mark by LINE_SLACK more than he needs, there is nothing more to judge.
+ */
+function judgeTurn(crew: CrewState, ship: ShipState, env: Env, leg: Extract<RouteLeg, { kind: "round" }>, stand: HelmOrder & { kind: "wind" }, wanted: boolean, cls?: ShipClass): boolean {
+  if (!cls) return wanted;
+  const safe = leg.clearance / 2;
+  const standHeading = env.wind.dir - stand.twa;
+  if (!wanted && Math.abs(norm180(ship.heading - standHeading)) < LINE_WITHIN
+    && passes(ship, standHeading, leg.mark, Math.max(ship.u, 1) * TURN_AHEAD) > safe + LINE_SLACK) return false;
+  const { closeHauledTwa } = crew.weatherliness;
+  const turnNow = () => lookAhead(ship, crew.helm, cls, env, { kind: "manoeuvre", begin: (s, h) => goAbout(s, h, cls, env, closeHauledTwa, crew.boat) }, leg.mark, TURN_AHEAD, TURN_AFTER);
+  const standOn = (seconds: number) => lookAhead(ship, crew.helm, cls, env, { kind: "order", order: stand }, leg.mark, seconds).nearest;
+  if (wanted) {
+    const turn = turnNow();
+    if (turn.nearest >= safe) return true;
+    const on = standOn(Math.min(TURN_AHEAD, (turn.turned ?? TURN_AHEAD) + TURN_AFTER));
+    return !(on >= safe || on > turn.nearest + MORE_ROOM);
+  }
+  const turn = turnNow();
+  const on = standOn(Math.min(TURN_AHEAD, (turn.turned ?? TURN_AHEAD) + TURN_AFTER));
+  return on < safe && (turn.nearest >= safe || turn.nearest > on + MORE_ROOM);
+}
+
+/** How near a straight track of `length` m on `heading` from where she is passes `point`. */
+function passes(ship: ShipState, heading: number, point: Pt, length: number): number {
+  const h = (heading * Math.PI) / 180;
+  const dx = point.x - ship.x, dy = point.y - ship.y;
+  const along = Math.max(0, Math.min(length, dx * Math.sin(h) + dy * Math.cos(h)));
+  return Math.hypot(dx - along * Math.sin(h), dy - along * Math.cos(h));
 }
 
 function aimFor(leg: RouteLeg, pos: Pt): Pt {
