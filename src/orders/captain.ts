@@ -85,6 +85,8 @@ export interface Plan {
   holding?: number;
   /** Since when his broadside has not borne on her, within reach, while he engages (s): he turns it to her (routines.ts). */
   unborne?: number;
+  /** Passing her on a counter-course within reach, he keeps his broadside on her until he has come round to her course (routines.ts). */
+  passing?: boolean;
   /** A buoy or boat he is bearing away to pass clear of, until it is abaft his beam (routines.ts, `clearHeading`). */
   clear?: string;
   /** The canvas he set for a plan he steers himself, by a key. */
@@ -400,7 +402,9 @@ export function alarmsOf(l: Look, status: RoutineStatus | undefined): Partial<Re
   return {
     raked: !!(f.sheRakes || f.sheWillRake) && kind !== "bring-to-bear" && kind !== "haul-off",
     "rake-chance": !!(f.iRake || f.iWillRake) && kind !== "rake",
-    "she-altered": !!plan && Math.abs(norm180(l.her.heading - plan.herHeading)) > ALTERED,
+    // A rake and a broadside brought to bear follow her round and end by their own test: her turning is no cause to
+    // think again in mid-turn (T57: one change of plan in six was this, each asking about a hundred degrees of turn).
+    "she-altered": !!plan && kind !== "rake" && kind !== "bring-to-bear" && Math.abs(norm180(l.her.heading - plan.herHeading)) > ALTERED,
     assumption: status === "failed",
     succeeded: status === "succeeded",
     ruling: !!plan && heavyRuling(l.v, plan.harm0 ?? { men: 0, guns: 0, spars: 0 }),

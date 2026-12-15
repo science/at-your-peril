@@ -3,6 +3,32 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-15 (T57: the coded captains steadier in close action)
+
+- **Steadier plans, not less helm** (the user, 2026-12-15, through the tickets session: option 2 of three). Holding
+  the coded captain's helmsman to 20 or 25 degrees in action, or easing it as she lost way, cut the hard helm but
+  not the losses (5 in 40 each way): the turns were asked by his plans, one way and then the other. So the plans
+  and their headings were steadied, and the helmsman was left as it is.
+- **A rake and a broadside brought to bear run to their own end.** Her altering course no longer has him think
+  again while he rakes her or brings his broadside to bear (`alarmsOf` in `src/orders/captain.ts`): each follows her
+  round and ends by its own test (held for its time, or failed). She turns away from a rake as a matter of course;
+  dropping it at once, and taking his station again, asked about a hundred degrees of turn each time, one change
+  of plan in six. Being raked and a raking chance still interrupt anything (the reflexes, certain, 2026-12-08).
+- **Passing on a counter-course within reach, he keeps his broadside on her** (`Plan.passing` in
+  `src/orders/routines.ts`): her course more than 100° from his (`COUNTER`) and his broadside bearing, he steers
+  to keep her within 20° of his beam (`PASS_SLACK`) and comes round with her as she passes, until he is within 60°
+  of her course (`PASSED`), out of reach, or his guns have not borne for 30 s (`UNBORNE_S`). Engaging abeam, his
+  station on her beam had him turn round for her course in mid-pass, the helm hard over and his stern to her; then
+  raked, he brought his broadside back, and turned again for his station when it bore. The slack is because she
+  held exactly abeam asked a new heading every few seconds, and the helmsman answered each with 15 to 30 degrees.
+- **The coded rules are unchanged:** the labels' score stays 328 of 364. What changed is when a plan is thought
+  over and how it is steered, which the labels do not judge.
+- **The longer fights are left** (to be weighed with the user): over seeds 1 to 40 the coded Apollo loses 3 (from
+  5), 2 fights are unfinished at three hours (as before), the median finished fight is 58 minutes (from 56), but
+  five run past two hours (from two). They are refits (the Apollo hauled off to refit 84 and 92 minutes at seeds 16
+  and 18) and steady exchanges at the station's range of three cables, where on main the turning brought the
+  ships into a mêlée inside two cables that grape decided quickly (seed 38: 121 minutes, from 34).
+
 ## 2026-12-15 (T51: goose-winged lugs before the wind)
 
 - **A lug boat running sets her lugs one each side** (tickets.md, T51; the 2026-12-06 entry on the cutter's

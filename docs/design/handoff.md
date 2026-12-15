@@ -593,6 +593,30 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T57: the coded captains steadier in close action (2026-12-15, captain-helm)
+
+- **What changed, and where:** `alarmsOf` (`src/orders/captain.ts`) raises no "she-altered" alarm while the plan is
+  a rake or bringing the broadside to bear. In the close, engage-abeam and stand-off routine (`runRoutine`,
+  `src/orders/routines.ts`), `Plan.passing` is set when her course is more than `COUNTER` (100°) from his and his
+  broadside bears, within the engaging range; it is cleared within `PASSED` (60°), outside it, or after
+  `UNBORNE_S` unborne. While it is set he steers `keepingBroadside`: his own heading while she lies within
+  `PASS_SLACK` (20°) of his beam, else the nearest that keeps her there. The helmsman (`src/crew/helmsman.ts`) and
+  the station keeper (`src/crew/station.ts`) are unchanged; the helm-limit experiment was not landed.
+- **Measured** (scratch probes over coded matches): hard helm (over 20°) inside eight cables fell from 55% of each
+  ship's time to 37% (seeds 9 to 20; 58% to 35% at seeds 1 to 8 with the first form, without the slack); the turning
+  asked in the 30 s after a change of plan nearly halved. Over seeds 1 to 40: lost 3 (19, 30, 36) from 5 (6, 12, 30,
+  35, 36); unfinished 2 (27, 39) from 2 (25, 39); finished fights median 58 minutes from 56, mean 73 from 61, five
+  over two hours from two. Before T50: lost 3, none unfinished, median 49. The Circe changes her plan in 20% of
+  routine reviews over seeds 1 to 20 (18% on main), but is reviewed nearly twice as often (220 against 124).
+- **Found:** the "one in forty" of V5 was twenty lucky seeds: before T50 it was 3 in 40 too. The changes of plan that
+  asked most turning were being raked (bring-to-bear, about 110° each), a rake dropped when she altered course
+  (about 100°), and taking up the station again after a broadside was brought to bear (about 85°), mostly with the
+  ships on counter-courses. The long fights are refits and steady exchanges at three cables (decisions.md, this
+  date); at seed 18 the Circe holds "close" for 98 minutes at seven cables while the Apollo refits, never closing.
+- **Tests:** `test/orders/captain.test.ts` (no she-altered alarm in a rake or bring-to-bear; the counter-course pass
+  with her broadside bearing, under a fifth of the time at hard helm and over five knots), red first;
+  `test/cli/match-seeds-c.test.ts` (seeds 6 and 12 won); the review bound in `match-seeds-b.test.ts` 0.3 to 0.35.
+
 ### T51: goose-winged lugs before the wind (2026-12-15, goose-wing)
 
 - **What changed, and where:** `gooseWing` on `RigSpec` (`src/ship/types.ts`), set on the cutter (`head` away

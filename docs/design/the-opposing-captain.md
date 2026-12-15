@@ -108,7 +108,8 @@ They are of three kinds.
   a minute.
 - A chance to rake her: her stern or bow will cross his arc within range.
 - She alters course: she tacks, wears, bears up or hauls her wind. The watch on vessels sees it
-  (`src/crew/watch.ts`; his own watch, see P1).
+  (`src/crew/watch.ts`; his own watch, see P1). Not while he rakes her or brings his broadside to
+  bear: those follow her round and end by their own test (T57, 2026-12-15).
 - A heavy ruling against him: a spar, the steering, a large share of his men or guns (after D8).
 - An assumption of the plan fails: the range opens while he is closing; she is faster than he is
   and the gauge cannot be won; he has been a long time and is no nearer.

@@ -445,6 +445,9 @@ and how fast it was going, so that what you do decides the result.
     rigging less often than chain, and hardly hole a sail; through her stern they sweep her deck.
   - The *Circe*'s captain loads grape inside a cable and a half, round shot to rake you at any
     range, and, if he is careful, chain at your rigging within four cables.
+  - Once he has begun to rake you, or to bring his broadside to bear, he follows you round as you
+    turn rather than think again. Passing you on the opposite course within reach, he keeps his
+    broadside on you and comes round with you, rather than turning away for a station on your beam.
   - The rulings are carried out: thinned crews load slower, a dismounted gun stays silent, fewer
     sail-trimmers work the braces slower, and without the wheel she steers by relieving tackles
     (rigged in two minutes, the wheel repaired in ten).

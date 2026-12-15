@@ -8,7 +8,7 @@ import { codedMatch } from "../../src/cli/match.ts";
  * (T50: since the rudder's drag and the helm's dampener, over seeds 1 to 20 she wins nineteen, in 71 minutes on
  * average against 51 just before; she is ruled unmanageable at seed 6, her fore and main braces cut at 23 minutes,
  * the loss the user keeps as luck; at seeds 5 and 19 she wins after two hours, and at 14 with one foul. Seeds 5 and
- * 6 here were moved to 9 and 10.)
+ * 6 here were moved to 9 and 10. T57: seed 6 is won again, in match-seeds-c.test.ts.)
  */
 describe("the coded Apollo never loses (seeds 2 to 4 and 9)", () => {
   let reviews = 0, changed = 0;

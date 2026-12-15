@@ -2305,6 +2305,22 @@ fight in ten (seeds 6 and 12, ruled unmanageable with her braces cut), where the
 as luck. Look at their close-action steering (less helm, keeping her way), and see whether the losses
 come back toward one in forty.
 
+The user's choice (2026-12-15, through the tickets session): steadier plans, a coded captain keeping a plan and
+its heading longer before reversing; checked against the labels and the matches over seeds 1 to 40.
+
+What was built (2026-12-15, captain-helm):
+- A rake and a broadside brought to bear run to their own end: her altering course no longer has him think again
+  in mid-turn. Passing her on a counter-course within reach he keeps his broadside on her, letting her lie within
+  20° of his beam, and comes round with her, rather than turn round for his station on her beam in mid-pass
+  (`src/orders/captain.ts`, `src/orders/routines.ts`; handoff log "T57").
+- Hard helm in close action fell from about 55% of the time to about 36%. Over seeds 1 to 40 the coded Apollo loses
+  3 (from 5): seeds 6 and 12 are won, 19 is lost after two hours. Two fights are unfinished at three hours, as
+  before. The median fight is 58 minutes (56 before), but five run past two hours (two before), so the mean is 73
+  (61): refits, and steady exchanges at three cables that took the place of quick mêlées. Before T50 it lost 3 too:
+  "one in forty" was twenty lucky seeds. The labels' score is unchanged (328 of 364).
+- For the user: whether the longer tail of fights wants work of its own (the refits' length, or the Circe closing a
+  refitting ship she cannot catch: seed 18).
+
 ### T51. Goose-winged lugs before the wind (handed out 2026-12-15 to sail-words, 21) (the user, 2026-12-14)
 
 T42's part 3, left for its own ticket. A lug boat ran with her sails goose-winged, one each side. The

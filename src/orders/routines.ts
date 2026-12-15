@@ -187,6 +187,20 @@ function broadsideOn(l: Look): number {
  */
 export const UNBORNE_S = 30;
 
+/** Passing her, he lets her lie this far either side of his beam before he alters to keep her there (deg): ESTIMATE, well
+ * inside the arc his guns train through. Held exactly abeam, she asked a new heading every few seconds and the helm
+ * answered each with fifteen to thirty degrees (T57). */
+export const PASS_SLACK = 20;
+
+/** Passing her: his present heading, while it keeps her within PASS_SLACK of his beam; else the nearest that does. */
+function keepingBroadside(l: Look): number {
+  const b = broadsideOn(l), off = norm180(l.v.ship.heading - b);
+  return norm360(b + Math.max(-PASS_SLACK, Math.min(PASS_SLACK, off)));
+}
+
+/** Her course this far from his, or further, is a counter-course; within this, he has come round to it (deg): ESTIMATES. */
+export const COUNTER = 100, PASSED = 60;
+
 /** Holding a success for `s` seconds. */
 function held(l: Look, ok: boolean, s: number): boolean {
   const plan = l.c.plan!;
@@ -248,8 +262,15 @@ export function runRoutine(l: Look): RoutineStatus {
       const engaging = (plan.kind === "engage-abeam" || (plan.kind === "close" && f.range <= 1.4 * R)) && f.range <= reachOf(l.v.cls).long;
       if (engaging && !f.mySide) plan.unborne ??= l.world.t;
       else delete plan.unborne;
+      // Passing her on a counter-course, his broadside bearing, he keeps it on her and comes round with her as she
+      // passes, rather than turn round for his station on her beam in mid-pass, his helm hard over and his stern to
+      // her (T57). Once near her course, or his guns long without bearing, his station again.
+      const apart = Math.abs(norm180(l.her.heading - l.v.ship.heading));
+      if (!engaging || apart < PASSED || (plan.unborne !== undefined && l.world.t - plan.unborne >= UNBORNE_S)) delete plan.passing;
+      else if (apart > COUNTER && f.mySide) plan.passing = true;
       // Far off, he steers to cut her off under his fighting canvas: keeping station closes only slowly.
       if (f.range > Math.max(3 * R, 6 * CABLE)) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan));
+      else if (plan.passing) steer(l, keepingBroadside(l), sailFor(l, plan));
       else if (plan.unborne !== undefined && l.world.t - plan.unborne >= UNBORNE_S) steer(l, broadsideOn(l), sailFor(l, plan));
       // Standing off with her inside his range, he opens it on a slant, her bearing held well abaft his beam
       // but inside his broadside's arc, so that his guns still bear and he never shows her his stern.

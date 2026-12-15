@@ -266,6 +266,15 @@ a mast." So the luck stays. What changed:
   dice are the same every day, the *Circe*'s character is now drawn by the day as well, so the
   next day's rematch meets another captain.
 
+## As built (2026-12-15): steadier in close action (T57)
+
+Since the rudder's drag (T50) every hard turn costs way, and the coded captains turned hard one way and then the
+other as their plans changed. Now a rake and a broadside brought to bear are not thought over because she alters
+course, and passing on a counter-course within reach a captain keeps his broadside on her and comes round with her
+(the decision log and the handoff log, this date). The rules and their score are unchanged. Over seeds 1 to 40 the
+coded Apollo loses three fights (five before), the losses still by "unmanageable"; the luck of V5 stands at about
+one in thirteen, as it was before T50.
+
 ## A captain who cannot be learned by rote
 
 The user, 2026-12-08: a coded captain must not be one the player learns by trial and error and then
