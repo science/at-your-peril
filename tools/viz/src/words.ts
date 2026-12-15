@@ -40,28 +40,29 @@ export function vesselLines(f: Partial<Words> & { name: string }): { text: strin
 }
 
 /**
- * The most characters a line of a vessel off the screen runs to, its ellipsis included (T32): about the
- * length of "French colours", so that her block at the edge says who she is without covering the view.
+ * The most characters a line of a vessel out of sight keeps before its ellipsis (T32; T59, the user's
+ * own measure, "takes us for a fr…"): her block at the edge says who she is without covering the view.
  */
-export const SHORT = 16;
+export const SHORT = 17;
 
 /**
- * Her lines cut short for a block at the edge of the view (T32): a line longer than SHORT is cut at
- * the last word that fits, or mid-word if none does, and ends in an ellipsis. Colours are kept.
+ * Her lines cut short for a vessel out of sight (T32, T59): a line longer than SHORT is cut at SHORT
+ * characters, mid-word if that is where it falls, and ends in an ellipsis. Colours are kept.
  */
 export function shortLines(lines: readonly { text: string; color: number }[]): { text: string; color: number }[] {
-  return lines.map((l) => {
-    if (l.text.length <= SHORT) return { ...l };
-    const room = l.text.slice(0, SHORT);
-    const space = room.lastIndexOf(" ");
-    const cut = (space >= SHORT / 2 ? room.slice(0, space) : room.slice(0, SHORT - 1)).trimEnd();
-    return { text: `${cut}…`, color: l.color };
-  });
+  return lines.map((l) => (l.text.length <= SHORT ? { ...l } : { text: `${l.text.slice(0, SHORT).trimEnd()}…`, color: l.color }));
 }
 
-/** Whether a place on the screen lies outside the view (T32): a vessel there gets the short block. */
-export function offView(at: { x: number; y: number }, view: { width: number; height: number }): boolean {
-  return at.x < 0 || at.y < 0 || at.x > view.width || at.y > view.height;
+/** A part of the map covered by a panel over it (the HUD, the legend), in screen pixels from the map's top left. */
+export interface Covered { x: number; y: number; w: number; h: number }
+
+/**
+ * Whether a place on the screen is out of sight (T32, T59): outside the view, or under a panel that
+ * covers the map there. A vessel there gets the short block.
+ */
+export function offView(at: { x: number; y: number }, view: { width: number; height: number; covered?: readonly Covered[] }): boolean {
+  if (at.x < 0 || at.y < 0 || at.x > view.width || at.y > view.height) return true;
+  return (view.covered ?? []).some((r) => at.x >= r.x && at.x <= r.x + r.w && at.y >= r.y && at.y <= r.y + r.h);
 }
 
 const ARROWS = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];

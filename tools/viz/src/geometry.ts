@@ -14,7 +14,8 @@ export type BodyPt = [number, number];
 export interface Pose { x: number; y: number; heading: number }
 
 /** The view: centred on (cx, cy), `scale` pixels per metre, screen-up pointing at `rotation`. */
-export interface Camera { cx: number; cy: number; scale: number; rotation: number; width: number; height: number }
+/** `covered`: the parts of the map under a panel (the HUD, the legend), in screen pixels from its top left (T59). */
+export interface Camera { cx: number; cy: number; scale: number; rotation: number; width: number; height: number; covered?: readonly { x: number; y: number; w: number; h: number }[] }
 
 const RAD = Math.PI / 180;
 const norm360 = (d: number) => ((d % 360) + 360) % 360;

@@ -121,7 +121,15 @@ function fitView(app: Application, frame: Frame): void {
 function cameraFor(app: Application, ship: ShipFrame): Camera {
   if (view.follow) { cam.cx = ship.pose.x; cam.cy = ship.pose.y; }
   cam.rotation = view.headingUp ? ship.pose.heading : 0;
-  return { ...cam, width: app.screen.width, height: app.screen.height };
+  return { ...cam, width: app.screen.width, height: app.screen.height, covered: coveredOfMap() };
+}
+
+/** The parts of the map the panels over it cover, from its top left: a ship beneath one is out of sight (T59). */
+function coveredOfMap(): { x: number; y: number; w: number; h: number }[] {
+  const map = $("map").getBoundingClientRect();
+  return ["hud", "legend"].map((id) => $(id).getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.height > 0)
+    .map((r) => ({ x: r.left - map.left, y: r.top - map.top, w: r.width, h: r.height }));
 }
 
 // ── The live link ────────────────────────────────────────────────────────────────────────────

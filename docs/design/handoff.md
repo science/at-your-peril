@@ -1405,6 +1405,15 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     characters with an ellipsis (`shortLines`, cut at a word), and an arrow before the first line
     pointing toward her (`towards`), in place of the faint line. The watch's notes off the screen
     are cut the same way. On the screen nothing changes. Tests: `test/viz/words.test.ts`.
+  - **Out of sight under a panel** (2026-12-14, T59, the user's UAT): T32 still worked for a ship off
+    the canvas. The long lines the user saw were a ship under the HUD (top left) or the legend (along
+    the foot): her place was on the canvas, so `offView` counted her in view and her third line ran out
+    from under the panel (reproduced in Chromium against first-command at seed 1, both panels). Now
+    `Camera.covered` holds the map's parts under those panels (`coveredOfMap` in `main.ts`, from their
+    rectangles each frame; a hidden panel covers nothing), and `offView` counts a place under one as out
+    of sight. The cut is the user's: 17 characters, mid-word if need be, then "…" (`SHORT` = 17,
+    "takes us for a fr…"). Not changed: the short block of a ship under a panel is still laid out beside
+    her, so it may sit partly under the panel too.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

@@ -494,6 +494,19 @@ play.ts's pictures), with a ship out of sight, and say which case it was. Then m
 the user sees: not drawn inside the part of the view the panels leave clear. Set the cut to 17 characters
 plus the ellipsis. Keep the test in `test/viz`, red first.
 
+**Landed 2026-12-14 (sail-words, worktree viz-labels).** It was the panel case. Against a real
+first-command game in Chromium (seed 1), ships off the canvas were cut as T32 built, but the Jeune Adèle
+placed under the HUD, and again under the legend, kept her whole third line, which ran out from under the
+panel. `offView` now counts a place under the HUD or the legend as out of sight (`Camera.covered`, read
+from the panels' rectangles each frame), and `shortLines` cuts at 17 characters, mid-word, then "…". Red
+first in `test/viz/words.test.ts`; the probe's pictures after the mend show "takes us for a fr…" under
+both panels. Questions, with the default taken:
+1. The short block of a ship under a panel is still laid out beside her, so it can sit partly under the
+   panel itself. Default: left; the layout could be taught to keep clear of the panels if wanted.
+2. `./scripts/test.sh viz` (the browser test) could not run here: the shared `node_modules` has no
+   Playwright. The reproduction used the copy in another worktree, read only. No browser test was added
+   for the panels. Default: the unit tests and the pictures.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each

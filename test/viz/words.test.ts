@@ -26,19 +26,23 @@ describe("the god view's words for a vessel (T29)", () => {
     expect(prize.map((l) => l.text)).toEqual(["Jeune Adèle", "British colours", "keeping two miles off"]);
   });
 
-  it("cuts each line of a vessel off the screen to about the length of 'French colours', with an ellipsis (T32)", () => {
+  it("cuts each line of a vessel out of sight at 17 characters, mid-word if need be, and an ellipsis (T32, T59)", () => {
     const lines = vesselLines({
       name: "Jeune Adèle", colours: "french", nation: "french",
       convoy: { believes: "friend", master: "stubborn", sure: 0.9, state: "sailing" } as never,
     });
     const short = shortLines(lines);
-    expect(short.map((l) => l.text)).toEqual(["Jeune Adèle", "French colours", "takes us for a…"]);
-    expect(short.every((l) => l.text.length <= SHORT)).toBe(true);
+    // The user's own example (T59): "takes us for a fr…".
+    expect(short.map((l) => l.text)).toEqual(["Jeune Adèle", "French colours", "takes us for a fr…"]);
+    expect(SHORT).toBe(17);
+    expect(short.every((l) => l.text.length <= SHORT + 1)).toBe(true);
     // The colours keep their colour: only the words are cut.
     expect(short.map((l) => l.color)).toEqual(lines.map((l) => l.color));
-    expect(shortLines([{ text: "British colours (false)", color: 1 }])[0]!.text).toBe("British colours…");
-    // A cut never ends on a space before the ellipsis.
-    expect(shortLines([{ text: "guns holding: Furet in the line", color: 1 }])[0]!.text).toBe("guns holding:…");
+    expect(shortLines([{ text: "British colours (false)", color: 1 }])[0]!.text).toBe("British colours (…");
+    expect(shortLines([{ text: "guns holding: Furet in the line", color: 1 }])[0]!.text).toBe("guns holding: Fur…");
+    // Seventeen characters are kept whole; a cut never ends on a space before the ellipsis.
+    expect(shortLines([{ text: "takes us for a fr", color: 1 }])[0]!.text).toBe("takes us for a fr");
+    expect(shortLines([{ text: "takes us for an  enemy", color: 1 }])[0]!.text).toBe("takes us for an…");
   });
 
   it("knows a vessel off the screen by her place, not her label (T32)", () => {
@@ -47,6 +51,16 @@ describe("the god view's words for a vessel (T29)", () => {
     expect(offView({ x: -30, y: 300 }, view)).toBe(true);
     expect(offView({ x: 400, y: 640 }, view)).toBe(true);
     expect(offView({ x: 799, y: 1 }, view)).toBe(false);
+  });
+
+  it("counts a vessel under a panel over the map as out of sight (T59)", () => {
+    // The HUD at the top left and the legend along the foot cover the map; a ship beneath either is not seen.
+    const view = { width: 1040, height: 626, covered: [{ x: 8, y: 8, w: 475, h: 136 }, { x: 154, y: 547, w: 878, h: 71 }] };
+    expect(offView({ x: 200, y: 100 }, view)).toBe(true);
+    expect(offView({ x: 600, y: 590 }, view)).toBe(true);
+    expect(offView({ x: 600, y: 300 }, view)).toBe(false);
+    expect(offView({ x: 500, y: 100 }, view)).toBe(false);
+    expect(offView({ x: 100, y: 590 }, view)).toBe(false);
   });
 
   it("points toward a vessel off the screen with an arrow, on the screen's axes, y down (T32)", () => {
