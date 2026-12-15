@@ -837,6 +837,21 @@ Questions, with the default taken:
 2. A merchant lying to in the fog does not run when "every man" is made: she is in the fog already.
 3. `IN_FOG` is two cables of visible distance.
 
+### T64. The pilot crossing a line between two buoys keeps clear of both (playtest) (found by T56, 2026-12-15)
+
+T56 (`src/crew/look-ahead.ts`, `judgeTurn` in `beatRound`) made the master judge a tack close aboard a
+mark by where the turn carries her. It found the same fault where he crosses a line between two buoys
+rather than rounding one (`navigateTo`, `aimFor`'s line leg in `src/crew/pilot.ts`). Sailing the
+windward-leeward course from the start, the master touched the left gate buoy at seed 5. At seeds 6 and 7
+the officer of the watch warned that the course would touch the gate buoy or the mark boat. The same
+happens on main before T56.
+
+What to build: the pilot judges his approach to a line, and any tack or wear on it, by where it carries
+her, as T56 does at a mark. He keeps both ends clear by at least half the clearance, using `lookAhead`,
+and crosses the line between them. Reproduce it first at seeds 5 to 7, red, then prove every seed from 1
+to 8 clears both ends with no warning from the officer of the watch. Run `./scripts/test.sh ways` and the
+golden check before and after, and say in the landing which par times moved.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
