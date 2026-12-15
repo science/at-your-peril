@@ -594,11 +594,11 @@ const pos = (objects: readonly SeaObject[], id: string): Pt => {
  * enemy (its ends lie on the line, so they cannot say which side that is).
  */
 export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: number, ship?: Pt): RouteLeg[] {
-  /** Cross the line between `ends` to the side away from `from` (or, with toward, to its side). */
-  const line = (ends: [string, string], from: Pt, toward = false): RouteLeg => {
+  /** Cross the line between `ends` to the side away from `from` (or, with toward, to its side); a course's lines keep its clearance. */
+  const line = (ends: [string, string], from: Pt, toward = false, clearance?: number): RouteLeg => {
     const a = pos(objects, ends[0]), b = pos(objects, ends[1]);
     const s = sideOf(a, b, from) || 1;
-    return { kind: "line", a, b, toward: (toward ? s : -s) as -1 | 1 };
+    return { kind: "line", a, b, toward: (toward ? s : -s) as -1 | 1, ...(clearance !== undefined ? { clearance } : {}) };
   };
   if (ex.kind === "board") {
     const b = ex.boarding;
@@ -614,15 +614,15 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
   }
   const c = ex.course, p = ex.progress;
   const legs: RouteLeg[] = [];
-  if (!p.started) legs.push(line(c.start, waypoint(c, objects, 0), true));
+  if (!p.started) legs.push(line(c.start, waypoint(c, objects, 0), true, c.clearance));
   for (let i = p.leg; i < c.legs.length; i++) {
     const leg = c.legs[i]!;
     if (leg.kind === "mark") {
       legs.push({ kind: "round", mark: pos(objects, leg.mark), side: leg.side, ray: legRay(c, objects, i), clearance: c.clearance, net: i === p.leg ? p.net : 0 });
     }
-    else legs.push(line(leg.ends, waypoint(c, objects, i - 1)));
+    else legs.push(line(leg.ends, waypoint(c, objects, i - 1), false, c.clearance));
   }
-  legs.push(line(c.finish, waypoint(c, objects, c.legs.length - 1)));
+  legs.push(line(c.finish, waypoint(c, objects, c.legs.length - 1), false, c.clearance));
   return legs;
 }
 

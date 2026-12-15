@@ -24,8 +24,8 @@ import { bearingTo } from "../core/relative.ts";
 export type RouteLeg =
   /** Round a mark on a side, circling it at `clearance`; `ray` is its rounding ray (deg true). */
   | { kind: "round"; mark: Pt; side: Hand; ray: number; clearance: number; /** Crossings of the ray already counted (−1 after a wrong-side pass): he must unwind them first. */ net?: number }
-  /** Cross the line a–b to the side `toward` (+1 left of a→b, −1 right). */
-  | { kind: "line"; a: Pt; b: Pt; toward: -1 | 1 }
+  /** Cross the line a–b to the side `toward` (+1 left of a→b, −1 right); `clearance` as for a mark (LINE_CLEARANCE if not given). */
+  | { kind: "line"; a: Pt; b: Pt; toward: -1 | 1; clearance?: number }
   | { kind: "reach"; point: Pt; arrival: number }
   /** Make for the point and heave to so that she stops there: on her track, at most `within` to either side of it. */
   | { kind: "heave-to"; point: Pt; within: number };
@@ -46,6 +46,10 @@ export interface RouteTask {
    * again once she has gone JUDGE_EVERY metres (T56).
    */
   judged?: { at: Pt; go: boolean };
+  /** The ends of the line last crossed, kept clear while she is still near them (T64). */
+  behind?: Pt[];
+  /** Near a line's ends, his last judgement of whether to go about, as `judged` is at a mark (T64). */
+  endsJudged?: { at: Pt; go: boolean };
 }
 
 const LEAD = 60; // degrees round the clearance circle ahead of her
@@ -53,6 +57,7 @@ const LINE_MARGIN = 0.2; // aim through the middle 60% of a line
 const LINE_END_CLEAR = 50; // m: and never nearer an end than this
 const LINE_BEYOND = 185; // m: aim this far short of a line, when coming back to it
 const LINE_CARRY = 60; // m: aim this far on past a line, along her approach
+const SQUARE_CARRY = 15; // m: beating up to a line, aim this far beyond its middle: her lay line crosses near it
 const CLOSE_ABOARD = 3; // clearances from a mark: inside this, beat round it by the way round
 const TACK_MARGIN = 0.3; // how much better the other tack must be before he tacks round a mark
 const TURN_AHEAD = 240; // s: the longest he looks ahead along a turn close aboard a mark (a wear takes two minutes or more)
@@ -62,6 +67,9 @@ const MORE_ROOM = 20; // m: with neither way clear of the mark, he changes his c
 const LINE_WITHIN = 15; // degrees: within this of close-hauled, standing on is a straight track
 const LINE_SLACK = 30; // m: a straight track this much clearer than he needs wants no closer look (the helm wanders, she makes leeway)
 const LINE_LANE = 250; // m: the narrowest lane when working up to a line
+const LINE_CLEARANCE = 150; // m: a line's clearance when the course gives none (the buoy courses')
+const GUARD_NEAR = 300; // m: within this of a line's end he judges a tack by where it carries her
+const CROSS_SLACK = 15; // m: kept in hand from the room a crossing of a line's middle leaves at its ends
 const DEFAULT_LANE = 1852 * 0.6;
 
 export function followRoute(crew: CrewState, legs: RouteLeg[], opts: { lane?: number } = {}): void {
@@ -99,6 +107,8 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
     task.index++;
     task.net = startNet(task.legs[task.index]);
     delete task.judged;
+    delete task.endsJudged;
+    if (leg?.kind === "line") task.behind = [leg.a, leg.b];
     if (task.index >= task.legs.length) {
       crew.route = null;
       if (!crew.manoeuvre) keep(crew, { kind: "course", heading: ship.heading });
@@ -108,12 +118,25 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   }
   if (!steer || crew.manoeuvre) return events;
   const now = task.legs[task.index]!;
-  task.aim = aimFor(now, pos);
+  task.aim = aimFor(now, pos, env, crew.weatherliness.madeGoodTwa);
   if (now.kind === "round" && beatRound(crew, task, ship, env, now, pos, cls)) return events;
   // Working up to a line, keep within its ends rather than standing off across the wind.
   const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : task.lane;
-  navigateTo(crew, ship, env, task.aim, lane, cls);
+  navigateTo(crew, ship, env, task.aim, lane, cls, endsNear(crew, task, now, pos));
   return events;
+}
+
+/**
+ * The ends of the line she is working up to, and of the line she has just crossed while she is still near them, for
+ * the master to keep clear when he judges a tack by where it carries her (T64). Null when none is within GUARD_NEAR.
+ */
+function endsNear(crew: CrewState, task: RouteTask, now: RouteLeg, pos: Pt): Ends | null {
+  const near = (e: Pt) => Math.hypot(e.x - pos.x, e.y - pos.y) < GUARD_NEAR;
+  if (task.behind && !task.behind.some(near)) delete task.behind;
+  const points = [...(now.kind === "line" ? [now.a, now.b] : []), ...(task.behind ?? [])];
+  if (!points.some(near)) { delete task.endsJudged; return null; }
+  const line = now.kind === "line" ? now : { kind: "line" as const, a: points[0]!, b: points[1]!, toward: 1 as const };
+  return { points, safe: lineSafe(line, crew.weatherliness.madeGoodTwa), task, slot: "endsJudged" };
 }
 
 /**
@@ -156,41 +179,56 @@ function beatRound(crew: CrewState, task: RouteTask, ship: ShipState, env: Env, 
   const tack = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1; // +1: the wind on her starboard side
   const goodness = (t: number) => Math.cos(((env.wind.dir - t * closeHauledTwa - want) * Math.PI) / 180);
   const stand = { kind: "wind" as const, twa: tack * closeHauledTwa };
-  const j = task.judged;
-  if (!j || Math.hypot(pos.x - j.at.x, pos.y - j.at.y) >= JUDGE_EVERY) {
-    task.judged = { at: pos, go: judgeTurn(crew, ship, env, leg, stand, goodness(-tack) > goodness(tack) + TACK_MARGIN, cls) };
-  }
-  if (task.judged!.go) {
+  if (judged(crew, ship, env, { points: [leg.mark], safe: leg.clearance / 2, task, slot: "judged" }, stand, goodness(-tack) > goodness(tack) + TACK_MARGIN, cls)) {
     crew.manoeuvre = goAbout(ship, crew.helm, cls, env, closeHauledTwa, crew.boat);
     delete task.judged;
   } else keep(crew, stand);
   return true;
 }
 
+/** Points to keep clear when he judges a tack, how far, and where his judgement is kept. */
+interface Ends { points: Pt[]; safe: number; task: RouteTask; slot: "judged" | "endsJudged" }
+
 /**
- * Whether to go about now, close aboard a mark: `wanted` by the way round, unless that would carry
- * her within half the clearance of the mark and the other would not, or would leave her MORE_ROOM
- * more. Standing on close-hauled, her track is a straight line, and he looks along it first: clear
- * of the mark by LINE_SLACK more than he needs, there is nothing more to judge.
+ * Whether to go about now, close to points he must keep clear (a mark, a line's ends): `wanted` by his pilotage,
+ * unless that would carry her within `safe` of one and the other would not, or would leave her MORE_ROOM more.
+ * Standing on close-hauled, her track is a straight line, and he looks along it first: clear by LINE_SLACK more than
+ * he needs, there is nothing more to judge.
  */
-function judgeTurn(crew: CrewState, ship: ShipState, env: Env, leg: Extract<RouteLeg, { kind: "round" }>, stand: HelmOrder & { kind: "wind" }, wanted: boolean, cls?: ShipClass): boolean {
+function judgeTurn(crew: CrewState, ship: ShipState, env: Env, points: Pt[], safe: number, stand: HelmOrder & { kind: "wind" }, wanted: boolean, cls?: ShipClass): boolean {
   if (!cls) return wanted;
-  const safe = leg.clearance / 2;
   const standHeading = env.wind.dir - stand.twa;
   if (!wanted && Math.abs(norm180(ship.heading - standHeading)) < LINE_WITHIN
-    && passes(ship, standHeading, leg.mark, Math.max(ship.u, 1) * TURN_AHEAD) > safe + LINE_SLACK) return false;
+    && Math.min(...points.map((e) => passes(ship, standHeading, e, Math.max(ship.u, 1) * TURN_AHEAD))) > safe + LINE_SLACK) return false;
   const { closeHauledTwa } = crew.weatherliness;
-  const turnNow = () => lookAhead(ship, crew.helm, cls, env, { kind: "manoeuvre", begin: (s, h) => goAbout(s, h, cls, env, closeHauledTwa, crew.boat) }, leg.mark, TURN_AHEAD, TURN_AFTER);
-  const standOn = (seconds: number) => lookAhead(ship, crew.helm, cls, env, { kind: "order", order: stand }, leg.mark, seconds).nearest;
+  const turnNow = () => lookAhead(ship, crew.helm, cls, env, { kind: "manoeuvre", begin: (s, h) => goAbout(s, h, cls, env, closeHauledTwa, crew.boat) }, points, TURN_AHEAD, TURN_AFTER);
+  const standOn = (seconds: number) => lookAhead(ship, crew.helm, cls, env, { kind: "order", order: stand }, points, seconds).nearest;
   if (wanted) {
     const turn = turnNow();
     if (turn.nearest >= safe) return true;
     const on = standOn(Math.min(TURN_AHEAD, (turn.turned ?? TURN_AHEAD) + TURN_AFTER));
     return !(on >= safe || on > turn.nearest + MORE_ROOM);
   }
+  if (process.env.NO_SOONER && points.length > 1) return false;
   const turn = turnNow();
   const on = standOn(Math.min(TURN_AHEAD, (turn.turned ?? TURN_AHEAD) + TURN_AFTER));
   return on < safe && (turn.nearest >= safe || turn.nearest > on + MORE_ROOM);
+}
+
+/** `judgeTurn`, kept until she has gone JUDGE_EVERY metres. */
+function judged(crew: CrewState, ship: ShipState, env: Env, ends: Ends, stand: HelmOrder & { kind: "wind" }, wanted: boolean, cls?: ShipClass): boolean {
+  const pos = { x: ship.x, y: ship.y }, j = ends.task[ends.slot];
+  if (j && Math.hypot(pos.x - j.at.x, pos.y - j.at.y) < JUDGE_EVERY) return j.go;
+  const go = judgeTurn(crew, ship, env, ends.points, ends.safe, stand, wanted, cls);
+  ends.task[ends.slot] = { at: pos, go };
+  return go;
+}
+
+/** How near the straight track from `p` to `q` passes `e`. */
+function segment(p: Pt, q: Pt, e: Pt): number {
+  const dx = q.x - p.x, dy = q.y - p.y, l2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((e.x - p.x) * dx + (e.y - p.y) * dy) / l2));
+  return Math.hypot(e.x - p.x - t * dx, e.y - p.y - t * dy);
 }
 
 /** How near a straight track of `length` m on `heading` from where she is passes `point`. */
@@ -201,7 +239,18 @@ function passes(ship: ShipState, heading: number, point: Pt, length: number): nu
   return Math.hypot(dx - along * Math.sin(h), dy - along * Math.cos(h));
 }
 
-function aimFor(leg: RouteLeg, pos: Pt): Pt {
+/**
+ * How close to either end of a line she may come (T64): half its clearance, as at a mark, but no more than a
+ * crossing of its middle at her made-good angle leaves at the ends, less CROSS_SLACK. Beating up to a line square to
+ * the wind, a frigate's track over the ground (her heading and her leeway) meets it at some 17 degrees, so the
+ * middle of a gate 240 m wide passes each end at about 37 m.
+ */
+export function lineSafe(leg: Extract<RouteLeg, { kind: "line" }>, madeGoodTwa: number, len = Math.hypot(leg.b.x - leg.a.x, leg.b.y - leg.a.y)): number {
+  const half = (leg.clearance ?? LINE_CLEARANCE) / 2;
+  return Math.max(0, Math.min(half, (len / 2) * Math.cos((madeGoodTwa * Math.PI) / 180) - CROSS_SLACK));
+}
+
+function aimFor(leg: RouteLeg, pos: Pt, env?: Env, madeGoodTwa?: number): Pt {
   switch (leg.kind) {
     case "round": {
       const theta = bearingTo(leg.mark, pos);
@@ -212,18 +261,40 @@ function aimFor(leg: RouteLeg, pos: Pt): Pt {
       // to a point a cable beyond it. Already beyond it without having crossed between the
       // ends: back to a cable short of it first, to come at it again.
       const dx = leg.b.x - leg.a.x, dy = leg.b.y - leg.a.y, len = Math.hypot(dx, dy);
+      const raw = ((pos.x - leg.a.x) * dx + (pos.y - leg.a.y) * dy) / (len * len);
+      const safe = lineSafe(leg, madeGoodTwa ?? 90, len);
       const m = Math.min(0.5, Math.max(LINE_MARGIN, LINE_END_CLEAR / len)); // a narrow gate: near its middle
-      const f = Math.max(m, Math.min(1 - m, ((pos.x - leg.a.x) * dx + (pos.y - leg.a.y) * dy) / (len * len)));
+      const f = Math.max(m, Math.min(1 - m, raw));
       const p = { x: leg.a.x + f * dx, y: leg.a.y + f * dy };
       if (sideOf(leg.a, leg.b, pos) === leg.toward) {
-        // Beyond the line without having crossed it between its ends: back to a cable short of it.
+        // Beyond the line without having crossed it between its ends: back to a cable short of it. Out beyond an end,
+        // she comes back square across the line's extension, keeping that end clear, rather than steering past it for
+        // a point on the line (T64).
         const nx = (-dy / len) * -leg.toward, ny = (dx / len) * -leg.toward;
-        return { x: p.x + nx * LINE_BEYOND, y: p.y + ny * LINE_BEYOND };
+        const g = raw < 0 ? Math.min(raw, -safe / len) : raw > 1 ? Math.max(raw, 1 + safe / len) : f;
+        return { x: leg.a.x + g * dx + nx * LINE_BEYOND, y: leg.a.y + g * dy + ny * LINE_BEYOND };
       }
+      // A line to windward, beaten up to, is crossed at a slant (some 17 degrees over the ground to a line square to
+      // the wind): coming at a point near one end she would pass that end close aboard first. So she beats up to a
+      // point just beyond its middle, and her lay line to it crosses the line near the middle (T64).
+      const mid = { x: leg.a.x + dx / 2, y: leg.a.y + dy / 2 };
+      if (env && madeGoodTwa !== undefined && Math.abs(norm180(env.wind.dir - bearingTo(pos, mid))) < madeGoodTwa) {
+        return { x: mid.x - (dy / len) * leg.toward * SQUARE_CARRY, y: mid.y + (dx / len) * leg.toward * SQUARE_CARRY };
+      }
+      // Coming at the line at a slant, she crosses it far enough in from the end she comes from to pass that end at
+      // the safe distance (T64): the slant's sine of that far.
+      const sin = Math.abs(((p.x - pos.x) * dy - (p.y - pos.y) * dx) / (len * (Math.hypot(p.x - pos.x, p.y - pos.y) || 1)));
+      const fromEnd = Math.min(0.5, Math.max(m, safe / Math.max(sin, 0.1) / len));
+      const q = Math.max(fromEnd, Math.min(1 - fromEnd, raw));
+      const at = { x: leg.a.x + q * dx, y: leg.a.y + q * dy };
+      // Lying on the line's extension, or so near it that the way to that point runs past an end, she first stands
+      // off to a cable short of it on her own side, and comes at it square from there (T64).
+      const nx = (-dy / len) * leg.toward, ny = (dx / len) * leg.toward;
+      if (Math.min(segment(pos, at, leg.a), segment(pos, at, leg.b)) < safe) return { x: at.x - nx * LINE_BEYOND, y: at.y - ny * LINE_BEYOND };
       // Through that point and a little on, along her line of approach: if she can lay it she
       // steers straight through; if not, she beats up to it.
-      const d = Math.hypot(p.x - pos.x, p.y - pos.y) || 1;
-      return { x: p.x + ((p.x - pos.x) / d) * LINE_CARRY, y: p.y + ((p.y - pos.y) / d) * LINE_CARRY };
+      const d = Math.hypot(at.x - pos.x, at.y - pos.y) || 1;
+      return { x: at.x + ((at.x - pos.x) / d) * LINE_CARRY, y: at.y + ((at.y - pos.y) / d) * LINE_CARRY };
     }
     case "reach":
     case "heave-to": return leg.point;
@@ -235,7 +306,7 @@ function aimFor(leg: RouteLeg, pos: Pt): Pt {
  * turn would take her through the wind; turning through the stern is left to the helm and the
  * yards), or beat up to it.
  */
-export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass): void {
+export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass, ends?: Ends | null): void {
   const bearing = bearingTo(ship, target);
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   const markTwa = norm180(env.wind.dir - bearing); // + = the point lies on the starboard-tack side
@@ -250,7 +321,7 @@ export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: P
     keep(crew, { kind: "course", heading: bearing });
     return;
   }
-  windward(crew, ship, env, target, lane, cls);
+  windward(crew, ship, env, target, lane, cls, ends);
 }
 
 /**
@@ -258,7 +329,7 @@ export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: P
  * fetched on the other tack, by the made-good angle) or when she has stood too far across the
  * wind from it (a lane either side of the wind's line through it).
  */
-export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass): void {
+export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass, ends?: Ends | null): void {
   const { closeHauledTwa, madeGoodTwa } = crew.weatherliness;
   const bearing = bearingTo(ship, target);
   const dist = Math.hypot(target.x - ship.x, target.y - ship.y);
@@ -273,18 +344,22 @@ export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt,
   const outOfLane = standingAway && dist * Math.sin((Math.abs(markTwa) * Math.PI) / 180) > lane;
   // Going onto the other tack from far off the wind, goAbout wears her: the shorter turn (T46). Within the lane she
   // luffs up on the tack she is on, which is shorter still: the point in the dead angle wants one tack either way.
-  if (fetchOn === -side || outOfLane) {
+  // Near the ends of a line he judges the tack by where it carries her, standing on or going about sooner (T64).
+  const stand = { kind: "wind" as const, twa: side * closeHauledTwa };
+  const wanted = fetchOn === -side || outOfLane;
+  if (ends ? judged(crew, ship, env, ends, stand, wanted, cls) : wanted) {
     crew.manoeuvre = goAbout(ship, crew.helm, cls, env, closeHauledTwa, crew.boat);
+    if (ends) delete ends.task[ends.slot];
     return;
   }
-  keep(crew, { kind: "wind", twa: side * closeHauledTwa });
+  keep(crew, stand);
 }
 
 /** Change the helm order only if it differs (so the helmsman's integral is not reset each step). */
 export function keep(crew: CrewState, order: HelmOrder): void {
-  const o = crew.helm.order;
-  const same = o.kind === order.kind && (
-    (o.kind === "wind" && order.kind === "wind" && o.twa === order.twa) ||
-    (o.kind === "course" && order.kind === "course" && Math.abs(norm180(o.heading - order.heading)) < 2));
-  if (!same) setHelmOrder(crew.helm, order);
+  if (!sameOrder(crew.helm.order, order)) setHelmOrder(crew.helm, order);
 }
+
+const sameOrder = (o: HelmOrder, order: HelmOrder): boolean => o.kind === order.kind && (
+  (o.kind === "wind" && order.kind === "wind" && o.twa === order.twa) ||
+  (o.kind === "course" && order.kind === "course" && Math.abs(norm180(o.heading - order.heading)) < 2));

@@ -28,16 +28,18 @@ export interface Ahead {
 }
 
 /**
- * Run her copy ahead for `seconds` under the plan, and say how near she comes to `point`. A
- * manoeuvre's copy runs until it is done and then `after` seconds more on the tack it leaves her
- * on, within `seconds` in all.
+ * Run her copy ahead for `seconds` under the plan, and say how near she comes to `point` (or the
+ * nearest of several). A manoeuvre's copy runs until it is done and then `after` seconds more on the
+ * tack it leaves her on, within `seconds` in all.
  */
-export function lookAhead(ship: ShipState, helm: HelmState, cls: ShipClass, env: Env, plan: Plan, point: Pt, seconds: number, after = seconds): Ahead {
+export function lookAhead(ship: ShipState, helm: HelmState, cls: ShipClass, env: Env, plan: Plan, point: Pt | readonly Pt[], seconds: number, after = seconds): Ahead {
+  const points = Array.isArray(point) ? point : [point as Pt];
+  const near = (x: number, y: number) => points.reduce((m, q) => Math.min(m, Math.hypot(x - q.x, y - q.y)), Infinity);
   const s = structuredClone(ship), h = structuredClone(helm);
   const rng = new Rng(AHEAD_SEED);
   const m = plan.kind === "manoeuvre" ? plan.begin(s, h) : undefined;
   if (plan.kind === "order") setHelmOrder(h, plan.order);
-  let nearest = Math.hypot(s.x - point.x, s.y - point.y), turned: number | undefined;
+  let nearest = near(s.x, s.y), turned: number | undefined;
   let end = seconds;
   for (let t = 0; t < end; t += DT) {
     if (m && turned === undefined) {
@@ -46,7 +48,7 @@ export function lookAhead(ship: ShipState, helm: HelmState, cls: ShipClass, env:
     }
     steer(h, s, env, DT, rng);
     stepShip(s, cls, env, DT, rng);
-    nearest = Math.min(nearest, Math.hypot(s.x - point.x, s.y - point.y));
+    nearest = Math.min(nearest, near(s.x, s.y));
   }
   return { nearest, ...(turned !== undefined ? { turned } : {}) };
 }
