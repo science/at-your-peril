@@ -256,6 +256,10 @@ for their belief and for their station on the brig, after the fog comes down. T2
   and escaping is still judged by it.
 - A running merchant that has lost the sloop `LOST_S` (5 min) lies to (`ConvoyVessel.lostSloop`). Seen
   again, she flees again. The god view's doing words say "lost sight of the sloop; lying to".
+  Changed by T63 (the user's UAT, 2026-12-14): she lies to only when she is in a fog bank herself
+  (`IN_FOG`, a ship made out no further than two cables from her). Short of the fog she runs on until she
+  reaches it. The words are now "lying to in the fog". "Every man for himself", read within
+  `COLOURS_READ` of the brig, sends a merchant lying to, gathering or in company running for the fog.
 - Captains (captain.ts `searchFor`):
   - `SEARCH_S` is 45 min eager, 15 careful.
   - The eager captain sweeps at `SWEEP_ANGLE` 60° either side of her last course. The legs are

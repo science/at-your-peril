@@ -114,8 +114,8 @@ describe("the convoy judges the sloop by what it sees", () => {
   }, 120_000);
 });
 
-describe("a merchant running loses the sloop in the fog", () => {
-  it("she stops and lies to, and the god view says she has lost sight of the sloop", () => {
+describe("a merchant running loses the sloop in the fog (in it herself)", () => {
+  it("in the fog she stops and lies to, and the god view says she lies to in the fog", () => {
     const w = createFirstCommand(1);
     const mj = w.ships.find((v) => v.id === "marie-jeanne")!, x = w.convoy!.vessels.find((c) => c.id === "marie-jeanne")!;
     x.believes = "enemy";
@@ -126,6 +126,6 @@ describe("a merchant running loses the sloop in the fog", () => {
     Object.assign(mj.ship, { x: at.x, y: at.y });
     run(w, LOST_S + 120);
     expect(x.state).toBe("lying-to");
-    expect(snapshot(w).ships.find((s) => s.id === "marie-jeanne")!.convoy?.doing).toBe("lost sight of the sloop; lying to");
+    expect(snapshot(w).ships.find((s) => s.id === "marie-jeanne")!.convoy?.doing).toBe("lying to in the fog");
   }, 120_000);
 });

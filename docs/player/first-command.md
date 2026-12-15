@@ -60,9 +60,15 @@ fly decide most of it (the orders are in [Signals](signals.md#colours)):
   any French vessel within two miles (less in fog) what you are.
 - **Only what they can see.** Each French vessel judges you by what her own people see. In fog,
   or beyond her horizon, she makes out neither your colours nor your build; a gun is still heard.
-- **Lost in the fog.** A merchant running from you that loses sight of you for five minutes stops
-  and lies to. If she sees you again, she runs again. The god view says "lost sight of the sloop;
-  lying to".
+- **Running for the fog.** A merchant running from you runs until she reaches the fog bank, whether
+  she can still see you or not. The god view says "running for the fog".
+- **Lost in the fog.** A merchant that is already in fog and loses sight of you for five minutes
+  stops and lies to there, listening. If she sees you again, she runs again. The god view says
+  "lying to in the fog".
+- **Every man for himself.** When the gun-brig is beaten she signals "every man for himself". A
+  merchant lying to, gathering on the brig or in company that can read the signal (within two
+  miles of the brig) makes all sail and runs for the fog. The officer of the watch tells you if you
+  can see her.
 - **An escort that loses you in the fog** searches by her captain's character.
   - **An eager captain** searches for three quarters of an hour. Once he has searched as long as a
     careful man would, he sweeps across your last course, on legs that grow longer.

@@ -1074,8 +1074,8 @@ What the French make of you (help colours for the orders):
     mile off, seen two. Whoever has it knows you, and a merchant passes it on.
   - An escort that knows you clears for action and fights, keeping within half a mile of the
     merchants in its care. A merchant gives the alarm, then strikes if she is under your guns
-    (within two cables, run out and bearing). If not, she makes for the gun-brig's far side from
-    you if her way is clear, or else the fog to the ENE; she leaves the brig when an escort strikes.
+    (within two cables, run out and bearing). If not, she makes for the brig's far side if clear,
+    else for the fog (ENE), all the way, seen or not; an escort struck or "every man": she runs.
 
 Prizes: a shot near a merchant may make her strike: a timid master at once, an ordinary one at
 one in two, a stubborn one only when hit; a broadside about her always. An escort strikes by

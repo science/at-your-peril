@@ -593,6 +593,22 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T63: a merchant runs on to the fog (2026-12-14, merchant-fog)
+
+- **What changed, and where:** `stepConvoy` in `src/orders/convoy.ts`. A running merchant that has lost the sloop
+  `LOST_S` lies to only if `inFog` (the visible distance where she lies under `IN_FOG`, two cables, a stand-in);
+  otherwise she runs on until `MerchantEscaped`. Before the switch, a merchant lying to (not `lostSloop`),
+  gathering or in company that reads "every-man" (`signalRead`: made, and within `COLOURS_READ` of the brig, with
+  no obey draw) runs for the fog with `MerchantRuns` why "every man"; significance 0 and `unseen` when our book has
+  lost her, and `text.ts` says nothing of an unseen one. The god view's words for `lostSloop` are "lying to in the
+  fog" (`src/inspect/frame.ts`).
+- **Found:** replaying `journal/2026-12-15T00-46-24-first-command.jsonl` (seed 27491) confirmed the ticket's
+  cause. The Adèle lost the sloop at 83:00 and lay to at 88:00, 3.8 km from the fog point. She never read the
+  brig's "every man" (90:51): she was beyond two miles of the brig. With the change she runs on and escapes at
+  about 115:00.
+- **Tests:** `test/orders/merchant-fog.test.ts`; `fog-search.test.ts`'s words. No first-command demo or strategy
+  test moved, and the golden hashes are unchanged (15 of 15): none of them reaches either path.
+
 ### T60: a possession order keeps the vessel's name (2026-12-14, possess-name)
 
 - **What changed, and where:** `readPossess` and `readTarget` in `src/command/deck-lexicon.ts` read a boarding

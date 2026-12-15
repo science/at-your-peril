@@ -37,6 +37,7 @@ import { endStation } from "../crew/station.ts";
 import { CHALLENGE_RANGE, endChallenge, gainTime, makeChallenge, type Challenge } from "./private-signal.ts";
 import { beatToQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
+import { visibleAt } from "../weather/visibility.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
 import { sightOf } from "./sight.ts";
 import { hasStruck } from "./strike.ts";
@@ -57,8 +58,16 @@ const STOOD_ON_S = 20;
  */
 export const STOOD_ON_TELL = 60;
 export const ESCAPED = 9 * NAUTICAL_MILE; // beyond sight, among the fog banks
-/** A merchant running that has lost the sloop this long (s) stops and lies to (ESTIMATE; the-convoy-orders.md, 9). */
+/**
+ * A merchant running that has lost the sloop this long (s) and is in the fog stops and lies to (ESTIMATE;
+ * the-convoy-orders.md, 9). Short of the fog she runs on until she reaches it (T63).
+ */
 export const LOST_S = 300;
+/**
+ * She is in the fog when a ship can be made out no further than this from where she lies (m). STAND-IN: no
+ * source to hand; two cables is about the length of a convoy's line close up, so in it she is hidden.
+ */
+export const IN_FOG = 2 * CABLE;
 export const LOOK_EVERY = 10; // s
 /** Musket shot: a hit inside it is point blank (about two hundred yards). */
 export const MUSKET_SHOT = 1 * CABLE;
@@ -114,7 +123,7 @@ export interface ConvoyVessel {
   /** A prize of ours: since when an escort has lain within RETAKE_WITHIN of her; retaken, by whom (retake.ts). */
   under?: number;
   retakenBy?: string;
-  /** Running, she lost the sloop in the fog and lies to (the-convoy-orders.md, 9). */
+  /** Running, she lost the sloop while in the fog, and lies to there (the-convoy-orders.md, 9; T63). */
   lostSloop?: boolean;
   /** An escort's shots counted, and when she last fired (press.ts: a sloop that does not answer her is slack). */
   shots?: number;
@@ -443,6 +452,15 @@ function signalSeen(w: World, cv: ConvoyVessel, v: Vessel, kind: ConvoySignal): 
   return (cv.obeys[kind] ??= obeys(diceOf(w, cv)));
 }
 
+/** Whether she can read the commodore's signal of this kind, made: within COLOURS_READ of the brig. No draw: no master disobeys "every man". */
+function signalRead(w: World, v: Vessel, kind: ConvoySignal): boolean {
+  const made = w.convoy!.signals?.find((x) => x.kind === kind), by = made && vesselOf(w, made.by);
+  return !!by && clearEquivalent(w, v, vesselTarget(by)) <= COLOURS_READ;
+}
+
+/** Whether she lies in the fog: a ship made out no further than IN_FOG from her. */
+const inFog = (w: World, v: Vessel): boolean => visibleAt(w.visibility, w.t, v.ship.x, v.ship.y) < IN_FOG;
+
 /**
  * The private signal (the-private-signal.md, PS1 and PS2): the commodore, taking the sloop for a friend,
  * tests her once when she closes the convoy under French colours or none, within sight of her flags. With
@@ -640,13 +658,27 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     }
     if (cv.role === "escort" && cv.state !== "struck") continue;
     // Running, she loses the sloop in the fog: she stops fleeing and lies to, listening; seen again, she runs again.
-    if (cv.state === "running" && !inSight && seen?.lost !== undefined && w.t - seen.lost >= LOST_S) {
+    // Short of the fog she runs on until she reaches it, seen or not (T63, the user's UAT: the Jeune Adèle lay to
+    // within reach, three and a half kilometres short of it). Every convoy has a fog to run for (`Convoy.fog`),
+    // so the case of none does not arise. STAND-IN: lying to, hidden, rather than standing on blind is our
+    // reading of the-convoy-orders.md, 9; no period source to hand.
+    if (cv.state === "running" && !inSight && seen?.lost !== undefined && w.t - seen.lost >= LOST_S && inFog(w, v)) {
       cv.state = "lying-to";
       cv.lostSloop = true;
       issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
       continue;
     }
     if (cv.lostSloop && inSight) { delete cv.lostSloop; flee(w, cv, v, "sighted again", out); continue; }
+    // "Every man for himself" (T63): a merchant lying to, gathering or in company who reads it makes all sail for
+    // the fog. One lying to hidden in the fog already stays there. Told only if our people can see her.
+    if (cv.role === "merchant" && (cv.state === "gathering" || cv.state === "in-company" || (cv.state === "lying-to" && !cv.lostSloop))
+      && signalRead(w, v, "every-man")) {
+      cv.state = "running";
+      run(w, v);
+      const told = sightOf(w, us, v)?.lost === undefined;
+      out.push(ev(w, "MerchantRuns", told ? 1 : 0, { vessel: v.id, name: v.ship.name, why: "every man", ...(told ? {} : { unseen: true }) }));
+      continue;
+    }
     switch (cv.state) {
       case "lying-to":
       case "in-company":

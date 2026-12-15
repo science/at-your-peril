@@ -731,6 +731,24 @@ own; the god view's line for her says "running for the fog" or "lying to in the 
 Tests red first (the merchants' tests under `test/orders`), then the first command's demo and strategy tests
 (`test/cli/first-command*.test.ts`), which may move: say in the landing which times changed and why.
 
+*Landed 2026-12-14 (merchant-fog).* The replay of the journal confirmed the cause: she lost the sloop at 83:00
+and lay to at 88:00, 3.8 km short of the fog; and she never read the "every man" at 90:51, being more than two
+miles from the brig. As built:
+1. A running merchant that loses the sloop runs on until she reaches the fog. She lies to, listening, only when
+   she is in a fog bank herself (`IN_FOG`: a ship made out no further than two cables from her, a stand-in with
+   no source). Every convoy has a fog to run for, so the case of none does not arise. In the journal's game she
+   now escapes at about 115:00.
+2. "Every man for himself", read within two miles of the brig, sends a merchant lying to, gathering or in
+   company running for the fog, with the officer of the watch's line when we can see her. No master disobeys
+   it (no dice drawn). One lying to in the fog already stays there.
+3. The god view says "running for the fog" or "lying to in the fog".
+No first-command demo or strategy test moved, and the golden hashes are unchanged.
+
+Questions, with the default taken:
+1. "Every man" frees every master who reads it: none stays by the dice, as some do with the other signals.
+2. A merchant lying to in the fog does not run when "every man" is made: she is in the fog already.
+3. `IN_FOG` is two cables of visible distance.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each

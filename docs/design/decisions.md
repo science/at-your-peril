@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-14 (T63: a merchant running for the fog runs until she reaches it)
+
+- **A merchant running for the fog runs until she reaches it** (the user's UAT, 2026-12-14: the Jeune Adèle lay
+  to three and a half kilometres short of the fog when she lost sight of the sloop, and stayed there). Losing
+  sight of the sloop stops her only when she is in a fog bank herself (`IN_FOG` in `src/orders/convoy.ts`, a
+  stand-in: a ship made out no further than two cables from her). Out of the fog, she would stand on for it.
+- **"Every man for himself" sends the convoy running for the fog.** A merchant lying to, gathering on the brig
+  or in company who can read the signal (within `COLOURS_READ` of the brig) makes all sail for it. No master
+  disobeys it: it frees him, and no dice are drawn. One already lying to in the fog stays there. The officer of
+  the watch tells it only when our people can see her.
+
 ## 2026-12-14 (T58: towing our own boats astern)
 
 - **Our own boat towed is never a question** (the user's UAT, 2026-12-14): "tow the cutter behind us" can mean
