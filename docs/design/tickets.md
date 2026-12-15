@@ -528,6 +528,42 @@ both panels. Questions, with the default taken:
    Playwright. The reproduction used the copy in another worktree, read only. No browser test was added
    for the panels. Default: the unit tests and the pictures.
 
+### T60. "Send a boarding party in the cutter to take possession of Marie-Jeanne" names her (sail-words) (the user's UAT, 2026-12-14)
+
+The user's lines, in the first command with more than one vessel struck to us. Each of the first four got
+the first lieutenant's "Which of them, sir? Name her, and Mr Lisle will take the cutter to her.", though
+each names her:
+
+- "send a boarding party in the cutter to take possession of Marie-jeanne"
+- "send a boarding party in the cutter to take possession of the ship Marie-jeanne"
+- "send the cutter to take possession of the ship Marie-jeanne"
+- "send the cutter to take the ship Marie-jeanne"
+- "send the cutter to the marie-jeanne" (read right: he answered that we must show our own colours first.
+  That answer is correct and stays.)
+
+So the order was read as possession by the cutter each time, and the vessel's name was lost. The
+"Which of them" comes from `possessAnswer` in `src/cli/deck.ts` when the intent has no `vessel` and more
+than one vessel has struck. The lexicon's frame is `readPossess` in `src/command/deck-lexicon.ts`; its
+`readTarget` on the rest of the line is the first suspect ("marie-jeanne" without "the", and "the ship
+marie-jeanne"). The first two lines don't match the frame at all, so find which tier read them and why its
+answer carried no vessel (Jev's `take_possession`, the model's "take-possession" mark).
+
+What to build:
+1. Every line above reads as the cutter sent to take possession of the Marie-Jeanne, in the lexicon:
+   her name with or without "the", after "the ship", "the brig" or her other kinds, in any case.
+   "A boarding party", "a party" and "a prize crew" sent "in the cutter" or "in a boat" to a struck vessel
+   mean the same order. "Take the ship X", said to a boat, already means possession; keep it.
+2. Any tier that reads a possession order with a vessel named keeps her name. If Jev or the model drop it,
+   recover it from the line, as decide.ts does for other orders, rather than asking.
+3. When he must still ask, he names the choice: "Which of them, sir: the Marie-Jeanne or the Deux
+   Frères?" And when the captain named a vessel he does not know, he says so ("I don't know a vessel
+   called the X, sir") and names the struck ones, instead of "Name her".
+
+Tests red first: each of the user's lines in the lexicon's tests and in the commands fixture, and a REPL
+test in the first command with two vessels struck. New fixture lines for Jev or the model go in
+`docs/review/rerecord-queue.md`, not a paid run. Update `help` and `docs/player/` if the phrasing they show
+changes.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
