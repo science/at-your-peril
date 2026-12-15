@@ -453,6 +453,10 @@ reaches this path. Notes and questions, with the default taken:
 
 The user's findings from playing the first command after the re-record of 2026-12-13, one ticket each.
 
+**The user, 2026-12-15:** every default the sessions took in T58 to T63 is accepted as built. The paid
+re-record of the queued lines (T58, T61, T62) is approved, to run now. T51, T56 and T57 are handed out now,
+while the UAT goes on.
+
 ### T58. "Tow the cutter behind us" hoists her out and tows her astern, without asking (rerecord) (the user's UAT, 2026-12-14)
 
 What the user typed, and what came back:
@@ -2246,13 +2250,13 @@ convoy-orders, T13 and then T12 to balance. They stay here until they land. T9 a
 command re-record ran and landed on 2026-12-11; its opposing-captain half is not approved. T12 waits
 on first-command's rudder drag (task 5), held until after the UAT.
 
-### T56. The pilot's tack close aboard a mark allows for where the turn carries her (after the UAT) (found by T50, 2026-12-14)
+### T56. The pilot's tack close aboard a mark allows for where the turn carries her (handed out 2026-12-15 to playtest, 75) (found by T50, 2026-12-14)
 
 The pilot tacks close aboard a mark without allowing for the ground her turn covers. In T50 the
 windward-leeward trial at seed 1 ran down No. 1 (main cleared it by only 40 m), and the test moved to
 seed 4. The pilot should judge the tack by where the turn carries her, and stand on or tack sooner.
 
-### T57. The coded captains' steering in close action (after the UAT) (the user, 2026-12-14)
+### T57. The coded captains' steering in close action (handed out 2026-12-15 to engine-speed, ce) (the user, 2026-12-14)
 
 With the rudder's drag (T50) the coded sham fights are about 40% longer: both captains carry more than
 20 degrees of helm a third to half of close action and lose way by it. The coded Apollo loses about one
@@ -2260,7 +2264,7 @@ fight in ten (seeds 6 and 12, ruled unmanageable with her braces cut), where the
 as luck. Look at their close-action steering (less helm, keeping her way), and see whether the losses
 come back toward one in forty.
 
-### T51. Goose-winged lugs before the wind (after the UAT) (the user, 2026-12-14)
+### T51. Goose-winged lugs before the wind (handed out 2026-12-15 to sail-words, 21) (the user, 2026-12-14)
 
 T42's part 3, left for its own ticket. A lug boat ran with her sails goose-winged, one each side. The
 model lets the main lug blanket the fore lug, so a boat running is slower than she should be.
