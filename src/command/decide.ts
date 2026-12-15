@@ -16,7 +16,7 @@ import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
-  findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
+  findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -399,12 +399,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
   const vessel = () => findVessel(clause, ctx, findMark);
   // The boat to the struck vessel named: never the boat sent, nor any boat of ours, nor a mark that is no
   // vessel; a misspelt name must not fall back on "cutter" (UAT, 2026-12-11).
-  const possess = () => {
-    const named = vessel();
-    const isVessel = (id: string) => !!ctx.vessels?.includes(id) || Object.values(ctx.watch?.names ?? {}).includes(id);
-    const target = named && named !== boat && !ctx.ours?.boats.includes(named) && isVessel(named) ? named : undefined;
-    return ok(target ? { kind: "boat", what: "possess", boat, vessel: target } : { kind: "boat", what: "possess", boat });
-  };
+  // Our boat named beside her does not hide her (T60): "send a boarding party in the cutter to take the ship Marie-Jeanne".
+  const possess = () => ok({ kind: "boat", what: "possess", boat, ...possessedVessel(clause, ctx, findMark) });
   switch (verb) {
     case "beat_to_quarters": return ok(QUIET.test(clause) ? { kind: "quarters", beat: "to", quietly: true } : { kind: "quarters", beat: "to" });
     case "beat_retreat": return ok({ kind: "quarters", beat: "retreat" });

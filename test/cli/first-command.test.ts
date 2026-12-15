@@ -123,7 +123,7 @@ describe("the first command, played", () => {
     const w = s.clock.world;
     expect(say(s, "send the cutter to take possession of the Deux Frères")).toContain("Deux Frères has not struck, sir. A boat cannot catch a vessel under sail.");
     for (const id of ["deux-freres", "sainte-anne"]) w.convoy!.vessels.find((x) => x.id === id)!.state = "struck";
-    expect(say(s, "away the cutter")).toContain("Which of them, sir? Name her, and Mr Lisle will take the cutter to her.");
+    expect(say(s, "away the cutter")).toContain("Which of them, sir: the Sainte-Anne or the Deux Frères?");
     expect(say(s, "hoist French colours")).toContain("French colours, aye aye, sir.");
     expect(say(s, "take possession of the Deux Frères")).toContain("Deux Frères has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist our own colours first?");
     const yes = say(s, "yes");

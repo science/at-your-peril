@@ -372,7 +372,14 @@ function placed(s: Session, text: string): boolean {
   if (world.officers.inquiry && replyOffline(text)) return true;
   if (isSpeakFreely(text) || isCommand(s, cmd, rest, text.slice(cmd.length).trim(), s.askedNext)) return true;
   const it = interpretOffline(text, contextFor(world));
-  return !it.unresolved && it.reply.kind === "directive";
+  // A vessel named that none answers to (T60) is not placed: a slip in her name is put right before he says he knows no such vessel.
+  return !it.unresolved && it.reply.kind === "directive" && !namesUnknown(it.reply.directive);
+}
+
+/** An order that names a vessel none in sight answers to, kept in the captain's words (T60). */
+function namesUnknown(d: Directive | undefined): boolean {
+  for (; d; d = d.then) if (d.intent.kind === "boat" && d.intent.named !== undefined) return true;
+  return false;
 }
 
 /** The words the game knows, here and now: the lexicon's, the deck orders', the session's, and the names in sight. */

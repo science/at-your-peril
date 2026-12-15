@@ -3720,7 +3720,11 @@
         "away the cutter to take possession of the hoy",
         "send the cutter away to board the hoy",
         "send a prize crew to the hoy",
-        "away the cutter to the hoy"
+        "away the cutter to the hoy",
+        "send a boarding party in the cutter to take possession of the hoy",
+        "send a boarding party in the cutter to take possession of hoy",
+        "send a party in the cutter to take the hoy",
+        "send a prize crew in a boat to the hoy"
       ],
       "jev": [
         "go and board the hoy with a prize crew in the cutter",

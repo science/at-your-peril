@@ -486,8 +486,17 @@ const HER = new Set(["her", "she", "it", "them", "target"]);
 /** The target named ("on the cask", "at her"): its id, "her" for the guns' target, or null if the words name nothing in sight. */
 function readTarget(name: string, ctx: ParseContext): string | "her" | null {
   if (HER.has(name)) return "her";
-  return parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
+  const found = parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
+  if (found) return found;
+  // "The ship Marie-Jeanne", "the French brig Deux Frères" (T60): her name after her kind.
+  const named = afterKind(name);
+  return named === name ? null : parseMark(named, ctx) ?? watchNames(ctx)[named] ?? null;
 }
+
+/** The kinds a vessel is called by before her name: "the ship", "the brig", "the French lugger", "the prize". */
+const KIND_BEFORE = /^(?:the |that |this )?(?:french |enemy |struck )?(?:ship|vessel|merchantman|merchant|prize|ketch|brig|brigantine|schooner|sloop|lugger|chasse maree|hoy|yawl|snow|barque|bark|galliot|smack|coaster|trader) (?!of\b)(.+)$/;
+/** A vessel's name with her kind said before it taken off ("the ship Marie-Jeanne" is "Marie-Jeanne"); else the words as they are. */
+const afterKind = (name: string) => KIND_BEFORE.exec(name)?.[1] ?? name;
 
 /** The boat named in a possession order: her name, or "a boat", "the boat", "her" for the cutter. */
 const POSSESS_BOATS: Record<string, string> = { ...BOAT_WORDS, boat: "first-cutter", "a boat": "first-cutter", "your boat": "first-cutter", her: "first-cutter" };
@@ -500,17 +509,46 @@ const TAKE_HER = "(?:take possession of|go and take possession of|take|board|put
  * hoy". Sent away or signalled, the order is the same: the first lieutenant knows where the boat is.
  */
 function readPossess(said: string, ctx: ParseContext): DeckIntent | null {
-  let boat = "first-cutter", rest: string | null = null, m: RegExpExecArray | null;
-  if ((m = new RegExp(`^(?:send|away|signal|order|tell) (${POSSESS_BOAT})(?: away)? to ${TAKE_HER}(?: (.+))?$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[2] ?? ""; }
-  else if ((m = /^(?:take possession|go and take possession|put (?:a )?prize crew (?:aboard|into|in|on board))(?: of)?(?: (.+))?$/.exec(said))) rest = m[1] ?? "";
-  else if ((m = /^send (?:a )?prize crew (?:to|aboard|into|across to|over to) (.+)$/.exec(said))) rest = m[1]!;
+  // "Send a boarding party in the cutter to ...", "send a prize crew in a boat to ..." (T60): the boat sent to her.
+  said = said.replace(new RegExp(`^send (?:a |the |some )?(?:boarding party|boarding crew|party|prize crew|crew|hands|men) in (${POSSESS_BOAT}) (?:away )?to `), "send $1 to ");
+  let boat = "first-cutter", rest: string | null = null, plain = false, m: RegExpExecArray | null;
+  if ((m = new RegExp(`^(?:send|away|signal|order|tell) (${POSSESS_BOAT})(?: away)? to (${TAKE_HER})(?: (.+))?$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[3] ?? ""; plain = /possession|prize crew/.test(m[2]!); }
+  else if ((m = /^(?:take possession|go and take possession|put (?:a )?prize crew (?:aboard|into|in|on board))(?: of)?(?: (.+))?$/.exec(said))) { rest = m[1] ?? ""; plain = true; }
+  else if ((m = /^send (?:a )?prize crew (?:to|aboard|into|across to|over to) (.+)$/.exec(said))) { rest = m[1]!; plain = true; }
   // "Away the cutter to the Marie-Jeanne", "send the cutter to the Marie-Jeanne" (playtest 2026-12-11).
   else if ((m = new RegExp(`^(?:send|away) (${POSSESS_BOAT})(?: away)? (?:to|across to|over to|for) (.+)$`).exec(said))) { boat = POSSESS_BOATS[m[1]!]!; rest = m[2]!; }
   else return null;
   if (rest === "" || rest === "possession") return { kind: "boat", what: "possess", boat };
-  const target = readTarget(rest.replace(/^of /, ""), ctx);
-  if (target === null) return null;
+  const name = rest.replace(/^of /, "");
+  const target = readTarget(name, ctx);
+  if (target === null) {
+    // Possession said in so many words, of a vessel none in sight answers to (T60): the name kept for the first
+    // lieutenant to say he knows no such vessel. Taking or boarding a thing unknown is left to the tiers above.
+    const unknown = plain ? unknownName(name) : null;
+    return unknown ? { kind: "boat", what: "possess", boat, named: unknown } : null;
+  }
   return target === "her" ? { kind: "boat", what: "possess", boat } : { kind: "boat", what: "possess", boat, vessel: target };
+}
+
+/**
+ * The vessel a possession order names, read from its words once Jev or the model has named the order (T60): her
+ * id, found with our own boats named beside her; else, possession said in so many words of a vessel none answers
+ * to, her name as said; else nothing ("take possession of her").
+ */
+export function possessedVessel(clause: string, ctx: ParseContext, find: (c: string, x: ParseContext) => string | null): { vessel?: string; named?: string } {
+  const isVessel = (id: string) => !!ctx.vessels?.includes(id) || Object.values(ctx.watch?.names ?? {}).includes(id);
+  const id = findVesselBesideBoats(clause, ctx, find);
+  if (id && isVessel(id) && !BOAT_IDS.has(id) && !ctx.ours?.boats.includes(id)) return { vessel: id };
+  const said = /\b(?:possession of|prize crew (?:aboard|into|in|on board|to|across to|over to)) (.+)$/.exec(clause);
+  const named = said ? unknownName(said[1]!) : null;
+  return named ? { named } : {};
+}
+
+/** A vessel's name as the captain said it, without "the" or her kind ("the ship belle poule" is "belle poule"); null if the words are no name. */
+export function unknownName(words: string): string | null {
+  const name = afterKind(words).replace(/^(?:the|that|this) /, "");
+  if (!/^[a-z][a-z'-]*(?: [a-z][a-z'-]*){0,3}$/.test(name) || HER.has(name) || name in POSSESS_BOATS || /\b(?:her|them|it|boat|boats|ship|vessel)$/.test(name)) return null;
+  return name;
 }
 
 const WARN_VERBS = new Set(["fire", "put", "send"]);
@@ -905,8 +943,19 @@ export const findAtOnce = (clause: string) => /\b(?:at once|instantly|this insta
 export function findVessel(clause: string, ctx: ParseContext, find: (c: string, x: ParseContext) => string | null): string | undefined {
   const mark = find(clause, ctx);
   if (mark) return mark;
-  const name = Object.keys(watchNames(ctx)).sort((a, b) => b.length - a.length).find((n) => has(clause, n));
-  return name ? watchNames(ctx)[name] : undefined;
+  // The watch's names as the clause has them: "marie-jeanne" is "marie jeanne", "deux frères" "deux freres" (T60).
+  const names = Object.entries(watchNames(ctx)).map(([n, id]) => [normalise(n).text.replace(/^the /, ""), id] as const).filter(([n]) => n);
+  return names.sort((a, b) => b[0].length - a[0].length).find(([n]) => has(clause, n))?.[1];
+}
+
+/**
+ * The vessel named in an order to one of our boats ("send the cutter to take possession of the Marie-Jeanne",
+ * T60): our own boats named beside her are not counted as marks, so that the one vessel named is found.
+ */
+export function findVesselBesideBoats(clause: string, ctx: ParseContext, find: (c: string, x: ParseContext) => string | null): string | undefined {
+  const ourBoat = (id: string) => BOAT_IDS.has(id) || !!ctx.ours?.boats.includes(id);
+  const names = Object.fromEntries(Object.entries(ctx.watch?.names ?? {}).filter(([, id]) => !ourBoat(id)));
+  return findVessel(clause, { ...ctx, marks: ctx.marks.filter((m) => !ourBoat(m.id)), ...(ctx.watch ? { watch: { ...ctx.watch, names } } : {}) }, find);
 }
 /** "Her" in a question about a vessel: the one in hand, else the only one known. */
 export const askedHer = (ctx: ParseContext) => (ctx.watch ? ctx.watch.her : herVessel(ctx));

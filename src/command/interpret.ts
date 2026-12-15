@@ -7,7 +7,8 @@
  * Each tier is optional. With no providers, the lexicon alone answers, and anything it cannot
  * place is reported as unresolved rather than guessed.
  */
-import { boatsJoined, wholeSignalToVessel } from "./deck-lexicon.ts";
+import { boatsJoined, possessedVessel, wholeSignalToVessel } from "./deck-lexicon.ts";
+import { findMark, parseMark } from "./slots.ts";
 import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
 import { splitClauses } from "./clauses.ts";
 import type { ParseContext } from "./context.ts";
@@ -178,6 +179,7 @@ async function interpretAll(line: string, ctx: ParseContext, providers: Provider
   if (providers.model) {
     const reply = await providers.model.interpret(line, ctx);
     if (reply.kind === "directive") {
+      possessionNamed(reply.directive, text, ctx);
       if (!isValidDirective(reply.directive, ctx)) {
         return { ...extra, reply: { kind: "clarify", question: "Beg pardon, sir? I don't follow." }, unresolved: false, tier: "model" };
       }
@@ -186,6 +188,24 @@ async function interpretAll(line: string, ctx: ParseContext, providers: Provider
     return { ...extra, reply, unresolved: false, tier: "model" };
   }
   return { ...extra, reply: { kind: "no-order", message: NOT_UNDERSTOOD }, unresolved: true, tier: null };
+}
+
+/**
+ * The model's possession orders keep the vessel the captain named (T60): a mark given by her name rather than
+ * her id is her id, and one left out is read from the words, as Jev's are; a vessel none answers to keeps his
+ * words for her, for the first lieutenant to say he does not know her.
+ */
+function possessionNamed(d: Directive | undefined, text: string, ctx: ParseContext): void {
+  for (; d; d = d.then) {
+    const i = d.intent;
+    if (i.kind !== "boat" || i.what !== "possess") continue;
+    if (i.vessel !== undefined && !ctx.marks.some((m) => m.id === i.vessel)) {
+      const id = parseMark(i.vessel, ctx);
+      if (id) { i.vessel = id; continue; }
+      delete i.vessel;
+    }
+    if (i.vessel === undefined && i.named === undefined) Object.assign(i, possessedVessel(text, ctx, findMark));
+  }
 }
 
 function chain(intents: Intent[]): Directive {

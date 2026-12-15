@@ -149,7 +149,10 @@ prizes and what has struck and is not yet boarded.
 
 The first lieutenant tells you when she strikes. Struck, she is yours when your boat puts a prize
 crew aboard her: "send the cutter to take possession of the Marie-Jeanne", or "take possession of
-her" when only one vessel has struck.
+her" when only one vessel has struck. Her name may come with or without "the", after her kind ("the
+ship Marie-Jeanne", "the brig"), and a boarding party, a party or a prize crew sent "in the cutter" or
+"in a boat" is the same order: "send a boarding party in the cutter to take possession of the
+Marie-Jeanne".
 
 - **The boat.** On the booms, the cutter is hoisted out first. She is swayed out ready and lowered
   only once the way is off the sloop, so that she is not stove against the side ("We've two and a
@@ -208,7 +211,10 @@ her" when only one vessel has struck.
   colours. If she strikes while you show French colours, or none, the first lieutenant says so and
   asks "Shall I hoist them?"; an order to take possession under them is answered the same way, and
   a yes hoists ours and sends the boat.
-- "Away the cutter", in this level, asks which vessel she is to go to.
+- "Away the cutter", in this level, asks which vessel she is to go to, and names those that have
+  struck: "Which of them, sir: the Marie-Jeanne or the Deux Frères?" A vessel he does not know he
+  says so: "I don't know a vessel called the Belle Poule, sir. The Marie-Jeanne and the Deux Frères
+  have struck to us."
 
 **Real damage.** There are no umpires aboard: this is a King's ship against the enemy. A ball does
 what it does in the sham fight (men struck, guns dismounted, sails and rigging cut, shot below the

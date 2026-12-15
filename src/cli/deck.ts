@@ -361,6 +361,9 @@ function inUse(cls: World["ships"][number]["cls"]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} and the ${names.at(-1)}` : names[0] ?? "cutter";
 }
 
+/** Names joined in speech: "A", "A or B", "A, B or C". */
+const listWords = (names: readonly string[], join: "and" | "or") => names.length > 1 ? `${names.slice(0, -1).join(", ")} ${join} ${names.at(-1)}` : names[0] ?? "";
+
 /** The struck vessels not yet taken: prizes for the boat. */
 const struckPrizes = (world: World) => (world.convoy?.vessels ?? []).filter((x) => x.state === "struck").map((x) => world.ships.find((v) => v.id === x.id)!).filter(Boolean);
 
@@ -369,11 +372,17 @@ const struckPrizes = (world: World) => (world.convoy?.vessels ?? []).filter((x) 
  * lieutenant sends the cutter as she lies: hoisted out first if she is on the booms, away from her boat
  * rope, or by signal if she lies by a prize already. Only a struck vessel, and only under our own colours.
  */
-function possessAnswer(world: World, id: string, vessel?: string): string[] {
+function possessAnswer(world: World, id: string, vessel?: string, named?: string): string[] {
   const me = ours(world), name = boatName(me.cls, id), Name = capital(name);
   const struck = struckPrizes(world);
+  // The struck vessels by name, as he would say them (T60): "the Marie-Jeanne or the Deux Frères".
+  const theStruck = struck.map((v) => `the ${spokenName(world, v.id) ?? v.ship.name}`);
+  if (named) {
+    const unknown = `I don't know a vessel called the ${named.replace(/(^|[ -])([a-z])/g, (_, b: string, c: string) => b + c.toUpperCase())}, sir.`;
+    return [struck.length ? `${unknown} ${capital(listWords(theStruck, "and"))} ${struck.length === 1 ? "has" : "have"} struck to us.` : `${unknown} There's no vessel struck to us.`];
+  }
   const her = vessel ? world.ships.find((v) => v.id === vessel) : struck.length === 1 ? struck[0] : undefined;
-  if (!her) return [struck.length ? `Which of them, sir? Name her, and ${boatOfficerName(me.cls, id)} will take the ${name} to her.` : "There's no vessel struck to us, sir."];
+  if (!her) return [struck.length ? `Which of them, sir: ${listWords(theStruck, "or")}?` : "There's no vessel struck to us, sir."];
   const cv = world.convoy?.vessels.find((x) => x.id === her.id), hers = spokenName(world, her.id) ?? her.ship.name;
   if (cv?.state === "taken") return [`${capital(hers)} is ours already, sir.`];
   if (!cv || cv.state !== "struck") return [`${capital(hers)} has not struck, sir. A boat cannot catch a vessel under sail.`];
@@ -408,11 +417,11 @@ function possessAnswer(world: World, id: string, vessel?: string): string[] {
 }
 
 /** The answer to "away the cutter" or "recall the cutter". */
-function boatAnswer(world: World, what: "away" | "recall" | "possess", id: string, vessel?: string): string[] {
+function boatAnswer(world: World, what: "away" | "recall" | "possess", id: string, vessel?: string, named?: string): string[] {
   const name = boatName(ours(world).cls, id);
   const makingSail = officerOf(world, id)?.duty === "making-sail";
   // In a level with prizes to take she goes only to a vessel named (the user's UAT, 2026-12-10).
-  if (what === "possess" || (what === "away" && world.convoy)) return possessAnswer(world, id, vessel);
+  if (what === "possess" || (what === "away" && world.convoy)) return possessAnswer(world, id, vessel, named);
   if (what === "away") {
     const r = awayBoat(world, id);
     if (r.ok && r.fromTow) return fromTowAnswer(world, id, "she'll make sail and stand away on her course");
@@ -723,7 +732,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   // A boat in tow astern of a prize is got back first: the recall veers her down to us, or says how (the user, 2026-12-11).
   if (order.kind === "hoist" && order.way === "in" && officerOf(world, order.boat)?.duty === "in-tow") return boatAnswer(world, "recall", order.boat);
   if (order.kind === "hoist") return order.tow ? towBoatAnswer(world, order.boat) : hoistAnswer(world, order.way, order.boat);
-  if (order.kind === "boat") return boatAnswer(world, order.what, order.boat, order.vessel);
+  if (order.kind === "boat") return boatAnswer(world, order.what, order.boat, order.vessel, order.named);
   if (order.kind === "signal") {
     if (order.what === "stall") return stallAnswer(world, order.ruse);
     // The private signal has no answer of ours (the-private-signal.md, PS2).
