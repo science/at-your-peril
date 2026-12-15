@@ -449,6 +449,35 @@ reaches this path. Notes and questions, with the default taken:
    reefs, when no whole-sail plan gives the speed. It costs canvas shaking, not speed, so it is left as it is.
    Default: unchanged; a ticket if the UAT finds it.
 
+## Underway (handed out 2026-12-14): the UAT of the first command, second round
+
+The user's findings from playing the first command after the re-record of 2026-12-13, one ticket each.
+
+### T58. "Tow the cutter behind us" hoists her out and tows her astern, without asking (rerecord) (the user's UAT, 2026-12-14)
+
+What the user typed, and what came back:
+
+1. "tow the cutter and jolly boat behind us": the officer of the watch asked "Beg pardon, sir: take her in
+   tow, or hoist out the boat?"
+2. "tow the cutter behind us": the same question.
+3. "put the cutter in the water and tow it behind us": understood, the cutter hoisted out and veered astern.
+
+To tow one of our own boats can mean only one thing: hoist her out (if she is in the ship) and veer her
+astern. "Take her in tow" is for another vessel. So when the order names our own boat, read it as
+the boat towed astern and do not ask. The question came from `decide.ts` (Jev's top two, `tow` and
+`hoist_out_boat`, too close); mend it in the lexicon so the line never reaches Jev, and in `decide.ts` and
+the model's reading so that the same pair resolves to the boat towed astern whenever the boat is ours.
+Words to read: tow, take in tow, veer astern, "behind us", "astern", with or without "hoist out" or
+"put in the water".
+
+Two boats in one order ("the cutter and jolly boat", "both boats") hoist out and tow both, each on her own
+painter, one after the other, the first lieutenant's reply naming both. If a boat is already in the water
+astern or away, he says so for that boat and does the other.
+
+Add the user's three lines and the two-boat lines to the fixture in every tier. No new Jev verb or model
+kind is expected; if one turns out to be needed, queue it in `docs/review/rerecord-queue.md` and say so.
+Test red first with the user's lines as typed.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
