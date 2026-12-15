@@ -593,6 +593,26 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T62: a struck vessel hailed to send her boat (2026-12-14, her-boat)
+
+- **What changed, and where:** `src/orders/her-boat.ts` (new): `hailHerBoat` and `stepHerBoats`, her own boat as
+  phases on `ConvoyVessel.herBoat` (lowering, across, changing, back), ending in the `PrizeBoarded` event with
+  `hailed: true`, which `stepConvoy` turns into `PrizeTaken` as for our cutter (`src/orders/convoy.ts`). The deck
+  intent `hail-boat` (`directive.ts`, `types.ts`, `compile.ts`, `orders.ts`, `reply.ts`, `addressee.ts`'s
+  `FOR_HER`); the lexicon's `readHailBoat` and the "put * in the water" hoist frames (`deck-lexicon.ts`); the ask
+  subject `boats` (lexicon.ts, `boatsAnswer` in `src/cli/deck.ts`). Two findings (`findings.ts`):
+  `her-boat-offered` (the first lieutenant, `herBoatChecks` in `lieutenant.ts`, `offerHerBoat` in
+  `officers.ts`) and `close-to-hail` (the master, `offerCloseToHail`). `herBoatOffer` (deck.ts) adds the offer to
+  the answers to possession, "board the X" (the boarders intent now carries `target`), "put a boat in the water",
+  the boats question and lay aboard (session.ts, whose lay-aboard words now explain the hail).
+- **Found:** a vessel sighted under two minutes before is "a strange sail" to the parser (the book has not
+  entered her), so tests that strike a vessel must run the world on before ordering about her
+  (`test/orders/prize-scene.ts`, a shared fixture). "Hail the X ..." was refused by the addressee guard as an
+  order to an enemy until `hail-boat` joined `FOR_HER`.
+- **Tests:** `test/orders/her-boat.test.ts`, `test/cli/her-boat.test.ts`, `test/cli/no-enemy-obeys.test.ts`
+  (every vessel-named order to each free enemy, and to a retaken prize, changes nothing of hers). Queued for the
+  re-record: Jev `hail_for_boat` and `ask_boats`, the model's `hail-for-boat` and `ask-boats`.
+
 ### T63: a merchant runs on to the fog (2026-12-14, merchant-fog)
 
 - **What changed, and where:** `stepConvoy` in `src/orders/convoy.ts`. A running merchant that has lost the sloop

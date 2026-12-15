@@ -720,6 +720,71 @@ To add:
 Tests red first, a REPL test in the first command with every boat away and a vessel struck, and the help and
 `docs/player/first-command.md`.
 
+What was built (2026-12-14, her-boat):
+1. **The hail.** A new deck intent, `{ kind: "hail-boat"; vessel? }`, carried out by `hailHerBoat` in the new
+   `src/orders/her-boat.ts`. Within hail (`HAIL`, a cable, the recall's own range) of a vessel that has struck,
+   she lowers her boat (three minutes), pulls across (1.2 m/s), her captain and our prize crew change over
+   (two minutes), and the boat pulls back. Then she is ours, as if our cutter had put the crew aboard:
+   "Sainte-Anne is ours, sir. Mr Lisle has gone across in her own boat with 5 men, and our colours fly over
+   hers. Her master is aboard us with his papers, a prisoner. He has his orders: to keep two miles from the
+   enemy." The first lieutenant answers the order (`hailBoatAnswer` in `src/cli/deck.ts`): "Aye aye, sir.
+   Sainte-Anne ahoy! Send your boat across, with your master and his papers! A midshipman and five men will go
+   back to her in it, sir." He asks which vessel when several have struck, and to hoist our colours first
+   under French ones. The lexicon reads "hail the X to send her boat", "order her to send her captain across",
+   "have her send a boat", "hail the X for her boat" (`readHailBoat` in `deck-lexicon.ts`). Jev's verb and the
+   model's kind are queued (`docs/review/rerecord-queue.md`, beside T61's), and the intent is listed in
+   `WAITING_FOR_RERECORD` until the run.
+2. **The first lieutenant's offer.** A new finding, `her-boat-offered` (`herBoatChecks` in
+   `src/orders/lieutenant.ts`): a vessel struck, under our colours, no boat able to go (`boatToSend`), and she
+   not yet hailed. "We've no boat to send, sir, but her people can do the pulling. Shall we hail the Sainte-Anne
+   to send her boat across, with her master and his papers?" Yes hails her. He makes the same offer after the
+   master's answer to "lay her aboard", to a possession order, to "board the X", to "put a boat in the water",
+   and after "where are our boats?".
+3. **Laid aboard, explained.** The master says: "I've hailed her to keep way on under her fore lug and mizzen,
+   sir, steering N by W, so we can range up on her. She's struck, and doing as she's bid." The way he lays her
+   aboard is unchanged.
+
+The defaults, as built:
+- "Where are our boats?", "what boat is on board", "have we a boat to send?": a new ask subject, `boats`,
+  answered by the first lieutenant boat by boat (`boatsAnswer`, deck.ts): "The cutter is in tow of the
+  Marie-Jeanne with Mr Lisle, and the jolly boat in tow of the Deux Frères with the master's mate. The launch
+  and the second cutter are aboard, but not fitted for a prize crew." Then the offer. Jev's `ask_boats` and the
+  model's `ask-boats` are queued.
+- "Put a boat in the water", with the cutter away and no boat to send: the same words and the offer, in place
+  of "The cutter's in the water already, sir". "A boat" in a hoist-out order means the cutter.
+- "Board the X" of a struck vessel is possession: the boat free to go is sent, or the offer is made. The
+  boarders intent carries the vessel named (`target`), read by the lexicon, Jev's `boarders_away` and the
+  model's `boarders-away`, so no new verb or kind is needed. Boarding a vessel not struck is as it was.
+- A possession order that finds no boat able to go gives its reason as before, then the offer.
+- Beyond hail: "She's beyond hail, sir: we must close her first." and the master: "We're N cables from her,
+  sir. Shall I close her?" (a new finding, `close-to-hail`). Yes keeps station on her, close, to half a cable.
+- The report of a merchant struck with every boat away no longer says "lay her aboard": it says "Every boat
+  that could take a prize crew is away.", and the offer follows.
+- **No enemy obeys us.** The hail is refused to a vessel not struck, including one retaken (retake.ts sets
+  her back to lying to): "Marie-Jeanne has not struck, sir: she'll send no boat at our bidding."
+  `test/cli/no-enemy-obeys.test.ts` gives seven orders naming a vessel (lay aboard, two hails, signal-vessel,
+  possession, board, tow) about each free escort and merchant, each brought within half a cable of us under
+  our colours, and proves her order, sail order, sails, heading, rudder, colours, state, her boat, prize and tow
+  unchanged; and the same for the Marie-Jeanne retaken. It fails when the hail's guard is taken out.
+
+Tests: `test/orders/her-boat.test.ts` (the hail, beyond hail, refused, the offer's words, no offer with a boat
+free), `test/cli/her-boat.test.ts` (the REPL with both prize boats away: the boats question, "put a boat in
+the water", yes and the vessel taken, the outright hail, possession and "board her", laid aboard, beyond hail),
+`test/cli/no-enemy-obeys.test.ts`; all red first. Fixture groups `hail-boat-hoy`, `hail-boat`, `ask-boats`,
+`board-hoy` and a line in `hoist-out-cutter`. Golden 15/15 unchanged against main's code.
+
+Questions, each with the default taken:
+1. Her boat is timed, not a boat on the sea: no vessel in the god view, no swamping, no hazard. It takes about
+   eight minutes at half a cable (three to lower, the pull both ways at 1.2 m/s, two to change over). Default:
+   timed; a boat drawn on the sea can come with the boats' next ticket if wanted.
+2. The prize crew is five under the officer free to go (`shipPrizeOfficer`: Mr Lisle, else the master's mate,
+   else a midshipman), the same as a crew sent in our cutter. Default: so.
+3. Her captain is "master" for a merchant, "captain" for an escort. He is said to be aboard us a prisoner once,
+   in the report of her taken; nothing yet keeps him in the game (no prisoners' count). Default: so.
+4. The offer is made once for each vessel (an inquiry matter by her id), and again with each order that wants a
+   boat. Default: so.
+5. The master closes her to half a cable when he offers to close. Default: so.
+
 ### T63. A merchant running for the fog runs until she reaches it (engine-speed) (the user's UAT, 2026-12-14)
 
 The same journal as T61 (`journal/2026-12-15T00-46-24-first-command.jsonl`, main checkout, seed 27491). The
