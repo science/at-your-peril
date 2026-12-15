@@ -2277,7 +2277,11 @@ What was built (2026-12-15, goose-wing):
   `src/ship/types.ts`); the cutter's is her fore lug (`head`) away from her main lug (`spanker`). In the step
   (`src/sailing/step.ts`) that group's sheet is taken to the side away from the other's when the apparent wind
   is 165° or more off the bow, and back to leeward when it draws forward of 150° (`wingBrace`, `WING_OUT`,
-  `WING_IN` in `src/sailing/trim.ts`). Set out so, it is not blanketed by the main lug.
+  `WING_IN` in `src/sailing/trim.ts`). Set out so, it is not blanketed by the main lug. She is not winged while
+  she turns faster than 3° a second (`WING_TURN`), as in wearing, so that both lugs go across together, nor with
+  the main lug not set. The suite's first run found both: wearing under the fore lug alone swung it out from a
+  main lug that was not there, and a wear under both lugs held the fore lug out on the old side (the boats' wear
+  tests, and the first command's two demos, whose boats wear on their way to the prizes).
 - The cutter's running targets are in `CUTTER_TARGETS` (3.75 knots in force 3, 4.75 in force 4, ±0.75 as her
   others). Dead before the wind she makes 3.45 and 4.95 knots, up from 3.24 and 4.75; no refit. Her sail table
   is regenerated (the only one: the lugger and the chasse-marée are not goose-winged).

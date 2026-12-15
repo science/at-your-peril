@@ -600,7 +600,10 @@ be quicker. Not tried.
   (165°, `BY_THE_LEE`) and `WING_IN` (150°) in `src/sailing/trim.ts`; in `stepShip` the group's auto trim takes
   `wingBrace` before the shared search, and a winged sail's blanket factor is 1. Running targets in
   `CUTTER_TARGETS`, left out of `scaledFromCutter`. The cutter's sail table regenerated (8 s).
-- **Found:** the thresholds are on the apparent wind, which running is well forward of the true: 158° true is
+- **Found:** the first landing's suite failed in the boats' wear tests and the first command's two demos: a
+  wear passes dead before the wind, and the fore lug was winged out from an unset main lug, or held out on the
+  old side as she turned. Now `stepShip` wings only with the `of` group's canvas set and |r| under `WING_TURN`.
+  The thresholds are on the apparent wind, which running is well forward of the true: 158° true is
   about 146° apparent at five knots. Since the drive table reads either face of the sail alike, a sail to
   windward draws as one to leeward at any angle; only the blanketing differs.
 - **Tests:** `test/sailing/goose-wing.test.ts`; the cutter's calibration test now includes running. Golden

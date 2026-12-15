@@ -11,7 +11,9 @@ settled questions.
   that group's sheet goes to the side away from the other's when the apparent wind is 165° or more off the bow
   (`WING_OUT`, the same angle at which a sail carried by the lee is gybed), and comes back to leeward only when
   the wind draws forward of 150° (`WING_IN`), so that it does not cross at every yaw (`wingBrace` in
-  `src/sailing/trim.ts`). Set out so, the main lug does not take its wind: it is not blanketed.
+  `src/sailing/trim.ts`). Set out so, the main lug does not take its wind: it is not blanketed. Not while she
+  turns faster than 3° a second (`WING_TURN`): wearing, both lugs go across together. Not with the main lug
+  furled: there is nothing to wing out from.
 - **The model's sail draws alike on either side** (its table reads the angle off the chord, either face), so
   blanketing is the whole of the gain; the thresholds come from practice, not from a crossover in the model.
 - **The cutter's running targets are kept** (3.75 knots in force 3, 4.75 in force 4, ±0.75, as her others).
