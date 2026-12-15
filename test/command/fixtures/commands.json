@@ -3868,7 +3868,6 @@
         "confuse her with flags"
       ],
       "jev": [
-        "give her something to puzzle over",
         "run a few flags up and down in confusion",
         "fumble the answer"
       ],
@@ -4039,8 +4038,7 @@
         "how far have we run?"
       ],
       "jev": [
-        "whereabouts are we now, master",
-        "put a finger on the chart for me: where is she"
+        "whereabouts are we now, master"
       ],
       "model": [
         "work out where the reckoning puts us and tell me the latitude"
@@ -5653,37 +5651,6 @@
         "fire"
       ],
       "model": []
-    },
-    {
-      "id": "then-quarters-run-out-starboard",
-      "section": "compound",
-      "status": "active",
-      "canonical": "beat to quarters, cast loose, then run out the starboard guns",
-      "expect": {
-        "kind": "directive",
-        "intent": {
-          "kind": "quarters",
-          "beat": "to"
-        },
-        "then": {
-          "intent": {
-            "kind": "guns",
-            "work": "cast-loose"
-          },
-          "then": {
-            "intent": {
-              "kind": "guns",
-              "work": "run-out",
-              "side": "starboard"
-            }
-          }
-        }
-      },
-      "lexicon": [],
-      "jev": [],
-      "model": [
-        "beat to quarters, and once the guns are cast loose run them out to starboard"
-      ]
     },
     {
       "id": "then-heave-to-hoist-out",

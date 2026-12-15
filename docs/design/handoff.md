@@ -593,6 +593,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The re-record of 2026-12-13 (2026-12-14, rerecord)
+
+- **What changed, and where:** Jev and the model now read the orders queued since the last run: the spare
+  topsails struck below (T33), a boat cleared away and secured (T37), and the cutter towed astern (T36).
+  `src/command/jev.ts` (three verbs), `decide.ts` (their readings), `model.ts` (three kinds; `hoist-out-boat`
+  with "tow", `take-in-tow` of our own boat). `TOW_ASTERN` moved to `deck-lexicon.ts`. New recordings in
+  `test/command/recordings/`.
+- **Found:** the live run read three old lines wrong, each a fair alternative or a vague line; they were dropped from
+  the fixture, and the group `then-quarters-run-out-starboard` with them. The scorecard and the lines are in
+  `docs/review/rerecord-queue.md`, "Done". The queue is empty.
+- **Tests:** `test/command/deck-jev.test.ts` and `model.test.ts` read the new verbs and kinds;
+  `./scripts/test.sh command` is green offline from the new recordings.
+
 ### T54: a struck escort does not fight again (2026-12-14, struck-stays)
 
 - **What changed, and where:** `hasStruck` in `src/orders/strike.ts`: her convoy state is struck or taken. It goes

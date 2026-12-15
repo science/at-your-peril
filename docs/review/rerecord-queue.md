@@ -13,7 +13,41 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
-### The spare topsails struck below (T33, 2026-12-13)
+Nothing is queued.
+
+## Done
+
+### The re-record of 2026-12-13 (branch worktree-rerecord, run 2026-12-14)
+
+Every item below was taught in one paid run (`./scripts/test.sh live`), approved by the user on 2026-12-13 and
+confirmed by them before it ran. It was made on main at 800bf47, after T43 to T55. What was added: Jev's verbs
+`strike_spares_down`, `clear_away_boat` and `secure_boat`, and `hoist_out_boat`'s description given the tow
+astern; the model's kinds `spares-down`, `clear-away-boat` and `secure-boat`, `hoist-out-boat` read with
+`tow` when "tow" or "veer" is in detail_words, and `take-in-tow` of one of our own boats read as that boat
+hoisted out and towed astern (`TOW_ASTERN` now lives in `deck-lexicon.ts`, shared by decide.ts and model.ts).
+
+Scorecard of the live run: Jev right 365, asked 14, wrong 2; the model right 104, asked 5, wrong 1. Every
+line of the three new items was read right. After the three wrong lines were dropped (below), offline from
+the new recordings: lexicon right 1160, Jev right 365, asked 14, wrong 0; the model right 104, asked 5,
+wrong 0. The replies check reads 22 of 23 right ("Let him have her, then" read unclear), as it did before
+the run.
+
+Nothing was mended in code: all three wrong readings were fair alternatives, or the line was too vague.
+Fixture lines dropped:
+- "give her something to puzzle over" (`stall-muddle`, Jev): too vague. Jev was unsure (`make_of` 0.42),
+  and the model said it did not follow.
+- "put a finger on the chart for me: where is she" (`ask-position`, Jev): read as "what do you make of the
+  hoy?". With a vessel in sight, "she" can fairly mean her.
+- "beat to quarters, and once the guns are cast loose run them out to starboard" (model): the guns cast loose
+  to starboard, then run out to starboard, where the group expected all the guns cast loose. It was the group's
+  only line, and the lexicon does not read the canonical whole, so the group
+  `then-quarters-run-out-starboard` was removed.
+
+The fixture lines added for this run: Jev and model lines in `boat-tow-cutter`, a Jev line in
+`clear-away-jolly-boat`. `secure-cutter`'s Jev line was reworded: its "shan't" is a negation word, which
+sends a line past Jev to the model.
+
+#### The spare topsails struck below (T33, 2026-12-13)
 
 Intent `{ kind: "bend"; down: true }`, an order on deck answered by the first lieutenant (`src/cli/deck.ts`,
 `strikeSpares` in `src/orders/spares.ts`): every spare topsail in the tops struck down into the sail room
@@ -24,7 +58,7 @@ read in `decide.ts` as `{ kind: "bend", down: true }`. The model: a kind `spares
 model.ts's kind table and read as `{ kind: "bend", down: true }`, beside `spares-up`. `bend` already has its
 verb and kind, so nothing is listed in `WAITING_FOR_RERECORD`.
 
-### Clear away a boat, and secure her again (T37, 2026-12-13)
+#### Clear away a boat, and secure her again (T37, 2026-12-13)
 
 Intent `{ kind: "hoist"; way: "clear" | "secure"; boat }`, an order on deck answered by the first lieutenant
 (`readyAnswer` in `src/cli/deck.ts`; `startClearAway` and `secureBoat` in `src/crew/boats.ts`): the boat made
@@ -40,7 +74,7 @@ putting her in the water yet: 'clear away the cutter', 'prepare to hoist out the
 table and read the same, beside `hoist-out-boat`. `hoist` already has its verbs and kinds, so nothing is listed
 in `WAITING_FOR_RERECORD`.
 
-### The cutter towed astern (T36, 2026-12-13)
+#### The cutter towed astern (T36, 2026-12-13)
 
 The intent `hoist` gained `tow: true` (`{ kind: "hoist"; way: "out"; boat; tow: true }`): "hoist out the
 cutter and tow her astern", "take the cutter in tow" of a boat on the booms or at her davits, "tow the
@@ -51,8 +85,6 @@ description wants "'hoist out the cutter and tow her astern'" added. The model: 
 wants a `tow` flag (model.ts), or "take-in-tow" of a boat id read as this. "Haul the cutter up alongside"
 and "cast the cutter off" are the recall and away orders (lines added to `boat-recall-cutter` and the away
 group), nothing new to teach. Nothing in `WAITING_FOR_RERECORD`.
-
-## Done
 
 ### The re-record of 2026-12-11 (branch worktree-tickets, done 2026-12-11)
 

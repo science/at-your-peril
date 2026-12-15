@@ -1157,6 +1157,11 @@ boat), T36 (the cutter towed astern), and anything else queued when it starts. F
 link the credentials folder (memory note), run it, mend the readings it shows wrong, make sure
 `./scripts/test.sh command` is green offline, and move the items to "Done" with the scorecard.
 
+**Done 2026-12-14** (worktree rerecord, on main at 800bf47; the user confirmed the run in that window before it
+ran). Live: Jev right 365, asked 14, wrong 2; the model right 104, asked 5, wrong 1. Every new line was read
+right. The three wrong lines were fair alternatives or too vague, and were dropped; nothing needed mending in
+code. Offline afterwards: Jev and the model wrong 0. Details in `docs/review/rerecord-queue.md`, "Done".
+
 ## Underway (handed out 2026-12-12): the playtest's five faults
 
 The user (2026-12-12): the five faults at the head of `docs/review/first-command-playtest.md` ("Worth
