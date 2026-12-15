@@ -2272,6 +2272,34 @@ model lets the main lug blanket the fore lug, so a boat running is slower than s
 (`src/sailing/trim.ts`) and the step (`step.ts`) to set a sail out on the side away from the other, the
 cutter's targets for running added, and her sail table regenerated.
 
+What was built (2026-12-15, goose-wing):
+- A rig may name a trim group that is goose-winged and the group it keeps away from (`gooseWing` on `RigSpec`,
+  `src/ship/types.ts`); the cutter's is her fore lug (`head`) away from her main lug (`spanker`). In the step
+  (`src/sailing/step.ts`) that group's sheet is taken to the side away from the other's when the apparent wind
+  is 165° or more off the bow, and back to leeward when it draws forward of 150° (`wingBrace`, `WING_OUT`,
+  `WING_IN` in `src/sailing/trim.ts`). Set out so, it is not blanketed by the main lug.
+- The cutter's running targets are in `CUTTER_TARGETS` (3.75 knots in force 3, 4.75 in force 4, ±0.75 as her
+  others). Dead before the wind she makes 3.45 and 4.95 knots, up from 3.24 and 4.75; no refit. Her sail table
+  is regenerated (the only one: the lugger and the chasse-marée are not goose-winged).
+- Tests: `test/sailing/goose-wing.test.ts`, red first: winged at 180° and 172° either side, the fore lug drawing
+  as much a square metre as the main lug, both to leeward on a broad reach and back to leeward at 140°, and
+  held out at 167° true once out (red with the hysteresis taken away).
+- Golden 15 of 15 unchanged. Par for following the cutter over seeds 1 to 8: unchanged but at seed 5, 48.3 to
+  48.2 minutes.
+- `docs/player/boats.md` ("Following her") says how fast she runs; `decisions.md` has the entry.
+
+Questions, each with the default taken:
+1. She wings out at 165° apparent (the angle at which a sail carried by the lee is gybed) and comes back in at
+   150°. Running at five knots in force 4, 165° apparent is about 172° true, so a boat set on a course of 170°
+   true from a reach stays as she is, both lugs to leeward. The model's sail draws alike on either side, so
+   nothing in it chooses the angle; practice does. Default: so; lower `WING_OUT` if a boat should wing out
+   further from dead aft.
+2. The lugger and the chasse-marée, which take the cutter's rig, are not goose-winged: decked vessels whose
+   great lugs were not set one each side. Their running targets, scaled from the cutter's, are left out.
+   Default: so.
+3. In force 3 she is 0.3 knots under the research's 3.75, within the tolerance. A refit for it would move every
+   other figure of hers. Default: no refit.
+
 ### T4. A setting to steady the pitch in the deck view (captains-view) *Landed 2026-12-12 (T17).*
 
 The user (2026-12-11, evening-questions pitch Q3): wanted. The deck view pitches the ship under the

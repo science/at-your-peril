@@ -593,6 +593,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T51: goose-winged lugs before the wind (2026-12-15, goose-wing)
+
+- **What changed, and where:** `gooseWing` on `RigSpec` (`src/ship/types.ts`), set on the cutter (`head` away
+  from `spanker`) and cleared on the lugger and the chasse-marée, which spread her rig. `wingBrace`, `WING_OUT`
+  (165°, `BY_THE_LEE`) and `WING_IN` (150°) in `src/sailing/trim.ts`; in `stepShip` the group's auto trim takes
+  `wingBrace` before the shared search, and a winged sail's blanket factor is 1. Running targets in
+  `CUTTER_TARGETS`, left out of `scaledFromCutter`. The cutter's sail table regenerated (8 s).
+- **Found:** the thresholds are on the apparent wind, which running is well forward of the true: 158° true is
+  about 146° apparent at five knots. Since the drive table reads either face of the sail alike, a sail to
+  windward draws as one to leeward at any angle; only the blanketing differs.
+- **Tests:** `test/sailing/goose-wing.test.ts`; the cutter's calibration test now includes running. Golden
+  unchanged; par for following the cutter moved only at seed 5 (48.3 to 48.2 min).
+
 ### T62: a struck vessel hailed to send her boat (2026-12-14, her-boat)
 
 - **What changed, and where:** `src/orders/her-boat.ts` (new): `hailHerBoat` and `stepHerBoats`, her own boat as
