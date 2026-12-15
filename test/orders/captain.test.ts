@@ -162,6 +162,49 @@ describe("the opposing captain by the coded rules (the-opposing-captain.md, P2 a
     expect(longest).toBeLessThan(90);
   });
 
+  it("raking her or bringing his broadside to bear, does not think again because she alters course: each runs to its own end (T57)", async () => {
+    const { alarmsOf, lookOf, startPlan } = await import("../../src/orders/captain.ts");
+    const { w, circe, captain } = shamFight({ x: 0, y: -600, heading: 0, speedKn: 4 });
+    captain.strategy = "close";
+    stepWorld(w);
+    const altered = (kind: "rake" | "bring-to-bear" | "engage-abeam") => {
+      const l = lookOf(w, circe, captain)!;
+      startPlan(l, kind).herHeading = l.her.heading + 90; // she has turned ninety degrees since it began
+      return !!alarmsOf(l, "going")["she-altered"];
+    };
+    // She turns from a rake, or from the broadside he is bringing to bear: he follows her round with it.
+    expect(altered("rake")).toBe(false);
+    expect(altered("bring-to-bear")).toBe(false);
+    // Keeping station on her, her new course is cause to think again.
+    expect(altered("engage-abeam")).toBe(true);
+  });
+
+  it("passing her on a counter-course within reach, keeps his broadside on her as she passes, not turning away at once for his station (T57)", async () => {
+    const { lookOf, startPlan } = await import("../../src/orders/captain.ts");
+    // She steers west two cables to windward of our track, the Apollo east: they pass broadside to broadside. Keeping
+    // station on her beam he would turn round for her course in mid-pass, the helm hard over and his stern to her.
+    const { w, circe, captain } = shamFight({ x: 150, y: 450, heading: 270, speedKn: 5 });
+    issueOrder(w, { kind: "steer", heading: 90 });
+    captain.strategy = "close";
+    stepWorld(w);
+    startPlan(lookOf(w, circe, captain)!, "engage-abeam");
+    captain.pending = null;
+    captain.nextReview = Infinity;
+    let bore = 0, looks = 0, hard = 0, slowest = Infinity;
+    for (const end = w.t + 120; w.t < end && captain.plan?.kind === "engage-abeam";) {
+      stepWorld(w);
+      looks++;
+      if (lookOf(w, circe, captain)!.f.mySide) bore++;
+      if (Math.abs(circe.ship.rudder) > 20) hard++;
+      slowest = Math.min(slowest, circe.ship.u);
+    }
+    expect(looks).toBeGreaterThan(120); // a minute's pass at least
+    // Her broadside bears all the pass, and she bears away with the Apollo on the helm, keeping her way.
+    expect(bore / looks).toBeGreaterThan(0.95);
+    expect(hard / looks).toBeLessThan(0.2);
+    expect(slowest / 0.5144).toBeGreaterThan(5);
+  });
+
   it("keeps his ship clear of a buoy on his track, as a master would (par's fight passed the mark boat at thirty metres; L5)", async () => {
     const { lookOf, startPlan } = await import("../../src/orders/captain.ts");
     const { w, circe, captain } = shamFight();
