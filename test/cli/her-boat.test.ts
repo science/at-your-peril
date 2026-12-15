@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { CABLE } from "../../src/core/units.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
-import { boatsAway, quietScene, struckAt } from "../orders/prize-scene.ts";
+import { boatsAway, quietScene, run, struckAt } from "../orders/prize-scene.ts";
 
 const OFFER = "We've no boat to send, sir, but her people can do the pulling. Shall we hail the Sainte-Anne to send her boat across, with her master and his papers?";
 const WHERE = "The cutter is in tow of the Marie-Jeanne with Mr Lisle, and the jolly boat in tow of the Deux Frères with the master's mate. The launch and the second cutter are aboard, but not fitted for a prize crew.";
@@ -19,6 +19,8 @@ function boatsGone(off = 0.6 * CABLE): Session {
   if ("error" in r) throw new Error(r.error);
   const w = r.session.clock.world;
   boatsAway(quietScene(w));
+  struckAt(w, "sainte-anne", 0, off);
+  run(w, 120); // the watch sees her where she now lies, and the book enters her
   struckAt(w, "sainte-anne", 0, off);
   w.officers.enabled = true;
   w.officers.inquiry = null;
@@ -66,7 +68,7 @@ describe("hail a struck vessel to send her boat, with every boat of ours away (T
   it("laid aboard: the master says why she keeps way on, and the first lieutenant offers her boat instead", () => {
     const s = boatsGone();
     const out = say(s, "lay the Sainte-Anne aboard");
-    expect(out).toMatch(/I've hailed her to keep way on under her [a-z ]+, sir, steering [A-Z]+, so we can range up on her\. She's struck, and doing as she's bid\./);
+    expect(out).toMatch(/I've hailed her to keep way on under her [a-z ]+, sir, steering [A-Za-z ]+, so we can range up on her\. She's struck, and doing as she's bid\./);
     expect(out).toContain(OFFER);
   });
 

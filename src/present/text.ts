@@ -462,7 +462,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       if (d.unowned) return null;
       // The boat free to go and her officer (ticket T24); with none free, she is laid aboard. Named by our book (T27).
       const who = String(d.officer ?? "Mr Lisle"), her = capital(String(d.name));
-      return d.officer && !d.boatName ? `${her} has struck, sir! Every boat is away: lay her aboard, and ${who} will take possession of her.`
+      // With none free, the first lieutenant offers to hail her for her own boat (T62, lieutenant.ts), or she is laid aboard.
+      return d.officer && !d.boatName ? `${her} has struck, sir! Every boat that could take a prize crew is away.`
         : `${her} has struck, sir! Send the ${d.boatName ?? "cutter"}, and ${who} will take possession of her.`;
     }
     case "BackOnCourse": return d.wind ? "Back on the wind, sir." : `Back on ${compassWords(Number(d.heading))}, sir.`;
@@ -473,6 +474,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       const who = String(d.officer ?? "Mr Lisle"), Who = who.charAt(0).toUpperCase() + who.slice(1), men = countWords(Number(d.men ?? 5)), boat = String(d.boatName ?? "cutter");
       // Known before only by her rig or kind (T27): "The chasse-marée is ours, sir: her papers name her the Jeune Adèle."
       const ours0 = d.was ? `${capital(String(d.was))} is ours, sir: her papers name her ${theOf(d.name)}.` : `${capital(String(d.name))} is ours, sir.`;
+      // Her own boat hailed for (T62): her captain, or her master, came across in it, and is ours.
+      if (d.hailed) return `${ours0} ${Who} has gone across in her own boat with ${men} men, and our colours fly over hers. Her ${d.his ?? "master"} is aboard us with his papers, a prisoner. He has his orders: to keep two miles from the enemy.`;
       return d.tow
         ? `${ours0} ${Who} has gone aboard her with the last ${men} men, and taken the ${boat} in tow astern. He has his orders: to keep two miles from the enemy.`
         : `${ours0} ${Who} has put ${men} men aboard her, and our colours fly over hers. Her prize master has his orders: to keep two miles from the enemy.`;
@@ -739,7 +742,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
-  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "rake-coming": "being raked", "heel-against": "the heel against the guns",
+  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "rake-coming": "being raked", "heel-against": "the heel against the guns",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -834,6 +837,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "guns": return [`Shall I run out the ${p.side} guns?`, `Shall I run out the ${p.side} guns?`];
     case "cease-fire": return ["Shall I cease firing?", "Shall I cease firing?"];
     case "tow": { const ask = "Shall we take her in tow?"; return [ask, ask]; }
+    case "hail-boat": { const ask = `Shall we hail ${f.name ? `the ${f.name}` : "her"} to send her boat across, with her ${f.his ?? "master"} and his papers?`; return [ask, ask]; }
     case "repair": { const ask = p.what === "rigging" ? `Shall I give him six ${f.whom ?? "of the hands to spare"}?` : p.what === "sails" ? `Shall I give him four ${f.whom ?? "of the hands to spare"}?` : `Shall I give him twelve ${f.whom ?? "of the hands to spare"} to ${p.what === "leak" ? "fother it" : "fish it"}?`; return [ask, ask]; }
     case "pumps": { const ask = f.whom === "the watch" ? "Shall I turn the watch to the pumps?" : `Shall I send him ${f.whom ?? "the after guns' crews"}?`; return [ask, ask]; }
     case "colours": return p.then ? ["Shall I hoist our own colours first?", "Shall I hoist our own colours first?"] : ["Shall I hoist them?", "Shall I hoist them?"];
@@ -1015,6 +1019,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`We're under ${f.colours ?? "false"} colours, sir. To fire under them is a ruse no court will pardon.`);
     case "tow-offered":
       return end(`The ${f.name} can't make sail, sir: her canvas is all gone.`);
+    case "her-boat-offered":
+      return end("We've no boat to send, sir, but her people can do the pulling.");
+    case "close-to-hail":
+      return `We're ${f.cables === "1" ? "a cable" : `${countWords(Number(f.cables))} cables`} from her, sir. Shall I close her?`;
     case "hands-wanted":
       return end(f.work === "leak"
         ? `The carpenter begs for hands, sir: there's ${f.holes === "1" ? "a shot hole" : `${countWords(Number(f.holes))} shot holes`} below he can't come at.`

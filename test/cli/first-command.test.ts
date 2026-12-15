@@ -203,7 +203,7 @@ describe("the first command, played", () => {
     const yes = say(s, "yes");
     expect(yes).toContain("Mr Ashby (1st Lieut.): Hoist our colours!");
     expect(yes).toContain("Mr Josiah Penhallow, master: Lay Marie-Jeanne aboard, aye aye, sir.");
-    expect(yes).toContain("We'll hail her to put the wind on her quarter under her fore lug and mizzen");
+    expect(yes).toContain("I've hailed her to keep way on under her fore lug and mizzen, sir");
     const later = say(s, "wait 40");
     expect(later).toContain("Mr Ashby (1st Lieut.): Alongside her, sir: grapnels away!");
     expect(later).toContain("Mr Ashby (1st Lieut.): Fast, sir: she's lashed alongside. Mr Lisle is going across with five men.");

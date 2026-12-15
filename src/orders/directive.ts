@@ -35,7 +35,7 @@ export type Course =
   | { kind: "wind"; deg: number };
 
 /** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold, the men lost. */
-export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work"] as const;
+export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats"] as const;
 export type AskAbout = (typeof ASK_ABOUT)[number];
 /** The work asked about (T61): a mast (a section, or any), the leak, the rigging, the sails, the pumps. */
 export interface AskJob { what: "mast" | "leak" | "rigging" | "sails" | "pumps"; section?: string }
@@ -135,7 +135,8 @@ export type DeckIntent =
   /** Let go the grapnels. */
   | { kind: "cast-off" }
   /** Boarders away, or the question whether they are mustered ("prepare boarders"). */
-  | { kind: "boarders"; what: "away" | "muster" }
+  /** `target`: the vessel named ("board the Vigilante"); one that has struck is taken possession of, not boarded (T62). */
+  | { kind: "boarders"; what: "away" | "muster"; target?: string }
   /** Hoist a boat out or in, by her id in the ship's class. */
   /**
    * Hoisted out or in; or, in advance, cleared away ready to hoist out, and secured again (T37). `tow`: hoisted
@@ -167,6 +168,8 @@ export type DeckIntent =
   /** Take a vessel in tow, or cast off the tow (towing.md). */
   | { kind: "tow"; what: "take"; vessel: string }
   | { kind: "tow"; what: "cast-off" }
+  /** Hail a struck vessel to send her own boat across, with her captain and papers (her-boat.ts, T62). No vessel named: the one struck. */
+  | { kind: "hail-boat"; vessel?: string }
   /**
    * Repairs (the-convoy-orders.md, 7): asked after, answered by whoever's work it is; the leak fothered or a
    * mast section fished by a party of men. Nothing named: every repair.
@@ -196,7 +199,7 @@ export type DeckKind = DeckIntent["kind"];
 const DECK_SET: Record<DeckKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
-  bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true,
+  bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

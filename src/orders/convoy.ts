@@ -27,6 +27,7 @@ import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
 import { boatToSend, shipPrizeOfficer } from "./boats.ts";
+import { stepHerBoats, type HerBoat } from "./her-boat.ts";
 import { gunsOf } from "./guns.ts";
 import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
 import { seesThrough, strikeChance, type Master, type StrikeCause } from "./merchant-master.ts";
@@ -123,6 +124,8 @@ export interface ConvoyVessel {
   /** A prize of ours: since when an escort has lain within RETAKE_WITHIN of her; retaken, by whom (retake.ts). */
   under?: number;
   retakenBy?: string;
+  /** Struck, and hailed to send her own boat across with her captain and papers (T62, her-boat.ts). */
+  herBoat?: HerBoat;
   /** Running, she lost the sloop while in the fog, and lies to there (the-convoy-orders.md, 9; T63). */
   lostSloop?: boolean;
   /** An escort's shots counted, and when she last fired (press.ts: a sloop that does not answer her is slack). */
@@ -567,15 +570,16 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
     c.firedUnder = colours(us) === null ? "none" : "french";
     out.push(ev(w, "FiredUnderFalseColours", 3, c.firedUnder === "none" ? { none: true } : {}));
   }
-  // The boat alongside a struck vessel with a prize crew: she is ours, under our colours over hers.
-  for (const e of events) {
+  // The boat alongside a struck vessel with a prize crew: she is ours, under our colours over hers. Her own boat,
+  // hailed for (T62), brings our men to her as ours would.
+  for (const e of [...events, ...stepHerBoats(w, c.vessels)]) {
     if (e.type !== "PrizeBoarded") continue;
     const cv = c.vessels.find((x) => x.id === e.data?.vessel), v = cv && vesselOf(w, cv.id);
     if (!cv || !v || cv.state !== "struck" || !underOurColours(w)) continue;
     cv.state = "taken";
     showColours(v, nationOf(us));
     takePrize(w, v);
-    out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat, boatName: e.data?.name, men: e.data?.men, officer: e.data?.officer, ...(e.data?.last ? { tow: true } : {}) }));
+    out.push(ev(w, "PrizeTaken", 2, { vessel: v.id, name: v.ship.name, boat: e.data?.boat, boatName: e.data?.name, men: e.data?.men, officer: e.data?.officer, ...(e.data?.last ? { tow: true } : {}), ...(e.data?.hailed ? { hailed: true, his: cv.role === "escort" ? "captain" : "master" } : {}) }));
   }
   // A gun of ours fired with no shot (the-convoy-orders.md, 6): to leeward under French colours a friend's sign,
   // and while the private signal stands a ruse that buys time; otherwise heard as any gun.

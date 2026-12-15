@@ -3767,6 +3767,58 @@
       ]
     },
     {
+      "id": "hail-boat-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hail the hoy to send her boat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hail-boat",
+          "vessel": "hoy"
+        }
+      },
+      "lexicon": [
+        "hail the hoy to send her boat",
+        "hail the hoy to send her boat across",
+        "order the hoy to send her captain across",
+        "have the hoy send a boat",
+        "tell the hoy to send her boat over with her master and his papers",
+        "hail the hoy for her boat"
+      ],
+      "jev": [
+        "call across to the hoy and have her put her own boat in the water for us",
+        "bid the hoy send her skipper over with his papers"
+      ],
+      "model": [
+        "the hoy has struck and we've no boat left, so have her people row their skipper and his papers across to us"
+      ]
+    },
+    {
+      "id": "hail-boat",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hail her to send her boat",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hail-boat"
+        }
+      },
+      "lexicon": [
+        "hail her to send her boat",
+        "have her send a boat",
+        "order her to send her captain across",
+        "tell her to send her boat across"
+      ],
+      "jev": [
+        "sing out to her to lower her own boat and send it across"
+      ],
+      "model": [
+        "make them do the pulling: they can send their own boat over with the master in it"
+      ]
+    },
+    {
       "id": "stall",
       "section": "deck",
       "status": "active",
@@ -4020,6 +4072,32 @@
       ],
       "model": [
         "remind me how many prizes we have in company now"
+      ]
+    },
+    {
+      "id": "ask-boats",
+      "section": "deck",
+      "status": "active",
+      "canonical": "where are our boats?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "boats"
+        }
+      },
+      "lexicon": [
+        "where are our boats?",
+        "what boat is on board",
+        "what boats have we?",
+        "have we a boat to send?"
+      ],
+      "jev": [
+        "is there any boat of ours still aboard",
+        "which of our boats are free just now"
+      ],
+      "model": [
+        "tell me where every one of our boats has got to"
       ]
     },
     {
@@ -5009,6 +5087,25 @@
       "model": []
     },
     {
+      "id": "board-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "board the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "boarders",
+          "what": "away",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "board the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "hoist-out-cutter",
       "section": "deck",
       "status": "active",
@@ -5032,7 +5129,9 @@
         "hoist the boat out",
         "hoist out the boat",
         "hoist her out",
-        "man the cutter"
+        "man the cutter",
+        "put a boat in the water",
+        "put the cutter over the side"
       ],
       "jev": [
         "put the cutter in the water"
@@ -5089,9 +5188,7 @@
       "jev": [
         "cast the gripes off the jolly boat and rig her tackles, ready to lower when I say"
       ],
-      "model": [
-
-      ]
+      "model": []
     },
     {
       "id": "secure-cutter",

@@ -38,6 +38,8 @@ import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../e
 import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { pressing } from "./pressing.ts";
 import { colours, nationOf } from "./colours.ts";
+import { boatToSend } from "./boats.ts";
+import { herBoatFacts } from "./her-boat.ts";
 import { PASS_RANGE, PASS_SPEED_KN } from "./tow.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 
@@ -116,7 +118,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -580,6 +582,19 @@ function timeAtRisk(world: World): Seen | null {
 function slowBetween(world: World, a: Vessel, b: Vessel): boolean {
   const p = groundVelocity(a.ship, world.current), q = groundVelocity(b.ship, world.current);
   return Math.hypot(p.east - q.east, p.north - q.north) <= PASS_SPEED_KN * KNOT;
+}
+
+/**
+ * The first lieutenant offers to hail a struck vessel for her boat (T62; the user, 2026-12-14): one that has struck
+ * and is not yet ours, not hailed for already, and no boat of ours to send to her; under our own colours, for under
+ * any other he asks for ours first (convoy.ts). Once for each vessel.
+ */
+function herBoatChecks(world: World): Seen[] {
+  const me = ours(world);
+  if (!world.convoy || colours(me) !== nationOf(me) || boatToSend(world)) return [];
+  const cv = world.convoy.vessels.find((x) => x.state === "struck" && !x.herBoat && world.ships.some((v) => v.id === x.id));
+  if (!cv) return [];
+  return [noticed("her-boat-offered", { due: world.t, facts: herBoatFacts(world, cv.id), matter: cv.id, proposal: { kind: "hail-boat", vessel: cv.id } })];
 }
 
 function towChecks(world: World): Seen[] {

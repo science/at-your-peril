@@ -217,6 +217,30 @@ Marie-Jeanne".
   colours. If she strikes while you show French colours, or none, the first lieutenant says so and
   asks "Shall I hoist them?"; an order to take possession under them is answered the same way, and
   a yes hoists ours and sends the boat.
+- **Her own boat.** Within a cable, hail a struck vessel to send her own boat: "hail the Vigilante to
+  send her boat", "order her to send her captain across", "have her send a boat". Her people lower it
+  and pull across with her captain (a merchant's master) and his papers; five of your men under the
+  officer free to go (Mr Lisle, else the master's mate, else a midshipman) go back in it, and she is
+  yours under your colours, in about eight minutes at half a cable: "Vigilante is ours, sir. Mr Lisle
+  has gone across in her own boat with five men, and our colours fly over hers. Her captain is aboard
+  us with his papers, a prisoner." Further off: "She's beyond hail, sir: we must close her first", and
+  the master offers to close her to half a cable.
+- **No boat to send.** With every boat that can carry a prize crew away, the first lieutenant offers
+  it when a vessel strikes: "We've no boat to send, sir, but her people can do the pulling. Shall we
+  hail the Vigilante to send her boat across, with her captain and his papers?" He offers it too when
+  you order her taken, boarded or laid aboard, or a boat put in the water, and when you ask "where
+  are our boats?" ("what boat is on board"), which he answers boat by boat: "The cutter is in tow of
+  the Deux Frères with Mr Lisle, and the jolly boat in tow of the Furet. The launch and the second
+  cutter are aboard, but not fitted for a prize crew."
+- **"Board the Vigilante"**, said of a vessel that has struck, is taking possession of her: the boat
+  free to go is sent, or, with none, the offer of her own.
+- **Laid aboard**, a struck vessel is hailed to keep way on so that the master can range up on her, and
+  he says so: "I've hailed her to keep way on under her topsails, sir, steering NE, so we can range up
+  on her. She's struck, and doing as she's bid." With no boat of ours to send, the first lieutenant
+  then offers her own boat instead.
+- **No enemy obeys you.** A vessel that has not struck, or has been retaken, honours no hail, signal
+  or order of yours, and never lies to be boarded: "Furet has not struck, sir: she'll send no boat at
+  our bidding."
 - "Away the cutter", in this level, asks which vessel she is to go to, and names those that have
   struck: "Which of them, sir: the Marie-Jeanne or the Deux Frères?" A vessel he does not know he
   says so: "I don't know a vessel called the Belle Poule, sir. The Marie-Jeanne and the Deux Frères

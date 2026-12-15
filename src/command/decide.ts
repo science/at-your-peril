@@ -438,7 +438,11 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "cease_fire": return ok({ kind: "cease-fire" });
     case "grapple": return ok({ kind: "grapple" });
     case "cast_off_grapnels": return ok({ kind: "cast-off" });
-    case "boarders_away": return ok({ kind: "boarders", what: "away" });
+    case "boarders_away": {
+      // "Board the Vigilante" (T62): the vessel named goes with it, for a struck one is taken possession of.
+      const { vessel: target } = possessedVessel(clause, ctx, findMark);
+      return ok(target ? { kind: "boarders", what: "away", target } : { kind: "boarders", what: "away" });
+    }
     case "muster_boarders": return ok({ kind: "boarders", what: "muster" });
     // "Hoist out the cutter and tow her astern" (T36): veered astern on her painter once she is in the water.
     case "hoist_out_boat": return ok(TOW_ASTERN.test(clause) ? { kind: "hoist", way: "out", boat, tow: true } : { kind: "hoist", way: "out", boat });

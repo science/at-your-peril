@@ -65,7 +65,9 @@ const BOAT_WORDS: Record<string, string> = {
   launch: "launch", barge: "barge", pinnace: "pinnace", "jolly boat": "jolly-boat", jolly: "jolly-boat",
 };
 /** The ways of ordering a boat out or in, with `*` where her name goes. */
-const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side", "man *"];
+const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "get out *", "lower *", "lower away *", "hoist * over side", "man *",
+  // The user's UAT (T62): "put a boat in the water"; "a boat" is the cutter, as in a possession order.
+  "put * in the water", "put * in water", "put * into the water", "get * in the water", "put * over the side", "put * over side"];
 /** Making her ready to hoist out, in advance, and standing her down again (T37). */
 const CLEAR_AWAY_FRAMES = ["clear away *", "clear * away", "prepare to hoist out *", "prepare to hoist * out", "prepare to lower *", "get * ready for lowering",
   "get * ready to hoist out", "get * ready for hoisting out", "make * ready to hoist out", "make * ready for lowering", "have * cleared away", "get * cleared away"];
@@ -111,6 +113,7 @@ const PRONOUN_FRAMES = new Set(["hoist out *", "hoist * out", "hoist * in", "hoi
 /** "hoist the cutter out" (its words, without "the") → the cutter's id, if the words fit one of the frames. */
 function boatIn(said: string, frames: string[]): string | null {
   for (const [name, id] of Object.entries(BOAT_WORDS)) if (frames.some((f) => f.replace("*", name) === said)) return id;
+  if (frames === HOIST_OUT_FRAMES && ["a boat", "the boat", "boat"].some((name) => frames.some((f) => f.startsWith("put ") && f.replace("*", name) === said))) return "first-cutter";
   for (const [name, id] of Object.entries(BOAT_PRONOUNS)) if (frames.some((f) => PRONOUN_FRAMES.has(f) && f.replace("*", name) === said)) return id;
   return null;
 }
@@ -544,6 +547,24 @@ export function possessedVessel(clause: string, ctx: ParseContext, find: (c: str
   return named ? { named } : {};
 }
 
+/** Who comes across in her boat, or what she sends. */
+const HER_PEOPLE = "(?:her|a|his|their|the|your|its) (?:boat|captain|master|skipper|papers)";
+/**
+ * Hailing a struck vessel to send her own boat (T62): "hail the Vigilante to send her boat", "order her to send her
+ * captain across", "have her send a boat", "tell the Sainte-Anne to send her boat over with her master and his
+ * papers", "hail her for her boat". The vessel named, or "her" for the one struck.
+ */
+function readHailBoat(said: string, ctx: ParseContext): DeckIntent | null {
+  const m = new RegExp(`^(?:hail|order|tell|have|get|bid|call on) (.+?) (?:to )?send (?:over |across )?${HER_PEOPLE}(?: .*)?$`).exec(said)
+    ?? new RegExp(`^hail (.+?) for ${HER_PEOPLE}$`).exec(said);
+  if (!m) return null;
+  const name = m[1]!;
+  if (name in POSSESS_BOATS && !HER.has(name)) return null;
+  const target = readTarget(name, ctx);
+  if (target === null || BOAT_IDS.has(target) || ctx.ours?.boats.includes(target)) return null;
+  return target === "her" ? { kind: "hail-boat" } : { kind: "hail-boat", vessel: target };
+}
+
 /** A vessel's name as the captain said it, without "the" or her kind ("the ship belle poule" is "belle poule"); null if the words are no name. */
 export function unknownName(words: string): string | null {
   const name = afterKind(words).replace(/^(?:the|that|this) /, "");
@@ -826,6 +847,9 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const grappled = boatIn(said, GRAPPLE_FRAMES);
   if (grappled) return { kind: "grapple", boat: grappled };
   if (BOARD_WORDS.includes(said)) return { kind: "boarders", what: "away" };
+  // "Board the Sainte-Anne" (T62): the vessel named; struck, she is taken possession of (the deck decides).
+  const boardHer = /^(?:board|board away) (.+)$/.exec(said), boarded = boardHer ? readTarget(boardHer[1]!, ctx) : null;
+  if (boarded && boarded !== "her" && !BOAT_IDS.has(boarded) && !ctx.ours?.boats.includes(boarded)) return { kind: "boarders", what: "away", target: boarded };
   if (MUSTER_WORDS.includes(said)) return { kind: "boarders", what: "muster" };
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
@@ -858,6 +882,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (flag) return flag;
   const guns = readGuns(words) ?? readLoad(words) ?? readWarning(words, ctx) ?? readFire(words, ctx);
   if (guns) return guns;
+  const hailed = readHailBoat(said, ctx);
+  if (hailed) return hailed;
   const prize = readPossess(said, ctx);
   if (prize) return prize;
   const clear = boatIn(said, CLEAR_AWAY_FRAMES), secure = clear ? null : boatIn(said, SECURE_BOAT_FRAMES);

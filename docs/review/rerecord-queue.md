@@ -38,6 +38,29 @@ To add just before the run:
   `{ what: "mast", section: "main-lower" }`).
 - "What repairs are in hand?", "how go the repairs?" and the like stay `ask-damage`: the damage report now tells
   each repair as it stands (default chosen in T61; the user may move them).
+### A struck vessel hailed to send her boat, and where our boats are (T62, 2026-12-14)
+
+Intent `{ kind: "hail-boat"; vessel?: string }`, an order on deck answered by the first lieutenant (`hailBoatAnswer` in
+`src/cli/deck.ts`, `hailHerBoat` in `src/orders/her-boat.ts`): a struck vessel within hail is hailed to send her own
+boat across with her captain (a merchant's master) and his papers, and our prize crew goes back in it. The lexicon
+reads the plain phrasings (`readHailBoat` in `deck-lexicon.ts`; fixture groups `hail-boat-hoy` and `hail-boat`, with
+Jev and model lines unrecorded until the run). It is listed in `WAITING_FOR_RERECORD` (test/command/coverage.test.ts).
+Jev: a verb `hail_for_boat` ("hail a vessel that has struck to send her own boat across to us, with her captain or
+master and his papers: 'hail the hoy to send her boat', 'order her to send her captain across', 'have her send a
+boat'"), read in `decide.ts` as `{ kind: "hail-boat" }` with the vessel from `possessedVessel(clause, ctx, findMark).vessel`.
+The model: a kind `hail-for-boat`, mapped to `hail-boat` in model.ts's kind table, mark the vessel's id; put
+`hail-boat` into `MODEL_INTENT_KINDS` and `VERB_KIND`, then empty `WAITING_FOR_RERECORD`.
+
+The question where our boats are, `{ kind: "ask", about: "boats" }` (`boatsAnswer` in `src/cli/deck.ts`): the lexicon
+reads it (fixture group `ask-boats`). Jev: a verb `ask_boats` ("ask where our own boats are and which are aboard:
+'where are our boats?', 'what boat is on board'"), read as `{ kind: "ask", about: "boats" }`. The model: a kind
+`ask-boats`, read the same, beside `ask-prizes`. `ask` already has its verbs and kinds, so nothing is listed in
+`WAITING_FOR_RERECORD` for it.
+
+No new verb or kind for boarding a vessel named: `boarders_away` and `boarders-away` now carry the vessel named as
+`target` (`decide.ts`, `model.ts`), so that "board the Vigilante" said of a struck vessel is taken as possession.
+The fixture group `board-hoy` has a lexicon line only. "Put a boat in the water" is a new lexicon line of
+`hoist-out-cutter`.
 
 ### Two of our boats towed astern (T58, 2026-12-14)
 

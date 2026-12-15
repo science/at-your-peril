@@ -26,6 +26,9 @@ export function struckAt(w: World, id: string, along: number, out: number): void
   cv.state = "struck"; cv.believes = "enemy";
   showColours(v, "none");
   issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
+  // Known by name, as a vessel that has fought or been chased is: not a strange sail.
+  const k = ours(w).known?.list[id];
+  if (k) k.named = true;
 }
 /** The first command under our colours, lying still, the French far off, the officers quiet. */
 export function quietScene(w: World): World {

@@ -60,6 +60,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
       return (i.how === "as-they-bear" || i.how === "broadside" || i.how === "warning" || i.how === "engage") && side(i.side) && (i.target === undefined || mark(i.target) || known(i.target));
     case "aim": return i.aim === "hull" || i.aim === "rigging";
     case "cease-fire": case "grapple": case "cast-off": return true;
+    case "hail-boat": return i.vessel === undefined || mark(i.vessel) || known(i.vessel);
     case "tow": return i.what === "cast-off" || (i.what === "take" && typeof i.vessel === "string" && (mark(i.vessel) || known(i.vessel)));
     case "chasers": return i.port === "bow" || i.port === "stern" || i.port === "back";
     case "gun": return i.to === "leeward" || i.to === "windward";
@@ -76,7 +77,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
         || (s.kind === "keep-from" && (s.vessel === "us" || known(s.vessel) || mark(s.vessel)) && (s.miles === undefined || (s.miles > 0 && s.miles <= 20)))
         || (s.kind === "tow" && (known(s.vessel) || mark(s.vessel))));
     case "pumps": return (i.men === undefined || (Number.isInteger(i.men) && i.men > 0 && i.men <= 40)) && (i.from === undefined || i.from === "guns" || i.from === "trimmers") && (i.stop === undefined || (i.stop === true && i.men === undefined));
-    case "boarders": return i.what === "away" || i.what === "muster";
+    case "boarders": return (i.what === "away" || i.what === "muster") && (i.target === undefined || mark(i.target) || known(i.target));
     case "hoist": return (i.way === "out" || i.way === "in" || i.way === "clear" || i.way === "secure") && BOAT_IDS.has(i.boat) && (i.tow === undefined || (i.tow === true && i.way === "out"));
     case "boat": return (i.what === "away" || i.what === "recall" || (i.what === "possess" && (i.vessel === undefined || mark(i.vessel) || known(i.vessel)))) && BOAT_IDS.has(i.boat);
     case "signal": return i.what === "answer" || i.what === "repeat" || (i.what === "stall" && (i.ruse === undefined || i.ruse === "wrong" || i.ruse === "foul" || i.ruse === "muddle"));

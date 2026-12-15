@@ -23,9 +23,9 @@ import type { World } from "../orders/world.ts";
 import { presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, askStrikeSpares, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerHerBoat, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatVessel, clearAway, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, secureCleared, type HoistAnswer } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, secureCleared, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -52,6 +52,7 @@ import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { issueOrder, stopAlongside, stopStation } from "../orders/orders.ts";
 import { isOurs, ours, type Vessel } from "../orders/world.ts";
 import { normalise } from "../command/normalise.ts";
+import { hailHerBoat, herBoatFacts } from "../orders/her-boat.ts";
 import { oneSlip } from "../command/slips.ts";
 import { reachOf } from "../orders/tactics.ts";
 import { enemyOf } from "../orders/gun-reports.ts";
@@ -275,7 +276,8 @@ function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: s
       case "not in use": return [`Only the ${inUse(me.cls)} ${me.cls.boats?.filter((b) => b.vessel).length === 1 ? "is" : "are"} in use, sir.`];
       case "stove": return [`The ${name}'s stove, sir: she'll not swim again today.`];
       case "in hand": return ["The hands are at the tackles already, sir."];
-      case "not stowed": return [`The ${name}'s in the water already, sir.`];
+      // With no boat to send (T62): where each boat is, and the offer to hail a struck vessel for hers.
+      case "not stowed": return way === "out" && !boatToSend(world) ? [boatsWhere(world), ...herBoatOffer(world)] : [`The ${name}'s in the water already, sir.`];
       case "not afloat": return [`The ${name}'s on the booms, sir.`];
       // Away from the ship: the first lieutenant offers to recall her (recalling-the-boat.md, R7).
       case "not alongside": return [offerRecall(world, id, "not-alongside") ? lieutenantAsks(world) : `The ${name}'s not alongside, sir.`];
@@ -377,6 +379,81 @@ function vesselMistyped(world: World, words: string): string | undefined {
   return fits.length === 1 ? fits[0]!.id : undefined;
 }
 
+/**
+ * "Hail the Sainte-Anne to send her boat" (T62): a struck vessel within hail sends her own boat across with her
+ * captain and papers, and our prize crew goes back in it. Only under our own colours; beyond hail the master offers
+ * to close her. A vessel that has not struck, or is retaken, honours no hail of ours (the user, 2026-12-14).
+ */
+function hailBoatAnswer(world: World, vessel?: string): string[] {
+  const struck = struckPrizes(world), me = ours(world);
+  const her = vessel ? world.ships.find((v) => v.id === vessel) : struck.length === 1 ? struck[0] : undefined;
+  if (!her) return [struck.length ? `Which of them, sir: ${listWords(struck.map((v) => `the ${spokenName(world, v.id) ?? v.ship.name}`), "or")}?` : "There's no vessel struck to us, sir."];
+  const facts = herBoatFacts(world, her.id), Hers = capital(facts.name!);
+  const cv = world.convoy?.vessels.find((x) => x.id === her.id);
+  if (cv?.state === "struck" && !cv.herBoat && colours(me) !== nationOf(me) && offerColoursToTakeHer(world, facts.name!, { how: "hail", target: her.id })) return [inquiryWords(world.officers.inquiry!, world)];
+  const r = hailHerBoat(world, her.id);
+  if (r.ok) return [`Aye aye, sir. ${Hers} ahoy! Send your boat across, with your ${facts.his} and his papers! ${capital(r.officer)} and ${countWords(r.men)} men will go back to her in it, sir.`];
+  switch (r.why) {
+    case "not struck": return [`${Hers} has not struck, sir: she'll send no boat at our bidding.`];
+    case "taken": return [`${Hers} is ours already, sir.`];
+    case "hailed": return [`${Hers}'s boat is coming, sir.`];
+    case "far": {
+      const said = ["She's beyond hail, sir: we must close her first."];
+      return offerCloseToHail(world, her.id) ? [...said, `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`] : said;
+    }
+  }
+}
+
+/**
+ * Where each of our boats is (T62, the user's UAT: "what boat is on board", "where are our boats?"): those away
+ * first, then those aboard, the boats not fitted for a prize crew said so. Then, with no boat to send and a vessel
+ * struck, the offer to hail her for her own.
+ */
+export function boatsAnswer(world: World): string[] {
+  return spokenAll("first-lieutenant", [boatsWhere(world), ...herBoatOffer(world)]);
+}
+
+/** Each boat and where she is, in a sentence or three. */
+function boatsWhere(world: World): string {
+  const me = ours(world), away: string[] = [], fitted: string[] = [], unfitted: string[] = [], stove: string[] = [];
+  for (const b of me.cls.boats ?? []) {
+    const name = `the ${boatName(me.cls, b.id)}`, st = me.boats.boats[b.id];
+    if (st?.stage === "stove") { stove.push(name); continue; }
+    const v = boatVessel(world, b.id), o = boatOfficerOf(v);
+    if (!v) { (b.vessel ? fitted : unfitted).push(name); continue; }
+    const by = o?.duty === "in-tow" ? world.ships.find((x) => x.id === o.towedBy) : undefined;
+    const prize = (id?: string) => (id ? `the ${spokenName(world, id) ?? world.ships.find((x) => x.id === id)?.ship.name ?? "prize"}` : "her prize");
+    const where = by === me ? "in tow astern of us"
+      : by ? `in tow of ${prize(by.id)} with ${boatOfficerName(me.cls, b.id)}`
+      : o?.duty === "possessing" || o?.duty === "making-sail" ? `on her way to ${prize(o.prize)}`
+      : o?.duty === "returning" ? "on her way back to us"
+      : o?.duty === "lying-by" ? `lying by ${prize(o.prize)}`
+      : o ? "away" : "alongside";
+    away.push(`${name} ${away.length ? "" : "is "}${where}`);
+  }
+  const are = (xs: string[]) => `${capital(listWords(xs, "and"))} ${xs.length === 1 ? "is" : "are"}`;
+  return [
+    // "The cutter is in tow of the Marie-Jeanne with Mr Lisle, and the jolly boat in tow of the Furet": a comma before the last, each clause long.
+    away.length ? `${capital(away.length > 1 ? `${away.slice(0, -1).join(", ")}, and ${away.at(-1)}` : away[0]!)}.` : "",
+    fitted.length ? `${are(fitted)} aboard.` : "",
+    unfitted.length ? `${are(unfitted)} aboard, but not fitted for a prize crew.` : "",
+    stove.length ? `${are(stove)} stove.` : "",
+  ].filter(Boolean).join(" ");
+}
+
+/**
+ * With no boat to send to a struck vessel (T62), the first lieutenant offers to hail her for her own: his words,
+ * or none if there is no such vessel or a boat could go. `id`: the vessel named, else the one struck.
+ */
+function herBoatOffer(world: World, id?: string): string[] {
+  if (boatToSend(world)) return [];
+  const her = id ?? (struckPrizes(world).length === 1 ? struckPrizes(world)[0]!.id : undefined);
+  return her && offerHerBoat(world, her) ? [inquiryWords(world.officers.inquiry!, world)] : [];
+}
+
+/** The first lieutenant's offer of her own boat (T62), as his spoken line, or nothing. */
+export const herBoatOfferLines = (world: World, id: string): string[] => spokenAll("first-lieutenant", herBoatOffer(world, id));
+
 /** Names joined in speech: "A", "A or B", "A, B or C". */
 const listWords = (names: readonly string[], join: "and" | "or") => names.length > 1 ? `${names.slice(0, -1).join(", ")} ${join} ${names.at(-1)}` : names[0] ?? "";
 
@@ -421,7 +498,8 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
   if (r.ok && r.how === "from-tow") return fromTowAnswer(world, id, `${boatOfficerName(me.cls, id)} will take possession of ${hers}`);
   if (r.ok) return [r.how === "away" ? `Away the ${name}, aye aye, sir. ${capital(boatOfficerName(me.cls, id))} will take possession of ${hers}.` : `Signal the ${name} to take possession of ${hers}, aye aye, sir: her pendant over eight-nought, at the main.`];
   const prize = officerOf(world, id)?.prize, going = prize ? world.ships.find((v) => v.id === prize)?.ship.name : undefined;
-  switch (r.why) {
+  // No boat able to go (T62): why not, and the offer to hail her for her own boat.
+  const why = ((): string[] => { switch (r.why) {
     case "not afloat": return [`The ${name}'s on the booms, sir.`];
     case "in hand": return ["The hands are at the tackles, sir."];
     case "stove": return [`The ${name}'s stove, sir: she'll not swim again today.`];
@@ -431,7 +509,8 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
     case "returning": return [`${Name}'s on her way back to us, sir.`];
     case "hoisted": return [`The signal is flying, sir: the ${name} has not answered it yet.`];
     case "away": return [`${Name}'s away on other work, sir.`];
-  }
+  } })();
+  return [...why, ...herBoatOffer(world, her.id)];
 }
 
 /** The answer to "away the cutter" or "recall the cutter". */
@@ -727,6 +806,13 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   // Our own boat is not grappled: she comes to us (recalling-the-boat.md, R7).
   if (order.kind === "grapple" && order.boat) return [offerRecall(world, order.boat, "own-boat") ? lieutenantAsks(world) : OWN_BOAT];
   if (order.kind === "grapple") return answer(grapple(world), "Grapnels away, sir!", GRAPPLE_SAYS);
+  // A struck vessel named is taken possession of, not boarded (T62): the boat sent if one can go, else the offer of hers.
+  if (order.kind === "boarders" && order.what === "away" && order.target && struckPrizes(world).some((v) => v.id === order.target)) {
+    const send = boatToSend(world);
+    if (send) return possessAnswer(world, send.boat, order.target);
+    const offer = herBoatOffer(world, order.target);
+    return offer.length ? offer : [`${capital(herBoatFacts(world, order.target).name!)}'s boat is coming, sir.`];
+  }
   if (order.kind === "boarders" && order.what === "away") {
     const r = boardersAway(world);
     if (!r.ok && r.why === "clearing") return [`We're not cleared for action yet, sir: ${clearingWords(world)} more.`];
@@ -798,6 +884,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     enforce(world, me);
     return [pumpsWords(r)];
   }
+  if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
   return trimAnswer(world, order);
 }
 

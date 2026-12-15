@@ -21,7 +21,8 @@ import { bendTimes, menToBend, sparesBelow, STILL_FACTOR } from "../crew/bending
 import { foeOf, pressing } from "./pressing.ts";
 import { nearestFoe, refitSeconds, refitWanted } from "./refit.ts";
 import { reachOf } from "./tactics.ts";
-import { knownOf } from "./known.ts";
+import { knownOf, spokenName } from "./known.ts";
+import { herBoatFacts } from "./her-boat.ts";
 import { damageAloft } from "../crew/balance.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
@@ -33,7 +34,7 @@ import { abackStress } from "../sailing/rig-loads.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
 import { ABACK_TWA } from "./deck.ts";
-import { toKnots } from "../core/units.ts";
+import { CABLE, toKnots } from "../core/units.ts";
 import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { stormPlaces } from "../ship/storm.ts";
 import { makeSail } from "../crew/master.ts";
@@ -592,13 +593,41 @@ export function offerOwnColours(world: World, flying: Nation | null, then: { how
  * surrendered to a King's ship, and is taken possession of under the King's colours. The first lieutenant
  * says so and offers to hoist ours. No answer but yes hoists them; until they fly she is not taken.
  */
-export function offerColoursToTakeHer(world: World, name: string, then?: { how: "possess"; target: string; boat: string } | { how: "lay-aboard"; target: string; name: string }): GameEvent | null {
+export function offerColoursToTakeHer(world: World, name: string, then?: { how: "possess"; target: string; boat: string } | { how: "lay-aboard"; target: string; name: string } | { how: "hail"; target: string }): GameEvent | null {
   const o = world.officers;
   if (!o.enabled) return null;
   const his = ofKind("false-colours"), facts = { struck: name };
   const proposal: OrderSpec = { kind: "colours", show: "own", ...(then ? { then } : {}) };
   o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), offered: true };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
+}
+
+/**
+ * A vessel struck and not yet ours, and no boat of ours to send to her (T62): the first lieutenant offers to hail her
+ * to send her own boat across, with her captain (a merchant's master) and his papers. Offered in answer to the
+ * captain's words (where are the boats, a boat in the water, possession, boarding or laying her aboard); his own
+ * notice of it is lieutenant.ts's `her-boat-offered`. Returns whether he offered.
+ */
+export function offerHerBoat(world: World, id: string): boolean {
+  const o = world.officers, cv = world.convoy?.vessels.find((x) => x.id === id), v = world.ships.find((x) => x.id === id);
+  if (!o.enabled || !v || cv?.state !== "struck" || cv.herBoat) return false;
+  o.inquiry = { ...ofKind("her-boat-offered"), facts: herBoatFacts(world, id), proposal: { kind: "hail-boat", vessel: id }, at: world.t, matter: id, offered: true };
+  return true;
+}
+
+/**
+ * She lies beyond hail of us, hailed for her boat (T62): the master offers to close her to half a cable, where a
+ * hail carries.
+ */
+export function offerCloseToHail(world: World, id: string): boolean {
+  const o = world.officers, v = world.ships.find((x) => x.id === id);
+  if (!o.enabled || !v) return false;
+  const name = spokenName(world, id) ?? v.ship.name, me = ours(world);
+  o.inquiry = {
+    ...ofKind("close-to-hail"), facts: { name, cables: String(Math.round(Math.hypot(v.ship.x - me.ship.x, v.ship.y - me.ship.y) / CABLE)) },
+    proposal: { kind: "keep-station", target: id, name, mode: "close", until: CABLE / 2 }, at: world.t, matter: `close ${id}`, offered: true,
+  };
+  return true;
 }
 
 /**

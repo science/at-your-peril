@@ -644,6 +644,7 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
 export function endsDefinitely(spec: OrderSpec): boolean {
   switch (spec.kind) {
     case "tow":
+    case "hail-boat":
     case "tack":
     case "wear":
     case "heave-to":

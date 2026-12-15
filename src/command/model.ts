@@ -284,7 +284,11 @@ function deckIntent(o: Order, ctx?: ParseContext): Intent | { missing: IntentKin
     case "cease-fire": return { kind: "cease-fire" };
     case "grapple": return { kind: "grapple" };
     case "cast-off-grapnels": return { kind: "cast-off" };
-    case "boarders-away": return { kind: "boarders", what: "away" };
+    case "boarders-away": {
+      // "Board the Vigilante" (T62): the vessel named goes with it, never a boat of ours.
+      const target = o.mark && !BOAT_IDS.has(o.mark) && !ctx?.ours?.boats.includes(o.mark) ? o.mark : null;
+      return target ? { kind: "boarders", what: "away", target } : { kind: "boarders", what: "away" };
+    }
     case "muster-boarders": return { kind: "boarders", what: "muster" };
     case "hoist-out-boat": return TOW_ASTERN.test(words) ? { kind: "hoist", way: "out", boat, tow: true } : { kind: "hoist", way: "out", boat };
     case "clear-away-boat": return { kind: "hoist", way: "clear", boat };

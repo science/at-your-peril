@@ -16,6 +16,7 @@ import { shipPrizeOfficer } from "./boats.ts";
 import { SHIP_PRIZE_CREW } from "./board-prize.ts";
 import type { ConvoyVessel } from "./convoy.ts";
 import type { GameEvent } from "./types.ts";
+import { spokenName } from "./known.ts";
 import { ours, type World } from "./world.ts";
 
 /** Her people get her boat into the water (s): a merchant's or a brig's boat, hoisted out by her own tackles. */
@@ -36,6 +37,12 @@ export interface HerBoat {
 }
 
 export type HailHerAnswer = { ok: true; officer: string; men: number } | { ok: false; why: "not struck" | "taken" | "hailed" | "far" };
+
+/** Her name as our book has it, and whom she sends: a merchant's master, an escort's captain. */
+export function herBoatFacts(world: World, id: string): Record<string, string> {
+  const cv = world.convoy?.vessels.find((x) => x.id === id), v = world.ships.find((x) => x.id === id);
+  return { name: spokenName(world, id) ?? v?.ship.name ?? id, his: cv?.role === "escort" ? "captain" : "master" };
+}
 
 /** Whether she lies within hail of us (the recall's hail, recalling-the-boat.md). */
 export const withinHail = (world: World, id: string): boolean => {

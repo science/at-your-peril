@@ -475,6 +475,14 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "prizes" }),
   },
   {
+    // Where our boats are (T62, the user's UAT: "what boat is on board"): the first lieutenant names each.
+    verb: "ask",
+    phrases: ["where are our boats", "where are the boats", "where are boats", "what boat is on board", "what boats are on board", "what boat is aboard",
+      "what boats are aboard", "what boats have we", "what boats do we have", "which boats are aboard", "which boat is aboard", "our boats", "boats", "the boats",
+      "where are our boats now", "what boats are left", "what boat have we left", "have we a boat", "have we a boat to send"],
+    read: nothing({ kind: "ask", about: "boats" }),
+  },
+  {
     // Her position by the master's reckoning (T5, the user 2026-12-11): latitude and longitude by account, and from her last known point.
     verb: "ask",
     phrases: ["what's our position", "what is our position", "what's the ship's position", "what is the ship's position", "where are we",

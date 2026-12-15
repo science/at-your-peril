@@ -13,8 +13,8 @@ import { findPrizeSteps } from "./deck-lexicon.ts";
 
 /** The words that address another vessel, then her name. */
 const ADDRESS = /^(?:make (?:a |the )?signal (?:to|for)|signal to|signal for|signal|tell|order|hail|call)\s+(?:the\s+)?/;
-/** The intents that are orders for another vessel, or our signals to her. */
-const FOR_HER = new Set(["boat", "signal", "signal-vessel"]);
+/** The intents that are orders for another vessel, or our signals or hails to her (the hail for her boat, T62). */
+const FOR_HER = new Set(["boat", "signal", "signal-vessel", "hail-boat"]);
 
 export interface Addressee {
   id: string;

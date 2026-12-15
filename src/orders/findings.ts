@@ -140,6 +140,11 @@ export const FINDINGS = {
   // The first lieutenant's (towing.md Q7): a prize of ours, or a ship under our colours, that cannot make sail,
   // within a mile and nothing pressing us; shall we take her in tow? Asked once for each.
   "tow-offered": { role: "first-lieutenant", nature: "opportunity", about: "handling", closedBy: "cause" },
+  // The first lieutenant's (T62): a vessel struck, not yet ours, and no boat of ours to send to her; shall we hail
+  // her to send her own boat? Asked once for each vessel; offered too when the captain's order needs a boat.
+  "her-boat-offered": { role: "first-lieutenant", nature: "opportunity", about: "boats", closedBy: "cause" },
+  // The master's (T62): a struck vessel hailed for her boat lies beyond hail; shall he close her?
+  "close-to-hail": { role: "master", nature: "objective", about: "boats", closedBy: "cause" },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the
   // captain's or the ship at quarters, where the topmen would come off the sails: he asks to bend it.
