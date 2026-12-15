@@ -596,7 +596,10 @@ Questions, each with the default taken:
    to Jev and the model, so that "send the cutter to take soundings" is never "I don't know a vessel called
    the Soundings". Default: so.
 3. A slip in her name is put right first ("Marie-Jeane" is the Marie-Jeanne), and only a name that is no slip
-   of a known one is answered as unknown. Default: so.
+   of a known one is answered as unknown. A slip in a word shorter than five letters, which the slips of the pen
+   leave alone, is matched by the first lieutenant against the vessels he knows by name, word by word: the
+   user's own T39 line "take possession of the duex freres" is the Deux Frères (the suite's first run found
+   it, in the T39 and T47 journal tests). Default: so.
 4. He names the struck vessels in the convoy's order, not by distance. Default: so; a nearest-first order can
    come with the next convoy ticket if wanted.
 

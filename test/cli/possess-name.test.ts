@@ -44,6 +44,12 @@ describe("a possession order keeps the vessel's name, in the first command (T60)
     expect(ours(twoStruck().clock.world).boats.sendTo).toBeUndefined();
   });
 
+  it("a short word of her name mistyped is still her: 'the duex freres' is the Deux Frères (the user's T39 line)", () => {
+    const s = twoStruck();
+    expect(say(s, "send the cutter to take possession of the duex freres")).toContain("Mr Lisle will take her to Deux Frères.");
+    expect(ours(s.clock.world).boats.sendTo).toEqual({ boat: "first-cutter", vessel: "deux-freres" });
+  });
+
   it("a slip in her name is still put right, before he says he does not know her", () => {
     expect(say(twoStruck(), "send the cutter to take possession of the Marie-Jeane")).toContain("Mr Lisle will take her to Marie-Jeanne.");
   });

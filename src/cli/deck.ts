@@ -51,6 +51,8 @@ import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { issueOrder, stopAlongside, stopStation } from "../orders/orders.ts";
 import { isOurs, ours, type Vessel } from "../orders/world.ts";
+import { normalise } from "../command/normalise.ts";
+import { oneSlip } from "../command/slips.ts";
 import { reachOf } from "../orders/tactics.ts";
 import { enemyOf } from "../orders/gun-reports.ts";
 
@@ -361,6 +363,20 @@ function inUse(cls: World["ships"][number]["cls"]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} and the ${names.at(-1)}` : names[0] ?? "cutter";
 }
 
+/**
+ * The one vessel known by name whose name the words are, each word the same or one slip from hers ("duex freres"
+ * is "Deux Frères"); undefined if none, or more than one.
+ */
+function vesselMistyped(world: World, words: string): string | undefined {
+  const said = words.split(" ");
+  const me = ours(world), fits = world.ships.filter((v) => v !== me && !me.boats.boats[v.id]).filter((v) => {
+    const name = spokenName(world, v.id);
+    const hers = name ? normalise(name).text.replace(/^the /, "").split(" ") : [];
+    return hers.length === said.length && hers.every((w, i) => w === said[i] || oneSlip(w, said[i]!));
+  });
+  return fits.length === 1 ? fits[0]!.id : undefined;
+}
+
 /** Names joined in speech: "A", "A or B", "A, B or C". */
 const listWords = (names: readonly string[], join: "and" | "or") => names.length > 1 ? `${names.slice(0, -1).join(", ")} ${join} ${names.at(-1)}` : names[0] ?? "";
 
@@ -377,6 +393,8 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
   const struck = struckPrizes(world);
   // The struck vessels by name, as he would say them (T60): "the Marie-Jeanne or the Deux Frères".
   const theStruck = struck.map((v) => `the ${spokenName(world, v.id) ?? v.ship.name}`);
+  // A name mistyped in a word too short for the slips of the pen ("the duex freres", T39's line) is still hers.
+  if (named) { const meant = vesselMistyped(world, named); if (meant) { vessel = meant; named = undefined; } }
   if (named) {
     const unknown = `I don't know a vessel called the ${named.replace(/(^|[ -])([a-z])/g, (_, b: string, c: string) => b + c.toUpperCase())}, sir.`;
     return [struck.length ? `${unknown} ${capital(listWords(theStruck, "and"))} ${struck.length === 1 ? "has" : "have"} struck to us.` : `${unknown} There's no vessel struck to us.`];

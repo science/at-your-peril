@@ -602,7 +602,8 @@ be quicker. Not tried.
   `interpret.ts` mends the model's possession orders. The boat intent has `named` (`src/orders/directive.ts`), a
   vessel none answers to in the captain's words; `possessAnswer` in `src/cli/deck.ts` names the struck vessels
   when he must ask, and says when he does not know the vessel named; `placed` in `src/cli/session.ts` counts
-  such a line as not placed, so that a slip in her name is put right first.
+  such a line as not placed, so that a slip in her name is put right first; `vesselMistyped` (deck.ts) takes a name
+  one slip from a known vessel's in each word as hers ("the duex freres"), for words too short for the slips.
 - **Found:** with our cutter in the water she is a mark, so a line naming her and the vessel named two marks, and
   `findMark` gave neither. The watch's names were never normalised, so "Marie-Jeanne" and "Deux Frères" were
   not found in a normalised line by that fallback, for any order that uses `findVessel`.
