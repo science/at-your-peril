@@ -685,6 +685,19 @@ Defaults (the user may change them):
 - Who is within hail: the same range the recall's hail uses (`recalling-the-boat.md`); further off, he
   says we must close her first, and the master offers to.
 
+**No enemy obeys us** (the user, 2026-12-14): a vessel that has not struck, or has been retaken, honours no
+hail, signal or order of ours, and never arranges herself to be boarded as the hoy or a struck vessel does.
+Already guarded and tested: "lay her aboard" of a vessel not struck is refused and she is not hailed
+(`struckVessel` in `src/orders/board-prize.ts`; `test/orders/board-prize.test.ts`), and a signal to a
+vessel that is not our prize is refused (`src/orders/prizes.ts`; `test/orders/prize-signals.test.ts`).
+To add:
+- The new hail for her boat is refused for a vessel that has not struck, or is retaken (`src/orders/retake.ts`),
+  and she sends no boat.
+- One test across them all, in the first command: with each escort and merchant free and fighting or running,
+  give every order that names a vessel (lay aboard, the hail for her boat, signal-vessel, possession, tow)
+  and prove each enemy's orders, sail, course and colours are what they would have been without it.
+- The same for an escort struck and then retaken, if the game lets one be retaken.
+
 Tests red first, a REPL test in the first command with every boat away and a vessel struck, and the help and
 `docs/player/first-command.md`.
 
