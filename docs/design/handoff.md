@@ -608,6 +608,23 @@ be quicker. Not tried.
   about 115:00.
 - **Tests:** `test/orders/merchant-fog.test.ts`; `fog-search.test.ts`'s words. No first-command demo or strategy
   test moved, and the golden hashes are unchanged (15 of 15): none of them reaches either path.
+### T61: repairs in hand are told (2026-12-14, repairs-told)
+
+- **What changed, and where:** `src/orders/work.ts` (new): `jobsInHand` lists every job aboard (a mast fished and
+  the leak fothered from `v.repairs.work`, the rigging and the sails with any hands lent, the pumps, a sail bent,
+  the spares got up or struck, the wreck cleared) with its men, their stations (`Party.from`) and the seconds
+  left; `workAnswer` is the first lieutenant's answer to the new ask subject `work` (the job asked about first,
+  or why nobody is at it); `workStatus` is `status`'s "Work:" line; `mastWork` is one mast as the carpenter knows
+  it. `aboutWords` ("about twenty minutes") is in `src/core/words.ts`. In `damageReport` (`src/present/text.ts`)
+  the masts, the fothering and the boatswain's hands are told as they stand (`woundWords`). `orderRepair`'s "in
+  hand" carries `left`, so "fish the mainmast" again says how long. The ask intent has `job?: AskJob`
+  (`directive.ts`), carried by `compileDirective`; the lexicon reads the question whole (`readWorkQuestion`,
+  `workJob` in `deck-lexicon.ts`).
+- **Tests:** `test/orders/work-in-hand.test.ts`, the REPL test `test/cli/work-in-hand.test.ts` (the UAT journal's
+  case in the first command with real damage), fixture groups `ask-work`, `ask-work-mast`, `ask-work-fishing`.
+- **Waiting:** Jev's `ask_work` and the model's `ask-work`, queued for the paid re-record with the code to add.
+- **Found:** the rigging's time left is an estimate for the pieces still waiting their turn (each at the
+  boatswain's pace now); the first piece's own end is exact.
 
 ### T60: a possession order keeps the vessel's name (2026-12-14, possess-name)
 

@@ -638,6 +638,25 @@ What to build:
 Tests red first, a REPL test in the first command with real damage, and the help and `docs/player/`
 pages for the new question.
 
+*Landed* (2026-12-14, repairs-told). The cause: the carpenter's mast line in `damageReport` read only what he had
+found ("wounded: she wants fishing") and never the repairs, and "in hand" carried no time. Now one module,
+`src/orders/work.ts`, reads every job in hand (the parties of `parties.ts` with their work, and the boatswain's
+mates and the sailmaker at their own), and the report, the question, the order again and `status` all read it.
+The REPL test `test/cli/work-in-hand.test.ts` plays the journal's case. Choices, each a default:
+1. "What repairs are in hand?", "how go the repairs?" and the other repair-worded questions stay the damage
+   report, which now tells each repair as it stands; the new question is worded about the work and the hands.
+   Default: so; they can be moved to the new question if the user prefers.
+2. A fished mast "will carry sail above her topsail again, though she's weaker than she was": fished, the master
+   no longer holds back the topgallant and studding sails on it (judgement.ts, `spareWounded`), and it has back
+   half the strength it lost. Default: so.
+3. The first lieutenant counts the boatswain's mates at the rigging and the sailmaker at his bench as work in
+   hand, with or without hands lent them; the carpenter's plugging of shot holes he leaves to the damage report.
+   Default: so.
+4. The time left is rounded up to whole minutes, "about ten minutes more"; an hour or more in quarter hours.
+   Default: so.
+The Jev verb `ask_work` and model kind `ask-work` are queued in `docs/review/rerecord-queue.md`, with the code to
+add; no paid run was made.
+
 ### T62. A struck vessel with no boat of ours to send: hail her to send her boat (sail-words) (the user's UAT, 2026-12-14)
 
 The same journal as T61 (`journal/2026-12-15T00-46-24-first-command.jsonl`, main checkout). The Vigilante

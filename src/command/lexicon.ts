@@ -16,7 +16,7 @@ import { POINT } from "../core/angles.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
-import { deckLexiconWords, readDeck, readGunsQuestion } from "./deck-lexicon.ts";
+import { deckLexiconWords, readDeck, readGunsQuestion, readWorkQuestion } from "./deck-lexicon.ts";
 
 export type ClauseParse =
   | { status: "exact"; intent: Intent }
@@ -420,6 +420,13 @@ const FRAMES: Frame[] = [
     phrases: [""],
     whole: true,
     read: (rest) => readGunsQuestion(rest),
+  },
+  {
+    // The work in hand, of the first lieutenant (T61, the user's UAT 2026-12-14): read whole, with the job named if one is.
+    verb: "ask",
+    phrases: [""],
+    whole: true,
+    read: (rest) => readWorkQuestion(rest),
   },
   {
     // The well sounded (real-damage.md, step 4): the carpenter says what water is in her.

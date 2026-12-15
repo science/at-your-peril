@@ -18,6 +18,7 @@ import { sectionName } from "../ship/ship.ts";
 export { sectionName };
 import { drawParty, drawSurplus, partyMen, partyOf, releaseParty, surplusLeft } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
+import { aboutWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
 import { DT, type Vessel, type World } from "./world.ts";
 
@@ -38,7 +39,7 @@ export const SAIL_MEN = 4;
 /** The sails sent down to the sailmaker and waiting on him (crew/bending.ts). */
 export const sailmakerQueue = (v: Vessel) => v.crew.bending?.sailmaker ?? [];
 /** The pace of the sailmaker's work with the hands lent him. */
-const sailFactor = (v: Vessel): number => 1 + partyMen(partyOf(v, "sails")) / SAIL_MEN;
+export const sailFactor = (v: Vessel): number => 1 + partyMen(partyOf(v, "sails")) / SAIL_MEN;
 
 export interface RepairWork {
   /** The party's id: "fother", or "fish:<section>". */
@@ -49,7 +50,8 @@ export interface RepairWork {
 
 export type RepairResult =
   | { ok: true; work: string; men: number; spare: number; guns: number; trimmers: number; watch: number; silenced: number; seconds: number }
-  | { ok: false; why: "nothing" | "in hand" | "sound" | "fished" | "no such mast" | "no men" };
+  | { ok: false; why: "in hand"; left?: number }
+  | { ok: false; why: "nothing" | "sound" | "fished" | "no such mast" | "no men" };
 
 /** The holes she has that the carpenter cannot come at and no sail is fothered over. */
 const unfothered = (v: Vessel) => (v.rulings?.holes ?? []).filter((h) => h.unreachable && h.fothered === undefined && h.plugged === undefined);
@@ -82,7 +84,7 @@ export function orderRepair(world: World, v: Vessel, o: RepairOrder): RepairResu
 function ordered(world: World, v: Vessel, o: RepairOrder): RepairResult {
   if (o.what === "leak") {
     if (!unfothered(v).length) return { ok: false, why: "nothing" };
-    if (partyOf(v, "fother")) return { ok: false, why: "in hand" };
+    if (partyOf(v, "fother")) return inHand(world, v, "fother");
     return begin(world, v, "fother", FOTHER_S, o.men ?? FOTHER_MEN, o.from);
   }
   if (o.what === "rigging") {
@@ -103,10 +105,16 @@ function ordered(world: World, v: Vessel, o: RepairOrder): RepairResult {
     if (!v.cls.sections.some((s) => s.id === o.section)) return { ok: false, why: "no such mast" };
     if (v.repairs?.fished?.includes(o.section)) return { ok: false, why: "fished" };
     if (v.ship.wounded?.[o.section] === undefined) return { ok: false, why: "sound" };
-    if (partyOf(v, `fish:${o.section}`)) return { ok: false, why: "in hand" };
+    if (partyOf(v, `fish:${o.section}`)) return inHand(world, v, `fish:${o.section}`);
     return begin(world, v, `fish:${o.section}`, fishSeconds(v, o.section), o.men ?? FISH_MEN, o.from, o.section);
   }
   return { ok: false, why: "nothing" };
+}
+
+/** Work already in hand (T61): with the time it has still to go. */
+function inHand(world: World, v: Vessel, id: string): RepairResult {
+  const w = v.repairs?.work.find((x) => x.id === id);
+  return w ? { ok: false, why: "in hand", left: w.done - world.t } : { ok: false, why: "in hand" };
 }
 
 function begin(world: World, v: Vessel, id: string, base: number, men: number, from: "guns" | "trimmers" | undefined, section?: string): RepairResult {
@@ -203,7 +211,7 @@ export function repairWords(r: RepairResult, o: RepairOrder): string {
   if (!r.ok) {
     switch (r.why) {
       case "nothing": return o.what === "leak" ? "The carpenter has come at every hole, sir: there's nothing to fother." : o.what === "rigging" ? "The rigging's all sound, sir." : o.what === "sails" ? "The sailmaker has no sail in hand, sir." : "Aye aye, sir.";
-      case "in hand": return `They're at it already, sir.`;
+      case "in hand": return r.left !== undefined && r.left > 0 ? `They're at it already, sir: ${aboutWords(r.left)} more.` : `They're at it already, sir.`;
       case "sound": return `The ${sectionName(o.section ?? "")} is sound, sir: there's nothing to fish.`;
       case "fished": return `The ${sectionName(o.section ?? "")} is fished already, sir.`;
       case "no such mast": return "She has no such mast, sir.";

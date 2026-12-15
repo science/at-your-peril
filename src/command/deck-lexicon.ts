@@ -12,7 +12,7 @@
 import type { PrizeStep } from "../orders/prizes.ts";
 import { findCourse, parseCourse } from "./compass.ts";
 import { findDistance as findRun } from "../core/distance.ts";
-import type { DeckIntent } from "../orders/directive.ts";
+import type { AskJob, DeckIntent } from "../orders/directive.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import type { Aim } from "../crew/laying.ts";
 import type { ShiverGroup } from "../orders/deck.ts";
@@ -1166,11 +1166,53 @@ export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; si
   return side ? { kind: "ask", about: "guns", side } : { kind: "ask", about: "guns" };
 }
 
+/**
+ * "What work is in hand?", "is a crew fishing the mainmast now?", "how long until the mainmast is fished?" (ticket
+ * T61): the question to the first lieutenant of the work in hand. Read whole: it opens as a question, every word
+ * is one of these, and it speaks of the work (or names a job). The job named, if one is: a mast, the leak, the
+ * rigging, the sails, the pumps.
+ */
+const WORK_OPENERS = new Set(["is", "are", "how", "what", "what's", "whats", "who", "who's", "when", "has", "have", "any", "anyone", "anybody", "where", "will"]);
+/** Openers that begin orders too ("have the carpenter fish the mainmast"): a question only so. */
+const WORK_OPENS_SO: Record<string, string[]> = { have: ["we", "you", "they"], will: ["they", "he", "it", "the", "she"] };
+const WORK_WORDS = new Set(["work", "working", "workers", "party", "parties", "crew", "crews", "hands", "men", "people", "doing", "busy", "employed",
+  "fishing", "fished", "fothering", "fothered", "knotting", "knotted", "mending", "mended", "bending", "pumping", "progress"]);
+const WORK_FILL = new Set(["the", "a", "an", "is", "are", "at", "it", "on", "in", "of", "now", "still", "yet", "sir", "going", "go", "goes", "getting", "get", "along",
+  "how", "long", "longer", "until", "till", "before", "done", "finished", "will", "be", "being", "been", "what", "who", "our", "any", "there", "all", "much", "more",
+  "left", "to", "do", "does", "they", "them", "their", "we", "us", "me", "many", "far", "has", "have", "got", "hand", "with", "by", "he", "his", "mr", "that", "this",
+  "carpenter", "carpenter's", "carpenters", "boatswain", "boatswain's", "bosun", "sailmaker", "mast", "masts", "mainmast", "foremast", "mizzenmast", "fore", "main",
+  "mizzen", "topmast", "bowsprit", "leak", "rigging", "braces", "sail", "sails", "pump", "pumps", "fish", "fother", "anyone", "anybody", "someone", "somebody", "nobody", "so"]);
+
+export function readWorkQuestion(text: string): { kind: "ask"; about: "work"; job?: AskJob } | null {
+  const words = text.split(" ").filter(Boolean);
+  if (!words.length || !WORK_OPENERS.has(words[0]!)) return null;
+  const so = WORK_OPENS_SO[words[0]!];
+  if (so && !so.includes(words[1] ?? "")) return null;
+  if (!words.every((w) => WORK_OPENERS.has(w) || WORK_WORDS.has(w) || WORK_FILL.has(w))) return null;
+  const clause = words.join(" ");
+  const job = workJob(clause);
+  if (!words.some((w) => WORK_WORDS.has(w)) && !job?.section) return null;
+  return job ? { kind: "ask", about: "work", job } : { kind: "ask", about: "work" };
+}
+
+/** The job a question about the work names, if any (T61). */
+export function workJob(clause: string): AskJob | undefined {
+  const mast = Object.keys(MAST_OF).sort((a, b) => b.length - a.length).find((n) => has(clause, n));
+  if (mast) return { what: "mast", section: MAST_OF[mast]! };
+  if (/\b(?:fish|fishing|fished|masts?|topmast)\b/.test(clause)) return { what: "mast" };
+  if (/\b(?:fother\w*|leak)\b/.test(clause)) return { what: "leak" };
+  if (/\b(?:rigging|braces|knot\w*|boatswain\S*|bosun)\b/.test(clause)) return { what: "rigging" };
+  if (/\b(?:sails?|sailmaker|mend\w*|bending)\b/.test(clause)) return { what: "sails" };
+  if (/\b(?:pumps?|pumping)\b/.test(clause)) return { what: "pumps" };
+  return undefined;
+}
+
 /** Every word the deck orders are made of (for slips of the pen, slips.ts). */
 export function deckLexiconWords(): string[] {
   const lists = [GRAPPLE_WORDS, BOARD_WORDS, MUSTER_WORDS, TOPSAILS_WORDS, CAST_OFF_WORDS, QUARTERS_WORDS, RETREAT_WORDS, HOIST_OUT_FRAMES, HOIST_IN_FRAMES, CLEAR_AWAY_FRAMES, SECURE_BOAT_FRAMES,
     AWAY_FRAMES, ANSWER_WORDS, REPEAT_WORDS, RECALL_FRAMES, TOW_BOAT_FRAMES, ["astern", "veer", "painter"], EVERY_SAIL, CEASE_WORDS, Object.keys(BOAT_WORDS), SHIVER_GROUPS, Object.keys(SHOT_WORDS),
     STOP_WORDS, AFTER_WORDS, AT_ONCE, COLOURS_WORDS, QUIET_AFTER, ["mainsail", "yard", "and"], [...ASK_OPENERS, ...ASK_HOLD, ...ASK_GUNS, ...ASK_FILL, ...Object.keys(ASK_SIDES)],
+    [...WORK_OPENERS, ...WORK_WORDS, ...WORK_FILL],
     ["shiver", "spill", "fill", "back", "topsail", "yards", "sail", "cast", "loose", "run", "out", "secure", "house", "guns", "battery", "load", "reload",
       "fire", "broadside", "aim", "as", "they", "bear", "bears", "great", "fresh", "powder", "charges", "draw", "open", "commence", "firing"],
     // The possession and warning-shot frames are patterns, not lists: their words (UAT, 2026-12-11: "posession" was not mended).

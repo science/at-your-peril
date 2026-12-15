@@ -4049,6 +4049,87 @@
       ]
     },
     {
+      "id": "ask-work",
+      "section": "deck",
+      "status": "active",
+      "canonical": "what work is in hand?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "work"
+        }
+      },
+      "lexicon": [
+        "what work is in hand?",
+        "what are the hands doing?",
+        "what parties are at work?",
+        "who is at work?",
+        "how is the work going?",
+        "what are the men at?"
+      ],
+      "jev": [
+        "what have you got the people busy with, mr ashby",
+        "who have you taken off their quarters, and what for"
+      ],
+      "model": [
+        "give me a word on every party you have working and how long each will be"
+      ]
+    },
+    {
+      "id": "ask-work-mast",
+      "section": "deck",
+      "status": "active",
+      "canonical": "is a crew fishing the mainmast now?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "work",
+          "job": {
+            "what": "mast",
+            "section": "main-lower"
+          }
+        }
+      },
+      "lexicon": [
+        "is a crew fishing the mainmast now?",
+        "how long until the mainmast is fished?",
+        "is the mainmast fished yet?",
+        "how is the fishing of the mainmast going?",
+        "are they at the mainmast?"
+      ],
+      "jev": [
+        "has the carpenter got his spars on the mainmast yet"
+      ],
+      "model": [
+        "how much longer will the carpenter's crew be about the main mast"
+      ]
+    },
+    {
+      "id": "ask-work-fishing",
+      "section": "deck",
+      "status": "active",
+      "canonical": "how is the fishing going?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "work",
+          "job": {
+            "what": "mast"
+          }
+        }
+      },
+      "lexicon": [
+        "how is the fishing going?",
+        "how goes the fishing?",
+        "is anyone fishing the masts?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "pumps-man",
       "section": "deck",
       "status": "active",

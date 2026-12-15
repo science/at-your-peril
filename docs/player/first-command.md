@@ -248,7 +248,21 @@ officer whose matter it is, when he would know it:
   and the masts wounded; the master the sails shot away, split or holed, the new ones being bent, the
   sailmaker's mending, and any sail he holds in or sets to keep her in balance. Each knows only what he
   has found: a gun dismounted a moment ago, or a hole the carpenter has not yet come to, is not in it.
-  With the umpires (the sham fight) it gives everything they have ruled.
+  With the umpires (the sham fight) it gives everything they have ruled. Each matter is told as it
+  stands: a mast being fished says who is at it and how long until it is done ("The mainmast is
+  wounded, three shots in it: my crew are fishing it with twelve men, about twenty minutes more"), and
+  a fished mast says so, and that she may carry sail above its topsail again ("The mainmast is
+  fished: she'll carry sail above her topsail again, though she's weaker than she was"). The same for
+  a sail being fothered over the leak, the hands lent the boatswain, and the sails being mended or bent.
+- **The work in hand.** Ask the first lieutenant "what work is in hand?" (or "what are the hands
+  doing?", "is a crew fishing the mainmast?", "how is the fishing going?", "how long until the
+  mainmast is fished?") and he tells you every party at work, its men, where they came from and the
+  time left: "Twelve men are fishing the mainmast with the carpenter's crew, of the hands to spare:
+  about twenty minutes more, sir. Eight men are at the pumps, from the sail trimmers." A question about
+  one job is answered first, or he says why nobody is at it ("Nobody is fishing the mainmast, sir: it
+  wants fishing, and twelve men would do it in forty minutes"). The boatswain's mates at the rigging
+  and the sailmaker at his bench are told too. Ordered to "fish the mainmast" again while they are at
+  it, he says "They're at it already, sir: about ten minutes more."
 - **Water.** A shot below the water, or near it when she heels toward it, lets the sea in. The
   carpenter plugs each hole he finds, but about one in four lies where he cannot come at it. His mate
   sounds the well every ten minutes in action: "Two feet three inches in the well, sir, and gaining."
@@ -313,7 +327,8 @@ officer whose matter it is, when he would know it:
     cut aloft and not pressed hauls off out of your reach, heaves to and refits, and bends a split sail
     at quarters only when nobody presses him. Close him or fire on him and he fights again at once.
 - `status` lists the damage reported so far (never what nobody has told you) and how long since the
-  last report.
+  last report, and the parties at work with their time left ("Work: twelve men fishing the mainmast,
+  twenty minutes more; eight men at the pumps.").
 - **Of the enemy** you hear only what your officers can see of her, within two miles and in sight
   from the deck: the master tells you when a sail or a mast of hers is shot away ("The Vigilante's
   fore topsail is shot away, sir!") and when she lies low in the water and sluggish; the first

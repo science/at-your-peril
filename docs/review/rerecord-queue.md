@@ -13,6 +13,32 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### The work in hand (T61, 2026-12-14)
+
+A new ask subject, lexicon only: `{ kind: "ask", about: "work", job?: { what: "mast" | "leak" | "rigging" |
+"sails" | "pumps", section?: string } }` ("what work is in hand?", "what are the hands doing?", "is a crew fishing
+the mainmast now?", "how long until the mainmast is fished?"), answered by the first lieutenant (`workAnswer` in
+`src/orders/work.ts`). The lexicon reads it whole (`readWorkQuestion` in `src/command/deck-lexicon.ts`), with the
+job named, if any, by `workJob`. Fixture groups `ask-work`, `ask-work-mast` (Jev and model lines to record) and
+`ask-work-fishing` (lexicon only). Nothing in `WAITING_FOR_RERECORD`: the intent's kind, `ask`, has its verbs.
+To add just before the run:
+- Jev: a verb `ask_work` in `VERB_OPTIONS` (`src/command/jev.ts`): "Ask the first lieutenant what work is in hand:
+  every party at work, its men and how long until it is done, or about one job: 'what work is in hand?', 'what are
+  the hands doing?', 'is a crew fishing the mainmast?', 'how long until the mainmast is fished?'." In
+  `src/command/decide.ts`: `ask_work: "ask"` in `VERB_KIND`, in `QUESTION_VERBS`, `ask_work: "tell you what work
+  is in hand"` in `SAY`, and in `deckValues` `case "ask_work": { const job = workJob(clause); return ok(job ? {
+  kind: "ask", about: "work", job } : { kind: "ask", about: "work" }); }`.
+- The model: a kind `ask-work` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), described in the prompt beside
+  `ask-damage`: '"ask-work": what work is in hand, the parties at it and how long each will be ("what are the
+  hands doing?", "is a crew fishing the mainmast?"), with the job asked about in detail_words if one is named
+  ("the mainmast", "the leak", "the pumps")', read in `deckIntent` by `workJob(words)` as above, and
+  the work in hand added to the questions the no-order line sends to `ask-work`.
+- Tests: `["ask_work", "work"]` and `["ask-work", "work"]` in the lists of `test/command/deck-jev.test.ts` and
+  `test/command/model.test.ts`, with a case each for the job named ("is a crew fishing the mainmast now" to
+  `{ what: "mast", section: "main-lower" }`).
+- "What repairs are in hand?", "how go the repairs?" and the like stay `ask-damage`: the damage report now tells
+  each repair as it stands (default chosen in T61; the user may move them).
+
 ### Two of our boats towed astern (T58, 2026-12-14)
 
 No new Jev verb or model kind. The lexicon reads the user's lines and splits an order naming two of our boats.

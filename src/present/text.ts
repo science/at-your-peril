@@ -4,7 +4,9 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
-import { numberWords, possessive } from "../core/words.ts";
+import { aboutWords, numberWords, possessive } from "../core/words.ts";
+import { partyMen, partyOf } from "../orders/parties.ts";
+import { mastWork } from "../orders/work.ts";
 import { SMALL_HEEL } from "../orders/gun-reports.ts";
 import { nameOfSails, sailWorkWords, type SailWork } from "../ship/groups.ts";
 import { stormName } from "../ship/storm.ts";
@@ -1275,6 +1277,20 @@ function seenWords(d: Record<string, unknown>): string {
 }
 
 /**
+ * A wounded mast as the carpenter tells it (T61): "the mainmast is wounded, three shots in it: my crew are fishing it
+ * with twelve men, about twenty minutes more"; "the mainmast is fished: she'll carry sail above her topsail again,
+ * though she's weaker than she was"; or, nobody at it, "she wants fishing".
+ */
+function woundWords(name: string, w: ReturnType<typeof mastWork>, shots: string): string {
+  if (w.fishing) {
+    const it = w.fishing.section && sectionName(w.fishing.section) !== name ? `the ${sectionName(w.fishing.section)}` : "it";
+    return `the ${name} is wounded${shots}: my crew are fishing ${it} with ${countWords(w.fishing.men)} men, ${aboutWords(w.fishing.left)} more`;
+  }
+  if (w.fished && !w.wanting) return `the ${name} is fished: ${w.bearsMore ? "she'll carry sail above her topsail again, though she's weaker than she was" : "she'll bear more than she did, though not what she was"}`;
+  return `the ${name} is wounded${shots}: she wants fishing`;
+}
+
+/**
  * "Damage report" (the user, 2026-12-11): all the harm to the ship and the repairs in hand, each matter from the
  * officer whose it is, one line each: the first lieutenant the men and the guns, the boatswain the rigging and the
  * helm, the carpenter the hull, the well, the pumps and the masts, the master the sails. In real damage each knows
@@ -1313,14 +1329,16 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
     // A sheet whose every sail is shot away is no news (ticket T30: "the boom mainsail sheet is cut" with the sail gone).
     const gone = (group: string) => { const of = v.cls.sails.filter((x) => x.trim === group); return of.length > 0 && of.every((x) => v.ship.sails[x.id]?.lost); };
     const cut = r.cut.filter((c) => knows((f) => f.what === "braces" && f.group === c.group) && !gone(c.group));
+    // Hands lent him are told with his mates (T61).
+    const lent = partyMen(partyOf(v, "rigging")), mates = lent ? `my mates and ${countWords(lent)} hands are` : "my mates are";
     cut.forEach((c, i) => {
       const name = groupName(v.cls, c.group), many = name.endsWith("s");
-      bo.push(r.cut[0] === c ? `the ${name} ${many ? "are" : "is"} cut: my mates are knotting ${many ? "them" : "it"}, done in ${inTime(c.done - t)}`
+      bo.push(r.cut[0] === c ? `the ${name} ${many ? "are" : "is"} cut: ${mates} knotting ${many ? "them" : "it"}, done in ${inTime(c.done - t)}`
         : `the ${name} ${many ? "are" : "is"} cut, and wait${many ? "" : "s"} ${many ? "their" : "its"} turn`);
       void i;
     });
     for (const s of (r.stays ?? []).filter((x) => knows((f) => f.what === "stay" && f.mast === x.mast)))
-      bo.push(r.stays![0] === s ? `the ${STAY_NAME(s.mast)}'s cut: my mates are knotting it, done in ${inTime(s.done - t)}` : `the ${STAY_NAME(s.mast)}'s cut, and waits its turn`);
+      bo.push(r.stays![0] === s ? `the ${STAY_NAME(s.mast)}'s cut: ${mates} knotting it, done in ${inTime(s.done - t)}` : `the ${STAY_NAME(s.mast)}'s cut, and waits its turn`);
     if (r.wheel && knows((f) => f.what === "wheel")) {
       if (t < r.wheel.tackles) bo.push(`the wheel's shot away: the relieving tackles will be rigged in ${inTime(r.wheel.tackles - t)}`);
       else if (t < r.wheel.repaired) bo.push(`we're steering by the relieving tackles; the wheel will be repaired in ${inTime(r.wheel.repaired - t)}`);
@@ -1332,10 +1350,15 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
     if (real) {
       const holes = (r.holes ?? []).filter((h) => t >= h.at + CARPENTER_S - 1e-9);
       if (holes.length) {
-        const plugged = holes.filter((h) => h.plugged !== undefined).length, cannot = holes.filter((h) => h.unreachable && h.plugged === undefined).length;
-        const plugging = holes.length - plugged - cannot;
-        const parts = [plugged ? `${countWords(plugged)} plugged` : "", plugging ? `${countWords(plugging)} I'm plugging now` : "", cannot ? `${countWords(cannot)} I can't come at` : ""].filter(Boolean);
-        ca.push(`${countWords(holes.length)} shot ${holes.length === 1 ? "hole" : "holes"} below the water: ${parts.join(", ").replace(/, ([^,]*)$/, ", and $1")}`);
+        const plugged = holes.filter((h) => h.plugged !== undefined).length;
+        const fothered = holes.filter((h) => h.unreachable && h.plugged === undefined && h.fothered !== undefined).length;
+        const cannot = holes.filter((h) => h.unreachable && h.plugged === undefined && h.fothered === undefined).length;
+        const plugging = holes.length - plugged - cannot - fothered;
+        // The sail being fothered over those he cannot come at (T61), and how long it will be.
+        const fothering = v.repairs?.work.find((x) => x.id === "fother");
+        const over = fothering && cannot ? `, with a sail being fothered over ${cannot === 1 ? "it" : "them"}, ${aboutWords(fothering.done - t)} more` : "";
+        const parts = [plugged ? `${countWords(plugged)} plugged` : "", plugging ? `${countWords(plugging)} I'm plugging now` : "", fothered ? `${countWords(fothered)} fothered` : "", cannot ? `${countWords(cannot)} I can't come at` : ""].filter(Boolean);
+        ca.push(`${countWords(holes.length)} shot ${holes.length === 1 ? "hole" : "holes"} below the water: ${parts.join(", ").replace(/, ([^,]*)$/, ", and $1")}${over}`);
       }
     } else {
       // The shot the umpires ruled into her side (ticket T30: five lodged, and "No damage to report").
@@ -1357,8 +1380,13 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
       const m = masts.get(f.mast!) ?? { away: false, shots: 0 };
       masts.set(f.mast!, { away: m.away || !!f.away, shots: Math.max(m.shots, f.shots ?? 1) });
     }
-    if (!real) for (const id of Object.keys(v.ship.wounded ?? {})) ca.push(`the ${sectionName(id)} is wounded`);
-    for (const [mast, m] of masts) ca.push(m.away ? `the ${mast}mast is shot away` : `the ${mast}mast is wounded${m.shots > 1 ? `, ${countWords(m.shots)} shots in it` : ""}: she wants fishing`);
+    // Each wounded mast as it stands (T61): being fished, who is at it and how long; fished, and what she'll bear.
+    if (!real) for (const id of Object.keys(v.ship.wounded ?? {})) ca.push(woundWords(sectionName(id), mastWork(world, v, [id]), ""));
+    for (const [mast, m] of masts) {
+      if (m.away) { ca.push(`the ${mast}mast is shot away`); continue; }
+      const sections = Object.keys(v.ship.wounded ?? {}).filter((id) => v.cls.sections.find((x) => x.id === id)?.mast === mast);
+      ca.push(woundWords(`${mast}mast`, mastWork(world, v, sections), m.shots > 1 ? `, ${countWords(m.shots)} shots in it` : ""));
+    }
   }
   // The master: sails shot away, split or holed, the new ones being bent, the sailmaker's work, and what he holds to balance her.
   const ma: string[] = [];

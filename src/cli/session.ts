@@ -63,6 +63,7 @@ import { gunsInHand } from "../present/guns-state.ts";
 import { lossesAnswer } from "../orders/damage.ts";
 import { lastPumps, pumpsWords, stopPumpsWords, wellAnswer } from "../orders/water.ts";
 import { repairWords } from "../orders/repairs.ts";
+import { workAnswer, workStatus } from "../orders/work.ts";
 import { bendWords, sparesDownWords, sparesUpWords, stormWords } from "../present/text.ts";
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
@@ -507,6 +508,8 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "damage") return [...deckSaid, ...damageReport(world)];
       if (compiled.ask === "sight") return [...deckSaid, spoken("master", sightAnswer(world))];
       if (compiled.ask === "prizes") return [...deckSaid, spoken("first-lieutenant", prizesAnswer(world))];
+      // The work in hand (T61): every party, its men, where they came from and the time left; the job asked about first.
+      if (compiled.ask === "work") return [...deckSaid, spoken("first-lieutenant", workAnswer(world, ours(world), compiled.job))];
       if (compiled.ask === "position") return [...deckSaid, spoken("master", positionAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }
@@ -864,6 +867,9 @@ function status(s: Session): string[] {
   if (s.clock.world.convoy) lines.push(convoyStatus(s.clock.world));
   const damage = damageStatus(s.clock.world);
   if (damage) lines.push(damage);
+  // The parties at work, with their time left (T61).
+  const work = workStatus(s.clock.world, ours(s.clock.world));
+  if (work) lines.push(work);
   lines.push(`${s.clock.paused ? "Paused" : `Time ×${s.clock.rate}`}, auto-pause ${s.clock.autoPause}.`);
   const silenced = s.clock.world.officers.silenced;
   if (silenced.length) lines.push(`Silenced: ${silenced.map((k) => FINDING_NAMES[k]).join(", ")} (speak freely to lift)`);
