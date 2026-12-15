@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-15 (T51: goose-winged lugs before the wind)
+
+- **A lug boat running sets her lugs one each side** (tickets.md, T51; the 2026-12-06 entry on the cutter's
+  calibration left it out). The rig names the group set out and the one it keeps away from
+  (`gooseWing` on `RigSpec`; the cutter's fore lug, `head`, away from her main lug, `spanker`). In the step,
+  that group's sheet goes to the side away from the other's when the apparent wind is 165° or more off the bow
+  (`WING_OUT`, the same angle at which a sail carried by the lee is gybed), and comes back to leeward only when
+  the wind draws forward of 150° (`WING_IN`), so that it does not cross at every yaw (`wingBrace` in
+  `src/sailing/trim.ts`). Set out so, the main lug does not take its wind: it is not blanketed.
+- **The model's sail draws alike on either side** (its table reads the angle off the chord, either face), so
+  blanketing is the whole of the gain; the thresholds come from practice, not from a crossover in the model.
+- **The cutter's running targets are kept** (3.75 knots in force 3, 4.75 in force 4, ±0.75, as her others).
+  Dead before the wind she makes 3.45 and 4.95 knots, from 3.24 and 4.75. Her hull and rig are not refitted.
+- **The lugger and the chasse-marée are not goose-winged**, though they take the cutter's rig: decked vessels,
+  whose great lugs were not set one each side; their running is not among the targets scaled from the cutter's.
+
 ## 2026-12-14 (T63: a merchant running for the fog runs until she reaches it)
 
 - **A merchant running for the fog runs until she reaches it** (the user's UAT, 2026-12-14: the Jeune Adèle lay

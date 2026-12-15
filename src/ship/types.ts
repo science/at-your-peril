@@ -112,6 +112,12 @@ export interface RigSpec {
    * sail squared right off may be hauled across to the weather side, where it draws the same.
    */
   leeSheets?: boolean;
+  /**
+   * Running, this group's fore-and-aft sails are set out on the side away from those of `of`, one sail each
+   * side (goose-winged), so that they are not in their lee (sailing/trim.ts, `wingBrace`; tickets.md, T51). A
+   * lug boat's fore lug (`head`) away from her main lug (`spanker`).
+   */
+  gooseWing?: { group: TrimGroupId; of: TrimGroupId };
 }
 
 export interface PresetEntry {

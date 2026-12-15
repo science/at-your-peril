@@ -53,10 +53,8 @@ const SMOOTH_WATER = 0.2;
  * Bligh's launch, modern lug-rigged replicas, Falconer on pointing): no period source gives a
  * cutter's measured speeds. Speeds are through the water, in the Beaufort table's probable sea.
  *
- * Not used: the note's speeds running before the wind (3.75 knots in force 3, 4.75 in force 4).
- * A lug boat ran with her sails goose-winged, one each side, which the model does not do: the
- * main lug blankets the fore lug. The boat's courses in working up are laid on reaches
- * (the-boat-ahead.md), so running can wait.
+ * Running dead before the wind (3.75 knots in force 3, 4.75 in force 4), she is goose-winged, her lugs
+ * one each side (T51, `gooseWing` on her rig): the main lug no longer takes the fore lug's wind.
  *
  * The fit (2026-12-06) meets every target. It leaves `rig.efficiency` at its upper bound, 1.8,
  * as the frigate's sits at hers: the model takes the wind at the height of the sails by a
@@ -69,6 +67,8 @@ export const CUTTER_TARGETS: readonly Target[] = [
   { label: "F4 close-hauled, both lugs", preset: "both lugs", windKn: F4, twa: BOAT_CLOSE_HAULED, metric: "speedKn", value: 4.0, tolerance: 0.75 },
   { label: "F4 beam reach, both lugs", preset: "both lugs", windKn: F4, twa: 90, metric: "speedKn", value: 5.25, tolerance: 0.75 },
   { label: "F4 broad reach, both lugs", preset: "both lugs", windKn: F4, twa: 135, metric: "speedKn", value: 5.25, tolerance: 0.75 },
+  { label: "F3 running, both lugs goose-winged", preset: "both lugs", windKn: F3, twa: 180, metric: "speedKn", value: 3.75, tolerance: 0.75 },
+  { label: "F4 running, both lugs goose-winged", preset: "both lugs", windKn: F4, twa: 180, metric: "speedKn", value: 4.75, tolerance: 0.75 },
   { label: "F5 close-hauled, a reef in the main", preset: "reefed main lug", windKn: F5, twa: BOAT_CLOSE_HAULED, metric: "speedKn", value: 4.25, tolerance: 0.75 },
   { label: "F5 beam reach, a reef in the main", preset: "reefed main lug", windKn: F5, twa: 90, metric: "speedKn", value: 5.75, tolerance: 0.75 },
   { label: "F5 broad reach, a reef in the main", preset: "reefed main lug", windKn: F5, twa: 135, metric: "speedKn", value: 6.0, tolerance: 0.75 },
@@ -108,7 +108,8 @@ export const THAMES_TARGETS: readonly Target[] = FRIGATE_TARGETS.map((t) =>
  */
 function scaledFromCutter(lwlFt: number, full: string, reefed: string, slower = 1): Target[] {
   const k = Math.sqrt(lwlFt / 22.5) * slower, r = (v: number) => Math.round(v * 100) / 100;
-  return CUTTER_TARGETS.filter((t) => t.windKn > F3).map((t) => {
+  // Not her running: a boat's goose-winged lugs (T51), which a decked lugger does not set.
+  return CUTTER_TARGETS.filter((t) => t.windKn > F3 && t.twa < 180).map((t) => {
     const preset = t.preset === "both lugs" ? full : reefed;
     // Her hull speed is her waterline's, laden or not.
     const kk = t.waveHeight === SMOOTH_WATER ? k / slower : k;

@@ -97,6 +97,8 @@ export const CUTTER: ShipClass = {
     braceRate: 3,
     sheetRate: 10,
     leeSheets: true,
+    // Running, her lugs are set one each side (T51): the fore lug out away from the main.
+    gooseWing: { group: "head", of: "spanker" },
   },
   // An open boat is in danger from about 20° of heel, long before a mast would go: the ratings
   // are set high so that her limit is her stability, which the boat's officer must respect.

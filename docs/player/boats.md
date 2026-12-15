@@ -232,6 +232,10 @@ full. In short:
   station when she stops (wide of her wake after a turn, say), he works up to it first and may
   be slow about it. You need not wait for him: recall her, and he heaves to where he is.
 
+The cutter is quickest on a reach: about five and a quarter knots in a moderate breeze. Running
+dead before the wind she sets her lugs one each side, goose-winged, and makes about five knots in
+the same breeze, three and a half in a gentle one.
+
 You can also steer the ship yourself and give `match speed with the cutter`, which leaves the
 helm with you and has the master keep her speed. He holds no distance from her: see
 [Keeping station](station-keeping.md), "Match her speed".

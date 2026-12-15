@@ -75,7 +75,8 @@ export const CHASSE_MAREE: ShipClass = {
   // Calibrated 2026-12-09 (score 0.13), every target met, with the efficiency at its upper bound: with
   // 180 m² on 65 t she has much less sail for her weight than the lugger, and the cutter's speeds scaled
   // to her length ask everything of it.
-  rig: { ...CUTTER.rig, windageArea: 4.622, windageHeight: 4.5, efficiency: 1.8, sheetRate: 6 },
+  // Not goose-winged running, as the cutter is (T51).
+  rig: { ...CUTTER.rig, gooseWing: undefined, windageArea: 4.622, windageHeight: 4.5, efficiency: 1.8, sheetRate: 6 },
   sections: [
     { id: "fore-lower", mast: "fore", level: 0, ratedWindKn: 30 },
     { id: "fore-top", mast: "fore", level: 1, ratedWindKn: 22 },

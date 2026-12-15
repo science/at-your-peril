@@ -91,7 +91,8 @@ export const LUGGER: ShipClass = {
   // The cutter's lug curve and closest sheeting (two points). Calibrated 2026-12-09 (score 0.27), every
   // target met: efficiency at the bound, as the cutter's; little windage, for pole masts with little
   // standing rigging.
-  rig: { ...CUTTER.rig, windageArea: 5.075, windageHeight: 6, efficiency: 1.8, sheetRate: 6 },
+  // Not goose-winged running, as the cutter is (T51): a decked lugger's lugs are not set one each side.
+  rig: { ...CUTTER.rig, gooseWing: undefined, windageArea: 5.075, windageHeight: 6, efficiency: 1.8, sheetRate: 6 },
   sections: [
     { id: "fore-lower", mast: "fore", level: 0, ratedWindKn: 30 },
     { id: "fore-top", mast: "fore", level: 1, ratedWindKn: 22 },

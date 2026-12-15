@@ -105,6 +105,7 @@ without changing the engine. What it found decides the C3 work:
   the boat needs no sub-steps.
 - **Before the wind she barely moves** (under a knot dead downwind). Lug boats ran with the sails
   goose-winged (one each side). Since the course is laid on reaches, this can wait; it is noted.
+  (Built since, T51, 2026-12-15: she sets her lugs one each side running; decisions.md.)
 
 What C3 changes in the engine, each behind the Apollo's unchanged trials:
 
@@ -316,4 +317,4 @@ The plan was approved with every recommended answer. The numbers in brackets are
 Boats under oars, towing boats astern, sounding with the lead, more than one boat afloat at
 once, signals in haze, rain, smoke or darkness (the structure allows them later), the frigate's
 signals beyond the recall, the other boats of the establishment, and a cutter running before the
-wind goose-winged.
+wind goose-winged (built since, T51).

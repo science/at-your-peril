@@ -141,6 +141,23 @@ function leeRange(rig: RigSpec, awa: number, from?: number): [number, number][] 
   return toLarboard ? [[rig.foreAftLimit, 90]] : [[-90, -rig.foreAftLimit]];
 }
 
+/** Goose-winged once the wind is this far round the stern (degrees off the bow), and back to leeward inside the second. */
+export const WING_OUT = BY_THE_LEE, WING_IN = 150;
+
+/**
+ * The brace of a sail set out on the side away from another sail (`other`, that sail's brace), one each side
+ * before the wind (goose-winged; tickets.md, T51), or null when she is not running and it is trimmed as any other.
+ * It goes out when the wind is `WING_OUT` round the stern, and stays out (`from`, its brace now, on that side)
+ * until the wind draws forward of `WING_IN`, so that it does not cross with every yaw.
+ */
+export function wingBrace(rig: RigSpec, awa: number, from: number, other: number): number | null {
+  if (other === 0) return null;
+  const a = Math.abs(norm180(awa)), out = -Math.sign(other);
+  const winged = from !== 0 && Math.sign(from) === out;
+  if (a < WING_IN || (a < WING_OUT && !winged)) return null;
+  return driveSearch(rig.cnForeAft, awa, 1, out > 0 ? [[rig.foreAftLimit, 90]] : [[-90, -rig.foreAftLimit]]);
+}
+
 /** The brace that puts the sail most aback (most sternward force), e.g. to heave to. */
 export function abackBrace(rig: RigSpec, kind: SailKind, awa: number): number {
   const table = kind === "square" ? rig.cnSquare : rig.cnForeAft;

@@ -15,7 +15,7 @@ import { apparentWind, groundVelocity } from "./apparent.ts";
 import { CN_RATING, sectionStress, strengthLeft } from "./rig-loads.ts";
 import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
-import { abackBrace, bestBrace, braceSide, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal } from "./trim.ts";
+import { abackBrace, bestBrace, braceSide, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal, wingBrace } from "./trim.ts";
 
 export interface Env {
   wind: { dir: number; speed: number };
@@ -130,9 +130,11 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     const t = ship.trim[g];
     let target = t.brace;
     if (t.mode === "auto") {
+      // Running, a goose-winged group is set out on the side away from the other (T51).
+      const wing = rig.gooseWing?.group === g ? wingBrace(rig, ref.awa, t.brace, ship.trim[rig.gooseWing.of].brace) : null;
       // The search is the same for every group of a kind on the same side: made once a step for each.
       const key = `${kind}${braceSide(rig, kind, ref.awa, t.brace)}`;
-      const best = bests[key] ??= bestBrace(rig, kind, ref.awa, t.brace);
+      const best = wing ?? (bests[key] ??= bestBrace(rig, kind, ref.awa, t.brace));
       target = best + Math.sign(ref.awa || 1) * mods.trimError;
     }
     else if (t.mode === "aback") target = abackBrace(rig, kind, ref.awa);
@@ -169,7 +171,9 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     const q = 0.5 * RHO_AIR * aw.aws * aw.aws;
     const trim = ship.trim[spec.trim];
     const table = spec.kind === "square" ? rig.cnSquare : rig.cnForeAft;
-    const blanket = blanketFactor(spec.mast, aw.awa, spec.studding ? studdingMasts : masts);
+    // Goose-winged, out on the side away from the sails abaft it, it is not in their lee (T51).
+    const winged = rig.gooseWing?.group === spec.trim && Math.sign(trim.brace) === -Math.sign(ship.trim[rig.gooseWing.of].brace);
+    const blanket = winged ? 1 : blanketFactor(spec.mast, aw.awa, spec.studding ? studdingMasts : masts);
     const flowX = aw.aws > 1e-9 ? aw.bodyX / aw.aws : 0;
     const flowY = aw.aws > 1e-9 ? aw.bodyY / aw.aws : 0;
     let fx: number, fy: number;
