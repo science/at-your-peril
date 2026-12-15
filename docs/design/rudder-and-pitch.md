@@ -134,7 +134,7 @@ What it moved, measured against main before it landed (each by switching one par
   (38 to 45 m), no touch; she comes out of it a quarter knot slower.
 
 Found and not mended (handoff log, T50): the master's choice of tack close aboard a mark does not look at where the
-turn carries her (on main it cleared No. 1 by 40 m in the trial test's seed); the speed keeper close-reefs all three
+turn carries her (on main it cleared No. 1 by 40 m in the trial test's seed; mended by T56, 2026-12-15); the speed keeper close-reefs all three
 topsails at once to shed a few tenths of a knot, and she goes at two knots under staysails for the fourteen minutes
 of reefing (seed-dependent, on main too); a struck escort that learns we are the enemy still clears for action
 (`convoy.ts` `knowEnemy`).

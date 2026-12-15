@@ -2256,6 +2256,32 @@ The pilot tacks close aboard a mark without allowing for the ground her turn cov
 windward-leeward trial at seed 1 ran down No. 1 (main cleared it by only 40 m), and the test moved to
 seed 4. The pilot should judge the tack by where the turn carries her, and stand on or tack sooner.
 
+Landed 2026-12-15 (playtest, worktree `pilot-tack`). Close aboard a mark (`beatRound`, `src/crew/pilot.ts`) the
+master now looks ahead before he goes about: a copy of his own ship and helm is run on in the wind as it is, once
+along the turn and the tack it leaves her on, and once along the tack she is on (`lookAhead`,
+`src/crew/look-ahead.ts`, new). If his choice would carry her within half the mark's clearance and the other would
+not, he takes the other: he stands on and goes about later, or goes about sooner. The fault was still there on
+main, in other seeds: unwinding the wrong-side pass in the windward-leeward trial she came within 15 m of No. 1 at
+seeds 1 and 8 and struck it at seed 3. A wear from large carried her clockwise round the mark's lee, and she came
+to on the new tack heading for it with too little way to stay. Now, over seeds 1 to 8, she clears it by 84 to
+140 m. The trial test is at seed 1 again and fails if the officer of the watch warns that her course will touch
+No. 1. No par time and no smart way's time moved (`./scripts/test.sh ways`, seeds 1 to 3), and the golden hashes
+are unchanged (15 of 15): a rounding sailed by the master the ordinary way never needs the look-ahead.
+Defaults chosen:
+- "Too close" is half the mark's clearance (75 m on the buoy courses, 45 m in the boat's). The look-ahead
+  measures her centre's track.
+- He looks at most four minutes along a turn, and 45 s along the new tack after it. Standing on, he looks as
+  far as the turn and the 45 s together.
+- He judges again each time she has gone 15 m. Close-hauled on the tack he means to keep, a straight line
+  along her heading settles it if it clears the mark by 30 m more than he needs. That keeps the cost small:
+  an ordinary trial runs no look-ahead, and an unwinding a dozen to thirty.
+- When neither way clears the mark, he keeps his first choice unless the other leaves him 20 m more.
+- The copy has a steady wind and a stream of chance of its own, so the world's random stream is not touched.
+Found, not mended: sailing the windward-leeward course from the start, the master touched the left gate buoy at
+seed 5, and the officer of the watch warned of the gate buoy or the mark boat at seeds 6 and 7. That is the
+pilot crossing a line between two boats (`navigateTo`, `aimFor`'s line leg), not rounding a mark, and it is the
+same on main.
+
 ### T57. The coded captains' steering in close action (handed out 2026-12-15 to engine-speed, ce) (the user, 2026-12-14)
 
 With the rudder's drag (T50) the coded sham fights are about 40% longer: both captains carry more than

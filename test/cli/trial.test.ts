@@ -20,9 +20,9 @@ const has = (log: string[], re: RegExp, from = 0) => log.slice(from).some((l) =>
 
 describe("sea trials, played through the REPL", () => {
   it("windward and leeward: start, a wrong-side pass at No. 1 unwound, the gate, the finish against par", () => {
-    // T50: at seed 4. At seed 1, since pitching costs drive in a head sea, the master's tack to unwind the wrong-side
-    // pass carries her over No. 1 (on main it cleared the buoy by 40 m): his choice of tack close aboard a mark does
-    // not look at where the turn carries her (handoff log, T50). Seeds 2 and 3 never make the wrong-side pass.
+    // At seed 1 again since T56 (T50 moved it to seed 4): the master's turn to unwind the wrong-side pass carried her
+    // within 15 m of No. 1, his choice of tack close aboard a mark not looking at where the turn carried her. He now
+    // looks ahead along the turn and along the tack she is on, and keeps clear (src/crew/look-ahead.ts).
     const s = createSession(SCENARIOS["windward-leeward"]!.create(1));
     const w = s.clock.world, ex = w.exercise!;
     if (ex.kind !== "course") throw new Error("a course trial");
@@ -58,6 +58,7 @@ describe("sea trials, played through the REPL", () => {
     say(s, "sail the course", log);
     until(s, "next 20", () => ex.progress.finished, log);
     expect(has(log, /No\. 1 rounded, sir/, mend)).toBe(true);
+    expect(has(log, /No\. 1 close aboard/, mend)).toBe(false); // the officer of the watch never sees her course touch it (T56)
     expect(has(log, /Through the gate/, mend)).toBe(true);
     expect(has(log, /\] Master: Finished, sir. .*(inside|outside) the 2½ hours allowed/, mend)).toBe(true);
     expect(ex.progress.splits.map((x) => x.leg)).toEqual([0, 1, 2]);

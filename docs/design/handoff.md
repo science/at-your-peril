@@ -608,6 +608,22 @@ be quicker. Not tried.
   windward draws as one to leeward at any angle; only the blanketing differs.
 - **Tests:** `test/sailing/goose-wing.test.ts`; the cutter's calibration test now includes running. Golden
   unchanged; par for following the cutter moved only at seed 5 (48.3 to 48.2 min).
+### T56: the pilot's turn close aboard a mark judged by where it carries her (2026-12-15, pilot-tack)
+
+- **What changed, and where:** `src/crew/look-ahead.ts` (new): `lookAhead` runs a copy of the ship and helm ahead
+  under a plan (a manoeuvre begun now, or a helm order kept), on a steady wind with its own `Rng`, and says how near
+  she comes to a point and how long the manoeuvre took. `beatRound` (`src/crew/pilot.ts`) asks `judgeTurn` whether
+  to go about. It follows the way round unless that would carry her within half the clearance and the other would
+  not (or would give `MORE_ROOM`, 20 m, more). The judgement is kept on `RouteTask.judged`, renewed every
+  `JUDGE_EVERY` (15 m). A straight-line check (`passes`) stands for the look-ahead when she is close-hauled on the
+  tack she would keep.
+- **Found:** the fault was not only T50's seed: over seeds 1 to 8 on main, the unwinding came within 15 m (seeds 1
+  and 8) and struck No. 1 (seed 3). The wear from large carried her clockwise round the mark's lee, and she came to
+  heading for it with too little way to stay. The pilot crossing the start line touched the left gate buoy at seed
+  5 (on main too; not mended, `navigateTo`'s line leg).
+- **Tests:** `test/crew/pilot.test.ts` (seed 3's case turned to a north wind: 28 m before, 75 to 125 m now over
+  seeds 1 to 4), `test/cli/trial.test.ts` back at seed 1, failing if the officer of the watch warns of No. 1 after
+  "sail the course". `ways` and the golden hashes unchanged.
 
 ### T62: a struck vessel hailed to send her boat (2026-12-14, her-boat)
 
@@ -1010,7 +1026,7 @@ golden check, `stages`, `ways` and `keeper`: all unchanged by Q8.
   as at the other seeds. Found, not mended: (1) the pilot's tack close aboard a mark (`beatRound`, `pilot.ts`)
   does not look at where the turn carries her: unwinding the captain's wrong-side pass in the windward-leeward
   trial (`test/cli/trial.test.ts` at seed 1) she ran down No. 1, which main cleared by 40 m; the test moved to
-  seed 4. (2) The speed keeper, half his canvas shaking three minutes, close-reefs all three topsails at once, and
+  seed 4 (mended by T56, above, and the test is at seed 1 again). (2) The speed keeper, half his canvas shaking three minutes, close-reefs all three topsails at once, and
   for the fourteen minutes of reefing she makes two knots under staysails (station test, matching her speed
   abeam at four knots: seeds 1 and 2 here, 3 and 4 on main; the test now asks four and a half; mended by T55,
   below, and the test is at four knots again). (3) A struck
