@@ -5,7 +5,7 @@ import { CUTTER } from "../../src/ship/classes/cutter.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { AVERAGE_CREW, type CrewSkill } from "../../src/ship/types.ts";
 import {
-  boatWorkInHand, createBoats, HOIST_IN, HOIST_OUT, hookOnWhen, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, stoveChance,
+  boatWorkInHand, createBoats, HOIST_IN, HOIST_OUT, hookOnWhen, queueHoistOut, SAFE_WAY, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, stoveChance,
   type BoatEvent, type BoatsState,
 } from "../../src/crew/boats.ts";
 
@@ -431,5 +431,21 @@ describe("clearing away a boat (T37)", () => {
     work(b2);
     expect(startClearAway(b2, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "cleared away" });
     expect(secureBoat(createBoats(APOLLO), "first-cutter")).toEqual({ ok: false, why: "not cleared away" });
+  });
+});
+
+describe("a second boat waiting her turn (T58)", () => {
+  it("waits only while the hands are at another boat, one boat at most, and is counted from the work in hand", () => {
+    const boats = createBoats(ALBATROSS);
+    // Nothing in hand: she is hoisted out at once, not queued.
+    expect(queueHoistOut(boats, "jolly-boat", FORCE_KN[3])).toEqual({ ok: false, why: "in hand" });
+    expect(startHoistOut(boats, "first-cutter", FORCE_KN[3]).ok).toBe(true);
+    const left = boatWorkInHand(boats)!.left;
+    const r = queueHoistOut(boats, "jolly-boat", FORCE_KN[3], AVERAGE_CREW, true);
+    expect(r.ok && r.seconds).toBeGreaterThan(left);
+    expect(boats.next).toEqual({ boat: "jolly-boat", tow: true });
+    // One waits at most; the boat in hand is not queued after herself.
+    expect(queueHoistOut(boats, "jolly-boat", FORCE_KN[3])).toEqual({ ok: false, why: "in hand" });
+    expect(queueHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "in hand" });
   });
 });

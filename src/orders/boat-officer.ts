@@ -602,8 +602,18 @@ function takeInTow(world: World, boat: Vessel, o: BoatOfficer, her: Vessel): voi
   holdTow(world, boat, her);
 }
 
+/**
+ * A boat in tow lies a painter's length astern of her tow, and astern of every boat taken in tow by her before
+ * (T58): the jolly boat on her own painter astern of the cutter, each a painter and a boat's length further aft.
+ */
 function holdTow(world: World, boat: Vessel, her: Vessel): void {
-  const p = bodyToWorld(her.ship, -(her.cls.hull.lwl / 2 + TOW_PAINTER), 0);
+  let aft = her.cls.hull.lwl / 2 + TOW_PAINTER;
+  for (const v of world.ships) {
+    if (v === boat) break;
+    const o = boatOfficerOf(v);
+    if (o?.duty === "in-tow" && o.towedBy === her.id) aft += v.cls.hull.lwl + TOW_PAINTER;
+  }
+  const p = bodyToWorld(her.ship, -aft, 0);
   const b = boat.ship;
   b.x = p.x;
   b.y = p.y;

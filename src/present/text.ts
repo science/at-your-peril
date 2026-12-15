@@ -517,6 +517,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "BoatHeld": return d.kind === "hoist-out" ? `The ${d.name} is swayed out ready, sir: we'll lower her when the way is off the ship.` : `The tackles are overhauled, sir: we'll hook on the ${d.name} when the way is off her.`;
     case "BoatAway": return `The ${d.name}'s away, sir.`;
+    // The boat that waited her turn could not be hoisted out when the hands were free (T58).
+    case "BoatNotHoisted": return d.why === "blowing too hard" ? `It's come on to blow too hard to hoist out the ${d.name}, sir: she stays where she is.`
+      : d.why === "rope taken" ? `The boat rope's taken, sir: the ${d.name} waits until it is free.` : `The ${d.name} can't be hoisted out now, sir.`;
     // What the ship sees (the-captains-view.md, model 3): a new sail hailed, a thing lost in fog and found again.
     case "Sighted": return d.by === "masthead" ? `Sail ho! ${cap(describeRelative(Number(d.rel)))}.` : `A sail, sir, ${describeRelative(Number(d.rel))}.`;
     case "LostToSight": return `We have lost ${d.name} in the fog, sir.`;

@@ -7,7 +7,7 @@
  * Each tier is optional. With no providers, the lexicon alone answers, and anything it cannot
  * place is reported as unresolved rather than guessed.
  */
-import { wholeSignalToVessel } from "./deck-lexicon.ts";
+import { boatsJoined, wholeSignalToVessel } from "./deck-lexicon.ts";
 import type { Directive, Intent, IntentKind } from "../orders/directive.ts";
 import { splitClauses } from "./clauses.ts";
 import type { ParseContext } from "./context.ts";
@@ -89,7 +89,7 @@ function guarded(r: Interpretation, ctx: ParseContext, last: boolean): Interpret
 function interpretLexicon(line: string, ctx: ParseContext): Interpretation {
   const { text, to } = normalise(line);
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
-  const clauses = wholeSignalToVessel(text, ctx) ? [text] : splitClauses(text).flatMap((c) => ordersJoinedByAnd(c, ctx) ?? [c]);
+  const clauses = wholeSignalToVessel(text, ctx) ? [text] : splitClauses(text).flatMap((c) => ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? [c]);
   const base = { text, clauses };
   if (clauses.length === 0) return { ...base, reply: { kind: "no-order", message: "Sir?" }, unresolved: false, tier: "lexicon" };
   const lexical = clauses.map((c) => parseClause(c, ctx));
@@ -112,6 +112,18 @@ function ordersJoinedByAnd(clause: string, ctx: ParseContext): string[] | null {
   // read whole is split again where every piece does (playtest 2026-12-11).
   const pieces = parts.map((p) => ordersInRow(p.split(" "), ctx));
   return pieces.every((x) => x !== null) ? pieces.flat() as string[] : null;
+}
+
+/**
+ * An order to two of our boats joined by "and" ("tow the cutter and jolly boat behind us", T58): the order once for each
+ * boat, carried out one after the other, if each reads whole as an order to a boat; else null.
+ */
+function ourBoatsJoined(clause: string, ctx: ParseContext): string[] | null {
+  if (parseClause(clause, ctx).status === "exact") return null;
+  const parts = boatsJoined(clause);
+  if (!parts) return null;
+  const read = parts.map((p) => parseClause(p, ctx));
+  return read.every((r) => r.status === "exact" && (r.intent.kind === "hoist" || r.intent.kind === "boat")) ? parts : null;
 }
 
 /** Words that are one order read whole, or several in a row each read whole (the first found); else null. */

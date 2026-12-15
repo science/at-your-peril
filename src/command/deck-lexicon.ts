@@ -77,7 +77,11 @@ const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in
  */
 const TOW_BOAT_FRAMES = ["tow * astern", "veer * astern", "take * in tow", "drop * astern", "put * in tow", "hoist out * and tow her astern", "hoist * out and tow her astern",
   "hoist out * and tow her", "hoist * out and tow her", "hoist out * and veer her astern", "hoist out * to tow", "hoist out * to tow astern", "hoist out * and tow * astern",
-  "hoist out * for towing", "lower * and tow her astern", "out * and tow her astern"];
+  "hoist out * for towing", "lower * and tow her astern", "out * and tow her astern",
+  // The user's UAT (T58): "put the cutter in the water and tow it behind us" ("behind us" and "it" are read as "astern" and "her").
+  "put * in water and tow her astern", "put * in water and veer her astern", "put * over side and tow her astern", "get * in water and tow her astern"];
+/** "Behind us", "astern of us" and "behind" are astern; "it" is her (T58): the tow frames are written with those. */
+const towSaid = (said: string) => said.replace(/ (?:behind us|astern of us|behind)$/, " astern").replace(/\b(tow|veer) it\b/, "$1 her");
 /** Grappling one of our own boats (recalling-the-boat.md, R7): understood, so that the first lieutenant can say she comes to us. */
 const GRAPPLE_FRAMES = ["grapple *", "throw grapnels into *", "heave grapnels into *"];
 /** Sending a boat away under her own officer, and calling her back. */
@@ -798,7 +802,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (toPrizes) return toPrizes;
   const chase = readChasers(said);
   if (chase) return chase;
-  const towed = boatIn(said, TOW_BOAT_FRAMES);
+  const towed = boatIn(towSaid(said), TOW_BOAT_FRAMES);
   if (towed) return { kind: "hoist", way: "out", boat: towed, tow: true };
   const tow = readTow(said, ctx);
   if (tow) return tow;
@@ -855,6 +859,18 @@ export function findAim(clause: string): Aim | undefined {
   return name ? AIM_WORDS[name] : undefined;
 }
 /** A boat named anywhere in the words, the longest name first ("first cutter" before "cutter"). */
+/**
+ * Two of our boats in one order, joined by "and" (T58: "tow the cutter and jolly boat behind us"): the clause once for
+ * each boat, "them" read as her, or null. The caller keeps the split only if each part reads whole.
+ */
+export function boatsJoined(clause: string): string[] | null {
+  const names = Object.keys(BOAT_WORDS).sort((a, b) => b.length - a.length).join("|");
+  const m = new RegExp(`\\b(?:the )?(${names}) and (?:the )?(${names})\\b`).exec(clause);
+  if (!m || BOAT_WORDS[m[1]!] === BOAT_WORDS[m[2]!]) return null;
+  const one = (name: string) => (clause.slice(0, m.index) + `the ${name}` + clause.slice(m.index + m[0].length)).replace(/\bthem\b/g, "her").replace(/\s+/g, " ").trim();
+  return [one(m[1]!), one(m[2]!)];
+}
+
 /** A boat to be towed astern on her painter once in the water (T36): "hoist out the cutter and tow her astern", "veer the cutter astern". */
 export const TOW_ASTERN = /\b(?:tow|towing|towed|veer|veered)\b/;
 export function findBoat(clause: string): string | undefined {

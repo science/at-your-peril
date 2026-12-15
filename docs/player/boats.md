@@ -96,7 +96,17 @@ the booms were shot through. A boat in tow is ready to send in a minute or two.
   "The cutter's in the water, sir, and veered astern: she tows on her painter, rigged and ready."
   She is lowered only when the way is off the ship ("We've three knots of way on, sir: I'll lower
   her when it is off the ship"), so heave to, or wait until you slow. Already in the water, she is veered
-  astern at once. `status` says "The cutter is in tow astern of us".
+  astern at once. `status` says "The cutter is in tow astern of us". `tow the cutter behind us` and
+  `put the cutter in the water and tow it behind us` are the same order: our own boat can be towed
+  no other way, so the first lieutenant does not ask whether you mean to take a ship in tow.
+- **Two boats.** `tow the cutter and jolly boat behind us` (or `hoist out the cutter and the jolly
+  boat and tow them astern`): one boat is hoisted out at a time, so the jolly boat waits her turn.
+  "The jolly boat after her, aye aye, sir: she'll be veered astern of the cutter in seven minutes."
+  `status` says "...; the jolly boat after her, to tow astern". She tows on her own painter astern
+  of the cutter. A boat already in tow is said to be so ("The cutter is in tow astern already,
+  sir."), and the other is hoisted out. Any order to a boat may name two: `send the cutter and the
+  jolly boat away` is the order to each, one after the other. If the second cannot be hoisted out
+  when her turn comes (it has come on to blow too hard), the first lieutenant says so.
 - **Sent from tow.** `send the cutter to take possession of the Marie-Jeanne`, `away the cutter`
   or `cast off the cutter`: the painter is led forward along the lee side and she is hauled up
   to her place (half a minute), her crew and the prize crew go down the side into her (half a

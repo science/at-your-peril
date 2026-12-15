@@ -13,7 +13,13 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
-Nothing is queued.
+### Two of our boats towed astern (T58, 2026-12-14)
+
+No new Jev verb or model kind. The lexicon reads the user's lines and splits an order naming two of our boats.
+The fixture group `boat-tow-both` has one model line to record at the next run ("get both the cutter and the
+jolly boat over the side and towing astern of us on their painters"); the model's two hoist-outs with "tow",
+or a hoist-out then a `take-in-tow` of the same boat (read as one, `towedOnce`), are right. Nothing in
+`WAITING_FOR_RERECORD`.
 
 ## Done
 

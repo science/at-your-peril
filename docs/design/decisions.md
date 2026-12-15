@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-14 (T58: towing our own boats astern)
+
+- **Our own boat towed is never a question** (the user's UAT, 2026-12-14): "tow the cutter behind us" can mean
+  only one thing, the cutter hoisted out (if she is aboard) and veered astern. The lexicon reads it, with "behind
+  us", "astern of us" and "it"; Jev torn between `tow` and `hoist_out_boat` with one of our boats named reads it so
+  (`decide.ts`); the model's hoist-out of a boat followed by her tow is the one order (`towedOnce`, `model.ts`).
+- **Two boats in one order are two orders, one after the other.** "Tow the cutter and jolly boat behind us" is split
+  into the order for each boat (`ourBoatsJoined`, `interpret.ts`), for every order to a boat. One boat is worked
+  in the tackles at a time, so the second waits her turn (`BoatsState.next`, `queueHoistOut`) and is hoisted out
+  when the first is done. One boat waits at most. Towed, she lies on her own painter astern of the first
+  (`holdTow`): the period's way of towing boats astern was a string of them, one behind the other.
+
 ## 2026-12-14 (T49: the officers named in their lines)
 
 - **The officers speak by name where the level names them** (the user, 2026-12-14): the first time each

@@ -393,6 +393,17 @@ function refusal(out: ModelOutput): string {
 }
 
 /** The model's output as a Reply. */
+/**
+ * A boat hoisted out and then the same boat towed astern, given as two orders, is one: she is hoisted out to be towed
+ * (T58). Twice hoisting her out would have the first lieutenant answer that she is in the water already.
+ */
+function towedOnce(intents: Intent[]): Intent[] {
+  return intents.filter((i, n) => {
+    const next = intents[n + 1];
+    return !(i.kind === "hoist" && i.way === "out" && !i.tow && next?.kind === "hoist" && next.way === "out" && next.tow && next.boat === i.boat);
+  });
+}
+
 export function toReply(out: ModelOutput, ctx?: ParseContext): Reply {
   if (out.kind === "no-order") return { kind: "no-order", message: refusal(out) };
   if (out.kind === "clarify" || out.orders.length === 0) {
@@ -403,7 +414,7 @@ export function toReply(out: ModelOutput, ctx?: ParseContext): Reply {
   const intents = out.orders.map((o) => toIntent(o, ctx));
   const missing = intents.find((i): i is { missing: IntentKind } => "missing" in i);
   if (missing) return { kind: "clarify", verb: missing.missing, question: out.words || "Beg pardon, sir?" };
-  const [first, ...rest] = intents as Intent[];
+  const [first, ...rest] = towedOnce(intents as Intent[]);
   let directive = { intent: first! } as Extract<Reply, { kind: "directive" }>["directive"];
   const head = directive;
   for (const i of rest) { directive.then = { intent: i }; directive = directive.then; }

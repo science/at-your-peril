@@ -575,11 +575,11 @@ In use: the cutter, and the jolly boat if named (slower, one prize crew of three
                               hoisting out then starts from the hook on. secure the cutter: stowed
   away the cutter             (or send her away). Her midshipman sails a course you are not told,
                               signalling each turn (help signals), then lies to
-  hoist out the cutter and tow her astern
-                              (or take the cutter in tow): lowered with the way off, veered astern
-                              empty, out of the way of shot. Sent, she is hauled up, manned and
-                              away in two minutes; recalled ("haul the cutter up alongside") she
-                              lies there; two knots or less. She drags a little; force 5+, may swamp
+  tow the cutter behind us    (or veer the cutter astern): lowered with the way off, veered astern
+                              empty, clear of shot. Sent, she is hauled up, manned and away in two
+                              minutes; recalled ("haul the cutter up alongside") she lies there; two
+                              knots or less. She drags a little; force 5+, may swamp. Two: tow the
+                              cutter and jolly boat behind us, one astern of the other
   recall the cutter           (or call her back). Hailed within a cable, else her pendant over a
                               weft at the main. She sails to your lee side and is hauled in on a
                               line; within a line's throw already, she is hove one. With over two

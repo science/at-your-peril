@@ -16,7 +16,7 @@ import { boatOfficerOf, possess, signalledWords, veerAstern, weatherWords } from
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
-import { aboard, boatWorkInHand, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
+import { aboard, boatWorkInHand, queueHoistOut, secureBoat, startClearAway, startHoistIn, startHoistOut, stepBoats, type BoatAnswer, type BoatEvent, type BoatWorkKind, type SecureAnswer } from "../crew/boats.ts";
 import type { Weatherliness } from "../crew/master.ts";
 import { CUTTER } from "../ship/classes/cutter.ts";
 import { bodyToWorld } from "../ship/outline.ts";
@@ -94,6 +94,16 @@ export function hoistOut(world: World, id: string = FIRST_CUTTER): HoistAnswer {
   const me = ours(world);
   if (me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
   return startHoistOut(me.boats, id, windKn(world), me.ship.crew);
+}
+
+/**
+ * A boat hoisted out (and towed, with `tow`) when the boat work in hand is done (T58), as `queueHoistOut`; the boat rope
+ * as for `hoistOut`.
+ */
+export function hoistOutNext(world: World, id: string, tow = false): HoistAnswer {
+  const me = ours(world);
+  if (me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
+  return queueHoistOut(me.boats, id, windKn(world), me.ship.crew, tow);
 }
 
 /** "Clear away the cutter" (T37): made ready aboard, so that hoisting her out starts from the hook on. */
@@ -273,6 +283,14 @@ export function stepBoatWork(world: World): GameEvent[] {
     me.boats.sendTo = null;
     possess(world, send.vessel, send.boat);
   }
+  // The boat waiting her turn (T58): hoisted out as soon as the hands are free, or the first lieutenant says why not.
+  const next = me.boats.next;
+  if (next && !me.boats.work) {
+    me.boats.next = null;
+    const r = next.tow ? hoistOutToTow(world, next.boat) : hoistOut(world, next.boat);
+    if (r.ok && next.tow) me.boats.work!.hookOn = "way-off";
+    if (!r.ok) out.push({ t, type: "BoatNotHoisted", significance: 2, data: { boat: next.boat, name: boatName(me.cls, next.boat), kind: "hoist-out", why: r.why } });
+  }
   return out;
 }
 
@@ -296,11 +314,13 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     // Hoisted out to be towed (T36): her last stage rigs her, and nobody stays in her.
     const tow = work.kind === "hoist-out" && me.boats.towOut === work.boat;
     const stage = tow && /^man\b/.test(work.stage) ? "rigging her" : STAGE_WORDS[work.stage] ?? work.stage, towing = tow ? " to tow astern" : "";
+    // The boat waiting her turn (T58).
+    const nx = me.boats.next, then = nx ? `; the ${boatName(me.cls, nx.boat)} after her${nx.tow ? ", to tow astern" : ""}` : "";
     // A boat at davits is lowered and hoisted up to them, not hoisted out and in (T35).
     if (me.boats.boats[work.boat]?.stowage !== "booms") {
-      return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}${towing}: ${stage}, ${left} more`;
+      return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}${towing}: ${stage}, ${left} more${then}`;
     }
-    return `Hoisting ${work.kind === "hoist-out" ? "out" : "in"} the ${name}${towing}: ${stage}, ${left} more`;
+    return `Hoisting ${work.kind === "hoist-out" ? "out" : "in"} the ${name}${towing}: ${stage}, ${left} more${then}`;
   }
   for (const [id, b] of Object.entries(me.boats.boats)) {
     const name = boatName(me.cls, id);

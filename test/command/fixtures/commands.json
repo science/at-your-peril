@@ -5167,13 +5167,51 @@
         "tow the cutter astern",
         "veer the cutter astern",
         "hoist out the cutter to tow",
-        "tow her astern"
+        "tow her astern",
+        "tow the cutter behind us",
+        "put the cutter in the water and tow it behind us",
+        "tow the cutter astern of us",
+        "hoist out the cutter and tow her behind us",
+        "tow her behind us"
       ],
       "jev": [
         "put the cutter in the water and veer her astern on her painter"
       ],
       "model": [
         "I want the cutter over the side and towing astern of us, so she's handy when we close the convoy"
+      ]
+    },
+    {
+      "id": "boat-tow-both",
+      "section": "deck",
+      "status": "active",
+      "canonical": "tow the cutter and jolly boat behind us",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "hoist",
+          "way": "out",
+          "boat": "first-cutter",
+          "tow": true
+        },
+        "then": {
+          "intent": {
+            "kind": "hoist",
+            "way": "out",
+            "boat": "jolly-boat",
+            "tow": true
+          }
+        }
+      },
+      "lexicon": [
+        "tow the cutter and jolly boat behind us",
+        "tow the cutter and the jolly boat astern",
+        "hoist out the cutter and the jolly boat and tow them astern",
+        "veer the cutter and the jolly boat astern"
+      ],
+      "jev": [],
+      "model": [
+        "get both the cutter and the jolly boat over the side and towing astern of us on their painters"
       ]
     },
     {

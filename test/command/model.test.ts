@@ -164,6 +164,10 @@ describe("the orders on deck from the model", () => {
       expect(deck("return-chasers")).toEqual(intent({ kind: "chasers", port: "back" }));
       expect(deck("take-in-tow", "", "hoy")).toEqual(intent({ kind: "tow", what: "take", vessel: "hoy" }));
       expect(deck("take-in-tow")).toMatchObject({ kind: "clarify", verb: "tow" });
+      // Hoisted out, then taken in tow, as two orders: one, the boat towed astern (T58).
+      expect(toReply({ kind: "directive", clarify_about: null, reason: "none", words: "", orders: [
+        { ...blank, kind: "hoist-out-boat", detail_words: "the cutter" }, { ...blank, kind: "take-in-tow", mark: "first-cutter" }] }))
+        .toEqual(intent({ kind: "hoist", way: "out", boat: "first-cutter", tow: true }));
       // One of our own boats taken in tow is hoisted out and veered astern (T36).
       expect(deck("take-in-tow", "", "first-cutter")).toEqual(intent({ kind: "hoist", way: "out", boat: "first-cutter", tow: true }));
       expect(deck("take-in-tow", "the jolly boat")).toEqual(intent({ kind: "hoist", way: "out", boat: "jolly-boat", tow: true }));

@@ -593,6 +593,23 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T58: towing our own boats astern (2026-12-14, tow-boats)
+
+- **What changed, and where:** the parser: `TOW_BOAT_FRAMES` and `towSaid` in `src/command/deck-lexicon.ts` read "tow
+  the cutter behind us" and "put the cutter in the water and tow it behind us"; `boatsJoined` (deck-lexicon.ts) and
+  `ourBoatsJoined` (`interpret.ts`) split an order naming two of our boats into one for each, kept only if each
+  reads whole as an order to a boat; `decide.ts` settles Jev torn between `tow` and `hoist_out_boat` with our boat
+  named; `towedOnce` in `model.ts`. The game: `BoatsState.next` and `queueHoistOut` (`src/crew/boats.ts`),
+  `hoistOutNext` and the start of the waiting boat in `stepBoatWork` (`src/orders/boats.ts`), with the event
+  `BoatNotHoisted` if she cannot be hoisted out when her turn comes; `nextAnswer` in `src/cli/deck.ts` ("The
+  jolly boat after her, aye aye, sir: she'll be veered astern of the cutter in seven minutes."); `status` names
+  her; `holdTow` (`src/orders/boat-officer.ts`) lays each boat in tow astern of those taken in tow before her.
+- **Found:** before this, the second boat of "tow the cutter and jolly boat behind us" (once split) was refused
+  with "The hands are at the tackles already, sir.", and two boats in tow would have lain on the same spot.
+- **Tests:** `test/cli/tow-both.test.ts` (the user's line at seed 1, and a boat already in tow), the queue in
+  `test/crew/boats.test.ts`, the readers in `deck-jev.test.ts` and `model.test.ts`, the fixture's
+  `boat-tow-cutter` and new `boat-tow-both` groups. One model line waits for the next paid run.
+
 ### The re-record of 2026-12-13 (2026-12-14, rerecord)
 
 - **What changed, and where:** Jev and the model now read the orders queued since the last run: the spare

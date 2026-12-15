@@ -42,6 +42,11 @@ describe("the orders on deck, Jev naming them", () => {
   it("reads the target named, and the boat, the cutter if none is named", () => {
     expect(read("engage the hoy with the guns as they bear", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "as-they-bear", target: "hoy" }));
     expect(read("put the launch in the water", jev("hoist_out_boat"))).toEqual(exact({ kind: "hoist", way: "out", boat: "launch" }));
+    // Our own boat towed: Jev torn between taking her in tow and hoisting her out is the boat towed astern (T58, the user's UAT).
+    expect(read("tow the cutter behind us", jev("tow", { second: "hoist_out_boat", p: 0.5 }))).toEqual(exact({ kind: "hoist", way: "out", boat: "first-cutter", tow: true }));
+    expect(read("tow the jolly boat behind us", jev("hoist_out_boat", { second: "tow", p: 0.5 }))).toEqual(exact({ kind: "hoist", way: "out", boat: "jolly-boat", tow: true }));
+    // A vessel, not our boat, torn the same way, is still asked.
+    expect(read("tow the hoy behind us", jev("tow", { second: "hoist_out_boat", p: 0.5 }))).toMatchObject({ status: "clarify" });
     // Clear away and secure (T37); the cutter towed astern (T36).
     expect(read("have the cutter's gripes cast off ready to go over the side", jev("clear_away_boat"))).toEqual(exact({ kind: "hoist", way: "clear", boat: "first-cutter" }));
     expect(read("the jolly boat can be griped down again where she was", jev("secure_boat"))).toEqual(exact({ kind: "hoist", way: "secure", boat: "jolly-boat" }));

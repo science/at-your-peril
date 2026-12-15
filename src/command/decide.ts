@@ -122,6 +122,12 @@ export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: {
     }
   }
   if (top![1] >= T.accept) return unusedMeasure(clause, values(top![0], clause, a, ctx), ctx);
+  // Torn between taking her in tow and hoisting out a boat, with one of our own boats named: she is hoisted out and towed
+  // astern, for our own boat can be towed no other way (T58, the user's UAT).
+  if (second && top![1] + second[1] >= T.pair && new Set([top![0], second[0]]).has("tow") && new Set([top![0], second[0]]).has("hoist_out_boat")) {
+    const ours = findBoat(clause);
+    if (ours) return { status: "exact", intent: { kind: "hoist", way: "out", boat: ours, tow: true } };
+  }
   // Torn between making for a vessel and keeping station on her: a vessel named is closed on.
   const pair = second ? new Set([top![0], second[0]]) : null;
   if (second && top![1] + second[1] >= T.pair && pair!.has("make_for") && pair!.has("keep_station")) {

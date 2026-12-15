@@ -478,6 +478,27 @@ Add the user's three lines and the two-boat lines to the fixture in every tier. 
 kind is expected; if one turns out to be needed, queue it in `docs/review/rerecord-queue.md` and say so.
 Test red first with the user's lines as typed.
 
+**As built (2026-12-14, tow-boats).** The user's three lines are read by the lexicon and never reach Jev. Jev
+torn between `tow` and `hoist_out_boat` with our boat named reads the boat towed astern; a vessel that is not
+ours is still asked about. The model's hoist-out of a boat and then her tow is one order. An order naming two
+of our boats is split into one for each, for any order to a boat ("send the cutter and the jolly boat away" too).
+The second boat waits her turn: "The jolly boat after her, aye aye, sir: she'll be veered astern of the cutter in
+seven minutes." `status` adds "; the jolly boat after her, to tow astern". She is towed astern of the cutter,
+a painter and a boat's length further aft. A boat in tow already: "The cutter is in tow astern already, sir.",
+and the other is hoisted out. No new Jev verb or model kind; the fixture group `boat-tow-both` has one model
+line waiting for the next paid run, and no Jev line, since Jev reads one order to a clause.
+
+Questions, each with the default taken:
+1. "Both boats" is not read: on the sloop three boats are carried (two in use), on the Apollo six, so "both" is
+   not always two. Default: left to Jev and the model; the lexicon reads boats named.
+2. One boat waits at most. A third named while one waits is answered "The hands are at the tackles, sir, and
+   the jolly boat waits her turn after." Default: so; three in one order is rare in a sloop.
+3. The second boat towed lies astern of the first, on her own painter made fast to the first's stern, a painter
+   (15 m) and a boat's length further aft. Default: in a string; the other way is the two on painters from
+   either quarter.
+4. Belaying the boat work, or securing, does not clear the waiting boat yet. Default: left; she is hoisted out
+   when the hands are free unless the captain says otherwise in another order.
+
 ### T59. The god view's labels of ships out of sight are cut short again (sail-words) (the user's UAT, 2026-12-14)
 
 The user: the long labels of ships that cannot be seen in the god view are back. A ship's label is three

@@ -25,7 +25,7 @@ import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, askStrikeSpares, offerColoursToTakeHer, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatVessel, clearAway, hoistIn, hoistOut, hoistOutToTow, secureCleared, type HoistAnswer } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatVessel, clearAway, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, secureCleared, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -266,6 +266,7 @@ function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: s
   if (way === "clear" || way === "secure") return readyAnswer(world, way, id);
   const me = ours(world), name = boatName(me.cls, id);
   const r: HoistAnswer = refused ?? (way === "out" ? hoistOut(world, id) : hoistIn(world, id));
+  if (!r.ok && r.why === "in hand" && way === "out" && !refused) return nextAnswer(world, id, false);
   if (!r.ok) {
     switch (r.why) {
       case "no such boat": return [`We carry no ${name}, sir.`];
@@ -292,6 +293,22 @@ function hoistAnswer(world: World, way: "out" | "in" | "clear" | "secure", id: s
   return [danger ? `${aye} ${danger}` : aye];
 }
 
+/**
+ * A boat ordered out while the hands are at another (T58: "tow the cutter and jolly boat behind us"): she waits her turn and
+ * is hoisted out (and towed) when that work is done; or why not, as for any hoisting out.
+ */
+function nextAnswer(world: World, id: string, tow: boolean): string[] {
+  const me = ours(world), name = boatName(me.cls, id), w = me.boats.work;
+  const r = hoistOutNext(world, id, tow);
+  if (!r.ok) {
+    if (r.why === "in hand" && me.boats.next && me.boats.next.boat !== id) return [`The hands are at the tackles, sir, and the ${boatName(me.cls, me.boats.next.boat)} waits her turn after.`];
+    return hoistAnswer(world, "out", id, r);
+  }
+  const after = w ? boatName(me.cls, w.boat) : "other boat";
+  return [tow ? `The ${name} after her, aye aye, sir: she'll be veered astern of the ${after} in ${minutesWords(r.seconds)}.`
+    : `The ${name} after her, aye aye, sir: she'll be in the water and manned in ${minutesWords(r.seconds)}.`];
+}
+
 /** The danger of hoisting as things are, said after the aye aye: the way on her or a sea running; null if there is none. */
 function hoistDanger(world: World, way: "out" | "in"): string | null {
   const wayKn = Math.abs(toKnots(ours(world).ship.u)), windKn = toKnots(world.wind.meanSpeed);
@@ -314,6 +331,8 @@ function towBoatAnswer(world: World, id: string): string[] {
     return [`Aye aye, sir: the ${name}'s to be veered astern on her painter when she's in the water.`];
   }
   const r = hoistOutToTow(world, id);
+  // The hands at another boat: this one is hoisted out and towed after her (T58).
+  if (!r.ok && r.why === "in hand") return nextAnswer(world, id, true);
   if (!r.ok) return hoistAnswer(world, "out", id);
   // Lowered only when the way is off the ship, as a boat sent for a prize is, so that she is not stove.
   me.boats.work!.hookOn = "way-off";

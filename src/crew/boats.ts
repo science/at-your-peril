@@ -79,6 +79,8 @@ export interface BoatsState {
   sendTo?: { boat: string; vessel: string } | null;
   /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */
   towOut?: string | null;
+  /** A boat to be hoisted out when the work in hand is done (T58: "tow the cutter and jolly boat behind us"); `tow` to be towed astern. */
+  next?: { boat: string; tow?: true } | null;
 }
 
 interface StageSpec {
@@ -265,6 +267,24 @@ export function secureBoat(boats: BoatsState, id: string): SecureAnswer {
 /** "Hoist out the cutter": begin, or say why not. The ship should be hove to (see stoveChance). */
 export function startHoistOut(boats: BoatsState, id: string, windKn: number, crew: CrewSkill = AVERAGE_CREW): BoatAnswer {
   return begin(boats, id, "hoist-out", windKn, crew);
+}
+
+/**
+ * "Hoist out the jolly boat" while the hands are at another boat (T58): she is hoisted out when that work is done, one
+ * boat at a time. The seconds are to her in the water and manned, the work in hand's included. One boat waits at most.
+ */
+export function queueHoistOut(boats: BoatsState, id: string, windKn: number, crew: CrewSkill = AVERAGE_CREW, tow = false): BoatAnswer {
+  const boat = boats.boats[id], w = boats.work;
+  if (!boat) return { ok: false, why: "no such boat" };
+  if (!boat.vessel) return { ok: false, why: "not in use" };
+  if (boat.stage === "stove") return { ok: false, why: "stove" };
+  if (!w || w.boat === id || boats.next) return { ok: false, why: "in hand" };
+  if (!aboard(boat)) return { ok: false, why: "not stowed" };
+  if (beaufortForce(windKn) > WORST_FORCE) return { ok: false, why: "blowing too hard" };
+  const scale = scaleFor(crew, windKn);
+  const own = stagesOf("hoist-out", boat.stowage).reduce((sum, s) => sum + s.seconds, 0) * scale;
+  boats.next = tow ? { boat: id, tow: true } : { boat: id };
+  return { ok: true, seconds: boatWorkInHand(boats)!.left + own };
 }
 
 /** "Hoist in the cutter": begin, or say why not. The caller sees that she is alongside. */
