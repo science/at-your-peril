@@ -593,6 +593,22 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T60: a possession order keeps the vessel's name (2026-12-14, possess-name)
+
+- **What changed, and where:** `readPossess` and `readTarget` in `src/command/deck-lexicon.ts` read a boarding
+  party, a party or a prize crew sent in a boat, and a vessel's name after her kind ("the ship Marie-Jeanne").
+  `possessedVessel` and `findVesselBesideBoats` (deck-lexicon.ts) give Jev's reading (`decide.ts`) the vessel
+  with our own boats left out of the marks; `findVessel` normalises the watch's names. `possessionNamed` in
+  `interpret.ts` mends the model's possession orders. The boat intent has `named` (`src/orders/directive.ts`), a
+  vessel none answers to in the captain's words; `possessAnswer` in `src/cli/deck.ts` names the struck vessels
+  when he must ask, and says when he does not know the vessel named; `placed` in `src/cli/session.ts` counts
+  such a line as not placed, so that a slip in her name is put right first.
+- **Found:** with our cutter in the water she is a mark, so a line naming her and the vessel named two marks, and
+  `findMark` gave neither. The watch's names were never normalised, so "Marie-Jeanne" and "Deux Frères" were
+  not found in a normalised line by that fallback, for any order that uses `findVessel`.
+- **Tests:** `test/command/possess-name.test.ts`, `test/cli/possess-name.test.ts`; four lines in the
+  fixture's `possess-hoy`; the first command's "away the cutter" now names the two struck.
+
 ### T58: towing our own boats astern (2026-12-14, tow-boats)
 
 - **What changed, and where:** the parser: `TOW_BOAT_FRAMES` and `towSaid` in `src/command/deck-lexicon.ts` read "tow

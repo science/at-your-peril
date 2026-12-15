@@ -564,6 +564,42 @@ test in the first command with two vessels struck. New fixture lines for Jev or 
 `docs/review/rerecord-queue.md`, not a paid run. Update `help` and `docs/player/` if the phrasing they show
 changes.
 
+*Landed* (2026-12-14, possess-name). The cause: Jev read all four lines, sure of `take_possession` (the user's
+journal of 2026-12-15T00-46-24). With our cutter in the water she is a mark in the parse context, so the line named
+two marks, the cutter and the Marie-Jeanne, and `findMark` gave neither; the watch's names, the fallback, were
+compared as "marie-jeanne" with the hyphen and "deux frères" with the accent against a line normalised to
+"marie jeanne" and "deux freres", and never matched. So the order went through with no vessel.
+
+What was built:
+1. The lexicon (`readPossess`, `readTarget` in `src/command/deck-lexicon.ts`): a boarding party, a party, a
+   prize crew, hands or men sent "in" a boat is the boat sent; a vessel's name is found after her kind ("the
+   ship", "the brig", "the French lugger", "the prize" and the other kinds). All twelve phrasings in the test
+   read in the lexicon, in any case, with or without "the".
+2. Jev's reading (`possessedVessel`, `findVesselBesideBoats`): our own boats named beside her are not counted
+   as marks, and the watch's names are normalised before they are looked for. The model's: a mark given by her
+   name rather than her id is her id, and one left out is read from the line (`possessionNamed` in
+   `interpret.ts`).
+3. The first lieutenant (`possessAnswer`, `src/cli/deck.ts`): "Which of them, sir: the Sainte-Anne or the Deux
+   Frères?"; a vessel named that none answers to: "I don't know a vessel called the Belle Poule, sir. The
+   Marie-Jeanne and the Deux Frères have struck to us." The boat intent carries her name as said (`named`).
+
+Tests: `test/command/possess-name.test.ts` (the lexicon, Jev with the cutter in the water, the model) and
+`test/cli/possess-name.test.ts` (the REPL, two struck), both red first; four lines in the fixture's
+`possess-hoy`. No new Jev or model line, so nothing was queued for the re-record. Golden 15/15 unchanged.
+
+Questions, each with the default taken:
+1. The fixture's one context has only the hoy, and adding a named vessel to it would re-key every model
+   recording (a paid re-record). Default: the fixture's new lines name the hoy; the lines naming the
+   Marie-Jeanne "after her kind" are in the new lexicon and REPL tests instead.
+2. A vessel unknown is named back only when possession is said in so many words ("take possession of the
+   X", "a prize crew aboard the X"). "Send the cutter to take the X" or "to the X" with X unknown is still left
+   to Jev and the model, so that "send the cutter to take soundings" is never "I don't know a vessel called
+   the Soundings". Default: so.
+3. A slip in her name is put right first ("Marie-Jeane" is the Marie-Jeanne), and only a name that is no slip
+   of a known one is answered as unknown. Default: so.
+4. He names the struck vessels in the convoy's order, not by distance. Default: so; a nearest-first order can
+   come with the next convoy ticket if wanted.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
