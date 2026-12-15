@@ -478,6 +478,22 @@ Add the user's three lines and the two-boat lines to the fixture in every tier. 
 kind is expected; if one turns out to be needed, queue it in `docs/review/rerecord-queue.md` and say so.
 Test red first with the user's lines as typed.
 
+### T59. The god view's labels of ships out of sight are cut short again (sail-words) (the user's UAT, 2026-12-14)
+
+The user: the long labels of ships that cannot be seen in the god view are back. A ship's label is three
+lines: her name, her colours, and what she takes us for ("takes us for a friend (...); ..."). For a ship
+not in view, cut each line to at most 17 characters and an ellipsis, as the user wrote it: "takes us for a fr…".
+Cutting mid-word is fine, as in that example.
+
+T32 built this (`shortLines`, `offView` and `SHORT` in `tools/viz/src/words.ts`, used by `drawBlocks` in
+`render.ts`; the handoff log's T32 entry), and the user's page was built today, so find why it no longer
+takes effect. One guess: `offView` tests her centre against the whole canvas, so a ship under a panel, or
+one just inside the edge whose label is pushed back in by the layout, counts as in view and keeps her long
+lines. Reproduce it first in the browser against a real first-command game (`./scripts/test.sh viz`, or
+play.ts's pictures), with a ship out of sight, and say which case it was. Then make "out of sight" mean what
+the user sees: not drawn inside the part of the view the panels leave clear. Set the cut to 17 characters
+plus the ellipsis. Keep the test in `test/viz`, red first.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
