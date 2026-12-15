@@ -603,6 +603,121 @@ Questions, each with the default taken:
 4. He names the struck vessels in the convoy's order, not by distance. Default: so; a nearest-first order can
    come with the next convoy ticket if wanted.
 
+### T61. Repairs in hand are told: the damage report, a question about the work, and status (playtest) (the user's UAT, 2026-12-14)
+
+The user's UAT journal `journal/2026-12-15T00-46-24-first-command.jsonl` (main checkout, seed 27491, real
+damage). The user could not tell whether the mainmast was being fished or how far the work had got, and
+thought the foremast had been fished first by mistake. It had not: the game did what it was told, and
+said too little about it.
+
+- 67:17 the first lieutenant offered twelve hands to fish the foremast; the captain said "yes" at 67:21,
+  in the middle of the master's warnings of a rake. 72:20, the same offer for the mainmast, was never
+  answered. 85:48 "fish the mainmast": "Twelve men ... Forty minutes."
+- 104:56 "what's the damage report" and 114:59 "damage report": the carpenter said "The foremast is
+  wounded: she wants fishing. The mainmast is wounded, three shots in it: she wants fishing", both times,
+  though both were being fished, and the second time after the foremast was fished (107:21).
+- 105:27 "is a crew fishing the mainmast now?": Jev 0.44 repair, escalated; the model read it as a
+  question about the damage and the whole damage report came back, which did not answer it.
+- 115:35 "fish the mainmast": "They're at it already, sir.", with no time left given. The mainmast was
+  fished at 125:48.
+
+What to build:
+1. The damage report tells each matter as it stands: a mast being fished says who is at it and about how
+   long until it's done ("The carpenter's crew is fishing the mainmast, sir: about twenty minutes more"), and a
+   fished mast says she's fished and what she'll bear, not that she wants fishing. The same for every other
+   repair a party works at: the rigging knotted, shot holes plugged, the pumps, spare sails bent.
+2. A question about the work in hand, answered by the first lieutenant: every party at work, its men,
+   where they came from, and the time left. "Is a crew fishing the mainmast?", "how is the fishing going?",
+   "what work is in hand?", "what are the hands doing?", "how long until the mainmast is fished?". A
+   question about one job answers that job first. This is a new `ask` subject, so it needs a lexicon
+   frame, fixture lines in every tier, a Jev verb and a model kind (command-system.md, "Every order
+   goes through the parser"); queue the Jev verb and the model kind in `docs/review/rerecord-queue.md`, no paid run.
+3. "Fish the mainmast" while they are at it: "They're at it already, sir: about ten minutes more."
+4. `status` lists the parties at work with their time left, as it lists the boat waiting her turn.
+
+Tests red first, a REPL test in the first command with real damage, and the help and `docs/player/`
+pages for the new question.
+
+### T62. A struck vessel with no boat of ours to send: hail her to send her boat (sail-words) (the user's UAT, 2026-12-14)
+
+The same journal as T61 (`journal/2026-12-15T00-46-24-first-command.jsonl`, main checkout). The Vigilante
+struck at 90:44. By 127:00 the cutter was in tow of the Deux Frères with Mr Lisle as her prize master, and
+the jolly boat in tow of the Furet. The launch and the second cutter are on the booms and davits, but the
+game cannot send them (they have no `vessel` in `src/ship/classes/albatross.ts`). The captain could not
+learn what boat was aboard or take the Vigilante:
+
+- 127:07 "put a boat in the water": "The cutter's in the water already, sir." She was, but in tow of a
+  prize, two miles off.
+- 127:14 "what boat is on board": the officer of the watch: "You'd best ask that of the officer who keeps
+  that reckoning, sir."
+- 127:25 "board the vigilante" (Jev): "She's not fast yet, sir."
+- 127:33 "bring us alongside the vigilante for boarding": the master laid her aboard as he lays any
+  vessel aboard. He hailed her to put the wind on her quarter under her close-reefed topsails and steer NE,
+  so that she had way on for him to range up. The user saw her make sail and could not tell whether she
+  was fighting on while struck. At 132:53 he was ahead of her, dropping back, and the game ended at 139.
+
+The user's decisions (2026-12-14):
+1. **Hail her for her boat.** The period's practice: a vessel that has struck is hailed to send her
+   own boat across with her captain and her papers, and our prize crew goes back to her in it. It works
+   whenever we are within hail of her. It is an order ("hail the Vigilante to send her boat", "order her
+   to send her captain across", "have her send a boat"), read by every tier (a new intent: lexicon frame,
+   fixture lines, Jev verb and model kind, queued in `docs/review/rerecord-queue.md`, no paid run).
+2. **The first lieutenant notices and offers it.** When a vessel has struck and we have no boat to
+   send, he asks in the period's words, for example: "We've no boat to send, sir. Shall we hail the
+   Vigilante to send her boat across, with her captain and his papers?" He also offers it when the
+   captain orders her laid aboard. The user suggested a remark that it makes the other ship do the work,
+   for example: "Let her people do the pulling, sir."
+3. **Laying a struck vessel aboard keeps the master's way, and he explains it.** He still hails her to keep
+   way on so that he can range up, but he says so plainly when he gives the order: that she is to keep way
+   on for us, and is not running or fighting. For example: "I've hailed her to keep way on under her topsails, sir,
+   steering NE, so we can range up on her. She's struck, and doing as she's bid." The first lieutenant
+   then offers the hail for her boat instead, as in 2.
+
+Defaults (the user may change them):
+- The boats: "put a boat in the water" with none aboard to send, and "what boat is on board", "where are our
+  boats?", answered by the first lieutenant with where each one is: "The cutter is in tow of the Deux
+  Frères with Mr Lisle, and the jolly boat in tow of the Furet. The launch and the second cutter are aboard,
+  but not fitted for a prize crew." Then the offer in 2, if a vessel has struck and is not taken.
+- "Board the Vigilante", said of a vessel that has struck, means take possession of her: the offer in 2
+  if no boat can go, the boat sent if one can. Not "She's not fast yet".
+- Her boat takes our prize crew from our own people (the first lieutenant names how many and who
+  commands), and her captain comes aboard us as a prisoner, said once in the report of her taken.
+- Who is within hail: the same range the recall's hail uses (`recalling-the-boat.md`); further off, he
+  says we must close her first, and the master offers to.
+
+Tests red first, a REPL test in the first command with every boat away and a vessel struck, and the help and
+`docs/player/first-command.md`.
+
+### T63. A merchant running for the fog runs until she reaches it (engine-speed) (the user's UAT, 2026-12-14)
+
+The same journal as T61 (`journal/2026-12-15T00-46-24-first-command.jsonl`, main checkout, seed 27491). The
+user: the Jeune Adèle lay to rather than running, even after the Vigilante signalled "every man for
+himself"; she should have run for the fog.
+
+What the journal shows: she had the alarm at 62:09 ("a gun") and ran, under plain sail at 3 to 4½ knots,
+steering about 078 for the fog. Between 88:00 and 91:00 she came to lie to under bare poles, still believing
+us an enemy, and lay so, making half a knot, until the game ended at 142. At 90:44 the Vigilante struck, and at
+90:50 she made "every man" to her convoy. The cause is most likely the rule in `src/orders/convoy.ts` (the
+merchants' look, `case "running"` and the lines before the switch): a running merchant that has lost the sloop
+for `LOST_S` stops fleeing and lies to, listening, and runs again only when she sights the sloop again. So
+she lost sight of us at about the moment the escort struck, and lay to within reach, short of the fog. Confirm it
+with `npx tsx src/cli/journal.ts replay` on this journal before changing anything.
+
+What to build (the user's decision, 2026-12-14: she should have run for the fog):
+1. A merchant running for the fog runs on until she reaches it (`MerchantEscaped`), whether she can see the
+   sloop or not. Losing sight of the sloop no longer stops her short of it.
+2. "Every man for himself" seen by a merchant that is lying to, gathering or in company and not struck sends
+   her running for the fog too, with the officer of the watch's line when we see it ("... has made all
+   sail and is running, sir").
+3. Keep lying to, listening, only for a merchant already in the fog or with no fog in the scenario; say
+   which in a comment with the source for it if one is to hand, or mark it as a stand-in.
+
+Defaults (the user may change them): a merchant that lies to in the fog does not come out of it on her
+own; the god view's line for her says "running for the fog" or "lying to in the fog" as the case is.
+
+Tests red first (the merchants' tests under `test/orders`), then the first command's demo and strategy tests
+(`test/cli/first-command*.test.ts`), which may move: say in the landing which times changed and why.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
