@@ -9,7 +9,7 @@
 import { z } from "zod";
 import type { DeckKind, Intent, IntentKind } from "../orders/directive.ts";
 import { BOAT_IDS, TOW_ASTERN, findAim, findAskedSide, findAtOnce, findBacking, findBoat, findChaserPort, findColours, findFresh, findGunSide, findParty, findPrizeSteps, findRepair,
-  findRuse, findShot, findSignalGunSide, findTrimGroups, QUIET } from "./deck-lexicon.ts";
+  findRuse, findShot, findSignalGunSide, findTrimGroups, QUIET, workJob } from "./deck-lexicon.ts";
 import { herVessel, type ParseContext } from "./context.ts";
 import type { Reply } from "./reply.ts";
 import { canonicalSails } from "../ship/groups.ts";
@@ -36,7 +36,9 @@ const DECK_KEYS = ["beat-to-quarters", "beat-retreat", "cast-loose-guns", "run-o
   "gain-time", "man-pumps", "secure-pumps", "signal-prize", "signal-all-prizes", "bend-sails", "spares-up", "bend-storm-canvas", "bend-ordinary-canvas", "shift-chasers", "return-chasers",
   "take-in-tow", "cast-off-tow", "signal-gun", "repair", "save-wreck", "cut-away-wreck", "engage",
   // Taught at the re-record of 2026-12-13.
-  "spares-down", "clear-away-boat", "secure-boat"] as const;
+  "spares-down", "clear-away-boat", "secure-boat",
+  // Taught at the re-record of 2026-12-15.
+  "ask-work", "ask-boats", "hail-for-boat"] as const;
 type DeckModelKind = (typeof DECK_KEYS)[number];
 const DECK_MODEL_KINDS: Record<DeckModelKind, DeckKind | "ask"> = {
   "beat-to-quarters": "quarters", "beat-retreat": "quarters", "cast-loose-guns": "guns", "run-out-guns": "guns", "secure-guns": "guns", "load-guns": "load",
@@ -49,6 +51,7 @@ const DECK_MODEL_KINDS: Record<DeckModelKind, DeckKind | "ask"> = {
   "signal-prize": "signal-vessel", "signal-all-prizes": "signal-vessel", "bend-sails": "bend", "spares-up": "bend", "bend-storm-canvas": "bend", "bend-ordinary-canvas": "bend", "shift-chasers": "chasers",
   "return-chasers": "chasers", "take-in-tow": "tow", "cast-off-tow": "tow", "signal-gun": "gun", repair: "repair", "save-wreck": "wreck", "cut-away-wreck": "wreck", engage: "fire",
   "spares-down": "bend", "clear-away-boat": "hoist", "secure-boat": "hoist",
+  "ask-work": "ask", "ask-boats": "ask", "hail-for-boat": "hail-boat",
 };
 const KINDS = [...SAILING_KINDS, ...DECK_KEYS] as const;
 /** The order kind a model kind names: a sailing kind is its own, a deck kind the order it is one of. */
@@ -105,7 +108,7 @@ export const SYSTEM_PROMPT = `You interpret orders given by the captain of a Roy
 Return one of:
 - kind "directive": the captain gave one or more orders. Put them in "orders" in the sequence they are to be carried out ("tack, then make for No. 1" is two orders).
 - kind "clarify": the captain gave an order but left out something the officers need (which mark, what course, what sail), or it could mean two different orders. Set "clarify_about" to the order kind, and put the officer's short question in "words".
-- kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (the crew, meals). Engaging or attacking a vessel ("engage the hoy", "attack her", "engage the enemy") is an order: "engage". Set "reason": "question" (a question, but not "what do you make of her?", which is the order "make-of", nor a question to the master about who has the helm, what he intends or what he would advise, which are "ask-con", "ask-intentions" and "ask-advice", nor "what was her signal?", which is "ask-signal", nor a question about our guns, our losses, the water in the well, our damage, the vessels in sight, our prizes or our position, which are "ask-guns", "ask-losses", "sound-well", "ask-damage", "ask-sight", "ask-prizes" and "ask-position"), "greeting" (a greeting or remark), "negated" (an order not to do something), "not-an-order" (an order of a kind not listed), or "not-understood" (words you cannot make out). For every other kind, "reason" is "none".
+- kind "no-order": the words are not one of the orders below: a question, a greeting or remark, an order NOT to do something, or an order of a kind not listed (the crew, meals). Engaging or attacking a vessel ("engage the hoy", "attack her", "engage the enemy") is an order: "engage". Set "reason": "question" (a question, but not "what do you make of her?", which is the order "make-of", nor a question to the master about who has the helm, what he intends or what he would advise, which are "ask-con", "ask-intentions" and "ask-advice", nor "what was her signal?", which is "ask-signal", nor a question about our guns, our losses, the water in the well, our damage, the vessels in sight, our prizes, our position, the work in hand or where our boats are, which are "ask-guns", "ask-losses", "sound-well", "ask-damage", "ask-sight", "ask-prizes", "ask-position", "ask-work" and "ask-boats"), "greeting" (a greeting or remark), "negated" (an order not to do something), "not-an-order" (an order of a kind not listed), or "not-understood" (words you cannot make out). For every other kind, "reason" is "none".
 For a "clarify", put the officer's short question, in period voice, in "words". The officer knows nothing you are not told here: never state a fact about the ship, the wind, the sea, the enemy or the crew. For a "no-order", "words" is used only for a greeting: return it in kind, in a few words, and promise nothing; otherwise leave "words" empty.
 
 The order kinds and their fields (set every field not used to null, with_speed to false, and detail_words to ""):
@@ -153,9 +156,10 @@ The orders on deck, carried out alongside the helm and sail orders. For these, p
 - "hoist-out-boat", "hoist-in-boat", "send-boat-away" (send a boat in the water away under her officer), "recall-boat": the boat in detail_words. A boat hoisted out to be towed astern on her painter ("hoist out the cutter and tow her astern", "veer the cutter astern", "take the cutter in tow") is "hoist-out-boat" with "tow" added to detail_words ("the cutter, tow").
 - "clear-away-boat": a boat made ready to hoist out, gripes off and tackles rigged, not yet put in the water ("clear away the cutter", "prepare to hoist out the jolly boat"). "secure-boat": a boat cleared away stood down and griped in her place again ("secure the cutter"). The boat in detail_words.
 - "take-possession": send a boat to put a prize crew aboard a vessel that has struck ("send the cutter to take possession of the hoy", "send a prize crew to her"); mark is the vessel if named, the boat in detail_words.
+- "hail-for-boat": hail a vessel that has struck to send her own boat across to us, with her captain or master and his papers ("hail the hoy to send her boat", "order her to send her captain across", "have her send a boat"); mark is the vessel if named.
 - "answer-signal" (answer a boat's signal), "ask-repeat" (ask her to repeat a signal).
 - "make-of": the captain asks what the officers make of a vessel, her bearing, distance, course or speed ("what do you make of the hoy?"); mark is the vessel's id ("her" is the vessel the situation says for "her").
-- "ask-con": the captain asks the master who has the helm and the sails, he or the master ("who has the helm?", "am I conning her or are you?"). "ask-intentions": he asks the master what he means to do next with the ship ("what are your intentions?", "how do you mean to go about it?"). "ask-advice": he asks the master what he would advise doing now ("what would you advise?", "what would serve?"). "ask-signal": he asks the signal midshipman what the last signal made to us was ("what was her signal?", "what did the cutter signal?"), not to have her make it again, which is "ask-repeat". "ask-guns": he asks the first lieutenant what our guns hold or how much powder is left ("which guns are loaded?", "are the larboard guns still charged?"), with the side in detail_words if one is named ("larboard", "lee"). "ask-losses": how many of our own men are killed and wounded ("what's the butcher's bill?"). "sound-well": have the well sounded, how much water is in the hold ("is she making water?"). "ask-damage": a report of our damage and the repairs in hand ("damage report", "how badly are we hit?"). "ask-sight": what vessels are in sight and where ("where are the merchants?"). "ask-prizes": how many prizes we have taken. "ask-position": our position by the master's reckoning ("what's our position?", "where are we?"). All are orders, answered at once.
+- "ask-con": the captain asks the master who has the helm and the sails, he or the master ("who has the helm?", "am I conning her or are you?"). "ask-intentions": he asks the master what he means to do next with the ship ("what are your intentions?", "how do you mean to go about it?"). "ask-advice": he asks the master what he would advise doing now ("what would you advise?", "what would serve?"). "ask-signal": he asks the signal midshipman what the last signal made to us was ("what was her signal?", "what did the cutter signal?"), not to have her make it again, which is "ask-repeat". "ask-guns": he asks the first lieutenant what our guns hold or how much powder is left ("which guns are loaded?", "are the larboard guns still charged?"), with the side in detail_words if one is named ("larboard", "lee"). "ask-losses": how many of our own men are killed and wounded ("what's the butcher's bill?"). "sound-well": have the well sounded, how much water is in the hold ("is she making water?"). "ask-damage": a report of our damage and the repairs in hand ("damage report", "how badly are we hit?"). "ask-sight": what vessels are in sight and where ("where are the merchants?"). "ask-prizes": how many prizes we have taken. "ask-position": our position by the master's reckoning ("what's our position?", "where are we?"). "ask-work": what work is in hand, the parties at it and how long each will be ("what are the hands doing?", "is a crew fishing the mainmast?"), with the job asked about in detail_words if one is named ("the mainmast", "the leak", "the pumps"). "ask-boats": where our own boats are and which are aboard ("where are our boats?", "what boat is on board?"). All are orders, answered at once.
 - "shiver-sails", "fill-sails", "spill-sails" (every sail at once): the sails in detail_words. Spilling some sails and keeping others drawing ("spill everything but the topsails") names a sail plan: it is "make-sail".
 - "back-sails": brace yards aback, so the wind presses on the fore side of the sails, to check her way or stop her quickly, without heaving to. The topsails or yards named go in detail_words, one or several ("the main topsail", "the main and mizzen topsails"). With every sail named or none ("lay all aback", "all aback", "throw everything aback", "stop her with the yards aback") put "all" in detail_words. If the captain says it is to be done at once, now or this instant, or without first taking in sail, add "at once" to detail_words ("the main topsail, at once"; "all, at once").
 - "hoist-colours": hoist colours: French as a ruse ("hoist French colours", "show them the tricolour", "hoist false colours"; put "French" in detail_words), or our own, which may be called British, English, navy, the King's colours or the red, white or blue ensign ("hoist our colours", "run up the ensign"; put "own" in detail_words). "haul-down-colours": haul colours down or show none: the French hauled down (put "French" in detail_words), or no colours shown ("show no colours"). Hauling down our own colours is to surrender: put "own" in detail_words, and the officers will answer it.
@@ -332,6 +336,16 @@ function deckIntent(o: Order, ctx?: ParseContext): Intent | { missing: IntentKin
     case "ask-sight": return { kind: "ask", about: "sight" };
     case "ask-prizes": return { kind: "ask", about: "prizes" };
     case "ask-position": return { kind: "ask", about: "position" };
+    case "ask-work": {
+      const job = workJob(words);
+      return job ? { kind: "ask", about: "work", job } : { kind: "ask", about: "work" };
+    }
+    case "ask-boats": return { kind: "ask", about: "boats" };
+    case "hail-for-boat": {
+      // The struck vessel, never a boat of ours.
+      const vessel = o.mark && !BOAT_IDS.has(o.mark) && !ctx?.ours?.boats.includes(o.mark) ? o.mark : null;
+      return vessel ? { kind: "hail-boat", vessel } : { kind: "hail-boat" };
+    }
     case "hoist-colours": return { kind: "colours", show: findColours(words) === "french" ? "french" : "own" };
     // The French hauled down; our own, or whatever flies, is `any` (refused on deck in sight of an enemy: it is to strike).
     case "haul-down-colours": return findColours(words) === "french" ? { kind: "colours", show: "none" } : { kind: "colours", show: "none", any: true };

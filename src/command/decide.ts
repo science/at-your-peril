@@ -16,7 +16,7 @@ import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, BY_BROADSIDES_SAID, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
-  findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
+  findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, workJob, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -69,14 +69,14 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   fire_as_they_bear: "fire", engage: "fire", fire_chasers: "fire", fire_broadside: "fire", aim_guns: "aim", cease_fire: "cease-fire", grapple: "grapple", cast_off_grapnels: "cast-off",
   boarders_away: "boarders", muster_boarders: "boarders", hoist_out_boat: "hoist", hoist_in_boat: "hoist", clear_away_boat: "hoist", secure_boat: "hoist", send_boat_away: "boat", recall_boat: "boat",
   take_possession: "boat", answer_signal: "signal", ask_repeat: "signal", ask_con: "ask", ask_intentions: "ask", ask_advice: "ask", ask_signal: "ask", make_of: "make-of",
-  ask_guns: "ask", ask_losses: "ask", sound_well: "ask", ask_damage: "ask", ask_sight: "ask", ask_prizes: "ask", ask_position: "ask",
+  ask_guns: "ask", ask_losses: "ask", sound_well: "ask", ask_damage: "ask", ask_sight: "ask", ask_prizes: "ask", ask_position: "ask", ask_work: "ask", ask_boats: "ask", hail_for_boat: "hail-boat",
   shiver_sails: "trim-sail", fill_sails: "trim-sail", back_sails: "trim-sail", spill_sails: "trim-sail",
   hoist_colours: "colours", gain_time: "signal", man_pumps: "pumps", signal_prizes: "signal-vessel", bend_sail: "bend", get_spares_up: "bend", strike_spares_down: "bend",
   shift_chasers: "chasers", tow: "tow", signal_gun: "gun", repair: "repair", wreck: "wreck",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
 const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice", "ask_signal", "ask_guns", "ask_losses", "sound_well", "ask_damage",
-  "ask_sight", "ask_prizes", "ask_position"];
+  "ask_sight", "ask_prizes", "ask_position", "ask_work", "ask_boats"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
@@ -92,7 +92,8 @@ const SAY: Record<Verb, string> = {
   ask_con: "tell you who has the helm", ask_intentions: "tell you what I intend", ask_advice: "tell you what I'd advise",
   ask_signal: "tell you her last signal", take_possession: "send the boat to take possession", ask_guns: "tell you what the guns hold",
   ask_losses: "tell you our losses", sound_well: "sound the well", ask_damage: "give you the damage report", ask_sight: "tell you what is in sight",
-  ask_prizes: "tell you our prizes", ask_position: "give you our position by account",
+  ask_prizes: "tell you our prizes", ask_position: "give you our position by account", ask_work: "tell you what work is in hand",
+  ask_boats: "tell you where our boats are", hail_for_boat: "hail her to send her boat",
   shiver_sails: "shiver the topsails", fill_sails: "fill the sails", back_sails: "lay the yards aback", spill_sails: "spill the sails",
   hoist_colours: "hoist colours", gain_time: "gain time against her signal", man_pumps: "man the pumps", signal_prizes: "signal the prize",
   bend_sail: "bend new sails", get_spares_up: "get the spare topsails up", strike_spares_down: "strike the spare topsails below", shift_chasers: "shift the chase guns", tow: "take her in tow",
@@ -486,6 +487,15 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "ask_sight": return ok({ kind: "ask", about: "sight" });
     case "ask_prizes": return ok({ kind: "ask", about: "prizes" });
     case "ask_position": return ok({ kind: "ask", about: "position" });
+    case "ask_work": {
+      const job = workJob(clause);
+      return ok(job ? { kind: "ask", about: "work", job } : { kind: "ask", about: "work" });
+    }
+    case "ask_boats": return ok({ kind: "ask", about: "boats" });
+    case "hail_for_boat": {
+      const { vessel: target } = possessedVessel(clause, ctx, findMark);
+      return ok(target ? { kind: "hail-boat", vessel: target } : { kind: "hail-boat" });
+    }
     case "hoist_colours": {
       // Our own hauled down, or none shown, is `any`: answered on deck, and refused in sight of an enemy (it is to strike).
       const whose = findColours(clause);

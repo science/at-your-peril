@@ -127,14 +127,17 @@ describe("the orders on deck from the model", () => {
       expect(deck("repair", "the sails, four men")).toEqual(intent({ kind: "repair", what: "sails", men: 4 }));
       expect(deck("take-possession", "the cutter", "hoy")).toEqual(intent({ kind: "boat", what: "possess", boat: "first-cutter", vessel: "hoy" }));
       expect(deck("take-possession", "", "first-cutter")).toEqual(intent({ kind: "boat", what: "possess", boat: "first-cutter" }));
+      expect(deck("hail-for-boat", "", "hoy")).toEqual(intent({ kind: "hail-boat", vessel: "hoy" }));
+      expect(deck("hail-for-boat", "", "first-cutter")).toEqual(intent({ kind: "hail-boat" }));
     });
 
     it("the questions answered at once", () => {
       expect(deck("ask-guns", "larboard")).toEqual(intent({ kind: "ask", about: "guns", side: "larboard" }));
       expect(deck("ask-guns", "lee")).toEqual(intent({ kind: "ask", about: "guns", side: "lee" }));
-      for (const [kind, about] of [["ask-losses", "losses"], ["sound-well", "well"], ["ask-damage", "damage"], ["ask-sight", "sight"], ["ask-prizes", "prizes"], ["ask-position", "position"]] as const) {
+      for (const [kind, about] of [["ask-losses", "losses"], ["sound-well", "well"], ["ask-damage", "damage"], ["ask-sight", "sight"], ["ask-prizes", "prizes"], ["ask-position", "position"], ["ask-work", "work"], ["ask-boats", "boats"]] as const) {
         expect(deck(kind)).toEqual(intent({ kind: "ask", about }));
       }
+      expect(deck("ask-work", "is a crew fishing the mainmast now")).toEqual(intent({ kind: "ask", about: "work", job: { what: "mast", section: "main-lower" } }));
     });
 
     it("gaining time, the pumps", () => {

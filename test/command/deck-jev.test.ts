@@ -107,9 +107,10 @@ describe("the orders on deck, Jev naming them", () => {
     it("the questions answered at once: the guns with their side, the losses, the well, the damage, the sails in sight, the prizes", () => {
       expect(read("is anything still charged to larboard", jev("ask_guns", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "guns", side: "larboard" }));
       expect(read("what is left in the lee guns", jev("ask_guns", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "guns", side: "lee" }));
-      for (const [verb, about] of [["ask_losses", "losses"], ["sound_well", "well"], ["ask_damage", "damage"], ["ask_sight", "sight"], ["ask_prizes", "prizes"], ["ask_position", "position"]] as const) {
+      for (const [verb, about] of [["ask_losses", "losses"], ["sound_well", "well"], ["ask_damage", "damage"], ["ask_sight", "sight"], ["ask_prizes", "prizes"], ["ask_position", "position"], ["ask_work", "work"], ["ask_boats", "boats"]] as const) {
         expect(read("well, how do we stand?", jev(verb, { question: 0.98 }))).toEqual(exact({ kind: "ask", about }));
       }
+      expect(read("is a crew fishing the mainmast now", jev("ask_work", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "work", job: { what: "mast", section: "main-lower" } }));
     });
 
     it("a warning shot is fire_as_they_bear's, and never asked about as a broadside", () => {
@@ -149,6 +150,11 @@ describe("the orders on deck, Jev naming them", () => {
       expect(read("get up to windward of the hoy at three knots", jev("take_weather_gauge"))).toMatchObject({ status: "escalate" });
       expect(read("get across the hoy's stern and rake her", jev("rake"))).toEqual(exact({ kind: "rake", target: "hoy" }));
       expect(read("keep the hoy where our broadside bears, on the beam", jev("keep_station"))).toEqual(exact({ kind: "keep-station", target: "hoy", mode: "station", position: { part: "beam" } }));
+    });
+
+    it("her boat hailed for (T62): the struck vessel named, or her", () => {
+      expect(read("hail the hoy to send her boat", jev("hail_for_boat"))).toEqual(exact({ kind: "hail-boat", vessel: "hoy" }));
+      expect(read("have her send a boat across", jev("hail_for_boat"))).toEqual(exact({ kind: "hail-boat" }));
     });
 
     it("possession: the vessel named, never a mark that is no vessel nor a boat of ours", () => {
