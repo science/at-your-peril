@@ -65,10 +65,10 @@ describe("the first command's world", () => {
     expect(ours(w).ship.name).toBe("Pelican");
   });
 
-  it("the lugger's mainmast is sprung: her main lug and its topsail are lost", () => {
+  it("the lugger is sound (T72, the user: pushback 2 dropped for her): her main lug and its topsail can be set", () => {
     const furet = vessel(createFirstCommand(1), "furet");
-    expect(furet.ship.sails["main-lug"]!.lost).toBe(true);
-    expect(furet.ship.sails["main-lug-topsail"]!.lost).toBe(true);
+    expect(furet.ship.sails["main-lug"]!.lost).toBe(false);
+    expect(furet.ship.sails["main-lug-topsail"]!.lost).toBe(false);
     expect(furet.ship.sails["fore-lug"]!.lost).toBe(false);
   });
 });
