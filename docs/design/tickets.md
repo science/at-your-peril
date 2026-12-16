@@ -852,6 +852,34 @@ and crosses the line between them. Reproduce it first at seeds 5 to 7, red, then
 to 8 clears both ends with no warning from the officer of the watch. Run `./scripts/test.sh ways` and the
 golden check before and after, and say in the landing which par times moved.
 
+### T65. A refit at sea takes the time the period's boatswains took (sail-words) (found by T57, 2026-12-15)
+
+Found by T57 (the coded matches over seeds 1 to 40 after the captains were steadied, `npx tsx src/cli/match.ts`; the handoff log's T57 entry has the figures). The user, 2026-12-15: all three of these are good upgrades to the captains. Five of 40 fights now run past two hours, against two before. At seeds 16 and 18 the Apollo
+hauled off to refit her cut rigging for 84 and 92 minutes. Check the refit's times against the period's
+(`src/orders/rig-work.ts`, `src/orders/refit.ts`, `docs/references/` on rigging repairs; the boatswain's
+times of T13): what work a refit takes on, how many hands, and how long knotting, splicing and reeving new
+rigging took. Mend what is too slow, with its source, or say why 84 to 92 minutes is right. Run the matches
+over seeds 1 to 40 before and after, and say in the landing what happened to the fights' length.
+
+### T66. A captain who cannot catch a refitting enemy presses home or gives it up (engine-speed) (found by T57, 2026-12-15)
+
+Found by T57 (the coded matches over seeds 1 to 40 after the captains were steadied, `npx tsx src/cli/match.ts`; the handoff log's T57 entry has the figures). The user, 2026-12-15: all three of these are good upgrades to the captains. At seed 18 the Circe held "close" for 98 minutes at seven cables on a refitting Apollo she never
+caught. A coded captain (the Circe, and the convoy's escorts) who has been closing for a long while
+without gaining should decide: press home if he can (more sail, a better course to cut her off), or give it
+up and refit himself, or haul his wind. Write the rule in the labelled rules' terms (`captain-by-the-labels.md`,
+`RuleFacts`) and score it against the labels (`captain-corpus.ts score`; the floor in
+`test/cli/captain-labels.test.ts`), then the matches over seeds 1 to 40.
+
+### T67. A captain who is winning closes the range (engine-speed) (found by T57, 2026-12-15)
+
+Found by T57 (the coded matches over seeds 1 to 40 after the captains were steadied, `npx tsx src/cli/match.ts`; the handoff log's T57 entry has the figures). The user, 2026-12-15: all three of these are good upgrades to the captains. Some fights are now long broadside exchanges at the station's three cables. Before T57, the
+turning brought a close mêlée that grape decided quickly (seed 38: 121 minutes now, against 34). A coded
+captain who is winning the exchange (the enemy's fire slackening, her harm as his officers see it, his own
+guns and men in hand) should close to grape range to finish her. One who is losing should not. Write it in
+the labelled rules' terms, score it against the labels, and run the matches over seeds 1 to 40. Say in the
+landing what happened to the losses, the unfinished fights and the fights' length. Do T66 first: the two
+share the closing.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
