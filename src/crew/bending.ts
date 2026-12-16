@@ -106,19 +106,22 @@ export function bendScale(crew: CrewSkill, windKn: number): number {
   return weatherFactor(windKn) / (CRACK_BENDS ** ((crew.training - 0.5) / 0.5) * (crew.hands ?? 1));
 }
 
-/** Seconds for each step of bending this sail, for this crew and wind, before the still factor. */
-export function bendTimes(spec: SailSpec, cls: ShipClass, ship: ShipState, windKn: number): { rouse: number; unbend: number; bend: number } {
-  const b = BEND[sailCategory(spec, cls)], k = bendScale(ship.crew, windKn);
+/**
+ * Seconds for each step of bending this sail, for this crew and wind, before the still factor. `allHands`: the
+ * whole company at the work (hauled off to refit, orders/refit.ts), not thinned by sail trimmers away (T65).
+ */
+export function bendTimes(spec: SailSpec, cls: ShipClass, ship: ShipState, windKn: number, allHands = false): { rouse: number; unbend: number; bend: number } {
+  const b = BEND[sailCategory(spec, cls)], k = bendScale(allHands ? { ...ship.crew, hands: 1 } : ship.crew, windKn);
   return { rouse: b.rouse * k, unbend: b.unbend * k, bend: b.bend * k };
 }
 
 export type BendRefusal = "sound" | "no-spare" | "in-hand" | "lost" | "already";
 
 /**
- * Bend a new sail in place of a split one, if there is a spare. `set`: hoist it when bent. Returns
- * why not, or null when the work is begun.
+ * Bend a new sail in place of a split one, if there is a spare. `set`: hoist it when bent; `allHands`, as
+ * `bendTimes`. Returns why not, or null when the work is begun.
  */
-export function orderBend(b: Bending, ship: ShipState, cls: ShipClass, id: string, windKn: number, set: boolean): BendRefusal | null {
+export function orderBend(b: Bending, ship: ShipState, cls: ShipClass, id: string, windKn: number, set: boolean, allHands = false): BendRefusal | null {
   const spec = cls.sails.find((s) => s.id === id)!, st = ship.sails[id]!;
   if (st.lost) return "lost";
   // A holed sail is shifted when the captain orders it (T13); the master never does it of himself.
@@ -126,7 +129,7 @@ export function orderBend(b: Bending, ship: ShipState, cls: ShipClass, id: strin
   if (b.jobs.some((j) => j.sail === id)) return "in-hand";
   if (sparesOf(cls, ship, id) < 1) return "no-spare";
   takeSpare(cls, ship, id);
-  const times = bendTimes(spec, cls, ship, windKn);
+  const times = bendTimes(spec, cls, ship, windKn, allHands);
   // A spare already up in the top needs no rousing; one on its way up has only the rest of the way to come, and one
   // on its way down only the way it has gone.
   const coming = b.rousing?.find((r) => r.sail === id), going = b.striking?.find((r) => r.sail === id);

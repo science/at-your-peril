@@ -10,7 +10,9 @@
  *   enemy's long reach and half as far again;
  * - there he heaves to, and every split sail with a spare is bent (bending and knotting go a fifth quicker
  *   lying to);
- * - when no work is left on the rig he says so, and the order is done, with her hove to.
+ * - when no work is left on the rig he says so, and the order is done, with her hove to; or standing on, if
+ *   the work is done before she is clear (ticket T65: the enemy keeping her company short of clear held a
+ *   refitted Apollo running for an hour).
  *
  * `refitSeconds` is the work left on her rig, which `refitWanted` weighs: the masts' bends side by side, a
  * mast's one after another, and the boatswain's braces and stays, each in its own turn; the longest of them.
@@ -39,10 +41,14 @@ export function refitSeconds(world: World, v: Vessel): number {
   const byMast = new Map<string, number>();
   for (const j of v.crew.bending?.jobs ?? []) byMast.set(j.lane, (byMast.get(j.lane) ?? 0) + bendLeft(j));
   for (const id of shiftable(v)) {
-    const s = v.cls.sails.find((x) => x.id === id)!, t = bendTimes(s, v.cls, v.ship, windKn);
+    const s = v.cls.sails.find((x) => x.id === id)!, t = bendTimes(s, v.cls, v.ship, windKn, true);
     byMast.set(s.mast, (byMast.get(s.mast) ?? 0) + Math.max(v.ship.roused?.[id] ? 0 : t.rouse, t.unbend) + t.bend);
   }
-  const r = v.rulings, left = (done: number, kind: "brace" | "stay") => (done ? Math.max(0, done - world.t) : rigWorkSeconds(v, kind, windKn));
+  // Weighed at the refit's pace, the whole company at it (rig-work.ts), whatever is in hand now.
+  const r = v.rulings, left = (done: number, kind: "brace" | "stay") => {
+    const all = rigWorkSeconds(v, kind, windKn, 1, true);
+    return done ? Math.max(0, Math.min(done - world.t, all)) : all;
+  };
   const braces = (r?.cut ?? []).reduce((n, c) => n + left(c.done, "brace"), 0);
   const stays = (r?.stays ?? []).reduce((n, x) => n + left(x.done, "stay"), 0);
   return Math.max(0, ...byMast.values(), braces, stays);
@@ -93,6 +99,11 @@ export function followRefit(world: World, v: Vessel): GameEvent[] {
   const order = v.order;
   if (order?.spec.kind !== "refit" || order.status !== "active") return [];
   const env = envOf(world), o = nearestFoe(world, v);
+  // The work done, she is refitted wherever she is: standing on away from her, if not yet clear (T65).
+  if (order.refit === "opening" && !shiftable(v).length && refitSeconds(world, v) === 0) {
+    order.status = "completed";
+    return [{ t: world.t, type: "Refitted", significance: 2, data: { role: "master", pressed: pressing(world, v), under: true } }];
+  }
   if (order.refit === "opening") {
     if (clearOf(v, o)) {
       orderManoeuvre(v.crew, v.ship, env, "heave-to", false);

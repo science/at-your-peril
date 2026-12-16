@@ -19,6 +19,7 @@ import { conOf } from "./con.ts";
 import { atQuarters } from "./quarters.ts";
 import { pressing } from "./pressing.ts";
 import { drawParty, releaseParty } from "./parties.ts";
+import { refitting } from "./rig-work.ts";
 import type { Env } from "../sailing/step.ts";
 import type { GameEvent, Vessel, World } from "./world.ts";
 
@@ -53,7 +54,7 @@ export function bendSails(world: World, v: Vessel, ids?: string[]): BendResult[]
   const windKn = toKnots(world.wind.meanSpeed);
   const b = (v.crew.bending ??= createBending());
   return (b.last = which.map((sail) => {
-    const refused = orderBend(b, v.ship, v.cls, sail, windKn, wantSet(v, sail));
+    const refused = orderBend(b, v.ship, v.cls, sail, windKn, wantSet(v, sail), refitting(v));
     // The topmen of her mast and hands at the tackle: at quarters they come off the sail trimmers; not at quarters the watch does it.
     if (!refused) { const spec = v.cls.sails.find((s) => s.id === sail)!; drawParty(world, v, partyId(sail), menToBend(spec, v.cls), `topmen-of:${spec.mast}`); }
     return { sail, refused };

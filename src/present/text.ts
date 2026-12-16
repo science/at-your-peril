@@ -362,7 +362,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SparesRoused": return "The spare topsails are up in the tops, sir, ready to bend.";
     case "SparesStruck": return "The spare topsails are struck down into the sail room, sir.";
     case "RefitLyingTo": return "We're clear of her guns, sir. I'm heaving her to to refit.";
-    case "Refitted": return `She's refitted, sir: the new sails bent and the rigging knotted. Lying to.${d.pressed ? " She's pressing us again, sir." : ""}`;
+    case "Refitted": return `She's refitted, sir: the new sails bent and the rigging knotted. ${d.under ? "Still standing away from her." : "Lying to."}${d.pressed ? " She's pressing us again, sir." : ""}`;
     case "BalanceRestored": return `Setting the ${nameList(d.names as string[])} again, sir: she'll bear ${(d.names as string[]).length > 1 ? "them" : "it"} now.`;
     case "Inquiry": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords(d as unknown as Inquiry, world)}`;
     case "Remark": return `${ROLE_NAMES[d.role as OfficerRole]}: ${inquiryWords({ kind: d.kind as Inquiry["kind"], facts: d.facts as Record<string, string>, proposal: null }, world)}`;

@@ -8,6 +8,7 @@ import { rulingsOf, stepRulings } from "../../src/orders/rulings.ts";
 import { ours } from "../../src/orders/world.ts";
 import { AVERAGE_CREW } from "../../src/ship/types.ts";
 import { frigateAtSea } from "./support.ts";
+import { billFor } from "../../src/crew/quarter-bill.ts";
 
 function withCrew(training: number, speedKn = 6) {
   const w = frigateAtSea({ preset: "topsails", heading: 270, windKn: 13, speedKn });
@@ -57,5 +58,22 @@ describe("the rigging's repair times (C3)", () => {
     expect(up / 60).toBeLessThan(4);
     expect((t - up) / 60).toBeGreaterThan(21);
     expect((t - up) / 60).toBeLessThan(24);
+  });
+});
+
+describe("the boatswain's pace follows his men (T65)", () => {
+  it("a stay begun with the trimmers away is knotted in the full time once they are back, not ten times it", () => {
+    const { w, v } = withCrew(0.5);
+    const men = billFor(v.cls).groups.find((g) => g.id === "sail-trimmers")!.men;
+    rulingsOf(v).out["sail-trimmers"] = men - Math.ceil(men / 10);
+    w.t += 0.5; stepRulings(w, []);
+    rulingsOf(v).stays = [{ mast: "fore", done: 0, at: w.t }];
+    for (let t = 0; t < 10 * 60; t += 0.5) { w.t += 0.5; stepRulings(w, []); }
+    expect(v.ship.crew.hands).toBeLessThan(0.15);
+    rulingsOf(v).out["sail-trimmers"] = 0;
+    let t = 0;
+    for (; t < 4 * 3600 && v.rulings!.stays!.length; t += 0.5) { w.t += 0.5; stepRulings(w, []); }
+    // The preventer pulled in to its own time (about 3.5 minutes), then the stay's 22.5.
+    expect(t / 60).toBeLessThan(27);
   });
 });

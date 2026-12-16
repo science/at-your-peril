@@ -13,6 +13,7 @@ import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { REFIT_CLEAR, REFIT_WORTH, refitSeconds, refitWanted } from "../../src/orders/refit.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { reachOf } from "../../src/orders/tactics.ts";
+import { billFor } from "../../src/crew/quarter-bill.ts";
 import { ours, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { outOfAction } from "../../src/trials/damaged.ts";
@@ -86,5 +87,46 @@ describe("haul off and refit (C6)", () => {
     expect(a.rulings!.cut).toEqual([]);
     expect(a.order?.status).toBe("completed");
     expect(a.crew.manoeuvre?.kind).toBe("heave-to");
+  });
+});
+
+/** All but two of her sail trimmers out of action: the boatswain's work at a tenth of its pace under fire. */
+function trimmersThinned(w: World): void {
+  const a = ours(w), men = billFor(a.cls).groups.find((g) => g.id === "sail-trimmers")!.men;
+  rulingsOf(a).out["sail-trimmers"] = men - Math.ceil(men / 10);
+}
+
+describe("a refit takes the period's time (T65)", () => {
+  it("refitted when the work is done, though the enemy keeps her company short of clear", () => {
+    const w = cutAboutHer(0.8, false), a = ours(w), c = circe(w);
+    rulingsOf(a).cut = [{ group: "main", done: 0 }];
+    w.officers.silenced.push("refit-wanted");
+    issueOrder(w, { kind: "refit" });
+    let said: string[] = [];
+    for (let s = 0; s < 30 * 60 * 2 && !said.length; s++) {
+      // The Circe keeps 0.8 of her long reach to the north of the Apollo: never clear.
+      c.ship.x = a.ship.x; c.ship.y = a.ship.y + 0.8 * reach(w);
+      said = sail(w, 0.5).filter((e) => e.type === "Refitted").map((e) => describeEvent(e, w) ?? "");
+    }
+    expect(a.order?.refit).toBe("opening");
+    expect(said).toEqual(["Master: She's refitted, sir: the new sails bent and the rigging knotted. Still standing away from her."]);
+    expect(a.order?.status).toBe("completed");
+    expect(w.t).toBeLessThan(15 * 60);
+  });
+
+  it("hauled off, the whole company turns to the rigging: the work is weighed and done at the pace of a full company", () => {
+    const thin = cutAboutHer(2), full = cutAboutHer(2);
+    for (const w of [thin, full]) rulingsOf(ours(w)).stays = [{ mast: "fore", done: 0, at: w.t }];
+    trimmersThinned(thin);
+    sail(thin, 0.5); sail(full, 0.5);
+    expect(ours(thin).ship.crew.hands).toBeLessThan(0.15);
+    expect(refitSeconds(thin, ours(thin))).toBeCloseTo(refitSeconds(full, ours(full)), -1);
+    expect(refitSeconds(thin, ours(thin)) / 60).toBeLessThan(40);
+    thin.officers.silenced.push("refit-wanted");
+    issueOrder(thin, { kind: "refit" });
+    const t0 = thin.t;
+    const done = sail(thin, 3 * 3600, (types) => types.includes("Refitted"));
+    expect(done.some((e) => e.type === "Refitted")).toBe(true);
+    expect((thin.t - t0) / 60).toBeLessThan(45);
   });
 });

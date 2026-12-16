@@ -11,6 +11,11 @@
  * middle, the rawest at the high end). The wind slows it as all sail work, men lost from the sail
  * trimmers slow it, and hove to or lying still it takes a fifth less (as bending a sail does). A party
  * sent to the work divides it by its `factor` (the repairs by order, the-convoy-orders.md, step 7).
+ *
+ * Hauled off to refit (refit.ts), the whole company turns to the rigging, the guns' crews with the topmen
+ * ("Lay to all night splicing and knotting the rigging", *Audacious*, 1794; "All the seamen employed
+ * stoppering and repairing", *Goliath* at the Nile): the work goes at a full company's pace, however many
+ * sail trimmers are away or out of action (ticket T65).
  */
 import { STILL_BELOW, STILL_FACTOR } from "../crew/bending.ts";
 import { weatherFactor } from "../crew/sail-handling.ts";
@@ -25,9 +30,15 @@ export const RIG_WORK: Record<RigWork, { lo: number; hi: number }> = {
   preventer: { lo: 2 * 60, hi: 5 * 60 },
 };
 
-/** Seconds for this piece of work on her rigging, in this wind (kn), with a party's `factor` (more than 1 is quicker). */
-export function rigWorkSeconds(v: Vessel, kind: RigWork, windKn: number, factor = 1): number {
+/** She is hauled off to refit: her order to refit is in hand. */
+export const refitting = (v: Vessel): boolean => v.order?.spec.kind === "refit" && v.order.status === "active";
+
+/**
+ * Seconds for this piece of work on her rigging, in this wind (kn), with a party's `factor` (more than 1 is
+ * quicker); `allHands`, the whole company at it (hauled off to refit): not thinned by trimmers away.
+ */
+export function rigWorkSeconds(v: Vessel, kind: RigWork, windKn: number, factor = 1, allHands = refitting(v)): number {
   const r = RIG_WORK[kind], training = Math.min(1, Math.max(0, v.ship.crew.training));
   const still = Math.abs(v.ship.u) < STILL_BELOW ? STILL_FACTOR : 1;
-  return ((r.hi - (r.hi - r.lo) * training) * weatherFactor(windKn) * still) / ((v.ship.crew.hands ?? 1) * factor);
+  return ((r.hi - (r.hi - r.lo) * training) * weatherFactor(windKn) * still) / ((allHands ? 1 : (v.ship.crew.hands ?? 1)) * factor);
 }
