@@ -885,7 +885,7 @@ angle; a mark she can lie, as the narrows' buoys, is reached as before (with 10�
 33.8 and 35.6. The narrows, out and back with and without the tide, the boat, great guns and the hoy did not
 move. Windward and leeward at seed 4 is still slow: 116 minutes.
 
-Defaults chosen (for the user's review):
+Defaults chosen (for the user's review). **Answered, the user, 2026-12-15: all accepted.**
 - 4째 in hand on the last board, against a header. With 3째 a header at seed 15 carried her within 14 m of the
   right buoy; with 5째 she overstood far enough at seed 15 to cross the gate at 15째 and was warned of it. A gate
   square to the wind is crossed at about 20째 at best, so its middle clears each buoy by about 40 m.
@@ -1035,6 +1035,23 @@ lay line or close aboard the matter is a level worse, so he asks again, as she l
 user's journal (`test/fixtures/journals/t68-wrong-hand.jsonl`) he warns at 1:00:26 and 1:03:02 and asks as she
 lies at 1:04, half a minute before the user tacked there; `test/cli/wrong-hand-warning.test.ts` holds both. The
 proposal is unchanged: "Shall we take her round it" hands her to the master, who tacks at the lay line.
+
+### T69. Windward-leeward's slow seed 4, and the start that passes close to the mark boat (sail-words) (found by T64, 2026-12-15)
+
+Two loose ends T64 left, ticketed on the user's word (2026-12-15):
+1. **Seed 4 is slow.** After T64, the master's par in windward-leeward is 86.3, 85.5 and 91.3 minutes at seeds 1
+   to 3, and 116 at seed 4. Find where seed 4's time goes, leg by leg, against seeds 1 to 3 and against main
+   before T64 (4d9501b). Is it the wind's shifts (luck, which stays), or something the master does that a
+   good captain would not (a board held into a header, a wide rounding, a slow start)? Mend what is the
+   master's, with a test; say in the landing what is luck.
+2. **The start passes close to the mark boat.** Sailing the course from the start, the officer of the watch
+   warns that her course will touch the mark boat at seeds 6 and 18 (before T64, 6 and 9). The master's
+   approach to the start line should keep its ends clear as T64 keeps the gate's: find why it does not here,
+   mend it, and prove seeds 1 to 32 start with no warning.
+
+Run `./scripts/test.sh ways` and the golden check before and after, and say in the landing which par times
+moved. Session 75 built T64 (`beatTarget`, `laid` and `lookAhead` in `src/crew/pilot.ts` and
+`src/crew/look-ahead.ts`; tests `test/exercise/lay-lines*.test.ts`); read its entry above first.
 
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
