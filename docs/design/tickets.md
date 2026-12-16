@@ -1093,7 +1093,7 @@ start leg (`routeFor`, `src/exercise/exercise.ts`).
   still passes.
 - **Others:** unchanged. The golden check: all 15 scenarios unchanged.
 
-**Questions for the user, with defaults:**
+**Questions for the user, with defaults.** *Answered, the user, 2026-12-16: both defaults accepted.*
 1. Seed 8's gate. A header close short of the gate costs a quarter of an hour by T64's fall-back. A luff like the
    start's broke the gate's tests, so mending it is a ticket of its own. *Default: leave it; par is hidden, and the
    master's slow seeds are luck the player can beat.*
@@ -1167,6 +1167,31 @@ the user decides.
 
 Built 2026-12-16 (escorts-together): all five steps; the report, with the figures and the questions for the user, is
 `docs/review/escorts-together.md`. Labels 328 of 364, golden hashes unchanged.
+
+*Answered, the user, 2026-12-16.* The Furet's mast is sound, always. The escorts together become the game. The
+officers report the brig's signals as seen, without pausing. ce's two choices are accepted: the lugger presses only
+a beaten sloop, not a slack one, and her recall ends after five minutes clear of the broadside or close under the
+brig. The work is T72.
+
+### T72. The escorts together become the game, with the Furet sound (engine-speed) (the user, 2026-12-16)
+
+The user's decisions on T71's report (`docs/review/escorts-together.md`), 2026-12-16. The user found the first
+command easy to win.
+1. **The Furet's mainmast is sound, always.** It was sprung in the gale only because the plan required the
+   sloop to be faster than both escorts (the-first-command.md, pushback 2). The user drops that for the lugger:
+   a privateer lugger outsails a brig-sloop and is more weatherly, so she may choose the range against the
+   Pelican. The gun-brig stays the slow sailer. Mark pushback 2 in the-first-command.md and decisions.md with the
+   date and the user's words. Update the intro pages and briefing if they mention the sprung mast.
+2. **`--escorts coordinated` becomes the default.** Keep `as-now` behind the switch for comparison. Re-fight the
+   demo scripts (`first-command-demo`, `first-command-real`), `first-command-strategies` and `player-words`
+   until they pass as a player would win. Say in the landing what each script now has to do differently.
+3. **The officers report the brig's signals to the lugger as seen, not read.** French signals cannot be read,
+   but a hoist seen can be. The officer of the watch says something like "The brig has made a signal to the
+   lugger, sir", when our glass would see the hoist (the same sight rules as the lugger's reading of it). It never
+   stops the game, under any auto-pause, aggressive included. Put it in the help and the player guide.
+4. Run `./scripts/test.sh escorts` over seeds 1 to 20 with the new default (sound Furet, together) and report the
+   wins and losses by the three plans and both damages, the fight's length, and par, against T71's figures. Golden
+   hashes change for the first command only; say so.
 
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
