@@ -28,7 +28,8 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { addVessel, createWorld, ours, type World } from "../orders/world.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { showColours } from "../orders/colours.ts";
-import { PELICAN_PEOPLE, type Career } from "./career.ts";
+import { PELICAN_PEOPLE, type Career, type Letter } from "./career.ts";
+import type { Outcome } from "./missions.ts";
 
 /** Light airs from the southward (force 2), freshening to a light breeze (force 3) over the morning. */
 export const FIRST_COMMAND_WIND = { from: 200, kn: 6 };
@@ -155,6 +156,65 @@ export function firstCommandVerdict(w: World): FirstCommandVerdict {
 /** A loss of a fifth of her people or more is heavy, and the Admiral says so (ESTIMATE, as `sloopFought`'s fifth). */
 const HEAVY_LOSS = 5;
 
+/** A loss under a tenth of her people killed and wounded is light, for "distinguished" (the-career-frame.md, "Decided here" 5; ESTIMATE). */
+const LIGHT_LOSS = 10;
+
+/** Her people killed and wounded, or ruled out by the umpires. */
+function lossOf(w: World): number {
+  const us = ours(w).rulings;
+  return (us?.killed ?? 0) + (us?.wounded ?? 0) + (w.damage === "real" ? 0 : menOut(ours(w)));
+}
+
+/** A fifth of her people or more lost: heavy, as the Admiral's answer says it. */
+export function heavyLoss(w: World): boolean {
+  return lossOf(w) * HEAVY_LOSS >= ours(w).cls.complement;
+}
+
+/**
+ * The day's outcome for the career (the-career-frame.md, "The mission graph"): the verdict, with par
+ * split into distinguished and gazetted, and the rest into driven off, the prize-hunter's stain (merchants
+ * taken, the escorts never engaged) and empty (nothing struck, nothing taken).
+ */
+export function firstCommandOutcome(w: World): Outcome {
+  const verdict = firstCommandVerdict(w);
+  switch (verdict) {
+    case "superseded": return "superseded";
+    case "taken-dismissed": return "dismissed";
+    case "taken-fought": return "lost";
+    case "nothing": return "empty";
+    case "par": {
+      const taken = w.convoy!.vessels.filter((x) => x.state === "taken").length;
+      return taken >= 2 && lossOf(w) * LIGHT_LOSS < ours(w).cls.complement ? "distinguished" : "gazetted";
+    }
+    case "some": {
+      const engaged = w.convoy!.vessels.filter((x) => x.role === "escort").some((x) => {
+        const r = w.ships.find((v) => v.id === x.id)?.rulings;
+        return !!r && (r.log.length > 0 || !!r.beaten);
+      });
+      return engaged ? "driven-off" : "prize-hunter";
+    }
+  }
+}
+
+/** The Admiral's answer to a par day. */
+const PAR_ANSWER = "he has read your letter with great satisfaction, and sends it to the Admiralty for the Gazette. A creditable first command.";
+
+/**
+ * What a skipped first command writes (the-career-frame.md, "The skip"): par's, and nothing better: the
+ * action gazetted as par's would be, and the Admiral's par answer, which says it stands for the day.
+ */
+export function firstCommandPar(c: Career): { gazetted: string; letter: Letter } {
+  return {
+    gazetted: `The ${c.ship.name}'s action with the Vigilante and Furet, off the Breton coast, 1796`,
+    letter: { date: "April 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`The Admiral ${PAR_ANSWER}`, "(The day was skipped, and counted as par: this letter stands for the day.)"] },
+  };
+}
+
+/** The day's letter and the Admiral's answer, kept in his papers (the-career-frame.md, "The papers"). */
+export function firstCommandLetter(c: Career, w: World): Letter {
+  return { date: "April 1796", from: c.name, to: "Admiral Sir Edmund Carrow", lines: firstCommandReport(w).filter(Boolean).slice(1) };
+}
+
 /**
  * The day's end: the captain's letter to the admiral, as his clerk wrote it from the log, and the
  * admiral's answer. Said once, when the convoy step ends (orders/convoy.ts, ConvoyEnded).
@@ -213,7 +273,7 @@ export function firstCommandReport(w: World): string[] {
       lines.push(`The Admiral's answer: you are superseded in the command, and are to strike your pennant and come ashore. To fire ${c.firedUnder === "none" ? "without first showing his colours" : "under false colours"} is a thing the service will not forgive, whatever else was done. (The career ends here; a new one may be begun.)`);
       break;
     case "par":
-      lines.push("The Admiral's answer: he has read your letter with great satisfaction, and sends it to the Admiralty for the Gazette. A creditable first command.");
+      lines.push(`The Admiral's answer: ${PAR_ANSWER}`);
       break;
     case "some":
       lines.push(beaten.length ? "The Admiral's answer: he notes your letter. Something has been done; but a convoy scattered and its escort crippled offered more."
@@ -224,7 +284,7 @@ export function firstCommandReport(w: World): string[] {
       break;
   }
   // A heavy loss, a fifth of her people or more, he speaks of (ticket T30: silent on 33 killed and 57 wounded).
-  if (lines[answerAt] && (killed + wounded + out) * HEAVY_LOSS >= ours(w).cls.complement) lines[answerAt] += " He regrets the sloop's heavy loss.";
+  if (lines[answerAt] && heavyLoss(w)) lines[answerAt] += " He regrets the sloop's heavy loss.";
   return lines;
 }
 

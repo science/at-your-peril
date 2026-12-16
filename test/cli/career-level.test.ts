@@ -1,0 +1,68 @@
+/**
+ * The first command as the career's step (the-career-frame.md, CF2 and CF3): its day written into the career
+ * as the mission's outcome, a game quit after 30 minutes counted as an honest attempt, the career as it stood
+ * kept as the checkpoint, and the level played for practice once the career has gone past it.
+ */
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { startLevel } from "../../src/cli/game.ts";
+import { careerStore } from "../../src/cli/saves.ts";
+import { execute } from "../../src/cli/session.ts";
+import { newCareer } from "../../src/exercise/career.ts";
+
+function begin(dir: string) {
+  const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: "hale", replay: null, dir, par: false });
+  if ("error" in r) throw new Error(r.error);
+  return r;
+}
+
+describe("the first command as the career's step", () => {
+  it("the day's end writes the outcome, the letter and the path: nothing done is empty, and the day stays ahead", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
+    careerStore("hale", dir).save(newCareer("Thomas Hale"));
+    const r = begin(dir);
+    execute(r.session, "wait 370");
+    const c = careerStore("hale", dir).load()!;
+    expect(c.missions["first-command"]).toEqual({ attempts: 1, honest: true, outcome: "empty" });
+    expect(c.path[0]).toBe("first-command");
+    expect(c.letters).toHaveLength(1);
+    expect(c.letters[0]!.to).toBe("Admiral Sir Edmund Carrow");
+    expect(c.letters[0]!.lines.join(" ")).toContain("disappointed");
+    expect(r.career!.quit()).toBe("written");
+  });
+
+  it("the career as it stood is kept as the checkpoint when the mission is begun", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
+    const before = newCareer("Thomas Hale", "peer");
+    careerStore("hale", dir).save(before);
+    begin(dir);
+    expect(careerStore("hale", dir).load()!.checkpoint).toEqual(before);
+  });
+
+  it("quit after 30 minutes of the day is an honest attempt; quit sooner is not counted", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
+    careerStore("hale", dir).save(newCareer("Thomas Hale"));
+    const soon = begin(dir);
+    execute(soon.session, "wait 20");
+    expect(soon.career!.quit()).toBe("not-counted");
+    expect(careerStore("hale", dir).load()!.missions["first-command"]).toBeUndefined();
+    const later = begin(dir);
+    execute(later.session, "wait 31");
+    expect(later.career!.quit()).toBe("counted");
+    expect(careerStore("hale", dir).load()!.missions["first-command"]).toEqual({ attempts: 1, honest: true });
+  });
+
+  it("once the career has gone past it, the level is practice: it says so, and writes nothing", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
+    const past = { ...newCareer("Thomas Hale"), path: ["letters" as const, "a-particular-service" as const] };
+    careerStore("hale", dir).save(past);
+    const r = begin(dir);
+    expect(r.lines.join("\n")).toMatch(/practice.*nothing is written/);
+    expect(r.career!.practice).toBe(true);
+    execute(r.session, "wait 370");
+    expect(careerStore("hale", dir).load()).toEqual(past);
+    expect(r.career!.quit()).toBe("practice");
+  });
+});

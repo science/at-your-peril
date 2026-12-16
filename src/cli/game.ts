@@ -12,7 +12,7 @@ import type { CommandLog } from "./record.ts";
 import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { setEscorts } from "../orders/consort.ts";
-import { careerStore, keepCareer, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR } from "./saves.ts";
+import { careerStore, keepCareer, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
 import { createSession, execute, type Session } from "./session.ts";
 
 export interface LevelOptions {
@@ -40,7 +40,7 @@ export interface LevelOptions {
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
-export function startLevel(name: string, o: LevelOptions): { session: Session; lines: string[] } | { error: string } {
+export function startLevel(name: string, o: LevelOptions): { session: Session; lines: string[]; career?: CareerKeeper } | { error: string } {
   const scenario = SCENARIOS[name];
   if (!scenario) return { error: `No level "${name}". Levels: ${Object.keys(SCENARIOS).join(", ")}` };
   const dir = o.dir ?? SAVES_DIR;
@@ -86,7 +86,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);
   const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : null;
-  if (career) keepCareer(session, career);
+  const keeper = career ? keepCareer(session, career) : null;
 
   const lines = [scenario.describe];
   if (world.exercise || world.board) lines.push("", ...execute(session, "orders"), "");
@@ -95,6 +95,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (source.store) lines.push(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);
   else if (levels) lines.push(`Progress: ${levels.where} (the menu marks the trial done once accomplished; --no-save keeps none)`);
   else if (replay && world.board) lines.push("Progress: from the recording; a replay saves nothing.");
-  if (career) lines.push(`Career: ${career.where} (the day is written to it when it ends; --no-save keeps none)`);
-  return { session, lines };
+  if (career && keeper?.practice) lines.push(`Career: ${career.where} has gone past this day, so it is played for practice: nothing is written to the career.`);
+  else if (career) lines.push(`Career: ${career.where} (the day is written to it when it ends; --no-save keeps none)`);
+  return { session, lines, ...(keeper ? { career: keeper } : {}) };
 }

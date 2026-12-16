@@ -13,7 +13,8 @@ import type { CommandLog } from "./record.ts";
 import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { DEFAULT_NAME, migrateCareer, newCareer, type Career } from "../exercise/career.ts";
-import { recordFirstCommand } from "../exercise/first-command.ts";
+import { firstCommandLetter, firstCommandOutcome, heavyLoss, recordFirstCommand } from "../exercise/first-command.ts";
+import { recordAttempt, recordOutcome } from "../exercise/standing.ts";
 
 export const SAVES_DIR = join(import.meta.dirname, "..", "..", "saves");
 
@@ -104,17 +105,50 @@ export function keepLevelRecord(s: Session, scenario: string, store: LevelStore)
   });
 }
 
+/** Game time (s) a mission must be played before it is quit for the game to count as an honest attempt (the-career-frame.md, "Decided here" 1). */
+export const HONEST_S = 30 * 60;
+
+/** The career's part in a career level: whether it is only practice, and what quitting the level writes. */
+export interface CareerKeeper {
+  practice: boolean;
+  /**
+   * The level quit: "written" if its day ended and was written; "counted" if it was played long enough to be an
+   * honest attempt, which is written now; "not-counted" if not; "practice" if the career had gone past it.
+   */
+  quit(): "written" | "counted" | "not-counted" | "practice";
+}
+
 /**
- * The career kept by a career level (the-first-command.md, K): when the convoy's day ends, what was
- * done is written into it (recordFirstCommand), the career begun first if the opening did not begin one.
+ * The career kept by a career level (the-first-command.md, K; the-career-frame.md, CF2 and CF3). When the
+ * career stands at the first command (or none is begun), the career as it stood is kept as the checkpoint, and
+ * when the convoy's day ends what was done is written into it as the mission's outcome. Once the career has
+ * gone past the level, or ended, the level is practice and writes nothing.
  */
-export function keepCareer(s: Session, store: CareerStore): void {
+export function keepCareer(s: Session, store: CareerStore): CareerKeeper {
+  const at = store.load();
+  if (at && (at.ended !== undefined || at.path[0] !== "first-command")) return { practice: true, quit: () => "practice" };
+  if (at && at.checkpoint?.path[0] !== "first-command") {
+    const { checkpoint: _old, ...now } = at;
+    store.save({ ...at, checkpoint: now });
+  }
+  const t0 = s.clock.world.t;
   let written = false;
   s.observers.push((w) => {
     if (written || !w.convoy?.ended) return;
     written = true;
-    store.save(recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w));
+    const c = recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w);
+    store.save(recordOutcome(c, "first-command", firstCommandOutcome(w), { letter: firstCommandLetter(c, w), heavyLoss: heavyLoss(w) }));
   });
+  return {
+    practice: false,
+    quit() {
+      if (written) return "written";
+      if (s.clock.world.t - t0 < HONEST_S) return "not-counted";
+      written = true;
+      store.save(recordAttempt(store.load() ?? newCareer(DEFAULT_NAME), "first-command"));
+      return "counted";
+    },
+  };
 }
 
 /**

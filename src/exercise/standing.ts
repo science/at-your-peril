@@ -1,0 +1,77 @@
+/**
+ * Standing moved by a mission's outcome (the-career-frame.md, "Standing moved by outcomes"), and the
+ * outcome written into the career: the attempt counted, the letter kept, the path moved on by the mission
+ * graph, or the career ended. Pure: each returns a new career and leaves the one given as it was.
+ */
+import type { Career, Letter } from "./career.ts";
+import { MISSIONS, type MissionId, type Outcome } from "./missions.ts";
+import { firstCommandPar } from "./first-command.ts";
+
+/** What an outcome moves: the admiral's regard, his seamanship stature, his officers' regard, and a stain. ESTIMATE, to tune in UAT. */
+export interface OutcomeStanding {
+  admiral?: number;
+  seamanship?: number;
+  officers?: number;
+  stain?: string;
+}
+
+/** The first command's table (the-career-frame.md). The skip moves what par does, and nothing better. */
+export const FIRST_COMMAND_STANDING: Partial<Record<Outcome, OutcomeStanding>> = {
+  distinguished: { admiral: 2, seamanship: 1, officers: 1 },
+  gazetted: { admiral: 1 },
+  skipped: { admiral: 1 },
+  "prize-hunter": { admiral: -1, stain: "the prize-hunter" },
+  lost: { admiral: -1, seamanship: -1 },
+};
+
+/** The admiral whose regard a mission's outcome moves. */
+const ADMIRAL: Record<MissionId, string> = { "first-command": "carrow", "a-particular-service": "carrow" };
+
+const STANDING: Record<MissionId, Partial<Record<Outcome, OutcomeStanding>>> = {
+  "first-command": FIRST_COMMAND_STANDING,
+  "a-particular-service": {},
+};
+
+/** One honest attempt counted (the-career-frame.md, "The skip"), with nothing else moved: a game quit after 30 minutes. */
+export function recordAttempt(c: Career, mission: MissionId): Career {
+  const out = structuredClone(c);
+  const r = out.missions[mission] ?? { attempts: 0, honest: false };
+  out.missions[mission] = { ...r, attempts: r.attempts + 1, honest: true };
+  return out;
+}
+
+/**
+ * A mission's outcome written into the career: the attempt counted, standing moved by the table, a heavy
+ * loss costing his officers' regard, the letter kept, and the path moved on (or the career ended).
+ */
+export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o: { letter?: Letter; heavyLoss?: boolean; attempt?: false }): Career {
+  const out = o.attempt === false ? structuredClone(c) : recordAttempt(c, mission);
+  out.missions[mission] = { ...out.missions[mission]!, outcome, ...(outcome === "skipped" ? { skipped: true as const } : {}) };
+  const s = STANDING[mission][outcome] ?? {};
+  const admiral = out.ashore.find((p) => p.id === ADMIRAL[mission]);
+  if (admiral && s.admiral) admiral.regard += s.admiral;
+  if (s.seamanship) out.standing.seamanship += s.seamanship;
+  const officers = (s.officers ?? 0) - (o.heavyLoss ? 1 : 0);
+  if (officers) for (const p of out.people) p.regard += officers;
+  if (s.stain && !out.stains.includes(s.stain)) out.stains.push(s.stain);
+  if (o.letter) out.letters.push(o.letter);
+  const route = MISSIONS[mission].route(outcome);
+  out.path = route.next;
+  if (route.ends) out.ended = route.ends;
+  return out;
+}
+
+/** What skipping each mission writes beyond its outcome: par's action gazetted, and par's letter. */
+const PAR: Partial<Record<MissionId, (c: Career) => { gazetted?: string; letter: Letter }>> = { "first-command": firstCommandPar };
+
+/**
+ * A mission skipped after one honest attempt (the-full-game.md, decided 7): counted as par, with the par
+ * letter and nothing better. The skip is not itself an attempt.
+ */
+export function skipMission(c: Career, mission: MissionId): Career {
+  if (!c.missions[mission]?.honest) throw new Error(`${MISSIONS[mission].title} may be skipped only after one honest attempt.`);
+  const par = PAR[mission]?.(c);
+  const out = recordOutcome(c, mission, "skipped", { attempt: false, ...(par ? { letter: par.letter } : {}) });
+  if (par?.gazetted && !out.gazetted.includes(par.gazetted)) out.gazetted.push(par.gazetted);
+  return out;
+}
