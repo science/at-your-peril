@@ -837,9 +837,42 @@ Questions, with the default taken:
 2. A merchant lying to in the fog does not run when "every man" is made: she is in the fog already.
 3. `IN_FOG` is two cables of visible distance.
 
-### T64. The pilot crossing a line between two buoys keeps clear of both (playtest) (found by T56, 2026-12-15)
+### T64. The master beats to a gate or a mark by its lay lines (playtest) (found by T56, 2026-12-15; widened by the user's own run, 2026-12-15)
 
-T56 (`src/crew/look-ahead.ts`, `judgeTurn` in `beatRound`) made the master judge a tack close aboard a
+**Widened, the user, 2026-12-15.** The user sailed windward-leeward at seed 5 themselves
+(`journal/2026-12-15T23-33-18-windward-leeward.jsonl`, the main checkout) and finished in 1:29:13 with no
+touches. The master's own run at seed 5, given the same orders ("make all the sail she will bear", then "sail
+the course"), took 1:41:49 plus 15 minutes for touching the left gate buoy. The wind shifted at the same
+times in both runs. Leg by leg, from the start line:
+- **Start to the windward gate (600 m upwind, 240 m wide):** the user 12:05 with one tack, the master 34:28
+  with four tacks, a bear-away and the touch. All of the master's loss is here. The user stood out on
+  starboard to about 560 m left of the centre line, tacked once there, and one larboard board carried them
+  through the middle of the gate. The master tacked about 400 m left of centre (`LINE_LANE`, 250 m, in
+  `src/crew/pilot.ts`'s `windward`). That board could not fetch the gate, so it carried him across below it
+  and past the right buoy, over the gate's line outside it. Coming back, a header had him reaching along
+  under the line to beyond the left buoy, and he touched it crossing.
+- **The gate to No. 1:** the user 62 minutes, the master 52. The user held starboard for 12 minutes in the
+  NNE header (minutes 29 to 41) and gained 58 m to windward. The master happened to be on the lifted tack.
+  Neither of them played the shift on purpose.
+- **No. 1 to the finish:** about 15 minutes each.
+
+The user's decision: the master beats by lay lines, at a gate and at a windward mark alike, in every trial.
+Not "gate only", and not "tacking on headers" (left for later).
+
+What to build: working to windward of a target (a gate's middle, or a mark's rounding point with its
+clearance), the master holds his board until the target can be fetched on the other tack, then tacks once.
+The angle the other tack makes good must be the one she really makes good, leeway and the tack's loss
+included, not the table's alone. The lane stays only as a guard on a long leg, so that a shift cannot leave
+her far out on one side. It must not force extra tacks on a short leg: 600 m to a gate should take one or
+two tacks, not four. He keeps the ends of a line and the mark clear by `lookAhead` as T56 does. Red first:
+the master's run at seed 5 tacks more than twice before the gate, or touches a gate buoy. Then prove every
+seed from 1 to 16 passes the gate with no touch and no warning from the officer of the watch. Run
+`./scripts/test.sh ways` and the golden check before and after. Par will move on every trial that beats to
+a mark: say which times moved and by how much in the landing. Session 75's earlier figures are in
+`.claude/worktrees/gate-line/scratch-t64-figures/`. The journal is gitignored: read it in the main
+checkout's `journal/`.
+
+The original finding, kept for reference: T56 (`src/crew/look-ahead.ts`, `judgeTurn` in `beatRound`) made the master judge a tack close aboard a
 mark by where the turn carries her. It found the same fault where he crosses a line between two buoys
 rather than rounding one (`navigateTo`, `aimFor`'s line leg in `src/crew/pilot.ts`). Sailing the
 windward-leeward course from the start, the master touched the left gate buoy at seed 5. At seeds 6 and 7
@@ -879,6 +912,22 @@ guns and men in hand) should close to grape range to finish her. One who is losi
 the labelled rules' terms, score it against the labels, and run the matches over seeds 1 to 40. Say in the
 landing what happened to the losses, the unfinished fights and the fights' length. Do T66 first: the two
 share the closing.
+
+### T68. The wrong-hand question says when it is only a warning (playtest, after T64) (the user's run, 2026-12-15)
+
+In the user's windward-leeward run at seed 5 (T64), at 1:00:26 and again at 1:03:02, the master asked: "As she
+lies, sir, we shall leave No. 1 to starboard, and our orders are to leave it to larboard. Shall we take her
+round it, leaving it to larboard, sir?" She was about 780 m from No. 1, still beating, and about to tack.
+The user answered no both times and rounded it correctly. The check (`wrongHand` in
+`src/orders/lieutenant.ts`, the words in `src/present/text.ts`) projects the heading she has now, not the
+tack she will make.
+
+The user's decision: he still asks early, but says what he means. While she is beating to a windward mark
+and could still tack and fetch it on the right hand, his words say it is a warning about the board she is
+on: something like "If she holds this board past the lay line, sir, we shall leave No. 1 to starboard..."
+Once she has overstood the lay line for the right hand, or is close aboard, he asks as he does now. Use the
+lay line T64 builds. A test at seed 5 replays the user's journal (`npx tsx src/cli/journal.ts replay`) and
+holds the new words at 1:00:26. Update the help and the player guide if they quote the question.
 
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
