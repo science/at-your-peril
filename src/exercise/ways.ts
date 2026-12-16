@@ -181,7 +181,7 @@ export const SMART_WAYS: Record<string, Way | { owed: string }> = {
   "out-and-back-tide": crackOn,
   triangle: crackOn,
   "bring-to": crackOn,
-  "windward-leeward": { owed: "Carrying all she will bear was tried: the beat to the weather mark varies by half an hour from one seed to the next either way, so it proves nothing. Owed: the master's beat made steady first; then a way of the beat itself (the favoured tack, the lay line)." },
+  "windward-leeward": { owed: "Carrying all she will bear, since the master beats by lay lines (T64): it saves 3 to 21 minutes at seven seeds of eight and loses a minute and a half at seed 6. Owed: a way of the beat itself (the favoured tack, playing the shifts), or the carrying of sail made steady on the beat." },
   narrows: { owed: "The trial is sailed under topsails by its orders, and the standing order to carry sail changes nothing in it. Owed: an idea of pilotage in the channel (the tide, or the side of it)." },
   hoy: { owed: "Steering for where she will be (the intercept) and then laying her aboard: it is up with her a minute or more sooner, and the master's close work then loses more than that about half the time. Owed: his close work made quick and steady from any quarter of her, or the hoy started so that the stern chase is plainly the long way." },
   boat: clearAwayFirst,

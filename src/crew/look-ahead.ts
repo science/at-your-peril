@@ -25,20 +25,29 @@ export interface Ahead {
   nearest: number;
   /** Seconds the manoeuvre took, when it ended within the time looked ahead. */
   turned?: number;
+  /** Where she is at the end. */
+  at: Pt;
+  /** Her track over the ground over the last TRACK_OVER seconds (deg true): what she makes good (T64). */
+  track: number;
 }
 
+const TRACK_OVER = 30; // s
+
 /**
- * Run her copy ahead for `seconds` under the plan, and say how near she comes to `point`. A
+ * Run her copy ahead for `seconds` under the plan, and say how near she comes to `point` (or the nearest of several). A
  * manoeuvre's copy runs until it is done and then `after` seconds more on the tack it leaves her
  * on, within `seconds` in all.
  */
-export function lookAhead(ship: ShipState, helm: HelmState, cls: ShipClass, env: Env, plan: Plan, point: Pt, seconds: number, after = seconds): Ahead {
+export function lookAhead(ship: ShipState, helm: HelmState, cls: ShipClass, env: Env, plan: Plan, point: Pt | readonly Pt[], seconds: number, after = seconds): Ahead {
   const s = structuredClone(ship), h = structuredClone(helm);
   const rng = new Rng(AHEAD_SEED);
   const m = plan.kind === "manoeuvre" ? plan.begin(s, h) : undefined;
   if (plan.kind === "order") setHelmOrder(h, plan.order);
-  let nearest = Math.hypot(s.x - point.x, s.y - point.y), turned: number | undefined;
+  const points: readonly Pt[] = Array.isArray(point) ? point : [point as Pt];
+  const near = (x: number, y: number) => points.reduce((m, p) => Math.min(m, Math.hypot(x - p.x, y - p.y)), Infinity);
+  let nearest = near(s.x, s.y), turned: number | undefined;
   let end = seconds;
+  const xs: number[] = [], ys: number[] = [];
   for (let t = 0; t < end; t += DT) {
     if (m && turned === undefined) {
       stepManoeuvre(m, s, h, env, DT, cls);
@@ -46,7 +55,10 @@ export function lookAhead(ship: ShipState, helm: HelmState, cls: ShipClass, env:
     }
     steer(h, s, env, DT, rng);
     stepShip(s, cls, env, DT, rng);
-    nearest = Math.min(nearest, Math.hypot(s.x - point.x, s.y - point.y));
+    nearest = Math.min(nearest, near(s.x, s.y));
+    xs.push(s.x); ys.push(s.y);
   }
-  return { nearest, ...(turned !== undefined ? { turned } : {}) };
+  const back = Math.max(0, xs.length - 1 - TRACK_OVER / DT);
+  const track = xs.length ? (Math.atan2(s.x - xs[back]!, s.y - ys[back]!) * 180) / Math.PI : ship.heading;
+  return { nearest, at: { x: s.x, y: s.y }, track: (track + 360) % 360, ...(turned !== undefined ? { turned } : {}) };
 }

@@ -679,6 +679,31 @@ be quicker. Not tried.
   windward draws as one to leeward at any angle; only the blanketing differs.
 - **Tests:** `test/sailing/goose-wing.test.ts`; the cutter's calibration test now includes running. Golden
   unchanged; par for following the cutter moved only at seed 5 (48.3 to 48.2 min).
+### T64: the master beats to a gate or a mark by its lay lines (2026-12-15, gate-line)
+
+- **What changed, and where:** `src/crew/pilot.ts`. `stepRoute` asks `beatTarget` whether the leg's end lies to
+  windward: a line facing the wind (its far side within `LINE_FACING`, 60°, of the wind's eye), by its middle; a
+  mark, more than three clearances off, by the point a clearance to windward of it. If so he beats to it by
+  `windward` with the route's own lane (0.6 mile) as a guard and his own judgement of the lay line (`laid`): near
+  the table's lay line he looks ahead along a tack made now (`lookAhead`, which now also returns where she ends
+  and her track over the last 30 s, and takes several points), and tacks when that track fetches the target with
+  `OVERSTAND` (4°) in hand and keeps 40 m from a line's ends (`fetches`, `END_SAFE`). He does not tack while she
+  is going to cross the line between its ends (`crossesBetween`). Close short of a line with no board that
+  fetches it (`fetchesOnThisBoard`, `layShort`) he bears away to `FALL_BACK` (250 m) below its middle
+  (`RouteTask.fallBack`). `windward` takes the judgement as an optional argument; its other callers are
+  unchanged.
+- **Found:** the master's beat to the gate was the lane's (250 m, narrower than the lay lines), so he tacked two
+  to twelve times and stood out past the ends at the line's level. The ticket's first form (keep both ends 75 m
+  clear) cannot be met at a 240 m gate square to the wind: crossed in the middle at about 20°, it clears each
+  buoy by about 40 m. Widening the gate (measured at 240 to 400 m) did not help; the beat did. A frigate's tack
+  carries her 100 to 150 m across, so a narrow lane near the line only made matters worse. The officer of the
+  watch's warning projects her track for 45 s, and the helm's wander moves that by 10 m or more: passes under
+  about 25 m on a slant can draw it. The mark boat warning at the start (seeds 6 and 18) is not mended.
+- **Tests:** `test/exercise/lay-lines.test.ts` (seed 5: at most two tacks before the gate, no touch, no warning;
+  seeds 1 to 8 clean at the gate) and `lay-lines-b.test.ts` (seeds 9 to 16), sharing `masters-run.ts`. Par moved
+  on windward and leeward, the triangle and bring-to (`tickets.md`, T64). The golden hashes of working-up,
+  windward-leeward, out-and-back, out-and-back-tide, triangle, narrows and bring-to change.
+
 ### T56: the pilot's turn close aboard a mark judged by where it carries her (2026-12-15, pilot-tack)
 
 - **What changed, and where:** `src/crew/look-ahead.ts` (new): `lookAhead` runs a copy of the ship and helm ahead

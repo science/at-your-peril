@@ -12,6 +12,7 @@
 import { norm180 } from "../core/angles.ts";
 import { lineCrossing, rayCrossing, type Hand } from "../core/marks.ts";
 import { sideOf, type Pt } from "../core/shapes.ts";
+import { groundVelocity } from "../sailing/apparent.ts";
 import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
@@ -46,6 +47,30 @@ export interface RouteTask {
    * again once she has gone JUDGE_EVERY metres (T56).
    */
   judged?: { at: Pt; go: boolean };
+  /**
+   * Beating up to a gate or a mark, his last judgement of whether she would fetch it if she went about now, and
+   * where she was when he made it (T64).
+   */
+  laid?: { at: Pt; go: boolean };
+  /** Too close short of a line to fetch it clear of its ends, bearing away to come at it again (T64). */
+  fallBack?: boolean;
+}
+
+/**
+ * What she beats up to (T64): a point, and the line through it she must reach there (a unit vector along it).
+ * For a line facing the wind, its middle, and its ends; for a mark, the point a clearance to windward of it.
+ */
+interface Beat {
+  target: Pt;
+  along: Pt;
+  /** A line's ends. */
+  ends?: [Pt, Pt];
+  /** How far past the target, the way she is going along its line, still fetches it (m). */
+  tol: number;
+  /** How far short of a line she is (m). */
+  short?: number;
+  /** For a line, the point FALL_BACK short of its middle. */
+  back?: Pt;
 }
 
 const LEAD = 60; // degrees round the clearance circle ahead of her
@@ -61,7 +86,18 @@ const JUDGE_EVERY = 15; // m: close aboard a mark, he judges the turn again each
 const MORE_ROOM = 20; // m: with neither way clear of the mark, he changes his choice only for this much more room
 const LINE_WITHIN = 15; // degrees: within this of close-hauled, standing on is a straight track
 const LINE_SLACK = 30; // m: a straight track this much clearer than he needs wants no closer look (the helm wanders, she makes leeway)
-const LINE_LANE = 250; // m: the narrowest lane when working up to a line
+const LINE_LANE = 250; // m: the narrowest lane when working up to a line (one not facing the wind: T64)
+const LINE_FACING = 60; // degrees: a line whose far side lies within this of the wind's eye is beaten up to by its middle (T64)
+const LAY_NEAR = 15; // degrees: a tack the table's angle puts within this of fetching, he looks at where it would really carry her
+const LINE_FAR = 120; // m: a line is fetched within this of its middle, or half its length less this if that is more
+const OVERSTAND = 4; // degrees: and he stands on until she would make good this much freer than she needs, against a header on the last board
+const END_SAFE = 40; // m: he does not tack where the tack would carry her nearer a line's end than this
+const TACK_ROOM = 100; // m: with no board that fetches a line, and no lay line on this board this far short of it, he bears away for room
+const FALL_BACK = 250; // m: as far short of the line as that, below its middle
+const LAY_STEP = 10; // m: the step along her board in looking for its lay line
+const LAY_LOOK = 3000; // m: and how far along it he looks
+const LAY_SHORT = 5; // degrees: a board the table's angle puts this near fetching may yet fetch it, by bearing away from close-hauled
+const SETTLE = 60; // s: after a tack she settles this long on the new board before he reads her track
 const DEFAULT_LANE = 1852 * 0.6;
 
 export function followRoute(crew: CrewState, legs: RouteLeg[], opts: { lane?: number } = {}): void {
@@ -99,6 +135,8 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
     task.index++;
     task.net = startNet(task.legs[task.index]);
     delete task.judged;
+    delete task.laid;
+    delete task.fallBack;
     if (task.index >= task.legs.length) {
       crew.route = null;
       if (!crew.manoeuvre) keep(crew, { kind: "course", heading: ship.heading });
@@ -110,6 +148,27 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   const now = task.legs[task.index]!;
   task.aim = aimFor(now, pos);
   if (now.kind === "round" && beatRound(crew, task, ship, env, now, pos, cls)) return events;
+  // Working up to a gate or a mark, he beats by its lay lines: he holds his board until she will fetch it on the
+  // other tack, by where she really goes, and tacks once; the lane only guards a long leg (T64).
+  const beat = beatTarget(now, pos, env);
+  if (beat) {
+    task.aim = beat.target;
+    // Going to cross a line between its ends, she stands on. Close short of it with no board that fetches it clear
+    // of its ends, he bears away for room below its middle and comes at it again.
+    const crossing = crossesBetween(ship, env, beat);
+    if (beat.short !== undefined && task.fallBack && beat.short >= FALL_BACK - JUDGE_EVERY) delete task.fallBack;
+    if (beat.short !== undefined && !task.fallBack && beat.short < FALL_BACK && !crossesBetween(ship, env, beat, 0)
+      && !fetchesOnThisBoard(crew, ship, env, beat) && !laid(crew, task, ship, env, beat, cls)
+      && layShort(crew, ship, env, beat) < TACK_ROOM) task.fallBack = true;
+    if (task.fallBack && beat.back) {
+      task.aim = beat.back;
+      navigateTo(crew, ship, env, beat.back, task.lane, cls);
+      return events;
+    }
+    windward(crew, ship, env, beat.target, crossing ? Infinity : task.lane, cls, () => !crossing && laid(crew, task, ship, env, beat, cls));
+    return events;
+  }
+  delete task.laid;
   // Working up to a line, keep within its ends rather than standing off across the wind.
   const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : task.lane;
   navigateTo(crew, ship, env, task.aim, lane, cls);
@@ -201,6 +260,118 @@ function passes(ship: ShipState, heading: number, point: Pt, length: number): nu
   return Math.hypot(dx - along * Math.sin(h), dy - along * Math.cos(h));
 }
 
+/**
+ * What she beats up to on this leg, if it lies to windward (T64): a line facing the wind (its far side within
+ * LINE_FACING of the wind's eye), while she is short of it, by its middle; a mark by the point a clearance to
+ * windward of it, while that lies to windward of her and she is more than CLOSE_ABOARD clearances off. Null when
+ * she is not beating up to the leg's end.
+ */
+function beatTarget(leg: RouteLeg, pos: Pt, env: Env): Beat | null {
+  const up = (env.wind.dir * Math.PI) / 180, square = { x: Math.cos(up), y: -Math.sin(up) };
+  if (leg.kind === "line") {
+    if (sideOf(leg.a, leg.b, pos) === leg.toward) return null;
+    const dx = leg.b.x - leg.a.x, dy = leg.b.y - leg.a.y, len = Math.hypot(dx, dy);
+    const facing = (leg.toward * (-dy * Math.sin(up) + dx * Math.cos(up))) / len; // the far side's normal toward the wind
+    if (facing < Math.cos((LINE_FACING * Math.PI) / 180)) return null;
+    const middle = { x: (leg.a.x + leg.b.x) / 2, y: (leg.a.y + leg.b.y) / 2 };
+    const short = Math.abs(((pos.x - leg.a.x) * dy - (pos.y - leg.a.y) * dx) / len);
+    const back = { x: middle.x + (dy / len) * leg.toward * FALL_BACK, y: middle.y - (dx / len) * leg.toward * FALL_BACK };
+    return { target: middle, along: { x: dx / len, y: dy / len }, ends: [leg.a, leg.b], tol: Math.max(0, len / 2 - LINE_FAR), short, back };
+  }
+  if (leg.kind === "round") {
+    // Out of the reach of the rounding close aboard (beatRound and the circle about the mark), while the point lies
+    // to windward of her.
+    const target = along(leg.mark, env.wind.dir, leg.clearance);
+    if (Math.hypot(pos.x - leg.mark.x, pos.y - leg.mark.y) <= CLOSE_ABOARD * leg.clearance) return null;
+    if ((target.x - pos.x) * Math.sin(up) + (target.y - pos.y) * Math.cos(up) <= 0) return null;
+    return { target, along: square, tol: 0 };
+  }
+  return null;
+}
+
+/**
+ * Would she fetch the target on the other tack if she went about now? Near the table's lay line he looks ahead
+ * along the tack and the board it leaves her on (`lookAhead`), and reads where she settles and the track she
+ * makes good there: her leeway and the ground the tack loses are in it, not the table's angle alone. Kept until
+ * she has gone JUDGE_EVERY metres.
+ */
+function laid(crew: CrewState, task: RouteTask, ship: ShipState, env: Env, beat: Beat, cls?: ShipClass): boolean {
+  const { closeHauledTwa, madeGoodTwa } = crew.weatherliness;
+  // The other tack by the table: the track she would make good from here, were the tack free.
+  const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
+  const pos = { x: ship.x, y: ship.y };
+  const table = env.wind.dir + side * madeGoodTwa;
+  if (!fetches(pos, table, beat, env, -LAY_NEAR)) return false;
+  if (!cls) return fetches(pos, table, beat, env);
+  const j = task.laid;
+  if (j && Math.hypot(pos.x - j.at.x, pos.y - j.at.y) < JUDGE_EVERY) return j.go;
+  const after = lookAhead(ship, crew.helm, cls, env, { kind: "manoeuvre", begin: (s, h) => goAbout(s, h, cls, env, closeHauledTwa, crew.boat) }, beat.ends ?? beat.target, TURN_AHEAD, SETTLE);
+  const go = (after.turned === undefined ? fetches(pos, table, beat, env) : fetches(after.at, after.track, beat, env)) && (!beat.ends || after.nearest >= END_SAFE);
+  task.laid = { at: pos, go };
+  return go;
+}
+
+/**
+ * Standing on along the board she is on, by the table's angle, how far short of the beat's line she will be where a
+ * tack would fetch it (Infinity if it never will, or not before she reaches the line).
+ */
+function layShort(crew: CrewState, ship: ShipState, env: Env, beat: Beat): number {
+  if (!beat.ends) return Infinity;
+  const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1, mg = crew.weatherliness.madeGoodTwa;
+  const on = ((env.wind.dir - side * mg) * Math.PI) / 180, other = env.wind.dir + side * mg;
+  const [a, b] = beat.ends, len = Math.hypot(b.x - a.x, b.y - a.y);
+  const shortOf = (p: Pt) => ((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / len;
+  const here = Math.sign(shortOf(ship));
+  for (let d = 0; d <= LAY_LOOK; d += LAY_STEP) {
+    const p = { x: ship.x + d * Math.sin(on), y: ship.y + d * Math.cos(on) };
+    if (Math.sign(shortOf(p)) !== here) return Infinity;
+    if (fetches(p, other, beat, env)) return Math.abs(shortOf(p));
+  }
+  return Infinity;
+}
+
+/** Whether the board she is on fetches the beat's target, by the table's angle, or misses it by less than LAY_SHORT. */
+function fetchesOnThisBoard(crew: CrewState, ship: ShipState, env: Env, beat: Beat): boolean {
+  const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
+  return fetches({ x: ship.x, y: ship.y }, env.wind.dir - side * crew.weatherliness.madeGoodTwa, beat, env, -OVERSTAND - LAY_SHORT);
+}
+
+/**
+ * Whether she will cross the beat's line between its ends as she is going (`clear` inside either end): then there is
+ * nothing to tack for, though its middle may lie on her other hand.
+ */
+function crossesBetween(ship: ShipState, env: Env, beat: Beat, clear = LINE_END_CLEAR): boolean {
+  if (!beat.ends) return false;
+  const g = groundVelocity(ship, env.current);
+  const speed = Math.hypot(g.east, g.north);
+  if (speed < 0.1) return false;
+  const [a, b] = beat.ends, d = { x: g.east / speed, y: g.north / speed };
+  const ex = b.x - a.x, ey = b.y - a.y, len = Math.hypot(ex, ey);
+  const den = d.x * ey - d.y * ex;
+  if (Math.abs(den) < 1e-6) return false;
+  const rx = a.x - ship.x, ry = a.y - ship.y;
+  const t = (rx * ey - ry * ex) / den, u = (rx * d.y - ry * d.x) / den;
+  return t >= 0 && u * len >= clear && (1 - u) * len >= clear;
+}
+
+/**
+ * Whether a track from `at` on `track` (deg true) fetches the beat's target with OVERSTAND degrees in hand (and
+ * `slack` more): the point she must reach (the target, or as far past it along its line as `tol` allows, the way
+ * she is going) lies that much further off the wind than her track. A line already behind her is fetched.
+ */
+function fetches(at: Pt, track: number, beat: Beat, env: Env, slack = 0): boolean {
+  const h = (track * Math.PI) / 180, d = { x: Math.sin(h), y: Math.cos(h) };
+  const a = d.x * beat.along.x + d.y * beat.along.y >= 0 ? beat.along : { x: -beat.along.x, y: -beat.along.y };
+  const cross = (p: Pt, q: Pt) => p.x * q.y - p.y * q.x;
+  const dxa = cross(d, a);
+  if (Math.abs(dxa) < 1e-6) return false;
+  const r = { x: beat.target.x - at.x, y: beat.target.y - at.y };
+  if (cross(r, a) / dxa < 0) return true;
+  const p = { x: beat.target.x + a.x * beat.tol, y: beat.target.y + a.y * beat.tol };
+  const need = norm180(env.wind.dir - bearingTo(at, p)), made = norm180(env.wind.dir - track);
+  return Math.sign(need) === Math.sign(made) && Math.abs(need) >= Math.abs(made) + OVERSTAND + slack;
+}
+
 function aimFor(leg: RouteLeg, pos: Pt): Pt {
   switch (leg.kind) {
     case "round": {
@@ -256,9 +427,10 @@ export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: P
 /**
  * Work up to a point in the dead angle: full and by; tack on the lay line (the point can be
  * fetched on the other tack, by the made-good angle) or when she has stood too far across the
- * wind from it (a lane either side of the wind's line through it).
+ * wind from it (a lane either side of the wind's line through it). Given `laid`, his own judgement
+ * of whether she would fetch it on the other tack (T64), he tacks by that and not by the table.
  */
-export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass): void {
+export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass, laid?: () => boolean): void {
   const { closeHauledTwa, madeGoodTwa } = crew.weatherliness;
   const bearing = bearingTo(ship, target);
   const dist = Math.hypot(target.x - ship.x, target.y - ship.y);
@@ -273,7 +445,8 @@ export function windward(crew: CrewState, ship: ShipState, env: Env, target: Pt,
   const outOfLane = standingAway && dist * Math.sin((Math.abs(markTwa) * Math.PI) / 180) > lane;
   // Going onto the other tack from far off the wind, goAbout wears her: the shorter turn (T46). Within the lane she
   // luffs up on the tack she is on, which is shorter still: the point in the dead angle wants one tack either way.
-  if (fetchOn === -side || outOfLane) {
+  // Given his own judgement of the lay line (T64), he tacks by that and not by the table's angle.
+  if ((laid && standingAway ? laid() : fetchOn === -side) || outOfLane) {
     crew.manoeuvre = goAbout(ship, crew.helm, cls, env, closeHauledTwa, crew.boat);
     return;
   }

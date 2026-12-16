@@ -872,6 +872,36 @@ a mark: say which times moved and by how much in the landing. Session 75's earli
 `.claude/worktrees/gate-line/scratch-t64-figures/`. The journal is gitignored: read it in the main
 checkout's `journal/`.
 
+*Landed 2026-12-15 (session 75, gate-line).* Working up to a line that faces the wind, the master beats to its
+middle; working up to a windward mark, to the point a clearance to windward of it. He holds his board until a
+look ahead along a tack made now (`lookAhead`, the tack and a minute settling on the new board) shows the track
+she then makes good fetching the target with 4° in hand. Seed 5: one tack, the gate at 21 minutes from the
+order (the user's: 20 from the same moment), clear of both buoys by 38 m. Seeds 1 to 16: no touch and no
+warning of a gate buoy; nearest passes 21 to 50 m; one tack at ten seeds, two or three at six. Seeds 17 to 32,
+not used in choosing the figures below: the same. Par moved: windward and leeward, seeds 1 to 3, from 86.6,
+101.4 and 118.9 minutes to 88.4, 90.5 and 91.3; the triangle from 95.8, 94.8 and 107.9 to 99.4, 94.7 and 98.4;
+bring-to from 34.7, 33.3 and 35.6 to 35.4, 33.8 and 35.6. Out and back, with and without the tide, the boat,
+great guns and the hoy did not move.
+
+Defaults chosen (for the user's review):
+- 4° in hand on the last board, against a header. With 3° a header at seed 15 carried her within 14 m of the
+  right buoy; with 5° she overstood far enough at seed 15 to cross the gate at 15° and was warned of it. A gate
+  square to the wind is crossed at about 20° at best, so its middle clears each buoy by about 40 m.
+- A wide line is fetched anywhere within half its length less 120 m of its middle (80 m each way on the 400 m
+  start line); a narrow one at its middle.
+- He does not tack where the look ahead carries her within 40 m of a line's end.
+- Close short of a line, with neither board fetching it and the lay line on this board less than 100 m short
+  of it (a shift on the last board), he bears away to 250 m below its middle and comes at it again: some
+  minutes lost, rather than a tack beside an end.
+- The lane (0.6 mile) only guards a long leg; the 250 m lane for a line stays only for lines that do not face the
+  wind.
+- Tacking on headers: not built, as the user asked.
+
+Found, not mended: at the start the officer of the watch warns of the mark boat at seed 6 (43 m) and seed 18 (45
+m), as on main at seeds 6 and 9: a backing wind puts her starboard approach close inside the boat, and she tacks
+or crosses there. The candidate smart way for windward and leeward now beats par at seven of eight seeds
+(`the-smart-way.md`).
+
 The original finding, kept for reference: T56 (`src/crew/look-ahead.ts`, `judgeTurn` in `beatRound`) made the master judge a tack close aboard a
 mark by where the turn carries her. It found the same fault where he crosses a line between two buoys
 rather than rounding one (`navigateTo`, `aimFor`'s line leg in `src/crew/pilot.ts`). Sailing the
