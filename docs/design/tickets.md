@@ -1053,6 +1053,62 @@ Run `./scripts/test.sh ways` and the golden check before and after, and say in t
 moved. Session 75 built T64 (`beatTarget`, `laid` and `lookAhead` in `src/crew/pilot.ts` and
 `src/crew/look-ahead.ts`; tests `test/exercise/lay-lines*.test.ts`); read its entry above first.
 
+### T70. Once the guns open, the merchants run (playtest) (the user's UAT, 2026-12-15)
+
+The user, playing the first command: "once firing starts, the merchants should run away from the English
+sloop." Today a merchant who runs makes for cover a cable and a half beyond the gun-brig, on her far side from
+the sloop (MM6, `flee`, `coverOpen`, `coverAt` and `covering` in `src/orders/convoy.ts`; the-merchant-masters.md),
+and gives that up for the fog only when an escort strikes or the sloop crosses her way.
+
+The user's decision (2026-12-15), changing MM6: once guns open between an escort and the sloop (the first shot
+either way, heard within `HEARD` or seen), every merchant not struck runs for the fog, keeping away from the
+sloop. Cover under the brig holds only before the fight begins; a merchant under cover when it begins leaves it.
+She still weighs striking at each look, and a merchant overhauled under the sloop's guns still strikes. Mark the
+change in the-merchant-masters.md's MM6 entry, with the date and the user's words. Red first: at seed 1, the
+Sainte-Anne (who takes cover under the brig at 08:43 in the demo) leaves it at the first gun. Then the first
+command's demo scripts and `first-command-strategies.test.ts`: say in the landing which changed and why (a
+merchant running may now be harder to take: par is both escorts beaten and one merchant taken). The god view's
+`doing` and the officers' reports of a merchant running should say so.
+
+### T71. The escorts fight together: an exploration behind a switch (engine-speed) (the user's UAT, 2026-12-15)
+
+The user, playing the first command: the Furet keeps far back behind the Vigilante. "Tactically the Furet
+should be able to sway the fight if it could work outside of the stronger warship and get behind the English
+sloop where its lighter guns do more damage." Today she keeps station two cables astern of the gun-brig
+(`keep-station` at bearing 180, `src/orders/captain.ts` near the escorts' duty) and comes into action late, on
+the brig's side.
+
+The tactic is sound and was period practice: two against one, one ship holding the enemy's broadside while the
+other crosses her stern. The Pelican's carronades bear only on the broadside and she has nothing aft. Both French
+ships carry long 6-pounders, which tell at a range where carronades do not. Raking fire (raking-fire.md)
+already makes a stern shot sweep her deck. The risk is the lugger's: a carronade broadside at close range wrecks
+her, so a sloop that turns on her first can beat them one at a time. That answer must stay open to the player.
+
+The user's decision (2026-12-15): an exploration, behind a switch, so the game as played does not change until
+the user decides.
+1. **Plan first.** Write `docs/design/the-escorts-together.md`: the research (period accounts of two small
+   ships against one: doctrine, signals, what a consort captain was told before an action; sources in
+   `docs/references/`), the tactics, and the measures. The coordination is only what the period had: orders
+   agreed before the action (her station in the fight, given by the brig's captain as commodore), flag signals
+   from the brig, read as the prize masters' signals are, and each captain's own judgement from what his own
+   ship sees (`sightOf`). No shared truth between them.
+2. **The tactics, in the labelled rules' terms** (`RuleFacts`, `captain-rules.ts`, `routines.ts`): the
+   brig engages at long-gun range, outside the carronades' reach, holding the sloop's broadside. The lugger works
+   to the sloop's quarter or stern, out of her broadside's arc, and rakes at long-gun range. She hauls off if the
+   sloop turns her broadside on her, and the brig closes then to take the sloop's attention back. Anything else
+   the research finds that is in the rules (no fire under false colours, the strike rules, the escorts' duty to
+   the convoy).
+3. **The switch:** `--escorts coordinated` (default `as-now`), in `npm start first-command` and `play.ts new`,
+   kept in the game's header so a replay plays the same.
+4. **The measures:** a harness over seeds 1 to 20 plays the first command with the escorts as now and
+   coordinated, against the coded sloop's plans (`test/cli/first-command-strategies.test.ts`, the demo script) and
+   with umpires' and real damage. Report the sloop's wins and losses, her men and harm, the fight's length,
+   whether par (both escorts beaten, one merchant taken) is still reachable, and how often the lugger reaches the
+   sloop's stern. Then play it yourself a few times with `play.ts` as the user would, and write what a player
+   must do to beat it. Keep the report in `docs/review/escorts-together.md`.
+5. The labels stay at 328 of 364 or better. Nothing changes for `--escorts as-now`: the golden hashes of every
+   scenario are unchanged. Then the user decides whether it becomes the game.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
