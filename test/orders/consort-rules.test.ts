@@ -67,13 +67,14 @@ describe("the plan under the commodore's orders (T71)", () => {
     expect(planOn(facts({ pressing: true, consort: { ...RAKE, onMe: true } }))).not.toBe("haul-off");
   });
 
-  it("a captain who varies keeps to his orders: the rules' choice, or the haul-off, never closing or standing off by whim", () => {
+  it("a captain who varies keeps to his orders: the rules' choice, never closing, standing off or hauling off by whim", () => {
     const lean: Leaning = { doctrine: 0.75, hold: 0, crossings: 0, raked: { bow: false, stern: false } };
     for (const consort of [HOLD, RAKE]) {
       const p = weighedAnswer(facts({ consort }), lean).probs;
       expect(p.close ?? 0, consort.role).toBe(0);
       expect(p["stand-off"] ?? 0, consort.role).toBe(0);
-      expect(p["engage-abeam"]).toBeGreaterThanOrEqual(0.75);
+      expect(p["haul-off"] ?? 0, consort.role).toBe(0);
+      expect(p["engage-abeam"]).toBe(1);
     }
   });
 });

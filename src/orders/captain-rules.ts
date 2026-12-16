@@ -319,8 +319,8 @@ export interface Leaning {
  * the reflexes; the weather-gauge plan is never chosen.
  */
 function soundPlans(r: RuleFacts): string[] {
-  // Under the commodore's orders he does not close or stand off by whim: the raker may haul off the sooner (T71).
-  if (r.consort) return (r.consort.role === "rake" ? ["engage-abeam", "haul-off"] : ["engage-abeam"]).filter((o) => r.options.includes(o));
+  // Under the commodore's orders he does not close, stand off or haul off by whim: his part is his station (T71).
+  if (r.consort) return [];
   const within = r.band === "carronade" || r.band === "close";
   const sound = closes(r) ? ["close", "engage-abeam"] : ["close", "engage-abeam", "stand-off"];
   if (r.out.mine >= HEAVY.men || (!closes(r) && within)) sound.push("haul-off");

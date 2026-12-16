@@ -4,6 +4,7 @@
  * (docs/references/escorts-together.md). An exploration behind `--escorts coordinated`; without it nothing here runs.
  */
 import { rangeTo, relativeBearing } from "../core/relative.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
 import { GATHER_ON } from "./convoy.ts";
 import type { Captain, Look } from "./captain.ts";
 import type { RuleFacts } from "./captain-rules.ts";
@@ -59,3 +60,32 @@ export function consortFacts(l: Look): RuleFacts["consort"] {
   const seen = sightOf(l.world, l.v, mate);
   return { role, onMe: threatens(l.her, l.me), onConsort: !!seen && threatens(l.her, seen) };
 }
+
+/**
+ * The raker's station (T71): on her quarter, this far from her bow (deg), on the side away from the holder, outside her
+ * broadside's arc (45 degrees either side of her beam), so that she must choose which broadside to fight and the
+ * holder's shot does not carry towards the raker (*Seagull*, 1808: "a position on each quarter"). ESTIMATE.
+ */
+export const QUARTER = 150;
+/** The holder this near ahead or astern of her (deg): he is on neither side, and the raker keeps the quarter she has. */
+const ENDWAYS = 20;
+
+/** The beam of hers the raker keeps: her quarter away from the holder as the raker sees him; else the one she has, or the side she is on. */
+export function quarterBeam(l: Look, held: number | undefined): number {
+  const mate = consortOf(l), seen = mate ? sightOf(l.world, l.v, mate) : null;
+  const rel = seen ? relativeBearing(l.her, seen) : null;
+  if (rel === null || Math.abs(rel) < ENDWAYS || Math.abs(rel) > 180 - ENDWAYS) return held ?? (l.f.myAspect >= 0 ? QUARTER : -QUARTER);
+  return rel >= 0 ? -QUARTER : QUARTER;
+}
+
+/** The raker keeps within this of the holder (m): in sight of him, and of the convoy he guards (Regs 1790, "Of Convoys"). ESTIMATE. */
+export const LEASH = 2 * NAUTICAL_MILE;
+
+/** Where the raker steers back to, when she is further than LEASH from the holder as she last saw him; else null. */
+export function leash(l: Look): { x: number; y: number } | null {
+  const mate = consortOf(l), seen = mate ? sightOf(l.world, l.v, mate) : null;
+  return seen && rangeTo(l.me, seen) > LEASH ? { x: seen.x, y: seen.y } : null;
+}
+
+/** Whether he fights as the raker under the commodore's orders now: his part, and his consort still fighting. */
+export const raking = (l: Pick<Look, "world" | "c">): boolean => l.c.consort?.role === "rake" && !!consortOf(l);

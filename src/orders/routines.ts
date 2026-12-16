@@ -10,6 +10,7 @@ import { bearingTo, relativeBearing, windwardOf } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import type { Look, Plan } from "./captain.ts";
 import { bestRange } from "./captain-rules.ts";
+import { leash, quarterBeam, raking } from "./consort.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, setGunTarget, wantedOut, runOutAndFire } from "./firing.ts";
 import { gunsOf, loadWith } from "./guns.ts";
 import type { ShotKind } from "../ship/guns.ts";
@@ -45,6 +46,8 @@ function weatherBeam(l: Look): number {
 /** The beam of hers he keeps: his strategy's side, or the side he is on. Chosen once for the plan. */
 function beamOf(l: Look): number {
   const plan = l.c.plan!;
+  // The raker under the commodore's orders keeps her quarter away from the holder, weighed each look (T71).
+  if (raking(l)) return plan.beam = quarterBeam(l, plan.beam);
   if (plan.beam === undefined) {
     const s = l.c.strategy;
     plan.beam = s === "weather-gauge" ? weatherBeam(l) : s === "leeward" ? -weatherBeam(l) : l.f.myAspect >= 0 ? 90 : -90;
@@ -246,6 +249,8 @@ function chargesOf(l: Look): { x: number; y: number } | null {
  * as his plan would. With no convoy (the sham fight) it is always null.
  */
 export function coverGuard(l: Look): { x: number; y: number } | null {
+  // The raker leaves the convoy's guard to the holder, keeping within reach of him (T71).
+  if (raking(l)) return leash(l);
   const plan = l.c.plan, m = chargesOf(l);
   const d = m ? Math.hypot(l.me.x - m.x, l.me.y - m.y) : 0;
   if (!m || (plan?.guarding ? d < BACK_WITHIN * COVERING : d <= COVERING)) {
