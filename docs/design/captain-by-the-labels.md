@@ -275,6 +275,15 @@ course, and passing on a counter-course within reach a captain keeps his broadsi
 coded Apollo loses three fights (five before), the losses still by "unmanageable"; the luck of V5 stands at about
 one in thirteen, as it was before T50.
 
+## As built (2026-12-15): a captain who is winning closes the range (T67)
+
+Going in to finish her is now to grape range, a cable and a quarter, and for any captain who is winning the exchange:
+she clearly the worse hurt over the fight (`finishing`, as before), the last ten minutes clearly his, or her fire
+fallen by half while she is hurt. Losing the last ten minutes, or with a fifth of his own people out, he does not.
+The range a close or engage-abeam plan holds is weighed each look, so he goes in within the plan he has. The rules
+read it from `RuleFacts.exchange` and `goingIn`; the labels' score stays 328 of 364. Over seeds 1 to 40 the coded
+Apollo loses three fights (four before) and no fight runs past two hours (four before).
+
 ## As built (2026-12-15): a chase that does not gain (T66)
 
 A captain closing on her beyond his reach while she runs from him gives it ten minutes; gaining less than a cable

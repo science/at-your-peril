@@ -3,6 +3,27 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-15 (T67: a captain who is winning closes the range)
+
+- **Winning, he goes in to grape range; losing, he does not** (the user, 2026-12-15, through the tickets session:
+  "a good upgrade to the captains"). A coded captain weighs the last ten minutes of the exchange
+  (`RuleFacts.exchange`): the share of each company put out of action, and her rounds fired against the ten minutes
+  before. He is **losing** it when his own company took 3 in 100 and more (`EXCHANGE_SHARE`), twice what hers took.
+  He is **winning** it, his own people in hand (under a fifth out, `GREAT_PART`) and not losing it, when she is
+  clearly the worse hurt over the fight (`finishing`, as before), or she took 3 in 100 lately and twice his share, or
+  her fire fell to half (`SLACKENED`) while she took harm lately and he no more than she. Gone in, he holds to it
+  (`goingIn`) while she is still the worse hurt over the fight. Winning, every captain, closer or ranger, means
+  `GRAPE_RANGE`, a cable and a quarter: inside the cable and a half where grape is loaded, half a cable outside the
+  too-close margin. "Going in to finish her" was 1.75 cables, where round shot is still loaded.
+- **The range of a close or engage-abeam plan is weighed each look,** not fixed when the plan begins: at seed 16 the
+  Apollo was finishing by the rules from 45 minutes and still kept three cables, every review keeping the same plan
+  and with it the range it began at. Standing off keeps its range as before.
+- **Her fire slackening counts only while she is being hurt:** in the first form her fire falling because she was out
+  of reach or her guns did not bear sent the Apollo in before a man was hurt (seed 15, at 25 minutes), and held him
+  there; losses rose from 2 to 5 in 40.
+- **In the rules' terms:** `winning`, `losing` and `rangeFor` read the record; rule 6 goes in when winning. The
+  labelled situations carry no exchange, so the rules choose as before on them: 328 of 364, unchanged.
+
 ## 2026-12-15 (T66: a captain who cannot catch his enemy)
 
 - **A chase is measured, then pressed, then given up** (the user, 2026-12-15, through the tickets session: "a good

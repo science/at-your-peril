@@ -445,6 +445,11 @@ and how fast it was going, so that what you do decides the result.
     rigging less often than chain, and hardly hole a sail; through her stern they sweep her deck.
   - The *Circe*'s captain loads grape inside a cable and a half, round shot to rake you at any
     range, and, if he is careful, chain at your rigging within four cables.
+  - Winning the exchange, he goes in to a cable and a quarter to finish you with grape, whatever
+    range he fought at before: when you are clearly the worse hurt, when your people have fallen
+    lately at twice his rate, or when your fire has slackened by half while he hurts you. He
+    holds to it while you are the worse hurt. Losing the exchange lately, or with a fifth of his
+    own people out, he does not go in.
   - Once he has begun to rake you, or to bring his broadside to bear, he follows you round as you
     turn rather than think again. Passing you on the opposite course within reach, he keeps his
     broadside on you and comes round with you, rather than turning away for a station on your beam.

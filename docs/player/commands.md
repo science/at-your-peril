@@ -1040,7 +1040,7 @@ rounds of blank a gun, and an umpire aboard who rules on every shot by where it 
 it was going. The second lieutenant has heard that her people are raw: so she closes, and tries to
 cross your bow or stern to rake you (the master asks to turn to her: yes). She follows a rake round
 as you turn, and keeps her broadside on you as you pass. Badly hurt she hauls off. Run from her and
-she crowds sail after you; if she cannot gain, she gives it up and lies to.
+she crowds sail after you; if she cannot gain, she lies to. Winning, she closes to grape range.
 
   beat to quarters                 six minutes to clear for action
   keep station on her lee beam, two cables off

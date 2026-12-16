@@ -593,6 +593,31 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T67: a captain who is winning closes the range (2026-12-15, captain-finish)
+
+- **What changed, and where:** `src/orders/captain-rules.ts`: `RuleFacts.exchange` and `goingIn`; `exchangeMark` and
+  `exchangeOf` (the last `EXCHANGE_WINDOW`, ten minutes, against the one before; her fire null unless she fired
+  `FIRE_MIN` rounds before and he has fired since); `winning` and `losing`; `GRAPE_RANGE` (1.25 cables), which
+  `rangeFor` gives first when winning, before a closer's own range; rule 6 of `planOn` goes in on `winning` (it was
+  `finishing`). `src/orders/captain.ts`: `Captain.exchange` (marks every 30 s over twenty minutes) and
+  `Captain.goingIn`, weighed each look by `weighExchange` before the routine. `src/orders/routines.ts`: the close and
+  engage-abeam routines take `plan.range = bestRange(l)` each look (standing off still fixes its range once).
+- **Measured** (coded matches, seeds 1 to 40, on main at 538120c, which has T64, T65 and T66): lost 3 (29, 36, 38)
+  from 4 (17, 21, 30, 36); unfinished none, as before; finished fights median 60.2 minutes from 63.4, mean 61.2
+  from 73.8; none over two hours, from four (16, 27, 29, 39 ran 130 to 153 minutes; now the longest is 104). Before
+  T65 was in (against T66): lost 2 (29, 38) from 2 (30, 36), unfinished none from 3, mean 64 from 69. Labels 328 of 364,
+  unchanged.
+- **Found:** seed 38's long exchange (121 minutes at T57) was an even fight, 73 men out against 71, which no rule of
+  winning touches. Now the Circe, raking the Apollo early (20 men to 5), is the one winning: she goes in, and the
+  Apollo is beaten by men at 61 minutes. Going in cuts both ways: at seed 29 the Apollo, winning (13 men to 2), went in
+  and was raked at under two cables, 78 men in five minutes. Seed 16's long fight was the plan's fixed range
+  (decisions.md, this date). The first form counted her fire slackening when it slackened only because she was out of
+  reach, and went in before anyone was hurt: five losses in forty.
+- **Tests:** `test/orders/captain-rules.test.ts` (winning and losing on the record, the grape range, the holding),
+  `test/orders/captain-finish.test.ts` (a careful Circe engaging at three cables goes inside a cable and a half
+  within her plan once the Apollo is ruled badly hurt, and keeps clear of the limit; not hurt, she keeps three
+  cables), red first.
+
 ### T66: a captain who cannot catch his enemy presses home or gives it up (2026-12-15, captain-press)
 
 - **What changed, and where:** `Captain.chase` and `Captain.gaveUp` (`src/orders/captain.ts`). `chasing(l)`, each

@@ -1002,6 +1002,13 @@ the labelled rules' terms, score it against the labels, and run the matches over
 landing what happened to the losses, the unfinished fights and the fights' length. Do T66 first: the two
 share the closing.
 
+**Built 2026-12-15 (captain-finish):** a coded captain winning the exchange (she clearly the worse hurt over the fight,
+the last ten minutes clearly his, or her fire fallen by half while she is hurt), his own people in hand, goes in to
+grape range, a cable and a quarter, within the plan he has; losing the last ten minutes, he does not
+(`winning`, `losing`, `RuleFacts.exchange`, `GRAPE_RANGE`). Labels 328 of 364, unchanged. Seeds 1 to 40 on main with
+T65: lost 3 (from 4), unfinished none (as before), finished median 60.2 minutes (63.4), mean 61.2 (73.8), none past two
+hours (four). The handoff log's T67 entry has the detail.
+
 ### T68. The wrong-hand question says when it is only a warning (playtest, after T64) (the user's run, 2026-12-15)
 
 In the user's windward-leeward run at seed 5 (T64), at 1:00:26 and again at 1:03:02, the master asked: "As she
