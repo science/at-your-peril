@@ -148,3 +148,72 @@ little.
 - Whether the lugger should sail whole when she fights with the brig. Whole, her part tells in the straight fight
   (the experiment above); sprung, it hardly does. The other way to the same end is the brig holding a little nearer.
 - Whether the officers should read the brig's signals aloud ("the brig is signalling the lugger, sir").
+
+## T72: the escorts together as the game, the Furet sound (2026-12-16)
+
+The user's answers (T72, `tickets.md`): the escorts fighting together is now the default; the Furet's mainmast is
+sound; the officer of the watch reports the brig's signals to the lugger as seen, never stopping the game. Measured
+with `./scripts/test.sh escorts --seeds 1-20` on the new default, against T71's figures above. The other two columns
+are T71's: the escorts as now with the Furet sprung, and together with her sprung.
+
+### Real damage (the level's own)
+
+- **ruse:** won 13, lost 7 (seeds 1, 3, 7, 8, 10, 14, 19); our men out 43.9 on average; fights median 78 minutes;
+  par 8. T71: as now 15 won and par 11; together, sprung, 13 won and par 11.
+- **straight:** won 11, lost 9; our men out 52.1; fights median 72 minutes; the lugger on the quarter 15.3 minutes,
+  raking 15.9. T71: as now 15 won, 37.1 men, on the quarter 10.6; together, sprung, 14 won, 37.1 men, on the quarter 6.5.
+- **lugger-first:** won 10, lost 10; our men out 54.1; fights median 93 minutes. T71: as now 9 won; together 10.
+- In all, 34 wins of 60, against 39 as now and 37 together with her sprung.
+
+### Umpires' damage
+
+- **ruse:** won 12, lost 8; our men out 31.0; fights median 44 minutes; par 8. T71: as now 14 won and par 10;
+  together, sprung, 9 won and par 7.
+- **straight:** won 5, lost 15; our men out 38.0; fights median 55 minutes; on the quarter 9.7, raking 11.2. T71: as
+  now 12 won; together, sprung, 14.
+- **lugger-first:** won 7, lost 13; our men out 37.4; fights median 71 minutes. T71: as now 6 won; together 11.
+- In all, 24 wins of 60, against 32 as now and 34 together with her sprung.
+
+### The sound lugger fighting alone, for comparison
+
+`--escorts as-now`, real damage, seeds 1 to 20, with the Furet sound:
+- **straight:** won 13, lost 7; our men out 46.0; on the quarter 10.3 minutes, raking 11.1.
+- **ruse:** won 16, lost 4; our men out 37.5; par 12.
+
+So the lugger's speed alone costs the straight fight two wins and nine men; the orders on top of it cost two wins more,
+six more men, and give her five more minutes on the quarter and raking. In the ruse her speed alone changes little;
+the orders cost three wins and four of par.
+
+### The signals
+
+In 52 of the 60 games in each damage the brig signalled the lugger: 143 and 151 signals, read and answered in 49 and
+50 seconds at the median, three and four never answered. Each one hoisted within our glass's sight is reported once by
+the officer of the watch.
+
+### What it comes to
+
+- **The first command is harder now,** as the user wanted: 34 wins in 60 in real damage, from 39.
+- **The lugger's part now tells:** in the straight fight she lies on the sloop's quarter a quarter of an hour, half as
+  long again as before, and the sloop loses half as many men again.
+- **Par is reachable:** the ruse meets it in 8 of 20 games in either damage.
+- **The counter still works:** taking the lugger first wins 10 of 20 in real damage, as before.
+
+### The game's scripts, re-fought
+
+- **The demo** (`first-command-demo.test.ts`) and **the playtest's words** (`player-words.test.ts`): unchanged; they
+  pass as they were.
+- **The warning shot** (`first-command-strategies.test.ts`): at seed 9, from 7. Of seeds 1 to 12 it takes the
+  *Marie-Jeanne* only at 9: at eight others an escort comes to cover her before the second shot, and at three she
+  runs.
+- **The straight fight in real damage** (the same file, seed 2): unchanged.
+- **The demo in real damage** (`first-command-real.test.ts`): it still wins to par, but the Furet stays within reach
+  until she strikes, and with the merchants gone into the fog the day ends in that minute. So the surgeon never gives
+  his count, which waits for a quiet spell with no armed enemy in reach. The loss is told in the letter. The test accepts
+  that case. Found and not mended: the surgeon could give his count with the letter when the day ends at the strike.
+- **The escorts at sea** (`escorts-together.test.ts`): the lugger's station on the far quarter is tested at seed 6,
+  from 1. Sound, she reaches the quarter as now too, by her speed and the raking reflex. Over seeds 1 to 6 the orders
+  keep her longer on the quarter at three seeds and shorter at three.
+
+The golden hashes changed for the first command only; the other 14 scenarios are the same. The labels stay at 328 of
+364.
+

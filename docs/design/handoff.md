@@ -593,6 +593,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T72: the escorts together become the game, the Furet sound (2026-12-16, escorts-together)
+
+- **What changed, and where:** `src/exercise/first-command.ts`: the Furet's mainmast no longer sprung. `--escorts`
+  defaults to `coordinated` (`args.ts`, `play.ts`, `game.ts`); `setEscorts` (`consort.ts`) gives the orders or, as now,
+  writes `World.escorts = "as-now"` where there are two escorts; the header keeps either, a log without it plays the
+  default. `consort.ts`'s `ourWatch`: a `ConsortSignalSeen` event (significance 0, never pauses) once for each of the
+  holder's hoists that our glass sees (`inSight`, GLASS), kept in `Convoy.consortSeen`; said by the officer of the watch
+  (`text.ts`, `speaker.ts`). Help topic `first-command` and `docs/player/first-command.md`.
+- **Measured:** `docs/review/escorts-together.md`, "T72": in real damage 34 wins of 60 (39 before T71's switch); the
+  straight fight's lugger on the quarter 15 minutes, from 10.
+- **Found, not mended:** when the last escort strikes as the merchants are all gone, the day ends in that minute and the
+  surgeon never gives his count (it waits for a quiet spell with no armed enemy in reach); the letter tells the loss.
+
 ### T71: the escorts together, an exploration behind `--escorts coordinated` (2026-12-16, escorts-together)
 
 - **The plan, the research and the report:** `the-escorts-together.md`, `docs/references/escorts-together.md`,

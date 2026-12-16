@@ -1193,6 +1193,9 @@ command easy to win.
    wins and losses by the three plans and both damages, the fight's length, and par, against T71's figures. Golden
    hashes change for the first command only; say so.
 
+Built 2026-12-16 (escorts-together): all four. The figures against T71's are in `docs/review/escorts-together.md`,
+"T72". Golden hashes changed for the first command only; labels 328 of 364.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each
