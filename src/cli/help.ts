@@ -1059,7 +1059,7 @@ Your first command, in its first playable form, after your name and four pages o
   npm start first-command
 HMS Pelican, brig-sloop, sixteen 32-pounder carronades, steering north at daybreak in light
 airs, the fog breaking up. A French convoy lies scattered over the sea: the gun-brig Vigilante,
-gathering it, with the armed lugger Furet (her mainmast sprung) and Sainte-Anne; Marie-Jeanne
+gathering it, with the armed lugger Furet (faster than you) and Sainte-Anne; Marie-Jeanne
 and Deux Frères lying to where the gale left them; Jeune Adèle far off to the east.
 
 What the French make of you (help colours for the orders):
@@ -1076,13 +1076,13 @@ What the French make of you (help colours for the orders):
     merchants in its care. A merchant gives the alarm, then strikes if she is under your guns
     (within two cables, run out and bearing). If not, she makes for the brig's far side if clear,
     else for the fog (ENE), all the way, seen or not; an escort struck or "every man": she runs.
+  - The escorts fight as consorts; the officer of the watch reports the brig's signals as seen.
 
 Prizes: a shot near a merchant may make her strike: a timid master at once, an ordinary one at
 one in two, a stubborn one only when hit; a broadside about her always. An escort strikes by
-her captain's own decision. Struck, she is yours when your cutter puts five men aboard
-her, under your own colours (under French ones he offers to hoist ours). The cutter is lowered
-only once the way is off you; she lies by her prize until you signal her to the next. Or lay
-her aboard; or, within a cable, hail her to send her own boat (offered when none of ours can go).
+her captain's own decision. Struck, she is yours when your cutter puts five men aboard her,
+under your own colours (under French ones he offers to hoist ours). The cutter is lowered only
+once the way is off you; she lies by her prize until signalled. Or lay her aboard, or hail her.
 
   send the cutter to take possession of the Marie-Jeanne   (or take possession of her)
   fire at the Vigilante as they bear      names the vessel the guns are laid on

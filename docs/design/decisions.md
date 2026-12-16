@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-16 (T72: the escorts together become the game, the Furet sound)
+
+- **The Furet's mainmast is sound, always** (the user, 2026-12-16, through the tickets session). This drops, for the
+  lugger, pushback 2 of `the-first-command.md`: that the sloop be faster than both escorts. In the user's words, from
+  T71's report: a privateer lugger outsails a brig-sloop and is more weatherly, so she may choose the range against
+  the Pelican. The gun-brig stays the slow sailer.
+- **The escorts fighting together is the game:** `--escorts coordinated` is the default, and `--escorts as-now` keeps
+  each escort fighting alone, for comparison. A recorded game keeps which; a log without it plays the default.
+- **Our officers report the brig's signals to the lugger as seen, not read:** a French signal book is not ours. The
+  officer of the watch says "The Vigilante has made a signal to the Furet, sir" once for each hoist, when our glass
+  would see it by the rule the lugger's lookout notices it by. It never stops the game, under any auto-pause.
+- **T71's two decisions in the building are accepted:** under the orders the lugger presses only a beaten sloop, and
+  her recall ends after five minutes clear, or under the brig's guns.
+
 ## 2026-12-16 (T71: the escorts together, an exploration)
 
 - **The escorts fight together only behind `--escorts coordinated`** (the user's decision, 2026-12-15, through the

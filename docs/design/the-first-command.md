@@ -268,8 +268,8 @@ hopes for.
   merchant carries the soldiers):
   - **The escorts together,** some three to four miles off: a naval gun-brig of 10 to 14 guns and
     about 80 men, the escort's commander, a slow sailer; and an armed lugger, a privateer lent to the
-    escort, 8 to 10 small guns and some 50 men, her mainmast sprung in the gale, so that she cannot
-    use her speed (see "Pushback", 2).
+    escort, 8 to 10 small guns and some 50 men, faster and more weatherly than the sloop (see
+    "Pushback", 2: her mainmast was sprung in the gale until the user dropped that, 2026-12-16).
   - **The merchant in their company,** following the gun-brig: easy to take once the escorts are
     beaten, in every playthrough.
   - **Two merchants near the sloop,** lying to after the gale and waiting to be found. Believing her
@@ -827,6 +827,9 @@ in the next section.
    and a privateer lugger was built for speed. For the sloop to be faster than both escorts, as the
    user requires, the lugger's mainmast was sprung in the gale, and the gun-brig is a slow sailer
    (the record calls such French gun vessels "crank and over-rigged"). Applied.
+   **Dropped for the lugger (the user, 2026-12-16, ticket T72):** the Furet's mainmast is sound,
+   always. In the user's words, from T71's report: a privateer lugger outsails a brig-sloop and is more
+   weatherly, so she may choose the range against the Pelican. The gun-brig stays the slow sailer.
 3. **A boatswain did not follow his captain.** The boatswain, the gunner and the carpenter were
    standing officers, warranted to the ship and staying with her from commission to commission;
    the men who followed a captain were ratings he could take with him, such as his coxswain or his

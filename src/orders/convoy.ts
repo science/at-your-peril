@@ -168,6 +168,8 @@ export interface Convoy {
   challenge?: Challenge;
   /** The commodore's signals to the convoy, each made once (the escort's signals; see `signal`). */
   signals?: { kind: ConvoySignal; at: number; by: string }[];
+  /** The commodore's signals to his consort that our officer of the watch has reported, as "vessel:serial" (T72, consort.ts). */
+  consortSeen?: string[];
 }
 
 /**

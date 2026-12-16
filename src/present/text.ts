@@ -220,7 +220,7 @@ export function describeEvent(e: GameEvent, world: World): string | null {
 }
 
 /** The convoy's events, about a French vessel: named as our book names her (T27). */
-const NAMED_BY_BOOK = new Set(["EngagedStruck", "EscortAlerted", "MerchantCloses", "MerchantRuns", "PrivateSignal", "EscortSignal", "GunsHolding",
+const NAMED_BY_BOOK = new Set(["EngagedStruck", "EscortAlerted", "MerchantCloses", "MerchantRuns", "PrivateSignal", "EscortSignal", "ConsortSignalSeen", "GunsHolding",
   "MerchantStandsOn", "MerchantTakesCover", "MerchantAlarmSeen", "MerchantEscaped", "MerchantStruck", "PrizeTaken", "EscortBoarding", "EscortPressing"]);
 
 /**
@@ -451,6 +451,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantRuns": return d.unseen ? null : `${capital(String(d.name))} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "the guns" ? " She has heard the guns." : d.why === "a strike" ? " She has seen one of hers strike to us." : d.why === "the fog signal" || d.why === "every man" ? " She's obeying the brig's signal, I think." : ""}`;
     case "PrivateSignal": return `${capital(String(d.name))}'s made a signal to us, sir: the private signal, I'd lay money on it. A challenge, and we've no answer to give her.`;
     case "EscortSignal": return `Deck there! ${capital(String(d.name))} has made a signal to her convoy!`;
+    case "ConsortSignalSeen": return `${capital(String(d.name))} has made a signal${d.escort ? ` to ${String(d.escort)}` : ""}, sir.`;
     case "GunsHolding": return `The guns are holding, sir: ${d.name} is in the line of fire.`;
     case "GunsClear": return "The line is clear, sir: the guns are firing.";
     case "WarningNoLongerBears": return `The gun laid for the warning shot no longer bears on ${/^the /i.test(String(d.name)) ? d.name : `the ${d.name}`}, sir: it is not fired. Put her on our beam, and order it again.`;

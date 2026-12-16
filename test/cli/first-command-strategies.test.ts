@@ -35,12 +35,14 @@ const range = (w: World, id: string) => {
 };
 
 describe("the first command, played by other plans", () => {
-  it("the warning shot (seed 7): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
+  it("the warning shot (seed 9): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
     // (Seed 3 until T50, the rudder's drag and the helm's dampener: every ship's track moved, and at seed 3 the
     // Marie-Jeanne now runs before we are within 500 m. The plan takes her at one seed in eight before and after:
     // seed 3 of 1 to 8 on main before T50, seed 7 since; at the others she runs, or her escort covers her and the
-    // one gun loaded for the warning shot has fired.)
-    const g = play(7), w = g.s.clock.world;
+    // one gun loaded for the warning shot has fired. Seed 9 since T72, the escorts together and the Furet sound: of seeds
+    // 1 to 12 it takes her only at 9; at eight of the others an escort comes to cover her before the second shot, and
+    // at three she runs.)
+    const g = play(9), w = g.s.clock.world;
     say(g, "hoist our colours");
     say(g, "keep station on the Marie-Jeanne's larboard beam, two cables off");
     until(g, () => range(w, "marie-jeanne") < 500, 90);

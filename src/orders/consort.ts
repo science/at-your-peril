@@ -1,7 +1,7 @@
 /**
  * The escorts together (tickets.md, T71; docs/design/the-escorts-together.md): two escorts fighting as consorts under
  * the commodore's orders, given before the action as a commodore gave his consort written orders before sailing
- * (docs/references/escorts-together.md). An exploration behind `--escorts coordinated`; without it nothing here runs.
+ * (docs/references/escorts-together.md). The game since T72; `--escorts as-now` runs none of it.
  */
 import { rangeTo, relativeBearing } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
@@ -11,7 +11,8 @@ import type { RuleFacts } from "./captain-rules.ts";
 import { sightOf } from "./sight.ts";
 import { GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, NOTICE_TIME, READ_TIME, type Hoist } from "./signals.ts";
 import { reachOf, sideBearing, type ShipSeen } from "./tactics.ts";
-import { rngOf, type Vessel, type World } from "./world.ts";
+import type { GameEvent } from "./types.ts";
+import { ours, rngOf, type Vessel, type World } from "./world.ts";
 
 /** His captain, if a coded captain commands her (captain.ts's `captainOf`, kept here to keep this module below it). */
 const captainOf = (v: Vessel | undefined): Captain | null => (v?.officer?.kind === "captain" ? v.officer : null);
@@ -21,6 +22,12 @@ const captainOf = (v: Vessel | undefined): Captain | null => (v?.officer?.kind =
  * broadside, and the other escort rakes her. Each captain knows his part and his consort's name, nothing more. A world
  * with no convoy, or without two escorts under a commodore, is left as it is. Returns whether the orders were given.
  */
+/** How the level's escorts fight (T72): together under the commodore's orders, or each alone as before ("as-now", kept in the world only where there are two escorts to fight so). */
+export function setEscorts(world: World, mode: "as-now" | "coordinated"): void {
+  if (mode === "coordinated") { giveConsortOrders(world); return; }
+  if ((world.convoy?.vessels.filter((x) => x.role === "escort").length ?? 0) >= 2) world.escorts = "as-now";
+}
+
 export function giveConsortOrders(world: World): boolean {
   const escorts = world.convoy?.vessels.filter((x) => x.role === "escort").map((x) => world.ships.find((v) => v.id === x.id)) ?? [];
   const brig = escorts.find((v) => v?.id === GATHER_ON), other = escorts.find((v) => v && v.id !== GATHER_ON);
@@ -117,9 +124,9 @@ export function signalConsort(world: World, holder: Vessel, kind: keyof typeof C
   return makeHoist(world, holder, { kind: "consort", number: CONSORT_SIGNAL[kind], to: [mate.id] });
 }
 
-/** One step of the consorts' signals, under the commodore's orders only: the holder's watch on the raker, and the raker's on his flags. */
-export function stepConsorts(world: World): void {
-  if (world.escorts !== "coordinated") return;
+/** One step of the consorts' signals, under the commodore's orders only: the holder's watch on the raker, the raker's on his flags, and ours on his flags. */
+export function stepConsorts(world: World): GameEvent[] {
+  if (world.escorts !== "coordinated") return [];
   for (const v of world.ships) {
     const c = captainOf(v);
     if (!c?.consort || !c.fighting || v.rulings?.beaten) continue;
@@ -128,6 +135,30 @@ export function stepConsorts(world: World): void {
     if (c.consort.role === "hold") holderWatch(world, v, c, mate);
     else rakerWatch(world, v, c, mate);
   }
+  return ourWatch(world);
+}
+
+/**
+ * Our officer of the watch reports each of the commodore's signals to his consort once, when our glass would see it
+ * (T72): by the sight rules the consort's own lookout notices it by (`inSight`, GLASS). Seen, not read: a French
+ * signal book is not ours. Significance 0, so no auto-pause stops for it. No dice are drawn: what we see changes
+ * nothing in the fight.
+ */
+function ourWatch(world: World): GameEvent[] {
+  const us = ours(world), cv = world.convoy;
+  if (!cv) return [];
+  const out: GameEvent[] = [];
+  for (const v of world.ships) {
+    if (captainOf(v)?.consort?.role !== "hold") continue;
+    for (const h of hoistsFlying(v, world.t)) {
+      const key = `${v.id}:${h.serial}`;
+      if (h.kind !== "consort" || cv.consortSeen?.includes(key) || !inSight(world, v, us, GLASS)) continue;
+      (cv.consortSeen ??= []).push(key);
+      const to = world.ships.find((x) => x.id === h.to?.[0]);
+      out.push({ t: world.t, type: "ConsortSignalSeen", significance: 0, data: { vessel: v.id, name: v.ship.name, ...(to ? { escort: to.ship.name } : {}) } });
+    }
+  }
+  return out;
 }
 
 /** The holder recalls the raker when the enemy's broadside has lain on her RECALL_S (not while he presses a beaten sloop), and sends her back to her station when she has lain clear, or under his lee, RESUME_S. */

@@ -104,7 +104,7 @@ export interface World {
    * How the first command's escorts fight (T71, the-escorts-together.md): "coordinated", the commodore's orders given
    * before the action (consort.ts); absent, each captain alone, as the game has it.
    */
-  escorts?: "coordinated";
+  escorts?: "as-now" | "coordinated";
   /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */
   casualtyDice?: Record<string, Rng>;
   /**
@@ -573,8 +573,8 @@ export function stepWorld(world: World): GameEvent[] {
   // The convoy hears the others' guns too: an escort's first shot at us opens the fight (T70).
   if (world.convoy) events.push(...stepConvoy(world, events, [...aboard].flatMap(([by, list]) => list.filter((e) => e.type === "ShotsFired").map((e) => ({ ...e, data: { ...e.data, by } })))));
   if (world.ships.some((v) => v.prize)) events.push(...stepPrizes(world));
-  // The escorts together (T71): the commodore's signals to his consort, under `--escorts coordinated` only.
-  if (world.escorts) stepConsorts(world);
+  // The escorts together (T71, the default since T72): the commodore's signals to his consort, and our sight of them.
+  if (world.escorts === "coordinated") events.push(...stepConsorts(world));
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
   events.push(...updateOrders(world, me, crewEvents, tel));

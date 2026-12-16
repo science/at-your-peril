@@ -144,8 +144,7 @@ entry there, and here change only the line it changes.
   is hidden (`the-smart-way.md`). Par is hidden everywhere (the user, 2026-12-11): no trial, report,
   letter, status or god view shows it as a number; the master says "smartly done", "a fair time" or
   "slow". The four defaults at the end of
-  `keeping-station.md`. The escorts together (T71, `the-escorts-together.md`, behind `--escorts coordinated`):
-  whether it becomes the game, by `docs/review/escorts-together.md`. The UAT journals under `journal/`
+  `keeping-station.md`. The UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
 - **Found and not yet mended:** par for following the cutter still varies widely (43 to 55
   minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once
@@ -283,7 +282,7 @@ are fair game.
 
 - `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--damage umpires|real] [--escorts as-now|coordinated]`:
   the text prototype (`npm start` takes the same). Without `--seed` each game started draws its own
-  seed and prints it (`captain-by-the-labels.md`, V1); tests and tools always name theirs. `--escorts coordinated` (T71, an exploration) has the first command's escorts fight together under the commodore's orders (`the-escorts-together.md`); kept in the game's header. With no level named, the level menu
+  seed and prints it (`captain-by-the-labels.md`, V1); tests and tools always name theirs. The first command's escorts fight together under the commodore's orders (`the-escorts-together.md`, the default since T72); `--escorts as-now` has each fight alone, as before; kept in the game's header. With no level named, the level menu
   (`docs/design/level-menu.md`, `src/cli/levels.ts`): every level, completed ones marked; quit in a
   level returns to it, quit at it ends. The trials played alone are recorded in
   `saves/<name>.levels.json`. `working-up` is every trial on one board;

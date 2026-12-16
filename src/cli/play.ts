@@ -20,7 +20,7 @@
  *   (`<game>.snap`, keep.ts), and the next move starts from it instead of replaying from 08:00, when it was
  *   kept for exactly that log by exactly this code; else the game is replayed, as before.
  * - **The damage mode** (`new <level> --damage umpires|real`) is kept in the game's header, and every move
- *   is played under it; so is the escorts' (`--escorts coordinated`, T71).
+ *   is played under it; so is how the escorts fight (together by default, `--escorts as-now` each alone; T71, T72).
  * - **Offline:** orders are read by the lexicon alone, and the opposing captain is the coded one.
  *   The same log and seed give the same game, so a match can be replayed and looked at afterwards
  *   (`npm start -- --replay <game> --viz`).
@@ -48,7 +48,7 @@ export interface PlayOptions {
 }
 
 /** The session for a level and seed: no save is kept, and nothing is journalled. */
-function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null, escorts: "as-now" | "coordinated" = "as-now"): { session: Session; lines: string[] } {
+function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null, escorts: "as-now" | "coordinated" = "coordinated"): { session: Session; lines: string[] } {
   const r = startLevel(level, { seed, autoPause: replay?.header.autoPause ?? "normal", station: replay?.header.station ?? null, save: null, replay, damage, escorts, ...(o.par === false ? { par: false } : {}) });
   if ("error" in r) throw new Error(r.error);
   r.session.history = []; // the opening ("orders") is the game's, not a move: kept out of the log
@@ -62,7 +62,7 @@ function logOf(s: Session, header: CommandLog["header"]): CommandLog {
 
 /** A new game of a level: its log, and the lines that open it. */
 export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated" } = {}): { log: CommandLog; lines: string[] } {
-  const { session, lines } = start(level, seed, o, null, o.damage ?? null, o.escorts ?? "as-now");
+  const { session, lines } = start(level, seed, o, null, o.damage ?? null, o.escorts ?? "coordinated");
   const escorts = session.clock.world.escorts;
   const header: CommandLog["header"] = { type: "commands", v: COMMAND_LOG_VERSION, scenario: level, seed, autoPause: session.clock.autoPause, ...(o.damage ? { damage: o.damage } : {}), ...(escorts ? { escorts } : {}) };
   return { log: logOf(session, header), lines };

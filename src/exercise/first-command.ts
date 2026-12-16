@@ -3,7 +3,7 @@
  * the Pelican steering north in light airs from the southward, and a scattered French convoy spread
  * over the sea before her. Laid out by design (the user's): the escorts together some three and a half
  * miles to the north-east, the gun-brig gathering the convoy with a merchant following her and the
- * armed lugger, her mainmast sprung in the gale, in company; two merchants lying to within two miles,
+ * armed lugger, sound and faster than either, in company (the user, 2026-12-16, T72); two merchants lying to within two miles,
  * waiting to be found; a fourth sound and far off to the east, near a fog bank.
  *
  * Their belief, the merchants striking and being taken, and the end are the coded stand-in of
@@ -89,9 +89,6 @@ export function createFirstCommand(seed = 1): World {
     vessels.push(escort ? { id: b.id, role: "escort", believes: "friend" }
       : { id: b.id, role: "merchant", believes: "friend", state: b.speedKn === 0 ? "lying-to" : "in-company", master: drawMaster(new Rng(seedFor(world.rng, `${b.id}:master`))) });
   }
-  // The lugger's mainmast sprung in the gale: she cannot set her main lug or its topsail (the plan's pushback 2).
-  const furet = world.ships.find((v) => v.id === "furet")!;
-  for (const id of ["main-lug", "main-lug-topsail"]) if (furet.ship.sails[id]) furet.ship.sails[id]!.lost = true;
   world.convoy = createConvoy(vessels, FOG_BANK, DAY_LENGTH);
   world.officers = createOfficers(world);
   return world;

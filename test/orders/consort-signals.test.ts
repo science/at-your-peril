@@ -11,7 +11,10 @@ import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { captainOf } from "../../src/orders/captain.ts";
 import { CONSORT_SIGNAL, signalConsort } from "../../src/orders/consort.ts";
 import { hoistsOf } from "../../src/orders/signals.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { interrupts } from "../../src/time/controller.ts";
 
 const ship = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
 const apart = (a: Vessel, b: Vessel) => Math.hypot(a.ship.x - b.ship.x, a.ship.y - b.ship.y);
@@ -68,6 +71,35 @@ describe("the brig's signals to the lugger (T71, E5)", () => {
   });
 });
 
+describe("our officers see the brig's signals to the lugger (T72)", () => {
+  /** Run on `seconds` from a recall hoisted with our sloop `miles` off the brig, keeping every event. */
+  function seen(miles: number, seconds = 120) {
+    const s = level(), w = s.clock.world;
+    const brig = ship(w, "vigilante"), furet = ship(w, "furet"), us = ours(w);
+    for (const v of [brig, furet]) captainOf(v)!.fighting = true;
+    us.ship.x = brig.ship.x; us.ship.y = brig.ship.y - miles * NAUTICAL_MILE;
+    signalConsort(w, brig, "recall");
+    const events: GameEvent[] = [];
+    for (const end = w.t + seconds; w.t < end;) events.push(...stepWorld(w));
+    return { w, events: events.filter((e) => e.type === "ConsortSignalSeen") };
+  }
+
+  it("seen within our glass's reach, the officer of the watch reports it once, as seen and not read", () => {
+    const { w, events } = seen(1);
+    expect(events).toHaveLength(1);
+    expect(describeEvent(events[0]!, w)).toMatch(/^Officer of the watch: .+ has made a signal to .+, sir\.$/);
+  });
+
+  it("it never stops the game, aggressive auto-pause included", () => {
+    const { events } = seen(1);
+    for (const rate of [1, 60]) for (const mode of ["aggressive", "normal"] as const) expect(interrupts(events[0]!, rate, mode)).toBe(false);
+  });
+
+  it("beyond our glass's reach, nothing is said", () => {
+    expect(seen(15).events).toHaveLength(0); // a ship's hoist is noticed with the glass to some 13 miles in clear air
+  });
+});
+
 describe("the god view of the escorts together (T71, E6)", () => {
   it("each escort's part and the brig's signal to the lugger, in words under her; as now, nothing of it", async () => {
     const { snapshot } = await import("../../src/inspect/frame.ts");
@@ -83,7 +115,7 @@ describe("the god view of the escorts together (T71, E6)", () => {
     while (!captainOf(furet)!.consort?.recalled && w.t < 600) stepWorld(w);
     expect(words("furet").doing).toMatch(/recalled: closing the commodore/);
 
-    const own = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    const own = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null, escorts: "as-now" });
     if ("error" in own) throw new Error(own.error);
     const f = snapshot(own.session.clock.world, []).ships.find((x) => x.id === "furet")!.convoy!;
     expect(f.doing).toBeUndefined();

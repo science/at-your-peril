@@ -3,12 +3,12 @@ import { drawSeed, gameSeed, npmKept, parseArgs, seedLine, SEED_MAX } from "../.
 
 describe("command-line arguments", () => {
   it("with no level named, none (the level menu), no seed (each game draws one), auto-pause on, no viewer", () => {
-    expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "as-now" });
+    expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated" });
   });
 
   it("reads the scenario, seed and flags in any order", () => {
     expect(parseArgs(["--seed", "7", "demo", "--no-autopause", "--dev"]))
-      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "as-now" });
+      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated" });
   });
 
   it("starts the visualizer on the default port, or the one given", () => {
@@ -24,10 +24,10 @@ describe("command-line arguments", () => {
     expect(parseArgs(["--offline"]).offline).toBe(true);
   });
 
-  it("--escorts as-now|coordinated: how the first command's escorts fight (T71); left out, as now", () => {
+  it("--escorts as-now|coordinated: how the first command's escorts fight (T71); left out, together (T72)", () => {
     expect(parseArgs(["first-command", "--escorts", "coordinated"]).escorts).toBe("coordinated");
     expect(parseArgs(["first-command", "--escorts", "as-now"]).escorts).toBe("as-now");
-    expect(parseArgs(["first-command"]).escorts).toBe("as-now");
+    expect(parseArgs(["first-command"]).escorts).toBe("coordinated");
     expect(() => parseArgs(["--escorts", "together"])).toThrow("--escorts takes as-now or coordinated");
   });
 

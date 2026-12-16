@@ -142,10 +142,11 @@ The coordinated tactics are written as rules over `RuleFacts`, as the rest of th
 
 ## The switch
 
-`--escorts as-now|coordinated` (default `as-now`):
+`--escorts as-now|coordinated` (default `as-now` in T71; `coordinated` since T72, the user's decision of 2026-12-16):
 - in `npm start first-command` (`src/cli/args.ts`, `main.ts`) and `play.ts new` (`src/cli/play.ts`);
 - kept in the command log's header beside the damage mode (`record.ts`'s `CommandLogHeader`, `session.ts`'s meta, the
-  journal's start record), so `--replay` and `play.ts move` play the same;
+  journal's start record), so `--replay` and `play.ts move` play the same; since T72 a log without it plays the
+  default, and `as-now` is written;
 - carried into the level as `World.escorts`; the first command's setup gives the captains their orders only when it
   is `coordinated`. Other levels ignore it.
 
@@ -223,6 +224,11 @@ Each step red first, landed when green.
   presses a sloop he takes for beaten.
 
 ## Open questions for the user (after the measures)
+
+Answered 2026-12-16 (T72, `tickets.md`): the escorts together are the game, `as-now` kept behind the switch; the
+Furet's mainmast is sound, always; the officer of the watch reports the brig's signals to the lugger as seen, never
+stopping the game. The two decisions above (pressing only a beaten sloop, and the recall's end) were accepted. The
+measures on the new default are in `docs/review/escorts-together.md`, "T72".
 
 - Should the coordinated escorts become the game, for every seed or for some captains (a careful commodore, an eager
   one)?

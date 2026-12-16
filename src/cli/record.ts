@@ -31,8 +31,8 @@ export interface CommandLogHeader {
   progress?: Progress;
   /** Whose damage, when the game was begun with it other than the level's own (--damage; real-damage.md). */
   damage?: "umpires" | "real";
-  /** The first command's escorts fighting together under the commodore's orders (--escorts coordinated; T71). */
-  escorts?: "coordinated";
+  /** How the first command's escorts fight (--escorts; T71, T72). A log without it plays the default, together. */
+  escorts?: "as-now" | "coordinated";
 }
 /**
  * One command, or (`decision`) an answer the opposing captain's provider gave, at the game time it

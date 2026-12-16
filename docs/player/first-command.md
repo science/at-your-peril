@@ -8,27 +8,35 @@ or choose it from the level menu, under "The career". This is the first playable
 career's opening level (`docs/design/the-first-command.md`). Some of it is drawn in full and some
 is stood in for; the list at the end says which.
 
-### Trying the escorts together (an exploration)
+### The escorts fight together
 
-    npm start first-command -- --escorts coordinated
-    npx tsx src/cli/play.ts new first-command --escorts coordinated
-
-The game as played is unchanged; this switch tries the two escorts fighting together, for you to
-judge (`docs/design/the-escorts-together.md`). The gun-brig's captain, as commodore, gave the lugger
-her orders before the day began:
+The two escorts fight as consorts (`docs/design/the-escorts-together.md`). The gun-brig's captain,
+as commodore, gave the lugger her orders before the day began:
 - **The Vigilante holds your broadside** at long shot, about four cables, outside your carronades'
   reach, where her long sixes still tell.
 - **The Furet works to your quarter**, on the side away from the brig, outside your broadside's arc,
-  and rakes you from there. She hauls off when you turn your broadside on her, and the brig then
-  closes to two cables to draw it back.
+  and rakes you from there. She is a privateer built for speed: she outsails you and lies closer to
+  the wind. She hauls off when you turn your broadside on her, and the brig then closes to two
+  cables to draw it back.
 - **The brig signals the lugger** with flags: "close the commodore" when your broadside has lain on
   her two minutes and she has not got clear, and "take your station" once she lies clear again. She
   reads them with her glass as your prize masters read yours, so smoke, fog and range delay them.
+- **Your officer of the watch reports each of those signals as seen**, not read, for the French
+  signal book is not yours: "The Vigilante has made a signal to the Furet, sir." He says it when
+  your glass would see the hoist, by the same rule of sight. It never stops the game, not even
+  under aggressive auto-pause.
 - She presses only a beaten sloop, not one whose guns have merely been silent.
 
 The answer is the period's: turn on one and beat her before the other can help, keep your
-broadside on the ship astern of you, and keep way on. The switch is kept in a recorded or `play.ts`
-game, so a replay fights the same way.
+broadside on the ship astern of you, and keep way on. Do not chase the brig bows-on in light airs:
+she keeps her distance and rakes your bow as you come.
+
+To fight them each alone, as the level did before:
+
+    npm start first-command -- --escorts as-now
+    npx tsx src/cli/play.ts new first-command --escorts as-now
+
+The choice is kept in a recorded or `play.ts` game, so a replay fights the same way.
 
 ## Your career and the pages before the level
 
@@ -56,8 +64,8 @@ A French convoy lies scattered over the sea before you:
 
 - **Vigilante**, a gun-brig of twelve long 6-pounders, about three and a half miles to the
   north-east, lying to and gathering the convoy.
-- **Furet**, an armed lugger, in company with her. Her mainmast was sprung in the gale, so she
-  cannot set her main lug or its topsail.
+- **Furet**, an armed lugger, in company with her. A privateer built for speed, she outsails the
+  Pelican and lies closer to the wind, so she can choose her range.
 - **Sainte-Anne**, a chasse-marée (a three-masted Breton coaster under lug sails), with them.
 - **Marie-Jeanne** and **Deux Frères**, chasse-marées lying to where the gale left them, within
   two miles of you.

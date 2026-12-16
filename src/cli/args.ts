@@ -27,14 +27,14 @@ export interface Args {
   liveCaptain: boolean;
   /** Whose damage, overriding the level's: the umpires' rulings or real harm (real-damage.md); null, the level's own. */
   damage: "umpires" | "real" | null;
-  /** How the first command's escorts fight (T71, the-escorts-together.md): each alone as now, or together under the commodore's orders. */
+  /** How the first command's escorts fight (T71, the-escorts-together.md): together under the commodore's orders (the default since T72), or each alone as before. */
   escorts: "as-now" | "coordinated";
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "as-now" };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {
