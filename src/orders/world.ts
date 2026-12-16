@@ -99,6 +99,11 @@ export interface World {
    * when an officer finds and reports it (docs/design/real-damage.md). Each level sets it.
    */
   damage?: "umpires" | "real";
+  /**
+   * How the first command's escorts fight (T71, the-escorts-together.md): "coordinated", the commodore's orders given
+   * before the action (consort.ts); absent, each captain alone, as the game has it.
+   */
+  escorts?: "coordinated";
   /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */
   casualtyDice?: Record<string, Rng>;
   /**

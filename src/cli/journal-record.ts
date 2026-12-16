@@ -43,7 +43,7 @@ export interface VesselRecord {
 }
 
 export type JournalRecord =
-  | { rec: "start"; t: number; scenario: string | null; seed: number | null; damage?: string; ships: VesselRecord[] }
+  | { rec: "start"; t: number; scenario: string | null; seed: number | null; damage?: string; escorts?: string; ships: VesselRecord[] }
   | { rec: "event"; t: number; type: string; sig: number; by?: string; text?: string; data?: Record<string, unknown> }
   | { rec: "state"; t: number; wind: { from: number; kn: number }; ships: VesselRecord[] };
 
@@ -72,7 +72,7 @@ export function vesselRecord(world: World, v: Vessel): VesselRecord {
 }
 
 export function startRecord(world: World, scenario: string | null, seed: number | null): JournalRecord {
-  return { rec: "start", t: world.t, scenario, seed, ...(world.damage ? { damage: world.damage } : {}), ships: world.ships.map((v) => vesselRecord(world, v)) };
+  return { rec: "start", t: world.t, scenario, seed, ...(world.damage ? { damage: world.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}), ships: world.ships.map((v) => vesselRecord(world, v)) };
 }
 
 export function stateRecord(world: World): JournalRecord {

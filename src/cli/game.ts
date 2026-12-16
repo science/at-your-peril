@@ -11,6 +11,7 @@ import type { Providers } from "../command/interpret.ts";
 import type { CommandLog } from "./record.ts";
 import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
 import { SCENARIOS } from "./scenarios.ts";
+import { giveConsortOrders } from "../orders/consort.ts";
 import { careerStore, keepCareer, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR } from "./saves.ts";
 import { createSession, execute, type Session } from "./session.ts";
 
@@ -34,6 +35,8 @@ export interface LevelOptions {
   captainMind?: CaptainMind | null;
   /** Whose damage, overriding the level's (--damage; real-damage.md). A replay plays under its own, if it names one. */
   damage?: "umpires" | "real" | null;
+  /** How the first command's escorts fight (--escorts; T71). A replay plays under its own. Levels without two escorts ignore it. */
+  escorts?: "as-now" | "coordinated";
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -61,6 +64,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   });
   const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
   if (damage) world.damage = damage;
+  // The escorts together (T71): the commodore's orders given before the action, where the level has two escorts.
+  if ((replay ? replay.header.escorts : o.escorts) === "coordinated") giveConsortOrders(world);
   let station: string | null = null;
   if (o.station) {
     const st = world.board ? findStation(world.board, o.station) : null;
@@ -73,6 +78,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
 
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed: o.seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
+    ...(world.escorts ? { escorts: world.escorts } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),

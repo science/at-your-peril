@@ -89,7 +89,7 @@ export interface Session {
   /** Watchers called after every step with that step's events (the dev visualizer, recorders). */
   observers: ((world: World, events: GameEvent[]) => void)[];
   /** What is being played, for viewers and recordings. */
-  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real" };
+  meta: { scenario: string | null; seed: number | null; station: string | null; damage?: "umpires" | "real"; escorts?: "coordinated" };
   /**
    * Every command from the start of the game, with its game time (the command log). An order
    * understood by a paid tier (Jev or the model) carries the reply, so a replay needs neither.
@@ -151,11 +151,11 @@ function completeClarified(asked: string, name: string, ctx: ParseContext): Retu
   return null;
 }
 
-export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
+export function createSession(world: World, opts: { autoPause?: AutoPause | boolean; scenario?: string; seed?: number; station?: string; damage?: "umpires" | "real"; escorts?: "coordinated"; providers?: Providers; journal?: { file: string; now?: () => number }; captainMind?: CaptainMind } = {}): Session {
   const clock = createClock(world, { rate: 1, autoPause: opts.autoPause ?? "normal" });
   clock.paused = true; // the captain comes on deck; the game waits for the first order
   const s: Session = { clock, dev: false, quit: false, trace: null, pending: [], lastReport: null, lastReportT: 0, compressing: false, observers: [],
-    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
+    meta: { scenario: opts.scenario ?? null, seed: opts.seed ?? null, station: opts.station ?? null, ...(opts.damage ? { damage: opts.damage } : {}), ...(opts.escorts ? { escorts: opts.escorts } : {}) }, history: [], startAutoPause: clock.autoPause, record: null,
     providers: opts.providers ?? null, busy: false, line: Promise.resolve(), inFlight: 0, askedNext: false, askedBelay: null,
     journal: opts.journal ? { file: opts.journal.file, now: opts.journal.now ?? Date.now } : null, note: null,
     startProgress: world.board ? structuredClone(world.board.progress) : null, dayEnded: false, saveProgress: null, desk: null, resume: null,
@@ -745,6 +745,7 @@ function record(s: Session, file: string | null): string[] {
     ...(s.meta.station ? { station: s.meta.station } : {}),
     ...(s.startProgress ? { progress: s.startProgress } : {}),
     ...(s.meta.damage ? { damage: s.meta.damage } : {}),
+    ...(s.meta.escorts ? { escorts: s.meta.escorts } : {}),
   };
   writeFileSync(file, [header, ...s.history].map((r) => JSON.stringify(r)).join("\n") + "\n");
   s.record = file;

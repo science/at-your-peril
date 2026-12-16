@@ -280,9 +280,9 @@ are fair game.
 
 ## Commands
 
-- `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--damage umpires|real]`:
+- `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--damage umpires|real] [--escorts as-now|coordinated]`:
   the text prototype (`npm start` takes the same). Without `--seed` each game started draws its own
-  seed and prints it (`captain-by-the-labels.md`, V1); tests and tools always name theirs. With no level named, the level menu
+  seed and prints it (`captain-by-the-labels.md`, V1); tests and tools always name theirs. `--escorts coordinated` (T71, an exploration) has the first command's escorts fight together under the commodore's orders (`the-escorts-together.md`); kept in the game's header. With no level named, the level menu
   (`docs/design/level-menu.md`, `src/cli/levels.ts`): every level, completed ones marked; quit in a
   level returns to it, quit at it ends. The trials played alone are recorded in
   `saves/<name>.levels.json`. `working-up` is every trial on one board;
@@ -302,7 +302,7 @@ are fair game.
   again into the game as it is now, at its recorded game times: what the game says to each line,
   the ship's true state between them (orders, the master's tasks, where she lies from each vessel,
   the sails), and what would have stopped the game. It calls no service.
-- `npx tsx src/cli/play.ts new <level> [--seed N] [--game file] [--damage umpires|real]` (no `--seed` draws one), then `play.ts move <game> "<order>"
+- `npx tsx src/cli/play.ts new <level> [--seed N] [--game file] [--damage umpires|real] [--escorts as-now|coordinated]` (no `--seed` draws one), then `play.ts move <game> "<order>"
   ... [--for minutes] [--no-picture]` and `play.ts look <game>`: play a game a move at a time from the command
   line (for an agent, or UAT before the user plays). The game is its command log (`games/`,
   gitignored), with the damage mode in its header; each move starts from the game kept beside it

@@ -46,6 +46,8 @@ import { DT, rngOf, type Vessel, type World } from "./world.ts";
 
 export const PLANS = ["close", "engage-abeam", "stand-off", "weather-gauge", "rake", "bring-to-bear", "haul-off"] as const;
 export type PlanKind = (typeof PLANS)[number];
+/** An escort's part under the commodore's orders (T71): the brig holds the enemy's broadside, the lugger rakes her. */
+export interface Consort { role: "hold" | "rake"; with: string }
 export const STRATEGIES = ["weather-gauge", "leeward", "close"] as const;
 export type Strategy = (typeof STRATEGIES)[number];
 
@@ -192,6 +194,12 @@ export interface Captain {
   exchange?: { marks: { t: number; mine: number; hers: number; myShots: number; herShots: number }[] };
   /** He has gone in to finish her, winning the exchange (T67): held until he loses it or his own people are no longer in hand. */
   goingIn?: boolean;
+  /**
+   * The commodore's orders before the action (T71, the-escorts-together.md; only under `--escorts coordinated`): his
+   * part, to hold the enemy's broadside at long shot or to rake her from her quarter, and the consort he fights with.
+   * Held in his own mind: what he knows of the consort in the fight is his own sight of her, and her signals.
+   */
+  consort?: Consort;
   /** How many orders he has given, and how often he has been inside the half-cable limit (looks). */
   orders: number;
   fouls: number;

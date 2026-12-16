@@ -20,7 +20,7 @@
  *   (`<game>.snap`, keep.ts), and the next move starts from it instead of replaying from 08:00, when it was
  *   kept for exactly that log by exactly this code; else the game is replayed, as before.
  * - **The damage mode** (`new <level> --damage umpires|real`) is kept in the game's header, and every move
- *   is played under it.
+ *   is played under it; so is the escorts' (`--escorts coordinated`, T71).
  * - **Offline:** orders are read by the lexicon alone, and the opposing captain is the coded one.
  *   The same log and seed give the same game, so a match can be replayed and looked at afterwards
  *   (`npm start -- --replay <game> --viz`).
@@ -48,8 +48,8 @@ export interface PlayOptions {
 }
 
 /** The session for a level and seed: no save is kept, and nothing is journalled. */
-function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null): { session: Session; lines: string[] } {
-  const r = startLevel(level, { seed, autoPause: replay?.header.autoPause ?? "normal", station: replay?.header.station ?? null, save: null, replay, damage, ...(o.par === false ? { par: false } : {}) });
+function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null, escorts: "as-now" | "coordinated" = "as-now"): { session: Session; lines: string[] } {
+  const r = startLevel(level, { seed, autoPause: replay?.header.autoPause ?? "normal", station: replay?.header.station ?? null, save: null, replay, damage, escorts, ...(o.par === false ? { par: false } : {}) });
   if ("error" in r) throw new Error(r.error);
   r.session.history = []; // the opening ("orders") is the game's, not a move: kept out of the log
   return r;
@@ -61,9 +61,10 @@ function logOf(s: Session, header: CommandLog["header"]): CommandLog {
 }
 
 /** A new game of a level: its log, and the lines that open it. */
-export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real" } = {}): { log: CommandLog; lines: string[] } {
-  const { session, lines } = start(level, seed, o, null, o.damage ?? null);
-  const header: CommandLog["header"] = { type: "commands", v: COMMAND_LOG_VERSION, scenario: level, seed, autoPause: session.clock.autoPause, ...(o.damage ? { damage: o.damage } : {}) };
+export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated" } = {}): { log: CommandLog; lines: string[] } {
+  const { session, lines } = start(level, seed, o, null, o.damage ?? null, o.escorts ?? "as-now");
+  const escorts = session.clock.world.escorts;
+  const header: CommandLog["header"] = { type: "commands", v: COMMAND_LOG_VERSION, scenario: level, seed, autoPause: session.clock.autoPause, ...(o.damage ? { damage: o.damage } : {}), ...(escorts ? { escorts } : {}) };
   return { log: logOf(session, header), lines };
 }
 
@@ -154,7 +155,7 @@ export function writeGame(log: CommandLog): string {
 export const readGame = readCommandLog;
 
 const USAGE = `Usage:
-  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real]
+  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated]
   npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
   npx tsx src/cli/play.ts look <game>`;
 
@@ -182,13 +183,15 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     const given = flag(args, "--seed");
     const named = flag(args, "--game");
     const damage = flag(args, "--damage");
+    const escorts = flag(args, "--escorts");
     const level = args[0];
     const fixed = given === null ? null : Number(given);
     if (!level || (fixed !== null && (!Number.isInteger(fixed) || fixed < 1))) return [USAGE];
     if (damage !== null && damage !== "umpires" && damage !== "real") return [USAGE];
+    if (escorts !== null && escorts !== "as-now" && escorts !== "coordinated") return [USAGE];
     const { seed, drawn } = gameSeed(fixed, draw);
     const file = named ?? join(root, GAMES_DIR, `${level}-${seed}.jsonl`);
-    const g = newGame(level, seed, damage ? { damage } : {});
+    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}) });
     save(file, g.log);
     return [...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []), `Game saved to ${file}. Next: npx tsx src/cli/play.ts move ${file} "<order>"`];
   }

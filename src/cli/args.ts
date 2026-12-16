@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
-/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--damage umpires|real]` (npm start takes the same). With no level, the level menu. */
+/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--damage umpires|real] [--escorts as-now|coordinated]` (npm start takes the same). With no level, the level menu. */
 export interface Args {
   /** The level to start at once; null shows the level menu (docs/design/level-menu.md). */
   scenario: string | null;
@@ -27,12 +27,14 @@ export interface Args {
   liveCaptain: boolean;
   /** Whose damage, overriding the level's: the umpires' rulings or real harm (real-damage.md); null, the level's own. */
   damage: "umpires" | "real" | null;
+  /** How the first command's escorts fight (T71, the-escorts-together.md): each alone as now, or together under the commodore's orders. */
+  escorts: "as-now" | "coordinated";
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "as-now" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {
@@ -52,6 +54,11 @@ export function parseArgs(argv: string[]): Args {
       const d = argv[++i];
       if (d !== "umpires" && d !== "real") throw new Error("--damage takes umpires or real");
       args.damage = d;
+    }
+    else if (a === "--escorts") {
+      const e = argv[++i];
+      if (e !== "as-now" && e !== "coordinated") throw new Error("--escorts takes as-now or coordinated");
+      args.escorts = e;
     }
     else if (a === "--no-journal") args.journal = false;
     else if (a === "--replay") args.replay = argv[++i] ?? null;
