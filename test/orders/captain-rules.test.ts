@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { captainOf, createCaptain, lookOf } from "../../src/orders/captain.ts";
 import { CABLE } from "../../src/core/units.ts";
-import { bestRange, CHASE_GAIN, CHASE_LONG, CHASE_WINDOW, codedAnswer, DOCTRINE, givesUpChase, pressesHome, oddsOf, planOn, rangeFor, reflexOn, rulesAnswer, ruleFactsOf, strategyOn, wantsClose, weighedAnswer, type Leaning, type RuleFacts } from "../../src/orders/captain-rules.ts";
+import { CLOSE, TOO_CLOSE } from "../../src/orders/tactics.ts";
+import { bestRange, ENGAGE_OUTSIDE, GRAPE_RANGE, GREAT_PART, losing, winning, CHASE_GAIN, CHASE_LONG, CHASE_WINDOW, codedAnswer, DOCTRINE, givesUpChase, pressesHome, oddsOf, planOn, rangeFor, reflexOn, rulesAnswer, ruleFactsOf, strategyOn, wantsClose, weighedAnswer, type Leaning, type RuleFacts } from "../../src/orders/captain-rules.ts";
 import { ours, stepWorld } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { shamFight } from "./support.ts";
@@ -154,7 +155,7 @@ describe("going in to finish her (captain-by-the-labels.md, the user's choice 20
     expect(planOn(facts({ ...o, out: { mine: 0.04, hers: 0.1 } }))).toBe("close");
     expect(planOn(facts({ ...o, temperament: "careful", out: { mine: 0, hers: 0.12 } }))).toBe("close");
     expect(planOn(facts({ ...o, band: "carronade", range: 2.5 * CABLE, out: { mine: 0.04, hers: 0.1 } }))).toBe("engage-abeam");
-    expect(rangeFor({ odds: RANGER, temperament: "eager", reach: 1100, out: { mine: 0.04, hers: 0.1 } })).toBeCloseTo(1.75 * CABLE);
+    expect(rangeFor({ odds: RANGER, temperament: "eager", reach: 1100, out: { mine: 0.04, hers: 0.1 } })).toBeCloseTo(GRAPE_RANGE); // T67
   });
 
   it("not before: under a tenth, or not twice as hurt as he is", () => {
@@ -162,6 +163,57 @@ describe("going in to finish her (captain-by-the-labels.md, the user's choice 20
     expect(planOn(facts({ ...o, out: { mine: 0.06, hers: 0.1 } }))).toBe("engage-abeam");
     expect(planOn(facts({ ...o, band: "carronade", range: 2.5 * CABLE, out: { mine: 0.06, hers: 0.1 } }))).toBe("haul-off");
     expect(rangeFor({ odds: RANGER, temperament: "eager", reach: 1100, out: { mine: 0.06, hers: 0.1 } })).toBeCloseTo(3.5 * CABLE);
+  });
+});
+
+describe("a captain winning the exchange goes in to grape range to finish her; one losing it does not (T67)", () => {
+  const ALL = ["close", "engage-abeam", "stand-off", "weather-gauge", "haul-off"];
+  const o = { options: ALL, odds: RANGER, strategy: "weather-gauge" as const };
+  const ranging = (r: RuleFacts) => rangeFor({ odds: r.odds, temperament: r.temperament, reach: r.reach, out: r.out, exchange: r.exchange, goingIn: r.goingIn });
+
+  it("going in, he closes inside a cable and a half, where grape is loaded, and well outside the half-cable limit's margin", () => {
+    expect(GRAPE_RANGE).toBeLessThan(CLOSE);
+    expect(GRAPE_RANGE).toBeGreaterThanOrEqual(TOO_CLOSE + 0.5 * CABLE);
+  });
+
+  it("winning the exchange lately (she lost twice his share in ten minutes, and three in a hundred), his men in hand, he goes in before a tenth of hers are out", () => {
+    const r = facts({ ...o, out: { mine: 0.02, hers: 0.05 }, exchange: { mine: 0.01, hers: 0.04, herFire: null } });
+    expect(winning(r)).toBe(true);
+    expect(planOn(r)).toBe("close");
+    expect(ranging(r)).toBeCloseTo(GRAPE_RANGE);
+    // A closer goes nearer than her own close range too.
+    expect(ranging({ ...r, odds: CLOSER })).toBeCloseTo(GRAPE_RANGE);
+  });
+
+  it("her fire slackened to half of what it was while he holds his own, he goes in", () => {
+    expect(winning(facts({ ...o, exchange: { mine: 0.01, hers: 0.01, herFire: 0.4 } }))).toBe(true);
+    expect(winning(facts({ ...o, exchange: { mine: 0.01, hers: 0.01, herFire: 0.8 } }))).toBe(false);
+    expect(winning(facts({ ...o, exchange: { mine: 0.03, hers: 0.01, herFire: 0.4 } }))).toBe(false); // he is taking the worse of it
+  });
+
+  it("losing the exchange lately, he does not go in, though she is the worse hurt over the fight", () => {
+    const r = facts({ ...o, out: { mine: 0.04, hers: 0.12 }, exchange: { mine: 0.05, hers: 0.01, herFire: 1 } });
+    expect(losing(r)).toBe(true);
+    expect(winning(r)).toBe(false);
+    expect(planOn(r)).toBe("engage-abeam");
+    expect(ranging(r)).toBeCloseTo(ENGAGE_OUTSIDE);
+    expect(ranging({ ...r, odds: CLOSER })).toBeCloseTo(1.75 * CABLE); // a closer keeps her own close range
+  });
+
+  it("a great part of his own people out, he does not go in, however hurt she is", () => {
+    const r = facts({ ...o, out: { mine: GREAT_PART, hers: 0.45 } });
+    expect(winning(r)).toBe(false);
+    expect(ranging(r)).toBeCloseTo(ENGAGE_OUTSIDE);
+  });
+
+  it("gone in, he keeps to it while nothing tells against it: an even exchange does not turn him back, losing it does", () => {
+    expect(winning(facts({ ...o, goingIn: true, exchange: { mine: 0.01, hers: 0.01, herFire: 1 } }))).toBe(true);
+    expect(winning(facts({ ...o, goingIn: true, exchange: { mine: 0.04, hers: 0.01, herFire: 1 } }))).toBe(false);
+  });
+
+  it("with no record of the exchange (the labelled situations), he goes in as before, by the harm over the fight", () => {
+    expect(winning(facts({ ...o, out: { mine: 0.04, hers: 0.1 } }))).toBe(true);
+    expect(winning(facts({ ...o, out: { mine: 0.06, hers: 0.1 } }))).toBe(false);
   });
 });
 
