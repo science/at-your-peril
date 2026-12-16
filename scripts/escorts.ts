@@ -1,0 +1,146 @@
+/**
+ * The escorts together, measured (tickets.md, T71; docs/design/the-escorts-together.md, E7): the first command played by
+ * the sloop's scripted plans, with the escorts as now and under the commodore's orders, in umpires' and real damage,
+ * seed by seed; what came of each game, and each group summed.
+ *
+ *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated]
+ *
+ * Plans: `ruse` (the demo script: the Marie-Jeanne taken under French colours, then the brig and the lugger on their
+ * beams), `straight` (our colours, firing as they bear, the brig then the lugger on their beams), `lugger-first` (the
+ * same, the lugger first: the counter of beating them one at a time). A game ends when both escorts are beaten, the
+ * sloop is beaten or taken, or at LIMIT minutes. No service is called; every game is its seed's.
+ */
+import { startLevel } from "../src/cli/game.ts";
+import { execute, type Session } from "../src/cli/session.ts";
+import { relativeBearing } from "../src/core/relative.ts";
+import { parMet } from "../src/orders/convoy.ts";
+import { sloopBeaten } from "../src/orders/press.ts";
+import { clearedForAction } from "../src/orders/quarters.ts";
+import { menOut } from "../src/orders/rulings.ts";
+import { hoistsOf } from "../src/orders/signals.ts";
+import { rakeOf, reachOf } from "../src/orders/tactics.ts";
+import { ours, type World } from "../src/orders/world.ts";
+import { seedsOf } from "./ways.ts";
+
+export const PLANS = ["ruse", "straight", "lugger-first"] as const;
+export type PlanName = (typeof PLANS)[number];
+/** A game is called unfinished this long after it began (game minutes). */
+export const LIMIT = 360;
+
+export interface Game {
+  plan: PlanName; seed: number; damage: "umpires" | "real"; escorts: "as-now" | "coordinated";
+  outcome: "won" | "lost" | "unfinished";
+  /** Which escorts were beaten, in order. */
+  beaten: string[];
+  /** The sloop's men out of action at the end, and the escorts'. */
+  ourMen: number; theirMen: Record<string, number>;
+  /** From the first gun either way to the end (minutes); null if no gun was fired. */
+  fight: number | null;
+  par: boolean;
+  /** Minutes the lugger lay on the sloop's quarter within her reach, and in a raking place, while both escorts fought. */
+  quarter: number; raking: number;
+  /** The brig's signals to the lugger, and how long each took to be answered (s); null, not answered. */
+  signals: (number | null)[];
+}
+
+const ship = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
+const apart = (w: World, id: string) => { const a = ours(w).ship, b = ship(w, id).ship; return Math.hypot(a.x - b.x, a.y - b.y); };
+const beaten = (w: World, id: string) => !!ship(w, id).rulings?.beaten;
+const over = (w: World) => (beaten(w, "vigilante") && beaten(w, "furet")) || !!sloopBeaten(w) || w.convoy?.ended === "taken";
+const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
+
+/** Play one game: the plan's lines, a minute at a time, watching the lugger and the guns. */
+export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated"): Game {
+  const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts });
+  if ("error" in r) throw new Error(r.error);
+  const s: Session = r.session, w = s.clock.world;
+  w.damage = damage;
+  const end = w.t + LIMIT * 60, order: string[] = [];
+  let firstGun: number | null = null, quarter = 0, raking = 0;
+  const minute = () => {
+    execute(s, "wait 1");
+    const shot = w.convoy?.lastShot ?? Infinity, theirs = Math.min(...(w.convoy?.vessels.map((x) => x.firedAt ?? Infinity) ?? [Infinity]));
+    if (firstGun === null && Math.min(shot, theirs) < Infinity) firstGun = Math.min(shot, theirs);
+    for (const id of ["vigilante", "furet"]) if (beaten(w, id) && !order.includes(id)) order.push(id);
+    if (!beaten(w, "vigilante") && !beaten(w, "furet")) {
+      const us = ours(w), f = ship(w, "furet"), d = apart(w, "furet"), reach = reachOf(f.cls).long;
+      if (d <= reach && Math.abs(relativeBearing(us.ship, f.ship)) >= 135) quarter++;
+      if (d <= reach && rakeOf(f.ship, us.ship)) raking++;
+    }
+  };
+  const until = (done: () => boolean, limit: number) => { const stop = Math.min(end, w.t + limit * 60); while (!done() && !over(w) && w.t < stop) minute(); };
+  const say = (line: string) => { if (!over(w) && w.t < end) execute(s, line); };
+  const engage = (name: string) => {
+    const id = name.toLowerCase();
+    if (beaten(w, id)) return;
+    say(`close the ${name}`);
+    // Her guns run out, and firing as they bear, once she is cleared for action: a sloop that holds her fire while the
+    // escorts fire on her is taken for beaten (press.ts).
+    until(() => clearedForAction(w), 15);
+    say("run out the guns");
+    say(`fire at the ${name} as they bear`);
+    until(() => apart(w, id) < 600 || beaten(w, id), 120);
+    say(`keep station on the ${name}'s larboard beam, half a cable off`);
+    until(() => beaten(w, id), 150);
+  };
+
+  if (plan === "ruse") {
+    for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns", "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) say(line);
+    until(() => state(w, "marie-jeanne") === "struck", 60);
+    say("yes");
+    say("send the cutter to take possession of the Marie-Jeanne");
+    until(() => state(w, "marie-jeanne") === "taken", 30);
+    until(() => false, 2);
+    say("hoist our colours");
+    engage("Vigilante");
+    engage("Furet");
+  } else {
+    for (const line of ["hoist our colours", "beat to quarters"]) say(line);
+    for (const name of plan === "straight" ? ["Vigilante", "Furet"] : ["Furet", "Vigilante"]) engage(name);
+  }
+  until(() => false, LIMIT); // to the end, if the plan's lines ran out first
+  const brig = ship(w, "vigilante"), furet = ship(w, "furet");
+  const signals = hoistsOf(brig).filter((h) => h.kind === "consort").map((h) => {
+    const a = hoistsOf(furet).find((x) => x.answers?.serial === h.serial && x.answers.vessel === brig.id);
+    return a ? a.up - h.up : null;
+  });
+  const won = beaten(w, "vigilante") && beaten(w, "furet"), lost = !!sloopBeaten(w) || w.convoy?.ended === "taken";
+  return {
+    plan, seed, damage, escorts, outcome: won ? "won" : lost ? "lost" : "unfinished", beaten: order,
+    ourMen: menOut(ours(w)), theirMen: { vigilante: menOut(brig), furet: menOut(furet) },
+    fight: firstGun === null ? null : (w.t - firstGun) / 60, par: parMet(w), quarter, raking, signals,
+  };
+}
+
+const median = (xs: number[]) => { if (!xs.length) return NaN; const a = [...xs].sort((p, q) => p - q), m = a.length >> 1; return a.length % 2 ? a[m]! : (a[m - 1]! + a[m]!) / 2; };
+const mean = (xs: number[]) => (xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : NaN);
+const f1 = (x: number) => (Number.isNaN(x) ? "-" : x.toFixed(1));
+
+/** One game in a line. */
+export function gameLine(g: Game): string {
+  const sig = g.signals.length ? ` signals ${g.signals.map((x) => (x === null ? "unread" : `${Math.round(x)}s`)).join(",")}` : "";
+  return `  seed ${String(g.seed).padStart(2)}: ${g.outcome.padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}`;
+}
+
+/** A group summed: wins, losses, unfinished, our men, the fights' length, par, the lugger's work. */
+export function summary(gs: Game[]): string {
+  const won = gs.filter((g) => g.outcome === "won"), lost = gs.filter((g) => g.outcome === "lost");
+  const fights = won.map((g) => g.fight).filter((x): x is number => x !== null);
+  const lugFirst = won.filter((g) => g.beaten[0] === "furet").length;
+  return `  won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min`;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const args = process.argv.slice(2);
+  const opt = (name: string, dflt: string) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1]! : dflt; };
+  const seeds = seedsOf(opt("--seeds", "1-20"));
+  const damages = opt("--damage", "umpires,real").split(",") as Game["damage"][];
+  const modes = opt("--escorts", "as-now,coordinated").split(",") as Game["escorts"][];
+  const plans = (args.length ? args : [...PLANS]) as PlanName[];
+  for (const plan of plans) for (const damage of damages) for (const escorts of modes) {
+    console.log(`${plan}, ${damage} damage, escorts ${escorts}:`);
+    const gs: Game[] = [];
+    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts); gs.push(g); console.log(gameLine(g)); }
+    console.log(summary(gs));
+  }
+}

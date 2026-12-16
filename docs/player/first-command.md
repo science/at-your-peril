@@ -8,6 +8,28 @@ or choose it from the level menu, under "The career". This is the first playable
 career's opening level (`docs/design/the-first-command.md`). Some of it is drawn in full and some
 is stood in for; the list at the end says which.
 
+### Trying the escorts together (an exploration)
+
+    npm start first-command -- --escorts coordinated
+    npx tsx src/cli/play.ts new first-command --escorts coordinated
+
+The game as played is unchanged; this switch tries the two escorts fighting together, for you to
+judge (`docs/design/the-escorts-together.md`). The gun-brig's captain, as commodore, gave the lugger
+her orders before the day began:
+- **The Vigilante holds your broadside** at long shot, about four cables, outside your carronades'
+  reach, where her long sixes still tell.
+- **The Furet works to your quarter**, on the side away from the brig, outside your broadside's arc,
+  and rakes you from there. She hauls off when you turn your broadside on her, and the brig then
+  closes to two cables to draw it back.
+- **The brig signals the lugger** with flags: "close the commodore" when your broadside has lain on
+  her two minutes and she has not got clear, and "take your station" once she lies clear again. She
+  reads them with her glass as your prize masters read yours, so smoke, fog and range delay them.
+- She presses only a beaten sloop, not one whose guns have merely been silent.
+
+The answer is the period's: turn on one and beat her before the other can help, keep your
+broadside on the ship astern of you, and keep way on. The switch is kept in a recorded or `play.ts`
+game, so a replay fights the same way.
+
 ## Your career and the pages before the level
 
 The first time, you are asked your name as it stands on your commission (Enter for James

@@ -29,6 +29,9 @@
 #                                how the master holds a speed asked in steps: time to it, how far
 #                                past, how well held, words to the braces, helm (scripts/keeper-bench.ts:
 #                                before and after a change to the speed keeper or his tables)
+#   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated]
+#                                the first command's escorts as now and together under the commodore's orders,
+#                                by the sloop's plans, seed by seed (scripts/escorts.ts; T71, the-escorts-together.md)
 #   ./scripts/test.sh ways [trial...] [--seeds 1-8]
 #                                a trial sailed by the master the normal way (par) and by its
 #                                smart way or a candidate, side by side (scripts/ways.ts:
@@ -144,7 +147,7 @@ if [ "${1:-}" = "--quiet" ]; then quiet; exit; fi # for testing the cut on a sav
 
 mode="${1:-all}"
 case "$mode" in
-  golden | bench | profile | keeper | ways | stages | slow | counts) ;;
+  golden | bench | profile | keeper | ways | stages | slow | counts | escorts) ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -195,6 +198,9 @@ case "$mode" in
     ;;
   ways)
     npx tsx scripts/ways.ts "${@:2}"
+    ;;
+  escorts)
+    npx tsx scripts/escorts.ts "${@:2}"
     ;;
   stages)
     npx tsx scripts/hoy-stages.ts "${@:2}"
