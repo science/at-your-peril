@@ -89,7 +89,9 @@ export function stepPress(w: World): GameEvent[] {
     if (cv.shots !== undefined && shots !== cv.shots) cv.firedAt = w.t;
     cv.shots = shots;
     const firedOn = cv.firedAt !== undefined && w.t - cv.firedAt <= SLACK_S;
-    const slack = range <= reachOf(us.cls).long && w.t - ref.t >= SLACK_S && firedOn;
+    // Under the commodore's orders (T71) the raker keeps her station against a sloop that is only slack: she is there
+    // to rake, and the holder judges; she presses a beaten one.
+    const slack = range <= reachOf(us.cls).long && w.t - ref.t >= SLACK_S && firedOn && cap.consort?.role !== "rake";
     if ((beaten || slack) && !cap.pressing) {
       cap.pressing = true;
       out.push({ t: w.t, type: "EscortPressing", significance: 2, data: { vessel: v.id, name: v.ship.name, why: beaten ? "beaten" : "slack" } });

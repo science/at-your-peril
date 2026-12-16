@@ -4,13 +4,14 @@
  * (docs/references/escorts-together.md). An exploration behind `--escorts coordinated`; without it nothing here runs.
  */
 import { rangeTo, relativeBearing } from "../core/relative.ts";
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { GATHER_ON } from "./convoy.ts";
 import type { Captain, Look } from "./captain.ts";
 import type { RuleFacts } from "./captain-rules.ts";
 import { sightOf } from "./sight.ts";
+import { GLASS, haulDown, hoistsFlying, hoistsOf, inSight, legible, makeHoist, NOTICE_TIME, READ_TIME, type Hoist } from "./signals.ts";
 import { reachOf, sideBearing, type ShipSeen } from "./tactics.ts";
-import type { Vessel, World } from "./world.ts";
+import { rngOf, type Vessel, type World } from "./world.ts";
 
 /** His captain, if a coded captain commands her (captain.ts's `captainOf`, kept here to keep this module below it). */
 const captainOf = (v: Vessel | undefined): Captain | null => (v?.officer?.kind === "captain" ? v.officer : null);
@@ -56,7 +57,7 @@ export function consortOf(l: Pick<Look, "world" | "c">): Vessel | null {
  */
 export function consortFacts(l: Look): RuleFacts["consort"] {
   const role = l.c.consort?.role, mate = consortOf(l);
-  if (!role || !mate) return undefined;
+  if (!role || !mate || l.c.consort?.recalled) return undefined;
   const seen = sightOf(l.world, l.v, mate);
   return { role, onMe: threatens(l.her, l.me), onConsort: !!seen && threatens(l.her, seen) };
 }
@@ -81,11 +82,88 @@ export function quarterBeam(l: Look, held: number | undefined): number {
 /** The raker keeps within this of the holder (m): in sight of him, and of the convoy he guards (Regs 1790, "Of Convoys"). ESTIMATE. */
 export const LEASH = 2 * NAUTICAL_MILE;
 
-/** Where the raker steers back to, when she is further than LEASH from the holder as she last saw him; else null. */
-export function leash(l: Look): { x: number; y: number } | null {
+/** Where the raker steers back to, when she is further than `limit` from the holder as she last saw him; else null. */
+export function leash(l: Look, limit = LEASH): { x: number; y: number } | null {
   const mate = consortOf(l), seen = mate ? sightOf(l.world, l.v, mate) : null;
-  return seen && rangeTo(l.me, seen) > LEASH ? { x: seen.x, y: seen.y } : null;
+  return seen && rangeTo(l.me, seen) > limit ? { x: seen.x, y: seen.y } : null;
 }
 
 /** Whether he fights as the raker under the commodore's orders now: his part, and his consort still fighting. */
-export const raking = (l: Pick<Look, "world" | "c">): boolean => l.c.consort?.role === "rake" && !!consortOf(l);
+export const raking = (l: Pick<Look, "world" | "c">): boolean => l.c.consort?.role === "rake" && !l.c.consort.recalled && !!consortOf(l);
+/** Whether he is the raker, recalled by the holder's signal: he keeps within UNDER_LEE of the holder. */
+export const recalled = (l: Pick<Look, "world" | "c">): boolean => l.c.consort?.role === "rake" && !!l.c.consort.recalled && !!consortOf(l);
+/** Recalled, the raker keeps this near the holder (m): under his guns. ESTIMATE. */
+export const UNDER_LEE = 2 * CABLE;
+
+/**
+ * The commodore's signals to his consort (T71, E5), in the French book as the game has it (its numbers the game's own,
+ * as our small book's are: signals.md, section 7): "close the commodore", and "take your station" in the action.
+ */
+export const CONSORT_SIGNAL = { recall: 21, station: 22 } as const;
+/** He recalls the raker when the enemy's broadside has been on her this long, as he sees them; and sends her back once she has lain clear this long (s). ESTIMATES. */
+export const RECALL_S = 120, RESUME_S = 300;
+/** A signal comes down once answered this long (s), as ours to the prizes. */
+const DOWN_AFTER = 20;
+/** Her signal midshipman looks again this soon (s) when he could not make it out. */
+const LOOK_AGAIN = 15;
+
+/** The holder hoists a signal to his consort, hauling down any still flying to her; null if he has none. */
+export function signalConsort(world: World, holder: Vessel, kind: keyof typeof CONSORT_SIGNAL): Hoist | null {
+  const k = captainOf(holder)?.consort, mate = k ? world.ships.find((v) => v.id === k.with) : undefined;
+  if (!k || !mate) return null;
+  for (const h of hoistsOf(holder)) if (h.kind === "consort" && h.down === undefined) haulDown(world, h);
+  k.signalled = kind;
+  delete k.since;
+  return makeHoist(world, holder, { kind: "consort", number: CONSORT_SIGNAL[kind], to: [mate.id] });
+}
+
+/** One step of the consorts' signals, under the commodore's orders only: the holder's watch on the raker, and the raker's on his flags. */
+export function stepConsorts(world: World): void {
+  if (world.escorts !== "coordinated") return;
+  for (const v of world.ships) {
+    const c = captainOf(v);
+    if (!c?.consort || !c.fighting || v.rulings?.beaten) continue;
+    const mate = consortOf({ world, c });
+    if (!mate) continue;
+    if (c.consort.role === "hold") holderWatch(world, v, c, mate);
+    else rakerWatch(world, v, c, mate);
+  }
+}
+
+/** The holder recalls the raker when the enemy's broadside has lain on her RECALL_S (not while he presses a beaten sloop), and sends her back to her station when she has lain clear, or under his lee, RESUME_S. */
+function holderWatch(world: World, v: Vessel, c: Captain, mate: Vessel): void {
+  const k = c.consort!, enemy = world.ships.find((x) => x.id === c.enemy);
+  const her = enemy ? sightOf(world, v, enemy) : null, seen = sightOf(world, v, mate);
+  const threatened = !!her && !!seen && threatens(her, seen);
+  // Pressing a sloop he takes for beaten (press.ts), he does not call the raker off her: that is both their duty. Recalled,
+  // she is sent back once she has lain clear, or close under his guns, where her broadside bears on them both.
+  const near = !!seen && rangeTo(v.ship, seen) <= 1.5 * UNDER_LEE;
+  const waiting = k.signalled === "recall" ? !threatened || near : threatened && !c.pressing;
+  if (!waiting) delete k.since;
+  else if (world.t - (k.since ??= world.t) >= (k.signalled === "recall" ? RESUME_S : RECALL_S)) signalConsort(world, v, k.signalled === "recall" ? "station" : "recall");
+  // Answered, it comes down.
+  for (const h of hoistsOf(v)) {
+    if (h.kind !== "consort" || h.down !== undefined) continue;
+    const a = hoistsOf(mate).find((x) => x.answers?.serial === h.serial && x.answers.vessel === v.id);
+    if (a && a.up <= world.t - DOWN_AFTER) { haulDown(world, h); haulDown(world, a); }
+  }
+}
+
+/** The raker's watch on the holder's flags: noticed, read with the glass when legible, answered, and obeyed. */
+function rakerWatch(world: World, v: Vessel, c: Captain, holder: Vessel): void {
+  const k = c.consort!;
+  const h = hoistsFlying(holder, world.t).filter((x) => x.kind === "consort" && x.to?.includes(v.id) && !k.answered?.includes(x.serial)).at(-1);
+  if (!h) { delete k.reading; return; }
+  if (k.reading?.serial !== h.serial) {
+    if (!inSight(world, holder, v, GLASS)) return;
+    const dice = rngOf(world, v);
+    k.reading = { serial: h.serial, lookAt: world.t + Math.round(dice.range(NOTICE_TIME[0], NOTICE_TIME[1])) + Math.round(dice.range(READ_TIME[0], READ_TIME[1])) };
+    return;
+  }
+  if (world.t < k.reading.lookAt) return;
+  if (!legible(world, holder, v, GLASS).ok) { k.reading.lookAt = world.t + LOOK_AGAIN; return; }
+  makeHoist(world, v, { kind: "answer", answers: h });
+  (k.answered ??= []).push(h.serial);
+  delete k.reading;
+  k.recalled = h.number === CONSORT_SIGNAL.recall;
+}

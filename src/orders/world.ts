@@ -42,6 +42,7 @@ import { FLAG_HEIGHT, flagHeight, GLASS, readRange, stepSignals, type Hoist } fr
 import { clearEquivalent, targetOf as sightTarget } from "./clarity.ts";
 import type { Nation } from "./colours.ts";
 import { stepConvoy, type Convoy } from "./convoy.ts";
+import { stepConsorts } from "./consort.ts";
 import { stepSignalGun } from "./signal-gun.ts";
 import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
@@ -572,6 +573,8 @@ export function stepWorld(world: World): GameEvent[] {
   // The convoy hears the others' guns too: an escort's first shot at us opens the fight (T70).
   if (world.convoy) events.push(...stepConvoy(world, events, [...aboard].flatMap(([by, list]) => list.filter((e) => e.type === "ShotsFired").map((e) => ({ ...e, data: { ...e.data, by } })))));
   if (world.ships.some((v) => v.prize)) events.push(...stepPrizes(world));
+  // The escorts together (T71): the commodore's signals to his consort, under `--escorts coordinated` only.
+  if (world.escorts) stepConsorts(world);
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));
   events.push(...updateOrders(world, me, crewEvents, tel));

@@ -212,6 +212,15 @@ Each step red first, landed when green.
 - **The sprung mainmast stays.** The lugger is slow; whether she can reach the quarter of a sloop under way at all is
   one of the measures. If she cannot, the user decides whether she sails whole under the coordinated escorts.
 - **No signals of the sloop's own about them,** and the officers do not name the escorts' plan in the first build.
+- **The raker does not press a sloop that is only slack** (found building E4, 2026-12-16). As now, an escort that has
+  fired on the sloop for five minutes without answer takes her for beaten and closes to board (press.ts). Closing an
+  escort bows-on, the sloop's guns cannot bear, so in the straight fight both escorts pressed her before the first
+  broadside and the orders never came into play. Under the orders the raker keeps her station against a slack sloop
+  and presses only a beaten one; the holder still presses a slack one.
+- **The recall ends** when she has lain five minutes clear of the broadside, or close under the holder's guns (within
+  three cables of him), where the broadside bears on both and her station serves better. Without the second, a raker
+  recalled beside an engaged holder stayed recalled for the rest of the fight. The holder does not recall her while he
+  presses a sloop he takes for beaten.
 
 ## Open questions for the user (after the measures)
 

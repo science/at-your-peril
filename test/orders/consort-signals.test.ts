@@ -1,0 +1,69 @@
+/**
+ * The escorts together, the brig's signals to the lugger (tickets.md, T71; docs/design/the-escorts-together.md, E5):
+ * "close the commodore" when the sloop's broadside has been on her two minutes, "take your station" when she has lain
+ * clear five. Hoisted as flags and read as the prize masters read ours: noticed, read with the glass when legible,
+ * answered; recalled, she fights by the rules as now under his lee. No shared truth.
+ */
+import { describe, expect, it } from "vitest";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute } from "../../src/cli/session.ts";
+import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { captainOf } from "../../src/orders/captain.ts";
+import { CONSORT_SIGNAL, signalConsort } from "../../src/orders/consort.ts";
+import { hoistsOf } from "../../src/orders/signals.ts";
+import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
+
+const ship = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
+const apart = (a: Vessel, b: Vessel) => Math.hypot(a.ship.x - b.ship.x, a.ship.y - b.ship.y);
+
+function level(seed = 1) {
+  const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts: "coordinated" });
+  if ("error" in r) throw new Error(r.error);
+  r.session.clock.world.damage = "umpires";
+  return r.session;
+}
+
+describe("the brig's signals to the lugger (T71, E5)", () => {
+  it("turned on and not clear, she is recalled by the brig's flags, reads them, answers, and keeps under his lee", () => {
+    const s = level(), w = s.clock.world;
+    for (const line of ["hoist our colours", "beat to quarters", "close the Furet"]) execute(s, line);
+    for (let i = 0; i < 120 && apart(ours(w), ship(w, "furet")) > 600; i++) execute(s, "wait 1");
+    execute(s, "run out the guns");
+    execute(s, "fire at the Furet as they bear");
+    const brig = ship(w, "vigilante"), furet = ship(w, "furet");
+    for (let i = 0; i < 30 && !hoistsOf(brig).some((h) => h.kind === "consort"); i++) execute(s, "wait 1");
+    const recall = hoistsOf(brig).find((h) => h.kind === "consort");
+    expect(recall?.number).toBe(CONSORT_SIGNAL.recall);
+    expect(recall?.to).toEqual(["furet"]);
+    for (let i = 0; i < 4 && !captainOf(furet)!.consort?.recalled && !furet.rulings?.beaten; i++) execute(s, "wait 1");
+    if (!furet.rulings?.beaten) {
+      expect(captainOf(furet)!.consort?.recalled).toBe(true);
+      expect(hoistsOf(furet).some((h) => h.kind === "answer" && h.answers?.serial === recall!.serial)).toBe(true);
+    }
+  }, 600_000);
+
+  it("a signal she cannot read, too far for her glass, is not obeyed", () => {
+    const s = level(), w = s.clock.world;
+    const brig = ship(w, "vigilante"), furet = ship(w, "furet");
+    for (const v of [brig, furet]) captainOf(v)!.fighting = true;
+    furet.ship.x = brig.ship.x + 5 * NAUTICAL_MILE;
+    signalConsort(w, brig, "recall");
+    for (const end = w.t + 300; w.t < end;) stepWorld(w);
+    expect(captainOf(furet)!.consort?.recalled).toBeUndefined();
+    expect(hoistsOf(furet).some((h) => h.kind === "answer")).toBe(false);
+  });
+
+  it("read within the glass's reach: noticed and read in under two minutes, and the station signal annuls the recall", () => {
+    const s = level(), w = s.clock.world;
+    const brig = ship(w, "vigilante"), furet = ship(w, "furet");
+    for (const v of [brig, furet]) captainOf(v)!.fighting = true;
+    const t0 = w.t;
+    signalConsort(w, brig, "recall");
+    while (!captainOf(furet)!.consort?.recalled && w.t < t0 + 300) stepWorld(w);
+    expect(captainOf(furet)!.consort?.recalled).toBe(true);
+    expect(w.t - t0).toBeLessThan(120);
+    signalConsort(w, brig, "station");
+    for (const end = w.t + 180; w.t < end && captainOf(furet)!.consort?.recalled;) stepWorld(w);
+    expect(captainOf(furet)!.consort?.recalled).toBe(false);
+  });
+});

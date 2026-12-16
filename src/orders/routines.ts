@@ -10,7 +10,7 @@ import { bearingTo, relativeBearing, windwardOf } from "../core/relative.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import type { Look, Plan } from "./captain.ts";
 import { bestRange } from "./captain-rules.ts";
-import { leash, quarterBeam, raking } from "./consort.ts";
+import { leash, quarterBeam, raking, recalled, UNDER_LEE } from "./consort.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, setGunTarget, wantedOut, runOutAndFire } from "./firing.ts";
 import { gunsOf, loadWith } from "./guns.ts";
 import type { ShotKind } from "../ship/guns.ts";
@@ -251,6 +251,8 @@ function chargesOf(l: Look): { x: number; y: number } | null {
 export function coverGuard(l: Look): { x: number; y: number } | null {
   // The raker leaves the convoy's guard to the holder, keeping within reach of him (T71).
   if (raking(l)) return leash(l);
+  // Recalled by his signal, she closes the holder and keeps under his guns (T71, E5).
+  if (recalled(l)) return leash(l, UNDER_LEE);
   const plan = l.c.plan, m = chargesOf(l);
   const d = m ? Math.hypot(l.me.x - m.x, l.me.y - m.y) : 0;
   if (!m || (plan?.guarding ? d < BACK_WITHIN * COVERING : d <= COVERING)) {

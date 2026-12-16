@@ -47,7 +47,18 @@ import { DT, rngOf, type Vessel, type World } from "./world.ts";
 export const PLANS = ["close", "engage-abeam", "stand-off", "weather-gauge", "rake", "bring-to-bear", "haul-off"] as const;
 export type PlanKind = (typeof PLANS)[number];
 /** An escort's part under the commodore's orders (T71): the brig holds the enemy's broadside, the lugger rakes her. */
-export interface Consort { role: "hold" | "rake"; with: string }
+export interface Consort {
+  role: "hold" | "rake";
+  with: string;
+  /** The raker: recalled by the holder's signal to close him, until he signals her to her station again (T71, E5). */
+  recalled?: boolean;
+  /** The holder: the last signal he made her, and since when what would change it has held (s). */
+  signalled?: "recall" | "station";
+  since?: number;
+  /** The raker: the holder's hoist she is reading and when she will have read it, and those she has answered. */
+  reading?: { serial: number; lookAt: number };
+  answered?: number[];
+}
 export const STRATEGIES = ["weather-gauge", "leeward", "close"] as const;
 export type Strategy = (typeof STRATEGIES)[number];
 
