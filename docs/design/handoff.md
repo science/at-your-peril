@@ -616,6 +616,9 @@ be quicker. Not tried.
 - **Tests:** `test/orders/captain.test.ts` (no she-altered alarm in a rake or bring-to-bear; the counter-course pass
   with her broadside bearing, under a fifth of the time at hard helm and over five knots), red first;
   `test/cli/match-seeds-c.test.ts` (seeds 6 and 12 won); the review bound in `match-seeds-b.test.ts` 0.3 to 0.35.
+  The first command's straight fight (`first-command-strategies.test.ts`) moved from seed 6 to 2: the gun-brig's
+  coded captain is steadier too, and under that plan she strikes within three hours at seeds 2, 4 and 8 of 1 to 8
+  (1, 6 and 7 before).
 
 ### T51: goose-winged lugs before the wind (2026-12-15, goose-wing)
 
