@@ -37,6 +37,15 @@ were deliberately left out.
   fouling, by running aboard, by boats cutting out), how often boarding decided an action (no
   tally exists; Falconer: "rarely attempted in the royal navy"), and the drill; for the boarding
   that will come with fighting ships (researched 2026-12-05)
+- `particular-service.md`: landing agents on the Breton and Norman coast, 1794 to 1800: d'Auvergne at
+  Jersey, Smith's and Strachan's squadrons, the Chouannerie's end, how the French watched their coast,
+  batteries and their furnaces, night landings and signals, the raid on Erquy (1796), tides, rocks and
+  pilotage, real places in the bay of Saint-Brieuc; for `docs/design/a-particular-service.md`
+  (researched 2026-12-16)
+- `career-and-interest.md`: patronage and interest, flag officers' rivalries, the flag eighth, neutral
+  cargoes and captains liable for wrongful captures, droits of Admiralty, prize agents, smugglers,
+  contractors, reputation lost and repaired, rewards and fitting out, events 1796 to 1805, and invented
+  patrons and enemies built on them; for `docs/design/the-full-game.md` (researched 2026-12-16)
 - `first-command-setting.md`: the first career level's setting: the rank of commander and the
   words of his commission, a real cruising order to a sloop (Cornwallis, 1804), the Brest coasting
   trade and its escorted convoys on the Breton coast with four documented sloop and brig actions,

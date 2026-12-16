@@ -16,6 +16,23 @@ settled questions.
   would see it by the rule the lugger's lookout notices it by. It never stops the game, under any auto-pause.
 - **T71's two decisions in the building are accepted:** under the orders the lugger presses only a beaten sloop, and
   her recall ends after five minutes clear, or under the brig's guns.
+## 2026-12-16 (the full game: a captain's career, the user's interview)
+
+- **The roadmap is reorganised by missions** (the user): each next milestone is a mission that pulls in the systems
+  it needs, plus one piece of the career frame (the mission graph, interludes, standing). Roadmap milestones 3 to 6
+  stay as the list of systems. `the-full-game.md`.
+  - Why: the first command showed that building a mission pulls in exactly the systems it needs and ends playable.
+- **The captain has no intrinsic stats** (the user): no seamanship, observation or persuasion numbers. He has
+  standing that "somewhat resembles stats": his name with each person, money and assets, social status (working on
+  his officers for or against him) and seamanship stature (working on the crew), and a background chosen at the
+  start. `the-full-game.md`, section 6.
+- **The ship's company's first steps come forward into chapter 1** (the user): the officers' skills as modifiers, the
+  ledger of treatment, promoting his own people. They were planned after milestone 6.
+- **The playable career ends at frigate command and a small squadron as commodore** (the user); flag rank is an
+  epilogue in letters.
+- **Mission 2 is planned:** `a-particular-service.md`, landing four royalist agents in the bay of Saint-Brieuc in late
+  1796 (the user's mission), with research in `docs/references/particular-service.md` and
+  `docs/references/career-and-interest.md`. Its questions are in the interview.
 
 ## 2026-12-16 (T71: the escorts together, an exploration)
 

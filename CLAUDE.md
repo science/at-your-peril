@@ -237,8 +237,10 @@ entry there, and here change only the line it changes.
 - **Built 2026-12-12, T16, the engine made quicker from profiles** (`./scripts/test.sh profile`;
   handoff log "T16"): about 1.8 times on the bench's step and 3 on a sail-table ladder, the game
   unchanged. Next, after the UAT: `stepShip`'s and `stepWorld`'s own bodies (`step.ts`, `world.ts`).
-- **After that:** milestone 2, "two ships and the gun" (`roadmap.md`): settle the enemy's class
-  and nation and whether boarding is in it, then write its plan in the milestone 1 format.
+- **After that:** the whole game's design, `the-full-game.md` (2026-12-16; the roadmap now goes
+  mission by mission, each with a piece of the career frame), and the second mission,
+  `a-particular-service.md` (agents landed on the Breton coast, 1796: the coast, depth, tides,
+  night, boats ashore and batteries), both in the user's interview.
 - **How the work is done:** a plan in the repo, the user's go-ahead, then built test-first. The
   user does UAT in the god view, so each new system lands with its god-view layer and a REPL demo
   script. Land on `main` after each green phase; keep the decision log and the handoff log
