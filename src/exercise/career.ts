@@ -181,9 +181,9 @@ export const BACKGROUNDS: readonly {
     ashore: [
       { id: "fenwick", name: "Mr Nathaniel Fenwick, M.P.", short: "Mr Fenwick", who: "member for a Cornish borough, and your father's partner", regard: 2 },
       { id: "pratt", name: "Mr Daniel Pratt", short: "Mr Pratt", who: "a prize agent of Plymouth, who did business with your father", regard: 1 },
-      { id: "van-hoorn", name: "Messrs Van Hoorn", short: "the Van Hoorns", who: "merchants of Rotterdam and London, who carry French goods under neutral flags", regard: -1 },
+      { id: "van-hoorn", name: "Mr Pieter Van Hoorn", short: "Mr Van Hoorn", who: "of Messrs Van Hoorn of Rotterdam and London, who carry French goods under neutral flags", regard: -1 },
     ],
-    ledger: [{ who: "van-hoorn", kind: "grudge", cause: "your father's house had one of their neutral cargoes condemned in the prize court" }],
+    ledger: [{ who: "van-hoorn", kind: "grudge", cause: "your father's house had one of his neutral cargoes condemned in the prize court" }],
     officers: { master: 1, "first-lieutenant": -1 },
   },
 ];

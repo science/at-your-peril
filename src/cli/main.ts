@@ -17,10 +17,11 @@ import { createInterface } from "node:readline";
 import { gameSeed, npmKept, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
-import { careerStore, readMenu } from "./saves.ts";
-import { openPager, pagerLine, type Pager } from "./intro-pager.ts";
+import { careerStore, readMenu, type CareerKeeper } from "./saves.ts";
+import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { papers } from "../exercise/papers.ts";
 import { SCENARIOS } from "./scenarios.ts";
-import { chooseLevel } from "./levels.ts";
+import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
 import { startLevel } from "./game.ts";
 import { ClaudeInterpreter } from "../command/model.ts";
 import { TypeSafeClassifier } from "../command/jev.ts";
@@ -57,9 +58,9 @@ async function main(argv: string[]): Promise<void> {
   let viz: VizServer | null = null;
   let closed = false; // input ended (Ctrl-D, or the end of piped input): no more prompts
   // The level being played, and the timer that runs its clock; null at the menu.
-  let level: { session: Session; timer: ReturnType<typeof setInterval> } | null = null;
-  // A career level's opening being read (intro-pager.ts): its pages, then the level named.
-  let opening: { pager: Pager; name: string } | null = null;
+  let level: { session: Session; timer: ReturnType<typeof setInterval>; career: CareerKeeper | null } | null = null;
+  // The career between levels (career-flow.ts): a new career's birth and name, the intro's pages, the scenes, the skip.
+  let flow: CareerFlow | null = null;
   // The replay and --station belong to the level named on the command line, not to later ones.
   let firstLevel = true;
   // Every line is taken in turn, after the one before it is done, so a line typed after "quit"
@@ -76,24 +77,60 @@ async function main(argv: string[]): Promise<void> {
     prompt(true);
   };
 
+  /** His papers, at the menu (the-career-frame.md, "The papers"). */
+  const papersAtMenu = (): string[] => {
+    try {
+      const c = args.save ? careerStore(args.save).load() : null;
+      return c ? ["", ...papers(c), ""] : ["No career is saved yet: choose Your career to begin one."];
+    } catch (err) { return [`(Could not read the career: ${(err as Error).message})`]; }
+  };
+
   const showMenu = (before: string[] = []) => {
     rl.setPrompt(MENU_PROMPT);
     const { lines, problems } = readMenu(args.save);
     print([...before, ...problems.map((p) => `(Could not read ${p})`), ...lines]);
   };
 
+  /** What the career flow hands back: its lines printed, then the level it names begun, or the menu. */
+  const follow = async (r: FlowResult): Promise<boolean> => {
+    if (r.then) flow = null;
+    if (r.then && "level" in r.then) {
+      if (r.lines.length) print(r.lines);
+      return begin(r.then.level);
+    }
+    if (r.then) { showMenu([...r.lines, ""]); return true; }
+    rl.setPrompt("> ");
+    print(r.lines);
+    return true;
+  };
+
+  /** The career saved under --save, opened at the step it stands at (the-career-frame.md, "The career flow"). */
+  const toCareer = async (before: string[] = []): Promise<boolean> => {
+    let r: ReturnType<typeof openCareer>;
+    try { r = openCareer(args.save ? careerStore(args.save) : null); } catch (err) {
+      print([`(Could not read the career: ${(err as Error).message})`]);
+      return false;
+    }
+    flow = r.flow;
+    return follow({ ...r, lines: [...before, ...r.lines] });
+  };
+
+  /** Whether the career level `name` would be practice: a career is saved and has gone past it, or ended. */
+  const practice = (name: string): boolean => {
+    try {
+      const c = args.save ? careerStore(args.save).load() : null;
+      return !!c && (c.ended !== undefined || c.path[0] !== name);
+    } catch { return false; }
+  };
+
   /**
-   * Go to the level `name`: a career level not being replayed first reads the career's opening (the
-   * name asked, the pages), and begins once it is done. True once it has begun or its opening is open.
+   * Go to the level `name`. "Your career", or a career level the career stands at and not being replayed, goes
+   * through the career flow: a new career's birth and name, the pages, and the level once they are done. A
+   * career level the career has gone past is played for practice. True once it has begun or the flow is open.
    */
   const go = async (name: string): Promise<boolean> => {
-    if (SCENARIOS[name]?.kind === "career" && !(firstLevel && log)) {
-      const { pager, lines } = openPager(args.save ? careerStore(args.save) : null);
-      opening = { pager, name };
-      rl.setPrompt("> ");
-      print(lines);
-      return true;
-    }
+    if (name === CAREER_ENTRY) return toCareer();
+    if (SCENARIOS[name]?.kind === "career" && !(firstLevel && log) && !practice(name)) return toCareer();
     return begin(name);
   };
 
@@ -138,7 +175,7 @@ async function main(argv: string[]): Promise<void> {
       print([...execute(session, "status"), "", "Replay done. The game waits here: carry on with any order (or resume)."]);
     } else print([...execute(session, "status"), "", "Type help for the orders, quit to go back to the levels. The clock starts with your first order (or resume)."]);
     if (args.dev) print(execute(session, "dev on"));
-    level = { session, timer: setInterval(() => print(tick(session, TICK_MS / 1000)), TICK_MS) };
+    level = { session, timer: setInterval(() => print(tick(session, TICK_MS / 1000)), TICK_MS), career: started.career ?? null };
     return true;
   };
 
@@ -148,18 +185,15 @@ async function main(argv: string[]): Promise<void> {
       print([viz ? `Dev visualizer: ${viz.url}` : "The visualizer is off (start with --viz)."]);
       return;
     }
-    if (opening) {
-      const r = pagerLine(opening.pager, line);
-      if (!r.done) { print(r.lines); return; }
-      const name = opening.name;
-      opening = null;
-      if (!(await begin(name))) showMenu();
+    if (flow) {
+      if (!(await follow(flowLine(flow, line)))) showMenu();
       return;
     }
     if (!level) {
       const choice = chooseLevel(line);
       if ("quit" in choice) rl.close();
       else if ("level" in choice) { if (!(await go(choice.level.name))) showMenu(); }
+      else if ("papers" in choice) print(papersAtMenu());
       else if (choice.error) print([choice.error]);
       else prompt();
       return;
@@ -169,9 +203,13 @@ async function main(argv: string[]): Promise<void> {
     const out = await submit(session, line);
     if (session.quit) {
       clearInterval(timer);
+      const keeper = level.career;
       level = null;
       for (const l of out) console.log(l);
-      showMenu([""]);
+      // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
+      const after = keeper?.quit();
+      if (after === "written" || after === "counted") { if (!(await toCareer([""]))) showMenu(); }
+      else showMenu(after === "not-counted" ? ["", "(Not counted as an attempt on the career: the day was not done, and less than half an hour of it was played.)", ""] : [""]);
     } else if (out.length) print(out, true);
     else prompt();
   };
@@ -184,6 +222,7 @@ async function main(argv: string[]): Promise<void> {
       if (level) {
         clearInterval(level.timer);
         if (!level.session.quit) execute(level.session, "quit");
+        level.career?.quit(); // an honest attempt is counted even when the input ends
       }
       await (viz?.close() ?? Promise.resolve());
       process.exit(0);

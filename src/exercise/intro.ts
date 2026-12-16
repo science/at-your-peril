@@ -15,7 +15,7 @@ export interface IntroPage {
 const WIDTH = 96;
 
 /** Words wrapped to the width, the first line led by `lead` and each after it indented by `indent`. */
-function wrap(text: string, indent = "", lead = ""): string[] {
+export function wrap(text: string, indent = "", lead = ""): string[] {
   const out: string[] = [];
   let line = "";
   for (const word of text.split(/\s+/).filter(Boolean)) {
@@ -28,7 +28,7 @@ function wrap(text: string, indent = "", lead = ""): string[] {
 }
 
 /** Paragraphs, wrapped, with a blank line between them. */
-function paragraphs(...ps: string[]): string[] {
+export function paragraphs(...ps: string[]): string[] {
   return ps.flatMap((p, i) => [...(i ? [""] : []), ...wrap(p)]);
 }
 

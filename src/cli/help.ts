@@ -1050,12 +1050,12 @@ ${more("gunnery.md")}`,
     examples: { commands: ["course", "status"] },
   },
   {
-    id: "first-command", title: "The first command", aliases: ["convoy", "pelican", "career", "prize", "prizes", "merchant"],
+    id: "first-command", title: "The first command", aliases: ["convoy", "pelican", "prize", "prizes", "merchant"],
     summary: "1796: HMS Pelican, brig-sloop, and a French convoy scattered by a gale",
     guide: "first-command.md",
     body: `THE FIRST COMMAND
 
-Your first command, in its first playable form, after your name and four pages of your career:
+Your first command, in its first playable form, after four pages of your career (help career):
   npm start first-command
 HMS Pelican, brig-sloop, sixteen 32-pounder carronades, steering north at daybreak in light
 airs, the fog breaking up. A French convoy lies scattered over the sea: the gun-brig Vigilante,
@@ -1099,6 +1099,47 @@ The day ends when all is struck or gone, at the evening fog, or when an escort b
 (three in five down, or disabled). An escort may retake a prize that is out of your reach.
 ${more("first-command.md")}`,
     examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "damage report", "what work is in hand?", "is a crew fishing the mainmast?", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?", "hail the Vigilante to send her boat", "where are our boats?"], commands: ["status"] },
+  },
+  {
+    id: "career", title: "Your career", aliases: ["papers", "skip", "background", "birth", "scenes", "interlude", "standing", "letters"],
+    summary: "the missions in order, your birth, the skip, the scenes between missions, your papers",
+    guide: "career.md",
+    body: `YOUR CAREER
+
+The first command is the first step of a career. Choose Your career from the level menu (or
+npm start career): it carries on from where your career stands, kept in
+saves/<save>.career.json (--save name; --no-save keeps none).
+
+A new career asks your birth, then your name:
+  1. A parson's son: no money, no interest, and no enemies.
+  2. A peer's younger son: an allowance, a friend at the Admiralty, and your family's rivals.
+  3. A merchant's son: money of your own, friends in the City, and your father's rivals.
+Your birth sets how the service and your officers first take you, and whom you know.
+
+Then the pages and the first command. When its day ends, or you quit after half an hour of it:
+  - A day that passes (gazetted, the escorts driven off, prizes taken, or the sloop lost and
+    you acquitted) leads on to the scenes between missions.
+  - Nothing struck and nothing taken does not pass: play it again, or skip it.
+  - Dismissed or superseded, the career ends: play the day again from its start, skip it, or
+    begin a new career.
+
+The skip: a mission tried honestly once (to the day's end, or for half an hour) may be skipped.
+It counts as par: the par letter, and nothing better.
+
+Scenes between missions: a page or two, then a choice, typed as its number. The first are the
+letters at Plymouth, the dockyard's refit and the Admiral's summons to the flagship, ending
+with orders for Jersey. The next mission, A particular service, is not yet built: the career
+waits there.
+
+Your papers (type papers at the menu or in a scene): your commission, your name in the service,
+the letters kept, your accounts, the people you know and how each stands with you, and the
+ship. How people stand is never a number: you learn it from what they say and do.
+For UAT, npx tsx src/cli/career.ts show --save <name> prints the numbers behind it.
+
+The first command chosen from the menu after your career has gone past it is practice:
+nothing is written to the career.
+${more("career.md")}`,
+    examples: {},
   },
   {
     id: "working-up", title: "Working up", aliases: ["board", "begin", "abandon", "stations", "exercises", "work"],

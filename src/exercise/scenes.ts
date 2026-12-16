@@ -1,0 +1,71 @@
+/**
+ * Scenes between missions (the-career-frame.md, "Scenes"; ships-company.md, section 7): a situation, the
+ * people in it, the captain's choices, and what each choice writes to the career and the ledger. As data:
+ * pages of text, and choices each with its reply and its effects, applied by one pure function. A scene is
+ * written from the career, so its variants by outcome and background are one script, not copies.
+ */
+import { wrap } from "./intro.ts";
+import type { Acquaintance, Career, LedgerEntry, Letter, Role } from "./career.ts";
+import type { SceneId } from "./missions.ts";
+
+/** One thing a choice writes. Regard is moved for an acquaintance's id, a role of his ship's people, or "people" for them all. */
+export type Effect =
+  | { regard: string; by: number }
+  | { meet: Acquaintance }
+  | { social: number }
+  | { seamanship: number }
+  | { money: Partial<Career["money"]> }
+  | { fitting: string }
+  | { ledger: Omit<LedgerEntry, "when"> }
+  | { letter: Letter };
+
+export interface Choice {
+  /** As it is offered: "Ask him for an advance against it." */
+  label: string;
+  /** What follows it, before the next beat. */
+  reply: string[];
+  effects: Effect[];
+}
+
+/** A beat: a page read, and a question with its choices if the beat asks one. */
+export interface Beat {
+  title: string;
+  lines: string[];
+  question?: string;
+  choices?: Choice[];
+}
+
+export interface SceneScript {
+  id: SceneId;
+  /** "Plymouth, May 1796". */
+  place: string;
+  beats: Beat[];
+}
+
+export type Scene = (c: Career) => SceneScript;
+
+/** The effects applied to a career, written at the step `when`; the career given is left as it was. */
+export function applyEffects(c: Career, effects: readonly Effect[], when: string): Career {
+  const out = structuredClone(c);
+  for (const e of effects) {
+    if ("regard" in e) {
+      const people = e.regard === "people" ? out.people : out.people.filter((p) => p.role === (e.regard as Role));
+      for (const p of people) p.regard += e.by;
+      const a = out.ashore.find((p) => p.id === e.regard);
+      if (a) a.regard += e.by;
+    } else if ("meet" in e) {
+      if (!out.ashore.some((p) => p.id === e.meet.id)) out.ashore.push({ ...e.meet });
+    } else if ("social" in e) out.standing.social += e.social;
+    else if ("seamanship" in e) out.standing.seamanship += e.seamanship;
+    else if ("money" in e) for (const [k, v] of Object.entries(e.money) as [keyof Career["money"], number][]) out.money[k] += v;
+    else if ("fitting" in e) { if (!out.fittings.includes(e.fitting)) out.fittings.push(e.fitting); }
+    else if ("ledger" in e) out.ledger.push({ ...e.ledger, when });
+    else out.letters.push(e.letter);
+  }
+  return out;
+}
+
+/** Paragraphs wrapped to the terminal, a blank line between them. */
+export function prose(...ps: string[]): string[] {
+  return ps.flatMap((p, i) => [...(i ? [""] : []), ...wrap(p)]);
+}

@@ -1,0 +1,87 @@
+[Player guide](README.md) › Your career
+
+# Your career
+
+    npm start career
+
+or choose **Your career** from the level menu, last under "The career". The first command is the
+first step of a career (`docs/design/the-career-frame.md`). Your career is kept in
+`saves/<save>.career.json` (`--save name`; `--no-save` keeps none), and Your career carries on from
+wherever it stands: a new career, the first command, a scene between missions, or the next
+mission.
+
+## Your birth
+
+A new career asks your birth before your name. You choose one of three:
+
+1. **A parson's son.** No money, no interest, and no enemies. The service knows you by your record
+   alone.
+2. **A peer's younger son.** An allowance, a Lord of the Admiralty who is your father's friend, and
+   a vice-admiral whose family lost an election to yours. Well-born officers take to you; a
+   tarpaulin master less so.
+3. **A merchant's son.** Money of your own, a member of Parliament who is your father's partner, a
+   prize agent who knew your father, and a Rotterdam house whose neutral cargo your father's house
+   had condemned. Some in the service hold trade against you; the master, a coasting man, does not.
+
+There are no numbers to choose and none to see. Your birth sets how people first take you, and
+whom you know.
+
+## The missions in order
+
+After your name come the four pages before the first command, and then the day itself. The day is
+written into your career when it ends: what you did, the Admiral's letter, and how it moved the
+people who matter.
+
+- **A day that passes** leads on to the scenes between missions: the action in the *Gazette*, or
+  the escorts driven off, or prizes taken while the escorts went unfought (a stain on your name:
+  the prize-hunter), or the sloop lost and you acquitted at the court martial.
+- **Nothing struck and nothing taken** does not pass. Your career offers to let you play it
+  again, or skip it.
+- **Dismissed the service** (the sloop given up without a fight) or **superseded** (guns fired
+  under false colours): the career ends. You may play the day again from where it began, skip it,
+  or begin a new career.
+
+Quitting the level after half an hour or more of the day counts as an attempt; sooner, it does not.
+
+## The skip
+
+Any mission you have tried honestly once may be skipped: played to the day's end, or for half an
+hour of it. A skipped mission counts as par: the par letter, the action gazetted as par's would be,
+and nothing better. Your career offers the skip whenever you come back to a mission you have tried
+and not passed.
+
+## Scenes between missions
+
+Between missions your career is played as scenes: a page or two of what happens, then a choice,
+typed as its number. Each choice is written into your career, and some of them make friends or
+enemies. After the first command:
+
+- **The letters** (Plymouth, May 1796): the *Gazette*, or its silence, and the prize agent asking
+  what to do about your prize money.
+- **The dockyard** (the summer's refit): one boat more for the sloop, and the victualling yard's
+  beef.
+- **The flagship** (November 1796): the Admiral's summons, spoken as your first command earned it,
+  ending with the Admiralty's orders to proceed to Jersey on a particular service.
+
+The next mission, *A particular service*, is not yet built. Your career waits there, with your
+orders in your papers.
+
+## Your papers
+
+Type `papers` at the level menu, or in a scene, to read your papers:
+
+- your commission and your name in the service: what is said of your birth and your seamanship,
+  the actions gazetted and the stains;
+- the letters kept, newest first;
+- your accounts, in pounds: prize money owed, your own means and your debts;
+- the people you know, ashore and in your ship, each with a line on how they stand with you, and
+  why when there is a cause (a favour owed, a grudge held);
+- the ship, and what she has been given beyond her establishment.
+
+How people stand with you is never shown as a number. You learn it from what they say and do.
+For a UAT, `npx tsx src/cli/career.ts show --save <name>` prints the numbers behind the papers.
+
+## Practice
+
+The first command chosen from the level menu after your career has gone past it (or after it has
+ended) is played for practice: the level says so, and nothing is written to your career.

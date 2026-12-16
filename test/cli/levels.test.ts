@@ -1,6 +1,6 @@
 /** The level menu (docs/design/level-menu.md): the levels, the record of what is done, and the player's choice. */
 import { describe, expect, it } from "vitest";
-import { chooseLevel, LEVELS, levelStatus, menuLines, newLevelRecord, recordResult } from "../../src/cli/levels.ts";
+import { CAREER_ENTRY, chooseLevel, LEVELS, levelStatus, menuLines, newLevelRecord, recordResult } from "../../src/cli/levels.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { BOARD_STATIONS } from "../../src/exercise/parts.ts";
 import { newProgress, progressAfter } from "../../src/exercise/progress.ts";
@@ -14,7 +14,7 @@ const failed = (trial: string) => result(trial, { accomplished: false, grade: nu
 
 describe("the levels", () => {
   it("lists every scenario once: free sailing first, then the sea trials, then working up", () => {
-    expect(LEVELS.map((l) => l.name).sort()).toEqual(Object.keys(SCENARIOS).sort());
+    expect(LEVELS.map((l) => l.name).filter((n) => n !== CAREER_ENTRY).sort()).toEqual(Object.keys(SCENARIOS).sort());
     const kinds = LEVELS.map((l) => l.kind);
     expect(kinds.indexOf("trial")).toBeGreaterThan(kinds.lastIndexOf("sailing"));
     expect(kinds.indexOf("working-up")).toBeGreaterThan(kinds.lastIndexOf("trial"));
@@ -77,6 +77,22 @@ describe("the menu", () => {
     expect(text).not.toMatch(/\[.\] The demo/);
     expect(text).toMatch(/a number or a name/);
     for (const [i, l] of LEVELS.entries()) expect(text).toContain(`${i + 1}. `);
+  });
+});
+
+describe("the career in the menu (the-career-frame.md, 'The menu')", () => {
+  it("'Your career' comes last, after the first command, so no level's number moves", () => {
+    expect(LEVELS.at(-1)).toMatchObject({ name: CAREER_ENTRY, kind: "career" });
+    expect(LEVELS.at(-1)!.title).toMatch(/^Your career/);
+    expect(LEVELS.at(-2)!.name).toBe("first-command");
+    expect(menuLines(newLevelRecord(), null).join("\n")).toMatch(/\d+\. Your career/);
+  });
+
+  it("is chosen by its name or number; papers asks for his papers", () => {
+    expect(chooseLevel("career")).toEqual({ level: LEVELS.at(-1) });
+    expect(chooseLevel("your career")).toEqual({ level: LEVELS.at(-1) });
+    expect(chooseLevel(String(LEVELS.length))).toEqual({ level: LEVELS.at(-1) });
+    expect(chooseLevel(" Papers ")).toEqual({ papers: true });
   });
 });
 

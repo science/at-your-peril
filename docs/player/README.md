@@ -39,23 +39,25 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 13. [Working up](working-up.md): every trial on one sea, sailed in the order you choose.
 14. [The first command](first-command.md): 1796, a brig-sloop and a scattered French convoy: the
    colours, the ruse, prizes and the letter to the Admiral (a first playable form).
-15. [Reading the status line](status.md): what each part of the status line and the reports
+15. [Your career](career.md): your birth, the missions in order, the skip, the scenes between
+   missions, and your papers.
+16. [Reading the status line](status.md): what each part of the status line and the reports
    means.
-16. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
+17. [How your orders are understood](understanding.md): plain speech, the lexicon, Jev and
    Claude, and what "I don't understand" means.
-17. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
+18. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
    of everything you typed.
-18. [What can be seen](sight.md): the horizon, the masthead and the deck, fog banks.
-19. [The captain's view](deck.md): playing from your own quarterdeck in the browser, seeing only
+19. [What can be seen](sight.md): the horizon, the masthead and the deck, fog banks.
+20. [The captain's view](deck.md): playing from your own quarterdeck in the browser, seeing only
    what you could see.
-20. [Below at the chart table](chart.md): going below to your cabin and back on deck, and what you
+21. [Below at the chart table](chart.md): going below to your cabin and back on deck, and what you
    know below.
-21. [The god view](god-view.md): watching the whole truth in the browser while you play.
-22. [Towing](towing.md): taking a ship in tow, what she does for herself, and when the tow line
+22. [The god view](god-view.md): watching the whole truth in the browser while you play.
+23. [Towing](towing.md): taking a ship in tow, what she does for herself, and when the tow line
    parts.
-23. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-24. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-25. [Command reference](commands.md): the in-game help, every topic, word for word.
+24. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+25. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+26. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

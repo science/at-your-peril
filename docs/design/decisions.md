@@ -3,6 +3,24 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-16 (T73: the career frame)
+
+- **The career is a chain of steps** (`the-career-frame.md`): missions and the scenes between them, in a path
+  kept in the career save. A mission's outcome moves the path by the mission graph. Branches fold back: the
+  outcome chooses the scenes' variants, not a different map.
+- **Decided in the building, for the user to overrule** (the plan's "Decided here", sent to the main session):
+  - One honest attempt is the day's end, or 30 minutes of game time before quitting.
+  - Of the first command's outcomes only "empty" (nothing struck, nothing taken) fails the gate.
+  - Dismissal and supersession end the career with a reload: the day again from its start, the skip, or a new
+    career.
+  - The sloop lost and he acquitted, the Pelican is retaken and given back to him.
+  - "Distinguished" is par with two merchants or more and a light loss.
+  - The three backgrounds and their invented people; the interlude's three scenes and their choices.
+  - "Your career" is a menu entry; the first command played after the career has passed it is practice.
+  - Hidden values are small whole numbers, told in the papers by bands of words.
+- **The god view does not show the career:** the career lives between levels, outside any world. An inspect
+  command (`npx tsx src/cli/career.ts show`) is the UAT's window instead.
+
 ## 2026-12-16 (T72: the escorts together become the game, the Furet sound)
 
 - **The Furet's mainmast is sound, always** (the user, 2026-12-16, through the tickets session). This drops, for the

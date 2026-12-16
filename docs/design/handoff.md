@@ -593,6 +593,41 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T73: the career frame (2026-12-16, career-frame)
+
+The plan is `docs/design/the-career-frame.md` (CF1 to CF7, all built; its "Decided here" lists the choices
+the user has not made).
+
+- **The save, version 2** (`src/exercise/career.ts`): background, hidden standing (`social`, `seamanship`), the
+  people ashore (`Acquaintance`, with hidden `regard`; the admiral `carrow` in every career), each officer's
+  `regard`, the `ledger` of obligations and grudges with causes, `money` (owed, paid, private, debt),
+  `fittings`, `letters`, `missions`, `path`, `ended` and `checkpoint`. `BACKGROUNDS` holds the three births and
+  their invented people. `migrateCareer` brings a version 1 save up. `Career.patrons` is gone.
+- **The mission graph** (`src/exercise/missions.ts`): `MISSIONS`, each with its level (null while unbuilt) and
+  `route(outcome)`. The first command's outcomes come from `firstCommandOutcome` (`first-command.ts`).
+- **Standing moved** (`src/exercise/standing.ts`): `recordOutcome` (the outcome table, the letter kept, the
+  path moved), `recordAttempt`, and `skipMission` (par's letter and *Gazette* line, `firstCommandPar`).
+- **The level's part** (`src/cli/saves.ts`, `keepCareer`): returns a `CareerKeeper`, and `startLevel` returns it
+  as `.career`. It writes the day's outcome at the day's end, counts an attempt quit after 30 game minutes
+  (`HONEST_S`), keeps the checkpoint when the mission begins, and is practice once the career has gone past
+  the level.
+- **Scenes** (`src/exercise/scenes.ts`: `Effect`, `Choice`, `Beat`, `applyEffects`) and their content
+  (`src/exercise/interlude.ts`: `SCENES.letters`, `dockyard`, `flagship`, each written from the career, so the
+  variants by outcome and background are one script).
+- **The flow** (`src/cli/career-flow.ts`, `openCareer`, `flowLine`): it replaces `intro-pager.ts` and its test.
+  `main.ts` opens it for "Your career" (`CAREER_ENTRY` in `levels.ts`, last in the menu), for a career level the
+  career stands at, and after a career level is quit with its attempt counted. `papers` at the menu or in the
+  flow shows `papers()` (`src/exercise/papers.ts`).
+- **For UAT:** `npx tsx src/cli/career.ts show [--save name]` prints the hidden numbers.
+- **Tests:** `test/cli/career-demo.test.ts` (the plan's demo script), `career-flow`, `career-level`,
+  `career-inspect`, `levels`; `test/exercise/career`, `career-outcomes`, `scenes`, `papers`.
+- **Help and guide:** the `career` topic and `docs/player/career.md`.
+- **Found, not mended:**
+  - Prize money's sums are still nothing.
+  - The letters scene's choices name an advance of £100 and a share of £60 (ESTIMATE), not figures reckoned
+    from the prizes.
+  - A career begun with `--no-save` lives only in the flow, and is gone once the level starts.
+
 ### T74: the coast, research and plan (2026-12-16, the-coast)
 
 - **What was written:** `docs/references/the-coast.md` (the data and licences, the tide, the bottom, the

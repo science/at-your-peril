@@ -166,7 +166,7 @@ entry there, and here change only the line it changes.
   chasse-marée and the gun-brig, every decked class's hull friction held to the frigates' per
   square metre, and colours as ship state with the orders to hoist them); the overnight record of
   2026-12-10 is `docs/review/first-command-overnight.md`. The career save and intro pages are built
-  (`src/exercise/career.ts`, `intro.ts`, shown by `src/cli/intro-pager.ts`). A first playable form of the fight, `npm start
+  (`src/exercise/career.ts`, `intro.ts`, shown by the career flow, `src/cli/career-flow.ts`). The career frame (`the-career-frame.md`, T73, built 2026-12-16): the missions in order, the skip, hidden standing, the background, the papers and the scenes between missions, under "Your career" in the menu. A first playable form of the fight, `npm start
   first-command`, was built overnight on the user's direction ahead of phase 2's UAT gate: coded belief
   by colours and range, merchants striking and taken by lying by, the first lieutenant asking before
   firing under false colours, and the letter to the admiral (`src/orders/convoy.ts`,
@@ -297,6 +297,8 @@ are fair game.
   `triangle`, `narrows`, `bring-to`, and of working up's second part `hoy` (board the hoy) and `boat`
   (follow the cutter; she opens hove to by its mark boat). `sail-drill` is all plain sail in a wind rising from force 4
   to force 7 within the hour, to try every way of working the sails.
+- `npx tsx src/cli/career.ts show [--save name]`: the career save with its hidden numbers (standing, regard, the
+  ledger, the path), for UAT; the player's papers (`papers` at the menu) tell them only in words.
 - `npx tsx src/cli/journal.ts [files...]`: the UAT report on the parse journals that `npm start`
   writes to `journal/` (gitignored): lines not understood and what came next, questions asked
   back, answers to the officers, orders belayed within 30 s, and lines the lexicon could learn.

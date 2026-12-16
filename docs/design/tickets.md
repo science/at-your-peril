@@ -494,6 +494,13 @@ overrule, as T71's did; send the main session any question that would change the
    The Jersey briefing with d'Auvergne belongs to mission 2 and comes later.
 6. Help and the player guide for the skip, the background and the career page.
 
+**Built 2026-12-16** (career-frame worktree; `the-career-frame.md`, CF1 to CF7; handoff log "T73"). The career
+save is version 2, with the background, hidden standing, the people ashore and the ledger. The first command's
+outcomes route through the mission graph. The skip comes after one honest attempt. "Your career" in the menu
+runs the career flow: the birth, the pages, the scenes (the letters, the dockyard, the flagship) and mission 2's
+placeholder. `papers` shows the career page; `npx tsx src/cli/career.ts show` shows the numbers. The choices the
+user has not made are in the plan's "Decided here".
+
 ### T74. The coast: data, the sea floor, the tide's height, and a plan for phase 1 (at-your-peril-21) (the user, 2026-12-16)
 
 Phase 1 of mission 2, the coast (`a-particular-service.md`, "What the game needs", 1 to 4). First a research

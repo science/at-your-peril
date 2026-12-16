@@ -1,0 +1,192 @@
+/**
+ * The career between levels (the-career-frame.md, "The career flow"): a state machine like the intro pager it
+ * replaces, so that the terminal loop (main.ts) only passes it lines and prints what it returns. It reads the
+ * career and does the step at the head of its path: the background and the name for a new career; the intro's
+ * pages and then the level for a mission; the choice of playing again or skipping after an honest attempt
+ * that did not pass; a scene's pages and choices; a page for a mission not yet built; and an ended career's
+ * choices. `papers` at any of its prompts shows the career page.
+ */
+import { BACKGROUNDS, DEFAULT_NAME, newCareer, type Background, type Career } from "../exercise/career.ts";
+import { introPages, wrap } from "../exercise/intro.ts";
+import { MISSIONS, isMission, type MissionId } from "../exercise/missions.ts";
+import { applyEffects, type Beat } from "../exercise/scenes.ts";
+import { SCENES } from "../exercise/interlude.ts";
+import { skipMission } from "../exercise/standing.ts";
+import { papers } from "../exercise/papers.ts";
+import type { CareerStore } from "./saves.ts";
+
+/** What the flow hands back: lines to print, and whether a level now begins or the menu comes back. */
+export interface FlowResult {
+  lines: string[];
+  then?: { level: string } | { menu: true };
+}
+
+type Stage =
+  | { kind: "background" }
+  | { kind: "name"; background: Background }
+  | { kind: "pages"; level: string; page: number }
+  | { kind: "decide"; mission: MissionId }
+  | { kind: "ended" }
+  | { kind: "scene"; beat: number; beats: Beat[]; place: string }
+  | { kind: "done" };
+
+export interface CareerFlow {
+  store: CareerStore | null;
+  career: Career | null;
+  stage: Stage;
+}
+
+const NEXT = "(Enter for the next page; skip to go to sea; papers to read your papers.)";
+const LAST = "(Enter to go on deck.)";
+const ON = "(Enter to go on; papers to read your papers.)";
+const NAME_Q = `Your name, sir, as it stands on your commission? (Enter for ${DEFAULT_NAME})`;
+const MENU: FlowResult["then"] = { menu: true };
+
+function keep(f: CareerFlow, c: Career): void {
+  f.career = c;
+  f.store?.save(c);
+}
+
+const choices = (q: string, labels: string[], footer = `(Choose 1 to ${labels.length}; papers to read your papers.)`) =>
+  ["", q, ...labels.flatMap((l, i) => wrap(`${i + 1}. ${l}`, "     ", "  ")), "", footer];
+
+/** A number typed for one of `n` choices, counted from 0; null if it is not one. */
+function pick(said: string, n: number): number | null {
+  const k = Number(said);
+  return said && Number.isInteger(k) && k >= 1 && k <= n ? k - 1 : null;
+}
+
+function backgroundLines(): string[] {
+  return choices("How were you born, sir?", BACKGROUNDS.map((b) => `${b.title}: ${b.line}.`),
+    `(Choose 1 to ${BACKGROUNDS.length}; Enter for ${BACKGROUNDS[0]!.title.toLowerCase()}.)`);
+}
+
+function pageLines(f: CareerFlow, st: Extract<Stage, { kind: "pages" }>): string[] {
+  const pages = introPages(f.career!), pg = pages[st.page]!, last = st.page === pages.length - 1;
+  return ["", `${pg.title.toUpperCase()}  (${st.page + 1} of ${pages.length})`, "", ...pg.lines, "", last ? LAST : NEXT];
+}
+
+function beatLines(st: Extract<Stage, { kind: "scene" }>): string[] {
+  const b = st.beats[st.beat]!;
+  const head = ["", `${b.title.toUpperCase()}  (${st.place})`, "", ...b.lines];
+  return b.choices ? [...head, ...choices(b.question ?? "What do you do?", b.choices.map((x) => x.label))] : [...head, "", ON];
+}
+
+function toPages(f: CareerFlow, level: string): FlowResult {
+  const st = { kind: "pages" as const, level, page: 0 };
+  f.stage = st;
+  return { lines: pageLines(f, st) };
+}
+
+/** The step at the head of the career's path, begun. */
+function proceed(f: CareerFlow): FlowResult {
+  const c = f.career!;
+  if (c.ended) {
+    f.stage = { kind: "ended" };
+    return { lines: ["", ...wrap(`Your career has ended: you were ${c.ended}.`),
+      ...choices("What now?", ["Play the day again, from where it began.", "Skip it: it will count as par (the par letter, and nothing better).", "Begin a new career.", "Go back to the levels."])] };
+  }
+  const head = c.path[0];
+  if (!head) { f.stage = { kind: "done" }; return { lines: ["", "There is no more of the career yet."], then: MENU }; }
+  if (isMission(head)) {
+    const m = MISSIONS[head], r = c.missions[head];
+    if (!m.level) {
+      f.stage = { kind: "done" };
+      return { lines: ["", m.title.toUpperCase(), "", ...wrap("This mission is not yet built. Your career waits here, with your orders in your papers: type papers at the levels to read them.")], then: MENU };
+    }
+    if (r?.honest) {
+      f.stage = { kind: "decide", mission: head };
+      return { lines: ["", ...wrap(`${m.title}: tried ${r.attempts === 1 ? "once" : `${r.attempts} times`}, and not yet done.`),
+        ...choices("What now?", ["Play it again.", "Skip it: it will count as par (the par letter, and nothing better).", "Go back to the levels."])] };
+    }
+    return toPages(f, m.level);
+  }
+  const script = SCENES[head](c);
+  const st = { kind: "scene" as const, beat: 0, beats: script.beats, place: script.place };
+  f.stage = st;
+  return { lines: beatLines(st) };
+}
+
+/** The mission skipped, the par letter shown, and the next step begun. */
+function skip(f: CareerFlow, c: Career, mission: MissionId): FlowResult {
+  keep(f, skipMission(c, mission));
+  const letter = f.career!.letters.at(-1);
+  const next = proceed(f);
+  return { ...next, lines: ["", `${MISSIONS[mission].title}: skipped, and counted as par.`, ...(letter ? ["", ...letter.lines.flatMap((l) => wrap(l))] : []), ...next.lines] };
+}
+
+/** Open the career: a new one asked for, or the step it stands at. */
+export function openCareer(store: CareerStore | null): { flow: CareerFlow } & FlowResult {
+  const career = store?.load() ?? null;
+  const flow: CareerFlow = { store, career, stage: { kind: "background" } };
+  if (!career) return { flow, lines: backgroundLines() };
+  const r = proceed(flow);
+  return { flow, ...r, lines: [`The career of ${career.name}, ${career.rank}.`, ...r.lines] };
+}
+
+/** One line typed while the career flow is open. */
+export function flowLine(f: CareerFlow, line: string): FlowResult {
+  const said = line.trim();
+  if (said.toLowerCase() === "papers" && f.career) return { lines: ["", ...papers(f.career), "", "(Carry on where you were.)"] };
+  const st = f.stage;
+  switch (st.kind) {
+    case "background": {
+      const k = said ? pick(said, BACKGROUNDS.length) : 0;
+      if (k === null) return { lines: [`(Choose 1 to ${BACKGROUNDS.length}.)`] };
+      f.stage = { kind: "name", background: BACKGROUNDS[k]!.id };
+      return { lines: ["", `${BACKGROUNDS[k]!.title}.`, "", NAME_Q] };
+    }
+    case "name":
+      keep(f, newCareer(said.replace(/\s+/g, " ") || DEFAULT_NAME, st.background));
+      return proceed(f);
+    case "pages": {
+      if (said.toLowerCase() !== "skip" && st.page < introPages(f.career!).length - 1) {
+        st.page++;
+        return { lines: pageLines(f, st) };
+      }
+      f.stage = { kind: "done" };
+      return { lines: [], then: { level: st.level } };
+    }
+    case "decide": {
+      const k = pick(said, 3);
+      if (k === null) return { lines: ["(Choose 1 to 3.)"] };
+      if (k === 0) return toPages(f, MISSIONS[st.mission].level!);
+      if (k === 1) return skip(f, f.career!, st.mission);
+      f.stage = { kind: "done" };
+      return { lines: [], then: MENU };
+    }
+    case "ended": {
+      const k = pick(said, 4);
+      if (k === null) return { lines: ["(Choose 1 to 4.)"] };
+      const c = f.career!;
+      // Played again from the career as it stood when the day began (the user's reload, decided 8); its attempts kept.
+      const from: Career = { ...structuredClone(c.checkpoint ?? newCareer(c.name, c.background)), missions: structuredClone(c.missions) };
+      const mission = isMission(from.path[0] ?? "first-command") ? (from.path[0] as MissionId) : "first-command";
+      if (k === 0) { keep(f, from); return toPages(f, MISSIONS[mission].level!); }
+      if (k === 1) return skip(f, from, mission);
+      if (k === 2) { f.career = null; f.stage = { kind: "background" }; return { lines: backgroundLines() }; }
+      f.stage = { kind: "done" };
+      return { lines: [], then: MENU };
+    }
+    case "scene": {
+      const b = st.beats[st.beat]!;
+      let reply: string[] = [];
+      if (b.choices) {
+        const k = pick(said, b.choices.length);
+        if (k === null) return { lines: [`(Choose 1 to ${b.choices.length}.)`] };
+        const ch = b.choices[k]!;
+        keep(f, applyEffects(f.career!, ch.effects, f.career!.path[0]!));
+        reply = ["", ...ch.reply];
+      }
+      if (st.beat < st.beats.length - 1) {
+        st.beat++;
+        return { lines: [...reply, ...beatLines(st)] };
+      }
+      keep(f, { ...f.career!, path: f.career!.path.slice(1) });
+      const next = proceed(f);
+      return { ...next, lines: [...reply, ...next.lines] };
+    }
+    case "done":
+      return { lines: [], then: MENU };
+  }
+}

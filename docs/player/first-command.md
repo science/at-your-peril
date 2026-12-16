@@ -40,12 +40,13 @@ The choice is kept in a recorded or `play.ts` game, so a replay fights the same 
 
 ## Your career and the pages before the level
 
-The first time, you are asked your name as it stands on your commission (Enter for James
-Darrow). Your career is begun and kept in `saves/<save>.career.json` (`--save name`; `--no-save`
-keeps none). Then four pages are read, one at a time: your commission, joining the *Pelican*
-and her officers, your orders from Admiral Sir Edmund Carrow, and the gale, the calm and the
-fog. Enter turns the page; `skip` goes straight on deck. Next time your career is read back and
-the pages begin at once. A replayed game (`--replay`) goes straight to sea.
+The first time, you are asked your birth and then your name as it stands on your commission
+(Enter for James Darrow). Your career is begun and kept in `saves/<save>.career.json` (`--save
+name`; `--no-save` keeps none). Then four pages are read, one at a time: your commission, joining
+the *Pelican* and her officers, your orders from Admiral Sir Edmund Carrow, and the gale, the calm
+and the fog. Enter turns the page; `skip` goes straight on deck. Next time your career is read
+back and the pages begin at once. A replayed game (`--replay`) goes straight to sea. What follows
+the day, the skip and your papers are in [Your career](career.md).
 
 On deck the *Pelican*'s officers speak by name: Mr Robert Ashby, the first lieutenant, Mr Josiah
 Penhallow, the master, and Mr Alexander Rennie, the surgeon, are named in full the first time
@@ -546,9 +547,9 @@ and says if they ruled the sloop beaten. A loss of a fifth of your people or mor
 ## Stood in for, in this first form
 
 - The **career** is written at the day's end: a line in its record for each escort that struck
-  and each vessel taken, the action in the Gazette at par, and a stain on your name for firing
-  under false colours. Prize money is not reckoned yet, and nothing reads the career back but the
-  pages.
+  and each vessel taken, the action in the Gazette at par, the Admiral's letter, and a stain on
+  your name for firing under false colours or for the prize-hunter. Prize money is not reckoned
+  yet ([Your career](career.md)).
 - **Belief** is a few coded rules by distance and colours, not yet what each master can see by
   the captain's view (fog, haze, the masthead).
 - **Men away.** The ten men of the boat and her prize crews are not yet missed at the guns.

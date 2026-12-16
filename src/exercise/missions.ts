@@ -46,8 +46,8 @@ export const MISSIONS: Record<MissionId, Mission> = {
     level: "first-command",
     route(outcome) {
       switch (outcome) {
-        case "dismissed": return { passed: false, next: [], ends: "dismissed the service for the loss of his sloop without a fight" };
-        case "superseded": return { passed: false, next: [], ends: "superseded in his command for firing under false colours" };
+        case "dismissed": return { passed: false, next: [], ends: "dismissed the service for giving up the sloop without a fight" };
+        case "superseded": return { passed: false, next: [], ends: "superseded in the command for firing under false colours" };
         // The gate (the user, 2026-12-16): the first command must be won, or skipped after an honest attempt.
         case "empty": return { passed: false, next: ["first-command", ...AFTER_FIRST] };
         default: return { passed: true, next: [...AFTER_FIRST] };

@@ -1,0 +1,177 @@
+/**
+ * The career between levels (the-career-frame.md, "The career flow"; src/cli/career-flow.ts): a new career's
+ * background and name, the intro pages before the first command, the choice after an honest attempt that did
+ * not pass, the skip, the scenes and their choices, a mission not yet built, and an ended career.
+ */
+import { describe, expect, it } from "vitest";
+import { flowLine, openCareer, type CareerFlow, type FlowResult } from "../../src/cli/career-flow.ts";
+import type { CareerStore } from "../../src/cli/saves.ts";
+import { acquaintance, newCareer, type Career } from "../../src/exercise/career.ts";
+import { recordAttempt, recordOutcome } from "../../src/exercise/standing.ts";
+
+function memory(start: Career | null = null): CareerStore & { saved: Career[]; now(): Career | null } {
+  let kept = start;
+  const saved: Career[] = [];
+  return { where: "(memory)", saved, now: () => kept, load: () => (kept ? structuredClone(kept) : null), save: (c) => { kept = structuredClone(c); saved.push(kept); } };
+}
+
+/** Lines typed one after another; every result's lines together, and the last result. */
+function type(f: CareerFlow, ...lines: string[]): { text: string; last: FlowResult } {
+  const out: string[] = [];
+  let last: FlowResult = { lines: [] };
+  for (const l of lines) { last = flowLine(f, l); out.push(...last.lines); }
+  return { text: out.join("\n"), last };
+}
+
+/** Enter until the level begins or the menu comes back (at most 20). */
+function toEnd(f: CareerFlow): { text: string; last: FlowResult } {
+  const out: string[] = [];
+  let last: FlowResult = { lines: [] };
+  for (let i = 0; i < 20 && !last.then; i++) { last = flowLine(f, ""); out.push(...last.lines); }
+  return { text: out.join("\n"), last };
+}
+
+describe("a new career", () => {
+  it("asks his birth, then his name, saves the career, and reads the intro's pages before the first command", () => {
+    const store = memory();
+    const { flow, lines } = openCareer(store);
+    expect(lines.join("\n")).toContain("How were you born, sir?");
+    expect(lines.join("\n")).toMatch(/2\. A peer's younger son/);
+    const named = type(flow, "2", "  Thomas   Hale ");
+    expect(named.text).toContain("Your name, sir");
+    expect(store.now()!.name).toBe("Thomas Hale");
+    expect(store.now()!.background).toBe("peer");
+    expect(named.text).toContain("THE COMMISSION  (1 of 4)");
+    const end = toEnd(flow);
+    expect(end.text).toContain("A sail, sir!");
+    expect(end.last.then).toEqual({ level: "first-command" });
+  });
+
+  it("Enter takes a parson's son and the default name; a choice it cannot read is asked again", () => {
+    const store = memory();
+    const { flow } = openCareer(store);
+    expect(type(flow, "7").text).toMatch(/Choose 1 to 3/);
+    type(flow, "", "");
+    expect(store.now()).toMatchObject({ name: "James Darrow", background: "parson" });
+  });
+
+  it("skip at the pages goes straight to sea", () => {
+    const { flow } = openCareer(memory(newCareer("Thomas Hale")));
+    expect(type(flow, "skip").last.then).toEqual({ level: "first-command" });
+  });
+
+  it("with a career saved at the first command, opens at its pages without asking", () => {
+    const { lines } = openCareer(memory(newCareer("Thomas Hale")));
+    expect(lines.join("\n")).toContain("The career of Thomas Hale, commander.");
+    expect(lines.join("\n")).toContain("(1 of 4)");
+  });
+});
+
+describe("after an honest attempt that did not pass", () => {
+  const tried = () => recordOutcome(newCareer("Thomas Hale"), "first-command", "empty", {});
+
+  it("offers to play it again, skip it, or go back to the levels", () => {
+    const { flow, lines } = openCareer(memory(tried()));
+    expect(lines.join("\n")).toMatch(/tried once, and not yet done/);
+    expect(lines.join("\n")).toMatch(/2\. Skip it: it will count as par/);
+    expect(type(flow, "1").text).toContain("(1 of 4)");
+    expect(openCareer(memory(tried())).flow && type(openCareer(memory(tried())).flow, "3").last.then).toEqual({ menu: true });
+  });
+
+  it("an attempt quit after 30 minutes is offered the same", () => {
+    const { lines } = openCareer(memory(recordAttempt(newCareer("Thomas Hale"), "first-command")));
+    expect(lines.join("\n")).toMatch(/Skip it/);
+  });
+
+  it("skipped: counted as par, the par letter shown, and the letters scene begins", () => {
+    const store = memory(tried());
+    const { flow } = openCareer(store);
+    const r = type(flow, "2");
+    expect(r.text).toMatch(/skipped, and counted as par/);
+    expect(r.text).toMatch(/great satisfaction/);
+    expect(r.text).toContain("THE LETTERS  (Plymouth, May 1796)");
+    expect(store.now()!.missions["first-command"]!.outcome).toBe("skipped");
+    expect(store.now()!.path[0]).toBe("letters");
+  });
+});
+
+describe("the interlude, played", () => {
+  it("each scene's pages and choices, written as chosen, then mission 2's page and the menu", () => {
+    const store = memory(recordOutcome(newCareer("Thomas Hale", "peer"), "first-command", "gazetted", {}));
+    const { flow, lines } = openCareer(store);
+    expect(lines.join("\n")).toContain("THE LETTERS");
+    let r = type(flow, "");                    // the Gazette page, then the agent's choice
+    expect(r.text).toMatch(/1\. Leave the money/);
+    expect(type(flow, "9").text).toMatch(/Choose 1 to 3/);
+    r = type(flow, "2");                       // borrow: the reply, then the dockyard
+    expect(r.text).toMatch(/at five per cent/);
+    expect(r.text).toContain("THE DOCKYARD");
+    expect(store.now()!.path[0]).toBe("dockyard");
+    expect(store.now()!.money.debt).toBe(100);
+    r = type(flow, "2", "1");                  // a launch; the beef condemned
+    expect(r.text).toContain("THE SUMMONS");
+    expect(store.now()!.fittings).toEqual(["a launch"]);
+    expect(acquaintance(store.now()!, "brockwell")!.regard).toBeLessThan(0);
+    r = type(flow, "", "2");                   // the summons; ask for marines
+    expect(r.text).toMatch(/sergeant's party/);
+    expect(r.text).toContain("YOUR ORDERS");
+    const end = toEnd(flow);
+    expect(end.text).toMatch(/A PARTICULAR SERVICE/);
+    expect(end.text).toMatch(/not yet built/);
+    expect(end.last.then).toEqual({ menu: true });
+    const c = store.now()!;
+    expect(c.path).toEqual(["a-particular-service"]);
+    expect(c.letters.at(-1)!.from).toBe("the Admiralty");
+  });
+
+  it("papers, at any prompt, shows his papers and leaves him where he was", () => {
+    const store = memory(recordOutcome(newCareer("Thomas Hale"), "first-command", "gazetted", {}));
+    const { flow } = openCareer(store);
+    expect(type(flow, "papers").text).toContain("THE PAPERS OF THOMAS HALE, COMMANDER");
+    expect(type(flow, "").text).toMatch(/1\. Leave the money/);
+  });
+
+  it("a career waiting at mission 2 says so, and goes back to the levels", () => {
+    const { lines, then } = openCareer(memory({ ...newCareer("Thomas Hale"), path: ["a-particular-service"] }));
+    expect(lines.join("\n")).toMatch(/not yet built/);
+    expect(then).toEqual({ menu: true });
+  });
+});
+
+describe("an ended career", () => {
+  const dismissed = () => {
+    const c0 = newCareer("Thomas Hale", "merchant");
+    const { checkpoint: _c, ...at } = c0;
+    return recordOutcome({ ...c0, checkpoint: at }, "first-command", "dismissed", {});
+  };
+
+  it("offers the day again from where it began, the skip, a new career, or the levels", () => {
+    const { lines } = openCareer(memory(dismissed()));
+    expect(lines.join("\n")).toMatch(/Your career has ended: you were dismissed the service/);
+    expect(lines.join("\n")).toMatch(/1\. Play the day again/);
+  });
+
+  it("again: the career as it was when the day began, the attempts kept", () => {
+    const store = memory(dismissed());
+    const { flow } = openCareer(store);
+    expect(type(flow, "1").text).toContain("(1 of 4)");
+    const c = store.now()!;
+    expect(c.ended).toBeUndefined();
+    expect(c.path[0]).toBe("first-command");
+    expect(c.background).toBe("merchant");
+    expect(c.missions["first-command"]!.attempts).toBe(1);
+  });
+
+  it("skipped: par, and the interlude begins", () => {
+    const store = memory(dismissed());
+    const { flow } = openCareer(store);
+    expect(type(flow, "2").text).toContain("THE LETTERS");
+    expect(store.now()!.ended).toBeUndefined();
+    expect(store.now()!.missions["first-command"]!.outcome).toBe("skipped");
+  });
+
+  it("a new career asks his birth again", () => {
+    const { flow } = openCareer(memory(dismissed()));
+    expect(type(flow, "3").text).toContain("How were you born, sir?");
+  });
+});

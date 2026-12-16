@@ -206,7 +206,7 @@ const PAR_ANSWER = "he has read your letter with great satisfaction, and sends i
 export function firstCommandPar(c: Career): { gazetted: string; letter: Letter } {
   return {
     gazetted: `The ${c.ship.name}'s action with the Vigilante and Furet, off the Breton coast, 1796`,
-    letter: { date: "April 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`The Admiral ${PAR_ANSWER}`, "(The day was skipped, and counted as par: this letter stands for the day.)"] },
+    letter: { date: "April 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`${PAR_ANSWER[0]!.toUpperCase()}${PAR_ANSWER.slice(1)}`, "(The day was skipped, and counted as par: this letter stands for the day.)"] },
   };
 }
 

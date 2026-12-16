@@ -1,6 +1,6 @@
 # The career frame: missions in order, the skip, standing, and scenes between missions
 
-Status: **plan, being built** (ticket T73, the user's interview of 2026-12-16). Phase 0 of mission 2
+Status: **built, CF1 to CF7** (ticket T73, the user's interview of 2026-12-16; "As built" at the end). Phase 0 of mission 2
 (`a-particular-service.md`, "Is it too big") and step 2 of the roadmap by missions
 (`the-full-game.md`, "The roadmap, reorganised by missions"). The choices the user has not made are
 in "Decided here", for the user to overrule.
@@ -128,7 +128,7 @@ game's pushback 7).
 
 ### The career flow (`src/cli/career-flow.ts`)
 
-A state machine like the intro pager (`intro-pager.ts`), which it takes in: the terminal loop
+A state machine like the intro pager (`intro-pager.ts`), which it replaces: the terminal loop
 (`main.ts`) passes it lines and prints what it returns. It reads the career and does the step at the
 head of the path:
 
@@ -197,8 +197,9 @@ show them in; this is the UAT's window instead.
      defer to him; the tarpaulin master does not.
    - **A merchant's son:** social status -1 (trade), capital of £600 (ESTIMATE), a patron in the
      City (Mr Nathaniel Fenwick, member for a Cornish borough and his father's partner in the West
-     India trade), the prize agent Mr Daniel Pratt as an old acquaintance, and an enemy (Messrs Van
-     Hoorn of Rotterdam and London, his father's rivals, who carry French goods under neutral flags).
+     India trade), the prize agent Mr Daniel Pratt as an old acquaintance, and an enemy (Mr Pieter Van
+     Hoorn, of Messrs Van Hoorn of Rotterdam and London, his father's rivals, who carry French goods
+     under neutral flags).
      The master, a coasting man, takes to him; the first lieutenant, a little less.
 7. **The scenes' order:** the letters (Plymouth, May 1796), the dockyard (Plymouth, the summer's
    refit), the flagship (November 1796, the summons), then mission 2. The months between are told in
@@ -255,3 +256,27 @@ folder of its own:
 
 Beside it, the outcomes' tests: each first-command outcome from a world built to it, routed and
 written as the table says, and the flagship scene's variant for each.
+
+## As built (2026-12-16)
+
+All seven steps are built, each landed on its own: CF1, then CF2 and CF3 together, then CF4 to CF7. Where the
+build differs from the plan above, or adds to it:
+
+- **The intro pager is gone.** `src/cli/career-flow.ts` reads the intro's pages itself, and its tests cover what
+  the pager's did.
+- **The merchant's enemy is one man:** Mr Pieter Van Hoorn, of Messrs Van Hoorn, so that the papers can say
+  "he has not forgotten" of him.
+- **The flagship's greeting by background** is a second paragraph: Lord Hatherleigh's letter for a peer's son,
+  the coast's trade for a merchant's son.
+- **The Admiralty's orders are kept** in his papers by every answer at the flagship, not only when the scene
+  ends.
+- **The menu's entry** is "Your career: where it stands, and what comes next", last in the list, with no box.
+  `npm start career` opens it too.
+- **A quit not counted** says so at the menu: "Not counted as an attempt on the career: the day was not done,
+  and less than half an hour of it was played."
+- **The lines the flow prints are wrapped** to the terminal, choices included. The demo checks every line it
+  prints is 100 characters or fewer.
+- **Not built:**
+  - Prize money's sums: the letters scene's advance of £100 and the people's share of £60 are ESTIMATE.
+  - A career begun under `--no-save`: it lives only in the flow, and is gone once the level starts.
+

@@ -18,9 +18,18 @@ export interface Level { name: string; title: string; kind: ScenarioKind }
 const KIND_ORDER: readonly ScenarioKind[] = ["sailing", "trial", "working-up", "career"];
 const HEADINGS: Record<ScenarioKind, string> = { sailing: "Free sailing", trial: "Sea trials", "working-up": "Working up", career: "The career" };
 
-/** Every scenario, in the menu's order: free sailing, the sea trials, working up; within each, as SCENARIOS lists them. */
-export const LEVELS: readonly Level[] = KIND_ORDER.flatMap((kind) =>
-  Object.entries(SCENARIOS).filter(([, s]) => s.kind === kind).map(([name, s]) => ({ name, title: s.title, kind })));
+/** The menu's entry that continues the career from where it stands (the-career-frame.md, "The menu"): not a scenario. */
+export const CAREER_ENTRY = "career";
+
+/**
+ * Every scenario, in the menu's order: free sailing, the sea trials, working up, the career; within each, as
+ * SCENARIOS lists them. Last, "Your career", so that no level's number moves.
+ */
+export const LEVELS: readonly Level[] = [
+  ...KIND_ORDER.flatMap((kind) =>
+    Object.entries(SCENARIOS).filter(([, s]) => s.kind === kind).map(([name, s]) => ({ name, title: s.title, kind }))),
+  { name: CAREER_ENTRY, title: "Your career: where it stands, and what comes next", kind: "career" },
+];
 
 /** Raised whenever the record's shape changes; `migrateLevelRecord` brings older files up to it. */
 export const LEVEL_RECORD_VERSION = 1;
@@ -104,7 +113,7 @@ export function menuLines(record: LevelRecord, progress: Progress | null): strin
       out.push(HEADINGS[heading]);
     }
     const n = `${String(i + 1).padStart(width + 2)}. `;
-    if (level.kind === "sailing") {
+    if (level.kind === "sailing" || level.name === CAREER_ENTRY) {
       out.push(`${n}${level.title}`);
       continue;
     }
@@ -124,11 +133,12 @@ export function findLevel(name: string): Level | null {
   return LEVELS.find((l) => [l.name, l.title, l.title.split(":")[0]!].some((x) => norm(x) === key)) ?? null;
 }
 
-/** The player's line at the menu: a level, quit, or why it is neither (null for a blank line, which needs no answer). */
-export function chooseLevel(line: string): { level: Level } | { quit: true } | { error: string | null } {
+/** The player's line at the menu: a level, quit, his papers, or why it is none of them (null for a blank line, which needs no answer). */
+export function chooseLevel(line: string): { level: Level } | { quit: true } | { papers: true } | { error: string | null } {
   const text = line.trim();
   if (!text) return { error: null };
   if (/^(quit|exit|q)$/i.test(text)) return { quit: true };
+  if (/^papers$/i.test(text)) return { papers: true };
   if (/^\d+$/.test(text)) {
     const level = LEVELS[Number(text) - 1];
     return level ? { level } : { error: `There is no level ${text}: choose 1 to ${LEVELS.length}.` };
