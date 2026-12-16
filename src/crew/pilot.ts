@@ -26,7 +26,8 @@ export type RouteLeg =
   /** Round a mark on a side, circling it at `clearance`; `ray` is its rounding ray (deg true). */
   | { kind: "round"; mark: Pt; side: Hand; ray: number; clearance: number; /** Crossings of the ray already counted (−1 after a wrong-side pass): he must unwind them first. */ net?: number }
   /** Cross the line a–b to the side `toward` (+1 left of a→b, −1 right). */
-  | { kind: "line"; a: Pt; b: Pt; toward: -1 | 1 }
+  /** `start`: a start line, before which the time is her own, so he may spend way to cross it clear of its ends (T69). */
+  | { kind: "line"; a: Pt; b: Pt; toward: -1 | 1; start?: true }
   | { kind: "reach"; point: Pt; arrival: number }
   /** Make for the point and heave to so that she stops there: on her track, at most `within` to either side of it. */
   | { kind: "heave-to"; point: Pt; within: number };
@@ -54,6 +55,8 @@ export interface RouteTask {
   laid?: { at: Pt; go: boolean };
   /** Too close short of a line to fetch it clear of its ends, bearing away to come at it again (T64). */
   fallBack?: boolean;
+  /** Close short of a start line, luffing to cross it clear of its end (T69). */
+  luffing?: boolean;
   /**
    * Beating up to this leg's mark by its lay lines: he goes on judging the tack by where she would really go while
    * the point to windward of it lies within LAY_NEAR of the dead angle (T69).
@@ -99,6 +102,8 @@ const OVERSTAND = 4; // degrees: and he stands on until she would make good this
 const END_SAFE = 40; // m: he does not tack where the tack would carry her nearer a line's end than this
 const TACK_ROOM = 100; // m: with no board that fetches a line, and no lay line on this board this far short of it, he bears away for room
 const FALL_BACK = 250; // m: as far short of the line as that, below its middle
+const START_TIGHT = 120; // m: within this of a start line, her board must cross it clear of its ends with OVERSTAND in hand (T69)
+const START_LUFF = 6; // degrees: and if it does not, he luffs this much closer than close-hauled to shoot the line clear of the end (T69)
 const LAY_STEP = 10; // m: the step along her board in looking for its lay line
 const LAY_LOOK = 3000; // m: and how far along it he looks
 const LAY_SHORT = 5; // degrees: a board the table's angle puts this near fetching may yet fetch it, by bearing away from close-hauled
@@ -143,6 +148,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
     delete task.laid;
     delete task.fallBack;
     delete task.beating;
+    delete task.luffing;
     if (task.index >= task.legs.length) {
       crew.route = null;
       if (!crew.manoeuvre) keep(crew, { kind: "course", heading: ship.heading });
@@ -162,6 +168,19 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
     task.aim = beat.target;
     // Going to cross a line between its ends, she stands on. Close short of it with no board that fetches it clear
     // of its ends, he bears away for room below its middle and comes at it again.
+    // Close short of a start line, a board that crosses it between its ends but clear of them only if the wind holds is
+    // not good enough: a header carries her onto the mark boat at its end, and a tack there is a tack beside the boat
+    // (T69: the officer of the watch warned of it). He luffs to shoot the line clear of the end, and holds his luff
+    // until she is across; the way it costs her before the start is her own. Further out, the puffs swing her crossing
+    // too far to judge by, and coming at the line again from below its middle took her minutes and did not serve.
+    const tight = now.kind === "line" && !!now.start && beat.short !== undefined && beat.short < START_TIGHT
+      && crossesBetween(ship, env, beat, 0) && !crossesBetween(ship, env, beat, LINE_END_CLEAR, OVERSTAND);
+    if (tight || task.luffing) {
+      task.luffing = true;
+      const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
+      keep(crew, { kind: "wind", twa: side * (crew.weatherliness.closeHauledTwa - START_LUFF) });
+      return events;
+    }
     const crossing = crossesBetween(ship, env, beat);
     if (beat.short !== undefined && task.fallBack && beat.short >= FALL_BACK - JUDGE_EVERY) delete task.fallBack;
     if (beat.short !== undefined && !task.fallBack && beat.short < FALL_BACK && !crossesBetween(ship, env, beat, 0)
@@ -356,14 +375,18 @@ function fetchesOnThisBoard(crew: CrewState, ship: ShipState, env: Env, beat: Be
 
 /**
  * Whether she will cross the beat's line between its ends as she is going (`clear` inside either end): then there is
- * nothing to tack for, though its middle may lie on her other hand.
+ * nothing to tack for, though its middle may lie on her other hand. `headed`: so many degrees of header allowed for,
+ * her track turned that much off the wind (T69).
  */
-function crossesBetween(ship: ShipState, env: Env, beat: Beat, clear = LINE_END_CLEAR): boolean {
+function crossesBetween(ship: ShipState, env: Env, beat: Beat, clear = LINE_END_CLEAR, headed = 0): boolean {
   if (!beat.ends) return false;
   const g = groundVelocity(ship, env.current);
   const speed = Math.hypot(g.east, g.north);
   if (speed < 0.1) return false;
-  const [a, b] = beat.ends, d = { x: g.east / speed, y: g.north / speed };
+  const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
+  const turn = (-side * headed * Math.PI) / 180, c = Math.cos(turn), sn = Math.sin(turn);
+  // A compass turn of `turn` (clockwise positive) of the track (east, north).
+  const [a, b] = beat.ends, d = { x: (g.east * c + g.north * sn) / speed, y: (g.north * c - g.east * sn) / speed };
   const ex = b.x - a.x, ey = b.y - a.y, len = Math.hypot(ex, ey);
   const den = d.x * ey - d.y * ex;
   if (Math.abs(den) < 1e-6) return false;

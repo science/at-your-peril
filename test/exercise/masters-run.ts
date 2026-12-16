@@ -52,3 +52,20 @@ export function cleanAtTheGate(seeds: number[]): { seed: number; touches: string
     return { seed, touches: run.touches, warnings: run.warnings, nearest: Math.round(Math.min(run.nearest.g1, run.nearest.g2)) };
   }).filter((r) => r.touches.length || r.warnings.length);
 }
+
+/**
+ * The master's run at a seed from the orders to two minutes past the start line (ticket T69): every line that warns
+ * of the mark boat or the pin buoy at its ends, or says she touched one.
+ */
+export function startWarnings(seed: number): { seed: number; lines: string[] } {
+  const s = createSession(SCENARIOS["windward-leeward"]!.create(seed));
+  const w = s.clock.world, ex = w.exercise!;
+  if (ex.kind !== "course") throw new Error("a course trial");
+  const log: string[] = [];
+  const say = (line: string) => log.push(...execute(s, line));
+  say("make all the sail she will bear");
+  say("sail the course");
+  for (let i = 0; i < 1200 && (ex.progress.startT === null || w.t - ex.progress.startT < 120); i++) say("next 0.05");
+  if (ex.progress.startT === null) throw new Error(`seed ${seed}: she never crossed the start line`);
+  return { seed, lines: log.filter((l) => /(the mark boat|the pin buoy)/i.test(l) && /(close aboard|touch|struck|run on board)/i.test(l)) };
+}

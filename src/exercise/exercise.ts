@@ -595,10 +595,10 @@ const pos = (objects: readonly SeaObject[], id: string): Pt => {
  */
 export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: number, ship?: Pt): RouteLeg[] {
   /** Cross the line between `ends` to the side away from `from` (or, with toward, to its side). */
-  const line = (ends: [string, string], from: Pt, toward = false): RouteLeg => {
+  const line = (ends: [string, string], from: Pt, toward = false, start = false): RouteLeg => {
     const a = pos(objects, ends[0]), b = pos(objects, ends[1]);
     const s = sideOf(a, b, from) || 1;
-    return { kind: "line", a, b, toward: (toward ? s : -s) as -1 | 1 };
+    return { kind: "line", a, b, toward: (toward ? s : -s) as -1 | 1, ...(start ? { start: true as const } : {}) };
   };
   if (ex.kind === "board") {
     const b = ex.boarding;
@@ -614,7 +614,7 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
   }
   const c = ex.course, p = ex.progress;
   const legs: RouteLeg[] = [];
-  if (!p.started) legs.push(line(c.start, waypoint(c, objects, 0), true));
+  if (!p.started) legs.push(line(c.start, waypoint(c, objects, 0), true, true));
   for (let i = p.leg; i < c.legs.length; i++) {
     const leg = c.legs[i]!;
     if (leg.kind === "mark") {
