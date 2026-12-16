@@ -1,0 +1,446 @@
+# The Coast: Land, the Sea Floor, the Tide's Height, Grounding and the Lead
+
+Phase 1 of mission 2 (`a-particular-service.md`, "Proposed phases"), ticket T74. This plan is in
+the milestone format. Its research is `docs/references/the-coast.md`. Nothing here is built yet: it
+waits for the user's answers to the questions at the end, by interview.
+
+## Target
+
+The bay of Saint-Brieuc in 1796, as the game's first coast:
+- the land drawn from modern public data, with its heights;
+- the depth everywhere, and the kind of bottom;
+- the tide rising and falling more than ten metres at springs, and its streams.
+
+The game's first coastal mechanics:
+- the sloop can touch, run aground, lie stuck as the tide falls, and get off;
+- a leadsman heaves the lead and sings out the depth;
+- the master pilots by what he knows of the coast and by the lead, and warns of shoal water;
+- the captain's chart is a period chart with its errors.
+
+The playable end is a pilotage trial: take the sloop into a bay among rocks on a falling tide.
+
+### Demo script (the acceptance test, written as a scripted scenario)
+
+1. `npm start erquy` (the name awaits question 1). The Albatross brig-sloop lies two miles off Cap
+   d'Erquy in the forenoon, an hour after high water, at springs. The wind is moderate from the
+   west-south-west.
+2. The master: "High water was at ten, sir; she'll fall nine or ten feet by noon. The chart gives
+   four fathoms in the entrance at low water, but I'd not trust it within a cable of the rocks."
+3. "Bring her in to the anchorage off the town." The master takes her in. A leadsman in the chains
+   sings out: "By the mark seven!", "And a half five!", "By the dip four!".
+4. The captain goes below. The chart shows the entrance with the period's soundings. The rock the
+   master named is drawn a cable from where the god view shows it.
+5. Off the point the master warns: "Shoal water on the larboard bow, sir. The lead shows less
+   than the chart." He bears away.
+6. In a second run the captain overrules him and holds on. She strikes: "She's touched, sir! Sand,
+   I think." She is held fast, with the tide falling. The master advises what to do: brace aback,
+   sally the ship, run out the stream anchor (T75).
+7. Got off within the hour, she anchors in four fathoms (T75), and the trial is judged. Its par is
+   the master's own run, and "smartly done" is said as everywhere else.
+8. Shown throughout in the god view:
+   - the true depth, the tide's height, the kind of bottom;
+   - the chart's errors over the truth;
+   - the water under her keel.
+
+## What the user settled (2026-12-16)
+
+- **The data (decided 2):** the true coast and depths come from modern public data, simplified and
+  cleaned of modern works (harbour walls, breakwaters, dredged channels). The captain's chart is
+  drawn from it with deliberate period errors.
+- **The place (decided 5):** the bay of Saint-Brieuc: Erquy, Fort-la-Latte, the Pointe du Roselier,
+  Bréhat, Saint-Cast, Saint-Quay.
+- **Anchoring (decided 9):** it is in this phase, built by T75 beside this one.
+- **The size of the data (the ticket):** the processed data kept small in the repository, a few
+  megabytes at most. The raw downloads are gitignored, with a script that rebuilds the processed data
+  from them.
+
+## What exists today
+
+- **Positions:** the world is a plane in metres (x east, y north) about an origin on the globe
+  (`src/core/geo.ts`, plane sailing, good within a few tens of miles). Saint-Brieuc's bay fits.
+- **The current:** one uniform current, `world.current` (`src/sea/effects.ts`). About ten callers
+  read it through `groundVelocity`.
+- **Contact:** the hull is tested against buoys, boats and ships (`src/contact/contact.ts`), but not
+  against the bottom. Nothing has a depth.
+- **Harm:** water through holes, the carpenter, the well and the pumps (`src/orders/water.ts`), and
+  the umpires' and real damage (`real-damage.md`).
+- **The chart table (built, CT0 to CT9):** the master's dead reckoning, the chart as paper with its
+  pencil and eraser, and the chart frame drawn in the deck page below (`the-chart-table.md`).
+- **The captain's view (built, CV0 to CV12):** the sea and ships from the quarterdeck. It draws no
+  land.
+- **The officers who notice:** they raise findings of a kind (`src/orders/findings.ts`). The master
+  already speaks of dangers on the course (`first-lieutenant.md`).
+- **The master's pilotage:** routes round marks and across lines (`src/crew/pilot.ts`). He steers
+  round objects, not round shoals.
+- **The parser:** every new order needs an intent, a lexicon frame, fixtures, Jev's verb, the
+  model's kind and a paid re-record (`command-system.md`).
+
+## Agreed with T75 (anchoring, at-your-peril-75, 2026-12-16)
+
+The coast gives, and anchoring reads:
+- **`depthAt(world, pt, t = world.t)`:** metres of water, the charted depth below datum plus the tide's
+  height. Negative where the ground is dry. Its parts:
+  - **`chartedDepth(world, pt)`:** the depth below datum, without the tide;
+  - **`tideHeight(world, t, pt)`:** the tide's height above datum.
+- **`bottomAt(world, pt)`:** the bottom's kind, one of `"mud" | "sand" | "shell" | "gravel" | "rock" |
+  "unknown"`. Holding power by kind is T75's.
+- **`streamAt(world, pt, t = world.t)`:** the tide's stream, a `Current` ({east, north} in m/s). Outside
+  a coast it is `world.current` unchanged.
+- **`ShipState.aground?`:** absent while she floats. When aground: `{ since, at, lacking, bearing,
+  bottom }`:
+  - `lacking`: metres short of her draught where her keel bears;
+  - `bearing`: her weight on the ground, in newtons.
+- **The pulls:** T75 changes `ShipState.pulled` into a list of pulls (anchor, tow, kedge). Grounding
+  sums them, with her sails and way, against the friction of the ground, in one function here.
+
+## The models
+
+### 1. The coast's data (land, depth, bottom)
+
+- **One grid over the bay:**
+  - **Extent:** about 45 km by 35 km, from west of Bréhat to east of Cap Fréhel, and out about ten
+    miles.
+  - **Cells:** 50 m square, in the world's plane about an origin in the bay.
+  - **What each cell holds:** a height in decimetres relative to chart datum (lowest astronomical
+    tide). Positive is depth, negative is land or drying ground. Each cell also holds one bottom kind.
+  - **Size:** about 900 × 700 cells, 1.3 MB raw for the depths and 0.6 MB for the bottom. Under 2 MB
+    compressed (research note, section 7).
+- **Sources** (research note, section 1):
+  - **Inshore and the intertidal:** Litto3D Bretagne at 5 m.
+  - **Offshore:** SHOM's HOMONIM at 111 m (or EMODnet at 115 m).
+  - **Land:** IGN's BD ALTI at 25 m.
+  - **The shoreline:** SHOM-IGN's Limite terre-mer.
+  - **The bottom:** SHOM's natures de fond.
+  - **Licences:** all are under the Licence Ouverte 2.0 or CC BY 4.0, so the derived grid may be
+    committed with an attribution file. OpenStreetMap is not used (share-alike).
+- **Resampling to 50 m:**
+  - **Rock:** the cell keeps its shallowest point, so a rock is never lost between two cells.
+  - **Sand and mud:** the cell keeps the mean.
+  - **Small rocks:** a rock pinnacle smaller than a cell stays as a point in a short list of dangers,
+    with its own least depth. The lookup tests those near the ship as well as the grid.
+- **Modern works removed:** a hand-written list of polygons (`data/coast/works.json`), each with what
+  to put back, from the surrounding seabed or the natural shore. The list includes:
+  - Saint-Quay-Portrieux's deep-water port (1990);
+  - the jetties at Le Légué, Binic, Dahouët, Erquy and Saint-Cast;
+  - the dredged channel into Le Légué;
+  - the offshore wind farm's foundations.
+
+  The 1796 harbours were open beaches and small drying quays, kept where the period had them. Each
+  entry says what it removes and why, and is checked against an old map where one is at hand.
+- **The pipeline:**
+  - **`scripts/coast/fetch.ts`** downloads the raw data into `data/coast/raw/` (gitignored).
+  - **`scripts/coast/build.ts`** writes `data/coast/saint-brieuc.bin`, its `.json` header (origin,
+    cell, extent, sources, the date built) and `ATTRIBUTION.md`.
+  - **A rebuild:** fetch and build run again, with the same inputs giving the same bytes.
+  - **Accounts:** some SHOM downloads may need a free account (question 10).
+- **In the engine:**
+  - **A new folder, `src/coast/`, at rank 1** (beside `sea`). It holds the pure lookups (`chartedDepth`,
+    `bottomAt`, the dangers list) on a `Coast` value carried by the world (`world.coast`, absent on
+    open water).
+  - **Loading the file:** the binary is read by the CLI layer and handed to the world at setup, so
+    nothing below `cli` touches the file system.
+  - **Tests:** they use a small synthetic coast (a fixture, `test/coast/support.ts`): a bay, a rock and
+    a sandbank, with no file at all.
+
+### 2. The tide's height and its streams
+
+- **Height:** eight constituents (M2, S2, N2, K2, K1, O1, M4, MS4).
+  - **Fitting:** least squares on a year of SHOM's open hourly observations at Saint-Malo
+    (`scripts/coast/fit-tide.ts`), committed as some twenty numbers with their attribution.
+  - **Over the bay:** the published Saint-Quay differences in time and height apply over the whole bay.
+    Differences within the bay are smaller than the lead can tell (research note, section 2).
+  - **Real dates:** the game's day is a real date in 1796, so the tide is that day's.
+  - **The fallback:** if the fit cannot be had, a twice-daily curve with a spring–neap cycle by the
+    moon's age (research note, candidate 1).
+- **The coefficient:** SHOM's 20 to 120 is computed for the day. The master speaks of springs and
+  neaps, not coefficients.
+- **Streams:** a rotary stream by the hour of the tide (from high water at Saint-Malo, as SHOM's atlas
+  counts it).
+  - **The zones:** a few, each with its direction and rate at mean springs by hour, scaled by the
+    coefficient:
+    - the open bay, about 1 knot;
+    - off Cap Fréhel and Cap d'Erquy, 2 to 3;
+    - the Bréhat passages, 3 to 4;
+    - the inner bay, weak.
+  - **Between zones:** blended across a few cables.
+  - **Hand-written:** they come from published figures, since SHOM's atlases are not open. Each figure
+    names its source. Where a rate is an estimate, it says so.
+  - **In the step:** `streamAt` replaces `world.current` wherever a coast is present. The callers of
+    `groundVelocity(…, world.current)` pass `streamAt(world, pos)` instead. That is a broad mechanical
+    change, claimed and landed in one go.
+
+### 3. Grounding and getting off
+
+- **The keel against the bottom:**
+  - **Where:** each step tests three points along her keel (forefoot, midships, heel), each with its
+    draught by her trim, against `depthAt` and the dangers near.
+  - **What counts:** whichever point lacks water first is where she touches.
+- **Striking (touching):**
+  - **When:** she touches with little way into the ground (under about a knot), or lacks under 0.3 m.
+  - **What happens:** she checks, loses way, and goes on or stops.
+  - **Damage:** none on mud and sand. On rock, a strake started: a small hole by `water.ts`, so a leak
+    the carpenter finds.
+- **Aground (held):**
+  - **When:** her weight on the ground (`bearing`) is more than what her sails and way can drag over
+    the ground's friction for its kind.
+  - **`bearing`:** the water she lacks times her waterplane area times the sea's weight. It grows as
+    the tide falls.
+  - **Her heel:** past a share of her weight she heels. Unshored at low water she lies on her bilge,
+    her guns unworkable and her boats hard to hoist out.
+- **Running on:** with way on, the damage goes by her speed and the bottom's kind. On rock with a sea
+  running, she pounds each wave (the sea state is already in the world). Past a limit she is bilged:
+  a hole the pumps cannot hold, and the trial is lost.
+- **Getting off:**
+  - **Backing the sails, sallying and shifting the guns aft:** minutes, and only if she touched
+    lightly.
+  - **The rising tide:** she floats when `lacking` reaches zero.
+  - **Pulls:** T75's kedge and bower anchors and a consort's tow, summed by one function here
+    (`heaveOff`) against the friction.
+  - **Lightening:** starting the water (the pumps' rate) and guns over the side, buoyed. It lowers her
+    draught by the weight removed.
+  - **Shoring her up:** as the tide falls she is shored with the spare topmasts (Luce, Brady), so she
+    does not lie on her bilge.
+- **Who does what:** the drill is the master's and the first lieutenant's to propose, and the
+  captain's to order. The research note's order (Luce, chapter XXXVI) is the order in which they
+  propose it.
+
+### 4. The lead
+
+- **The leadsman:**
+  - **Where:** one in the chains to windward, a second on the other side when ordered.
+  - **How often:** a cast about every 45 seconds.
+  - **How deep:** to 20 fathoms.
+  - **How fast she may go:** doubtful above 6 knots, when he says so ("Can't get bottom at this
+    speed, sir").
+- **The calls:**
+  - **The words:** the period's, to the quarter fathom: "By the mark five!", "By the dip four!", "And a
+    half four!", "A quarter less five!", "No bottom with this line!".
+  - **What he reads:** he reads the depth at the cast with a small error, the truth plus a few tenths
+    of a fathom by the seeded RNG.
+- **The arming:** on order, or each cast in pilot water. "Sand and shell on the arming, sir." A clean
+  lead is rock.
+- **The deep-sea lead:** offshore, with the ship hove to. Wanted for the week (phase 4) and the
+  approach from sea, and here only if cheap.
+- **Orders through the parser:** "keep the lead going", "get a cast of the lead", "a man in each
+  chains", "what water have we?". Each needs an intent, a lexicon frame, fixtures in every tier, Jev's
+  verb and the model's kind, queued in `docs/review/rerecord-queue.md` for the paid re-record. No
+  verb or kind is added by this session.
+- **The master and the lead:** he puts a leadsman in the chains of himself in pilot water. Inside a
+  line of soundings, say 10 fathoms, he says so: "I've a man in the chains, sir."
+
+### 5. The master's pilotage
+
+- **What he believes about the depth:** three sources, laid over each other:
+  - the chart, with its errors;
+  - every sounding heard this game, each good for a cable around it;
+  - his local knowledge, a skill (`ships-company.md`). It reveals the truth within some distance of
+    the known channels and the rocks he has seen before. Question 3 asks who knows this coast.
+- **His warnings:** new findings in `findings.ts`:
+  - **"shoal water on the bow":** his belief shows less than her draught plus a margin within a few
+    minutes on her course;
+  - **"less water than the chart gives":** two casts disagree with the chart by a fathom or more;
+  - **"we'll lose the water here before long":** the falling tide will leave her short where she lies
+    or where she is bound.
+  
+  The coded rule that decides when a matter is raised again (`first-lieutenant.md`) applies as for
+  every finding.
+- **His route:** by his belief, not the truth. `pilot.ts` gains a pass that keeps her course out of
+  cells he believes too shoal (draught plus a margin, by the tide at the time she will be there). It
+  works as a search on the grid toward her aim (A* on cells, coarse, re-planned at intervals).
+- **His answers:**
+  - "what water have we?": the last cast and the tide;
+  - "when is high water?": his reckoning by the establishment of the port and the moon's age, within
+    half an hour, as the period had it (research note, section 2).
+
+### 6. The captain's chart, with the period's errors
+
+- **What it is:** a period chart of the bay drawn from the truth by fixed distortions:
+  - **The whole sheet:** off by about half a mile, with a small rotation.
+  - **The coastline:** smoothed.
+  - **Soundings:**
+    - about one a square mile, along the usual tracks, in whole fathoms at low water springs;
+    - read from the truth then rounded and jittered.
+  - **Rocks:** a set chosen by hand, each one of:
+    - drawn where it is;
+    - drawn a cable or two out;
+    - left off;
+    - doubled;
+    - marked doubtful.
+  - **Where the numbers come from:** these are estimates (research note, section 6). Whether the errors
+    are the same in every game is question 2.
+- **On the chart table:** the deck page's chart below (`tools/deck/src/chart-view.ts`) draws it as
+  paper:
+  - the coast;
+  - the soundings in figures;
+  - the rocks as crosses;
+  - the bottom by the period's letters (s, m, sh, g, r);
+  - the master's reckoning and pencil marks as today.
+
+  The casts heard this game are pencilled on it in the master's hand, where he believes she was.
+
+### 7. The god view
+
+A coast layer in `tools/viz`:
+- the depth as tints (dry, drying, under her draught, under ten fathoms, deep);
+- the land shaded by height;
+- the bottom's kinds on demand;
+- the tide's height and stream now, as figures and arrows;
+- the water under her keel;
+- `aground` when it is set;
+- the chart's errors drawn over the truth: each rock's true place and its charted place, joined;
+- the master's believed shoals, apart from the truth.
+
+The frame grows a `coast` part (static data sent once, and the tide's state each frame). The grid
+itself is sent once as a compact image, not per frame.
+
+### 8. The captain's view
+
+The quarterdeck page (`tools/deck`) draws the land:
+- **The land:** a mesh from the grid's land cells, coarse at distance;
+- **The shore:** the water's edge at the tide's height;
+- **Rocks:** awash or breaking where they are within a metre of the surface;
+- **The sea's colour:** paler over sand in shallow water.
+
+Pilotage by eye needs it: headlands, a church tower or a mill as a leading mark. Whether this is in
+phase 1 is question 6.
+
+### 9. The pilotage trial
+
+- **What it is:** a level, played alone and later on the training board:
+  - the sloop into a bay among rocks on a falling tide, to anchor at a named place;
+  - judged by time, touches, groundings, and whether she is afloat at low water where she anchored.
+- **Par:** the master's own run by the normal way (the user's rule, `the-smart-way.md`). Par is
+  hidden. Its smart way:
+  - the captain who knows the leading marks;
+  - or one who goes in on the last of the flood instead.
+- **Its demo script:** a test played through the REPL, as for every level.
+
+## Positions the build rests on
+
+- **The truth is the grid, and the chart is drawn from it.** Nothing in the game reads the chart's
+  errors except the chart, the master's belief and the god view.
+- **The 3-DOF step stays as it is.** Grounding is a force and a state on top, like the tow. Heel on the
+  bottom is a separate quantity from the sailing heel, set by the ground.
+- **Rank:**
+  - **`src/coast`, rank 1:** the grid, the dangers, the tide.
+  - **`src/sailing`, rank 2:** the keel against the bottom and the friction.
+  - **`src/crew` and `src/orders`:** the leadsman, the master's belief and warnings, and the drill.
+- **Determinism:** the leadsman's error and the grounding's dice go through the world's RNG. The
+  data file is the same bytes each build.
+- **Speed:** a lookup is an array index. Three keel points a step, a few casts a minute and a
+  re-planned route every few minutes cost nothing against the step (`./scripts/test.sh bench`
+  before and after).
+
+## Work breakdown (test-first, in order)
+
+Each step lands on `main` when green.
+
+- **CS0:** the research note, `docs/references/the-coast.md`. Done with this plan.
+- **CS1: the synthetic coast and the lookups.**
+  - `src/coast/` with `Coast`, `chartedDepth`, `bottomAt`, the dangers list.
+  - The fixture `test/coast/support.ts`.
+  - The layer rank.
+  - Tests: a point on land, drying, deep; a rock between cells found.
+- **CS2: the data pipeline.**
+  - `scripts/coast/fetch.ts` and `build.ts`, the works list, `data/coast/` with the attribution.
+  - Tests: the header and the attribution present; a few known depths and heights within a margin
+    (the Grand Léjon dries, Cap Fréhel stands about 70 m, Erquy's bay shoals to drying); no deep-water
+    port at Saint-Quay.
+- **CS3: the tide's height.**
+  - `scripts/coast/fit-tide.ts`, `tideHeight`, the coefficient.
+  - Tests: high and low water at Saint-Quay on a few published dates within 0.3 m and 15 minutes;
+    springs and neaps a week apart.
+- **CS4: the streams.**
+  - `streamAt`, the zones.
+  - The callers of `world.current` moved to `streamAt`, claimed exclusively and landed in one go.
+  - Tests: the golden check unchanged on open water; the Ferlas at 4 knots at springs.
+- **CS5: grounding.**
+  - Touch, aground, `bearing`, the heel on the bottom, damage by kind and speed through `water.ts`,
+    `heaveOff` reading T75's pulls.
+  - Tests: a frigate run on sand at 2 knots is held; she floats as the tide rises; a touch on rock
+    starts a leak; backed sails get her off a light touch; a bilged hull loses the trial.
+- **CS6: the lead.**
+  - The leadsman, the calls, the arming, the speed limit.
+  - The orders through the parser, their re-record queued.
+  - Tests: the calls' words for given depths; no bottom past 20 fathoms; rock gives a clean lead.
+- **CS7: the master's belief and warnings.**
+  - The three sources, the findings, the answers on water and high water.
+  - Tests: he warns of a charted shoal; he warns again when the lead finds less than the chart; he
+    does not warn of a rock the chart leaves off unless he knows the coast.
+- **CS8: the master's route among the shoals.** The grid search in `pilot.ts`. Test: he takes her
+  into the synthetic bay and anchors without touching at seeds 1 to 8.
+- **CS9: the period chart.** The distortions, the chart frame's coast, the chart page's drawing.
+  Test: the charted rock lies where the errors put it; the casts are pencilled.
+- **CS10: the god view's coast layer** and its browser test (`./scripts/test.sh viz`).
+- **CS11: the land in the captain's view** (if question 6 says phase 1) and its picture test.
+- **CS12: the pilotage trial level,** its par, its smart way, its demo script, the help and the player
+  guide.
+
+## What this asks of the other sessions
+
+- **T75 (anchoring, at-your-peril-75):** the interface above, agreed. T75 owns the list of pulls; this
+  plan owns `heaveOff`. Anchoring builds after CS1 (the lookups) and before CS12 (the trial, which
+  ends at anchor).
+- **The captain's view and the chart table:** CS9 and CS11 change `tools/deck`. Whichever session holds
+  them is told first.
+- **The re-record:** CS6's orders join the queue. Nothing is recorded by this session.
+
+## Decisions (taken as recommended unless the user says otherwise)
+
+1. **OpenStreetMap is not used;** SHOM-IGN gives the coast without share-alike.
+2. **The bottom has six kinds** (agreed with T75).
+3. **The tide is fitted from open observations** and runs on real dates in 1796.
+4. **The streams are hand-written by zones,** from published figures.
+5. **Grounding is a state and a force on top of the step,** not a change to the hull model.
+
+## Questions for the user (for the interview)
+
+Each has a recommended answer.
+
+1. **Where is the pilotage trial?**
+   - Erquy on a falling tide: the raid of March 1796 went in there, with a narrow, intricate
+     entrance among rocks.
+   - The roads of Saint-Quay among its rocks.
+   - The passages of Bréhat, with the strongest streams.
+
+   *Recommended: Erquy.* It is documented and short, and it becomes the raid's harbour in phase 3.
+2. **Are the chart's errors the same in every game?**
+   - The same: a player learns the bay as a captain learned his chart's faults.
+   - Drawn anew from the game's seed, within the same kinds.
+
+   *Recommended: the same,* chosen by hand, so the master's warnings and the lead have something
+   real to find.
+3. **Who knows this coast?**
+   - Nobody: the chart and the lead only.
+   - The master a little: the main rocks, from the Jersey trade.
+   - A Jersey pilot can be shipped (d'Auvergne's people knew this coast), and with him the truth is
+     known along the channels.
+
+   *Recommended: the master knows only the chart. For mission 2 a pilot may be shipped, and the
+   trial can be played with and without him.*
+4. **The tide on real dates of 1796, or a simpler curve?** *Recommended: real dates,* fitted from open
+   observations, since the moon and the tide matter to the landings in phase 2.
+5. **How hard is the sea floor on her?**
+   - Touching sand costs nothing.
+   - Held fast on a falling tide costs hours and the trial's time.
+   - Wrecked only on rock with a sea running.
+
+   *Recommended as written.* Should a grounding in the trial fail it, or only cost time?
+   *Recommended: it costs time; bilged fails it.*
+6. **Is the land drawn in the captain's view in phase 1?** *Recommended: yes, simply* (a coarse mesh,
+   the shore at the tide's height), since pilotage by eye and leading marks need it.
+7. **Does the leadsman go to the chains by himself?**
+   - Only by order.
+   - The master puts him there in pilot water and says so.
+
+   *Recommended: the master does,* and the captain may order it at any time.
+8. **Leading marks:** marks of 1796 (church towers, mills, headlands in transit), placed by hand from
+   the period's maps, for the trial and the master's pilotage? *Recommended: yes, a few,* each with
+   its source or marked as inferred.
+9. **How much of the bay is built first?** The grid over the whole bay is cheap. Cleaning the modern
+   works by hand is not. *Recommended: the whole grid, the works removed first around the trial's
+   harbour, the rest before phase 4.*
+10. **The downloads:** some SHOM and IGN downloads may need a free account. If one does, may the
+    session ask the user to make it, or should the user fetch those files by hand into the gitignored
+    folder? *Recommended: the user fetches them once by hand, by the script's instructions.* No
+    credentials ever enter the repository.

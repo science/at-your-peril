@@ -42,6 +42,11 @@ were deliberately left out.
   batteries and their furnaces, night landings and signals, the raid on Erquy (1796), tides, rocks and
   pilotage, real places in the bay of Saint-Brieuc; for `docs/design/a-particular-service.md`
   (researched 2026-12-16)
+- `the-coast.md`: the bay of Saint-Brieuc's public data and its licences (EMODnet, SHOM's HOMONIM,
+  Litto3D, the Limite terre-mer, IGN's heights, SHOM's natures de fond; OpenStreetMap avoided for its
+  share-alike), the tide's range, constituents and streams and the simplest good model, the bottom's
+  kinds, the hand and deep-sea leads and their calls (Falconer), grounding and getting off (Luce,
+  Brady), the period charts of this coast; for `docs/design/the-coast.md` (researched 2026-12-16)
 - `career-and-interest.md`: patronage and interest, flag officers' rivalries, the flag eighth, neutral
   cargoes and captains liable for wrongful captures, droits of Admiralty, prize agents, smugglers,
   contractors, reputation lost and repaired, rewards and fitting out, events 1796 to 1805, and invented

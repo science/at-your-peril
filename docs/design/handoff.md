@@ -593,6 +593,24 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T74: the coast, research and plan (2026-12-16, the-coast)
+
+- **What was written:** `docs/references/the-coast.md` (the data and licences, the tide, the bottom, the
+  lead, grounding, the period charts, recommended figures) and `docs/design/the-coast.md` (the plan,
+  CS0 to CS12). Docs only: nothing is built until the user answers the plan's ten questions.
+- **What the next session needs to know:**
+  - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
+    `ShipState.aground`.
+    - T75 owns the list of pulls on a ship.
+    - T74 owns `heaveOff`, which sums those pulls against the ground's friction.
+  - **The new folder:** `src/coast` will be rank 1.
+  - **The current:** CS4 moves every caller of `world.current` to `streamAt`, a broad change to claim
+    and land in one go.
+- **Unverified, in the note:**
+  - Litto3D's and SHOM's 1:50 000 bottom chart's coverage of the bay;
+  - whether a tide gauge in the bay publishes;
+  - the size of the period charts' errors (the plan's figures are estimates).
+
 ### T72: the escorts together become the game, the Furet sound (2026-12-16, escorts-together)
 
 - **What changed, and where:** `src/exercise/first-command.ts`: the Furet's mainmast no longer sprung. `--escorts`

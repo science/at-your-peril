@@ -523,6 +523,22 @@ Saint-Quay.
    needs the bottom's kind for holding ground.
 3. Send the plan's questions to the main session for the user's interview. Build after the answers.
 
+**Written (sail-words, 2026-12-16).** The research note `docs/references/the-coast.md` and the plan
+`docs/design/the-coast.md`, its work breakdown CS0 to CS12, landed as docs only. Nothing is built.
+- **What the research found:**
+  - **Licences:** every source the plan uses is under the Licence Ouverte 2.0 (SHOM, IGN, SHOM-IGN) or
+    CC BY 4.0 (EMODnet). So a derived grid of the bay may be committed with an attribution file.
+  - **OpenStreetMap's coastline** is avoided: committed as a data file, it would fall under its
+    share-alike licence.
+  - **The tide:** SHOM's own tide predictions and tidal-stream atlases are not open. The plan fits the
+    tide's constituents itself from SHOM's open tide-gauge observations at Saint-Malo, and writes the
+    streams by hand from published figures.
+- **Agreed with T75** (at-your-peril-75, by message): `depthAt`, `chartedDepth`, `tideHeight`,
+  `bottomAt` (six kinds: mud, sand, shell, gravel, rock, unknown), `streamAt` and `ShipState.aground`.
+  T75 turns the ship's single pull into a list; T74's `heaveOff` sums it against the ground's friction.
+- **The plan's ten questions for the user** are at its end, each with a recommended answer. Sent to the
+  main session for the interview.
+
 ### T75. Anchoring and kedging: research and a plan (playtest, at-your-peril-75) (the user, 2026-12-16)
 
 Decided in mission 2 (decided 9): lying off the cove at night, kedging off a shoal with an anchor carried
