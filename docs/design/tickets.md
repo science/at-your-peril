@@ -1070,6 +1070,15 @@ command's demo scripts and `first-command-strategies.test.ts`: say in the landin
 merchant running may now be harder to take: par is both escorts beaten and one merchant taken). The god view's
 `doing` and the officers' reports of a merchant running should say so.
 
+*Landed 2026-12-15 (session 75, merchants-flee).* As the ticket says, in `src/orders/convoy.ts`
+(`hearTheFight`, `gunsHeard`, `fogHeading`); the world step now hands the convoy the other ships' shots, so an
+escort's first gun counts. The officer of the watch: "Sainte-Anne has made all sail and is running, sir. She has
+heard the guns."; the god view: "running for the fog, the guns heard". Running, a merchant also keeps away from
+the sloop: across her way to the fog, she steers to pass her at four cables. In the demo at seed 1 the Sainte-Anne
+takes cover at 08:39 and runs at 09:17, at the look after the Vigilante's first shot. No demo script or strategy
+needed a change, and par is still met in both demos (umpires' and real damage). "Or seen" is not built: in the
+first command's weather a gun is heard (five miles) further than it is seen.
+
 ### T71. The escorts fight together: an exploration behind a switch (engine-speed) (the user's UAT, 2026-12-15)
 
 The user, playing the first command: the Furet keeps far back behind the Vigilante. "Tactically the Furet

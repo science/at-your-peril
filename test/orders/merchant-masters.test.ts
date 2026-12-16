@@ -11,7 +11,7 @@ import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { belief, DOUBT_RANGE, drawMaster, MASTER_KINDS, PLAIN_RANGE, strikeChance, type MasterKind } from "../../src/orders/merchant-master.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
-import { ACROSS_BOWS, ALARM_HEARD, ALARM_UP, COLOURS_READ, COVER, LOOK_EVERY, STOOD_ON_TELL, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
+import { ACROSS_BOWS, ALARM_HEARD, ALARM_UP, COLOURS_READ, COVER, LOOK_EVERY, SHUN, STOOD_ON_TELL, STRIKE_RANGE, stepConvoy } from "../../src/orders/convoy.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
@@ -508,5 +508,69 @@ describe("where a runner goes (MM6)", () => {
     sa.y = us.y + Math.cos(r) * CABLE;
     look(w);
     expect(cvOf(w, "sainte-anne").state).toBe("struck");
+  });
+  /** A broadside of `by` (ours when absent) at `target`, as the world step hands it to the convoy. */
+  const broadside = (w: World, target: string, by?: string): GameEvent =>
+    ({ t: w.t, type: "ShotsFired", significance: 1, data: { side: "larboard", guns: 1, shots: [{ target }], ...(by ? { by } : {}) } });
+  const lookAt = (w: World, ours: GameEvent[], theirs: GameEvent[] = []) => { w.convoy!.nextLook = w.t; return stepConvoy(w, ours, theirs); };
+
+  // T70 (the user, 2026-12-15): "once firing starts, the merchants should run away from the English sloop."
+  it("at the first gun of ours at an escort, the Sainte-Anne leaves her cover under the brig and runs for the fog", () => {
+    const w = scene();
+    at(w, "sainte-anne", 0.5 * NAUTICAL_MILE, -1.2 * NAUTICAL_MILE);
+    look(w);
+    expect(cvOf(w, "sainte-anne").state).toBe("covering");
+    const out = lookAt(w, [broadside(w, "vigilante")]);
+    expect(cvOf(w, "sainte-anne").state).toBe("running");
+    const told = out.find((e) => e.type === "MerchantRuns")!;
+    expect(describeEvent(told, w)).toBe("Officer of the watch: Sainte-Anne has made all sail and is running, sir. She has heard the guns.");
+    expect(snapshot(w).ships.find((x) => x.id === "sainte-anne")!.convoy?.doing).toMatch(/running for the fog, the guns heard$/);
+  });
+
+  it("the escort's first gun at us does the same; a gun at a merchant does not", () => {
+    const w = scene();
+    at(w, "sainte-anne", 0.5 * NAUTICAL_MILE, -1.2 * NAUTICAL_MILE);
+    look(w);
+    lookAt(w, [broadside(w, "marie-jeanne")]);
+    expect(cvOf(w, "sainte-anne").state).toBe("covering");
+    lookAt(w, [], [broadside(w, ours(w).id, "vigilante")]);
+    expect(cvOf(w, "sainte-anne").state).toBe("running");
+  });
+
+  it("once the guns have opened, a merchant found out runs for the fog where she would have gone to the brig", () => {
+    const before = scene();
+    at(before, "sainte-anne", NAUTICAL_MILE, NAUTICAL_MILE); // beyond the brig from us, three miles off
+    lookAt(before, []);
+    expect(cvOf(before, "sainte-anne").state).toBe("covering");
+    const w = scene();
+    at(w, "sainte-anne", NAUTICAL_MILE, NAUTICAL_MILE);
+    lookAt(w, [broadside(w, "vigilante")]);
+    expect(cvOf(w, "sainte-anne").state).toBe("running");
+  });
+
+  it("a merchant beyond the sound of the guns keeps her cover", () => {
+    const w = scene();
+    at(w, "sainte-anne", 0.5 * NAUTICAL_MILE, -1.2 * NAUTICAL_MILE);
+    look(w);
+    at(w, "pelican", 0, -7 * NAUTICAL_MILE);
+    lookAt(w, [broadside(w, "vigilante")]);
+    expect(cvOf(w, "sainte-anne").state).toBe("covering");
+  });
+
+  it("running for the fog with the sloop across her way, she steers to pass her no nearer than SHUN", () => {
+    const w = scene();
+    // The fog due east, the sloop a mile east of her and a little south: the straight way passes within a cable.
+    w.convoy!.fog = { x: 20 * NAUTICAL_MILE, y: 3 * NAUTICAL_MILE };
+    at(w, "sainte-anne", 0, 3 * NAUTICAL_MILE);
+    at(w, "pelican", NAUTICAL_MILE, 3 * NAUTICAL_MILE - 0.5 * CABLE);
+    lookAt(w, [broadside(w, "vigilante")]);
+    expect(cvOf(w, "sainte-anne").state).toBe("running");
+    const spec = ship(w, "sainte-anne").order?.spec as { kind: string; heading: number };
+    expect(spec.kind).toBe("steer");
+    // Away from the sloop, north of east: on that heading she passes the sloop no nearer than SHUN (a whole degree
+    // of rounding allowed).
+    expect(norm180(90 - spec.heading)).toBeGreaterThan(0);
+    const h = (spec.heading * Math.PI) / 180, dx = NAUTICAL_MILE, dy = -0.5 * CABLE;
+    expect(Math.abs(dx * Math.cos(h) - dy * Math.sin(h))).toBeGreaterThan(SHUN - NAUTICAL_MILE * Math.PI / 180);
   });
 });

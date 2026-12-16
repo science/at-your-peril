@@ -22,6 +22,7 @@ import { takePrize } from "./prizes.ts";
 import { noteOurShots, stepPress } from "./press.ts";
 import { stepRetake } from "./retake.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
+import { norm180 } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { captainOf } from "./captain.ts";
@@ -117,6 +118,8 @@ export interface ConvoyVessel {
   standsOnDue?: number;
   /** Merchants: our masthead has reported her alarm (MM5). */
   alarmTold?: boolean;
+  /** Merchants: she has heard the guns open between an escort and the sloop (T70): no cover now, she runs for the fog. */
+  gunsHeard?: boolean;
   /** Whether her master obeys each of the commodore's signals: drawn when he first sees it. */
   obeys?: Partial<Record<ConvoySignal, boolean>>;
   /** An escort: when she first knew the sloop an enemy, and since when she has lain close aboard her beaten (press.ts). */
@@ -395,7 +398,7 @@ function nearestToWay(w: World, a: { x: number; y: number }, b: { x: number; y: 
  */
 function coverOpen(w: World, cv: ConvoyVessel, v: Vessel, brig: Vessel): boolean {
   const c = w.convoy!, us = ours(w);
-  if (brig.rulings?.beaten) return false;
+  if (brig.rulings?.beaten || cv.gunsHeard) return false;
   const lost = c.vessels.some((x) => x.role === "escort" && vesselOf(w, x.id)?.rulings?.beaten);
   if (lost) {
     const fog = signalSeen(w, cv, v, "make-for-fog");
@@ -515,9 +518,44 @@ function commodore(w: World, out: GameEvent[]): void {
 
 /** A merchant runs for the fog under all she can carry. */
 function run(w: World, v: Vessel): void {
-  const c = w.convoy!;
   issueOrder(w, { kind: "make-sail", preset: v.cls.sailLadder[0]! }, v);
-  issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, c.fog)) }, v);
+  issueOrder(w, { kind: "steer", heading: fogHeading(w, v) }, v);
+}
+
+/**
+ * Her course for the fog, keeping away from the sloop (T70): straight for it, unless the sloop lies nearer than the
+ * fog and within the angle that SHUN subtends at her range of the straight way; then the course that passes her at
+ * SHUN on the fog's side. Inside SHUN she bears away square from her.
+ */
+function fogHeading(w: World, v: Vessel): number {
+  const fog = w.convoy!.fog, us = ours(w).ship;
+  const straight = bearingTo(v.ship, fog), range = rangeTo(v.ship, us);
+  if (range >= rangeTo(v.ship, fog)) return Math.round(straight);
+  const toUs = bearingTo(v.ship, us), off = range > SHUN ? (Math.asin(SHUN / range) * 180) / Math.PI : 90;
+  const d = norm180(straight - toUs);
+  if (Math.abs(d) >= off) return Math.round(straight);
+  return Math.round((((toUs + (d >= 0 ? 1 : -1) * off) % 360) + 360) % 360);
+}
+
+/**
+ * The guns open between an escort and the sloop (T70): any shot of ours at an escort, or of an escort's at us. Every
+ * merchant within HEARD of the ship that fired hears it, and at her next look runs for the fog.
+ */
+function hearTheFight(w: World, c: Convoy, events: readonly GameEvent[], theirs: readonly GameEvent[]): void {
+  const us = ours(w), escorts = new Set(c.vessels.filter((x) => x.role === "escort").map((x) => x.id));
+  const at = (e: GameEvent) => ((e.data?.shots ?? []) as { target: string }[]).map((s) => s.target);
+  const firers: Vessel[] = [];
+  if (events.some((e) => e.type === "ShotsFired" && at(e).some((t) => escorts.has(t)))) firers.push(us);
+  for (const e of theirs) {
+    const by = String(e.data?.by ?? "");
+    if (e.type === "ShotsFired" && escorts.has(by) && at(e).includes(us.id)) { const v = vesselOf(w, by); if (v) firers.push(v); }
+  }
+  if (!firers.length) return;
+  for (const cv of c.vessels) {
+    if (cv.role !== "merchant" || cv.gunsHeard || !free(cv)) continue;
+    const v = vesselOf(w, cv.id);
+    if (v && firers.some((f) => rangeTo(f.ship, v.ship) <= HEARD)) cv.gunsHeard = true;
+  }
 }
 
 /** Whether the sloop shows her own colours, under which alone a vessel struck to her is taken possession of. */
@@ -556,7 +594,7 @@ function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEve
 }
 
 /** One step of the convoy: every LOOK_EVERY seconds, what each French master makes of the sloop, and what he does. */
-export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] {
+export function stepConvoy(w: World, events: readonly GameEvent[], theirs: readonly GameEvent[] = []): GameEvent[] {
   const c = w.convoy;
   if (!c || c.ended) return [];
   const out: GameEvent[] = [];
@@ -641,6 +679,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
   // Nor is she fought: the master engaging her, holding the weather gauge of her or raking her leaves off, and
   // the helm is the captain's (ticket T20: he lay hove to astern of the struck Vigilante while the Furet raked us).
   out.push(...leaveOffStruck(w, c.vessels));
+  hearTheFight(w, c, events, theirs);
   if (w.t + 1e-9 < c.nextLook) return out;
   c.nextLook = w.t + LOOK_EVERY;
   commodore(w, out);
@@ -683,6 +722,15 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
       out.push(ev(w, "MerchantRuns", told ? 1 : 0, { vessel: v.id, name: v.ship.name, why: "every man", ...(told ? {} : { unseen: true }) }));
       continue;
     }
+    // The guns open between an escort and the sloop (T70, the user, 2026-12-15): every merchant not struck runs for
+    // the fog, one under the brig's guns too; one who took us for a friend knows better now. One lying to hidden in
+    // the fog stays there.
+    if (cv.role === "merchant" && cv.gunsHeard && free(cv) && cv.state !== "running" && !cv.lostSloop) {
+      if (cv.believes !== "enemy") { knowEnemy(w, cv, v, "the guns", out); continue; }
+      if (underOurGuns(w, v)) { strike(w, cv, v, "under our guns", out); continue; }
+      flee(w, cv, v, "the guns", out);
+      continue;
+    }
     switch (cv.state) {
       case "lying-to":
       case "in-company":
@@ -704,7 +752,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
         if (!brig || !coverOpen(w, cv, v, brig)) {
           cv.state = "running";
           run(w, v);
-          const why = brig?.rulings?.beaten && signalSeen(w, cv, v, "every-man") !== null ? "every man" : signalSeen(w, cv, v, "make-for-fog") ? "the fog signal" : "cover lost";
+          const why = brig?.rulings?.beaten && signalSeen(w, cv, v, "every-man") !== null ? "every man" : signalSeen(w, cv, v, "make-for-fog") ? "the fog signal" : cv.gunsHeard ? "the guns" : "cover lost";
           out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why }));
           break;
         }
@@ -718,7 +766,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[]): GameEvent[] 
         if (rangeTo(v.ship, c.fog) < CABLE * 3 || rangeTo(us.ship, v.ship) >= ESCAPED) {
           cv.state = "escaped";
           out.push(ev(w, "MerchantEscaped", 1, { vessel: v.id, name: v.ship.name }));
-        } else issueOrder(w, { kind: "steer", heading: Math.round(bearingTo(v.ship, c.fog)) }, v);
+        } else issueOrder(w, { kind: "steer", heading: fogHeading(w, v) }, v);
         break;
       default:
         break;

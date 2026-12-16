@@ -1089,7 +1089,7 @@ function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame[
   if (!x) return {};
   // Once he knows us for an enemy he is sure of nothing French (ticket T30: "an enemy ... 90% sure we're French").
   const master = x.master ? { master: x.master.kind, sure: x.believes === "enemy" ? 0 : Math.round(belief(world, x.master) * 100) / 100 } : {};
-  const doing = x.role === "merchant" && x.state ? { doing: x.lostSloop ? "lying to in the fog" : doingWords(world, x.state, x.alarmAt !== undefined) } : {};
+  const doing = x.role === "merchant" && x.state ? { doing: x.lostSloop ? "lying to in the fog" : doingWords(world, x.state, x.alarmAt !== undefined, !!x.gunsHeard) } : {};
   // The commodore's last signal to the convoy, in words.
   const made = world.convoy?.signals?.filter((s) => s.by === x.id).at(-1);
   const ch = world.convoy?.challenge;
@@ -1101,13 +1101,13 @@ function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame[
 /** What a merchant is doing, as the god view writes it under her (the-merchant-masters.md, "The god view and the words"). */
 const SIGNAL_WORDS: Record<ConvoySignal, string> = { "close-on-me": "signal: close on me", "make-for-fog": "signal: make for the fog", "every-man": "signal: every man for himself" };
 
-function doingWords(world: World, state: string, alarmed: boolean): string {
+function doingWords(world: World, state: string, alarmed: boolean, guns: boolean): string {
   const brig = world.ships.find((s) => s.id === GATHER_ON)?.ship.name ?? "the gun-brig";
   const alarm = alarmed ? "alarm given; " : "";
   switch (state) {
     case "gathering": return `making for the ${brig}`;
     case "closing": return "joining us";
-    case "running": return `${alarm}running for the fog`;
+    case "running": return `${alarm}running for the fog${guns ? ", the guns heard" : ""}`;
     case "covering": return `${alarm}under the ${brig}'s guns`;
     case "lying-to": return "lying to";
     case "in-company": return "in company";

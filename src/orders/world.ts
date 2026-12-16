@@ -564,7 +564,8 @@ export function stepWorld(world: World): GameEvent[] {
       if (her) ceaseFiring(world, ours(world)); // and ours: the guns are not fired on a ship that has struck, nor after the fight
     }
   }
-  if (world.convoy) events.push(...stepConvoy(world, events));
+  // The convoy hears the others' guns too: an escort's first shot at us opens the fight (T70).
+  if (world.convoy) events.push(...stepConvoy(world, events, [...aboard].flatMap(([by, list]) => list.filter((e) => e.type === "ShotsFired").map((e) => ({ ...e, data: { ...e.data, by } })))));
   if (world.ships.some((v) => v.prize)) events.push(...stepPrizes(world));
   events.push(...wearAndTear(world, me, tel));
   events.push(...watchFor(world, tel));

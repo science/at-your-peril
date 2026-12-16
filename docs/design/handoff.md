@@ -706,6 +706,21 @@ be quicker. Not tried.
   windward draws as one to leeward at any angle; only the blanketing differs.
 - **Tests:** `test/sailing/goose-wing.test.ts`; the cutter's calibration test now includes running. Golden
   unchanged; par for following the cutter moved only at seed 5 (48.3 to 48.2 min).
+### T70: once the guns open, the merchants run (2026-12-15, merchants-flee)
+
+- **What changed, and where:** `src/orders/convoy.ts`: `hearTheFight` marks `ConvoyVessel.gunsHeard` on every free
+  merchant within `HEARD` of a ship that fired the first shots between an escort and the sloop (ours at an escort,
+  or an escort's at us, from `stepConvoy`'s new third argument, which `stepWorld` fills with the other ships'
+  `ShotsFired`, each with `by`). At the next look such a merchant, not running and not lying hidden in the fog,
+  knows us an enemy (`knowEnemy(..., "the guns")`), strikes if under our guns, or flees; `coverOpen` is false
+  once she has heard them, so she leaves the brig. `fogHeading` keeps a runner `SHUN` from the sloop. Words:
+  `MerchantRuns` with `why: "the guns"` ("She has heard the guns."), the god view's `doingWords` ("running for the
+  fog, the guns heard").
+- **Tests:** `test/orders/merchant-masters.test.ts`, "where a runner goes (MM6)": the Sainte-Anne at seed 1
+  leaves cover at our first gun at the brig and at the brig's first gun at us, not at a gun at a merchant, not
+  beyond `HEARD`; found out after the guns she runs rather than covers; the runner's course past the sloop. The
+  first command's demos and strategies unchanged, par met.
+
 ### T68: the wrong-hand question as a warning about the board she is on (2026-12-15, gate-line)
 
 - **What changed, and where:** `forecastFailure` (`src/orders/lieutenant.ts`) asks `shortOfIt`: beating, and short

@@ -259,6 +259,16 @@ Each step is built test-first and lands on its own.
     two `COVER`s of the brig), when the sloop comes across her way.
   - She goes to the brig even before the brig has the alarm: a master runs to his escort, and
     brings the alarm with him.
+  - **Changed by T70 (the user, 2026-12-15):** "once firing starts, the merchants should run away from
+    the English sloop." The cover holds only before the fight begins. At the first shot between an
+    escort and the sloop, either way, every merchant within `HEARD` of the ship that fired and not
+    struck runs for the fog (`hearTheFight`, `ConvoyVessel.gunsHeard`): one under the brig's guns leaves
+    them, one who took us for a friend knows us, and none takes cover after. One already lying to hidden
+    in the fog stays there. Running, she steers for the fog keeping away from the sloop: with the sloop
+    nearer than the fog and across her way, the course that passes her at `SHUN` (`fogHeading`). She
+    still strikes when overhauled under our guns. The world step hands the convoy the other ships' shots
+    (`stepConvoy`'s third argument), so an escort's first gun counts. Heard only: "or seen" is not built,
+    since a gun is heard further than it is seen in the first command's weather.
   - Not built: the chasse-marée hauling her wind when running, rather than running before it. The
     physics already gives her her real speed on each point of sailing; choosing the heading that
     makes best way to the fog is left for a later pass.

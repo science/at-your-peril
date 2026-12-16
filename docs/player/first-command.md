@@ -96,11 +96,18 @@ is already under your guns: within two cables, your guns run out and bearing on 
 strikes. Where she flees:
 
 - **Under the gun-brig's guns,** a cable and a half beyond her on her far side from you, moving
-  round her as you move. She goes there if the brig is nearer to her than to you, nearer to her
-  than the fog is, and her way there passes no nearer than four cables to you.
-- **Otherwise the fog bank** to the east-north-east.
+  round her as you move, but only before the fighting begins. She goes there if the brig is nearer
+  to her than to you, nearer to her than the fog is, and her way there passes no nearer than four
+  cables to you.
+- **Otherwise the fog bank** to the east-north-east, keeping away from you: if you lie across her
+  way, she steers to pass you no nearer than four cables.
 - **She gives up the brig's protection** for the fog when an escort strikes, or when you come
   across her way before she gets there.
+- **Once the guns open** between you and an escort (the first shot either way), every merchant
+  within five miles that has not struck runs for the fog, one under the brig's guns too, and one
+  who took you for a friend knows better. The officer of the watch says "She has heard the guns",
+  and the god view "running for the fog, the guns heard". She still strikes if you overhaul her
+  under your guns.
 
 Until something alarms them, the merchant masters are gathering the convoy: each makes for the
 gun-brig and takes his place in the line astern of her, beating up to her if he must (a French
