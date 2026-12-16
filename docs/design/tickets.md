@@ -931,7 +931,7 @@ What was built (2026-12-15, refit-time):
   company's pace with nine tenths of the trimmers out) and `test/orders/rig-work.test.ts` (a stay begun with the
   trimmers away knotted in its own time once they are back). `docs/player/first-command.md` updated.
 
-Questions, each with the default taken:
+Questions, each with the default taken. **Answered, the user, 2026-12-15: all five defaults accepted.**
 1. Hauled off to refit, the guns' crews turn to the rig with the topmen, so the work is not slowed by trimmers lost.
    Default: so, while the refit order is in hand; at quarters the trimmers alone do it, as before.
 2. Rigging work begun short-handed comes in when the men return, at all times, not only in a refit. It is why seed
