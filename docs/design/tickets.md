@@ -894,6 +894,53 @@ times of T13): what work a refit takes on, how many hands, and how long knotting
 rigging took. Mend what is too slow, with its source, or say why 84 to 92 minutes is right. Run the matches
 over seeds 1 to 40 before and after, and say in the landing what happened to the fights' length.
 
+What was built (2026-12-15, refit-time):
+- **What the 84 and 92 minutes were.** Neither was the boatswain's times themselves (`RIG_WORK`, the research's
+  estimates, are left as they were):
+  - at seed 18 the work was done 23 minutes in, but the order ended only once she was clear of the Circe and hove
+    to. The Circe kept seven cables off her, so the Apollo ran on for another hour with nothing left to do;
+  - at seed 16 the sail trimmers were away bending sails (19 of them in two parties), which put her `hands` at its
+    floor of a tenth. The boatswain's work fixes each piece's finish time when it starts, so a stay begun then was
+    timed at ten times the work, and kept that time after the men came back. She was pressed again at 84 minutes
+    with 110 minutes of it still to go.
+- **Mended** (`src/orders/refit.ts`, `rig-work.ts`, `rulings.ts`, `spares.ts`, `src/crew/bending.ts`):
+  - hauled off to refit, the whole company turns to the work, the guns' crews with the topmen (*Audacious*, 1794,
+    "Lay to all night splicing and knotting the rigging"; *Goliath* at the Nile, "All the seamen employed
+    stoppering and repairing", `docs/references/spare-sails.md`). The knotting and the bends ordered for the refit
+    go at a full company's pace, however many sail trimmers are away or out of action (`refitting`, `allHands`);
+  - a brace, preventer or stay begun short-handed is done no later than the whole of it at the present pace, so it
+    comes in when the men return. This applies in or out of a refit (`repair()` in `rulings.ts`);
+  - the work left on the rig (`refitSeconds`, which decides whether to haul off, and which the first lieutenant
+    quotes) is weighed at the refit's pace;
+  - she is refitted when the work is done, wherever she is. If she is not yet clear, the master says "She's
+    refitted, sir: the new sails bent and the rigging knotted. Still standing away from her." and the order ends.
+- **Against the sources.** The period's breaks to refit took about half an hour for running rigging and an hour for
+  knotted shrouds and new topsails, the standing away included (*Constitution*, *Endymion*, *Indefatigable* and
+  *Amazon*). The Apollo's refits over seeds 1 to 40 now take 14 to 39 minutes; before, they took 12 to 107. The
+  Circe's take 16 to 51 minutes, by her raw crew's bending pace (C1, approved).
+- **The fights over seeds 1 to 40**, coded against coded, from when the start is crossed:
+  - before: lost 3 (19, 30, 36), unfinished 2 (27, 39), finished fights median 54.5 minutes and mean 70, six over
+    two hours (16, 18, 19, 27, 29, 39);
+  - after: lost 4 (19, 21, 30, 36), unfinished none, median 60 and mean 73, five over two hours (16, 19, 27, 29,
+    39). Seed 18 went from 166 minutes to 113, and 27 and 39 from unfinished to 148. Seed 21, a loss by men out of
+    action at 57 minutes, had no refit; work pulled in when the men came back put that fight on another course.
+  - The long fights left are the Circe's refits and the chasing (T66): at seed 16 she refits for 51 minutes, and the
+    Apollo's own refit is 32.
+- Golden: only the sham fight changed (from 09:15); the other 14 are unchanged.
+- Tests, red first: `test/orders/refit.test.ts` (refitted short of clear; the refit weighed and done at a full
+  company's pace with nine tenths of the trimmers out) and `test/orders/rig-work.test.ts` (a stay begun with the
+  trimmers away knotted in its own time once they are back). `docs/player/first-command.md` updated.
+
+Questions, each with the default taken:
+1. Hauled off to refit, the guns' crews turn to the rig with the topmen, so the work is not slowed by trimmers lost.
+   Default: so, while the refit order is in hand; at quarters the trimmers alone do it, as before.
+2. Rigging work begun short-handed comes in when the men return, at all times, not only in a refit. It is why seed
+   21 came out differently. Default: so.
+3. With the work done before she is clear, she stands on away from the enemy and her captain (or ours) chooses
+   again; she does not heave to. Default: so.
+4. Bends already in hand when the refit begins keep the time they were given. Only those the refit orders go at
+   the full company's pace. Default: so; cheap to change.
+
 ### T66. A captain who cannot catch a refitting enemy presses home or gives it up (engine-speed) (found by T57, 2026-12-15)
 
 Found by T57 (the coded matches over seeds 1 to 40 after the captains were steadied, `npx tsx src/cli/match.ts`; the handoff log's T57 entry has the figures). The user, 2026-12-15: all three of these are good upgrades to the captains. At seed 18 the Circe held "close" for 98 minutes at seven cables on a refitting Apollo she never

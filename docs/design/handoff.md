@@ -619,6 +619,23 @@ be quicker. Not tried.
   `test/orders/captain-chase.test.ts` (a quarry held seven cables to leeward at his speed: crowded sail after ten
   minutes, given up after ten more, lying by while she keeps beyond reach, the fight taken up when she comes within
   it; a ship crossing ahead is no chase), red first.
+### T65: a refit at sea at the period's pace (2026-12-15, refit-time)
+
+- **What changed, and where:** `refitting(v)` and `rigWorkSeconds(..., allHands)` in `src/orders/rig-work.ts`:
+  while her refit order is in hand the boatswain's work is not divided by `crew.hands`. `bendTimes`/`orderBend`
+  (`src/crew/bending.ts`) take `allHands` too, passed by `bendSails` (`src/orders/spares.ts`) during a refit.
+  `repair()` (`src/orders/rulings.ts`) pulls each brace, preventer and stay in hand to no later than its whole time
+  at the present pace, every step. `refitSeconds` (`src/orders/refit.ts`) weighs the work at the refit's pace.
+  `followRefit` completes the order when the work is done while still standing away (`Refitted` with `under`,
+  "Still standing away from her.").
+- **Measured** (scratch probe over coded matches, seeds 1 to 40): Apollo's refits 14 to 39 minutes (12 to 107
+  before); losses 4 (3), unfinished 0 (2), finished fights median 60 minutes (54.5), five over two hours (six).
+  The ticket's "What was built" has the seeds.
+- **Found:** the bending jobs fix their times when ordered, as the boatswain's did, so a bend ordered short-handed
+  stays slow after the men return (left, question 4 of the ticket). The Circe's refits are long by her raw crew's
+  bending pace. A chaser that holds seven cables off a refitting ship is T66.
+- **Tests:** `test/orders/refit.test.ts` ("a refit takes the period's time"), `test/orders/rig-work.test.ts` ("the
+  boatswain's pace follows his men").
 
 ### T57: the coded captains steadier in close action (2026-12-15, captain-helm)
 

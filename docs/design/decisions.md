@@ -26,6 +26,14 @@ settled questions.
   (`src/orders/captain-rules.ts`). They are not offered to Jev or Claude as options, as hauling off to refit is
   not; the labelled situations carry no chase, so the labels' score stays 328 of 364. Not while he presses a beaten
   enemy (press.ts): that is the escorts' duty.
+## 2026-12-15 (T65: a refit at sea at the period's pace)
+
+- **The boatswain's times stand; what was too slow was who did the work and when it ended.** The 84 and 92 minute
+  refits of T57's matches were a stay timed with nine tenths of the trimmers away bending sails, and a ship whose work
+  was done kept running because she was not yet clear. Hauled off, the whole company turns to the rig (the period's
+  "all the seamen employed"), work begun short-handed comes in when the men return, and she is refitted when the work
+  is done, wherever she is. The period's hour, the standing away included, is now the upper end of the Apollo's
+  refits (14 to 39 minutes over seeds 1 to 40).
 
 ## 2026-12-15 (T57: the coded captains steadier in close action)
 
