@@ -616,7 +616,9 @@ be quicker. Not tried.
 - **Tests:** `test/orders/captain-rules.test.ts` (winning and losing on the record, the grape range, the holding),
   `test/orders/captain-finish.test.ts` (a careful Circe engaging at three cables goes inside a cable and a half
   within her plan once the Apollo is ruled badly hurt, and keeps clear of the limit; not hurt, she keeps three
-  cables), red first.
+  cables), red first. The first command's demo and real-damage demo pause two minutes after the prize is taken, not
+  five: the Furet, counting the sloop beaten lately by the gun-brig, now goes in with her rather than hauling off, and
+  at seed 1 pauses of 0, 1, 2, 3 and 6 minutes win both escorts, 4 and 5 do not.
 
 ### T66: a captain who cannot catch his enemy presses home or gives it up (2026-12-15, captain-press)
 

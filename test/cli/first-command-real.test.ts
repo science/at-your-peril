@@ -44,12 +44,14 @@ describe("the first command's demo script in real damage", () => {
     say(s, "yes", log);
     say(s, "send the cutter to take possession of the Marie-Jeanne", log);
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
-    // Five minutes to see the prize crew settled before going down on the gun-brig. A fixed script at a fixed seed, and
+    // Two minutes to see the prize crew settled before going down on the gun-brig. A fixed script at a fixed seed, and
     // the fight with the Vigilante is won or lost on the dice by when it begins: since the pilot wears where a wear is
     // the shorter turn (T46), closing her 0, 3, 4, 5 or 6 minutes after the prize is taken wins it, 1 or 2 does not
     // (with T47 alone, 1 to 5 won and 0 did not). Any change to the timeline before it may move this again: with the
-    // rudder's drag (T50) as well, 0, 1, 4, 5 or 6 minutes wins and 2 or 3 does not, so five, between two that win.
-    say(s, "wait 5", log);
+    // rudder's drag (T50) as well, 0, 1, 4, 5 or 6 minutes wins and 2 or 3 does not, so five, between two that win. With
+    // T67 (a captain winning the exchange goes in: the Furet joins the gun-brig once the sloop is hurt), 0, 1, 2, 3 and 6
+    // win both escorts and 4 and 5 do not, so two, between two that win.
+    say(s, "wait 2", log);
 
     say(s, "close the Vigilante", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
