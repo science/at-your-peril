@@ -3,12 +3,19 @@
  * the actions gazetted, the stains on his name and the record of who did what. Kept as facts, never as
  * a number. The save is `saves/<name>.career.json` (cli/saves.ts, careerStore).
  *
+ * Version 2 (the-career-frame.md, CF1): his standing, hidden and told only in words by his papers:
+ * his background, social status and seamanship stature, his name with each person who matters (the
+ * people ashore and his own officers), a ledger of obligations and grudges with their causes, his
+ * money and the ship's fittings, the letters kept, and where he stands in the chain of missions.
+ *
  * Every person here is invented (the plan's "Originality": no character of O'Brian's). The sloop and
  * the year are historical: HMS Pelican, an Albatross-class brig-sloop, in 1796, her real year rewritten
  * (the user's choice, the plan's open question 1).
  */
 
-export const CAREER_VERSION = 1;
+import { MISSIONS, type MissionId, type Outcome, type StepId } from "./missions.ts";
+
+export const CAREER_VERSION = 2;
 
 /** His name when he gives none. */
 export const DEFAULT_NAME = "James Darrow";
@@ -26,6 +33,53 @@ export interface Person {
   character: string;
   /** He may follow the captain from ship to ship (the captain's coxswain). */
   follows?: true;
+  /** How he stands with the captain (hidden): a small whole number, 0 ordinary, about -3 to +3. */
+  regard: number;
+}
+
+/** His birth, chosen when the career begins (the-full-game.md, section 6). */
+export type Background = "parson" | "peer" | "merchant";
+
+/** A person ashore who matters to him: the admiral, a patron, an enemy, an acquaintance. */
+export interface Acquaintance {
+  id: string;
+  /** As he is spoken of: "Admiral Sir Edmund Carrow". */
+  name: string;
+  /** As he is named in a line: "Sir Edmund". */
+  short: string;
+  /** What he is: "Commander-in-Chief in the Channel Soundings". */
+  who: string;
+  /** How he stands with the captain (hidden), as Person.regard. */
+  regard: number;
+}
+
+/** One entry of the ledger: whom he has served, whom he owes, and who holds a harm against him, with the cause. */
+export interface LedgerEntry {
+  /** An acquaintance's id, or a role of his ship's people. */
+  who: string;
+  kind: "he-owes" | "owes-him" | "grudge";
+  /** A sentence the papers can tell: "your father took the county's seat from his brother". */
+  cause: string;
+  /** Where it was written: a mission's or a scene's id, or "background". */
+  when: string;
+}
+
+/** A letter kept in his papers. */
+export interface Letter {
+  /** "May 1796". */
+  date: string;
+  from: string;
+  to: string;
+  lines: string[];
+}
+
+/** A mission begun: how often it was tried, whether honestly, and how it came out. */
+export interface MissionRecord {
+  attempts: number;
+  /** One honest attempt has been made (the-career-frame.md, "The skip"). */
+  honest: boolean;
+  outcome?: Outcome;
+  skipped?: true;
 }
 
 /** One thing done, and by whom (ships-company.md, KR "a record of who did the work"). */
@@ -45,52 +99,123 @@ export interface Career {
   seniority: string;
   ship: { name: string; cls: string; armament: string };
   people: Person[];
-  /** Head and prize money (pounds): owed him and not yet paid, and paid. */
-  money: { owed: number; paid: number };
+  /** In pounds: head and prize money owed him and not yet paid, and paid; his private means; what he owes. */
+  money: { owed: number; paid: number; private: number; debt: number };
   /** Actions printed in the Gazette. */
   gazetted: string[];
   /** Stains on his name, until a gazetted action washes one out ("the prize-hunter"). */
   stains: string[];
-  /** Patrons at the Admiralty who have taken an interest in him. */
-  patrons: string[];
   record: Deed[];
+  background: Background;
+  /** Hidden, as Person.regard: his birth and connections, and what the service has seen of him as a seaman. */
+  standing: { social: number; seamanship: number };
+  /** The people ashore who matter to him, the admiral first. */
+  ashore: Acquaintance[];
+  ledger: LedgerEntry[];
+  /** What the ship has been given beyond her establishment ("a launch"). */
+  fittings: string[];
+  letters: Letter[];
+  missions: Partial<Record<MissionId, MissionRecord>>;
+  /** The steps still before him, in order; the head is where the career stands. Empty when it has ended. */
+  path: StepId[];
+  /** Why the career ended, if it has. */
+  ended?: string;
+  /** The career as it stood when the mission at the head of the path was first begun: played again from there after an ending. */
+  checkpoint?: Omit<Career, "checkpoint">;
 }
 
 /** The sloop's people as he finds them (invented; each line his first sight of the man). */
 export const PELICAN_PEOPLE: readonly Person[] = [
   { role: "first-lieutenant", name: "Mr Robert Ashby", short: "Mr Ashby",
-    character: "a Devon man of thirty, eleven years at sea, who kept her in order under her last commander and plainly means to go on doing so" },
+    regard: 0, character: "a Devon man of thirty, eleven years at sea, who kept her in order under her last commander and plainly means to go on doing so" },
   { role: "second-lieutenant", name: "Mr Henry Lisle", short: "Mr Lisle",
-    character: "twenty-two and newly made, eager for a fight; his mother was a Jersey woman, and he speaks French like a Frenchman" },
+    regard: 0, character: "twenty-two and newly made, eager for a fight; his mother was a Jersey woman, and he speaks French like a Frenchman" },
   { role: "master", name: "Mr Josiah Penhallow", short: "Mr Penhallow",
-    character: "a grey Cornishman who came up through the coasting trade and knows the Breton shore as well as his own parish" },
+    regard: 0, character: "a grey Cornishman who came up through the coasting trade and knows the Breton shore as well as his own parish" },
   { role: "surgeon", name: "Mr Alexander Rennie", short: "Mr Rennie",
-    character: "an Edinburgh man, dry and exact, who asks how many hammocks she slings before he asks anything else" },
+    regard: 0, character: "an Edinburgh man, dry and exact, who asks how many hammocks she slings before he asks anything else" },
   { role: "purser", name: "Mr Samuel Grigg", short: "Mr Grigg",
-    character: "anxious about his accounts, and about the cheese" },
+    regard: 0, character: "anxious about his accounts, and about the cheese" },
   { role: "boatswain", name: "Mr Abel Coombe", short: "Mr Coombe",
-    character: "broad, loud and proud of his rigging, who has been in her since she was launched" },
+    regard: 0, character: "broad, loud and proud of his rigging, who has been in her since she was launched" },
   { role: "gunner", name: "Mr Walter Tilley", short: "Mr Tilley",
-    character: "careful of his powder, and not easy about the weight of her guns" },
+    regard: 0, character: "careful of his powder, and not easy about the weight of her guns" },
   { role: "coxswain", name: "Joseph Brand", short: "Brand",
-    character: "a quiet seaman of the forecastle who steered the last captain's gig and asks, without fuss, to steer this one's", follows: true },
+    regard: 0, character: "a quiet seaman of the forecastle who steered the last captain's gig and asks, without fuss, to steer this one's", follows: true },
 ];
 
-/** A new career: a commander of 1794, appointed in 1796 to the Pelican. */
-export function newCareer(name: string): Career {
+/** The commander-in-chief who gave him the first command: in every career. */
+const CARROW: Acquaintance = { id: "carrow", name: "Admiral Sir Edmund Carrow", short: "Sir Edmund", who: "Commander-in-Chief of the ships in the Channel Soundings", regard: 0 };
+
+/**
+ * The backgrounds to choose from (the-career-frame.md, "Decided here" 6): invented people standing on real
+ * mechanisms (docs/references/career-and-interest.md). Money is ESTIMATE.
+ */
+export const BACKGROUNDS: readonly {
+  id: Background; title: string; line: string;
+  social: number; private: number;
+  ashore: Acquaintance[]; ledger: Omit<LedgerEntry, "when">[];
+  /** His officers' first regard, by role. */
+  officers: Partial<Record<Role, number>>;
+}[] = [
+  {
+    id: "parson", title: "A parson's son",
+    line: "the son of a Somerset rector: no money, no interest, and no enemies; the service knows you by your record alone",
+    social: 0, private: 0, ashore: [], ledger: [], officers: {},
+  },
+  {
+    id: "peer", title: "A peer's younger son",
+    line: "the younger son of Viscount Harland: an allowance, a friend of your father's at the Admiralty, and your family's rivals",
+    social: 2, private: 200,
+    ashore: [
+      { id: "hatherleigh", name: "Lord Hatherleigh", short: "Lord Hatherleigh", who: "a Lord of the Admiralty, and your father's friend", regard: 2 },
+      { id: "thorpe", name: "Vice-Admiral Sir Rowland Thorpe", short: "Sir Rowland", who: "a flag officer of the Channel Fleet", regard: -2 },
+    ],
+    ledger: [{ who: "thorpe", kind: "grudge", cause: "your father took the county's seat from his brother at the last election" }],
+    officers: { "second-lieutenant": 1, master: -1 },
+  },
+  {
+    id: "merchant", title: "A merchant's son",
+    line: "the son of a Bristol house in the West India trade: capital of your own, friends in the City, and your father's rivals",
+    social: -1, private: 600,
+    ashore: [
+      { id: "fenwick", name: "Mr Nathaniel Fenwick, M.P.", short: "Mr Fenwick", who: "member for a Cornish borough, and your father's partner", regard: 2 },
+      { id: "pratt", name: "Mr Daniel Pratt", short: "Mr Pratt", who: "a prize agent of Plymouth, who did business with your father", regard: 1 },
+      { id: "van-hoorn", name: "Messrs Van Hoorn", short: "the Van Hoorns", who: "merchants of Rotterdam and London, who carry French goods under neutral flags", regard: -1 },
+    ],
+    ledger: [{ who: "van-hoorn", kind: "grudge", cause: "your father's house had one of their neutral cargoes condemned in the prize court" }],
+    officers: { master: 1, "first-lieutenant": -1 },
+  },
+];
+
+/** A new career: a commander of 1794, appointed in 1796 to the Pelican, of the background chosen. */
+export function newCareer(name: string, background: Background = "parson"): Career {
+  const bg = BACKGROUNDS.find((b) => b.id === background)!;
   return {
     version: CAREER_VERSION,
     name: name.trim() || DEFAULT_NAME,
     rank: "commander",
     seniority: "the 25th of June, 1794",
     ship: { name: "Pelican", cls: "albatross", armament: "sixteen 32-pounder carronades and two long 6-pounders" },
-    people: PELICAN_PEOPLE.map((p) => ({ ...p })),
-    money: { owed: 0, paid: 0 },
+    people: PELICAN_PEOPLE.map((p) => ({ ...p, regard: bg.officers[p.role] ?? 0 })),
+    money: { owed: 0, paid: 0, private: bg.private, debt: 0 },
     gazetted: [],
     stains: [],
-    patrons: [],
     record: [],
+    background,
+    standing: { social: bg.social, seamanship: 0 },
+    ashore: [{ ...CARROW }, ...bg.ashore.map((a) => ({ ...a }))],
+    ledger: bg.ledger.map((e) => ({ ...e, when: "background" })),
+    fittings: [],
+    letters: [],
+    missions: {},
+    path: ["first-command"],
   };
+}
+
+/** A person ashore, by id. */
+export function acquaintance(c: Career, id: string): Acquaintance | undefined {
+  return c.ashore.find((p) => p.id === id);
 }
 
 /** The person in a role, if the career keeps one. */
@@ -98,11 +223,40 @@ export function personIn(c: Career, role: Role): Person | undefined {
   return c.people.find((p) => p.role === role);
 }
 
-/** A saved career, checked; throws on one it does not understand. */
+/**
+ * Version 1 brought up to 2: the parson's son (it chose none), standing ordinary, and the first command
+ * counted from what the save holds: a stain that ended the career, the action gazetted, or deeds done.
+ */
+function fromVersion1(c: Record<string, unknown>): Career {
+  const { patrons: _patrons, ...rest } = c;
+  const old = rest as unknown as Omit<Career, "money"> & { money?: { owed?: number; paid?: number } };
+  const fresh = newCareer(old.name);
+  const stains = old.stains ?? [], gazetted = old.gazetted ?? [], record = old.record ?? [];
+  const outcome: Outcome | null = stains.some((s) => /dismissed/.test(s)) ? "dismissed"
+    : stains.some((s) => /^fired under/.test(s)) ? "superseded"
+    : stains.includes("lost his ship") ? "lost"
+    : gazetted.some((g) => g.includes(" action with the ")) ? "gazetted"
+    : record.some((d) => d.level === "first-command") ? "driven-off" : null;
+  const career: Career = {
+    ...fresh, ...old,
+    version: CAREER_VERSION,
+    people: old.people.map((p) => ({ ...p, regard: 0 })),
+    money: { owed: old.money?.owed ?? 0, paid: old.money?.paid ?? 0, private: 0, debt: 0 },
+  };
+  if (!outcome) return career;
+  career.missions = { "first-command": { attempts: 1, honest: true, outcome } };
+  const route = MISSIONS["first-command"].route(outcome);
+  career.path = route.next;
+  if (route.ends) career.ended = route.ends;
+  return career;
+}
+
+/** A saved career, checked and brought up to this version; throws on one it does not understand. */
 export function migrateCareer(raw: unknown): Career {
   if (!raw || typeof raw !== "object") throw new Error("not a career save");
   const c = raw as Partial<Career>;
-  if (c.version !== CAREER_VERSION) throw new Error(`a career save of version ${String(c.version)}, not ${CAREER_VERSION}`);
   if (typeof c.name !== "string" || !c.ship || !Array.isArray(c.people)) throw new Error("a career save missing its name, ship or people");
+  if (c.version === 1) return fromVersion1(raw as Record<string, unknown>);
+  if (c.version !== CAREER_VERSION) throw new Error(`a career save of version ${String(c.version)}, not ${CAREER_VERSION}`);
   return c as Career;
 }
