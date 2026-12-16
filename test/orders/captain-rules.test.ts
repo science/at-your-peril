@@ -187,6 +187,8 @@ describe("a captain winning the exchange goes in to grape range to finish her; o
 
   it("her fire slackened to half of what it was while he holds his own, he goes in", () => {
     expect(winning(facts({ ...o, exchange: { mine: 0.01, hers: 0.01, herFire: 0.4 } }))).toBe(true);
+    // Neither touched lately: her fire fell because she was out of reach or her guns did not bear (seed 15 went in so at 25 minutes).
+    expect(winning(facts({ ...o, exchange: { mine: 0, hers: 0, herFire: 0 } }))).toBe(false);
     expect(winning(facts({ ...o, exchange: { mine: 0.01, hers: 0.01, herFire: 0.8 } }))).toBe(false);
     expect(winning(facts({ ...o, exchange: { mine: 0.03, hers: 0.01, herFire: 0.4 } }))).toBe(false); // he is taking the worse of it
   });
@@ -209,6 +211,7 @@ describe("a captain winning the exchange goes in to grape range to finish her; o
   it("gone in, he keeps to it while nothing tells against it: an even exchange does not turn him back, losing it does", () => {
     expect(winning(facts({ ...o, goingIn: true, exchange: { mine: 0.01, hers: 0.01, herFire: 1 } }))).toBe(true);
     expect(winning(facts({ ...o, goingIn: true, exchange: { mine: 0.04, hers: 0.01, herFire: 1 } }))).toBe(false);
+    expect(winning(facts({ ...o, goingIn: true, out: { mine: 0.06, hers: 0.05 }, exchange: { mine: 0.01, hers: 0.01, herFire: 1 } }))).toBe(false); // he is now the worse hurt
   });
 
   it("with no record of the exchange (the labelled situations), he goes in as before, by the harm over the fight", () => {

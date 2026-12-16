@@ -53,6 +53,14 @@ export interface RuleFacts {
    * drawing (s; 0 while his people set it, null if he has not crowded sail). Absent when he is not chasing, and in the labelled situations, which were kept before it.
    */
   chase?: { seconds: number; gained: number | null; crowded: number | null };
+  /**
+   * The exchange lately (T67): the share of each company put out of action in the last EXCHANGE_WINDOW, and her
+   * fire in it against the window before (null unless she fired FIRE_MIN rounds then and he has fired since).
+   * Absent until he has fought so long, and in the labelled situations.
+   */
+  exchange?: { mine: number; hers: number; herFire: number | null };
+  /** He has gone in to finish her, and nothing has told against it since (T67). */
+  goingIn?: boolean;
 }
 
 /** His odds at long range and close in, from his look (`RuleFacts.odds`). */
@@ -73,6 +81,26 @@ export function chaseOf(l: Look): RuleFacts["chase"] {
   return { seconds: t - ch.since, gained, crowded: ch.crowded === undefined ? null : ch.drawing === undefined ? 0 : t - ch.drawing };
 }
 
+/** Each side's men out of action and rounds fired now: a mark of the exchange (T67). */
+export function exchangeMark(l: Look): { t: number; mine: number; hers: number; myShots: number; herShots: number } {
+  const fired = (v: Look["v"]) => { const p = v.guns?.powder; return p ? p.issued - p.left : 0; };
+  return { t: l.world.t, mine: harmOf(l.v).men, hers: harmOf(l.enemy).men, myShots: fired(l.v), herShots: fired(l.enemy) };
+}
+
+/** The exchange lately as the rules read it (`RuleFacts.exchange`; T67): undefined until he has a mark EXCHANGE_WINDOW old. */
+export function exchangeOf(l: Look): RuleFacts["exchange"] {
+  const marks = l.c.exchange?.marks;
+  if (!marks?.length) return undefined;
+  const now = exchangeMark(l);
+  const at = (back: number) => { let m; for (const x of marks) if (x.t <= now.t - back + 1e-6) m = x; return m; };
+  const a = at(EXCHANGE_WINDOW);
+  if (!a) return undefined;
+  const b = at(2 * EXCHANGE_WINDOW);
+  const before = b ? a.herShots - b.herShots : 0;
+  const herFire = b && before >= FIRE_MIN && now.myShots > a.myShots ? (now.herShots - a.herShots) / before : null;
+  return { mine: (now.mine - a.mine) / l.v.cls.complement, hers: (now.hers - a.hers) / l.enemy.cls.complement, herFire };
+}
+
 /** The record of the facts the rules read for a decision, from his look. */
 export function ruleFactsOf(l: Look, d: Pick<Decision, "about" | "why" | "options">): RuleFacts {
   const { f, c } = l;
@@ -82,11 +110,12 @@ export function ruleFactsOf(l: Look, d: Pick<Decision, "about" | "why" | "option
     iRake: !!f.iRake, iWillRake: !!f.iWillRake, sheRakes: !!f.sheRakes, sheWillRake: !!f.sheWillRake,
     odds: oddsOf(l), reach: reachOf(l.v.cls).long,
     out: outOf(l), ...(c.pressing ? { pressing: true } : {}), ...(c.chase ? { chase: chaseOf(l) } : {}),
+    ...(c.exchange ? { exchange: exchangeOf(l) } : {}), ...(c.goingIn ? { goingIn: true } : {}),
   };
 }
 
 type Wants = Pick<RuleFacts, "odds">;
-type Ranging = Pick<RuleFacts, "odds" | "temperament" | "reach"> & Partial<Pick<RuleFacts, "out" | "pressing">>;
+type Ranging = Pick<RuleFacts, "odds" | "temperament" | "reach"> & Partial<Pick<RuleFacts, "out" | "pressing" | "exchange" | "goingIn">>;
 
 /** She has this share of her people out of action, and this many times his share: she is clearly the worse hurt. */
 export const FINISH_SHARE = 0.1, FINISH_RATIO = 2;
@@ -98,6 +127,32 @@ export const FINISH_SHARE = 0.1, FINISH_RATIO = 2;
  * with it she won twenty of twenty, in 58 minutes on average.
  */
 export const finishing = (r: Partial<Pick<RuleFacts, "out">>): boolean => !!r.out && r.out.hers >= FINISH_SHARE && r.out.hers >= FINISH_RATIO * r.out.mine;
+
+/**
+ * The exchange (ticket T67; the user, 2026-12-15: "a good upgrade to the captains"). He weighs the last
+ * EXCHANGE_WINDOW: losing it is his own company taking EXCHANGE_SHARE and more, twice what hers took. Winning
+ * it, with his own people in hand (under GREAT_PART out) and not losing it, is any of: she is clearly the worse
+ * hurt over the fight (`finishing`); she took EXCHANGE_SHARE and twice his share lately; her fire has slackened to
+ * SLACKENED of what it was while she takes harm lately, he no more than she; or he has gone in already and she is
+ * still the worse hurt over the fight.
+ * Winning, he goes in to GRAPE_RANGE to finish her, a closer too; losing, he does not (seed 16: the Apollo,
+ * finishing by the harm from 45 minutes, kept three cables, and the fight ran on two hours more). ESTIMATES.
+ */
+export const EXCHANGE_WINDOW = 10 * 60, EXCHANGE_SHARE = 0.03, SLACKENED = 0.5, FIRE_MIN = 10;
+/** Inside a cable and a half, where grape is loaded (tactics.ts, `CLOSE`), half a cable outside the too-close margin. */
+export const GRAPE_RANGE = 1.25 * CABLE;
+export const losing = (r: Partial<Pick<RuleFacts, "exchange">>): boolean =>
+  !!r.exchange && r.exchange.mine >= EXCHANGE_SHARE && r.exchange.mine >= 2 * r.exchange.hers;
+export function winning(r: Partial<Pick<RuleFacts, "out" | "exchange" | "goingIn">>): boolean {
+  if ((r.out?.mine ?? 0) >= GREAT_PART || losing(r)) return false;
+  const x = r.exchange;
+  const taking = !!x && x.hers >= EXCHANGE_SHARE && x.hers >= 2 * x.mine;
+  // Her fire falling while she takes harm lately, more than he: not while neither is touched (out of reach, or her guns not bearing).
+  const slackened = !!x && x.herFire !== null && x.herFire <= SLACKENED && x.hers > 0 && x.mine <= x.hers;
+  // Gone in, he holds to it while she is still the worse hurt over the fight.
+  const holding = !!r.goingIn && (r.out?.hers ?? 0) >= (r.out?.mine ?? 0);
+  return holding || finishing(r) || taking || slackened;
+}
 
 /**
  * Whether he means to fight close, by the odds at long range alone (captain-by-the-labels.md, L2):
@@ -114,15 +169,17 @@ export const wantsClose = (l: Look): boolean => closes({ odds: oddsOf(l) });
  */
 export const ENGAGE_OUTSIDE = 3.5 * CABLE;
 
-/** The range he means to fight at (m): close in for a captain who wants it (nearer if eager), or long, within his long guns' reach. */
+/** The range he means to fight at (m): grape range winning (T67); close in for a captain who wants it (nearer if eager), or long, within his long guns' reach. */
 export function rangeFor(r: Ranging): number {
   if (r.pressing) return 1.75 * CABLE;
+  if (winning(r)) return GRAPE_RANGE;
   if (closes(r)) return r.temperament === "eager" ? 1.75 * CABLE : 3 * CABLE;
-  if (finishing(r)) return 1.75 * CABLE;
   return r.temperament === "eager" ? ENGAGE_OUTSIDE : Math.min(5 * CABLE, 0.85 * r.reach);
 }
 /** The range he means to fight at: the rules', by the figure of his character (V4). */
-export const bestRange = (l: Look): number => rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l), ...(l.c.pressing ? { pressing: true } : {}) }) * (l.c.character?.range ?? 1);
+export const bestRange = (l: Look): number =>
+  rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l), ...(l.c.pressing ? { pressing: true } : {}), exchange: exchangeOf(l), goingIn: !!l.c.goingIn }) *
+  (l.c.character?.range ?? 1);
 
 /** The share of each company ruled out of action (`RuleFacts.out`). */
 function outOf(l: Look): RuleFacts["out"] {
@@ -187,9 +244,9 @@ export function planOn(r: RuleFacts): PlanKind {
     if (r.out.mine >= GREAT_PART && r.out.hers < HEAVY.men) return pick("haul-off", "engage-abeam") ?? "engage-abeam";
     return (within ? pick("engage-abeam", "close") : pick("close", "engage-abeam")) ?? "engage-abeam";
   }
-  // 6. He keeps the range, until she is clearly the worse hurt and he goes in to finish her; inside carronade
-  // range he opens it, unless she is nearly beaten.
-  if (finishing(r)) return (within ? pick("engage-abeam", "close") : pick("close", "engage-abeam")) ?? "engage-abeam";
+  // 6. He keeps the range, until he is winning (she clearly the worse hurt, or the exchange his: T67) and he goes in
+  // to finish her; inside carronade range he opens it, unless she is nearly beaten.
+  if (winning(r)) return (within ? pick("engage-abeam", "close") : pick("close", "engage-abeam")) ?? "engage-abeam";
   if (within) return (r.out.hers >= GREAT_PART ? pick("engage-abeam", "close") : pick("haul-off", "stand-off")) ?? "engage-abeam";
   return (r.temperament === "eager" ? pick("engage-abeam", "stand-off") : pick("stand-off", "engage-abeam")) ?? "engage-abeam";
 }

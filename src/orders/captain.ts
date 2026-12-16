@@ -28,7 +28,7 @@ import type { Env } from "../sailing/step.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { CrewSkill } from "../ship/types.ts";
 import type { Said } from "./boat-officer.ts";
-import { CHASE_WINDOW, DOCTRINE, givesUpChase, planOn, pressesHome, rulesAnswer, ruleFactsOf, weighedAnswer, type Leaning } from "./captain-rules.ts";
+import { CHASE_WINDOW, DOCTRINE, EXCHANGE_WINDOW, exchangeMark, givesUpChase, planOn, pressesHome, winning, rulesAnswer, ruleFactsOf, weighedAnswer, type Leaning } from "./captain-rules.ts";
 import type { Rng } from "../core/rng.ts";
 import { ensureGuns } from "./guns.ts";
 import { ceaseFiring } from "./firing.ts";
@@ -188,6 +188,10 @@ export interface Captain {
   chase?: { since: number; marks: { t: number; range: number }[]; crowded?: number; drawing?: number };
   /** When he gave up a chase that did not gain (T66): he lies to, refitting what he can, until she comes within his reach. */
   gaveUp?: number;
+  /** The exchange (T67): each side's men out and rounds fired every CHASE_MARK s over the last two EXCHANGE_WINDOWs. */
+  exchange?: { marks: { t: number; mine: number; hers: number; myShots: number; herShots: number }[] };
+  /** He has gone in to finish her, winning the exchange (T67): held until he loses it or his own people are no longer in hand. */
+  goingIn?: boolean;
   /** How many orders he has given, and how often he has been inside the half-cable limit (looks). */
   orders: number;
   fouls: number;
@@ -484,6 +488,7 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
       else if (world.t + 1e-9 >= c.nextReview) raise(l, "plan", "review", planOptions(l.f), THINK_REVIEW);
     }
   }
+  weighExchange(l);
   if (chasing(l)) return [];
   if (c.plan) c.status = runRoutine(l);
   workGuns(l);
@@ -612,6 +617,21 @@ function chasing(l: Look): boolean {
   c.orders++;
   workGuns(l);
   return true;
+}
+
+/**
+ * The exchange (T67; the rules are `winning` and `losing` in captain-rules.ts): every CHASE_MARK s he notes each
+ * side's men out and rounds fired, keeping two EXCHANGE_WINDOWs; whether he is going in to finish her is
+ * weighed each look, and holds until the rules say otherwise.
+ */
+function weighExchange(l: Look): void {
+  const { world, c } = l;
+  const ex = (c.exchange ??= { marks: [] }), last = ex.marks.at(-1);
+  if (!last || world.t - last.t >= CHASE_MARK - 1e-6) ex.marks.push(exchangeMark(l));
+  while (ex.marks.length > 1 && ex.marks[1]!.t <= world.t - 2 * EXCHANGE_WINDOW + 1e-6) ex.marks.shift();
+  const r = ruleFactsOf(l, { about: "plan", why: "review", options: [] });
+  if (winning(r)) c.goingIn = true;
+  else delete c.goingIn;
 }
 
 /** She runs from him: her course within RUNNING_OFF of straight away from him, at a knot and more. */

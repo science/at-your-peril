@@ -269,7 +269,8 @@ export function runRoutine(l: Look): RoutineStatus {
     case "close":
     case "engage-abeam":
     case "stand-off": {
-      const R = plan.range ??= plan.kind === "stand-off" ? Math.min(5 * CABLE, 0.85 * reachOf(l.v.cls).long) : bestRange(l);
+      // Closing or engaging, the range he means is weighed each look: winning, he goes in within the plan he has (T67).
+      const R = plan.kind === "stand-off" ? (plan.range ??= Math.min(5 * CABLE, 0.85 * reachOf(l.v.cls).long)) : (plan.range = bestRange(l));
       // Closing, she comes on bows-on and her broadside is not meant to bear until she is nearly there.
       const engaging = (plan.kind === "engage-abeam" || (plan.kind === "close" && f.range <= 1.4 * R)) && f.range <= reachOf(l.v.cls).long;
       if (engaging && !f.mySide) plan.unborne ??= l.world.t;
