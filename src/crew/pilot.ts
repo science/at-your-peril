@@ -54,6 +54,11 @@ export interface RouteTask {
   laid?: { at: Pt; go: boolean };
   /** Too close short of a line to fetch it clear of its ends, bearing away to come at it again (T64). */
   fallBack?: boolean;
+  /**
+   * Beating up to this leg's mark by its lay lines: he goes on judging the tack by where she would really go while
+   * the point to windward of it lies within LAY_NEAR of the dead angle (T69).
+   */
+  beating?: boolean;
 }
 
 /**
@@ -137,6 +142,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
     delete task.judged;
     delete task.laid;
     delete task.fallBack;
+    delete task.beating;
     if (task.index >= task.legs.length) {
       crew.route = null;
       if (!crew.manoeuvre) keep(crew, { kind: "course", heading: ship.heading });
@@ -150,7 +156,8 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   if (now.kind === "round" && beatRound(crew, task, ship, env, now, pos, cls)) return events;
   // Working up to a gate or a mark, he beats by its lay lines: he holds his board until she will fetch it on the
   // other tack, by where she really goes, and tacks once; the lane only guards a long leg (T64).
-  const beat = beatTarget(now, pos, env, crew.weatherliness.madeGoodTwa);
+  const beat = beatTarget(now, pos, env, crew.weatherliness.madeGoodTwa, task.beating);
+  task.beating = !!beat && now.kind === "round";
   if (beat) {
     task.aim = beat.target;
     // Going to cross a line between its ends, she stands on. Close short of it with no board that fetches it clear
@@ -266,7 +273,7 @@ function passes(ship: ShipState, heading: number, point: Pt, length: number): nu
  * windward of it, while the mark lies in the dead angle and she is more than CLOSE_ABOARD clearances off. Null when
  * she is not beating up to the leg's end.
  */
-function beatTarget(leg: RouteLeg, pos: Pt, env: Env, madeGoodTwa: number): Beat | null {
+function beatTarget(leg: RouteLeg, pos: Pt, env: Env, madeGoodTwa: number, beating = false): Beat | null {
   const up = (env.wind.dir * Math.PI) / 180;
   if (leg.kind === "line") {
     if (sideOf(leg.a, leg.b, pos) === leg.toward) return null;
@@ -278,20 +285,26 @@ function beatTarget(leg: RouteLeg, pos: Pt, env: Env, madeGoodTwa: number): Beat
     const back = { x: middle.x + (dy / len) * leg.toward * FALL_BACK, y: middle.y - (dx / len) * leg.toward * FALL_BACK };
     return { target: middle, along: { x: dx / len, y: dy / len }, ends: [leg.a, leg.b], tol: Math.max(0, len / 2 - LINE_FAR), short, back };
   }
-  if (leg.kind === "round") return markBeat(leg.mark, leg.clearance, pos, env, madeGoodTwa);
+  if (leg.kind === "round") return markBeat(leg.mark, leg.clearance, pos, env, madeGoodTwa, beating);
   return null;
 }
 
 /**
  * A mark beaten up to by the point a clearance to windward of it: out of the reach of the rounding close aboard
- * (beatRound and the circle about the mark), while the mark itself lies in the dead angle. A mark she can lie, as
+ * (beatRound and the circle about the mark), while the mark itself lies in the dead angle; once `beating`, while
+ * that point lies within LAY_NEAR of it (T69). A mark she can lie, as
  * the narrows' buoys, is reached, not beaten to (with 10 degrees more, the narrows' par took 2 h 40 min).
  */
-function markBeat(mark: Pt, clearance: number, pos: Pt, env: Env, madeGoodTwa: number): Beat | null {
+function markBeat(mark: Pt, clearance: number, pos: Pt, env: Env, madeGoodTwa: number, beating = false): Beat | null {
   const up = (env.wind.dir * Math.PI) / 180, square = { x: Math.cos(up), y: -Math.sin(up) };
   if (Math.hypot(pos.x - mark.x, pos.y - mark.y) <= CLOSE_ABOARD * clearance) return null;
-  if (Math.abs(norm180(env.wind.dir - bearingTo(pos, mark))) >= madeGoodTwa) return null;
-  return { target: along(mark, env.wind.dir, clearance), along: square, tol: 0 };
+  const target = along(mark, env.wind.dir, clearance);
+  // Already beating up to it, he judges the lay line himself (laid) until the point to windward of it is well out of
+  // the dead angle: the mark comes out of it first, and at the table's lay line a puff took her to plain steering for
+  // the mark, which tacked by the table and brought her up below it, on the wrong hand (T69: seed 4).
+  if (beating ? Math.abs(norm180(env.wind.dir - bearingTo(pos, target))) >= madeGoodTwa + LAY_NEAR
+    : Math.abs(norm180(env.wind.dir - bearingTo(pos, mark))) >= madeGoodTwa) return null;
+  return { target, along: square, tol: 0 };
 }
 
 /**
