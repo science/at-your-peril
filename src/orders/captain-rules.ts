@@ -11,6 +11,7 @@
 import { CABLE } from "../core/units.ts";
 import { HEAVY, harmOf, type Answer, type Belief, type Decision, type Look, type PlanKind, type Strategy, type Why } from "./captain.ts";
 import { broadsideAt, reachOf, type Gauge, type RangeBand } from "./tactics.ts";
+import { consortFacts } from "./consort.ts";
 
 /** How well he takes the other ship's people to lay their guns, by what he believes of them (ESTIMATES). */
 export const BELIEVED_GUNNERY: Record<Belief, number> = { smart: 0.7, raw: 0.15, unknown: 0.5 };
@@ -59,6 +60,12 @@ export interface RuleFacts {
    * Absent until he has fought so long, and in the labelled situations.
    */
   exchange?: { mine: number; hers: number; herFire: number | null };
+  /**
+   * The commodore's orders (T71, the-escorts-together.md; only under `--escorts coordinated`): his part, to hold her
+   * broadside or to rake her; whether her broadside is turned on him, and on his consort, as he sees them both
+   * (consort.ts, `threatens`). Absent when he fights alone (as now, or his consort beaten), and in the labelled situations.
+   */
+  consort?: { role: "hold" | "rake"; onMe: boolean; onConsort: boolean };
   /** He has gone in to finish her, and nothing has told against it since (T67). */
   goingIn?: boolean;
 }
@@ -111,11 +118,16 @@ export function ruleFactsOf(l: Look, d: Pick<Decision, "about" | "why" | "option
     odds: oddsOf(l), reach: reachOf(l.v.cls).long,
     out: outOf(l), ...(c.pressing ? { pressing: true } : {}), ...(c.chase ? { chase: chaseOf(l) } : {}),
     ...(c.exchange ? { exchange: exchangeOf(l) } : {}), ...(c.goingIn ? { goingIn: true } : {}),
+    ...withConsort(l),
   };
 }
 
 type Wants = Pick<RuleFacts, "odds">;
-type Ranging = Pick<RuleFacts, "odds" | "temperament" | "reach"> & Partial<Pick<RuleFacts, "out" | "pressing" | "exchange" | "goingIn">>;
+type Ranging = Pick<RuleFacts, "odds" | "temperament" | "reach"> & Partial<Pick<RuleFacts, "out" | "pressing" | "exchange" | "goingIn" | "consort">>;
+const withConsort = (l: Look): Pick<RuleFacts, "consort"> => {
+  const consort = consortFacts(l);
+  return consort ? { consort } : {};
+};
 
 /** She has this share of her people out of action, and this many times his share: she is clearly the worse hurt. */
 export const FINISH_SHARE = 0.1, FINISH_RATIO = 2;
@@ -169,16 +181,26 @@ export const wantsClose = (l: Look): boolean => closes({ odds: oddsOf(l) });
  */
 export const ENGAGE_OUTSIDE = 3.5 * CABLE;
 
-/** The range he means to fight at (m): grape range winning (T67); close in for a captain who wants it (nearer if eager), or long, within his long guns' reach. */
+/**
+ * The escorts together (T71, the-escorts-together.md): long shot, outside the sloop's carronades (about three cables)
+ * and inside the long sixes' reach (about five), the range long guns favour against carronades (Douglas: "at long
+ * ranges they are no match for long guns"). The holder keeps it on her beam, the raker on her quarter; the holder
+ * closes to DRAW_RANGE, inside her carronades, to draw her broadside back when it is turned on the raker. ESTIMATES.
+ */
+export const HOLD_RANGE = 4 * CABLE, RAKE_RANGE = 4 * CABLE, DRAW_RANGE = 2 * CABLE;
+const consortRange = (c: NonNullable<RuleFacts["consort"]>): number => c.role === "rake" ? RAKE_RANGE : c.onConsort ? DRAW_RANGE : HOLD_RANGE;
+
+/** The range he means to fight at (m): grape range winning (T67); under the commodore's orders, his part's (T71); close in for a captain who wants it (nearer if eager), or long, within his long guns' reach. */
 export function rangeFor(r: Ranging): number {
   if (r.pressing) return 1.75 * CABLE;
   if (winning(r)) return GRAPE_RANGE;
+  if (r.consort) return Math.min(consortRange(r.consort), 0.85 * r.reach);
   if (closes(r)) return r.temperament === "eager" ? 1.75 * CABLE : 3 * CABLE;
   return r.temperament === "eager" ? ENGAGE_OUTSIDE : Math.min(5 * CABLE, 0.85 * r.reach);
 }
 /** The range he means to fight at: the rules', by the figure of his character (V4). */
 export const bestRange = (l: Look): number =>
-  rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l), ...(l.c.pressing ? { pressing: true } : {}), exchange: exchangeOf(l), goingIn: !!l.c.goingIn }) *
+  rangeFor({ odds: oddsOf(l), temperament: l.c.temperament, reach: reachOf(l.v.cls).long, out: outOf(l), ...(l.c.pressing ? { pressing: true } : {}), exchange: exchangeOf(l), goingIn: !!l.c.goingIn, ...withConsort(l) }) *
   (l.c.character?.range ?? 1);
 
 /** The share of each company ruled out of action (`RuleFacts.out`). */
@@ -238,6 +260,13 @@ export function planOn(r: RuleFacts): PlanKind {
   if (rakeChance(r)) return "rake";
   // 3. She rakes him, or will within the minute.
   if (beingRaked(r)) return pick("bring-to-bear", "haul-off") ?? "engage-abeam";
+  // The commodore's orders (T71): the raker hauls off when the broadside is turned on her, unless she presses a beaten
+  // sloop; winning, either goes in as any captain does (rule 6); else each takes his station, the holder on her beam
+  // and the raker on her quarter (routines.ts, the beam he keeps).
+  if (r.consort) {
+    if (r.consort.role === "rake" && r.consort.onMe && !r.pressing) return pick("haul-off") ?? "haul-off";
+    if (!winning(r)) return pick("engage-abeam") ?? "engage-abeam";
+  }
   const within = r.band === "carronade" || r.band === "close";
   // 5. He closes: unless badly hurt with her hardly touched, when he hauls off rather than be beaten.
   if (closes(r)) {
@@ -290,6 +319,8 @@ export interface Leaning {
  * the reflexes; the weather-gauge plan is never chosen.
  */
 function soundPlans(r: RuleFacts): string[] {
+  // Under the commodore's orders he does not close or stand off by whim: the raker may haul off the sooner (T71).
+  if (r.consort) return (r.consort.role === "rake" ? ["engage-abeam", "haul-off"] : ["engage-abeam"]).filter((o) => r.options.includes(o));
   const within = r.band === "carronade" || r.band === "close";
   const sound = closes(r) ? ["close", "engage-abeam"] : ["close", "engage-abeam", "stand-off"];
   if (r.out.mine >= HEAVY.men || (!closes(r) && within)) sound.push("haul-off");

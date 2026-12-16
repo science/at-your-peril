@@ -3,9 +3,16 @@
  * the commodore's orders, given before the action as a commodore gave his consort written orders before sailing
  * (docs/references/escorts-together.md). An exploration behind `--escorts coordinated`; without it nothing here runs.
  */
+import { rangeTo, relativeBearing } from "../core/relative.ts";
 import { GATHER_ON } from "./convoy.ts";
-import { captainOf } from "./captain.ts";
-import type { World } from "./world.ts";
+import type { Captain, Look } from "./captain.ts";
+import type { RuleFacts } from "./captain-rules.ts";
+import { sightOf } from "./sight.ts";
+import { reachOf, sideBearing, type ShipSeen } from "./tactics.ts";
+import type { Vessel, World } from "./world.ts";
+
+/** His captain, if a coded captain commands her (captain.ts's `captainOf`, kept here to keep this module below it). */
+const captainOf = (v: Vessel | undefined): Captain | null => (v?.officer?.kind === "captain" ? v.officer : null);
 
 /**
  * The commodore's orders, given at the start: the commodore (the brig the convoy gathers on) holds the enemy's
@@ -21,4 +28,34 @@ export function giveConsortOrders(world: World): boolean {
   rake.consort = { role: "rake", with: brig!.id };
   world.escorts = "coordinated";
   return true;
+}
+
+/**
+ * Her broadside threatens a ship (T71): within THREAT_SHARE of her carronades' reach (or half her long guns' if she has
+ * none), and either in her broadside's arc or ahead of her within BOW_ON, where a turn of the helm brings it to bear.
+ * ESTIMATES: half as far again as her carronades reach gives the raker time to haul off before they tell.
+ */
+export const THREAT_SHARE = 1.5, BOW_ON = 30;
+export function threatens(her: ShipSeen, at: { x: number; y: number }): boolean {
+  const reach = reachOf(her.cls), threat = reach.carronade > 0 ? THREAT_SHARE * reach.carronade : 0.5 * reach.long;
+  if (rangeTo(her, at) > threat) return false;
+  return sideBearing(her, at) !== null || Math.abs(relativeBearing(her, at)) <= BOW_ON;
+}
+
+/** His consort, while she fights: not beaten, struck or gone. */
+export function consortOf(l: Pick<Look, "world" | "c">): Vessel | null {
+  const id = l.c.consort?.with, mate = id ? l.world.ships.find((v) => v.id === id) : undefined;
+  return mate && !mate.rulings?.beaten ? mate : null;
+}
+
+/**
+ * The facts of the commodore's orders as he sees them (`RuleFacts.consort`): his part; whether her broadside threatens
+ * him; and his consort, by his own sight of her (null, not seen, threatens nothing he knows of). Nothing when he has
+ * no orders, or his consort no longer fights: then he fights alone, as now.
+ */
+export function consortFacts(l: Look): RuleFacts["consort"] {
+  const role = l.c.consort?.role, mate = consortOf(l);
+  if (!role || !mate) return undefined;
+  const seen = sightOf(l.world, l.v, mate);
+  return { role, onMe: threatens(l.her, l.me), onConsort: !!seen && threatens(l.her, seen) };
 }
