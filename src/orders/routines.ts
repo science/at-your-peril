@@ -113,24 +113,36 @@ const HEEL_STEPS = 2;
  * the Apollo at a cable).
  */
 export function fightingSail(l: Look): string {
-  const kn = l.f.wind.kn, ladder = l.v.cls.sailLadder;
-  const plan = kn <= 16 ? "plain sail" : kn <= 21 ? "reefed topsails and topgallants" : kn <= 27 ? "reefed topsails" : "double-reefed topsails";
-  const base = ladder.includes(plan) ? ladder.indexOf(plan) : Math.min(ladder.length - 1, 2);
+  const ladder = l.v.cls.sailLadder, base = fightingStep(l);
   if (heelAgainst(l) && l.c.plan) l.c.plan.shortened = true;
   if (!l.c.plan?.shortened) return ladder[base]!;
   const floor = ladder.includes("double-reefed topsails") ? ladder.indexOf("double-reefed topsails") : ladder.length - 1;
   return ladder[Math.max(base, Math.min(base + HEEL_STEPS, floor))]!;
 }
 
+/** His fighting canvas by the wind alone: a step of his ladder. */
+function fightingStep(l: Look): number {
+  const kn = l.f.wind.kn, ladder = l.v.cls.sailLadder;
+  const plan = kn <= 16 ? "plain sail" : kn <= 21 ? "reefed topsails and topgallants" : kn <= 27 ? "reefed topsails" : "double-reefed topsails";
+  return ladder.includes(plan) ? ladder.indexOf(plan) : Math.min(ladder.length - 1, 2);
+}
+
+/** Steps up the ladder from his fighting canvas he crowds to press home a chase (T66): royals, then studding sails. */
+const CROWD_STEPS = 2;
+
+/** All the sail he can carry in this wind, pressing home a chase (T66). */
+export function chaseSail(l: Look): string {
+  return l.v.cls.sailLadder[Math.max(0, fightingStep(l) - CROWD_STEPS)]!;
+}
+
 /** Within reach, his heel holds the side that bears (or would) from laying on her. */
 const heelAgainst = (l: Look) => l.f.band !== "beyond" && l.f.myHeel !== "ok";
 
 /** Set his fighting canvas once for a plan he steers himself. */
-function sailFor(l: Look, plan: Plan): OrderSpec[] {
-  const key = fightingSail(l);
+function sailFor(l: Look, plan: Plan, key = fightingSail(l)): OrderSpec[] {
   if (plan.sail === key) return [];
   plan.sail = key;
-  return [{ kind: "make-sail", preset: fightingSail(l) }];
+  return [{ kind: "make-sail", preset: key }];
 }
 
 const age = (l: Look) => l.world.t - l.c.plan!.since;
@@ -268,8 +280,11 @@ export function runRoutine(l: Look): RoutineStatus {
       const apart = Math.abs(norm180(l.her.heading - l.v.ship.heading));
       if (!engaging || apart < PASSED || (plan.unborne !== undefined && l.world.t - plan.unborne >= UNBORNE_S)) delete plan.passing;
       else if (apart > COUNTER && f.mySide) plan.passing = true;
+      // A chase that does not gain, beyond his reach: he presses home under all the sail he can carry, steering to
+      // cut her off (T66). Within reach, his fighting canvas again.
+      if (l.c.chase?.crowded !== undefined && f.range > reachOf(l.v.cls).long) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan, chaseSail(l)));
       // Far off, he steers to cut her off under his fighting canvas: keeping station closes only slowly.
-      if (f.range > Math.max(3 * R, 6 * CABLE)) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan));
+      else if (f.range > Math.max(3 * R, 6 * CABLE)) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan));
       else if (plan.passing) steer(l, keepingBroadside(l), sailFor(l, plan));
       else if (plan.unborne !== undefined && l.world.t - plan.unborne >= UNBORNE_S) steer(l, broadsideOn(l), sailFor(l, plan));
       // Standing off with her inside his range, he opens it on a slant, her bearing held well abaft his beam

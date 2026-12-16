@@ -3,6 +3,30 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-15 (T66: a captain who cannot catch his enemy)
+
+- **A chase is measured, then pressed, then given up** (the user, 2026-12-15, through the tickets session: "a good
+  upgrade to the captains"). Engaging or closing her beyond his long reach while she runs from him (her course
+  within 60° of straight away, at a knot and more), a coded captain notes the range every 30 s. After ten minutes
+  (`CHASE_LONG`) with less than a cable gained in the last ten (`CHASE_GAIN`, `CHASE_WINDOW`) he presses home: two
+  steps up his ladder from his fighting canvas (royals and studding sails in a moderate breeze), steering to cut
+  her off, his fighting canvas again once within reach. Ten minutes after that canvas is set and drawing, still not
+  gaining, he gives it up: his fighting canvas, and a refit order, so the master hauls his wind away from her, heaves
+  to clear of her reach and puts right what there is. He lies by until she comes within his reach or presses him,
+  else for half an hour (`LIE_BY_S`) and until the refit is done, then thinks again. ESTIMATES all.
+- **Why that order:** at seed 18 the Circe held "close" for 98 minutes at six to eight cables on a refitting Apollo.
+  The Circe's reach is 5.6 cables and a refitting ship heaves to only at one and a half times it, 8.4: between the
+  two the chaser does not press her and she is never clear, so neither the fight nor the refit ends. Under plain sail
+  the two frigates make the same speed before the wind; crowding sail the Circe made nine knots and brought the
+  Apollo to action in sixteen minutes. Giving up is for when even that does not gain.
+- **Only a ship that runs is chased:** in the first form, two ships manoeuvring for position just beyond reach
+  (seed 14) both crowded sail, and the fight went from 83 minutes to unfinished.
+- **In the rules' terms, not a new plan:** `RuleFacts.chase` (seconds chasing, the range gained in the last ten
+  minutes, how long the crowded canvas has drawn) and the rules `pressesHome` and `givesUpChase`
+  (`src/orders/captain-rules.ts`). They are not offered to Jev or Claude as options, as hauling off to refit is
+  not; the labelled situations carry no chase, so the labels' score stays 328 of 364. Not while he presses a beaten
+  enemy (press.ts): that is the escorts' duty.
+
 ## 2026-12-15 (T57: the coded captains steadier in close action)
 
 - **Steadier plans, not less helm** (the user, 2026-12-15, through the tickets session: option 2 of three). Holding

@@ -23,12 +23,12 @@
  */
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo, windwardOf } from "../core/relative.ts";
-import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { CrewSkill } from "../ship/types.ts";
 import type { Said } from "./boat-officer.ts";
-import { DOCTRINE, planOn, rulesAnswer, ruleFactsOf, weighedAnswer, type Leaning } from "./captain-rules.ts";
+import { CHASE_WINDOW, DOCTRINE, givesUpChase, planOn, pressesHome, rulesAnswer, ruleFactsOf, weighedAnswer, type Leaning } from "./captain-rules.ts";
 import type { Rng } from "../core/rng.ts";
 import { ensureGuns } from "./guns.ts";
 import { ceaseFiring } from "./firing.ts";
@@ -38,10 +38,10 @@ import { pressing } from "./pressing.ts";
 import { hasStruck } from "./strike.ts";
 import { refitWanted } from "./refit.ts";
 import { BRACED, menOut } from "./rulings.ts";
-import { runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
+import { chaseSail, fightingSail, runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
 import { GATHER_ON } from "./convoy.ts";
-import { factsOf, FORESEE_S, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
+import { factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
 
 export const PLANS = ["close", "engage-abeam", "stand-off", "weather-gauge", "rake", "bring-to-bear", "haul-off"] as const;
@@ -181,6 +181,13 @@ export interface Captain {
   home?: { x: number; y: number };
   /** Hauling off to refit (C7): he has handed the ship to his master until she is refitted or he is pressed. */
   refit?: true;
+  /**
+   * Closing on her beyond his long reach (T66): since when, the range every CHASE_MARK s over the last
+   * CHASE_WINDOW, and since when he has crowded sail to press home. Absent when he is not chasing.
+   */
+  chase?: { since: number; marks: { t: number; range: number }[]; crowded?: number; drawing?: number };
+  /** When he gave up a chase that did not gain (T66): he lies to, refitting what he can, until she comes within his reach. */
+  gaveUp?: number;
   /** How many orders he has given, and how often he has been inside the half-cable limit (looks). */
   orders: number;
   fouls: number;
@@ -448,6 +455,7 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
     raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
   }
   if (retakingPrize(l)) return [];
+  if (lyingBy(l)) return [];
   if (refitting(l)) return [];
   learn(l);
   if (l.f.range <= 0.5 * CABLE) c.fouls++;
@@ -476,6 +484,7 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
       else if (world.t + 1e-9 >= c.nextReview) raise(l, "plan", "review", planOptions(l.f), THINK_REVIEW);
     }
   }
+  if (chasing(l)) return [];
   if (c.plan) c.status = runRoutine(l);
   workGuns(l);
   return [];
@@ -565,6 +574,75 @@ function refitting(l: Look): boolean {
   }
   workGuns(l);
   return true;
+}
+
+/** How often he notes the range on a chase (s). */
+export const CHASE_MARK = 30;
+/** Having given up a chase, he lies by at least this long before he takes it up again, unless she comes within his reach (s): ESTIMATE. */
+export const LIE_BY_S = 30 * 60;
+
+/**
+ * A chase that does not gain (ticket T66; the rules are `pressesHome` and `givesUpChase` in captain-rules.ts).
+ * Engaging or closing her beyond his long reach while she runs from him, he keeps the range every CHASE_MARK s
+ * (two ships manoeuvring for position just beyond reach is no chase: in the matches both crowded sail). Long
+ * chasing and not gaining, he crowds sail to press home (routines.ts steers to cut her off under it); crowding and
+ * still not gaining, he gives it up: he shortens to his fighting canvas and hands the ship to his master to refit what he
+ * can, who hauls his wind away from her, heaves to clear of her reach and puts right what there is (refit.ts).
+ * True when he has given it up, this look.
+ */
+function chasing(l: Look): boolean {
+  const { world, c, f } = l, kind = c.plan?.kind;
+  if (!(kind === "close" || kind === "engage-abeam") || f.range <= reachOf(l.v.cls).long || !running(l)) { delete c.chase; return false; }
+  const ch = (c.chase ??= { since: world.t, marks: [] });
+  const last = ch.marks.at(-1);
+  if (!last || world.t - last.t >= CHASE_MARK - 1e-6) ch.marks.push({ t: world.t, range: f.range });
+  while (ch.marks.length > 1 && ch.marks[1]!.t <= world.t - CHASE_WINDOW + 1e-6) ch.marks.shift();
+  const r = ruleFactsOf(l, { about: "plan", why: "review", options: [] });
+  if (pressesHome(r)) { ch.crowded = world.t; return false; }
+  // The time he gives it runs from when his people have it set and drawing.
+  if (ch.crowded !== undefined && ch.drawing === undefined && setAll(l.v, chaseSail(l))) ch.drawing = world.t;
+  if (!givesUpChase(r)) return false;
+  delete c.chase;
+  c.gaveUp = world.t;
+  issueOrder(world, { kind: "make-sail", preset: fightingSail(l) }, l.v);
+  issueOrder(world, { kind: "refit" }, l.v);
+  c.plan = null;
+  c.pending = null;
+  c.status = undefined;
+  c.orders++;
+  workGuns(l);
+  return true;
+}
+
+/** She runs from him: her course within RUNNING_OFF of straight away from him, at a knot and more. */
+export const RUNNING_OFF = 60;
+function running(l: Look): boolean {
+  const { me, her } = l, speed = Math.hypot(her.east, her.north), d = Math.hypot(her.x - me.x, her.y - me.y);
+  if (speed < KNOT || d === 0) return false;
+  return (her.east * (her.x - me.x) + her.north * (her.y - me.y)) / (speed * d) >= Math.cos((RUNNING_OFF * Math.PI) / 180);
+}
+
+/** Every sail of a plan on her ladder set, save those lost or split. */
+function setAll(v: Vessel, preset: string): boolean {
+  return (v.cls.presets[preset] ?? []).every((e) => { const s = v.ship.sails[e.sail]; return !s || s.lost || s.split || s.stage === "set"; });
+}
+
+/**
+ * Having given up a chase (T66), he lies by, refitting what he can, his guns still firing as they bear. He takes
+ * the fight up again once she comes within his reach or presses him; else once LIE_BY_S has passed and his master
+ * has put right what there was.
+ */
+function lyingBy(l: Look): boolean {
+  const { world, v, c } = l;
+  if (c.gaveUp === undefined) return false;
+  const refit = v.order?.spec.kind === "refit" && v.order.status === "active";
+  const near = l.f.range <= reachOf(v.cls).long || pressing(world, v);
+  if (!near && (world.t - c.gaveUp < LIE_BY_S || refit)) { workGuns(l); return true; }
+  delete c.gaveUp;
+  if (refit) v.order!.status = "belayed";
+  c.alarmed = {};
+  raise(l, "plan", "assumption", planOptions(l.f), THINK_ALARM);
+  return false;
 }
 
 /**
@@ -668,6 +746,8 @@ function beginSearch(l: Look): void {
   const first = lead(0);
   const at = lead(rangeTo(l.me, lead(rangeTo(l.me, first) / speed)) / speed);
   c.search = { since: world.t, ...at };
+  delete c.chase;
+  delete c.gaveUp;
   c.plan = null;
   c.pending = null;
   delete c.status;

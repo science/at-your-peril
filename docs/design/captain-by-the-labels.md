@@ -275,6 +275,15 @@ course, and passing on a counter-course within reach a captain keeps his broadsi
 coded Apollo loses three fights (five before), the losses still by "unmanageable"; the luck of V5 stands at about
 one in thirteen, as it was before T50.
 
+## As built (2026-12-15): a chase that does not gain (T66)
+
+A captain closing on her beyond his reach while she runs from him gives it ten minutes; gaining less than a cable
+in the last ten, he crowds sail to press home, and ten minutes after that canvas is drawing, still not gaining, he
+gives it up, hauls his wind and lies to, refitting what he can, until she comes within his reach or half an hour has
+passed. The rules read it from `RuleFacts.chase` (`pressesHome`, `givesUpChase`); the labelled situations carry no
+chase, so the score stays 328 of 364. Over seeds 1 to 40 the coded Apollo loses two fights (three before); the
+decision log and the handoff log, this date, have the rest.
+
 ## A captain who cannot be learned by rote
 
 The user, 2026-12-08: a coded captain must not be one the player learns by trial and error and then

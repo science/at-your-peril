@@ -448,6 +448,10 @@ and how fast it was going, so that what you do decides the result.
   - Once he has begun to rake you, or to bring his broadside to bear, he follows you round as you
     turn rather than think again. Passing you on the opposite course within reach, he keeps his
     broadside on you and comes round with you, rather than turning away for a station on your beam.
+  - Run from him beyond his reach (hauling off to refit, say) and he follows. If he has gained less
+    than a cable in ten minutes he crowds sail, royals and studding sails, to press you home; ten
+    minutes more under it and no nearer, he gives it up, hauls his wind and lies to, putting right
+    what he can, until you come within his reach again or half an hour has passed.
   - The rulings are carried out: thinned crews load slower, a dismounted gun stays silent, fewer
     sail-trimmers work the braces slower, and without the wheel she steers by relieving tackles
     (rigged in two minutes, the wheel repaired in ten).

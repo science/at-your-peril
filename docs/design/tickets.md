@@ -903,6 +903,13 @@ up and refit himself, or haul his wind. Write the rule in the labelled rules' te
 `RuleFacts`) and score it against the labels (`captain-corpus.ts score`; the floor in
 `test/cli/captain-labels.test.ts`), then the matches over seeds 1 to 40.
 
+**Built 2026-12-15 (captain-press):** a chase beyond his reach of a ship running from him is pressed home under
+crowded sail after ten minutes gaining under a cable in ten, and given up ten minutes after that canvas is drawing if
+still not gaining: he hauls his wind and lies to, refitting what he can, until she comes within his reach or half an
+hour has passed (`pressesHome`, `givesUpChase`, `RuleFacts.chase`). Labels 328 of 364, unchanged. Seeds 1 to 40: lost
+2 (from 3), unfinished 3 (from 2: seed 18 now ends in both ships refitting at once, which is T65's), median finished
+fight 57.9 minutes (unchanged), mean 68.8 (from 73.2). The handoff log's T66 entry has the detail.
+
 ### T67. A captain who is winning closes the range (engine-speed) (found by T57, 2026-12-15)
 
 Found by T57 (the coded matches over seeds 1 to 40 after the captains were steadied, `npx tsx src/cli/match.ts`; the handoff log's T57 entry has the figures). The user, 2026-12-15: all three of these are good upgrades to the captains. Some fights are now long broadside exchanges at the station's three cables. Before T57, the

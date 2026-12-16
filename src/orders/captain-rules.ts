@@ -47,6 +47,12 @@ export interface RuleFacts {
   out: { mine: number; hers: number };
   /** He presses a beaten or slack enemy (the convoy's escorts only: press.ts): he closes, whatever his odds. */
   pressing?: boolean;
+  /**
+   * Closing on her beyond his long reach (T66): for how long (s), the range gained in the last CHASE_WINDOW
+   * (m; null until he has chased so long), and for how long the sail he crowded to press home has been set and
+   * drawing (s; 0 while his people set it, null if he has not crowded sail). Absent when he is not chasing, and in the labelled situations, which were kept before it.
+   */
+  chase?: { seconds: number; gained: number | null; crowded: number | null };
 }
 
 /** His odds at long range and close in, from his look (`RuleFacts.odds`). */
@@ -58,6 +64,15 @@ export function oddsOf(l: Look): RuleFacts["odds"] {
   };
 }
 
+/** The chase in hand as the rules read it (`RuleFacts.chase`; T66). */
+export function chaseOf(l: Look): RuleFacts["chase"] {
+  const ch = l.c.chase;
+  if (!ch) return undefined;
+  const t = l.world.t, back = ch.marks[0];
+  const gained = back && t - back.t >= CHASE_WINDOW - 1e-6 ? back.range - l.f.range : null;
+  return { seconds: t - ch.since, gained, crowded: ch.crowded === undefined ? null : ch.drawing === undefined ? 0 : t - ch.drawing };
+}
+
 /** The record of the facts the rules read for a decision, from his look. */
 export function ruleFactsOf(l: Look, d: Pick<Decision, "about" | "why" | "options">): RuleFacts {
   const { f, c } = l;
@@ -66,7 +81,7 @@ export function ruleFactsOf(l: Look, d: Pick<Decision, "about" | "why" | "option
     range: f.range, band: f.band, gauge: f.gauge, cpa: { inSeconds: f.cpa.inSeconds, distance: f.cpa.distance },
     iRake: !!f.iRake, iWillRake: !!f.iWillRake, sheRakes: !!f.sheRakes, sheWillRake: !!f.sheWillRake,
     odds: oddsOf(l), reach: reachOf(l.v.cls).long,
-    out: outOf(l), ...(c.pressing ? { pressing: true } : {}),
+    out: outOf(l), ...(c.pressing ? { pressing: true } : {}), ...(c.chase ? { chase: chaseOf(l) } : {}),
   };
 }
 
@@ -139,6 +154,21 @@ const tooClose = (r: RuleFacts): boolean => r.band === "too-close" || (r.cpa.inS
 const rakeChance = (r: RuleFacts): boolean => (r.iRake || r.iWillRake || r.why === "rake-chance") && r.options.includes("rake");
 /** Rule 3's: she rakes him, or will within the minute. */
 const beingRaked = (r: RuleFacts): boolean => r.sheRakes || r.sheWillRake || r.why === "raked";
+
+/**
+ * A chase that does not gain (ticket T66; the user, 2026-12-15: "a good upgrade to the captains"). At seed 18 of
+ * the coded matches the Circe held "close" for 98 minutes at seven cables on a refitting Apollo, just beyond her
+ * reach and so never pressing her, and never gained. A stern chase is a long chase: he gives it CHASE_LONG. Then,
+ * having gained less than CHASE_GAIN in the last CHASE_WINDOW, he presses home under all the sail he can carry and
+ * steers to cut her off; ten minutes more under it without gaining, he gives it up, hauls his wind and lies to,
+ * refitting what he can, until she comes within his reach again (captain.ts). Not while he presses a beaten enemy:
+ * that is his duty (press.ts). ESTIMATES: a cable in ten minutes is closing at about six tenths of a knot.
+ */
+export const CHASE_LONG = 10 * 60, CHASE_WINDOW = 10 * 60, CHASE_GAIN = CABLE;
+const notGaining = (c: NonNullable<RuleFacts["chase"]>): boolean => c.gained !== null && c.gained < CHASE_GAIN;
+export const pressesHome = (r: Pick<RuleFacts, "chase">): boolean => !!r.chase && r.chase.crowded === null && r.chase.seconds >= CHASE_LONG && notGaining(r.chase);
+export const givesUpChase = (r: Pick<RuleFacts, "chase" | "pressing">): boolean =>
+  !!r.chase && !r.pressing && r.chase.crowded !== null && r.chase.crowded >= CHASE_WINDOW && notGaining(r.chase);
 
 /** Whether one of rules 1 to 3, his reflexes, decides: certain for every captain (the user, 2026-12-08). */
 export const reflexOn = (r: RuleFacts): boolean => r.about === "plan" && (tooClose(r) || rakeChance(r) || beingRaked(r));

@@ -101,6 +101,11 @@ They are of three kinds.
 - Closing inside the half-cable limit, or a collision coming: bear away, or haul off.
 - Lee ports going under: shorten sail.
 - Each reflex is followed by a review, so the plan can be reconsidered.
+- A chase that does not gain (T66, 2026-12-15): she running from him beyond his reach, ten minutes
+  gaining under a cable in ten, he crowds sail to press home; ten minutes more under it and no
+  nearer, he gives it up, hauls his wind and lies to, refitting what he can, until she comes within
+  his reach or half an hour has passed. Coded, by the rules' `pressesHome` and `givesUpChase`, as
+  hauling off to refit is: not asked of Jev or Claude.
 
 **Alarms: ask now, with a short time to think.**
 

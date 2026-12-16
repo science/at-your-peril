@@ -1011,7 +1011,8 @@ windward or to leeward by the day. As you cross the line she fills and comes on.
 rounds of blank a gun, and an umpire aboard who rules on every shot by where it struck and how fast
 it was going. The second lieutenant has heard that her people are raw: so she closes, and tries to
 cross your bow or stern to rake you (the master asks to turn to her: yes). She follows a rake round
-as you turn, and keeps her broadside on you as you pass. Badly hurt she hauls off.
+as you turn, and keeps her broadside on you as you pass. Badly hurt she hauls off. Run from her and
+she crowds sail after you; if she cannot gain, she gives it up and lies to.
 
   beat to quarters                 six minutes to clear for action
   keep station on her lee beam, two cables off
@@ -1042,8 +1043,7 @@ The rules of the exercise:
   - The clock runs from crossing the start until she is ruled beaten. Accomplished when she strikes
     inside the time allowed; lost if the umpires rule us beaten, or both ships fire away all their
     blank. A rematch: start the level again, for another day, wind and captain.
-  - The ships are not to close within half a cable: each closer approach is a foul, 15 minutes.
-  - No chase guns: the broadsides alone are to be fought (her guns bear only abeam, as ours do).
+  - No closer than half a cable (each closer approach a foul of 15 minutes), and no chase guns.
   - Par is the master and first lieutenant's own fight on the same day: their time, their losses and
     their powder. A grade is lowered for losses or powder half as much again as theirs.
 ${more("gunnery.md")}`,

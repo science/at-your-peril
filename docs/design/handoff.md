@@ -593,6 +593,33 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T66: a captain who cannot catch his enemy presses home or gives it up (2026-12-15, captain-press)
+
+- **What changed, and where:** `Captain.chase` and `Captain.gaveUp` (`src/orders/captain.ts`). `chasing(l)`, each
+  look before the routine, keeps the chase record while the plan is close or engage-abeam, the range beyond his long
+  reach and she runs from him (`running`, `RUNNING_OFF` 60°), and clears it otherwise. The rules on the record
+  (`RuleFacts.chase`, `chaseOf`, `pressesHome`, `givesUpChase`, `CHASE_LONG`, `CHASE_WINDOW`, `CHASE_GAIN` in
+  `src/orders/captain-rules.ts`) say when he crowds sail (`chase.crowded`; `drawing` once every sail of it is set)
+  and when he gives it up. Crowding, the routine steers for her by `intercept` under `chaseSail` (two steps up the
+  ladder from `fightingSail`; `src/orders/routines.ts`). Giving up issues his fighting canvas and a refit order;
+  `lyingBy(l)` holds it until she is within his reach or presses him, or `LIE_BY_S` (30 min) has passed and the
+  refit is done, then belays the refit and raises a plan decision. A search begun clears both.
+- **Measured** (coded matches, seeds 1 to 40, against T57 on main): lost 2 (30, 36) from 3 (19, 30, 36); unfinished
+  3 (18, 27, 39) from 2 (27, 39); finished fights median 57.9 minutes as before, mean 68.8 from 73.2; six past two
+  hours from seven. Six seeds moved: 17 (83 to 95 min), 18 (170 to unfinished), 19 (lost at 131 to won at 113), 20
+  (81 to 64), 29 (155 to 130), 33 (96 to 76). The labels: 328 of 364, unchanged.
+- **Found:** a raw crew takes eight minutes to set all sail from plain sail (royals last), so the ten minutes he
+  gives the crowded canvas run from when it is all set. Seeds 18 and 27 now end unfinished with both ships refitting
+  at once, each hauling off from the other to nearly thirty cables and lying to for an hour: that is the refit's
+  length (T65), not a chase. At seed 18 the chase itself is mended: crowding sail at 56 minutes the Circe brought
+  the refitting Apollo to action at 72. Seed 39 is unfinished as before, a search at 34 cables. The close plan's own
+  test of failure (`range0` not closing by a tenth in four minutes) never fires on a long chase: every review that
+  keeps the plan starts its clock again. It is left; the chase record does that work.
+- **Tests:** `test/orders/captain-rules.test.ts` (pressing home and giving up on the record), and
+  `test/orders/captain-chase.test.ts` (a quarry held seven cables to leeward at his speed: crowded sail after ten
+  minutes, given up after ten more, lying by while she keeps beyond reach, the fight taken up when she comes within
+  it; a ship crossing ahead is no chase), red first.
+
 ### T57: the coded captains steadier in close action (2026-12-15, captain-helm)
 
 - **What changed, and where:** `alarmsOf` (`src/orders/captain.ts`) raises no "she-altered" alarm while the plan is
