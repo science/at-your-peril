@@ -67,3 +67,25 @@ describe("the brig's signals to the lugger (T71, E5)", () => {
     expect(captainOf(furet)!.consort?.recalled).toBe(false);
   });
 });
+
+describe("the god view of the escorts together (T71, E6)", () => {
+  it("each escort's part and the brig's signal to the lugger, in words under her; as now, nothing of it", async () => {
+    const { snapshot } = await import("../../src/inspect/frame.ts");
+    const s = level(), w = s.clock.world;
+    const brig = ship(w, "vigilante"), furet = ship(w, "furet");
+    const words = (id: string) => snapshot(w, []).ships.find((x) => x.id === id)!.convoy!;
+    expect(words("vigilante").doing).toMatch(/commodore's orders: holds her broadside at long shot/);
+    expect(words("furet").doing).toMatch(/commodore's orders: rakes her from her quarter/);
+    for (const v of [brig, furet]) captainOf(v)!.fighting = true;
+    signalConsort(w, brig, "recall");
+    for (const end = w.t + 60; w.t < end;) stepWorld(w);
+    expect(words("vigilante").signal).toMatch(/to the Furet: close the commodore/);
+    while (!captainOf(furet)!.consort?.recalled && w.t < 600) stepWorld(w);
+    expect(words("furet").doing).toMatch(/recalled: closing the commodore/);
+
+    const own = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    if ("error" in own) throw new Error(own.error);
+    const f = snapshot(own.session.clock.world, []).ships.find((x) => x.id === "furet")!.convoy!;
+    expect(f.doing).toBeUndefined();
+  });
+});

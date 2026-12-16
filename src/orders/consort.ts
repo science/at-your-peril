@@ -167,3 +167,21 @@ function rakerWatch(world: World, v: Vessel, c: Captain, holder: Vessel): void {
   delete k.reading;
   k.recalled = h.number === CONSORT_SIGNAL.recall;
 }
+
+/** The god view's words for an escort under the commodore's orders (T71, E6): her part as she plays it, and the holder's signal flying to the raker. */
+export function consortWords(world: World, v: Vessel): { doing?: string; signal?: string } {
+  const c = captainOf(v), k = c?.consort;
+  if (!c || !k) return {};
+  const mate = consortOf({ world, c }), mateName = world.ships.find((x) => x.id === k.with)?.ship.name ?? k.with;
+  const enemy = world.ships.find((x) => x.id === c.enemy), her = enemy ? sightOf(world, v, enemy) : null;
+  const doing = !mate ? `fights alone: the ${mateName} is beaten`
+    : k.role === "rake" && k.recalled ? "recalled: closing the commodore"
+    : k.role === "rake" && her && threatens(her, { x: v.ship.x, y: v.ship.y }) ? "commodore's orders: hauls off, her broadside bears"
+    : k.role === "rake" ? `commodore's orders: rakes her from her quarter${c.plan?.beam === undefined ? "" : c.plan.beam > 0 ? " (starboard)" : " (larboard)"}`
+    : her && (() => { const seen = sightOf(world, v, mate); return !!seen && threatens(her, seen); })() ? `commodore's orders: closes to draw her broadside off the ${mateName}`
+    : "commodore's orders: holds her broadside at long shot";
+  const h = hoistsOf(v).filter((x) => x.kind === "consort" && x.down === undefined).at(-1);
+  const answered = h && mate && hoistsOf(mate).some((a) => a.answers?.serial === h.serial && a.answers.vessel === v.id && a.up <= world.t);
+  const signal = h ? `to the ${mateName}: ${h.number === CONSORT_SIGNAL.recall ? "close the commodore" : "take your station"}${answered ? " (answered)" : ""}` : undefined;
+  return { doing, ...(signal ? { signal } : {}) };
+}

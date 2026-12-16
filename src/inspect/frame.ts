@@ -6,6 +6,7 @@
  * The frame is a contract. Viewers and recordings depend on it, not on World, so it is versioned
  * and only grows by adding fields.
  */
+import { consortWords } from "../orders/consort.ts";
 import { endOf } from "../orders/tow.ts";
 import { prizeWords } from "../orders/prizes.ts";
 import type { Nation } from "../orders/colours.ts";
@@ -598,7 +599,7 @@ export interface ShipFrame {
   convoy?: {
     believes: "friend" | "enemy"; state?: string;
     /** A merchant's master: his character, and how sure he is that we are French (0 to 1; the-merchant-masters.md). */ master?: string; sure?: number;
-    /** A merchant: what she is doing, in words ("alarm given; running for the fog"). */ doing?: string;
+    /** A merchant: what she is doing, in words ("alarm given; running for the fog"); an escort under the commodore's orders, her part (T71). */ doing?: string;
     /** The commodore: her last signal to the convoy, in words ("signal: close on me"). */ signal?: string;
   };
   /** Her guns are holding their fire for this friend in the line (the-convoy-and-the-summons.md, 7; added 2026-12-10). */
@@ -1094,8 +1095,11 @@ function convoyFrame(world: World, v: Vessel): { convoy?: NonNullable<ShipFrame[
   const made = world.convoy?.signals?.filter((s) => s.by === x.id).at(-1);
   const ch = world.convoy?.challenge;
   const challenged = ch && ch.by === x.id && !ch.ended ? `private signal: no answer in ${Math.max(0, Math.round(ch.due - world.t))} s and she has us${ch.seen ? " (a ruse seen through)" : ""}` : undefined;
-  const signal = made || challenged ? { signal: [challenged, made && SIGNAL_WORDS[made.kind]].filter(Boolean).join("; ") } : {};
-  return { convoy: { believes: x.believes, ...(x.state ? { state: x.state } : {}), ...master, ...doing, ...signal } };
+  // The escorts together (T71): her part under the commodore's orders, and his signal to his consort.
+  const consort = x.role === "escort" ? consortWords(world, v) : {};
+  const said = [challenged, made && SIGNAL_WORDS[made.kind], consort.signal].filter(Boolean);
+  const signal = said.length ? { signal: said.join("; ") } : {};
+  return { convoy: { believes: x.believes, ...(x.state ? { state: x.state } : {}), ...master, ...doing, ...(consort.doing ? { doing: consort.doing } : {}), ...signal } };
 }
 
 /** What a merchant is doing, as the god view writes it under her (the-merchant-masters.md, "The god view and the words"). */
