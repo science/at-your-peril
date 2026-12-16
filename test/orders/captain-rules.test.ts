@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { captainOf, createCaptain, lookOf } from "../../src/orders/captain.ts";
 import { CABLE } from "../../src/core/units.ts";
-import { bestRange, codedAnswer, DOCTRINE, oddsOf, planOn, rangeFor, reflexOn, rulesAnswer, ruleFactsOf, strategyOn, wantsClose, weighedAnswer, type Leaning, type RuleFacts } from "../../src/orders/captain-rules.ts";
+import { bestRange, CHASE_GAIN, CHASE_LONG, CHASE_WINDOW, codedAnswer, DOCTRINE, givesUpChase, pressesHome, oddsOf, planOn, rangeFor, reflexOn, rulesAnswer, ruleFactsOf, strategyOn, wantsClose, weighedAnswer, type Leaning, type RuleFacts } from "../../src/orders/captain-rules.ts";
 import { ours, stepWorld } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { shamFight } from "./support.ts";
@@ -243,5 +243,25 @@ describe("the coded rules answer with weights (captain-by-the-labels.md, V2 and 
     expect(stern.probs["haul-off"] ?? 0).toBe(0);
     const bow = weighedAnswer(r, { ...PLAIN, raked: { bow: true, stern: false } });
     expect(bow.probs.close ?? 0).toBe(0);
+  });
+});
+
+describe("a chase that does not gain (T66)", () => {
+  const chase = (seconds: number, gained: number | null, crowded: number | null) => facts({ odds: CLOSER, range: 7 * CABLE, chase: { seconds, gained, crowded } });
+
+  it("closing on her beyond his reach ten minutes and more without gaining a cable in ten, he presses home under all the sail he can carry", () => {
+    expect(pressesHome(chase(CHASE_LONG, 0.5 * CHASE_GAIN, null))).toBe(true);
+    expect(pressesHome(chase(CHASE_LONG - 60, 0.5 * CHASE_GAIN, null))).toBe(false); // not yet a long chase
+    expect(pressesHome(chase(CHASE_LONG, 2 * CHASE_GAIN, null))).toBe(false); // gaining
+    expect(pressesHome(chase(CHASE_LONG, 0.5 * CHASE_GAIN, 60))).toBe(false); // already crowding sail
+    expect(pressesHome(facts({ odds: CLOSER }))).toBe(false); // no chase in hand: the labelled situations
+  });
+
+  it("crowding sail ten minutes and still not gaining, he gives it up; not while he presses a beaten enemy", () => {
+    expect(givesUpChase(chase(CHASE_LONG + CHASE_WINDOW, 0.5 * CHASE_GAIN, CHASE_WINDOW))).toBe(true);
+    expect(givesUpChase(chase(CHASE_LONG + CHASE_WINDOW, 0.5 * CHASE_GAIN, CHASE_WINDOW - 60))).toBe(false); // not yet ten minutes under it
+    expect(givesUpChase(chase(CHASE_LONG + CHASE_WINDOW, 2 * CHASE_GAIN, CHASE_WINDOW))).toBe(false); // gaining now
+    expect(givesUpChase(chase(CHASE_LONG + CHASE_WINDOW, 0.5 * CHASE_GAIN, null))).toBe(false); // he has not yet pressed her
+    expect(givesUpChase({ ...chase(CHASE_LONG + CHASE_WINDOW, 0.5 * CHASE_GAIN, CHASE_WINDOW), pressing: true })).toBe(false);
   });
 });
