@@ -679,6 +679,16 @@ be quicker. Not tried.
   windward draws as one to leeward at any angle; only the blanketing differs.
 - **Tests:** `test/sailing/goose-wing.test.ts`; the cutter's calibration test now includes running. Golden
   unchanged; par for following the cutter moved only at seed 5 (48.3 to 48.2 min).
+### T68: the wrong-hand question as a warning about the board she is on (2026-12-15, gate-line)
+
+- **What changed, and where:** `forecastFailure` (`src/orders/lieutenant.ts`) asks `shortOfIt`: beating, and short
+  of the mark's lay line by T64's reckoning (`shortOfLayLine`, `src/crew/pilot.ts`, sharing `markBeat` with the
+  pilot's beat). Then the finding carries `board: "short"` and level 0, and `inquiryWords` (`src/present/text.ts`)
+  says "If she holds this board past the lay line, sir, ..."; otherwise level 1 (2 at the last chance) and "As she
+  lies, sir, ...". The rise in level lets him ask again after a no once she passes the lay line.
+- **Tests:** `test/cli/wrong-hand-warning.test.ts` replays the user's journal (`test/fixtures/journals/
+  t68-wrong-hand.jsonl`): the warning at 1:00:26, and with the user's tack dropped, "As she lies" past the lay line.
+
 ### T64: the master beats to a gate or a mark by its lay lines (2026-12-15, gate-line)
 
 - **What changed, and where:** `src/crew/pilot.ts`. `stepRoute` asks `beatTarget` whether the leg's end lies to

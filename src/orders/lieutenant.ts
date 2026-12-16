@@ -25,7 +25,8 @@ import { noticed } from "./findings.ts";
 import type { Seen } from "./officers.ts";
 import { issueOrder } from "./orders.ts";
 import { reckon, type Forecast } from "./reckoning.ts";
-import { cloneWorld, meantVessels, type Vessel, type World, ours } from "./world.ts";
+import { cloneWorld, envOf, meantVessels, type Vessel, type World, ours } from "./world.ts";
+import { shortOfLayLine } from "../crew/pilot.ts";
 import { atQuarters, clearedForAction, enemyInSight, engaged } from "./quarters.ts";
 import { enemyOf } from "./gun-reports.ts";
 import { gunsOf } from "./guns.ts";
@@ -434,9 +435,12 @@ function forecastFailure(world: World, l: LieutenantState, next: Waypoint | null
   if (next.kind === "mark") {
     const wrong = ahead("WrongSide") ?? wrongHand(world, l.reckoning!, next);
     if (wrong) {
+      // Beating up to it short of its lay line, she can hold her board and tack to fetch it: his words are a warning
+      // about the board she is on. Past the lay line, or close aboard, the matter is worse and he asks again (T68).
+      const board = shortOfIt(world, next);
       return noticed("wrong-side", {
-        grace: FAILURE_GRACE, notBefore: wrong.t - FAILURE_AHEAD, level: lastChance(world, wrong.t),
-        facts: { object: next.id, name: next.name, side: next.side! },
+        grace: FAILURE_GRACE, notBefore: wrong.t - FAILURE_AHEAD, level: (board ? 0 : 1) + lastChance(world, wrong.t),
+        facts: { object: next.id, name: next.name, side: next.side!, ...(board ? { board: "short" } : {}) },
         proposal: { kind: "round", mark: next.id, name: next.name, side: next.side! },
       });
     }
@@ -465,6 +469,14 @@ function forecastFailure(world: World, l: LieutenantState, next: Waypoint | null
 }
 
 const lastChance = (world: World, at: number) => (at - world.t <= LAST_CHANCE ? 1 : 0);
+
+/** Beating up to the mark, short of its lay line (the master's, T64): she can hold her board and still tack to fetch it. */
+function shortOfIt(world: World, next: Waypoint): boolean {
+  const ex = world.exercise, o = ours(world);
+  if (ex?.kind !== "course") return false;
+  if (Math.abs(norm180(windDirOf(world) - o.ship.heading)) > o.crew.weatherliness.closeHauledTwa + POINT / 2) return false; // not beating
+  return shortOfLayLine(o.crew, o.ship, envOf(world), next, ex.course.clearance);
+}
 
 /** Passing abeam of a mark this close counts as passing it (m); farther off, she is not passing it at all. */
 const PASSING = 4 * 185.2;

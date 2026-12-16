@@ -1,0 +1,211 @@
+{"rec":"start","t":0,"scenario":"windward-leeward","seed":5,"ships":[{"id":"apollo","name":"Apollo","x":397,"y":-1052,"hdg":343,"kn":4,"plan":"topsails"}]}
+{"v":1,"wall":"2026-12-15T23:33:52.631Z","t":0,"scenario":"windward-leeward","seed":5,"line":"full and by","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"full-and-by"}}},"out":["Master: Full and by, sir."]}
+{"v":1,"wall":"2026-12-15T23:33:58.885Z","t":6,"scenario":"windward-leeward","seed":5,"line":"make all the sail she will bear","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"carry-sail"}}},"out":["Master: Aye aye, sir. I'll carry all the sail she'll bear, and shift it as the wind serves. I have the sails, sir."]}
+{"v":1,"wall":"2026-12-15T23:34:11.833Z","t":19,"scenario":"windward-leeward","seed":5,"line":"x7","kind":"command","tier":null,"out":["Time ×7."]}
+{"rec":"event","t":20,"type":"OrderCompleted","sig":2,"text":"Master: Full and by, sir: NNW.","data":{"orderId":1,"kind":"full-and-by"}}
+{"rec":"event","t":51,"type":"SailHandled","sig":0,"data":{"sail":"mizzen-staysail","op":"set"}}
+{"rec":"state","t":60,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":352,"y":-937,"hdg":342,"kn":3.9,"plan":null}]}
+{"rec":"state","t":120,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":315,"y":-828,"hdg":347,"kn":3.6,"plan":null}]}
+{"rec":"event","t":121,"type":"SailHandled","sig":0,"data":{"sail":"mizzen-topgallant","op":"set"}}
+{"rec":"event","t":141,"type":"SailHandled","sig":0,"data":{"sail":"fore-course","op":"set"}}
+{"rec":"event","t":141,"type":"SailHandled","sig":0,"data":{"sail":"main-course","op":"set"}}
+{"rec":"event","t":141,"type":"SailHandled","sig":0,"data":{"sail":"main-staysail","op":"set"}}
+{"rec":"event","t":166,"type":"SailHandled","sig":0,"data":{"sail":"main-topmast-staysail","op":"set"}}
+{"rec":"state","t":180,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":277,"y":-725,"hdg":342,"kn":3.7,"plan":null}]}
+{"rec":"event","t":186,"type":"SailHandled","sig":0,"data":{"sail":"fore-topgallant","op":"set"}}
+{"rec":"event","t":236,"type":"SailHandled","sig":0,"data":{"sail":"main-topgallant","op":"set"}}
+{"rec":"state","t":240,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":221,"y":-612,"hdg":342,"kn":4.4,"plan":null}]}
+{"rec":"event","t":246,"type":"SailHandled","sig":0,"data":{"sail":"fore-royal","op":"set"}}
+{"rec":"event","t":296,"type":"SailHandled","sig":0,"data":{"sail":"main-royal","op":"set"}}
+{"rec":"event","t":296,"type":"SailPlanSet","sig":1,"data":{"preset":"all plain sail"}}
+{"rec":"state","t":300,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":171,"y":-487,"hdg":345,"kn":4.5,"plan":"all plain sail"}]}
+{"rec":"state","t":360,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":121,"y":-356,"hdg":344,"kn":4.7,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-15T23:35:04.033Z","t":384.5,"scenario":"windward-leeward","seed":5,"line":"x2","kind":"command","tier":null,"out":["Time ×2."]}
+{"rec":"state","t":420,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":61,"y":-209,"hdg":347,"kn":5.4,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-15T23:35:32.809Z","t":442,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"rec":"state","t":480,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":12,"y":-50,"hdg":350,"kn":5.4,"plan":"all plain sail"}]}
+{"rec":"event","t":499.5,"type":"StartCrossed","sig":1,"text":"Master: We're across the line, sir, and I've noted the time.","data":{}}
+{"v":1,"wall":"2026-12-15T23:35:47.040Z","t":513,"scenario":"windward-leeward","seed":5,"line":"x1","kind":"command","tier":null,"out":["Time ×1."]}
+{"v":1,"wall":"2026-12-15T23:35:47.907Z","t":514,"scenario":"windward-leeward","seed":5,"line":"pause","kind":"command","tier":null,"out":["Paused."]}
+{"v":1,"wall":"2026-12-16T01:38:25.688Z","t":514,"scenario":"windward-leeward","seed":5,"line":"resume","kind":"command","tier":null,"out":["Carry on (×1)."]}
+{"v":1,"wall":"2026-12-16T01:38:33.516Z","t":522,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"rec":"state","t":540,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":-24,"y":109,"hdg":352,"kn":5.3,"plan":"all plain sail"}]}
+{"rec":"state","t":600,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":-76,"y":279,"hdg":351,"kn":5.9,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:38:54.440Z","t":627,"scenario":"windward-leeward","seed":5,"line":"x1","kind":"command","tier":null,"out":["Time ×1."]}
+{"v":1,"wall":"2026-12-16T01:39:08.308Z","t":640.5,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"rec":"state","t":660,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":-122,"y":447,"hdg":346,"kn":5.7,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:39:18.083Z","t":689.5,"scenario":"windward-leeward","seed":5,"line":"x1","kind":"command","tier":null,"out":["Time ×1."]}
+{"v":1,"wall":"2026-12-16T01:39:20.108Z","t":691.5,"scenario":"windward-leeward","seed":5,"line":"tack","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"tack"}}},"out":["Master: Ready about, sir. Aye aye."]}
+{"rec":"event","t":692,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Hands about ship!”","data":{"kind":"tack","phase":"ready about"}}
+{"v":1,"wall":"2026-12-16T01:39:22.520Z","t":694,"scenario":"windward-leeward","seed":5,"line":"x10","kind":"command","tier":null,"out":["Time ×10."]}
+{"rec":"state","t":720,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":-182,"y":616,"hdg":345,"kn":5.7,"plan":"all plain sail"}]}
+{"rec":"event","t":721.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Helm's a-lee! Off tacks and sheets!”","data":{"kind":"tack","phase":"helm's a-lee"}}
+{"rec":"event","t":756.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Mainsail haul!”","data":{"kind":"tack","phase":"mainsail haul"}}
+{"rec":"state","t":780,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":-186,"y":718,"hdg":59,"kn":0.5,"plan":"all plain sail"}]}
+{"rec":"event","t":785,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Let go and haul!”","data":{"kind":"tack","phase":"let go and haul"}}
+{"rec":"state","t":840,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":-190,"y":685,"hdg":131,"kn":2.4,"plan":"all plain sail"}]}
+{"rec":"event","t":894,"type":"ManoeuvreCompleted","sig":1,"data":{"kind":"tack"}}
+{"rec":"event","t":894,"type":"OrderCompleted","sig":2,"text":"Master: She's round, sir, on the larboard tack.","data":{"orderId":3,"kind":"tack"}}
+{"rec":"state","t":900,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":-124,"y":612,"hdg":110,"kn":3.3,"plan":"all plain sail"}]}
+{"rec":"state","t":960,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":-40,"y":572,"hdg":96,"kn":2.6,"plan":"all plain sail"}]}
+{"rec":"state","t":1020,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":49,"y":535,"hdg":104,"kn":3.4,"plan":"all plain sail"}]}
+{"rec":"state","t":1080,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":155,"y":495,"hdg":104,"kn":3.9,"plan":"all plain sail"}]}
+{"rec":"state","t":1140,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":276,"y":447,"hdg":104,"kn":4.6,"plan":"all plain sail"}]}
+{"rec":"state","t":1200,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":407,"y":408,"hdg":103,"kn":4.4,"plan":"all plain sail"}]}
+{"rec":"event","t":1224,"type":"GatePassed","sig":2,"text":"Master: Through the gate, sir: 12 minutes 5 seconds.","data":{"ends":["g1","g2"],"leg":0,"elapsed":724.5}}
+{"rec":"state","t":1260,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":544,"y":361,"hdg":99,"kn":4.8,"plan":"all plain sail"}]}
+{"rec":"event","t":1314.5,"type":"WindShift","sig":1,"text":"Master: The wind's come aft, sir: NE by N now.","data":{"from":45,"to":33.61331572521435,"veered":false,"forward":false}}
+{"rec":"state","t":1320,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":686,"y":330,"hdg":97,"kn":4.7,"plan":"all plain sail"}]}
+{"rec":"state","t":1380,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":825,"y":307,"hdg":93,"kn":4.5,"plan":"all plain sail"}]}
+{"rec":"state","t":1440,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":968,"y":284,"hdg":93,"kn":4.9,"plan":"all plain sail"}]}
+{"rec":"state","t":1500,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1114,"y":267,"hdg":92,"kn":4.7,"plan":"all plain sail"}]}
+{"rec":"state","t":1560,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1252,"y":253,"hdg":94,"kn":4.5,"plan":"all plain sail"}]}
+{"rec":"state","t":1620,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1401,"y":228,"hdg":91,"kn":5.2,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:40:56.086Z","t":1628,"scenario":"windward-leeward","seed":5,"line":"tack","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"tack"}}},"out":["Master: Ready about, sir. Aye aye."]}
+{"rec":"event","t":1628.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Hands about ship!”","data":{"kind":"tack","phase":"ready about"}}
+{"rec":"event","t":1658,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Helm's a-lee! Off tacks and sheets!”","data":{"kind":"tack","phase":"helm's a-lee"}}
+{"rec":"state","t":1680,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1557,"y":212,"hdg":74,"kn":4.1,"plan":"all plain sail"}]}
+{"rec":"event","t":1698,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Mainsail haul!”","data":{"kind":"tack","phase":"mainsail haul"}}
+{"rec":"event","t":1731.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Let go and haul!”","data":{"kind":"tack","phase":"let go and haul"}}
+{"rec":"state","t":1740,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1591,"y":228,"hdg":349,"kn":-1.2,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:41:09.190Z","t":1760,"scenario":"windward-leeward","seed":5,"line":"x20","kind":"command","tier":null,"out":["Time ×20."]}
+{"rec":"state","t":1800,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1534,"y":217,"hdg":297,"kn":3.8,"plan":"all plain sail"}]}
+{"rec":"event","t":1843,"type":"ManoeuvreCompleted","sig":1,"data":{"kind":"tack"}}
+{"rec":"event","t":1843,"type":"OrderCompleted","sig":2,"text":"Master: She's round, sir, on the starboard tack.","data":{"orderId":4,"kind":"tack"}}
+{"rec":"state","t":1860,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1435,"y":281,"hdg":332,"kn":3.2,"plan":"all plain sail"}]}
+{"rec":"state","t":1920,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1367,"y":358,"hdg":324,"kn":3.6,"plan":"all plain sail"}]}
+{"rec":"state","t":1980,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1273,"y":448,"hdg":324,"kn":4.5,"plan":"all plain sail"}]}
+{"rec":"event","t":1983,"type":"WindShift","sig":1,"text":"Master: The wind's hauling forward, sir: NNE now.","data":{"from":33.61331572521435,"to":22.172379951926384,"veered":false,"forward":true}}
+{"rec":"state","t":2040,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1172,"y":553,"hdg":325,"kn":4.9,"plan":"all plain sail"}]}
+{"rec":"state","t":2100,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1078,"y":662,"hdg":323,"kn":4.7,"plan":"all plain sail"}]}
+{"rec":"state","t":2160,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":980,"y":775,"hdg":326,"kn":4.8,"plan":"all plain sail"}]}
+{"rec":"state","t":2220,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":889,"y":891,"hdg":329,"kn":4.8,"plan":"all plain sail"}]}
+{"rec":"state","t":2280,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":800,"y":1012,"hdg":328,"kn":4.8,"plan":"all plain sail"}]}
+{"rec":"state","t":2340,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":705,"y":1130,"hdg":325,"kn":5.1,"plan":"all plain sail"}]}
+{"rec":"state","t":2400,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":603,"y":1257,"hdg":329,"kn":5.1,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:41:41.435Z","t":2400,"scenario":"windward-leeward","seed":5,"line":"tack","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"tack"}}},"out":["Master: Ready about, sir. Aye aye."]}
+{"rec":"event","t":2400.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Hands about ship!”","data":{"kind":"tack","phase":"ready about"}}
+{"rec":"event","t":2430,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Helm's a-lee! Off tacks and sheets!”","data":{"kind":"tack","phase":"helm's a-lee"}}
+{"rec":"state","t":2460,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":517,"y":1383,"hdg":4,"kn":3,"plan":"all plain sail"}]}
+{"rec":"event","t":2465,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Mainsail haul!”","data":{"kind":"tack","phase":"mainsail haul"}}
+{"v":1,"wall":"2026-12-16T01:41:44.710Z","t":2468,"scenario":"windward-leeward","seed":5,"line":"x30","kind":"command","tier":null,"out":["Time ×30."]}
+{"rec":"event","t":2492,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Let go and haul!”","data":{"kind":"tack","phase":"let go and haul"}}
+{"rec":"event","t":2499,"type":"WindShift","sig":1,"text":"Master: The wind's hauling forward, sir: NE by N now.","data":{"from":22.172379951926384,"to":33.46722334869873,"veered":true,"forward":true}}
+{"rec":"state","t":2520,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":507,"y":1381,"hdg":99,"kn":-0.4,"plan":"all plain sail"}]}
+{"rec":"state","t":2580,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":565,"y":1310,"hdg":110,"kn":4.4,"plan":"all plain sail"}]}
+{"rec":"event","t":2602.5,"type":"ManoeuvreCompleted","sig":1,"data":{"kind":"tack"}}
+{"rec":"event","t":2602.5,"type":"OrderCompleted","sig":2,"text":"Master: She's round, sir, on the larboard tack.","data":{"orderId":5,"kind":"tack"}}
+{"rec":"state","t":2640,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":668,"y":1282,"hdg":89,"kn":3,"plan":"all plain sail"}]}
+{"rec":"state","t":2700,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":772,"y":1258,"hdg":101,"kn":4,"plan":"all plain sail"}]}
+{"rec":"state","t":2760,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":903,"y":1217,"hdg":97,"kn":4.5,"plan":"all plain sail"}]}
+{"rec":"state","t":2820,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1038,"y":1185,"hdg":102,"kn":4.9,"plan":"all plain sail"}]}
+{"rec":"state","t":2880,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1191,"y":1135,"hdg":100,"kn":5.1,"plan":"all plain sail"}]}
+{"rec":"state","t":2940,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1344,"y":1085,"hdg":107,"kn":5.4,"plan":"all plain sail"}]}
+{"rec":"state","t":3000,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1503,"y":1023,"hdg":107,"kn":5.5,"plan":"all plain sail"}]}
+{"rec":"event","t":3029.5,"type":"WindShift","sig":1,"text":"Master: The wind's hauling forward, sir: NE now.","data":{"from":33.46722334869873,"to":44.85610206594703,"veered":true,"forward":true}}
+{"rec":"state","t":3060,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1657,"y":963,"hdg":111,"kn":5.4,"plan":"all plain sail"}]}
+{"rec":"state","t":3120,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1808,"y":894,"hdg":109,"kn":5.3,"plan":"all plain sail"}]}
+{"rec":"state","t":3180,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1962,"y":828,"hdg":104,"kn":5.4,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:42:08.607Z","t":3182,"scenario":"windward-leeward","seed":5,"line":"tack","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"tack"}}},"out":["Master: Ready about, sir. Aye aye."]}
+{"rec":"event","t":3182.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Hands about ship!”","data":{"kind":"tack","phase":"ready about"}}
+{"rec":"event","t":3212,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Helm's a-lee! Off tacks and sheets!”","data":{"kind":"tack","phase":"helm's a-lee"}}
+{"rec":"state","t":3240,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2114,"y":777,"hdg":76,"kn":3.5,"plan":"all plain sail"}]}
+{"rec":"event","t":3247,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Mainsail haul!”","data":{"kind":"tack","phase":"mainsail haul"}}
+{"rec":"event","t":3275,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Let go and haul!”","data":{"kind":"tack","phase":"let go and haul"}}
+{"rec":"state","t":3300,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2127,"y":776,"hdg":344,"kn":-0.7,"plan":"all plain sail"}]}
+{"rec":"state","t":3360,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2056,"y":802,"hdg":318,"kn":4,"plan":"all plain sail"}]}
+{"rec":"event","t":3386.5,"type":"ManoeuvreCompleted","sig":1,"data":{"kind":"tack"}}
+{"rec":"event","t":3386.5,"type":"OrderCompleted","sig":2,"text":"Master: She's round, sir, on the starboard tack.","data":{"orderId":6,"kind":"tack"}}
+{"rec":"state","t":3420,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1989,"y":886,"hdg":344,"kn":3,"plan":"all plain sail"}]}
+{"rec":"state","t":3480,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1941,"y":975,"hdg":338,"kn":3.6,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:42:20.100Z","t":3530,"scenario":"windward-leeward","seed":5,"line":"x20","kind":"command","tier":null,"out":["Time ×20."]}
+{"rec":"state","t":3540,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1878,"y":1080,"hdg":339,"kn":4.2,"plan":"all plain sail"}]}
+{"rec":"state","t":3600,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1822,"y":1197,"hdg":343,"kn":4.2,"plan":"all plain sail"}]}
+{"rec":"event","t":3626.5,"type":"Inquiry","sig":2,"text":"Master: As she lies, sir, we shall leave No. 1 to starboard, and our orders are to leave it to larboard. Shall we take her round it, leaving it to larboard, sir?","data":{"kind":"wrong-side","role":"master","nature":"objective","facts":{"object":"1","name":"No. 1","side":"larboard"},"proposal":{"kind":"round","mark":"1","name":"No. 1","side":"larboard"}}}
+{"v":1,"wall":"2026-12-16T01:42:30.851Z","t":3626.5,"scenario":"windward-leeward","seed":5,"line":"no","kind":"answer","tier":"lexicon","inquiry":{"kind":"wrong-side","role":"master","question":"As she lies, sir, we shall leave No. 1 to starboard, and our orders are to leave it to larboard. Shall we take her round it, leaving it to larboard, sir?"},"answer":"no","out":["Master: Aye aye, sir. We'll not round No. 1 to larboard."]}
+{"v":1,"wall":"2026-12-16T01:42:31.812Z","t":3646.5,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"rec":"state","t":3660,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1772,"y":1322,"hdg":346,"kn":4.5,"plan":"all plain sail"}]}
+{"rec":"state","t":3720,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1721,"y":1454,"hdg":344,"kn":4.7,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:42:51.047Z","t":3742.5,"scenario":"windward-leeward","seed":5,"line":"x10","kind":"command","tier":null,"out":["Time ×10."]}
+{"rec":"state","t":3780,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1662,"y":1594,"hdg":343,"kn":5,"plan":"all plain sail"}]}
+{"rec":"event","t":3782.5,"type":"Inquiry","sig":2,"text":"Master: As she lies, sir, we shall leave No. 1 to starboard, and our orders are to leave it to larboard. Shall we take her round it, leaving it to larboard, sir?","data":{"kind":"wrong-side","role":"master","nature":"objective","facts":{"object":"1","name":"No. 1","side":"larboard"},"proposal":{"kind":"round","mark":"1","name":"No. 1","side":"larboard"}}}
+{"v":1,"wall":"2026-12-16T01:42:58.149Z","t":3782.5,"scenario":"windward-leeward","seed":5,"line":"no","kind":"answer","tier":"lexicon","inquiry":{"kind":"wrong-side","role":"master","question":"As she lies, sir, we shall leave No. 1 to starboard, and our orders are to leave it to larboard. Shall we take her round it, leaving it to larboard, sir?"},"answer":"no","out":["Master: Aye aye, sir. We'll not round No. 1 to larboard."]}
+{"v":1,"wall":"2026-12-16T01:43:01.431Z","t":3814.5,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"rec":"state","t":3840,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1600,"y":1739,"hdg":342,"kn":5.4,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:43:07.961Z","t":3847.5,"scenario":"windward-leeward","seed":5,"line":"tack","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"tack"}}},"out":["Master: Ready about, sir. Aye aye."]}
+{"rec":"event","t":3848,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Hands about ship!”","data":{"kind":"tack","phase":"ready about"}}
+{"v":1,"wall":"2026-12-16T01:43:13.252Z","t":3873.5,"scenario":"windward-leeward","seed":5,"line":"x10","kind":"command","tier":null,"out":["Time ×10."]}
+{"rec":"event","t":3877.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Helm's a-lee! Off tacks and sheets!”","data":{"kind":"tack","phase":"helm's a-lee"}}
+{"rec":"state","t":3900,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1549,"y":1890,"hdg":6,"kn":4,"plan":"all plain sail"}]}
+{"rec":"event","t":3916,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Mainsail haul!”","data":{"kind":"tack","phase":"mainsail haul"}}
+{"rec":"event","t":3948.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Let go and haul!”","data":{"kind":"tack","phase":"let go and haul"}}
+{"rec":"state","t":3960,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1563,"y":1929,"hdg":88,"kn":-0.6,"plan":"all plain sail"}]}
+{"rec":"state","t":4020,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1564,"y":1894,"hdg":138,"kn":2.2,"plan":"all plain sail"}]}
+{"rec":"event","t":4078,"type":"ManoeuvreCompleted","sig":1,"data":{"kind":"tack"}}
+{"rec":"event","t":4078,"type":"OrderCompleted","sig":2,"text":"Master: She's round, sir, on the larboard tack.","data":{"orderId":7,"kind":"tack"}}
+{"rec":"state","t":4080,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1620,"y":1817,"hdg":116,"kn":3.2,"plan":"all plain sail"}]}
+{"rec":"state","t":4140,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1699,"y":1769,"hdg":103,"kn":2.7,"plan":"all plain sail"}]}
+{"rec":"state","t":4200,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1786,"y":1720,"hdg":112,"kn":3.7,"plan":"all plain sail"}]}
+{"rec":"state","t":4260,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1895,"y":1654,"hdg":112,"kn":4.3,"plan":"all plain sail"}]}
+{"rec":"state","t":4320,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2019,"y":1589,"hdg":110,"kn":4.7,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:43:59.021Z","t":4331.5,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"rec":"state","t":4380,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2150,"y":1524,"hdg":113,"kn":4.7,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:44:19.831Z","t":4435.5,"scenario":"windward-leeward","seed":5,"line":"tack","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"tack"}}},"out":["Master: Ready about, sir. Aye aye."]}
+{"rec":"event","t":4436,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Hands about ship!”","data":{"kind":"tack","phase":"ready about"}}
+{"rec":"state","t":4440,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2281,"y":1454,"hdg":116,"kn":5,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:44:23.095Z","t":4451.5,"scenario":"windward-leeward","seed":5,"line":"x10","kind":"command","tier":null,"out":["Time ×10."]}
+{"rec":"event","t":4464,"type":"WindShift","sig":1,"text":"Master: The wind's hauling forward, sir: NE by E now.","data":{"from":44.85610206594703,"to":56.382557029616464,"veered":true,"forward":true}}
+{"rec":"event","t":4465.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Helm's a-lee! Off tacks and sheets!”","data":{"kind":"tack","phase":"helm's a-lee"}}
+{"rec":"state","t":4500,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2411,"y":1386,"hdg":79,"kn":2.8,"plan":"all plain sail"}]}
+{"rec":"event","t":4502.5,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Mainsail haul!”","data":{"kind":"tack","phase":"mainsail haul"}}
+{"rec":"event","t":4531,"type":"ManoeuvrePhase","sig":0,"text":"Master: “Let go and haul!”","data":{"kind":"tack","phase":"let go and haul"}}
+{"rec":"state","t":4560,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2416,"y":1384,"hdg":355,"kn":-0.4,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:44:39.535Z","t":4617.5,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"rec":"state","t":4620,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2357,"y":1418,"hdg":325,"kn":3.4,"plan":"all plain sail"}]}
+{"rec":"event","t":4651.5,"type":"ManoeuvreCompleted","sig":1,"data":{"kind":"tack"}}
+{"rec":"event","t":4651.5,"type":"OrderCompleted","sig":2,"text":"Master: She's round, sir, on the starboard tack.","data":{"orderId":8,"kind":"tack"}}
+{"v":1,"wall":"2026-12-16T01:44:51.111Z","t":4674.5,"scenario":"windward-leeward","seed":5,"line":"x10","kind":"command","tier":null,"out":["Time ×10."]}
+{"rec":"state","t":4680,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2299,"y":1506,"hdg":352,"kn":3.1,"plan":"all plain sail"}]}
+{"rec":"state","t":4740,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2268,"y":1596,"hdg":351,"kn":3.1,"plan":"all plain sail"}]}
+{"rec":"state","t":4800,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2228,"y":1703,"hdg":349,"kn":4,"plan":"all plain sail"}]}
+{"rec":"state","t":4860,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2192,"y":1823,"hdg":350,"kn":4.3,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:45:09.647Z","t":4860.5,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"v":1,"wall":"2026-12-16T01:45:19.999Z","t":4912.5,"scenario":"windward-leeward","seed":5,"line":"course 313","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"steer","course":{"kind":"absolute","deg":313}}}},"out":["Master: Aye aye, sir."]}
+{"v":1,"wall":"2026-12-16T01:45:21.287Z","t":4918.5,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"rec":"state","t":4920,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2148,"y":1966,"hdg":352,"kn":5.2,"plan":"all plain sail"}]}
+{"rec":"event","t":4967,"type":"MarkRounded","sig":2,"text":"Master: No. 1 rounded, sir: 1 hour 14 minutes 28 seconds.","data":{"mark":"1","leg":1,"elapsed":4467.5}}
+{"v":1,"wall":"2026-12-16T01:45:32.439Z","t":4974.5,"scenario":"windward-leeward","seed":5,"line":"x1","kind":"command","tier":null,"out":["Time ×1."]}
+{"rec":"state","t":4980,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":2055,"y":2121,"hdg":315,"kn":7.1,"plan":"all plain sail"}]}
+{"v":1,"wall":"2026-12-16T01:45:39.422Z","t":4981.5,"scenario":"windward-leeward","seed":5,"line":"course 220","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"steer","course":{"kind":"absolute","deg":220}}}},"out":["Master: Aye aye, sir."]}
+{"v":1,"wall":"2026-12-16T01:45:48.018Z","t":4990,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"rec":"event","t":5012,"type":"SailShifted","sig":1,"text":"Master: Setting the studding sails, sir, with the wind aft.","data":{"role":"master","from":"all plain sail","to":"all sail","smaller":false,"pointOfSail":"running"}}
+{"rec":"state","t":5040,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1869,"y":2175,"hdg":232,"kn":5,"plan":"all plain sail"}]}
+{"rec":"state","t":5100,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1766,"y":2059,"hdg":220,"kn":5.6,"plan":"all plain sail"}]}
+{"rec":"event","t":5107,"type":"OrderCompleted","sig":2,"text":"Master: Steady, sir: SW.","data":{"orderId":10,"kind":"steer"}}
+{"rec":"state","t":5160,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1638,"y":1916,"hdg":223,"kn":6.7,"plan":"all plain sail"}]}
+{"rec":"event","t":5162,"type":"SailHandled","sig":0,"data":{"sail":"fore-lower-studding","op":"set"}}
+{"rec":"event","t":5162,"type":"SailHandled","sig":0,"data":{"sail":"main-topmast-studding","op":"set"}}
+{"v":1,"wall":"2026-12-16T01:46:24.248Z","t":5171,"scenario":"windward-leeward","seed":5,"line":"x20","kind":"command","tier":null,"out":["Time ×20."]}
+{"rec":"state","t":5220,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1494,"y":1757,"hdg":222,"kn":7.3,"plan":null}]}
+{"rec":"event","t":5252,"type":"SailHandled","sig":0,"data":{"sail":"fore-topmast-studding","op":"set"}}
+{"rec":"event","t":5252,"type":"SailHandled","sig":0,"data":{"sail":"main-topgallant-studding","op":"set"}}
+{"rec":"state","t":5280,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1347,"y":1591,"hdg":221,"kn":7.4,"plan":null}]}
+{"rec":"state","t":5340,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1196,"y":1420,"hdg":222,"kn":7,"plan":null}]}
+{"rec":"event","t":5342,"type":"SailHandled","sig":0,"data":{"sail":"fore-topgallant-studding","op":"set"}}
+{"rec":"event","t":5342,"type":"SailPlanSet","sig":1,"data":{"preset":"all sail"}}
+{"v":1,"wall":"2026-12-16T01:46:32.968Z","t":5343,"scenario":"windward-leeward","seed":5,"line":"x5","kind":"command","tier":null,"out":["Time ×5."]}
+{"v":1,"wall":"2026-12-16T01:46:34.905Z","t":5353,"scenario":"windward-leeward","seed":5,"line":"course 215","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"steer","course":{"kind":"absolute","deg":215}}}},"out":["Master: Aye aye, sir."]}
+{"v":1,"wall":"2026-12-16T01:46:41.976Z","t":5388,"scenario":"windward-leeward","seed":5,"line":"x20","kind":"command","tier":null,"out":["Time ×20."]}
+{"rec":"event","t":5391.5,"type":"OrderCompleted","sig":2,"text":"Master: Steady, sir: SW by S.","data":{"orderId":11,"kind":"steer"}}
+{"rec":"state","t":5400,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":1062,"y":1252,"hdg":215,"kn":7,"plan":"all sail"}]}
+{"rec":"state","t":5460,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":930,"y":1063,"hdg":215,"kn":7.7,"plan":"all sail"}]}
+{"rec":"state","t":5520,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":802,"y":880,"hdg":216,"kn":7.4,"plan":"all sail"}]}
+{"v":1,"wall":"2026-12-16T01:46:49.295Z","t":5536,"scenario":"windward-leeward","seed":5,"line":"course 220","kind":"order","tier":"lexicon","reply":{"kind":"directive","directive":{"intent":{"kind":"steer","course":{"kind":"absolute","deg":220}}}},"out":["Master: Aye aye, sir."]}
+{"rec":"event","t":5556,"type":"OrderCompleted","sig":2,"text":"Master: Steady, sir: SW.","data":{"orderId":12,"kind":"steer"}}
+{"rec":"state","t":5580,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":645,"y":685,"hdg":220,"kn":8,"plan":"all sail"}]}
+{"rec":"state","t":5640,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":496,"y":505,"hdg":221,"kn":7.3,"plan":"all sail"}]}
+{"rec":"event","t":5669,"type":"GatePassed","sig":2,"text":"Master: Through the gate, sir: 1 hour 26 minutes 10 seconds.","data":{"ends":["g1","g2"],"leg":2,"elapsed":5169.5}}
+{"rec":"state","t":5700,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":352,"y":340,"hdg":222,"kn":6.4,"plan":"all sail"}]}
+{"rec":"state","t":5760,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":224,"y":198,"hdg":221,"kn":6.2,"plan":"all sail"}]}
+{"rec":"state","t":5820,"wind":{"from":45,"kn":13},"ships":[{"id":"apollo","name":"Apollo","x":100,"y":52,"hdg":219,"kn":6.4,"plan":"all sail"}]}
+{"rec":"event","t":5852,"type":"Finished","sig":3,"text":"Master: Finished, sir! 1 hour 29 minutes 13 seconds, inside the 3 hours allowed. Smartly done, sir.","data":{"elapsed":5352.5,"penalties":0,"total":5352.5,"withinLimit":true}}

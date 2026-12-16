@@ -970,7 +970,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "standing-into-danger":
       return end(`${cap(f.name ?? "something")} is ${bearingWords(world, f.object)}, sir. As she lies, I fear we shall ${f.touch === "yes" ? "run on board of it" : "pass very close aboard of it, and may touch it"}.`);
     case "wrong-side":
-      return end(`As she lies, sir, we shall leave ${f.name} to ${f.side === "larboard" ? "starboard" : "larboard"}, and our orders are to leave it to ${f.side}.`);
+      return end(`${f.board === "short" ? "If she holds this board past the lay line" : "As she lies"}, sir, we shall leave ${f.name} to ${f.side === "larboard" ? "starboard" : "larboard"}, and our orders are to leave it to ${f.side}.`);
     case "finish-early":
       return end(`As she lies, sir, we shall cross the finish line with ${f.name} still to ${f.what ?? "round"}.`);
     case "overstood":

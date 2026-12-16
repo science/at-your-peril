@@ -87,7 +87,8 @@ begins with the post alone.
   - griping up close-hauled with the sails yours and the helm hard a-weather (as she does with
     her jib gone): he asks to brail up the spanker, quickly, before she flies up into the wind;
   - dangers on the course, in a sea trial: a buoy or boat she is standing toward, a mark she
-    will pass on the wrong hand, crossing the finish with a mark still to round, standing on
+    will pass on the wrong hand (while she can still tack and fetch it, a warning about the board
+    she is on), crossing the finish with a mark still to round, standing on
     past the point where she could fetch the mark on the other tack, and losing her station
     when she should be hove to by the mark boat;
   - too much way on the ship for a boat you recall: over two knots she will not come alongside,
@@ -254,7 +255,7 @@ Each kind of matter has its own wait, which doubles with each no, up to a limit:
 - **Strain on the spars** (over-pressed): 5 minutes, to at most 20.
 - **A chance missed** (she could carry more sail): 15 minutes, to at most 60.
 - **Your aims** (the wrong hand, standing on too far, the time allowed): once only, unless it
-  grows worse.
+  grows worse. A mark on the wrong hand grows worse when she stands past its lay line.
 
 He never raises the same matter twice within a minute. These are game minutes. His memory of
 what you said outlasts changes of course, so altering course and back does not start him again.

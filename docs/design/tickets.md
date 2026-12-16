@@ -1018,6 +1018,17 @@ Once she has overstood the lay line for the right hand, or is close aboard, he a
 lay line T64 builds. A test at seed 5 replays the user's journal (`npx tsx src/cli/journal.ts replay`) and
 holds the new words at 1:00:26. Update the help and the player guide if they quote the question.
 
+*Landed 2026-12-15 (session 75, gate-line).* When the master's reckoning shows the next mark passed on the wrong
+hand while she is beating (within half a point of close-hauled), more than three clearances from it and short of
+T64's lay line (the other tack, by the table's made-good angle, would not yet fetch the point a clearance to
+windward of it with 4° in hand), he says "If she holds this board past the lay line, sir, we shall leave No. 1 to
+starboard, and our orders are to leave it to larboard. Shall we take her round it, leaving it to larboard, sir?"
+(`shortOfIt` in `lieutenant.ts`, `shortOfLayLine` in `src/crew/pilot.ts`, the fact `board` in `text.ts`). Past the
+lay line or close aboard the matter is a level worse, so he asks again, as she lies, even after a no. In the
+user's journal (`test/fixtures/journals/t68-wrong-hand.jsonl`) he warns at 1:00:26 and 1:03:02 and asks as she
+lies at 1:04, half a minute before the user tacked there; `test/cli/wrong-hand-warning.test.ts` holds both. The
+proposal is unchanged: "Shall we take her round it" hands her to the master, who tacks at the lay line.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each

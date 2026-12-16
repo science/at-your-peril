@@ -96,7 +96,10 @@ one mark, he asks which.
   pass each mark on the required side. So if she passes a mark on the wrong side, she must go
   back round it the other way, which sailors call unwinding. The master warns you before it
   happens ("As she lies, sir, we shall leave No. 1 to starboard, and our orders are to leave it
-  to larboard.").
+  to larboard."). Beating up to the mark and short of its lay line, when she could still hold
+  her board and tack to fetch it, his words are a warning about the board she is on: "If she
+  holds this board past the lay line, sir, we shall leave No. 1 to starboard...". Once she has
+  stood past the lay line, or is close aboard the mark, he asks again as she lies.
 - **Gates and lines** count when she passes between their two buoys in the right direction.
 - **Touching** a buoy or boat adds 15 minutes to her time. The officer of the watch cries out
   just before.

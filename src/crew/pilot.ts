@@ -267,7 +267,7 @@ function passes(ship: ShipState, heading: number, point: Pt, length: number): nu
  * she is not beating up to the leg's end.
  */
 function beatTarget(leg: RouteLeg, pos: Pt, env: Env, madeGoodTwa: number): Beat | null {
-  const up = (env.wind.dir * Math.PI) / 180, square = { x: Math.cos(up), y: -Math.sin(up) };
+  const up = (env.wind.dir * Math.PI) / 180;
   if (leg.kind === "line") {
     if (sideOf(leg.a, leg.b, pos) === leg.toward) return null;
     const dx = leg.b.x - leg.a.x, dy = leg.b.y - leg.a.y, len = Math.hypot(dx, dy);
@@ -278,16 +278,20 @@ function beatTarget(leg: RouteLeg, pos: Pt, env: Env, madeGoodTwa: number): Beat
     const back = { x: middle.x + (dy / len) * leg.toward * FALL_BACK, y: middle.y - (dx / len) * leg.toward * FALL_BACK };
     return { target: middle, along: { x: dx / len, y: dy / len }, ends: [leg.a, leg.b], tol: Math.max(0, len / 2 - LINE_FAR), short, back };
   }
-  if (leg.kind === "round") {
-    // Out of the reach of the rounding close aboard (beatRound and the circle about the mark), while the point lies
-    // while the mark itself lies in the dead angle: a mark she can lie, as the narrows' buoys, is reached, not beaten to
-    // (with 10 degrees more, the narrows' par took 2 h 40 min).
-    const target = along(leg.mark, env.wind.dir, leg.clearance);
-    if (Math.hypot(pos.x - leg.mark.x, pos.y - leg.mark.y) <= CLOSE_ABOARD * leg.clearance) return null;
-    if (Math.abs(norm180(env.wind.dir - bearingTo(pos, leg.mark))) >= madeGoodTwa) return null;
-    return { target, along: square, tol: 0 };
-  }
+  if (leg.kind === "round") return markBeat(leg.mark, leg.clearance, pos, env, madeGoodTwa);
   return null;
+}
+
+/**
+ * A mark beaten up to by the point a clearance to windward of it: out of the reach of the rounding close aboard
+ * (beatRound and the circle about the mark), while the mark itself lies in the dead angle. A mark she can lie, as
+ * the narrows' buoys, is reached, not beaten to (with 10 degrees more, the narrows' par took 2 h 40 min).
+ */
+function markBeat(mark: Pt, clearance: number, pos: Pt, env: Env, madeGoodTwa: number): Beat | null {
+  const up = (env.wind.dir * Math.PI) / 180, square = { x: Math.cos(up), y: -Math.sin(up) };
+  if (Math.hypot(pos.x - mark.x, pos.y - mark.y) <= CLOSE_ABOARD * clearance) return null;
+  if (Math.abs(norm180(env.wind.dir - bearingTo(pos, mark))) >= madeGoodTwa) return null;
+  return { target: along(mark, env.wind.dir, clearance), along: square, tol: 0 };
 }
 
 /**
@@ -371,6 +375,18 @@ function fetches(at: Pt, track: number, beat: Beat, env: Env, slack = 0): boolea
   const p = { x: beat.target.x + a.x * beat.tol, y: beat.target.y + a.y * beat.tol };
   const need = norm180(env.wind.dir - bearingTo(at, p)), made = norm180(env.wind.dir - track);
   return Math.sign(need) === Math.sign(made) && Math.abs(need) >= Math.abs(made) + OVERSTAND + slack;
+}
+
+/**
+ * Beating up to a mark, whether she is short of its lay line (T64): the mark lies in the dead angle, she is more than
+ * CLOSE_ABOARD clearances off, and the other tack would not yet fetch the point a clearance to windward of it. Then
+ * she can hold her board and tack for it later; past the lay line, or close aboard, she cannot.
+ */
+export function shortOfLayLine(crew: CrewState, ship: ShipState, env: Env, mark: Pt, clearance: number): boolean {
+  const beat = markBeat(mark, clearance, { x: ship.x, y: ship.y }, env, crew.weatherliness.madeGoodTwa);
+  if (!beat) return false;
+  const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
+  return !fetches({ x: ship.x, y: ship.y }, env.wind.dir + side * crew.weatherliness.madeGoodTwa, beat, env);
 }
 
 function aimFor(leg: RouteLeg, pos: Pt): Pt {
