@@ -593,6 +593,32 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T71: the escorts together, an exploration behind `--escorts coordinated` (2026-12-16, escorts-together)
+
+- **The plan, the research and the report:** `the-escorts-together.md`, `docs/references/escorts-together.md`,
+  `docs/review/escorts-together.md` (the figures, the games played by hand, what a player must do, the questions).
+- **What was built, and where** (nothing runs without the switch; golden hashes and labels unchanged):
+  - The switch: `src/cli/args.ts`, `game.ts`, `main.ts`, `play.ts`, `record.ts` (`CommandLogHeader.escorts`),
+    `session.ts` (meta), `journal-record.ts`; `World.escorts`.
+  - `src/orders/consort.ts`: `giveConsortOrders` (at `startLevel`: `Captain.consort`, the brig `hold`, the lugger
+    `rake`); `threatens`, `consortFacts`, `quarterBeam` (150 degrees, the far side from the holder), `leash`;
+    `stepConsorts` (from `stepWorld`): the holder's recall and station signals (`HoistKind` "consort", numbers 21 and
+    22) and the raker's reading of them by `signals.ts`; `consortWords` for the god view (`frame.ts`).
+  - `src/orders/captain-rules.ts`: `RuleFacts.consort`; `HOLD_RANGE`, `RAKE_RANGE` (4 cables), `DRAW_RANGE` (2);
+    `rangeFor` gives the part's range after pressing and winning; `planOn` after the reflexes: the raker hauls off
+    when the broadside threatens her, else both engage abeam; `soundPlans` empty under orders (no whims).
+  - `src/orders/routines.ts`: `beamOf` and `coverGuard` defer to the raker's quarter and leash. `src/orders/press.ts`:
+    the raker presses only a beaten sloop, not a slack one.
+  - `scripts/escorts.ts` (`./scripts/test.sh escorts`): the measure; `--lugger-whole` gives her her mainmast.
+  - Tests: `test/cli/escorts-switch.test.ts`, `test/orders/consort-rules.test.ts`, `test/orders/consort-signals.test.ts`,
+    `test/cli/escorts-together.test.ts`.
+- **Found:** the lugger, slow with her mainmast sprung, seldom reaches the sloop's quarter (four to six minutes a
+  fight, as now); what changes the fight is the brig holding long shot, which outsails a sloop chasing her bows-on in
+  light airs and rakes her bow. In real damage it is nearly even (37 wins of 60 against 39); taking the lugger first
+  wins as often or more. A sloop closing bows-on cannot answer the escorts' fire, so as now both take her for slack
+  and press her before the first broadside: under the orders the raker no longer does.
+- **Waiting on the user:** whether it becomes the game, and the questions at the end of the report.
+
 ### T69: the lay line kept to No. 1, and the start line's ends kept clear (2026-12-15, start-line)
 
 - **What changed, and where:** `src/crew/pilot.ts`.

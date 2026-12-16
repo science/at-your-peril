@@ -144,7 +144,8 @@ entry there, and here change only the line it changes.
   is hidden (`the-smart-way.md`). Par is hidden everywhere (the user, 2026-12-11): no trial, report,
   letter, status or god view shows it as a number; the master says "smartly done", "a fair time" or
   "slow". The four defaults at the end of
-  `keeping-station.md`. The UAT journals under `journal/`
+  `keeping-station.md`. The escorts together (T71, `the-escorts-together.md`, behind `--escorts coordinated`):
+  whether it becomes the game, by `docs/review/escorts-together.md`. The UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
 - **Found and not yet mended:** par for following the cutter still varies widely (43 to 55
   minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once

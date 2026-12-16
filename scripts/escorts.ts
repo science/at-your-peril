@@ -3,7 +3,9 @@
  * the sloop's scripted plans, with the escorts as now and under the commodore's orders, in umpires' and real damage,
  * seed by seed; what came of each game, and each group summed.
  *
- *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated]
+ *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole]
+ *
+ * `--lugger-whole` gives the lugger her mainmast (sprung in the level): an experiment for the user's question.
  *
  * Plans: `ruse` (the demo script: the Marie-Jeanne taken under French colours, then the brig and the lugger on their
  * beams), `straight` (our colours, firing as they bear, the brig then the lugger on their beams), `lugger-first` (the
@@ -50,15 +52,18 @@ const over = (w: World) => (beaten(w, "vigilante") && beaten(w, "furet")) || !!s
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
 
 /** Play one game: the plan's lines, a minute at a time, watching the lugger and the guns. */
-export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated"): Game {
+export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: { luggerWhole?: boolean } = {}): Game {
+  const run = (line: string) => { const said = execute(s, line); tell?.(line, said); return said; };
   const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts });
   if ("error" in r) throw new Error(r.error);
   const s: Session = r.session, w = s.clock.world;
   w.damage = damage;
+  // An experiment, for the user's question whether she should sail whole (the-escorts-together.md): her mainmast not sprung.
+  if (o.luggerWhole) for (const sail of Object.values(ship(w, "furet").ship.sails)) if (sail) sail.lost = false;
   const end = w.t + LIMIT * 60, order: string[] = [];
   let firstGun: number | null = null, quarter = 0, raking = 0;
   const minute = () => {
-    execute(s, "wait 1");
+    run("wait 1");
     const shot = w.convoy?.lastShot ?? Infinity, theirs = Math.min(...(w.convoy?.vessels.map((x) => x.firedAt ?? Infinity) ?? [Infinity]));
     if (firstGun === null && Math.min(shot, theirs) < Infinity) firstGun = Math.min(shot, theirs);
     for (const id of ["vigilante", "furet"]) if (beaten(w, id) && !order.includes(id)) order.push(id);
@@ -69,7 +74,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     }
   };
   const until = (done: () => boolean, limit: number) => { const stop = Math.min(end, w.t + limit * 60); while (!done() && !over(w) && w.t < stop) minute(); };
-  const say = (line: string) => { if (!over(w) && w.t < end) execute(s, line); };
+  const say = (line: string) => { if (!over(w) && w.t < end) run(line); };
   const engage = (name: string) => {
     const id = name.toLowerCase();
     if (beaten(w, id)) return;
@@ -136,11 +141,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const seeds = seedsOf(opt("--seeds", "1-20"));
   const damages = opt("--damage", "umpires,real").split(",") as Game["damage"][];
   const modes = opt("--escorts", "as-now,coordinated").split(",") as Game["escorts"][];
+  const whole = args.includes("--lugger-whole");
+  if (whole) args.splice(args.indexOf("--lugger-whole"), 1);
   const plans = (args.length ? args : [...PLANS]) as PlanName[];
   for (const plan of plans) for (const damage of damages) for (const escorts of modes) {
-    console.log(`${plan}, ${damage} damage, escorts ${escorts}:`);
+    console.log(`${plan}, ${damage} damage, escorts ${escorts}${whole ? ", the lugger's mainmast whole" : ""}:`);
     const gs: Game[] = [];
-    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts); gs.push(g); console.log(gameLine(g)); }
+    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts, undefined, { luggerWhole: whole }); gs.push(g); console.log(gameLine(g)); }
     console.log(summary(gs));
   }
 }

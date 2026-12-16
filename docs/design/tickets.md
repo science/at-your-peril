@@ -1165,6 +1165,9 @@ the user decides.
 5. The labels stay at 328 of 364 or better. Nothing changes for `--escorts as-now`: the golden hashes of every
    scenario are unchanged. Then the user decides whether it becomes the game.
 
+Built 2026-12-16 (escorts-together): all five steps; the report, with the figures and the questions for the user, is
+`docs/review/escorts-together.md`. Labels 328 of 364, golden hashes unchanged.
+
 ## Underway (handed out 2026-12-13): the UAT of the first command
 
 The user is playing `npm start first-command` on `main` and reporting faults as they find them. Each

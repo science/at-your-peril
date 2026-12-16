@@ -3,6 +3,20 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-16 (T71: the escorts together, an exploration)
+
+- **The escorts fight together only behind `--escorts coordinated`** (the user's decision, 2026-12-15, through the
+  tickets session). The game as played is unchanged until the user decides; the report is
+  `docs/review/escorts-together.md`.
+- **Coordination is only the period's:** the commodore's orders given before the action, held in each captain's own
+  mind; the brig's flag signals, read by the lugger's own glass; each captain's own sight. No shared truth.
+  - Why: the user's terms, and the period practice found (`docs/references/escorts-together.md`): *Arrow* and
+    *Acheron* agreed their plan beforehand; no written order set one consort to hold and the other to rake.
+- **Decided in the building, for the user to overrule** (`the-escorts-together.md`, "Decided here"): the lugger's
+  quarter is the one away from the brig; long shot is four cables; the orders are given at the start; her mainmast
+  stays sprung; under the orders she presses only a beaten sloop, not a slack one; the recall ends when she has lain
+  clear, or under the brig's guns, five minutes.
+
 ## 2026-12-15 (T69: the lay line kept to No. 1, and the start line's ends kept clear)
 
 - **Close short of a start line, the master luffs rather than tacks beside the boat** (T69, on the user's word through
