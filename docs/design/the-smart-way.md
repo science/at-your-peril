@@ -54,15 +54,15 @@ Measured 2026-12-08. Times are minutes; "saves" is par less the other way's time
   Proved at seeds 1 and 2.
 - **Out and back in a tide: the same.** Saves 82 to 113 seconds. Proved at seed 1.
 - **The triangle: the same.** Saves 11 to 17 minutes. Proved at seed 1. Since the master beats by lay lines
-  (T64, 2026-12-15) it saves 8 and 11 minutes at seeds 1 and 2, and half a minute at seed 3.
+  (T64, 2026-12-15) it saves 5 to 12 minutes at seeds 1 to 3.
 - **Bring to by the mark boat: the same.** Saves 161 to 216 seconds. Proved at seed 1.
 - **Windward and leeward: none yet.** Carrying all she will bear is a candidate: at seeds 1 to 3
   it loses 48 minutes, loses 4 (with a touch), and saves 23. The beat to the weather mark varies
   by more than any idea could save. Owed: the master's beat
   made steady, then a way of the beat itself (the favoured tack, the lay line).
   The master's beat was made steady by T64 (2026-12-15: he beats by lay lines). Carrying all she will
-  bear now saves 3 to 21 minutes at seeds 1 to 8 but seed 6, where it loses a minute and a half, so it
-  is still a candidate. Owed: a way of the beat itself (the favoured tack, playing the shifts).
+  bear now saves 4 to 34 minutes at seeds 1 to 8 but seed 6, where it loses half a minute, so it is
+  still a candidate (34 at seed 4, where the master's par is 116 minutes). Owed: a way of the beat itself (the favoured tack, playing the shifts).
 - **The narrows: none yet.** It is sailed under topsails by its orders, and the standing order
   to carry sail changes nothing in it (the same time to the half second). Owed: an idea of
   pilotage in the channel.

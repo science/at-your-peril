@@ -684,7 +684,8 @@ be quicker. Not tried.
 - **What changed, and where:** `src/crew/pilot.ts`. `stepRoute` asks `beatTarget` whether the leg's end lies to
   windward: a line facing the wind (its far side within `LINE_FACING`, 60°, of the wind's eye), by its middle; a
   mark, more than three clearances off, by the point a clearance to windward of it. If so he beats to it by
-  `windward` with the route's own lane (0.6 mile) as a guard and his own judgement of the lay line (`laid`): near
+  `windward` (a mark only while it lies in the dead angle: the narrows' buoys, which she can lie, are reached
+  as before) with the route's own lane (0.6 mile) as a guard and his own judgement of the lay line (`laid`): near
   the table's lay line he looks ahead along a tack made now (`lookAhead`, which now also returns where she ends
   and her track over the last 30 s, and takes several points), and tacks when that track fetches the target with
   `OVERSTAND` (4°) in hand and keeps 40 m from a line's ends (`fetches`, `END_SAFE`). He does not tack while she
@@ -701,8 +702,8 @@ be quicker. Not tried.
   about 25 m on a slant can draw it. The mark boat warning at the start (seeds 6 and 18) is not mended.
 - **Tests:** `test/exercise/lay-lines.test.ts` (seed 5: at most two tacks before the gate, no touch, no warning;
   seeds 1 to 8 clean at the gate) and `lay-lines-b.test.ts` (seeds 9 to 16), sharing `masters-run.ts`. Par moved
-  on windward and leeward, the triangle and bring-to (`tickets.md`, T64). The golden hashes of working-up,
-  windward-leeward, out-and-back, out-and-back-tide, triangle, narrows and bring-to change.
+  on windward and leeward, the triangle and bring-to (`tickets.md`, T64). The golden hashes of
+  windward-leeward, triangle and bring-to change. `test/present/situation.test.ts`'s moment in stays moved to 785 s.
 
 ### T56: the pilot's turn close aboard a mark judged by where it carries her (2026-12-15, pilot-tack)
 

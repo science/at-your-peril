@@ -150,7 +150,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   if (now.kind === "round" && beatRound(crew, task, ship, env, now, pos, cls)) return events;
   // Working up to a gate or a mark, he beats by its lay lines: he holds his board until she will fetch it on the
   // other tack, by where she really goes, and tacks once; the lane only guards a long leg (T64).
-  const beat = beatTarget(now, pos, env);
+  const beat = beatTarget(now, pos, env, crew.weatherliness.madeGoodTwa);
   if (beat) {
     task.aim = beat.target;
     // Going to cross a line between its ends, she stands on. Close short of it with no board that fetches it clear
@@ -263,10 +263,10 @@ function passes(ship: ShipState, heading: number, point: Pt, length: number): nu
 /**
  * What she beats up to on this leg, if it lies to windward (T64): a line facing the wind (its far side within
  * LINE_FACING of the wind's eye), while she is short of it, by its middle; a mark by the point a clearance to
- * windward of it, while that lies to windward of her and she is more than CLOSE_ABOARD clearances off. Null when
+ * windward of it, while the mark lies in the dead angle and she is more than CLOSE_ABOARD clearances off. Null when
  * she is not beating up to the leg's end.
  */
-function beatTarget(leg: RouteLeg, pos: Pt, env: Env): Beat | null {
+function beatTarget(leg: RouteLeg, pos: Pt, env: Env, madeGoodTwa: number): Beat | null {
   const up = (env.wind.dir * Math.PI) / 180, square = { x: Math.cos(up), y: -Math.sin(up) };
   if (leg.kind === "line") {
     if (sideOf(leg.a, leg.b, pos) === leg.toward) return null;
@@ -280,10 +280,11 @@ function beatTarget(leg: RouteLeg, pos: Pt, env: Env): Beat | null {
   }
   if (leg.kind === "round") {
     // Out of the reach of the rounding close aboard (beatRound and the circle about the mark), while the point lies
-    // to windward of her.
+    // while the mark itself lies in the dead angle: a mark she can lie, as the narrows' buoys, is reached, not beaten to
+    // (with 10 degrees more, the narrows' par took 2 h 40 min).
     const target = along(leg.mark, env.wind.dir, leg.clearance);
     if (Math.hypot(pos.x - leg.mark.x, pos.y - leg.mark.y) <= CLOSE_ABOARD * leg.clearance) return null;
-    if ((target.x - pos.x) * Math.sin(up) + (target.y - pos.y) * Math.cos(up) <= 0) return null;
+    if (Math.abs(norm180(env.wind.dir - bearingTo(pos, leg.mark))) >= madeGoodTwa) return null;
     return { target, along: square, tol: 0 };
   }
   return null;

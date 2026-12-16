@@ -878,10 +878,12 @@ look ahead along a tack made now (`lookAhead`, the tack and a minute settling on
 she then makes good fetching the target with 4° in hand. Seed 5: one tack, the gate at 21 minutes from the
 order (the user's: 20 from the same moment), clear of both buoys by 38 m. Seeds 1 to 16: no touch and no
 warning of a gate buoy; nearest passes 21 to 50 m; one tack at ten seeds, two or three at six. Seeds 17 to 32,
-not used in choosing the figures below: the same. Par moved: windward and leeward, seeds 1 to 3, from 86.6,
-101.4 and 118.9 minutes to 88.4, 90.5 and 91.3; the triangle from 95.8, 94.8 and 107.9 to 99.4, 94.7 and 98.4;
-bring-to from 34.7, 33.3 and 35.6 to 35.4, 33.8 and 35.6. Out and back, with and without the tide, the boat,
-great guns and the hoy did not move.
+not used in choosing the figures below: the same. A mark is beaten to by lay lines only while it lies in the dead
+angle; a mark she can lie, as the narrows' buoys, is reached as before (with 10° more, the narrows' par took 2 h
+40 min). Par moved: windward and leeward, seeds 1 to 3, from 86.6, 101.4 and 118.9 minutes to 86.3, 85.5 and
+91.3; the triangle from 95.8, 94.8 and 107.9 to 98.6, 94.5 and 97.5; bring-to from 34.7, 33.3 and 35.6 to 35.4,
+33.8 and 35.6. The narrows, out and back with and without the tide, the boat, great guns and the hoy did not
+move. Windward and leeward at seed 4 is still slow: 116 minutes.
 
 Defaults chosen (for the user's review):
 - 4° in hand on the last board, against a header. With 3° a header at seed 15 carried her within 14 m of the
