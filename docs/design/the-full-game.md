@@ -1,7 +1,7 @@
 # The full game: a captain's career
 
-Status: **proposed** (2026-12-16), in the user's interview. Four questions are answered (below,
-"Decided"); the rest are open at the end. It gathers what the earlier documents already settled,
+Status: **agreed direction** (2026-12-16). Every question of the interview is answered (below,
+"Decided"). It gathers what the earlier documents already settled,
 adds the user's direction of 2026-12-16, and reorganises the roadmap around missions.
 
 ## Decided (the user, 2026-12-16)
@@ -18,6 +18,19 @@ adds the user's direction of 2026-12-16, and reorganises the roadmap around miss
    modifiers, the ledger of treatment, promoting his own people.
 4. **The playable career ends at frigate command and a small squadron as commodore;** flag rank is
    an epilogue told in letters.
+5. **Standing is told, never shown:** no numbers, a career page that reads like a captain's own
+   papers (letters, accounts, the people he knows with a line on how they stand). The god view shows
+   the truth for UAT.
+6. **Enemies act mostly through the career layer, sometimes at sea:** frozen prize money, a promotion
+   blocked, thankless orders, a lawsuit, poor stores; now and then an enemy's privateer, or a rival's
+   favourite sent to poach his cruising ground.
+7. **The skip:** any mission may be skipped after one honest attempt, counted as par (the par letter,
+   no accolades, nothing better).
+8. **Death and capture:** capture is a branch (exchange, parole, prison and escape as scenes, then the
+   career resumes). Death only where he took a great risk he was warned of; the career then ends,
+   with a reload.
+9. **Generated cruises come after chapter 1,** with chapter 2, built on the coast, prizes and
+   encounters made by then. Chapter 1 is hand-built missions only.
 
 It builds on, and does not replace:
 
@@ -162,7 +175,7 @@ cohesion' -- getting to know the officers and crew, developing mutual loyalty an
 becoming an effective team."
 
 The roadmap placed it after milestone 6. This document proposes bringing its first steps forward
-into chapter 1 (question 3): the officers' skills as modifiers (milestone 3's content), the ledger
+into chapter 1 (decided 3): the officers' skills as modifiers (milestone 3's content), the ledger
 of treatment, and promotion of his own people as an interlude choice. Without them, the
 "character development" the user asks for has nothing to develop.
 
@@ -289,13 +302,13 @@ people.
   worse interlude: a cold letter and convoy duty, a court of inquiry, a spell ashore.
 - **The gate and the skip.** Mission 1 must be won or skipped. Skipping counts as par: the par
   letter, no accolades, nothing better. The user's "Rockstar model". Proposed: every mission may be
-  skipped after one honest attempt, counted as par (question 7).
+  skipped after one honest attempt, counted as par (decided 7).
 - **Branches fold back.** To keep the build within reach, branches rejoin at a chapter's end: the
   mission played differs, the state carried differs, the chapter's last mission is the same. The
   state is what diverges, not the map of missions.
 - **Death and capture** (open in `game-concept.md`). Proposed: capture is a branch (exchange,
   parole, prison and escape as scenes); death only where the player chose a great risk with
-  warning. Question 8.
+  warning (decided 8).
 
 ### 8. Interludes: the RPG between missions
 
@@ -367,14 +380,5 @@ the test each is judged by.
 
 ## Questions for the user
 
-Asked by interview (`the-consultant.md`); the answers become decisions here and tickets.
-
-Questions 1 to 4 are answered (above, "Decided"): the roadmap by missions, the career's end, the
-company brought forward, and the captain's standing in place of stats.
-
-5. Standing told, never shown, including patrons and enemies?
-6. Enemies only through the career layer, or also at sea (a rival's frigate, a privateer sent
-   after him)?
-7. The skip: any mission after one attempt, counted as par?
-8. Death and capture: capture a branch, death only with warning?
-9. Generated cruises between hand-built missions: wanted, and when?
+All answered on 2026-12-16; see "Decided" at the top. New questions go to the consultant's interview
+(`the-consultant.md`).

@@ -1,8 +1,31 @@
 # A Particular Service: four passengers for the Breton coast, 1796
 
-Status: **proposed** (2026-12-16), for the user's interview. The career's second mission, after
-the first command (`the-first-command.md`). Its place in the whole game is in
-`the-full-game.md`. Nothing here is built.
+Status: **agreed, to be built next in phases** (the user, 2026-12-16). The career's second mission,
+after the first command (`the-first-command.md`). Its place in the whole game is in
+`the-full-game.md`. Nothing here is built; the tickets are T73 onward in `tickets.md`.
+
+## Decided (the user, 2026-12-16)
+
+1. **Built next, in the phases below,** each ending playable.
+2. **The coast from modern public data, simplified and cleaned of modern works, as the truth;** the
+   captain's chart drawn from it with deliberate period errors, so the master's local knowledge and
+   the lead matter.
+3. **Shore action as scenes of beats now, a map of the shore later.** The council with the officers,
+   the beats as seeded rolls; the ship's part played in the simulation.
+4. **The week as day-turns on the chart:** each morning a choice, three or four episodes played in
+   full, the rest done by the officers and reported. One to two hours for the whole mission.
+5. **The bay of Saint-Brieuc.**
+6. **D'Auvergne himself briefs him at Jersey;** the admiral who noticed the player recommended him.
+7. **The passengers are a risk, not a traitor:** the danger is their characters (the nephew wants to
+   see a raid, the count is recognised), and the player's choices aboard with them change the odds
+   ashore.
+8. **Failure depends on its cause.** Agents lost by bad luck: the same mission 3, without their
+   warning, and London's faction thinks less of him. Lost by his carelessness or by disobeying the
+   orders: a court of inquiry and a different path.
+9. **Anchoring is in this mission,** built with the coast in phase 1: lying off the cove, kedging off
+   a shoal, slipping the cable in a hurry.
+10. **Par is one battery or post destroyed,** with the rest as proposed: four landed unseen, three or
+    four taken off, no warship engaged. A second battery counts toward accolades.
 
 Research behind it: `docs/references/particular-service.md` (who ran such landings in 1796, the
 Breton coast and its defences, night landings, raids on batteries, pilotage). "On a particular
@@ -109,7 +132,7 @@ Played as scenes (`the-full-game.md`, section 8), each a few minutes, each with 
    moon and tide, the signals (three flashes, answered by one light from the ship), the fallback
    nights, and what the passengers carry. Nothing of it may go in the *Gazette*.
 5. **The passengers come aboard at night.** Four invented French royalists, each a character and a
-   risk to the plan (question 6 on whether one of them is false):
+   risk to the plan, though none is false (decided 7):
    - an elderly count, out of France since 1791, too well known on that coast;
    - his nephew, once an officer of the old army, who wants to see a fight;
    - a priest who would not take the constitutional oath, quiet and exact;
@@ -208,11 +231,11 @@ and its rivals have noticed him.
 
 ## Outcomes, and what each is worth (proposed)
 
-- **Par:** the four landed unseen, two batteries or posts destroyed, three or four taken off, no
-  warship engaged. The admiral's approval, a line in the *Gazette* for the batteries, the London
+- **Par:** the four landed unseen, one battery or post destroyed, three or four taken off, no
+  warship engaged (the user, 2026-12-16). The admiral's approval, a line in the *Gazette* for the batteries, the London
   gentleman's interest.
-- **Better:** all four back with their news, the cove never suspected, few men lost, a gun-boat or
-  coasters destroyed as well.
+- **Better:** a second battery, all four back with their news, the cove never suspected, few men
+  lost, a gun-boat or coasters destroyed as well.
 - **Worse, by degrees:** agents lost; the landing seen; a boat lost; a fight with a warship the
   orders forbade, won (a mixed letter: the success noted, the disobedience remembered) or lost.
 - **Very bad:** the sloop lost on the rocks or to a frigate (a court martial), or the agents
@@ -221,7 +244,7 @@ and its rivals have noticed him.
 ## The normal way and the smart way (proposed)
 
 - **The normal way (par):** land at the cove on the first night as ordered; sail thirty miles or more
-  along the coast and raid two batteries, one by landing; keep the sea between raids; come back on the
+  along the coast and raid one battery by landing; keep the sea between raids; come back on the
   seventh night and take them off.
 - **Smart-way candidates,** to be tried in the harness as the first command's were:
   - Raid on a line that leads away from the cove: east first, then further east, so the French
@@ -254,7 +277,7 @@ Each is a piece of engine or content that does not exist today; most are needed 
 too.
 
 1. **The coast and the sea floor.** Land as outlines, depths as a grid, rocks and shoals, the kind of
-   bottom. From real geography, simplified, or drawn by hand (question 1).
+   bottom. From modern public data, simplified, with the captain's chart drawn from it with period errors (decided 2).
 2. **The tide's height** as well as its stream. The north Breton coast has some of the largest tides
    in Europe (the research note has the figures), so a rock awash at low water is deep at high
    water, and a beach is half a mile wider.
@@ -280,7 +303,7 @@ too.
 12. **Orders and words:** land the party, recall the boats, sound as you go, bombard the battery,
     storm the battery, show the light, perhaps anchor and weigh. Each needs the parser's intent, the
     lexicon, fixtures, Jev's verb, the model's kind and a paid re-record.
-13. **Anchoring,** perhaps (question 7): to lie off the cove at night, to kedge off a shoal.
+13. **Anchoring** (decided 9): to lie off the cove at night, to kedge off a shoal, to slip the cable in a hurry.
 
 ## Is it too big to take on next?
 
@@ -297,8 +320,8 @@ Proposed phases, each with a playable level at its end:
 
 - **Phase 0: the frame.** The research note; the career frame's first part (`the-full-game.md`,
   roadmap step 2): the mission graph, the interlude scenes, the skip. Small.
-- **Phase 1: the coast.** Land, depth, the tide's height, grounding and getting off, the lead and the
-  master's pilotage. Playable: a pilotage trial, taking the sloop into a bay among rocks on a
+- **Phase 1: the coast.** Land, depth, the tide's height, grounding and getting off, anchoring and
+  kedging (decided in), the lead and the master's pilotage. Playable: a pilotage trial, taking the sloop into a bay among rocks on a
   falling tide.
 - **Phase 2: night and the boats ashore.** Darkness and the moon, lights, the landing. Playable: act
   1 alone, the landing.
@@ -309,7 +332,7 @@ Proposed phases, each with a playable level at its end:
   the paid re-record.
 
 If that is still too much, the cuts in order: the week shortened to three days; batteries destroyed
-only by landing; no anchoring; the French attention reduced to two districts.
+only by landing; the French attention reduced to two districts. (Anchoring is decided in.)
 
 The alternative is a smaller open-water mission 2 (a privateer hunt, say) to keep momentum, with this
 one as mission 3. Not recommended: the user's mission is the better game, and the foundations would
@@ -317,22 +340,5 @@ be built later at the same cost.
 
 ## Questions for the user
 
-Asked by interview; the answers come back here and as tickets.
-
-1. **The coast:** real geography from modern data, simplified (exact, but the game's map then shows
-   modern harbours and breakwaters unless cleaned), or drawn by hand in a period chart's style from
-   the real coast (cheaper, and lets the map be a period chart with its errors)?
-2. **Shore action:** scenes of beats with choices while the ship is played in the simulation, or
-   parties as units moved on a map of the shore?
-3. **The week:** a day-turn on the chart with chosen episodes, or continuous time compression with
-   "next"?
-4. **Where:** the bay of Saint-Brieuc (Erquy, Fort-la-Latte, the Roselier, Bréhat, Saint-Cast; the
-   research note's section 6), or the Cotentin, or elsewhere?
-5. **Who briefs him:** d'Auvergne himself at Jersey, a real officer who ran the landings, or an
-   invented officer in his place (the career research's "Captain Lemprière in Jersey")?
-6. **The passengers:** is one of them false, or a danger to the plan in another way?
-7. **Anchoring:** in this mission, or later?
-8. **Par:** as proposed (four landed unseen, two batteries, three back, no warship engaged)?
-9. **Failure:** if the agents are lost, does chapter 1 go on to the same mission 3 with a worse name,
-   or to a different one?
-10. **Take it on next,** in the phases above?
+All answered on 2026-12-16; see "Decided" at the top. The phases will raise their own, which go to the
+consultant's interview.

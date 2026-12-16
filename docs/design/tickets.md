@@ -449,6 +449,102 @@ reaches this path. Notes and questions, with the default taken:
    reefs, when no whole-sail plan gives the speed. It costs canvas shaking, not speed, so it is left as it is.
    Default: unchanged; a ticket if the UAT finds it.
 
+## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
+
+The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
+mission 2, a particular service (`a-particular-service.md`, "Decided"): agents landed in the bay of
+Saint-Brieuc in late 1796, built next, in phases that each end playable. The user: "take it on next, in
+phases". These tickets are phase 0 (the career frame) and the start of phase 1 (the coast and anchoring).
+Research behind them: `docs/references/particular-service.md` and `career-and-interest.md`.
+
+For every ticket: a plan first where it says so, its open questions sent to the main session
+(`define-captain-chart-design`) for the user's interview rather than written to a questions file, then
+built test-first in its own worktree, `coord land` after each green step, and a note to the main session
+when it lands.
+
+### T73. The career frame: missions in order, the skip, standing, and scenes between missions (engine-speed) (the user, 2026-12-16)
+
+Phase 0 of mission 2 (`a-particular-service.md`, "Is it too big"), and step 2 of the roadmap by missions
+(`the-full-game.md`, "The roadmap, reorganised by missions"). Write `docs/design/the-career-frame.md` in
+the milestone plan format (what it builds, the models, a work breakdown, a demo script as its acceptance
+test), then build it. Any choice the user has not made goes in a "Decided here" section, for the user to
+overrule, as T71's did; send the main session any question that would change the build.
+
+1. **The missions in order.** A mission graph: which mission follows which outcome. The first command's
+   outcomes (gazetted, escorts driven off, the prize-hunter's stain, skipped, dismissed, the sloop lost)
+   route to mission 2 with different letters and briefing (`a-particular-service.md`, "Where it follows
+   from"), or end the career (dismissal). Mission 2 is a placeholder until it is built. Branches fold back:
+   state diverges, the missions mostly do not (`the-full-game.md`, section 7).
+2. **The skip** (decided 7): any mission may be skipped after one honest attempt, counted as par: the par
+   letter, no accolades, nothing better. Define "one honest attempt" (the level started and played to its
+   end, or for some time) and say what you chose.
+3. **Standing in the career save** (decided 2 and 5; `the-full-game.md`, sections 3, 4 and 6): his name with
+   each person who matters (the admiral, patrons, enemies, his officers), money and assets, social status,
+   seamanship stature, and a ledger of obligations and grudges with their causes. Hidden values: the god
+   view, or an inspect command for UAT, shows them; the player never sees a number. `CAREER_VERSION` goes
+   up with a migration test. **The background** chosen at the start (a parson's son, a peer's younger son,
+   a merchant's son), setting his first social status, patrons and enemies.
+4. **The career page as his papers** (decided 5): letters, accounts, the people he knows with a line each on
+   how they stand, never a number.
+5. **Scenes between missions, coded** (`the-full-game.md`, section 8; `ships-company.md`, section 7): a scene
+   is a situation, the people in it, the captain's choices, and consequences written to the career and the
+   ledger. Played in the REPL like the intro pages, offline. The first content: the interlude after the
+   first command, the admiral's summons to the flagship, in its variants by outcome, ending with the
+   Admiralty's orders to proceed to Jersey; and the dockyard choice at Plymouth (a second boat, or a launch).
+   The Jersey briefing with d'Auvergne belongs to mission 2 and comes later.
+6. Help and the player guide for the skip, the background and the career page.
+
+### T74. The coast: data, the sea floor, the tide's height, and a plan for phase 1 (at-your-peril-21) (the user, 2026-12-16)
+
+Phase 1 of mission 2, the coast (`a-particular-service.md`, "What the game needs", 1 to 4). First a research
+note and a plan, then the build after the user's interview on the plan's questions.
+
+The user decided: **the true coast and depths from modern public data, simplified and cleaned of modern
+works (harbour walls, breakwaters, dredged channels), and the captain's chart drawn from it with
+deliberate period errors**, so the master's local knowledge and the lead matter (decided 2). The place is
+the bay of Saint-Brieuc (decided 5): Erquy, Fort-la-Latte, the Pointe du Roselier, Bréhat, Saint-Cast,
+Saint-Quay.
+
+1. **A research note,** `docs/references/the-coast.md`: the public sources for the bay's coastline and
+   bathymetry (for example EMODnet, GEBCO, SHOM, OpenStreetMap's coastline), their resolution, and above all
+   their licences: whether the derived data may be committed to this repository and with what attribution.
+   The tide in the bay: its range at springs and neaps (over 10 m in the bay, 12 to 13 at Saint-Malo, the
+   research note says), its streams, and the simplest model good enough for the game (harmonic constituents
+   for a few ports, or a semi-diurnal curve with a spring-neap cycle by the moon). The kind of bottom (rock,
+   sand, mud) where the data has it. How the period sounded (the lead line and its arming, the leadsman's
+   calls), and how a ship grounded and got off (`particular-service.md`, section 5, has a start).
+2. **A plan,** `docs/design/the-coast.md`, in the milestone format: land as outlines, depth as a grid,
+   rocks and shoals, the tide's height over time and where the water is at any hour, grounding (touching,
+   running on, stuck, wrecked, getting off on the rising tide or by kedging), the lead and the leadsman's
+   calls, the master's pilotage (his knowledge of a coast as a skill, his warnings of shoal water), the
+   chart's errors, the god view's layer, and a demo: a pilotage trial taking the sloop into a bay among
+   rocks on a falling tide. Keep the processed data small in the repository (a few megabytes at most), with
+   the raw downloads gitignored and a script that rebuilds them. Coordinate with T75 (anchoring), which
+   needs the bottom's kind for holding ground.
+3. Send the plan's questions to the main session for the user's interview. Build after the answers.
+
+### T75. Anchoring and kedging: research and a plan (playtest, at-your-peril-75) (the user, 2026-12-16)
+
+Decided in mission 2 (decided 9): lying off the cove at night, kedging off a shoal with an anchor carried
+out by a boat, slipping the cable in a hurry. Built with the coast in phase 1. The roadmap's notes on
+anchors ("Options for later", "Anchors, anchoring and sea anchors") list what is wanted and say it needs a
+research note first.
+
+1. **A research note,** `docs/references/anchors.md`, from the period's seamanship books (the local copies
+   under `docs/references/sources/`: Steel 1794, Falconer 1780, Luce 1868, Brady 1848 and others): the
+   ground tackle of a brig-sloop of about 1796 (the bowers, the stream and the kedge, their weights, the
+   hemp cables and their lengths); each evolution with its time and its hands (coming to an anchor, veering
+   cable, mooring, weighing at the capstan or windlass, slipping and buoying the cable, kedging and warping,
+   a spring on the cable to turn her broadside); the risks (dragging, holding ground by the bottom's kind, a
+   cable parting, a foul anchor, a lee shore).
+2. **A plan,** `docs/design/anchoring.md`, in the milestone format: the anchor and cable as a model (the
+   towing hawser's spring, `src/orders/tow.ts`, may serve), holding by the bottom's kind (from T74's sea
+   floor; coordinate with at-your-peril-21), the orders (each through the parser: intent, lexicon, fixtures,
+   Jev's verb and the model's kind, queued for the re-record), the officers' part (the master's advice on
+   where to anchor, the first lieutenant's on the time to weigh), the god view, and a demo.
+3. Send the plan's questions to the main session for the user's interview. Build after the answers and
+   after T74's sea floor exists.
+
 ## Underway (handed out 2026-12-14): the UAT of the first command, second round
 
 The user's findings from playing the first command after the re-record of 2026-12-13, one ticket each.
