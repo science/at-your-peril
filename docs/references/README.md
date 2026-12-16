@@ -89,6 +89,11 @@ were deliberately left out.
   convoys were escorted, the 1805 post ships, and gun figures gunnery.md lacks (the long 6, the
   French 8, French carronades, the French pound, corrected carronade ranges) (researched
   2026-12-09)
+- `anchors.md`: anchors and anchoring for a brig-sloop of 1796 (T75): her ground tackle from Steel's
+  tables (anchors, hemp cables, buoys, the capstan), each evolution with its steps, hands and the few
+  times the sources give (coming to an anchor, riding, mooring, weighing, slipping, springs, kedging,
+  getting off a shoal, club-hauling), holding ground, dragging, parting, foul anchors, the lee shore,
+  sea anchors, the logs' real cases, and the figures the game takes (researched 2026-12-16)
 - `sources/`: full texts of the period sources (Falconer, Steel, Hutchinson, Lever, Hall,
   Glascock, Dana, Luce, the Navy Records Society's logs and others), searchable offline; its
   README says where each came from

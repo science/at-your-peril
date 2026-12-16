@@ -561,6 +561,14 @@ research note first.
 3. Send the plan's questions to the main session for the user's interview. Build after the answers and
    after T74's sea floor exists.
 
+**Planned (2026-12-16, the anchoring worktree).** The research note `docs/references/anchors.md` and the
+plan `docs/design/anchoring.md` are written; nothing is built. The plan's six questions went to the main
+session for the interview. Agreed with at-your-peril-21 (T74): anchoring reads T74's `depthAt`,
+`chartedDepth`, `tideHeight`, `bottomAt` (mud, sand, shell, gravel, rock, unknown), `streamAt` and
+`ShipState.aground`. T75 makes `ShipState.pulled` a list of pulls, and T74's grounding reads their sum
+in one function of its own. Grounding damage and lightening are T74's; holding, dragging, the cable and
+the swing are T75's.
+
 ## Underway (handed out 2026-12-14): the UAT of the first command, second round
 
 The user's findings from playing the first command after the re-record of 2026-12-13, one ticket each.
