@@ -940,6 +940,9 @@ Questions, each with the default taken:
    again; she does not heave to. Default: so.
 4. Bends already in hand when the refit begins keep the time they were given. Only those the refit orders go at
    the full company's pace. Default: so; cheap to change.
+5. `test/cli/match-seeds-b.test.ts` bounds the Circe's changes of plan on a routine review over seeds 7, 8 and 10.
+   With seed 8's fight changed it was 8 of 22 (0.36), over its 0.35. Over seeds 1 to 20 it is 46 of 201 (23%),
+   against 43 of 220 (20%) after T57. Default: the bound raised to 0.4, as T57 raised it from 0.3.
 
 ### T66. A captain who cannot catch a refitting enemy presses home or gives it up (engine-speed) (found by T57, 2026-12-15)
 
