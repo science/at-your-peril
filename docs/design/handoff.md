@@ -593,6 +593,31 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T69: the lay line kept to No. 1, and the start line's ends kept clear (2026-12-15, start-line)
+
+- **What changed, and where:** `src/crew/pilot.ts`.
+  - `RouteTask.beating`: once he is beating up to a mark by its lay lines, `markBeat` keeps doing so until the point
+    a clearance to windward of it is `LAY_NEAR` (15°) out of the dead angle. Before, a gust at the edge handed her to
+    `navigateTo`, which tacked her by the table's angle short of the lay line.
+  - `RouteLeg` "line" gains `start?: true`, set on the course's start leg by `routeFor` (`src/exercise/exercise.ts`).
+  - Within `LINE_TIGHT` (120 m) of a start line, a board that crosses it between its ends but not `LINE_END_CLEAR`
+    clear of them with `OVERSTAND` of header allowed for (`crossesBetween(..., headed)`) has him luff `LINE_LUFF`
+    (6°) closer than close-hauled. He holds the luff (`RouteTask.luffing`) until the leg changes.
+- **Tests:** `test/exercise/lay-lines-mark.test.ts` (seed 4: no wear from the gate to No. 1, par under 110);
+  `test/exercise/start-line.test.ts` and `start-line-b.test.ts` (seeds 1 to 32: no warning of the start's ends, no
+  touch; `startWarnings` in `masters-run.ts`).
+- **What was found:**
+  - Seed 4's lost time was all beside No. 1. Of it, about 12 minutes was the master's and is mended; the rest is a
+    header after the lay-line tack, which is luck.
+  - The start's warning came from `laid()` tacking her 50 m short beside the mark boat, once the gusts flickered
+    `crossesBetween` off. Falling back below the line's middle, as at the gate, never got her started.
+  - The same luff at the gate broke seven tests, held or not.
+- **Not mended:**
+  - Windward-leeward seed 8's par is 115.6 minutes (95.1 on main), by chaos from a start crossing 50 m away. A 5°
+    header 84 m short of the gate sends her on T64's fall-back, a quarter of an hour.
+  - Triangle's par is 0.4 to 3.6 minutes slower at five of eight seeds.
+  - Both are in T69's section of `tickets.md`.
+
 ### T67: a captain who is winning closes the range (2026-12-15, captain-finish)
 
 - **What changed, and where:** `src/orders/captain-rules.ts`: `RuleFacts.exchange` and `goingIn`; `exchangeMark` and

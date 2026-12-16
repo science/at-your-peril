@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-15 (T69: the lay line kept to No. 1, and the start line's ends kept clear)
+
+- **Close short of a start line, the master luffs rather than tacks beside the boat** (T69, on the user's word through
+  the tickets session). Within 120 m, if her board crosses between the ends but would not stay 50 m clear of them
+  through a 4° header, he luffs 6° and holds it until she is across.
+  - The time before the start is her own, and the trial's clock starts at the line.
+  - Bearing away below the middle, T64's way at the gate, never got her started.
+  - At the gate the same luff broke T64's tests, so the gate keeps T64's fall-back.
+- **Once beating to a mark by its lay lines, he keeps to them** until the point to windward of it is 15° clear of the
+  dead angle. A gust at the edge no longer hands her to the plain navigator.
+- **What stays as luck:** a header after a lay-line tack (seed 4), and the slow tacks of par's sail plan.
+
 ## 2026-12-15 (T67: a captain who is winning closes the range)
 
 - **Winning, he goes in to grape range; losing, he does not** (the user, 2026-12-15, through the tickets session:

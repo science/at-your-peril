@@ -1053,6 +1053,53 @@ Run `./scripts/test.sh ways` and the golden check before and after, and say in t
 moved. Session 75 built T64 (`beatTarget`, `laid` and `lookAhead` in `src/crew/pilot.ts` and
 `src/crew/look-ahead.ts`; tests `test/exercise/lay-lines*.test.ts`); read its entry above first.
 
+**What was built (sail-words, 2026-12-15).** Two commits in `src/crew/pilot.ts`, with `start: true` on the course's
+start leg (`routeFor`, `src/exercise/exercise.ts`).
+
+1. **Seed 4, leg by leg.** On main before this ticket (a5a1271), par at seed 4 was 116.0 minutes. She crossed the start
+   7.5 minutes after the begin and passed the gate at 14:51. From the gate she took 82.7 minutes to round No. 1, where
+   seed 1 takes 45. The run home was ordinary. The lost time was all within about 700 m of No. 1: four tacks and a
+   wear between minutes 71 and 95, each tack about four minutes into sternway under par's sail. Before T64
+   (4d9501b), the same leg took 62 minutes.
+   - **The master's fault, mended.** At 70.9 minutes a gust of 1.3° left the point a clearance to windward of No. 1
+     exactly at the edge of the dead angle. T64's `markBeat` then stopped beating by the lay lines, and the plain
+     navigator tacked her by the table's angle, short of the lay line. Now, once he is beating up to a mark
+     (`RouteTask.beating`), he goes on judging by the lay lines until that point is `LAY_NEAR` (15°) clear of the
+     dead angle. Test: `test/exercise/lay-lines-mark.test.ts` (seed 4: no wear from the gate to No. 1, under 78
+     minutes for that leg, par under 110).
+   - **Luck, which stays.** Par at seed 4 is now 104.1 minutes. She tacks onto the lay line of No. 1 at 71.7 minutes,
+     judged by where she will really go. Then the wind backs from 45° to 37° to 41°, a header that puts her below it.
+     She needs two more tacks, at about four minutes each in par's sail plan, to round at 86.8 minutes.
+2. **The start.** At seeds 6 and 18 she came at the line on starboard. Her board crossed it between its ends, but
+   only 40 to 60 m inside the mark boat. In the gusts, `crossesBetween`'s 50 m margin flickered off about 50 m
+   short. `laid()` then had her tack beside the boat, and the officer of the watch warned of her course while she
+   was in stays. Now, within `LINE_TIGHT` (120 m) of a start line, a board that crosses between the ends but not
+   50 m clear of them with a 4° header allowed for (`crossesBetween`'s new `headed`) has him luff 6°
+   (`LINE_LUFF`) closer than close-hauled. He holds the luff until she is across. Seeds 6 and 18 now cross 124 to
+   128 m inside the boat. Tests: `test/exercise/start-line.test.ts` and `start-line-b.test.ts` (seeds 1 to 32: no
+   warning of the mark boat or the pin buoy, and neither is touched). Both were red before the mend at seeds 6
+   and 18 exactly. `startWarnings` is in the shared fixture `test/exercise/masters-run.ts`.
+   - Tried and not kept: falling back below the line's middle, T64's way, when close short of a start line. She came
+     at the line again and again and never started within the hour. The same luff at the gate, held or not, broke
+     seven of T64's and the trial's tests.
+
+**Par before and after**, seeds 1 to 8 (`./scripts/test.sh ways`):
+- **windward-leeward:** 86.3, 85.5, 91.3, 116.0, 84.2, 98.4, 88.1, 95.1 became 88.4, 90.3, 92.2, 104.1, 87.4, 92.9,
+  88.1, 115.6. Seed 8 is slower: the start crossing moved by some 50 m, and a 5° header 84 m short of the gate then
+  sent her on T64's fall-back below its middle. She passed the gate at 52 minutes against 36 on main. That is
+  found and not mended (question 1).
+- **triangle:** seeds 1, 4, 5, 6 and 8 are 0.4 to 3.6 minutes slower (98.6, 104.0, 87.9, 103.4, 99.0 became 99.3, 106.2,
+  89.4, 107.0, 99.4). The triangle's smart way now saves 54 s at seed 3, under a minute. `test/exercise/ways.test.ts`
+  still passes.
+- **Others:** unchanged. The golden check: all 15 scenarios unchanged.
+
+**Questions for the user, with defaults:**
+1. Seed 8's gate. A header close short of the gate costs a quarter of an hour by T64's fall-back. A luff like the
+   start's broke the gate's tests, so mending it is a ticket of its own. *Default: leave it; par is hidden, and the
+   master's slow seeds are luck the player can beat.*
+2. Luffing 6° costs her way just before the start: she crosses at about 2.3 knots. *Default: keep it; the time
+   before the start is her own, and the trial's clock starts at the line.*
+
 ### T70. Once the guns open, the merchants run (playtest) (the user's UAT, 2026-12-15)
 
 The user, playing the first command: "once firing starts, the merchants should run away from the English
