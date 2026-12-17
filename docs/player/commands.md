@@ -554,9 +554,10 @@ He says so each time one changes hands:
                               intend", "master, what are you about", "why this course?"
   what would you advise?      what would serve, as the master sees it: the question he would
                               have put to you, asked now ("She's in irons, sir... Shall I box
-                              her off and get her under way?"), and yes does it; or "She's
-                              doing very well as she is, sir." Also "what would serve",
-                              "what do you recommend"
+                              her off and get her under way?"), and yes does it. Aground, or
+                              with a level's aim in hand, the next step: "Stand off out of
+                              their reach and wait for dark, sir." Else "She's doing very well
+                              as she is, sir." Also "what would serve", "what do you recommend"
 
 status shows the same in a line beginning "Con:".
 More: docs/player/officers.md
@@ -1015,7 +1016,8 @@ NIGHT
 
 The sun and the moon rise and set at their true times for the level's day and place, and the
 moon shows her true phase. The officer of the watch says when the light goes ("The light's
-going, sir"), when day breaks, and when the moon rises or sets in the dark.
+going, sir"), when day breaks, and when the moon rises or sets in the dark. Ask the master "what
+is the moon?" (or "when is moonrise?"): her age and phase, and when she next rises or sets.
 
 At night a ship is made out only so far off:
   a dark night, no moon       about six cables
@@ -1074,6 +1076,9 @@ you ordered keeps calling until you stop him).
                              depth where she lies, at once
   when is high water?        (or how is the tide?): the tide making or ebbing, and his
                              reckoning of the next high and low water, within half an hour
+  what is the bottom here?   the arming of the last cast, or the chart's word and a cast got
+  are we aground?            and where she is fast, and what water she wants
+  when will she float?       the time the flood will lift her, by his tables
 These orders are read by the plain phrasings above; Jev and Claude learn them at the next
 re-record.
 
@@ -1143,7 +1148,9 @@ A battery's commander is alarmed by a ship of war seen within about two miles (u
 within three cables), or by shot falling about him. He fires on the nearest enemy he sees in his
 traverse, out to a mile and a half, each gun about once in two minutes.
 Batteries in sight are named like any mark: engage the gun on the point, fire at the battery as
-they bear. The guns are laid on it and fire as they bear; the ship is not moved, for it is ashore
+they bear. Ask the master where one lies, from his chart: "how does the battery bear?", "how far
+is the cape?", "where are the batteries?" ("The battery on the cape bears south, 4 miles").
+The guns are laid on it and fire as they bear; the ship is not moved, for it is ashore
 (make for the battery is answered with a request for a course).
   On a height        the first lieutenant warns you: your shot buries itself in the earth
   Low down           the master says you can knock it about: drive its gunners to cover, then

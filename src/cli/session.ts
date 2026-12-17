@@ -13,6 +13,8 @@ import { CAT_S, weighThen } from "../orders/anchors.ts";
 import { numberWords } from "../core/words.ts";
 import { tideAnswer } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
+import { agroundAnswer, bottomAnswer, floatAnswer, moonAnswer } from "../orders/master-asks.ts";
+import { nextStepAdvice } from "../present/advice.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
@@ -562,6 +564,11 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
       if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world))];
       if (compiled.ask === "bearing") return [...deckSaid, spoken("master", whereAnswer(world, compiled.of ?? "land"))];
+      // The ground under her and the sky (T91): from the lead, the chart, his tables and his almanac.
+      if (compiled.ask === "aground") return [...deckSaid, spoken("master", agroundAnswer(world, ours(world)))];
+      if (compiled.ask === "float") return [...deckSaid, spoken("master", floatAnswer(world, ours(world)))];
+      if (compiled.ask === "bottom") return [...deckSaid, spoken("master", bottomAnswer(world, ours(world)))];
+      if (compiled.ask === "moon") return [...deckSaid, spoken("master", moonAnswer(world))];
       if (compiled.ask === "position") return [...deckSaid, spoken("master", positionAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }
@@ -1265,11 +1272,15 @@ function advice(s: Session): string {
   const world = s.clock.world;
   const q = adviseCaptain(world);
   if (q) { pause(s.clock); return inquiryWords(q, world); }
+  // Aground, he says how he means to get her off (T91), before anything he holds.
+  const ground = ours(world).ship.aground ? nextStepAdvice(world) : null;
+  if (ground) return ground;
   const aim = underWayAim(world);
   if (aim) return `I'm getting her under way, sir: I'll ${aim}.`;
   const con = conOf(world);
   if (con.helm === "master" || con.sails === "master") return intentions(world);
-  return "She's doing very well as she is, sir.";
+  // With the level's aim in hand (the raid, the anchorage), the next step toward it (T91).
+  return nextStepAdvice(world) ?? "She's doing very well as she is, sir.";
 }
 
 /** "That will do for today", and the like: the captain ends the day of working up. */

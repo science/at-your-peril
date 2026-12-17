@@ -14,6 +14,9 @@ export type PlaceKind = "post" | "harbour" | "town" | "fort";
 
 export interface Place { id: string; name: string; kind: PlaceKind; lat: number; lon: number }
 
+/** The name of the coast these places are on (data/coast/saint-brieuc.json): named only on its chart. */
+export const BAY_OF_SAINT_BRIEUC = "the bay of Saint-Brieuc";
+
 export const PLACES: readonly Place[] = [
   { id: "brehat", name: "Bréhat", kind: "post", lat: 48.8433, lon: -3.0 },
   { id: "plouezec", name: "the Pointe de Plouézec", kind: "post", lat: 48.7321, lon: -2.9419 },

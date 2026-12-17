@@ -58,6 +58,14 @@ stop him. You may order the lead at any time:
   (falling), and when he reckons the next high and low water, by the clock. He works it out as
   masters did, from the port's establishment and the age of the moon, so he may be out by up to
   half an hour.
+- **"what is the bottom here?"** (or "what's on the arming?", "is it good holding ground?"): what the
+  arming of a fresh cast brought up ("Sand on the arming, sir"); with no fresh cast, what the chart
+  says, and he has the lead armed to make sure.
+- **"are we aground?"**: "No, sir: she's afloat", or where she is fast and what water she wants: "Yes,
+  sir: she's fast on the sand forward, wanting two feet of water."
+- **"when will she float?"**: the time the flood will lift her where she lies, by his tables: "On the
+  flood, sir: about a quarter past eight in the morning." If no tide within the next thirteen hours
+  will do it, he says she must be lightened or hove off.
 
 The lexicon reads these plain phrasings. Jev and Claude learn them at the next re-record of their
 answers, so for now other wordings may not be understood.

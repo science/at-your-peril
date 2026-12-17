@@ -3047,6 +3047,94 @@
       "model": []
     },
     {
+      "id": "ask-bearing-battery",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how does the battery bear?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "bearing",
+          "of": "battery"
+        }
+      },
+      "lexicon": [
+        "how does the battery bear?",
+        "where is the battery?",
+        "what's the bearing of the battery?",
+        "how far off is the battery?"
+      ],
+      "jev": [
+        "which way to the battery from here"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-bearing-battery-named",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how does the gun on the point bear?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "bearing",
+          "of": "gun on the point"
+        }
+      },
+      "lexicon": [
+        "how does the gun on the point bear?",
+        "where is the gun on the point?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-bearing-cape",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how far is the cape?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "bearing",
+          "of": "cape"
+        }
+      },
+      "lexicon": [
+        "how far is the cape?",
+        "how does the cape bear?",
+        "where is the cape?",
+        "how far off is the cape?"
+      ],
+      "jev": [
+        "how far are we off the headland"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-bearing-place",
+      "section": "questions",
+      "status": "active",
+      "canonical": "where is Saint-Quay?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "bearing",
+          "of": "saint quay"
+        }
+      },
+      "lexicon": [
+        "where is Saint-Quay?",
+        "how does Saint-Quay bear?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-tide",
       "section": "questions",
       "status": "active",
@@ -3069,6 +3157,101 @@
       ],
       "jev": [
         "will we have the flood under us this afternoon"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-aground",
+      "section": "questions",
+      "status": "active",
+      "canonical": "are we aground?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "aground"
+        }
+      },
+      "lexicon": [
+        "are we aground?",
+        "is she aground?",
+        "has she taken the ground?",
+        "are we afloat?",
+        "is she afloat?"
+      ],
+      "jev": [
+        "have we touched bottom"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-float",
+      "section": "questions",
+      "status": "active",
+      "canonical": "when will she float?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "float"
+        }
+      },
+      "lexicon": [
+        "when will she float?",
+        "when will we float?",
+        "when will she come off?",
+        "how long until she floats?"
+      ],
+      "jev": [
+        "how long before the tide lifts her off"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-moon",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what is the moon?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "moon"
+        }
+      },
+      "lexicon": [
+        "what is the moon?",
+        "what's the moon?",
+        "what time is moonrise?",
+        "when does the moon rise?",
+        "is the moon up?",
+        "is there a moon tonight?"
+      ],
+      "jev": [
+        "will we have any moonlight tonight"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-bottom",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what is the bottom here?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "bottom"
+        }
+      },
+      "lexicon": [
+        "what is the bottom here?",
+        "what's the bottom?",
+        "what's on the arming?",
+        "is it good holding ground?"
+      ],
+      "jev": [
+        "what sort of ground are we over"
       ],
       "model": []
     },

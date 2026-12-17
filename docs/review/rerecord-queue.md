@@ -13,6 +13,27 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### The master's ground and sky, and where batteries lie (T91, 2026-12-17)
+
+Four new ask subjects, lexicon only, so nothing in `WAITING_FOR_RERECORD`, each answered by the master
+(`src/orders/master-asks.ts`, called from `src/cli/session.ts`): `{ kind: "ask", about: "aground" }` ("are we
+aground?", "is she afloat?"), `"float"` ("when will she float?"), `"moon"` ("what is the moon?", "what time is
+moonrise?") and `"bottom"` ("what is the bottom here?", "what's on the arming?"). Fixture groups `ask-aground`,
+`ask-float`, `ask-moon` and `ask-bottom`, each with a Jev line to record. And the place asked after by `ask bearing`
+now takes batteries and the bay's named places (`whereAnswer` in `src/orders/land-watch.ts`): fixture groups
+`ask-bearing-battery` and `ask-bearing-cape` (each with a Jev line), `ask-bearing-battery-named` and
+`ask-bearing-place`; nothing new to add for them beyond the "where is the cove?" entry below, whose `ask_bearing`
+verb carries the place as said. To add just before the run:
+- Jev: verbs `ask_aground` ("ask the master whether she is aground: 'are we aground?', 'is she afloat?'"),
+  `ask_float` ("ask when the tide will float her off: 'when will she float?'"), `ask_moon` ("ask the moon's age and
+  phase and when she rises or sets: 'what is the moon?', 'when is moonrise?'") and `ask_bottom` ("ask what the bottom
+  is under her: 'what is the bottom here?', 'what's on the arming?'"). In `src/command/decide.ts`: each to `"ask"` in
+  `VERB_KIND`, in `QUESTION_VERBS` and `SAY`; in `deckValues` `case "ask_aground": return ok({ kind: "ask", about:
+  "aground" });` and likewise `float`, `moon`, `bottom`.
+- The model: kinds `ask-aground`, `ask-float`, `ask-moon` and `ask-bottom` in `DECK_KEYS` and `DECK_MODEL_KINDS`
+  (`"ask"`), described beside `ask-tide`, read in `deckIntent` as `{ kind: "ask", about }`.
+- Tests: the four verbs in `test/command/deck-jev.test.ts`, the four kinds in `test/command/model.test.ts`.
+
 ### "Where is the cove?" (T77 NB12, T89, 2026-12-17)
 
 A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "bearing", of }`

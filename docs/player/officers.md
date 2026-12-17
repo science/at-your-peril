@@ -151,8 +151,12 @@ Which order does what:
 **Ask him what he would advise** ("what would you advise?", "what would serve?", "what do you
 recommend?"). He puts the question he would have put to you, at once, without waiting out his
 usual time, and yes does it: stalled, "Shall I box her off onto the larboard tack and get her
-under way, sir?". With the work already his, he says what he is about. With nothing to advise:
-"She's doing very well as she is, sir."
+under way, sir?". Aground, he says how he means to get her off: "She's fast on the sand, sir: we'll
+lay out the kedge and heave her off on the flood, at about two o'clock in the morning." With the work
+already his, he says what he is about. With a level's aim in hand he names the next step toward it: in
+the raid by day, "Stand off out of their reach and wait for dark, sir"; in the anchorage, "Bring her to
+in five or six fathoms on the sand, sir." With nothing to advise: "She's doing very well as she is,
+sir."
 
 **He says so each time one changes hands.**
 

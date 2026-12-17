@@ -593,6 +593,33 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T91: the master's answers from T90's questions (2026-12-17, agent worktree)
+
+Items 1 (the master's part), 4, 5, 6 and 8 of `docs/review/raid-anchorage-agent-uat-2026-12-17.md`, "Questions for
+the main session", each built with its recommended answer; `tickets.md` T91 has the "Built" and "Decided here".
+Acceptance tests in `test/cli/t91-answers.test.ts`.
+- **Full and by, unasked** (`takeNearest` in `src/orders/officers.ts`, called by the session before
+  `questionOrders`): a course inside the wind that rounds to the point of the nearest she lies becomes full and by on
+  that tack; `OrderSpec` full-and-by carries `nearest`, said in the acknowledgement ("Full and by, sir: N by W.").
+- **Grape over round** (`drawAndLoad`, `heldOtherThan` in `src/orders/guns.ts`; `offerDraw` and the finding kind
+  `draw-shot`; `OrderSpec` kind `draw`): a shot ordered while guns hold another, the first lieutenant asks to draw it;
+  yes draws (a gun run out is run in first) and loads, now or as she clears (`loadWhenCleared` with `draw`); no
+  leaves the shot in them. The deck intent `load` with `fresh` and a shot is the draw. Drawing costs only the load's
+  time and the running out again (no time of its own).
+- **Where things lie** (`whereAnswer` in `src/orders/land-watch.ts`; the lexicon's `WHERE_IS`): batteries by the
+  words of their names, "the battery" the level's, "the batteries" each; on the bay's own chart only
+  (`BAY_OF_SAINT_BRIEUC` in `src/coast/places.ts`), the named places, "the cape" the nearest Cap, "the point" the
+  nearest Cap or Pointe. Same `{ ask: "bearing", of }` intent as NB12; no shape changed.
+- **New asks** (`src/orders/master-asks.ts`): `aground`, `float` (`floatsAt`: the tide worked forward in five-minute
+  steps until it makes up what she lacks), `moon` (phase and age from `moonPhase`, the next rise or set from
+  `risings`), `bottom` (a fresh cast's arming, else the chart, which is `bottomAt`, the survey, until T74's
+  `chartSays` lands, and a cast got). Lexicon frames in `src/command/lexicon.ts`; queued in the re-record queue.
+- **Advice** (`nextStepAdvice` in `src/present/advice.ts`, from `advice` in the session): aground first, then the
+  findings, the under-way aim and the master's own work as before, then the level's aim: the raid unsent (by day
+  "wait for dark", in the dark "send the party in", planned "until the party goes"), and a level whose aims name an
+  anchor with her not yet moored (the nearest ground of 5 to 6 fathoms charted, not rock, within 4 km, names the
+  bottom).
+
 ### T89: the officers at night (2026-12-17, agent worktree)
 
 From the landing's agent UAT (`docs/review/landing-agent-uat-2026-12-17.md`, faults 19 and 22); `tickets.md` T89's last

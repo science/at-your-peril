@@ -1004,6 +1004,26 @@ of these at the interview (queue item 30).
   aim in hand (the raid, the anchorage) and aground; 6, "load with grape" over round shot asks to draw and reload;
   8, ask subjects "are we aground?", "when will she float?", the moon, "what is the bottom here?", queued for the
   re-record.
+- **Built (the background agent's items, 2026-12-17):** 4 and 6 landed first, then 1, 5 and 8; the handoff log's T91
+  entry says where each lives. Golden unchanged.
+- **Decided here (the background agent's, for the user to overrule):**
+  1. The battery's bearing keeps NB12's form, "..., by account, sir", and the distance as the cove's is said
+     ("4 miles"), not "two miles and a half".
+  2. "The battery" alone is the one the level's orders are for; a name he does not know is too. "The cape" is the
+     nearest Cap on the bay's chart, "the point" the nearest Cap or Pointe; places are named only on that chart.
+  3. Full and by is taken unasked only when the course ordered and the nearest she lies are the same compass point;
+     on the other tack she goes about for it, and he says so ("Full and by on the starboard tack, sir: NW by W.
+     Ready about!").
+  4. Drawing a shot takes no time of its own: the load's time, and running out again if the gun was out. Told no, the
+     guns keep their shot and take the new one when next loaded, as before. Before she is cleared he asks too, and
+     yes draws them as she clears.
+  5. The time she floats is from the tide as it is (his tables taken as good); "no tide within thirteen hours"
+     says she must be lightened or hove off.
+  6. Advice by the raid's dark: "It's dark enough now, sir: we can send the party in"; with the party's hour set,
+     "Stand off out of their reach until the party goes". The anchorage's advice is for any level whose aims name an
+     anchor, while she is not moored.
+  7. The moon is told as the dark of the moon, a crescent, a half moon or gibbous, waxing or waning, with her age in
+     days.
 
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 

@@ -25,6 +25,10 @@ The officer of the watch reports the sky:
 - **"Day's breaking, sir"**, when it begins.
 - **"Moon's rising, sir, bearing east by north"** and **"The moon's set, sir"**, while it is dark.
 
+Ask the master **"what is the moon?"** (or "when is moonrise?", "is the moon up?") and he answers from his
+almanac: her age and phase, and when she next rises or sets. "A half moon, waxing, nine days old, sir, and up: she
+sets about half past three in the morning."
+
 Nothing is said of the sky by day, nor when a level begins.
 
 ## Lights

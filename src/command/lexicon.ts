@@ -13,6 +13,7 @@ import { herVessel, whichVessel, type ParseContext } from "./context.ts";
 import { FOLLOW_ASTERN, findStationDistance, parseAmount, parseMark, parsePreset, parseRelative, parseSide, readGain, readOwnSpeed, readStationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { POINT } from "../core/angles.ts";
+import { PLACES } from "../coast/places.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
@@ -45,7 +46,16 @@ interface Frame {
 
 /** "Why are we steering north-north-west?", "why this course?" (T82): asked of the master's intentions. */
 /** "Where is the cove?", "how does the land bear?", "how far off the shore are we?" (T89): the place asked after. */
-const WHERE_IS = /^(?:where(?: is| lies| does)?|where's|where away is|which way is|which way does|how does|how far (?:off |away )?is|how far are we from|how far off are we from|what is (?:the )?bearing of|bearing of|what is (?:the )?distance to|how far to) (?:the )?(cove|land|shore|coast|beach|landing place|light|lantern)(?: bear| lie| lies| from us| from here| away| off)?$|^how far (?:off|from) (?:the )?(cove|land|shore|coast|beach) are we$/;
+/** A name as the normaliser leaves it: lower case, the accents and hyphens gone ("saint quay", "cap frehel"). */
+const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/-/g, " ").replace(/^the /, "");
+/**
+ * What may be asked where it lies (T89, T91): the cove, the land, the light, a battery ("the battery on the cape", "the
+ * town battery", "the gun on the point"), the cape or the point, and the bay's named places (src/coast/places.ts).
+ */
+const WHERE_WHAT = ["cove", "land", "shore", "coast", "beach", "landing place", "light", "lantern", "cape", "headland", "point", "batteries",
+  "battery(?: (?:on|above|at|by|in|of) (?:the )?[a-z']+)?", "[a-z']+ battery", "guns?(?: (?:on|above|at|by|in) (?:the )?[a-z']+)?", "fort",
+  ...PLACES.map((p) => plain(p.name))].join("|");
+const WHERE_IS = new RegExp(`^(?:where(?: is| are| lies| does)?|where's|where away is|which way is|which way does|how does|how far (?:off |away )?is|how far are we from|how far off are we from|what is (?:the )?bearing of|what's (?:the )?bearing of|bearing of|what is (?:the )?distance to|what's (?:the )?distance to|how far to) (?:the )?(${WHERE_WHAT})(?: bear| lie| lies| from us| from here| away| off)?$|^how far (?:off|from) (?:the )?(${WHERE_WHAT}) are we$`);
 
 const WHY_THIS_COURSE = /^why (?:(?:are|is) (?:we|she|ship|you) (?:steering|heading|sailing|standing|going|running|keeping|on)\b|this course\b|that course\b|(?:are|is) (?:we|she|ship) on this course\b|(?:did|do|have) you (?:alter|change|turn|bear|haul)\b)/;
 
@@ -548,6 +558,42 @@ const FRAMES: Frame[] = [
       "when does the tide make", "how is the tide", "how's the tide", "what is the tide doing", "what's the tide doing", "is the tide rising", "is the tide falling",
       "is the tide making", "is the tide ebbing", "is it flood or ebb", "high water", "low water"],
     read: nothing({ kind: "ask", about: "tide" }),
+  },
+  {
+    // Whether she is aground (T91, T90's fault 30): the master, from where she lies and the lead.
+    verb: "ask",
+    phrases: ["are we aground", "is she aground", "are we on the ground", "is she on the ground", "has she taken the ground", "have we taken the ground",
+      "are we on the bottom", "is she on the bottom", "are we fast", "is she fast", "have we grounded", "has she grounded", "did we ground", "did she ground",
+      "are we touching", "is she touching", "are we afloat", "is she afloat", "are we still aground", "is she still aground", "are we stuck", "is she stuck"],
+    read: nothing({ kind: "ask", about: "aground" }),
+  },
+  {
+    // When the tide will float her (T91): the master, from his tables.
+    verb: "ask",
+    phrases: ["when will she float", "when will we float", "when does she float", "when do we float", "when will she float off", "when will she come off",
+      "when will we come off", "when will we get off", "when will she lift", "when will the tide float her", "when will the flood float her",
+      "how long until she floats", "how long until we float", "how long before she floats", "how long before we float", "will she float",
+      "will she float off", "will the tide float her", "will the flood float her", "when can we heave her off", "when can we get her off"],
+    read: nothing({ kind: "ask", about: "float" }),
+  },
+  {
+    // The moon (T91): her age and phase, and when she rises or sets, from the master's almanac.
+    verb: "ask",
+    phrases: ["what is the moon", "what's the moon", "what moon is there", "what moon have we", "what moon tonight", "what is the moon doing", "what's the moon doing",
+      "is there a moon", "is there a moon tonight", "will there be a moon", "will there be a moon tonight", "is the moon up", "where is the moon",
+      "when does the moon rise", "when will the moon rise", "when is moonrise", "what time is moonrise", "when does the moon set", "when will the moon set",
+      "when is moonset", "what time is moonset", "how old is the moon", "what is the moon's age", "what phase is the moon", "the moon", "moonrise", "moonset"],
+    read: nothing({ kind: "ask", about: "moon" }),
+  },
+  {
+    // The bottom under her (T91): the master, from the arming of the lead, or the chart.
+    verb: "ask",
+    phrases: ["what is the bottom here", "what's the bottom here", "what is the bottom", "what's the bottom", "what bottom have we", "what bottom is it",
+      "what bottom is there", "what is the ground here", "what's the ground here", "what ground is it", "what ground have we", "what is the holding ground",
+      "what's the holding ground", "is it good holding ground", "is this good holding ground", "what does the arming show", "what's on the arming",
+      "what is on the arming", "what came up on the arming", "what is the nature of the bottom", "what kind of bottom", "what sort of bottom",
+      "is the bottom sand", "is the bottom rock", "is it sand or rock"],
+    read: nothing({ kind: "ask", about: "bottom" }),
   },
   {
     // Where a place lies (night-and-boats.md, NB12; T89): the master answers from his reckoning, a bearing and a distance.

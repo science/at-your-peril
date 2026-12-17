@@ -18,6 +18,10 @@ to take it from the land side.
   half, each gun about once in two minutes. The officer of the watch tells you when he opens on you.
 - **On a height** a battery is hard to hurt. Your carronades will not reach up to it, and what does reach mostly
   buries itself in the earth bank. The first lieutenant says so once, as you stand into its reach.
+- **Where one lies.** Ask the master: "how does the battery bear?", "where is the gun on the point?", "where are
+  the batteries?". He answers from his chart and his reckoning, with a bearing and a distance: "The battery on the
+  cape bears south, 4 miles, by account, sir." "The battery" alone is the one your orders are for. On the Breton
+  coast he answers the same for the coast's named places: "how far is the cape?", "where is Saint-Quay?".
 - **Firing at one.** A battery in sight is named like any mark, and `marks` lists it: `engage the gun on the point`,
   `fire at the battery as they bear`. The guns are laid on it and fire as they bear. The master does not move the
   ship for it, as he would for a ship: it is ashore, and `make for the battery` is answered by asking you for a course

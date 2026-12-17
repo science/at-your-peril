@@ -2,7 +2,8 @@
  * The land made out (docs/design/night-and-boats.md, NB12; T89): the watch reports the land when it is first made
  * out, and again when it is made out after being lost to sight for half an hour (at dusk the land fades; standing in
  * at night it is made out again close, a dark shore against the sky). The master answers where a place lies, from
- * his reckoning ("where is the cove?").
+ * his reckoning ("where is the cove?"), and where the batteries and the bay's named places lie, from his chart (T91:
+ * "The battery on the cape bears south by east, two miles and a half, by account, sir.").
  *
  * The land is looked for along rays from the ship: on each, the first ground above the water now, and the highest
  * ground within a kilometre behind it (a cliff behind a beach), seen by the one rule of sight (`clarity.ts`).
@@ -11,6 +12,8 @@ import { compassWords, norm180, norm360 } from "../core/angles.ts";
 import { byEye, distanceWords } from "../core/distance.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { depthAt } from "../coast/coast.ts";
+import { BAY_OF_SAINT_BRIEUC, PLACES, placeAt } from "../coast/places.ts";
+import type { Battery } from "./battery.ts";
 import { eyeOf, lightNow, POSTS, seeingFrom, type Post } from "./clarity.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { lastSeenLantern } from "./lanterns.ts";
@@ -135,8 +138,47 @@ export function whereAnswer(world: World, of: string): string {
     return n ? `The nearest land bears ${compassWords(n.deg)}, ${away(n.m)}, by account, sir.` : "There's no land within fifteen miles of us by account, sir.";
   }
   const places = world.shorePlaces ?? [];
-  const p = places.find((q) => q.id === of || q.name.toLowerCase().replace(/^the /, "") === of) ?? (PLACE_WORDS.has(of) && places.length === 1 ? places[0] : undefined);
-  if (!p) return `I have no ${of} on the chart, sir.`;
-  const m = Math.hypot(p.x - at.x, p.y - at.y);
-  return `${cap(p.name)} bears ${compassWords(bearingTo(at, p))}, ${away(m)}, by account, sir.`;
+  const p = places.find((q) => q.id === of || q.name.toLowerCase().replace(/^the /, "") === of) ?? (PLACE_WORDS.has(of) && places.length === 1 ? places[0] : undefined)
+    ?? batteriesAsked(world, of, at)?.[0] ?? namedPlace(world, of, at);
+  if (!p) return `I have no ${of.split(" ").find((w) => BATTERY_WORDS.has(w)) ?? of} on the chart, sir.`;
+  // "Where are the batteries?": each of them.
+  const all = /^(?:batteries|guns)$/.test(of) ? batteriesAsked(world, of, at)! : [p];
+  return `${all.map((q, i) => `${i ? q.name : cap(q.name)} bears ${compassWords(bearingTo(at, q))}, ${away(Math.hypot(q.x - at.x, q.y - at.y))}`).join("; ")}, by account, sir.`;
+}
+
+/** Words that ask after a battery, and those that name none in particular. */
+const BATTERY_WORDS = new Set(["battery", "batteries", "gun", "guns", "fort"]);
+const NAMING_NONE = new Set([...BATTERY_WORDS, "the", "on", "above", "at", "by", "in", "of", "french", "enemy", "enemy's", "heights", "height"]);
+
+/**
+ * The batteries asked after, by the words of their names ("the town battery", "the gun on the point"); "the battery"
+ * alone, or a name he does not know, is the one the level's orders are for, else the nearest; "the batteries", all of
+ * them, nearest first. Null when no battery is asked after or none is known.
+ */
+function batteriesAsked(world: World, of: string, at: { x: number; y: number }): Battery[] | null {
+  const words = of.split(" ");
+  const all = world.batteries ?? [];
+  if (!words.some((w) => BATTERY_WORDS.has(w)) || !all.length) return null;
+  const near = all.slice().sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y));
+  if (/^(?:batteries|guns)$/.test(of)) return near;
+  const naming = words.filter((w) => !NAMING_NONE.has(w));
+  const named = naming.length ? near.find((b) => naming.every((w) => b.name.toLowerCase().includes(w))) : undefined;
+  const ordered = world.raidLevel && all.find((b) => b.id === world.raidLevel!.battery);
+  return [named ?? ordered ?? near[0]!];
+}
+
+/** A name as the normaliser leaves a line: lower case, the accents and hyphens gone, without "the". */
+const plainName = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/-/g, " ").replace(/^the /, "");
+
+/**
+ * One of the bay's named places (places.ts), on its own chart only: by its name ("saint quay", "cap d'erquy") or a word
+ * of it ("frehel"); "the cape", the nearest cape; "the point" or "the headland", the nearest cape or point.
+ */
+function namedPlace(world: World, of: string, at: { x: number; y: number }): { name: string; x: number; y: number } | null {
+  if (world.coast?.name !== BAY_OF_SAINT_BRIEUC) return null;
+  const all = PLACES.map((p) => ({ name: p.name, plain: plainName(p.name), ...placeAt(world, p.id) }));
+  const near = (ps: typeof all) => ps.sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0] ?? null;
+  if (of === "cape") return near(all.filter((p) => /^cap\b/.test(p.plain)));
+  if (of === "point" || of === "headland") return near(all.filter((p) => /^(?:cap|pointe)\b/.test(p.plain)));
+  return all.find((p) => p.plain === of) ?? near(all.filter((p) => p.plain.split(" ").includes(of)));
 }

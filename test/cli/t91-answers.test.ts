@@ -3,11 +3,13 @@
  * the main session"), each built with the answer recommended there.
  */
 import { describe, expect, it } from "vitest";
-import { compassName } from "../../src/core/angles.ts";
+import { compassName, compassWords } from "../../src/core/angles.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
+import { raidLevel } from "../../src/cli/raid-level.ts";
 import { gunsOf } from "../../src/orders/guns.ts";
-import { ours, type World } from "../../src/orders/world.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 /** The demo at quarters, cleared for action: her guns loaded with round shot at sea. */
@@ -84,5 +86,86 @@ describe("load with grape over round shot (fault 13)", () => {
     for (let i = 0; i < 10 && !/cleared for action/.test(say(s, "status")); i++) say(s, "wait 11");
     say(s, "wait 6");
     expect([...shotIn(s)]).toEqual(["grape"]);
+  });
+});
+
+describe("where things lie, from the master's chart (fault 1)", () => {
+  const bearingFrom = (w: World, p: { x: number; y: number }) => {
+    const me = ours(w).ship;
+    return compassWords((((Math.atan2(p.x - me.x, p.y - me.y) * 180) / Math.PI) + 360) % 360);
+  };
+
+  it("the battery: its name, its bearing and its distance", () => {
+    const s = createSession(raidLevel(1), { autoPause: "off" }), w = s.clock.world;
+    const b = w.batteries!.find((x) => x.id === w.raidLevel!.battery)!;
+    for (const line of ["how does the battery bear?", "where is the battery?", "what's the bearing of the battery?", "how far off is the battery?"]) {
+      expect(say(s, line), line).toMatch(new RegExp(`^Master: The battery on the cape bears ${bearingFrom(w, b)}, [\\w ,-]+, by account, sir\\.$`));
+    }
+  });
+
+  it("a battery named by its place, and the coast's named places", () => {
+    const s = createSession(raidLevel(1), { autoPause: "off" });
+    expect(say(s, "how does the gun on the point bear?")).toMatch(/^Master: The gun on the point bears [a-z -]+, [\w ,-]+, by account, sir\.$/);
+    expect(say(s, "where is the town battery?")).toMatch(/^Master: The battery above the town bears /);
+    expect(say(s, "where are the batteries?")).toMatch(/^Master: The [a-z ]+ bears [\w ,-]+; the [a-z ]+ bears [\w ,-]+; the [a-z ]+ bears [\w ,-]+, by account, sir\.$/);
+    expect(say(s, "how far is the cape?")).toMatch(/^Master: The Cap d'Erquy bears [a-z -]+, [\w ,-]+, by account, sir\.$/);
+    expect(say(s, "where is Saint-Quay?")).toMatch(/^Master: Saint-Quay bears [a-z -]+, [\w ,-]+, by account, sir\.$/);
+  });
+
+  it("off the bay's chart, he has no such place", () => {
+    const s = createSession(anchorageLevel(1), { autoPause: "off" });
+    expect(say(s, "how far is the cape?")).toBe("Master: I have no cape on the chart, sir.");
+    expect(say(s, "where is the battery?")).toBe("Master: I have no battery on the chart, sir.");
+  });
+});
+
+/** The anchorage, the brig run onto the sand at the cove's head and held there. */
+function aground(): Session {
+  const s = createSession(anchorageLevel(1), { autoPause: "off" }), w = s.clock.world, me = ours(w).ship;
+  me.y = 120;
+  for (let i = 0; i < 2400 && !me.aground; i++) stepWorld(w);
+  expect(me.aground).toBeDefined();
+  return s;
+}
+
+describe("the master's new questions: aground, floating, the moon, the bottom (fault 30)", () => {
+  it("are we aground? when will she float?", () => {
+    const afloat = createSession(anchorageLevel(1), { autoPause: "off" });
+    expect(say(afloat, "are we aground?")).toBe("Master: No, sir: she's afloat.");
+    expect(say(afloat, "when will she float?")).toBe("Master: She's afloat, sir.");
+    const s = aground();
+    expect(say(s, "are we aground?")).toMatch(/^Master: Yes, sir: she's fast on the sand (forward|amidships|aft), wanting [a-z -]+ of water\.$/);
+    expect(say(s, "when will she float?")).toMatch(/^Master: (On the flood, sir: about [a-z ',]+, by my tables\.|Not on this tide, sir: .*)$/);
+  });
+
+  it("the moon: her age and phase, and when she rises or sets", () => {
+    const s = createSession(raidLevel(1, { night: true }), { autoPause: "off" });
+    for (const line of ["what is the moon?", "what time is moonrise?", "is the moon up?"]) {
+      expect(say(s, line), line).toMatch(/^Master: (The dark of the moon|A [a-z ]+(moon|crescent)[a-z ,-]*), sir(, and up)?: she (rises|sets) about [a-z ',]+\.$/);
+    }
+  });
+
+  it("what is the bottom here? By the chart, then by the arming", () => {
+    const s = createSession(anchorageLevel(1), { autoPause: "off" });
+    expect(say(s, "what is the bottom here?")).toBe("Master: Sand, by the chart, sir. I'll have the lead armed to make sure.");
+    say(s, "wait 2");
+    expect(say(s, "what is the bottom here?")).toBe("Master: Sand on the arming, sir.");
+  });
+});
+
+describe("what would you advise? With an aim in hand, and aground (fault 2)", () => {
+  it("the raid by day: stand off and wait for dark", () => {
+    const s = createSession(raidLevel(1), { autoPause: "off" });
+    expect(say(s, "what would you advise?")).toBe("Master: Stand off out of their reach and wait for dark, sir.");
+  });
+
+  it("the anchorage: bring her to in five or six fathoms on the sand", () => {
+    const s = createSession(anchorageLevel(1), { autoPause: "off" });
+    expect(say(s, "what would you advise?")).toBe("Master: Bring her to in five or six fathoms on the sand, sir.");
+  });
+
+  it("aground: lay out the kedge and heave her off on the flood", () => {
+    const s = aground();
+    expect(say(s, "what would you advise?")).toMatch(/^Master: She's fast on the sand, sir(: we'll lay out the kedge and heave her off on the flood, at about [a-z ',]+\.|, and the flood won't lift her: .*)$/);
   });
 });
