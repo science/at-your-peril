@@ -1053,6 +1053,9 @@ The master goes by the chart, the tide and every cast heard, and wants a fathom 
   alter course two points to larboard, sir?"
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
   "We'll lose the water here before long, sir"         lying still on a falling tide
+He proposes the whole alteration that clears the shoal; told no, he asks again about that shoal
+only within a cable of it. With no way on her the leadsman sings out only when the water changes
+by a mark or a deep, or every five minutes.
 
 Told to make for a place on a coast, the master lays her way among the shoals himself, at the
 tide's lowest over the next two hours and a cable off where there is room, tacking within the

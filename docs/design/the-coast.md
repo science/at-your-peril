@@ -458,7 +458,10 @@ Taken as recommended so that the work goes on; the user may overrule any.
    fathoms on the chart where she lies (question 7, as recommended) and takes him out past 20; once the
    captain has stopped the lead, the master leaves it so until she has been past 20 fathoms. He sounds
    where the ship lies, not to windward of her: across her beam the depth differs by less than the survey's
-   cell can tell.
+   cell can tell. With no way on her (riding, aground, hove to, under half a knot) he casts as before and every
+   cast is kept, but he calls only when the water changes by a mark or a deep (the whole fathoms), the bottom
+   changes, or five minutes have passed (T91, the agent's UAT fault 21: 160 calls between 13 and 15 fathoms
+   hove to for two hours).
 9. **The master's pilotage (CS7), estimates until a source is found:** he wants a fathom under her keel. He
    looks five minutes ahead along her heading (never less than three cables), every five seconds, by what
    he believes: the chart and the tide, or the nearest cast within a cable, corrected for the tide since. A
@@ -470,7 +473,11 @@ Taken as recommended so that the work goes on; the user may overrule any.
    she lies. "What water have we?" gives the tide rising or falling with the last cast. The chart he
    reads is the period chart where the coast has one (CS9, Decided here 14), and the test that he misses a
    rock the chart leaves off is in `test/coast/pilotage.test.ts`. The three findings are about "pilotage", not "course", so the first lieutenant's
-   calibration corpus (which covers the course kinds) is unchanged.
+   calibration corpus (which covers the course kinds) is unchanged. T91 (fault 22: "Shall we heave to?" three
+   times in a minute after a no, and a point at a time out between shoals): each shoal is one matter, kept where he
+   first found it (another within three cables is the same); told no, he asks again only once she is within a
+   cable of it. He proposes the least of 1, 2, 3, 4, 6 or 8 points, the deeper side first, that she will lie and
+   that shows no shoal on her track or half a cable either side of it until two cables past the shoal.
 10. **The god view's frame (agreed with T77, at-your-peril-ce, 2026-12-17):** T74 owns one per-frame field,
     `coast?: { tide: { height, rising }, stream?: { dir, kn }, underKeel?, believed? }`, and `aground?: { at,
     bottom, bilged? }` on each ShipFrame; the grid is sent once beside the snapshot channel's first message as

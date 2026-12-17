@@ -1231,6 +1231,8 @@ the user has not made).
   read it (the survey's own where a coast has no chart, so the test bay and the fixture bay are unchanged).
   `chartedDepth` stays the truth. The master reads `chartSays` for his belief, his chains, the cables bent and
   his way; his look-ahead now tests each charted rock on her track as well as every 25 m. Decided here 14.
+  T91 (2026-12-17): `Leadsmen.called` and the still rule in `stepLead` (lead.ts); `Vessel.shoals`, `shoalKnown`,
+  `clears` and `ALTERATIONS` in pilotage.ts, `shoal-water` reask ONCE (Decided here 8 and 9).
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

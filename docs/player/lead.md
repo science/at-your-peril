@@ -24,6 +24,10 @@ He calls the depth to the nearest quarter fathom, in the words seamen used in th
 His reading is good to a few tenths of a fathom. The depth he finds is the water she is in now,
 with the tide, not the depth printed on the chart.
 
+With no way on her (at anchor, aground, hove to, or lying still) he goes on casting, and the master
+keeps every cast, but he sings out only when the water has changed by a mark or a deep, when the
+arming brings up a new bottom, or every five minutes.
+
 ## The arming
 
 The hollow foot of the lead is filled with tallow, the arming, which brings up a little of the
@@ -86,6 +90,11 @@ keel, and says so when he sees less:
 
 Told once that she will lose the water, he says it again only when it comes sooner: within half an
 hour, then within a quarter.
+
+The alteration he proposes is the whole of it: the least of a point, two, three, four, six or eight
+points that takes her clear of the shoal with half a cable to spare, until she is two cables past it.
+Told no, he does not ask again about that shoal, however her head goes, until she is within a cable
+of it.
 
 ## Making for a place among the shoals
 
