@@ -397,7 +397,7 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   if (quarter) s.quarter = quarter;
   // The captain's close: his station astern and she coming on, the master lets her come (the user, 2026-12-11, Q6).
   if (spec.mode === "close" && isOurs(world, v) && v.officer?.kind !== "captain") s.letsHerCome = true;
-  keepStation(crew, s, target, stationLimits(world, v), carried);
+  keepStation(crew, s, target, stationLimits(world, v, undefined, true), carried);
   return order;
 }
 

@@ -674,7 +674,7 @@ function followStation(world: World, v: Vessel): GameEvent[] {
     st.at = { bearing: 90 * side, range: st.until };
     delete st.quarter; delete st.letsHerCome; delete st.swing;
   }
-  if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) st.limits = stationLimits(world, v);
+  if (Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) st.limits = stationLimits(world, v, undefined, true);
   if (seen.lost === !!st.lostTold) return [];
   st.lostTold = seen.lost;
   return [{ t: world.t, type: seen.lost ? "StationLostInFog" : "StationSightedAgain", significance: 2, data: { vessel: st.vessel, name: seen.at.name } }];

@@ -50,7 +50,7 @@ export function roundVessels(world: World, v: Vessel, aim: Pt, skip: (string | u
     const miss = { x: me.x + me.east * cpa.t - at.x, y: me.y + me.north * cpa.t - at.y };
     // Her way, a unit vector, if she is making way: then crossing ahead of her wants a cable.
     const way = Math.hypot(seen.east, seen.north);
-    const ahead = way > MAKING_WAY ? { x: seen.east / way, y: seen.north / way } : null;
+    const ahead = way > MAKING_WAY && !joining(o, v) ? { x: seen.east / way, y: seen.north / way } : null;
     const clear = ahead && miss.x * ahead.x + miss.y * ahead.y > 0 ? Math.max(need, CROSS_AHEAD) : need;
     if (cpa.distance >= clear) continue;
     if (best && best.t <= cpa.t) continue;
@@ -64,6 +64,15 @@ export function roundVessels(world: World, v: Vessel, aim: Pt, skip: (string | u
   side ??= best.miss.x * right.x + best.miss.y * right.y >= 0 ? 1 : -1;
   memo.clearing = { vessel: best.id, side };
   return { x: best.at.x + right.x * side * best.need, y: best.at.y + right.y * side * best.need };
+}
+
+/**
+ * A vessel working to a station on us (T80: the merchants that took the sloop for a friend came to take their place
+ * astern of her): she means to pass under our stern herself, so passing astern of her chases her round in a circle.
+ * He passes her as he would one lying still, abeam of where she will be, and she takes her place behind him.
+ */
+function joining(o: Vessel, v: Vessel): boolean {
+  return o.crew.station?.vessel === v.id;
 }
 
 /**

@@ -130,6 +130,7 @@ const LEAD = CABLE;
 const K_CONN = 1 / 90, MAX_CONN_KN = 2;
 const MIN_WAY_KN = 1; // along her course, the least way he keeps when dropping back
 const MOST_OFF = 60; // deg: the most he turns off her course to reach the station
+const SHEER_OFF = 80; // deg: in action, the most he sheers off her course to keep his way and not overrun her (T80)
 const BEST_KN = 4, EASE_KN = 0.5, EASE_OVER = 3 * CABLE; // closing with no rate: up to 4 knots, easing to half a knot at the end
 const CROSS_ASTERN = 60; // m: passing from one side of her to the other, he goes this far under her stern
 /** The close's end, degrees from her bow: abeam of a friend or a mark boat; on an enemy's quarter, abaft her broadside's arc (BEAM_ARC 45 off the beam) with a margin. */
@@ -394,7 +395,14 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // Lying slow for her, he holds his place across her track by the error itself: the station is far astern, and the
   // correction toward it is nearly all along her course.
   if (lets && gauge) across = clamp((e.x * bn.x + e.y * bn.y) * K_CONN, MAX_CONN_KN * KNOT);
-  const most = Math.tan((MOST_OFF * Math.PI) / 180) * Math.max(along, MIN_WAY_KN * KNOT);
+  // In action he keeps her way (T80): wanting less along her course than that, he sheers off it rather than slow, out
+  // from her unless the station lies the other way, and back again, no more than SHEER_OFF.
+  const least = (task.limits.leastKn ?? 0) * KNOT, sheer = least > 0 && !lets && Math.hypot(along, across) < least;
+  if (sheer) {
+    const side = Math.abs(across) > 0.2 * KNOT ? Math.sign(across) : Math.sign(offset.starboard * (bn.x * s.x + bn.y * s.y)) || 1;
+    across = side * Math.sqrt(least * least - along * along);
+  }
+  const most = Math.tan(((sheer ? SHEER_OFF : MOST_OFF) * Math.PI) / 180) * Math.max(along, MIN_WAY_KN * KNOT);
   across = Math.max(-most, Math.min(most, across));
   // (Toward her: closing, the station waits by our ship, and it is she who is coming.)
   const go = lets && !gauge ? { x: -task.toUs!.x * (est.speed! + MAX_CONN_KN * KNOT), y: -task.toUs!.y * (est.speed! + MAX_CONN_KN * KNOT) }

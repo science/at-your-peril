@@ -42,7 +42,7 @@
  * The constants are his skill's hooks for later (`ships-company.md`).
  */
 import { norm180, POINT } from "../core/angles.ts";
-import { toKnots } from "../core/units.ts";
+import { KNOT, toKnots } from "../core/units.ts";
 import { floggingLimit } from "../sailing/canvas.ts";
 import type { Env } from "../sailing/step.ts";
 import { isTopsail, nextPlan, reefStep, type SailMap } from "../ship/plans.ts";
@@ -153,6 +153,8 @@ export interface KeepLimits {
    * steps along the class's ladder, a plan at a time.
    */
   plans?: readonly PlanSpeed[];
+  /** The least speed he holds (kn), whatever is wanted: keeping station in action, her steerage way (T80). */
+  leastKn?: number;
 }
 
 export interface PlanSpeed {
@@ -280,6 +282,7 @@ export function headingFor(k: SpeedKeeper, u: number): number {
  */
 export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass | null, env: Env, want: number, dt: number, limits: KeepLimits | null, planFor: number = want): CrewEvent[] {
   k.t += dt;
+  if (limits?.leastKn) { want = Math.max(want, limits.leastKn * KNOT); planFor = Math.max(planFor, limits.leastKn * KNOT); }
   // Her class's own ladder in place of the frigate's; and a rung of a group she has no sail in spills nothing: it is
   // no rung (the-first-command.md, S6 step 3).
   if (cls) {

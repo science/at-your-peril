@@ -28,6 +28,7 @@ import { BEAUFORT, beaufortForce } from "../weather/beaufort.ts";
 import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
 import type { KeepLimits, PlanSpeed } from "../crew/speed-keeper.ts";
+import { atQuarters, enemyInSight } from "./quarters.ts";
 
 /** A larger plan must gain more than this to be worth its strain and its handling. */
 export const SAME_SPEED_KN = 0.1;
@@ -148,12 +149,34 @@ function captainCeiling(v: Vessel, windKn: number): string {
   return ladder.includes(plan) ? plan : ladder[0]!;
 }
 
-export function stationLimits(world: World, v: Vessel = ours(world), course?: number): KeepLimits {
+export function stationLimits(world: World, v: Vessel = ours(world), course?: number, station = false): KeepLimits {
   const meanKn = toKnots(world.wind.meanSpeed);
   const ceiling = v === ours(world) ? recommendSail(world).preset : v.officer?.kind === "captain" ? captainCeiling(v, meanKn) : "all plain sail";
-  const floor = v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling;
+  // Keeping station in action (T80), never less than fighting sail, and never slower than she needs to steer and turn.
+  const fighting = station && inAction(world, v) ? fightingFloor(v.cls, ceiling) : null;
+  const floor = fighting ?? (v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling);
   const plans = v === ours(world) ? planSpeeds(world, floor, course) : null;
-  return { ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}) };
+  const most = plans?.length ? Math.max(...plans.map((p) => p.speedKn)) : Infinity;
+  return { ceiling, floor, windKn: meanKn, topKn: designWindKn(meanKn), ...(plans ? { plans } : {}), ...(fighting ? { leastKn: Math.min(ACTION_WAY_KN, most) } : {}) };
+}
+
+/**
+ * Fighting sail (T80; the-opposing-captain.md, "Its sail"): topsails, jib and spanker, the courses hauled up. The
+ * least the master carries keeping station on an enemy in action, for she must steer and turn under fire; no more
+ * than the ceiling, if the wind will not let her carry it.
+ */
+export const FIGHTING_SAIL = "topsails";
+/** The least way (kn) he keeps in action, keeping station (T80; ESTIMATE: a ship answers her helm and comes round at it). */
+export const ACTION_WAY_KN = 3;
+
+function fightingFloor(cls: ShipClass, ceiling: string): string | null {
+  if (!presetNames(cls).includes(FIGHTING_SAIL)) return null;
+  return presetArea(cls, FIGHTING_SAIL) <= presetArea(cls, ceiling) ? FIGHTING_SAIL : ceiling;
+}
+
+/** Our ship in action (T80): at quarters, an enemy in sight. */
+export function inAction(world: World, v: Vessel): boolean {
+  return v === ours(world) && atQuarters(world, v) && enemyInSight(world, v);
 }
 
 /**
