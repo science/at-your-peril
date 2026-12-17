@@ -189,7 +189,8 @@ export const FINDINGS = {
   "spares-aloft": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
   // The master's pilotage (the-coast.md, section 5; CS7): shoal water on the bow, by what he believes of the depth;
   // the lead finding less than the chart; the falling tide leaving her short where she lies (pilotage.ts).
-  "shoal-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
+  // Told no, he asks again about that shoal only once she is within a cable of it (T91; level 1 there).
+  "shoal-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
   "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE }, // again only when sooner (T89)
 } as const satisfies Record<string, FindingSpec>;

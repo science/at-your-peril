@@ -50,7 +50,14 @@ export interface Leadsmen {
   bottom?: Bottom;
   /** He has said he cannot get bottom at this speed, and not had bottom since. */
   tooFast?: boolean;
+  /** The last cast he called aloud: when, and the depth called (null, no bottom). */
+  called?: { t: number; fathoms: number | null };
 }
+
+/** With no way on her, he calls again after this long (s) though the water is the same (T91, fault 21). */
+const STILL_CALL_S = 300;
+/** Under this through the water (knots) she has no way on her, for his calls. */
+const NO_WAY_KN = 0.5;
 
 /** A cast of the lead as the master keeps it: when and where, and the depth called (null, no bottom). */
 export interface Cast { t: number; x: number; y: number; fathoms: number | null }
@@ -130,12 +137,21 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   const read = truth + ERROR_FM * new Rng(seedFor(world.rng, `${v.id}:lead:${world.t}`)).normal();
   const fathoms = read > LINE_FATHOMS ? null : Math.max(0, Math.round(read * 4) / 4);
   const data: Record<string, unknown> = { fathoms, x: at.x, y: at.y };
+  let newBottom = false;
   if (fathoms !== null) {
     const bottom = bottomAt(world, at);
-    if (bottom !== lead.bottom) data.bottom = bottom;
+    if (bottom !== lead.bottom) { data.bottom = bottom; newBottom = true; }
     lead.bottom = bottom;
   }
-  events.push({ t: world.t, type: "Sounding", significance: 1, data });
+  // With no way on her (riding, aground, hove to or lying still) the water seldom changes: he calls when it has
+  // changed by a mark or a deep, when the bottom changes, or every five minutes. Every cast is kept all the same.
+  const still = !!v.crew.moored || !!v.ship.aground || v.crew.manoeuvre?.kind === "heave-to" || kn < NO_WAY_KN;
+  const last = lead.called, whole = (f: number | null) => (f === null ? null : Math.floor(f));
+  const same = !!last && whole(last.fathoms) === whole(fathoms) && !newBottom && world.t - last.t < STILL_CALL_S;
+  if (!(still && same)) {
+    events.push({ t: world.t, type: "Sounding", significance: 1, data });
+    lead.called = { t: world.t, fathoms };
+  }
   v.sounded = { t: world.t, fathoms, ...(fathoms !== null ? { bottom: lead.bottom! } : {}) };
   keepCast(v, { t: world.t, x: at.x, y: at.y, fathoms });
   return events;

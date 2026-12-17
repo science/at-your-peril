@@ -11,6 +11,10 @@ import { FATHOM, depthAnswer, keepLead } from "../../src/orders/lead.ts";
 import { tideHeight, type Coast } from "../../src/coast/coast.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
+import { answerInquiry } from "../../src/orders/officers.ts";
+import { tackleOf } from "../../src/orders/anchors.ts";
+import { CABLE } from "../../src/core/units.ts";
+import { POINT, norm180 } from "../../src/core/angles.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
 import { BANK, PINNACLE, TEST_ORIGIN, shoreDepth, testCoast } from "./support.ts";
 import { periodChart, type RockFate } from "../../src/coast/period-chart.ts";
@@ -28,6 +32,12 @@ function sloop(at: { x: number; y: number }, opts: { coast: Coast; heading?: num
     ...(opts.t !== undefined ? { t: opts.t } : {}),
   });
   Object.assign(w.ships[0]!.ship, at);
+  return w;
+}
+
+/** Her bowers' cables bent, so the master's first question is not to have them bent. */
+function bowersBent(w: World): World {
+  for (const a of tackleOf(w.ships[0]!)) if (a.id === "best-bower" || a.id === "small-bower") a.bent = true;
   return w;
 }
 
@@ -76,6 +86,34 @@ describe("the master's warnings (CS7)", () => {
     };
     expect(warned("kept")).toBe(true);
     expect(warned("left-off")).toBe(false);
+  });
+
+  it("told no, does not ask again about that shoal until she is within a cable of it (T91, fault 22)", () => {
+    // Standing west for the bank at five knots; told no, the captain steers a point off that still runs onto it.
+    const w = bowersBent(sloop({ x: BANK.x + 1100, y: BANK.y }, { coast: tided(4), heading: 270, speedKn: 5, wind: { from: 0, kn: 10 } }));
+    const v = w.ships[0]!;
+    const asked = (events: GameEvent[]) => events.filter((e) => e.type === "Inquiry" && e.data!.kind === "shoal-water").length;
+    expect(asked(sail(w, 300, (types) => types.includes("Inquiry")))).toBe(1);
+    answerInquiry(w, "no");
+    issueOrder(w, { kind: "steer", heading: 281.25 });
+    const edge = () => Math.hypot(v.ship.x - BANK.x, v.ship.y - BANK.y) - BANK.r;
+    let outside = 0;
+    while (edge() > CABLE + 20) outside += asked(sail(w, 5));
+    expect(outside).toBe(0);
+    let inside = 0;
+    for (let s = 0; s < 60 && !v.ship.aground; s += 5) { const ev = sail(w, 5); inside += asked(ev); if (w.officers.inquiry) break; }
+    expect(inside).toBe(1);
+  });
+
+  it("proposes the whole alteration that clears the shoal, not a point at a time (T91, fault 22)", () => {
+    // Square on to the middle of the bank: a point either way still runs onto it.
+    // The wind southerly, so she will lie a course round the bank's deeper, northern side.
+    const w = bowersBent(sloop({ x: BANK.x + 700, y: BANK.y }, { coast: tided(4), heading: 270, speedKn: 5, wind: { from: 180, kn: 10 } }));
+    const events = sail(w, 120, (types) => types.includes("Inquiry"));
+    const q = events.find((e) => e.type === "Inquiry" && e.data!.kind === "shoal-water")!;
+    expect(q.data!.proposal).toMatchObject({ kind: "steer" });
+    const heading = (q.data!.proposal as { heading: number }).heading;
+    expect(Math.abs(norm180(heading - 270))).toBeGreaterThan(POINT * 2.5);
   });
 
   it("does not ask to heave to while she is heaving to (T87, the agent's UAT)", () => {

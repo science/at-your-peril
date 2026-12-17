@@ -297,6 +297,8 @@ export interface Vessel {
   casts?: Cast[];
   /** What the master last saw of the pilotage, and when (pilotage.ts): kept so that he looks every few seconds. */
   pilotSeen?: { at: number; seen: Seen[] };
+  /** The shoals the master has spoken of, each where he first found it: one matter however her head goes (T91). */
+  shoals?: { x: number; y: number }[];
   /** Every flag hoist she has made, oldest first (signals.ts); absent until she makes one. */
   hoists?: Hoist[];
   /** Her own nation (colours.ts); absent, British. */

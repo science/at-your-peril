@@ -73,26 +73,30 @@ export function believedDepth(world: World, v: Vessel, pt: { x: number; y: numbe
   return { depth: cast.fathoms * FATHOM + since, by: "lead" };
 }
 
-/** The first point ahead on a heading where he believes the water too little, within his look ahead. */
-function shoalAhead(world: World, v: Vessel, heading: number, speed: number): { distance: number; depth: number; by: "chart" | "lead" } | null {
+/**
+ * The first point ahead on a heading where he believes the water too little, within his look ahead (or `reach`),
+ * along her track or a line `beside` it (m to starboard).
+ */
+function shoalAhead(world: World, v: Vessel, heading: number, speed: number, look: { reach?: number; beside?: number } = {}): { distance: number; depth: number; by: "chart" | "lead" } | null {
   const need = draughtOf(v) + UNDER_KEEL;
-  const reach = Math.max(AHEAD_MIN, speed * AHEAD_S);
+  const reach = look.reach ?? Math.max(AHEAD_MIN, speed * AHEAD_S);
   const rad = (heading * Math.PI) / 180, ex = Math.sin(rad), ny = Math.cos(rad);
+  const ox = v.ship.x + (look.beside ?? 0) * ny, oy = v.ship.y - (look.beside ?? 0) * ex;
   const start = v.cls.hull.lwl / 2;
   const when = (d: number) => world.t + d / Math.max(speed, UNDER_WAY);
   let found: { distance: number; depth: number; by: "chart" | "lead" } | null = null;
   for (let d = start; d <= reach; d += SAMPLE) {
-    const pt = { x: v.ship.x + ex * d, y: v.ship.y + ny * d };
+    const pt = { x: ox + ex * d, y: oy + ny * d };
     const b = believedDepth(world, v, pt, when(d));
     if (b.depth < need) { found = { distance: d, ...b }; break; }
   }
   // A charted rock smaller than the step between samples: tested where it lies, if her track passes over it.
-  const here = coastPoint(world, v.ship), half = v.cls.hull.beam / 2;
+  const here = coastPoint(world, { x: ox, y: oy }), half = v.cls.hull.beam / 2;
   for (const r of chartDangers(world)) {
     const rx = r.x - here.x, ry = r.y - here.y, along = rx * ex + ry * ny;
     if (along < start || along > reach || (found && along >= found.distance)) continue;
     if (Math.abs(rx * ny - ry * ex) > r.radius + half) continue;
-    const b = believedDepth(world, v, { x: v.ship.x + rx, y: v.ship.y + ry }, when(along));
+    const b = believedDepth(world, v, { x: ox + rx, y: oy + ry }, when(along));
     if (b.depth < need) found = { distance: along, ...b };
   }
   return found;
@@ -101,10 +105,37 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number): { 
 /** He warns this long before she would reach the shoal, or at once if nearer (s). */
 const WARN_AHEAD = 120;
 
+/** The alterations he will propose, in points toward the deeper side first: the least that clears the shoal (T91). */
+const ALTERATIONS = [1, 2, 3, 4, 6, 8];
+const POINTS_WORDS: Record<number, string> = { 1: "a point", 2: "two points", 3: "three points", 4: "four points", 6: "six points", 8: "eight points" };
+/** A shoal found within this (m) of one he has spoken of is the same shoal (ESTIMATE). */
+const SAME_SHOAL = 3 * CABLE;
+/** The shoals he keeps in mind. */
+const SHOALS_KEPT = 20;
+
 /** A point or more off, in words for his question: "a point to starboard". */
 function alterWords(points: number): string {
-  const n = Math.abs(points);
-  return `${n === 1 ? "a point" : n === 2 ? "two points" : "four points"} to ${points > 0 ? "starboard" : "larboard"}`;
+  return `${POINTS_WORDS[Math.abs(points)]} to ${points > 0 ? "starboard" : "larboard"}`;
+}
+
+/**
+ * A heading clears the shoal when he sees no shoal water along it, nor half a cable either side of it, until she is
+ * two cables past where the shoal lay: so the alteration he proposes is the whole of it, not a point at a time (T91).
+ */
+function clears(world: World, v: Vessel, heading: number, speed: number, past: number): boolean {
+  const reach = Math.max(AHEAD_MIN, speed * AHEAD_S, past + 2 * CABLE);
+  return [0, CABLE / 2, -CABLE / 2].every((beside) => !shoalAhead(world, v, heading, speed, { reach, beside }));
+}
+
+/** The shoal he has spoken of that this one is, or this one kept as new: its place names the matter. */
+function shoalKnown(v: Vessel, at: { x: number; y: number }): { x: number; y: number } {
+  const kept = (v.shoals ??= []);
+  const known = kept.find((k) => Math.hypot(k.x - at.x, k.y - at.y) <= SAME_SHOAL);
+  if (known) return known;
+  const added = { x: Math.round(at.x), y: Math.round(at.y) };
+  kept.push(added);
+  if (kept.length > SHOALS_KEPT) kept.shift();
+  return added;
 }
 
 /** Shoal water on the bow, and the way he would take round it. */
@@ -123,16 +154,19 @@ function shoalWater(world: World, v: Vessel): Seen | null {
   const first = side(1) >= side(-1) ? 1 : -1;
   let proposal: OrderSpec = { kind: "heave-to" };
   const facts: Record<string, string> = { metres: String(Math.round(shoal.distance)), fathoms: String(Math.round((shoal.depth / FATHOM) * 4) / 4), by: shoal.by };
-  for (const points of [first, -first, 2 * first, -2 * first, 4 * first, -4 * first]) {
+  for (const points of ALTERATIONS.flatMap((n) => [n * first, -n * first])) {
     const heading = norm360(v.ship.heading + points * POINT);
     if (Math.abs(norm180(windDir - heading)) < v.crew.weatherliness.closeHauledTwa) continue; // she won't lie it
-    if (shoalAhead(world, v, heading, speed)) continue;
+    if (!clears(world, v, heading, speed, shoal.distance)) continue;
     proposal = { kind: "steer", heading };
     facts.alter = alterWords(points);
     break;
   }
   const arrive = world.t + shoal.distance / speed;
-  return noticed("shoal-water", { due: Math.max(world.t, arrive - WARN_AHEAD), facts, matter: `${Math.round(v.ship.heading / POINT)}`, proposal });
+  // One matter for each shoal, however her head goes: told no, he asks again only once she is within a cable of it.
+  const rad = (v.ship.heading * Math.PI) / 180;
+  const known = shoalKnown(v, { x: v.ship.x + Math.sin(rad) * shoal.distance, y: v.ship.y + Math.cos(rad) * shoal.distance });
+  return noticed("shoal-water", { due: Math.max(world.t, arrive - WARN_AHEAD), facts, matter: `${known.x},${known.y}`, level: shoal.distance <= CABLE ? 1 : 0, proposal });
 }
 
 /** The last two casts each a fathom or more short of the chart: he says so, once for each half mile or so. */

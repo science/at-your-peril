@@ -141,6 +141,21 @@ describe("the master and the lead (the-coast.md, Decided here; question 7)", () 
     keepLead(w, v, { by: "captain" });
     tackleOf(v)[0]!.bent = true;
     expect(letGo(w, v, "best-bower", 7 * depthAt(w, v.ship)).ok).toBe(true);
-    expect(sail(w, 300).filter((e) => e.type === "Sounding").length).toBeGreaterThan(3);
+    sail(w, 300);
+    // He casts on, every 45 seconds; with no way on her he calls only when the water changes (T91).
+    expect(v.lead?.on).toBe(true);
+    expect(v.casts!.filter((c) => c.t > 0).length).toBeGreaterThan(3);
+  });
+  it("with no way on her, calls only when the water changes by a mark or a deep, or every five minutes, and keeps every cast (T91, fault 21)", () => {
+    // Riding to her anchor in steady water, the captain's own leadsman in the chains.
+    const w = sloopAt(0, 200, 2), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    tackleOf(v)[0]!.bent = true;
+    expect(letGo(w, v, "best-bower", 7 * depthAt(w, v.ship)).ok).toBe(true);
+    const events = sail(w, 600);
+    const calls = events.filter((e) => e.type === "Sounding");
+    expect(calls.length).toBeGreaterThanOrEqual(2); // the first, and one at five minutes
+    expect(calls.length).toBeLessThanOrEqual(4);
+    expect(v.casts!.filter((c) => c.t > 0).length).toBeGreaterThanOrEqual(12); // every cast kept for the master
   });
 });
