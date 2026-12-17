@@ -187,7 +187,7 @@ export function lastSignal(world: World): LastSignal {
 
 /** Whether her flags, edge-on to us, blow toward us (we lie down her apparent wind) or away. */
 function blowsToward(world: World, maker: Vessel, viewer: Vessel): boolean {
-  const env = envOf(world);
+  const env = envOf(world, maker.ship);
   const streams = maker.ship.heading + apparentWind(maker.ship, env.wind, env.current).awa + 180;
   const sight = (Math.atan2(viewer.ship.x - maker.ship.x, viewer.ship.y - maker.ship.y) * 180) / Math.PI;
   return Math.abs(norm180(sight - streams)) < 90;

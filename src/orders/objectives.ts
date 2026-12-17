@@ -22,6 +22,7 @@ import { BEAUFORT } from "../weather/beaufort.ts";
 import type { World } from "./world.ts";
 import { ours } from "./world.ts";
 import { bearingTo } from "../core/relative.ts";
+import { streamAt } from "../coast/streams.ts";
 
 export type ObjectiveKind = "exercise" | "finish-course" | "keep-station" | "within-time" | "avoid-contact" | "keep-spars";
 export type ObjectiveSource = "admiralty" | "trial" | "captain" | "seamanship";
@@ -168,7 +169,8 @@ export function bestMadeGoodKn(world: World, bearing: number): number | null {
   else if (off > down && down < 180 - 1e-6) best = (toward(down) * cos(180 - down)) / cos(180 - off);
   else best = toward(off);
   const b = (bearing * Math.PI) / 180;
-  return best + toKnots(world.current.east * Math.sin(b) + world.current.north * Math.cos(b));
+  const stream = streamAt(world, ours(world).ship);
+  return best + toKnots(stream.east * Math.sin(b) + stream.north * Math.cos(b));
 }
 
 /**

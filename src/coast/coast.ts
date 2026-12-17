@@ -14,6 +14,7 @@
  */
 import { fromLatLon, toLatLon, type LatLon } from "../core/geo.ts";
 import { harmonicHeight, type TideConstants } from "./tide.ts";
+import type { StreamZone } from "./streams.ts";
 
 /** The kinds of bottom (agreed with T75, which treats unknown as sand). */
 export const BOTTOMS = ["mud", "sand", "shell", "gravel", "rock", "unknown"] as const;
@@ -40,6 +41,8 @@ export interface Coast {
   dangers: readonly Danger[];
   /** The bay's tide, from a standard port's constants by the place's differences; none, the water stands at datum. */
   tide?: CoastTide;
+  /** The tide's streams by zones (streams.ts); none, the world's current alone. */
+  streams?: StreamZone[];
 }
 
 /**
@@ -67,6 +70,11 @@ export const DEFAULT_EPOCH = Date.UTC(1796, 2, 18, 8);
 export interface Coastal { origin: LatLon; coast?: Coast; t: number; epoch?: number }
 
 interface Pt { x: number; y: number }
+
+/** A world position in the coast's own plane, where its cells, dangers and stream zones lie. */
+export function coastPoint(world: Coastal, pt: Pt): Pt {
+  return world.coast ? inCoast(world, world.coast, pt) : pt;
+}
 
 /** A world position in the coast's own plane. */
 function inCoast(world: Coastal, coast: Coast, pt: Pt): Pt {

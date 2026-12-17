@@ -16,6 +16,7 @@ import { enemyOf } from "./gun-reports.ts";
 import { gunsOf } from "./guns.ts";
 import { reachOf } from "./tactics.ts";
 import { isOurs, type Vessel, type World } from "./world.ts";
+import { streamAt } from "../coast/streams.ts";
 
 /** Closing faster than this (m/s, about half a knot) is closing; slower is holding the range. */
 export const CLOSING = 0.25;
@@ -32,7 +33,7 @@ function firingOn(o: Vessel, v: Vessel): boolean {
   return g.target === v.id && !g.ceased && (!!g.fire || !!g.broadside);
 }
 
-const moving = (v: Vessel, world: World) => ({ x: v.ship.x, y: v.ship.y, ...groundVelocity(v.ship, world.current) });
+const moving = (v: Vessel, world: World) => ({ x: v.ship.x, y: v.ship.y, ...groundVelocity(v.ship, streamAt(world, v.ship)) });
 
 /** Whether `o` presses `v`: `v` is within her long reach, and she closes, is within half of it, or is firing on `v`. */
 export function presses(world: World, o: Vessel, v: Vessel): boolean {

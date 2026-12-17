@@ -721,6 +721,16 @@ the user has not made).
     springs and neaps in March 1796.
   - **Not done:** the open bay's bottom (unknown, see decisions); Litto3D's 5 m shore (7z only); the
     works outside Erquy; the deep-water port at Saint-Quay still in the grid.
+- **CS4, the streams (2026-12-16):** `src/coast/streams.ts`, `streamAt(world, pt, t = world.t)`: each
+  zone's springs rate times the tide's rate of rise (strongest at half tide, flood while rising), as a
+  share of a coefficient-95 tide's; rotary by a zone's `turn`; blended within each zone's reach over the
+  open bay's; slack below 5 m, none on dry ground; plus `world.current`. No coast, or no zones:
+  `world.current`. Zones in `data/coast/streams.json`, placed by `loadCoast`.
+  - **Every reader moved:** `envOf(world, at?)` gives the stream where `at` lies, and the step gives each
+    vessel her own; every `groundVelocity`/`overGround`/`apparentWind` of a ship reads
+    `streamAt(world, ship)`; objects drift in the stream where they are. Left on `world.current`: the god
+    view's frame (CS10 draws the coast's streams) and a trial's briefing (`exercise/orders.ts`, the trial's
+    own uniform current). The golden check: every scenario unchanged.
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

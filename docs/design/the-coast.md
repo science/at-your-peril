@@ -393,6 +393,25 @@ Each step lands on `main` when green.
 4. **The streams are hand-written by zones,** from published figures.
 5. **Grounding is a state and a force on top of the step,** not a change to the hull model.
 
+## Decided here (2026-12-16, the user away; each sent to the main session's interview queue)
+
+Taken as recommended so that the work goes on; the user may overrule any.
+1. **The tide is fitted at Saint-Quay-Portrieux's own gauge** (in the bay), not Saint-Malo's carried by
+   differences. Saint-Malo is kept as a check.
+2. **The open bay's bottom is "unknown"** until a source whose licence has been read covers it (anchoring
+   takes unknown as sand). Only SHOM's 1:50 000 and Ifremer's Augris 2006 map are used.
+3. **Litto3D's 5 m survey only around Erquy** (five blocks, about 5 GB raw, gitignored): the trial's
+   harbour first, the rest of the shore when a phase needs it.
+4. **The streams (CS4):**
+   - **Every zone strongest at half tide** (its lag 0): the bay filling and emptying as one. An estimate
+     until a source gives the hours.
+   - **The rates:** the open bay 1 knot at mean springs, the capes 2 to 2.5, the Ferlas 4, the Kerpont 3,
+     the inner bay half a knot (`data/coast/streams.json`, each with its source or "estimate").
+   - **Shoal water:** the stream slackens in proportion below 5 m of water and stops on dry ground.
+   - **The world's own current** is added to the tide's stream, so a level may still set a drift.
+   - **Strength:** scaled by the day's tide, a coefficient-95 tide giving each zone its springs rate, so the
+     equinoctial springs of March 1796 run a fifth harder.
+
 ## Questions for the user (for the interview)
 
 Each has a recommended answer.

@@ -12,6 +12,7 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import { knownOf } from "./known.ts";
 import type { ShipSeen } from "./tactics.ts";
 import type { Vessel, World } from "./world.ts";
+import { streamAt } from "../coast/streams.ts";
 
 export function sightOf(world: World, observer: Vessel, target: Vessel): ShipSeen | null {
   if (observer === target || !observer.known) return truthOf(world, target);
@@ -24,6 +25,6 @@ export function sightOf(world: World, observer: Vessel, target: Vessel): ShipSee
 
 /** Where she is, her heading, her speed over the ground and her heel. */
 function truthOf(world: World, target: Vessel): ShipSeen {
-  const s = target.ship, g = groundVelocity(s, world.current);
+  const s = target.ship, g = groundVelocity(s, streamAt(world, s));
   return { id: target.id, cls: target.cls, x: s.x, y: s.y, heading: s.heading, east: g.east, north: g.north, heel: s.heel };
 }

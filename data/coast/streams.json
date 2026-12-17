@@ -1,0 +1,17 @@
+{
+  "about": "The tide's streams over the bay of Saint-Brieuc, by zones (src/coast/streams.ts; docs/design/the-coast.md, model 2). Written by hand: SHOM's tidal-stream atlas for the bay (sheet 562) is not open. Each zone gives the direction its flood runs toward (degrees true), its greatest rate at mean springs (knots), its lag after the bay's fastest rise (minutes), how far it turns across its line (0 rectilinear), and its reach (m). The zone without a place is the open bay's, everywhere else. The lags are all 0 (the bay fills and empties as one, its stream strongest at half tide): an estimate, for the user to refine.",
+  "zones": [
+    { "name": "the open bay", "flood": 120, "springsKn": 1.0, "lagMinutes": 0, "turn": 0.3,
+      "source": "estimate: Ifremer gives up to about 1 m/s in the bay (particular-service.md); the flood running in from the east-going Channel stream" },
+    { "name": "off Cap Fréhel", "lat": 48.70, "lon": -2.32, "reach": 3000, "flood": 90, "springsKn": 2.5, "lagMinutes": 0, "turn": 0.2,
+      "source": "estimate: 2 to 3 knots off the capes (the-coast.md research note, section 2); the Channel's flood runs east" },
+    { "name": "off Cap d'Erquy", "lat": 48.655, "lon": -2.50, "reach": 2500, "flood": 80, "springsKn": 2.0, "lagMinutes": 0, "turn": 0.2,
+      "source": "estimate: as off Cap Fréhel, a little weaker" },
+    { "name": "the Ferlas channel", "lat": 48.832, "lon": -2.995, "reach": 1500, "flood": 90, "springsKn": 4.0, "lagMinutes": 0, "turn": 0,
+      "source": "the Fédération Voile-Aviron's guide to Bréhat: about 4 knots at springs, east on the flood, west on the ebb" },
+    { "name": "the Kerpont channel", "lat": 48.855, "lon": -3.035, "reach": 1000, "flood": 180, "springsKn": 3.0, "lagMinutes": 0, "turn": 0,
+      "source": "the Fédération Voile-Aviron's guide to Bréhat: about 3 knots; the flood's direction an estimate" },
+    { "name": "the inner bay", "lat": 48.56, "lon": -2.70, "reach": 8000, "flood": 180, "springsKn": 0.5, "lagMinutes": 0, "turn": 0,
+      "source": "estimate: weak in the head of the bay, flooding over the sands" }
+  ]
+}

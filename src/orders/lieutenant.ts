@@ -43,6 +43,7 @@ import { boatToSend } from "./boats.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { PASS_RANGE, PASS_SPEED_KN } from "./tow.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
+import { streamAt } from "../coast/streams.ts";
 
 export interface LieutenantState {
   /** His latest reckoning, or null if there is nothing to forecast against. */
@@ -475,7 +476,7 @@ function shortOfIt(world: World, next: Waypoint): boolean {
   const ex = world.exercise, o = ours(world);
   if (ex?.kind !== "course") return false;
   if (Math.abs(norm180(windDirOf(world) - o.ship.heading)) > o.crew.weatherliness.closeHauledTwa + POINT / 2) return false; // not beating
-  return shortOfLayLine(o.crew, o.ship, envOf(world), next, ex.course.clearance);
+  return shortOfLayLine(o.crew, o.ship, envOf(world, o.ship), next, ex.course.clearance);
 }
 
 /** Passing abeam of a mark this close counts as passing it (m); farther off, she is not passing it at all. */
@@ -592,7 +593,7 @@ function timeAtRisk(world: World): Seen | null {
  * and a half, under a knot and a half between us); we towing nothing and nothing pressing us. Once for each vessel.
  */
 function slowBetween(world: World, a: Vessel, b: Vessel): boolean {
-  const p = groundVelocity(a.ship, world.current), q = groundVelocity(b.ship, world.current);
+  const p = groundVelocity(a.ship, streamAt(world, a.ship)), q = groundVelocity(b.ship, streamAt(world, b.ship));
   return Math.hypot(p.east - q.east, p.north - q.north) <= PASS_SPEED_KN * KNOT;
 }
 

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { fromLatLon, type LatLon } from "../../src/core/geo.ts";
 import { bottomAt, chartedDepth, tideHeight } from "../../src/coast/coast.ts";
 import { coefficient, harmonicHeight } from "../../src/coast/tide.ts";
+import { streamAt } from "../../src/coast/streams.ts";
+import { KNOT } from "../../src/core/units.ts";
 import { COAST_DIR, loadCoast } from "../../src/cli/coast-file.ts";
 
 const coast = loadCoast();
@@ -108,5 +110,43 @@ describe("the bay's tide (the-coast.md, CS3)", () => {
     expect(Math.min(...ranges)).toBeLessThan(6);
     const springs = Date.UTC(1796, 2, 1 + ranges.indexOf(Math.max(...ranges)), 12);
     expect(coefficient(tide.constants, springs)).toBeGreaterThan(85);
+  });
+});
+
+describe("the bay's streams (the-coast.md, CS4)", () => {
+  /** The most a stream runs (knots) at a place over the days of March 1796 named (the first fifteen). */
+  function strongest(p: LatLon, days = Array.from({ length: 15 }, (_, i) => i + 1)): number {
+    let best = 0;
+    for (const d of days) {
+      const w = { ...bay, epoch: Date.UTC(1796, 2, d, 8), current: { east: 0, north: 0 } };
+      for (let t = 0; t < 13 * 3600; t += 600) {
+        const s = streamAt(w, at(p), t);
+        best = Math.max(best, Math.hypot(s.east, s.north) / KNOT);
+      }
+    }
+    return best;
+  }
+
+  it("runs about four knots in the Ferlas at a mean spring tide, more at the equinox's", () => {
+    let mean = 0, near = Infinity;
+    for (let d = 1; d <= 30; d++) {
+      const c = coefficient(coast.tide!.constants, Date.UTC(1796, 2, d, 12));
+      if (Math.abs(c - 95) < near) { near = Math.abs(c - 95); mean = d; }
+    }
+    const kn = strongest({ lat: 48.832, lon: -2.995 }, [mean]);
+    expect(kn).toBeGreaterThan(3.5);
+    expect(kn).toBeLessThan(4.5);
+    expect(strongest({ lat: 48.832, lon: -2.995 })).toBeGreaterThan(kn);
+  });
+
+  it("runs about a knot in the open bay", () => {
+    const kn = strongest({ lat: 48.75, lon: -2.62 });
+    expect(kn).toBeGreaterThan(0.7);
+    expect(kn).toBeLessThan(1.5);
+  });
+
+  it("names a source for every zone", () => {
+    for (const z of coast.streams ?? []) expect(z.source.length, z.name).toBeGreaterThan(10);
+    expect(coast.streams?.length).toBeGreaterThanOrEqual(5);
   });
 });

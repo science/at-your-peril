@@ -19,6 +19,7 @@ import { overGround } from "./reckoning.ts";
 import type { GameEvent } from "./types.ts";
 import type { Vessel, World } from "./world.ts";
 import type { HelmOrder } from "../crew/helmsman.ts";
+import { streamAt } from "../coast/streams.ts";
 
 /**
  * He looks this far ahead (s: a ship answers her helm slowly at a few knots, and the officer of the watch cries out
@@ -41,8 +42,8 @@ function room(me: Vessel, boat: Vessel): number {
 
 /** Where a boat of ours will pass the ship on `heading` at her present speed: the time and distance of closest approach. */
 function passing(world: World, me: Vessel, boat: Vessel, heading: number) {
-  const g = overGround(me.ship, world.current), speed = Math.max(Math.hypot(g.east, g.north), 0.5), h = (heading * Math.PI) / 180;
-  const b = overGround(boat.ship, world.current);
+  const g = overGround(me.ship, streamAt(world, me.ship)), speed = Math.max(Math.hypot(g.east, g.north), 0.5), h = (heading * Math.PI) / 180;
+  const b = overGround(boat.ship, streamAt(world, boat.ship));
   return closestApproach({ x: me.ship.x, y: me.ship.y, east: speed * Math.sin(h), north: speed * Math.cos(h) }, { x: boat.ship.x, y: boat.ship.y, east: b.east, north: b.north });
 }
 
@@ -67,7 +68,7 @@ function cannotKeepClear(world: World, me: Vessel, boat: Vessel): boolean {
   const o = boatOfficerOf(boat)!;
   if (o.duty === "lying-to" || o.duty === "lying-by" || o.oars || o.irons || o.signalled || Math.abs(boat.ship.u) < HELPLESS_WAY) return true;
   const dx = boat.ship.x - me.ship.x, dy = boat.ship.y - me.ship.y, d = Math.hypot(dx, dy) || 1;
-  const ours = overGround(me.ship, world.current), hers = overGround(boat.ship, world.current);
+  const ours = overGround(me.ship, streamAt(world, me.ship)), hers = overGround(boat.ship, streamAt(world, boat.ship));
   return (ours.east * dx + ours.north * dy) / d >= -(hers.east * dx + hers.north * dy) / d;
 }
 

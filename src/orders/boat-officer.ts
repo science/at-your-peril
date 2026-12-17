@@ -51,6 +51,7 @@ import { casualtiesOf } from "./damage.ts";
 import { prizesInHand, stepFlags, type PrizeStep } from "./prizes.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
+import { streamAt } from "../coast/streams.ts";
 
 /** The officer of a boat, if she has one (a ship's captain is no boat's officer). */
 export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null {
@@ -639,7 +640,7 @@ export function veerAstern(world: World, id: string = FIRST_CUTTER): VeerAnswer 
   if (o?.duty === "in-tow") return o.towedBy === me.id ? { ok: false, why: "already" } : { ok: false, why: "away" };
   const onRope = me.boatRope?.vessel === id && !me.boatRope.to;
   if (!onRope) {
-    const a = groundVelocity(boat.ship, world.current), b = groundVelocity(me.ship, world.current);
+    const a = groundVelocity(boat.ship, streamAt(world, boat.ship)), b = groundVelocity(me.ship, streamAt(world, me.ship));
     const near = Math.hypot(boat.ship.x - me.ship.x, boat.ship.y - me.ship.y) <= VEER_RANGE && Math.hypot(a.east - b.east, a.north - b.north) <= VEER_SPEED;
     if (!near || (o && o.duty !== "lying-to")) return { ok: false, why: "away" };
   }
@@ -1011,7 +1012,7 @@ export function recallBoat(world: World, id: string = FIRST_CUTTER): RecallAnswe
     // (the user, 2026-12-11): we take her line as we do a returning boat's.
     const her = world.ships.find((v) => v.id === o.towedBy), me = ours(world);
     if (!her || Math.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y) > VEER_RANGE) return { ok: false, why: "in tow" };
-    const a = groundVelocity(her.ship, world.current), b = groundVelocity(me.ship, world.current);
+    const a = groundVelocity(her.ship, streamAt(world, her.ship)), b = groundVelocity(me.ship, streamAt(world, me.ship));
     if (Math.hypot(a.east - b.east, a.north - b.north) > VEER_SPEED || toKnots(Math.abs(me.ship.u)) > TOO_MUCH_WAY) return { ok: false, why: "in tow" };
     takeLine(world, boat);
     return { ok: true, veered: her.id };
@@ -1094,7 +1095,7 @@ function besideHer(world: World, boat: Vessel, prefer?: WayIn) {
 function inReachOfALine(world: World, boat: Vessel): boolean {
   const me = ours(world), { b, lee, half, beam } = besideHer(world, boat);
   const out = b.y * lee, clear = out - beam - boat.cls.hull.beam / 2;
-  const mine = groundVelocity(boat.ship, world.current), hers = groundVelocity(me.ship, world.current);
+  const mine = groundVelocity(boat.ship, streamAt(world, boat.ship)), hers = groundVelocity(me.ship, streamAt(world, me.ship));
   const over = Math.hypot(mine.east - hers.east, mine.north - hers.north);
   return clear > 0 && clear <= HEAVE && Math.abs(b.x) <= half && over < HEAVE_SPEED && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY;
 }
@@ -1511,7 +1512,7 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     : out < 0 && b.x > -(half + ROUND_STERN) ? { x: -(half + ROUND_STERN + 15), y: -lee * 15 }
     : out < keepOut ? { x: b.x + Math.sign(gate.x) * BEAR_AWAY, y: lee * (Math.max(out, 0) + BEAR_AWAY) }
     : gate;
-  const mine = groundVelocity(boat.ship, world.current), hers = groundVelocity(T, world.current);
+  const mine = groundVelocity(boat.ship, streamAt(world, boat.ship)), hers = groundVelocity(T, streamAt(world, T));
   const ve = mine.east - hers.east, vn = mine.north - hers.north, over = Math.hypot(ve, vn); // his way over hers
   // Looking ahead: would his way over hers take him into the box round her hull?
   const h = (T.heading * Math.PI) / 180;

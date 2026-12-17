@@ -55,6 +55,7 @@ import type { GameEvent } from "./types.ts";
 import type { GunnerySeen } from "../exercise/exercise.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, envOf, ours, rngOf, type Vessel, type World } from "./world.ts";
+import { streamAt } from "../coast/streams.ts";
 
 /** The gun's axis above its port's sill (m): about a foot (docs/references/gunnery.md, addendum 2.4). */
 const AXIS_ABOVE_SILL = 0.3;
@@ -462,7 +463,7 @@ function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & {
   shot.flight = loose(world, v.id, {
     gun: g.id, side: g.side, deck: deckOf(g), target: target.id, rigging: aim === "rigging", aimHeight: above, laid: l.laid,
     ...(salvo !== undefined ? { salvo } : {}), origin: { x: muzzle.x, y: muzzle.y },
-    kind: g.kind, shot: charge.shot, notional: charge.blank, at: { ...muzzle, z: height }, azimuth, elevation, carrier: overGround(v.ship, world.current), velocity,
+    kind: g.kind, shot: charge.shot, notional: charge.blank, at: { ...muzzle, z: height }, azimuth, elevation, carrier: overGround(v.ship, streamAt(world, v.ship)), velocity,
   }).id;
   s.stage = "cast-loose"; // recoiled in, the port empty
   s.loaded = null;

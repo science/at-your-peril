@@ -56,6 +56,7 @@ import { atQuarters } from "./quarters.ts";
 import { wantedOut } from "./firing.ts";
 import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide } from "../ship/guns.ts";
+import { streamAt } from "../coast/streams.ts";
 
 /** The kinds of finding, who speaks of each and what is at stake in it: one table, findings.ts. */
 export { SIGNAL_KINDS } from "./findings.ts";
@@ -494,7 +495,7 @@ export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | nu
   if (first?.kind === "steer") return questionCourse(world, first, specs);
   if (!o.enabled || first?.kind !== "tack" || first.regardless || o.silenced.includes("will-miss-stays")) return null;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
-  const env = { wind: { dir: meanWindDir(world), speed: world.wind.meanSpeed }, waveHeight: world.sea.waveHeight, current: world.current };
+  const env = { wind: { dir: meanWindDir(world), speed: world.wind.meanSpeed }, waveHeight: world.sea.waveHeight, current: streamAt(world, v.ship) };
   const chance = chanceOfStaying(v.ship, v.crew.helm, v.cls, env, v.crew.weatherliness.closeHauledTwa, reckoningSeed(world), v.crew.boat,
     { wind: world.wind.params, samples: TACK_TRIES });
   if (chance >= DOUBT_BELOW) return null;
@@ -785,7 +786,7 @@ export function askHookOn(world: World, boat: string): boolean {
  */
 export function askAback(world: World, groups: readonly TrimGroupId[], need: { first?: string[]; over?: string[] }): { mast: string; name: string; asked: boolean } {
   const me = ours(world), o = world.officers;
-  const stress = abackStress(me.cls, me.ship, envOf(world), groups);
+  const stress = abackStress(me.cls, me.ship, envOf(world, me.ship), groups);
   const worst = need.over?.length ? need.over : Object.keys(stress);
   let mast = sectionName(worst.reduce((a, b) => ((stress[b] ?? 0) > (stress[a] ?? 0) ? b : a)));
   const first = need.first ?? [];

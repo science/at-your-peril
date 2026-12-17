@@ -19,6 +19,7 @@ import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SeaObject } from "../objects/objects.ts";
+import { streamAt } from "../coast/streams.ts";
 
 export interface TrackedVessel {
   id: string;
@@ -42,12 +43,12 @@ export function trackedVessel(world: World, id: string, from: Vessel = ours(worl
   if (o) {
     if (!o.motion) return null;
     const v = velocityOf(o);
-    const carried = o.motion.state === "moored" || o.motion.state === "lashed" ? { east: 0, north: 0 } : world.current;
+    const carried = o.motion.state === "moored" || o.motion.state === "lashed" ? { east: 0, north: 0 } : streamAt(world, o);
     return { id, name: o.name, x: o.x, y: o.y, heading: o.heading, east: v.east + carried.east, north: v.north + carried.north, halfBeam: o.footprint.radius };
   }
   const s = world.ships.find((x) => x.id === id);
   if (!s || s === from) return null;
-  const g = groundVelocity(s.ship, world.current);
+  const g = groundVelocity(s.ship, streamAt(world, s.ship));
   // A boat is spoken of by what she is ("the cutter"); a ship by her name.
   const name = s.cls.boat ? `the ${s.ship.name}` : s.ship.name;
   const bare = !Object.values(s.ship.sails).some((x) => isSet(x));

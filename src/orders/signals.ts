@@ -22,6 +22,7 @@ import type { Hand } from "../core/marks.ts";
 import { apparentWind } from "../sailing/apparent.ts";
 import { currentWind } from "../weather/wind.ts";
 import { rngOf, type Vessel, type World } from "./world.ts";
+import { streamAt } from "../coast/streams.ts";
 
 export type FlagId =
   | "n0" | "n1" | "n2" | "n3" | "n4" | "n5" | "n6" | "n7" | "n8" | "n9"
@@ -239,7 +240,7 @@ export type Legibility = { ok: boolean; why?: Unreadable; angle: number; range: 
  */
 export function flagAngle(world: World, maker: Vessel, viewer: Vessel): number {
   const wind = currentWind(world.wind);
-  const a = apparentWind(maker.ship, wind, world.current);
+  const a = apparentWind(maker.ship, wind, streamAt(world, maker.ship));
   const streams = maker.ship.heading + a.awa + 180; // the way the flag points (deg true)
   const sight = (Math.atan2(viewer.ship.x - maker.ship.x, viewer.ship.y - maker.ship.y) * 180) / Math.PI;
   const off = Math.abs(norm180(sight - streams));

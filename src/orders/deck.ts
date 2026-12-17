@@ -64,7 +64,7 @@ export function back(world: World, groups: readonly BackGroup[], atOnce = false)
   const todo = groups.filter((g) => v.ship.trim[g].mode !== "aback" && (atOnce || !v.backing?.groups.includes(g)));
   if (!todo.length) return { ok: false, why: "already" };
   if (windAbaft(world)) return { ok: false, why: "abaft" }; // braced round, the wind would still be behind them
-  const need = atOnce ? { sails: [], over: [] } : sailsToTakeIn(v.cls, v.ship, envOf(world), todo);
+  const need = atOnce ? { sails: [], over: [] } : sailsToTakeIn(v.cls, v.ship, envOf(world, v.ship), todo);
   haulUp(world, [...coursesOf(v, todo), ...need.sails]);
   if (need.over.length) {
     for (const g of todo) v.ship.trim[g].mode = "luff";
@@ -95,7 +95,7 @@ export function windAbaft(world: World): boolean {
 /** What would have to come in before these yards were laid aback, as she is now (`sailsToTakeIn`). */
 export function abackNeeds(world: World, groups: readonly BackGroup[]): { sails: string[]; over: string[] } {
   const v = ours(world);
-  return sailsToTakeIn(v.cls, v.ship, envOf(world), groups.filter((g) => v.ship.trim[g].mode !== "aback"));
+  return sailsToTakeIn(v.cls, v.ship, envOf(world, v.ship), groups.filter((g) => v.ship.trim[g].mode !== "aback"));
 }
 
 /**
@@ -184,7 +184,7 @@ export function spill(world: World): DeckResult & { clewed?: string[] } {
   const { ship, cls } = ours(world);
   const set = cls.sails.filter((x) => isSet(ship.sails[x.id]!));
   if (!set.length) return { ok: false, why: "nothing" };
-  const env = envOf(world);
+  const env = envOf(world, ship);
   const awa = apparentWind(ship, env.wind, env.current).awa;
   const running = Math.abs(awa) > 180 - cls.rig.squareLimit;
   const toLuff = TRIM_GROUPS.filter((g) => !(running && ["fore", "main", "mizzen"].includes(g)) && ship.trim[g].mode !== "luff");

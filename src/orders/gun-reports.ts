@@ -27,6 +27,7 @@ import { bears, targetName } from "./firing.ts";
 import { gunsOf } from "./guns.ts";
 import { clearedForAction, engaged } from "./quarters.ts";
 import { DT, ours, type GameEvent, type Vessel, type World } from "./world.ts";
+import { streamAt } from "../coast/streams.ts";
 
 /** What has been told, so each thing is told once. Kept with our guns, so it is cloned with the world. */
 export interface GunReports {
@@ -117,7 +118,7 @@ function runOut(v: Vessel): Set<GunSide> {
 
 /** Dead reckoning: the first time within the look ahead that she comes into an arc within reach, and the side; or null. */
 function willBear(world: World, me: Vessel, her: Vessel, arc: Partial<Record<GunSide, number>>, reach: number): { side: GunSide; inSeconds: number } | null {
-  const a = groundVelocity(me.ship, world.current), b = groundVelocity(her.ship, world.current);
+  const a = groundVelocity(me.ship, streamAt(world, me.ship)), b = groundVelocity(her.ship, streamAt(world, her.ship));
   for (let s = WILL_BEAR_STEP; s <= WILL_BEAR_LOOK; s += WILL_BEAR_STEP) {
     const mine = { x: me.ship.x + a.east * s, y: me.ship.y + a.north * s, heading: me.ship.heading };
     const hers = { x: her.ship.x + b.east * s, y: her.ship.y + b.north * s };

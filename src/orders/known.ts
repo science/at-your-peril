@@ -28,6 +28,7 @@ import { isOurs, type GameEvent, type Vessel, type World } from "./world.ts";
 import { kindWord, readStages, rigWord, stageWords, type MadeOut } from "./stages.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
+import { streamAt } from "../coast/streams.ts";
 
 export interface Known {
   id: string;
@@ -252,7 +253,7 @@ function notice(world: World, book: KnownBook, id: string, seen: Record<Post, nu
 
 /** A ship's motion as seen now: her heading, her way over the ground and her heel. */
 function motionOf(world: World, s: Vessel): NonNullable<Known["seen"]> {
-  const g = groundVelocity(s.ship, world.current);
+  const g = groundVelocity(s.ship, streamAt(world, s.ship));
   return { heading: s.ship.heading, east: g.east, north: g.north, heel: s.ship.heel };
 }
 

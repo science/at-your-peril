@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { Coast, CoastTide, Danger } from "../coast/coast.ts";
+import type { StreamZone } from "../coast/streams.ts";
+import { fromLatLon } from "../core/geo.ts";
 import type { TideConstants } from "../coast/tide.ts";
 
 export const COAST_DIR = join(import.meta.dirname, "../../data/coast");
@@ -22,7 +24,13 @@ function bayTide(dir: string): CoastTide {
   return { port: "Saint-Quay-Portrieux", constants: { z0: constants.z0, terms: constants.terms }, minutes: 0, ratio: 1, z0: constants.z0 };
 }
 
-/** The coast named, with its tide. */
+/** The bay's stream zones (data/coast/streams.json), placed in the coast's plane. */
+function bayStreams(dir: string, origin: Coast["origin"]): StreamZone[] {
+  const file = JSON.parse(readFileSync(join(dir, "streams.json"), "utf8")) as { zones: (Omit<StreamZone, "x" | "y"> & { lat?: number; lon?: number })[] };
+  return file.zones.map(({ lat, lon, ...z }) => (lat === undefined || lon === undefined ? z : { ...z, ...fromLatLon(origin, { lat, lon }) }));
+}
+
+/** The coast named, with its tide and streams. */
 export function loadCoast(name = "saint-brieuc", dir = COAST_DIR): Coast {
   const h = JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8")) as Header;
   const bytes = gunzipSync(readFileSync(join(dir, `${name}.bin.gz`)));
@@ -33,5 +41,6 @@ export function loadCoast(name = "saint-brieuc", dir = COAST_DIR): Coast {
   return {
     name: h.name, origin: h.origin, cell: h.cell, cols: h.cols, rows: h.rows, x0: h.x0, y0: h.y0,
     depth, bottom: new Uint8Array(bytes.subarray(n * 2, n * 3)), dangers: h.dangers, tide: bayTide(dir),
+    streams: bayStreams(dir, h.origin),
   };
 }

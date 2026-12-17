@@ -469,7 +469,7 @@ export function issuePowder(world: World, rounds: number, blank: boolean, v: Ves
 
 /** Whether a gun's port goes under at the bottom of her roll on its side. */
 export function portAwash(world: World, v: Vessel, g: GunSpec): boolean {
-  return awashIn(rollAt(world.t, v.cls, v.ship, envOf(world), v.id).amplitude, v, g);
+  return awashIn(rollAt(world.t, v.cls, v.ship, envOf(world, v.ship), v.id).amplitude, v, g);
 }
 
 /** portAwash, her roll's reach either way given: the same for every gun of hers at a moment. */
@@ -495,7 +495,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   const idle = new Set<string>(); // held in by the sea, or too few men to work: not waited for in a report
   // Her roll and her crew's skill are the same for every gun at this moment: each worked out once, when first wanted.
   let amplitude: number | undefined, drill: number | undefined;
-  const awash = (g: GunSpec) => awashIn(amplitude ??= rollAt(t, v.cls, v.ship, envOf(world), v.id).amplitude, v, g);
+  const awash = (g: GunSpec) => awashIn(amplitude ??= rollAt(t, v.cls, v.ship, envOf(world, v.ship), v.id).amplitude, v, g);
   const pace = (g: GunSpec) => paceAt(v, st, g, drill ??= drillPace(gunSkill(v)));
   for (const g of arm) {
     const s = st.state[g.id]!;

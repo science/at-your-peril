@@ -43,6 +43,7 @@ import { perceive, type CaptainView } from "./view.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { spread } from "../core/regions.ts";
+import { streamAt } from "../coast/streams.ts";
 
 /** Her guns at the chase ports, from her guns' state. */
 function chaseGuns(me: Vessel): OwnShip["chase"] {
@@ -179,7 +180,7 @@ const RAYS = 16;
 
 export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
   const env = envOf(world), ship = me.ship;
-  const app = apparentWind(ship, env.wind, world.current); // the wind felt on deck, as she moves over the ground
+  const app = apparentWind(ship, env.wind, streamAt(world, ship)); // the wind felt on deck, as she moves over the ground
   return tidy({
     v: POV_VERSION,
     t: world.t,
@@ -206,7 +207,7 @@ function tidy<T>(x: T): T {
 
 function ownShip(world: World, me: Vessel): OwnShip {
   const { ship, cls } = me, h = heightsOf(cls);
-  const roll = rollAt(world.t, cls, ship, envOf(world), me.id), pitch = pitchAt(world.t, cls, ship, envOf(world), me.id);
+  const roll = rollAt(world.t, cls, ship, envOf(world, ship), me.id), pitch = pitchAt(world.t, cls, ship, envOf(world, ship), me.id);
   return {
     shape: cls.id, name: ship.name,
     heading: ship.heading, speed: ship.u, turning: (ship.r * 180) / Math.PI,

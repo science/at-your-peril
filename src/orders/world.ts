@@ -84,6 +84,7 @@ import { createOfficers, stepOfficers, type Officers } from "./officers.ts";
 import { keepBalance } from "./balance.ts";
 import { keepSpares } from "./spares.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
+import { streamAt } from "../coast/streams.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -430,16 +431,17 @@ export function seedFor(rng: Rng, name: string): number {
   return h;
 }
 
-export function envOf(world: World): Env {
-  return { wind: currentWind(world.wind), waveHeight: world.sea.waveHeight, current: world.current };
+/** The wind, the sea and the stream: the stream where `at` lies (the-coast.md, CS4), else the world's own current. */
+export function envOf(world: World, at?: { x: number; y: number }): Env {
+  return { wind: currentWind(world.wind), waveHeight: world.sea.waveHeight, current: at ? streamAt(world, at) : world.current };
 }
 
 export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast && !world.reckoned) beginReckoning(world);
   stepWind(world.wind, world.t, DT, world.rng);
   stepSea(world.sea, toKnots(world.wind.meanSpeed), DT);
-  const env = envOf(world);
   const me = ours(world);
+  const env = envOf(world, me.ship); // the stream where she lies (the-coast.md, CS4)
   const hands = conOf(world, me); // who has the helm and the sails as the step begins
   followQuarry(world, me, env);
   const chased = [...followChase(world, me), ...followRefit(world, me)];
@@ -466,26 +468,27 @@ export function stepWorld(world: World): GameEvent[] {
   // The other ships sail in the same wind, each on her own chance, over the same step.
   const hailed: Said[] = []; // what our boats' officers report to the ship
   const others = world.ships.slice(1).map((v) => {
-    followQuarry(world, v, env);
+    const own = envOf(world, v.ship);
+    followQuarry(world, v, own);
     followStation(world, v);
     followCourse(world, v);
     if (v.officer?.kind === "captain") keepWatch(world, v);
-    hailed.push(...command(world, v, env));
+    hailed.push(...command(world, v, own));
     followRefit(world, v); // her master's words are not for our captain
     followChase(world, v); // an escort making for a prize (retake.ts)
-    keepSpares(world, v, env, DT);
-    keepBalance(world, v, env);
+    keepSpares(world, v, own, DT);
+    keepBalance(world, v, own);
     steerTow(world, v);
     allowForTow(world, v);
-    const crew = stepCrew(v.crew, v.ship, env, DT, rngOf(world, v), v.cls);
+    const crew = stepCrew(v.crew, v.ship, own, DT, rngOf(world, v), v.cls);
     easeHelmForTow(world, v);
-    v.tel = stepShip(v.ship, v.cls, env, DT, rngOf(world, v));
-    advancePitch(world.t + DT, v.cls, v.ship, env, v.id);
+    v.tel = stepShip(v.ship, v.cls, own, DT, rngOf(world, v));
+    advancePitch(world.t + DT, v.cls, v.ship, own, v.id);
     return { v, crew, tel: v.tel };
   });
   world.t += DT;
   const t = world.t;
-  for (const o of world.objects) if (o.motion) stepMotion(o, DT, world.current, world.wind.meanDir);
+  for (const o of world.objects) if (o.motion) stepMotion(o, DT, streamAt(world, o), world.wind.meanDir);
   holdLashed(world);
   holdPrize(world);
   hailed.push(...holdBoat(world));

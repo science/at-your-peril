@@ -997,7 +997,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
   const target = helm.kind === "course" || helm.kind === "wind" ? desiredHeading(helm, env, ship.heading) : null;
   const masts = MAST_ORDER.filter((id) => cls.sails.some((s) => s.mast === id)).map((id) => ({ id, x: mastStation(cls, id) }));
   const boats = boatFrames(world, v), officer = officerFrame(world, v), hoists = hoistFrames(world, v), sight = sightFrame(world, v);
-  const roll = rollAt(world.t, cls, ship, envOf(world), v.id), pitch = pitchAt(world.t, cls, ship, envOf(world), v.id);
+  const roll = rollAt(world.t, cls, ship, envOf(world, ship), v.id), pitch = pitchAt(world.t, cls, ship, envOf(world, ship), v.id);
   const guns = gunFrames(world, v);
   const zero = { x: 0, y: 0, n: 0 };
   const forces = tel?.forces ?? {

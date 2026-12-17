@@ -22,6 +22,7 @@ import type { GameEvent } from "./types.ts";
 import { ours, rngOf, type Vessel, type World } from "./world.ts";
 import { issueOrder } from "./orders.ts";
 import { addPull, dropPulls } from "./pulls.ts";
+import { streamAt } from "../coast/streams.ts";
 
 /** The hawser's length (m): about 110 fathoms (ESTIMATE). */
 export const TOW_LENGTH = 200;
@@ -109,7 +110,7 @@ export function endOf(v: Vessel, end: "bow" | "stern"): Pt {
 
 /** The ground velocity (m/s) of a point of her, her turning included. */
 function velocityAt(world: World, v: Vessel, p: Pt): { east: number; north: number } {
-  const g = groundVelocity(v.ship, world.current), r = v.ship.r;
+  const g = groundVelocity(v.ship, streamAt(world, v.ship)), r = v.ship.r;
   const dx = p.x - v.ship.x, dy = p.y - v.ship.y;
   // Turning clockwise (r > 0 to starboard) at r rad/s: a point at (dx, dy) moves at r × (dy, -dx).
   return { east: g.east + r * dy, north: g.north - r * dx };
@@ -124,7 +125,7 @@ export function passTow(world: World, towed: Vessel, by: Vessel = ours(world)): 
   if (towed === by) return { ok: false, why: "ourselves" };
   if (towsOf(world, by).some((t) => t.towed === towed.id)) return { ok: false, why: "already" };
   if (rangeTo(by.ship, towed.ship) > PASS_RANGE) return { ok: false, why: "too far" };
-  const a = groundVelocity(by.ship, world.current), b = groundVelocity(towed.ship, world.current);
+  const a = groundVelocity(by.ship, streamAt(world, by.ship)), b = groundVelocity(towed.ship, streamAt(world, towed.ship));
   if (Math.hypot(a.east - b.east, a.north - b.north) > PASS_SPEED_KN * KNOT) return { ok: false, why: "too much way" };
   const rng = rngOf(world, by);
   const strength = hawserStrength(by) * (0.9 + 0.2 * rng.next());
