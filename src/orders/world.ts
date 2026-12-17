@@ -30,6 +30,7 @@ import { stepGround } from "./ground.ts";
 import { stepLightening, type Lightening } from "./lighten.ts";
 import { stepLead, type Leadsmen } from "./lead.ts";
 import { stepAnchors, type AnchorState, type ComingTo } from "./anchors.ts";
+import type { Expended } from "./expended.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
 import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
@@ -232,6 +233,8 @@ export interface Vessel {
   repelling?: { since: number };
   /** Her anchors as they stand (anchors.ts, anchoring.md M2): absent until first asked for. */
   anchors?: AnchorState[];
+  /** Stores expended in the service today (expended.ts): absent until something is. */
+  expended?: Expended[];
   /** The master bringing her to an anchor (anchors.ts, comeTo): absent unless he is. */
   comingTo?: ComingTo;
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */

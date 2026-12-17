@@ -807,6 +807,12 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   hove up and down the anchor breaks out and she drives back. Aground, T74's `stepGround` sets the cable's pull
   against the ground's friction. The figures are "Decided here" 11 in anchoring.md. The boat is timed, not a
   vessel (A8b).
+- **Stores expended** (`src/orders/expended.ts`, agreed with T74 2026-12-16): `expend(world, v, { kind, count,
+  why, what, t? })` writes on `Vessel.expended`; the same kind, why and circumstance is one entry with its count
+  added (a gun at a time over the side); `expendedOf(v)`. `why`: "necessity", "neglect" or "accident". Kinds:
+  "anchor:<id>", "cable:<id>", a gun's kind ("carronade-32"). Water started is not an entry. Nothing writes it
+  yet: T74's lightening will, and A13 the anchors lost, with the copy into the career at the level's close
+  (`Career.expended`, to be agreed with the career frame's owner) and the letters' sentences.
 
 ### T73: the career frame (2026-12-16, career-frame)
 
