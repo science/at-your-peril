@@ -18,7 +18,7 @@ export interface Hole { x: number; side: 1 | -1; z: number }
 export interface HullAt { dx: number; dy: number; heading: number; lwl: number; beam: number }
 
 /** A strike in the frame: as `PovFrame.falls` carries it. */
-export interface Strike { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike"; part?: string; z?: number }
+export interface Strike { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" | "earth"; part?: string; z?: number }
 
 /** Where a strike lies in a ship's own axes, or null if it is not in her hull. */
 export function holeAt(p: { dx: number; dy: number; z: number }, s: HullAt): Hole | null {

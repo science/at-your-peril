@@ -93,8 +93,8 @@ A battery is a fixed thing on the land, kept in `World.batteries`, not a vessel:
   unless the level gives it: on the fixture's east point, 25 m; on Cap d'Erquy, the grid's height, about 50 to
   60 m), and the bearing it faces.
 - **Its guns:** each with a kind and a place along the parapet. A new kind, the French long 24-pounder
-  (`french-long-24`: shot of 26 English pounds, 49 cwt, a crew of 11; ESTIMATE from the French 24's 48 livres
-  weight and its ball of 24 livres), on a coast carriage that traverses 60° each side of the battery's facing and
+  (`french-long-24`: a ball of 24 livres, 25.9 English pounds; the gun about 54 cwt, a crew of 11; ESTIMATES), on a
+  coast carriage that traverses 60° each side of the battery's facing and
   depresses 8° (ESTIMATE: a garrison carriage on a platform, firing over the parapet en barbette).
 - **Its works:** an earth parapet 2 m high above the platform and 6 m thick (ESTIMATE), the platform 12 m deep
   behind it, a guardhouse, a magazine, and perhaps a furnace.
@@ -298,6 +298,16 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   fire read by the assault and the withdrawal, `storm` and `withdraw` through the parser. Tests.
 - **BA9. The level and its demo:** `raid` in the menu, the demo script, par and the smart way, `help batteries`, the
   player guide page `docs/player/batteries.md`, the god view's layer.
+
+## As built
+
+- **BA1 (2026-12-17):** `src/orders/battery.ts` (`Battery`, `placeBattery`, `muzzleOf`, `batteryBears`,
+  `fireBatteryGun`, `gunOf`), `World.batteries`; `french-long-24` in `src/ship/guns.ts`; `elevationTo` in
+  `src/ballistics/table.ts`; the land in `stepShot` (`meetGround`: a ball that comes to land above the water stops
+  there, the effect `earth`, its first fall told as a splash short of the target); the rulings weigh a ball by
+  `gunOf`. The muzzle stands 2.3 m above the platform. Tests: `test/orders/battery.test.ts` on a headland of its own
+  (`battery-support.ts`), to be folded into `fixtureBay()` when NB5 lands. What differs: every ball that meets the
+  land stops, sand as well as rock (no graze on a beach); the cliff's foot is as sharp as the grid's 25 m cells allow.
 
 ## Decided here (for the user to overrule)
 

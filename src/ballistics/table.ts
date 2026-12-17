@@ -12,7 +12,7 @@
  * gun captains lay by: they overstate the carronade.
  */
 import type { GunKind, ShotKind } from "../ship/guns.ts";
-import { grazeOf } from "./flight.ts";
+import { advance, FLIGHT_STEP, grazeOf, launch } from "./flight.ts";
 
 const LOW = -15, HIGH = 20, STEP = 0.25;
 const ELEVATIONS = Math.round((HIGH - LOW) / STEP) + 1;
@@ -73,4 +73,33 @@ export function gunnersGraze(kind: GunKind, shot: ShotKind, elevation: number, h
 export function gunnersElevation(kind: GunKind, shot: ShotKind, range: number, height: number): number {
   const [lo, hi, f] = heights(height);
   return elevationIn(column(kind, shot, lo), range, height) * (1 - f) + elevationIn(column(kind, shot, hi), range, height) * f;
+}
+
+/** The height (m) above or below the muzzle at which a ball laid at `elevation` stands `range` m out, flown as in the world. */
+function heightOut(kind: GunKind, shot: ShotKind, elevation: number, range: number): number {
+  const f = launch(kind, shot, { x: 0, y: 0, z: 0 }, 90, elevation);
+  for (let i = 0; i < 100000 && f.x < range; i++) {
+    const before = { x: f.x, z: f.z };
+    advance(f, FLIGHT_STEP);
+    if (f.x >= range) return before.z + ((f.z - before.z) * (range - before.x)) / (f.x - before.x);
+    if (f.vx <= 0) break;
+  }
+  return -Infinity;
+}
+
+/**
+ * The elevation to the horizon (deg) that carries a ball to a point `dz` m above (+) or below the muzzle, `range` m
+ * out (batteries.md, model 2): a battery's gun on a cliff laying on a ship, or a ship's on a battery. Found by flying
+ * the ball, as the world does, between 15 degrees down and 20 up; past what 20 degrees reaches, 20.
+ */
+export function elevationTo(kind: GunKind, shot: ShotKind, range: number, dz: number): number {
+  let lo = LOW, hi = HIGH;
+  if (heightOut(kind, shot, hi, range) < dz) return HIGH;
+  if (heightOut(kind, shot, lo, range) > dz) return LOW;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (heightOut(kind, shot, mid, range) < dz) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
 }

@@ -73,7 +73,7 @@ export interface PovFrame {
   /** Shot in flight, where seen: offset (m) and height above the sea (m). */
   shot: { dx: number; dy: number; z: number }[];
   /** Where shot fell or struck in the last seconds, where seen; a strike with what it struck and the ball's height (m), as the eye sees it strike. */
-  falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike"; part?: string; z?: number }[];
+  falls: { dx: number; dy: number; age: number; kind: "graze" | "splash" | "strike" | "earth"; part?: string; z?: number }[];
   /** What the captain is told: the text game's view of the same beliefs. */
   told: CaptainView;
   /** Where he is (the-chart-table.md, model 1): on deck or below, and where he is going if he is on the ladder. */

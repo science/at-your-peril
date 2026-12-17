@@ -74,6 +74,10 @@ export const GUN_KINDS: Record<string, GunKind> = {
   // Crews, elevation, training and drill as the British guns nearest them.
   "french-long-8": { id: "french-long-8", name: "French long 8-pounder", shotLb: 8 + 10 / 16, nominalLb: 8, carronade: false, crew: 7, elevation: { up: 9, down: 4 }, train: 25, drill: 0.85, weightCwt: 24.25 },
   "french-long-6": { id: "french-long-6", name: "French long 6-pounder", shotLb: 6 + 7.5 / 16, nominalLb: 6, carronade: false, crew: 5, elevation: { up: 9, down: 4 }, train: 25, drill: 0.8, weightCwt: 18 },
+  // A battery's gun on a coast carriage (batteries.md, model 1): a ball of 24 livres (489.5 g) is 25.9 English pounds;
+  // the gun about 54 cwt; the carriage raises it 15 degrees and lowers it 8 over the parapet (ESTIMATES). It trains with
+  // the battery's own traverse, not a port's.
+  "french-long-24": { id: "french-long-24", name: "French long 24-pounder", shotLb: 24 * 1.0792, nominalLb: 24, carronade: false, crew: 11, elevation: { up: 15, down: 8 }, train: 60, drill: 1.15, weightCwt: 54 },
   "carronade-32": { id: "carronade-32", name: "32-pounder carronade", shotLb: 32, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.75, weightCwt: 17 },
   "carronade-24": { id: "carronade-24", name: "24-pounder carronade", shotLb: 24, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.7, weightCwt: 13 },
 };
@@ -186,6 +190,8 @@ const RANGE_TABLES: Record<string, { points: readonly [number, number][]; scale:
   // its ball 8.6 lb against 9; the 6 as the British long 6 (INFERENCE).
   "french-long-8": { points: LONG_GRAZE, scale: 0.9 },
   "french-long-6": { points: LONG_6_GRAZE, scale: 1 },
+  // The French 24 as the British long 18, its heavier ball carrying a little further (ESTIMATE).
+  "french-long-24": { points: LONG_GRAZE, scale: 1.05 },
   "carronade-32": { points: [[0, 330], [1, 560], [2, 830], [3, 900], [4, 970], [5, 1087], [10, 1672]], scale: 1 },
   "carronade-24": { points: [[0, 300], [1, 500], [2, 780], [3, 870], [4, 920], [5, 1050], [10, 1700]], scale: 1 },
 };

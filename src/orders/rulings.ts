@@ -32,6 +32,7 @@ import { overTheSide } from "./wreck.ts";
 import { hullOutline } from "../ship/outline.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
+import { gunOf } from "./battery.ts";
 import type { MastId, ShipClass, TrimGroupId } from "../ship/types.ts";
 import { ensureGuns } from "./guns.ts";
 import { castles, noteFindings, SEEN_S, tellFindings, type Finding } from "./damage.ts";
@@ -412,9 +413,8 @@ type Struck = { by: string; gun: string; target: string; shot: ShotKind; notiona
 export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
   const rng = umpire(world, v), r = rulingsOf(v), cls = v.cls;
   if (!s.notional) r.real = true;
-  const firer = world.ships.find((x) => x.id === s.by);
-  const gunSpec = firer?.cls.armament?.find((g) => g.id === s.gun);
-  const gunLb = gunSpec ? GUN_KINDS[gunSpec.kind]!.shotLb : 18;
+  // The gun that fired it, a ship's or a battery's (batteries.md, model 2); an unknown gun as an 18-pounder.
+  const gunLb = gunOf(world, s.by, s.gun)?.shotLb ?? 18;
   const pellets = Number(s.pellets ?? 1);
   const ball = ballLb(gunLb, s.shot), d = ballDiameter(ball);
   const multi = s.shot === "grape" || s.shot === "canister";

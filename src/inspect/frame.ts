@@ -172,7 +172,7 @@ export interface ProjectileFrame {
 }
 
 export interface EffectFrame {
-  kind: "graze" | "splash" | "strike";
+  kind: "graze" | "splash" | "strike" | "earth";
   x: number;
   y: number;
   /** Seconds since it happened. */

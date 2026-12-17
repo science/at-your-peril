@@ -14,10 +14,13 @@
  * by the angle it was falling at; no miss for a strike on the part aimed at. `across` is how far right
  * (+) or left of her bearing it fell, as the gun captain looks (deg). Each is a `ShotFell` event.
  *
+ * **The land** (batteries.md, model 2): over a coast, a ball that comes to the ground stops in it (`meetGround`).
+ *
  * Nothing draws on chance here: the errors were drawn when the gun fired.
  */
 import { advance, FLIGHT_STEP, launch, meetWater, type Flight, type P3 } from "../ballistics/flight.ts";
 import { bodyOf, effectiveCrossing, markStrikes, strikes, type MarkStrike, type Strike } from "../ballistics/strike.ts";
+import { depthAt } from "../coast/coast.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import { GUN_KINDS, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -77,7 +80,8 @@ export interface Fall extends Laying {
 }
 
 export interface ShotEffect {
-  kind: "graze" | "splash" | "strike";
+  /** "earth": a ball come to the land (batteries.md, model 2). */
+  kind: "graze" | "splash" | "strike" | "earth";
   x: number;
   y: number;
   t: number;
@@ -111,7 +115,7 @@ export function loose(world: World, by: string, o: Laying & { kind: string; shot
 function targetAt(world: World, id: string): { x: number; y: number } | null {
   const v = world.ships.find((x) => x.id === id);
   if (v) return { x: v.ship.x, y: v.ship.y };
-  const o = world.objects.find((x) => x.id === id);
+  const o = world.objects.find((x) => x.id === id) ?? world.batteries?.find((x) => x.id === id);
   return o ? { x: o.x, y: o.y } : null;
 }
 
@@ -163,6 +167,15 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       }
       const tp = s.fell ? null : targetAt(world, s.target);
       const range = tp ? Math.hypot(tp.x - s.origin.x, tp.y - s.origin.y) : 0;
+      // The land (batteries.md, model 2): a ball that comes to the ground stops in it. Its first fall is told as
+      // short of (or beyond) the target by the distance it came to, as a splash is.
+      const earth = world.coast ? meetGround(world, seg) : null;
+      if (earth) {
+        f.x = earth.x; f.y = earth.y; f.z = earth.z; f.alive = false;
+        g.effects.push({ kind: "earth", x: earth.x, y: earth.y, t, z: earth.z });
+        if (tp) events.push(fall(world, s, "splash", earth, Math.hypot(earth.x - s.origin.x, earth.y - s.origin.y) - range, range, tp));
+        break;
+      }
       if (tp && hit) {
         const st = hit.strikes[0]!, at = { x: seg.to.x, y: seg.to.y };
         const onAim = hit.id === s.target && (st.part === "canvas" || st.part === "cask" || (s.rigging ? st.part !== "hull" : st.part === "hull"));
@@ -201,4 +214,23 @@ export function stepShot(world: World, dt: number): GameEvent[] {
   }
   g.flights = g.flights.filter((s) => s.flight.alive);
   return events;
+}
+
+/** The land's height above the water at a point (m): nothing over the sea or the covered sand. */
+function groundAt(world: World, pt: { x: number; y: number }): number {
+  return Math.max(0, -depthAt(world, pt));
+}
+
+/** Where a piece of flight first comes to the land, if it does: found within a few centimetres along the piece. */
+function meetGround(world: World, seg: { from: P3; to: P3 }): P3 | null {
+  const h = groundAt(world, seg.to);
+  if (h <= 0 || seg.to.z > h) return null; // over the water, the sea meets it (meetWater)
+  const at = (u: number): P3 => ({ x: seg.from.x + (seg.to.x - seg.from.x) * u, y: seg.from.y + (seg.to.y - seg.from.y) * u, z: seg.from.z + (seg.to.z - seg.from.z) * u });
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 8; i++) {
+    const mid = (lo + hi) / 2, p = at(mid);
+    if (p.z > groundAt(world, p)) lo = mid;
+    else hi = mid;
+  }
+  return at(hi);
 }

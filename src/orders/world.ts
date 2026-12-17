@@ -58,6 +58,7 @@ import { norm180, norm360, POINT } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import type { LatLon } from "../core/geo.ts";
 import type { Coast } from "../coast/coast.ts";
+import type { Battery } from "./battery.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -129,6 +130,8 @@ export interface World {
   coast?: Coast;
   /** The Unix milliseconds (Greenwich) at game time 0, which sets the tide's day and hour (the-coast.md); none, DEFAULT_EPOCH. */
   epoch?: number;
+  /** Guns ashore (batteries.md, battery.ts); none on open water. */
+  batteries?: Battery[];
   /** What the watch last noted of the sky, dark or light and the moon up or not (sky-watch.ts); set at the first step. */
   sky?: SkyWatch;
   /** Buoys, mark boats and other things in the sea that are not ships. */

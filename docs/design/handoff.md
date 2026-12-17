@@ -593,6 +593,16 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T85: batteries (2026-12-17, batteries; being built)
+
+Plan: `docs/design/batteries.md` (its "As built" says what each step came out as).
+- **BA1, the battery and the land:** `src/orders/battery.ts` holds batteries in `World.batteries` (not vessels).
+  A battery's gun is laid by `elevationTo` (`src/ballistics/table.ts`), which flies the ball to a point above or
+  below the muzzle; the gunner's table (`gunnersElevation`) knows muzzles only to 8 m up. `stepShot` stops a ball
+  that meets land above the water (`meetGround`, only when `world.coast`). `gunOf(world, by, gun)` finds a ship's or
+  a battery's gun: use it, not the firer's armament, wherever a strike is weighed.
+- **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames.
+
 ### T84: mission 2's opening scenes (2026-12-17, jersey)
 
 - **What and where:** `src/exercise/jersey.ts` (the scenes `jersey`, `passengers`, `council`, the acquaintances
