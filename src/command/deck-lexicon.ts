@@ -724,6 +724,41 @@ function readLanding(said: string): DeckIntent | null {
   return null;
 }
 
+/**
+ * Taking a battery from the land side (batteries.md, model 8): "storm the battery", "take the battery by storm",
+ * "land the party to take the battery", "send the boats to spike the guns", "send a party to blow up the battery".
+ * A battery named by where it stands ("the battery on the point") is kept as said; destroying is said by destroy,
+ * blow up, burst or wreck, else the guns are to be spiked. And recalling the party: "recall the party".
+ */
+const RAID_TARGET = "(?:battery|fort)(?: (?:on|at) ([a-z]+(?: [a-z]+)?))?";
+const RAID_GUNS = `(?:${RAID_TARGET}|(?:their |its )?guns|(?:battery'?s?|fort'?s?) guns|guns of (?:battery|fort))`;
+const RAID_WORK = "(take|carry|storm|capture|seize|spike|silence|destroy|blow up|burst|wreck)";
+const RAID_PARTY = "(?:a |our |some )?(?:party|raiding party|landing party|men|boats|marines|seamen|hands)";
+const STORM = [
+  new RegExp(`^(?:storm|carry|capture|assault|rush) ${RAID_TARGET}$`),
+  new RegExp(`^take ${RAID_TARGET} by storm$`),
+  new RegExp(`^(?:land|send|put) ${RAID_PARTY}(?: ashore| in)? (?:to|and) ${RAID_WORK} ${RAID_GUNS}$`),
+];
+const WITHDRAW = [
+  /^(?:recall|withdraw|call back) (?:raiding |landing |shore )?party$/,
+  /^call (?:raiding |landing |shore )?party back$/,
+];
+
+function readRaid(said: string): DeckIntent | null {
+  if (WITHDRAW.some((f) => f.test(said))) return { kind: "withdraw" };
+  for (const f of STORM) {
+    const m = f.exec(said);
+    if (!m) continue;
+    const groups = m.slice(1).filter((x) => x !== undefined);
+    const verb = groups.find((x) => /^(?:take|carry|storm|capture|seize|spike|silence|destroy|blow up|burst|wreck)$/.test(x));
+    const where = groups.find((x) => x !== verb);
+    const battery = where ? `battery on ${where}` : undefined;
+    const destroy = !!verb && /^(?:destroy|blow up|burst|wreck)$/.test(verb);
+    return { kind: "storm", ...(battery ? { battery } : {}), ...(destroy ? { work: "destroy" as const } : {}) };
+  }
+  return null;
+}
+
 /** Who comes across in her boat, or what she sends. */
 const HER_PEOPLE = "(?:her|a|his|their|the|your|its) (?:boat|captain|master|skipper|papers)";
 /**
@@ -1053,6 +1088,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (shown) return shown;
   const anchor = readAnchor(said, ctx);
   if (anchor) return anchor;
+  const raid = readRaid(said);
+  if (raid) return raid;
   const landed = readLanding(said);
   if (landed) return landed;
   const towed = boatIn(towSaid(said), TOW_BOAT_FRAMES);

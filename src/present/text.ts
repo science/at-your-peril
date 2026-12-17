@@ -21,6 +21,7 @@ import { compassName, compassWords, describeRelative } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
+import { raidReportWords } from "./raid-words.ts";
 import { cablesWords, countWords, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
@@ -584,6 +585,15 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "FurnaceSmoke": return `Smoke over ${d.name}, sir, thick and steady. That's a furnace: they're heating shot.`;
     case "BatterySlackened": return "Their fire's slackening, sir. I think we've driven them from their guns.";
     case "BatterySilenced": return `${cap(String(d.name))} is silent, sir.`;
+    // The raid ashore (batteries.md, model 8), as the ship learns it: firing heard, colours seen, a rocket.
+    case "RaidDiscovered": return "Musket shots on the heights, sir! They've been seen.";
+    case "RaidAssault": return `Firing at ${d.name}, sir! They're going in.`;
+    case "RaidTaken": return d.dark ? `A rocket from ${d.name}, sir: they've carried it!` : `The colours are coming down at ${d.name}, sir! They've carried it.`;
+    case "RaidRepulsed": return d.dark ? `The firing's died away at ${d.name}, sir, and no rocket.` : `The firing's stopped at ${d.name}, sir, and their colours still fly.`;
+    case "RaidExplosion": return `An explosion at ${d.name}, sir! That's the magazine gone.`;
+    case "RaidAtBeach": return "The party's down on the beach, sir.";
+    case "RaidTroops": return "Musketry by the beach, sir: the troops are up!";
+    case "RaidReported": return raidReportWords(d);
     // Fire aboard (batteries.md, model 6).
     case "FireFound": return `Fire, sir! In the ${FIRE_PLACES[String(d.place)] ?? "hold"}. ${d.quarters ? "The firemen are at it." : "I'm turning the hands up to it."}`;
     case "FireSpreading": return "The fire's spreading, sir! I've put more men to it.";

@@ -43,6 +43,7 @@ Type help <topic> for any of these:
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   lead       the leadsman in the chains, his calls, and what water she is in
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
+  batteries  a battery's guns, heated shot and fire aboard, and taking a battery from the land side
   chasers    shift guns to the bow or stern ports to fire ahead or astern
   mark       Broke's cask: four rounds a gun, shot close enough to be called effective
   sham-fight against HMS Circe with blank powder: umpires rule on every shot until one is beaten
@@ -1108,6 +1109,39 @@ The landing level (npm start landing): the Pelican hove to three miles off a cov
 evening, four passengers aboard. Darken ship, stand in, answer the light on the shore, and land
 them before first light. It ends "landed unseen" when they are ashore and the boat is back.
 More: docs/player/landing.md
+```
+
+## help batteries: Coastal batteries and raids
+
+Also found by: battery, raid, storm, fort, spike, furnace, heated, fire. The guide's page: [Coastal batteries and raids](batteries.md).
+
+```text
+COASTAL BATTERIES AND RAIDS
+
+A battery's commander is alarmed by a ship of war seen within about two miles (under French colours,
+within three cables), or by shot falling about him. He fires on the nearest enemy he sees in his
+traverse, out to a mile and a half, each gun about once in two minutes.
+  On a height        the first lieutenant warns you: your shot buries itself in the earth
+  Low down           the master says you can knock it about: drive its gunners to cover, then
+                     dismount its guns until it is silent
+
+A furnace heats shot from twenty minutes to an hour and a quarter after the alarm; by day you see
+its smoke. A hot ball lodged in her may set her on fire. At quarters the firemen fight it at once;
+unfought it spreads in about ten minutes and reaches the magazine in about fifteen.
+
+Taking it from the land side (hoist out a boat first):
+  storm the battery          (or land the party to take the battery, send the boats to spike the
+                             guns): the first lieutenant lays the plan before you, the game paused
+  land the party to destroy the battery    the same, the guns destroyed and not only spiked
+The plan's items, each changed by its number and then the number of your choice:
+  1 who leads   2 how many   3 where   4 the work (spike or destroy)   5 when (now or after dark)
+The officers say the flaws they see. "carry on" sends them; "belay" gives it up.
+  recall the party           they fall back to the boat
+
+You stay aboard and learn what happens ashore as the ship would: shots, colours coming down, a
+rocket. The village's troops march once it is alarmed. Your guns run out on the beach within
+600 m cut their fire on the party by three quarters.
+More: docs/player/batteries.md
 ```
 
 ## help chasers: Bow and stern chasers

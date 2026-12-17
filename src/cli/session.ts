@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { spokenName } from "../orders/known.ts";
 import { depthAnswer } from "../orders/lead.ts";
@@ -249,6 +250,7 @@ export function tick(s: Session, wallSeconds: number): string[] {
 
 function ticked(s: Session, wallSeconds: number): string[] {
   if (s.inFlight > 0) return drain(s); // the captain's order is being understood: time stands still
+  if (s.clock.world.council) return drain(s); // the raid's council sits: time stands still
   if (s.clock.waiting?.()) { const alert = waitingAlert(s.desk!, s.clock.world); return drain(s, alert ? [alert] : []); }
   if (s.resume) { const r = s.resume; s.resume = null; return compress(s, r.left, r.stopOnCompletion); }
   const wasPaused = s.clock.paused;
@@ -446,6 +448,14 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
       note(s, { kind: "belay" });
       return belayLine(s, which);
+    }
+    // The raid's council (batteries.md, model 8): while it is open, every line is an answer to it.
+    if (world.council && cmd !== "record" && !((cmd === "quit" || cmd === "exit") && alone)) {
+      const entry: CommandEntry = { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      note(s, { kind: "command" });
+      return councilAnswer(world, text);
     }
     if (cmd === "record") { note(s, { kind: "command" }); return record(s, rest[0] === "off" ? null : arg); }
     if ((cmd === "quit" || cmd === "exit") && alone) {

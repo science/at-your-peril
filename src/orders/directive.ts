@@ -201,6 +201,13 @@ export type DeckIntent =
    * the place as they were said (matched to the level's on deck; left out, the only one there is).
    */
   | { kind: "land"; boat: string; party?: string; place?: string }
+  /**
+   * Take a battery from the land side (batteries.md, model 8): the council opened on the battery named (as said;
+   * left out, the nearest), the guns to be spiked unless "destroy" was said.
+   */
+  | { kind: "storm"; battery?: string; work?: "spike" | "destroy" }
+  /** Recall the raiding party: they give up what they are about and fall back to the boats (model 8). */
+  | { kind: "withdraw" }
   | { kind: "take-off"; boat: string; party?: string; place?: string }
   /**
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
@@ -236,7 +243,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true,
-  "show-light": true, anchor: true, land: true, "take-off": true,
+  "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

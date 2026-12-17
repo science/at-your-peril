@@ -4272,6 +4272,105 @@
       ]
     },
     {
+      "id": "storm-battery",
+      "section": "deck",
+      "status": "active",
+      "canonical": "storm the battery",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "storm"
+        }
+      },
+      "lexicon": [
+        "storm the battery",
+        "Mr Ashby, storm the battery",
+        "take the battery by storm",
+        "land the party to take the battery",
+        "send the boats to spike the guns",
+        "send a party ashore to spike the battery's guns",
+        "carry the battery"
+      ],
+      "jev": [
+        "get some men up there and put those guns out of action"
+      ],
+      "model": [
+        "I want that battery taken from the land side: make up a party and send them in"
+      ]
+    },
+    {
+      "id": "storm-destroy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "land the party to destroy the battery",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "storm",
+          "work": "destroy"
+        }
+      },
+      "lexicon": [
+        "land the party to destroy the battery",
+        "send the boats to destroy the guns",
+        "send a party to blow up the battery"
+      ],
+      "jev": [
+        "put men ashore and wreck that battery for good"
+      ],
+      "model": [
+        "send a party in to burst their guns and blow up the magazine"
+      ]
+    },
+    {
+      "id": "storm-named",
+      "section": "deck",
+      "status": "active",
+      "canonical": "storm the battery on the point",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "storm",
+          "battery": "battery on point"
+        }
+      },
+      "lexicon": [
+        "storm the battery on the point",
+        "land the party to take the battery on the point"
+      ],
+      "jev": [
+        "send the men up to take that battery on the point"
+      ],
+      "model": [
+        "the battery on the point is the one: land a party behind it and take it"
+      ]
+    },
+    {
+      "id": "withdraw-party",
+      "section": "deck",
+      "status": "active",
+      "canonical": "recall the party",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "withdraw"
+        }
+      },
+      "lexicon": [
+        "recall the party",
+        "recall the raiding party",
+        "call the party back",
+        "withdraw the party",
+        "Mr Ashby, recall the landing party"
+      ],
+      "jev": [
+        "tell the men ashore to give it up and come back down to the boats"
+      ],
+      "model": [
+        "it's gone wrong up there: signal the party to fall back to the beach"
+      ]
+    },
+    {
       "id": "stall",
       "section": "deck",
       "status": "active",

@@ -1,0 +1,75 @@
+[Player guide](README.md) › Coastal batteries and raids
+
+# Coastal batteries and raids
+
+In the game, `help batteries` says the same in short.
+
+The French coast is watched by batteries: two or three heavy guns behind an earth bank on a headland, a guard of
+gunners, and a company of troops in the nearest village. A ship can fight one with her guns, or put a party ashore
+to take it from the land side.
+
+## A battery's guns
+
+- **The alarm.** The battery's commander is alarmed by a ship of war he sees standing in within about two miles
+  (less in the dark or fog). Under French colours he lets her come to within three cables before he takes alarm.
+  Shot striking his works, or falling near them, alarms him whatever colours she shows. Once alarmed, his guns are
+  manned in two or three minutes by day, about five at night.
+- **His fire.** He fires on the nearest enemy ship of war he sees in his guns' traverse, out to about a mile and a
+  half, each gun about once in two minutes. The officer of the watch tells you when he opens on you.
+- **On a height** a battery is hard to hurt. Your carronades will not reach up to it, and what does reach mostly
+  buries itself in the earth bank. The first lieutenant says so once, as you stand into its reach.
+- **Low down, or with no works,** a battery can be knocked about. The master says so once. Strike it hard enough and
+  its gunners take cover for a few minutes ("Their fire's slackening, sir"); dismount its guns or kill enough of its
+  men and it falls silent.
+
+## Heated shot and fire aboard
+
+Some batteries have a furnace. It is lit when the battery is alarmed, and from twenty minutes to an hour and a
+quarter later its shot comes hot. By day the officer of the watch sees the smoke: "That's a furnace: they're heating
+shot." A hot ball is fired only at a ship within about a thousand metres.
+
+A hot ball that lodges in your timbers may set her on fire; one that goes clean through seldom does. The first
+lieutenant reports it: "Fire, sir! In the fore hold." At quarters the firemen are at it at once; otherwise he turns
+the hands up to it, a minute later. Six men put out a new fire in about four minutes. Left alone a fire spreads in
+about ten minutes and reaches the magazine in about fifteen, and the ship is lost.
+
+## Taking a battery from the land side
+
+Hoist out a boat first. It must be alongside on the boat rope for the party to go down into it.
+
+- `storm the battery` (or `land the party to take the battery`, `send the boats to spike the guns`,
+  `take the battery on the point by storm`): the first lieutenant lays the plan before you. The game stands still
+  while you settle it.
+- `land the party to destroy the battery`: the same, with the guns to be destroyed instead of spiked.
+
+The plan as it stands is laid out in numbered items:
+
+1. **Who leads:** the first lieutenant, the second lieutenant, or the sergeant of marines if marines were lent. The
+   first lieutenant is the best in an assault, but the ship is short at the guns while he is away.
+2. **How many:** twenty, thirty or forty men. Fewer climb more quietly; more carry the assault.
+3. **Where:** the landing places, each with the length of its climb. One out of the battery's arc is offered first.
+4. **The work:** spike the guns (five minutes; the French will have them served again in hours), or destroy them
+   (spiked first, then burst, the carriages burned and the magazine blown: over half an hour more).
+5. **When:** now, or after dark.
+
+Type a number to change an item, then the number of the choice you want. The officers say the flaws they see as the
+plan stands: the daylight, a long climb with the troops near, too few men for the guard, the boats under the guns.
+An officer who thinks poorly of you keeps his doubts to himself. Type `carry on` to send them, or `belay` to give it
+up.
+
+## While the party is ashore
+
+You stay aboard. What happens ashore reaches you as the ship would learn it: musket shots on the heights if they are
+seen, firing at the battery as they go in, the colours coming down (by night, a rocket) if they carry it, an
+explosion if the magazine goes up, musketry by the beach if the troops come up.
+
+- The troops march as soon as the village is alarmed: by the party being seen, by the assault, or by the battery's
+  own guns. Firing on the battery before the party lands brings the troops sooner. Standing in under French colours
+  draws the battery's eyes without that.
+- Driving the gunners from their guns with your fire, while the party climbs, makes the assault easier.
+- The boat goes back in to wait for them on the beach. Your guns run out on the side bearing on the beach, within
+  about 600 m, cover them with grape and cut the troops' fire by three quarters.
+- `recall the party` (or `call the party back`): they give up what they are about and fall back to the boat.
+
+When they are back aboard, the leader reports what was done and what it cost: "We carried the battery on the point
+before they knew we were there and spiked its guns, sir. We came off with the loss of three killed and wounded."

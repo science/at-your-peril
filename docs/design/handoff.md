@@ -618,6 +618,9 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   `coversBeach`), `World.raid` and `World.raidGround`; the fixture `offErquyPoint()` in `test/orders/battery-support.ts`
   (the fixture bay's east point). For T88: `Battery.district`; ce reads `World.raid`, and `raidResult(world)` comes
   with BA9.
+- **BA8b, the orders and the council:** intents `storm` and `withdraw` (queued for the re-record); the council in
+  `src/orders/raid-council.ts` (`World.council`, `World.raidDue`), its words in `src/present/raid-words.ts`, its
+  prompt in `src/cli/raid-deck.ts` (the session sends every line to it while it sits, and the clock stands still).
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.

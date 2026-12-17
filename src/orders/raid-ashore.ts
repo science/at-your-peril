@@ -40,6 +40,10 @@ export interface RaidGround {
   climbS: Record<string, number>;
   marchS: number;
   troops: number;
+  /** Marines lent, who go with the party, and their sergeant may lead it. */
+  marines?: number;
+  /** The officers' regard for the captain, from the career: those below -2 keep their doubts to themselves. */
+  regard?: Partial<Record<string, number>>;
 }
 
 export type RaidStage = "boats" | "climbing" | "assault" | "work" | "down" | "beach" | "over";
@@ -136,6 +140,8 @@ function goDown(world: World, r: Raid, share: number): void {
 
 /** One step of the raid. */
 export function stepRaid(world: World): GameEvent[] {
+  // A raid planned for a later hour: sent when it comes, once the boat is on the boat rope.
+  if (world.raidDue && world.t >= world.raidDue.at && !world.forecast && beginRaid(world, world.raidDue.plan)) delete world.raidDue;
   const r = world.raid;
   if (!r || r.stage === "over" || world.forecast) return [];
   const b = batteryOf(world, r.plan.battery), party = partyOf(world, r.party);

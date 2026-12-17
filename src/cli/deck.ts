@@ -5,6 +5,7 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { stormAnswer, withdrawAnswer } from "./raid-deck.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import { bearingTo, relativeBearing } from "../core/relative.ts";
 import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
@@ -925,6 +926,8 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
   if (order.kind === "repel-boarders") return [repelAnswer(world)];
   if (order.kind === "man-guns") return [manGunsAnswer(world, order.from)];
+  if (order.kind === "storm") return stormAnswer(world, order);
+  if (order.kind === "withdraw") return withdrawAnswer(world);
   return trimAnswer(world, order);
 }
 

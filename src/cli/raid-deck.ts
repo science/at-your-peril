@@ -1,0 +1,53 @@
+/**
+ * The raid's orders on deck and its council at the prompt (docs/design/batteries.md, models 8 and 9; BA8b).
+ * "Storm the battery" opens the council (raid-council.ts); while it is open every line the captain types goes to it
+ * and the game stands still: a number changes an item (and a second number sets it), "carry on" sends the party,
+ * "belay" gives it up. "Recall the party" brings them down to the boats.
+ */
+import { belayCouncil, carryOn, councilPick, openCouncil } from "../orders/raid-council.ts";
+import { recallRaid } from "../orders/raid-ashore.ts";
+import type { World } from "../orders/world.ts";
+import { councilAskLines, councilLines } from "../present/raid-words.ts";
+import { spoken } from "../present/speaker.ts";
+import { clockTime } from "../present/text.ts";
+
+/** "Storm the battery": the council opened, or why it cannot be. */
+export function stormAnswer(world: World, order: { battery?: string; work?: "spike" | "destroy" }): string[] {
+  const r = openCouncil(world, { ...(order.battery ? { battery: order.battery } : {}), ...(order.work ? { work: order.work } : {}) });
+  if (r.ok) return councilLines(world);
+  if (r.why === "no battery") return ["There's no battery here to take, sir."];
+  if (r.why === "raid on") return ["We've a party on that errand already, sir."];
+  return ["There's nowhere to put a party ashore for it, sir."];
+}
+
+/** "Recall the party". */
+export function withdrawAnswer(world: World): string[] {
+  const r = world.raid;
+  if (!r || r.stage === "over") return ["We've no party ashore, sir."];
+  if (r.stage === "boats") return ["They're not ashore yet, sir: they'll stay in the boat and come back."];
+  if (!recallRaid(world)) return ["They're coming down already, sir."];
+  return ["Aye aye, sir: the recall. They'll fall back to the boat."];
+}
+
+const CARRY_ON = /^(?:carry on|make it so|send them|very good|aye|yes|go|proceed|so be it)$/;
+const BELAY = /^(?:belay(?: that| it)?|0|no|never mind|cancel|give it up)$/;
+
+/** A line typed while the council is open. */
+export function councilAnswer(world: World, text: string): string[] {
+  const said = text.toLowerCase().replace(/[.!,]+$/g, "").replace(/^mr [a-z]+, /, "").trim();
+  if (BELAY.test(said)) { belayCouncil(world); return [spoken("first-lieutenant", "Very good, sir. We'll leave the battery be.")]; }
+  if (CARRY_ON.test(said)) {
+    const at = world.council!.plan.at;
+    const r = carryOn(world);
+    if (!r.ok) return [spoken("first-lieutenant", "The cutter's not on the boat rope, sir: she must be hoisted out first.")];
+    return [spoken("first-lieutenant", at !== undefined && at > world.t ? `Aye aye, sir. They'll go in after dark, at about ${clockTime(at)}.` : "Aye aye, sir. The party's going down into the boat.")];
+  }
+  const n = /^\d+$/.test(said) ? Number(said) : NaN;
+  if (!Number.isNaN(n)) {
+    const r = councilPick(world, n);
+    if ("asking" in r) return councilAskLines(world, r.asking);
+    if ("set" in r) return councilLines(world);
+    return [spoken("first-lieutenant", "Beg pardon, sir: a number from the list.")];
+  }
+  return [spoken("first-lieutenant", "Beg pardon, sir: a number to change the plan, \"carry on\" to send them, or \"belay\".")];
+}

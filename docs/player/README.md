@@ -63,9 +63,11 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    kedging off the ground.
 27. [The lead](lead.md): the leadsman in the chains, his calls, the arming, and asking what water
    she is in.
-28. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-29. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-30. [Command reference](commands.md): the in-game help, every topic, word for word.
+28. [Coastal batteries and raids](batteries.md): a battery's guns, heated shot and fire aboard, and
+   taking a battery from the land side.
+29. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+30. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+31. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

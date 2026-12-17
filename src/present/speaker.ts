@@ -164,6 +164,9 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   // lieutenant has its fire slackening or silenced, as he has the guns, and the fire aboard.
   BatteryOpened: "officer-of-the-watch", FurnaceSmoke: "officer-of-the-watch", BatterySlackened: "first-lieutenant", BatterySilenced: "first-lieutenant",
   FireFound: "first-lieutenant", FireSpreading: "first-lieutenant", FireOut: "first-lieutenant", FireLost: "first-lieutenant",
+  // The raid ashore (model 8): the officer of the watch hears and sees it from the deck; the leader reports on his return.
+  RaidDiscovered: "officer-of-the-watch", RaidAssault: "officer-of-the-watch", RaidTaken: "officer-of-the-watch", RaidRepulsed: "officer-of-the-watch",
+  RaidExplosion: "officer-of-the-watch", RaidAtBeach: "officer-of-the-watch", RaidTroops: "officer-of-the-watch",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.
   SignalSeen: "lookout", SignalRead: "signal-midshipman", DistressRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", BoatAnswersSignal: "signal-midshipman", GivingWay: "master", BackOnCourse: "master", PrizeAnswers: "signal-midshipman", PrizeSignalUnread: "signal-midshipman", PrizeHoveTo: "master", PrizeSentIn: "lookout", SignalExecuted: "signal-midshipman",
 };
@@ -189,6 +192,9 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   // The sky: the light going and coming, the moon rising and setting in the dark (night-and-boats.md, model 3).
   if (e.type === "LightFailing" || e.type === "DayBreaking" || e.type === "MoonRose" || e.type === "MoonSet" || e.type === "ShoreLight") return "officer-of-the-watch";
   if (e.type === "LandingReported" || e.type === "ServiceEnded") return "first-lieutenant";
+  // The raid's leader reports on his return: the second lieutenant is the officer of the watch's voice, and the first
+  // lieutenant passes on the sergeant's.
+  if (e.type === "RaidReported") return d.leader === "second-lieutenant" ? "officer-of-the-watch" : "first-lieutenant";
   // A name read on her stern (T27): the officer of the watch, with his glass.
   if (e.type === "NameRead") return "officer-of-the-watch";
   // Real damage: the officer whose matter it is (real-damage.md).

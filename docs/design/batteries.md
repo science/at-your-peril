@@ -387,6 +387,19 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   the fixture bay with the sloop 1.8 km off, the boat's round trip after landing leaves the party 15 to 20 minutes
   under the troops' fire at the beach, and 12 to 27 of 30 men are lost over seeds 1 to 6; T77 is building a "land and
   wait" errand (NB11, the boat lying off until they come down), and the raid will use it.
+- **BA8b (2026-12-17):** the orders and the council. Intents `{ kind: "storm"; battery?; work? }` and
+  `{ kind: "withdraw" }` (`readRaid` in `deck-lexicon.ts`, before the landing's frames; fixture groups
+  `storm-battery`, `storm-destroy`, `storm-named`, `withdraw-party`; queued for the re-record). The council
+  (`src/orders/raid-council.ts`, `World.council`): opened on the battery named or the nearest, with the defaults (the
+  first lieutenant, thirty men and the marines lent, the cutter, the place out of the arc with the shortest climb,
+  spike, now); each item changed by number; "after dark" is the first moment the sky is dark within a day, and the
+  raid then waits in `World.raidDue` until it comes; the flaws are seen as the plan will be at its hour, with the
+  officers' regard from `RaidGround.regard`. In the session (`src/cli/raid-deck.ts`) every line goes to the council
+  while it sits, and the clock stands still. The words are in `src/present/raid-words.ts` (the plan put them in
+  `src/exercise`; the officers' names are the present layer's); the raid's events are told by the officer of the
+  watch, and the leader's report by him or the first lieutenant. `help batteries`, `docs/player/batteries.md` (guide
+  item 28). Differs: the boats are not an item (the cutter takes the party in one trip, as T77's errand lands any
+  count); the second lieutenant speaks as the officer of the watch, as the game has no voice of his own.
 
 ## Decided here (for the user to overrule)
 

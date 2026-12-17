@@ -25,6 +25,28 @@ before the run:
   `QUESTION_VERBS` and `SAY`.
 - The model: kind `ask-tide` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), described beside `ask-depth`.
 
+### Storm a battery, and recall the party (T85 BA8b, 2026-12-17)
+
+Intent `{ kind: "storm"; battery?; work? }` opens the raid's council on a battery (batteries.md, model 8): the
+battery as it was named ("battery on point"), else the nearest; `work` "destroy" when destroying was said, else
+left out (the guns spiked). Intent `{ kind: "withdraw" }` recalls the raiding party to the boats. The lexicon reads
+"storm the battery", "take the battery by storm", "land the party to take the battery", "send the boats to spike
+the guns", "send a party to blow up the battery", "recall the party", "call the party back" (`readRaid` in
+`src/command/deck-lexicon.ts`, before the landing's frames). Both are orders on deck, answered by the first
+lieutenant (`src/cli/raid-deck.ts`). Fixture groups `storm-battery`, `storm-destroy`, `storm-named` and
+`withdraw-party`, with Jev and model lines unrecorded until the run. Listed in `WAITING_FOR_RERECORD`.
+To add just before the run:
+- Jev: verbs `storm_battery` ("land a party to take a battery ashore from the land side: 'storm the battery', 'send
+  the boats to spike the guns', 'land the party to destroy the battery'"), with `battery` as said and `work` (spike
+  or destroy) as values; and `withdraw_party` ("recall the party ashore to the boats: 'recall the party'"), no
+  values. In `src/command/decide.ts`: `storm_battery: "storm"`, `withdraw_party: "withdraw"` in `VERB_KIND`, read in
+  `deckValues`.
+- The model: kinds `storm` and `withdraw` in `DECK_KEYS`, `storm` with `battery` and `work`, described in the
+  prompt beside `land`; put both into `MODEL_INTENT_KINDS`.
+- Tests: `["storm_battery", "storm"]`, `["withdraw_party", "withdraw"]` in `test/command/deck-jev.test.ts`, and
+  `["storm", "storm"]`, `["withdraw", "withdraw"]` in `test/command/model.test.ts`. Then remove both from
+  `WAITING_FOR_RERECORD`.
+
 ### Land and take off a party by boat (T77 NB7, 2026-12-17)
 
 Intent `{ kind: "land"; boat; party?; place? }` lands a party; Intent `{ kind: "take-off"; boat; party?; place? }`
