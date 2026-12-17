@@ -7,16 +7,22 @@
  * as the firer, and are laid by `elevationTo`, which flies the ball to a point above or below the muzzle: the gunner's
  * table of a ship's guns knows muzzles only up to 8 m above the water.
  */
+import { ballsInRound } from "../ballistics/flight.ts";
+import { worksBody, type WorksBody } from "../ballistics/strike.ts";
 import { elevationTo } from "../ballistics/table.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
-import type { Rng } from "../core/rng.ts";
+import { Rng } from "../core/rng.ts";
 import { shotSpread } from "../crew/laying.ts";
 import { GUN_KINDS, type GunKind, type ShotKind } from "../ship/guns.ts";
 import { loose, type InFlight } from "./shot.ts";
+import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
-import type { World } from "./world.ts";
+import { seedFor, type World } from "./world.ts";
+
+/** A pound in kilograms. */
+const LB_KG = 0.45359237;
 
 /** A gun's muzzle above the platform on its coast carriage, firing over the parapet (m, ESTIMATE). */
 export const MUZZLE_ABOVE_PLATFORM = 2.3;
@@ -62,11 +68,21 @@ export interface BatterySpec {
 
 export interface Battery extends Omit<BatterySpec, "guns"> {
   guns: BatteryGun[];
+  /** Gunners killed or wounded. */
+  down: number;
+  /** The times of strikes on it or close by, within the last minute: what drives the gunners off. */
+  struck: number[];
+  /** Men struck down within the last minute, with when. */
+  fallen: { t: number; n: number }[];
+  /** Driven under cover: no gun fires until then. */
+  slackUntil?: number;
+  /** No gun left that can be served, from when. */
+  silenced?: number;
 }
 
 /** Put a battery in the world. */
 export function placeBattery(world: World, spec: BatterySpec): Battery {
-  const b: Battery = { ...spec, guns: spec.guns.map((g) => ({ ...g, state: "served" })) };
+  const b: Battery = { ...spec, guns: spec.guns.map((g) => ({ ...g, state: "served" })), down: 0, struck: [], fallen: [] };
   (world.batteries ??= []).push(b);
   return b;
 }
@@ -119,4 +135,87 @@ export function fireBatteryGun(world: World, b: Battery, gunId: string, target: 
     laid: wanted > kind.elevation.up ? "short" : wanted < -kind.elevation.down ? "over" : null, origin: { x: m.x, y: m.y },
     kind: g.kind, shot, notional: false, at: m, azimuth, elevation, carrier: { east: 0, north: 0 }, velocity,
   });
+}
+
+/**
+ * The battery struck (batteries.md, model 3; ESTIMATES). A ball in the parapet's earth does no harm. A ball on a gun
+ * dismounts it with a chance by the ball's energy, half for a French 24-pounder's at 400 m/s; a pellet of grape, 0.02.
+ * Gunners struck: a round ball across the platform strikes down one man on the mean, a pellet of grape 0.4 (a ship's
+ * deck's figure for a ball without splinters). Four strikes on it or within 15 m in a minute, or two men down in a
+ * minute, drive the gunners under cover for three minutes. With no gun served, or fewer than four men to serve one, it
+ * is silenced.
+ */
+export const NEAR_M = 15;
+const FEAR_WINDOW_S = 60, FEAR_STRIKES = 4, FEAR_MEN = 2;
+export const SLACK_S = 180;
+const DISMOUNT = 0.5, DISMOUNT_REF_J = 0.5 * 24 * 1.0792 * LB_KG * 400 * 400, DISMOUNT_PELLET = 0.02;
+const MEN_BALL = 1, MEN_PELLET = 0.4, LEAST_TO_SERVE = 4;
+
+/** A battery's own dice for what its strikes do (kept with the umpires', by its id). */
+function batteryDice(world: World, b: Battery): Rng {
+  world.umpires ??= {};
+  return (world.umpires[`battery:${b.id}`] ??= new Rng(seedFor(world.rng, `battery:${b.id}`)));
+}
+
+function poisson(rng: Rng, mean: number): number {
+  let k = 0, p = Math.exp(-mean), s = p;
+  const u = rng.next();
+  while (u > s && k < 50) { k++; p *= mean / k; s += p; }
+  return k;
+}
+
+/** The battery's boxes as it stands now, the tide as it is. */
+export function worksOf(world: World, b: Battery): WorksBody {
+  return worksBody(b, b.platform - tideHeight(world, world.t, b), b.guns, b.works === "earthwork");
+}
+
+/** Whether a gun of the battery can be served now. */
+export function canServe(b: Battery): boolean {
+  return !b.silenced && b.gunners >= LEAST_TO_SERVE && b.guns.some((g) => g.state === "served");
+}
+
+/**
+ * One step of the batteries: each strike on a battery (`BatteryStruck`) ruled, the gunners driven off or the battery
+ * silenced. The events are what our deck sees: the battery slackening, silenced.
+ */
+export function stepBatteries(world: World, shot: readonly GameEvent[]): GameEvent[] {
+  const out: GameEvent[] = [];
+  for (const b of world.batteries ?? []) {
+    const t = world.t;
+    for (const e of shot) {
+      if (e.type !== "BatteryStruck" || e.data?.target !== b.id) continue;
+      b.struck.push(t);
+      const d = e.data, part = String(d.part), pellets = Number(d.pellets ?? 1), rng = batteryDice(world, b);
+      const kind = gunOf(world, String(d.by), String(d.gun));
+      const kg = ((kind?.shotLb ?? 18) * LB_KG) / Math.max(1, ballsInRound(d.shot as ShotKind, kind?.shotLb ?? 18));
+      const multi = d.shot === "grape" || d.shot === "canister";
+      if (part === "gun") {
+        const g = b.guns.find((x) => x.id === d.gun);
+        const chance = multi ? 1 - (1 - DISMOUNT_PELLET) ** pellets : DISMOUNT * Math.min(1, (0.5 * kg * Number(d.speed) ** 2) / DISMOUNT_REF_J);
+        if (g?.state === "served" && rng.next() < chance) g.state = "dismounted";
+      }
+      // Under cover, or gone from a silenced battery, the gunners are not where the shot falls.
+      const away = b.silenced !== undefined || b.slackUntil! > t;
+      if ((part === "men" || part === "gun") && !away) {
+        const n = Math.min(b.gunners, poisson(rng, multi ? MEN_PELLET * pellets : MEN_BALL));
+        if (n) { b.gunners -= n; b.down += n; b.fallen.push({ t, n }); }
+      }
+    }
+    b.struck = b.struck.filter((x) => t - x < FEAR_WINDOW_S);
+    b.fallen = b.fallen.filter((x) => t - x.t < FEAR_WINDOW_S);
+    if (b.silenced !== undefined) continue;
+    if (!canServe(b)) {
+      b.silenced = t;
+      out.push({ t, type: "BatterySilenced", significance: 2, data: { battery: b.id, name: b.name } });
+      continue;
+    }
+    const men = b.fallen.reduce((n, x) => n + x.n, 0);
+    if ((b.struck.length >= FEAR_STRIKES || men >= FEAR_MEN) && !(b.slackUntil! > t)) {
+      b.slackUntil = t + SLACK_S;
+      b.struck = [];
+      b.fallen = [];
+      out.push({ t, type: "BatterySlackened", significance: 1, data: { battery: b.id, name: b.name } });
+    }
+  }
+  return out;
 }

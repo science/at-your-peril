@@ -308,6 +308,17 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   `gunOf`. The muzzle stands 2.3 m above the platform. Tests: `test/orders/battery.test.ts` on a headland of its own
   (`battery-support.ts`), to be folded into `fixtureBay()` when NB5 lands. What differs: every ball that meets the
   land stops, sand as well as rock (no graze on a beach); the cliff's foot is as sharp as the grid's 25 m cells allow.
+- **BA2 (2026-12-17):** the battery as a target, `worksBody` and `worksStrikes` in `src/ballistics/strike.ts` (the
+  parapet 6 m thick and 2 m high, flat-topped; each gun 4 m by 1.2 m; the men's box 12 m deep and 1.8 m high behind
+  the bank); `stepShot` meets the works as it meets ships and tells `BatteryStruck` (and a ball into the ground within
+  15 m, part `near`); `stepBatteries` in `battery.ts`, run in `stepWorld` after the rulings: dismounting by the ball's
+  energy, men by Poisson, `BatterySlackened` and `BatterySilenced`. A ship's guns may take a battery as their target
+  (`targetOf`), laid at its crest. Found: the sloop's carronades, lying 450 m off an exposed gun 8 m up, silence it
+  in 8 to 11 minutes over seeds 1 to 4 (six to eight of its eleven men down), near Smith's eleven with a frigate; 500 m
+  off the battery on the cliff, an hour's fire only buries balls in the parapet. Two things learned in the tests: a
+  battery set back from a cliff's edge is shielded by the cliff's lip (the fixture's stands at the edge, as Erquy's
+  did); and a ball laid on a battery's middle from level ground cannot clear a 2 m bank and fall among the men, which
+  is what the bank is for. Differs: the men are not struck while slackened or silenced (they are under cover or gone).
 
 ## Decided here (for the user to overrule)
 

@@ -601,7 +601,12 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   below the muzzle; the gunner's table (`gunnersElevation`) knows muzzles only to 8 m up. `stepShot` stops a ball
   that meets land above the water (`meetGround`, only when `world.coast`). `gunOf(world, by, gun)` finds a ship's or
   a battery's gun: use it, not the firer's armament, wherever a strike is weighed.
-- **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames.
+- **BA2, the battery struck:** `worksStrikes` (strike.ts) and `stepBatteries` (battery.ts, in `stepWorld` after the
+  rulings). A strike on a battery is a `BatteryStruck` event, never a `ShotStruck`, so the umpires never see it. The
+  test fixture's `engagingTheBattery` lies the sloop still at quarters, runs out the side to fight and fires as they
+  bear: `fireAsTheyBear` alone refuses with "none out".
+- **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
+  and the strike parts `parapet`, `gun` and `men`.
 
 ### T84: mission 2's opening scenes (2026-12-17, jersey)
 

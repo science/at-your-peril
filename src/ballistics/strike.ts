@@ -343,3 +343,59 @@ export function strikes(body: Body, from: P3, to: P3, cone: { radius: number; pe
   }
   return out;
 }
+
+/**
+ * A battery as a target (batteries.md, model 3): boxes in its own frame, u out to sea along its facing, w to the right
+ * as it faces out, z up from the water: its parapet (an earth bank, which stops a ball or a pellet), each gun with its
+ * carriage (which stops it), and the gunners about them on the platform (struck, and a ball carries on).
+ */
+export interface WorksBody {
+  x: number;
+  y: number;
+  facing: number;
+  parapet: Box | null;
+  guns: (Box & { id: string })[];
+  men: Box;
+}
+
+export type WorksStrike = { part: "parapet" | "gun" | "men"; gun?: string; z: number; pellets: number };
+
+/** Build a battery's boxes: its guns `along` the parapet, the platform `platform` m above the water. */
+export function worksBody(at: { x: number; y: number; facing: number }, platform: number, guns: readonly { id: string; along: number }[], parapet: boolean): WorksBody {
+  const half = Math.max(0, ...guns.map((g) => Math.abs(g.along))) + 4;
+  return {
+    x: at.x, y: at.y, facing: at.facing,
+    // The bank: 6 m thick before the guns, 2 m above the platform, its foot sunk half a metre (ESTIMATES).
+    parapet: parapet ? { u: 4.5, w: 0, angle: 0, ha: 3, hn: half, z0: platform - 0.5, z1: platform + 2 } : null,
+    // A gun on its coast carriage, 4 m long and 1.2 m wide, its muzzle over the crest.
+    guns: guns.map((g) => ({ id: g.id, u: -0.5, w: g.along, angle: 0, ha: 2, hn: 0.6, z0: platform, z1: platform + 2.6 })),
+    // The gunners standing about the guns, 12 m deep behind the bank.
+    men: { u: -5.25, w: 0, angle: 0, ha: 6.75, hn: half, z0: platform, z1: platform + 1.8 },
+  };
+}
+
+/** What a piece of a shot's flight strikes of a battery, in order; it stops at the parapet or a gun. */
+export function worksStrikes(body: WorksBody, from: P3, to: P3, cone: { radius: number; pellets: number }): WorksStrike[] {
+  const frame = { x: body.x, y: body.y, heading: body.facing, heel: 0 } as Body;
+  const a = toLocal(frame, from), b = toLocal(frame, to), r = cone.radius;
+  const hits: { s: number; strike: WorksStrike; stops: boolean }[] = [];
+  const balls = (box: Box) => (r > 0 ? Math.max(1, Math.round(cone.pellets * Math.min(1, (2 * box.hn * (box.z1 - box.z0)) / (4 * r * r)))) : cone.pellets);
+  const at = (s: number) => from.z + (to.z - from.z) * s;
+  if (body.parapet) {
+    const e = entry(body.parapet, a, b, r);
+    if (e) hits.push({ s: e.s, strike: { part: "parapet", z: at(e.s), pellets: balls(body.parapet) }, stops: true });
+  }
+  for (const g of body.guns) {
+    const e = entry(g, a, b, r);
+    if (e) hits.push({ s: e.s, strike: { part: "gun", gun: g.id, z: at(e.s), pellets: balls(g) }, stops: true });
+  }
+  const m = entry(body.men, a, b, r);
+  if (m) hits.push({ s: m.s, strike: { part: "men", z: at(m.s), pellets: balls(body.men) }, stops: false });
+  hits.sort((x, y) => x.s - y.s);
+  const out: WorksStrike[] = [];
+  for (const h of hits) {
+    out.push(h.strike);
+    if (h.stops) break;
+  }
+  return out;
+}

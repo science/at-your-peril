@@ -19,7 +19,8 @@
  * Nothing draws on chance here: the errors were drawn when the gun fired.
  */
 import { advance, FLIGHT_STEP, launch, meetWater, type Flight, type P3 } from "../ballistics/flight.ts";
-import { bodyOf, effectiveCrossing, markStrikes, strikes, type MarkStrike, type Strike } from "../ballistics/strike.ts";
+import { bodyOf, effectiveCrossing, markStrikes, strikes, worksStrikes, type MarkStrike, type Strike, type WorksStrike } from "../ballistics/strike.ts";
+import { NEAR_M, worksOf } from "./battery.ts";
 import { depthAt } from "../coast/coast.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
@@ -86,7 +87,7 @@ export interface ShotEffect {
   y: number;
   t: number;
   /** For a strike: what it struck (the canvas or the cask at a mark). */
-  part?: "hull" | "sail" | "mast" | "rigging" | "canvas" | "cask";
+  part?: "hull" | "sail" | "mast" | "rigging" | "canvas" | "cask" | WorksStrike["part"];
   /** For a strike: the ball's height above the water (m), where it struck. */
   z?: number;
 }
@@ -145,13 +146,14 @@ export function stepShot(world: World, dt: number): GameEvent[] {
   const events: GameEvent[] = [];
   const bodies = world.ships.map((v) => ({ id: v.id, body: bodyOf(v.cls, v.ship) }));
   const marks = world.objects.filter((o) => o.kind === "cask");
+  const works = (world.batteries ?? []).map((b) => ({ id: b.id, body: worksOf(world, b) }));
   for (const s of g.flights) {
     const f = s.flight;
     for (let left = dt; left > 1e-9 && f.alive; left -= FLIGHT_DT) {
       const seg = advance(f, Math.min(FLIGHT_DT, left));
       const cone = { radius: f.spread * f.travelled, pellets: f.pellets };
-      // The nearest strike along this piece, on any vessel but hers.
-      let hit: { id: string; strikes: (Strike | MarkStrike)[]; d: number } | null = null;
+      // The nearest strike along this piece, on any vessel but hers, a mark, or a battery's works.
+      let hit: { id: string; strikes: (Strike | MarkStrike | WorksStrike)[]; d: number; works?: true } | null = null;
       for (const b of bodies) {
         if (b.id === s.by) continue;
         const found = strikes(b.body, seg.from, seg.to, cone);
@@ -165,20 +167,33 @@ export function stepShot(world: World, dt: number): GameEvent[] {
         const d = Math.hypot(m.x - seg.from.x, m.y - seg.from.y);
         if (!hit || d < hit.d) hit = { id: m.id, strikes: found, d };
       }
+      for (const w of works) {
+        if (w.id === s.by) continue;
+        const found = worksStrikes(w.body, seg.from, seg.to, cone);
+        if (!found.length) continue;
+        const d = Math.hypot(w.body.x - seg.from.x, w.body.y - seg.from.y);
+        if (!hit || d < hit.d) hit = { id: w.id, strikes: found, d, works: true };
+      }
       const tp = s.fell ? null : targetAt(world, s.target);
       const range = tp ? Math.hypot(tp.x - s.origin.x, tp.y - s.origin.y) : 0;
       // The land (batteries.md, model 2): a ball that comes to the ground stops in it. Its first fall is told as
-      // short of (or beyond) the target by the distance it came to, as a splash is.
-      const earth = world.coast ? meetGround(world, seg) : null;
+      // short of (or beyond) the target by the distance it came to, as a splash is. A ball landing close by a
+      // battery is a strike on it for the gunners' nerves (model 3).
+      const earth = world.coast && !hit?.works ? meetGround(world, seg) : null;
       if (earth) {
         f.x = earth.x; f.y = earth.y; f.z = earth.z; f.alive = false;
         g.effects.push({ kind: "earth", x: earth.x, y: earth.y, t, z: earth.z });
         if (tp) events.push(fall(world, s, "splash", earth, Math.hypot(earth.x - s.origin.x, earth.y - s.origin.y) - range, range, tp));
+        for (const b of world.batteries ?? []) {
+          if (b.id !== s.by && Math.hypot(b.x - earth.x, b.y - earth.y) <= NEAR_M) {
+            events.push({ t, type: "BatteryStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: b.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: 0, part: "near", z: earth.z, pellets: f.pellets } });
+          }
+        }
         break;
       }
       if (tp && hit) {
         const st = hit.strikes[0]!, at = { x: seg.to.x, y: seg.to.y };
-        const onAim = hit.id === s.target && (st.part === "canvas" || st.part === "cask" || (s.rigging ? st.part !== "hull" : st.part === "hull"));
+        const onAim = hit.id === s.target && (hit.works || st.part === "canvas" || st.part === "cask" || (s.rigging ? st.part !== "hull" : st.part === "hull"));
         const along = hit.id !== s.target ? Math.hypot(at.x - s.origin.x, at.y - s.origin.y) - range : onAim ? 0 : heightToRange(f, st.z - s.aimHeight, range);
         events.push(fall(world, s, "strike", at, along, range, tp));
       } else if (tp) {
@@ -200,9 +215,10 @@ export function stepShot(world: World, dt: number): GameEvent[] {
         }
       }
       for (const st of hit?.strikes ?? []) {
-        events.push({ t, type: "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
+        // A strike on a battery's works is ruled by the battery (battery.ts), not by a ship's umpire.
+        events.push({ t, type: hit!.works ? "BatteryStruck" : "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
         g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part, z: f.z });
-        if (st.part !== "sail" && st.part !== "canvas" && st.part !== "rigging") f.alive = false;
+        if (st.part !== "sail" && st.part !== "canvas" && st.part !== "rigging" && st.part !== "men") f.alive = false;
       }
       if (!f.alive) break;
       const landing = meetWater(f, seg);

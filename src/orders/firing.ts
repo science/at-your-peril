@@ -56,6 +56,7 @@ import type { GunnerySeen } from "../exercise/exercise.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, envOf, ours, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
+import { tideHeight } from "../coast/coast.ts";
 
 /** The gun's axis above its port's sill (m): about a foot (docs/references/gunnery.md, addendum 2.4). */
 const AXIS_ABOVE_SILL = 0.3;
@@ -128,7 +129,7 @@ export type FireAnswer =
 export function targetOf(world: World, id: string): (Pt & { name: string }) | null {
   const v = world.ships.find((x) => x.id === id);
   if (v) return { x: v.ship.x, y: v.ship.y, name: v.ship.name };
-  const o = world.objects.find((x) => x.id === id);
+  const o = world.objects.find((x) => x.id === id) ?? world.batteries?.find((x) => x.id === id);
   return o ? { x: o.x, y: o.y, name: o.name } : null;
 }
 
@@ -428,6 +429,9 @@ function watchFalls(world: World, v: Vessel, st: GunsState, skill: number): Game
 
 /** The height of the point aimed at (m): the middle of a mark's canvas, or her rigging, upper works or waterline. */
 function aimedAt(world: World, id: string, aim: Aim, shot: ShotKind): number {
+  // A battery: the crest of its parapet, or its platform where it has none (batteries.md, model 3).
+  const b = world.batteries?.find((x) => x.id === id);
+  if (b) return b.platform - tideHeight(world, world.t, b) + (b.works === "earthwork" ? 2 : 1);
   return world.objects.some((o) => o.id === id && o.kind === "cask") ? (CANVAS.foot + CANVAS.top) / 2 : aimHeight(aim, shot);
 }
 

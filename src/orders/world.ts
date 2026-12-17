@@ -61,7 +61,7 @@ import { norm180, norm360, POINT } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import type { LatLon } from "../core/geo.ts";
 import type { Coast } from "../coast/coast.ts";
-import type { Battery } from "./battery.ts";
+import { stepBatteries, type Battery } from "./battery.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -586,6 +586,8 @@ export function stepWorld(world: World): GameEvent[] {
   const ruled = stepRulings(world, shot);
   events.push(...ruled.ours);
   for (const [id, list] of ruled.aboard) aboard.get(id)?.push(...list);
+  // The batteries ashore take their strikes, and slacken or fall silent (batteries.md, model 3).
+  if (world.batteries) events.push(...stepBatteries(world, shot));
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).
   events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
   events.push(...stepMarkBearing(world));
