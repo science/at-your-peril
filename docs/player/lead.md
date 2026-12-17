@@ -75,5 +75,17 @@ keel, and says so when he sees less:
 - **"We'll lose the water here before long, sir"**: she is lying still, at anchor or nearly so, and
   the falling tide will leave her aground where she lies within the hour.
 
+Told once that she will lose the water, he says it again only when it comes sooner: within half an
+hour, then within a quarter.
+
+## Making for a place among the shoals
+
+Ordered to make for a place on a coast ("make for the buoy"), the master lays her way himself. He
+takes it by what he believes of the water at the lowest the tide will fall in the next two hours,
+keeps a cable off shoal water where there is room, and steers from one turning point to the next.
+Where she must beat up a passage, he tacks at the edge of its clear water. He does not ask you about
+the shoals on his own way: he is steering clear of them. If the place itself lies in water too
+shallow for her, he takes her to the nearest water that will float her.
+
 He knows only what the chart and the lead tell him. A rock the chart leaves off, he cannot warn of
 until the lead finds the water shoaling.

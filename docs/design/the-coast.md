@@ -367,7 +367,7 @@ Each step lands on `main` when green.
   - The three sources, the findings, the answers on water and high water.
   - Tests: he warns of a charted shoal; he warns again when the lead finds less than the chart; he
     does not warn of a rock the chart leaves off unless he knows the coast.
-- **CS8: the master's route among the shoals.** The grid search in `pilot.ts`. Test: he takes her
+- **CS8: the master's route among the shoals** (built 2026-12-17, in `shoal-route.ts`: Decided here 13). The grid search. Test: he takes her
   into the synthetic bay and anchors without touching at seeds 1 to 8.
 - **CS9: the period chart.** The distortions, the chart frame's coast, the chart page's drawing.
   Test: the charted rock lies where the errors put it; the casts are pencilled.
@@ -476,6 +476,21 @@ Taken as recommended so that the work goes on; the user may overrule any.
     as the true turn of the tide plus an error of up to 20 minutes either way (ESTIMATE, inside the period's
     half hour), fixed by the port, the day and the turn so that he gives the same answer each time he is asked
     and in every game. He says the times to the quarter hour, by the part of the day.
+13. **The master's way among the shoals (CS8):** in `src/orders/shoal-route.ts`, not `pilot.ts` as the plan
+    had it, because it reads his belief of the water (`believedDepth`, orders layer) and `pilot.ts` is the crew
+    layer below it; `pilot.ts` only learned a reach leg's `from`, `turning` and `channel`. "Make for" on a coast
+    is laid by A* over 50 m squares (larger on a long passage, at most 600 a side), a square shoal where any of
+    five points in it, or a danger, gives less than her draught and a fathom at the tide's lowest over the next
+    two hours. Going within a cable of shoal water costs up to five times as much (ESTIMATE). The squares are
+    straightened into legs: a leg she can lie must keep as much room as the squares did; one in the dead angle
+    (within her made-good angle of the wind) wants clear water at least 100 m either side after a 60 m margin,
+    and she tacks at that channel's edge on either board (a long board to the lay line put her on the rock at
+    seed 8; a check of the whole parallelogram between the lay lines broke the beat into steps she could not
+    hit). A turning point is reached within 60 m or once she is past it. While she follows his way he does not
+    ask about shoal water ahead. Not done here: laying the way again when the lead or a falling tide finds less
+    water on it than he reckoned (he keeps the way he laid; the warnings of less water than the chart still
+    come). Tests: round the test bank to a buoy at seeds 1 to 8; into the fixture bay past the east point's reef
+    and anchored without touching at seeds 1 to 8.
 
 ## Questions for the user (for the interview)
 

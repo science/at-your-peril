@@ -1042,6 +1042,10 @@ The master goes by the chart, the tide and every cast heard, and wants a fathom 
   alter course two points to larboard, sir?"
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
   "We'll lose the water here before long, sir"         lying still on a falling tide
+
+Told to make for a place on a coast, the master lays her way among the shoals himself, at the
+tide's lowest over the next two hours and a cable off where there is room, tacking within the
+clear water where she must beat; he does not ask about the shoals on his own way.
 ${more("lead.md")}`,
     examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "what water have we?", "when is high water?"] },
   },

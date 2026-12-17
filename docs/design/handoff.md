@@ -1155,7 +1155,12 @@ the user has not made).
   the model's kinds are queued in `docs/review/rerecord-queue.md`; `lead` is in `WAITING_FOR_RERECORD`. `help
   lead`, `docs/player/lead.md`. The bay's named places (agreed with T88, the week): `PLACES` and `placeAt(world,
   id)` in `src/coast/places.ts`, 13 ids (the lookout posts, the harbours, Saint-Brieuc, Fort-la-Latte), T88's
-  estimates settled against the grid and held to it by `test/coast/places.test.ts`.
+  estimates settled against the grid and held to it by `test/coast/places.test.ts`. CS8, the master's way among
+  the shoals: `shoalRoute(world, v, from, to)` in `src/orders/shoal-route.ts` (A* on what he believes, at the
+  tide's lowest over two hours, straightened into legs, each windward leg with a `channel`), used by "make for"
+  on a coast (`routeLegs` in orders.ts); reach legs in `crew/pilot.ts` gained `from`, `turning` (passed counts)
+  and `channel` (tack at its edge, `outOfChannel`); `shoalWater` in pilotage.ts is quiet while she follows it.
+  Decided here 13.
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.
