@@ -929,8 +929,8 @@ player could not find the cove, not by a choice. Defaults taken tonight (the use
   **Built 2026-12-17** (agent worktree; handoff log "T89: the officers at night"). The wind: `watchFor` in
   `src/orders/world.ts` (`WIND_HELD`, `WIND_TOLD_AT_ONCE`, `Watch.windOffSince`); tests in
   `test/orders/officers-words.test.ts` ("T89"). More sail: `could-carry-more` has `reask: ONCE` (`findings.ts`), and
-  its matter is the plan, the reported force and the ids of the captain's helm and sail orders (`checks` in
-  `officers.ts`); tests in `test/orders/officers.test.ts` ("T89").
+  its matter is the plan, the reported force and the latest helm or sail order seen (`Officers.ordersSeen`, `checks`
+  in `officers.ts`); tests in `test/orders/officers.test.ts` ("T89").
   - **Decided here (the wind):** a shift of a point is told when it has held five minutes, one of two points at once.
     The ticket's "half a point past the boundary" was already the T81 rule: told W, he spoke at 281.25 degrees, half a
     point past the W / W by N boundary. The flicker came from the wind itself, which wanders about its mean with a
@@ -939,8 +939,10 @@ player could not find the cove, not by a choice. Defaults taken tonight (the use
     shift of four points over half an hour is first told after about 13 minutes instead of 7. A wider band (a point
     and a half) gave 0.3 to 0.7 an hour and jumped two points in one report. The hold reads truest: a master judges a
     shift by whether it stands, and two points at once keeps a sudden shift, the one that takes her aback, prompt.
-  - **Decided here (more sail):** "the captain's orders change" is a new helm order or sail order, including the
-    helm handed back to him when the master's route ends (the trials' scripts are asked again then).
+  - **Decided here (more sail):** "the captain's orders change" is a new helm order or sail order of ours. It is
+    remembered after the order is done (a course order is cleared once she is steady on it), and the helm handed
+    back when the master's route ends is not a new order. After a new order, or a force more or less, he waits the
+    usual five minutes before he asks.
 
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 

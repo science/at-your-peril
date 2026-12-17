@@ -191,6 +191,8 @@ export interface Officers {
   conditionsAt: number;
   /** When the captain last ordered a sail plan: under the same conditions it is his choice. */
   captainSailAt: number;
+  /** The latest helm or sail order of ours seen in force, and when (T89: more sail asked again after a new order). */
+  ordersSeen?: { id: number; at: number };
   /** When the first lieutenant last asked whether to hoist our own colours before firing (the-first-command.md): told no, he fires. */
   coloursAskedAt?: number;
   /** The course he last saw her steered on (deg true), and its point of sail; the mean wind's direction then. */
@@ -326,6 +328,9 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   const me = ours(world), hurt = Object.keys(me.ship.wounded ?? {}).filter((id) => !me.repairs?.fished?.includes(id)).sort().join(",");
   const newMast = hurt !== (o.wounded ?? "");
   o.wounded = hurt;
+  // The captain's latest helm or sail order, kept after it is done (a course order steadied on is cleared from her).
+  const latest = Math.max(me.order?.id ?? 0, me.sailOrder?.id ?? 0);
+  if (latest > (o.ordersSeen?.id ?? 0)) o.ordersSeen = { id: latest, at: t };
   const newConditions = newCourse || newWind || newMast;
   if (newConditions) { o.course = course; o.pointOfSail = pos; o.windDir = windDir; }
   if (newConditions) o.conditionsAt = t;
@@ -1169,8 +1174,10 @@ function checks(world: World, twa: number): Seen[] {
     const rec = j.plans.find((p) => p.preset === j.preset)!;
     if (now && j.preset !== current && rec.area > now.area && rec.speedKn - now.speedKn >= MORE_SAIL_GAIN) {
       // Asked once (findings.ts, ONCE): the matter is the plan in this force of wind under these orders of the captain's (T89).
-      const v = ours(world), matter = `${j.preset}|force ${world.watch.windForce}|orders ${v.order?.id ?? "-"},${v.sailOrder?.id ?? "-"}`;
-      out.push(noticed("could-carry-more", { matter, facts: { ...facts, proposed: j.preset, gainKn: (rec.speedKn - now.speedKn).toFixed(1) }, proposal: proposal(j.preset) }));
+      // A new order gives the captain the usual grace before he is asked, as a change of conditions does.
+      const seen = o.ordersSeen, matter = `${j.preset}|force ${world.watch.windForce}|orders ${seen?.id ?? 0}`;
+      const notBefore = (seen?.at ?? -Infinity) + GRACE.opportunity;
+      out.push(noticed("could-carry-more", { matter, notBefore, facts: { ...facts, proposed: j.preset, gainKn: (rec.speedKn - now.speedKn).toFixed(1) }, proposal: proposal(j.preset) }));
     }
   }
   return out;

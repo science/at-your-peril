@@ -603,12 +603,15 @@ bullet has the "Decided here".
   swings the report between two points; a steady shift is told about six minutes later than before, often two points at
   a time. Tests: `test/orders/officers-words.test.ts` ("T89").
 - **More sail is offered once** (`could-carry-more`, `reask: ONCE` in `src/orders/findings.ts`): its matter (`checks`
-  in `src/orders/officers.ts`) is the plan, `world.watch.windForce` and the ids of `order` and `sailOrder`, so a
-  force more or less, or a new order of the captain's (or the helm handed back to him), makes it a new matter. Tests:
-  `test/orders/officers.test.ts` ("T89").
+  in `src/orders/officers.ts`) is the plan, `world.watch.windForce` and `Officers.ordersSeen` (the latest helm or
+  sail order of ours, kept after it is done, as a course order is cleared once she is steady), so a force more or
+  less, or a new order of the captain's, makes it a new matter; it is asked five minutes after the order at the
+  soonest (`notBefore`). Tests: `test/orders/officers.test.ts` ("T89").
 - **Golden hashes:** fourteen of sixteen moved (not `demo` or `sail-drill`): each first differs at a wind report of
-  one point no longer made, or at a second "She'll bear more sail" after a no no longer asked. `out-and-back` (4561.5
-  to 4577 s) and `boat` (4555 to 4561 s) end later, as their scripts no longer stop for those questions.
+  one point no longer made, or at a second "She'll bear more sail" after a no no longer asked. `boat` ends at 4561 s,
+  not 4555, as its script no longer stops for those questions.
+- **Measured** on the landing at seed 3, standing off under topsails for six hours with each offer answered no: 11
+  wind reports and 8 offers of more sail before, 1 and 1 after.
 
 ### T87 and T86: the landing level's agent UAT, and the sails' words (2026-12-17, agent worktree)
 
