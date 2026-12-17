@@ -1,0 +1,52 @@
+/**
+ * The anchors in the god view's frame (anchoring.md, "The god view"; A11): each anchor in use with its point, the
+ * cable's end aboard, the strain, the swinging circle, a slipped anchor's buoy, a spring, and one being laid out.
+ */
+import { describe, expect, it } from "vitest";
+import { layOut, slip, tackleOf } from "../../src/orders/anchors.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { rideFor, riding, sloopOnTheAnchorage } from "./support.ts";
+
+describe("the anchors in the frame (anchoring.md, A11)", () => {
+  it("none in use: no anchors in the frame", () => {
+    const w = sloopOnTheAnchorage({ heading: 0, speedKn: 4 });
+    expect(snapshot(w).ships[0]!.anchors).toBeUndefined();
+  });
+
+  it("riding: the anchor, the cable from her hawse, its strain and strength, and the swinging circle", () => {
+    const { w, a } = riding({ windKn: 20, scope: 5 });
+    rideFor(w, 10);
+    const f = snapshot(w).ships[0]!.anchors!;
+    expect(f).toHaveLength(1);
+    const x = f[0]!;
+    expect(x).toMatchObject({ id: "best-bower", name: "best bower", where: "down", bitten: true, at: a.at, out: a.out });
+    expect(x.from).toBeDefined();
+    expect(x.tension).toBeGreaterThan(0);
+    expect(x.strength).toBeGreaterThan(x.tension!);
+    expect(x.radius).toBeGreaterThan(0.8 * a.out!);
+    expect(x.radius).toBeLessThan(a.out! + ALBATROSS.hull.lwl);
+  });
+
+  it("slipped: its buoy; a spring rigged: the spring's end at her quarter", () => {
+    const { w, v } = riding({ windKn: 12, scope: 5, spring: 1 });
+    rideFor(w, 5);
+    expect(snapshot(w).ships[0]!.anchors![0]!.spring?.from).toBeDefined();
+    slip(w, v, "best-bower");
+    rideFor(w, 3);
+    const f = snapshot(w).ships[0]!.anchors!.find((x) => x.id === "best-bower")!;
+    expect(f.where).toBe("slipped");
+    expect(f.buoy).toBeDefined();
+    expect(f.from).toBeUndefined();
+  });
+
+  it("being laid out: where the boat takes it", () => {
+    const w = sloopOnTheAnchorage({ heading: 0, speedKn: 0, preset: "bare poles" });
+    const v = w.ships[0]!;
+    for (const a of tackleOf(v)) a.bent = true;
+    expect(layOut(w, v, "stream", { bearing: 180, distance: 150 }).ok).toBe(true);
+    const f = snapshot(w).ships[0]!.anchors!.find((x) => x.id === "stream")!;
+    expect(f.where).toBe("laying-out");
+    expect(Math.hypot(f.to!.x - v.ship.x, f.to!.y - v.ship.y)).toBeGreaterThan(140);
+  });
+});

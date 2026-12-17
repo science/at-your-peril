@@ -364,7 +364,13 @@ Each step lands green; the game is unchanged by A0 and A1.
   `ridingAnswer`; fixture group `ask-anchor`, queued), and "get her under way" at anchor weighing every anchor
   down first (`weighThen`, `Vessel.afterWeigh`), the orders given when the last is a-weigh. "How much water have
   we?" is T74's `depth`.
-- **A11. The god view** and the captain's view.
+- **A11. The god view** and the captain's view. The god view built: `ShipFrame.anchors` (`AnchorFrame`, built by
+  `anchorFrames` in `src/inspect/frame.ts`, absent when no anchor is in use), drawn by `drawAnchors` in
+  `tools/viz/src/render.ts` with its label from `anchorText` (`tools/viz/src/words.ts`): the anchor, the cable
+  coloured by strain as the tow line is (grey not bitten, amber dragging), the swinging circle, the spring, the
+  boat's run laying one out, and a buoy. Not yet: the depth at low water under the circle (`swingRoom` is too
+  slow for every frame), a dragging anchor's track, the panel's list of the tackle, and the captain's view
+  (`/pov`: the buoys, the cable at the bow, the boat).
 - **A12. The demo**: the level `anchorage` and `test/cli/anchoring-demo.test.ts`.
 - **A13. A lost anchor in the career** (M9): each loss written with its circumstances; necessity or
   neglect; the judgement by standing and the people ashore; the charge and the Navy Board's letter.

@@ -8,6 +8,8 @@
  */
 import { consortWords } from "../orders/consort.ts";
 import { endOf } from "../orders/tow.ts";
+import { HAWSE_HEIGHT, cableStrengthNow, leadOf, quarterOf, tackleOf } from "../orders/anchors.ts";
+import { anchorName } from "../ship/ground-tackle.ts";
 import { prizeWords } from "../orders/prizes.ts";
 import type { Nation } from "../orders/colours.ts";
 import { bankAt, type Visibility } from "../weather/visibility.ts";
@@ -17,7 +19,7 @@ import { DAYLIGHT_LUX, lightsShow, skyLight } from "../weather/light.ts";
 import { lanternLit } from "../orders/lanterns.ts";
 import { partyOf, placeOf } from "../orders/landing.ts";
 import { surfLine, waterEdge, type ShorePlace } from "../coast/beach.ts";
-import { tideHeight } from "../coast/coast.ts";
+import { depthAt, tideHeight } from "../coast/coast.ts";
 import { skyPlace } from "../core/sky.ts";
 import { nameOf } from "../orders/known.ts";
 import { EFFECTIVE } from "../ballistics/strike.ts";
@@ -436,6 +438,36 @@ export interface HoistFrame {
  */
 export interface SightFrame { angle: number; range: number; limit: number; why?: Unreadable; blindFor?: number }
 
+/** An anchor in use (anchoring.md, "The god view"). */
+export interface AnchorFrame {
+  id: string;
+  /** "best bower", "stream anchor". */
+  name: string;
+  where: string;
+  /** Down or weighing: the anchor on the ground, and the cable's end aboard (her hawse, or a stern port). */
+  at?: { x: number; y: number };
+  from?: { x: number; y: number };
+  /** The cable veered (m), its strain as it has stood and what it will bear now (N). */
+  out?: number;
+  tension?: number;
+  strength?: number;
+  bitten?: boolean;
+  dragging?: boolean;
+  /** Dragging: how far it has slid since it last held (m). */
+  slid?: number;
+  foul?: true;
+  /** The circle she may swing in about it: the cable's reach along the ground and her half length (m). */
+  radius?: number;
+  /** Slipped or cut: its buoy. */
+  buoy?: { x: number; y: number };
+  /** A spring from her quarter to its ring; rigging, the boat is taking it out. */
+  spring?: { from: { x: number; y: number }; rigging?: true };
+  /** Being laid out: where the boat takes it. */
+  to?: { x: number; y: number };
+  /** The work at it: "heave", "bend", "lay-out". */
+  work?: string;
+}
+
 export interface TowFrame {
   by: string;
   towed: string;
@@ -636,6 +668,8 @@ export interface ShipFrame {
   wrecks?: { mast: string; side: string; aft: number; fore: number; cdA: number; since: number; clearAt: number }[];
   /** The umpires' rulings on her (gunnery.md, D8; absent when none). */
   damage?: DamageFrame;
+  /** Her anchors in use (anchoring.md, A11): down, weighing, being laid out, or slipped with a buoy. Absent when none. */
+  anchors?: AnchorFrame[];
   /**
    * The work in hand (ticket T7): each work party with its men and, for a repair with a set time, when it is done
    * (s); then the sails waiting on the sailmaker ("sailmaker:<sail>"), seconds of his work left. Absent when none.
@@ -1191,6 +1225,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...(crew.task?.kind === "alongside" ? { alongside: alongsideFrame(world, crew.task, ship) } : {}),
     ...mindAndDamage(world, v),
     ...workFrame(v),
+    ...anchorFrames(world, v),
     ...(v.wrecks?.length ? { wrecks: v.wrecks.map((w) => ({ mast: w.mast, side: w.side, aft: w.aft, fore: w.fore, cdA: v.ship.dragging?.find((d) => d.id === w.id)?.cdA ?? 0, since: w.since, clearAt: w.clearAt })) } : {}),
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: spillFrame(crew.speed.keeper), cannot: crew.speed.keeper.cannot } } : {}),
     ...(v.nation ? { nation: v.nation } : {}),
@@ -1420,6 +1455,29 @@ function runSoFar(v: Vessel): string {
   if (spec?.kind !== "steer" || spec.distanceNm === undefined) return "";
   const run = v.run / NAUTICAL_MILE;
   return run === 0 ? " (0 run)" : ` (${distanceWords(run < 1 ? Math.round(run * 100) / 100 : run)} run)`;
+}
+
+/** Her anchors in use (anchoring.md, A11): any down, weighing, laid out, or slipped with its buoy. */
+function anchorFrames(world: World, v: Vessel): Pick<ShipFrame, "anchors"> {
+  const used = tackleOf(v).filter((a) => a.where === "down" || a.where === "weighing" || a.where === "laying-out" || a.buoy);
+  if (!used.length) return {};
+  return { anchors: used.map((a): AnchorFrame => {
+    const down = a.where === "down" && a.at;
+    const vertical = down ? Math.max(0, depthAt(world, a.at!)) + HAWSE_HEIGHT : 0;
+    const w = a.work;
+    return {
+      id: a.id, name: anchorName(a.id).replace(/^the /, ""), where: a.where,
+      ...(a.at ? { at: { ...a.at } } : {}),
+      ...(down || a.where === "weighing" ? { from: leadOf(v, a), out: a.out ?? 0, tension: a.mean ?? 0, strength: cableStrengthNow(v, a) } : {}),
+      ...(down ? { bitten: !!a.bitten, dragging: !!a.dragging, radius: Math.sqrt(Math.max(0, (a.out ?? 0) ** 2 - vertical ** 2)) + v.cls.hull.lwl / 2 } : {}),
+      ...(a.dragging && a.slid ? { slid: a.slid } : {}),
+      ...(a.foul ? { foul: true as const } : {}),
+      ...(a.buoy ? { buoy: { ...a.buoy } } : {}),
+      ...(a.spring ? { spring: { from: quarterOf(v, a.spring.side), ...(a.spring.rigUntil !== undefined && world.t < a.spring.rigUntil ? { rigging: true as const } : {}) } } : {}),
+      ...(w?.kind === "lay-out" ? { to: { ...w.to } } : {}),
+      ...(w ? { work: w.kind } : {}),
+    };
+  }) };
 }
 
 /** The tow lines (towing.md): each from the tower's stern to the tow's bow. */

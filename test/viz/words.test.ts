@@ -72,3 +72,23 @@ describe("the god view's words for a vessel (T29)", () => {
     expect(towards({ x: 790, y: 590 }, { x: 900, y: 700 })).toBe("↘");
   });
 });
+
+describe("the god view's words for an anchor (anchoring.md, A11)", () => {
+  it("down: the cable veered in fathoms, its strain against what it will bear, and how it holds", async () => {
+    const { anchorText, anchorShare } = await import("../../tools/viz/src/words.ts");
+    const down = { id: "best-bower", name: "best bower", where: "down", out: 73.2, tension: 12_400, strength: 301_000, bitten: true, dragging: false };
+    expect(anchorText(down)).toBe("best bower: 40 fm, 12 of 301 kN, holding");
+    expect(anchorText({ ...down, dragging: true, slid: 34.6 })).toBe("best bower: 40 fm, 12 of 301 kN, dragging 35 m");
+    expect(anchorText({ ...down, bitten: false, dragging: true })).toBe("best bower: 40 fm, 12 of 301 kN, not bitten");
+    expect(anchorText({ ...down, foul: true })).toBe("best bower: 40 fm, 12 of 301 kN, holding, foul");
+    expect(anchorShare(down)).toBeCloseTo(12_400 / 301_000);
+  });
+
+  it("weighing, being laid out, and slipped with its buoy", async () => {
+    const { anchorText } = await import("../../tools/viz/src/words.ts");
+    expect(anchorText({ id: "best-bower", name: "best bower", where: "weighing" })).toBe("best bower: weighing");
+    expect(anchorText({ id: "stream", name: "stream anchor", where: "laying-out" })).toBe("stream anchor: laying out");
+    expect(anchorText({ id: "best-bower", name: "best bower", where: "slipped", buoy: { x: 0, y: 0 } })).toBe("best bower: slipped, buoyed");
+    expect(anchorText({ id: "best-bower", name: "best bower", where: "lost", buoy: { x: 0, y: 0 } })).toBe("best bower: cut, buoyed");
+  });
+});

@@ -12,7 +12,7 @@ import {
   vesselDrawScale, alongsidePose, stationSpan } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
-import { coloursText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
+import { anchorShare, anchorText, coloursText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
 import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 
@@ -264,6 +264,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.shots !== false) drawShots(s, c, ship);
   if (L.flight !== false) drawFlight(s, c, frame);
   drawTows(s, c, frame);
+  drawAnchors(s, c, frame);
 
   // Every other vessel (a boat hoisted out): her hull and rig at our ship's scale, and her name.
   for (const other of frame.ships.slice(1)) {
@@ -838,6 +839,38 @@ function drawTows(s: Scene, c: Camera, frame: Frame): void {
     s.world.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: t.passing ? 1 : 2, color, alpha: 0.9 });
     const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     label(s, t.passing ? "tow: passing the hawser" : `tow: ${Math.round(t.tension / 1000)} of ${Math.round(t.strength / 1000)} kN`, m.x + 8, m.y + 8, color, 9);
+  }
+}
+
+/**
+ * Anchors (anchoring.md, A11): the anchor at its point, its cable from her hawse (or stern port) coloured by strain
+ * as the tow line is, the faint circle she may swing in, a spring from her quarter, a boat's run to lay one out
+ * (dashed), and the buoy of one slipped or cut. The label says the cable, its strain and how it holds.
+ */
+function drawAnchors(s: Scene, c: Camera, frame: Frame): void {
+  for (const v of frame.ships) for (const a of v.anchors ?? []) {
+    const share = anchorShare(a);
+    const color = !a.bitten && a.where === "down" ? 0xadb5bd : a.dragging ? 0xffa94d : share > 0.8 ? 0xff6b6b : share > 0.5 ? 0xffa94d : 0x8ce99a;
+    if (a.at) {
+      const p = worldToScreen(c, a.at);
+      if (a.radius) s.world.circle(p.x, p.y, a.radius * c.scale).stroke({ width: 1, color: 0x5c7c8a, alpha: 0.45 });
+      if (a.from) { const f = worldToScreen(c, a.from); s.world.moveTo(f.x, f.y).lineTo(p.x, p.y).stroke({ width: 2, color, alpha: 0.9 }); }
+      if (a.spring) { const q = worldToScreen(c, a.spring.from); if (a.spring.rigging) dashed(s.world, q, p, 0xd0bfff, 1, 0.7); else s.world.moveTo(q.x, q.y).lineTo(p.x, p.y).stroke({ width: 1, color: 0xd0bfff, alpha: 0.8 }); }
+      s.world.circle(p.x, p.y, 4).stroke({ width: 1.5, color });
+      s.world.moveTo(p.x, p.y - 4).lineTo(p.x, p.y + 5).stroke({ width: 1.5, color });
+      label(s, anchorText(a), p.x + 8, p.y + 8, color, 9);
+    }
+    if (a.to) {
+      const t = worldToScreen(c, a.to), home = worldToScreen(c, v.pose);
+      dashed(s.world, home, t, 0xadb5bd, 1, 0.7);
+      s.world.circle(t.x, t.y, 4).stroke({ width: 1, color: 0xadb5bd });
+      label(s, anchorText(a), t.x + 8, t.y + 8, 0xadb5bd, 9);
+    }
+    if (a.buoy) {
+      const b = worldToScreen(c, a.buoy);
+      s.world.circle(b.x, b.y, 4).fill({ color: 0xff922b, alpha: 0.9 });
+      if (!a.at) label(s, anchorText(a), b.x + 8, b.y + 8, 0xff922b, 9);
+    }
   }
 }
 

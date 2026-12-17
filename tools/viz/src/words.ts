@@ -3,7 +3,7 @@
  * us for, a prize's orders and her guns holding, as one block of lines, so that the blocks of ships in
  * close action can be laid out clear of each other (src/core/labels.ts). Pure: tested in test/viz.
  */
-import type { ShipFrame } from "../../../src/inspect/frame.ts";
+import type { AnchorFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 
 type Words = Pick<ShipFrame, "name" | "colours" | "nation" | "convoy" | "prize" | "holding">;
 
@@ -71,4 +71,25 @@ const ARROWS = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
 export function towards(from: { x: number; y: number }, to: { x: number; y: number }): string {
   const eighth = Math.round(Math.atan2(to.y - from.y, to.x - from.x) / (Math.PI / 4));
   return ARROWS[((eighth % 8) + 8) % 8]!;
+}
+
+/** A fathom (m). */
+const FATHOM_M = 1.8288;
+
+/** How hard an anchor's cable is strained: its strain over what it will bear now, 0 when it bears none. */
+export function anchorShare(a: Pick<AnchorFrame, "tension" | "strength">): number {
+  return a.strength ? (a.tension ?? 0) / a.strength : 0;
+}
+
+/**
+ * What the god view writes by an anchor (anchoring.md, A11): down, the cable veered in fathoms, its strain against
+ * what it will bear (kN), and whether it holds, drags (and how far), or has not bitten yet; foul if so. Weighing,
+ * being laid out, or slipped or cut with its buoy.
+ */
+export function anchorText(a: AnchorFrame): string {
+  if (a.where === "weighing") return `${a.name}: weighing`;
+  if (a.where === "laying-out") return `${a.name}: laying out`;
+  if (a.where === "slipped" || a.where === "lost") return `${a.name}: ${a.where === "lost" ? "cut" : "slipped"}${a.buoy ? ", buoyed" : ""}`;
+  const holds = !a.bitten ? "not bitten" : a.dragging ? `dragging${a.slid ? ` ${Math.round(a.slid)} m` : ""}` : "holding";
+  return `${a.name}: ${Math.round((a.out ?? 0) / FATHOM_M)} fm, ${Math.round((a.tension ?? 0) / 1000)} of ${Math.round((a.strength ?? 0) / 1000)} kN, ${holds}${a.foul ? ", foul" : ""}`;
 }

@@ -781,7 +781,7 @@ const springId = (id: AnchorId): string => `spring:${id}`;
 const springCirc = (v: Vessel): number => specOf(v, "stream")?.cable.circ ?? SPRING_CIRC;
 
 /** Where the spring leads from her: the aftermost port on that side. */
-function quarterOf(v: Vessel, side: 1 | -1): Pt {
+export function quarterOf(v: Vessel, side: 1 | -1): Pt {
   const h = (v.ship.heading * Math.PI) / 180, aft = -v.cls.hull.lwl / 2, out = (side * v.cls.hull.beam) / 2;
   return { x: v.ship.x + aft * Math.sin(h) + out * Math.cos(h), y: v.ship.y + aft * Math.cos(h) - out * Math.sin(h) };
 }

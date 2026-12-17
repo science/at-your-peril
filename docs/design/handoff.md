@@ -875,6 +875,13 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `anchor-deck.ts` (`badGround`), appended to the let-go and come-to answers. The first lieutenant's
   `slip-offered` (danger, once) at anchor with `enemyInSight`, and `spring-offered` (harm, once) with a
   battery that `canServe`, within `BATTERY_REACH` (2500 m) and `batteryBears` on her, and no spring rigged.
+- **A11, the anchors in the god view.** `ShipFrame.anchors?: AnchorFrame[]` (frame.ts, `anchorFrames`): every
+  anchor down, weighing, being laid out, or with a buoy; its point, the cable's end aboard (`leadOf`), cable out,
+  strain (`mean`) and strength (`cableStrengthNow`), bitten, dragging and `slid`, foul, the swinging radius (the
+  cable's reach along the ground plus half her length), the buoy, the spring from `quarterOf` (now exported),
+  and a lay-out's `to`. Absent when none in use, so recordings and golden hashes without anchors are unchanged.
+  Drawn by `drawAnchors` (render.ts), labelled by `anchorText` and coloured by `anchorShare` (words.ts, tested in
+  `test/viz/words.test.ts`). Frame test `test/anchoring/frame.test.ts`.
 - **A10b, the anchor question and getting under way at anchor.** `ASK_ABOUT` gains `anchor` (directive.ts), a
   lexicon frame in `src/command/lexicon.ts` after `depth`, answered in `session.ts` by `ridingAnswer`
   (anchor-watch.ts): the anchor, depth and ground, cable veered, and holds / riding hard / driving / not bitten,
