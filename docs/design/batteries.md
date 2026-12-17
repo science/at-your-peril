@@ -370,6 +370,23 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   the guard alarmed, taken 0.56 and 9.1 lost; twenty men, taken 0.61; forty, 0.84; destroying, the troops up 0.88
   and 9.4 lost, 4.9 with the grape on the beach. `poisson` is now one function in `core/rng.ts` (it was copied in
   `rulings.ts` and `battery.ts`; the same draws).
+- **BA8a (2026-12-17):** `src/orders/raid-ashore.ts`, the raid in the world. `beginRaid(world, plan)` puts the
+  armed party (`raiders`, the men and the marines) in the boat on the boat rope by T77's `land` errand;
+  `World.raidGround` holds the level's climbs by place and the troops' march and number. `stepRaid` (in `stepWorld`)
+  runs the beats on game time, each reading the world when it comes: discovery at the landing (the dark, the moon,
+  the battery's alarm, the ship drawing its eyes: within its reach and seen by it); the assault at the top (the guard
+  is the battery's men left, and the troops if they are up; ready if alarmed or the party seen; fewer if slackened
+  or silenced); the guns spiked (the battery silenced), then burst if destroying and the troops not up; down to the
+  beach; the troops' fire on them while ashore, a quarter as much with the ship's grape on the beach (`coversBeach`:
+  at quarters, her guns run out on the side bearing on it, within 600 m). The troops are alarmed by discovery, the
+  assault, or the battery's guns heard (`Battery.opened`). `recallRaid` brings them down. The boat is sent in to wait
+  for them as soon as she is back on the boat rope (the `take-off` errand), and waits beached; while they are up the
+  cliff the party's place is the battery's. `raiseAlarm` and `batterySees` are exported by the commander;
+  `Battery.district` added for T88's alarm along the coast. Events `RaidDiscovered`, `RaidAssault`, `RaidTaken`,
+  `RaidRepulsed`, `RaidExplosion`, `RaidAtBeach`, `RaidTroops`, `RaidReported`, with no words yet (BA8b). Found: on
+  the fixture bay with the sloop 1.8 km off, the boat's round trip after landing leaves the party 15 to 20 minutes
+  under the troops' fire at the beach, and 12 to 27 of 30 men are lost over seeds 1 to 6; T77 is building a "land and
+  wait" errand (NB11, the boat lying off until they come down), and the raid will use it.
 
 ## Decided here (for the user to overrule)
 

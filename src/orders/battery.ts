@@ -85,6 +85,8 @@ export interface Battery extends Omit<BatterySpec, "guns"> {
   /** Its commander's alarm (battery-commander.ts), when his guns are manned, and when he first fired. */
   alarm?: Alarm;
   mannedAt?: number;
+  /** The coast's district it belongs to, whose signal post passes the alarm along the coast (T88's alarm.ts). */
+  district?: string;
   /** Its furnace for heating shot, if it has one (furnace.ts). */
   furnace?: Furnace;
   opened?: number;

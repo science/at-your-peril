@@ -1,0 +1,229 @@
+/**
+ * The raid in the world (docs/design/batteries.md, model 8; BA8): the party landed by T77's errand, the beats ashore
+ * on game time, each read from the world when it comes (raid.ts holds the odds), and the party taken off again.
+ *
+ * - **Landed:** the boat on the boat rope carries the armed party (`sendToLand`). Once they are ashore at the place,
+ *   the climb begins: its time by the place (`RaidGround`), a noise on it, and the chance of discovery, read then
+ *   (the dark, the moon, the battery alarmed, the ship drawing its eyes: within its reach and seen by it).
+ * - **Discovered:** the battery is alarmed and the troops in the village march.
+ * - **The assault** at the top: the guard is the battery's men, and the troops if they are up; ready if it was
+ *   alarmed or the party seen; fewer if the ship's fire has driven them from their guns.
+ * - **The work:** the guns spiked (the battery silenced), then destroyed if that was the plan and the troops are not
+ *   up first.
+ * - **The boat waits for them:** as soon as she is back on the boat rope from landing them, the first lieutenant sends
+ *   her in again to take them off (the `take-off` errand), and she waits on the beach until they come down (while
+ *   they are up the cliff their place is the battery's). While they are ashore with the troops up, the troops' fire
+ *   costs men, a quarter as many with the ship's grape on the beach (at quarters, her guns run out on the side
+ *   bearing on it, within 600 m).
+ * - **Recalled** (`recallRaid`), they give up what they are about and go down to the beach.
+ * - **Back aboard:** the leader's report (`RaidReported`).
+ *
+ * The troops are alarmed by discovery, by the assault, or by the battery opening fire (the village hears its guns):
+ * standing in under French colours draws its eyes without that.
+ */
+import { Rng, poisson } from "../core/rng.ts";
+import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
+import { batteryOf, type Battery } from "./battery.ts";
+import { batterySees, raiseAlarm, REACH } from "./battery-commander.ts";
+import { lightNow, momentOf } from "./clarity.ts";
+import { gunsOf } from "./guns.ts";
+import { partyOf, placeOf, sendToLand } from "./landing.ts";
+import { atQuarters } from "./quarters.ts";
+import { assaultChance, discoveryChance, guardStrength, RAID, type RaidBeat, type RaidPlan, type RaidSituation } from "./raid.ts";
+import { sideBearing } from "./tactics.ts";
+import type { GameEvent } from "./types.ts";
+// world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import { DT, ours, seedFor, type World } from "./world.ts";
+
+/** The ground of a raid, the level's: each landing place's climb to the battery, and the troops' march and number. */
+export interface RaidGround {
+  climbS: Record<string, number>;
+  marchS: number;
+  troops: number;
+}
+
+export type RaidStage = "boats" | "climbing" | "assault" | "work" | "down" | "beach" | "over";
+
+export interface Raid {
+  plan: RaidPlan;
+  party: string;
+  boat: string;
+  stage: RaidStage;
+  /** When the stage in hand ends. */
+  until: number;
+  climbS?: number;
+  noise?: boolean;
+  discoverAt?: number;
+  discovered?: boolean;
+  /** When the troops were alarmed. */
+  alarmAt?: number;
+  taken?: boolean;
+  done?: boolean;
+  destroyed?: boolean;
+  lost: number;
+  beats: RaidBeat[];
+  recalled?: boolean;
+  troopsTold?: boolean;
+  takeOff?: boolean;
+  /** The ship's grape on the beach when it was last read. */
+  covered?: boolean;
+}
+
+/** The party's id. */
+export const RAIDERS = "raiders";
+/** The ship's grape reaches the beach within this (m). */
+const GRAPE_M = 600;
+const ASSAULT_S = 3 * 60;
+
+function diceOf(world: World): Rng {
+  world.umpires ??= {};
+  return (world.umpires.raid ??= new Rng(seedFor(world.rng, "raid")));
+}
+
+/** Land the party: its men (and the marines) put in the boat on the boat rope for the place; null if she can't go. */
+export function beginRaid(world: World, plan: RaidPlan): Raid | null {
+  const boat = plan.boats[0];
+  if (!boat || !world.raidGround?.climbS[plan.place]) return null;
+  (world.shoreParties ??= []).push({ id: RAIDERS, name: "the raiding party", count: plan.men + plan.marines, kind: "armed", where: "ship" });
+  const sent = sendToLand(world, "land", boat, RAIDERS, plan.place);
+  if (!sent.ok) { world.shoreParties = world.shoreParties.filter((p) => p.id !== RAIDERS); return null; }
+  world.raid = { plan, party: RAIDERS, boat, stage: "boats", until: Infinity, lost: 0, beats: [] };
+  return world.raid;
+}
+
+/** Recall the party: they give up what they are about and go down to the beach. */
+export function recallRaid(world: World): boolean {
+  const r = world.raid;
+  if (!r || r.stage === "boats" || r.stage === "down" || r.stage === "beach" || r.stage === "over") return false;
+  r.recalled = true;
+  goDown(world, r, r.stage === "climbing" ? (world.t - (r.until - r.climbS!)) / r.climbS! : 1);
+  return true;
+}
+
+/** Whether the ship's grape covers the beach: at quarters, the guns run out on the side bearing on it, within reach. */
+export function coversBeach(world: World, at: { x: number; y: number }): boolean {
+  const me = ours(world);
+  if (!atQuarters(world, me) || Math.hypot(at.x - me.ship.x, at.y - me.ship.y) > GRAPE_M) return false;
+  const side = sideBearing(me.ship, at);
+  const st = gunsOf(me);
+  return !!side && (me.cls.armament ?? []).some((g) => g.side === side && st.state[g.id]?.want === "run-out" && !st.state[g.id]?.dismounted);
+}
+
+/** What the beats read of the world now. */
+function situation(world: World, r: Raid, b: Battery): RaidSituation {
+  const g = world.raidGround!, place = placeOf(world, r.plan.place)!, me = ours(world);
+  const dark = lightNow(world) < DAYLIGHT_LUX;
+  const troopsUp = r.alarmAt !== undefined && world.t >= r.alarmAt + g.marchS;
+  return {
+    climbS: g.climbS[r.plan.place]!, inArc: false, dark,
+    moon: dark && skyLight(world.origin, momentOf(world)).moon.altitude > 0,
+    guard: b.gunners - b.down + (troopsUp ? g.troops : 0),
+    alarmed: !!b.alarm, slackened: (b.slackUntil ?? 0) > world.t || b.silenced !== undefined,
+    drawing: Math.hypot(me.ship.x - b.x, me.ship.y - b.y) <= REACH && batterySees(world, b, me),
+    marchS: g.marchS, covered: coversBeach(world, place), boatsS: 0,
+  };
+}
+
+function beat(world: World, r: Raid, id: RaidBeat["beat"], lost?: number): void {
+  r.beats.push({ beat: id, t: world.t, ...(lost ? { lost } : {}) });
+}
+
+function goDown(world: World, r: Raid, share: number): void {
+  r.stage = "down";
+  r.until = world.t + r.climbS! * RAID.down * Math.max(0.1, Math.min(1, share));
+  beat(world, r, "fell-back");
+}
+
+/** One step of the raid. */
+export function stepRaid(world: World): GameEvent[] {
+  const r = world.raid;
+  if (!r || r.stage === "over" || world.forecast) return [];
+  const b = batteryOf(world, r.plan.battery), party = partyOf(world, r.party);
+  if (!b || !party) return [];
+  const t = world.t, dice = diceOf(world), out: GameEvent[] = [];
+  const say = (type: string, significance: 0 | 1 | 2 | 3, data: Record<string, unknown> = {}) =>
+    out.push({ t, type, significance, data: { battery: b.id, name: b.name, dark: lightNow(world) < DAYLIGHT_LUX, ...data } });
+  const g = world.raidGround!;
+  // The village hears the battery's guns.
+  if (r.alarmAt === undefined && b.opened !== undefined) r.alarmAt = b.opened;
+  const troopsUp = r.alarmAt !== undefined && t >= r.alarmAt + g.marchS;
+
+  if (r.stage === "boats" && party.where === "ashore") {
+    const sit = situation(world, r, b);
+    r.stage = "climbing";
+    r.climbS = sit.climbS * (0.85 + 0.3 * dice.next());
+    r.until = t + r.climbS;
+    r.noise = dice.chance(sit.dark ? RAID.noise.night : RAID.noise.day, "raid.noise");
+    if (dice.chance(discoveryChance(r.plan, sit, r.noise), "raid.seen")) r.discoverAt = t + r.climbS * (0.3 + 0.6 * dice.next());
+    party.place = b.id; // up the cliff, not on the beach: the boat waits for them there
+    beat(world, r, "landed");
+  }
+  if (r.stage === "climbing" && r.discoverAt !== undefined && !r.discovered && t >= r.discoverAt) {
+    r.discovered = true;
+    r.alarmAt ??= t;
+    if (!b.alarm) out.push(raiseAlarm(world, b, "party"));
+    beat(world, r, "discovered");
+    say("RaidDiscovered", 2);
+  }
+  if (r.stage === "climbing" && t >= r.until) {
+    const sit = situation(world, r, b);
+    const ready = !!r.discovered || sit.alarmed;
+    r.taken = dice.chance(assaultChance(r.plan, sit, ready), "raid.assault");
+    const fell = poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : RAID.assaultLoss.lost));
+    r.lost += fell;
+    r.alarmAt ??= t;
+    r.stage = "assault";
+    r.until = t + ASSAULT_S;
+    beat(world, r, "assault", fell);
+    say("RaidAssault", 2);
+  } else if (r.stage === "assault" && t >= r.until) {
+    if (r.taken) {
+      r.stage = "work";
+      r.until = t + RAID.spikeS;
+      beat(world, r, "taken");
+      say("RaidTaken", 2);
+    } else {
+      beat(world, r, "repulsed");
+      say("RaidRepulsed", 2);
+      goDown(world, r, 1);
+    }
+  } else if (r.stage === "work") {
+    if (!r.done && t >= r.until) {
+      r.done = true;
+      for (const gun of b.guns) if (gun.state === "served") gun.state = "spiked";
+      b.silenced ??= t;
+      beat(world, r, "spiked");
+      if (r.plan.work === "destroy") r.until = t + RAID.destroyS;
+      else goDown(world, r, 1);
+    } else if (r.done && troopsUp) {
+      goDown(world, r, 1); // the troops are up: the work is left as it stands
+    } else if (r.done && t >= r.until) {
+      r.destroyed = true;
+      for (const gun of b.guns) if (gun.state !== "dismounted") gun.state = "burst";
+      if (dice.chance(RAID.destroyDeath, "raid.blast")) r.lost += 1;
+      beat(world, r, "destroyed");
+      say("RaidExplosion", 2);
+      goDown(world, r, 1);
+    }
+  } else if (r.stage === "down" && t >= r.until) {
+    r.stage = "beach";
+    party.place = r.plan.place;
+    say("RaidAtBeach", 2);
+  }
+  // The boat sent in to wait for them as soon as she is back on the boat rope.
+  if (r.stage !== "boats" && !r.takeOff) r.takeOff = sendToLand(world, "take-off", r.boat, r.party, r.plan.place).ok;
+  // The troops' fire on the party ashore, a quarter of it with the ship's grape on the beach.
+  if (troopsUp && party.where === "ashore" && r.stage !== "climbing") {
+    const place = placeOf(world, r.plan.place)!;
+    r.covered = coversBeach(world, place);
+    const hit = poisson(dice, (RAID.troopFire / 60) * DT * (r.covered ? RAID.covered : 1));
+    r.lost += hit;
+    if (!r.troopsTold) { r.troopsTold = true; beat(world, r, "troops"); say("RaidTroops", 2); }
+  }
+  if (r.takeOff && party.where === "ship") {
+    r.stage = "over";
+    beat(world, r, "off");
+    say("RaidReported", 2, { leader: r.plan.leader, taken: !!r.taken, done: !!r.done, destroyed: !!r.destroyed, lost: r.lost, discovered: !!r.discovered, recalled: !!r.recalled, work: r.plan.work });
+  }
+  return out;
+}

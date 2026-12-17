@@ -69,6 +69,7 @@ import { stepBatteries, type Battery } from "./battery.ts";
 import { commandBattery } from "./battery-commander.ts";
 import { watchFurnaces } from "./furnace.ts";
 import { stepFires, type Fire } from "./fire.ts";
+import { stepRaid, type Raid, type RaidGround } from "./raid-ashore.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -148,6 +149,9 @@ export interface World {
   lanterns?: Lantern[];
   /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
   shorePlaces?: ShorePlace[];
+  /** A raid on a battery (raid-ashore.ts, batteries.md model 8), and its ground: the climbs and the troops. */
+  raid?: Raid;
+  raidGround?: RaidGround;
   /** People to be landed or taken off by boat, and where each party is (landing.ts). */
   shoreParties?: ShoreParty[];
   /** Boats back from the beach whose officer's report waits until she is alongside (landing.ts, watchLandings). */
@@ -624,6 +628,8 @@ export function stepWorld(world: World): GameEvent[] {
     // What our deck sees of a furnace lit: its smoke, by day (batteries.md, model 5).
     events.push(...watchFurnaces(world));
   }
+  // A raid on a battery: its beats ashore on game time (batteries.md, model 8).
+  if (world.raid) events.push(...stepRaid(world));
   // Fires aboard: found, fought, spreading or out (batteries.md, model 6). Ours are told; another ship's burn unseen.
   events.push(...stepFires(world, DT).filter((e) => e.data?.ship === world.ships[0]!.id));
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).

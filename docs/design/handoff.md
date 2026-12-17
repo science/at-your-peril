@@ -614,6 +614,10 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   `findings.ts`, seen by `batteryChecks` in `lieutenant.ts`.
 - **BA7, the raid's beats, pure:** `src/orders/raid.ts` (`rollRaid`, `flawsIn`, `discoveryChance`,
   `assaultChance`). `poisson(rng, mean)` is exported from `core/rng.ts`.
+- **BA8a, the raid in the world:** `src/orders/raid-ashore.ts` (`beginRaid`, `recallRaid`, `stepRaid`,
+  `coversBeach`), `World.raid` and `World.raidGround`; the fixture `offErquyPoint()` in `test/orders/battery-support.ts`
+  (the fixture bay's east point). For T88: `Battery.district`; ce reads `World.raid`, and `raidResult(world)` comes
+  with BA9.
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.

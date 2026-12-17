@@ -53,12 +53,12 @@ function enemyOfWar(v: Vessel): boolean {
 }
 
 /** Whether his lookout sees her now. */
-function sees(world: World, b: Battery, v: Vessel): boolean {
+export function batterySees(world: World, b: Battery, v: Vessel): boolean {
   return seeingFrom(world, { x: b.x, y: b.y, eye: b.platform + LOOKOUT }, vesselTarget(v)).clarity > 0;
 }
 
 /** Raise the alarm: the event for our deck to learn of (as smoke or drums, later), and the hour his guns are manned. */
-function alarm(world: World, b: Battery, why: Alarm["why"], by?: string): GameEvent {
+export function raiseAlarm(world: World, b: Battery, why: Alarm["why"], by?: string): GameEvent {
   b.alarm = { t: world.t, why, ...(by ? { by } : {}) };
   b.mannedAt = world.t + (lightNow(world) < DAYLIGHT_LUX ? MAN_S.night : MAN_S.day);
   return { t: world.t, type: "BatteryAlarmed", significance: 0, data: { battery: b.id, name: b.name, why } };
@@ -71,12 +71,12 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
   if (!b.alarm) {
     // Struck, or shot laid on him falling anywhere (the cliff below, the sea before him).
     const hit = struck.find((e) => (e.type === "BatteryStruck" && e.data?.target === b.id) || (e.type === "ShotFell" && e.data?.target === b.id));
-    if (hit) out.push(alarm(world, b, "fired-on", String(hit.data!.by)));
+    if (hit) out.push(raiseAlarm(world, b, "fired-on", String(hit.data!.by)));
     else for (const v of world.ships) {
       if (!enemyOfWar(v)) continue;
       const d = Math.hypot(v.ship.x - b.x, v.ship.y - b.y);
-      if (d > (colours(v) === "french" ? FRENCH_CLOSE : ALARM_RANGE) || !sees(world, b, v)) continue;
-      out.push(alarm(world, b, "ship", v.id));
+      if (d > (colours(v) === "french" ? FRENCH_CLOSE : ALARM_RANGE) || !batterySees(world, b, v)) continue;
+      out.push(raiseAlarm(world, b, "ship", v.id));
       break;
     }
   }
@@ -87,7 +87,7 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
   for (const v of world.ships) {
     if (!enemyOfWar(v)) continue;
     const d = Math.hypot(v.ship.x - b.x, v.ship.y - b.y);
-    if (d <= best && batteryBears(b, v.ship) && sees(world, b, v)) { target = v; best = d; }
+    if (d <= best && batteryBears(b, v.ship) && batterySees(world, b, v)) { target = v; best = d; }
   }
   if (!target) return out;
   const dice = diceOf(world, b);

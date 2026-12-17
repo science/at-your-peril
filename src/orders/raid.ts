@@ -86,6 +86,17 @@ const TROOP_FIRE = 0.6, COVERED = 0.25;
 /** The way down to the boats, against the climb up. */
 const DOWN = 0.4;
 
+/** The figures the raid in the world (raid-ashore.ts) shares with `rollRaid`. */
+export const RAID = {
+  noise: NOISE, spikeS: SPIKE_S, destroyS: DESTROY_S, destroyDeath: DESTROY_DEATH, down: DOWN,
+  troopFire: TROOP_FIRE, covered: COVERED, assaultLoss: ASSAULT_LOSS,
+} as const;
+
+/** The guard's strength in the assault: its men, ready or surprised, fewer if driven from its guns. */
+export function guardStrength(sit: RaidSituation, ready: boolean): number {
+  return sit.guard * (ready ? GUARD.ready : GUARD.surprised) * (sit.slackened ? GUARD.slackened : 1);
+}
+
 /** The share of the climb on which the party can be seen. */
 export function discoveryChance(plan: RaidPlan, sit: RaidSituation, noise: boolean): number {
   let p = sit.alarmed ? SEEN.alarmed : SEEN.quiet;
@@ -99,8 +110,7 @@ export function discoveryChance(plan: RaidPlan, sit: RaidSituation, noise: boole
 /** The chance the party carries the battery. */
 export function assaultChance(plan: RaidPlan, sit: RaidSituation, ready: boolean): number {
   const ours = plan.men * LEADS[plan.leader] + plan.marines * MARINE;
-  const theirs = sit.guard * (ready ? GUARD.ready : GUARD.surprised) * (sit.slackened ? GUARD.slackened : 1);
-  return 1 / (1 + (theirs / ours) ** 2);
+  return 1 / (1 + (guardStrength(sit, ready) / ours) ** 2);
 }
 
 /** The raid's beats rolled on its dice (`rng`, the raid's own). */
@@ -121,8 +131,7 @@ export function rollRaid(plan: RaidPlan, sit: RaidSituation, rng: Rng): RaidOutc
   alarmAt = Math.min(alarmAt, t);
   const ready = discovered || sit.alarmed;
   const taken = rng.chance(assaultChance(plan, sit, ready), "raid.assault");
-  const strength = sit.guard * (ready ? GUARD.ready : GUARD.surprised) * (sit.slackened ? GUARD.slackened : 1);
-  const fell = poisson(rng, strength * (taken ? ASSAULT_LOSS.won : ASSAULT_LOSS.lost));
+  const fell = poisson(rng, guardStrength(sit, ready) * (taken ? ASSAULT_LOSS.won : ASSAULT_LOSS.lost));
   lost += fell;
   t += 3 * 60;
   beats.push({ beat: taken ? "taken" : "repulsed", t, lost: fell });
