@@ -1,0 +1,101 @@
+/**
+ * A ship aground (docs/design/the-coast.md, model 3; CS5). After her sailing step, her keel is tested
+ * against the bottom (sailing/ground.ts). Where she lacks water, the ground bears part of her weight,
+ * by the water she lacks over her waterplane, and its friction on that weight takes the way off her;
+ * while nothing drives her harder than the friction holds, she does not move at all. She floats when
+ * the tide makes up the water she lacks, or when her sails or a pull drive her off into deeper water
+ * (the pulls are in the sailing step's forces already, so a kedge or a tow heaves her off by the same
+ * rule). Rock struck with way on her holes her below the waterline; held on rock as the tide falls
+ * and taking much of her weight there, she bilges.
+ *
+ * ESTIMATES, all of them, until a source is found (the-coast.md, "Not verified"): the waterplane as
+ * three quarters of her length by her beam; half the buoyancy lost bearing on the ground (the rest
+ * taken up as she settles into it and heels); the friction by bottom; the hole's size by her speed.
+ */
+import { keelOnGround } from "../sailing/ground.ts";
+import type { Telemetry } from "../sailing/step.ts";
+import type { Bottom } from "../coast/coast.ts";
+import { RHO_SEA } from "../core/units.ts";
+import type { ShipClass, ShipState } from "../ship/types.ts";
+import { pullSum } from "./pulls.ts";
+import { rulingsOf } from "./rulings.ts";
+import type { GameEvent, Vessel, World } from "./world.ts";
+
+const G = 9.81;
+/** The share of her waterplane's lost buoyancy the ground bears (ESTIMATE). */
+const BEARING_SHARE = 0.5;
+/** Friction of a hull's bottom on each kind of ground (ESTIMATES). */
+export const GROUND_FRICTION: Record<Bottom, number> = { mud: 0.2, sand: 0.4, shell: 0.4, gravel: 0.5, rock: 0.6, unknown: 0.4 };
+/** Rock struck faster than this (m/s, about half a knot) starts a plank. */
+const HOLING_SPEED = 0.25;
+/** The hole's diameter (m) for each m/s she struck at, and the most (ESTIMATES: a shot hole is about 0.15 m). */
+const HOLE_PER_MS = 0.06, HOLE_MOST = 0.3;
+/** Held on rock bearing more than this share of her weight, she bilges: a hole of this size (ESTIMATE). */
+const BILGE_SHARE = 0.5, BILGE_HOLE = 0.4;
+
+/** The weight (N) the ground bears of her when her keel lacks `lacking` m of water; never more than her weight. */
+export function bearingOf(cls: ShipClass, lacking: number): number {
+  if (lacking <= 0) return 0;
+  const { lwl, beam, displacement } = cls.hull;
+  return Math.min(RHO_SEA * G * 0.75 * lwl * beam * lacking * BEARING_SHARE, displacement * G);
+}
+
+/**
+ * One step of the ground under her, after her sailing step: `prev` is where she lay before it. Returns
+ * what is told: her touching ("Grounded"), floating ("Floated"), and her bilging ("Bilged").
+ */
+export function stepGround(world: World, v: Vessel, prev: { x: number; y: number; heading: number }, tel: Telemetry | undefined): GameEvent[] {
+  if (!world.coast) return [];
+  const ship = v.ship, cls = v.cls;
+  const g = keelOnGround(world, ship, cls.hull);
+  if (!g) {
+    if (!ship.aground) return [];
+    delete ship.aground;
+    return [{ t: world.t, type: "Floated", significance: 2, data: {} }];
+  }
+  const events: GameEvent[] = [];
+  const bearing = bearingOf(cls, g.lacking);
+  const speed = Math.hypot(ship.u, ship.v);
+  if (!ship.aground) {
+    events.push({ t: world.t, type: "Grounded", significance: 3, data: { at: g.at, bottom: g.bottom, speedKn: speed / 0.514444 } });
+    if (g.bottom === "rock" && speed > HOLING_SPEED) hole(world, v, Math.min(HOLE_MOST, HOLE_PER_MS * speed), "struck");
+  }
+  ship.aground = { since: ship.aground?.since ?? world.t, at: g.at, lacking: g.lacking, bearing, bottom: g.bottom };
+
+  // The friction takes the way off her, by her mass and the water she carries with her.
+  const mass = cls.hull.displacement * (1 + cls.hull.addedMassSurge);
+  const loss = (GROUND_FRICTION[g.bottom] * bearing / mass) * 0.5; // dt 0.5 s
+  const after = Math.max(0, speed - loss);
+  const driven = tel ? driveOn(ship, tel) : 0;
+  if (after === 0 && driven <= GROUND_FRICTION[g.bottom] * bearing) {
+    // Held: she lies where she lay, her way and her swing gone.
+    ship.x = prev.x; ship.y = prev.y; ship.heading = prev.heading;
+    ship.u = 0; ship.v = 0; ship.r = 0;
+  } else if (speed > 0) {
+    const k = after / speed;
+    ship.u *= k; ship.v *= k; ship.r *= k;
+  }
+
+  // Held on rock with the tide leaving her, the rock takes her weight through her bottom: she bilges.
+  if (g.bottom === "rock" && bearing > BILGE_SHARE * cls.hull.displacement * G && !ship.aground.bilged) {
+    ship.aground.bilged = world.t;
+    hole(world, v, BILGE_HOLE, "bilged");
+    events.push({ t: world.t, type: "Bilged", significance: 3, data: {} });
+  }
+  return events;
+}
+
+/** The force (N) her sails, her windage and her pulls put on her along the ground: what the friction must hold. */
+function driveOn(ship: ShipState, tel: Telemetry): number {
+  const f = tel.forces, h = (ship.heading * Math.PI) / 180, sh = Math.sin(h), ch = Math.cos(h);
+  // Her sails and windage from her own frame into the world's, with the pulls (a kedge's cable, a tow) beside them.
+  const x = f.sails.x + f.windage.x, y = f.sails.y + f.windage.y;
+  const pull = pullSum(ship);
+  return Math.hypot(x * sh + y * ch + pull.fx, x * ch - y * sh + pull.fy);
+}
+
+/** A hole in her bottom, low on the side she lies over to. */
+function hole(world: World, v: Vessel, d: number, how: "struck" | "bilged"): void {
+  const r = rulingsOf(v);
+  (r.holes ??= []).push({ z: -0.8 * v.cls.hull.draught, side: v.ship.heel < 0 ? "larboard" : "starboard", d, at: world.t, ...(how === "bilged" ? { unreachable: true } : {}) });
+}

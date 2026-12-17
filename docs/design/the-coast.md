@@ -414,6 +414,11 @@ Taken as recommended so that the work goes on; the user may overrule any.
 5. **Litto3D sets the depth where it covers a cell** (half its 5 m points or more): their mean, and their
    highest point for a rock. **Ground rising and falling over 2 m within a 50 m cell under the highest
    tide is taken for rock,** over what the coarser maps say: an inference from the survey's roughness.
+6. **Aground, the figures (CS5), all estimates until a source is found:** the ground bears half the
+   buoyancy lost over a waterplane of three quarters of her length by her beam; friction 0.2 on mud, 0.4 on
+   sand, shell and unknown ground, 0.5 on gravel, 0.6 on rock; rock struck faster than half a knot makes a
+   hole 0.06 m across for each m/s (at most 0.3 m; a shot hole is about 0.15 m) low on her bottom; held on
+   rock with more than half her weight on it, she bilges (a 0.4 m hole the carpenter cannot reach).
 
 ## Questions for the user (for the interview)
 

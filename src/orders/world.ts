@@ -26,6 +26,7 @@ import { giveWay } from "./give-way.ts";
 import { followRefit } from "./refit.ts";
 import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow.ts";
 import { clearPulls } from "./pulls.ts";
+import { stepGround } from "./ground.ts";
 import { stepAnchors, type AnchorState } from "./anchors.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
@@ -469,6 +470,7 @@ export function stepWorld(world: World): GameEvent[] {
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
   advancePitch(world.t + DT, me.cls, me.ship, env, me.id); // her pitch at the encounter period, kept so it never jumps
   me.tel = tel;
+  const grounded = stepGround(world, me, prev, tel); // her keel against the bottom (the-coast.md, CS5)
   // The other ships sail in the same wind, each on her own chance, over the same step.
   const hailed: Said[] = []; // what our boats' officers report to the ship
   const others = world.ships.slice(1).map((v) => {
@@ -486,7 +488,9 @@ export function stepWorld(world: World): GameEvent[] {
     allowForTow(world, v);
     const crew = stepCrew(v.crew, v.ship, own, DT, rngOf(world, v), v.cls);
     easeHelmForTow(world, v);
+    const was = { x: v.ship.x, y: v.ship.y, heading: v.ship.heading };
     v.tel = stepShip(v.ship, v.cls, own, DT, rngOf(world, v));
+    stepGround(world, v, was, v.tel); // her grounding is not ours to be told of
     advancePitch(world.t + DT, v.cls, v.ship, own, v.id);
     return { v, crew, tel: v.tel };
   });
@@ -500,7 +504,7 @@ export function stepWorld(world: World): GameEvent[] {
   stepSignals(world);
   const signalled = stepMidshipman(world);
 
-  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...kept.map((e) => ({ ...e, t })), ...gave.map((e) => ({ ...e, t })), ...towing.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
+  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...kept.map((e) => ({ ...e, t })), ...gave.map((e) => ({ ...e, t })), ...towing.map((e) => ({ ...e, t })), ...grounded.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
   if (world.cabin) events.push(...stepCabin(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.

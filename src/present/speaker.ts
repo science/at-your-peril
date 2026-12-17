@@ -136,7 +136,7 @@ export const spokenAll = (who: Speaker, lines: string[]): string[] => lines.map(
  */
 const EVENT_SPEAKERS: Record<string, Speaker> = {
   // The officer of the watch: she is about to touch something, or has (officers.md); what he sees of the enemy (gunnery.md, D10).
-  CloseQuarters: "officer-of-the-watch", ContactStarted: "officer-of-the-watch", Struck: "officer-of-the-watch",
+  CloseQuarters: "officer-of-the-watch", ContactStarted: "officer-of-the-watch", Grounded: "officer-of-the-watch", Floated: "master", Bilged: "carpenter", Struck: "officer-of-the-watch",
   BoatFouled: "officer-of-the-watch", HerSailsLetFly: "officer-of-the-watch", HerFireSlackens: "officer-of-the-watch",
   // The first lieutenant: quarters, the guns, the powder, the boats, the grapnels and the boarders.
   ClearedForAction: "first-lieutenant", GunsCastLoose: "first-lieutenant", GunsRunOut: "first-lieutenant", GunsSecured: "first-lieutenant",

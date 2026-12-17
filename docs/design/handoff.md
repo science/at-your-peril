@@ -798,6 +798,17 @@ the user has not made).
   with half its 5 m points surveyed takes their mean, its highest point as a rock's least depth, and is
   rock where the ground rises and falls over 2 m within it under the highest tide. 36,353 cells, in the
   header's `sources.litto3d`. Erquy's works are still cleared after it.
+- **CS5, aground (2026-12-16):** `src/sailing/ground.ts` `keelOnGround` tests the forefoot, midships and
+  heel against `depthAt`. `src/orders/ground.ts` `stepGround`, called after every ship's sailing step in
+  `stepWorld`: the ground bears `bearingOf(cls, lacking)` (half the lost buoyancy of a waterplane of
+  0.75·lwl·beam, at most her weight); its friction (`GROUND_FRICTION` by bottom) takes her way off; she is
+  held where she lay while her sails, windage and pulls (`pullSum`) are under the friction; she floats when
+  the keel lacks nothing. `ShipState.aground` while she is on. Rock struck over half a knot pushes a hole on
+  her rulings (`water.ts` carries it under real damage); held on rock bearing over half her weight she
+  bilges. Events `Grounded` (officer of the watch), `Floated` (master), `Bilged` (carpenter). Run onto the
+  test bank at 5.4 kn she stops in 9 m with 306 t of her 1,350 on the ground. Not yet: the officers know she
+  is aground (one of them raises an inquiry while she lies there), lightening her, heaving off by kedge (T75
+  brings the cable's pull, which the rule already counts), the lead (CS6).
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

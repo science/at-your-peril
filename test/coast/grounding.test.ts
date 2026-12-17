@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { createWorld, type World } from "../../src/orders/world.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
+import { bearingOf, GROUND_FRICTION } from "../../src/orders/ground.ts";
+import type { Coast } from "../../src/coast/coast.ts";
+import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
+import { BANK, PINNACLE, TEST_ORIGIN, testCoast } from "../coast/support.ts";
+
+/** Our frigate under plain sail, the wind on her beam, heading east toward (x, y) from `off` m off. */
+function standingFor(x: number, y: number, off = 250, speedKn = 4): World {
+  const w = createWorld({
+    cls: APOLLO, name: "Apollo", preset: "plain sail", heading: 90, speedKn,
+    wind: { from: 0, kn: 12 }, seed: 1, weatherliness: F5_WEATHERLINESS,
+    origin: TEST_ORIGIN, coast: testCoast(),
+  });
+  Object.assign(w.ships[0]!.ship, { x: x - off, y });
+  return w;
+}
+
+/** The same coast with the tide standing `h` m above datum everywhere. */
+function tideAt(coast: Coast, h: number): Coast {
+  return { ...coast, tide: { port: "test", constants: { z0: 0, terms: {} }, minutes: 0, ratio: 1, z0: h } };
+}
+
+describe("aground (the-coast.md, model 3; CS5)", () => {
+  it("bears her weight on the ground by the water she lacks, never more than her weight", () => {
+    expect(bearingOf(APOLLO, 0)).toBe(0);
+    expect(bearingOf(APOLLO, 0.5)).toBeGreaterThan(0);
+    expect(bearingOf(APOLLO, 1)).toBeCloseTo(2 * bearingOf(APOLLO, 0.5), 0);
+    expect(bearingOf(APOLLO, 50)).toBeCloseTo(APOLLO.hull.displacement * 9.81, -3);
+    expect(GROUND_FRICTION.rock).toBeGreaterThan(GROUND_FRICTION.mud);
+  });
+
+  it("runs onto the bank, stops, and the officer of the watch cries it", () => {
+    const w = standingFor(BANK.x, BANK.y);
+    const events = sail(w, 180);
+    const me = w.ships[0]!.ship;
+    const touched = events.find((e) => e.type === "Grounded");
+    expect(touched?.data).toMatchObject({ bottom: "sand" });
+    expect(me.aground).toMatchObject({ bottom: "sand" });
+    expect(Math.hypot(me.u, me.v)).toBeLessThan(0.05);
+    expect(rulingsOf(w.ships[0]!).holes ?? []).toHaveLength(0); // sand holes nothing
+  });
+
+  it("is held there while her sails cannot drive her over the ground", () => {
+    const w = standingFor(BANK.x, BANK.y);
+    sail(w, 180);
+    const me = w.ships[0]!.ship, before = { x: me.x, y: me.y, heading: me.heading };
+    sail(w, 120);
+    expect(Math.hypot(me.x - before.x, me.y - before.y)).toBeLessThan(1);
+    expect(Math.abs(me.heading - before.heading)).toBeLessThan(1);
+  });
+
+  it("floats when the tide makes up the water she lacks, and sails on", () => {
+    const w = standingFor(BANK.x, BANK.y);
+    sail(w, 180);
+    w.coast = tideAt(w.coast!, APOLLO.hull.draught + 1);
+    const events = sail(w, 120);
+    const me = w.ships[0]!.ship;
+    expect(events.some((e) => e.type === "Floated")).toBe(true);
+    expect(me.aground).toBeUndefined();
+    expect(Math.hypot(me.u, me.v)).toBeGreaterThan(0.5);
+  });
+
+  it("is holed below the waterline striking rock with way on her", () => {
+    const w = standingFor(PINNACLE.x, PINNACLE.y, 40); // close, so her leeway does not carry her past it
+    const events = sail(w, 180);
+    expect(events.find((e) => e.type === "Grounded")?.data).toMatchObject({ bottom: "rock" });
+    const holes = rulingsOf(w.ships[0]!).holes ?? [];
+    expect(holes.length).toBeGreaterThan(0);
+    expect(holes[0]!.z).toBeLessThan(0);
+  });
+});

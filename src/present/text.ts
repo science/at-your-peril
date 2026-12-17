@@ -387,6 +387,14 @@ function eventWords(e: GameEvent, world: World): string | null {
       }
     }
     case "ContactEnded": return null;
+    case "Grounded": {
+      // The officer of the watch feels her take the ground (the-coast.md, CS5): where, and on what if he can tell.
+      const where = d.at === "forefoot" ? "forward" : d.at === "heel" ? "aft" : "amidships";
+      const on = d.bottom === "unknown" ? "" : ` on ${d.bottom}`;
+      return d.bottom === "rock" ? `She's struck, sir! On rock, ${where}!` : `She's taken the ground, sir, ${where}${on}.`;
+    }
+    case "Floated": return "She floats, sir.";
+    case "Bilged": return "She's bilged on the rock, sir: her bottom's stove in, and the water coming in faster than the pumps will clear it.";
     case "StartCrossed": return "We're across the line, sir, and I've noted the time.";
     case "GrapnelThrown": return d.held ? `A grapnel holds ${d.forward ? "forward" : "aft"}, sir.` : null; // a miss is thrown again without a word
     case "GrapnelsGivenUp": {
