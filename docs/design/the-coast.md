@@ -462,6 +462,16 @@ Taken as recommended so that the work goes on; the user may overrule any.
    reads is the survey's own until CS9's period chart, so the test that he misses a rock the chart leaves
    off waits for CS9. The three findings are about "pilotage", not "course", so the first lieutenant's
    calibration corpus (which covers the course kinds) is unchanged.
+10. **The god view's frame (agreed with T77, at-your-peril-ce, 2026-12-17):** T74 owns one per-frame field,
+    `coast?: { tide: { height, rising }, stream?: { dir, kn }, underKeel?, believed? }`, and `aground?: { at,
+    bottom, bilged? }` on each ShipFrame; the grid is sent once beside the snapshot channel's first message as
+    `coastGrid`, never per frame. T77's `beaches` stays its own top-level field and holds no tide. T77's NB9 adds
+    `coast: { tide: { height, rising } }` in this shape (only with a coast) and a line of text for the tide in the
+    page's corner; CS10 extends the field and replaces that line if it draws the tide itself.
+11. **Found, not yet mended:** a ship lying level on flat rock (or any ground) is taken as bearing at her
+    forefoot, the first of her three keel points to lack the most water, so the ground takes about a quarter of
+    what it would amidships and she bilges only when far short of water. On level ground she should bear along
+    her length. To mend after the landing level (NB8) is on main, with the grounding tests run before and after.
 
 ## Questions for the user (for the interview)
 
