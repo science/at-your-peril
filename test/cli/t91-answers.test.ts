@@ -29,7 +29,9 @@ describe("full and by, taken without asking when it is the course ordered (fault
     const w = s.clock.world, wind = meanWindDir(w);
     // Her closest set a degree wider than the point next her nearest on the larboard tack, so that point is inside it.
     const point = Math.round((wind + ours(w).crew.weatherliness.closeHauledTwa) / 11.25) * 11.25;
-    ours(w).crew.weatherliness.closeHauledTwa = point - wind + 1;
+    // A new object: the estimate is memoised for the class and shared by every world (never altered in place).
+    const crew = ours(w).crew;
+    crew.weatherliness = { ...crew.weatherliness, closeHauledTwa: point - wind + 1 };
     expect(execute(s, `steer ${compassName(point)}`).join(" ")).toBe(`Master: Full and by, sir: ${compassName(point)}.`);
     expect(ours(w).order?.spec).toMatchObject({ kind: "full-and-by", tack: "larboard" });
   });
