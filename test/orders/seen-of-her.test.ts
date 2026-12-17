@@ -11,6 +11,7 @@ import { DETAIL_RANGE } from "../../src/orders/seen.ts";
 import { rulingsOf, stepRulings, type Ruling } from "../../src/orders/rulings.ts";
 import { tonsPerFoot } from "../../src/orders/water.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { describeEvent } from "../../src/present/text.ts";
 
 const ruling = (r: Partial<Ruling>): Ruling => ({ t: 0, by: "pelican", kind: "through", men: 0, ...r });
@@ -60,6 +61,29 @@ describe("her damage, as seen from our deck", () => {
     expect(seen(w, 10).join("\n")).not.toMatch(/fire is slackening/);
     r.dismounted.push(...guns.slice(Math.ceil(guns.length / 3), Math.ceil((2 * guns.length) / 3)));
     expect(seen(w, 10)).toContainEqual("First lieutenant: The Vigilante's fire is half what it was, sir: there's little left of her broadside.");
+  });
+
+  // T81, 11 (a): "the fight is blind". Every ten minutes of the fight the first lieutenant says how she looks, from
+  // what our officers can see of her; it does not stop the game.
+  it("in the fight, the first lieutenant says how she looks every ten minutes", () => {
+    const w = near(), her = brig(w);
+    rulingsOf(her);
+    beatToQuarters(w);
+    beatToQuarters(w, her);
+    her.ship.sails["fore-topsail"] = { ...her.ship.sails["fore-topsail"]!, lost: true };
+    const said = seen(w, 610).filter((x) => /as she looks/.test(x));
+    expect(said).toEqual(["First lieutenant: The Vigilante as she looks, sir: her fore topsail shot away."]);
+    expect(seen(w, 590).filter((x) => /as she looks/.test(x))).toEqual([]);
+    expect(seen(w, 20).filter((x) => /as she looks/.test(x))).toHaveLength(1);
+  });
+
+  it("unhurt, she shows no harm; not at quarters, nothing is said", () => {
+    const w = near(), her = brig(w);
+    rulingsOf(her);
+    expect(seen(w, 610).filter((x) => /as she looks|no harm/.test(x))).toEqual([]);
+    beatToQuarters(w);
+    beatToQuarters(w, her);
+    expect(seen(w, 610).filter((x) => /as she looks|no harm/.test(x))).toEqual(["First lieutenant: The Vigilante shows no harm that I can see, sir."]);
   });
 
   it("water in her: the master sees her low in the water", () => {

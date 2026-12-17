@@ -20,7 +20,8 @@ import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
 import { FOTHER_MEN, RIGGING_MEN, sailmakerQueue, sectionName, spareFor } from "./repairs.ts";
 import { partyOf } from "./parties.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
-import { KNOT, toKnots } from "../core/units.ts";
+import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { rangeWords } from "../core/distance.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint } from "./objectives.ts";
 import { noticed } from "./findings.ts";
@@ -42,6 +43,7 @@ import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { pressing } from "./pressing.ts";
 import { colours, nationOf } from "./colours.ts";
 import { boatToSend } from "./boats.ts";
+import { officerOf } from "./boat-officer.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { PASS_RANGE, PASS_SPEED_KN } from "./tow.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
@@ -122,7 +124,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world), ...convoyChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -611,6 +613,52 @@ function herBoatChecks(world: World): Seen[] {
   const cv = world.convoy.vessels.find((x) => x.state === "struck" && !x.herBoat && world.ships.some((v) => v.id === x.id));
   if (!cv) return [];
   return [noticed("her-boat-offered", { due: world.t, facts: herBoatFacts(world, cv.id), matter: cv.id, proposal: { kind: "hail-boat", vessel: cv.id } })];
+}
+
+/** A struck vessel lies unboarded this long (s) before the first lieutenant reminds the captain of her (T83 d). */
+export const PRIZE_WAIT_S = 600;
+/** Nothing seen of the convoy this long (s), and he says so; again each hour more (T83 d). */
+export const CONVOY_LOST_S = 3600;
+/** A struck vessel within this (m) is one he would send to; beyond it she is the chase's matter (convoy.ts, POSSESSION_RANGE). */
+const PRIZE_NEAR = 2 * NAUTICAL_MILE;
+
+/**
+ * The day's object kept before the captain (T83 d; career-parson-1, a struck merchant a cable off unboarded five
+ * hours, and six hours sailing away from the convoy): a struck vessel left ten minutes with no boat on its way, he
+ * offers the boat, again each hour she lies; nothing of the convoy seen an hour, he says so and offers to stand
+ * toward where the last of it was seen, again each hour more.
+ */
+function convoyChecks(world: World): Seen[] {
+  const c = world.convoy, me = ours(world);
+  if (!c || c.ended) return [];
+  const out: Seen[] = [];
+  const boat = colours(me) === nationOf(me) ? boatToSend(world) : null;
+  const bound = (id: string) => world.boardPrize?.target === id
+    || Object.keys(me.boats?.boats ?? {}).some((b) => { const o = officerOf(world, b); return o?.prize === id && o.duty !== "lying-by"; });
+  const cv = boat && c.vessels.find((x) => {
+    const v = world.ships.find((s) => s.id === x.id);
+    return x.state === "struck" && x.struckAt !== undefined && world.t - x.struckAt >= PRIZE_WAIT_S && !x.herBoat && !x.byUsSince
+      && !!v && rangeTo(me.ship, v.ship) <= PRIZE_NEAR && !bound(x.id);
+  });
+  if (boat && cv) {
+    const v = world.ships.find((s) => s.id === cv.id)!;
+    out.push(noticed("prize-waiting", {
+      due: world.t, matter: `prize:${cv.id}`, level: Math.floor((world.t - cv.struckAt!) / 3600),
+      facts: { name: spokenName(world, cv.id) ?? v.ship.name, range: rangeWords(rangeTo(me.ship, v.ship) / NAUTICAL_MILE), boat: boat.name },
+      proposal: { kind: "colours", show: "own", then: { how: "possess", target: cv.id, boat: boat.boat } },
+    }));
+  }
+  const open = c.vessels.filter((x) => x.state !== "taken" && x.state !== "escaped" && world.ships.some((v) => v.id === x.id));
+  const book = me.known?.list ?? {};
+  if (open.length && !open.some((x) => book[x.id]?.deck || book[x.id]?.masthead)) {
+    const seen = open.map((x) => book[x.id]).filter((k) => !!k).sort((a, b) => b!.last.t - a!.last.t)[0];
+    const gone = world.t - (seen?.last.t ?? 0);
+    if (gone >= CONVOY_LOST_S) {
+      const base = { due: world.t, matter: "convoy", level: Math.floor(gone / 3600), facts: { hours: String(Math.floor(gone / 3600)) } };
+      out.push(seen ? noticed("convoy-lost", { ...base, proposal: { kind: "steer", heading: Math.round(norm360(bearingTo(me.ship, seen.last))) } }) : noticed("convoy-lost", { ...base, proposal: null }));
+    }
+  }
+  return out;
 }
 
 function towChecks(world: World): Seen[] {

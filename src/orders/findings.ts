@@ -18,7 +18,7 @@ import type { Seen } from "./officers.ts";
 export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
 export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant" | "signal-midshipman" | "lookout";
 /** What a kind is about: the kinds about one thing are seen by the same checks and treated alike. */
-export type About = "sail" | "canvas" | "course" | "board" | "quarters" | "signals" | "handling" | "boats";
+export type About = "sail" | "canvas" | "course" | "board" | "quarters" | "signals" | "handling" | "boats" | "convoy";
 
 export interface FindingSpec {
   /** Who speaks of it. */
@@ -143,6 +143,10 @@ export const FINDINGS = {
   // The first lieutenant's (T62): a vessel struck, not yet ours, and no boat of ours to send to her; shall we hail
   // her to send her own boat? Asked once for each vessel; offered too when the captain's order needs a boat.
   "her-boat-offered": { role: "first-lieutenant", nature: "opportunity", about: "boats", closedBy: "cause" },
+  // The first lieutenant's (T83 d): the day's object. A struck vessel left ten minutes with no boat sent, and each hour
+  // more; the convoy out of sight an hour, and each hour more (career-parson-1: five hours, and six).
+  "prize-waiting": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
+  "convoy-lost": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
   // The master's (T62): a struck vessel hailed for her boat lies beyond hail; shall he close her?
   "close-to-hail": { role: "master", nature: "objective", about: "boats", closedBy: "cause" },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },

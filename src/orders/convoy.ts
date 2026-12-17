@@ -112,7 +112,7 @@ export interface ConvoyVessel {
   state?: MerchantState;
   /** The escort she keeps company with (the merchant in company). */
   follows?: string;
-  /** When she struck (escorts; T79: the day waits for her to be taken). */
+  /** When she struck (T79: the day waits for an escort to be taken; T83 d: the first lieutenant reminds of her). */
   struckAt?: number;
   /** Possession: since when the sloop has lain by her, struck. */
   byUsSince?: number | null;
@@ -596,6 +596,7 @@ function leaveOffStruck(w: World, vessels: ConvoyVessel[]): GameEvent[] {
  */
 function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEvent[]): void {
   cv.state = "struck";
+  cv.struckAt = w.t;
   cv.byUsSince = null;
   showColours(v, "none");
   issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);

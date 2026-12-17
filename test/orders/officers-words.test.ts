@@ -5,7 +5,10 @@
 import { describe, expect, it } from "vitest";
 import { frigateAtSea, sail } from "./support.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { ours, stepWorld } from "../../src/orders/world.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { showColours } from "../../src/orders/colours.ts";
+import { keepKnown } from "../../src/orders/known.ts";
+import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { outOfAction } from "../../src/trials/damaged.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
@@ -14,7 +17,7 @@ import { lieutenantChecks } from "../../src/orders/lieutenant.ts";
 import { reaskWait } from "../../src/orders/officers.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { declinedWords, perceive } from "../../src/present/view.ts";
-import { describeEvent } from "../../src/present/text.ts";
+import { describeEvent, inquiryWords } from "../../src/present/text.ts";
 
 describe("1. the wind reported as the status shows it", () => {
   it("each report names the wind the status shows, and the status's wind changes only with a report", () => {
@@ -36,6 +39,56 @@ describe("1. the wind reported as the status shows it", () => {
     }
     expect(reports.length).toBeGreaterThanOrEqual(3);
     expect(reports.length).toBeLessThanOrEqual(6);
+  });
+});
+
+describe("T83 (d). the first lieutenant reminds the captain of the day's object", () => {
+  /** The first command under our colours, the Marie-Jeanne struck `ago` seconds since, a cable on our beam. */
+  function struck(ago: number) {
+    const w = createFirstCommand(1), us = ours(w), mj = w.ships.find((v) => v.id === "marie-jeanne")!;
+    showColours(us, "own");
+    Object.assign(mj.ship, { x: us.ship.x + CABLE, y: us.ship.y });
+    keepKnown(w, us);
+    const cv = w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!;
+    w.t += ago;
+    Object.assign(cv, { state: "struck", struckAt: w.t - ago, byUsSince: null });
+    return { w, cv };
+  }
+  const waiting = (w: World) => lieutenantChecks(w, []).filter((f) => f.kind === "prize-waiting");
+
+  // career-parson-1: a struck merchant unboarded a cable off for five hours.
+  it("a struck vessel left ten minutes with no boat sent: he offers to send the cutter", () => {
+    expect(waiting(struck(300).w)).toEqual([]);
+    const { w } = struck(700), [f] = waiting(w);
+    expect(f).toBeDefined();
+    expect(inquiryWords({ kind: "prize-waiting", facts: f!.facts, proposal: f!.proposal ?? null }, w)).toMatch(/^The [\w-]+ has struck, sir, and lies a cable off: shall I send the cutter\?$/);
+    expect(f!.proposal).toMatchObject({ kind: "colours", show: "own", then: { how: "possess", target: "marie-jeanne" } });
+  });
+
+  it("not while a boat is on its way to her, or her own boat hailed across", () => {
+    const { w, cv } = struck(700);
+    cv.herBoat = { stage: "hailed" } as never;
+    expect(waiting(w)).toEqual([]);
+  });
+
+  it("asked again each hour she lies there", () => {
+    expect(waiting(struck(700).w)[0]!.level).toBe(0);
+    expect(waiting(struck(3700).w)[0]!.level).toBe(1);
+  });
+
+  // career-parson-1: six hours sailing away from the convoy.
+  it("the convoy out of sight an hour: he says so, and where the last of it was seen", () => {
+    const w = createFirstCommand(1), us = ours(w);
+    keepKnown(w, us); // sighted at the start
+    for (const v of w.ships.slice(1)) v.ship.x += 60 * NAUTICAL_MILE;
+    w.t += 3700;
+    keepKnown(w, us);
+    const [f] = lieutenantChecks(w, []).filter((x) => x.kind === "convoy-lost");
+    expect(f).toBeDefined();
+    expect(f!.level).toBe(1);
+    expect(f!.proposal).toMatchObject({ kind: "steer" });
+    expect(inquiryWords({ kind: "convoy-lost", facts: f!.facts, proposal: f!.proposal ?? null }, w)).toMatch(/^Nothing has been seen of the convoy this hour, sir\. Shall we steer [NESW by]+, sir\?$/);
+    expect(us).toBeDefined();
   });
 });
 

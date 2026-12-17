@@ -187,7 +187,7 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   // A name read on her stern (T27): the officer of the watch, with his glass.
   if (e.type === "NameRead") return "officer-of-the-watch";
   // Real damage: the officer whose matter it is (real-damage.md).
-  if (e.type === "DamageReported" || e.type === "SeenOfHer") return deckOfficer(d.by as Speaker, world);
+  if (e.type === "DamageReported" || e.type === "SeenOfHer" || e.type === "HerLooks") return deckOfficer(d.by as Speaker, world);
   return deckOfficer(EVENT_SPEAKERS[e.type] ?? "master", world);
 }
 

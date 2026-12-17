@@ -173,6 +173,7 @@ describe("the merchants", () => {
     place(w, "deux-freres", 70, STRIKE_RANGE + 3 * CABLE);
     const out = look(w);
     expect(cv(w, "marie-jeanne").state).toBe("struck");
+    expect(cv(w, "marie-jeanne").struckAt).toBe(w.t); // the first lieutenant reminds of her after ten minutes (T83 d)
     expect(colours(vessel(w, "marie-jeanne"))).toBeNull();
     expect(cv(w, "deux-freres").state).toMatch(/^(running|covering)$/); // fled: for the fog or the brig (MM6)
     expect(types(out)).toContain("MerchantStruck");

@@ -6,7 +6,7 @@ import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Des
 import { spokenName } from "../orders/known.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
-import { showColours } from "../orders/colours.ts";
+import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, norm180, parseCompass } from "../core/angles.ts";
@@ -595,8 +595,10 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // the fire order as the captain gave it, answered as any fire order is (not at quarters, none bear...).
   const hoist = specs.length === 1 && specs[0]!.kind === "colours" && specs[0]!.then ? specs[0]! : null;
   if (hoist?.kind === "colours" && hoist.then) {
+    // Our colours flying already (T83 d, the prize waiting), nothing is hoisted.
+    const flying = colours(ours(world)) === nationOf(ours(world));
     showColours(ours(world), hoist.show);
-    const said = hoist.show === "own" ? [spoken("first-lieutenant", "Hoist our colours!")] : [];
+    const said = hoist.show === "own" && !flying ? [spoken("first-lieutenant", "Hoist our colours!")] : [];
     if (hoist.then.how === "possess") return drain(s, [...said, ...carryOutDeck(world, { kind: "boat", what: "possess", boat: hoist.then.boat, vessel: hoist.then.target })]);
     // Then the lay-aboard as the captain ordered it, answered by the master (the-convoy-orders.md, 4).
     if (hoist.then.how === "lay-aboard") return drain(s, [...said, spoken("master", issueAndAcknowledge(world, [{ kind: "lay-aboard", target: hoist.then.target, name: hoist.then.name }]))]);

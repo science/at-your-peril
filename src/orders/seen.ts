@@ -27,7 +27,15 @@ export interface SeenOfHer {
   next: number;
   /** When an officer last told her fire slackening, the first lieutenant or the officer of the watch (T81, 7). */
   fireAt?: number;
+  /** In the fight, when the first lieutenant next says how she looks, and her men down when he last did (T81, 11). */
+  reportAt?: number;
+  menSeen?: number;
 }
+
+/** In the fight the first lieutenant says how she looks this often (s; T81, 11 a: "the fight is blind"). */
+export const LOOKS_EVERY_S = 600;
+/** Men seen falling on her deck within this (m). ESTIMATE. */
+const MEN_SEEN_RANGE = 2 * 185.2;
 
 /** Her fire told slackening by one officer is not told again by another within this (s; T81, 7: twice in a minute). */
 export const FIRE_TOLD_S = 300;
@@ -75,5 +83,26 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
   };
   said("master", [...rigging, ...water]);
   said("first-lieutenant", fire);
+  // In the fight, every ten minutes, how she looks: what our deck can see of her, said whether it has changed or not
+  // (T81, 11 a). Significance 0: it never stops the game.
+  const state = world.convoy?.vessels.find((x) => x.id === her.id)?.state;
+  if (us.quarters && her.quarters && !r.beaten && state !== "struck" && state !== "taken") {
+    s.reportAt ??= world.t + LOOKS_EVERY_S;
+    if (world.t >= s.reportAt - 1e-9) {
+      s.reportAt = world.t + LOOKS_EVERY_S;
+      out.push(howSheLooks(world, us, her, s));
+    }
+  } else delete s.reportAt;
   return out;
+}
+
+/** The first lieutenant's report of how she looks: her sails shot away and split, masts gone, her fire, her trim, men falling. */
+function howSheLooks(world: World, us: Vessel, her: Vessel, s: SeenOfHer): GameEvent {
+  const r = her.rulings!, sails = her.cls.sails.map((x) => ({ id: x.id, st: her.ship.sails[x.id] }));
+  const away = sails.filter((x) => x.st?.lost).map((x) => x.id), split = sails.filter((x) => x.st?.split && !x.st.lost).map((x) => x.id);
+  const masts = [...new Set((r.log as Ruling[]).filter((x) => x.kind === "mast" && x.away && x.mast).map((x) => x.mast!))];
+  const down = (r.killed ?? 0) + (r.wounded ?? 0), close = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y) <= MEN_SEEN_RANGE;
+  const men = close && down > (s.menSeen ?? 0);
+  s.menSeen = down;
+  return { t: world.t, type: "HerLooks", significance: 0, data: { vessel: her.id, name: her.ship.name, by: "first-lieutenant", away, split, masts, fire: s.fire, low: s.low, men } };
 }

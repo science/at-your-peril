@@ -438,6 +438,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "Ruled": return rulingWords(d, world);
     case "DamageReported": return damageWords(d, ours(world).cls);
     case "SeenOfHer": return seenWords(d);
+    case "HerLooks": return looksWords(d);
     case "RuledBeaten": return world.damage === "real" ? `${d.name} has struck her colours, sir! Cease firing!` : d.on === world.ships[0]?.id
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
       : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours: cease firing!`;
@@ -769,7 +770,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
-  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "rake-coming": "being raked", "heel-against": "the heel against the guns",
+  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "rake-coming": "being raked", "heel-against": "the heel against the guns",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -1048,6 +1049,12 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`The ${f.name} can't make sail, sir: her canvas is all gone.`);
     case "her-boat-offered":
       return end("We've no boat to send, sir, but her people can do the pulling.");
+    case "prize-waiting":
+      return `${capital(theOf(f.name!))} has struck, sir, and lies ${f.range} off: shall I send the ${f.boat}?`;
+    case "convoy-lost": {
+      const h = Number(f.hours);
+      return end(`Nothing has been seen of the convoy ${h <= 1 ? "this hour" : `these ${countWords(h)} hours`}, sir.`);
+    }
     case "close-to-hail":
       return `We're ${f.cables === "1" ? "a cable" : `${countWords(Number(f.cables))} cables`} from her, sir. Shall I close her?`;
     case "hands-wanted":
@@ -1299,6 +1306,20 @@ export function damageStatus(world: World): string | null {
   if (!parts.length) return null;
   const ago = world.t - r.told.at(-1)!.t;
   return `Damage reported: ${parts.join(", ").replace(/, ([^,]*\(the surgeon\))$/, "; $1")}; the last report ${ago < 60 ? "a few seconds" : `${Math.floor(ago / 60)} min`} ago.`;
+}
+
+/** In the fight, every ten minutes, how she looks from our deck (T81, 11 a; orders/seen.ts, howSheLooks). */
+function looksWords(d: Record<string, unknown>): string {
+  const sails = (k: string) => andList((d[k] as string[]).map(SAIL_NAME));
+  const parts: string[] = [];
+  if ((d.away as string[]).length) parts.push(`her ${sails("away")} shot away`);
+  if ((d.split as string[]).length) parts.push(`her ${sails("split")} split`);
+  if ((d.masts as string[]).length) parts.push(`her ${andList((d.masts as string[]).map((m) => `${m}mast`))} gone by the board`);
+  if (d.fire === 1) parts.push("her fire slackening");
+  if (d.fire === 2) parts.push("little left of her broadside");
+  if (d.low) parts.push("low in the water");
+  if (d.men) parts.push("men falling on her deck");
+  return parts.length ? `The ${String(d.name)} as she looks, sir: ${parts.join("; ")}.` : `The ${String(d.name)} shows no harm that I can see, sir.`;
 }
 
 /** Real damage, step 5: another vessel's harm as our officers see it from the deck (orders/seen.ts). */
