@@ -85,6 +85,10 @@ question names the session and the plan's "Decided here" item that took the reco
 22. **"Answer the signal" at night** (T77 NB4, "Decided here"): it already means answering a flag signal; when a light
     ashore has been seen and not yet answered, it shows one light toward the shore instead. "Answer with one light"
     or "show a light toward the shore" always mean the lantern. Recommended: keep it.
+23. **The boat at the beach at night** (T77 NB7, "Decided here" 10 and 11): in surf over 1.5 m the boat lies off ten
+    minutes to see if it eases, then pulls back to the ship with the party still aboard (no orders reach her in the
+    dark). Nothing of her work on the beach is told from the ship while it happens (dark and a mile off); her
+    officer's report is passed on deck by the first lieutenant when she is alongside. Recommended: keep both.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
