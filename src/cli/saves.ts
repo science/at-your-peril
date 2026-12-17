@@ -10,6 +10,7 @@ import { migrateProgress, type Progress } from "../exercise/progress.ts";
 import { progressNow } from "../exercise/board.ts";
 import type { Session } from "./session.ts";
 import type { CommandLog } from "./record.ts";
+import type { World } from "../orders/world.ts";
 import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { DEFAULT_NAME, migrateCareer, newCareer, type Career } from "../exercise/career.ts";
@@ -125,30 +126,50 @@ export interface CareerKeeper {
  * gone past the level, or ended, the level is practice and writes nothing.
  */
 export function keepCareer(s: Session, store: CareerStore): CareerKeeper {
-  const at = store.load();
-  if (at && (at.ended !== undefined || at.path[0] !== "first-command")) return { practice: true, quit: () => "practice" };
-  if (at && at.checkpoint?.path[0] !== "first-command") {
-    const { checkpoint: _old, ...now } = at;
-    store.save({ ...at, checkpoint: now });
-  }
+  if (!beginCareerDay(store)) return { practice: true, quit: () => "practice" };
   const t0 = s.clock.world.t;
   let written = false;
   s.observers.push((w) => {
     if (written || !w.convoy?.ended) return;
     written = true;
-    const c = recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w);
-    store.save(recordOutcome(c, "first-command", firstCommandOutcome(w), { letter: firstCommandLetter(c, w), heavyLoss: heavyLoss(w) }));
+    writeCareerDay(store, w);
   });
   return {
     practice: false,
     quit() {
       if (written) return "written";
-      if (s.clock.world.t - t0 < HONEST_S) return "not-counted";
       written = true;
-      store.save(recordAttempt(store.load() ?? newCareer(DEFAULT_NAME), "first-command"));
-      return "counted";
+      return countCareerAttempt(store, s.clock.world.t - t0);
     },
   };
+}
+
+/**
+ * A career day begun (the career level's start, `keepCareer`; and the career's play harness, play-career.ts): false
+ * if the career has gone past the first command or ended, when the day is practice; else true, the career as it
+ * stood kept as the checkpoint the reload goes back to.
+ */
+export function beginCareerDay(store: CareerStore): boolean {
+  const at = store.load();
+  if (at && (at.ended !== undefined || at.path[0] !== "first-command")) return false;
+  if (at && at.checkpoint?.path[0] !== "first-command") {
+    const { checkpoint: _old, ...now } = at;
+    store.save({ ...at, checkpoint: now });
+  }
+  return true;
+}
+
+/** The convoy's day ended: what was done written into the career as the first command's outcome. */
+export function writeCareerDay(store: CareerStore, w: World): void {
+  const c = recordFirstCommand(store.load() ?? newCareer(DEFAULT_NAME), w);
+  store.save(recordOutcome(c, "first-command", firstCommandOutcome(w), { letter: firstCommandLetter(c, w), heavyLoss: heavyLoss(w) }));
+}
+
+/** The day quit before it ended, after `played` seconds of it: an honest attempt written if long enough. */
+export function countCareerAttempt(store: CareerStore, played: number): "counted" | "not-counted" {
+  if (played < HONEST_S) return "not-counted";
+  store.save(recordAttempt(store.load() ?? newCareer(DEFAULT_NAME), "first-command"));
+  return "counted";
 }
 
 /**

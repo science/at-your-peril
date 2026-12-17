@@ -319,6 +319,10 @@ are fair game.
   the captain's view built (`npm run deck:build`), the same moment from the quarterdeck
   (`<game>.<time>.deck.png`), or, with the captain below, the chart (`<game>.<time>.chart.png`).
   Replay it in the god view afterwards with `npm start -- --replay <game> --viz`.
+- `npx tsx src/cli/play.ts career new <name>`, then `career say <name> "<line>" ... [--seed N]` (the career's
+  prompts: birth, name, pages, scenes' choices, the skip and the reload), `career move <name> "<order>" ...` (a day at
+  sea, as `move`), `career look|papers|inspect <name>`: the career played a step at a time (`src/cli/play-career.ts`,
+  T78), kept under `games/career-<name>/`. For agent UAT of the career.
 - The deck's graphics bench (`the-deck-drawn.md`, "The graphics bench"): `npm start -- --replay
   tools/deck/bench/sham-close.jsonl --viz`, then open `/deck/?bench` (or `?bench=quick`,
   `&only=glass,layers`) in the browser to be measured; the report is kept in `bench/`, and

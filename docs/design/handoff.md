@@ -593,6 +593,18 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T78: the career at the command line, for agent UAT (2026-12-16, career-uat)
+
+- **What changed, and where:** `src/cli/play-career.ts`, reached as `play.ts career new|say|move|look|papers|inspect
+  <name>`: a career kept under `games/career-<name>/` (its save, `flow.json`, each day's game). `say` types lines at
+  the career's prompts: the flow (`career-flow.ts`) is rebuilt each call from the career as it stood when its prompts
+  opened and the lines typed since, as it is deterministic. A level handed over begins a day, played by `move`
+  through play.ts's `moveFile` (factored out of its `main`, with `lookFile`). The career is written by the terminal
+  loop's own code, factored out of `keepCareer` in `saves.ts`: `beginCareerDay` (the checkpoint), `writeCareerDay`
+  (the convoy's day ended), `countCareerAttempt` (quit after half an hour).
+- **Tests:** `test/cli/play-career.test.ts`: the career demo's path through the command line, and the reload of an
+  ended career.
+
 ### T73: the career frame (2026-12-16, career-frame)
 
 The plan is `docs/design/the-career-frame.md` (CF1 to CF7, all built; its "Decided here" lists the choices

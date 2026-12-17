@@ -21,6 +21,7 @@
  *   kept for exactly that log by exactly this code; else the game is replayed, as before.
  * - **The damage mode** (`new <level> --damage umpires|real`) is kept in the game's header, and every move
  *   is played under it; so is how the escorts fight (together by default, `--escorts as-now` each alone; T71, T72).
+ * - **The career** (`play.ts career ...`, play-career.ts, ticket T78): a career played a step at a time in the same way.
  * - **Offline:** orders are read by the lexicon alone, and the opposing captain is the coded one.
  *   The same log and seed give the same game, so a match can be replayed and looked at afterwards
  *   (`npm start -- --replay <game> --viz`).
@@ -157,7 +158,8 @@ export const readGame = readCommandLog;
 const USAGE = `Usage:
   npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated]
   npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
-  npx tsx src/cli/play.ts look <game>`;
+  npx tsx src/cli/play.ts look <game>
+  npx tsx src/cli/play.ts career new|say|move|look|papers|inspect <name> ...   (the career: play-career.ts)`;
 
 function flag(args: string[], name: string): string | null {
   const i = args.indexOf(name);
@@ -167,7 +169,7 @@ function flag(args: string[], name: string): string | null {
   return v;
 }
 
-function save(file: string, log: CommandLog): void {
+export function save(file: string, log: CommandLog): void {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, writeGame(log));
 }
@@ -201,29 +203,47 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     if (noPicture) args.splice(args.indexOf("--no-picture"), 1);
     const file = args.shift();
     if (!file || !existsSync(file)) return [file ? `No game at ${file}.` : USAGE];
-    const log = readGame(readFileSync(file, "utf8"));
-    const base = file.replace(/\.jsonl$/, "");
-    const snap = `${base}.snap`, framesFile = `${base}.frames.jsonl`;
-    const kept = keptFor(snap, log);
-    if (cmd === "look") return lookGame(log, kept ? { from: kept.session } : {});
-    // With a picture the frames are written too: from the kept game only if its frames file runs to where it stands.
-    const from = kept && (noPicture || (kept.frames && existsSync(framesFile))) ? kept.session : undefined;
-    const m = moveGame(log, args, { ...(minutes !== null ? { minutes: Number(minutes) } : {}), ...(noPicture ? {} : { frames: framesFile }), keep: true, ...(from ? { from } : {}) });
-    save(file, m.log);
-    if (m.snapshot) writeFileSync(snap, serialize({ key: keepKey(writeGame(m.log)), session: m.snapshot, frames: !noPicture || (!!from && kept!.frames) } satisfies KeptGame));
-    else rmSync(snap, { force: true });
-    if (noPicture) return m.lines;
-    const recording = pictureRecording(framesFile);
-    const png = `${base}.${stamp(m.log.end ?? 0)}.png`;
-    const why = await capture(recording, png);
-    // And the same moment from the quarterdeck, when the captain's view is built (the-captains-view.md, CV12).
-    // Below at the table it is the chart (the-chart-table.md, CT9).
-    const chart = atTheChart(m.session);
-    const deckPng = `${base}.${stamp(m.log.end ?? 0)}.${chart ? "chart" : "deck"}.png`;
-    const deckWhy = existsSync(join(DECK_DIR, "index.html")) ? await captureDeck(m.session, deckPng) : null;
-    return [...m.lines, "", why ?? `Picture: ${png}`, ...(existsSync(join(DECK_DIR, "index.html")) ? [deckWhy ?? `${chart ? "At the chart" : "From the deck"}: ${deckPng}`] : [])];
+    if (cmd === "look") return lookFile(file);
+    return (await moveFile(file, args, { minutes: minutes === null ? null : Number(minutes), noPicture })).lines;
   }
+  if (cmd === "career") return (await import("./play-career.ts")).careerMain(args, root, draw);
   return [USAGE];
+}
+
+/** The status of the game kept in `file`, without moving. */
+export function lookFile(file: string, o: PlayOptions = {}): string[] {
+  const log = readGame(readFileSync(file, "utf8"));
+  const kept = keptFor(`${file.replace(/\.jsonl$/, "")}.snap`, log);
+  return lookGame(log, { ...o, ...(kept ? { from: kept.session } : {}) });
+}
+
+/**
+ * One move of the game kept in `file` (the command line's `move`): the game stood where it was left, the orders
+ * given, time run on, the log and the kept session written back, and with a picture the god view's and the deck's.
+ * Returns what the player would have read, and the session as the move left it.
+ */
+export async function moveFile(file: string, orders: string[], m0: { minutes?: number | null; noPicture?: boolean }, o: PlayOptions = {}): Promise<{ lines: string[]; session: Session }> {
+  const noPicture = !!m0.noPicture;
+  const log = readGame(readFileSync(file, "utf8"));
+  const base = file.replace(/\.jsonl$/, "");
+  const snap = `${base}.snap`, framesFile = `${base}.frames.jsonl`;
+  const kept = keptFor(snap, log);
+  // With a picture the frames are written too: from the kept game only if its frames file runs to where it stands.
+  const from = kept && (noPicture || (kept.frames && existsSync(framesFile))) ? kept.session : undefined;
+  const m = moveGame(log, orders, { ...o, ...(m0.minutes != null ? { minutes: m0.minutes } : {}), ...(noPicture ? {} : { frames: framesFile }), keep: true, ...(from ? { from } : {}) });
+  save(file, m.log);
+  if (m.snapshot) writeFileSync(snap, serialize({ key: keepKey(writeGame(m.log)), session: m.snapshot, frames: !noPicture || (!!from && kept!.frames) } satisfies KeptGame));
+  else rmSync(snap, { force: true });
+  if (noPicture) return { lines: m.lines, session: m.session };
+  const recording = pictureRecording(framesFile);
+  const png = `${base}.${stamp(m.log.end ?? 0)}.png`;
+  const why = await capture(recording, png);
+  // And the same moment from the quarterdeck, when the captain's view is built (the-captains-view.md, CV12).
+  // Below at the table it is the chart (the-chart-table.md, CT9).
+  const chart = atTheChart(m.session);
+  const deckPng = `${base}.${stamp(m.log.end ?? 0)}.${chart ? "chart" : "deck"}.png`;
+  const deckWhy = existsSync(join(DECK_DIR, "index.html")) ? await captureDeck(m.session, deckPng) : null;
+  return { lines: [...m.lines, "", why ?? `Picture: ${png}`, ...(existsSync(join(DECK_DIR, "index.html")) ? [deckWhy ?? `${chart ? "At the chart" : "From the deck"}: ${deckPng}`] : [])], session: m.session };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

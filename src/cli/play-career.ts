@@ -1,0 +1,206 @@
+/**
+ * The career played a step at a time from the command line (ticket T78), as play.ts plays a level: so that an agent
+ * can play a career as a new player would, without the terminal loop (main.ts).
+ *
+ *   npx tsx src/cli/play.ts career new <name>
+ *   npx tsx src/cli/play.ts career say <name> ["<line>" ...] [--seed N]   (the career's prompts: birth, name, pages, choices)
+ *   npx tsx src/cli/play.ts career move <name> "<order>" ... [--for N] [--no-picture]   (a day at sea, as play.ts move)
+ *   npx tsx src/cli/play.ts career look <name>      (the game's status, or the career's prompt again)
+ *   npx tsx src/cli/play.ts career papers <name>    (the papers, as the player reads them)
+ *   npx tsx src/cli/play.ts career inspect <name>   (the numbers behind them: for the UAT's notes, not the player's view)
+ *
+ * - **Kept under games/career-<name>/:** the career's save (`<name>.career.json`, as `npm start -- --save <name>` keeps
+ *   it in saves/), the career flow where it stands (`flow.json`), and each day's game (`first-command-<n>.jsonl`, with
+ *   its kept session and pictures beside it, as play.ts keeps them).
+ * - **The career flow** (career-flow.ts) is the terminal loop's: each `say` opens the career as it stood when its
+ *   prompts began and types again the lines typed since (the flow is deterministic), then the new ones. `say` with
+ *   no line opens the career from the levels, as choosing Your career does.
+ * - **A day at sea** begins when the flow hands over a level (`--seed` on that `say`, else one drawn), and is played
+ *   by `move`, as play.ts moves a game. The career is written as the terminal loop writes it (saves.ts,
+ *   `beginCareerDay`, `writeCareerDay`, `countCareerAttempt`): when the convoy's day ends, or when `quit` is given,
+ *   an honest attempt after half an hour. Then the career's next step is shown.
+ */
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { drawSeed, gameSeed, seedLine } from "./args.ts";
+import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { inspectCareer } from "./career.ts";
+import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "./play.ts";
+import { beginCareerDay, careerStore, countCareerAttempt, writeCareerDay, type CareerStore } from "./saves.ts";
+import type { Career } from "../exercise/career.ts";
+import { papers } from "../exercise/papers.ts";
+
+/** Where the career stands between calls. */
+interface CareerState {
+  /** The career flow open at the prompts: the career as it stood when it opened (null: none yet), and the lines typed since. */
+  flow?: { open: Career | null; lines: string[] };
+  /** A day at sea under way: its game file, its level, the game time it began at, and whether it is written to the career. */
+  game?: { file: string; level: string; t0: number; written?: true };
+}
+
+const USAGE = `Usage:
+  npx tsx src/cli/play.ts career new <name>
+  npx tsx src/cli/play.ts career say <name> ["<line>" ...] [--seed N]
+  npx tsx src/cli/play.ts career move <name> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
+  npx tsx src/cli/play.ts career look|papers|inspect <name>`;
+
+const cmd = (name: string, what: string) => `npx tsx src/cli/play.ts career ${what} ${name}`;
+const AT_LEVELS = (name: string) => `(At the levels. ${cmd(name, "say")} opens your career again.)`;
+
+function folder(root: string, name: string): string {
+  return join(root, GAMES_DIR, `career-${name}`);
+}
+
+function readState(dir: string): CareerState {
+  const f = join(dir, "flow.json");
+  return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as CareerState) : {};
+}
+
+function writeState(dir: string, st: CareerState): void {
+  writeFileSync(join(dir, "flow.json"), JSON.stringify(st, null, 1) + "\n");
+}
+
+/** The career flow as it stands: opened from the career as it was, and the lines since typed again. Its last output too. */
+function rebuild(store: CareerStore, f: NonNullable<CareerState["flow"]>): { flow: CareerFlow; last: string[] } {
+  if (f.open) store.save(f.open);
+  else rmSync(store.where, { force: true });
+  const o = openCareer(store);
+  let last: string[] = o.lines;
+  for (const line of f.lines) {
+    const r = flowLine(o.flow, line);
+    if (r.lines.length) last = r.lines;
+  }
+  return { flow: o.flow, last };
+}
+
+/** A day at sea begun: the game kept beside the career, its first lines, and how to play it. */
+function beginDay(dir: string, name: string, store: CareerStore, level: string, seedFlag: number | null, draw: () => number, o: PlayOptions): { lines: string[]; game: NonNullable<CareerState["game"]> } {
+  const practice = !beginCareerDay(store);
+  const { seed, drawn } = gameSeed(seedFlag, draw);
+  const n = readdirSync(dir).filter((f) => f.startsWith(`${level}-`) && f.endsWith(".jsonl") && !f.endsWith(".frames.jsonl")).length + 1;
+  const file = join(dir, `${level}-${n}.jsonl`);
+  const g = newGame(level, seed, o);
+  save(file, g.log);
+  return {
+    game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}) },
+    lines: ["", ...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []),
+      practice ? "Career: it has gone past this day, so it is played for practice: nothing is written to the career." : `Career: ${store.where} (the day is written to it when it ends, or when you quit after half an hour)`,
+      `Game: ${file}. Next: ${cmd(name, "move")} "<order>" (quit to leave the day)`],
+  };
+}
+
+/** What a flow result does: its lines, and a day begun or the levels reached. */
+function follow(r: FlowResult, st: CareerState, dir: string, name: string, store: CareerStore, seedFlag: number | null, draw: () => number, o: PlayOptions): string[] {
+  if (!r.then) return r.lines;
+  delete st.flow;
+  if ("level" in r.then) {
+    const day = beginDay(dir, name, store, r.then.level, seedFlag, draw, o);
+    st.game = day.game;
+    return [...r.lines, ...day.lines];
+  }
+  return [...r.lines, "", AT_LEVELS(name)];
+}
+
+/** The career opened from the levels: its prompt, as choosing Your career shows it. */
+function open(st: CareerState, store: CareerStore): { flow: CareerFlow; lines: string[] } {
+  const at = store.load();
+  st.flow = { open: at ? structuredClone(at) : null, lines: [] };
+  const o = openCareer(store);
+  return { flow: o.flow, lines: o.lines };
+}
+
+/** The command line's `career ...`. Returns the lines to print. */
+export async function careerMain(argv: string[], root = process.cwd(), draw: () => number = drawSeed, o: PlayOptions = {}): Promise<string[]> {
+  const args = [...argv];
+  const what = args.shift();
+  const flag = (f: string): string | null => {
+    const i = args.indexOf(f);
+    if (i < 0) return null;
+    const v = args[i + 1] ?? null;
+    args.splice(i, 2);
+    return v;
+  };
+  const seedGiven = flag("--seed"), minutes = flag("--for");
+  const noPicture = args.includes("--no-picture");
+  if (noPicture) args.splice(args.indexOf("--no-picture"), 1);
+  const name = args.shift();
+  if (!what || !name || !/^[\w-]+$/.test(name)) return [USAGE];
+  const seedFlag = seedGiven === null ? null : Number(seedGiven);
+  if (seedFlag !== null && (!Number.isInteger(seedFlag) || seedFlag < 1)) return [USAGE];
+  const dir = folder(root, name), store = careerStore(name, dir);
+  const begun = existsSync(join(dir, "flow.json"));
+
+  if (what === "new") {
+    if (begun) return [`A career called ${name} is kept already, at ${dir}: ${cmd(name, "say")} carries it on, or choose another name.`];
+    mkdirSync(dir, { recursive: true });
+    const st: CareerState = {};
+    const { lines } = open(st, store);
+    writeState(dir, st);
+    return [...lines, "", `Career kept at ${dir}. Next: ${cmd(name, "say")} "<answer>" ("" for Enter)`];
+  }
+  if (!begun) return [`No career called ${name}: ${cmd(name, "new")} begins one.`];
+  const st = readState(dir);
+
+  if (what === "papers") {
+    const c = store.load();
+    return c ? papers(c) : ["No career yet: answer the career's questions first."];
+  }
+  if (what === "inspect") {
+    const c = store.load();
+    return c ? inspectCareer(c) : ["No career yet."];
+  }
+  if (what === "look") {
+    if (st.game) return lookFile(st.game.file, o);
+    if (st.flow) return rebuild(store, st.flow).last;
+    return [AT_LEVELS(name)];
+  }
+  if (what === "say") {
+    if (st.game) return [`A day is under way (${st.game.file}): ${cmd(name, "move")} "<order>" plays it, and quit leaves it.`];
+    const out: string[] = [];
+    let flow: CareerFlow;
+    if (st.flow) { const b = rebuild(store, st.flow); flow = b.flow; if (!args.length) out.push(...b.last); }
+    else { const op = open(st, store); flow = op.flow; out.push(...op.lines); }
+    for (const [i, line] of args.entries()) {
+      out.push(`> ${line}`);
+      const r = flowLine(flow, line);
+      st.flow!.lines.push(line);
+      out.push(...follow(r, st, dir, name, store, seedFlag, draw, o));
+      if (r.then) {
+        const rest = args.slice(i + 1);
+        if (rest.length) out.push(`(Not typed, as the career has moved on: ${rest.map((l) => JSON.stringify(l)).join(", ")}.)`);
+        break;
+      }
+    }
+    writeState(dir, st);
+    return out;
+  }
+  if (what === "move") {
+    if (!st.game) return [`No day is under way: ${cmd(name, "say")} goes on with the career.`];
+    const g = st.game;
+    const m = await moveFile(g.file, args, { minutes: minutes === null ? null : Number(minutes), noPicture }, o);
+    const out = [...m.lines];
+    const w = m.session.clock.world;
+    if (!g.written && w.convoy?.ended) {
+      writeCareerDay(store, w);
+      g.written = true;
+      out.push("", `(The day is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
+    }
+    if (m.session.quit) {
+      const counted = g.written ? "written" : countCareerAttempt(store, w.t - g.t0);
+      delete st.game;
+      if (counted === "not-counted") out.push("", "(Not counted as an attempt on the career: the day was not done, and less than half an hour of it was played.)", "", AT_LEVELS(name));
+      else {
+        const op = open(st, store);
+        out.push("", ...follow({ lines: op.lines, ...thenOf(op.flow) }, st, dir, name, store, seedFlag, draw, o));
+      }
+    }
+    writeState(dir, st);
+    return out;
+  }
+  return [USAGE];
+}
+
+/** An opened career whose flow is already done (nothing more of it) hands back the levels. */
+function thenOf(f: CareerFlow): Pick<FlowResult, "then"> {
+  return f.stage.kind === "done" ? { then: { menu: true } } : {};
+}

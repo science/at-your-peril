@@ -1,0 +1,70 @@
+/**
+ * The career played a step at a time from the command line (ticket T78; play-career.ts): the career demo's path
+ * (test/cli/career-demo.test.ts) through the harness, each step a separate call that starts where the last ended,
+ * kept in files under games/. And the reload of an ended career.
+ */
+import { existsSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { careerMain } from "../../src/cli/play-career.ts";
+import { careerStore } from "../../src/cli/saves.ts";
+
+const OPTS = { par: false } as const;
+
+describe("the career at the command line (T78)", () => {
+  it("the career demo's path: born, named, the pages skipped, the day tried and quit, skipped, the scenes, the papers", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ayp-play-career-"));
+    const run = async (...argv: string[]) => (await careerMain(argv, root, () => 1, OPTS)).join("\n");
+
+    expect(await run("new", "hale")).toContain("How were you born, sir?");
+    expect(await run("new", "hale")).toMatch(/already/);
+    const said = await run("say", "hale", "2", "Thomas Hale", "skip", "--seed", "1");
+    expect(said).toMatch(/Your name, sir/);
+    expect(said).toMatch(/career move hale/);
+    const dir = join(root, "games", "career-hale");
+    expect(existsSync(join(dir, "first-command-1.jsonl"))).toBe(true);
+    expect(await run("say", "hale", "papers")).toMatch(/A day is under way/);
+
+    // The first command: 35 minutes doing nothing useful, and quit. An honest attempt, not passed.
+    expect(await run("move", "hale", "wait 35", "--for", "0", "--no-picture")).toMatch(/\d\d:\d\d/);
+    expect(await run("look", "hale")).toMatch(/\d\d:\d\d/);
+    const quit = await run("move", "hale", "quit", "--no-picture");
+    expect(quit).toMatch(/tried once, and not yet done/);
+
+    // Skipped: the par letter, and the letters scene; the scenes' choices as in the demo.
+    expect(await run("say", "hale", "2")).toMatch(/skipped, and counted as par[\s\S]*great satisfaction[\s\S]*THE LETTERS/);
+    expect(await run("look", "hale")).toMatch(/THE LETTERS/);
+    const scenes = (await run("say", "hale", "", "2", "2", "1")).replace(/\s+/g, " ");
+    expect(scenes).toContain("A glass of wine");
+    expect(scenes).toContain("Lord Hatherleigh has written to me about you");
+    await run("say", "hale", "", "2");
+    let end = "";
+    for (let i = 0; i < 5 && !/not yet built/.test(end); i++) end = await run("say", "hale", "");
+    expect(end).toMatch(/not yet built/);
+    expect(end).toMatch(/career say hale/);
+
+    expect(await run("papers", "hale")).toMatch(/Your debts: £100/);
+    const numbers = await run("inspect", "hale");
+    expect(numbers).toMatch(/first-command: 1 attempt, honest, skipped, skipped/);
+    expect(numbers).toContain("path: a-particular-service");
+  }, 600_000);
+
+  it("the reload: an ended career's day played again from where it began", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ayp-play-career-"));
+    const run = async (...argv: string[]) => (await careerMain(argv, root, () => 1, OPTS)).join("\n");
+    await run("new", "drake");
+    await run("say", "drake", "1", "", "skip", "--seed", "1");
+    // The day lost: the career ended (as the sloop taken would end it).
+    const store = careerStore("drake", join(root, "games", "career-drake"));
+    await run("move", "drake", "wait 31", "--for", "0", "--no-picture");
+    await run("move", "drake", "quit", "--no-picture");
+    expect(await run("say", "drake")).toMatch(/tried once, and not yet done/);
+    expect(await run("say", "drake", "3")).toMatch(/At the levels/);
+    store.save({ ...store.load()!, ended: "dismissed the service" });
+    expect(await run("say", "drake")).toMatch(/Your career has ended: you were dismissed the service/);
+    expect(await run("say", "drake", "1", "skip")).toMatch(/career move drake/);
+    expect(existsSync(join(root, "games", "career-drake", "first-command-2.jsonl"))).toBe(true);
+    expect(store.load()!.ended).toBeUndefined();
+  }, 600_000);
+});
