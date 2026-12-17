@@ -296,7 +296,9 @@ are fair game.
   sea trials are scenarios too (`working-up` holds them all on one sea): `out-and-back`, `out-and-back-tide`, `windward-leeward`,
   `triangle`, `narrows`, `bring-to`, and of working up's second part `hoy` (board the hoy) and `boat`
   (follow the cutter; she opens hove to by its mark boat). `sail-drill` is all plain sail in a wind rising from force 4
-  to force 7 within the hour, to try every way of working the sails.
+  to force 7 within the hour, to try every way of working the sails. Mission 2's pieces, each a level: `landing`
+  (the agents put ashore at night, `night-and-boats.md`), `anchorage` (anchoring in a rising gale,
+  `anchoring.md`), `raid` and `raid-night` (Erquy's battery taken from the land side, `batteries.md`).
 - `npx tsx src/cli/career.ts show [--save name]`: the career save with its hidden numbers (standing, regard, the
   ledger, the path), for UAT; the player's papers (`papers` at the menu) tell them only in words.
 - `npx tsx src/cli/journal.ts [files...]`: the UAT report on the parse journals that `npm start`
