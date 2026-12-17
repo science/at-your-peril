@@ -185,7 +185,8 @@ flogs (see below). Let fly is fastest of all and hardest on the canvas.
 
 A sail can be furled (stowed on its yard), set, or in its gear (clewed up but not stowed). When
 she heaves to, the courses are spilled, then hauled up into their gear and left there while she
-lies to.
+lies to. A sail plan ordered while she lies to ("make all plain sail") is set without them, and the
+courses with the rest when a course fills her away.
 
 A sail can also split: torn by the wind or by shot, it draws no more until a new sail is bent in
 its place (below, "Spare sails"). The officer of the watch reports it at once ("The main topsail

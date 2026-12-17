@@ -135,7 +135,9 @@ does not ask leave, and his reports of it do not stop the game:
   alongside and not while he does: "Shortening sail not to overrun the hoy, sir: topsails."
   From there he ranges up under that sail, at whatever it gives over her speed.
 - **If she cannot do it,** he says so once: "The hoy has the heels of us, sir, under all the sail
-  she'll bear." or "We'll overrun the hoy, sir, even with every sail spilled."
+  she'll bear." or "We'll overrun the hoy, sir, even with every sail spilled." When more sail would
+  not draw on this course (studding sails close-hauled), "on this course, under all the sail that
+  will draw": bear away, and he may make more.
 - **After "Alongside, sir" he leaves the sail plan alone** and holds her by spilling and filling
   only, so that nothing changes under the men at the grapnels.
 - **A sail order from you takes the sail back, and ends his work.** That includes a plan ("make

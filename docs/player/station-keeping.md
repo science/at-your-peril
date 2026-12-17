@@ -333,6 +333,14 @@ Three orders for the master in action (the-masters-close-orders.md):
   side before he has turned across her wake, he works round onto the quarter we are now on: we have
   not crossed her stern until he has. Only an enemy is raked: "She's no enemy of ours, sir."
 
+Keeping station on an armed enemy or closing her, at quarters, he never lets her lose the way she needs to
+answer her helm: he carries fighting sail (topsails) at least, and keeps three knots or more. Where her
+station would need less, he sheers off her course, up to eight points, rather than slow, and comes back
+to it. On a merchant or a prize he keeps her pace as usual, and lies to with her if she lies to.
+
+When the master asks to turn from a rake and you say yes, the turn is for the minute: then he takes up
+his station again, or, with none, comes back to what she was doing: lying to, her course, or full and by.
+
 ## Lost in fog
 
 If the ship you keep station on is lost to sight, the master says "I've lost the Vigilante in the fog,

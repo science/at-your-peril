@@ -559,6 +559,28 @@ From the report, "The master's helm and sail work":
 In action the master should keep steerage way and fighting sail, and never take her below what she needs to steer and
 turn; an escort who holds off is closed under the sail it takes.
 
+**Built 2026-12-16** (agent worktree; handoff log "T80, T82 and T83's 3 and 12"). Tests in
+`test/cli/master-in-action.test.ts`, each red on the old code.
+1. Merchants that took us for a friend keep station a cable astern of us; the master passed them astern, as he passes
+   a vessel under way, and so chased them in circles. A vessel keeping station on us is now passed as one lying still
+   (`joining` in `src/orders/clear-way.ts`).
+2. Keeping station on an armed enemy, or closing her, with our ship at quarters and an enemy in sight, he carries at
+   least fighting sail (topsails, or his ceiling if that is less) and keeps at least three knots, or the best his table
+   gives if less (`stationLimits`' fourth argument, the vessel kept on; `FIGHTING_SAIL`, `ACTION_WAY_KN`, `inAction` in
+   `src/orders/judgement.ts`; `KeepLimits.leastKn`). Rather than slow below it he sheers off her course, up to 80
+   degrees (`SHEER_OFF` in `src/crew/station.ts`).
+3. Closing the Vigilante from her bow at five cables (the uat-5 scene) is now done under the sail it takes, with no
+   "we'll overrun her": item 2's floor and least speed mend it, and the test holds it.
+4. A sail plan ordered while hove to is remembered (`ManoeuvreState.sailAfter`) and set in full, courses and all, when a
+   helm order fills her away; the master says so as he takes the order.
+- **Decided here:** the floor and least speed hold only against an armed enemy, never on a merchant or a prize (she lies
+  to with a merchant that lies to), and only for our own ship (the coded captains keep their own rules). Three knots is
+  an ESTIMATE of the least way in which a ship of the period would answer her helm briskly enough to turn from a rake.
+- **What it changes:** over seeds 1 to 7 of the straight fight in real damage (`first-command-strategies.test.ts`)
+  the gun-brig now strikes at 1, 6 and 7 (before: 2 alone with the floor and no least speed); the test moves from seed 2
+  to seed 1. In the escorts-together test the lugger now finds our quarter less often (longer than as now at seeds 2
+  and 4 of 1 to 8, shorter at 1, 3, 5 and 8): the test's quarter comparison moves to seed 4. Golden hashes unchanged.
+
 #### T81. The officers' words in the fight: order, names and repetition (first command)
 
 From the report, "Officers saying things wrong or out of order", each with its replay:
@@ -606,6 +628,15 @@ tickets' builders: item 10 (the escorts fire for an hour after the fog ends the 
 master naming the raking ship as his order, "the shot has not brought her to" nine times, "she takes us for beaten" with
 no gun bearing, officers silent about the day's object) with T81; items 3 and 12 (a rake turn hove to that never ends;
 "she has the heels of us" before all sail is made) with T80. The rest, here:
+
+**Items 3 and 12, built 2026-12-16** (with T80, agent worktree). 3: a yes to the master's offer to turn from a rake,
+with no station conned, is a turn for the minute (`forS` on the steer order) and then back to what she was doing: hove
+to again, the course she was steering, or full and by (`afterDodge` in `src/cli/session.ts`); he says which. Under a
+chase or a route it is the captain's helm, as before. 12: the master said "Deux Frères has the heels of us, sir, under
+all the sail she'll bear" close-hauled, under all plain sail, and made all sail when she bore away thirteen minutes
+later: close-hauled, the studding sails would not draw. When the most his table gives on the course is less than the
+most she may carry he now says "on this course, under all the sail that will draw" (`SpeedBeyond.course`). Tests:
+`test/cli/dodge-rake.test.ts`, `test/crew/speed-keeper.test.ts`, `test/orders/station.test.ts`.
 
 In the first command:
 1. The level's opening shows the developer's note "(a first playable form; docs/review/first-command-overnight.md says

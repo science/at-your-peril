@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-16 (T80 and T83: the master's work in action)
+
+- **In action the master never lets her lose way against an armed enemy** (T80): fighting sail and three knots at
+  least, sheering off her course rather than slowing. Not on a merchant or a prize. It wins the straight fight more often
+  (three seeds of seven against one), and the lugger finds our quarter less often.
+- **A turn from a rake is for the minute** (T83) whatever she was doing: with no station, she comes back to lying to,
+  her course, or full and by.
+- **"The heels of us" is said of the course** when more sail would not draw on it (T83).
+
 ## 2026-12-16 (T78: the career played by an agent)
 
 - **Nothing kept in the world is known by object identity.** The play harness keeps a game between

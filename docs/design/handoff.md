@@ -593,6 +593,22 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T80, T82 and T83's 3 and 12: the master's work in action, and orders not understood (2026-12-16, agent worktree)
+
+From the agent's UAT (`docs/review/first-command-agent-uat-2026-12-16.md`) and the career UAT; `tickets.md` T80 and
+T83 have each item's "Built" and "Decided here".
+- **Passing merchants that join us** (`joining` in `src/orders/clear-way.ts`): a vessel keeping station on us is passed
+  as one lying still.
+- **In action against an armed enemy** (`stationLimits(world, v, course, on)` in `src/orders/judgement.ts`, its
+  fourth argument the vessel kept on): fighting sail at least, and `KeepLimits.leastKn` (three knots) read by
+  `keepSpeed`, and in `stepStation` a sheer of up to `SHEER_OFF` (80 degrees) off her course in place of slowing.
+- **Sail ordered while hove to** is kept on the manoeuvre (`sailAfter`) and set by the helm order that fills her away.
+- **A rake turn with no station** is `{ kind: "steer", forS: DODGE_S }` queued before what she was doing
+  (`afterDodge`, session.ts); a steer with `forS` is done when the time is up (`updateOrders`, world.ts).
+- **Found:** a test that waits a minute at a time until something happens (`until` in
+  `first-command-strategies.test.ts`) ran for ever once the sloop was taken, since T79 makes time stand then, and the
+  suite died of memory with no test named. Such loops now stop when time stands; write new ones so.
+
 ### T79 and T81: the first command's day end and the officers' words (2026-12-16, agent worktree)
 
 From the agent's UAT (`docs/review/first-command-agent-uat-2026-12-16.md`); `tickets.md` T79 and T81 have each

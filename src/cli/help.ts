@@ -408,8 +408,7 @@ Name the vessel (the hoy), or say "her": the vessel being boarded, else the one 
 else the only vessel in sight. If "her" could be more than one, or you name a vessel he cannot
 see, he names those in sight: "Which vessel, sir, the hoy or the cutter?" The watch follows
 every vessel in sight (help watch), so as a rule he has her course and speed already and says
-them with the order ("I make her four knots, steering W"). He makes or shortens sail by his table
-to the plan for the speed, and spills the rest.
+them with the order ("I make her four knots, steering W"). He sails her by his table and spills.
 
   match speed with the hoy    a sail order: her speed through the water, no more; the helm stays
                               yours. No distance is held ("half a knot over her" mends a slide)
@@ -441,7 +440,8 @@ Distances: cables, yards, miles, half pistol shot (20 m), pistol shot (40 m), ha
 How it goes:
   - Each order stands until another ends it. A helm order ends the ones he cons and his steering
     of her course; a sail order the rest, but a close goes on under it (the sail is then yours).
-  - He sets no more sail than she can carry: "The hoy has the heels of us, sir" if he cannot.
+  - No more sail than she can carry ("she has the heels of us"); on an enemy in action, no less
+    than topsails and three knots: rather than slow, he sheers off her course.
   - By a vessel lying still, or lowering her sails ahead, he heaves to; a conned order gets way on.
   - Closing her when she is abaft our beam and coming on: with the weather gauge he lies slow for
     her, else he stands toward her. On station he is silent about sail; the cry for touching stands.
