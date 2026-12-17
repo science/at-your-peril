@@ -82,6 +82,12 @@ question names the session and the plan's "Decided here" item that took the reco
     - The troops in the village are a clock that starts when the alarm is raised, not men on a map.
     - A battery left standing fires on the boats at the pickup in phase 5.
     - One raid level, by day (17 March 1796, 13:00), with a night variant (29 November, 18:00).
+    - (Later) A battery alarmed by our party fires on our ship even under French colours: an alarmed garrison
+      suspects every sail. Recommended: keep.
+    - Found: a garrison's 24-pounders hit a sloop lying still at 800 m with about half their shot (some 45 hull hits
+      in 80 minutes); BA9 will keep the sloop moving or look at the garrison's skill. Smith's raid by day: discovered
+      1 in 3, the battery carried 3 in 4. A lodged heated ball sets a fire 0.15 of the time; an hour under a furnace
+      gave 0 to 4 fires, all put out at quarters.
 22. **"Answer the signal" at night** (T77 NB4, "Decided here"): it already means answering a flag signal; when a light
     ashore has been seen and not yet answered, it shows one light toward the shore instead. "Answer with one light"
     or "show a light toward the shore" always mean the lantern. Recommended: keep it.
