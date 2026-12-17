@@ -140,11 +140,16 @@ function heaveInAnswer(world: World, v: Vessel, o: AnchorOrder): string {
 }
 
 function weighAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  // "Weigh anchor" with none named weighs every anchor she rides to (T90), as getting under way does (weighThen).
+  const all = o.anchor ? [] : tackleOf(v).filter((x) => x.where === "down" && !x.lead);
   const a = chosen(v, o, ["down"]);
-  if (!a || a.where !== "down") return notAnchored;
-  const r = weigh(world, v, a.id);
-  if (!r.ok) return `${LIEUTENANT}I have no men to spare for the capstan, sir.`;
-  return `${LIEUTENANT}Man the capstan, aye aye, sir: ${anchorWords(a.id)} will be a-weigh and catted in about ${minutesWords(a.out / HEAVE_RATE + CAT_S)}.`;
+  const them = all.length > 1 ? all : a && a.where === "down" ? [a] : [];
+  if (!them.length) return notAnchored;
+  const sprung = them.some((x) => x.spring);
+  const weighed = them.filter((x) => weigh(world, v, x.id).ok);
+  if (!weighed.length) return `${LIEUTENANT}I have no men to spare for the capstan, sir.`;
+  const minutes = minutesWords(Math.max(...weighed.map((x) => x.out)) / HEAVE_RATE + CAT_S);
+  return `${LIEUTENANT}Man the capstan, aye aye, sir: ${sprung ? "the spring cast off, " : ""}${weighed.map((x) => anchorWords(x.id)).join(" and ")} will be a-weigh and catted in about ${minutes}.`;
 }
 
 function slipAnswer(world: World, v: Vessel, o: AnchorOrder): string {

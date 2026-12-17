@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { setHelmOrder } from "../../src/crew/helmsman.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
-import { heaveTo, layOut, tackleOf } from "../../src/orders/anchors.ts";
+import { heaveTo, layOut, letGo, tackleOf } from "../../src/orders/anchors.ts";
 import { describeEvent, progressReport, statusLine } from "../../src/present/text.ts";
 import { perceive } from "../../src/present/view.ts";
 import type { World } from "../../src/orders/world.ts";
@@ -108,5 +108,21 @@ describe("the anchoring faults from the raid and anchorage UAT (T90)", () => {
     const s = createSession(w, { autoPause: "off" });
     expect(execute(s, "put a spring on the cable").join("\n")).toMatch(/^First lieutenant: Not in this sea, sir: /);
     expect(tackleOf(v).some((a) => a.spring)).toBe(false);
+  });
+
+  it("8: 'weigh anchor' with both bowers down weighs both, and says the spring is cast off", () => {
+    const { w, v } = riding({ windKn: 8, scope: 3, spring: 1 });
+    const small = tackleOf(v).find((a) => a.id === "small-bower")!;
+    small.bent = true;
+    small.where = "cock-billed";
+    letGo(w, v, "small-bower", 40);
+    rideFor(w, 10);
+    expect(tackleOf(v).filter((a) => a.where === "down")).toHaveLength(2);
+    const s = createSession(w, { autoPause: "off" });
+    const said = execute(s, "weigh anchor").join("\n");
+    expect(said).toMatch(/the spring cast off/);
+    expect(said).toMatch(/the best bower and the small bower will be a-weigh/);
+    rideFor(w, 90);
+    expect(tackleOf(v).filter((a) => a.id.endsWith("bower")).map((a) => a.where)).toEqual(["stowed", "stowed"]);
   });
 });
