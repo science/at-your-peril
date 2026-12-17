@@ -6,6 +6,7 @@
  * books, vouched by the captain; a loss of necessity passes, one by neglect is the Navy Board's to charge). Water
  * started is not an entry: it is the purser's, and she waters at the next port.
  */
+import { numberWords } from "../core/words.ts";
 import type { Vessel, World } from "./world.ts";
 
 /** Why: of necessity (the enemy, the weather, getting her off), by neglect (against advice, with time to save it), or by accident. */
@@ -16,7 +17,7 @@ export interface Expended {
   kind: string;
   count: number;
   why: ExpendedWhy;
-  /** The circumstance, in words the letter can use: "thrown overboard to lighten her, aground". */
+  /** The circumstance, read after "was" or "were" in the letter: "thrown overboard to lighten her, aground". */
   what: string;
   /** When the first of them went (s). */
   t: number;
@@ -36,4 +37,23 @@ export function expend(world: World, v: Vessel, e: Omit<Expended, "t"> & { t?: n
 /** What she has expended so far, in order. */
 export function expendedOf(v: Vessel): readonly Expended[] {
   return v.expended ?? [];
+}
+
+const ANCHOR_NAMES: Record<string, string> = { "best-bower": "the best bower", "small-bower": "the small bower", sheet: "the sheet anchor", stream: "the stream anchor", kedge: "the kedge" };
+
+/** What was expended, in the letter's words: "six 32-pounder carronades", "the best bower", "the best bower's cable". */
+export function expendedName(e: Pick<Expended, "kind" | "count">): string {
+  const [what, id = ""] = e.kind.split(":");
+  if (what === "anchor") return ANCHOR_NAMES[id] ?? `the ${id}`;
+  if (what === "cable") return `${ANCHOR_NAMES[id] ?? `the ${id}`}'s cable`;
+  const gun = /^(carronade|long)-(\d+)$/.exec(e.kind);
+  if (!gun) return e.count === 1 ? e.kind : `${numberWords(e.count)} ${e.kind}`;
+  const one = gun[1] === "carronade" ? `${gun[2]}-pounder carronade` : `long ${gun[2]}-pounder`;
+  return e.count === 1 ? `a ${one}` : `${numberWords(e.count)} ${one}s`;
+}
+
+/** The letter's sentence for an entry: "Six 32-pounder carronades were thrown overboard to lighten her, aground." */
+export function expendedSentence(e: Expended): string {
+  const name = expendedName(e);
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${e.count === 1 || e.kind.startsWith("anchor:") || e.kind.startsWith("cable:") ? "was" : "were"} ${e.what}.`;
 }

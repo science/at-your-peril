@@ -814,8 +814,14 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   why, what, t? })` writes on `Vessel.expended`; the same kind, why and circumstance is one entry with its count
   added (a gun at a time over the side); `expendedOf(v)`. `why`: "necessity", "neglect" or "accident". Kinds:
   "anchor:<id>", "cable:<id>", a gun's kind ("carronade-32"). Water started is not an entry. Nothing writes it
-  yet: T74's lightening will, and A13 the anchors lost, with the copy into the career at the level's close
-  (`Career.expended`, to be agreed with the career frame's owner) and the letters' sentences.
+  yet: T74's lightening will, and A13 the anchors lost.
+- **`Career.expended`** (the coordinator, 2026-12-17, the career frame having no owner that night): the career's
+  copy of the book, each entry with its `level` (`CareerExpended`). `newCareer` starts it empty; `migrateCareer`
+  gives an empty book to a save (and its checkpoint) from before it, with no version bump. `withExpended(career,
+  entries, level)` writes the day's; `recordFirstCommand` calls it (not when she was taken). The first command's
+  letter names each entry expended of necessity by `expendedSentence` ("Six 32-pounder carronades were thrown
+  overboard to lighten her, aground."; `expendedName` for guns by kind, anchors and cables by name); what neglect
+  lost is left to A13's judgement. The papers and the career's standing do not read it yet.
 - **A10a, the anchoring orders on deck.** `{ kind: "anchor", what, ... }` in `DeckIntent` (`AnchorWhat`: bend, come-to,
   let-go, veer, heave-in, weigh, slip, cut, spring, kedge, recover), read by `readAnchor` in
   `src/command/deck-lexicon.ts` ahead of the tow's frames (each frame matched whole: "pick up the anchor" must not

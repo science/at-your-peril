@@ -16,6 +16,7 @@
  */
 
 import { BEFORE_SERVICE, MISSIONS, type MissionId, type Outcome, type StepId } from "./missions.ts";
+import type { Expended } from "../orders/expended.ts";
 
 export const CAREER_VERSION = 3;
 
@@ -98,6 +99,9 @@ export interface Deed {
   what: string;
 }
 
+/** An entry of the ship's expense book kept in the career: the vessel's, with the level it was expended in. */
+export type CareerExpended = Expended & { level: string };
+
 export interface Career {
   version: number;
   name: string;
@@ -127,6 +131,11 @@ export interface Career {
   fittings: string[];
   /** Boats and stores lost in the service, gone from her establishment until made good (T83, Q5: "the cutter"). */
   lost?: string[];
+  /**
+   * Stores expended in the service, each with why and the day's level (orders/expended.ts; anchoring.md, M9): the
+   * vessel's book copied at the day's end. Read by the letters; the judgement on the accounts is A13's.
+   */
+  expended: CareerExpended[];
   /** Mission 2's arrangements, made in the scenes at Jersey (T84): absent until they are played. */
   service?: Service;
   letters: Letter[];
@@ -224,10 +233,16 @@ export function newCareer(name: string, background: Background = "parson"): Care
     ashore: [{ ...CARROW }, ...bg.ashore.map((a) => ({ ...a }))],
     ledger: bg.ledger.map((e) => ({ ...e, when: "background" })),
     fittings: [],
+    expended: [],
     letters: [],
     missions: {},
     path: ["first-command"],
   };
+}
+
+/** The day's expense book written into the career (the coordinator, 2026-12-17): the vessel's entries, with the level. */
+export function withExpended(career: Career, entries: readonly Expended[], level: string): Career {
+  return entries.length ? { ...career, expended: [...career.expended, ...entries.map((e) => ({ ...e, level }))] } : career;
 }
 
 /** A person ashore, by id. */
@@ -276,15 +291,21 @@ function fromVersion1(c: Record<string, unknown>): Career {
   return career;
 }
 
+/** A save from before the expense book (2026-12-17), its checkpoint too, given an empty one. */
+function withBook(c: Career): Career {
+  const out = c.expended ? c : { ...c, expended: [] };
+  return out.checkpoint && !out.checkpoint.expended ? { ...out, checkpoint: { ...out.checkpoint, expended: [] } } : out;
+}
+
 /** A saved career, checked and brought up to this version; throws on one it does not understand. */
 export function migrateCareer(raw: unknown): Career {
   if (!raw || typeof raw !== "object") throw new Error("not a career save");
   const c = raw as Partial<Career>;
   if (typeof c.name !== "string" || !c.ship || !Array.isArray(c.people)) throw new Error("a career save missing its name, ship or people");
-  if (c.version === 1) return fromVersion1(raw as Record<string, unknown>);
-  if (c.version === 2) return fromVersion2(raw as Record<string, unknown>);
+  if (c.version === 1) return withBook(fromVersion1(raw as Record<string, unknown>));
+  if (c.version === 2) return withBook(fromVersion2(raw as Record<string, unknown>));
   if (c.version !== CAREER_VERSION) throw new Error(`a career save of version ${String(c.version)}, not ${CAREER_VERSION}`);
-  return withServiceScenes(c as Career);
+  return withServiceScenes(withBook(c as Career));
 }
 
 /**

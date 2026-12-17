@@ -31,8 +31,9 @@ import { showColours } from "../orders/colours.ts";
 import { aboard } from "../crew/boats.ts";
 import { officerOf } from "../orders/boat-officer.ts";
 import { boatName, boatVessel } from "../orders/boats.ts";
-import { PELICAN_PEOPLE, type Career, type Letter } from "./career.ts";
+import { PELICAN_PEOPLE, withExpended, type Career, type Letter } from "./career.ts";
 import type { Outcome } from "./missions.ts";
+import { expendedOf, expendedSentence } from "../orders/expended.ts";
 
 /** Light airs from the southward (force 2), freshening to a light breeze (force 3) over the morning. */
 export const FIRST_COMMAND_WIND = { from: 200, kn: 6 };
@@ -133,7 +134,9 @@ export function recordFirstCommand(career: Career, w: World): Career {
     : verdict === "taken-dismissed" ? [...career.stains, "lost his ship without a fight; dismissed the service"] : [...career.stains];
   // Boats lost (T83, Q5): gone from her establishment until made good.
   const lostNow = c.ended === "taken" ? [] : boatsLost(w).map((b) => b.name);
-  return { ...career, record, gazetted, stains, ...(lostNow.length ? { lost: [...(career.lost ?? []), ...lostNow] } : {}) };
+  const kept = { ...career, record, gazetted, stains, ...(lostNow.length ? { lost: [...(career.lost ?? []), ...lostNow] } : {}) };
+  // Stores expended (orders/expended.ts): the vessel's book, with the level; none from a ship taken, gone with her.
+  return c.ended === "taken" ? kept : withExpended(kept, expendedOf(ours(w)), "first-command");
 }
 
 /**
@@ -279,6 +282,8 @@ export function firstCommandReport(w: World): string[] {
   if (retaken.length) p.push(`I regret that ${listed(retaken)}, her prize crew being made prisoners.`);
   for (const b of boatsLost(w)) p.push(b.how === "taken" ? `The ${b.name}, in tow of the ${b.prize}, was taken with her.`
     : `The ${b.name}, which I could not recover${c.ended === "fog" ? " before the fog came down" : ""}, was abandoned.`);
+  // Stores expended of necessity, as the boatswain's and gunner's accounts will show them (anchoring.md, M9).
+  for (const e of expendedOf(ours(w))) if (e.why === "necessity") p.push(expendedSentence(e));
   if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before the fog came down.`);
   if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);
   if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);
