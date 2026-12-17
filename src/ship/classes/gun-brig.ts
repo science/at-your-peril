@@ -22,6 +22,7 @@ import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
 import type { SailSpec, ShipClass } from "../types.ts";
 import { ALBATROSS } from "./albatross.ts";
+import { steelTackle } from "../ground-tackle.ts";
 
 /** Her length against the brig-sloop's: sail centres fore and aft and the rudder scale by it. */
 const K = 24.7 / ALBATROSS.hull.lwl;
@@ -65,6 +66,8 @@ export const GUN_BRIG: ShipClass = {
   // A long gun forward, shifted to a port in the bow bulwark for a chase (the user, 2026-12-11; the gunboats
   // carried a heavy gun firing ahead: docs/references/chase-guns.md). Her foremost larboard long 6.
   chasers: [{ gun: "upper-larboard-1", port: "bow" }],
+  // Her ground tackle (anchoring.md, M2): ESTIMATE: about 180 tons for her 24.7 m waterline; Steel's brigs of 200 tons have three of 12 cwt.
+  groundTackle: steelTackle(180),
   boats: [{ id: "boat", name: "boat", lengthFt: 18 }],
   hull: {
     lwl: 24.7, // no. 93's waterline

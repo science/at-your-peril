@@ -1,0 +1,51 @@
+/**
+ * A sea floor for the anchoring tests (anchoring.md, A1): built in memory, three kilometres square in
+ * 50 m cells about the test origin. The bottom lies in bands from west to east, each 600 m wide:
+ * mud, shell, sand, gravel, rock. The depth rises from 5 m below datum at the southern edge to 25 m at
+ * the northern, the same in every band, so one place differs from its neighbour band only in its ground.
+ */
+import { type Bottom, type Coast, BOTTOMS } from "../../src/coast/coast.ts";
+import { createWorld, type World } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { F5_WEATHERLINESS } from "../orders/support.ts";
+import { TEST_ORIGIN } from "../coast/support.ts";
+
+export const BANDS: readonly Bottom[] = ["mud", "shell", "sand", "gravel", "rock"];
+export const BAND_WIDTH = 600;
+const HALF = 1500;
+
+/** The middle of a band's ground, east of the origin (m). */
+export function bandX(bottom: Bottom): number {
+  return -HALF + BAND_WIDTH * (BANDS.indexOf(bottom) + 0.5);
+}
+
+/** The depth below datum (m) at a northing. */
+export function floorDepth(y: number): number {
+  return 5 + (20 * (Math.max(-HALF, Math.min(HALF, y)) + HALF)) / (2 * HALF);
+}
+
+export function anchorage(): Coast {
+  const cell = 50, cols = 60, rows = 60, x0 = -HALF, y0 = -HALF;
+  const depth = new Int16Array(cols * rows);
+  const bottom = new Uint8Array(cols * rows);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const x = x0 + (i + 0.5) * cell, y = y0 + (j + 0.5) * cell;
+      depth[j * cols + i] = Math.round(floorDepth(y) * 10);
+      bottom[j * cols + i] = BOTTOMS.indexOf(BANDS[Math.min(BANDS.length - 1, Math.floor((x + HALF) / BAND_WIDTH))]!);
+    }
+  }
+  return { name: "test anchorage", origin: TEST_ORIGIN, cell, cols, rows, x0, y0, depth, bottom, dangers: [] };
+}
+
+/** The sloop on the test anchorage, at a place, heading and speed, in a wind. */
+export function sloopOnTheAnchorage(o: { x?: number; y?: number; heading?: number; speedKn?: number; windKn?: number; windFrom?: number; preset?: string; seed?: number } = {}): World {
+  const w = createWorld({
+    cls: ALBATROSS, name: "Pelican", preset: o.preset ?? "topsails", heading: o.heading ?? 0, speedKn: o.speedKn ?? 0,
+    wind: { from: o.windFrom ?? 270, kn: o.windKn ?? 12 }, seed: o.seed ?? 1, weatherliness: F5_WEATHERLINESS,
+    origin: TEST_ORIGIN, coast: anchorage(),
+  });
+  w.ships[0]!.ship.x = o.x ?? bandX("sand");
+  w.ships[0]!.ship.y = o.y ?? 0;
+  return w;
+}

@@ -613,6 +613,13 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   The sailing step sums them (`src/sailing/step.ts`). `src/orders/pulls.ts`: `clearPulls` (once each step in
   `stepWorld`, before the tows), `addPull`, `dropPulls` (a tow cast off), `pullSum` (for T74's grounding). The
   golden hashes are unchanged.
+- **A1, the ground tackle.** `src/ship/ground-tackle.ts`: `AnchorSpec` (id, weight, cable girth and length),
+  `GroundTackle`, `cableStrength` (girth squared over six, tons), `steelTackle(tons)`; `ShipClass.groundTackle`
+  on every decked class (the *Pelican* 367 tons: three of 24 cwt, stream 7½, kedge 3½). The sail tables'
+  fingerprint leaves the tackle out, as it does the boats and guns. `src/orders/anchors.ts`: `AnchorState`
+  (`stowed`, `cock-billed`, `down`, `slipped`, `lost`; bent; cable out; place on the bottom), `tackleOf(v)`,
+  kept on `Vessel.anchors` from the first ask. The test sea floor is `test/anchoring/support.ts`
+  (`anchorage()`: bands of mud, shell, sand, gravel and rock, 5 to 25 m; `sloopOnTheAnchorage`).
 
 ### T73: the career frame (2026-12-16, career-frame)
 

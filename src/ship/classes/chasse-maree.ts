@@ -21,6 +21,7 @@
  */
 import type { SailSpec, ShipClass } from "../types.ts";
 import { CUTTER } from "./cutter.ts";
+import { steelTackle } from "../ground-tackle.ts";
 
 /** Two reefs parallel with the foot, and a third for a blow (ESTIMATE), as the lugger's. */
 const LUG_REEFS = [1, 0.75, 0.55, 0.4] as const;
@@ -52,6 +53,8 @@ export const CHASSE_MAREE: ShipClass = {
   },
   guns: 0,
   complement: 6,
+  // Her ground tackle (anchoring.md, M2): a coaster of about 40 tonneaux: two bowers and a kedge (ESTIMATE).
+  groundTackle: steelTackle(40),
   hull: {
     lwl: 14, // estimate: 15.5 m long, less the rake of stem and stern
     beam: 4.4, // estimate, on the waterline (4.6 m extreme)

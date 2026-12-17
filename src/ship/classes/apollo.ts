@@ -14,6 +14,7 @@ import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
 import { JOLLY_DRAG } from "./cutter.ts";
 import type { SailSpec, ShipClass } from "../types.ts";
+import { steelTackle } from "../ground-tackle.ts";
 
 const TOPSAIL_REEFS = [1, 0.85, 0.7, 0.55] as const; // three reef bands, then close-reefed
 const COURSE_REEFS = [1, 0.85] as const;
@@ -115,6 +116,8 @@ export const APOLLO: ShipClass = {
   // ESTIMATE (docs/references/ships-boats.md, section 1): no Admiralty list of a 36's boats for
   // these years could be read. The kinds are those Steel rigs for a 36 with the usual additions;
   // the lengths are sizes from his 1805 table of boats. Only the first cutter is in use so far.
+  // Her ground tackle (anchoring.md, M2): Steel at her 950 tons burthen.
+  groundTackle: steelTackle(950),
   boats: [
     { id: "launch", name: "launch", lengthFt: 30 },
     { id: "barge", name: "barge", lengthFt: 28 },

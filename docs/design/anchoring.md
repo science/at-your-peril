@@ -373,6 +373,13 @@ Each step lands green; the game is unchanged by A0 and A1.
 5. **The anchor watch is the master's**, with no men drawn: in the period it was a few of the watch.
 6. **Other ships anchor only as a level places them** at first; the coded captains do not anchor or
    weigh of their own accord.
+7. **Every class's tackle by one rule** (A1, `steelTackle` in `src/ship/ground-tackle.ts`): three heavy
+   anchors of 6½ cwt for every hundred tons burthen (Steel's 300- and 400-ton columns); from 300 tons a
+   stream and a kedge, two cables spliced on each bower; from 100 tons a kedge and no stream; a coaster
+   under 100 tons two bowers and a kedge. Cables by the square root of the anchor's weight from the
+   *Pelican*'s 13½ inches, so a cable's strength keeps step with what its anchor holds; a new cable breaks
+   at its girth squared over six, in tons (30 tons for 13½ inches). The French gun-brig is taken at 180
+   tons. All ESTIMATES past Steel's columns.
 
 ## The user's answers (2026-12-16)
 

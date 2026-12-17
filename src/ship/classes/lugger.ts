@@ -24,6 +24,7 @@ import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
 import type { SailSpec, ShipClass } from "../types.ts";
 import { CUTTER } from "./cutter.ts";
+import { steelTackle } from "../ground-tackle.ts";
 
 /** Two reefs parallel with the foot, as Steel's lug, and a third for the big main lug (ESTIMATE). */
 const LUG_REEFS = [1, 0.75, 0.55, 0.4] as const;
@@ -65,6 +66,8 @@ export const LUGGER: ShipClass = {
   armament: armament([
     { deck: "upper", kind: "french-long-6", each: 4, fore: 5, aft: -5, sill: feet(3) },
   ]),
+  // Her ground tackle (anchoring.md, M2): Steel at her 139 tons burthen.
+  groundTackle: steelTackle(139),
   hull: {
     lwl: 18.5, // estimate: her keel 18.0 m and the rake of a lugger's stem
     beam: 5.0, // estimate, on the waterline (5.25 m extreme)

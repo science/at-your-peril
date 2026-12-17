@@ -1,5 +1,6 @@
 /** Ship class (design data) and ship instance (state) types. SI units throughout. */
 import type { GunSpec } from "./guns.ts";
+import type { GroundTackle } from "./ground-tackle.ts";
 
 export type MastId = "bowsprit" | "fore" | "main" | "mizzen";
 /** Sails trimmed together: square sails per mast share yards; fore-and-aft sails by group. */
@@ -188,6 +189,8 @@ export interface ShipClass {
    * Every decked class has one; a boat has none.
    */
   cabin?: CabinSpec;
+  /** Her anchors and cables (anchoring.md, M2; `steelTackle`). Left out, she cannot anchor. */
+  groundTackle?: GroundTackle;
   /** The boats she carries. Left out, none. */
   boats?: readonly BoatSpec[];
   hull: HullSpec;

@@ -19,6 +19,7 @@ import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
 import type { SailSpec, ShipClass } from "../types.ts";
 import { APOLLO } from "./apollo.ts";
+import { steelTackle } from "../ground-tackle.ts";
 
 /** Lengths fore and aft: her gundeck against the Apollo's. */
 const ALONG = 127 / 145;
@@ -71,6 +72,8 @@ export const THAMES: ShipClass = {
     { gun: "upper-larboard-13", port: "stern" }, { gun: "upper-starboard-13", port: "stern" },
   ],
   // ESTIMATE: the Apollo's boats, a size smaller. None is in use.
+  // Her ground tackle (anchoring.md, M2): Steel at her 658 tons burthen.
+  groundTackle: steelTackle(658),
   boats: [
     { id: "launch", name: "launch", lengthFt: 26 },
     { id: "pinnace", name: "pinnace", lengthFt: 24 },

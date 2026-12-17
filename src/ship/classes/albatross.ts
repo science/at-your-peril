@@ -25,6 +25,7 @@ import { armament } from "../guns.ts";
 import { JOLLY_DRAG } from "./cutter.ts";
 import type { PresetEntry, SailSpec, ShipClass } from "../types.ts";
 import { APOLLO } from "./apollo.ts";
+import { steelTackle } from "../ground-tackle.ts";
 
 const TOPSAIL_REEFS = [1, 0.85, 0.7, 0.55] as const; // three reef bands, then close-reefed (the Apollo's)
 const COURSE_REEFS = [1, 0.85] as const;
@@ -130,6 +131,8 @@ export const ALBATROSS: ShipClass = {
   // ESTIMATE (first-command-ships.md, 1.6): a launch on the booms, two cutters at the quarter davits,
   // a jolly boat. The first cutter sails as the 25 ft cutter class until a smaller boat is built. The jolly
   // boat hangs at a stern davit (T35): the sloop *Atalante*'s jolly boat did in 1807 (ships-boats.md, 1).
+  // Her ground tackle (anchoring.md, M2): Steel between his 300- and 400-ton columns: three of 24 cwt, a stream of 7½, a kedge of 3½ (anchors.md, 1).
+  groundTackle: steelTackle(367),
   boats: [
     { id: "launch", name: "launch", lengthFt: 22 },
     { id: "first-cutter", name: "first cutter", lengthFt: 21, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle", stowage: "quarter-davits" },
