@@ -476,7 +476,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "GunsHolding": return `The guns are holding, sir: ${d.name} is in the line of fire.`;
     case "GunsClear": return "The line is clear, sir: the guns are firing.";
     case "WarningNoLongerBears": return `The gun laid for the warning shot no longer bears on ${/^the /i.test(String(d.name)) ? d.name : `the ${d.name}`}, sir: it is not fired. Put her on our beam, and order it again.`;
-    case "MerchantStandsOn": return `${capital(String(d.name))} stands on, sir: the shot has not brought her to.`;
+    case "MerchantStandsOn": return d.wide ? `The shot fell wide of ${String(d.name)}, sir: she stands on.` : `${capital(String(d.name))} stands on, sir: the shot has not brought her to.`;
     case "MerchantTakesCover": return `${capital(String(d.name))} is making for ${theOf(d.escort)}, sir, to get under her guns.`;
     case "MerchantAlarmSeen": return `Deck there! ${capital(String(d.name))} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;

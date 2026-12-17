@@ -132,7 +132,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
   const runOutAll = (w: World) => { const st = ensureGuns(ours(w)); for (const g of Object.values(st.state)) { g.stage = "run-out"; g.want = "run-out"; } };
   const fell = (w: World, id: string, off = 50): GameEvent => {
     const v = ship(w, id).ship;
-    return { t: w.t, type: "ShotFell", significance: 0, data: { by: ours(w).id, x: v.x + off, y: v.y } };
+    return { t: w.t, type: "ShotFell", significance: 0, data: { by: ours(w).id, target: id, x: v.x + off, y: v.y } };
   };
 
   it("under French colours, within hail her English build is plain to a timid or ordinary master; a stubborn master believes her French until her colours change", () => {

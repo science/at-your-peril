@@ -370,6 +370,35 @@ describe("merchants coming to us, told once (UAT)", () => {
   });
 });
 
+describe("a shot's result told once, of the vessel it was fired at (T81, 6; T83)", () => {
+  /** Our shot fallen `m` metres from the vessel `at`, laid on `target`, from gun `gun`. */
+  const fell = (w: World, at: string, m: number, target: string, gun = "upper-starboard-1"): GameEvent => {
+    const v = vessel(w, at).ship;
+    return { t: w.t, type: "ShotFell", significance: 0, data: { by: ours(w).id, gun, target, x: v.x + m, y: v.y } };
+  };
+  const tell = (w: World, first: GameEvent[]): GameEvent[] => {
+    const out = look(w, first);
+    for (let i = 0; i < 12; i++) { w.t += LOOK_EVERY; out.push(...look(w)); }
+    return out;
+  };
+
+  it("a warning shot fallen wide of her: told that she stands on, the shot wide", () => {
+    const w = createFirstCommand(1);
+    masterOf(w, "deux-freres", "stubborn");
+    ensureGuns(ours(w)).warned = { gun: "upper-starboard-1", target: "deux-freres", t: w.t };
+    const said = tell(w, [fell(w, "deux-freres", 5 * CABLE, "deux-freres")]).filter((e) => e.type === "MerchantStandsOn");
+    expect(said).toHaveLength(1);
+    expect(describeEvent(said[0]!, w)).toBe("First lieutenant: The shot fell wide of Deux Frères, sir: she stands on.");
+  });
+
+  it("shot laid on the Vigilante falling about a merchant near her: no word that the merchant stands on", () => {
+    const w = createFirstCommand(1);
+    masterOf(w, "sainte-anne", "stubborn");
+    const said = tell(w, [fell(w, "sainte-anne", 0.5 * CABLE, "vigilante"), fell(w, "sainte-anne", 0.3 * CABLE, "vigilante")]);
+    expect(said.filter((e) => e.type === "MerchantStandsOn")).toEqual([]);
+  });
+});
+
 describe("the day waits for a struck escort to be taken (T79)", () => {
   /** Every merchant done with, and both escorts struck: each `m` metres off. */
   function bothStruck(w: World, m: number): void {

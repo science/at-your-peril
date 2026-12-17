@@ -612,6 +612,7 @@ function stepWarning(world: World, v: Vessel, st: GunsState, skill: number, reco
   const window = windowIn(world, v, g.side, "hull");
   if (window === null) return;
   st.warning = null;
+  st.warned = { gun: g.id, target: her.id, t: world.t };
   record(g.side, [fire(world, v, st, g, { ...pt, id: her.id }, window, firingLag(skill) * rngOf(world, v).normal())], false);
 }
 

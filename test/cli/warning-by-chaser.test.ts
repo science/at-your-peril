@@ -40,6 +40,18 @@ describe("a warning shot from the bow chaser", () => {
     expect(say(s, "fire a warning shot at the Marie-Jeanne")).toMatch(/No gun of ours bears ahead of her from the broadside, sir\. Beat to quarters and shift the bow chasers forward, and they will; or put her on our beam\./);
   });
 
+  it("at quarters already, he does not ask the captain to beat to quarters (T81, the agent's UAT)", () => {
+    const s = play();
+    say(s, "hoist our colours");
+    say(s, "beat to quarters");
+    say(s, "wait 4");
+    say(s, "wait 4");
+    ahead(s.clock.world, 500);
+    const out = say(s, "fire a warning shot at the Marie-Jeanne");
+    expect(out).toMatch(/No gun of ours bears ahead of her from the broadside, sir\. Shift the bow chasers forward, and they will; or put her on our beam\./);
+    expect(out).not.toMatch(/Beat to quarters/);
+  });
+
   it("at quarters with the chasers shifted forward, the shot is fired from the bow", () => {
     const s = play(), w = s.clock.world;
     say(s, "hoist our colours");

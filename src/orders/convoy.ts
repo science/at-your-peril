@@ -126,6 +126,8 @@ export interface ConvoyVessel {
   stoodOnAt?: number;
   /** When her standing on is to be told (STOOD_ON_TELL after the shot), if she is still free then. */
   standsOnDue?: number;
+  /** The warning shot that will be told fell wide of her (T81). */
+  wide?: boolean;
   /** Merchants: our masthead has reported her alarm (MM5). */
   alarmTold?: boolean;
   /** Merchants: she has heard the guns open between an escort and the sloop (T70): no cover now, she runs for the fog. */
@@ -669,14 +671,25 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
     if (heard && rangeTo(us.ship, v.ship) <= HEARD) knowEnemy(w, cv, v, "a gun", out);
     if (cv.role !== "merchant" || !free(cv)) continue;
     const hit = hits(v), near = hit + misses(v);
-    if (!near) continue;
+    // Our warning shot fired at her and fallen wide (T81, the agent's UAT: fired, and nothing said of it): told once.
+    const warned = gunsOf(us).warned;
+    const atHer = (e: GameEvent) => (e.type === "ShotFell" || e.type === "ShotStruck") && ourShot(e) && e.data?.target === v.id;
+    const theWarning = warned?.target === v.id && events.some((e) => atHer(e) && e.data?.gun === warned.gun);
+    if (theWarning) gunsOf(us).warned = null;
+    if (!near) {
+      if (theWarning) { cv.standsOnDue ??= w.t + STOOD_ON_TELL; cv.wide = true; }
+      continue;
+    }
     // Fired on, she knows the sloop an enemy; then her master weighs it (MM4).
     knowEnemy(w, cv, v, "a gun", out);
     if (!free(cv)) continue;
     const cause: StrikeCause = near >= BROADSIDE_NEAR || (hit && range <= MUSKET_SHOT) ? "point blank" : hit ? "hit" : cv.shotsNear ? "second shot" : "shot near";
     cv.shotsNear = (cv.shotsNear ?? 0) + near;
     // Said once for shot falling together (playtest 2026-12-11: twice in a second).
-    if (!weighStriking(w, cv, v, cause, "fired on", out) && !hit && !(w.t < (cv.stoodOnAt ?? -Infinity) + STOOD_ON_S)) {
+    // Told that she stands on only of shot laid on her (T83, career-peer-1: "Sainte-Anne stands on" nine times in 14
+    // minutes, the guns laid on the Vigilante beside her).
+    const aimed = events.some(atHer);
+    if (!weighStriking(w, cv, v, cause, "fired on", out) && !hit && aimed && !(w.t < (cv.stoodOnAt ?? -Infinity) + STOOD_ON_S)) {
       cv.stoodOnAt = w.t;
       cv.standsOnDue ??= w.t + STOOD_ON_TELL;
     }
@@ -685,7 +698,9 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
     if (cv.standsOnDue === undefined || w.t + 1e-9 < cv.standsOnDue) continue;
     delete cv.standsOnDue;
     const v = vesselOf(w, cv.id);
-    if (v && free(cv)) out.push(ev(w, "MerchantStandsOn", 1, { vessel: v.id, name: v.ship.name }));
+    const wide = cv.wide;
+    delete cv.wide;
+    if (v && free(cv)) out.push(ev(w, "MerchantStandsOn", 1, { vessel: v.id, name: v.ship.name, ...(wide ? { wide: true } : {}) }));
   }
   // An escort beaten: her colours come down, and our guns cease firing on her, at once (the umpires'
   // ruling stands in for real harm, G1). Firing on in a sham fight is stopped by the trial's end; here, by this.

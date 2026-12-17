@@ -650,7 +650,8 @@ function warningAnswer(world: World, target?: string): string[] {
     case "none bear": {
       // A chasing ship's warning shot is the bow chaser's (playtest 2026-12-11: closing from astern, refused).
       const g = chasersFor(us, "bow").find((x) => !gunsOf(us).state[x.id]?.chase && chaseBears(us, x, "bow", her.ship));
-      return [g ? "No gun of ours bears ahead of her from the broadside, sir. Beat to quarters and shift the bow chasers forward, and they will; or put her on our beam."
+      // At quarters already, not "beat to quarters" again (T81, the agent's UAT).
+      return [g ? `No gun of ours bears ahead of her from the broadside, sir. ${atQuarters(world, us) ? "Shift" : "Beat to quarters and shift"} the bow chasers forward, and they will; or put her on our beam.`
         : "No gun of ours will bear ahead of her, sir. Put her on our beam, and a gun will bear."];
     }
     case "long guns only": return ["Only the long sixes can be fired without beating to quarters, sir, and neither bears."];

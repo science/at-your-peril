@@ -156,6 +156,8 @@ export interface GunsState {
   signalGun?: { to: "leeward" | "windward"; at: number };
   /** A warning shot ordered: the gun, the vessel it is fired ahead of, and when the gun is ready (firing.ts, `fireWarningShot`). */
   warning?: { gun: string; target: string; at: number } | null;
+  /** The warning shot fired, until its fall is judged (convoy.ts: told once, wide or not; T81). */
+  warned?: { gun: string; target: string; t: number } | null;
   /** A broadside to be fired once every gun of this side wanted out is run out and ready. */
   broadsideWhenOut?: GunSide | null;
   /** Where they aim: her hull (the default) or her rigging. */
