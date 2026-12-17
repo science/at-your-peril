@@ -24,7 +24,7 @@ const HAT = 12.7;
 describe("the bay of Saint-Brieuc's data (the-coast.md, CS2)", () => {
   it("carries its attribution, naming every source", () => {
     const text = readFileSync(join(COAST_DIR, "ATTRIBUTION.md"), "utf8");
-    for (const source of ["EMODnet", "IGN", "Shom-IGN", "Natures de fond", "AUGRIS", "REFMAR"]) expect(text).toContain(source);
+    for (const source of ["EMODnet", "IGN", "Shom-IGN", "Litto3D", "Natures de fond", "AUGRIS", "REFMAR"]) expect(text).toContain(source);
     expect(existsSync(join(COAST_DIR, "README.md"))).toBe(true);
   });
 
@@ -56,6 +56,15 @@ describe("the bay of Saint-Brieuc's data (the-coast.md, CS2)", () => {
     for (const p of [{ lat: 48.6354, lon: -2.4802 }, { lat: 48.6373, lon: -2.4812 }, { lat: 48.6364, lon: -2.4787 }, { lat: 48.635, lon: -2.4731 }]) {
       expect(chartedDepth(bay, at(p)), JSON.stringify(p)).toBeGreaterThan(-HAT);
     }
+  });
+
+  it("takes the shore round Erquy from Litto3D's 5 m survey", () => {
+    const header = JSON.parse(readFileSync(join(COAST_DIR, "saint-brieuc.json"), "utf8")) as { sources?: { litto3d?: { cells: number; within: { lat: number; lon: number; km: number } } } };
+    const l = header.sources?.litto3d;
+    expect(l?.cells).toBeGreaterThan(1500);
+    const erquy = at({ lat: 48.636, lon: -2.4686 }), centre = at(l!.within);
+    expect(Math.hypot(centre.x - erquy.x, centre.y - erquy.y)).toBeLessThan(5000); // the five blocks run inland of it
+    expect(l!.within.km).toBeLessThan(10);
   });
 
   it("knows the bottom by its kind where the charts have it", () => {

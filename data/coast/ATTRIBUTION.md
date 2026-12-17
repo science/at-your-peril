@@ -10,6 +10,8 @@ heights were put on one datum. None of the producers below endorses this game or
   https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1. "This data product was created by
   EMODnet (https://emodnet.ec.europa.eu/en/), and is owned by the EU and licensed under the Creative
   Commons Attribution 4.0 International (CC BY 4.0) license."
+- **The shore round Erquy, 5 m:** Shom - IGN, 2024. *Litto3D® Bretagne 2018-2021*,
+  https://doi.org/10.17183/LITTO3D_BZH_2018_2021. Licence Ouverte 2.0.
 - **Heights of the land:** IGN, *RGE ALTI® / BD ALTI®* (the Géoplateforme's elevation layer
   ELEVATION.ELEVATIONGRIDCOVERAGE), Licence Ouverte 2.0 (Etalab).
 - **The shoreline and the works:** Shom-IGN, 2021. *Limite terre-mer*,

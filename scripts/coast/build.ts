@@ -17,6 +17,7 @@ import { gzipSync } from "node:zlib";
 import { fromLatLon, toLatLon, type LatLon } from "../../src/core/geo.ts";
 import { BOTTOMS, type Bottom, type Danger } from "../../src/coast/coast.ts";
 import { BOX, IGN_TILES } from "./fetch.ts";
+import { lambert93, readLitto3d, samplesNear } from "./litto3d.ts";
 
 const DATA = join(import.meta.dirname, "../../data/coast");
 const RAW = join(DATA, "raw");
@@ -37,6 +38,10 @@ export const GRID = {
 const DATUM_BELOW_IGN69 = 5.9;
 /** The highest astronomical tide above chart datum (m), the shoreline's level. */
 const HAT = 12.7;
+/** A cell takes Litto3D's survey where at least this many of its hundred 5 m points have a height. */
+const LITTO3D_LEAST = 50;
+/** Ground that rises and falls more than this (m) within a 50 m cell under the highest tide is rock (an inference). */
+const ROUGH = 2;
 
 // ---------------------------------------------------------------------------------------- sources
 
@@ -229,6 +234,19 @@ function fillHoles(p: Plane, depth: Float32Array, usable: (d: number) => boolean
 
 interface Work { shom: string; what: string; why: string }
 
+/** Where Litto3D's cells lie: how many, their mean place, and the farthest of them from it (km). */
+function surveyedSpan(p: Plane, cells: number[], n: number, lat: number, lon: number): { cells: number; within: { lat: number; lon: number; km: number } } {
+  if (!n) return { cells: 0, within: { lat: 0, lon: 0, km: 0 } };
+  const centre = { lat: lat / n, lon: lon / n }, c = fromLatLon(GRID.origin, centre);
+  let far = 0;
+  for (const k of cells) {
+    const x = p.x0 + ((k % p.cols) + 0.5) * p.cell, y = p.y0 + (Math.floor(k / p.cols) + 0.5) * p.cell;
+    far = Math.max(far, Math.hypot(x - c.x, y - c.y));
+  }
+  const r = (v: number, d: number) => Math.round(v * 10 ** d) / 10 ** d;
+  return { cells: n, within: { lat: r(centre.lat, 4), lon: r(centre.lon, 4), km: r(far / 1000, 1) } };
+}
+
 function build(): void {
   const p = plane();
   const n = p.cols * p.rows;
@@ -236,6 +254,10 @@ function build(): void {
   const ign = readIgn();
   const depth = new Float32Array(n).fill(NaN);
   const rockShallow = new Float32Array(n).fill(NaN);
+  const litto = readLitto3d(join(RAW, "litto3d", "5m"));
+  const rough = new Uint8Array(n);
+  let surveyed = 0, sLat = 0, sLon = 0;
+  const cellsAt: number[] = [];
 
   for (let j = 0; j < p.rows; j++) for (let i = 0; i < p.cols; i++) {
     const at = toLatLon(GRID.origin, { x: p.x0 + (i + 0.5) * p.cell, y: p.y0 + (j + 0.5) * p.cell });
@@ -246,6 +268,19 @@ function build(): void {
     else if (!Number.isNaN(sea)) depth[k] = -sea;
     else if (!Number.isNaN(land)) depth[k] = -(land + DATUM_BELOW_IGN69);
     rockShallow[k] = -nearest(shallow, at.lat, at.lon);
+    // Litto3D's 5 m survey of the shore, where it covers the cell: its mean, its highest point, its roughness.
+    if (litto.size) {
+      const l93 = lambert93(at.lat, at.lon);
+      const hs = samplesNear(litto, l93.x, l93.y, p.cell / 2);
+      if (hs.length >= LITTO3D_LEAST) {
+        const meanH = hs.reduce((a, b) => a + b, 0) / hs.length, top = Math.max(...hs), low = Math.min(...hs);
+        depth[k] = -(meanH + DATUM_BELOW_IGN69);
+        rockShallow[k] = -(top + DATUM_BELOW_IGN69);
+        if (top - low > ROUGH && top + DATUM_BELOW_IGN69 < HAT) rough[k] = 1;
+        surveyed++; sLat += at.lat; sLon += at.lon;
+        cellsAt.push(k);
+      }
+    }
   }
 
   // The bottom: Ifremer's maps first, SHOM's 1:50 000 over them where it has a polygon.
@@ -264,6 +299,9 @@ function build(): void {
   for (let k = 0; k < n; k++) if (struck[k]) depth[k] = NaN;
   fillHoles(p, depth, (d) => d > -HAT);
   fillHoles(p, depth);
+
+  // Rough ground under the highest tide in Litto3D's survey is rock, whatever the coarser maps say.
+  for (let k = 0; k < n; k++) if (rough[k] && !struck[k]) bottom[k] = BOTTOMS.indexOf("rock");
 
   // Rock keeps its shallowest sounding over the cell.
   for (let k = 0; k < n; k++) {
@@ -296,6 +334,7 @@ function build(): void {
     name: "the bay of Saint-Brieuc", origin: GRID.origin, cell: p.cell, cols: p.cols, rows: p.rows, x0: p.x0, y0: p.y0,
     datum: "chart datum (lowest astronomical tide); depth in decimetres, positive below it",
     bottoms: BOTTOMS, dangers, worksRemoved: works.map((w) => w.shom),
+    sources: { litto3d: surveyedSpan(p, cellsAt, surveyed, sLat, sLon) },
     attribution: "ATTRIBUTION.md",
   };
   writeFileSync(join(DATA, `${GRID.name}.json`), JSON.stringify(header, null, 1) + "\n");

@@ -6,9 +6,12 @@
  *   npx tsx scripts/coast/fetch.ts [--force] [--only name,...]
  *
  * A file already present is kept unless --force. The names: emodnet, ign, coastline, ndf, substrate,
- * tide.
+ * tide, litto3d. Litto3D's blocks are large (about 5 GB for the five round Erquy) and come as 7z
+ * archives: unpacking their 5 m grids needs the 7-Zip program (`7z`) on the PATH.
  */
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createReadStream, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** The box fetched (degrees), a little wider than the grid built from it. */
@@ -23,6 +26,38 @@ export const GAUGES = { "saint-quay": 506, "saint-malo": 410 } as const;
 export const IGN_TILES = { rows: 4, cols: 4, width: 700, height: 560 } as const;
 
 const RAW = join(import.meta.dirname, "../../data/coast/raw");
+
+/**
+ * Litto3D Bretagne's 5 km blocks fetched: those round Erquy, the pilotage trial's harbour (named by the
+ * north-west corner in km, Lambert-93). The rest of the shore when a phase needs it.
+ */
+export const LITTO3D_BLOCKS = ["0295_6855", "0290_6855", "0295_6860", "0290_6860", "0295_6850"] as const;
+const LITTO3D = "https://services.data.shom.fr/INSPIRE/telechargement/prepackageGroup/LITTO3D_BZH_2018_2021_PACK_DL/prepackage";
+
+/** A file's MD5, read as a stream (the blocks run to 2 GB). */
+function md5(path: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash("md5");
+    createReadStream(path).on("data", (c) => hash.update(c)).on("end", () => resolve(hash.digest("hex"))).on("error", reject);
+  });
+}
+
+/** One Litto3D block: fetched by curl (it resumes), checked against SHOM's MD5, its 5 m grids unpacked. */
+async function litto3dBlock(block: string, force: boolean): Promise<void> {
+  const dir = join(RAW, "litto3d"), path = join(dir, `${block}.7z`);
+  mkdirSync(join(dir, "5m"), { recursive: true });
+  const info = JSON.parse((await get(`${LITTO3D}/${block}`)).toString("utf8")) as { downloadFiles: { fileMd5: string; fileSize: number }[] };
+  const want = info.downloadFiles[0]!;
+  if (force || !existsSync(path) || (await md5(path)) !== want.fileMd5) {
+    console.log(`fetching ${block}.7z (${(want.fileSize / 1e9).toFixed(1)} GB)`);
+    const got = spawnSync("curl", ["-s", "-C", "-", "--retry", "3", "-o", path, `${LITTO3D}/${block}/file/${block}.7z`], { stdio: "inherit" });
+    if (got.status !== 0) throw new Error(`curl failed for ${block}`);
+    if ((await md5(path)) !== want.fileMd5) throw new Error(`${block}.7z does not match SHOM's MD5; delete it and fetch again`);
+  } else console.log(`kept   ${block}.7z`);
+  const un = spawnSync("7z", ["e", "-y", `-o${join(dir, "5m")}`, path, "*MNT5M*.asc", "-r"], { stdio: "ignore" });
+  if (un.error || un.status !== 0) throw new Error(`7z could not unpack ${block}.7z: is 7-Zip installed (the 7z command)?`);
+  console.log(`unpacked ${block}'s 5 m grids`);
+}
 
 async function get(url: string, tries = 3): Promise<Buffer> {
   for (let i = 1; ; i++) {
@@ -80,6 +115,8 @@ const SOURCES: Record<string, (force: boolean) => Promise<void>> = {
   /** EMODnet Geology's seabed substrate at 1:250 000 (Ifremer's maps, Augris 2006 for Paimpol to Saint-Malo). */
   substrate: (force) => save("seabed-substrate-250k.json",
     wfs("https://drive.emodnet-geology.eu/geoserver/gtk/wfs", "gtk:seabed_substrate_250k"), force),
+  /** Litto3D's 5 m survey of the shore round Erquy (7z archives; needs 7-Zip). */
+  litto3d: async (force) => { for (const b of LITTO3D_BLOCKS) await litto3dBlock(b, force); },
   /** SHOM's validated hourly heights above chart datum at each gauge, month by month (31 days a request at most). */
   tide: async (force) => {
     for (const [name, id] of Object.entries(GAUGES)) {

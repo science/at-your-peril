@@ -785,6 +785,11 @@ the user has not made).
     `streamAt(world, ship)`; objects drift in the stream where they are. Left on `world.current`: the god
     view's frame (CS10 draws the coast's streams) and a trial's briefing (`exercise/orders.ts`, the trial's
     own uniform current). The golden check: every scenario unchanged.
+- **Litto3D round Erquy (2026-12-16):** `scripts/coast/litto3d.ts` (Lambert-93, the 5 m tiles) and the
+  fetch's `litto3d` source (five blocks, 5 GB, checked by SHOM's MD5; needs 7-Zip). In the build a cell
+  with half its 5 m points surveyed takes their mean, its highest point as a rock's least depth, and is
+  rock where the ground rises and falls over 2 m within it under the highest tide. 36,353 cells, in the
+  header's `sources.litto3d`. Erquy's works are still cleared after it.
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

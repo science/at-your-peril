@@ -411,6 +411,9 @@ Taken as recommended so that the work goes on; the user may overrule any.
    - **The world's own current** is added to the tide's stream, so a level may still set a drift.
    - **Strength:** scaled by the day's tide, a coefficient-95 tide giving each zone its springs rate, so the
      equinoctial springs of March 1796 run a fifth harder.
+5. **Litto3D sets the depth where it covers a cell** (half its 5 m points or more): their mean, and their
+   highest point for a rock. **Ground rising and falling over 2 m within a 50 m cell under the highest
+   tide is taken for rock,** over what the coarser maps say: an inference from the survey's roughness.
 
 ## Questions for the user (for the interview)
 

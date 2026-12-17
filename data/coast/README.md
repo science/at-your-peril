@@ -20,10 +20,12 @@ research behind them in `docs/references/the-coast.md`.
 
 ## Rebuilding it
 
-Nothing needs an account, a key or a download by hand. Node 22 or later and an internet connection
-are enough.
+Nothing needs an account, a key or a download by hand. Node 22 or later, an internet connection and,
+for Litto3D's survey of the shore, the 7-Zip program (the `7z` command; on Debian or Ubuntu the
+package `7zip` or `p7zip-full`) are enough.
 
-1. **Fetch the raw data** (about 70 MB, a few minutes):
+1. **Fetch the raw data** (about 70 MB, a few minutes, and then Litto3D's five blocks round Erquy,
+   about 5 GB, which take longer):
 
    ```
    npx tsx scripts/coast/fetch.ts
@@ -31,7 +33,9 @@ are enough.
 
    It writes into `data/coast/raw/` and keeps any file already there; `--force` fetches again, and
    `--only emodnet,tide` fetches only the sources named (`emodnet`, `ign`, `coastline`, `ndf`,
-   `substrate`, `tide`).
+   `substrate`, `tide`, `litto3d`). Litto3D's blocks are checked against SHOM's checksums, and only
+   their 5 m grids are unpacked (into `raw/litto3d/5m/`). Without them the build uses EMODnet's
+   coarser depths round Erquy too.
 2. **Fit the tide:**
 
    ```
@@ -61,6 +65,8 @@ All are fetched by URL, as `scripts/coast/fetch.ts` shows:
 - **The shoreline and its works:** SHOM's public feature service (WFS), the Limite terre-mer's lines.
 - **The bottom:** SHOM's 1:50 000 natures de fond, and EMODnet Geology's seabed substrate at
   1:250 000, both by feature service.
+- **The shore round Erquy:** Litto3D Bretagne's 5 km blocks, by SHOM's public download links
+  (`services.data.shom.fr/INSPIRE/telechargement/...`), 7z archives of every product of the survey.
 - **The tide:** SHOM's tide-gauge service, a month a request, the validated hourly heights at
   Saint-Quay-Portrieux (station 506) and Saint-Malo (410) for 2023, and two months of 2024 as a
   check.

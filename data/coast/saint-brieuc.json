@@ -6140,5 +6140,15 @@
   "022-1090",
   "022-1093"
  ],
+ "sources": {
+  "litto3d": {
+   "cells": 36353,
+   "within": {
+    "lat": 48.6539,
+    "lon": -2.503,
+    "km": 8.2
+   }
+  }
+ },
  "attribution": "ATTRIBUTION.md"
 }
