@@ -8,6 +8,8 @@ import { lineKinds, startVizServer, type VizServer } from "../../src/cli/viz-ser
 import type { Frame } from "../../src/inspect/frame.ts";
 import type { PovFrame } from "../../src/present/captain-frame.ts";
 import type { ChartFrame } from "../../src/present/chart-frame.ts";
+import type { ChartCoast } from "../../src/present/chart-coast.ts";
+import { landingLevel } from "../../src/cli/landing-level.ts";
 import type { ShipShape } from "../../src/ship/shape.ts";
 import { frigateAtSea } from "../orders/support.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -239,6 +241,24 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     const moved = (await deck.waitFor((m) => m.type === "chart" && ((m.chart as ChartFrame).captain.to === "below" || (m.chart as ChartFrame).captain.at === "below"))).chart as ChartFrame;
     expect(moved.pencil.some((p) => p.kind === "position")).toBe(true);
     deck.ws.close();
+  });
+
+  it("sends the deck page the chart's coast once as it connects, and none on the open sea (the-coast.md, CS9)", async () => {
+    const s = createSession(landingLevel(1), { scenario: "landing", seed: 1 });
+    server = await startVizServer(s, { port: 0, liveHz: 50 });
+    const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    const coast = (await deck.waitFor((m) => m.type === "chart-coast")).coast as ChartCoast;
+    expect(coast.soundings.length).toBeGreaterThan(0);
+    expect(coast.shore.length).toBeGreaterThan(0);
+    for (let i = 0; i < 3; i++) { execute(s, "wait 1"); tick(s, 1); await new Promise((r) => setTimeout(r, 40)); }
+    expect(deck.msgs.filter((m) => m.type === "chart-coast")).toHaveLength(1);
+    deck.ws.close();
+    await server.close();
+    server = await startVizServer(createSession(frigateAtSea({ heading: 90 })), { port: 0, liveHz: 50 });
+    const open = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    await open.waitFor((m) => m.type === "chart");
+    expect(open.msgs.some((m) => m.type === "chart-coast")).toBe(false);
+    open.ws.close();
   });
 
   it("sends the chart after a command that changes it with the clock stopped (the eraser, going below)", async () => {

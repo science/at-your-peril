@@ -17,7 +17,8 @@ import { numberWords } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
 import { bottomAt, chartSays, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
 import { Rng } from "../core/rng.ts";
-import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
+import { ours, seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** A fathom (m). */
 export const FATHOM = 1.8288;
@@ -60,7 +61,8 @@ const STILL_CALL_S = 300;
 const NO_WAY_KN = 0.5;
 
 /** A cast of the lead as the master keeps it: when and where, and the depth called (null, no bottom). */
-export interface Cast { t: number; x: number; y: number; fathoms: number | null }
+/** A cast: where she truly was (x, y), and for our own ship where the master reckoned she was, as he pencils it. */
+export interface Cast { t: number; x: number; y: number; fathoms: number | null; reckoned?: { x: number; y: number } }
 
 /** Casts kept, the oldest dropped past this. */
 const CASTS_KEPT = 400;
@@ -153,7 +155,7 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
     lead.called = { t: world.t, fathoms };
   }
   v.sounded = { t: world.t, fathoms, ...(fathoms !== null ? { bottom: lead.bottom! } : {}) };
-  keepCast(v, { t: world.t, x: at.x, y: at.y, fathoms });
+  keepCast(v, { t: world.t, x: at.x, y: at.y, fathoms, ...(v === ours(world) ? { reckoned: reckonedOf(world) } : {}) });
   return events;
 }
 

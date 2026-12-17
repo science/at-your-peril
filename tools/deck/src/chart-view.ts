@@ -10,7 +10,8 @@
  * and "rub out older than…", which sends the eraser's command.
  */
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
-import { alongBearing, fit, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import type { ChartCoast } from "../../../src/present/chart-coast.ts";
+import { alongBearing, castFigure, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 const PAPER = "#efe4c4", INK = "#2b2118", PENCIL = "#4f4c47", GRID = "rgba(60, 85, 110, 0.32)", WARN = "#8a2b1a";
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -31,6 +32,8 @@ interface Target { kind: "pencil" | "leg"; id: string; px: number; py: number }
 
 export class ChartPage {
   chart: ChartFrame | null = null;
+  /** The coast as the chart prints it (the-coast.md, CS9), sent once for each world on a coast. */
+  coast: ChartCoast | null = null;
   /** How many times the sheet has been drawn: for the browser test. */
   draws = 0;
   tool: ChartTool = "move";
@@ -157,6 +160,12 @@ export class ChartPage {
     this.dirty = true;
   }
 
+  /** The chart's coast from the server, or none on the open sea. */
+  setCoast(coast: ChartCoast | null): void {
+    this.coast = coast;
+    this.dirty = true;
+  }
+
   /** The game's time, so the regions of doubt grow: redrawn each game second at most. */
   setTime(t: number): void {
     if (Math.floor(t) !== Math.floor(this.now)) { this.now = t; this.dirty = true; }
@@ -181,13 +190,15 @@ export class ChartPage {
     }
     const v = (this.view ??= fit(sheet, w, h, 60, ORDERS_WIDTH));
     const at = (p: LatLon) => toScreen(v, w, h, local(sheet, p));
-    drawGrid(g, sheet, v, w, h, at);
+    drawGrid(g, sheet, v, w, h, at, this.coast?.graticule ?? { dLat: 0, dLon: 0 });
     // What is drawn on the sheet stays within its neat line.
     const sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
     g.save();
     g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip();
+    if (this.coast) drawCoast(g, this.coast, at);
     drawCourse(g, chart, at);
     for (const m of chart.printed) drawPrinted(g, m, at(m));
+    drawCasts(g, chart.casts ?? [], at);
     drawPencil(g, chart.pencil, at, v.pxPerMile, this.now);
     const legs = this.ruling ? [...this.legs, this.ruling] : this.legs;
     legs.forEach((l) => drawLeg(g, at(l.a), at(l.b), readout(this.legOf(l.a, l.b))));
@@ -215,24 +226,78 @@ function drawLeg(g: CanvasRenderingContext2D, a: { px: number; py: number }, b: 
   g.restore();
 }
 
-function drawGrid(g: CanvasRenderingContext2D, sheet: NonNullable<ChartFrame["sheet"]>, v: ChartView, w: number, h: number, at: (p: LatLon) => { px: number; py: number }): void {
-  const lines = gridLines(sheet, gridStep(v.pxPerMile));
+/** The graticule as the sheet prints it: on a coast's old chart, off the true by the sheet's error. */
+function drawGrid(g: CanvasRenderingContext2D, sheet: NonNullable<ChartFrame["sheet"]>, v: ChartView, w: number, h: number, at: (p: LatLon) => { px: number; py: number }, err: { dLat: number; dLon: number }): void {
+  const lines = printedLines(sheet, gridStep(v.pxPerMile), err);
   g.strokeStyle = GRID; g.lineWidth = 1; g.fillStyle = INK; g.font = `11px ${SERIF}`;
   const sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
-  for (const lat of lines.lats) {
-    const y = at({ lat, lon: sheet.west }).py;
+  for (const l of lines.lats) {
+    const y = at({ lat: l.at, lon: sheet.west }).py;
     g.beginPath(); g.moveTo(sw.px, y); g.lineTo(ne.px, y); g.stroke();
-    g.textAlign = "left"; g.fillText(latLabel(lat), Math.max(4, sw.px + 3), y - 3);
+    g.textAlign = "left"; g.fillText(latLabel(l.label), Math.max(4, sw.px + 3), y - 3);
   }
-  for (const lon of lines.lons) {
-    const x = at({ lat: sheet.south, lon }).px;
+  for (const l of lines.lons) {
+    const x = at({ lat: sheet.south, lon: l.at }).px;
     g.beginPath(); g.moveTo(x, sw.py); g.lineTo(x, ne.py); g.stroke();
-    g.textAlign = "center"; g.fillText(lonLabel(lon), x, Math.min(h - 4, sw.py + 13));
+    g.textAlign = "center"; g.fillText(lonLabel(l.label), x, Math.min(h - 4, sw.py + 13));
   }
   // The neat line round the sheet.
   g.strokeStyle = INK; g.lineWidth = 1.5;
   g.strokeRect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py);
   void w;
+}
+
+/**
+ * The coast in ink, as the old chart prints it: the shore, the edge of the drying ground dotted, a sounding about
+ * every square mile with the bottom's letter, and the rocks, "*" where one dries, "+" where it is covered, "?" beside
+ * a doubtful one.
+ */
+function drawCoast(g: CanvasRenderingContext2D, c: ChartCoast, at: (p: LatLon) => { px: number; py: number }): void {
+  const segments = (xs: number[]) => {
+    g.beginPath();
+    for (let k = 0; k + 3 < xs.length; k += 4) {
+      const a = at({ lat: xs[k]!, lon: xs[k + 1]! }), b = at({ lat: xs[k + 2]!, lon: xs[k + 3]! });
+      g.moveTo(a.px, a.py); g.lineTo(b.px, b.py);
+    }
+    g.stroke();
+  };
+  g.save();
+  g.strokeStyle = INK; g.lineWidth = 0.8; g.setLineDash([1.5, 3]);
+  segments(c.drying);
+  g.setLineDash([]); g.lineWidth = 1.4;
+  segments(c.shore);
+  g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle";
+  for (const s of c.soundings) {
+    const p = at(s);
+    g.font = `italic 10px ${SERIF}`;
+    g.fillText(String(s.fathoms), p.px, p.py);
+    if (s.bottom) { g.font = `italic 7px ${SERIF}`; g.fillText(s.bottom, p.px + 8, p.py + 5); }
+  }
+  for (const r of c.rocks) {
+    const p = at(r);
+    g.font = `${r.dries ? 13 : 12}px ${SERIF}`;
+    g.fillText(r.dries ? "*" : "+", p.px, p.py + (r.dries ? 3 : 0));
+    if (r.doubtful) { g.font = `italic 9px ${SERIF}`; g.fillText("?", p.px + 7, p.py - 5); }
+  }
+  g.restore();
+}
+
+/**
+ * The casts of the lead in pencil, where the master reckoned she was, each with its depth: the newest first, and one
+ * that would fall on another left out, as at anchor where every cast is in one place.
+ */
+function drawCasts(g: CanvasRenderingContext2D, casts: NonNullable<ChartFrame["casts"]>, at: (p: LatLon) => { px: number; py: number }): void {
+  g.save();
+  g.fillStyle = PENCIL; g.font = `italic 10px ${SERIF}`; g.textAlign = "left"; g.textBaseline = "middle";
+  const drawn: { px: number; py: number }[] = [];
+  for (let k = casts.length - 1; k >= 0; k--) {
+    const c = casts[k]!, p = at(c);
+    if (drawn.some((d) => Math.hypot(d.px - p.px, d.py - p.py) < 14)) continue;
+    drawn.push(p);
+    g.beginPath(); g.arc(p.px, p.py, 1.2, 0, 2 * Math.PI); g.fill();
+    g.fillText(castFigure(c.fathoms), p.px + 4, p.py);
+  }
+  g.restore();
 }
 
 function drawCourse(g: CanvasRenderingContext2D, chart: ChartFrame, at: (p: LatLon) => { px: number; py: number }): void {

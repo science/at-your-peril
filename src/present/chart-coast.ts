@@ -1,0 +1,101 @@
+/**
+ * The chart's coast (docs/design/the-coast.md, section 6; CS9): what the captain's chart prints of the coast, sent
+ * to the chart page once, as it connects, for it does not change. It is drawn from the period chart
+ * (period-chart.ts), never the survey, so the page holds only what the chart holds: its smoothed shore and the edge
+ * of the drying ground, a sounding about every square mile in whole fathoms with the bottom's letter, and the rocks
+ * where the chart puts them, doubtful ones marked. A coast with no period chart is its own chart.
+ *
+ * Every point is in latitude and longitude as the chart frame's are, so the pencil and the print lie together. The
+ * sheet's own error is in its graticule alone (Decided here 14): `graticule` says how far its printed lines of
+ * latitude and longitude lie from the true ones, and the page draws them so.
+ */
+import { toLatLon } from "../core/geo.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
+import { bottomAt, chartedDepth, type Bottom, type Coast, type Coastal } from "../coast/coast.ts";
+import { fixedDraw, type PeriodChart } from "../coast/period-chart.ts";
+import { FATHOM } from "../ship/ground-tackle.ts";
+import type { World } from "../orders/world.ts";
+
+export const CHART_COAST_VERSION = 1;
+
+export interface ChartCoast {
+  v: typeof CHART_COAST_VERSION;
+  name: string;
+  /** Added to a true latitude and longitude (deg), the sheet's printed graticule reads it. */
+  graticule: { dLat: number; dLon: number };
+  /** The shore at half tide, and the edge of the ground that dries at low water: segments, four numbers each (lat, lon, lat, lon). */
+  shore: number[];
+  drying: number[];
+  /** About one a square mile, in whole fathoms at low water, with the bottom's letter (s, m, sh, g, r) where known. */
+  soundings: { lat: number; lon: number; fathoms: number; bottom?: string }[];
+  rocks: { lat: number; lon: number; dries: boolean; doubtful?: true }[];
+}
+
+/** The period's letters for the bottom on a chart. */
+const LETTERS: Partial<Record<Bottom, string>> = { sand: "s", mud: "m", shell: "sh", gravel: "g", rock: "r" };
+/** Soundings about a mile apart, each moved up to a third of a mile from the lattice (by place, the same every game). */
+const SOUNDING_EVERY = NAUTICAL_MILE, SOUNDING_JITTER = NAUTICAL_MILE / 3;
+/** Six places of a degree: about ten centimetres. */
+const deg = (x: number) => Math.round(x * 1e6) / 1e6;
+
+/** The segments where a grid's depth crosses `level` (dm below datum), by marching squares between cell centres. */
+function contour(c: Coast, level: number, ll: (x: number, y: number) => [number, number]): number[] {
+  const out: number[] = [];
+  const at = (i: number, j: number) => c.depth[j * c.cols + i]! - level;
+  const px = (i: number) => c.x0 + (i + 0.5) * c.cell, py = (j: number) => c.y0 + (j + 0.5) * c.cell;
+  for (let j = 0; j < c.rows - 1; j++) for (let i = 0; i < c.cols - 1; i++) {
+    const a = at(i, j), b = at(i + 1, j), d = at(i, j + 1), e = at(i + 1, j + 1);
+    // Where the level crosses each edge of the square, if it does: bottom, right, top, left.
+    const cross: [number, number][] = [];
+    const edge = (v0: number, v1: number, x0: number, y0: number, x1: number, y1: number) => {
+      if ((v0 < 0) === (v1 < 0)) return;
+      const f = v0 / (v0 - v1);
+      cross.push([x0 + f * (x1 - x0), y0 + f * (y1 - y0)]);
+    };
+    edge(a, b, px(i), py(j), px(i + 1), py(j));
+    edge(b, e, px(i + 1), py(j), px(i + 1), py(j + 1));
+    edge(d, e, px(i), py(j + 1), px(i + 1), py(j + 1));
+    edge(a, d, px(i), py(j), px(i), py(j + 1));
+    for (let k = 0; k + 1 < cross.length; k += 2) out.push(...ll(...cross[k]!), ...ll(...cross[k + 1]!));
+  }
+  return out;
+}
+
+/** The chart's coast for a world on a coast; null on the open sea. */
+export function chartCoast(world: World): ChartCoast | null {
+  const coast = world.coast;
+  if (!coast) return null;
+  const chart: Coast = coast.chart ?? coast;
+  const ll = (x: number, y: number): [number, number] => { const g = toLatLon(coast.origin, { x, y }); return [deg(g.lat), deg(g.lon)]; };
+  const paper: Coastal = { origin: coast.origin, coast: chart, t: 0 };
+  const halfTide = Math.round(-(coast.tide?.z0 ?? 0) * 10);
+
+  const soundings: ChartCoast["soundings"] = [];
+  const x1 = chart.x0 + chart.cols * chart.cell, y1 = chart.y0 + chart.rows * chart.cell;
+  for (let y = chart.y0 + SOUNDING_EVERY / 2; y < y1; y += SOUNDING_EVERY) for (let x = chart.x0 + SOUNDING_EVERY / 2; x < x1; x += SOUNDING_EVERY) {
+    const p = { x: x + (fixedDraw(x, y, 11) - 0.5) * 2 * SOUNDING_JITTER, y: y + (fixedDraw(x, y, 12) - 0.5) * 2 * SOUNDING_JITTER };
+    const d = chartedDepth(paper, p);
+    if (!(d > 0)) continue;
+    const letter = LETTERS[bottomAt(paper, p)];
+    const [lat, lon] = ll(p.x, p.y);
+    soundings.push({ lat, lon, fathoms: Math.floor(d / FATHOM + 1e-6), ...(letter ? { bottom: letter } : {}) });
+  }
+
+  const rocks: ChartCoast["rocks"] = [];
+  const period = coast.chart as PeriodChart | undefined;
+  const put = (x: number, y: number, least: number, doubtful = false) => { const [lat, lon] = ll(x, y); rocks.push({ lat, lon, dries: least < 0, ...(doubtful ? { doubtful: true as const } : {}) }); };
+  if (period) {
+    for (const r of period.rocks) {
+      if (r.fate === "left-off") continue;
+      if (r.fate !== "moved") put(r.x, r.y, r.least, r.fate === "doubtful");
+      if (r.to) put(r.to.x, r.to.y, r.least);
+    }
+  } else for (const d of coast.dangers) put(d.x, d.y, d.least);
+
+  const o = coast.origin, off = period ? toLatLon(o, { x: period.sheet.dx, y: period.sheet.dy }) : o;
+  return {
+    v: CHART_COAST_VERSION, name: chart.name,
+    graticule: { dLat: deg(off.lat - o.lat), dLon: deg(off.lon - o.lon) },
+    shore: contour(chart, halfTide, ll), drying: contour(chart, 0, ll), soundings, rocks,
+  };
+}

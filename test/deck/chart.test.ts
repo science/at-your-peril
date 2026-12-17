@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, distanceWords, fromLocal, hit, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, castFigure, distanceWords, fromLocal, printedLines, hit, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -106,5 +106,30 @@ describe("the rule and the pencil (the-chart-table.md, model 7, CT8)", () => {
     const pts = [{ px: 10, py: 10 }, { px: 100, py: 100 }, { px: 104, py: 100 }];
     expect(hit(pts, { px: 103, py: 101 })).toBe(2);
     expect(hit(pts, { px: 50, py: 50 })).toBe(-1);
+  });
+});
+
+describe("the coast on the chart (the-coast.md, section 6; CS9)", () => {
+  it("draws the printed graticule where the sheet's error puts it: each line labelled as printed, lying off the true", () => {
+    const g = { dLat: 0.004, dLon: -0.011 };
+    const lines = printedLines(sheet, 1, g);
+    // A printed latitude L reads a true latitude L - dLat, so the line labelled L lies at L - dLat.
+    for (const l of lines.lats) expect(l.at).toBeCloseTo(l.label - g.dLat, 9);
+    for (const l of lines.lons) expect(l.at).toBeCloseTo(l.label - g.dLon, 9);
+    // Every label is a whole minute, and every line falls on the sheet.
+    for (const l of [...lines.lats, ...lines.lons]) expect(Math.abs(l.label * 60 - Math.round(l.label * 60))).toBeLessThan(1e-9);
+    for (const l of lines.lats) { expect(l.at).toBeGreaterThanOrEqual(sheet.south); expect(l.at).toBeLessThanOrEqual(sheet.north); }
+    for (const l of lines.lons) { expect(l.at).toBeGreaterThanOrEqual(sheet.west); expect(l.at).toBeLessThanOrEqual(sheet.east); }
+    // With no error the printed lines are the true ones.
+    expect(printedLines(sheet, 1, { dLat: 0, dLon: 0 }).lats.map((l) => l.at)).toEqual(gridLines(sheet, 1).lats);
+  });
+
+  it("pencils a cast's depth as the master writes it: whole fathoms and the quarter, or no bottom", () => {
+    expect(castFigure(5)).toBe("5");
+    expect(castFigure(4.25)).toBe("4¼");
+    expect(castFigure(4.5)).toBe("4½");
+    expect(castFigure(4.75)).toBe("4¾");
+    expect(castFigure(0.5)).toBe("½");
+    expect(castFigure(null)).toBe("no bottom");
   });
 });

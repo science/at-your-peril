@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
+import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -379,6 +380,60 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     execute(session, "wait 1");
     await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });
     expect(await below()).toBe(false);
+    expect(errors).toEqual([]);
+  });
+});
+
+describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)", () => {
+  let browser: Browser, page: Page, server: VizServer;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
+    // The anchorage in the bay of Saint-Brieuc, on its old French chart: the lead kept going a few minutes, then below.
+    const session = createSession(anchorageLevel(1), { scenario: "anchorage", seed: 1, autoPause: false });
+    execute(session, "keep the lead going");
+    execute(session, "wait 4");
+    execute(session, "go below");
+    execute(session, "wait 1");
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("prints the old chart's coast within the neat line, the soundings and rocks in ink, and the casts in pencil", async () => {
+    type D = { __deck: { chartCoast: () => { soundings: unknown[]; shore: number[] } | null; chart: () => { casts?: unknown[]; sheet: unknown } | null; chartDraws: number } };
+    await page.waitForFunction(() => {
+      const d = (window as unknown as D).__deck;
+      return !!d && !(document.querySelector("#chart") as HTMLElement).hidden && !!d.chartCoast() && (d.chart()?.casts?.length ?? 0) > 0 && d.chartDraws > 0;
+    }, undefined, { timeout: 30_000 });
+    const got = await page.evaluate(() => { const d = (window as unknown as D).__deck; return { soundings: d.chartCoast()!.soundings.length, shore: d.chartCoast()!.shore.length, casts: d.chart()!.casts!.length }; });
+    expect(got.soundings).toBeGreaterThan(0);
+    expect(got.shore).toBeGreaterThan(0);
+    expect(got.casts).toBeGreaterThan(2);
+    // The sheet is inked: the coast's figures and the pencil, not bare paper.
+    const inked = await page.evaluate(() => {
+      const c = document.querySelector("#chart") as HTMLCanvasElement, g = c.getContext("2d")!;
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let dark = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i]! < 120) dark++;
+      return dark;
+    });
+    expect(inked).toBeGreaterThan(200);
+    if (SHOTS) {
+      mkdirSync(SHOTS, { recursive: true });
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: join(SHOTS, "11-chart-coast.png") });
+    }
     expect(errors).toEqual([]);
   });
 });

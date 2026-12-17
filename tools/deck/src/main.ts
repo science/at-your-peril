@@ -18,6 +18,7 @@ import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./t
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
+import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { ChartPage } from "./chart-view.ts";
 import { STATIONS, nextStation, stationAt, stationForKey, weatherSide } from "./stations.ts";
 import { buildCrew, type Crew } from "./figures.ts";
@@ -176,7 +177,8 @@ function connect(): void {
       addWords(msg.lines as string[], msg.kinds as string[] | undefined);
     }
     else if (msg.type === "chart") chartPage.set(msg.chart as ChartFrame);
-    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); }
+    else if (msg.type === "chart-coast") chartPage.setCoast(msg.coast as ChartCoast);
+    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); chartPage.setCoast(null); }
   };
 }
 
@@ -926,6 +928,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   latest: () => feed.latest(),
   /** The chart as the page last had it, and how many times it has drawn the sheet. */
   chart: () => chartPage.chart,
+  /** The coast as the chart prints it, or null (the-coast.md, CS9). */
+  chartCoast: () => chartPage.coast,
   get chartDraws() { return chartPage.draws; },
   chartTool: (t: "move" | "rule" | "eraser") => chartPage.setTool(t),
   chartScreen: (id: string) => chartPage.screenOf(id),

@@ -80,6 +80,26 @@ export function gridLines(sheet: ChartSheet, step: number): { lats: number[]; lo
   return { lats: on(sheet.south, sheet.north), lons: on(sheet.west, sheet.east) };
 }
 
+/**
+ * The sheet's printed graticule, where its error puts it (the-coast.md, Decided here 14): a printed latitude or
+ * longitude reads the true one plus `g`'s, so the line labelled L lies at L - g. Whole multiples of `step` minutes, as
+ * printed, those falling on the sheet.
+ */
+export function printedLines(sheet: ChartSheet, step: number, g: { dLat: number; dLon: number }): { lats: { at: number; label: number }[]; lons: { at: number; label: number }[] } {
+  const printed = gridLines({ south: sheet.south + g.dLat, north: sheet.north + g.dLat, west: sheet.west + g.dLon, east: sheet.east + g.dLon }, step);
+  return {
+    lats: printed.lats.map((label) => ({ at: label - g.dLat, label })),
+    lons: printed.lons.map((label) => ({ at: label - g.dLon, label })),
+  };
+}
+
+/** A cast's depth as the master pencils it: whole fathoms and the quarter ("4¾"), or "no bottom". */
+export function castFigure(fathoms: number | null): string {
+  if (fathoms === null) return "no bottom";
+  const quarters = Math.round(fathoms * 4), whole = Math.floor(quarters / 4), part = ["", "¼", "½", "¾"][quarters % 4]!;
+  return `${whole || !part ? whole : ""}${part}`;
+}
+
 /** Degrees and minutes, to the half minute: "49°58′N", "49°58½′N". */
 const dm = (deg: number, pos: string, neg: string) => {
   const halves = Math.round(Math.abs(deg) * 120), d = Math.floor(halves / 120), m = halves % 120;

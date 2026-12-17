@@ -14,7 +14,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
 import { chartOf, type PencilBy } from "../orders/chart.ts";
 import { orderBookOf, type PartState } from "../orders/order-book.ts";
-import type { World } from "../orders/world.ts";
+import { ours, type World } from "../orders/world.ts";
 import { clockTime, describeEvent } from "./text.ts";
 
 export const CHART_VERSION = 1;
@@ -40,6 +40,8 @@ export interface ChartFrame {
   /** The orders and how they stand, with the line that told each part. */
   orders: { key: string; parts: { id: string; words: string; state: PartState; t: number | null; when: string | null; line: string | null; warnings: { t: number; when: string; line: string }[] }[] }[];
   captain: { at: Where; to: Where | null };
+  /** The casts of the lead, pencilled where the master reckoned she was, with the depth found (null: no bottom). */
+  casts?: { lat: number; lon: number; fathoms: number | null; when: string }[];
 }
 
 /** Six places of a degree: about ten centimetres, and steady from one build to the next. */
@@ -63,7 +65,8 @@ export function chartFrame(world: World): ChartFrame {
     if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn, range: Math.round(m.range) };
     return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
   });
-  const points = [...printed, ...pencil.map((p) => (p.kind === "bearing" ? p.from : p))];
+  const casts = (ours(world).casts ?? []).flatMap((k) => (k.reckoned ? [{ ...at(world, k.reckoned), fathoms: k.fathoms, when: clockTime(k.t) }] : []));
+  const points = [...printed, ...pencil.map((p) => (p.kind === "bearing" ? p.from : p)), ...casts];
   const book = orderBookOf(world);
   const trial = book.find((s) => s.key.startsWith("trial:"))?.parts ?? [];
   const ex = world.exercise;
@@ -82,5 +85,8 @@ export function chartFrame(world: World): ChartFrame {
     })),
   }));
   const c = stationOf(world);
-  return { v: CHART_VERSION, sheet: sheetOf(points), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null } };
+  return {
+    v: CHART_VERSION, sheet: sheetOf(points), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
+    ...(casts.length ? { casts } : {}),
+  };
 }
