@@ -1260,6 +1260,11 @@ the user has not made).
   `chart-coast` on `/pov`; `Cast.reckoned` (lead.ts) and `ChartFrame.casts`; the deck page's `drawCoast`,
   `drawCasts` and the graticule by `printedLines` (tools/deck/src/chart-view.ts, chart.ts); the browser test
   "the coast on the chart in the browser" (picture 11-chart-coast). Decided here 14.
+  CS10 (2026-12-17): `coastFrame` and `ShipFrame.aground` in `src/inspect/frame.ts`; `chartErrors` in
+  `src/inspect/coast-grid.ts`, sent in viz-server's god hello and `keepFramesTo`'s header; the page's `coast`
+  layer (`tools/viz/src/coast.ts`, `drawCoast` in render.ts); tests `test/inspect/coast-frame.test.ts`,
+  `test/viz/coast.test.ts` and the browser test "the coast layer in the god view" (pictures coast.png and
+  coast-errors.png). Decided here 10.
   Setting down (2026-12-17): `settingDown` in pilotage.ts, finding `setting-down`; the under-way question
   "Shall I fill and stand off?" by facts.how "stand-off" (text.ts). Decided here 9.
   T91 (2026-12-17): `Leadsmen.called` and the still rule in `stepLead` (lead.ts); `Vessel.shoals`, `shoalKnown`,

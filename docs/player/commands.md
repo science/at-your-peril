@@ -1714,6 +1714,8 @@ mind: fair to play from.
 On a coast (the landing) the land is drawn in brown and water under two metres pale blue, by the
 tide. At night a band across the top shows the light, with the moon and the tide; lights and
 lanterns are points; the beach shows the water's edge and the surf; a boat ashore, her errand.
+The coast layer adds the stream and the true water under her keel, a ring on any ship aground (red
+once bilged), the master's shoals, and each rock the old chart has wrong, joined to its true place.
 More: docs/player/god-view.md
 ```
 

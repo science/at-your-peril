@@ -53,6 +53,14 @@ The layer controls turn each kind of drawing on and off:
   tide in brown, and water less than two metres deep in pale blue, both changing as the tide rises
   and falls; under everything else, and drawn by the chart (a picture taken by `play.ts`, or a
   recording opened later, draws it too);
+- the coast, in a level on a coast (its own switch, "the coast"): beneath the tide's height at the
+  top right, the stream where she is ("stream sets 269°, 0.2 kn", with an arrow from her) and the
+  true water under her keel ("28.7 m under her keel", or "she lacks 0.3 m"); every ship or boat on
+  the ground ringed in orange with where she touched, on what and how far short of water, or in red
+  once she has bilged; the shoals the master has spoken of as dashed violet rings ("master: shoal");
+  and, where the captain has an old chart (the raid's bay of Saint-Brieuc), each rock the chart has
+  wrong: its true place as a green ring, joined to the red cross where the chart puts a rock moved
+  or doubled, and named "chart: moved", "doubled", "doubtful" or "left off";
 - the hull, rig (each yard at its brace angle, coloured set, reefed, furled or lost) and rudder;
   every other vessel (the cutter, once she is in the water) is drawn the same way, at your
   ship's scale and never shorter than 14 pixels, with her name beside her; beside the quarter,

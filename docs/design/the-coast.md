@@ -373,7 +373,9 @@ Each step lands on `main` when green.
   Test: the charted rock lies where the errors put it; the casts are pencilled. Built 2026-12-17 (Decided here
   14): the distortions and the master reading them; then the chart's coast sent to the deck page, the casts
   pencilled in the chart frame, and the page drawing both, with its picture test.
-- **CS10: the god view's coast layer** and its browser test (`./scripts/test.sh viz`).
+- **CS10: the god view's coast layer** and its browser test (`./scripts/test.sh viz`). Built 2026-12-17
+  (Decided here 10): the frame's coast part, aground on each ship, the chart's errors in the hello, and the
+  page's "coast" layer, on top of T77's land.
 - **CS11: the land in the captain's view** (if question 6 says phase 1) and its picture test.
 - **CS12: the pilotage trial level,** its par, its smart way, its demo script, the help and the player
   guide.
@@ -495,6 +497,14 @@ Taken as recommended so that the work goes on; the user may overrule any.
     `coastGrid`, never per frame. T77's `beaches` stays its own top-level field and holds no tide. T77's NB9 adds
     `coast: { tide: { height, rising } }` in this shape (only with a coast) and a line of text for the tide in the
     page's corner; CS10 extends the field and replaces that line if it draws the tide itself.
+    As built (CS10, agreed with T77 again on the day): `coast.stream` is the stream at our ship (the way it sets,
+    absent under a twentieth of a knot), `coast.underKeel` the true depth at her less her draught, `coast.believed`
+    her `Vessel.shoals`; `ShipFrame.aground` is `{ at, bottom, lacking, bilged?: true }`, for boats as well (T77's
+    boats now lie aground often and are lost when bilged, so the ring is red then). `chartErrors` (each rock not
+    kept, in the world's plane, `src/inspect/coast-grid.ts`) goes in the god view's hello and a recording's header
+    beside `coastGrid`. The page's `coast` layer (`tools/viz/src/coast.ts` for the words, `drawCoast` in render.ts)
+    adds the stream and her keel's water under T77's tide line, which shows with either the night or the coast
+    layer. The golden games on a coast change by these fields only.
 11. **A ship lying level bears along her length** (mended 2026-12-17, after NB8): she was taken as bearing at
     her forefoot, the first of her three keel points to lack the most water, so on level ground the ground
     took about a quarter of what it should and she bilged only when far short of water. Now, short of water
