@@ -30,6 +30,15 @@ question names the session and the plan's "Decided here" item that took the reco
    or the skip raises seamanship stature by one, distinguished by two (S1); paying the people from his own purse lifts
    the company's spirits too (S2); losing the sloop lowers spirits (S3).
 9. **Smaller rules taken meanwhile** (T83): an abandoned boat or a prize crew taken is told in the letter and the boat
-   lost as a fitting (Q5); a struck merchant heaves to (Q6); `resume` at an officer's yes-or-no question asks it again,
-   only "no" declines (Q7); boarders muster two or three minutes before they board, with an offer to call the
-   boarders and pikemen (Q8).
+   lost as a fitting (Q5); a struck merchant heaves to (Q6); boarders muster two or three minutes before they board, with an offer to call the
+   boarders and pikemen (Q8). Repelling them (T82's order) makes the boarders need three times as long alongside if
+   mustered in good time, twice if late; no dice yet, a fuller fight on deck later.
+10. **`resume` at an officer's question: NOT built, it reverses the user's rule** (T83 Q7). The user decided on
+    2026-12-12 that `resume` at a question means no (decisions.md, T25). The career UAT agent found it answers no
+    silently and recommends that `resume` ask the question again, with only "no" declining. Held for the user; the
+    rule stands meanwhile.
+11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
+    filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
+    mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
+    (sourced); the stream slackening below 5 m and stopping on dry ground; the 5 m survey used only around Erquy for
+    now.
