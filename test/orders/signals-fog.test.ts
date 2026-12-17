@@ -27,4 +27,12 @@ describe("a hoist in thick weather (the-captains-view.md, CV3)", () => {
     expect(legible(w, her, ours(w), GLASS)).toMatchObject({ ok: false, why: "thick-weather" });
     expect(inSight(w, her, ours(w), GLASS)).toBe(false);
   });
+
+  it("cannot be read at night on a dark night, and the reason is the dark, not the weather (NB9b)", () => {
+    const { w, her } = twoShips();
+    w.epoch = Date.UTC(1796, 10, 29, 8, 10); // the dark of the moon, at Erquy's 08:00
+    w.origin = { lat: 48.636, lon: -2.47 };
+    w.t = 13 * 3600; // 21:00
+    expect(legible(w, her, ours(w), GLASS)).toMatchObject({ ok: false, why: "dark" });
+  });
 });

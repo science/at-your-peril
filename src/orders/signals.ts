@@ -254,8 +254,9 @@ export function legible(world: World, maker: Vessel, viewer: Vessel, gain = 1): 
   const limit = readRange(flagHeight(maker), gain) * Math.sin((angle * Math.PI) / 180);
   if (angle < EDGE_ON) return { ok: false, why: "edge-on", angle, range, limit: 0 };
   if (range > limit) return { ok: false, why: "too-far", angle, range, limit };
-  // Near enough in clear air, but the fog between veils the flags as a greater distance would.
-  if (clearEquivalent(world, viewer, vesselTarget(maker)) > limit) return { ok: false, why: "thick-weather", angle, range, limit };
+  // Near enough in clear air, but the fog between veils the flags as a greater distance would; or the night does.
+  if (clearEquivalent(world, viewer, vesselTarget(maker), false) > limit) return { ok: false, why: "thick-weather", angle, range, limit };
+  if (clearEquivalent(world, viewer, vesselTarget(maker)) > limit) return { ok: false, why: "dark", angle, range, limit };
   return { ok: true, angle, range, limit };
 }
 

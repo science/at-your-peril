@@ -314,9 +314,12 @@ export function draw(s: Scene, d: DrawInput): void {
 /** The sky's band across the top of the page, with the sky and the tide in words beneath it (NB9). */
 function drawSky(s: Scene, c: Camera, frame: Frame): void {
   if (!frame.sky) return;
-  s.overlay.rect(0, 0, c.width, 5).fill(SKY_COLOR[frame.sky.band]);
-  const words = [skyText(frame.sky), ...(frame.coast ? [tideText(frame.coast)] : [])].join("   ");
-  label(s, words, 14, 8, 0xd7e3ea, 11);
+  // A band across the top, edged so that the dark of night shows against the page; the words at the top right,
+  // left of the north arrow and clear of the panel at the top left.
+  s.overlay.rect(0, 0, c.width, 8).fill(SKY_COLOR[frame.sky.band]);
+  s.overlay.moveTo(0, 8).lineTo(c.width, 8).stroke({ width: 1, color: 0x8899aa, alpha: 0.6 });
+  const words = [skyText(frame.sky), ...(frame.coast ? [tideText(frame.coast)] : [])];
+  words.forEach((w, i) => label(s, w, c.width - 60 - w.length * CHAR_W, 14 + i * LINE_H, 0xd7e3ea, 11));
 }
 
 /** Each landing place's beach: the water's edge in sand, the surf line in white where the sea breaks (NB9). */

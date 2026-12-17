@@ -195,9 +195,9 @@ export function lightNow(world: World): number {
  * (how far a flag is read, `signals.ts`) read this in place of the distance, so fog cuts them short
  * and the usual weather leaves them as they were.
  */
-export function clearEquivalent(world: World, from: Vessel, target: Target): number {
+export function clearEquivalent(world: World, from: Vessel, target: Target, dark = true): number {
   const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
-  return Math.max(d, (veilTo(world, from, target) * USUAL_VISIBILITY) / LOST);
+  return Math.max(d, (veilTo(world, from, target, dark) * USUAL_VISIBILITY) / LOST);
 }
 
 /** A small thing fades as it nears the furthest it can be made out. */
