@@ -89,6 +89,11 @@ question names the session and the plan's "Decided here" item that took the reco
     minutes to see if it eases, then pulls back to the ship with the party still aboard (no orders reach her in the
     dark). Nothing of her work on the beach is told from the ship while it happens (dark and a mile off); her
     officer's report is passed on deck by the first lieutenant when she is alongside. Recommended: keep both.
+24. **The landing level's night** (T77 NB8, "Decided here" 13): the plan asked for a dark-of-the-moon night with high
+    water at 20:00, but at Erquy every night from 25 November to 3 December has high water between 18:00 and 20:00.
+    Kept 29 November, so the tide falls while the boat is in; the other choice is a later hour on the flood, with the
+    boat on the beach after midnight. The level starts at 16:00 to see the light go, opens hove to, and has a west
+    wind. Recommended: keep it.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
