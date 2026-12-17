@@ -953,8 +953,9 @@ the user has not made).
   minute; `waterAboard` a gallon a man a day for 73 days, about 40 tonnes in the sloop), `gunsOverboard(n)`
   (heaviest first, one every 90 s by two parties; `GunState.overboard`, kept dismounted when the rulings are
   lifted), `draughtOf(v)` read by `stepGround`; events `WaterStarted` and `GunsOverboard` (first
-  lieutenant). No order reaches it yet (it waits for an intent and the paid re-record), and the guns are not
-  yet written as stores expended (T75's `expended.ts`, agreed, not landed). Heaving off by kedge is T75's (the
+  lieutenant). No order reaches it yet (it waits for an intent and the paid re-record). Each gun over the side
+  is written as stores expended of necessity through T75's `expend` (`src/orders/expended.ts`), its circumstance
+  fixed when the guns were ordered over ("thrown overboard to lighten her, aground"), so a batch is one entry. Heaving off by kedge is T75's (the
   cable's pull, which the rule already counts). The lead (CS6, `src/orders/lead.ts`): `Vessel.lead` (one man in
   the chains or one in each, kept going or for a single cast; `keepLead`, `castLead`, `stopLead`), `stepLead`
   for our ship after her ground step; a cast every 45 s (22.5 s with two), the depth where she lies plus a

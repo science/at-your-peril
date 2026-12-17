@@ -5,6 +5,7 @@ import { gunsOf } from "../../src/orders/guns.ts";
 import { gunsOverboard, lightenedKg, riseOf, startWater, waterAboard } from "../../src/orders/lighten.ts";
 import type { Coast } from "../../src/coast/coast.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { expendedOf } from "../../src/orders/expended.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
 import { BANK, TEST_ORIGIN, testCoast } from "./support.ts";
 
@@ -55,6 +56,16 @@ describe("lightening her (the-coast.md, Decided here 7; CS5)", () => {
     for (const id of going) expect(gunsOf(v).state[id]).toMatchObject({ overboard: true, dismounted: true });
     expect(lightenedKg(v) / 1000).toBeCloseTo(4 * 17 * 0.0508, 1);
     expect(gunsOverboard(w, v, 100)).toHaveLength(ALBATROSS.armament!.length - 4); // the rest, and no more
+  });
+
+  it("writes the guns thrown over as stores expended of necessity (T75's expended.ts)", () => {
+    const w = sloopOnTheBank(0.05), v = w.ships[0]!;
+    sail(w, 1); // she is found aground, and the guns are ordered over
+    gunsOverboard(w, v, 4);
+    sail(w, 1200);
+    expect(expendedOf(v)).toEqual([
+      { kind: "carronade-32", count: 4, why: "necessity", what: "thrown overboard to lighten her, aground", t: expect.any(Number) },
+    ]);
   });
 
   it("does not start the water twice", () => {

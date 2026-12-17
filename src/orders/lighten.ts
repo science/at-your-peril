@@ -6,13 +6,14 @@
  *
  * ESTIMATES, until a source is found: the water she carries (a gallon a man a day for 73 days); the time
  * to stave the casks before the pumps draw; two chain pumps at a ton a minute each; a gun hove over by
- * each of two parties every three minutes. Guns thrown over are stores expended of necessity, kept for
- * the letter and the next refit by T75's expended.ts once it lands.
+ * each of two parties every three minutes. Guns thrown over are written as stores expended of necessity
+ * (T75's expended.ts), for the letter and the next refit.
  */
 import { RHO_SEA } from "../core/units.ts";
 import { gunMass, type GunSpec } from "../ship/guns.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { ensureGuns, gunsOf } from "./guns.ts";
+import { expend } from "./expended.ts";
 import type { GameEvent, Vessel, World } from "./world.ts";
 
 /** An imperial gallon of water (kg). */
@@ -29,7 +30,8 @@ const GUN_S = 180, GUN_PARTIES = 2;
 /** What she has put out of her: water pumped (kg), and the guns gone or going over the side. */
 export interface Lightening {
   water?: { from: number; out: number; done?: boolean };
-  guns?: { going: string[]; over: string[]; next: number; told: number };
+  /** `what`: the circumstance when they were ordered over, for the stores expended. */
+  guns?: { going: string[]; over: string[]; next: number; told: number; what: string };
 }
 
 /** The water she carries (kg), by her company. */
@@ -73,8 +75,9 @@ export function gunsOverboard(world: World, v: Vessel, count: number): string[] 
   const aboard = (v.cls.armament ?? []).filter((g) => !gone.has(g.id) && !gunsOf(v).state[g.id]?.overboard);
   const going = [...aboard].sort((a, b) => gunMass(b) - gunMass(a) || a.id.localeCompare(b.id)).slice(0, Math.max(0, count)).map((g) => g.id);
   if (!going.length) return [];
-  if (l.guns && l.guns.going.length) l.guns.going.push(...going);
-  else l.guns = { going, over: l.guns?.over ?? [], next: world.t + GUN_S / GUN_PARTIES, told: l.guns?.over.length ?? 0 };
+  const what = `thrown overboard to lighten her${v.ship.aground ? ", aground" : ""}`;
+  if (l.guns && l.guns.going.length) { l.guns.going.push(...going); l.guns.what = what; }
+  else l.guns = { going, over: l.guns?.over ?? [], next: world.t + GUN_S / GUN_PARTIES, told: l.guns?.over.length ?? 0, what };
   return going;
 }
 
@@ -98,6 +101,8 @@ export function stepLightening(world: World, v: Vessel, dt: number): GameEvent[]
     const st = ensureGuns(v).state[id]!;
     st.overboard = true; st.dismounted = true;
     st.stage = "secured"; st.want = "secured"; st.load = false; st.busy = null; st.loaded = null;
+    // Stores expended of necessity (T75's expended.ts): no charge, named in the letter, replaced at the next refit.
+    expend(world, v, { kind: specOf(v, id).kind, count: 1, why: "necessity", what: g.what });
     g.next = world.t + GUN_S / GUN_PARTIES;
     if (!g.going.length) {
       events.push({ t: world.t, type: "GunsOverboard", significance: 2, data: { count: g.over.length - g.told } });
