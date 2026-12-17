@@ -33,7 +33,7 @@ describe("the great guns, through the REPL", () => {
 
   it("loads with the shot ordered, reports it, keeps a loaded gun's shot, and the gunner counts the day's powder (D3)", () => {
     const s = createSession(SCENARIOS.demo!.create(1));
-    expect(say(s, "load with grape")).toMatch(/We're not at quarters, sir/);
+    expect(say(s, "load")).toMatch(/We're not at quarters, sir/); // a shot named is kept for quarters (T82, agent-words.test.ts)
     say(s, "beat to quarters");
     for (let i = 0; i < 10 && !/cleared for action/.test(say(s, "status")); i++) say(s, "wait 11");
     issuePowder(s.clock.world, 1.25, true);
@@ -102,7 +102,8 @@ describe("the great guns, through the REPL", () => {
   it("reads the ways of saying load", () => {
     const s = createSession(SCENARIOS.demo!.create(1));
     for (const line of ["load", "load the guns", "load your guns", "load with grape", "load with grapeshot", "load with grape shot", "load round shot", "load with canister", "load the larboard battery with chain shot", "load with bar shot", "load port guns with case shot", "double shot your guns", "double shot the starboard guns"]) {
-      expect(say(s, line), line).toMatch(/not at quarters/);
+      // Not at quarters: refused, or with a shot named kept until she is cleared (T82).
+      expect(say(s, line), line).toMatch(/not at quarters|when we beat to quarters and clear for action/);
     }
   });
 
