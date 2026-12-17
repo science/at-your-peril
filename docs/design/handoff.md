@@ -785,6 +785,14 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   larboard), or "cannot bear"; the master then heaves or veers by her heading 30 s ahead, keeps it within 3°, says
   `SpringBears` once, and holds it as the wind shifts (the test: 25° of shift, within 10°). Weighing, slipping,
   cutting or a parted cable casts it off; `SpringParted` if it parts itself.
+- **A8a, laying out and heaving off.** `layOut(world, v, id, { bearing, distance })`: a bent anchor stowed or
+  cock-billed, within 0.9 of its cable; a bower only in seas of 0.6 m or less ("too much sea"). `where:
+  "laying-out"` for `LAY_OUT`'s hoisting and pulling time, then down at the spot with `AnchorLaidOut` (first
+  lieutenant), its cable led in at the end nearer it (`AnchorState.lead`, `leadOf`: the stern for an anchor
+  laid astern; the cable's pull then acts at her stern). Heave with `heaveTo` as on any cable, to a short stay:
+  hove up and down the anchor breaks out and she drives back. Aground, T74's `stepGround` sets the cable's pull
+  against the ground's friction. The figures are "Decided here" 11 in anchoring.md. The boat is timed, not a
+  vessel (A8b).
 
 ### T73: the career frame (2026-12-16, career-frame)
 

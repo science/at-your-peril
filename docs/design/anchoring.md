@@ -347,7 +347,8 @@ Each step lands green; the game is unchanged by A0 and A1.
 - **A7. The spring**: rigged before or after, hove and veered; the broadside kept on a mark as the
   wind shifts. Built (`rigSpring`, `heaveSpring`, `bearOn`).
 - **A8. Kedging and getting off** (M7): the launch as a boat, `laying-out`, heaving up to a kedge;
-  aground, through T74's grounding.
+  aground, through T74's grounding. A8a built (`layOut`, `leadOf`, the cable led in at a stern port); A8b,
+  the launch as a boat vessel, not yet.
 - **A9. The officers** (the master's advice on the ground, his warnings and anchor watch; the first
   lieutenant's offers).
 - **A10. The words**: the intent, the lexicon, the fixtures, the queued Jev verbs and model kinds, the
@@ -399,6 +400,21 @@ Each step lands green; the game is unchanged by A0 and A1.
    turn round it, the officer of the watch sheering her clear at slack water. A foul anchor holds 0.3 of its
    hold, and when weighed comes up foul and takes ten minutes more at the cathead. The captain cannot yet
    tell the watch not to sheer her.
+10. **Laying out is timed work for now** (A8a; the coordinator, 2026-12-16): hoisting out (the launch 15
+    minutes, a cutter 10) and the pull to the spot laden (0.6 and 0.9 m/s; a bower slung under the launch's
+    stern 0.35 m/s, in seas of 0.6 m or less). The launch as a boat vessel with a `laying-out` duty, seen in
+    the god view, is A8b. All ESTIMATES.
+11. **Getting off: the holding figures stand** (the coordinator's question and T74's arithmetic,
+    2026-12-16). No period source gives a holding ratio or ranks sand against other ground; the logs show
+    the stream or kedge carried out first often coming home in sand, and ships got off by a heavier anchor,
+    lightening and the tide (the research note, 2.8). Sand holds 5 times the anchor's weight and creeps
+    from 0.6 of that: about 11 kN sustained for the sloop's stream, 5 for her kedge, 35 for a bower, the low
+    end of modern figures for a stocked anchor (3 to 6 times). Raising them would also stop a bower driving
+    in a gale (8). With T74's grounding (the-coast.md, "Decided here") and its lightening, on sand at the
+    forefoot: the stream with her water started frees her from about 27 cm, with the carronades over too
+    about 34; the kedge so about 31; a bower at the full capstan with everything about 43. Measured here:
+    lacking 0.1 m the stream comes home about 100 m while she inches 6 m, and a bower heaves her off in six
+    minutes; lacking 0.3 m the capstan stalls at 28 kN on a bower until the flood makes 0.2 m.
 
 ## The user's answers (2026-12-16)
 

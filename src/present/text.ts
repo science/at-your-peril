@@ -426,6 +426,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SpringRigged": return `The spring is on the cable, sir, from the ${d.side} quarter.`;
     case "SpringBears": return `The ${d.broadside} broadside bears, sir.`;
     case "SpringParted": return `The spring has parted, sir!`;
+    case "AnchorLaidOut": return `The ${d.anchor === "stream" ? "stream anchor" : String(d.anchor).replace("-", " ")} is laid out ${d.side}, sir, ${d.yards} yards off. Ready to heave.`;
     case "CableSlipped": return `Cable slipped and buoyed, sir.`;
     case "CableRecovered": return `We have the cable's end aboard, sir: heaving in.`;
     // The work at the anchors (anchoring.md, A4).

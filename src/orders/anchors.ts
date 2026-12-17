@@ -31,7 +31,7 @@ const G = 9.80665;
  * `out` m), `weighing` (a-weigh, being hove up to the cathead), `slipped` (on the bottom with a buoy on its
  * cable's end, no longer hers to pull), `lost`.
  */
-export type AnchorWhere = "stowed" | "cock-billed" | "down" | "weighing" | "slipped" | "lost";
+export type AnchorWhere = "stowed" | "cock-billed" | "down" | "weighing" | "slipped" | "lost" | "laying-out";
 
 export interface AnchorState {
   id: AnchorId;
@@ -69,6 +69,8 @@ export interface AnchorState {
   cableLost?: number;
   /** A7: a spring from her quarter to this anchor's ring. */
   spring?: Spring;
+  /** A8: where its cable comes in, when not at her hawse: a stern port, for an anchor laid out astern. */
+  lead?: Lead;
 }
 
 /**
@@ -81,6 +83,7 @@ export type AnchorWork =
   | { kind: "heave"; to: number; men: number; weigh: boolean; upAndDown?: boolean; up?: number; foul?: boolean }
   | { kind: "cat"; until: number }
   | { kind: "slip"; until: number }
+  | { kind: "lay-out"; until: number; to: Pt; lead: Lead }
   | { kind: "recover"; until: number };
 
 /** Her anchors as they stand, made when first asked for (all stowed, unbent); none if her class has no ground tackle. */
@@ -204,6 +207,7 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   if (depthAt(world, at) <= 0) return { ok: false, why: "aground" };
   a.where = "down";
   a.at = at;
+  delete a.lead;
   a.out = Math.min(out, spec.cable.length);
   a.bitten = false;
   a.dragging = true;
@@ -241,7 +245,7 @@ export function stepAnchors(world: World): GameEvent[] {
 
 function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const spec = specOf(v, a.id)!;
-  const hawse = hawseOf(v);
+  const hawse = leadOf(v, a);
   const dx = hawse.x - a.at!.x, dy = hawse.y - a.at!.y, flat = Math.hypot(dx, dy) || 1e-9;
   const depth = Math.max(0, depthAt(world, a.at!)) + HAWSE_HEIGHT;
   const d = Math.hypot(flat, depth);
@@ -278,7 +282,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   }
   // The pull on her, along the ground toward the anchor, at her hawse (its point on her: the bow).
   const horizontal = tension * (flat / d);
-  addPull(v.ship, { from: "cable", fx: (-dx / flat) * horizontal, fy: (-dy / flat) * horizontal, x: v.cls.hull.lwl / 2, y: 0 });
+  addPull(v.ship, { from: "cable", fx: (-dx / flat) * horizontal, fy: (-dy / flat) * horizontal, x: ((a.lead === "stern" ? -1 : 1) * v.cls.hull.lwl) / 2, y: 0 });
   // The anchor: holds, drags or bites, against the tension as it has stood (along the ground).
   const events: GameEvent[] = swung;
   const hold = holdingOf(world, v, a), pull = (a.mean ?? 0) * (flat / d);
@@ -400,6 +404,24 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.where = "stowed";
     return say("AnchorCatted");
   }
+  if (w.kind === "lay-out") {
+    if (world.t < w.until - 1e-9) return [];
+    delete a.work;
+    const from = endOf(v, w.lead), vertical = Math.max(0, depthAt(world, w.to)) + HAWSE_HEIGHT;
+    const flat = Math.hypot(w.to.x - from.x, w.to.y - from.y);
+    a.where = "down";
+    a.at = { ...w.to };
+    a.lead = w.lead;
+    a.out = Math.hypot(flat, vertical) + LAID_SLACK;
+    a.bitten = false;
+    a.dragging = true;
+    a.tension = 0;
+    a.mean = 0;
+    a.peak = 0;
+    a.phase = 2 * Math.PI * rngOf(world, v).next();
+    delete a.last;
+    return say("AnchorLaidOut", { side: w.lead === "stern" ? "astern" : "ahead", yards: Math.round(flat / YARD / 10) * 10 }, 2);
+  }
   if (w.kind === "slip") {
     if (world.t < w.until - 1e-9) return [];
     delete a.work;
@@ -417,6 +439,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     const vertical = Math.max(0, depthAt(world, at)) + HAWSE_HEIGHT;
     a.where = "down";
     a.bent = true;
+    delete a.lead;
     a.out = Math.hypot(Math.hypot(hawse.x - at.x, hawse.y - at.y), vertical) + 2;
     a.bitten = true;
     a.dragging = false;
@@ -834,4 +857,53 @@ function stepSpring(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     addPull(v.ship, { from: "spring", fx: (-dx / flat) * horizontal, fy: (-dy / flat) * horizontal, ...body });
   }
   return events;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// A8: laying out an anchor by boat, and heaving off (anchoring.md, M7). The kedge goes in a cutter and the stream
+// in the launch; a bower only in the launch, slung under her stern, in smooth water (the user, 2026-12-16). The
+// boat is hoisted out and pulls to the point, paying out the hawser, and lets the anchor go; its cable then leads
+// in at the hawse or a stern port, whichever end is nearer, and the capstan heaves on it as on any cable. Aground,
+// its pull goes into T74's grounding through her pulls, and the ground decides whether she moves; in sand the
+// kedge and the stream come home before a ship hard aground moves, and a bower holds. For now the boat's work is
+// timed, as recovering is: the launch is not yet one of `BoatsState`'s vessels (A8b).
+// ---------------------------------------------------------------------------------------------------------
+
+export type Lead = "bow" | "stern";
+
+/** The boats that lay anchors out: hoisting out (s) and pulling laden (m/s); a bower slung, and the most sea it is done in (m). ESTIMATES. */
+export const LAY_OUT = {
+  cutter: { hoistS: 600, pull: 0.9 },
+  launch: { hoistS: 900, pull: 0.6 },
+  slung: { pull: 0.35, sea: 0.6 },
+} as const;
+/** The cable's slack when a boat lets the anchor go (m). */
+const LAID_SLACK = 3;
+/** The most of its cable a boat lays out (the rest to lead in and take to the capstan). */
+const LAY_REACH = 0.9;
+const YARD = 0.9144;
+const BOWERS: readonly AnchorId[] = ["best-bower", "small-bower", "sheet"];
+
+/** Where an anchor's cable comes in to her. */
+export function leadOf(v: Vessel, a: AnchorState): Pt {
+  return a.lead === "stern" ? endOf(v, "stern") : hawseOf(v);
+}
+
+/** Lay an anchor out by boat, on a true bearing and at a distance (m) from her. */
+export function layOut(world: World, v: Vessel, id: AnchorId, where: { bearing: number; distance: number }): WorkAnswer<"no such anchor" | "not bent" | "not ready" | "too far" | "too much sea"> {
+  const a = anchorOf(v, id), spec = specOf(v, id);
+  if (!a || !spec) return { ok: false, why: "no such anchor" };
+  if (!a.bent) return { ok: false, why: "not bent" };
+  if ((a.where !== "stowed" && a.where !== "cock-billed") || a.work) return { ok: false, why: "not ready" };
+  const bower = BOWERS.includes(id);
+  if (bower && world.sea.waveHeight > LAY_OUT.slung.sea) return { ok: false, why: "too much sea" };
+  if (where.distance > LAY_REACH * (spec.cable.length - (a.cableLost ?? 0))) return { ok: false, why: "too far" };
+  const lead: Lead = Math.abs(norm180(where.bearing - v.ship.heading)) > 90 ? "stern" : "bow";
+  const from = endOf(v, lead), b = (where.bearing * Math.PI) / 180;
+  const to = { x: from.x + where.distance * Math.sin(b), y: from.y + where.distance * Math.cos(b) };
+  const boat = id === "kedge" ? LAY_OUT.cutter : LAY_OUT.launch;
+  const seconds = Math.round(boat.hoistS + where.distance / (bower ? LAY_OUT.slung.pull : boat.pull));
+  a.where = "laying-out";
+  a.work = { kind: "lay-out", until: world.t + seconds, to, lead };
+  return { ok: true, seconds };
 }
