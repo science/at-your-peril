@@ -6,6 +6,8 @@ import { batteryOf, placeBattery } from "../../src/orders/battery.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { startFire } from "../../src/orders/fire.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { setGunTarget } from "../../src/orders/firing.ts";
+import { showColours } from "../../src/orders/colours.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { eventSpeaker } from "../../src/present/speaker.ts";
@@ -76,6 +78,17 @@ describe("the officers' advice before a battery (BA6)", () => {
     placeBattery(w, { ...HEADLAND_BATTERY, id: "battery-2", name: "the battery above the town", x: 300 });
     for (const b of w.batteries!) b.alarm = { t: 0, why: "coast" };
     expect(remarks(hold(w, 5 * 60), "battery-height").length).toBe(1);
+  });
+
+  it("the first lieutenant, of a battery on a height not yet alarmed, once our guns are laid on it (T90)", () => {
+    const w = underTheBattery({ south: 1500, still: true });
+    officersOn(w);
+    showColours(ours(w), "french"); // within three cables of French colours he raises no alarm
+    beatToQuarters(w);
+    expect(remarks(hold(w, 60), "battery-height")).toEqual([]);
+    expect(batteryOf(w, "battery")!.alarm).toBeUndefined();
+    setGunTarget(w, "battery");
+    expect(remarks(hold(w, 60), "battery-height").length).toBe(1);
   });
 
   it("the master, of a battery on low ground in reach: we can knock it about", () => {

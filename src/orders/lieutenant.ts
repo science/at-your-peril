@@ -691,7 +691,7 @@ const HEIGHT_M = 20;
 
 /**
  * Before a battery (batteries.md, model 7): within its reach, the first lieutenant says once that one on a height and
- * alarmed has the advantage of us (after Sidney Smith at Erquy, 1795); the master, that one low or with no works can be
+ * alarmed, or with our guns laid on it, has the advantage of us (after Sidney Smith at Erquy, 1795); the master, that one low or with no works can be
  * knocked about. Remarks: neither proposes an order.
  */
 function batteryChecks(world: World): Seen[] {
@@ -701,7 +701,7 @@ function batteryChecks(world: World): Seen[] {
     const high = b.platform - tideHeight(world, world.t, b) >= HEIGHT_M;
     const guns = (me.cls.armament ?? []).filter((g) => GUN_KINDS[g.kind]?.carronade).length * 2 > (me.cls.armament ?? []).length ? "carronades" : "guns";
     // Said once for every battery on a height, not once for each (T90: three times in one second at Erquy).
-    if (high && b.alarm && !out.some((s) => s.kind === "battery-height")) out.push(noticed("battery-height", { due: world.t, facts: { name: b.name, guns }, matter: "height", proposal: null }));
+    if (high && (b.alarm || gunsOf(me).target === b.id) && !out.some((s) => s.kind === "battery-height")) out.push(noticed("battery-height", { due: world.t, facts: { name: b.name, guns }, matter: "height", proposal: null }));
     if (!high || b.works === "none") out.push(noticed("battery-low", { due: world.t, facts: { name: b.name, why: b.works === "none" ? "works" : "low" }, matter: b.id, proposal: null }));
   }
   return out;
