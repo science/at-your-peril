@@ -684,7 +684,8 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
 - **BA9b, the raid level:** `src/cli/raid-level.ts` (`raid`, `raid-night`), on the real bay with the world's origin
   the coast's; Erquy's three batteries and two landing places read from the grid; `World.raidLevel` and
   `watchRaidLevel` end it, `raidLetter` writes the letter, `raidResult` is T88's. A landing place stands at the head
-  of its beach. The losses at the beach wait on NB11.
+  of its beach.
+- **BA9c, the boat waits:** the raid lands by `sendToLand(..., { wait: true })` (NB11); losses 3 to 14 of 30.
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.

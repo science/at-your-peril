@@ -11,6 +11,7 @@ import { ours, stepWorld } from "../../src/orders/world.ts";
 import { createSession, execute, tick } from "../../src/cli/session.ts";
 import { carryOn } from "../../src/orders/raid-council.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { councilFlaws, openCouncil } from "../../src/orders/raid-council.ts";
 import { raidResult } from "../../src/orders/raid-ashore.ts";
 import { placeOf } from "../../src/orders/landing.ts";
@@ -98,7 +99,17 @@ describe("the raid's level (BA9b)", () => {
     w.council!.plan.place = "cove";
     expect(carryOn(w).ok).toBe(true);
     const types: string[] = [];
-    for (let i = 0; i < 4 * 7200 && !w.raidLevel!.ended; i++) types.push(...stepWorld(w).map((e) => e.type));
+    let errands = 0, waited = false;
+    for (let i = 0; i < 4 * 7200 && !w.raidLevel!.ended; i++) {
+      types.push(...stepWorld(w).map((e) => e.type));
+      const l = w.landingsDue?.[0]?.landing ?? w.ships.map((v) => boatOfficerOf(v)?.landing).find(Boolean);
+      if (l && l.how === "take-off") errands++;
+      if (l?.wait) waited = true;
+    }
+    // One errand (NB11): she lands them, lies off, and brings them off when they come down.
+    expect(waited).toBe(true);
+    expect(errands).toBe(0);
+    expect(types).toContain("BoatRunningIn");
     expect(w.raidLevel!.ended).toBe("back");
     expect(types).toContain("RaidReported");
     expect(types).toContain("RaidEnded");

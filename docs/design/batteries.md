@@ -426,6 +426,11 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   aboard two hours after the boat left, five killed and thirteen wounded of thirty: the troops' fire at the beach
   while the boat goes back to the ship and in again, which NB11 (the boat lying off) is to mend. Not yet: the career's
   fittings and marines, par and the smart way, the demo test, the god view's layer (BA9c, BA9d).
+- **BA9c (2026-12-17), the boat waits:** the raid lands its party by NB11's errand, `sendToLand(..., { wait: true })`:
+  the boat lies off outside the surf and runs in when the whole party is back at the place, with no second errand.
+  Measured over seeds 1 to 6, thirty men spiking, on the fixture's point and at Erquy's cove (the ship hove to a mile
+  off): 3 to 14 men lost, most runs 3 to 6, against 12 to 27 when the boat went back to the ship first; the battery
+  carried in 9 of the 12. Smith's own loss at Erquy was two killed and five wounded.
 
 ## Decided here (for the user to overrule)
 

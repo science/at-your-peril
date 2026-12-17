@@ -10,9 +10,9 @@
  *   alarmed or the party seen; fewer if the ship's fire has driven them from their guns.
  * - **The work:** the guns spiked (the battery silenced), then destroyed if that was the plan and the troops are not
  *   up first.
- * - **The boat waits for them:** as soon as she is back on the boat rope from landing them, the first lieutenant sends
- *   her in again to take them off (the `take-off` errand), and she waits on the beach until they come down (while
- *   they are up the cliff their place is the battery's). While they are ashore with the troops up, the troops' fire
+ * - **The boat waits for them** (NB11, `sendToLand(..., { wait: true })`): she lands them, lies off outside the surf,
+ *   and runs in when they are back at the place (while they are up the cliff their place is the battery's; it is the
+ *   landing place again only when the whole party is down). While they are ashore with the troops up, the troops' fire
  *   costs men, a quarter as many with the ship's grape on the beach (at quarters, her guns run out on the side
  *   bearing on it, within 600 m).
  * - **Recalled** (`recallRaid`), they give up what they are about and go down to the beach.
@@ -75,7 +75,6 @@ export interface Raid {
   beats: RaidBeat[];
   recalled?: boolean;
   troopsTold?: boolean;
-  takeOff?: boolean;
   /** The ship's grape on the beach when it was last read. */
   covered?: boolean;
 }
@@ -142,7 +141,8 @@ export function beginRaid(world: World, plan: RaidPlan): Raid | null {
   const boat = plan.boats[0];
   if (!boat || !world.raidGround?.climbS[plan.place]) return null;
   (world.shoreParties ??= []).push({ id: RAIDERS, name: "the raiding party", count: plan.men + plan.marines, kind: "armed", where: "ship" });
-  const sent = sendToLand(world, "land", boat, RAIDERS, plan.place);
+  // The boat lands them and lies off until they come down again (NB11), then brings them off.
+  const sent = sendToLand(world, "land", boat, RAIDERS, plan.place, { wait: true });
   if (!sent.ok) { world.shoreParties = world.shoreParties.filter((p) => p.id !== RAIDERS); return null; }
   world.raid = { plan, party: RAIDERS, boat, stage: "boats", until: Infinity, lost: 0, beats: [] };
   return world.raid;
@@ -269,8 +269,6 @@ export function stepRaid(world: World): GameEvent[] {
     party.place = r.plan.place;
     say("RaidAtBeach", 2);
   }
-  // The boat sent in to wait for them as soon as she is back on the boat rope.
-  if (r.stage !== "boats" && !r.takeOff) r.takeOff = sendToLand(world, "take-off", r.boat, r.party, r.plan.place).ok;
   // The troops' fire on the party ashore, a quarter of it with the ship's grape on the beach.
   if (troopsUp && party.where === "ashore" && r.stage !== "climbing") {
     const place = placeOf(world, r.plan.place)!;
@@ -279,7 +277,7 @@ export function stepRaid(world: World): GameEvent[] {
     r.lost += hit;
     if (!r.troopsTold) { r.troopsTold = true; beat(world, r, "troops"); say("RaidTroops", 2); }
   }
-  if (r.takeOff && party.where === "ship") {
+  if (r.stage !== "boats" && party.where === "ship") {
     r.stage = "over";
     beat(world, r, "off");
     say("RaidReported", 2, { leader: r.plan.leader, taken: !!r.taken, done: !!r.done, destroyed: !!r.destroyed, lost: r.lost, discovered: !!r.discovered, recalled: !!r.recalled, work: r.plan.work });
