@@ -1032,7 +1032,11 @@ the user has not made).
   chart plus the tide, or the nearest of `Vessel.casts` within a cable, kept by `keepCast` in lead.ts);
   `pilotageChecks` in the officers' list, looking every five seconds (`Vessel.pilotSeen`, plain data so a kept
   game sees the same): findings `shoal-water` (an Inquiry proposing to alter a point, two or four, else heave to),
-  `less-than-chart` and `losing-water` (Remarks), about "pilotage". `chartDepth` is the survey's until CS9. Jev's verbs and
+  `less-than-chart` and `losing-water` (Remarks), about "pilotage". `chartDepth` is the survey's until CS9. "When is high
+  water?": ask subject `tide`, answered by `tideAnswer` (pilotage.ts) from `tideTurns` (coast.ts: the turns found
+  by stepping ten minutes and refining to the minute) and `masterTides` (his error up to 20 minutes either way,
+  fixed by the port, the day and the turn, the same in every game), said by `aboutTimeWords` (core/clock.ts:
+  "half past two in the afternoon"). Jev's verbs and
   the model's kinds are queued in `docs/review/rerecord-queue.md`; `lead` is in `WAITING_FOR_RERECORD`. `help
   lead`, `docs/player/lead.md`.
 - **What the next session needs to know:**

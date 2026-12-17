@@ -160,3 +160,32 @@ export function tideHeight(world: Coastal, t: number, _pt: Pt): number {
 export function depthAt(world: Coastal, pt: Pt, t: number = world.t): number {
   return chartedDepth(world, pt) + tideHeight(world, t, pt);
 }
+
+/** A turn of the tide: high or low water, when (game time, s) and how high above datum (m). */
+export interface TideTurn { kind: "high" | "low"; t: number; height: number }
+
+/**
+ * The tide's turns between `from` and `from + span` (s), in order: where its height stops rising or falling,
+ * found by stepping ten minutes and refining to the minute. None with no tide, or one that hardly moves.
+ */
+export function tideTurns(world: Coastal, from: number, span: number): TideTurn[] {
+  if (!world.coast?.tide) return [];
+  const at = { x: 0, y: 0 }, h = (t: number) => tideHeight(world, t, at);
+  const STEP = 600, turns: TideTurn[] = [];
+  let lo = Infinity, hi = -Infinity;
+  for (let t = from; t <= from + span; t += STEP) { const v = h(t); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (hi - lo < 0.05) return [];
+  let prev = h(from), rising = h(from + 60) > prev;
+  for (let t = from + STEP; t <= from + span; t += STEP) {
+    const v = h(t), up = v > prev;
+    if (up !== rising) {
+      // The turn lies within the last two steps: find it to the minute.
+      let best = t - STEP, bestV = h(best);
+      for (let u = t - 2 * STEP; u <= t; u += 60) { const x = h(u); if (rising ? x > bestV : x < bestV) { best = u; bestV = x; } }
+      if (best >= from) turns.push({ kind: rising ? "high" : "low", t: best, height: bestV });
+      rising = up;
+    }
+    prev = v;
+  }
+  return turns;
+}

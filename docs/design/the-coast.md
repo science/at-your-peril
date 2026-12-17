@@ -472,6 +472,10 @@ Taken as recommended so that the work goes on; the user may overrule any.
     forefoot, the first of her three keel points to lack the most water, so the ground takes about a quarter of
     what it would amidships and she bilges only when far short of water. On level ground she should bear along
     her length. To mend after the landing level (NB8) is on main, with the grounding tests run before and after.
+12. **"When is high water?" (CS7):** the master's reckoning by the establishment and the moon's age is taken
+    as the true turn of the tide plus an error of up to 20 minutes either way (ESTIMATE, inside the period's
+    half hour), fixed by the port, the day and the turn so that he gives the same answer each time he is asked
+    and in every game. He says the times to the quarter hour, by the part of the day.
 
 ## Questions for the user (for the interview)
 

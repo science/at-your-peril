@@ -523,7 +523,8 @@ const FRAMES: Frame[] = [
     phrases: ["what water have we", "what water have we got", "what water are we in", "what water is she in", "what water do we have", "what water under us",
       "what water under her", "what water is there", "what water", "what depth have we", "what depth is there", "what depth", "what is the depth", "what's the depth",
       "how much water under us", "how much water under her", "how much water under the keel", "how much water have we under us", "how deep is it", "how deep is the water",
-      "what is the sounding", "what's the sounding", "what was the last cast", "what did the lead give", "what does the lead give", "what is the lead giving"],
+      "what is the sounding", "what's the sounding", "what was the last cast", "what did the lead give", "what does the lead give", "what is the lead giving",
+      "how much water have we", "how much water have we got", "how much water are we in"],
     read: nothing({ kind: "ask", about: "depth" }),
   },
   {
@@ -535,6 +536,15 @@ const FRAMES: Frame[] = [
       "how much cable have we veered", "how much cable", "what scope have we", "what scope", "what is the scope", "what's the scope",
       "how is the cable", "how are we riding", "how do we ride"],
     read: nothing({ kind: "ask", about: "anchor" }),
+  },
+  {
+    // The tide's turns (the-coast.md, CS7): the master's reckoning of high and low water.
+    verb: "ask",
+    phrases: ["when is high water", "when's high water", "what time is high water", "when will it be high water", "when is it high water", "when is low water",
+      "when's low water", "what time is low water", "when will it be low water", "when is the tide high", "when does the tide turn", "when will the tide turn",
+      "when does the tide make", "how is the tide", "how's the tide", "what is the tide doing", "what's the tide doing", "is the tide rising", "is the tide falling",
+      "is the tide making", "is the tide ebbing", "is it flood or ebb", "high water", "low water"],
+    read: nothing({ kind: "ask", about: "tide" }),
   },
   {
     // What sail we carry (T82: "what sail is set?" was not understood). "Her" with a vessel in hand is hers (deck-lexicon.ts).

@@ -13,6 +13,18 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### "When is high water?" (T74 CS7, 2026-12-17)
+
+A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "tide" }` ("when is
+high water?", "how is the tide?", "is the tide making?"), answered by the master with the tide making or ebbing and
+his reckoning of the next high and low water by the clock (`tideAnswer` in `src/orders/pilotage.ts`). Fixture group
+`ask-tide`, with a Jev line to record; "how much water have we?" added to `ask-depth`'s lexicon lines. To add just
+before the run:
+- Jev: a verb `ask_tide` ("ask the master when high or low water is, and whether the tide is making or ebbing: 'when
+  is high water?', 'how is the tide?'"), read in `decide.ts` as `{ kind: "ask", about: "tide" }`, in `VERB_KIND`,
+  `QUESTION_VERBS` and `SAY`.
+- The model: kind `ask-tide` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), described beside `ask-depth`.
+
 ### Land and take off a party by boat (T77 NB7, 2026-12-17)
 
 Intent `{ kind: "land"; boat; party?; place? }` lands a party; Intent `{ kind: "take-off"; boat; party?; place? }`

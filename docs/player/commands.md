@@ -1062,6 +1062,8 @@ the chains, sir") and takes him out past twenty.
   lay in the leadsman        (or stop the lead): no more casts; the master leaves it so until
                              she has been in deep water
   what water have we?        the master gives the last cast, or has one got
+  when is high water?        (or how is the tide?): the tide making or ebbing, and his
+                             reckoning of the next high and low water, within half an hour
 These orders are read by the plain phrasings above; Jev and Claude learn them at the next
 re-record.
 

@@ -15,7 +15,8 @@
  */
 import { CABLE, KNOT } from "../core/units.ts";
 import { POINT, norm180, norm360 } from "../core/angles.ts";
-import { chartedDepth, tideHeight } from "../coast/coast.ts";
+import { chartedDepth, DEFAULT_EPOCH, tideHeight, tideTurns } from "../coast/coast.ts";
+import { aboutTimeWords } from "../core/clock.ts";
 import { FATHOM, LINE_FATHOMS, keepCast, type Cast } from "./lead.ts";
 
 export { keepCast, type Cast };
@@ -153,4 +154,33 @@ export function pilotageChecks(world: World): Seen[] {
   const seen = [shoalWater(world, v), lessThanChart(world, v), losingWater(world, v)].filter((s): s is Seen => s !== null);
   v.pilotSeen = { at: world.t, seen };
   return seen;
+}
+
+/** The master's reckoning of the tide by the establishment and the moon's age is out by up to this (s, the period's half hour, ESTIMATE). */
+const TIDE_ERROR = 1200;
+
+/** A number from 0 to 1 fixed by the words, the same in every game: his error for a given turn of the tide. */
+function fixed(words: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < words.length; i++) h = Math.imul(h ^ words.charCodeAt(i), 0x01000193) >>> 0;
+  return h / 4294967296;
+}
+
+/** When the master reckons the next high and low water (game time, s), or null with no tide to speak of. */
+export function masterTides(world: World): { high: number; low: number } | null {
+  const turns = tideTurns(world, world.t, 14 * 3600);
+  const high = turns.find((x) => x.kind === "high"), low = turns.find((x) => x.kind === "low");
+  if (!high || !low) return null;
+  const port = world.coast?.tide?.port ?? "", day = world.epoch ?? DEFAULT_EPOCH;
+  const his = (x: { kind: string; t: number }) => x.t + TIDE_ERROR * (2 * fixed(`${port}|${day}|${x.kind}|${Math.round(x.t / 3600)}`) - 1);
+  return { high: his(high), low: his(low) };
+}
+
+/** "When is high water?": the tide making or ebbing, and the next high and low water by the clock, in their order. */
+export function tideAnswer(world: World): string {
+  const his = masterTides(world);
+  if (!his) return "There's no tide to speak of here, sir.";
+  const making = his.high < his.low;
+  const [first, second] = making ? (["high", "low"] as const) : (["low", "high"] as const);
+  return `The tide's ${making ? "making" : "ebbing"}, sir: ${first} water about ${aboutTimeWords(his[first])}, and ${second} water about ${aboutTimeWords(his[second])}.`;
 }

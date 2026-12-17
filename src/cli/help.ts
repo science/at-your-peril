@@ -1029,6 +1029,8 @@ the chains, sir") and takes him out past twenty.
   lay in the leadsman        (or stop the lead): no more casts; the master leaves it so until
                              she has been in deep water
   what water have we?        the master gives the last cast, or has one got
+  when is high water?        (or how is the tide?): the tide making or ebbing, and his
+                             reckoning of the next high and low water, within half an hour
 These orders are read by the plain phrasings above; Jev and Claude learn them at the next
 re-record.
 
@@ -1038,7 +1040,7 @@ The master goes by the chart, the tide and every cast heard, and wants a fathom 
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
   "We'll lose the water here before long, sir"         lying still on a falling tide
 ${more("lead.md")}`,
-    examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "what water have we?"] },
+    examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "what water have we?", "when is high water?"] },
   },
   {
     id: "landing", title: "Landing people on a beach", aliases: ["land", "beach", "surf", "take-off", "ashore", "passengers"],

@@ -2966,7 +2966,8 @@
         "how much water under the keel?",
         "what was the last cast?",
         "how deep is it?",
-        "what does the lead give?"
+        "what does the lead give?",
+        "how much water have we?"
       ],
       "jev": [
         "how much water is under us right now"
@@ -2994,6 +2995,32 @@
         "what scope have we?"
       ],
       "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-tide",
+      "section": "questions",
+      "status": "active",
+      "canonical": "when is high water?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "tide"
+        }
+      },
+      "lexicon": [
+        "when is high water?",
+        "what time is high water?",
+        "when is low water?",
+        "how is the tide?",
+        "what's the tide doing?",
+        "is the tide making?",
+        "when does the tide turn?"
+      ],
+      "jev": [
+        "will we have the flood under us this afternoon"
+      ],
       "model": []
     },
     {

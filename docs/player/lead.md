@@ -49,7 +49,12 @@ order the lead at any time:
 - **"get a cast of the lead"** (or "heave the lead"): a single cast.
 - **"lay in the leadsman"** (or "stop the lead"): no more casts. The master leaves the lead
   stopped until she has been in deep water.
-- **"what water have we?"**: the master gives the last cast if it is fresh, or has one got.
+- **"what water have we?"** (or "how much water have we?"): the master gives the last cast if it is
+  fresh, or has one got, and says whether the tide is rising or falling.
+- **"when is high water?"** (or "how is the tide?"): whether the tide is making (rising) or ebbing
+  (falling), and when he reckons the next high and low water, by the clock. He works it out as
+  masters did, from the port's establishment and the age of the moon, so he may be out by up to
+  half an hour.
 
 The lexicon reads these plain phrasings. Jev and Claude learn them at the next re-record of their
 answers, so for now other wordings may not be understood.
