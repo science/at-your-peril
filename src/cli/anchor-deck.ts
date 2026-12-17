@@ -17,6 +17,7 @@ import { ours, type Vessel, type World } from "../orders/world.ts";
 import { FATHOM, type AnchorId, anchorName } from "../ship/ground-tackle.ts";
 import { currentWind } from "../weather/wind.ts";
 import { toKnots } from "../core/units.ts";
+import { closeInquiry } from "../orders/officers.ts";
 
 type AnchorOrder = Extract<DeckIntent, { kind: "anchor" }>;
 
@@ -44,9 +45,13 @@ function chosen(v: Vessel, o: AnchorOrder, want: AnchorState["where"][]): Anchor
 }
 
 /** Carry out an anchoring order on deck, and the answer. */
+const TAKES_HER = new Set<AnchorOrder["what"]>(["come-to", "let-go", "weigh", "slip", "cut", "kedge"]);
+
 export function anchorAnswer(world: World, o: AnchorOrder): string[] {
   const v = ours(world);
   if (!tackleOf(v).length) return [`${LIEUTENANT}She carries no anchors, sir.`];
+  // An order that takes the ship in hand answers any question standing, as a helm order does (T89, 23).
+  if (TAKES_HER.has(o.what)) closeInquiry(world);
   switch (o.what) {
     case "bend": return [bendAnswer(world, v, o)];
     case "come-to": return [comeToAnswer(world, v, o)];

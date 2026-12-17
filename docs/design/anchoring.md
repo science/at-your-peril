@@ -460,6 +460,18 @@ Each step lands green; the game is unchanged by A0 and A1.
     mended: an anchor order dropped while the cables were being bent, the sternway report repeated at anchor,
     dragging told and untold every few minutes, riding hard said again the moment a second anchor was let go, a
     second slip offered for the anchor already slipping, and the wind said to "come aft" as she swung to it.
+15. **The landing UAT's faults** (T89, 2026-12-17). (a) Aground with no stream anchor or kedge bent, the first
+    lieutenant offers to bend the stream's cable first ("Shall I have its cable bent, to carry it out?"); once it is
+    bent, the offer to carry it out follows as before. (b) The anchoring orders that take the ship in hand (come to,
+    let go, weigh, slip, cut, carry out) answer whatever question stands, as a helm order does; bending, veering and
+    heaving in do not. (c) Coming to an anchor: the bite needs the cable to bear a twentieth of the anchor's hold, so
+    in a light air an anchor lies unbitten for as long as the air holds (53 minutes on rock in the landing). The
+    master reports her brought up once the cable is veered and the anchor has not moved for five minutes
+    (`BRING_UP_S`): she lies quiet to it, and says so if asked; its first bite later is not reported again. If it
+    slides DRAG_TOLD after the veering, he says it is coming home. The period figures (research note, sections 1 and
+    5): bending ten minutes, standing in at the master's pace, letting go and veering three or four; brought up
+    within a quarter of an hour of the anchor going, in any weather the anchor holds in. (d) The master's anchoring
+    reports give fathoms in words, as the other officers do.
 
 ## The user's answers (2026-12-16)
 

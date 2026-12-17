@@ -961,6 +961,11 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   surges back on her cable, which the master took for sternway ("She has sternway, sir: the helm is amidships",
   over and over): `stepAnchors` sets `crew.moored` while an anchor at her hawse is down, and the master's sternway
   rule (crew/master.ts) skips a moored ship.
+- **T89, the landing UAT's anchoring faults** (anchoring.md, Decided here 15; `test/anchoring/landing-uat.test.ts`).
+  Aground with nothing bent, `agroundChecks` offers to bend the stream (`stream-offered` with `unbent`, proposal
+  `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings
+  her up after `BRING_UP_S` lying still, marking `upTold` so the first bite is quiet and the riding answer says she
+  lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
 - **A12, the anchorage level and its demo** (`src/cli/anchorage-level.ts`, `anchorageLevel`; `SCENARIOS.anchorage`,
   a sailing level; golden script in `scripts/golden.ts`; acceptance test `test/cli/anchoring-demo.test.ts`, about
   seven seconds). The fixture bay; `GALE` and `STRANGER` say the level's weather and the chasse-marée's run. The

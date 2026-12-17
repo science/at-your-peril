@@ -27,7 +27,7 @@ describe("coming to an anchor at the captain's spot (anchoring.md, M6 and A5; th
     const depth = chartedDepth(w, a.at!);
     expect(a.out / depth).toBeGreaterThan(4.5);
     expect(a.out / depth).toBeLessThan(6);
-    expect(describeEvent(up!, w)).toMatch(/^Master: Brought up in \d+ fathoms, sir, sand, with \d+ fathoms veered\.$/);
+    expect(describeEvent(up!, w)).toMatch(/^Master: Brought up in [a-z-]+ fathoms, sir, sand, with [a-z-]+ fathoms veered\.$/);
     // The anchor's own "brought up" is not said a second time.
     expect(events.some((e) => e.type === "AnchorBitten")).toBe(false);
     expect(v.comingTo).toBeUndefined();

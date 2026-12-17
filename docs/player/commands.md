@@ -996,7 +996,8 @@ offers to slip with an enemy in sight, and a spring with a battery bearing on he
 Aground, the stream anchor or the kedge laid out and hove on is the first answer, but in sand they
 often come home before she moves; a bower carried out by the launch (in smooth water only) holds
 far better. Hard aground, she comes off with the flood, or lightened. Fast aground a minute, the
-first lieutenant offers to carry out the stream anchor the way she came on.
+first lieutenant offers to carry out the stream anchor the way she came on, or, if it is not bent,
+to have its cable bent first.
 More: docs/player/anchoring.md
 ```
 

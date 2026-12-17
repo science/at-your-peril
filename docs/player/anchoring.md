@@ -23,7 +23,12 @@ if the depth comes before the anchor is ready, lies hove to until it is.
 
 - `come to an anchor` (or `anchor here`): the master shortens to topsails, heaves her to, lets go
   when her way is off, veers the cable to five times the depth (seven in a strong breeze), and
-  furls. "Brought up in nine fathoms, sir, sand, with forty-five fathoms veered."
+  furls. "Brought up in nine fathoms, sir, sand, with forty-five fathoms veered." In a light air
+  there is no strain to bed the anchor: once she has lain still to her cable for five minutes he
+  reports her brought up all the same, and asked how she rides, says she lies quiet to it. If it
+  drags instead, he says so.
+- Ordering her to an anchor (or letting go, weighing, slipping, cutting, carrying out) answers
+  any question an officer has standing, as a helm order does.
 - `anchor in nine fathoms`: he stands on her present heading with the lead going until it gives the
   depth, then brings her to there.
 - `anchor with a spring`: as above, with a spring led from the starboard quarter to the anchor, so
@@ -86,7 +91,8 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
   only. Then `heave in to thirty fathoms` hauls her toward it at the capstan.
 - Fast aground for a minute, the first lieutenant offers to carry out the stream anchor (or the
   kedge) the way she came on: astern if she touched with her bow or amidships, ahead if with her
-  stern. Say yes and it is done as `carry out the stream anchor astern`.
+  stern. Say yes and it is done as `carry out the stream anchor astern`. If neither is bent, he
+  offers first to have the stream's cable bent, and the offer to carry it out follows once it is.
 - Aground, it is laid out the way she went on unless you say otherwise. In sand the kedge and the
   stream often come home before a ship hard aground moves; a bower holds far better. Lightly aground,
   a bower hove on gets her off; hard aground, she waits for the flood, or is lightened.

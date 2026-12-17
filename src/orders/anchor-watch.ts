@@ -86,7 +86,12 @@ function agroundChecks(world: World, v: Vessel): Seen[] {
   if (tackle.some((a) => a.where === "laying-out" || (a.where === "down" && a.lead))) return [];
   const ready = (id: AnchorId) => tackle.find((a) => a.id === id && a.bent && (a.where === "stowed" || a.where === "cock-billed") && !a.work);
   const a = ready("stream") ?? ready("kedge");
-  if (!a) return [];
+  if (!a) {
+    // None bent (T89, 17): he offers to bend the stream's cable first, to carry it out once it is.
+    const unbent = tackle.find((x) => (x.id === "stream" || x.id === "kedge") && !x.bent && !x.work && x.where === "stowed");
+    if (!unbent || tackle.some((x) => (x.id === "stream" || x.id === "kedge") && x.work)) return [];
+    return [noticed("stream-offered", { due: g.since + AGROUND_OFFER_S, facts: { anchor: anchorName(unbent.id), unbent: "yes" }, matter: `bend:${unbent.id}`, proposal: { kind: "anchor", deck: { kind: "anchor", what: "bend", anchor: unbent.id } } })];
+  }
   const ahead = g.at === "heel";
   const deck = { kind: "anchor" as const, what: "kedge" as const, anchor: a.id, ...(ahead ? { ahead: true as const } : { astern: true as const }) };
   return [noticed("stream-offered", { due: g.since + AGROUND_OFFER_S, facts: { anchor: anchorName(a.id), way: ahead ? "ahead" : "astern" }, matter: a.id, proposal: { kind: "anchor", deck } })];
@@ -140,6 +145,7 @@ export function ridingAnswer(world: World, v: Vessel): string {
   const bottom = bottomAt(world, a.at!);
   const where = `${anchorName(a.id).replace(/^t/, "T")} is down in ${fathomsIn(Math.max(0, depthAt(world, a.at!)))}${bottom === "unknown" ? "" : `, ${bottom}`}, with ${fathomsIn(a.out ?? 0)} veered.`;
   const how = a.dragging && (a.slid ?? 0) > DRIVING_M ? "She's driving, sir: the lead shows it."
+    : !a.bitten && a.upTold ? "She lies quiet to it, sir: there's no strain on the cable."
     : !a.bitten ? "It has not bitten yet, sir."
     : (a.watch ?? 0) > RIDING_HARD * holdingOf(world, v, a) ? "She's riding hard, sir."
     : "She holds, sir.";

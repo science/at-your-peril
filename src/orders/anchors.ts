@@ -46,6 +46,8 @@ export interface AnchorState {
   slid?: number;
   /** Its driving told the captain (past DRAG_TOLD): then, and only then, its biting again is told. */
   toldDrag?: boolean;
+  /** Reported brought up on it before it bit (a light air, T89): its first bite is not told again. */
+  upTold?: boolean;
   /** Down: it has bitten since it was let go; it is dragging now. */
   bitten?: boolean;
   dragging?: boolean;
@@ -322,13 +324,14 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     if (pull > 0.05 * hold && pull <= sliding && rng.next() < BOTTOM_BITE[bottomAt(world, a.at!)] * angleFactor(angle) * DT) {
       a.dragging = false;
       delete a.slid;
-      const first = !a.bitten, told = !!a.toldDrag;
+      const first = !a.bitten, told = !!a.toldDrag, upTold = !!a.upTold;
       delete a.toldDrag;
+      delete a.upTold;
       a.bitten = true;
       // Coming to, the master reports her brought up himself, with the depth and the ground. Biting again after
       // a slip too short to tell is not told either.
       if (first && v.comingTo?.anchor === a.id) v.comingTo.bitten = true;
-      else if (ours && (first || told)) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id } });
+      else if (ours && ((first && !upTold) || told)) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id } });
     }
   } else if (pull > hold) {
     // It comes home: told once it has slid DRAG_TOLD, above.
@@ -634,7 +637,16 @@ export interface ComingTo {
   side?: number;
   /** The anchor has bitten since it was let go. */
   bitten?: boolean;
+  /** The cable veered: since when, and how far the anchor had slid then (m); `last`, how far at the last step. */
+  veered?: { t: number; slid: number; last?: number };
 }
+
+/**
+ * Lying to her cable this long (s) once it is veered, the anchor not moving though not bitten (a light air: no strain
+ * to make it bite), she is brought up. Slid DRAG_TOLD since it was veered, it is coming home, and he says so (T89:
+ * 53 minutes on rock in a light air).
+ */
+export const BRING_UP_S = 300;
 
 /** The scope he veers, as a multiple of the depth: the common service, and the long service in a strong breeze (ESTIMATES). */
 export const COMMON_SCOPE = 5, LONG_SCOPE = 7;
@@ -689,7 +701,20 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
     return [];
   }
   if (a.where !== "down") { delete v.comingTo; return []; }
-  if (a.work || !c.bitten) return [];
+  if (a.work) return [];
+  c.veered ??= { t: world.t, slid: a.slid ?? 0 };
+  if (!c.bitten) {
+    const slid = a.slid ?? 0, moving = c.veered.last !== undefined && slid > c.veered.last;
+    c.veered.last = slid;
+    if (a.dragging && slid - c.veered.slid > DRAG_TOLD) {
+      // Coming home: he says so, and the watch takes it from there.
+      delete v.comingTo;
+      a.toldDrag = true;
+      return v === world.ships[0] ? [{ t: world.t, type: "AnchorDragging", significance: 3, data: { anchor: a.id } }] : [];
+    }
+    if (world.t - c.veered.t < BRING_UP_S || (a.dragging && moving)) return [];
+    a.upTold = true;
+  }
   delete v.comingTo;
   if (v !== world.ships[0]) return [];
   const bottom = bottomAt(world, a.at!);

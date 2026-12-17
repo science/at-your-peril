@@ -46,6 +46,9 @@ import { CARPENTER_S, menAtPumps, wellDepth, wellTrend, wellWords } from "../ord
 import { armingWords, fathomWords, leadCall } from "../orders/lead.ts";
 import type { Bottom } from "../coast/coast.ts";
 
+/** Whole fathoms as the officers say them (T89, 24): "one fathom", "thirty-seven fathoms". */
+const fathomsSaid = (n: number): string => `${countWords(n)} fathom${n === 1 ? "" : "s"}`;
+
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
 export const NOTHING_ABACK = "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.";
 
@@ -431,7 +434,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "AnchorHolding": return `She's brought up again, sir: the ${String(d.anchor).replace("-", " ")} has bitten.`;
     case "AnchorDragging": return `She's driving, sir: the ${String(d.anchor).replace("-", " ")} has come home.`;
     case "CableParted": return `The cable has parted, sir! The ${String(d.anchor).replace("-", " ")} is gone.`;
-    case "BroughtUp": return `Brought up in ${d.fathoms} fathoms, sir, ${d.bottom === "unknown" ? "good holding ground by the arming" : d.bottom}, with ${d.veered} fathoms veered.`;
+    case "BroughtUp": return `Brought up in ${fathomsSaid(Number(d.fathoms))}, sir, ${d.bottom === "unknown" ? "good holding ground by the arming" : d.bottom}, with ${fathomsSaid(Number(d.veered))} veered.`;
     case "SpringRigged": return `The spring is on the cable, sir, from the ${d.side} quarter.`;
     case "SpringBears": return `The ${d.broadside} broadside bears, sir.`;
     case "SpringParted": return `The spring has parted, sir!`;
@@ -440,8 +443,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "CableRecovered": return `We have the cable's end aboard, sir: heaving in.`;
     // The work at the anchors (anchoring.md, A4).
     case "CableBent": return ["stream", "kedge"].includes(String(d.anchor)) ? `The ${d.anchor}'s hawser is bent, sir.` : `The ${String(d.anchor).replace("-", " ")}'s cable is bent and the anchor cock-billed, sir.`;
-    case "CableVeered": return `Veered to ${d.fathoms} fathoms, sir.`;
-    case "CableHoveIn": return `Hove in to ${d.fathoms} fathoms, sir.`;
+    case "CableVeered": return `Veered to ${fathomsSaid(Number(d.fathoms))}, sir.`;
+    case "CableHoveIn": return `Hove in to ${fathomsSaid(Number(d.fathoms))}, sir.`;
     case "AnchorUpAndDown": return `Up and down, sir.`;
     case "AnchorAweigh": return `The ${String(d.anchor).replace("-", " ")}'s a-weigh, sir.${d.then === "under-way" ? " I'll get her under way." : ""}`;
     case "AnchorFoul": return `The ${String(d.anchor).replace("-", " ")}'s come up foul, sir: a turn of the cable round the stock. We'll clear it at the cathead.`;
@@ -918,7 +921,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "anchor": {
       const d = p.deck;
       const ask = d.what === "veer" ? "Shall I veer to the long service?" : d.what === "let-go" ? `Shall I let go ${f.next ?? "another anchor"}?`
-        : d.what === "bend" ? "Shall I have them bent?" : d.what === "slip" ? "Shall I slip the cable and buoy it?" : d.what === "spring" ? "Shall I put a spring on the cable?"
+        : d.what === "bend" ? (d.anchor ? "Shall I have its cable bent, to carry it out?" : "Shall I have them bent?") : d.what === "slip" ? "Shall I slip the cable and buoy it?" : d.what === "spring" ? "Shall I put a spring on the cable?"
         : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.ahead ? "ahead" : "astern"}, the way she came on?` : "Shall I see to the anchors?";
       return [ask, ask];
     }
@@ -1122,7 +1125,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "anchor-driving":
       return end(`She's still driving, sir: the lead shows it.${f.scope ? ` We've but ${f.scope} times the depth veered.` : f.long ? " She has all the cable we can give her." : ""}`);
     case "stream-offered":
-      return end("She's fast aground, sir.");
+      return end(f.unbent ? `She's fast aground, sir, and ${f.anchor ?? "the stream anchor"} not bent.` : "She's fast aground, sir.");
     case "cables-unbent":
       return end("We're in soundings, sir, and the cables are not bent.");
     case "slip-offered":

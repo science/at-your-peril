@@ -33,8 +33,8 @@ describe("the anchorage, the demo script", () => {
     expect(say(s, "yes", log).join("\n")).toMatch(/cables will be bent and the anchors cock-billed within ten minutes/);
     // 2. "Anchor in nine fathoms": he takes it while they are bent, and brings her up.
     expect(say(s, "anchor in nine fathoms", log).join("\n")).toMatch(/Master: Aye aye, sir\. I'll bring her to in nine fathoms/);
-    waitFor(s, /Master: Brought up in [a-z0-9]+ fathoms, sir, sand, with [a-z0-9]+ fathoms veered\./, log, 10, 5);
-    expect(say(s, "how is she riding?", log).join("\n")).toMatch(/The best bower is down in .* She holds, sir\./);
+    waitFor(s, /Master: Brought up in [a-z-]+ fathoms, sir, sand, with [a-z-]+ fathoms veered\./, log, 10, 5);
+    expect(say(s, "how is she riding?", log).join("\n")).toMatch(/The best bower is down in .* (She holds, sir|She lies quiet to it, sir: there's no strain on the cable)\./);
     // 3. The gale: riding hard at the common scope, he offers the long service; yes.
     waitFor(s, /Master: She's riding hard, sir\. Shall I veer to the long service\?/, log, 40);
     expect(say(s, "yes", log).join("\n")).toMatch(/Veer to the long service, aye aye, sir/);
