@@ -162,6 +162,11 @@ question names the session and the plan's "Decided here" item that took the reco
     firing under false colours, as in the first command.
 31. **The port's survey of a lost anchor** (T75 A13b, `anchoring.md` "Decided here" 18): built as a rule, called by
     nothing yet; the scene in port, what a charge costs him and the Navy Board's letter wait for the career frame.
+32. **The raid's par and smart way** (T85 BA9i, `batteries.md` "Decided here" 11). Over seeds 1 to 8, par (the
+    normal way) spiked the guns in 7 of 8 and lost 64 men; the smart way, lying a mile off the cove under French
+    colours, spiked 7 of 8 and lost 26. Found: by night the troops always arrived before the 35 minutes of destroying
+    the guns were done, so "spike or destroy" was no choice. Being tuned so that destroying succeeds in about a third
+    to a half of undiscovered night raids. Is that the balance you want?
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
