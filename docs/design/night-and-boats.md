@@ -258,7 +258,19 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   "lights", on }` ("darken ship", "show lights"), answered by the first lieutenant (`lightsAnswer`, `src/cli/deck.ts`),
   read by the lexicon (`readLights`), queued for the re-record. `help night` and `docs/player/night.md` are new;
   night moved there from `help sight`. Tests: `test/orders/lights.test.ts`.
-- **What differs from the plan:** the thicker veil counts, not the sum (model 3).
+- **NB4 (2026-12-16):** `src/orders/lanterns.ts`: `Lantern` (a place ashore, its height, the hour it begins and
+  its count of flashes), held in `World.lanterns`. A group is the count of 1½ s flashes 5 s apart, every ten
+  minutes, and none begins once the lantern has seen an answer. `watchLanterns` (in `stepWorld`, not in a
+  forecast) counts the flashes seen from the deck or the masthead and reports each group when it ends:
+  `ShoreLight`, "A light on the shore, sir, broad on the larboard bow. Three flashes.", then "The light again,
+  sir: three flashes." `lightClarity` in `clarity.ts` is the one rule for a light seen from any eye; `seeing`
+  uses it for ships' lights, and the party ashore (an eye 2 m up) for our answer. The order `{ kind:
+  "show-light", count }` ("answer with one light", "show a light toward the shore"), answered by the signal
+  midshipman (`showLightAnswer`, `src/cli/deck.ts`), shows the lights toward the bearing the light was last
+  seen on; the party sees them within 2½ miles and 45° of that line. Read by the lexicon (`readShowLight`),
+  queued for the re-record. Tests: `test/orders/lantern.test.ts`.
+- **What differs from the plan:** the thicker veil counts, not the sum (model 3). "Answer the signal" was already
+  the flag signal's answer; it is the lantern's only while a light ashore waits for an answer (Decided here, 9).
 
 ## Decided here (for the user to overrule)
 
@@ -277,6 +289,10 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
 7. **Erquy's beach** on the real bay for the level; the fixture bay for the tests.
 8. **Act 1's dilemma** (a coast-guard boat sighting the boat) is left to phase 4, with the French patrols: in
    this phase the night holds no enemy.
+9. **"Answer the signal"** shows one light toward the shore while a light ashore has been seen and not answered;
+   otherwise it answers a flag signal, as it did. "Answer with one light" and "show a light toward the shore"
+   always mean the lantern. The answer is aimed at the bearing the light was last seen on, and seen within 45°
+   of it (ESTIMATE).
 
 ## Questions for the user (for the interview)
 

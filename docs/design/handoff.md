@@ -645,6 +645,16 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   `src/orders/clarity.ts`; `src/orders/sky-watch.ts`): the moment is `world.epoch` (or `DEFAULT_EPOCH`) plus game
   time; the place is `world.origin`. By day the dark adds nothing, so the earlier levels are unchanged (golden
   check). New code that needs "is it dark?" reads `lightNow(world) < DAYLIGHT_LUX`.
+- **NB3, lights** (`showsLights`, `LANTERN_RANGE`, `Target.light`, `Seeing.light` in `clarity.ts`; `Vessel.lights`):
+  every ship shows her lights at night unless darkened; boats none. "darken ship" and "show lights" are the deck
+  intent `lights`, queued for the re-record. A test of a dark hull at night must darken the ship (as
+  `test/orders/night-sight.test.ts` does), or she is seen by her lantern.
+- **NB4, the lantern signal** (`src/orders/lanterns.ts`; `World.lanterns`; `lightClarity` in `clarity.ts`, one
+  rule for any light seen from any eye, the ship's watch or the party ashore): a lantern ashore flashes a group
+  every ten minutes until answered; the watch counts the flashes and reports `ShoreLight`. The deck intent
+  `show-light` ("answer with one light") is queued for the re-record; "answer the signal" turns to one light while
+  a light ashore waits for its answer (`shoreAwaitsAnswer`), else it is the flag signal's answer as before.
+
 ### T83: the career UAT's faults (2026-12-16, career-faults)
 
 From `docs/review/career-uat-2026-12-16.md`; `tickets.md` T83's "Built" lists each item with where it lives.
@@ -662,10 +672,6 @@ From `docs/review/career-uat-2026-12-16.md`; `tickets.md` T83's "Built" lists ea
   that waits for `w.t` to pass a time never ends, and runs out of memory; stop it when time stands (as the
   strategies test's `until` now does) or on `w.convoy.ended`.
 - **Left:** "repel boarders" (T82) with the first lieutenant's offer and `takenAfter` in press.ts; Q7 with the user.
-- **NB3, lights** (`showsLights`, `LANTERN_RANGE`, `Target.light`, `Seeing.light` in `clarity.ts`; `Vessel.lights`):
-  every ship shows her lights at night unless darkened; boats none. "darken ship" and "show lights" are the deck
-  intent `lights`, queued for the re-record. A test of a dark hull at night must darken the ship (as
-  `test/orders/night-sight.test.ts` does), or she is seen by her lantern.
 
 ### T79 and T81: the first command's day end and the officers' words (2026-12-16, agent worktree)
 
