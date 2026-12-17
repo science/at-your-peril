@@ -8,7 +8,7 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createWorld, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { awayBoat, obeyRecall, officerOf } from "../../src/orders/boat-officer.ts";
 import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
-import { depthAt, type Coast } from "../../src/coast/coast.ts";
+import { BOTTOMS, depthAt, type Coast } from "../../src/coast/coast.ts";
 import { F5_WEATHERLINESS, sail } from "./support.ts";
 import { TEST_ORIGIN, testCoast } from "../coast/support.ts";
 
@@ -61,5 +61,79 @@ describe("the way home on a coast (NB14)", () => {
     expect(home).toBe(true);
     expect(boat.ship.aground ?? null).toBeNull();
     expect(least).toBeGreaterThan(boat.cls.hull.draught);
+  }, 600_000);
+});
+
+/**
+ * A channel 300 m wide running east and west between two reefs of rock that dry a metre, each edged by a ledge with
+ * 0.3 m over it, in deep water: the ship to
+ * windward at its western end, the wind west. The straight line between them is clear; a boat beating up it tacks
+ * onto the reefs (4b, raid-night seed 1: the cutter tacked off the clear line onto the rock west of the cape).
+ */
+function reefChannel(): Coast {
+  const c = testCoast();
+  for (let j = 0; j < c.rows; j++) for (let i = 0; i < c.cols; i++) {
+    const x = c.x0 + (i + 0.5) * c.cell, y = c.y0 + (j + 0.5) * c.cell, k = j * c.cols + i;
+    const reef = Math.abs(y) > 150 && Math.abs(y) < 450 && x > -350 && x < 750, ledge = reef && Math.abs(y) < 200;
+    c.depth[k] = ledge ? 3 : reef ? -10 : 200;
+    c.bottom[k] = BOTTOMS.indexOf(reef ? "rock" : "sand");
+  }
+  c.dangers = [];
+  return c;
+}
+
+/** The frigate at the windward end of the channel under bare poles, her cutter recalled from its leeward end. */
+function cutterToLeeward(at = { x: 850, y: 0, heading: 270 }): World {
+  const w = createWorld({
+    cls: APOLLO, name: "Apollo", preset: "bare poles", heading: 0, speedKn: 0, wind: { from: 270, kn: 8.5 }, seed: 1,
+    weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: reefChannel(),
+  });
+  Object.assign(ours(w).ship, { x: -900, y: 0 });
+  if (!hoistOut(w).ok) throw new Error("the cutter would not hoist out");
+  sail(w, 2400, (t) => t.includes("BoatHoistedOut"));
+  if (!awayBoat(w).ok) throw new Error("the cutter would not go away");
+  Object.assign(ours(w).ship, { x: -900, y: 0, u: 0, v: 0, r: 0 });
+  ours(w).boatRope = null;
+  Object.assign(boatVessel(w)!.ship, { ...at, u: 0, v: 0, r: 0 });
+  obeyRecall(w, boatVessel(w)!, officerOf(w)!, null);
+  return w;
+}
+
+/** Runs until she is home or the time is up: whether she came home, the least water under her, and if she touched. */
+function homeward(w: World, seconds: number): { home: boolean; least: number; touched: boolean } {
+  const boat = boatVessel(w)!;
+  let least = Infinity, home = false, touched = false;
+  for (let i = 0; i < seconds * 2 && !home; i++) {
+    const ev = stepWorld(w);
+    const b = boatVessel(w);
+    if (b) { least = Math.min(least, depthAt(w, b.ship)); touched ||= !!b.ship.aground; }
+    home = ev.some((e) => e.type === "BoatAlongside" || e.type === "BoatHoistedIn") || !officerOf(w);
+  }
+  void boat;
+  return { home, least, touched };
+}
+
+describe("beating home on a coast (NB20, 4b's raid-night)", () => {
+  it("the straight line up the channel is clear, and the reefs either side are dry", () => {
+    const w = cutterToLeeward();
+    expect(depthAt(w, { x: 0, y: 300 })).toBeLessThan(0);
+    expect(depthAt(w, { x: 0, y: 0 })).toBeGreaterThan(15);
+  });
+
+  it("with the ship to windward and rock near the tack she would sail, she pulls up the clear water and comes alongside", () => {
+    const w = cutterToLeeward();
+    const run = homeward(w, 3 * 3600);
+    expect(run.touched).toBe(false);
+    expect(run.home).toBe(true);
+  }, 600_000);
+
+  it("touching, and short of a little water, her people shove her off into deeper water", () => {
+    const w = cutterToLeeward({ x: 0, y: 175, heading: 0 });
+    const boat = boatVessel(w)!;
+    for (let i = 0; i < 20 && !boat.ship.aground; i++) stepWorld(w);
+    expect(boat.ship.aground?.lacking).toBeLessThan(0.5);
+    for (let i = 0; i < 2 * 300 && boat.ship.aground; i++) stepWorld(w);
+    expect(boat.ship.aground ?? null).toBeNull();
+    expect(officerOf(w)?.wrecked).toBeUndefined();
   }, 600_000);
 });

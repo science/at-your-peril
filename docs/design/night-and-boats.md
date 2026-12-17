@@ -394,6 +394,15 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   passenger with his baggage takes three minutes over the bows (`PER_HEAD.passengers` 180 s): on the falling tide of
   the level's night she lies dry four to seven minutes and is hauled down, landing before half past ten. The demo
   plays seed 6, a light night. Golden: the landing changes (its seed 1 is a heavy night).
+- **NB20 (2026-12-17, from 4b's raid-night at seed 1):** beating home on a coast. The straight line from the cove to
+  the ship was clear, so no way round was laid, but she had to beat, and her tack took her off it onto rock; held 8 cm
+  short she bore her whole weight (a light boat's in a few centimetres) and bilged. Now a boat whose way home lies to
+  windward, with ground within 400 m along either tack (`oarsHome` in `boat-officer.ts`, `BoatOfficer.homeOars`),
+  takes to her oars and pulls along the clear line (or the way round), making sail again within 300 m of the ship or
+  once the way is off the wind. A boat of ours touching and held no more than half a metre short (`SHOVE_MOST` in
+  `ground.ts`) is shoved off by her people toward the nearest water she floats in (`shoveOff`), and does not bilge
+  while they can. 4b's game played again: she pulls home and is alongside at 21:07. Tests: the reef channel in
+  `test/orders/way-home.test.ts`.
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided
@@ -452,6 +461,9 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
 18. **The swell and the stay (NB18):** the swell is the level's, not the world's: other levels keep their sea. It
     is steady through the night apart from going down with the wind's; no new swell comes in. Three minutes a head
     for passengers with baggage (ESTIMATE); the same at the ship's side.
+19. **A boat beating home on a coast (NB20):** oars when ground lies within 400 m along either tack (ESTIMATE);
+    shoved off by hand at 0.15 m/s while she lacks half a metre or less (ESTIMATE), and not bilged meanwhile. A boat
+    pulling makes sail again within 300 m of the ship, where the final approach is under sail as before.
 
 ## Questions for the user (for the interview)
 

@@ -42,6 +42,15 @@ const HOLE_PER_MS = 0.06, HOLE_MOST = 0.3;
 const FLOAT_TOLD = 10;
 /** Held on rock bearing more than this share of her weight, she bilges: a hole of this size (ESTIMATE). */
 const BILGE_SHARE = 0.5, BILGE_HOLE = 0.4;
+/**
+ * A boat of ours touching lacks no more than this (m), and her people go over the side and ease her off by hand
+ * (boat-officer.ts, `shoveOff`): she does not bilge while they can (NB20; 4b: a cutter bearing her whole weight on
+ * rock 0.18 m short of water bilged in the step she touched). ESTIMATE.
+ */
+export const SHOVE_MOST = 0.5;
+
+/** Whether her people are at her and easing her off the ground by hand: a boat of ours, not lost, a little short. */
+const easedByHand = (v: Vessel, lacking: number) => v.officer?.kind === "boat" && v.officer.wrecked === undefined && lacking <= SHOVE_MOST;
 
 /** The weight (N) the ground bears of her when her keel lacks `lacking` m of water at `at`; never more than her weight. */
 export function borneOf(cls: ShipClass, lacking: number, at: KeelPoint = "midships"): number {
@@ -96,7 +105,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   }
 
   // Held on rock with the tide leaving her, the rock takes her weight through her bottom: she bilges.
-  if (g.bottom === "rock" && borne > BILGE_SHARE * cls.hull.displacement * G && ship.aground.bilged === undefined) {
+  if (g.bottom === "rock" && borne > BILGE_SHARE * cls.hull.displacement * G && ship.aground.bilged === undefined && !easedByHand(v, g.lacking)) {
     ship.aground.bilged = world.t;
     hole(world, v, BILGE_HOLE, "bilged");
     events.push({ t: world.t, type: "Bilged", significance: 3, data: {} });

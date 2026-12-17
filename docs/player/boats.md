@@ -354,6 +354,9 @@ cables to leeward it takes her five to seventeen minutes, most of it beating bac
 **On a coast.** Coming back, her officer looks at the water between the cutter and the ship. If a
 headland or shoal lies across the straight way, he goes round it by the master's way among the
 shoals (keeping a fathom under her), and comes straight in once the water ahead is clear. If she
+has to beat back up to the ship with ground near either tack, she strikes her sails and pulls up the
+clear water instead, making sail again near the ship. If she touches and is held a little short of
+water (half a metre or less), her people go over the side and shove her off into deeper water. If she
 strikes a rock and bilges, she is lost; the watch reports it if she is seen or heard, and otherwise
 she is missed when she is overdue (see [Landing people on a beach](landing.md#overdue-or-lost)).
 

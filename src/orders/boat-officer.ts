@@ -54,6 +54,8 @@ import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.
 import { streamAt } from "../coast/streams.ts";
 import { MUFFLED, stepLanding, type Landing } from "./landing.ts";
 import { clearTo } from "./clear-water.ts";
+import { SHOVE_MOST } from "./ground.ts";
+import { depthAt } from "../coast/coast.ts";
 import { shoalRoute } from "./shoal-route.ts";
 
 /** The officer of a boat, if she has one (a ship's captain is no boat's officer). */
@@ -97,6 +99,8 @@ export interface BoatOfficer extends Clearing {
    * last looked at the water ahead.
    */
   round?: { points: Pt[]; leg: number; for: Pt; looked: number };
+  /** Beating home on a coast with ground near her tacks, she is pulling up the clear water (NB20). */
+  homeOars?: true;
   /** Bilged on the ground (NB15): she is lost, and he commands her no more; since when (s). */
   wrecked?: number;
   /** When the ship was told she was lost (s): seen or heard to strike. */
@@ -1154,6 +1158,9 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   const me = ours(world);
   // Landing people on a beach or taking them off (night-and-boats.md, model 7): the errand is hers alone.
   if (o.duty === "landing") { said.push(...stepLanding(world, boat, o)); return said; }
+  // Touched and held, a little short of water (NB20; 4b: the raid's cutter sat on drying rock two hours, 8 cm short
+  // when she took it): her people go over the side and shove her off toward the deeper water.
+  if (boat.ship.aground && boat.ship.aground.lacking <= SHOVE_MOST) { shoveOff(world, boat); return said; }
   // Swamped (T42): she lies where she is while her people bail her out, her oars holding her; then she comes back.
   if (o.bailing !== undefined) {
     if (world.t < o.bailing) { boat.ship.u *= Math.exp(-DT / OARS_HOLD); return said; }
@@ -1543,6 +1550,61 @@ function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt | null
   return r.points[r.leg]!;
 }
 
+/** Her people shoving her off by hand (m/s; ESTIMATE), and how far round her they look for water she floats in (m). */
+const SHOVE_RATE = 0.15, SHOVE_FEEL = [10, 20, 40, 80];
+
+/**
+ * One step of her people shoving her off the ground: toward the nearest water she floats in, looked for at widening
+ * rings round her; with none within the widest, toward the deepest on it.
+ */
+function shoveOff(world: World, boat: Vessel): void {
+  const s = boat.ship, floats = boat.cls.hull.draught + 0.1;
+  let best: Pt | null = null;
+  for (const r of SHOVE_FEEL) {
+    let deepest = -Infinity;
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8, p = { x: s.x + r * Math.sin(a), y: s.y + r * Math.cos(a) };
+      const d = depthAt(world, p);
+      if (d > deepest) { deepest = d; best = p; }
+    }
+    if (deepest >= floats) break;
+  }
+  const d = Math.hypot(best!.x - s.x, best!.y - s.y), step = Math.min(1, (SHOVE_RATE * DT) / d);
+  s.x += (best!.x - s.x) * step;
+  s.y += (best!.y - s.y) * step;
+  s.u = 0; s.v = 0; s.r = 0;
+}
+
+/** How far along each tack she would sail she looks for ground, beating home on a coast (m). */
+const BEAT_LOOK = 400;
+
+/**
+ * Beating home on a coast (NB20; 4b, raid-night seed 1: the straight line to the ship was clear, but her tack took
+ * her off it onto rock): with the way she makes for to windward and ground within BEAT_LOOK along either tack, she
+ * takes to her oars and pulls along the clear line; she makes sail again within ROUND_NEAR of the ship, or once the
+ * way is off the wind. Whether she is pulling home.
+ */
+function oarsHome(world: World, boat: Vessel, o: BoatOfficer, aim: Pt, ship: Pt): boolean {
+  const s = boat.ship, draught = boat.cls.hull.draught;
+  const near = Math.hypot(ship.x - s.x, ship.y - s.y) < ROUND_NEAR, windward = upWind(world, boat, aim);
+  if (o.homeOars) {
+    if (!near && windward) return true;
+    delete o.homeOars;
+    o.oars = false;
+    setSail(world, boat, o.plan);
+    return false;
+  }
+  if (near || !windward) return false;
+  const twa = boat.crew.weatherliness.closeHauledTwa, wind = world.wind.meanDir;
+  const tackClear = (side: number) => {
+    const h = ((wind + side * twa) * Math.PI) / 180;
+    return clearTo(world, s, { x: s.x + BEAT_LOOK * Math.sin(h), y: s.y + BEAT_LOOK * Math.cos(h) }, draught);
+  };
+  if (tackClear(1) && tackClear(-1)) return false;
+  o.homeOars = true;
+  return true;
+}
+
 function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Said[] {
   const me = ours(world), T = me.ship, said: Said[] = [];
   const { lee, shipTwa } = lying(world); // from the mean wind: a gust that veers must not move his marks
@@ -1601,6 +1663,10 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
   }
   // On a coast, with ground between him and her, he goes round it (NB14).
   const round = world.coast && !avoid && !o.runIn ? wayRound(world, boat, o, to) : null;
+  if (world.coast && !avoid && !o.runIn && !o.standingOff && oarsHome(world, boat, o, round ?? to, T)) {
+    pull(world, boat, o, round ?? to, Infinity);
+    return said;
+  }
   // Running in he never tacks: headed off his place, he hugs the wind on the tack he is on, and the ship's drift
   // brings her down to him, or he passes her and goes round again.
   const side = norm180(env.wind.dir - boat.ship.heading) >= 0 ? 1 : -1;

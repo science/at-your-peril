@@ -806,6 +806,9 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   "night" layer, `tools/viz/src/night.ts` and four drawing functions in `render.ts`). `coast` is T74's field: it
   extends it at CS10 with the stream, the water under the keel and the master's shoals; the land is never drawn
   from the frame. The beaches are recomputed once a game minute (a `WeakMap` by world).
+- **NB20, beating home and shoving off** (`oarsHome`, `shoveOff`, `BoatOfficer.homeOars` in `boat-officer.ts`;
+  `SHOVE_MOST` and `easedByHand` in `src/orders/ground.ts`, the coast's file: a boat of ours eased off by hand does not
+  bilge). The bilging rule's borne weight reaches a light boat's whole weight within a few centimetres.
 - **NB18, the swell and the stay** (`landingSwell` in `src/cli/landing-level.ts`, `FALL_TAU` exported from
   `src/weather/sea-state.ts`; `surfWarning` in `deck.ts`; `PER_HEAD.passengers` 180). The landing demo plays seed 6.
 - **NB17, the light answered** (`ShoreParty.met`, set in `partyWork` in `landing.ts` from the party's lantern;
