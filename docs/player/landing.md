@@ -23,7 +23,8 @@ alongside, on the boat rope, for the party to go down into her.
 He pulls in under muffled oars, a little slower than usual and much quieter. He goes in by the
 place's own line in from the sea: sent from off to one side, he first makes for that line by water
 clear of the rocks, and he comes off along it until the way to the ship is clear, then comes back to
-her under sail.
+her under sail. If the ship has drifted so that a headland or shoal lies between them, he goes round
+it, as the master would, with a fathom under her, rather than steering straight for her across it.
 
 ## The surf
 

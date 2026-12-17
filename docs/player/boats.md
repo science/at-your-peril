@@ -351,6 +351,10 @@ signal, and costs nothing in an exercise. A harder blow is still running foul of
 Recalled from a cable or two off she is alongside in two to five minutes. From three or four
 cables to leeward it takes her five to seventeen minutes, most of it beating back up to you.
 
+**On a coast.** Coming back, her officer looks at the water between the cutter and the ship. If a
+headland or shoal lies across the straight way, he goes round it by the master's way among the
+shoals (keeping a fathom under her), and comes straight in once the water ahead is clear.
+
 ## Heave to first
 
 The moment of danger is the boat in the water alongside with a tackle on her: as she is lowered

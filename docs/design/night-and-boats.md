@@ -352,6 +352,15 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   carries the grid in its first line, so `play.ts`'s pictures and a recording opened later draw it too. Agreed with
   the coast session as a first form of its CS10, which adds the water under the keel, what the master believes,
   the streams and where she is aground.
+- **NB14 (2026-12-17, T89 item 6, from T90's UAT):** the way home on a coast. A boat coming back to the ship
+  (`comeAlongside`, recalled or her errand done) with ground between her and what she makes for goes round it
+  (`wayRound` in `boat-officer.ts`, `BoatOfficer.round`): her way round is laid by the master's search among the
+  shoals (`shoalRoute`, CS8, a fathom under her), laid again when the ship has moved 300 m or the water to her next
+  point is no longer clear, and she makes for its furthest point she can reach in clear water; the straight line is
+  looked at every 15 s, and within 300 m of the ship she comes straight in. The clear-water check the landing used is
+  shared (`src/orders/clear-water.ts`). T90's game `raid-cove-aground-1` played again: before, the cutter bilged on
+  the rock at 21:04 and was "returning" to the end; now she comes alongside and the raid ends. Test:
+  `test/orders/way-home.test.ts`, a cape across the straight way. Golden unchanged (19).
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided

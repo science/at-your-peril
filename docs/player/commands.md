@@ -1104,7 +1104,8 @@ Hoist out a boat first. She must be alongside to take the party in.
   land the passengers at the cove   (or put the party ashore, take the passengers ashore,
                                     send the cutter to land them): her officer pulls in with
                                     muffled oars by the cove's own line in from the sea, lands
-                                    them, and comes back to the ship by clear water
+                                    them, and comes back to the ship by clear water, round any
+                                    headland or shoal between them
   take off the shore party          (or bring off the party, pick up the party): she goes in
                                     and waits on the beach until they come down to her
 The party and the place may be left out when there is only one.
