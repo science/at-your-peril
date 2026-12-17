@@ -26,6 +26,9 @@ describe("the tide's astronomy (the-coast.md, CS3)", () => {
     const known: Record<string, number> = {
       M2: 28.9841042, S2: 30, N2: 28.4397295, K2: 30.0821373,
       K1: 15.0410686, O1: 13.9430356, M4: 57.9682084, MS4: 58.9841042,
+      Sa: 0.0410686, Ssa: 0.0821373, MSf: 1.0158958, Q1: 13.3986609, P1: 14.9589314, "2N2": 27.8953548,
+      MU2: 27.9682084, NU2: 28.5125831, L2: 29.5284789, T2: 29.9589333, M3: 43.4761563, MN4: 57.4238337,
+      MK4: 59.0662415, M6: 86.9523127, "2MS6": 87.9682084, "2MN6": 86.4079380, M8: 115.9364166,
     };
     for (const [name, deg] of Object.entries(known)) expect(speed(name), name).toBeCloseTo(deg, 3);
   });

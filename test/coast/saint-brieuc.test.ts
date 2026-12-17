@@ -1,0 +1,112 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { fromLatLon, type LatLon } from "../../src/core/geo.ts";
+import { bottomAt, chartedDepth, tideHeight } from "../../src/coast/coast.ts";
+import { coefficient, harmonicHeight } from "../../src/coast/tide.ts";
+import { COAST_DIR, loadCoast } from "../../src/cli/coast-file.ts";
+
+const coast = loadCoast();
+const bay = { origin: coast.origin, coast, t: 0 };
+const at = (p: LatLon) => fromLatLon(coast.origin, p);
+/** The shallowest ground (m below datum; negative above it) within `r` metres of a place. */
+function least(p: LatLon, r = 300): number {
+  const c = at(p);
+  let d = Infinity;
+  for (let dx = -r; dx <= r; dx += 10) for (let dy = -r; dy <= r; dy += 10) d = Math.min(d, chartedDepth(bay, { x: c.x + dx, y: c.y + dy }));
+  return d;
+}
+/** The highest astronomical tide above chart datum at Erquy (SHOM-IGN's Limite terre-mer). */
+const HAT = 12.7;
+
+describe("the bay of Saint-Brieuc's data (the-coast.md, CS2)", () => {
+  it("carries its attribution, naming every source", () => {
+    const text = readFileSync(join(COAST_DIR, "ATTRIBUTION.md"), "utf8");
+    for (const source of ["EMODnet", "IGN", "Shom-IGN", "Natures de fond", "AUGRIS", "REFMAR"]) expect(text).toContain(source);
+    expect(existsSync(join(COAST_DIR, "README.md"))).toBe(true);
+  });
+
+  it("is a grid of 50 m cells over the bay, a few megabytes at most", () => {
+    expect(coast.cell).toBe(50);
+    expect(coast.cols * coast.cell).toBeGreaterThan(50_000);
+    expect(coast.rows * coast.cell).toBeGreaterThan(45_000);
+    expect(readFileSync(join(COAST_DIR, "saint-brieuc.bin.gz")).length).toBeLessThan(3e6);
+  });
+
+  it("has Cap Fréhel standing about 70 m above the sea", () => {
+    const top = -least({ lat: 48.6847, lon: -2.3175 }) - HAT;
+    expect(top).toBeGreaterThan(55);
+    expect(top).toBeLessThan(75);
+  });
+
+  it("has the Grand Léjon drying at low water, in deep water all round", () => {
+    expect(least({ lat: 48.7483, lon: -2.665 })).toBeLessThan(0);
+    expect(chartedDepth(bay, at({ lat: 48.7483, lon: -2.69 }))).toBeGreaterThan(10);
+  });
+
+  it("has the sands of Saint-Brieuc drying, and the open bay deep", () => {
+    expect(chartedDepth(bay, at({ lat: 48.54, lon: -2.68 }))).toBeLessThan(0);
+    expect(chartedDepth(bay, at({ lat: 48.7, lon: -2.65 }))).toBeGreaterThan(15);
+  });
+
+  it("has Erquy's bay shoaling to a drying beach, its modern jetty and quays taken out", () => {
+    expect(chartedDepth(bay, at({ lat: 48.6366, lon: -2.4700 }))).toBeLessThan(0);
+    for (const p of [{ lat: 48.6354, lon: -2.4802 }, { lat: 48.6373, lon: -2.4812 }, { lat: 48.6364, lon: -2.4787 }, { lat: 48.635, lon: -2.4731 }]) {
+      expect(chartedDepth(bay, at(p)), JSON.stringify(p)).toBeGreaterThan(-HAT);
+    }
+  });
+
+  it("knows the bottom by its kind where the charts have it", () => {
+    expect(bottomAt(bay, at({ lat: 48.54, lon: -2.68 }))).toBe("sand");
+    const kinds = new Set<string>();
+    for (let k = 0; k < coast.bottom.length; k += 97) kinds.add(String(coast.bottom[k]));
+    expect(kinds.size).toBeGreaterThanOrEqual(5);
+  });
+});
+
+/** The held-out month: Saint-Quay's observed heights for March 2024, never seen by the fit. */
+const held = JSON.parse(readFileSync(join(import.meta.dirname, "../fixtures/coast/saint-quay-2024-03.json"), "utf8")) as { start: string; stepSeconds: number; z: (number | null)[] };
+
+describe("the bay's tide (the-coast.md, CS3)", () => {
+  const tide = coast.tide!;
+  const start = Date.parse(held.start), step = held.stepSeconds * 1000;
+  const errors: { dz: number; dt: number }[] = [];
+  for (let i = 1; i + 1 < held.z.length; i++) {
+    const [a, b, c] = [held.z[i - 1], held.z[i], held.z[i + 1]];
+    if (a == null || b == null || c == null) continue;
+    const high = b > a && b >= c, low = b < a && b <= c;
+    if (!high && !low) continue;
+    const off = (0.5 * (a - c)) / (a - 2 * b + c);
+    const tObs = start + (i + off) * step, zObs = b - 0.25 * (a - c) * off;
+    let tBest = tObs, zBest = harmonicHeight(tide.constants, tObs);
+    for (let t = tObs - 2 * step; t <= tObs + 2 * step; t += 60_000) {
+      const z = harmonicHeight(tide.constants, t);
+      if (high ? z > zBest : z < zBest) { zBest = z; tBest = t; }
+    }
+    errors.push({ dz: Math.abs(zBest - zObs), dt: Math.abs(tBest - tObs) / 60_000 });
+  }
+  const median = (xs: number[]) => [...xs].sort((p, q) => p - q)[xs.length >> 1]!;
+
+  it("gives a month's high and low waters it never saw within 0.3 m and 15 minutes", () => {
+    expect(errors.length).toBeGreaterThan(110);
+    expect(median(errors.map((e) => e.dz))).toBeLessThan(0.3);
+    expect(median(errors.map((e) => e.dt))).toBeLessThan(15);
+  });
+
+  it("rises about ten metres at the springs of March 1796 and half that at the neaps", () => {
+    const ranges: number[] = [];
+    for (let d = 0; d < 15; d++) {
+      const day = Date.UTC(1796, 2, 1 + d);
+      let hi = -Infinity, lo = Infinity;
+      for (let t = 0; t < 25 * 3600; t += 600) {
+        const z = tideHeight({ ...bay, epoch: day }, t, { x: 0, y: 0 });
+        hi = Math.max(hi, z); lo = Math.min(lo, z);
+      }
+      ranges.push(hi - lo);
+    }
+    expect(Math.max(...ranges)).toBeGreaterThan(9);
+    expect(Math.min(...ranges)).toBeLessThan(6);
+    const springs = Date.UTC(1796, 2, 1 + ranges.indexOf(Math.max(...ranges)), 12);
+    expect(coefficient(tide.constants, springs)).toBeGreaterThan(85);
+  });
+});

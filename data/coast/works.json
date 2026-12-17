@@ -1,0 +1,12 @@
+{
+  "about": "Modern works taken out of the bay of Saint-Brieuc's grid by scripts/coast/build.ts (docs/design/the-coast.md, model 1). Each is a structure in SHOM-IGN's Limite terre-mer, named by its SHOM number (bdouvr): the cells within 30 m of it are cleared and filled from the seabed round them. In 1796 Erquy was an open beach where vessels lay aground at low water, sheltered by the Cap d'Erquy. Done around Erquy first (the user, 2026-12-16, answer 9); the rest of the bay (Saint-Quay's deep-water port, Le Légué's locks and channel, Binic, Dahouët, Saint-Cast, the wind farm) before phase 4.",
+  "remove": [
+    { "shom": "022-1088", "what": "Erquy: the outer jetty, 680 m, its outer part below the highest tide", "why": "a 19th- and 20th-century work; the harbour lay open to the beach in 1796" },
+    { "shom": "022-0002", "what": "Erquy: the jetty's head and its rip rap, 160 m", "why": "part of the same jetty" },
+    { "shom": "022-1089", "what": "Erquy: the quay, a solid-faced wharf, 270 m", "why": "modern harbour quay" },
+    { "shom": "022-0089", "what": "Erquy: the inner mole, 240 m", "why": "modern harbour work" },
+    { "shom": "022-0088", "what": "Erquy: the inner wharf, 110 m", "why": "modern harbour quay" },
+    { "shom": "022-1090", "what": "Erquy: rip rap along the harbour, 230 m", "why": "modern harbour work" },
+    { "shom": "022-1093", "what": "Erquy: rip rap at the head of the harbour, 150 m", "why": "modern harbour work" }
+  ]
+}

@@ -495,13 +495,40 @@ Each is an Estimate unless a source is given.
    - **Soundings:** about one per square mile, in whole fathoms at low water springs.
    - **The coast:** smoothed (Estimate).
 
+## Found while building (2026-12-16, CS2 and CS3)
+
+Each by a live request; the pipeline is `scripts/coast/`, its guide `data/coast/README.md`.
+- **No account is needed for any source.** SHOM's shop site (diffusion.shom.fr) asks for one even for
+  free products, but its public services serve the same data: the WFS at
+  `services.data.shom.fr/INSPIRE/wfs`, direct archives under `.../INSPIRE/telechargement/`, and the
+  tide-gauge service `services.data.shom.fr/maregraphie/observation/json/<station>` (31 days a
+  request). EMODnet's DTM is cut to a box by its ERDDAP server; IGN serves heights as raw 32-bit grids
+  from its Géoplateforme map service (`data.geopf.fr/wms-r`, format `image/x-bil;bits=32`).
+- **Tide gauges:** Saint-Quay-Portrieux (REFMAR 506, in the bay, records from 1987, chart datum 5.908 m
+  below IGN69) publishes, as does Saint-Malo (410, datum 6.289 m below IGN69). Both under the Licence
+  Ouverte 2.0.
+- **The tide's fit:** eight constituents left 0.33 m of error over 2023 at Saint-Quay; 25 (with the
+  long-period, lesser and shallow-water waves) leave 0.19 m. On March and September 2024, which the
+  fit never saw, high waters come within a median 0.15 m and 4 minutes, low waters 0.19 m and 7
+  minutes. The worst tenth, 0.3 to 0.5 m, are storm surges.
+- **SHOM's natures de fond at 1:50 000** covers only chart 7152G, the Bréhat side, not Erquy or the
+  inner bay. **At 1:150 000** data.gouv.fr says Licence Ouverte 2.0 but SHOM's own record says CC BY-SA
+  4.0 for non-commercial use: not used.
+- **Ifremer's map of Paimpol to Saint-Malo** (Augris et al. 2006, 1:50 000) is CC BY 4.0 by its record in
+  Sextant (DOI 10.12770/945bf8c0-7175-11dc-b1e4-000086f6a62e). EMODnet Geology's substrate layer at
+  1:250 000 carries its polygons with the original French descriptions. The layer's other maps here
+  (REBENT 2013, CNEXO 1973) and its 1:1 000 000 map (Larsonneur 1979) have originators' licences not
+  read, so they are not used.
+- **The Limite terre-mer** gives the highest astronomical tide at Erquy as 12.7 m above chart datum and
+  6.8 m above IGN69, and marks every shoreline structure (S-57's SLCONS, with its kind and SHOM
+  number). Erquy's jetty (022-1088) is 680 m.
+- **Litto3D Bretagne** covers the bay's shore, but only as 7z archives of 5 km blocks holding all its
+  products: 91 blocks, 68 GB over the bay. Heights are on IGN69.
+
 ## Not verified
 
 - The licence statement in the main EMODnet DTM 2022 record itself (the wiki and the high-resolution
   record say CC BY 4.0).
-- Litto3D's coverage of the bay of Saint-Brieuc in full.
-- Whether SHOM's natures de fond at 1:50 000 covers the bay.
-- Whether a tide gauge at Saint-Quay or Le Légué publishes its series under the open licence.
 - The licence on redistributing constants derived from FES.
 - That SHOM's tidal-stream atlases, harmonic constants and predictions are not under the open licence.
 - The bay's sheet in Bellin's *Petit Atlas Maritime*, and any measured figure for the errors of the

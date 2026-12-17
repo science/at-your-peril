@@ -29,3 +29,6 @@ docs/references/sources/local/
 
 # The deck page's graphics bench results (tools/deck/src/bench.ts): each machine's own
 /bench/
+
+# The coast's raw downloads (scripts/coast/fetch.ts); the processed files in data/coast/ are committed
+data/coast/raw/

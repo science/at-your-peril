@@ -3,6 +3,32 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-16 (T74: the coast's data and tide, CS1 to CS3)
+
+- **The user answered the coast plan's ten questions** (`tickets.md`, T74): every recommendation taken.
+  Mr Penhallow knows his charts and the coasting trade, not the Breton rocks.
+- **No download needs an account** (found 2026-12-16, so answer 10's hand-fetching is not needed):
+  `scripts/coast/fetch.ts` takes every source by URL from public services (EMODnet's ERDDAP, IGN's
+  Géoplateforme map service, SHOM's WFS and tide-gauge service, EMODnet Geology's WFS). SHOM's shop
+  site needs an account; its public services serve the same data without one.
+- **The tide is fitted at Saint-Quay-Portrieux** (REFMAR 506, in the bay), not carried from Saint-Malo
+  by published differences: more exact and no dearer. Saint-Malo's fit is kept as a check.
+- **Twenty-five constituents, not eight:** eight left 0.33 m of error over a year at Saint-Quay. With
+  the shallow-water waves the year's error is 0.19 m. Held-out high and low waters come within a
+  median 0.15 to 0.19 m and 4 to 7 minutes; the worst tenth (0.3 to 0.5 m) are storm surges.
+- **The bottom only from sources whose own licence was read:** SHOM's 1:50 000 (Licence Ouverte; it
+  covers only the Bréhat side, chart 7152G) and Augris et al. 2006 for Paimpol to Saint-Malo (CC BY
+  4.0 by Ifremer's record), taken from EMODnet Geology's 1:250 000 layer. Left out: SHOM's 1:150 000
+  (its own record says CC BY-SA, non-commercial), the layer's REBENT and CNEXO maps and EMODnet's
+  1:1 000 000 (their originators' licences not read). The open bay's bottom is "unknown" until one is;
+  anchoring takes unknown as sand.
+- **Land heights:** IGN's coarse elevation layer, put on chart datum 5.9 m below IGN69 (SHOM-IGN gives
+  the highest tide at Erquy as 12.7 m above datum and 6.8 m above IGN69). Litto3D, the 5 m lidar of the
+  shore, is not used yet: it comes only as 7z archives, 68 GB over the bay, and the machine has no 7-Zip.
+- **The works:** SHOM-IGN's Limite terre-mer marks every structure (SLCONS, by its SHOM number), so
+  `data/coast/works.json` lists the structures to take out by number, each with what and why. Erquy's
+  seven harbour works are out; the rest of the bay before phase 4 (answer 9).
+
 ## 2026-12-16 (T76: the beef, a trade-off)
 
 - **The user accepted the career frame's "Decided here" items 1 to 9 as built.** The dockyard's beef became a

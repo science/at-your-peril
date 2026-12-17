@@ -664,8 +664,25 @@ the user has not made).
   `coefficient` (SHOM's 20 to 120, scaled so a mean spring is 95). `Coast.tide` (`CoastTide`: a port's
   constants and the bay's differences in minutes and range) drives `tideHeight`, one height over the
   bay. `World.epoch` (Unix ms, Greenwich, at game time 0; `DEFAULT_EPOCH` 18 March 1796 08:00) sets the
-  day. The real constants wait on the fetch (CS2): every source fetches by script with no account
-  (SHOM's tide-gauge service serves Saint-Malo, 410, and Saint-Quay, 506, in the bay itself).
+  day.
+- **CS2 and CS3, the bay's data and tide (2026-12-16):**
+  - **The pipeline:** `scripts/coast/fetch.ts` (no account; raw into `data/coast/raw/`, gitignored,
+    about 70 MB), `fit-tide.ts` (writes `data/coast/tide-<gauge>.json`), `build.ts` (writes
+    `saint-brieuc.json` and `saint-brieuc.bin.gz`, 1174 × 978 cells of 50 m, 1.1 MB; the same bytes on
+    a rebuild). `data/coast/README.md` says how; `ATTRIBUTION.md` names the sources.
+  - **The loader:** `src/cli/coast-file.ts`, `loadCoast()`, with Saint-Quay's tide. A level hands it to
+    `WorldSetup.coast`.
+  - **How the grid is made:** IGN's heights where the land stands above the highest tide, else
+    EMODnet's depth below datum; a rock cell keeps EMODnet's shallowest sounding; the bottom from
+    SHOM's 1:50 000 over Augris 2006; islets under 60 m across kept as 873 dangers; the works in
+    `works.json` cleared and filled from the seabed round them.
+  - **The tide:** 25 constituents (`CONSTITUENTS`), fitted at Saint-Quay over 2023;
+    `test/fixtures/coast/saint-quay-2024-03.json` is a month the fit never saw.
+  - **Tests:** `test/coast/saint-brieuc.test.ts`: Cap Fréhel's height, the Grand Léjon and the
+    sands of Saint-Brieuc drying, Erquy's beach with its jetty gone, the held-out high and low waters,
+    springs and neaps in March 1796.
+  - **Not done:** the open bay's bottom (unknown, see decisions); Litto3D's 5 m shore (7z only); the
+    works outside Erquy; the deep-water port at Saint-Quay still in the grid.
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

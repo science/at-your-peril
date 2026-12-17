@@ -37,8 +37,12 @@ export function astro(ms: number): Astro {
 interface Constituent { name: string; doodson: readonly [number, number, number, number, number]; phase: number; nodal: (N: number) => { f: number; u: number } }
 
 const m2Nodal = (N: number) => ({ f: 1.0004 - 0.0373 * Math.cos(N * RAD) + 0.0002 * Math.cos(2 * N * RAD), u: -2.14 * Math.sin(N * RAD) });
+const m2Power = (N: number, k: number) => { const m = m2Nodal(N); return { f: m.f ** k, u: k * m.u }; };
+const o1Nodal = (N: number) => ({
+  f: 1.0089 + 0.1871 * Math.cos(N * RAD) - 0.0147 * Math.cos(2 * N * RAD) + 0.0014 * Math.cos(3 * N * RAD),
+  u: 10.8 * Math.sin(N * RAD) - 1.34 * Math.sin(2 * N * RAD) + 0.19 * Math.sin(3 * N * RAD) });
 
-/** The eight constituents: Doodson's multiples of (τ, s, h, p, p1), the τ being the mean moon's hour angle. */
+/** The constituents: the eight main ones, then the long-period, the lesser and the shallow-water waves this macrotidal coast needs (eight leave 0.33 m of error over a year at Saint-Quay, these 0.19). Doodson's multiples of (τ, s, h, p, p1), the τ being the mean moon's hour angle. */
 export const CONSTITUENTS: readonly Constituent[] = [
   { name: "M2", doodson: [2, 0, 0, 0, 0], phase: 0, nodal: m2Nodal },
   { name: "S2", doodson: [2, 2, -2, 0, 0], phase: 0, nodal: () => ({ f: 1, u: 0 }) },
@@ -52,8 +56,25 @@ export const CONSTITUENTS: readonly Constituent[] = [
   { name: "O1", doodson: [1, -1, 0, 0, 0], phase: -90, nodal: (N) => ({
     f: 1.0089 + 0.1871 * Math.cos(N * RAD) - 0.0147 * Math.cos(2 * N * RAD) + 0.0014 * Math.cos(3 * N * RAD),
     u: 10.8 * Math.sin(N * RAD) - 1.34 * Math.sin(2 * N * RAD) + 0.19 * Math.sin(3 * N * RAD) }) },
-  { name: "M4", doodson: [4, 0, 0, 0, 0], phase: 0, nodal: (N) => { const m = m2Nodal(N); return { f: m.f * m.f, u: 2 * m.u }; } },
+  { name: "M4", doodson: [4, 0, 0, 0, 0], phase: 0, nodal: (N) => m2Power(N, 2) },
   { name: "MS4", doodson: [4, 2, -2, 0, 0], phase: 0, nodal: m2Nodal },
+  { name: "Sa", doodson: [0, 0, 1, 0, 0], phase: 0, nodal: () => ({ f: 1, u: 0 }) },
+  { name: "Ssa", doodson: [0, 0, 2, 0, 0], phase: 0, nodal: () => ({ f: 1, u: 0 }) },
+  { name: "MSf", doodson: [0, 2, -2, 0, 0], phase: 0, nodal: (N) => { const m = m2Nodal(N); return { f: m.f, u: -m.u }; } },
+  { name: "Q1", doodson: [1, -2, 0, 1, 0], phase: -90, nodal: (N) => o1Nodal(N) },
+  { name: "P1", doodson: [1, 1, -2, 0, 0], phase: -90, nodal: () => ({ f: 1, u: 0 }) },
+  { name: "2N2", doodson: [2, -2, 0, 2, 0], phase: 0, nodal: m2Nodal },
+  { name: "MU2", doodson: [2, -2, 2, 0, 0], phase: 0, nodal: m2Nodal },
+  { name: "NU2", doodson: [2, -1, 2, -1, 0], phase: 0, nodal: m2Nodal },
+  { name: "L2", doodson: [2, 1, 0, -1, 0], phase: 180, nodal: m2Nodal },
+  { name: "T2", doodson: [2, 2, -3, 0, 1], phase: 0, nodal: () => ({ f: 1, u: 0 }) },
+  { name: "M3", doodson: [3, 0, 0, 0, 0], phase: 180, nodal: (N) => m2Power(N, 1.5) },
+  { name: "MN4", doodson: [4, -1, 0, 1, 0], phase: 0, nodal: (N) => m2Power(N, 2) },
+  { name: "MK4", doodson: [4, 2, 0, 0, 0], phase: 0, nodal: m2Nodal },
+  { name: "M6", doodson: [6, 0, 0, 0, 0], phase: 0, nodal: (N) => m2Power(N, 3) },
+  { name: "2MS6", doodson: [6, 2, -2, 0, 0], phase: 0, nodal: (N) => m2Power(N, 2) },
+  { name: "2MN6", doodson: [6, -1, 0, 1, 0], phase: 0, nodal: (N) => m2Power(N, 3) },
+  { name: "M8", doodson: [8, 0, 0, 0, 0], phase: 0, nodal: (N) => m2Power(N, 4) },
 ];
 
 /** A constituent's argument V + u (degrees) and factor f at a moment. */
