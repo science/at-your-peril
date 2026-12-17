@@ -36,7 +36,7 @@ export type Course =
   | { kind: "wind"; deg: number };
 
 /** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold, the men lost. */
-export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail"] as const;
+export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth"] as const;
 export type AskAbout = (typeof ASK_ABOUT)[number];
 /** The work asked about (T61): a mast (a section, or any), the leak, the rigging, the sails, the pumps. */
 export interface AskJob { what: "mast" | "leak" | "rigging" | "sails" | "pumps"; section?: string }
@@ -184,6 +184,8 @@ export type DeckIntent =
   | { kind: "gun"; to: "leeward" | "windward" }
   /** Shift the chase guns to the bow or stern ports, or back to their broadside ports (chasers.md). */
   | { kind: "chasers"; port: "bow" | "stern" | "back" }
+  /** The hand lead (the-coast.md, section 4): kept going with a man in the chains or one in each, a single cast, or stopped. */
+  | { kind: "lead"; what: "keep" | "both" | "cast" | "stop" }
   /** Darken ship (every light out) or show lights again (night-and-boats.md, model 4). */
   | { kind: "lights"; on: boolean }
   /** Answer a lantern signal from the shore: `count` lights shown over the side toward it (night-and-boats.md, model 5). */
@@ -220,7 +222,7 @@ export type DeckKind = DeckIntent["kind"];
 const DECK_SET: Record<DeckKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
-  bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lights: true, "repel-boarders": true,
+  bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "show-light": true, anchor: true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];

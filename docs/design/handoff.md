@@ -955,7 +955,12 @@ the user has not made).
   speed, sir", once. The master puts a man in the chains inside 10 charted fathoms and says "I've a man in the
   chains, sir"; past 20 he takes him out, and the captain's stopping it lapses. Events `Sounding`,
   `LeadTooFast` (speaker `leadsman`, new) and `LeadGoing` (master), all routine. Levels without a coast draw
-  nothing. The orders for it wait for the parser step (CS6b) and the paid re-record.
+  nothing. The orders (CS6b): deck intent `{ kind: "lead"; what: "keep"|"both"|"cast"|"stop" }` read by
+  `readLead` (deck-lexicon.ts; `wordsOf` drops every "the", so its patterns make "the" optional), answered by the
+  master with `leadOrder`; the question `{ kind: "ask", about: "depth" }` ("what water have we?") answered by
+  `depthAnswer` from `Vessel.sounded` (the last cast, fresh within three minutes, else a cast got). Jev's verbs and
+  the model's kinds are queued in `docs/review/rerecord-queue.md`; `lead` is in `WAITING_FOR_RERECORD`. `help
+  lead`, `docs/player/lead.md`.
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

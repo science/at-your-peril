@@ -1,0 +1,55 @@
+[Player guide](README.md) › The lead
+
+# The lead: soundings
+
+In the game, `help lead` says the same in short.
+
+## The leadsman and his calls
+
+On a coast a leadsman stands in the main chains, a platform outside the ship's side, and heaves
+the hand lead: a lead weight of eight or nine pounds on a line twenty fathoms long. A fathom is
+six feet, about 1.8 metres. He swings it forward so that the line is straight up and down when the
+lead reaches the bottom, reads the depth from the marks on the line, and sings it out. One man
+casts about every 45 seconds; with a man in each chains, the casts come twice as often.
+
+He calls the depth to the nearest quarter fathom, in the words seamen used in the 1790s:
+
+- **"By the mark five!"**: five fathoms, at one of the line's marks (2, 3, 5, 7, 10, 13, 15 and
+  17 fathoms).
+- **"By the dip four!"**: four fathoms, between the marks, judged by eye.
+- **"And a quarter four!", "And a half four!"**: four and a quarter, four and a half.
+- **"A quarter less five!"**: four and three quarters.
+- **"No bottom with this line!"**: deeper than twenty fathoms.
+
+His reading is good to a few tenths of a fathom. The depth he finds is the water she is in now,
+with the tide, not the depth printed on the chart.
+
+## The arming
+
+The hollow foot of the lead is filled with tallow, the arming, which brings up a little of the
+bottom. He says what it shows on his first cast and whenever the bottom changes: "Sand on the
+arming, sir", "Soft mud", "Sand and shell", "Gravel". A lead that comes up clean has struck rock,
+and he says so. The bottom matters to anchoring and to running aground: mud and sand hold an
+anchor well and let a ship off lightly; rock does neither.
+
+## Speed
+
+The lead must reach the bottom before the ship runs past it. Above six knots through the water he
+cannot get bottom, and says so once: "Can't get bottom at this speed, sir." Shorten sail if you
+need the soundings.
+
+## The master and the lead
+
+In pilot water, inside ten fathoms on the chart, the master puts a man in the chains himself and
+tells you: "I've a man in the chains, sir." He takes him out again past twenty fathoms. You may
+order the lead at any time:
+
+- **"keep the lead going"** (or "a man in the chains"): a cast every 45 seconds.
+- **"a man in each chains"**: two leadsmen, a cast every 22 seconds or so.
+- **"get a cast of the lead"** (or "heave the lead"): a single cast.
+- **"lay in the leadsman"** (or "stop the lead"): no more casts. The master leaves the lead
+  stopped until she has been in deep water.
+- **"what water have we?"**: the master gives the last cast if it is fresh, or has one got.
+
+The lexicon reads these plain phrasings. Jev and Claude learn them at the next re-record of their
+answers, so for now other wordings may not be understood.

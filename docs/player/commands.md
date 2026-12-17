@@ -41,6 +41,7 @@ Type help <topic> for any of these:
   towing     take a ship in tow, cast it off; when the tow line parts
   anchor     come to an anchor, veer and heave in, weigh, slip or cut, a spring, kedging off
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
+  lead       the leadsman in the chains, his calls, and what water she is in
   chasers    shift guns to the bow or stern ports to fire ahead or astern
   mark       Broke's cask: four rounds a gun, shot close enough to be called effective
   sham-fight against HMS Circe with blank powder: umpires rule on every shot until one is beaten
@@ -1025,6 +1026,37 @@ watch counts them: "A light on the shore, sir, broad on the larboard bow. Three 
                               only within two and a half miles, and only near the line it was aimed
                               on. Answered, the lantern stops.
 More: docs/player/night.md
+```
+
+## help lead: The lead: soundings
+
+Also found by: sounding, soundings, leadsman, depth, fathoms, chains, water. The guide's page: [The lead: soundings](lead.md).
+
+```text
+THE LEAD
+
+On a coast a leadsman in the main chains heaves the hand lead about every 45 seconds and
+sings out the depth, to the quarter fathom (a fathom is six feet):
+  By the mark five!          five fathoms, at a mark on the line
+  By the dip four!           four fathoms, between the marks
+  And a half four!           four and a half
+  A quarter less five!       four and three quarters
+  No bottom with this line!  deeper than the line's twenty fathoms
+The tallow in the lead's foot brings up the bottom, said when it changes: "Sand on the arming,
+sir." A clean lead is rock. Above six knots the line cannot be got up and down in time: "Can't
+get bottom at this speed, sir."
+
+The master puts a man in the chains himself inside ten fathoms on the chart ("I've a man in
+the chains, sir") and takes him out past twenty.
+  keep the lead going        (or a man in the chains): a cast every 45 seconds
+  a man in each chains       a cast every 22 seconds or so
+  get a cast of the lead     (or heave the lead): one cast
+  lay in the leadsman        (or stop the lead): no more casts; the master leaves it so until
+                             she has been in deep water
+  what water have we?        the master gives the last cast, or has one got
+These orders are read by the plain phrasings above; Jev and Claude learn them at the next
+re-record.
+More: docs/player/lead.md
 ```
 
 ## help chasers: Bow and stern chasers

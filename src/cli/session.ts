@@ -4,6 +4,7 @@
  */
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { spokenName } from "../orders/known.ts";
+import { depthAnswer } from "../orders/lead.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
@@ -522,6 +523,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "boats") return [...deckSaid, ...boatsAnswer(world)];
       if (compiled.ask === "which") return [...deckSaid, whichAnswer(world)];
       if (compiled.ask === "sail") return [...deckSaid, spoken("master", ourSailAnswer(world))];
+      if (compiled.ask === "depth") return [...deckSaid, spoken("master", depthAnswer(world, ours(world)))];
       if (compiled.ask === "position") return [...deckSaid, spoken("master", positionAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }

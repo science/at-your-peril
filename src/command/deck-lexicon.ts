@@ -387,6 +387,43 @@ function readChasers(said: string): DeckIntent | null {
   return null;
 }
 
+/** The hand lead (the-coast.md, section 4): kept going, a man in each chains, one cast, or stopped. */
+const LEAD_KEEP = [
+  /^(?:keep|get|set) (?:the )?lead going$/,
+  /^(?:keep|get) (?:a )?(?:man|leadsman|hand) (?:in|into) (?:the )?chains$/,
+  /^(?:a )?(?:man|leadsman|hand) (?:in|into) (?:the )?chains$/,
+  /^keep (?:(?:the )?lead|sounding|soundings)(?: going)?$/,
+  /^(?:sound|keep sounding) as (?:we go|she goes)$/,
+  /^(?:start|commence) sounding$/,
+];
+const LEAD_BOTH = [
+  /^(?:a )?(?:man|leadsman|hand) in (?:each|both) chains$/,
+  /^(?:2|two) leadsmen$/,
+  /^(?:(?:put|get) )?(?:leadsmen|men|hands) in (?:each |both )?chains$/,
+  /^(?:a )?lead (?:going )?(?:on|from) (?:each|both) sides?$/,
+];
+const LEAD_CAST = [
+  /^(?:get|take|give me|let me have) (?:a )?cast of (?:the )?lead$/,
+  /^(?:heave|cast) (?:the )?lead$/,
+  /^(?:get|take) (?:a )?sounding$/,
+  /^(?:a )?cast of (?:the )?lead$/,
+];
+const LEAD_STOP = [
+  /^(?:stop|belay|avast) (?:(?:the )?lead|sounding)$/,
+  /^lay in (?:the )?leadsm[ae]n$/,
+  /^(?:the )?leadsm[ae]n out of (?:the )?chains$/,
+  /^(?:take|bring) (?:the )?(?:man|leadsman|leadsmen|men) out of (?:the )?chains$/,
+  /^(?:no more|enough) (?:sounding|of (?:the )?lead)$/,
+];
+
+function readLead(said: string): DeckIntent | null {
+  if (LEAD_BOTH.some((f) => f.test(said))) return { kind: "lead", what: "both" };
+  if (LEAD_KEEP.some((f) => f.test(said))) return { kind: "lead", what: "keep" };
+  if (LEAD_CAST.some((f) => f.test(said))) return { kind: "lead", what: "cast" };
+  if (LEAD_STOP.some((f) => f.test(said))) return { kind: "lead", what: "stop" };
+  return null;
+}
+
 /** Darkening ship and showing lights again (night-and-boats.md, model 4). */
 const LIGHTS_OFF = [
   /^darken (?:the )?ship$/,
@@ -968,6 +1005,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (chase) return chase;
   const lights = readLights(said);
   if (lights) return lights;
+  const lead = readLead(said);
+  if (lead) return lead;
   const shown = readShowLight(said);
   if (shown) return shown;
   const anchor = readAnchor(said, ctx);

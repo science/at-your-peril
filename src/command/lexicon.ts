@@ -518,6 +518,15 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "which" }),
   },
   {
+    // What water she is in (the-coast.md, CS6): the master gives the last cast of the lead, or has one got.
+    verb: "ask",
+    phrases: ["what water have we", "what water have we got", "what water are we in", "what water is she in", "what water do we have", "what water under us",
+      "what water under her", "what water is there", "what water", "what depth have we", "what depth is there", "what depth", "what is the depth", "what's the depth",
+      "how much water under us", "how much water under her", "how much water under the keel", "how much water have we under us", "how deep is it", "how deep is the water",
+      "what is the sounding", "what's the sounding", "what was the last cast", "what did the lead give", "what does the lead give", "what is the lead giving"],
+    read: nothing({ kind: "ask", about: "depth" }),
+  },
+  {
     // What sail we carry (T82: "what sail is set?" was not understood). "Her" with a vessel in hand is hers (deck-lexicon.ts).
     verb: "ask",
     phrases: ["what sail is set", "what sails are set", "what sail have we set", "what sails have we set", "what sail have we got set", "what sail have we",

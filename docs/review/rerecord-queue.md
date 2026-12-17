@@ -13,6 +13,35 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### The lead, and "what water have we?" (T74 CS6, 2026-12-17)
+
+Intent `{ kind: "lead"; what: "keep" | "both" | "cast" | "stop" }`, an order on deck answered by the master
+(`leadOrder` in `src/orders/lead.ts`, called from `src/cli/deck.ts`): "keep the lead going" (a man in the chains),
+"a man in each chains" (two, casting twice as often), "get a cast of the lead" (one cast), "lay in the leadsman"
+(stopped; the master does not put a man back until she has been past 20 fathoms). The lexicon reads the plain
+phrasings (`readLead` in `src/command/deck-lexicon.ts`; fixture groups `lead-keep`, `lead-both`, `lead-cast`,
+`lead-stop`). Listed in `WAITING_FOR_RERECORD` (`test/command/coverage.test.ts`). And a new ask subject,
+`{ kind: "ask", about: "depth" }` ("what water have we?", "what's the depth?"), answered by the master with the
+last cast if it is under three minutes old, else a cast got (`depthAnswer`); fixture group `ask-depth`. Jev and
+model lines in these groups are unrecorded until the run.
+To add just before the run:
+- Jev: four verbs in `VERB_OPTIONS` (`src/command/jev.ts`): `keep_lead` ("keep a leadsman in the chains heaving the
+  lead and calling the depth as she goes: 'keep the lead going', 'a man in the chains'"), `lead_both` ("a leadsman
+  in each chains, sounding twice as often: 'a man in each chains'"), `cast_lead` ("one cast of the lead: 'get a
+  cast of the lead', 'heave the lead'") and `stop_lead` ("take the leadsman out of the chains: 'lay in the
+  leadsman', 'stop the lead'"); and `ask_depth` ("ask what depth of water she is in: 'what water have we?', 'how
+  deep is it?'"). In `src/command/decide.ts`: the four lead verbs to `"lead"` and `ask_depth` to `"ask"` in
+  `VERB_KIND`; `ask_depth` in `QUESTION_VERBS` and `SAY`; in `deckValues` `case "keep_lead": return ok({ kind:
+  "lead", what: "keep" });` and likewise `both`, `cast`, `stop`; `case "ask_depth": return ok({ kind: "ask",
+  about: "depth" });`.
+- The model: kinds `keep-lead`, `lead-both`, `cast-lead`, `stop-lead` in `DECK_KEYS`, mapped to `lead` in
+  `DECK_MODEL_KINDS`, and `ask-depth` mapped to `"ask"`; described in the prompt beside `darken-ship` ('"keep-lead":
+  a leadsman kept heaving in the chains; "lead-both": one in each chains; "cast-lead": a single cast; "stop-lead":
+  the leadsman out of the chains; "ask-depth": what water she is in'), read in `deckIntent` as `{ kind: "lead",
+  what }` and `{ kind: "ask", about: "depth" }`. Put `lead` into `MODEL_INTENT_KINDS`.
+- Tests: the four lead verbs and `ask_depth` in the lists of `test/command/deck-jev.test.ts`, the five model kinds
+  in `test/command/model.test.ts`. Then remove `lead` from `WAITING_FOR_RERECORD`.
+
 ### The anchors (T75 A10, 2026-12-17)
 
 Intent `{ kind: "anchor"; what; anchor?; fathoms?; scope?; spring?; how?; target?; astern?; ahead? }`

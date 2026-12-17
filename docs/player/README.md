@@ -59,9 +59,11 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    parts.
 25. [Anchoring](anchoring.md): coming to an anchor, riding to it, weighing, slipping, springs, and
    kedging off the ground.
-26. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-27. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-28. [Command reference](commands.md): the in-game help, every topic, word for word.
+26. [The lead](lead.md): the leadsman in the chains, his calls, the arming, and asking what water
+   she is in.
+27. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+28. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+29. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

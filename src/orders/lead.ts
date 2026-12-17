@@ -52,6 +52,9 @@ export interface Leadsmen {
   tooFast?: boolean;
 }
 
+/** The last cast as the master has it: when, the depth called (null, no bottom), and the bottom brought up. */
+export interface Sounded { t: number; fathoms: number | null; bottom?: Bottom }
+
 /** A sounding as the leadsman calls it: the depth to the nearest quarter, null for no bottom. */
 export function leadCall(fathoms: number | null): string {
   if (fathoms === null) return "No bottom with this line!";
@@ -120,6 +123,7 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
     lead.bottom = bottom;
   }
   events.push({ t: world.t, type: "Sounding", significance: 1, data });
+  v.sounded = { t: world.t, fathoms, ...(fathoms !== null ? { bottom: lead.bottom! } : {}) };
   return events;
 }
 
@@ -135,4 +139,48 @@ function masterLead(world: World, v: Vessel): GameEvent[] {
   if (charted >= PILOT_FM || lead) return [];
   keepLead(world, v, { by: "master" });
   return [{ t: world.t, type: "LeadGoing", significance: 1, data: {} }];
+}
+
+/** A depth in fathoms as the master says it, to the quarter: "Four fathoms and a half", "A quarter less five fathoms". */
+export function fathomWords(fathoms: number): string {
+  const q = Math.round(fathoms * 4) / 4, whole = Math.floor(q), part = q - whole;
+  const cap = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1);
+  if (part === 0.75) return `A quarter less ${numberWords(whole + 1)} fathoms`;
+  const base = `${cap(numberWords(whole))} fathom${whole === 1 ? "" : "s"}`;
+  return part === 0.5 ? `${base} and a half` : part === 0.25 ? `${base} and a quarter` : base;
+}
+
+/** A cast older than this is not the water she is in now (s). */
+const FRESH_S = 180;
+
+/** The captain's order about the lead, carried out, and the master's answer. */
+export function leadOrder(world: World, v: Vessel, what: "keep" | "both" | "cast" | "stop"): string {
+  const lead = v.lead?.on && !v.lead.once ? v.lead : undefined;
+  if (what === "stop") {
+    if (!v.lead?.on) return "There's no man in the chains, sir.";
+    stopLead(world, v);
+    return "Aye aye, sir: the leadsman out of the chains.";
+  }
+  if (what === "cast") {
+    if (v.lead?.on) return "The lead's going, sir: you'll have the next cast directly.";
+    castLead(world, v);
+    return "Aye aye, sir: a cast of the lead.";
+  }
+  const chains = what === "both" ? 2 : 1;
+  if (lead && lead.chains === chains) {
+    lead.by = "captain";
+    return chains === 2 ? "There's a man in each chains, sir." : "The lead's going, sir.";
+  }
+  keepLead(world, v, { by: "captain", chains });
+  return chains === 2 ? "Aye aye, sir: a man in each chains." : "Aye aye, sir: a man in the chains.";
+}
+
+/** "What water have we?": the last cast if it is fresh, else one got. */
+export function depthAnswer(world: World, v: Vessel): string {
+  const last = v.sounded;
+  if (!last || world.t - last.t > FRESH_S) {
+    castLead(world, v);
+    return v.lead?.on && !v.lead.once ? "We've had no cast this while, sir: the next is coming." : "We've had no cast this while, sir: I'll have one got.";
+  }
+  return `${last.fathoms === null ? "No bottom with the hand line" : fathomWords(last.fathoms)} at the last cast, sir.`;
 }

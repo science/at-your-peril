@@ -2948,6 +2948,32 @@
       "model": []
     },
     {
+      "id": "ask-depth",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what water have we?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "depth"
+        }
+      },
+      "lexicon": [
+        "what water have we?",
+        "what water are we in?",
+        "what's the depth?",
+        "how much water under the keel?",
+        "what was the last cast?",
+        "how deep is it?",
+        "what does the lead give?"
+      ],
+      "jev": [
+        "how much water is under us right now"
+      ],
+      "model": []
+    },
+    {
       "id": "ask-guns-side",
       "section": "questions",
       "status": "active",
@@ -3947,6 +3973,111 @@
       "model": [
         "no need to skulk any longer, let her show her lanterns as usual"
       ]
+    },
+    {
+      "id": "lead-keep",
+      "section": "deck",
+      "status": "active",
+      "canonical": "keep the lead going",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lead",
+          "what": "keep"
+        }
+      },
+      "lexicon": [
+        "keep the lead going",
+        "get the lead going",
+        "a man in the chains",
+        "get a man in the chains",
+        "keep a leadsman in the chains",
+        "keep sounding",
+        "sound as we go",
+        "start sounding"
+      ],
+      "jev": [
+        "I want to know what water we're in the whole way"
+      ],
+      "model": [
+        "we're coming into shoal water, so have somebody sound continuously from here on"
+      ]
+    },
+    {
+      "id": "lead-both",
+      "section": "deck",
+      "status": "active",
+      "canonical": "a man in each chains",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lead",
+          "what": "both"
+        }
+      },
+      "lexicon": [
+        "a man in each chains",
+        "a man in both chains",
+        "two leadsmen",
+        "leadsmen in both chains",
+        "put men in each chains"
+      ],
+      "jev": [
+        "sound from both sides of the ship"
+      ],
+      "model": []
+    },
+    {
+      "id": "lead-cast",
+      "section": "deck",
+      "status": "active",
+      "canonical": "get a cast of the lead",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lead",
+          "what": "cast"
+        }
+      },
+      "lexicon": [
+        "get a cast of the lead",
+        "take a cast of the lead",
+        "give me a cast of the lead",
+        "heave the lead",
+        "cast the lead",
+        "take a sounding",
+        "get a sounding"
+      ],
+      "jev": [
+        "let's find out how deep it is here with one heave"
+      ],
+      "model": []
+    },
+    {
+      "id": "lead-stop",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lay in the leadsman",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lead",
+          "what": "stop"
+        }
+      },
+      "lexicon": [
+        "lay in the leadsman",
+        "stop the lead",
+        "belay the lead",
+        "stop sounding",
+        "the leadsman out of the chains",
+        "take the leadsman out of the chains",
+        "no more sounding"
+      ],
+      "jev": [
+        "we're in deep water now, he can stop heaving"
+      ],
+      "model": []
     },
     {
       "id": "show-light",
