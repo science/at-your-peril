@@ -113,13 +113,18 @@ export function eyeOf(from: Vessel, post: Post): number {
  * out by the light alone.
  */
 export function seeing(world: World, from: Vessel, post: Post, target: Target, dark = true): Seeing {
-  const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
-  const v = veils(world, from, target, dark);
+  return seeingFrom(world, { x: from.ship.x, y: from.ship.y, eye: eyeOf(from, post) }, target, dark);
+}
+
+/** What an eye at (`x`, `y`), `eye` metres above the water, makes of `target`: a ship's post, or a battery's lookout ashore. */
+export function seeingFrom(world: World, at: { x: number; y: number; eye: number }, target: Target, dark = true): Seeing {
+  const d = Math.hypot(target.x - at.x, target.y - at.y);
+  const v = veils(world, at, target, dark);
   const air = Math.min(veilClarity(Math.max(v.air, v.dark)), target.height < SMALL ? sizeClarity(d) : 1);
-  const horizon = hiddenHeight(d, eyeOf(from, post));
+  const horizon = hiddenHeight(d, at.eye);
   const hidden = Math.min(target.height, horizon);
   const above = target.height > 0 ? Math.min(1, (target.height - hidden) / (target.height * PLAIN_ABOVE)) : 0;
-  const lit = target.light && v.dark > 0 ? lightClarity(world, { x: from.ship.x, y: from.ship.y, eye: eyeOf(from, post) }, { x: target.x, y: target.y, ...target.light }) : 0;
+  const lit = target.light && v.dark > 0 ? lightClarity(world, at, { x: target.x, y: target.y, ...target.light }) : 0;
   return { clarity: Math.max(0, Math.min(air, above), lit), air, hidden, light: lit };
 }
 
@@ -151,17 +156,17 @@ export function shipSees(world: World, from: Vessel, target: Target): boolean {
  * is the thicker. By day the dark's is nothing and the veil is the air's alone.
  */
 function veilTo(world: World, from: Vessel, target: Target, dark = true): number {
-  const v = veils(world, from, target, dark);
+  const v = veils(world, from.ship, target, dark);
   return Math.max(v.air, v.dark);
 }
 
 /** The air's and the fog's veil between `from` and `target`, and the dark's (0 by day, or with `dark` false). */
-function veils(world: World, from: Vessel, target: Target, dark: boolean): { air: number; dark: number } {
-  const air = veil(world.visibility, world.t, from.ship.x, from.ship.y, target.x, target.y);
+function veils(world: World, from: { x: number; y: number }, target: Target, dark: boolean): { air: number; dark: number } {
+  const air = veil(world.visibility, world.t, from.x, from.y, target.x, target.y);
   if (!dark) return { air, dark: 0 };
   const range = nightRange(lightNow(world));
   if (range === Infinity) return { air, dark: 0 };
-  const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
+  const d = Math.hypot(target.x - from.x, target.y - from.y);
   return { air, dark: (LOST * d) / (target.height < SMALL ? range * SMALL_AT_NIGHT : range) };
 }
 

@@ -319,6 +319,15 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   battery set back from a cliff's edge is shielded by the cliff's lip (the fixture's stands at the edge, as Erquy's
   did); and a ball laid on a battery's middle from level ground cannot clear a 2 m bank and fall among the men, which
   is what the bank is for. Differs: the men are not struck while slackened or silenced (they are under cover or gone).
+- **BA3 (2026-12-17):** `src/orders/battery-commander.ts`, `commandBattery`, run in `stepWorld` after
+  `stepBatteries`, not in forecasts. He sees by `seeingFrom` (`clarity.ts`: the one rule of sight from any eye; a
+  ship's `seeing` now calls it), from 1.7 m above his platform. Alarmed by a ship of war seen within two miles, under
+  French colours within three cables, or by shot striking him, falling within 15 m, or laid on him and falling
+  anywhere (`BatteryAlarmed`); manned 150 s after by day, 300 s by night; fires on the nearest enemy of war he sees in
+  his traverse within a mile and a half (`BatteryOpened`, then `BatteryFired`), each gun every 120 s (±15% on his
+  dice), slower with short crews. Found: a ship shows her lights unless darkened (T77's NB3), so at night he sees an
+  undarkened ship by her lights at two and a half miles. With the exposed gun firing back, the sloop silences it in 12
+  to 17 minutes over seeds 1 to 4 (8 to 11 unopposed).
 
 ## Decided here (for the user to overrule)
 

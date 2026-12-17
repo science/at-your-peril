@@ -67,13 +67,15 @@ describe("the battery struck (BA2)", () => {
     expect(down).toBeGreaterThan(0);
   });
 
-  it("an exposed gun on low ground is silenced by the sloop's fire within a quarter of an hour", () => {
+  it("an exposed gun on low ground is silenced by the sloop's fire within twenty minutes, firing back", () => {
+    // (A quarter of an hour, 8 to 11 minutes at seeds 1 to 4, until the battery fired back (BA3): its shot puts some of
+    // her gunners out of action, and the duel takes 12 to 17 minutes. Smith's frigate silenced Erquy's gun in eleven.)
     const w = engagingTheBattery({ south: 450 });
     w.batteries = [];
     placeBattery(w, { id: "battery", name: "the gun on the point", x: 0, y: 20, platform: 8, facing: 180, arc: 60, works: "none", guns: [{ id: "g1", kind: "french-long-24", along: 0 }], gunners: 11 });
     // A low point: the land under the gun at 8 m, not the 45 m cliff.
     for (let i = 0; i < w.coast!.depth.length; i++) if (w.coast!.depth[i]! < 0) w.coast!.depth[i] = -80;
-    const events = hold(w, 15 * 60);
+    const events = hold(w, 20 * 60);
     expect(events.some((e) => e.type === "BatterySilenced")).toBe(true);
   });
 

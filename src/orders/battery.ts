@@ -17,6 +17,7 @@ import { Rng } from "../core/rng.ts";
 import { shotSpread } from "../crew/laying.ts";
 import { GUN_KINDS, type GunKind, type ShotKind } from "../ship/guns.ts";
 import { loose, type InFlight } from "./shot.ts";
+import type { Alarm } from "./battery-commander.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { seedFor, type World } from "./world.ts";
@@ -44,6 +45,8 @@ export interface BatteryGun {
   /** Where it stands along the parapet from the battery's middle (m), + to the right as the battery faces out. */
   along: number;
   state: BatteryGunState;
+  /** Loaded and laid again by then (battery-commander.ts). */
+  readyAt?: number;
 }
 
 /** How a battery is given to a world: where it stands, what it faces, its guns and its gunners. */
@@ -78,6 +81,10 @@ export interface Battery extends Omit<BatterySpec, "guns"> {
   slackUntil?: number;
   /** No gun left that can be served, from when. */
   silenced?: number;
+  /** Its commander's alarm (battery-commander.ts), when his guns are manned, and when he first fired. */
+  alarm?: Alarm;
+  mannedAt?: number;
+  opened?: number;
 }
 
 /** Put a battery in the world. */

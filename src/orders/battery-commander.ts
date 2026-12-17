@@ -1,0 +1,106 @@
+/**
+ * The battery's commander (docs/design/batteries.md, model 4; BA3): coded, with his own dice, seeing by the one rule of
+ * sight from his lookout on the battery (`seeingFrom`).
+ *
+ * - **Alarmed** by a ship of war of the enemy's he sees standing in within two miles (the dark and the fog shorten
+ *   what he sees); under French colours only within three cables, the period's ruse; or by shot striking the battery,
+ *   falling within 15 m of it, or laid on it and falling anywhere, whatever her colours.
+ * - **Manned** some minutes after the alarm: the guard calls the gunners from the guardhouse (two and a half minutes by
+ *   day, five at night; ESTIMATES).
+ * - **Fires** on the nearest enemy vessel of war he sees in his traverse and within a mile and a half (ESTIMATE: a
+ *   24-pounder from a height, laid at about 4 degrees down), each gun reloading in about two minutes (ESTIMATE, against a
+ *   ship's crew's minute and a half), slower with fewer men than full crews; not while his gunners are under cover.
+ *
+ * In a forecast (a copy of the world sailed ahead) he gives no new orders, as every commander (commander.ts, rule 3).
+ */
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { Rng } from "../core/rng.ts";
+import { GUN_KINDS } from "../ship/guns.ts";
+import { DAYLIGHT_LUX } from "../weather/light.ts";
+import { batteryBears, canServe, fireBatteryGun, type Battery } from "./battery.ts";
+import { lightNow, seeingFrom, vesselTarget } from "./clarity.ts";
+import { colours, nationOf } from "./colours.ts";
+import type { GameEvent } from "./types.ts";
+// world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import { seedFor, type Vessel, type World } from "./world.ts";
+
+export const ALARM_RANGE = 2 * NAUTICAL_MILE;
+export const FRENCH_CLOSE = 3 * CABLE;
+export const MAN_S = { day: 150, night: 300 };
+export const REACH = 1.5 * NAUTICAL_MILE;
+export const RELOAD_S = 120;
+/** His lookout's eye above the platform (m). */
+const LOOKOUT = 1.7;
+
+/** What alarmed him, and when. */
+export interface Alarm {
+  t: number;
+  why: "ship" | "fired-on" | "boats" | "party" | "coast";
+  /** The vessel that alarmed him, if one did. */
+  by?: string;
+}
+
+/** The commander's own dice (kept with the umpires', by the battery's id). */
+function diceOf(world: World, b: Battery): Rng {
+  world.umpires ??= {};
+  return (world.umpires[`battery-commander:${b.id}`] ??= new Rng(seedFor(world.rng, `battery-commander:${b.id}`)));
+}
+
+/** A vessel of war of the enemy's: armed, not a boat, and not French. */
+function enemyOfWar(v: Vessel): boolean {
+  return nationOf(v) !== "french" && !v.cls.boat && (v.cls.armament?.length ?? 0) > 0;
+}
+
+/** Whether his lookout sees her now. */
+function sees(world: World, b: Battery, v: Vessel): boolean {
+  return seeingFrom(world, { x: b.x, y: b.y, eye: b.platform + LOOKOUT }, vesselTarget(v)).clarity > 0;
+}
+
+/** Raise the alarm: the event for our deck to learn of (as smoke or drums, later), and the hour his guns are manned. */
+function alarm(world: World, b: Battery, why: Alarm["why"], by?: string): GameEvent {
+  b.alarm = { t: world.t, why, ...(by ? { by } : {}) };
+  b.mannedAt = world.t + (lightNow(world) < DAYLIGHT_LUX ? MAN_S.night : MAN_S.day);
+  return { t: world.t, type: "BatteryAlarmed", significance: 0, data: { battery: b.id, name: b.name, why } };
+}
+
+/** One step of a battery's commander, after its strikes are ruled (`struck`: this step's shot events). */
+export function commandBattery(world: World, b: Battery, struck: readonly GameEvent[]): GameEvent[] {
+  if (world.forecast) return [];
+  const t = world.t, out: GameEvent[] = [];
+  if (!b.alarm) {
+    // Struck, or shot laid on him falling anywhere (the cliff below, the sea before him).
+    const hit = struck.find((e) => (e.type === "BatteryStruck" && e.data?.target === b.id) || (e.type === "ShotFell" && e.data?.target === b.id));
+    if (hit) out.push(alarm(world, b, "fired-on", String(hit.data!.by)));
+    else for (const v of world.ships) {
+      if (!enemyOfWar(v)) continue;
+      const d = Math.hypot(v.ship.x - b.x, v.ship.y - b.y);
+      if (d > (colours(v) === "french" ? FRENCH_CLOSE : ALARM_RANGE) || !sees(world, b, v)) continue;
+      out.push(alarm(world, b, "ship", v.id));
+      break;
+    }
+  }
+  if (!b.alarm || t < b.mannedAt! || !canServe(b) || b.slackUntil! > t) return out;
+  // The nearest enemy of war he sees in his traverse and reach.
+  let target: Vessel | null = null, best = REACH;
+  for (const v of world.ships) {
+    if (!enemyOfWar(v)) continue;
+    const d = Math.hypot(v.ship.x - b.x, v.ship.y - b.y);
+    if (d <= best && batteryBears(b, v.ship) && sees(world, b, v)) { target = v; best = d; }
+  }
+  if (!target) return out;
+  const dice = diceOf(world, b);
+  const served = b.guns.filter((g) => g.state === "served");
+  const crews = served.reduce((n, g) => n + GUN_KINDS[g.kind]!.crew, 0);
+  const slow = Math.max(1, crews / Math.max(1, b.gunners));
+  for (const g of served) {
+    if ((g.readyAt ?? 0) > t) continue;
+    if (!fireBatteryGun(world, b, g.id, target.id, "round", dice)) continue;
+    g.readyAt = t + RELOAD_S * slow * (0.85 + 0.3 * dice.next());
+    if (b.opened === undefined) {
+      b.opened = t;
+      out.push({ t, type: "BatteryOpened", significance: 2, data: { battery: b.id, name: b.name, on: target.id } });
+    }
+    out.push({ t, type: "BatteryFired", significance: 0, data: { battery: b.id, gun: g.id, on: target.id } });
+  }
+  return out;
+}
