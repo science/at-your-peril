@@ -954,10 +954,13 @@ The master reports her brought up with the depth, the ground and the cable veere
 swings to the wind and the tide. A long scope and good ground (sand, mud) hold best; shell and
 gravel less; rock worst. A strong wind and a sea can drag her anchor ("She's driving, sir") or part
 the cable. Swinging over the anchor at the turn of the tide, the cable may now and then foul it.
+The master keeps the anchor watch: riding hard or driving, he offers to veer to the long service,
+or to let go another anchor if one is ready. Answer yes, or give your own order.
 
 Aground, the stream anchor or the kedge laid out and hove on is the first answer, but in sand they
 often come home before she moves; a bower carried out by the launch (in smooth water only) holds
-far better. Hard aground, she comes off with the flood, or lightened.
+far better. Hard aground, she comes off with the flood, or lightened. Fast aground a minute, the
+first lieutenant offers to carry out the stream anchor the way she came on.
 ${more("anchoring.md")}`,
     examples: { orders: ["have the cables bent", "anchor in nine fathoms", "veer to the long service", "weigh anchor", "slip the cable", "carry out the kedge"] },
   },

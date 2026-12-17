@@ -21,6 +21,7 @@ const KINDS: FindingKind[] = [
   "way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way",
   "stalled", "griping", "cannot-lie", "out-of-balance", "spare-wanted", "storm-canvas", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "stay-gone", "her-boat-offered", "close-to-hail",
   "prize-waiting", "convoy-lost", "repel-offered",
+  "riding-hard", "anchor-driving", "stream-offered",
 ];
 
 /** The master's judgement of sail: a question of these kinds no longer fits once the course, the wind or the sail has changed. */
@@ -69,7 +70,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "boat-waiting": "first-lieutenant", "boat-coming-back": "first-lieutenant", // new with recalling-the-boat.md
   "pumps-wanted": "first-lieutenant", // new with real-damage.md, step 4b
   "hands-wanted": "first-lieutenant", // new with the-convoy-orders.md, 7
-  "tow-offered": "first-lieutenant", // new with towing.md Q7
+  "tow-offered": "first-lieutenant", "riding-hard": "master", "anchor-driving": "master", "stream-offered": "first-lieutenant", // new with towing.md Q7
   "her-boat-offered": "first-lieutenant", // new with T62
   "close-to-hail": "master", // new with T62
   "prize-waiting": "first-lieutenant", "convoy-lost": "first-lieutenant", // new with T83 (d)
@@ -89,7 +90,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "boat-waiting": "objective", "boat-coming-back": "objective",
   "pumps-wanted": "harm", // new with real-damage.md, step 4b
   "hands-wanted": "harm", // new with the-convoy-orders.md, 7
-  "tow-offered": "opportunity", // new with towing.md Q7
+  "tow-offered": "opportunity", "riding-hard": "harm", "anchor-driving": "danger", "stream-offered": "harm", // new with towing.md Q7
   "her-boat-offered": "opportunity", // new with T62
   "close-to-hail": "objective", // new with T62
   "prize-waiting": "objective", "convoy-lost": "objective", // new with T83 (d)
@@ -117,7 +118,7 @@ describe("the table of the kinds of finding", () => {
     expect(BOARD_KINDS).toEqual(["board-done", "next-station"]);
     expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "repel-offered", "coming-up-hard", "run-out", "allowance-fired", "false-colours", "pumps-wanted", "hands-wanted", "rake-coming", "heel-against", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft"]);
     expect(SIGNAL_KINDS).toEqual(["signal-unread", "signals-blind", "recall-unanswered"]);
-    expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "cannot-lie", "griping", "out-of-balance", "stay-gone", "tow-offered"]);
+    expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "cannot-lie", "griping", "out-of-balance", "stay-gone", "tow-offered", "riding-hard", "anchor-driving", "stream-offered"]);
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "her-boat-offered", "close-to-hail", "hook-on-with-way"]);
     // Every kind is about one thing, so the lists together are all of them.
     expect(kindsAbout("convoy")).toEqual(["prize-waiting", "convoy-lost"]);

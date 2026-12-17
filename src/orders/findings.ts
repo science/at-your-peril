@@ -142,6 +142,12 @@ export const FINDINGS = {
   // The first lieutenant's (towing.md Q7): a prize of ours, or a ship under our colours, that cannot make sail,
   // within a mile and nothing pressing us; shall we take her in tow? Asked once for each.
   "tow-offered": { role: "first-lieutenant", nature: "opportunity", about: "handling", closedBy: "cause" },
+  // At anchor and aground (anchoring.md, A9; anchor-watch.ts): the master's anchor watch, riding hard (a strain
+  // near what the anchor will hold) and driving (dragging, the lead showing it); the first lieutenant's offer of
+  // the stream anchor carried out the way she came on, when she is fast aground.
+  "riding-hard": { role: "master", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
+  "anchor-driving": { role: "master", nature: "danger", about: "handling", closedBy: "cause" },
+  "stream-offered": { role: "first-lieutenant", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
   // The first lieutenant's (T62): a vessel struck, not yet ours, and no boat of ours to send to her; shall we hail
   // her to send her own boat? Asked once for each vessel; offered too when the captain's order needs a boat.
   "her-boat-offered": { role: "first-lieutenant", nature: "opportunity", about: "boats", closedBy: "cause" },

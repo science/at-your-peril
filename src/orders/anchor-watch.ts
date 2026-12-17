@@ -1,0 +1,89 @@
+/**
+ * The officers at anchor and aground (anchoring.md, "The officers' part"; A9a).
+ *
+ * - **The master's anchor watch.** Riding hard: the mean strain on a cable that holds is past a share of what its
+ *   anchor will hold (`RIDING_HARD`). Driving: an anchor has slid `DRIVING_M` since it last held, and the lead
+ *   over the side shows her moving. For each he advises: veer to the long service if she rides short of it with
+ *   cable to give, else let go another anchor ready at the bow, else he says it and has nothing to offer.
+ * - **The first lieutenant aground.** Fast aground with the stream anchor (or the kedge) bent and ready, he offers
+ *   to carry it out the way she came on: astern if she touched with her forefoot or amidships, ahead if with her heel.
+ *
+ * The master's own work (coming to, `v.comingTo`) and an anchor laid out or being worked are not watched: they
+ * drag by design. The thresholds are ESTIMATES, measured on the frigate riding in sand (anchoring.md, "Decided here").
+ */
+import { anchorName, type AnchorId } from "../ship/ground-tackle.ts";
+import { depthAt } from "../coast/coast.ts";
+import { numberWords } from "../core/words.ts";
+import { LONG_SCOPE, holdingOf, tackleOf, type AnchorState } from "./anchors.ts";
+import { noticed } from "./findings.ts";
+import type { Seen } from "./officers.ts";
+import type { OrderSpec } from "./types.ts";
+import { ours, type Vessel, type World } from "./world.ts";
+
+/**
+ * Riding hard: the cable's strain over minutes (`AnchorState.watch`) past this share of what the anchor will hold.
+ * Measured on the frigate in sand at five times the depth: about 0.28 in force 5, 0.54 in force 6, 0.85 at seven
+ * times the depth in force 7; past about 1 she drives. Once he has seen it, it stands until the strain falls below
+ * `EASED` of that share: the strain wanders about the mark, and he does not see it come and go.
+ */
+export const RIDING_HARD = 0.45, EASED = 0.8;
+/** Driving: an anchor slid this far since it last held (m). */
+export const DRIVING_M = 20;
+/** Fast aground this long (s) before the first lieutenant offers the stream anchor. */
+export const AGROUND_OFFER_S = 60;
+
+/** Whether she lies at anchor or aground: her sailing is nothing for the officers to remark on. */
+export function lyingFast(v: Vessel): boolean {
+  return !!v.ship.aground || tackleOf(v).some((a) => a.where === "down" && !a.lead);
+}
+
+/** What the master would do for an anchor riding hard or driving: veer to the long service, else let go another. */
+function advice(world: World, v: Vessel, a: AnchorState): { proposal: OrderSpec | null; facts: Record<string, string> } {
+  // The scope as the deck's veer reckons it: cable out for each unit of depth where the anchor lies.
+  const depth = Math.max(1, depthAt(world, a.at!));
+  const length = (v.cls.groundTackle?.anchors.find((s) => s.id === a.id)?.cable.length ?? 0) - (a.cableLost ?? 0);
+  const scope = (a.out ?? 0) / depth;
+  if (scope < LONG_SCOPE - 0.5 && (a.out ?? 0) < length - depth) {
+    return { proposal: { kind: "anchor", deck: { kind: "anchor", what: "veer", scope: "long" } }, facts: { scope: numberWords(Math.max(1, Math.round(scope))) } };
+  }
+  const next = tackleOf(v).find((b) => b !== a && b.bent && b.where === "cock-billed" && !b.work);
+  if (next) return { proposal: { kind: "anchor", deck: { kind: "anchor", what: "let-go", anchor: next.id } }, facts: { next: anchorName(next.id) } };
+  return { proposal: null, facts: { long: "yes" } };
+}
+
+/** The master's anchor watch: each anchor down, riding hard or driving. */
+function watchChecks(world: World, v: Vessel): Seen[] {
+  if (v.comingTo) return [];
+  const watched = tackleOf(v).filter((a) => a.where === "down" && !a.lead && !a.work && a.at);
+  const driving = watched.find((a) => a.dragging && (a.slid ?? 0) > DRIVING_M);
+  if (driving) {
+    const { proposal, facts } = advice(world, v, driving);
+    return [noticed("anchor-driving", { due: world.t, facts: { anchor: anchorName(driving.id), ...facts }, matter: driving.id, proposal })];
+  }
+  const seen = world.officers.findings.some((f) => f.kind === "riding-hard");
+  const bar = RIDING_HARD * (seen ? EASED : 1);
+  const hard = watched.find((a) => a.bitten && !a.dragging && (a.watch ?? 0) > bar * holdingOf(world, v, a));
+  if (!hard) return [];
+  const { proposal, facts } = advice(world, v, hard);
+  return [noticed("riding-hard", { due: world.t, facts: { anchor: anchorName(hard.id), ...facts }, matter: hard.id, proposal })];
+}
+
+/** The first lieutenant, she fast aground: the stream anchor (else the kedge) carried out the way she came on. */
+function agroundChecks(world: World, v: Vessel): Seen[] {
+  const g = v.ship.aground;
+  if (!g) return [];
+  const tackle = tackleOf(v);
+  if (tackle.some((a) => a.where === "laying-out" || (a.where === "down" && a.lead))) return [];
+  const ready = (id: AnchorId) => tackle.find((a) => a.id === id && a.bent && (a.where === "stowed" || a.where === "cock-billed") && !a.work);
+  const a = ready("stream") ?? ready("kedge");
+  if (!a) return [];
+  const ahead = g.at === "heel";
+  const deck = { kind: "anchor" as const, what: "kedge" as const, anchor: a.id, ...(ahead ? { ahead: true as const } : { astern: true as const }) };
+  return [noticed("stream-offered", { due: g.since + AGROUND_OFFER_S, facts: { anchor: anchorName(a.id), way: ahead ? "ahead" : "astern" }, matter: a.id, proposal: { kind: "anchor", deck } })];
+}
+
+/** The officers' findings at anchor and aground, for our own ship. */
+export function anchorChecks(world: World): Seen[] {
+  const v = ours(world);
+  return [...watchChecks(world, v), ...agroundChecks(world, v)];
+}

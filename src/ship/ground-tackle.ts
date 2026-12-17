@@ -66,3 +66,8 @@ export function steelTackle(tons: number): GroundTackle {
   anchors.push({ id: "kedge", weight: kedge * CWT, cable: cable(kedge, 5.5, 3.5, 1.2) });
   return { anchors };
 }
+
+/** An anchor's name in the officers' words: "the best bower", "the stream anchor", "the kedge". */
+export function anchorName(id: AnchorId): string {
+  return id === "stream" ? "the stream anchor" : id === "sheet" ? "the sheet anchor" : `the ${id.replace("-", " ")}`;
+}

@@ -34,7 +34,12 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
 - `heave in to a short stay` (or `heave in to thirty fathoms`): at the capstan, about two fathoms a
   minute, slower against a strain.
 - Sand and mud hold best, shell and gravel less, rock worst. In a gale a single anchor may come
-  home: "She's driving, sir: the best bower has come home." A cable can part in a heavy sea.
+  home: "She's driving, sir: the lead shows it." A cable can part in a heavy sea.
+- The master keeps the anchor watch. When the cable has borne a heavy strain for some minutes he
+  says she is riding hard; when the anchor drags he says she is driving. Either way he offers what
+  he would do: veer to the long service if she lies at less, else let go another anchor that is
+  ready at the bow (have the cables bent first). Say yes, or give your own order.
+- At anchor or aground the officers say nothing of her sail or her course: she is not sailing.
 - Swinging right over the anchor with the cable slack (the turn of the tide in a calm), the cable may
   now and then take a turn round it. A foul anchor holds poorly and is slow to clear when weighed.
 
@@ -63,6 +68,9 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
   boat takes the anchor out a cable's length, paying out its hawser, and lets it go. The cutter
   carries the kedge; the launch carries the stream, or a bower slung under her stern in smooth water
   only. Then `heave in to thirty fathoms` hauls her toward it at the capstan.
+- Fast aground for a minute, the first lieutenant offers to carry out the stream anchor (or the
+  kedge) the way she came on: astern if she touched with her bow or amidships, ahead if with her
+  stern. Say yes and it is done as `carry out the stream anchor astern`.
 - Aground, it is laid out the way she went on unless you say otherwise. In sand the kedge and the
   stream often come home before a ship hard aground moves; a bower holds far better. Lightly aground,
   a bower hove on gets her off; hard aground, she waits for the flood, or is lightened.

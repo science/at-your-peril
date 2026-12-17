@@ -42,12 +42,16 @@ export interface AnchorState {
   out: number;
   /** On the bottom (down or slipped): its place in the world (m). */
   at?: { x: number; y: number };
+  /** Down and dragging: how far it has slid since it last held (m); the master's "driving" (anchor-watch.ts). */
+  slid?: number;
   /** Down: it has bitten since it was let go; it is dragging now. */
   bitten?: boolean;
   dragging?: boolean;
   /** The cable's tension now, as it has stood over HOLD_MEAN_S, and the most since let go (N). */
   tension?: number;
   mean?: number;
+  /** The cable's tension as the master on deck judges it, over WATCH_MEAN_S (N): his "riding hard" (anchor-watch.ts). */
+  watch?: number;
   peak?: number;
   /** The share of its strength the cable has lost to chafe. */
   wear?: number;
@@ -123,6 +127,8 @@ export const SLIDING = 0.6;
 const DRAG_RATE = 0.4, DRAG_MAX = 1;
 /** Seconds over which the tension is taken for the anchor's hold: shorter pulls are snatches. */
 export const HOLD_MEAN_S = 10;
+/** The master's measure of the strain, over minutes: she yaws and snubs, and he judges the whole (s). */
+export const WATCH_MEAN_S = 300;
 /** The hawse's height above the water (m), counted with the depth. */
 export const HAWSE_HEIGHT = 3;
 /** The cable's stretch before it parts as a share of its length, and its damping (the tow's, towing.md). */
@@ -211,8 +217,10 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   a.out = Math.min(out, spec.cable.length);
   a.bitten = false;
   a.dragging = true;
+  delete a.slid;
   a.tension = 0;
   a.mean = 0;
+  a.watch = 0;
   a.peak = 0;
   a.phase = 2 * Math.PI * rngOf(world, v).next();
   delete a.last;
@@ -266,6 +274,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   a.tension = tension;
   a.peak = Math.max(a.peak ?? 0, tension);
   a.mean = (a.mean ?? 0) + (tension - (a.mean ?? 0)) * Math.min(1, DT / HOLD_MEAN_S);
+  a.watch = (a.watch ?? 0) + (tension - (a.watch ?? 0)) * Math.min(1, DT / WATCH_MEAN_S);
   const ours = v === world.ships[0];
   const swung = watchSwing(world, v, a, (Math.atan2(dx, dy) * 180) / Math.PI);
   // Chafe, while strained, at the hawse; and on rock.
@@ -292,11 +301,13 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     if (pull > sliding) {
       const step = Math.min(DRAG_MAX, DRAG_RATE * (pull / Math.max(sliding, 1) - 1)) * DT;
       a.at = { x: a.at!.x + (dx / flat) * step, y: a.at!.y + (dy / flat) * step };
+      a.slid = (a.slid ?? 0) + step;
     }
     const angle = cableAngle(depthAt(world, a.at!), a.out);
     // It bites only once it has stopped sliding, with the strain on it.
     if (pull > 0.05 * hold && pull <= sliding && rng.next() < BOTTOM_BITE[bottomAt(world, a.at!)] * angleFactor(angle) * DT) {
       a.dragging = false;
+      delete a.slid;
       const first = !a.bitten;
       a.bitten = true;
       // Coming to, the master reports her brought up himself, with the depth and the ground.
@@ -415,8 +426,10 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.out = Math.hypot(flat, vertical) + LAID_SLACK;
     a.bitten = false;
     a.dragging = true;
+    delete a.slid;
     a.tension = 0;
     a.mean = 0;
+    a.watch = 0;
     a.peak = 0;
     a.phase = 2 * Math.PI * rngOf(world, v).next();
     delete a.last;
@@ -429,6 +442,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.buoy = hawseOf(v);
     a.tension = 0;
     a.mean = 0;
+    a.watch = 0;
     if (v.comingTo?.anchor === a.id) delete v.comingTo;
     return say("CableSlipped", {}, 2);
   }
@@ -445,6 +459,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.dragging = false;
     a.tension = 0;
     a.mean = 0;
+    a.watch = 0;
     delete a.last;
     delete a.buoy;
     const events = say("CableRecovered", {}, 2);
@@ -486,6 +501,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   a.out = 0;
   a.tension = 0;
   a.mean = 0;
+  a.watch = 0;
   return say("AnchorAweigh");
 }
 
@@ -677,6 +693,7 @@ export function cut(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such 
   a.out = 0;
   a.tension = 0;
   a.mean = 0;
+  a.watch = 0;
   if (v.comingTo?.anchor === id) delete v.comingTo;
   if (v.ship.pulls) dropPulls(v.ship, "cable");
   return { ok: true };

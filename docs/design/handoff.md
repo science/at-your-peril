@@ -828,6 +828,20 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   letter names each entry expended of necessity by `expendedSentence` ("Six 32-pounder carronades were thrown
   overboard to lighten her, aground."; `expendedName` for guns by kind, anchors and cables by name); what neglect
   lost is left to A13's judgement. The papers and the career's standing do not read it yet.
+- **A9a, the officers at anchor and aground** (`src/orders/anchor-watch.ts`, `anchorChecks`, wired into
+  `stepOfficers`). Three findings in the table: the master's `riding-hard` (harm, asked once) and
+  `anchor-driving` (danger), and the first lieutenant's `stream-offered` (harm, asked once). Their proposal is the
+  new `OrderSpec` `{ kind: "anchor", deck }`, the anchor deck intent; the session's yes carries it out by
+  `carryOutDeck`, so the answer is the deck's ("Master: Veer to the long service, aye aye, sir."). It is not in
+  compile.ts's list (a proposal, never compiled from a line). The master judges riding hard on
+  `AnchorState.watch`, the cable's tension over five minutes (`WATCH_MEAN_S`), against 0.45 of the holding,
+  with hysteresis (0.8 of that once seen); driving on `AnchorState.slid`, metres dragged since it last held
+  (20). His advice: veer to the long service if short of it (scope reckoned as the deck's veer does, cable over
+  the depth at the anchor), else let go another anchor bent and cock-billed, else a remark. The master's own
+  coming to, an anchor laid out (`lead`) or being worked are not watched. `lyingFast(v)` (an anchor down and
+  not laid out, or aground) keeps the master's sail and course checks (`checks`, `handlingChecks`) silent. The
+  anchors' names moved to `anchorName` in `ship/ground-tackle.ts` (`anchorWords` and `expendedName` use it).
+  Test `test/anchoring/officers.test.ts`.
 - **A10a, the anchoring orders on deck.** `{ kind: "anchor", what, ... }` in `DeckIntent` (`AnchorWhat`: bend, come-to,
   let-go, veer, heave-in, weigh, slip, cut, spring, kedge, recover), read by `readAnchor` in
   `src/command/deck-lexicon.ts` ahead of the tow's frames (each frame matched whole: "pick up the anchor" must not

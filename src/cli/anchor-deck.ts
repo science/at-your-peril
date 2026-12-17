@@ -14,7 +14,7 @@ import {
 } from "../orders/anchors.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { ours, type Vessel, type World } from "../orders/world.ts";
-import { FATHOM, type AnchorId } from "../ship/ground-tackle.ts";
+import { FATHOM, type AnchorId, anchorName } from "../ship/ground-tackle.ts";
 import { currentWind } from "../weather/wind.ts";
 import { toKnots } from "../core/units.ts";
 
@@ -29,7 +29,7 @@ const SHORT_STAY = 1.5;
 
 /** An anchor's name in the officers' words: "the best bower", "the stream anchor", "the kedge". */
 export function anchorWords(id: AnchorId): string {
-  return id === "stream" ? "the stream anchor" : id === "sheet" ? "the sheet anchor" : `the ${id.replace("-", " ")}`;
+  return anchorName(id);
 }
 
 const fathomWords = (m: number): string => `${numberWords(Math.round(m / FATHOM))} fathoms`;

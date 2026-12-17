@@ -4,6 +4,7 @@ import type { SailWork } from "../ship/groups.ts";
 import type { TrimGroupId } from "../ship/types.ts";
 import type { GunSide } from "../ship/guns.ts";
 import type { ColoursOrder } from "./colours.ts";
+import type { DeckIntent } from "./directive.ts";
 import type { StationAt, StationMode } from "../crew/station.ts";
 
 export type OrderSpec =
@@ -113,6 +114,8 @@ export type OrderSpec =
   | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" }
   /** Take a vessel in tow (tow.ts): the first lieutenant's offer for one that cannot make sail, carried out as the order on deck. */
   | { kind: "tow"; what: "take"; vessel: string }
+  /** An order at the anchors (anchors.ts, anchor-watch.ts): an officer's offer, carried out as the order on deck. */
+  | { kind: "anchor"; deck: Extract<DeckIntent, { kind: "anchor" }> }
   /** Hail a struck vessel to send her own boat (her-boat.ts, T62): the first lieutenant's offer, carried out as the order on deck. */
   | { kind: "hail-boat"; vessel: string }
   /** Her people mustered to repel boarders (T82, repel.ts): an officer's offer answered yes gives it too. */

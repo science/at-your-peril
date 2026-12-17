@@ -58,6 +58,7 @@ import { wantedOut } from "./firing.ts";
 import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide } from "../ship/guns.ts";
 import { streamAt } from "../coast/streams.ts";
+import { anchorChecks, lyingFast } from "./anchor-watch.ts";
 
 /** The kinds of finding, who speaks of each and what is at stake in it: one table, findings.ts. */
 export { SIGNAL_KINDS } from "./findings.ts";
@@ -355,8 +356,10 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // Nor laid aback to stop her, nor with every sail spilled by order: she is slowed on purpose.
   const stopped = !!ours(world).stopping || TRIM_GROUPS.every((g) => ours(world).ship.trim[g].mode === "luff");
   const boatsOut = !!ours(world).boats.work || !!ours(world).boatRope || world.ships.slice(1).some((v) => boatOfficerOf(v)?.duty === "returning");
-  const seen = [...(m?.kind === "heave-to" ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
-    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut ? [] : handlingChecks(world)), ...stayChecks(world)]
+  // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
+  const fast = lyingFast(ours(world));
+  const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
+    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world)]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;

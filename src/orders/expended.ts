@@ -7,6 +7,7 @@
  * started is not an entry: it is the purser's, and she waters at the next port.
  */
 import { numberWords } from "../core/words.ts";
+import { anchorName, type AnchorId } from "../ship/ground-tackle.ts";
 import type { Vessel, World } from "./world.ts";
 
 /** Why: of necessity (the enemy, the weather, getting her off), by neglect (against advice, with time to save it), or by accident. */
@@ -39,13 +40,11 @@ export function expendedOf(v: Vessel): readonly Expended[] {
   return v.expended ?? [];
 }
 
-const ANCHOR_NAMES: Record<string, string> = { "best-bower": "the best bower", "small-bower": "the small bower", sheet: "the sheet anchor", stream: "the stream anchor", kedge: "the kedge" };
-
 /** What was expended, in the letter's words: "six 32-pounder carronades", "the best bower", "the best bower's cable". */
 export function expendedName(e: Pick<Expended, "kind" | "count">): string {
   const [what, id = ""] = e.kind.split(":");
-  if (what === "anchor") return ANCHOR_NAMES[id] ?? `the ${id}`;
-  if (what === "cable") return `${ANCHOR_NAMES[id] ?? `the ${id}`}'s cable`;
+  if (what === "anchor") return anchorName(id as AnchorId);
+  if (what === "cable") return `${anchorName(id as AnchorId)}'s cable`;
   const gun = /^(carronade|long)-(\d+)$/.exec(e.kind);
   if (!gun) return e.count === 1 ? e.kind : `${numberWords(e.count)} ${e.kind}`;
   const one = gun[1] === "carronade" ? `${gun[2]}-pounder carronade` : `long ${gun[2]}-pounder`;

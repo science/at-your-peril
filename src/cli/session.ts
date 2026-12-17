@@ -593,6 +593,9 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // Yes to his offer of a tow (towing.md Q7): the order on deck, answered as it is.
   const tow = specs.length === 1 && specs[0]!.kind === "tow" ? specs[0]! : null;
   if (tow?.kind === "tow") return drain(s, carryOutDeck(world, { kind: "tow", what: "take", vessel: tow.vessel }));
+  // Yes to an officer's offer at the anchors (anchor-watch.ts): the order on deck, answered as it is.
+  const anchor = specs.length === 1 && specs[0]!.kind === "anchor" ? specs[0]! : null;
+  if (anchor?.kind === "anchor") return drain(s, carryOutDeck(world, anchor.deck));
   // Yes to his offer to hail a struck vessel for her boat (T62): the order on deck.
   const hail = specs.length === 1 && specs[0]!.kind === "hail-boat" ? specs[0]! : null;
   if (hail?.kind === "hail-boat") return drain(s, carryOutDeck(world, { kind: "hail-boat", vessel: hail.vessel }));
@@ -1137,6 +1140,7 @@ function goingRound(world: World): string | null {
 function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
   switch (spec.kind) {
     case "tow": return "Aye aye, sir.";
+    case "anchor": return "Aye aye, sir.";
     case "hail-boat": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
     case "steer": return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;

@@ -350,7 +350,11 @@ Each step lands green; the game is unchanged by A0 and A1.
   aground, through T74's grounding. A8a built (`layOut`, `leadOf`, the cable led in at a stern port); A8b,
   the launch as a boat vessel, not yet.
 - **A9. The officers** (the master's advice on the ground, his warnings and anchor watch; the first
-  lieutenant's offers).
+  lieutenant's offers). Split in two (Decided here, 12). A9a built (`src/orders/anchor-watch.ts`): the anchor
+  watch, riding hard and driving, each with his advice (veer to the long service, else let go another anchor
+  ready); the first lieutenant's offer of the stream anchor when she is fast aground; the officers silent on
+  her sail at anchor and aground. A9b to come: the cables bent nearing land, a warning of bad ground, slipping
+  with an enemy in sight, a spring off an enemy or battery.
 - **A10. The words**: the intent, the lexicon, the fixtures, the queued Jev verbs and model kinds, the
   help and the player guide.
   A10a built: the orders on deck (`anchor` in `DeckIntent`, `readAnchor`, 22 fixture groups, `anchorAnswer` in
@@ -418,6 +422,15 @@ Each step lands green; the game is unchanged by A0 and A1.
     about 34; the kedge so about 31; a bower at the full capstan with everything about 43. Measured here:
     lacking 0.1 m the stream comes home about 100 m while she inches 6 m, and a bower heaves her off in six
     minutes; lacking 0.3 m the capstan stalls at 28 kN on a bower until the flood makes 0.2 m.
+12. **The officers in two steps, and how the master judges the strain** (A9a, 2026-12-17). A9a is the anchor
+    watch and the stream anchor offered aground, as findings (`riding-hard`, `anchor-driving`,
+    `stream-offered`) whose proposal is an order at the anchors (`OrderSpec` kind `anchor`, answered yes as the
+    order on deck). A9b is the rest. Riding hard is the cable's strain over five minutes past 0.45 of what the
+    anchor holds, and stands until it falls below 0.36: the ten-second mean wanders by a quarter as she yaws.
+    The frigate in sand at five times the depth measures 0.28 in force 5 and 0.54 in force 6 (riding hard, as
+    coming to veers seven times the depth from 21 knots), and drives in force 7 at that scope. Driving is an
+    anchor slid 20 m since it last held. Aground, the offer is made a minute after she touched, astern unless
+    she touched with her heel. All ESTIMATES.
 
 ## The user's answers (2026-12-16)
 
