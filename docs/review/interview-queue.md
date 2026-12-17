@@ -61,6 +61,20 @@ question names the session and the plan's "Decided here" item that took the reco
     d'Auvergne's advice costs nothing (the dark raises his regard by one, the half moon the master's by one); the
     invented names: the Comte de Kerhallec, his nephew the Chevalier Armand, the Abbé Le Moal, Mademoiselle Jeanne
     Corlay, and the pilot Jean Renouf of Gorey. Keep?
+21. **Batteries** (T85, `batteries.md`, at-your-peril-4b; each built with the default shown):
+    - Spiking counts as destroyed for par (Smith's Erquy raid was gazetted for spiking); destroying the guns counts
+      better and stops the battery for good; spiked guns are restored in 2 to 5 hours.
+    - Under French colours a battery holds its fire until she is within three cables, fires, or lands boats.
+    - A fire nobody fights reaches the magazine in about twenty minutes; at quarters the firemen fight it unordered.
+    - The captain stays aboard in this phase; the beats are resolved and reported. The first lieutenant may lead the
+      party, and the guns are worked about 10% worse while he is away.
+    - Erquy as Smith found it: two batteries on the heights with three 24-pounders between them, and an exposed gun on
+      its point (its calibre not in Smith's letter: taken as a 24).
+    - The officers advise in Smith's words ("their commanding situation gives them a decided advantage"), since "a
+      ship's a fool to fight a fort" could not be sourced.
+    - The troops in the village are a clock that starts when the alarm is raised, not men on a map.
+    - A battery left standing fires on the boats at the pickup in phase 5.
+    - One raid level, by day (17 March 1796, 13:00), with a night variant (29 November, 18:00).
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
