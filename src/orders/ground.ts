@@ -70,7 +70,9 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
     events.push({ t: world.t, type: "Grounded", significance: 3, data: { at: g.at, bottom: g.bottom, speedKn: speed / 0.514444 } });
     if (g.bottom === "rock" && speed > HOLING_SPEED) hole(world, v, Math.min(HOLE_MOST, HOLE_PER_MS * speed), "struck");
   }
-  ship.aground = { since: ship.aground?.since ?? world.t, at: g.at, lacking: g.lacking, bearing, bottom: g.bottom };
+  // Rewritten each step: what stays with her (when she took the ground, and when she bilged) is carried over.
+  const bilged = ship.aground?.bilged;
+  ship.aground = { since: ship.aground?.since ?? world.t, at: g.at, lacking: g.lacking, bearing, bottom: g.bottom, ...(bilged !== undefined ? { bilged } : {}) };
 
   // The friction takes the way off her, by her mass and the water she carries with her.
   const mass = cls.hull.displacement * (1 + cls.hull.addedMassSurge);
@@ -87,7 +89,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   }
 
   // Held on rock with the tide leaving her, the rock takes her weight through her bottom: she bilges.
-  if (g.bottom === "rock" && bearing > BILGE_SHARE * cls.hull.displacement * G && !ship.aground.bilged) {
+  if (g.bottom === "rock" && bearing > BILGE_SHARE * cls.hull.displacement * G && ship.aground.bilged === undefined) {
     ship.aground.bilged = world.t;
     hole(world, v, BILGE_HOLE, "bilged");
     events.push({ t: world.t, type: "Bilged", significance: 3, data: {} });

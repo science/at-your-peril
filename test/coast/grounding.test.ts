@@ -6,7 +6,7 @@ import { rulingsOf } from "../../src/orders/rulings.ts";
 import { bearingOf, GROUND_FRICTION } from "../../src/orders/ground.ts";
 import type { Coast } from "../../src/coast/coast.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
-import { BANK, PINNACLE, TEST_ORIGIN, testCoast } from "../coast/support.ts";
+import { BANK, PINNACLE, ROCK_CELL, TEST_ORIGIN, testCoast } from "../coast/support.ts";
 
 /** Our frigate under plain sail, the wind on her beam, heading east toward (x, y) from `off` m off. */
 function standingFor(x: number, y: number, off = 250, speedKn = 4): World {
@@ -89,5 +89,18 @@ describe("aground (the-coast.md, model 3; CS5)", () => {
     const holes = rulingsOf(w.ships[0]!).holes ?? [];
     expect(holes.length).toBeGreaterThan(0);
     expect(holes[0]!.z).toBeLessThan(0);
+  });
+
+  it("bilges once on rock that bears her weight, and the carpenter says so once (at-your-peril-ce's run of the landing level)", () => {
+    // The sloop sat on the drying rock with the tide three metres below datum: even at her forefoot alone the rock
+    // bears more than half her weight.
+    const w = createWorld({
+      cls: ALBATROSS, name: "Albatross", preset: "plain sail", heading: 90, speedKn: 0,
+      wind: { from: 0, kn: 3 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: tideAt(testCoast(), -3),
+    });
+    Object.assign(w.ships[0]!.ship, { x: ROCK_CELL.x, y: ROCK_CELL.y });
+    const events = sail(w, 120);
+    expect(events.filter((e) => e.type === "Bilged")).toHaveLength(1);
+    expect(w.ships[0]!.ship.aground?.bilged).toBeDefined();
   });
 });
