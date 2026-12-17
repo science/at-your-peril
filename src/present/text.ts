@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
 import { aboutWords, numberWords, possessive } from "../core/words.ts";
 import { partyMen, partyOf } from "../orders/parties.ts";
 import { mastWork } from "../orders/work.ts";
@@ -578,7 +579,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MoonRose": return `Moon's rising, sir, bearing ${compassWords(Number(d.bearing))}.`;
     case "MoonSet": return "The moon's set, sir.";
     // A boat back from the beach (night-and-boats.md, model 7): her officer's report, passed on deck.
-    case "LandingReported": return landingWords(d);
+    case "LandingReported": return d.party === RAIDERS_NAME ? null : landingWords(d); // the raid's leader reports for it
     case "ServiceEnded": return d.how === "landed"
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: landed unseen.`
       : d.how === "boat-out" ? `Day's breaking, sir. ${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, but the boat is not back.`
@@ -596,7 +597,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "RaidTaken": return d.dark ? `A rocket from ${d.name}, sir: they've carried it!` : `The colours are coming down at ${d.name}, sir! They've carried it.`;
     case "RaidRepulsed": return d.dark ? `The firing's died away at ${d.name}, sir, and no rocket.` : `The firing's stopped at ${d.name}, sir, and their colours still fly.`;
     case "RaidExplosion": return `An explosion at ${d.name}, sir! That's the magazine gone.`;
-    case "RaidAtBeach": return "The party's down on the beach, sir.";
+    case "RaidAtBeach": return d.dark ? null : "The party's down on the beach, sir."; // at night the deck cannot see it
+    case "RaidAway": return `The party's going down into the ${d.boat}, sir.`;
+    case "RaidPartyLost": return "The firing by the beach has died away, sir, and nobody's come down to the boat. I fear the party's taken.";
     case "RaidTroops": return "Musketry by the beach, sir: the troops are up!";
     case "RaidReported": return raidReportWords(d);
     case "RaidEnded": return null; // the session gives the letter and ends the level

@@ -101,6 +101,16 @@ There are two places to land the party:
 
 The beaches on the cape's north side have drying rock before them, and a boat cannot be got off them near low water.
 
+The party goes in the boat on the boat rope, whichever she is, and only as many as she carries: the first cutter
+stands for the cutter and the launch together and takes forty; the second cutter fourteen; the jolly boat ten. With
+no boat alongside when you say `carry on`, the first lieutenant has them go down into one as soon as one is, and
+the officer of the watch tells you when they go. `recall the party` while they are still in the boat brings the boat
+back and nothing is landed. `what work is in hand?` says where the party is. While the first lieutenant is away with
+them, the officer of the watch answers in his place.
+
+The damage is real, as in your first command: the batteries' shot kills and wounds, and the surgeon counts it.
+
 Keep the ship in deep water, a mile or so off, while the boat is away: Erquy's bay is shoal, and a ship hove to
-drifts. The level ends when the party is back aboard, when the ship is lost to fire, or when you take her more than
-six miles from the battery with no party out. Your letter to the admiral says what was done and what it cost.
+drifts. The level ends when the party is back aboard, or lost ashore with no boat to bring them off, when the ship
+is lost to fire, or when you take her more than six miles from the battery with no party out. Your letter to the
+admiral says what was done and what it cost: the party's loss and the sloop's under the batteries' fire.

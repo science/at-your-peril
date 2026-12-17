@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { firstLieutenantAway } from "../orders/raid-ashore.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
@@ -253,8 +254,14 @@ function drain(s: Session, extra: string[] = []): string[] {
 export const inquiryKey = (q: Inquiry | null): string | null => (q ? `${q.kind}|${q.matter}|${q.at}` : null);
 
 /** Advance real time by `wallSeconds` (call from a timer). */
+/** While the first lieutenant leads a party ashore, the officer of the watch answers in his place (the T90 UAT). */
+function standIn(world: World, lines: string[]): string[] {
+  if (!firstLieutenantAway(world)) return lines;
+  return lines.map((l) => l.replace(/^((?:\[\d\d:\d\d\] )?(?:⚑ )?)First lieutenant: /, "$1Officer of the watch: "));
+}
+
 export function tick(s: Session, wallSeconds: number): string[] {
-  return namedAll(s.naming, ticked(s, wallSeconds));
+  return namedAll(s.naming, standIn(s.clock.world, ticked(s, wallSeconds)));
 }
 
 function ticked(s: Session, wallSeconds: number): string[] {
@@ -296,7 +303,7 @@ export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "status
  * stored reply (from a command log), apply that instead of parsing the line.
  */
 export function execute(s: Session, line: string, reply?: Reply, answer?: ReplyKind): string[] {
-  return namedAll(s.naming, run(s, line, reply, false, answer) as string[]);
+  return namedAll(s.naming, standIn(s.clock.world, run(s, line, reply, false, answer) as string[]));
 }
 
 /**

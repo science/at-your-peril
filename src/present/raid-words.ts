@@ -85,6 +85,7 @@ export function councilAskLines(world: World, item: CouncilItem): string[] {
 export function raidReportWords(d: Record<string, unknown>): string {
   const lost = Number(d.lost), name = String(d.name ?? "the battery");
   const loss = lost ? `with the loss of ${countWords(lost)} killed and wounded` : "without loss";
+  if (d.recalled && d.landed === false) return "We never got ashore, sir: we came back as you ordered.";
   if (d.recalled && !d.taken) return `We came off as you ordered, sir, ${loss}. ${capital(name)} stands as it was.`;
   if (!d.taken) return `We were beaten back at the top, sir, ${d.discovered ? "for they were ready for us" : "by a guard stronger than we looked for"}, and came off ${loss}. ${capital(name)} stands.`;
   const work = d.destroyed ? "burst its guns, burned the carriages and blew up the magazine" : d.work === "destroy" ? "spiked its guns, but the troops came up before we could burst them" : "spiked its guns";
@@ -112,19 +113,26 @@ export function raidLetter(world: World): string[] {
   const d = new Date((world.epoch ?? 0) + world.t * 1000);
   const dateline = `His Majesty's Sloop ${me.ship.name}, off the Cap d'Erquy, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}.`;
   const parts: string[] = [];
-  if (!r || !res) parts.push(`I have the honour to acquaint you that, having looked into the bay of Erquy and found ${name} and the batteries about it, I did not judge it prudent to attempt them, and stood out again.`);
+  const fought = (world.batteries ?? []).filter((b) => b.opened !== undefined), silenced = fought.filter((b) => b.silenced !== undefined).map((b) => b.name);
+  const ship = { killed: me.rulings?.killed ?? 0, wounded: me.rulings?.wounded ?? 0 };
+  const fight = fought.length ? ` I was fired upon by ${fought.length === 1 ? fought[0]!.name : "the batteries on the Cap d'Erquy"} as the sloop stood in${silenced.length ? `, and engaged them; ${silenced.join(" and ")} ${silenced.length === 1 ? "was" : "were"} silenced` : ""}.` : "";
+  if ((!r || !res) && fought.length) parts.push(`I have the honour to acquaint you that, standing in to look into the bay of Erquy, I found ${name} and the batteries about it.${fight} Finding them too strong to be attempted by a party from the sloop, I stood out again.`);
+  else if (!r || !res) parts.push(`I have the honour to acquaint you that, having looked into the bay of Erquy and found ${name} and the batteries about it, I did not judge it prudent to attempt them, and stood out again.`);
   else {
     const place = placeOf(world, r.plan.place)?.name ?? "a beach near it";
     const men = `${countWords(r.plan.men)} seamen${r.plan.marines ? ` and ${countWords(r.plan.marines)} marines` : ""}`;
-    parts.push(`I have the honour to acquaint you that, finding ${name} commanded the anchorage of Erquy, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.`);
+    parts.push(`I have the honour to acquaint you that, finding ${name} commanded the anchorage of Erquy, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.${fight}`);
+    const landed = r.beats.some((x) => x.beat === "landed");
     parts.push(res.state === "destroyed" ? "They carried it, spiked and burst its guns, burned the carriages and blew up the magazine."
       : res.state === "spiked" ? "They carried it and spiked its guns."
-      : r.recalled ? "I judged it necessary to recall them before they could effect their object."
+      : r.lostAll ? "They were overpowered by the troops of the district before the boat could bring them off."
+      : r.recalled ? (landed ? "I judged it necessary to recall them before they could effect their object." : "I judged it necessary to recall them before they had landed.")
       : "They found the enemy prepared, and were obliged to re-embark.");
-    const lost = res.killed + res.wounded;
     parts.push(res.missing ? `${capital(countWords(res.missing))} of the party could not be brought off.` : "");
-    parts.push(lost ? `Our loss is ${countWords(res.killed)} killed and ${countWords(res.wounded)} wounded.` : "This service was performed without loss.");
   }
+  // The loss of the whole: the party's and the sloop's under the batteries' fire.
+  const killed = (res?.killed ?? 0) + ship.killed, wounded = (res?.wounded ?? 0) + ship.wounded;
+  if (r || fought.length) parts.push(killed + wounded ? `Our loss is ${countWords(killed)} killed and ${countWords(wounded)} wounded.` : "This service was performed without loss.");
   if (l.ended === "burnt") parts.push("I have further to report, with the deepest regret, the loss of the sloop by fire, kindled by the enemy's heated shot.");
   return ["Your letter to the admiral:", "", dateline, "", "Sir,", "", ...wrapped(parts.filter(Boolean).join(" ")), "",
     "I have the honour to be, Sir, your most obedient humble servant."];
@@ -134,6 +142,7 @@ export function raidLetter(world: World): string[] {
 export function raidEndWords(world: World): string {
   const l = world.raidLevel!, res = raidResult(world);
   if (l.ended === "burnt") return "the sloop is lost by fire";
+  if (l.ended === "lost") return "the party lost ashore";
   if (l.ended === "left") return "the sloop has left the bay";
   return res?.state === "destroyed" ? "the battery destroyed and the party back aboard" : res?.state === "spiked" ? "the battery spiked and the party back aboard" : "the party back aboard, the battery standing";
 }

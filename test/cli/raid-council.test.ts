@@ -30,7 +30,7 @@ describe("the raid at the prompt (BA8b)", () => {
     expect(said(execute(s, "carry on"))).toMatch(/The party's going down into the boat/);
     expect(w.council).toBeUndefined();
     expect(w.raid!.plan.men).toBe(40);
-    expect(said(execute(s, "recall the party"))).toMatch(/not ashore yet/);
+    expect(said(execute(s, "recall the party"))).toMatch(/the boat.s recalled/);
   });
 
   it("help and status are answered while the council sits, and leave it sitting (T90)", () => {

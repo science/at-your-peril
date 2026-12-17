@@ -77,6 +77,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
     marchFrom: Object.fromEntries(RAID_PLACES.flatMap((p) => ('marchS' in p ? [[p.id, p.marchS]] : []))),
   };
   world.raidLevel = { battery: ERQUY };
+  world.damage = "real"; // no umpires aboard: a King's ship against the enemy, as in the first command (the T90 UAT)
   world.aims = ["Take the battery on the cape: spike its guns, or destroy them", "Bring the party off"];
   return world;
 }

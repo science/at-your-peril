@@ -437,6 +437,18 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   cape, "the point gun", "the town battery"), read into the orders' context. "Engage" or "fire at" a battery lays the
   guns on it and fires as they bear, with no manoeuvre (deck.ts); any order that would steer for one is answered that
   it is ashore (compile.ts). No new intent: the target is a mark's id, so no re-record is owed.
+- **BA9e (2026-12-17), the T90 agent's UAT, faults 2 to 10:** the troops' fire never takes more men than were
+  landed; all lost, the raid ends with `lostAll`, `RaidPartyLost` ("I fear the party's taken"), the level as "lost",
+  and `raidResult` counting the rest missing. "Recall the party" in the boat: still alongside embarking, they stay
+  aboard; away, the boat's errand is dropped and `obeyRecall` brings her back, and the party is aboard once she is on
+  the boat rope (the leader: "We never got ashore"). The party goes in the boat on the boat rope, as many as she
+  carries (`boatCarries`, Decided here 10); with none alongside, `carry on` puts the plan in `raidDue` for now, sent
+  when a boat is (`RaidAway`), and the first lieutenant says so. `raidLevel` sets `damage = "real"`. While the first
+  lieutenant leads a party ashore the session's `standIn` gives his lines to the officer of the watch.
+  `LandingReported` for the raiding party and `RaidAtBeach` at night are not told. The letter tells a fight with the
+  batteries (fired on, which silenced) with or without a landing, and the loss is the party's and the ship's
+  together (`rulings.killed`, `wounded`); the raid's share killed is real damage's `KILLED_SHARE`. "What work is in
+  hand?" begins with where the party is (`raidWork`).
 
 ## Decided here (for the user to overrule)
 
@@ -459,6 +471,11 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
    `docs/references/gunnery.md` 4.5, found none for ships either), so the steady platform is its only advantage over
    a ship's gun: no roll to fire on. Before this he laid for the true range, and hit a sloop lying still at 800 m with
    0.56 of his shot; now 0.31 (0.07 and 0.03 at 1,500 m), over seeds 1 to 6 (`test/orders/battery-aim.test.ts`).
+10. **What a boat carries** (the T90 UAT, fault 4: the cutter stove, the jolly boat alongside). The raid's own boat,
+    the first cutter, stands for the cutter and the launch (the design's "Which boats") and carries forty; any other
+    boat two men for each foot over eleven (ESTIMATE, the design's twenty for a 21-ft cutter alone): the
+    second cutter fourteen, the jolly boat ten. Trips for more are not built. The council offers twenty, thirty and
+    forty up to what she carries, or all she carries if under twenty.
 
 ## Questions for the user (for the interview)
 

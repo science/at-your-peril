@@ -686,6 +686,14 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   `watchRaidLevel` end it, `raidLetter` writes the letter, `raidResult` is T88's. A landing place stands at the head
   of its beach.
 - **BA9c, the boat waits:** the raid lands by `sendToLand(..., { wait: true })` (NB11); losses 3 to 14 of 30.
+- **BA9d, batteries from the deck:** `targetOf` knows a battery, `perceive()` lists them among the marks,
+  `BatterySpec.aliases`; engage or fire at one lays the guns and fires as they bear (deck.ts); steering for one is
+  answered "ashore". battery-height is also said when our guns are laid on the battery.
+- **BA9e, the T90 UAT's faults 2 to 10:** losses capped at the men landed (`lostAll`, `RaidPartyLost`); recall in
+  the boat; the boat on the boat rope and `boatCarries` (Decided here 10); `carry on` with no boat waits in
+  `raidDue` (`RaidAway`); real damage in the level; `standIn` in session.ts gives the first lieutenant's lines to the
+  officer of the watch while he is ashore; the letter tells a fight with the batteries and the ship's loss;
+  `raidWork` heads the work answer.
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.

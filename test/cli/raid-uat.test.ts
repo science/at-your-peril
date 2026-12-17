@@ -1,0 +1,138 @@
+/**
+ * The T90 agent's UAT of the raid levels (2026-12-17), faults 2 to 10 (batteries.md, "As built", BA9e): the losses
+ * capped at the men landed, the recall in the boat, the boat on the boat rope, real damage, who speaks while the first
+ * lieutenant is ashore, and what is told of the party.
+ */
+import { describe, expect, it } from "vitest";
+import { raidLevel } from "../../src/cli/raid-level.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { carryOn, councilOptions, openCouncil } from "../../src/orders/raid-council.ts";
+import { recallRaid, RAIDERS } from "../../src/orders/raid-ashore.ts";
+import { hoistOut } from "../../src/orders/boats.ts";
+import { placeOf, partyOf } from "../../src/orders/landing.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { workAnswer } from "../../src/orders/work.ts";
+import { raidLetter } from "../../src/present/raid-words.ts";
+
+/** The level, hove to a mile off the cove in deep water, with a boat hoisted out and lying alongside. */
+function offTheCove(seed = 2, boat = "first-cutter"): World {
+  const w = raidLevel(seed);
+  w.officers.enabled = false;
+  const cove = placeOf(w, "cove")!;
+  ours(w).ship.x = cove.x - 1200;
+  ours(w).ship.y = cove.y - 775;
+  if (!hoistOut(w, boat).ok) throw new Error("no boat");
+  for (let i = 0; i < 3600 && ours(w).boats.boats[boat]?.stage !== "afloat"; i++) stepWorld(w);
+  return w;
+}
+
+function sendTo(w: World, place = "cove"): void {
+  openCouncil(w, {});
+  w.council!.plan.place = place;
+  carryOn(w);
+}
+
+describe("the raid after the T90 UAT (BA9e)", () => {
+  it("fights under real damage, as the first command does (fault 5)", () => {
+    expect(raidLevel(1).damage).toBe("real");
+  });
+
+  it("never loses more men than it landed: left on the beach with no boat, they are taken (fault 2)", () => {
+    const w = offTheCove();
+    sendTo(w);
+    for (let i = 0; i < 4 * 7200 && w.raid!.stage !== "beach"; i++) stepWorld(w);
+    expect(w.raid!.stage).toBe("beach");
+    const boat = w.ships.find((v) => v.id === w.raid!.boat)!;
+    delete boat.officer; // the boat lost: nobody comes for them
+    w.raid!.alarmAt = w.t - 3600; // the troops are up
+    const types: string[] = [];
+    for (let i = 0; i < 4 * 7200 && w.raid!.stage !== "over"; i++) types.push(...stepWorld(w).map((e) => e.type));
+    expect(w.raid!.lost).toBe(30);
+    expect(w.raid!.stage).toBe("over");
+    expect(types).toContain("RaidPartyLost");
+  });
+
+  it("recalled still alongside, they come back up the side and nothing is landed (fault 3)", () => {
+    const w = offTheCove();
+    sendTo(w);
+    for (let i = 0; i < 4; i++) stepWorld(w);
+    expect(recallRaid(w)).toBe(true);
+    for (let i = 0; i < 600 && w.raid!.stage !== "over"; i++) stepWorld(w);
+    expect(w.raid!.stage).toBe("over");
+    expect(partyOf(w, RAIDERS)!.where).toBe("ship");
+    expect(w.raid!.beats.map((b) => b.beat)).not.toContain("landed");
+  });
+
+  it("recalled pulling in, the boat comes back with them and nothing is landed (fault 3)", () => {
+    const w = offTheCove();
+    sendTo(w);
+    for (let i = 0; i < 7200 && partyOf(w, RAIDERS)!.where !== "boat"; i++) stepWorld(w);
+    for (let i = 0; i < 240; i++) stepWorld(w);
+    expect(recallRaid(w)).toBe(true);
+    for (let i = 0; i < 4 * 7200 && w.raid!.stage !== "over"; i++) stepWorld(w);
+    expect(w.raid!.stage).toBe("over");
+    expect(partyOf(w, RAIDERS)!.where).toBe("ship");
+    expect(w.raid!.beats.map((b) => b.beat)).not.toContain("landed");
+  });
+
+  it("goes in the boat on the boat rope, as many as she carries (fault 4)", () => {
+    const w = offTheCove(2, "jolly-boat");
+    openCouncil(w, {});
+    expect(w.council!.plan.boats).toEqual(["jolly-boat"]);
+    expect(councilOptions(w, "men")).toEqual([10]);
+    expect(w.council!.plan.men).toBe(10);
+    w.council!.plan.place = "cove";
+    expect(carryOn(w).ok).toBe(true);
+    expect(w.raid!.boat).toBe("jolly-boat");
+    expect(partyOf(w, RAIDERS)!.count).toBe(10);
+  });
+
+  it("with no boat alongside, carry on waits for one, and the party goes when she is (faults 4 and 10)", () => {
+    const w = raidLevel(2);
+    w.officers.enabled = false;
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "storm the battery");
+    expect(execute(s, "carry on").join("\n")).toMatch(/as soon as a boat is alongside/);
+    expect(w.council).toBeUndefined();
+    expect(w.raidDue).toBeDefined();
+    hoistOut(w);
+    const types: string[] = [];
+    for (let i = 0; i < 3600 && !w.raid; i++) types.push(...stepWorld(w).map((e) => e.type));
+    expect(w.raid).toBeDefined();
+    expect(types).toContain("RaidAway");
+    expect(workAnswer(w, ours(w))).toMatch(/raiding party/);
+  });
+
+  it("the letter after a fight with the batteries and no landing tells the fight and the ship's loss (fault 8)", () => {
+    const w = raidLevel(1);
+    w.batteries!.find((b) => b.id === "erquy-point")!.opened = w.t;
+    w.batteries!.find((b) => b.id === "erquy-point")!.silenced = w.t;
+    Object.assign((ours(w).rulings ??= {} as never), { killed: 2, wounded: 5 });
+    w.raidLevel!.ended = "left";
+    const letter = raidLetter(w).join(" ");
+    expect(letter).toMatch(/fired upon/);
+    expect(letter).toMatch(/the gun on the point was silenced/);
+    expect(letter).toMatch(/Our loss is two killed and five wounded/);
+  });
+
+  it("the boat's own report of the raiding party is not told; the leader's is (fault 7)", () => {
+    const e = { t: 0, type: "LandingReported", significance: 2 as const, data: { boat: "first-cutter", name: "first cutter", officer: "Mr Lisle", how: "land", count: 30, party: "the raiding party", done: true, surf: 0 } };
+    expect(describeEvent(e, raidLevel(1))).toBeNull();
+  });
+
+  it("at night the deck does not see the party come down to the beach (fault 9)", () => {
+    const e = { t: 0, type: "RaidAtBeach", significance: 2 as const, data: { battery: "erquy", name: "the battery on the cape", dark: true } };
+    expect(describeEvent(e, raidLevel(1))).toBeNull();
+  });
+
+  it("while the first lieutenant leads the party, the officer of the watch answers in his place (fault 6)", () => {
+    const w = offTheCove();
+    const s = createSession(w, { autoPause: "off" });
+    sendTo(w);
+    for (let i = 0; i < 7200 && partyOf(w, RAIDERS)!.where !== "boat"; i++) stepWorld(w);
+    const answer = execute(s, "beat to quarters").join("\n");
+    expect(answer).not.toMatch(/^First lieutenant:/m);
+    expect(answer).toMatch(/Beat to quarters, aye aye/);
+  });
+});

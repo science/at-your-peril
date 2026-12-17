@@ -24,7 +24,7 @@ export function stormAnswer(world: World, order: { battery?: string; work?: "spi
 export function withdrawAnswer(world: World): string[] {
   const r = world.raid;
   if (!r || r.stage === "over") return ["We've no party ashore, sir."];
-  if (r.stage === "boats") return ["They're not ashore yet, sir: they'll stay in the boat and come back."];
+  if (r.stage === "boats") return recallRaid(world) ? ["Aye aye, sir: the boat's recalled. They'll come back aboard."] : ["They're coming back already, sir."];
   if (!recallRaid(world)) return ["They're coming down already, sir."];
   return ["Aye aye, sir: the recall. They'll fall back to the boat."];
 }
@@ -39,7 +39,7 @@ export function councilAnswer(world: World, text: string): string[] {
   if (CARRY_ON.test(said)) {
     const at = world.council!.plan.at;
     const r = carryOn(world);
-    if (!r.ok) return [spoken("first-lieutenant", "The cutter's not on the boat rope, sir: she must be hoisted out first.")];
+    if (r.waiting) return [spoken("first-lieutenant", "Aye aye, sir. They'll go down into the boat as soon as a boat is alongside: there's none on the boat rope now.")];
     return [spoken("first-lieutenant", at !== undefined && at > world.t ? `Aye aye, sir. They'll go in after dark, at about ${clockTime(at)}.` : "Aye aye, sir. The party's going down into the boat.")];
   }
   const n = /^\d+$/.test(said) ? Number(said) : NaN;

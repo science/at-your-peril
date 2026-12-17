@@ -21,6 +21,9 @@
  * The troops are alarmed by discovery, by the assault, or by the battery opening fire (the village hears its guns):
  * standing in under French colours draws its eyes without that.
  */
+import { boatName } from "./boats.ts";
+import { KILLED_SHARE } from "./damage.ts";
+import { boatOfficerOf, obeyRecall } from "./boat-officer.ts";
 import { Rng, poisson } from "../core/rng.ts";
 import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
 import { batteryOf, type Battery } from "./battery.ts";
@@ -77,6 +80,8 @@ export interface Raid {
   troopsTold?: boolean;
   /** The ship's grape on the beach when it was last read. */
   covered?: boolean;
+  /** Every man of the party killed, wounded or taken ashore: none came off. */
+  lostAll?: boolean;
 }
 
 /** What the raid did and what it cost (T88's week reads it): its battery, the battery's state, and the losses. */
@@ -93,8 +98,6 @@ export interface RaidResult {
 
 /** A spike is drawn in this (s): ESTIMATE, "the French will have them served again in hours". */
 export const SPIKE_HOLDS_S = 6 * 3600;
-/** The share of the men lost who are killed, the rest wounded: ESTIMATE, about two killed to five wounded (Smith's). */
-const KILLED_SHARE = 0.3;
 
 /** The raid's result; null if no party was sent. */
 export function raidResult(world: World): RaidResult | null {
@@ -103,13 +106,14 @@ export function raidResult(world: World): RaidResult | null {
   const state = r.destroyed ? "destroyed" : r.done ? "spiked" : "standing";
   const spiked = r.beats.find((x) => x.beat === "spiked")?.t;
   const party = world.shoreParties?.find((x) => x.id === r.party);
-  const missing = r.stage !== "over" && party && party.where !== "ship" ? Math.max(0, party.count - r.lost) : 0;
   const killed = Math.round(r.lost * KILLED_SHARE);
+  if (r.lostAll) return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: 0, missing: (party?.count ?? r.lost) - killed, boatsLost: 0 };
+  const missing = r.stage !== "over" && party && party.where !== "ship" ? Math.max(0, party.count - r.lost) : 0;
   return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: r.lost - killed, missing, boatsLost: 0 };
 }
 
 /** A level that ends with the raid (the raid level): its battery, and how it ended once it has. */
-export interface RaidLevel { battery: string; ended?: "back" | "burnt" | "left" }
+export interface RaidLevel { battery: string; ended?: "back" | "lost" | "burnt" | "left" }
 /** Farther than this from the battery with no party out, she has left the bay (m). */
 const LEFT_M = 6 * 1852;
 
@@ -119,14 +123,52 @@ export function watchRaidLevel(world: World): GameEvent[] {
   if (!l || l.ended) return [];
   const me = ours(world), b = world.batteries?.find((x) => x.id === l.battery), r = world.raid;
   const idle = (!r || r.stage === "over") && !world.raidDue && !world.council;
-  const how = me.burnt !== undefined ? "burnt" : r?.stage === "over" ? "back" : idle && b && Math.hypot(me.ship.x - b.x, me.ship.y - b.y) > LEFT_M ? "left" : null;
+  const how = me.burnt !== undefined ? "burnt" : r?.stage === "over" ? (r.lostAll ? "lost" : "back") : idle && b && Math.hypot(me.ship.x - b.x, me.ship.y - b.y) > LEFT_M ? "left" : null;
   if (!how) return [];
   l.ended = how;
   return [{ t: world.t, type: "RaidEnded", significance: 3, data: { how, battery: l.battery, name: b?.name ?? l.battery } }];
 }
 
-/** The party's id. */
+/** The party's id, and its name. */
 export const RAIDERS = "raiders";
+export const RAIDERS_NAME = "the raiding party";
+
+/** The raid's own boat: the first cutter, standing for the cutter and the launch together (batteries.md, "Which boats"). */
+export const RAID_BOAT = "first-cutter";
+
+/**
+ * The armed men a boat carries besides her crew. The raid's own boat, the cutter with the launch in company, forty
+ * (batteries.md, "Which boats": the launch is not yet a boat that sails, so the cutter carries for both). Any other
+ * boat by her length (ESTIMATE: two for each foot over eleven, the design's twenty for a 21-ft cutter alone): the
+ * brig-sloop's 18-ft second cutter 14, her 16-ft jolly boat 10.
+ */
+export function boatCarries(world: World, boatId: string): number {
+  if (boatId === RAID_BOAT) return 40;
+  const spec = ours(world).cls.boats?.find((x) => x.id === boatId);
+  return spec ? Math.max(0, Math.round(2 * (spec.lengthFt - 11))) : 40;
+}
+
+/** Whether the first lieutenant is away with the party: from the boat's leaving until they are back aboard. */
+export function firstLieutenantAway(world: World): boolean {
+  const r = world.raid;
+  return !!r && r.plan.leader === "first-lieutenant" && r.stage !== "over" && partyOf(world, r.party)?.where !== "ship";
+}
+
+/** "What of the party?": where the raiding party is, as the ship knows it; null with none out. */
+export function raidWork(world: World): string | null {
+  const r = world.raid;
+  if (!r || r.stage === "over") return world.raidDue ? `${capitalised(RAIDERS_NAME)} waits to go down into the boat, sir.` : null;
+  const place = placeOf(world, r.plan.place)?.name ?? "the beach", name = batteryOf(world, r.plan.battery)?.name ?? "the battery";
+  switch (r.stage) {
+    case "boats": return r.recalled ? `${capitalised(RAIDERS_NAME)} is coming back in the boat, sir.` : `${capitalised(RAIDERS_NAME)} is in the boat, going in to ${place}, sir.`;
+    case "climbing": return `${capitalised(RAIDERS_NAME)} is ashore, climbing from ${place} to ${name}, sir.`;
+    case "assault": case "work": return `${capitalised(RAIDERS_NAME)} is at ${name}, sir.`;
+    case "down": return `${capitalised(RAIDERS_NAME)} is coming down to ${place}, sir.`;
+    case "beach": return `${capitalised(RAIDERS_NAME)} is down at ${place}, waiting for the boat, sir.`;
+    default: return null;
+  }
+}
+const capitalised = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The ship's grape reaches the beach within this (m). */
 const GRAPE_M = 600;
 const ASSAULT_S = 3 * 60;
@@ -138,9 +180,12 @@ function diceOf(world: World): Rng {
 
 /** Land the party: its men (and the marines) put in the boat on the boat rope for the place; null if she can't go. */
 export function beginRaid(world: World, plan: RaidPlan): Raid | null {
-  const boat = plan.boats[0];
+  // The boat on the boat rope, whichever she is (the T90 UAT: the cutter stove, the jolly boat alongside).
+  const boat = ours(world).boatRope?.vessel ?? plan.boats[0];
   if (!boat || !world.raidGround?.climbS[plan.place]) return null;
-  (world.shoreParties ??= []).push({ id: RAIDERS, name: "the raiding party", count: plan.men + plan.marines, kind: "armed", where: "ship" });
+  const carries = boatCarries(world, boat);
+  plan = { ...plan, boats: [boat], men: Math.max(0, Math.min(plan.men, carries - plan.marines)) };
+  (world.shoreParties ??= []).push({ id: RAIDERS, name: RAIDERS_NAME, count: plan.men + plan.marines, kind: "armed", where: "ship" });
   // The boat lands them and lies off until they come down again (NB11), then brings them off.
   const sent = sendToLand(world, "land", boat, RAIDERS, plan.place, { wait: true });
   if (!sent.ok) { world.shoreParties = world.shoreParties.filter((p) => p.id !== RAIDERS); return null; }
@@ -151,7 +196,21 @@ export function beginRaid(world: World, plan: RaidPlan): Raid | null {
 /** Recall the party: they give up what they are about and go down to the beach. */
 export function recallRaid(world: World): boolean {
   const r = world.raid;
-  if (!r || r.stage === "boats" || r.stage === "down" || r.stage === "beach" || r.stage === "over") return false;
+  if (!r || r.stage === "down" || r.stage === "beach" || r.stage === "over") return false;
+  if (r.stage === "boats") {
+    // Not yet ashore (the T90 UAT): alongside still, she is stood down and they stay aboard; away, she is recalled.
+    if (r.recalled) return false;
+    r.recalled = true;
+    const boat = world.ships.find((v) => v.id === r.boat), o = boatOfficerOf(boat), party = partyOf(world, r.party);
+    if (boat && o?.landing?.stage === "embarking") {
+      delete boat.officer;
+      if (party) { party.where = "ship"; delete party.boat; }
+    } else if (boat && o) {
+      delete o.landing;
+      obeyRecall(world, boat, o, null);
+    }
+    return true;
+  }
   r.recalled = true;
   goDown(world, r, r.stage === "climbing" ? (world.t - (r.until - r.climbS!)) / r.climbS! : 1);
   return true;
@@ -194,12 +253,17 @@ function goDown(world: World, r: Raid, share: number): void {
 /** One step of the raid. */
 export function stepRaid(world: World): GameEvent[] {
   // A raid planned for a later hour: sent when it comes, once the boat is on the boat rope.
-  if (world.raidDue && world.t >= world.raidDue.at && !world.forecast && beginRaid(world, world.raidDue.plan)) delete world.raidDue;
+  const away: GameEvent[] = [];
+  if (world.raidDue && world.t >= world.raidDue.at && !world.forecast && beginRaid(world, world.raidDue.plan)) {
+    delete world.raidDue;
+    const r0 = world.raid!, b0 = batteryOf(world, r0.plan.battery);
+    away.push({ t: world.t, type: "RaidAway", significance: 2, data: { battery: r0.plan.battery, name: b0?.name ?? "the battery", boat: boatName(ours(world).cls, r0.boat) } });
+  }
   const r = world.raid;
-  if (!r || r.stage === "over" || world.forecast) return [];
+  if (!r || r.stage === "over" || world.forecast) return away;
   const b = batteryOf(world, r.plan.battery), party = partyOf(world, r.party);
   if (!b || !party) return [];
-  const t = world.t, dice = diceOf(world), out: GameEvent[] = [];
+  const t = world.t, dice = diceOf(world), out: GameEvent[] = [...away];
   const say = (type: string, significance: 0 | 1 | 2 | 3, data: Record<string, unknown> = {}) =>
     out.push({ t, type, significance, data: { battery: b.id, name: b.name, dark: lightNow(world) < DAYLIGHT_LUX, ...data } });
   const g = world.raidGround!;
@@ -207,6 +271,19 @@ export function stepRaid(world: World): GameEvent[] {
   if (r.alarmAt === undefined && b.opened !== undefined) r.alarmAt = b.opened;
   const troopsUp = r.alarmAt !== undefined && t >= r.alarmAt + marchFor(g, r.plan.place);
 
+  // Recalled before they landed: aboard again once the boat is back on the boat rope.
+  if (r.stage === "boats" && r.recalled) {
+    if (party.where !== "ship" && ours(world).boatRope?.vessel === r.boat && !world.ships.find((v) => v.id === r.boat)?.officer) {
+      party.where = "ship";
+      delete party.boat;
+    }
+    if (party.where === "ship") {
+      r.stage = "over";
+      beat(world, r, "off");
+      say("RaidReported", 2, { leader: r.plan.leader, taken: false, done: false, destroyed: false, lost: 0, discovered: false, recalled: true, landed: false, work: r.plan.work });
+    }
+    return out;
+  }
   if (r.stage === "boats" && party.where === "ashore") {
     const sit = situation(world, r, b);
     r.stage = "climbing";
@@ -274,7 +351,16 @@ export function stepRaid(world: World): GameEvent[] {
     const place = placeOf(world, r.plan.place)!;
     r.covered = coversBeach(world, place);
     const hit = poisson(dice, (RAID.troopFire / 60) * DT * (r.covered ? RAID.covered : 1));
-    r.lost += hit;
+    r.lost = Math.min(party.count, r.lost + hit);
+    if (r.lost >= party.count) {
+      // None left to come off (the T90 UAT: 191 lost of 40): the party is taken, and the boat waits for nobody.
+      r.lostAll = true;
+      r.stage = "over";
+      party.place = "taken";
+      beat(world, r, "off");
+      say("RaidPartyLost", 3);
+      return out;
+    }
     if (!r.troopsTold) { r.troopsTold = true; beat(world, r, "troops"); say("RaidTroops", 2); }
   }
   if (r.stage !== "boats" && party.where === "ship") {

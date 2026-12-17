@@ -13,7 +13,7 @@ export type RaidWork = "spike" | "destroy";
 export interface RaidPlan {
   battery: string;
   leader: RaidLeader;
-  men: 20 | 30 | 40;
+  men: number;
   /** The marines lent, who go with them (0 if none). */
   marines: number;
   boats: string[];

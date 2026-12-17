@@ -11,7 +11,7 @@ import { REACH } from "./battery-commander.ts";
 import { DAYLIGHT_LUX, luxAt, skyLight } from "../weather/light.ts";
 import { batteryBears, type Battery } from "./battery.ts";
 import { placeOf } from "./landing.ts";
-import { beginRaid, marchFor } from "./raid-ashore.ts";
+import { beginRaid, boatCarries, marchFor, RAID_BOAT } from "./raid-ashore.ts";
 import { flawsIn, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
 import { ours, type World } from "./world.ts";
 
@@ -25,7 +25,6 @@ export interface Council {
 }
 
 /** The boat the party goes in. */
-const RAID_BOAT = "first-cutter";
 /** Time to look ahead for the dark (s), and the step to look in. */
 const DARK_WITHIN = 24 * 3600, DARK_STEP = 300;
 
@@ -58,6 +57,17 @@ export function nextDark(world: World): number | null {
   return null;
 }
 
+/** The boat the party goes in: the one on the boat rope, else the first cutter. */
+function raidBoat(world: World): string {
+  return ours(world).boatRope?.vessel ?? RAID_BOAT;
+}
+
+/** The party's sizes offered: twenty, thirty, forty, as many as the boat carries; if fewer than twenty, all she carries. */
+function menFor(world: World, boat: string): number[] {
+  const most = boatCarries(world, boat), sizes = [20, 30, 40].filter((n) => n <= most);
+  return sizes.length ? sizes : [most];
+}
+
 /** Open the council on the battery named (or the nearest), with the work asked for (spike, unless "destroy"). */
 export function openCouncil(world: World, opts: { battery?: string; work?: RaidWork } = {}): { ok: true } | { ok: false; why: "no battery" | "no ground" | "raid on" } {
   const b = batteryFor(world, opts.battery);
@@ -65,8 +75,9 @@ export function openCouncil(world: World, opts: { battery?: string; work?: RaidW
   if ((world.raid && world.raid.stage !== "over") || world.raidDue) return { ok: false, why: "raid on" };
   const place = placesFor(world, b)[0];
   if (!place) return { ok: false, why: "no ground" };
+  const boat = raidBoat(world), sizes = menFor(world, boat);
   world.council = {
-    plan: { battery: b.id, leader: "first-lieutenant", men: 30, marines: world.raidGround?.marines ?? 0, boats: [RAID_BOAT], place, work: opts.work ?? "spike" },
+    plan: { battery: b.id, leader: "first-lieutenant", men: sizes.includes(30) ? 30 : sizes.at(-1)!, marines: world.raidGround?.marines ?? 0, boats: [boat], place, work: opts.work ?? "spike" },
     asking: null,
   };
   return { ok: true };
@@ -77,7 +88,7 @@ export function councilOptions(world: World, item: CouncilItem): (string | numbe
   const c = world.council!, b = batteryFor(world, undefined);
   switch (item) {
     case "leader": return ["first-lieutenant", "second-lieutenant", ...(world.raidGround?.marines ? ["sergeant"] : [])];
-    case "men": return [20, 30, 40];
+    case "men": return menFor(world, c.plan.boats[0] ?? RAID_BOAT);
     case "place": return placesFor(world, (world.batteries ?? []).find((x) => x.id === c.plan.battery) ?? b!);
     case "work": return ["spike", "destroy"];
     case "when": return nextDark(world) === null ? ["now"] : ["now", "dark"];
@@ -130,15 +141,15 @@ export function councilFlaws(world: World): { who: string; flaw: FlawId }[] {
 }
 
 /** "Carry on": the party sent now, or at the hour chosen; the council closed. */
-export function carryOn(world: World): { ok: true } | { ok: false; why: "no boat" } {
+export function carryOn(world: World): { ok: true; waiting?: true } {
   const plan = world.council!.plan;
+  delete world.council;
   if (plan.at !== undefined && plan.at > world.t) {
     world.raidDue = { plan, at: plan.at };
-    delete world.council;
     return { ok: true };
   }
-  if (!beginRaid(world, plan)) return { ok: false, why: "no boat" };
-  delete world.council;
+  // No boat alongside (the T90 UAT): they go down into one as soon as one is, rather than the council sitting on.
+  if (!beginRaid(world, plan)) { world.raidDue = { plan, at: world.t }; return { ok: true, waiting: true }; }
   return { ok: true };
 }
 

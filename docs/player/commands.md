@@ -1152,8 +1152,12 @@ Taking it from the land side (hoist out a boat first):
   land the party to destroy the battery    the same, the guns destroyed and not only spiked
 The plan's items, each changed by its number and then the number of your choice:
   1 who leads   2 how many   3 where   4 the work (spike or destroy)   5 when (now or after dark)
-The officers say the flaws they see. "carry on" sends them; "belay" gives it up.
-  recall the party           they fall back to the boat
+The officers say the flaws they see. "carry on" sends them, in whatever boat is on the boat rope
+and as many as she carries (the cutter, standing for the cutter and the launch, forty; the jolly
+boat ten); with none alongside they go as soon as one is. "belay" gives it up.
+  recall the party           ashore, they fall back to the boat; still in the boat, she comes back
+  what work is in hand?      says where the party is
+While the first lieutenant leads the party, the officer of the watch speaks in his place.
 
 You stay aboard and learn what happens ashore as the ship would: shots, colours coming down, a
 rocket. The village's troops march once it is alarmed. Your guns run out on the beach within
@@ -1162,8 +1166,9 @@ rocket. The village's troops march once it is alarmed. Your guns run out on the 
 The raid level (npm start raid, or raid-night): the Albatross four miles north of the Cap d'Erquy,
 1796. Two batteries on the heights, one with a furnace; a gun on the point with no works; troops
 in the village. Land at the cove under the cape (short climb, under the town battery's gun) or the
-strand below the town (out of the guns, but beside the village). It ends with the party back
-aboard, the ship lost, or the ship gone from the bay, and your letter to the admiral.
+strand below the town (out of the guns, but beside the village). Damage is real: the batteries'
+shot kills and wounds. It ends with the party back aboard or lost ashore, the ship lost, or the
+ship gone from the bay, and your letter to the admiral.
 More: docs/player/batteries.md
 ```
 

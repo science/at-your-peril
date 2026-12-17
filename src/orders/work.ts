@@ -11,6 +11,7 @@
  *   sailmaker's sails, a bend's stages, the wreck's clearing. The pumps and the spares have none.
  * All of it reads the world; nothing is drawn from the RNG.
  */
+import { raidWork } from "./raid-ashore.ts";
 import { bendLeft } from "../crew/bending.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { aboutWords, NUMBER_WORDS, numberWords } from "../core/words.ts";
@@ -191,6 +192,8 @@ export function workAnswer(world: World, v: Vessel, ask?: WorkJob): string {
   const first = ask ? jobs.filter((j) => answers(j, ask)) : [];
   const rest = jobs.filter((j) => !first.includes(j));
   const said: string[] = [];
+  const raid = raidWork(world);
+  if (raid) said.push(raid);
   if (ask && !first.length) said.push(notInHand(v, ask));
   [...first, ...rest].forEach((j, i) => said.push(`${jobSentence(v, j, i === 0 && !said.length)}.`));
   return said.length ? said.join(" ") : "There's no work in hand, sir: every man is at his station.";
