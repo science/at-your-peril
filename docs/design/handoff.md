@@ -1057,7 +1057,9 @@ the user has not made).
   fixed by the port, the day and the turn, the same in every game), said by `aboutTimeWords` (core/clock.ts:
   "half past two in the afternoon"). Jev's verbs and
   the model's kinds are queued in `docs/review/rerecord-queue.md`; `lead` is in `WAITING_FOR_RERECORD`. `help
-  lead`, `docs/player/lead.md`.
+  lead`, `docs/player/lead.md`. The bay's named places (agreed with T88, the week): `PLACES` and `placeAt(world,
+  id)` in `src/coast/places.ts`, 13 ids (the lookout posts, the harbours, Saint-Brieuc, Fort-la-Latte), T88's
+  estimates settled against the grid and held to it by `test/coast/places.test.ts`.
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.
