@@ -76,7 +76,15 @@ The layer controls turn each kind of drawing on and off:
   expects her to pass close to a buoy;
 - her captain's mind, in the sham fight: beside the *Circe* her captain's plan, how it goes, and
   the decision he is thinking over; a ring round your ship at the range his plan keeps; and his
-  dead reckoning of your ship, dashed, three minutes ahead.
+  dead reckoning of your ship, dashed, three minutes ahead;
+- the night and the beach, in a level set on a real date such as the landing: a band across the
+  top of the page coloured by the light (sky blue by day, violet in twilight, slate under the
+  moon, near black in the dark), with the sun's height, the moon's and how much of her is lit,
+  and the tide's height and way written beneath; a yellow point on each vessel whose lights show;
+  each lantern ashore, filled while it flashes, a ring between, green once answered; at each
+  landing place the water's edge in sand and the surf line in white; and beside a boat sent to
+  land people, what she is doing and the stage she is at ("landing the passengers at the cove:
+  pulling").
 
 **The captain's eye** (in the layer controls) leaves out everything you could not know as her
 opponent: her captain's mind on the chart, in its panel and in the inspector, and the prediction

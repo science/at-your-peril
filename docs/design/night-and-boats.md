@@ -306,6 +306,18 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   at 19:00 and is hove to a mile off at 19:35, the light is reported at 20:00, the cutter is sent at 20:03, is lost
   to sight in the dark at 20:23 and seen again at 20:55, and is back with the report at 21:09. `help landing`
   and `docs/player/landing.md` describe the level.
+- **NB9 (2026-12-17):** the god view's night and beach. The frame (`src/inspect/frame.ts`) gains, only in a level
+  on a real date or with a coast, so that every other level's frames are as they were: `sky` (lux, a band: day,
+  twilight, moonlit or dark, the sun's and the moon's places, how much of the moon is lit); `lanterns` (each where
+  it is, lit while it flashes, answered); `beaches` (at each shore place, the water's edge and the surf line along
+  lines up the beach 25 m apart, worked out again once a game minute); `coast: { tide: { height, rising } }` in T74's
+  shape (the-coast.md, "Decided here" 10, which extends it at CS10); and on each vessel `lit` (her lights show) and,
+  for a boat on the errand, `errand` (what, the party, the place, the stage). The page (`tools/viz`) draws them in
+  one layer, "night": a band across the top coloured by the light with the sky and the tide in words, a yellow
+  point on a lit vessel, each lantern (filled while it flashes, green once answered), the water's edge in sand and
+  the surf in white, and the errand beside the boat. Its words and colours are pure, in `tools/viz/src/night.ts`.
+  Tests: `test/inspect/night-frame.test.ts`, `test/viz/night.test.ts`. Not checked by a picture: Playwright is
+  not installed in the shared `node_modules`.
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided

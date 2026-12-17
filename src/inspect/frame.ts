@@ -12,7 +12,13 @@ import { prizeWords } from "../orders/prizes.ts";
 import type { Nation } from "../orders/colours.ts";
 import { bankAt, type Visibility } from "../weather/visibility.ts";
 import { horizonDistance } from "../core/horizon.ts";
-import { eyeOf } from "../orders/clarity.ts";
+import { eyeOf, momentOf, showsLights } from "../orders/clarity.ts";
+import { DAYLIGHT_LUX, lightsShow, skyLight } from "../weather/light.ts";
+import { lanternLit } from "../orders/lanterns.ts";
+import { partyOf, placeOf } from "../orders/landing.ts";
+import { surfLine, waterEdge, type ShorePlace } from "../coast/beach.ts";
+import { tideHeight } from "../coast/coast.ts";
+import { skyPlace } from "../core/sky.ts";
 import { nameOf } from "../orders/known.ts";
 import { EFFECTIVE } from "../ballistics/strike.ts";
 import { toDeg } from "../core/angles.ts";
@@ -130,6 +136,46 @@ export interface Frame {
    * has stepped.
    */
   reckoned?: { x: number; y: number; fix: { t: number; x: number; y: number; marks: [string, string] } | null };
+  /**
+   * The light of the sky (night-and-boats.md, model 10; NB9): its lux, a band for the page (day, twilight, moonlit
+   * or dark), and the sun's and the moon's places, with how much of the moon is lit. Only in a level set on a real
+   * date (`World.epoch`), so the levels before it record as they did.
+   */
+  sky?: SkyFrame;
+  /** The lanterns ashore (model 5): where each is, whether it shows now, and whether it has been answered. Absent with none. */
+  lanterns?: LanternFrame[];
+  /** Each landing place's beach now (model 6): the water's edge and the surf line across it. Absent with none. */
+  beaches?: BeachFrame[];
+  /**
+   * The coast (T74 owns this field, the-coast.md, section 7, and extends it at its CS10): the tide's height above
+   * chart datum (m) and whether it is rising. Absent in a world with no coast.
+   */
+  coast?: { tide: { height: number; rising: boolean } };
+}
+
+export interface SkyFrame {
+  lux: number;
+  band: "day" | "twilight" | "moonlit" | "dark";
+  sun: { bearing: number; altitude: number };
+  /** The moon's place, and the part of her disc lit (0 new, 1 full). */
+  moon: { bearing: number; altitude: number; lit: number };
+}
+
+export interface LanternFrame {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  lit: boolean;
+  answered: boolean;
+}
+
+export interface BeachFrame {
+  id: string;
+  name: string;
+  /** The water's edge, along lines up the beach 25 m apart (m); and where the sea breaks on them, null in a calm. */
+  edge: Pt[];
+  surf: Pt[] | null;
 }
 
 export interface BeliefFrame {
@@ -466,6 +512,10 @@ export interface ShipFrame {
   boats?: BoatFrame[];
   /** A boat away from her ship: her officer (added 2026-12-06, the-boat-ahead.md; absent for a ship). */
   officer?: BoatOfficerFrame;
+  /** Whether her lights show now (night-and-boats.md, model 4): only in a level on a real date. */
+  lit?: boolean;
+  /** A boat sent to land a party or take one off (model 7): what, where, and the stage it is at. */
+  errand?: { how: "land" | "take-off"; place: string; party: string; stage: string };
   /** Her signal hoists, going up or flying (added 2026-12-06; absent when she has none). */
   hoists?: HoistFrame[];
   /**
@@ -763,7 +813,71 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     ...(world.tows?.length ? { tows: towFrames(world) } : {}),
     ...beliefFrame(world),
     ...(world.reckoned ? { reckoned: { x: world.reckoned.x, y: world.reckoned.y, fix: world.reckoned.fix } } : {}),
+    ...(world.epoch !== undefined ? { sky: skyFrame(world) } : {}),
+    ...(world.lanterns?.length ? { lanterns: world.lanterns.map((l) => ({ id: l.id, name: l.name, x: l.x, y: l.y, lit: lanternLit(l, world.t), answered: l.answered !== undefined })) } : {}),
+    ...(world.coast && world.shorePlaces?.length ? { beaches: beachFrames(world) } : {}),
+    ...(world.coast ? { coast: { tide: tideFrame(world) } } : {}),
   };
+}
+
+/** The sky as the page draws it (model 10). The band: day with the sun up, twilight until civil twilight's end,
+ * moonlit while the moon gives the most of what light there is, else dark. */
+function skyFrame(world: World): SkyFrame {
+  const s = skyLight(world.origin, momentOf(world));
+  const band = s.sun > 0 ? "day" : s.lux >= DAYLIGHT_LUX ? "twilight" : s.moon.altitude > 0 && s.lux > 0.01 ? "moonlit" : "dark";
+  return {
+    lux: s.lux, band,
+    sun: { bearing: skySunBearing(world), altitude: s.sun },
+    moon: { bearing: s.moon.bearing, altitude: s.moon.altitude, lit: s.moon.fraction },
+  };
+}
+
+function skySunBearing(world: World): number {
+  return skyPlace("sun", momentOf(world), world.origin).bearing;
+}
+
+/** The tide now, and whether it is rising (over the next minute). */
+function tideFrame(world: World): { height: number; rising: boolean } {
+  const at = { x: 0, y: 0 };
+  const height = tideHeight(world, world.t, at);
+  return { height, rising: tideHeight(world, world.t + 60, at) > height };
+}
+
+/** How far either side of a landing place the beach is drawn (m), the lines' spacing, and how far out and in they run. */
+const BEACH_HALF = 300, BEACH_EVERY = 25, BEACH_OUT = 800, BEACH_IN = 400;
+/** The beaches are worked out again once a game minute: the tide and the sea change slowly. */
+const BEACHES = new WeakMap<World, { minute: number; frames: BeachFrame[] }>();
+
+function beachFrames(world: World): BeachFrame[] {
+  const minute = Math.floor(world.t / 60), kept = BEACHES.get(world);
+  if (kept && kept.minute === minute) return kept.frames;
+  const frames = world.shorePlaces!.map((p) => beachFrame(world, p));
+  BEACHES.set(world, { minute, frames });
+  return frames;
+}
+
+function beachFrame(world: World, p: ShorePlace): BeachFrame {
+  // The place's seaward bearing, or straight north when it has none.
+  const b = ((p.seaward ?? 0) * Math.PI) / 180;
+  const out = { x: Math.sin(b), y: Math.cos(b) }, across = { x: Math.cos(b), y: -Math.sin(b) };
+  const edge: Pt[] = [], surf: Pt[] = [];
+  const sea = world.sea.waveHeight;
+  for (let s = -BEACH_HALF; s <= BEACH_HALF; s += BEACH_EVERY) {
+    const base = { x: p.x + across.x * s, y: p.y + across.y * s };
+    const from = { x: base.x + out.x * BEACH_OUT, y: base.y + out.y * BEACH_OUT };
+    const to = { x: base.x - out.x * BEACH_IN, y: base.y - out.y * BEACH_IN };
+    const e = waterEdge(world, from, to);
+    if (e) edge.push(e);
+    const f = sea > 0 ? surfLine(world, from, to, sea) : null;
+    if (f) surf.push(f);
+  }
+  return { id: p.id, name: p.name, edge, surf: surf.length ? surf : null };
+}
+
+function errandFrame(world: World, v: Vessel): { errand?: NonNullable<ShipFrame["errand"]> } {
+  const l = boatOfficerOf(v)?.landing;
+  if (!l) return {};
+  return { errand: { how: l.how, place: placeOf(world, l.place)?.name ?? l.place, party: partyOf(world, l.party)?.name ?? l.party, stage: l.stage } };
 }
 
 function beliefFrame(world: World): { belief?: BeliefFrame[] } {
@@ -1014,6 +1128,8 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     masts,
     ...(boats.length ? { boats } : {}),
     ...(officer ? { officer } : {}),
+    ...(world.epoch !== undefined ? { lit: showsLights(v) && lightsShow(skyFrame(world).lux) } : {}),
+    ...errandFrame(world, v),
     ...(hoists.length ? { hoists } : {}),
     ...(sight ? { sight } : {}),
     ...(guns ? { guns } : {}),

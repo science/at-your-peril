@@ -88,7 +88,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     title: "The landing: passengers put ashore by night, 1796",
     kind: "sailing",
     describe: "The landing.\n"
-      + "HMS Pelican, 18, brig-sloop, under topsails three miles off a cove at five in the evening, the sun just set. Four passengers "
+      + "HMS Pelican, 18, brig-sloop, hove to three miles off a cove at four in the evening, the sun about to set. Four passengers "
       + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help night for "
       + "darkening ship and the lantern signal, help landing for the boat.",
     create: (seed?: number) => landingLevel(seed ?? 1),

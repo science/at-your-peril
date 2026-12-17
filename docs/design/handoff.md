@@ -688,8 +688,13 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   (heave to, step until done, then the clock, the position and the officers set back). Acceptance test
   `test/cli/landing-demo.test.ts`. Found: a ship ordered south from three miles off at 16:00 is on the rocks of
   the cove before 17:00 at seven knots, so the player must wait for the dark before standing in; and once she has
-  bilged on a rock the carpenter's "She's bilged on the rock" is said again at every step (reported to the coast's
-  session, not mended here).
+  bilged on a rock the carpenter's "She's bilged on the rock" was said again at every step (mended by T74 in
+  e36bb7c9).
+- **NB9, the god view's night and beach** (`src/inspect/frame.ts`: `sky`, `lanterns`, `beaches`, `coast.tide`, and
+  ShipFrame `lit` and `errand`, each only where the world has a date, lanterns, a coast or the errand; the page's
+  "night" layer, `tools/viz/src/night.ts` and four drawing functions in `render.ts`). `coast` is T74's field: it
+  extends it at CS10 with the stream, the water under the keel and the master's shoals; the land is never drawn
+  from the frame. The beaches are recomputed once a game minute (a `WeakMap` by world).
 
 ### T83: the career UAT's faults (2026-12-16, career-faults)
 

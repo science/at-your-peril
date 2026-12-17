@@ -75,5 +75,9 @@ A way to play it:
 The night is the dark of the moon, 29 November 1796. High water at the cove is about half past six
 in the evening, so the tide is falling while the boat is in.
 
+In the god view (`npm start landing -- --viz`) the night layer shows the light, the lantern on
+the shore, the water's edge and the surf on the cove's beach, and the cutter's errand as it goes
+(see [The god view](god-view.md)).
+
 See also [Night](night.md): the dark, the moon, darkening ship and the lantern signal from the
 shore.

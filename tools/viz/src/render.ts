@@ -13,9 +13,12 @@ import {
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
 import { coloursText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
+import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 
 export interface Layers {
+  /** The night and the beach: the sky's band, lights, lanterns, the water's edge and the surf (absent in older saved settings: drawn). */
+  night?: boolean;
   grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
   hull: boolean; rig: boolean; sailForces: boolean; rudder: boolean; motion: boolean; forces: boolean; intent: boolean; ghost: boolean;
   /** The master's reckoning (absent in older saved settings: drawn). */
@@ -228,6 +231,9 @@ export function draw(s: Scene, d: DrawInput): void {
     if (her) s.notes.push({ at: worldToScreen(c, her), text: `watch: a figure in ${Math.ceil(v.wait)} s`, color: COLORS.station });
   }
   if (L.events) drawEvents(s.world, c, d.events);
+  if (L.night !== false) drawBeaches(s, c, frame);
+  if (L.night !== false) drawLanterns(s, c, frame);
+  if (L.night !== false) for (const v of frame.ships) if (v.lit) { const p = worldToScreen(c, v.pose); s.overlay.circle(p.x, p.y, 3).fill(0xffd36a); }
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
   const P = (bx: number, by: number) => shipToScreen(c, ship.pose, ds, bx, by);
@@ -275,6 +281,7 @@ export function draw(s: Scene, d: DrawInput): void {
     const off = (other.dims.lwl / 2) * dso + 6, left = at.x < from.x;
     const lines = vesselLines(other);
     lines[0]!.color = COLORS.hullEdge;
+    if (other.errand) lines.push({ text: errandText(other.errand), color: 0xd8c08a });
     const wide = Math.max(...lines.map((l) => l.text.length)) * CHAR_W;
     blocks.push({ key: other.id, at, x: left ? at.x - off - wide : at.x + off, y: at.y - 6, lines });
     // Her guns holding for a friend in the line (the-convoy-and-the-summons.md, 7): the fouled line drawn to him.
@@ -295,11 +302,46 @@ export function draw(s: Scene, d: DrawInput): void {
   if (d.bearings) drawBearings(s, c, ship, d.bearings);
   drawScaleBar(s, c, ds !== c.scale);
   drawNorth(s, c);
+  if (L.night !== false) drawSky(s, c, frame);
   if (d.ruler) {
     const a = worldToScreen(c, d.ruler.a), b = worldToScreen(c, d.ruler.b);
     s.overlay.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 2, color: COLORS.ruler });
     s.overlay.circle(a.x, a.y, 3).fill(COLORS.ruler);
     label(s, rangeBearing(d.ruler.a, d.ruler.b).label, b.x + 8, b.y - 8, COLORS.ruler, 12);
+  }
+}
+
+/** The sky's band across the top of the page, with the sky and the tide in words beneath it (NB9). */
+function drawSky(s: Scene, c: Camera, frame: Frame): void {
+  if (!frame.sky) return;
+  s.overlay.rect(0, 0, c.width, 5).fill(SKY_COLOR[frame.sky.band]);
+  const words = [skyText(frame.sky), ...(frame.coast ? [tideText(frame.coast)] : [])].join("   ");
+  label(s, words, 14, 8, 0xd7e3ea, 11);
+}
+
+/** Each landing place's beach: the water's edge in sand, the surf line in white where the sea breaks (NB9). */
+function drawBeaches(s: Scene, c: Camera, frame: Frame): void {
+  for (const b of frame.beaches ?? []) {
+    polyline(s.world, c, b.edge, 0xd8c08a, 2);
+    if (b.surf) polyline(s.world, c, b.surf, 0xffffff, 1.5);
+  }
+}
+
+function polyline(g: Graphics, c: Camera, pts: Pt[], color: number, width: number): void {
+  if (pts.length < 2) return;
+  const a = worldToScreen(c, pts[0]!);
+  g.moveTo(a.x, a.y);
+  for (const p of pts.slice(1)) { const q = worldToScreen(c, p); g.lineTo(q.x, q.y); }
+  g.stroke({ width, color, alpha: 0.9 });
+}
+
+/** The lanterns ashore: a filled point while one shows, a ring between its flashes; green once answered (NB9). */
+function drawLanterns(s: Scene, c: Camera, frame: Frame): void {
+  for (const l of frame.lanterns ?? []) {
+    const p = worldToScreen(c, l), look = lanternLook(l);
+    if (look.fill) s.overlay.circle(p.x, p.y, 5).fill(look.color);
+    else s.overlay.circle(p.x, p.y, 5).stroke({ width: 1.5, color: look.color });
+    label(s, l.name, p.x + 8, p.y - 6, look.color, 10);
   }
 }
 

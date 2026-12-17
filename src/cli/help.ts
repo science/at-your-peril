@@ -1572,6 +1572,9 @@ layers on the right turn on and off. Orders can be typed in the page's order box
 In the sham fight it shows her captain's mind (his plan, the decision in hand, his reckoning of
 you) and the damage the umpires have ruled. The captain's eye, in the layer controls, hides his
 mind: fair to play from.
+
+At night (the landing) a band across the top shows the light, with the moon and the tide; lights
+and lanterns are points; the beach shows the water's edge and the surf; a boat ashore, her errand.
 ${more("god-view.md")}`,
     examples: {},
   },
