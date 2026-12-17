@@ -46,3 +46,20 @@ They are seen about two and a half miles off on any night, moon or none, unless 
 - `show lights` (or `light the lanterns`): lit again.
 
 The ships of other nations show their lights at night unless they have reason to hide.
+
+## A lantern signal from the shore
+
+Friends ashore may signal with a lantern: a group of short flashes a few seconds apart, shown again
+every ten minutes until it is answered. The officer of the watch counts the flashes he sees:
+"Officer of the watch: A light on the shore, sir, broad on the larboard bow. Three flashes." Each
+group after that: "The light again, sir: three flashes." Count them yourself: a wrong count may
+not be your friends.
+
+- `answer with one light` (or `answer the light`, `show a light toward the shore`, `answer with two
+  lights`): the signal midshipman shows the lights over the side, toward where the light ashore was
+  last seen. "Signal midshipman: One light toward the shore, aye aye, sir."
+- `answer the signal` means the same while a light ashore is waiting for its answer. Otherwise it
+  answers a flag signal, as by day.
+- **Ashore they see your answer** only within about two and a half miles, and only if it was
+  aimed near them. Once answered, their lantern stops.
+- With no light seen, the midshipman says so: "We've seen no light to answer, sir."

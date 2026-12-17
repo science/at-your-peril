@@ -3879,6 +3879,62 @@
       ]
     },
     {
+      "id": "show-light",
+      "section": "deck",
+      "status": "active",
+      "canonical": "answer with one light",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "show-light",
+          "count": 1
+        }
+      },
+      "lexicon": [
+        "answer with one light",
+        "answer with a light",
+        "answer the light",
+        "answer the lantern",
+        "answer the shore",
+        "answer it with one light",
+        "show a light toward the shore",
+        "show one light towards the shore",
+        "show a lantern to the beach",
+        "show the answering light",
+        "make the answering light"
+      ],
+      "jev": [
+        "give them one light back from the side, toward the beach"
+      ],
+      "model": [
+        "they've made the three flashes, so let them see a single lantern from us over the larboard side"
+      ]
+    },
+    {
+      "id": "show-light-two",
+      "section": "deck",
+      "status": "active",
+      "canonical": "answer with two lights",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "show-light",
+          "count": 2
+        }
+      },
+      "lexicon": [
+        "answer with two lights",
+        "show two lights toward the shore",
+        "answer the light with two lanterns"
+      ],
+      "jev": [
+        "two lanterns over the side for the shore party"
+      ],
+      "model": [
+        "reply to the shore with a pair of lights, not one"
+      ]
+    },
+    {
       "id": "stall",
       "section": "deck",
       "status": "active",

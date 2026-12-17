@@ -185,6 +185,8 @@ export type DeckIntent =
   | { kind: "chasers"; port: "bow" | "stern" | "back" }
   /** Darken ship (every light out) or show lights again (night-and-boats.md, model 4). */
   | { kind: "lights"; on: boolean }
+  /** Answer a lantern signal from the shore: `count` lights shown over the side toward it (night-and-boats.md, model 5). */
+  | { kind: "show-light"; count: number }
   /**
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
    * prizes, the steps they know by heart. A `keep-from` vessel "us" is our own ship.
@@ -204,6 +206,7 @@ const DECK_SET: Record<DeckKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lights: true, "repel-boarders": true,
+  "show-light": true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

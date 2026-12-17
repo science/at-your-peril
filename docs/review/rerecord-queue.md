@@ -13,6 +13,28 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Answer the shore's lantern (T77 NB4, 2026-12-16)
+
+Intent `{ kind: "show-light"; count: number }`, an order on deck answered by the signal midshipman
+(`showLightAnswer` in `src/cli/deck.ts`): lights shown over the side toward the bearing a lantern ashore was last
+seen on, which the party ashore takes as the answer to its signal if it sees them (`showLight` in
+`src/orders/lanterns.ts`; night-and-boats.md, model 5). The count is 1 to 4, one when none is said. The lexicon reads
+the plain phrasings (`readShowLight` in `src/command/deck-lexicon.ts`; fixture groups `show-light` and
+`show-light-two`, with Jev and model lines unrecorded until the run). "Answer the signal" stays the flag signal's
+answer (`signal`, what `answer`); the deck turns it to one light when a light ashore waits for its answer. Listed in
+`WAITING_FOR_RERECORD` (`test/command/coverage.test.ts`).
+To add just before the run:
+- Jev: a verb `show_light` in `VERB_OPTIONS` (`src/command/jev.ts`): "show lights over the side toward a light
+  seen ashore, as the answer to its signal: 'answer with one light', 'show a light toward the shore'". In
+  `src/command/decide.ts`: `show_light: "show-light"` in `VERB_KIND`, and in `deckValues` `case "show_light": return
+  ok({ kind: "show-light", count: <the count said, 1 to 4, else 1> });`.
+- The model: a kind `show-light` in `DECK_KEYS`, with `count`, mapped to `show-light` in model.ts's kind table,
+  described in the prompt beside `darken-ship` ('"show-light": answer a light seen ashore with `count` lights shown
+  toward it, one unless told'), read in `deckIntent` as `{ kind: "show-light", count }`. Put `show-light` into
+  `MODEL_INTENT_KINDS`.
+- Tests: `["show_light", "show-light"]` in the lists of `test/command/deck-jev.test.ts`, and `["show-light",
+  "show-light"]` in `test/command/model.test.ts`. Then remove `show-light` from `WAITING_FOR_RERECORD`.
+
 ### Darken ship and show lights (T77 NB3, 2026-12-16)
 
 Intent `{ kind: "lights"; on: boolean }`, an order on deck answered by the first lieutenant (`lightsAnswer` in

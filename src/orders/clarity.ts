@@ -119,9 +119,21 @@ export function seeing(world: World, from: Vessel, post: Post, target: Target, d
   const horizon = hiddenHeight(d, eyeOf(from, post));
   const hidden = Math.min(target.height, horizon);
   const above = target.height > 0 ? Math.min(1, (target.height - hidden) / (target.height * PLAIN_ABOVE)) : 0;
-  const lit = target.light && v.dark > 0 && lightsShow(lightNow(world)) && horizon < target.light.height
-    ? veilClarity(Math.max(v.air, (LOST * d) / target.light.range)) : 0;
+  const lit = target.light && v.dark > 0 ? lightClarity(world, { x: from.ship.x, y: from.ship.y, eye: eyeOf(from, post) }, { x: target.x, y: target.y, ...target.light }) : 0;
   return { clarity: Math.max(0, Math.min(air, above), lit), air, hidden, light: lit };
+}
+
+/**
+ * How clearly a light is seen from an eye at (`x`, `y`), `eye` metres up (0 to 1): not at all by day or in
+ * twilight, beyond its range, below the horizon, or veiled by fog; otherwise the thicker of the air's veil and
+ * its range's (night-and-boats.md, model 3). The watch on a ship and the party ashore read it alike.
+ */
+export function lightClarity(world: World, at: { x: number; y: number; eye: number }, light: { x: number; y: number; range: number; height: number }): number {
+  if (!lightsShow(lightNow(world))) return 0;
+  const d = Math.hypot(light.x - at.x, light.y - at.y);
+  if (hiddenHeight(d, at.eye) >= light.height) return 0;
+  const air = veil(world.visibility, world.t, at.x, at.y, light.x, light.y);
+  return veilClarity(Math.max(air, (LOST * d) / light.range));
 }
 
 /** How clearly an observer at `post` on `from` sees `target`, from 0 to 1. */

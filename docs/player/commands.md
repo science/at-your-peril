@@ -39,7 +39,7 @@ Type help <topic> for any of these:
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
   firing     fire as they bear, a broadside, aim; engage her, the weather gauge, raking her
   towing     take a ship in tow, cast it off; when the tow line parts
-  night      how far off things are seen at night; ships' lights; darken ship and show lights
+  night      how far things are seen at night; ships' lights; darken ship; lantern signals
   chasers    shift guns to the bow or stern ports to fire ahead or astern
   mark       Broke's cask: four rounds a gun, shot close enough to be called effective
   sham-fight against HMS Circe with blank powder: umpires rule on every shot until one is beaten
@@ -977,6 +977,14 @@ Boats show no light.
   darken ship                 (or douse the lights, lights out): every light out, the binnacle
                               screened; nobody sees you by your lights
   show lights                 (or light the lanterns): lit again
+
+A party ashore may signal with a lantern: a group of flashes every ten minutes. The officer of the
+watch counts them: "A light on the shore, sir, broad on the larboard bow. Three flashes."
+  answer with one light       (or answer the light, show a light toward the shore; "answer the
+                              signal" too, while a light ashore waits): the signal midshipman shows
+                              it over the side toward where the light was seen. Ashore they see it
+                              only within two and a half miles, and only near the line it was aimed
+                              on. Answered, the lantern stops.
 More: docs/player/night.md
 ```
 

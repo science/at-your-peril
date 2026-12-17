@@ -5,11 +5,12 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
-import { possessive } from "../core/words.ts";
+import { numberWords, possessive } from "../core/words.ts";
 import { bearingTo, relativeBearing } from "../core/relative.ts";
 import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
 import { orderWreck } from "../orders/wreck.ts";
 import { showsLights } from "../orders/clarity.ts";
+import { shoreAwaitsAnswer, showLight } from "../orders/lanterns.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
@@ -806,7 +807,7 @@ function boatInTheWay(world: World, side?: GunSide): string {
  */
 function deckSpeaker(order: DeckIntent): Speaker {
   if (order.kind === "make-of" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
-  if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel") return "signal-midshipman";
+  if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel" || order.kind === "show-light") return "signal-midshipman";
   return "first-lieutenant";
 }
 
@@ -860,6 +861,8 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     if (order.what === "answer" && world.convoy?.challenge && !world.convoy.challenge.ended) {
       return ["We've no answer to the private signal, sir: we haven't their book. I could run up something wrong, and slowly, or foul the halyards, to gain a little time."];
     }
+    // A lantern signal from the shore waiting for its answer is answered with a light (night-and-boats.md, model 5).
+    if (order.what === "answer" && shoreAwaitsAnswer(world)) return [showLightAnswer(world, 1)];
     if (order.what === "answer") return answer(answerOrder(world), "Answer it, aye aye, sir: the answering pendant, at the mizzen.", ANSWER_SAYS);
     return answer(askRepeat(world), "Ask her to repeat it, aye aye, sir: the interrogative, at the mizzen.", REPEAT_SAYS);
   }
@@ -891,6 +894,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "chasers") return [chasersAnswer(world, order.port)];
   if (order.kind === "lights") return [lightsAnswer(world, order.on)];
+  if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
   if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
   if (order.kind === "repair") return repairDeckAnswer(world, order);
   if (order.kind === "wreck") return [wreckAnswer(world, order.how)];
@@ -1178,6 +1182,13 @@ function lightsAnswer(world: World, on: boolean): string {
   if (showsLights(me) === on) return on ? "Our lights are showing, sir." : "The ship is darkened, sir.";
   me.lights = on ? "shown" : "darkened";
   return on ? "Show lights, aye aye, sir." : "Darken ship, aye aye, sir: every light out, and the binnacle screened.";
+}
+
+/** Answer the shore's lantern (night-and-boats.md, model 5): the signal midshipman shows lights toward where it was seen. */
+function showLightAnswer(world: World, count: number): string {
+  if (!showLight(world, count)) return "We've seen no light to answer, sir.";
+  const n = numberWords(count);
+  return `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir.`;
 }
 
 function chasersAnswer(world: World, port: "bow" | "stern" | "back"): string {

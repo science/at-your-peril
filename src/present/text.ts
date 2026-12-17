@@ -564,6 +564,11 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "DayBreaking": return "Day's breaking, sir.";
     case "MoonRose": return `Moon's rising, sir, bearing ${compassWords(Number(d.bearing))}.`;
     case "MoonSet": return "The moon's set, sir.";
+    // The lantern signal from the shore (night-and-boats.md, model 5): the count of flashes the watch saw.
+    case "ShoreLight": {
+      const n = Number(d.flashes), count = `${numberWords(n)} flash${n === 1 ? "" : "es"}`;
+      return d.again ? `The light again, sir: ${count}.` : `A light on the shore, sir, ${describeRelative(Number(d.rel))}. ${count.charAt(0).toUpperCase()}${count.slice(1)}.`;
+    }
     case "MadeOut": {
       // Her colours hauled down when she has struck: her striking is told once, by the officer who tells it (T27).
       const struck = world.convoy?.vessels.find((x) => x.id === d.id)?.state, beaten = world.ships.find((v) => v.id === d.id)?.rulings?.beaten;

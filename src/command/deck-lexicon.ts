@@ -350,6 +350,28 @@ function readLights(said: string): DeckIntent | null {
   return null;
 }
 
+/**
+ * Answering a lantern signal from the shore with lights shown toward it (night-and-boats.md, model 5). "Answer the
+ * signal" alone is the flag signal's answer, which the deck turns to a light when a light ashore waits for one.
+ */
+const LIGHT_COUNTS: Record<string, number> = { a: 1, an: 1, one: 1, single: 1, two: 2, three: 3, four: 4, "1": 1, "2": 2, "3": 3, "4": 4 };
+const SHOW_LIGHT = [
+  /^answer (?:the |that |their |his )?(?:light|lantern|shore|flashes)(?: (?:with|by) (?:a |an |one |two |three |four |1 |2 |3 |4 )?(?:single )?(?:lights?|lanterns?))?$/,
+  /^answer (?:it |them |him |the signal |that signal )?(?:with|by) (a|an|one|two|three|four|1|2|3|4|single) (?:single )?(?:lights?|lanterns?)$/,
+  /^show (a|an|one|two|three|four|1|2|3|4|single) (?:single )?(?:lights?|lanterns?) (?:toward|towards|to) (?:the )?(?:shore|land|beach|light)$/,
+  /^(?:make|show) (?:the |our )?answering (?:light|lantern)$/,
+];
+
+function readShowLight(said: string): DeckIntent | null {
+  for (const f of SHOW_LIGHT) {
+    const m = f.exec(said);
+    if (!m) continue;
+    const words = said.match(/\b(a|an|one|two|three|four|1|2|3|4|single) (?:single )?(?:lights?|lanterns?)\b/);
+    return { kind: "show-light", count: (m[1] ? LIGHT_COUNTS[m[1]] : words ? LIGHT_COUNTS[words[1]!] : 1) ?? 1 };
+  }
+  return null;
+}
+
 function readStorm(said: string): DeckIntent | null {
   if (STORM_ON.some((f) => f.test(said))) return { kind: "bend", storm: true };
   if (STORM_OFF.some((f) => f.test(said))) return { kind: "bend", storm: false };
@@ -890,6 +912,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (chase) return chase;
   const lights = readLights(said);
   if (lights) return lights;
+  const shown = readShowLight(said);
+  if (shown) return shown;
   const towed = boatIn(towSaid(said), TOW_BOAT_FRAMES);
   if (towed) return { kind: "hoist", way: "out", boat: towed, tow: true };
   const tow = readTow(said, ctx);
