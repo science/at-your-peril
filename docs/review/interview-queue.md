@@ -125,6 +125,12 @@ question names the session and the plan's "Decided here" item that took the reco
     answering the light matters (unanswered, the friends do not come down to the beach); a seeded surf and a stay long
     enough to dry out, so there is a risk the player sees coming; a boat lost on her way back is reported; the
     officers quieter at night. Is that the level you want?
+28. **The anchorage level** (T75 A12, `npm start anchorage`, `anchoring.md` "Decided here" 14): the brig-sloop
+    stands into the test bay's cove with her cables unbent, anchors in nine fathoms, rides hard in a gale that rises
+    over two hours (the strain comes from the sea, not the wind: in flat water she pulls only about 5 kN even in force
+    8), veers and lets go the small bower, then slips both when a French chasse-marée comes in sight. Are the gale's
+    pace and the stranger's timing right? Also: the master reports her brought up once she has lain five minutes to
+    her cable without dragging, and the anchoring orders that take the ship in hand answer any question standing.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
