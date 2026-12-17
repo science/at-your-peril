@@ -152,6 +152,13 @@ question names the session and the plan's "Decided here" item that took the reco
     she stands in and anchors or looks into the cove.) Also (T85, `batteries.md` "Decided here" 10): the raid's boats.
     The first cutter stands for the cutter and the launch together and carries forty; any other boat carries two men
     a foot over eleven (the second cutter 14, the jolly boat 10); trips for more men are not built.
+    The anchorage's stranger as being built (T75, `anchoring.md` "Decided here" 19): a French coaster running for
+    shelter. Under no colours or French ones she takes the brig for French, anchors about three cables off where a
+    spring is needed to bear, and weighs when the gale eases, so a spring by boat gives about twenty minutes to fight
+    her at anchor; with our colours read she looks in and bears away, or cuts and runs if anchored. Under fire she
+    strikes by the merchant masters' own decision, and is taken as a prize by boat as in the first command. Right?
+31. **The port's survey of a lost anchor** (T75 A13b, `anchoring.md` "Decided here" 18): built as a rule, called by
+    nothing yet; the scene in port, what a charge costs him and the Navy Board's letter wait for the career frame.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
