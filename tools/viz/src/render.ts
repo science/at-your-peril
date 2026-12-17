@@ -15,11 +15,15 @@ import type { PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
 import { anchorShare, anchorText, coloursText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
 import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.ts";
+import { agroundText, coastText, errorLook } from "./coast.ts";
+import type { ChartError } from "../../../src/inspect/coast-grid.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 
 export interface Layers {
   /** The land and shoal water from the coast's grid (absent in older saved settings: drawn). */
   land?: boolean;
+  /** The coast (CS10): the stream and water under her keel in words, ships aground, the chart's errors and the master's shoals (absent in older saved settings: drawn). */
+  coast?: boolean;
   /** The night and the beach: the sky's band, lights, lanterns, the water's edge and the surf (absent in older saved settings: drawn). */
   night?: boolean;
   grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
@@ -56,6 +60,9 @@ export interface View {
   /** The captain's eye: nothing a player could not know (eye.ts). */
   captainsEye?: boolean;
 }
+
+/** The coast layer's own colours (CS10): the truth, the chart's word, a ship held on the ground, and one bilged. */
+const COAST_COLORS = { truth: 0x8ce99a, chart: 0xffa8a8, aground: 0xffa94d, bilged: 0xff3b3b };
 
 export const COLORS = {
   boardRemaining: 0x9fb8c8, boardInHand: 0xffd166, boardDone: 0x7ae582, boatCourse: 0xf7a8d8,
@@ -199,6 +206,8 @@ export interface DrawInput {
   bearings?: BearingMarks;
   /** The coast's grid, sent once with the hello (absent: no coast). */
   coastGrid?: CoastGrid | null;
+  /** The chart's errors over the truth, sent once with the hello (absent: no period chart; CS10). */
+  chartErrors?: ChartError[] | null;
 }
 
 export function draw(s: Scene, d: DrawInput): void {
@@ -212,6 +221,7 @@ export function draw(s: Scene, d: DrawInput): void {
   // Recordings made before the chart origin was added have no grid.
   if (L.grid && frame.chart?.origin) drawChartGrid(s, c, frame.chart.origin);
   drawLand(s, c, L.land !== false ? d.coastGrid ?? null : null, frame.coast?.tide.height ?? 0);
+  if (L.coast !== false && frame.coast) drawCoast(s, c, frame, d.chartErrors ?? null);
   if (L.wind) windGrid(s.bg, c, frame.wind.dir, frame.wind.speed);
   if (L.wind && frame.current && Math.hypot(frame.current.east, frame.current.north) > 0.05) currentGrid(s.bg, c, frame.current);
   if (L.fog !== false && frame.visibility) drawVisibility(s, c, frame.visibility, ship.pose);
@@ -314,7 +324,8 @@ export function draw(s: Scene, d: DrawInput): void {
   if (d.bearings) drawBearings(s, c, ship, d.bearings);
   drawScaleBar(s, c, ds !== c.scale);
   drawNorth(s, c);
-  if (L.night !== false) drawSky(s, c, frame);
+  // The sky's band with the night layer; the tide's words with either, and the stream and her keel's water with the coast's (CS10).
+  if (L.night !== false || L.coast !== false) drawSky(s, c, L.night !== false ? frame : { ...frame, sky: undefined }, L.coast !== false);
   if (d.ruler) {
     const a = worldToScreen(c, d.ruler.a), b = worldToScreen(c, d.ruler.b);
     s.overlay.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 2, color: COLORS.ruler });
@@ -324,14 +335,63 @@ export function draw(s: Scene, d: DrawInput): void {
 }
 
 /** The sky's band across the top of the page, with the sky and the tide in words beneath it (NB9). */
-function drawSky(s: Scene, c: Camera, frame: Frame): void {
-  if (!frame.sky) return;
+function drawSky(s: Scene, c: Camera, frame: Frame, coastWords = true): void {
+  if (!frame.sky && !frame.coast) return;
   // A band across the top, edged so that the dark of night shows against the page; the words at the top right,
   // left of the north arrow and clear of the panel at the top left.
-  s.overlay.rect(0, 0, c.width, 8).fill(SKY_COLOR[frame.sky.band]);
-  s.overlay.moveTo(0, 8).lineTo(c.width, 8).stroke({ width: 1, color: 0x8899aa, alpha: 0.6 });
-  const words = [skyText(frame.sky), ...(frame.coast ? [tideText(frame.coast)] : [])];
+  if (frame.sky) {
+    s.overlay.rect(0, 0, c.width, 8).fill(SKY_COLOR[frame.sky.band]);
+    s.overlay.moveTo(0, 8).lineTo(c.width, 8).stroke({ width: 1, color: 0x8899aa, alpha: 0.6 });
+  }
+  // With the coast layer, the tide's line is followed by the stream and the water under her keel (CS10).
+  const tide = frame.coast ? (coastWords ? coastText(frame.coast) : [tideText(frame.coast)]) : [];
+  const words = [...(frame.sky ? [skyText(frame.sky)] : []), ...tide];
   words.forEach((w, i) => label(s, w, c.width - 60 - w.length * CHAR_W, 14 + i * LINE_H, 0xd7e3ea, 11));
+}
+
+/**
+ * The coast layer (the-coast.md, section 7; CS10): the chart's errors over the truth, each rock's true place (a ring)
+ * joined to where the chart puts it (a cross) for one moved or doubled, and a doubtful or left-off one named; the
+ * shoals the master has spoken of, as dashed rings a cable across; the stream at our ship as an arrow; and each ship
+ * on the ground ringed and named, red if she has bilged.
+ */
+function drawCoast(s: Scene, c: Camera, frame: Frame, errors: ChartError[] | null): void {
+  const near = (p: Pt) => p.x > -40 && p.y > -40 && p.x < c.width + 40 && p.y < c.height + 40;
+  const words = c.scale > 0.05; // a few pixels a cable before the errors are named
+  for (const e of errors ?? []) {
+    const p = worldToScreen(c, e), look = errorLook(e.fate);
+    const q = e.to ? worldToScreen(c, e.to) : null;
+    if (!near(p) && !(q && near(q))) continue;
+    s.world.circle(p.x, p.y, 3).stroke({ width: 1, color: COAST_COLORS.truth, alpha: 0.9 });
+    if (look.join && q) {
+      s.world.moveTo(p.x, p.y).lineTo(q.x, q.y).stroke({ width: 1, color: COAST_COLORS.chart, alpha: 0.7 });
+      s.world.moveTo(q.x - 3, q.y - 3).lineTo(q.x + 3, q.y + 3).moveTo(q.x - 3, q.y + 3).lineTo(q.x + 3, q.y - 3).stroke({ width: 1.2, color: COAST_COLORS.chart });
+    }
+    if (words) label(s, `chart: ${look.label}`, (q ?? p).x + 5, (q ?? p).y - 6, COAST_COLORS.chart, 9);
+  }
+  const radius = 0.5 * 185.2 * c.scale;
+  for (const b of frame.coast?.believed ?? []) {
+    const p = worldToScreen(c, b);
+    if (!near(p)) continue;
+    for (let k = 0; k < 16; k += 2) s.world.arc(p.x, p.y, Math.max(6, radius), (k * Math.PI) / 8, ((k + 1) * Math.PI) / 8).stroke({ width: 1.4, color: COLORS.reckoning, alpha: 0.9 });
+    label(s, "master: shoal", p.x + Math.max(6, radius) + 4, p.y - 6, COLORS.reckoning, 10);
+  }
+  const ours = frame.ships[0]!, st = frame.coast?.stream;
+  if (st) {
+    const p = worldToScreen(c, ours.pose), len = Math.min(90, 30 * st.kn), r = ((st.dir - c.rotation) * Math.PI) / 180;
+    const q = { x: p.x + Math.sin(r) * len, y: p.y - Math.cos(r) * len };
+    s.overlay.moveTo(p.x, p.y).lineTo(q.x, q.y).stroke({ width: 2, color: COLORS.current, alpha: 0.9 });
+    const back = (a: number) => ({ x: q.x - Math.sin(r + a) * 8, y: q.y + Math.cos(r + a) * 8 });
+    const l = back(0.45), rr = back(-0.45);
+    s.overlay.moveTo(l.x, l.y).lineTo(q.x, q.y).lineTo(rr.x, rr.y).stroke({ width: 2, color: COLORS.current, alpha: 0.9 });
+  }
+  for (const v of frame.ships) {
+    if (!v.aground) continue;
+    const p = worldToScreen(c, v.pose), color = v.aground.bilged ? COAST_COLORS.bilged : COAST_COLORS.aground;
+    const r = Math.max(10, (v.dims.lwl / 2) * c.scale + 6);
+    s.overlay.circle(p.x, p.y, r).stroke({ width: 2, color, alpha: 0.95 });
+    label(s, agroundText(v.aground), p.x + r + 4, p.y + 4, color, 10);
+  }
 }
 
 /** Each landing place's beach: the water's edge in sand, the surf line in white where the sea breaks (NB9). */

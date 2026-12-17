@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
-import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
+import { raidLevel } from "../../src/cli/raid-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -390,8 +390,8 @@ describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)
 
   beforeAll(async () => {
     if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
-    // The anchorage in the bay of Saint-Brieuc, on its old French chart: the lead kept going a few minutes, then below.
-    const session = createSession(anchorageLevel(1), { scenario: "anchorage", seed: 1, autoPause: false });
+    // The raid, in the bay of Saint-Brieuc on its old French chart: the lead kept going a few minutes, then below.
+    const session = createSession(raidLevel(1), { scenario: "raid", seed: 1, autoPause: false });
     execute(session, "keep the lead going");
     execute(session, "wait 4");
     execute(session, "go below");

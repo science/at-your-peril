@@ -20,6 +20,8 @@ import { lanternLit } from "../orders/lanterns.ts";
 import { partyOf, placeOf } from "../orders/landing.ts";
 import { surfLine, waterEdge, type ShorePlace } from "../coast/beach.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
+import { streamAt } from "../coast/streams.ts";
+import { draughtOf } from "../orders/lighten.ts";
 import { skyPlace } from "../core/sky.ts";
 import { nameOf } from "../orders/known.ts";
 import { EFFECTIVE } from "../ballistics/strike.ts";
@@ -149,10 +151,12 @@ export interface Frame {
   /** Each landing place's beach now (model 6): the water's edge and the surf line across it. Absent with none. */
   beaches?: BeachFrame[];
   /**
-   * The coast (T74 owns this field, the-coast.md, section 7, and extends it at its CS10): the tide's height above
-   * chart datum (m) and whether it is rising. Absent in a world with no coast.
+   * The coast (T74 owns this field, the-coast.md, section 7; CS10): the tide's height above chart datum (m) and whether
+   * it is rising; the stream where our ship is, the way it sets (deg true) and its rate (absent under a twentieth of a
+   * knot); the true water under her keel (m, negative where she lacks it); and the shoals the master has spoken of
+   * (Vessel.shoals), apart from the truth. Absent in a world with no coast.
    */
-  coast?: { tide: { height: number; rising: boolean } };
+  coast?: { tide: { height: number; rising: boolean }; stream?: { dir: number; kn: number }; underKeel?: number; believed?: { x: number; y: number }[] };
 }
 
 export interface SkyFrame {
@@ -563,6 +567,8 @@ export interface ShipFrame {
   fell?: SalvoFall;
   /** A boat away under her officer: how her flags show to our ship's glass (added 2026-12-06, G3; absent for our ship). */
   sight?: SightFrame;
+  /** On the ground (the-coast.md, CS10): where she touched, on what, the water she lacks (m), and whether she has bilged. */
+  aground?: { at: "forefoot" | "midships" | "heel"; bottom: string; lacking: number; bilged?: true };
   /**
    * True position (m, x east, y north), heading (deg true), heel (deg, + to starboard), and her roll
    * about the heel in a seaway (deg, + to starboard; added 2026-12-06, gunnery.md D1; absent in a
@@ -850,7 +856,7 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     ...(world.epoch !== undefined ? { sky: skyFrame(world) } : {}),
     ...(world.lanterns?.length ? { lanterns: world.lanterns.map((l) => ({ id: l.id, name: l.name, x: l.x, y: l.y, lit: lanternLit(l, world.t), answered: l.answered !== undefined })) } : {}),
     ...(world.coast && world.shorePlaces?.length ? { beaches: beachFrames(world) } : {}),
-    ...(world.coast ? { coast: { tide: tideFrame(world) } } : {}),
+    ...(world.coast ? { coast: coastFrame(world) } : {}),
   };
 }
 
@@ -871,6 +877,18 @@ function skySunBearing(world: World): number {
 }
 
 /** The tide now, and whether it is rising (over the next minute). */
+/** The coast's part of the frame: the tide, and at our ship the stream, the water under her keel and the master's shoals. */
+function coastFrame(world: World): NonNullable<Frame["coast"]> {
+  const v = ours(world), s = streamAt(world, v.ship), kn = toKnots(Math.hypot(s.east, s.north));
+  const dir = (toDeg(Math.atan2(s.east, s.north)) + 360) % 360;
+  return {
+    tide: tideFrame(world),
+    ...(kn >= 0.05 ? { stream: { dir: Math.round(dir * 10) / 10, kn: Math.round(kn * 100) / 100 } } : {}),
+    underKeel: Math.round((depthAt(world, v.ship) - draughtOf(v)) * 100) / 100,
+    ...(v.shoals?.length ? { believed: v.shoals.map((p) => ({ x: p.x, y: p.y })) } : {}),
+  };
+}
+
 function tideFrame(world: World): { height: number; rising: boolean } {
   const at = { x: 0, y: 0 };
   const height = tideHeight(world, world.t, at);
@@ -1166,6 +1184,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...errandFrame(world, v),
     ...(hoists.length ? { hoists } : {}),
     ...(sight ? { sight } : {}),
+    ...(ship.aground ? { aground: { at: ship.aground.at, bottom: ship.aground.bottom, lacking: Math.round(ship.aground.lacking * 100) / 100, ...(ship.aground.bilged !== undefined ? { bilged: true as const } : {}) } } : {}),
     ...(guns ? { guns } : {}),
     ...(v.guns?.shots?.length ? { shots: v.guns.shots.map((x) => ({ gun: x.gun, side: x.side, x: x.x, y: x.y, azimuth: x.azimuth, elevation: x.elevation, reach: x.reach, range: x.range, aim: x.aim, laid: x.laid, blank: x.blank, age: world.t - x.t, ...(x.fell ? { fell: { ...x.fell } } : {}) })) } : {}),
     ...(v.guns?.fell ? { fell: structuredClone(v.guns.fell) } : {}),

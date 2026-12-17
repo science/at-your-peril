@@ -15,7 +15,7 @@ import { createRequire } from "node:module";
 import { StringDecoder } from "node:string_decoder";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
-import { coastGrid, type CoastGrid } from "../inspect/coast-grid.ts";
+import { chartErrors, coastGrid, type ChartError, type CoastGrid } from "../inspect/coast-grid.ts";
 import type { Session } from "./session.ts";
 import { KEEP_EVERY, startVizServer } from "./viz-server.ts";
 
@@ -39,8 +39,8 @@ const round = (_k: string, v: unknown) => (typeof v === "number" && !Number.isIn
 /** A recording's first line. */
 const recordingHeader = (meta: RecordingMeta) => JSON.stringify({ type: "recording", v: FRAME_VERSION, ...meta });
 
-/** A recording's level and seed, and the coast's grid when the game has a coast (NB13), drawn as the land. */
-export interface RecordingMeta { scenario: string | null; seed: number | null; coastGrid?: CoastGrid }
+/** A recording's level and seed, the coast's grid when the game has a coast (NB13), drawn as the land, and the chart's errors (CS10). */
+export interface RecordingMeta { scenario: string | null; seed: number | null; coastGrid?: CoastGrid; chartErrors?: ChartError[] }
 
 /** Frames as a god-view recording (the page's Save and Open). */
 export function recordingOf(frames: Frame[], meta: RecordingMeta): string {
@@ -55,8 +55,8 @@ export function recordingOf(frames: Frame[], meta: RecordingMeta): string {
  */
 export function keepFramesTo(s: Session, file: string, append: boolean, meta: { scenario: string | null; seed: number | null }): () => void {
   const fd = openSync(file, append ? "a" : "w");
-  const grid = coastGrid(s.clock.world);
-  if (!append) writeSync(fd, recordingHeader(grid ? { ...meta, coastGrid: grid } : meta) + "\n");
+  const grid = coastGrid(s.clock.world), errors = chartErrors(s.clock.world);
+  if (!append) writeSync(fd, recordingHeader({ ...meta, ...(grid ? { coastGrid: grid } : {}), ...(errors ? { chartErrors: errors } : {}) }) + "\n");
   s.observers.push((world, events) => {
     if (Math.round(world.t / 0.5) % KEEP_EVERY !== 0 && events.length === 0) return;
     writeSync(fd, JSON.stringify(snapshot(world, events), round) + "\n");

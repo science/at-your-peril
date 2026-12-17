@@ -7,6 +7,7 @@
  */
 import { fromLatLon, toLatLon } from "../core/geo.ts";
 import type { Coast } from "../coast/coast.ts";
+import type { RockFate } from "../coast/period-chart.ts";
 import type { World } from "../orders/world.ts";
 
 /** The grid as the page draws it: its south-west corner in the world's plane (m), cell size (m), and depths. */
@@ -51,4 +52,22 @@ function corner(world: World, coast: Coast): { x: number; y: number } {
   const a = world.origin, b = coast.origin;
   if (a.lat === b.lat && a.lon === b.lon) return { x: coast.x0, y: coast.y0 };
   return fromLatLon(a, toLatLon(b, { x: coast.x0, y: coast.y0 }));
+}
+
+/**
+ * A rock the captain's chart does not keep where it is (the-coast.md, section 7; CS10): its true place in the world's
+ * plane, its fate, and for one moved or doubled where the chart puts it.
+ */
+export interface ChartError { x: number; y: number; fate: Exclude<RockFate, "kept">; to?: { x: number; y: number } }
+
+/** The chart's errors over the truth, sent once with the god view's hello; null where the coast has no period chart. */
+export function chartErrors(world: World): ChartError[] | null {
+  const coast = world.coast, period = coast?.chart;
+  if (!coast || !period) return null;
+  const a = world.origin, b = coast.origin, same = a.lat === b.lat && a.lon === b.lon;
+  const place = (p: { x: number; y: number }) => {
+    const q = same ? p : fromLatLon(a, toLatLon(b, p));
+    return { x: Math.round(q.x), y: Math.round(q.y) };
+  };
+  return period.rocks.flatMap((r): ChartError[] => (r.fate === "kept" ? [] : [{ ...place(r), fate: r.fate, ...(r.to ? { to: place(r.to) } : {}) }]));
 }

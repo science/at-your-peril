@@ -3,6 +3,7 @@
  * frames, and draws the selected one. See docs/design/dev-visualizer.md.
  */
 import type { CoastGrid } from "./land.ts";
+import type { ChartError } from "../../../src/inspect/coast-grid.ts";
 import { mindPanelShown, pageParams, shownLayers, shownShip } from "./eye.ts";
 import GUI from "lil-gui";
 import { Application } from "pixi.js";
@@ -32,7 +33,7 @@ const dur = (t: number) => {
 const store = createStore();
 const layers: Layers = {
   grid: true, wind: true, objects: true, course: true, track: true, events: true, nav: true, deadAngle: true,
-  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true, watch: true, mind: true, fog: true, night: true, land: true,
+  hull: true, rig: true, sailForces: false, rudder: true, motion: true, forces: false, intent: true, ghost: false, reckoning: true, board: true, station: true, signals: true, guns: true, shots: true, flight: true, watch: true, mind: true, fog: true, night: true, land: true, coast: true,
 };
 const params = pageParams(location.search);
 const view: View = { scaleMode: "auto", headingUp: false, follow: true, forceScale: "log", forceGain: 26, pxPerKnot: 9, rudderExaggeration: 2, captainsEye: params.captainsEye };
@@ -88,6 +89,7 @@ async function boot(): Promise<void> {
       ruler,
       bearings,
       coastGrid: store.meta.coastGrid ?? null,
+      chartErrors: store.meta.chartErrors ?? null,
     });
     renders++;
     if (now - lastPanels > 200) { lastPanels = now; panels(frame); timeline(frame); }
@@ -164,7 +166,7 @@ function connect(): void {
   ws.onmessage = (ev) => {
     const msg = JSON.parse(String(ev.data)) as { type: string; [k: string]: unknown };
     if (msg.type === "hello") {
-      store.reset({ scenario: (msg.scenario as string) ?? null, seed: (msg.seed as number) ?? null, ...(msg.coastGrid ? { coastGrid: msg.coastGrid as CoastGrid } : {}) });
+      store.reset({ scenario: (msg.scenario as string) ?? null, seed: (msg.seed as number) ?? null, ...(msg.coastGrid ? { coastGrid: msg.coastGrid as CoastGrid } : {}), ...(msg.chartErrors ? { chartErrors: msg.chartErrors as ChartError[] } : {}) });
       $("log").textContent = "";
       $("meta").textContent = `${msg.scenario ?? "?"} · seed ${msg.seed ?? "?"}`;
     } else if (msg.type === "frames") {
@@ -195,7 +197,7 @@ function buildGui(): void {
   const names: Record<keyof Layers, string> = {
     grid: "lat/long grid", wind: "wind and current grid", objects: "buoys and boats", course: "course, rounding arrows", track: "track", events: "event flags", nav: "mark, lay lines, lane", deadAngle: "dead angle",
     hull: "hull and heel", rig: "yards and sails", sailForces: "force on each sail", rudder: "rudder", motion: "speed and wind vectors",
-    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight", watch: "watch on vessels", mind: "her captain's mind (god view only)", fog: "fog banks and horizons", night: "night: sky, lights, lanterns, the beach", land: "the land and shoal water (the coast)",
+    forces: "forces by source", intent: "helm target, phase", ghost: "prediction (2 min)", reckoning: "master's reckoning", board: "working-up stations", station: "station kept", signals: "signal flags", guns: "gun ports", shots: "fall of shot (table)", flight: "shot in flight", watch: "watch on vessels", mind: "her captain's mind (god view only)", fog: "fog banks and horizons", night: "night: sky, lights, lanterns, the beach", land: "the land and shoal water (the coast)", coast: "the coast: tide, stream, under her keel, aground, the chart's errors, the master's shoals",
   };
   for (const k of Object.keys(names) as (keyof Layers)[]) {
     const c = L.add(layers, k).name(names[k]);

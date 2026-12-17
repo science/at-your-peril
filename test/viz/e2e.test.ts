@@ -604,3 +604,57 @@ describe.skipIf(!RUN)("a picture of the moment (the-opposing-captain.md, P6)", (
     }
   }, 300_000);
 });
+
+describe.skipIf(!RUN)("the coast layer in the god view (the-coast.md, section 7; CS10)", () => {
+  let browser: Browser, page: Page, server: VizServer;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    const { raidLevel } = await import("../../src/cli/raid-level.ts");
+    // The raid, on the bay of Saint-Brieuc and its old French chart: the chart's errors over the truth.
+    const session = createSession(raidLevel(1), { scenario: "raid", seed: 1, autoPause: false });
+    ours(session.clock.world).shoals = [{ x: ours(session.clock.world).ship.x + 600, y: ours(session.clock.world).ship.y }];
+    server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
+    execute(session, "wait 1");
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(server.url);
+    await page.waitForFunction(() => {
+      const v = (window as unknown as { __viz?: VizHandle }).__viz;
+      return !!v && v.connected && v.store.history.length > 0 && v.renders > 5;
+    }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("has the chart's errors from the hello, and in each frame the water under her keel and the master's shoals", async () => {
+    type M = { __viz: { store: { meta: { chartErrors?: unknown[] | null }; current(): { coast?: { underKeel?: number; believed?: unknown[] } } | null }; layers: { coast?: boolean } } };
+    const got = await page.evaluate(() => {
+      const v = (window as unknown as M).__viz, f = v.store.current()!;
+      return { errors: v.store.meta.chartErrors?.length ?? 0, underKeel: f.coast?.underKeel, believed: f.coast?.believed?.length ?? 0, layer: v.layers.coast };
+    });
+    expect(got.errors).toBeGreaterThan(100);
+    expect(typeof got.underKeel).toBe("number");
+    expect(got.believed).toBe(1);
+    expect(got.layer).toBe(true);
+    // Zoomed out to a few miles, so the chart's errors near her and the master's shoal are in the picture.
+    await page.evaluate(() => { (window as unknown as { __viz: { cam: { scale: number } } }).__viz.cam.scale = 0.12; });
+    await page.waitForTimeout(500);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "coast.png") }); }
+    // And among the rocks: the view on the first rock the chart moves, its true place joined to where the chart puts it.
+    await page.evaluate(() => {
+      type V = { __viz: { view: { follow: boolean }; cam: { cx: number; cy: number; scale: number }; store: { meta: { chartErrors?: { x: number; y: number; fate: string }[] | null } } } };
+      const v = (window as unknown as V).__viz, e = v.store.meta.chartErrors!.find((x) => x.fate === "moved")!;
+      v.view.follow = false; v.cam.cx = e.x; v.cam.cy = e.y; v.cam.scale = 0.25;
+    });
+    await page.waitForTimeout(500);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "coast-errors.png") });
+    expect(errors).toEqual([]);
+  });
+});

@@ -10,6 +10,7 @@ import type { PovFrame } from "../../src/present/captain-frame.ts";
 import type { ChartFrame } from "../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../src/present/chart-coast.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
+import { raidLevel } from "../../src/cli/raid-level.ts";
 import type { ShipShape } from "../../src/ship/shape.ts";
 import { frigateAtSea } from "../orders/support.ts";
 import { ours } from "../../src/orders/world.ts";
@@ -241,6 +242,19 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     const moved = (await deck.waitFor((m) => m.type === "chart" && ((m.chart as ChartFrame).captain.to === "below" || (m.chart as ChartFrame).captain.at === "below"))).chart as ChartFrame;
     expect(moved.pencil.some((p) => p.kind === "position")).toBe(true);
     deck.ws.close();
+  });
+
+  it("greets the god view with the chart's errors where the coast has a period chart, and none on the fixture bay (the-coast.md, CS10)", async () => {
+    server = await startVizServer(createSession(raidLevel(1), { scenario: "raid", seed: 1 }), { port: 0 });
+    const page = await connect(server.wsUrl);
+    const hello = await page.waitFor((m) => m.type === "hello");
+    expect((hello.chartErrors as unknown[]).length).toBeGreaterThan(100);
+    page.ws.close();
+    await server.close();
+    server = await startVizServer(createSession(landingLevel(1), { scenario: "landing", seed: 1 }), { port: 0 });
+    const bay = await connect(server.wsUrl);
+    expect((await bay.waitFor((m) => m.type === "hello")).chartErrors).toBeUndefined();
+    bay.ws.close();
   });
 
   it("sends the deck page the chart's coast once as it connects, and none on the open sea (the-coast.md, CS9)", async () => {
