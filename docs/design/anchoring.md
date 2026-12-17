@@ -394,6 +394,11 @@ Each step lands green; the game is unchanged by A0 and A1.
    she drives, and wants a second anchor or the long service. Three times the depth drags in force 5.
    Chafe takes a tenth of a cable's strength for each hour at full strain, and a twentieth an hour more on
    rock. All ESTIMATES.
+9. **A foul anchor** (A3): each time she swings right over her anchor with the cable slack (a change of her
+   lie of more than 120° across a slack spell), a 1 in 100 chance by the seeded dice that the cable takes a
+   turn round it, the officer of the watch sheering her clear at slack water. A foul anchor holds 0.3 of its
+   hold, and when weighed comes up foul and takes ten minutes more at the cathead. The captain cannot yet
+   tell the watch not to sheer her.
 
 ## The user's answers (2026-12-16)
 

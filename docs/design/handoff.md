@@ -684,6 +684,14 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `anchor:<id>` (`partyIdOf`), released when done or when the cable parts. `AnchorState.work`; events `CableBent`,
   `CableVeered`, `CableHoveIn`, `AnchorUpAndDown`, `AnchorAweigh`, `AnchorCatted`. Weighing from fifty fathoms in
   fair weather: 20 to 40 minutes (the test's bounds).
+- **A3, riding and swinging.** Nothing new in the sailing step: her cable is among her pulls, and T74's `streamAt`
+  (through `envOf` in her own step) lays her down-tide and swings her at the turn; the tests reverse the world's
+  current on the test anchorage, which has no stream zones. `watchSwing` keeps her `lie` from the anchor while the
+  cable is strained (averaged tension over 500 N) and counts a swing over it (`swings`) when the lie changes by more
+  than 120° across a slack spell; then `FOUL_CHANCE` (1 %) fouls it: `foul`, `FOUL_HOLD` 0.3, `AnchorFoul` at
+  weighing and `FOUL_CLEAR_S` more at the cathead. `swingRoom(world, v, a)`: the circle's radius (the cable's
+  reach along the ground plus her length) and the least water in it at the lowest tide of the next 13 hours, with
+  where and when, for the master's warnings (A9).
 
 ### T73: the career frame (2026-12-16, career-frame)
 

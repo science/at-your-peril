@@ -5,7 +5,7 @@
  * A1: the state of each anchor, kept on the vessel from the first time it is asked for. At sea every anchor
  * is stowed and every cable unbent (Lever: the bower cables are bent "when Land is expected to be made").
  */
-import { bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
+import { bottomAt, chartedDepth, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
 import type { Pt } from "../core/relative.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import { currentWind } from "../weather/wind.ts";
@@ -51,6 +51,14 @@ export interface AnchorState {
   last?: number;
   /** The work in hand at it (A4), with its party "anchor:<id>". */
   work?: AnchorWork;
+  /**
+   * A3: her bearing from the anchor while the cable has a strain on it (deg), and what it was when the cable
+   * went slack; how many times she has swung right over it; whether the cable has taken a turn round it.
+   */
+  lie?: number;
+  slackLie?: number;
+  swings?: number;
+  foul?: boolean;
 }
 
 /**
@@ -60,7 +68,7 @@ export interface AnchorState {
 export type AnchorWork =
   | { kind: "bend"; until: number }
   | { kind: "veer"; to: number }
-  | { kind: "heave"; to: number; men: number; weigh: boolean; upAndDown?: boolean; up?: number }
+  | { kind: "heave"; to: number; men: number; weigh: boolean; upAndDown?: boolean; up?: number; foul?: boolean }
   | { kind: "cat"; until: number };
 
 /** Her anchors as they stand, made when first asked for (all stowed, unbent); none if her class has no ground tackle. */
@@ -166,7 +174,7 @@ export function holdingOf(world: World, v: Vessel, a: AnchorState): number {
   const spec = specOf(v, a.id);
   if (!spec || !a.at) return 0;
   const bottom = bottomAt(world, a.at);
-  return spec.weight * G * BOTTOM_HOLD[bottom] * angleFactor(cableAngle(depthAt(world, a.at), a.out));
+  return spec.weight * G * BOTTOM_HOLD[bottom] * angleFactor(cableAngle(depthAt(world, a.at), a.out)) * (a.foul ? FOUL_HOLD : 1);
 }
 
 export type LetGoAnswer = { ok: true } | { ok: false; why: "no such anchor" | "not bent" | "already down" | "aground" };
@@ -241,6 +249,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   a.peak = Math.max(a.peak ?? 0, tension);
   a.mean = (a.mean ?? 0) + (tension - (a.mean ?? 0)) * Math.min(1, DT / HOLD_MEAN_S);
   const ours = v === world.ships[0];
+  const swung = watchSwing(world, v, a, (Math.atan2(dx, dy) * 180) / Math.PI);
   // Chafe, while strained, at the hawse; and on rock.
   const rock = bottomAt(world, a.at!) === "rock";
   a.wear = Math.min(0.9, (a.wear ?? 0) + (DT / 3600) * (CHAFE_PER_HOUR * (tension / cableStrength(spec.cable.circ)) + (rock && tension > 0 ? ROCK_CHAFE_PER_HOUR : 0)));
@@ -256,7 +265,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const horizontal = tension * (flat / d);
   addPull(v.ship, { from: "cable", fx: (-dx / flat) * horizontal, fy: (-dy / flat) * horizontal, x: v.cls.hull.lwl / 2, y: 0 });
   // The anchor: holds, drags or bites, against the tension as it has stood (along the ground).
-  const events: GameEvent[] = [];
+  const events: GameEvent[] = swung;
   const hold = holdingOf(world, v, a), pull = (a.mean ?? 0) * (flat / d);
   const rng = rngOf(world, v);
   if (a.dragging) {
@@ -385,8 +394,8 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   if (a.where === "weighing") {
     w.up = Math.max(0, (w.up ?? 0) - HEAVE_RATE * Math.min(1, w.men / full) * DT);
     if (w.up > 0) return [];
-    a.work = { kind: "cat", until: world.t + CAT_S };
-    return [];
+    a.work = { kind: "cat", until: world.t + CAT_S + (w.foul ? FOUL_CLEAR_S : 0) };
+    return w.foul ? say("AnchorFoul", {}, 2) : [];
   }
   if (a.where !== "down" || !a.at) { delete a.work; releaseParty(v, partyIdOf(a.id)); return []; }
   const vertical = Math.max(0, depthAt(world, a.at)) + HAWSE_HEIGHT;
@@ -403,9 +412,78 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   if (a.out > vertical + 1e-9) return [];
   a.where = "weighing";
   w.up = vertical - HAWSE_HEIGHT;
+  if (a.foul) { w.foul = true; delete a.foul; }
   delete a.at;
   a.out = 0;
   a.tension = 0;
   a.mean = 0;
   return say("AnchorAweigh");
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// A3: riding and swinging (anchoring.md, M5). She is stepped as always with her cable among her pulls, so the
+// wind and the tide's stream (T74's streamAt, through her own step) lay her down-wind and down-tide of her
+// anchor and swing her as they change. Swinging right over it with the cable slack (the turn of the tide in a
+// calm) the cable may take a turn round its stock or fluke: the officer of the watch sheers her clear at slack
+// water (Lever), so the seeded chance is small. A foul anchor holds a third as well, and comes up foul,
+// which takes longer to clear at the cathead. The master's swinging circle is checked against the lowest water
+// of the coming tide.
+// ---------------------------------------------------------------------------------------------------------
+
+/** The chance the cable fouls the anchor each time she swings right over it, the watch sheering her clear. */
+export const FOUL_CHANCE = 0.01;
+/** A foul anchor's share of its hold. */
+export const FOUL_HOLD = 0.3;
+/** Clearing a foul anchor at the cathead (s), besides catting and fishing it. */
+export const FOUL_CLEAR_S = 600;
+/** Below this averaged tension (N) the cable is slack: she is not lying to it. */
+const SLACK_N = 500;
+/** A change of her lie over a slack spell greater than this (deg) is a swing over the anchor. */
+const SWING_OVER = 120;
+
+const angleBetween = (a: number, b: number): number => Math.abs(((a - b + 540) % 360) - 180);
+
+/** Keep her lie from the anchor; a swing right over it while slack may foul it (seeded). */
+function watchSwing(world: World, v: Vessel, a: AnchorState, lie: number): GameEvent[] {
+  if ((a.mean ?? 0) < SLACK_N) {
+    if (a.slackLie === undefined && a.lie !== undefined) a.slackLie = a.lie;
+    return [];
+  }
+  a.lie = (lie + 360) % 360;
+  if (a.slackLie === undefined) return [];
+  const over = angleBetween(a.lie, a.slackLie) > SWING_OVER;
+  delete a.slackLie;
+  if (!over) return [];
+  a.swings = (a.swings ?? 0) + 1;
+  if (a.foul || rngOf(world, v).next() >= FOUL_CHANCE) return [];
+  a.foul = true;
+  return [];
+}
+
+/** How far ahead (s) the master looks for the lowest water, and how finely. */
+const LOW_WATER_AHEAD = 13 * 3600, LOW_WATER_STEP = 600;
+
+/**
+ * The master's swinging circle (anchoring.md, M5): its radius (the cable's reach along the ground and her length),
+ * and the least water anywhere within it at the lowest of the coming tide (m), where that is, and when.
+ */
+export function swingRoom(world: World, v: Vessel, a: AnchorState): { radius: number; least: number; at: Pt; lowAt: number } {
+  const at = a.at ?? hawseOf(v);
+  let low = Infinity, lowAt = world.t;
+  for (let t = world.t; t <= world.t + LOW_WATER_AHEAD; t += LOW_WATER_STEP) {
+    const h = tideHeight(world, t, at);
+    if (h < low) { low = h; lowAt = t; }
+  }
+  const vertical = Math.max(0, chartedDepth(world, at) + low) + HAWSE_HEIGHT;
+  const radius = Math.sqrt(Math.max(0, a.out * a.out - vertical * vertical)) + v.cls.hull.lwl;
+  let least = Infinity, where: Pt = at;
+  for (let ring = 0; ring <= 5; ring++) {
+    const r = (radius * ring) / 5, n = ring === 0 ? 1 : 36;
+    for (let i = 0; i < n; i++) {
+      const b = (2 * Math.PI * i) / n, p = { x: at.x + r * Math.sin(b), y: at.y + r * Math.cos(b) };
+      const d = chartedDepth(world, p) + low;
+      if (d < least) { least = d; where = p; }
+    }
+  }
+  return { radius, least, at: where, lowAt };
 }
