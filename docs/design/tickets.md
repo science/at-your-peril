@@ -898,6 +898,35 @@ Cuts if it runs long, in the plan's order: the week shortened to three days; the
 Agree with at-your-peril-4b (T85, batteries: the raid's attention and alarm) and at-your-peril-21 (T74, the coast)
 before naming shared fields. New orders land under the `directive.ts` claim rule.
 
+#### T89. The landing level's faults from T87's UAT (`docs/review/landing-agent-uat-2026-12-17.md`)
+
+The agent's verdict: atmospheric and told in the right words, but not yet clear. Most games were lost because the
+player could not find the cove, not by a choice. Defaults taken tonight (the user may change them at the interview):
+- **at-your-peril-ce (night and boats, the level's owner):**
+  1. Finding the cove: the master answers "where is the cove?" (and "where away is the land?") from his reckoning,
+     as a bearing and distance; the land is reported by the lookout when first made out (by `clarity()`, at night a
+     dark shore against the sky, close). The god view draws the coast's land.
+  2. Check the captain's view at night against NB10 (the agent played before it landed and saw daylight all night),
+     and the god view's night text overlapping the info panel.
+  3. Answering the light matters: unanswered, the friends ashore will not come down to the beach, and a party landed
+     unannounced is less likely to be met (the passengers' safety for phase 5).
+  4. The surf and the tide vary in the level (a seeded swell, so the surf can be too high on some nights; a stay
+     long enough for her to be left dry on the ebb), so the level has a risk the player sees coming.
+  5. "Land the passengers" while the cutter is being hoisted out is kept and given when she is in the water, as
+     possession is (T83).
+  6. A boat wrecked on her way back is reported: the lookout loses her light or hears her, and she is overdue at the
+     time her officer named.
+- **at-your-peril-21 (the coast):** "we'll lose the water here" said four to six times in fifteen minutes (once, then
+  again only if worse); "She floats" and "She's taken the ground" in the same second (a hysteresis on the keel's
+  lacking); the aground bearing of 576,566 degrees (normalise it).
+- **at-your-peril-75 (anchoring):** aground, the first lieutenant proposes nothing unless a stream anchor or kedge is
+  bent (offer to bend it and carry it out); "come to an anchor" leaves the master's question standing (answer it);
+  anchoring took 56 minutes (check against the period: bending, standing in and letting go should be well under);
+  the brought-up report gives fathoms in figures where the other officers use words.
+- **The officers at night (to the first session free):** the wind report swinging a point between W and W by N all
+  evening (T81's snap to the nearest point needs a hysteresis: report a shift only when it holds past half a point
+  beyond the boundary), and more sail offered all night (asked once, again only if things change).
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
