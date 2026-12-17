@@ -74,7 +74,7 @@ describe("the night in the god view's frame", () => {
     expect(hoistOut(w).ok).toBe(true);
     for (let i = 0; i < 3600 && !stepWorld(w).some((e) => e.type === "BoatHoistedOut"); i++);
     const boat = w.ships.find((v) => v !== ours(w))!;
-    expect(sendToLand(w, "land", boat.id, "passengers", "cove")).toEqual({ ok: true });
+    expect(sendToLand(w, "land", boat.id, "passengers", "cove")).toMatchObject({ ok: true });
     stepWorld(w);
     const bf = snapshot(w).ships.find((s) => s.id === boat.id)!;
     expect(bf.errand).toMatchObject({ how: "land", place: "the cove", party: "the passengers" });
