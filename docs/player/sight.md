@@ -1,6 +1,6 @@
 [Player guide](README.md) › What can be seen
 
-# What can be seen: the horizon, fog and night
+# What can be seen: the horizon and fog
 
 What you know of the sea round you is what your people can see. One rule decides it, for your
 ship and for every other: how far off a thing is, how much of it stands above the horizon, and
@@ -46,26 +46,7 @@ weather is too thick.
 
 ## Night
 
-The sun and the moon rise and set at their true times for the level's day and place, and the
-moon shows her true phase. At night a dark ship is made out only so far off. The further off
-she can be seen, the more light there is:
-
-- **A dark night, no moon:** about six cables.
-- **A half moon up:** about a mile and a quarter.
-- **A full moon high:** about two and a half miles.
-- **A boat or a buoy** is made out at a quarter of a ship's distance.
-
-In twilight, until the sun is six degrees below the horizon, the light puts no limit on what
-is seen. When fog and the dark lie together, whichever hides more decides. Flags are read by the
-same rule, so at night a flag signal is read only close aboard.
-
-The officer of the watch reports the sky:
-
-- **"The light's going, sir"**, when twilight ends. If the moon is already up, he says where.
-- **"Day's breaking, sir"**, when it begins.
-- **"Moon's rising, sir, bearing east by north"** and **"The moon's set, sir"**, while it is dark.
-
-Nothing is said of the sky by day, nor when a level begins.
+At night less is seen, and lights are seen far off. [Night](night.md) tells how.
 
 ## What the ship knows
 

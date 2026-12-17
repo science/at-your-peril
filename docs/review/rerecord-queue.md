@@ -13,6 +13,28 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Darken ship and show lights (T77 NB3, 2026-12-16)
+
+Intent `{ kind: "lights"; on: boolean }`, an order on deck answered by the first lieutenant (`lightsAnswer` in
+`src/cli/deck.ts`): "darken ship" puts out every light the ship shows outboard (`Vessel.lights = "darkened"`), "show
+lights" lights them again (night-and-boats.md, model 4). The lexicon reads the plain phrasings (`readLights` in
+`src/command/deck-lexicon.ts`; fixture groups `lights-off` and `lights-on`, with Jev and model lines unrecorded until
+the run). Listed in `WAITING_FOR_RERECORD` (`test/command/coverage.test.ts`).
+To add just before the run:
+- Jev: two verbs in `VERB_OPTIONS` (`src/command/jev.ts`): `darken_ship` ("put out every light the ship shows, and
+  screen the binnacle, so she cannot be seen by her lights at night: 'darken ship', 'douse the lights', 'lights
+  out'") and `show_lights` ("light the ship's lanterns again after she was darkened: 'show lights', 'light the
+  lanterns'"). In `src/command/decide.ts`: `darken_ship: "lights"` and `show_lights: "lights"` in `VERB_KIND`, and
+  in `deckValues` `case "darken_ship": return ok({ kind: "lights", on: false });` and `case "show_lights": return
+  ok({ kind: "lights", on: true });`.
+- The model: kinds `darken-ship` and `show-lights` in `DECK_KEYS`, mapped to `lights` in model.ts's kind table,
+  described in the prompt beside `shift-chasers` ('"darken-ship": put out every light the ship shows; "show-lights":
+  light them again'), read in `deckIntent` as `{ kind: "lights", on: kind === "show-lights" }`. Put `lights` into
+  `MODEL_INTENT_KINDS`.
+- Tests: `["darken_ship", "lights"]` and `["show_lights", "lights"]` in the lists of `test/command/deck-jev.test.ts`,
+  and `["darken-ship", "lights"]`, `["show-lights", "lights"]` in `test/command/model.test.ts`. Then remove `lights`
+  from `WAITING_FOR_RERECORD`.
+
 ### Repelling boarders (T82, 2026-12-16)
 
 Intent `{ kind: "repel-boarders" }`, an order on deck answered by the first lieutenant (`repelAnswer` in

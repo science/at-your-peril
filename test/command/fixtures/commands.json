@@ -3819,6 +3819,66 @@
       ]
     },
     {
+      "id": "lights-off",
+      "section": "deck",
+      "status": "active",
+      "canonical": "darken ship",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lights",
+          "on": false
+        }
+      },
+      "lexicon": [
+        "darken ship",
+        "darken the ship",
+        "douse the lights",
+        "dowse all lights",
+        "put out the lights",
+        "put out every light",
+        "lights out",
+        "show no lights",
+        "extinguish the lights",
+        "no lights tonight"
+      ],
+      "jev": [
+        "not a glimmer to show from this ship tonight",
+        "get every lantern out and screen the binnacle"
+      ],
+      "model": [
+        "we're running in on their coast tonight, so I want her as black as a coal: nothing showing anywhere"
+      ]
+    },
+    {
+      "id": "lights-on",
+      "section": "deck",
+      "status": "active",
+      "canonical": "show lights",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lights",
+          "on": true
+        }
+      },
+      "lexicon": [
+        "show lights",
+        "show our lights",
+        "show the lights",
+        "light the lanterns",
+        "light the stern lantern",
+        "relight the lanterns",
+        "lights on"
+      ],
+      "jev": [
+        "we can burn our lanterns again now"
+      ],
+      "model": [
+        "no need to skulk any longer, let her show her lanterns as usual"
+      ]
+    },
+    {
       "id": "stall",
       "section": "deck",
       "status": "active",

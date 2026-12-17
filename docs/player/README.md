@@ -48,16 +48,18 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 18. [Recording, replay and the journal](recording.md): replaying a game exactly, and the journal
    of everything you typed.
 19. [What can be seen](sight.md): the horizon, the masthead and the deck, fog banks.
-20. [The captain's view](deck.md): playing from your own quarterdeck in the browser, seeing only
+20. [Night](night.md): the sun and the moon, how far off things are seen in the dark, ships'
+   lights and darkening ship.
+21. [The captain's view](deck.md): playing from your own quarterdeck in the browser, seeing only
    what you could see.
-21. [Below at the chart table](chart.md): going below to your cabin and back on deck, and what you
+22. [Below at the chart table](chart.md): going below to your cabin and back on deck, and what you
    know below.
-22. [The god view](god-view.md): watching the whole truth in the browser while you play.
-23. [Towing](towing.md): taking a ship in tow, what she does for herself, and when the tow line
+23. [The god view](god-view.md): watching the whole truth in the browser while you play.
+24. [Towing](towing.md): taking a ship in tow, what she does for herself, and when the tow line
    parts.
-24. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-25. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-26. [Command reference](commands.md): the in-game help, every topic, word for word.
+25. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+26. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+27. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

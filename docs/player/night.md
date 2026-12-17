@@ -1,0 +1,48 @@
+[Player guide](README.md) › Night
+
+# Night: the dark, the moon and lights
+
+In the game, `help night` says the same in short.
+
+## The sun and the moon
+
+The sun and the moon rise and set at their true times for the level's day and place, and the
+moon shows her true phase. At night a dark ship is made out only so far off. The further off
+she can be seen, the more light there is:
+
+- **A dark night, no moon:** about six cables.
+- **A half moon up:** about a mile and a quarter.
+- **A full moon high:** about two and a half miles.
+- **A boat or a buoy** is made out at a quarter of a ship's distance.
+
+In twilight, until the sun is six degrees below the horizon, the light puts no limit on what
+is seen. When fog and the dark lie together, whichever hides more decides. Flags are read by the
+same rule, so at night a flag signal is read only close aboard.
+
+The officer of the watch reports the sky:
+
+- **"The light's going, sir"**, when twilight ends. If the moon is already up, he says where.
+- **"Day's breaking, sir"**, when it begins.
+- **"Moon's rising, sir, bearing east by north"** and **"The moon's set, sir"**, while it is dark.
+
+Nothing is said of the sky by day, nor when a level begins.
+
+## Lights
+
+A ship shows her lights at night: the stern lantern, the lanterns at the hatches, the binnacle.
+They are seen about two and a half miles off on any night, moon or none, unless fog hides them.
+
+- **A light shows nothing of the ship behind it.** The watch reports a light, not a sail: "Officer
+  of the watch: A light, sir, two points on the larboard bow." Her rig, her colours and her force
+  are made out only when she herself can be seen.
+- **By day lights count for nothing,** and in twilight, until the sun is six degrees down.
+- **Boats show no light.**
+
+## Darkening ship
+
+- `darken ship` (or `douse the lights`, `put out the lights`, `lights out`): the first lieutenant has
+  every light outboard put out and the binnacle screened. "First lieutenant: Darken ship, aye aye,
+  sir: every light out, and the binnacle screened." Now you are seen only as a dark ship is.
+- `show lights` (or `light the lanterns`): lit again.
+
+The ships of other nations show their lights at night unless they have reason to hide.

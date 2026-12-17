@@ -925,6 +925,34 @@ ${more("towing.md")}`,
     examples: { orders: ["take the hoy in tow", "cast off the tow"] },
   },
   {
+    id: "night", title: "Night: the dark, the moon and lights", aliases: ["dark", "darkness", "moon", "lights", "darken", "lantern"],
+    summary: "how far off things are seen at night; ships' lights; darken ship and show lights",
+    guide: "night.md",
+    body: `NIGHT
+
+The sun and the moon rise and set at their true times for the level's day and place, and the
+moon shows her true phase. The officer of the watch says when the light goes ("The light's
+going, sir"), when day breaks, and when the moon rises or sets in the dark.
+
+At night a ship is made out only so far off:
+  a dark night, no moon       about six cables
+  a half moon up              about a mile and a quarter
+  a full moon high            about two and a half miles
+A boat or a buoy is made out at a quarter of that. Fog and the dark: whichever hides more counts.
+Flags are read by the same rule, so at night a flag signal is read only close aboard.
+
+A ship shows her lights at night unless she is darkened, and they are seen two and a half miles
+off on any night. A light shows nothing of the ship behind it: the watch reports "A light, sir,
+two points on the larboard bow", and her rig and colours wait until she herself is made out.
+Boats show no light.
+
+  darken ship                 (or douse the lights, lights out): every light out, the binnacle
+                              screened; nobody sees you by your lights
+  show lights                 (or light the lanterns): lit again
+${more("night.md")}`,
+    examples: { orders: ["darken ship", "show lights"] },
+  },
+  {
     id: "chasers", title: "Bow and stern chasers", aliases: ["chaser", "chase-guns", "bow-chasers", "stern-chasers", "pitch"],
     summary: "shift guns to the bow or stern ports to fire ahead or astern",
     guide: "gunnery.md",
@@ -1272,10 +1300,7 @@ beyond two and a half miles in any weather.
 In fog the watch loses a vessel's course and speed, and a signal cannot be read for the thick
 weather.
 
-At night a ship is made out only so far off: about six cables on a dark night, a mile and a
-quarter under a half moon, two and a half miles under a full moon; a boat at a quarter of that.
-The sun and the moon keep their true times for the day and place. The officer of the watch says
-when the light goes and when day breaks, and when the moon rises or sets in the dark.
+At night less is seen, and lights are seen far off: help night.
 
 What the ship knows: a new sail is hailed once the lookout is sure of her ("Sail ho! Two points
 on the larboard bow"); a thing lost in fog or the dark is reported, and again when it is seen.

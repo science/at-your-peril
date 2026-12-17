@@ -251,6 +251,13 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   `known.ts` reports a thing lost in the dark (`LostToSight` with `dark: true`). Tests:
   `test/weather/light.test.ts`, `test/orders/night-sight.test.ts`, `test/orders/sky-watch.test.ts`. The golden
   check is unchanged; no level before this one reaches dusk.
+- **NB3 (2026-12-16):** `Vessel.lights` ("shown" or "darkened"; left out, a ship shows them and a boat, `cls.boat`,
+  does not; `showsLights`). `Target.light` (its range and height) and `Seeing.light` in `clarity.ts`; `LANTERN_RANGE`
+  2½ miles. A thing seen only by its light is in sight (`clarity` is the light's), its `air` stays the dark's, so
+  stages read nothing by it; the sighting is "A light, sir, ..." (`Sighted` with `light: true`). The order `{ kind:
+  "lights", on }` ("darken ship", "show lights"), answered by the first lieutenant (`lightsAnswer`, `src/cli/deck.ts`),
+  read by the lexicon (`readLights`), queued for the re-record. `help night` and `docs/player/night.md` are new;
+  night moved there from `help sight`. Tests: `test/orders/lights.test.ts`.
 - **What differs from the plan:** the thicker veil counts, not the sum (model 3).
 
 ## Decided here (for the user to overrule)

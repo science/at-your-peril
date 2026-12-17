@@ -332,6 +332,24 @@ function readChasers(said: string): DeckIntent | null {
   return null;
 }
 
+/** Darkening ship and showing lights again (night-and-boats.md, model 4). */
+const LIGHTS_OFF = [
+  /^darken (?:the )?ship$/,
+  /^(?:douse|dowse|put out|extinguish) (?:the |all (?:the )?|every |our )?(?:lights?|lanterns?)$/,
+  /^(?:lights out|show no lights?|no lights(?: tonight)?)$/,
+];
+const LIGHTS_ON = [
+  /^show (?:the |our )?lights$/,
+  /^(?:re)?light (?:the |our )?(?:stern )?lanterns?$/,
+  /^lights on$/,
+];
+
+function readLights(said: string): DeckIntent | null {
+  if (LIGHTS_OFF.some((f) => f.test(said))) return { kind: "lights", on: false };
+  if (LIGHTS_ON.some((f) => f.test(said))) return { kind: "lights", on: true };
+  return null;
+}
+
 function readStorm(said: string): DeckIntent | null {
   if (STORM_ON.some((f) => f.test(said))) return { kind: "bend", storm: true };
   if (STORM_OFF.some((f) => f.test(said))) return { kind: "bend", storm: false };
@@ -870,6 +888,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (toPrizes) return toPrizes;
   const chase = readChasers(said);
   if (chase) return chase;
+  const lights = readLights(said);
+  if (lights) return lights;
   const towed = boatIn(towSaid(said), TOW_BOAT_FRAMES);
   if (towed) return { kind: "hoist", way: "out", boat: towed, tow: true };
   const tow = readTow(said, ctx);

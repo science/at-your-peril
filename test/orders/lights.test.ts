@@ -8,6 +8,7 @@ import { canMakeOut } from "../../src/orders/stages.ts";
 import { clarity, LANTERN_RANGE, seeing, showsLights, vesselTarget } from "../../src/orders/clarity.ts";
 import { addVessel, ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { carryOutDeck } from "../../src/cli/deck.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 
@@ -82,5 +83,31 @@ describe("lights in the dark", () => {
     const seen = sail(w, 600).filter((e) => e.type === "Sighted");
     expect(seen).toHaveLength(1);
     expect(describeEvent(seen[0]!, w)).toMatch(/^(Officer of the watch: A light, sir, |Lookout: Deck there! A light, )/);
+  });
+});
+
+describe("darken ship and show lights (night-and-boats.md, model 4)", () => {
+  it("darken ship puts our lights out, and the first lieutenant says so", () => {
+    const w = darkNight();
+    expect(carryOutDeck(w, { kind: "lights", on: false })).toEqual(["First lieutenant: Darken ship, aye aye, sir: every light out, and the binnacle screened."]);
+    expect(showsLights(ours(w))).toBe(false);
+    expect(carryOutDeck(w, { kind: "lights", on: false })).toEqual(["First lieutenant: The ship is darkened, sir."]);
+  });
+
+  it("show lights lights them again", () => {
+    const w = darkNight();
+    expect(carryOutDeck(w, { kind: "lights", on: true })).toEqual(["First lieutenant: Our lights are showing, sir."]);
+    carryOutDeck(w, { kind: "lights", on: false });
+    expect(carryOutDeck(w, { kind: "lights", on: true })).toEqual(["First lieutenant: Show lights, aye aye, sir."]);
+    expect(showsLights(ours(w))).toBe(true);
+  });
+
+  it("another ship's watch sees our lights, and does not see us darkened", () => {
+    const w = darkNight();
+    const v = frigateNorth(w, 2);
+    const us = vesselTarget(ours(w));
+    expect(clarity(w, v, "deck", us)).toBeGreaterThan(0);
+    carryOutDeck(w, { kind: "lights", on: false });
+    expect(clarity(w, v, "deck", vesselTarget(ours(w)))).toBe(0);
   });
 });

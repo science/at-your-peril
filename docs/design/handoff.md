@@ -662,6 +662,10 @@ From `docs/review/career-uat-2026-12-16.md`; `tickets.md` T83's "Built" lists ea
   that waits for `w.t` to pass a time never ends, and runs out of memory; stop it when time stands (as the
   strategies test's `until` now does) or on `w.convoy.ended`.
 - **Left:** "repel boarders" (T82) with the first lieutenant's offer and `takenAfter` in press.ts; Q7 with the user.
+- **NB3, lights** (`showsLights`, `LANTERN_RANGE`, `Target.light`, `Seeing.light` in `clarity.ts`; `Vessel.lights`):
+  every ship shows her lights at night unless darkened; boats none. "darken ship" and "show lights" are the deck
+  intent `lights`, queued for the re-record. A test of a dark hull at night must darken the ship (as
+  `test/orders/night-sight.test.ts` does), or she is seen by her lantern.
 
 ### T79 and T81: the first command's day end and the officers' words (2026-12-16, agent worktree)
 

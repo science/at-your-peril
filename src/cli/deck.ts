@@ -9,6 +9,7 @@ import { possessive } from "../core/words.ts";
 import { bearingTo, relativeBearing } from "../core/relative.ts";
 import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
 import { orderWreck } from "../orders/wreck.ts";
+import { showsLights } from "../orders/clarity.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
@@ -889,6 +890,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return [bendWords(world, me.crew.bending?.last ?? [])];
   }
   if (order.kind === "chasers") return [chasersAnswer(world, order.port)];
+  if (order.kind === "lights") return [lightsAnswer(world, order.on)];
   if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
   if (order.kind === "repair") return repairDeckAnswer(world, order);
   if (order.kind === "wreck") return [wreckAnswer(world, order.how)];
@@ -1170,6 +1172,14 @@ function boatSignalAnswer(world: World, id: string, steps: PrizeStep[], note: st
 
 
 /** The first lieutenant's answer to shifting the chase guns (chasers.md, model 7). */
+/** Darken ship or show lights (night-and-boats.md, model 4): the first lieutenant sees every light out, or lit. */
+function lightsAnswer(world: World, on: boolean): string {
+  const me = ours(world);
+  if (showsLights(me) === on) return on ? "Our lights are showing, sir." : "The ship is darkened, sir.";
+  me.lights = on ? "shown" : "darkened";
+  return on ? "Show lights, aye aye, sir." : "Darken ship, aye aye, sir: every light out, and the binnacle screened.";
+}
+
 function chasersAnswer(world: World, port: "bow" | "stern" | "back"): string {
   const r = shiftChasers(world, port === "back" ? null : port);
   const where = port === "back" ? "the chase guns" : `the ${port} chasers`;
