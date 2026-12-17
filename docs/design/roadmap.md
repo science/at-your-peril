@@ -424,7 +424,10 @@ Options for later (not scheduled):
 - **Anchors, anchoring and sea anchors (the user, 2026-12-08).** Researched in
   `docs/references/anchors.md` and planned in [`anchoring.md`](anchoring.md) (T75, 2026-12-16), for
   mission 2's phase 1 with the coast; the sea anchor is left out (no King's ship in the logs rode to
-  one). The original note follows; what follows
+  one). Backlog (the user, 2026-12-16): "come to an anchor there", a place pointed at, needs a way to
+  show the master "there": an anchorage pencilled on the chart below becoming the order
+  (`captains-chart.md`, "From the chart to an order"). Until then the captain chooses the spot. The
+  original note follows; what follows
   is from memory and wants a research note in `docs/references/` before any plan, with the
   times, the hands and the risks of each evolution from the period's seamanship books.
   - **The ground tackle.** The bower anchors (the two working anchors at the bows), the sheet

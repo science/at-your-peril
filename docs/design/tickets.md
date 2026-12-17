@@ -501,6 +501,9 @@ runs the career flow: the birth, the pages, the scenes (the letters, the dockyar
 placeholder. `papers` shows the career page; `npx tsx src/cli/career.ts show` shows the numbers. The choices the
 user has not made are in the plan's "Decided here".
 
+**Answered, the user, 2026-12-16:** "Decided here" items 1 to 9 accepted as built, except the dockyard's beef, which
+becomes a trade-off (T76).
+
 ### T74. The coast: data, the sea floor, the tide's height, and a plan for phase 1 (at-your-peril-21) (the user, 2026-12-16)
 
 Phase 1 of mission 2, the coast (`a-particular-service.md`, "What the game needs", 1 to 4). First a research
@@ -546,6 +549,26 @@ Saint-Quay.
 - **The plan's ten questions for the user** are at its end, each with a recommended answer. Sent to the
   main session for the interview.
 
+**Answered, the user, 2026-12-16 (the plan's ten questions; build now, CS0 onward):**
+1. The pilotage trial at **Erquy**, the 1796 raid's harbour, reused in phase 3.
+2. The chart's errors are **the same every game,** chosen by hand.
+3. **The master knows only the chart;** a Jersey pilot may be shipped in mission 2, and the trial can be played
+   with and without him. Mr Penhallow's character line in `src/exercise/career.ts` ("knows the Breton shore as
+   well as his own parish") changes to fit: he knows the chart and the coasting trade, not this bay's rocks.
+4. **The tide on real 1796 dates,** fitted from the Saint-Malo gauge.
+5. **The sea floor as written:** touching sand costs nothing, held fast on a falling tide costs hours, wrecked
+   only on rock in a sea. A grounding costs time; only a bilged hull fails the trial.
+6. **The land in the captain's 3D view, simply:** a coarse mesh from the heights, the shore at the tide's
+   height, a few landmarks.
+7. **The master puts a leadsman in the chains himself** in shoal water, and says so; the captain may order it
+   any time.
+8. **A few leading marks,** each with its source or marked as inferred.
+9. **The whole depth grid now;** modern works removed by hand around Erquy first, the rest of the bay before
+   phase 4.
+10. **The user will fetch the files that need an account,** and needs instructions: where to go, what to look
+    for, what to click, the file names, and where to put them. Write them as a short guide
+    (`data/coast/README.md` or the rebuild script's help), and send them to the main session to pass on.
+
 ### T75. Anchoring and kedging: research and a plan (playtest, at-your-peril-75) (the user, 2026-12-16)
 
 Decided in mission 2 (decided 9): lying off the cove at night, kedging off a shoal with an anchor carried
@@ -575,6 +598,41 @@ session for the interview. Agreed with at-your-peril-21 (T74): anchoring reads T
 `ShipState.aground`. T75 makes `ShipState.pulled` a list of pulls, and T74's grounding reads their sum
 in one function of its own. Grounding damage and lightening are T74's; holding, dragging, the cable and
 the swing are T75's.
+
+**Answered, the user, 2026-12-16 (the plan's six questions; build after T74's sea floor):**
+1. **The captain brings her to an anchor.** The user: "It's nice to say 'come to anchor there' but we don't have a
+   good mechanism for communicating 'there' to the master right now ... in the meantime, the captain can
+   decide." So the captain chooses the spot: "let go the anchor", "anchor here" or "anchor in nine fathoms" (by
+   the lead) are his, and the master does the work at that spot. "Come to an anchor there", a place pointed
+   at, waits for the chart: an anchorage pencilled on the chart below becoming the order (backlogged in
+   `captains-chart.md`, "From the chart to an order", and the roadmap). Drop the master's choice of berth from
+   the plan; he may still advise on the ground and the depth.
+2. **Real times,** passed with time compression: about half an hour to weigh, hours to kedge off.
+3. **Seeded dice, but effectively zero on sand with a long scope.** The risks rise on poor ground, rock, a
+   short scope and weather.
+4. **A lost anchor is charged only if judged lost by negligence, if that was the period's custom.** Find the
+   custom (the boatswain's accounts, a survey of lost stores, an officer's pay checked for them) and say what it
+   was. The user: "presumably the person in port ... making the judgment would be aware of a captain's allies
+   and enemies when they make the decision." So the judgement reads the career's standing (T73's ledger and
+   the people ashore): a friend at the dockyard passes it, an enemy's friend charges it. Noted in the career
+   either way, for the letters.
+5. **The launch may carry a bower,** in smooth water only.
+6. **The player has the cables bent;** the master asks when land is near.
+The plan's six "Decided here" defaults stand unless the user says otherwise.
+
+### T76. The contractor's beef: a trade-off either way (engine-speed) (the user, 2026-12-16)
+
+The user accepted T73's "Decided here" items 1 to 9, except the dockyard's beef, which is to be a real trade-off
+with both answers playable. The user: "The bad beef increases dispute on shore but gains credit with sloop's
+sailors. So a trade-off: make it a little harder to refit on shore, at least at this port but gain loyalty and
+morale on board; vs the opposite. The obvious choice is to prefer the men, but either choice should be playable."
+
+- **Condemn it:** the contractor's grudge, and the dockyard at Plymouth a little harder for him (a refit or a
+  request there slower or refused more often while the grudge stands); the people's regard and the company's
+  spirits rise.
+- **Let it pass:** the dockyard's goodwill (Plymouth easier for him), and the people's regard falls a little,
+  for they eat it.
+- Both written to the career and the ledger with their causes; the papers say each in words.
 
 ## Underway (handed out 2026-12-14): the UAT of the first command, second round
 

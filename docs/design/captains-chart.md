@@ -257,6 +257,8 @@ A pencilled leg becomes one of the orders the game already has:
 - steer a heading for a distance (`OrderSpec` `steer`, which has `distanceNm`)
 - beat to a point at a bearing and distance (`beat-to`)
 - make for, or round, a charted mark (`make-for`, `round`)
+- come to an anchor at a pencilled anchorage (the user, 2026-12-16: until this exists, the captain
+  chooses the spot himself with "let go the anchor" or "anchor here"; `anchoring.md`)
 
 The order's text goes into the command line for the captain to confirm or change, so the parser
 remains the one way orders enter the game. If he is below, it is carried up with the usual delay.
