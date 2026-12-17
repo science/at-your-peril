@@ -1122,10 +1122,12 @@ At the surf line her officer judges the surf:
   up to a metre and a half          he runs in stern-first; she may broach and lose ten
                                     minutes bailing
   more than that                    he lies off ten minutes, then brings them back
+The first lieutenant says what surf to expect when you give the order. A swell goes down through
+the night in a light wind; in the landing level each night's swell is its own.
 
-On the beach each passenger takes twenty seconds over the bows, an armed man ten. If the tide
-leaves her dry, her crew haul her down after the water; on a flat strand on the ebb they cannot
-keep up, and she waits for the flood.
+On the beach a passenger with baggage takes three minutes over the bows, an armed man ten seconds.
+If the tide leaves her dry, her crew haul her down after the water; on a flat strand on the ebb
+they cannot keep up, and she waits for the flood.
 
 Her officer names the time he looks to be back. At night nothing of this is seen from the ship;
 status gives her errand. Alongside again, the first lieutenant passes on her officer's report:

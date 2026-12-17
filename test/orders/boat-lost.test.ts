@@ -12,7 +12,7 @@ import { BOTTOMS, type Coast } from "../../src/coast/coast.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { eventSpeaker } from "../../src/present/speaker.ts";
-import { dueBack } from "../../src/orders/landing.ts";
+import { dueBack, PER_HEAD } from "../../src/orders/landing.ts";
 import { F5_WEATHERLINESS, sail } from "./support.ts";
 import { TEST_ORIGIN, testCoast } from "../coast/support.ts";
 
@@ -97,7 +97,7 @@ describe("the time her officer names (NB15)", () => {
     const party = { id: "p", name: "the passengers", count: 4, names: [], kind: "passengers" as const, where: "ship" as const };
     const due = dueBack(w, "land", party, place, false)!;
     expect(due - w.t).toBeGreaterThan(2 * 3000 / (2.5 * 0.514444) + 1800);
-    expect(due - w.t).toBeLessThan(2 * 3000 / (2.5 * 0.514444 * 0.9) + 1800 + 160 + 1800);
+    expect(due - w.t).toBeLessThan(2 * 3000 / (2.5 * 0.514444 * 0.9) + 1800 + 2 * 4 * PER_HEAD.passengers + 1800);
     expect((due + 8 * 3600) % 1800).toBe(0);
     expect(dueBack(w, "land", party, place, true)).toBeUndefined();
   });

@@ -168,8 +168,8 @@ A new errand of the boat officer's, "land" (and its reverse, "take off"), at a p
    lost, ten minutes lost bailing; ESTIMATE 10% at 1 m); over 1.5 m he lies off and reports "too much surf to
    land, sir" and waits for orders.
 3. **Beached:** she runs up until her keel takes the sand, where the depth is less than her draught (0.6 m
-   laden for a cutter, ESTIMATE). Her people go over the bows: 20 s for each passenger with his baggage, 10 s
-   for a seaman (ESTIMATE).
+   laden for a cutter, ESTIMATE). Her people go over the bows: three minutes for each passenger with his
+   baggage (20 s until NB18), 10 s for a seaman (ESTIMATE).
 4. **Shoving off:** the crew push her off and pull out through the surf.
 5. **Left dry by the tide:** while she lies on the beach the water's edge moves with the tide. Once the water
    at her stern is less than her draught, she is aground. Her crew haul her down toward the water at 5 m a
@@ -386,6 +386,14 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   is met one time in three by the boat's dice (`MET_UNANNOUNCED`, ESTIMATE). `ShoreParty.met` keeps it for phase 5;
   her officer's report and the level's end say it ("landed unseen, but no one met them on the beach"). A party with
   no light of its own (the raid) is told nothing of meeting.
+- **NB18 (2026-12-17, T89 item 4):** the surf and the stay vary. The landing level's swell is drawn by the seed on a
+  stream of its own (`landingSwell`, `seedFor(..., "landing:swell")`, so no other chance in the game moves): the sea
+  at four is set so that, going down to the wind's own (`stepSea`, six hours), it is 0.3 to 1.9 m at eight; over
+  1.5 m about one night in six (seed 1 is one), stern-first about half, light the rest, and lower still toward
+  midnight. The first lieutenant says what surf to expect with the aye aye (`surfWarning` in `deck.ts`). Each
+  passenger with his baggage takes three minutes over the bows (`PER_HEAD.passengers` 180 s): on the falling tide of
+  the level's night she lies dry four to seven minutes and is hauled down, landing before half past ten. The demo
+  plays seed 6, a light night. Golden: the landing changes (its seed 1 is a heavy night).
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided
@@ -441,6 +449,9 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
 17. **The friends' light answered (NB17):** answered before the party steps ashore, the friends are on the beach;
     they need no time to come down. Unanswered, the party is met one time in three (ESTIMATE). The count of lights
     in the answer is not checked. Whether an unmet party comes to harm is phase 5's.
+18. **The swell and the stay (NB18):** the swell is the level's, not the world's: other levels keep their sea. It
+    is steady through the night apart from going down with the wind's; no new swell comes in. Three minutes a head
+    for passengers with baggage (ESTIMATE); the same at the ship's side.
 
 ## Questions for the user (for the interview)
 

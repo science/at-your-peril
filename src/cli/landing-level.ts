@@ -19,6 +19,10 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { FIXTURE_ORIGIN, fixtureBay } from "../coast/fixture-bay.ts";
 import { serviceNight } from "../exercise/career.ts";
 import type { Career } from "../exercise/career.ts";
+import { Rng } from "../core/rng.ts";
+import { seedFor } from "../orders/world.ts";
+import { FALL_TAU } from "../weather/sea-state.ts";
+import { probableWaveHeight } from "../weather/beaufort.ts";
 
 const WIND_KN = 7;
 /** The ship's clock at the start: 16:00 (s after 08:00), before sunset, so the light is seen to go. */
@@ -32,6 +36,18 @@ const NIGHTS = { dark: { month: 10, day: 29 }, "half-moon": { month: 11, day: 7 
 
 export const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
 
+/**
+ * The swell the night brings (NB18, T89 item 4), drawn by the seed apart from every other chance: the sea at four, such
+ * that going down to the wind's own through the evening it is, at eight when the light first shows, between 0.3 and
+ * 1.9 m: over a metre and a half (the surf too heavy, she lies off) about one night in six, from 0.6 m (stern-first)
+ * about half, lighter on the rest. It goes on going down all night, so a heavy night eases toward midnight.
+ */
+export function landingSwell(seed: number): number {
+  const u = new Rng(seedFor(new Rng(seed), "landing:swell")).next();
+  const atEight = 0.3 + 1.6 * u ** 1.5, calm = probableWaveHeight(WIND_KN);
+  return calm + (atEight - calm) * Math.exp((LANTERN_FROM - LANDING_START) / FALL_TAU);
+}
+
 /** The epoch (Greenwich ms at 08:00 local) of the landing's day: the night named. */
 export function landingEpoch(night: "dark" | "half-moon"): number {
   const { month, day } = NIGHTS[night];
@@ -42,7 +58,7 @@ export function landingEpoch(night: "dark" | "half-moon"): number {
 export function landingLevel(seed = 1, career?: Career | null): World {
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
-    wind: { from: 270, kn: WIND_KN }, seed, waveHeight: 0.3,
+    wind: { from: 270, kn: WIND_KN }, seed, waveHeight: landingSwell(seed),
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
     origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: LANDING_START, epoch: landingEpoch(serviceNight(career)),
   });
@@ -54,6 +70,7 @@ export function landingLevel(seed = 1, career?: Career | null): World {
   issueOrder(world, { kind: "heave-to" });
   for (let i = 0; i < 1200 && ours(world).order; i++) stepWorld(world);
   world.t = LANDING_START;
+  world.sea.waveHeight = landingSwell(seed);
   world.sky = undefined;
   ours(world).ship.x = 0;
   ours(world).ship.y = 3 * NAUTICAL_MILE;

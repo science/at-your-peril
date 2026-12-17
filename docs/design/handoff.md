@@ -806,6 +806,8 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   "night" layer, `tools/viz/src/night.ts` and four drawing functions in `render.ts`). `coast` is T74's field: it
   extends it at CS10 with the stream, the water under the keel and the master's shoals; the land is never drawn
   from the frame. The beaches are recomputed once a game minute (a `WeakMap` by world).
+- **NB18, the swell and the stay** (`landingSwell` in `src/cli/landing-level.ts`, `FALL_TAU` exported from
+  `src/weather/sea-state.ts`; `surfWarning` in `deck.ts`; `PER_HEAD.passengers` 180). The landing demo plays seed 6.
 - **NB17, the light answered** (`ShoreParty.met`, set in `partyWork` in `landing.ts` from the party's lantern;
   `MET_UNANNOUNCED`; the report's and `ServiceEnded`'s `met`). Phase 5 (the passengers' safety) reads `met`.
 - **NB16, the landing order kept through the hoisting out** (`BoatsState.landAfter` in `src/crew/boats.ts`, set by

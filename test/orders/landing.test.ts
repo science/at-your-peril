@@ -120,7 +120,7 @@ describe("the light answered (NB17, T89 item 3)", () => {
   it("answered, their friends are on the beach to meet them, and her officer says so", () => {
     const { w, report } = landedBy(true);
     expect(passengers(w)).toMatchObject({ where: "ashore", met: true });
-    expect(describeEvent(report, w)).toMatch(/reports the passengers landed, all four, and their friends were on the beach to meet them\.$/);
+    expect(describeEvent(report, w)).toMatch(/reports the passengers landed, all four, and their friends were on the beach to meet them[;.]/);
   });
 
   it("unanswered, they are met less often: one landing in three, by the seed", () => {
@@ -129,7 +129,7 @@ describe("the light answered (NB17, T89 item 3)", () => {
     expect(n).toBeGreaterThan(0);
     expect(n).toBeLessThan(8);
     const alone = met.find(({ w }) => passengers(w).met === false)!;
-    expect(describeEvent(alone.report, alone.w)).toMatch(/landed, all four\. No one was on the beach to meet them: they went up alone\.$/);
+    expect(describeEvent(alone.report, alone.w)).toMatch(/landed, all four[;.].* No one was on the beach to meet them: they went up alone\.$/);
   });
 
   it("with no light of their friends' (the raid), nothing is said of meeting", () => {
@@ -137,7 +137,8 @@ describe("the light answered (NB17, T89 item 3)", () => {
     sendToLand(w, "land", "first-cutter", "passengers", "cove");
     const report = run(w, 3 * 3600, (es) => es.some((e) => e.type === "LandingReported")).find((e) => e.type === "LandingReported")!;
     expect(passengers(w).met).toBeUndefined();
-    expect(describeEvent(report, w)).toMatch(/landed, all four\.$/);
+    expect(describeEvent(report, w)).toMatch(/landed, all four[;.]/);
+    expect(describeEvent(report, w)).not.toMatch(/meet them/);
   });
 
   it("the service ends landed, but unmet when no one met them", () => {
@@ -148,6 +149,23 @@ describe("the light answered (NB17, T89 item 3)", () => {
     const said = watchService(w);
     expect(said[0]!.data).toMatchObject({ how: "landed", met: false });
     expect(describeEvent({ t: w.t, ...said[0]! }, w)).toMatch(/landed unseen, but no one met them on the beach\.$/);
+  });
+});
+
+describe("the stay on the beach and the surf foreseen (NB18, T89 item 4)", () => {
+  it("the passengers and their baggage take three minutes each: on the falling tide she is left dry and hauled down", () => {
+    const w = offTheCove({ t: 12 * 3600 });
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    const report = run(w, 3 * 3600, (es) => es.some((e) => e.type === "LandingReported")).find((e) => e.type === "LandingReported")!;
+    expect(report.data!.dryMinutes).toBeGreaterThan(0);
+    expect(describeEvent(report, w)).toMatch(/she lay dry \w+ minutes? on the ebb, and was hauled down after the water/);
+  });
+
+  it("the first lieutenant warns of the surf the swell will make, with the aye aye", () => {
+    expect(carryOutDeck(offTheCove({ sea: 2 }), { kind: "land", boat: "first-cutter" })[0])
+      .toMatch(/aye aye, sir\. .* There's a heavy swell running in, sir: too much surf on the beach to land, I fear, until it goes down\.$/);
+    expect(carryOutDeck(offTheCove({ sea: 1 }), { kind: "land", boat: "first-cutter" })[0])
+      .toMatch(/ There's some surf on the beach, sir: he'll run her in stern-first\.$/);
   });
 });
 
@@ -255,7 +273,7 @@ describe("the orders on deck", () => {
   it("\"land the passengers at the cove\": the first lieutenant sends the cutter", () => {
     const w = offTheCove();
     expect(carryOutDeck(w, { kind: "land", boat: "first-cutter", party: "passengers", place: "cove" }))
-      .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by half past eight in the evening."]);
+      .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by nine o'clock in the evening."]);
     expect(officerOf(w)?.landing).toMatchObject({ how: "land", party: "passengers", place: "cove" });
   });
 
@@ -291,7 +309,7 @@ describe("the orders on deck", () => {
     const w = offTheCove();
     Object.assign(passengers(w), { where: "ashore", place: "cove" });
     expect(carryOutDeck(w, { kind: "take-off", boat: "first-cutter" }))
-      .toEqual(["First lieutenant: Take off the passengers from the cove, aye aye, sir. Mr Lisle will bring them off, and looks to be back by half past eight in the evening."]);
+      .toEqual(["First lieutenant: Take off the passengers from the cove, aye aye, sir. Mr Lisle will bring them off, and looks to be back by nine o'clock in the evening."]);
   });
 });
 

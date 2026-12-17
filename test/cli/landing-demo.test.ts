@@ -22,9 +22,12 @@ const waitFor = (s: Session, re: RegExp, log: string[], limit = 60, step = 5) =>
   expect(log.some((l) => re.test(l)), log.slice(-40).join("\n")).toBe(true);
 };
 
+/** A night of light swell (NB18: the swell is the seed's; at seed 1 the surf is too heavy to land until late). */
+const DEMO_SEED = 6;
+
 describe("the landing, the demo script", () => {
   it("darkened, stood in, the light answered, the passengers landed by the cutter: landed unseen", () => {
-    const s = createSession(landingLevel(1), { scenario: "landing", seed: 1, autoPause: "normal" });
+    const s = createSession(landingLevel(DEMO_SEED), { scenario: "landing", seed: DEMO_SEED, autoPause: "normal" });
     const w = () => s.clock.world;
     const log: string[] = [];
     // 1. Hove to three miles off the cove at four in the evening, the four passengers aboard.
@@ -50,7 +53,7 @@ describe("the landing, the demo script", () => {
     say(s, "hoist out the cutter", log);
     waitFor(s, /The cutter's in the water, sir/, log, 20, 2);
     expect(say(s, "Mr Lisle, land the passengers at the cove", log).join("\n"))
-      .toMatch(/First lieutenant: Land the passengers at the cove, aye aye, sir\. Mr Lisle will take them in with muffled oars, and looks to be back by ten o'clock in the evening\./);
+      .toMatch(/First lieutenant: Land the passengers at the cove, aye aye, sir\. Mr Lisle will take them in with muffled oars, and looks to be back by half past ten in the evening\./);
     // 8. She comes back: her officer's report, and the level's end.
     waitFor(s, /Mr Lisle reports the passengers landed, all four/, log, 40);
     waitFor(s, /The passengers are ashore, sir, and the boat is back: landed unseen\./, log, 5);

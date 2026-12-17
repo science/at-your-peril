@@ -44,10 +44,17 @@ At the line where the sea breaks, her officer judges the surf:
 - **More than a metre and a half:** he lies off outside the surf for ten minutes to see whether it
   eases. If it does not, he brings the party back to the ship.
 
+When you give the order, the first lieutenant says what surf the swell will make: "There's some surf
+on the beach, sir: he'll run her in stern-first", or "There's a heavy swell running in, sir: too much
+surf on the beach to land, I fear, until it goes down." A swell goes down through the night when the
+wind is light, so a night too heavy at eight may be fit to land by midnight.
+
 ## On the beach
 
-She runs up until her keel takes the sand. Each passenger with baggage takes about twenty seconds
-to go over the bows, an armed man about ten.
+She runs up until her keel takes the sand. Each passenger and his baggage takes about three minutes
+to go over the bows (four passengers, twelve minutes), an armed man about ten seconds. They take as
+long getting down into her at the ship's side. On a falling tide twelve minutes is long enough for
+the water to leave her.
 
 The tide goes on rising and falling while she lies there. On the ebb the water leaves her, and her
 crew haul her down the sand after it, about five metres a minute. On a flat strand the water can run
@@ -111,7 +118,9 @@ A way to play it:
    and the boat back, the level ends: "landed unseen". If day breaks with them still aboard, or
    with them ashore and the boat not back, it ends unfinished.
 
-The night is the dark of the moon, 29 November 1796. High water at the cove is about half past six
+The swell is the night's own: each game's seed gives it. On about one night in six the surf at eight
+is too heavy to land, and it goes down toward midnight; on about half he runs her in stern-first; on
+the rest it is light. The night is the dark of the moon, 29 November 1796. High water at the cove is about half past six
 in the evening, so the tide is falling while the boat is in.
 
 In the god view (`npm start landing -- --viz`) the night layer shows the light, the lantern on

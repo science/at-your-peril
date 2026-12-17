@@ -89,7 +89,7 @@ export const SURF_MOST = 1.5;
 export const BROACH_PER_M = 0.1;
 export const BAIL_S = 600;
 /** How long each person takes over the bows, with baggage or armed (s, ESTIMATES). */
-export const PER_HEAD: Record<ShoreParty["kind"], number> = { passengers: 20, armed: 10 };
+export const PER_HEAD: Record<ShoreParty["kind"], number> = { passengers: 180, armed: 10 };
 /** How much deeper than her class's draught she floats laden (m, ESTIMATE): the cutter 0.45 m light, 0.6 m laden. */
 const LADEN = 0.15;
 /** How fast her crew haul her down the sand toward the water (m/s; ESTIMATE, 5 m a minute: eight men, a ton and a half). */

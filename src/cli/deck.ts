@@ -13,7 +13,7 @@ import { orderWreck } from "../orders/wreck.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { shoreAwaitsAnswer, showLight } from "../orders/lanterns.ts";
-import { partyFor, placeFor, sendToLand } from "../orders/landing.ts";
+import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN } from "../orders/landing.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
@@ -1292,6 +1292,14 @@ function lightsAnswer(world: World, on: boolean): string {
   return on ? "Show lights, aye aye, sir." : "Darken ship, aye aye, sir: every light out, and the binnacle screened.";
 }
 
+/** The surf the swell will make on the beach, as the first lieutenant judges it from the ship (NB18); "" if little. */
+function surfWarning(world: World): string {
+  const sea = world.sea.waveHeight;
+  if (sea > SURF_MOST) return " There's a heavy swell running in, sir: too much surf on the beach to land, I fear, until it goes down.";
+  if (sea >= SURF_RUN) return " There's some surf on the beach, sir: he'll run her in stern-first.";
+  return "";
+}
+
 /** When the boat's officer looks to be back (NB15): ", and looks to be back by half past ten in the evening". */
 const backBy = (due: number | undefined) => (due === undefined ? "" : `, and looks to be back by ${aboutTimeWords(due)}`);
 
@@ -1311,14 +1319,15 @@ function landAnswer(world: World, how: "land" | "take-off", boatId: string, part
   if (me.boats.work?.kind === "hoist-out" && me.boats.work.boat === boatId && me.boats.towOut !== boatId && me.boats.sendTo?.boat !== boatId) {
     me.boats.landAfter = { boat: boatId, how, party: party.id, place: place.id };
     return how === "land"
-      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in as soon as she's manned.`
-      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will go for them as soon as she's manned.`;
+      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in as soon as she's manned.${surfWarning(world)}`
+      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will go for them as soon as she's manned.${surfWarning(world)}`;
   }
   const r = sendToLand(world, how, boatId, party.id, place.id);
   if (r.ok) {
-    return how === "land"
+    const aye = how === "land"
       ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in with muffled oars${backBy(r.due)}.`
       : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will bring them off${backBy(r.due)}.`;
+    return `${aye}${surfWarning(world)}`;
   }
   switch (r.why) {
     case "not afloat": return `The ${name}'s on the booms, sir: she must be hoisted out first.`;

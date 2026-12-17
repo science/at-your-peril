@@ -10,7 +10,8 @@ export interface SeaState {
 }
 
 const RISE_TAU = hours(3);
-const FALL_TAU = hours(6);
+/** How fast a sea goes down to the wind's (s): exported for a level that sets a swell to be seen at an hour. */
+export const FALL_TAU = hours(6);
 
 export const createSea = (waveHeight = 0): SeaState => ({ waveHeight });
 
