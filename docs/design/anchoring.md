@@ -378,7 +378,9 @@ Each step lands green; the game is unchanged by A0 and A1.
   and the spring off a battery, each tested on its own (slip, kedge and spring tests in `test/anchoring/`).
 - **A13. A lost anchor in the career** (M9): each loss written with its circumstances; necessity or
   neglect; the judgement by standing and the people ashore; the charge and the Navy Board's letter. The first
-  half is built (Decided here 16, `test/anchoring/loss.test.ts`); the judgement in port waits for the career frame.
+  half is built (Decided here 16, `test/anchoring/loss.test.ts`). A13b, the survey in port, is built as a rule
+  (Decided here 18, `test/exercise/anchor-survey.test.ts`); the scene that tells it and the charge's cost wait for
+  the career frame.
 
 ## Decided here (for the user to overrule)
 
@@ -481,8 +483,8 @@ Each step lands green; the game is unchanged by A0 and A1.
     or cut with none of those; parted when the master's last word on her riding (riding hard or driving) was not
     taken; parted on rock, where he warned at the letting go. Accident: parted in moderate weather, no advice
     refused, good ground. A lee shore is not judged apart: a gale is enough for necessity, and a lee shore in
-    moderate weather is not the period's excuse for slipping. Not built: the judgement in port (the standing, the
-    people ashore, the charge and the Navy Board's letter), for the career frame to take up.
+    moderate weather is not the period's excuse for slipping. The judgement in port is the survey of Decided here
+    18; the charge's cost and the Navy Board's letter are for the career frame to take up.
 
 17. **The raid and anchorage UAT's faults** (T90, 2026-12-17; `test/anchoring/raid-uat.test.ts`). (a) An anchor
     ordered carried out with its hawser or cable not bent is bent first and carried out when bent
@@ -498,6 +500,16 @@ Each step lands green; the game is unchanged by A0 and A1.
     anchor she rides to, together, as `weighThen` does, and says a spring is cast off. (g) "What water have we?" at
     anchor gives at once the depth where she lies, to the quarter fathom, with the ground (T74 agreed the change in
     lead.ts). (h) The god view's fit looks three miles about her (`FIT_REACH`) and takes in her anchors.
+
+18. **The survey in port** (A13b, 2026-12-17; the user's answer to the lost anchors, passed on by the coordinator:
+    "charged if judged lost due to negligence, if that was the period custom", and the judge "would be aware of a
+    captain's allies and enemies"). `survey(career, entry, yard)` (`src/exercise/anchor-survey.ts`) reads the
+    circumstance judged at sea, which is the facts, and the yard's favour (`yardFavour`, T76: its own, less one for
+    each enemy of his with friends there). Necessity passes. Neglect is charged, unless the favour is 2 or more
+    (`NEGLECT_PASSED`). An accident is the borderline case and leans by interest: charged below 0, passed at 0 or
+    above, on the captain's word as he vouches the boatswain's account. The survey reads the yard's favour only,
+    not his standing or the admirals' regard: the accounts are passed at the yard. Left for the career work: the
+    scene in port that tells it, what a charge costs him, and marking each entry surveyed.
 
 ## The user's answers (2026-12-16)
 

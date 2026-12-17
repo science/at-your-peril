@@ -1015,6 +1015,10 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings
   her up after `BRING_UP_S` lying still, marking `upTold` so the first bite is quiet and the riding answer says she
   lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
+- **A13b, the survey in port** (anchoring.md, Decided here 18; `test/exercise/anchor-survey.test.ts`).
+  `survey(career, entry, yard)` in `src/exercise/anchor-survey.ts` passes or charges one entry of the expense book
+  (`Expended`) by its `why` and `yardFavour`; pure, with its words. Nothing calls it yet: the career frame's scene
+  in port is to.
 - **T90, the raid and anchorage UAT's anchoring faults** (anchoring.md, Decided here 17;
   `test/anchoring/raid-uat.test.ts`). `bendAndLayOut` bends then lays out (stepWork's bend end reads `layAfter`);
   events of an anchor laid out carry `laid` and text.ts words them as one to heave on; `capstanStand` in the heave work
