@@ -90,6 +90,8 @@ export interface GunState {
   fired?: boolean;
   /** Ruled dismounted by the umpire (rulings.ts, D8): it is not worked or fired again until the rulings are lifted. */
   dismounted?: boolean;
+  /** Hove over the side to lighten her (lighten.ts): dismounted for good, the rulings lifted or not. */
+  overboard?: boolean;
   /** Shifted to a chase port: it stands there, bearing ahead or astern (chasers.md). */
   chase?: ChasePort;
   /** Being shifted to a chase port, or back to its broadside port (`to` null), until then (s). */

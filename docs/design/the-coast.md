@@ -425,6 +425,21 @@ Taken as recommended so that the work goes on; the user may overrule any.
    sand, shell and unknown ground, 0.5 on gravel, 0.6 on rock; rock struck faster than half a knot makes a
    hole 0.06 m across for each m/s (at most 0.3 m; a shot hole is about 0.15 m) low on her bottom; held on
    rock with more than half her weight on it, she bilges (a 0.4 m hole the carpenter cannot reach).
+7. **Getting the sloop off sand at the forefoot: the drill and its figures** (agreed with T75 and the
+   coordinator, 2026-12-16; the anchors' holding from anchoring.md, checked there against its sources).
+   Her waterline is about 184 m², so 1.9 tonnes taken out raises her 1 cm; at the forefoot each cm she
+   lacks is about 1.75 kN of friction on sand.
+   - **What each thing does:** the kedge (5 kN) holds against about 3 cm; the stream anchor (11 kN) about
+     6 cm; a bower at the capstan's full 27 kN about 15 cm; her water started (about 40 tonnes: 121 men at
+     a gallon a day for some 73 days, ESTIMATE) raises her about 21 cm; her sixteen 32-pounder carronades
+     over the side (17 cwt each, 13.8 tonnes) about 7 cm.
+   - **Together:** the stream anchor and the water started free her from about 27 cm; with the carronades
+     too, about 34 cm; the kedge, the water and the carronades about 31 cm; a bower with all of it about
+     43 cm. The period's routine works, as the *Endeavour*'s did on the reef in 1770 (some 50 tons thrown
+     over, six guns among them, and hove off at high water). Its cost is time while the tide falls.
+   - **Guns thrown over** are stores expended of necessity: no charge (the 1731 Regulations' custom, T75),
+     named in the letter, replaced at the next refit; kept by T75's `expended.ts`. Water started is the
+     purser's and is not accounted.
 
 ## Questions for the user (for the interview)
 

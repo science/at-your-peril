@@ -27,6 +27,7 @@ import { followRefit } from "./refit.ts";
 import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow.ts";
 import { clearPulls } from "./pulls.ts";
 import { stepGround } from "./ground.ts";
+import { stepLightening, type Lightening } from "./lighten.ts";
 import { stepAnchors, type AnchorState, type ComingTo } from "./anchors.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
@@ -246,6 +247,8 @@ export interface Vessel {
   quarters?: Quarters | null;
   /** Her great guns: each secured, cast loose or run out (guns.ts); absent until she first works them. */
   guns?: GunsState;
+  /** What she has put out of her to lighten her: water started, guns over the side (lighten.ts). */
+  lightened?: Lightening;
   /** Every flag hoist she has made, oldest first (signals.ts); absent until she makes one. */
   hoists?: Hoist[];
   /** Her own nation (colours.ts); absent, British. */
@@ -483,7 +486,7 @@ export function stepWorld(world: World): GameEvent[] {
   const tel = stepShip(me.ship, me.cls, env, DT, world.rng);
   advancePitch(world.t + DT, me.cls, me.ship, env, me.id); // her pitch at the encounter period, kept so it never jumps
   me.tel = tel;
-  const grounded = stepGround(world, me, prev, tel); // her keel against the bottom (the-coast.md, CS5)
+  const grounded = [...stepLightening(world, me, DT), ...stepGround(world, me, prev, tel)]; // her keel against the bottom (the-coast.md, CS5)
   // The other ships sail in the same wind, each on her own chance, over the same step.
   const hailed: Said[] = []; // what our boats' officers report to the ship
   const others = world.ships.slice(1).map((v) => {
@@ -503,6 +506,7 @@ export function stepWorld(world: World): GameEvent[] {
     easeHelmForTow(world, v);
     const was = { x: v.ship.x, y: v.ship.y, heading: v.ship.heading };
     v.tel = stepShip(v.ship, v.cls, own, DT, rngOf(world, v));
+    stepLightening(world, v, DT);
     stepGround(world, v, was, v.tel); // her grounding is not ours to be told of
     advancePitch(world.t + DT, v.cls, v.ship, own, v.id);
     return { v, crew, tel: v.tel };

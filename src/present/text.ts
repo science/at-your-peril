@@ -394,6 +394,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.bottom === "rock" ? `She's struck, sir! On rock, ${where}!` : `She's taken the ground, sir, ${where}${on}.`;
     }
     case "Floated": return "She floats, sir.";
+    case "WaterStarted": return `The water's started and pumped over the side, sir: some ${numberWords(d.tons as number)} tons of it.`;
+    case "GunsOverboard": { const n = d.count as number; return n === 1 ? "The gun's over the side, sir." : `${cap(numberWords(n))} guns over the side, sir.`; }
     case "Bilged": return "She's bilged on the rock, sir: her bottom's stove in, and the water coming in faster than the pumps will clear it.";
     case "StartCrossed": return "We're across the line, sir, and I've noted the time.";
     case "GrapnelThrown": return d.held ? `A grapnel holds ${d.forward ? "forward" : "aft"}, sir.` : null; // a miss is thrown again without a word

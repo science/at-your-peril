@@ -753,7 +753,7 @@ export function liftRulings(world: World, v: Vessel): boolean {
   delete v.ship.steering;
   delete v.ship.crew.hands;
   if (v.guns) {
-    for (const s of Object.values(v.guns.state)) delete s.dismounted;
+    for (const s of Object.values(v.guns.state)) if (!s.overboard) delete s.dismounted; // a gun over the side stays gone
     if (v.guns.men) for (const id of Object.keys(r.out)) delete v.guns.men[id];
   }
   delete v.rulings;

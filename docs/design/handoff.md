@@ -909,7 +909,13 @@ the user has not made).
   her rulings (`water.ts` carries it under real damage); held on rock bearing over half her weight she
   bilges. Events `Grounded` (officer of the watch), `Floated` (master), `Bilged` (carpenter). Run onto the
   test bank at 5.4 kn she stops in 9 m with 306 t of her 1,350 on the ground. The master no longer calls
-  her stalled while she is aground (`handlingChecks` in officers.ts). Not yet: lightening her, heaving off by kedge (T75
+  her stalled while she is aground (`handlingChecks` in officers.ts). Lightening her
+  (`src/orders/lighten.ts`): `startWater` (the casks staved in ten minutes, then two pumps at a ton a
+  minute; `waterAboard` a gallon a man a day for 73 days, about 40 tonnes in the sloop), `gunsOverboard(n)`
+  (heaviest first, one every 90 s by two parties; `GunState.overboard`, kept dismounted when the rulings are
+  lifted), `draughtOf(v)` read by `stepGround`; events `WaterStarted` and `GunsOverboard` (first
+  lieutenant). No order reaches it yet (it waits for an intent and the paid re-record), and the guns are not
+  yet written as stores expended (T75's `expended.ts`, agreed, not landed). Not yet: heaving off by kedge (T75
   brings the cable's pull, which the rule already counts), the lead (CS6).
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,

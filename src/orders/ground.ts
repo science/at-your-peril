@@ -18,6 +18,7 @@ import type { Bottom } from "../coast/coast.ts";
 import { RHO_SEA } from "../core/units.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { pullSum } from "./pulls.ts";
+import { draughtOf } from "./lighten.ts";
 import { rulingsOf } from "./rulings.ts";
 import type { GameEvent, Vessel, World } from "./world.ts";
 
@@ -53,7 +54,7 @@ export function bearingOf(cls: ShipClass, lacking: number, at: KeelPoint = "mids
 export function stepGround(world: World, v: Vessel, prev: { x: number; y: number; heading: number }, tel: Telemetry | undefined): GameEvent[] {
   if (!world.coast) return [];
   const ship = v.ship, cls = v.cls;
-  const g = keelOnGround(world, ship, cls.hull);
+  const g = keelOnGround(world, ship, v.lightened ? { lwl: cls.hull.lwl, draught: draughtOf(v) } : cls.hull);
   if (!g) {
     if (!ship.aground) return [];
     delete ship.aground;
