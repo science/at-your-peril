@@ -82,6 +82,9 @@ question names the session and the plan's "Decided here" item that took the reco
     - The troops in the village are a clock that starts when the alarm is raised, not men on a map.
     - A battery left standing fires on the boats at the pickup in phase 5.
     - One raid level, by day (17 March 1796, 13:00), with a night variant (29 November, 18:00).
+22. **"Answer the signal" at night** (T77 NB4, "Decided here"): it already means answering a flag signal; when a light
+    ashore has been seen and not yet answered, it shows one light toward the shore instead. "Answer with one light"
+    or "show a light toward the shore" always mean the lantern. Recommended: keep it.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
