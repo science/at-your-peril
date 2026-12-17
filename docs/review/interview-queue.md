@@ -56,6 +56,11 @@ question names the session and the plan's "Decided here" item that took the reco
     one end pivots, so the ground bears about a quarter of the buoyancy she loses. The sloop on sand at the forefoot:
     the capstan alone frees her from about 15 cm, lightening by some 40 t raises her about 21 cm, and both together
     free her from about 35 cm. Hard on amidships, or on rock, she waits for the tide.
+20. **Mission 2's opening scenes** (T84, at-your-peril-4b; built with these defaults): the Jersey pilot sails at the
+    King's charge (the alternative: twenty guineas from the captain's purse); choosing the half moon against
+    d'Auvergne's advice costs nothing (the dark raises his regard by one, the half moon the master's by one); the
+    invented names: the Comte de Kerhallec, his nephew the Chevalier Armand, the Abbé Le Moal, Mademoiselle Jeanne
+    Corlay, and the pilot Jean Renouf of Gorey. Keep?
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3

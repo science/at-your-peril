@@ -748,6 +748,41 @@ engine (`src/exercise/scenes.ts`, content as in `src/exercise/interlude.ts`), as
 6. Played through `play.ts career` in a test; help and `docs/player/career.md` updated.
 Take the recommended answers where open, recorded in the ticket's "Built" note, and send questions to the main session.
 
+#### T85. Phase 3 of mission 2: coastal batteries, and the raid on one (at-your-peril-4b, after T84)
+
+`a-particular-service.md`: "What the game needs", 8, and act 2's "Destroying a battery"; the research is
+`docs/references/particular-service.md` sections 2 ("Coastal batteries: their guns, men and furnaces") and 4 (Erquy,
+17 March 1796, the model raid, and the other raids with their numbers). Decided by the user: shore action as scenes of
+beats now, a map of the shore later (decided 3); par needs one battery or post destroyed (decided 10). Write
+`docs/design/batteries.md` in the milestone format, then build it, taking the recommended answers tonight.
+1. **The battery as a gun platform** on the real bay (T74's `loadCoast`; the fixture bay for tests): its guns (the
+   research's calibres, heavier than the sloop's), its arcs over the sea, its height (a battery on a height is hard to
+   hit and hits hard; one on low ground can be silenced), its earthwork (round shot hardly harms it), its garrison and
+   its commander (coded, like the opposing captain: when it opens fire, on what, whether it is alarmed). It fires with
+   the guns and shot already built (`src/ballistics`, `src/orders/firing.ts`).
+2. **The furnace and heated shot:** 20 to 75 minutes to heat, so a battery surprised has none and a warned one has some;
+   its smoke seen from the sea as a warning; heated shot that lodges sets the ship on fire. Fire aboard is new damage:
+   keep it simple (a fire found, fought by a party, put out or spreading), and say what was left for later.
+3. **The ship against the battery:** her fire at it (gunners killed or driven off, guns dismounted on low ground, little
+   against an earthwork on a height), the officers' advice ("a ship's a fool to fight a fort", in the period's words if
+   the research has them).
+4. **Taking it from the land side, as a scene of beats** (the cutting-out structure, `ships-company.md` section 7, on
+   T73's scene engine): the council (who leads, how many men, which boats, the hour, where to land out of the guns' arc,
+   spike or destroy), the officers pointing out the flaws they see, then beats as seeded rolls (the landing, the climb,
+   discovery, the assault, the work on the guns, the withdrawal), while the ship's part (covering fire, standing in
+   among the rocks, recovering the boats) is played in the simulation. Spiking is quick and does not last (the French
+   had an Erquy gun firing again within hours); bursting the guns, burning the carriages and blowing the magazine take
+   longer and are dangerous. The boats to the beach are T77's (at-your-peril-ce, night and boats): agree the names.
+5. **Playable at the end:** a raid on one battery (Erquy's, after the 1796 raid), by day or by night, with a demo script
+   as its acceptance test, a smart way named, and the god view's layer.
+New orders through the parser, queued for the re-record. Send questions to the main session.
+
+#### T86. Small read-backs found by the T81 builder (to the first session free)
+
+- A "clew up" order is acknowledged only once the sail is also furled (`docs/review/uat-games/uat-11.jsonl` 10:16 to
+  10:22): say it when the sail is clewed up.
+- "Haul down" of a staysail is read back as "furl".
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
