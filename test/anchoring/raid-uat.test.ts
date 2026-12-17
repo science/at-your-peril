@@ -125,4 +125,11 @@ describe("the anchoring faults from the raid and anchorage UAT (T90)", () => {
     rideFor(w, 90);
     expect(tackleOf(v).filter((a) => a.id.endsWith("bower")).map((a) => a.where)).toEqual(["stowed", "stowed"]);
   });
+
+  it("9: 'what water have we?' at anchor is answered from the lead at the hawse, at once", () => {
+    const { w } = riding({ windKn: 8, scope: 3 });
+    rideFor(w, 30);
+    const s = createSession(w, { autoPause: "off" });
+    expect(execute(s, "what water have we?").join("\n")).toMatch(/^Master: [A-Z][a-z -]+ where she lies, sir, sand\./);
+  });
 });

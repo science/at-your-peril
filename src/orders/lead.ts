@@ -203,11 +203,16 @@ export function leadOrder(world: World, v: Vessel, what: "keep" | "both" | "cast
 /** "What water have we?": the last cast if it is fresh, else one got. */
 export function depthAnswer(world: World, v: Vessel): string {
   const last = v.sounded;
+  const at = { x: v.ship.x, y: v.ship.y }, rate = tideHeight(world, world.t + TIDE_LOOK, at) - tideHeight(world, world.t, at);
+  const tide = Math.abs(rate) < SLACK ? "" : `, and the tide ${rate > 0 ? "rising" : "falling"}`;
+  // At anchor no lead is going (no way on her): the master has the depth by a hand lead at the hawse, at once (T90).
+  if (v.crew.moored) {
+    const bottom = bottomAt(world, at);
+    return `${fathomWords(Math.max(0, depthAt(world, at)) / FATHOM)} where she lies, sir${bottom === "unknown" ? "" : `, ${bottom}`}${tide}.`;
+  }
   if (!last || world.t - last.t > FRESH_S) {
     castLead(world, v);
     return v.lead?.on && !v.lead.once ? "We've had no cast this while, sir: the next is coming." : "We've had no cast this while, sir: I'll have one got.";
   }
-  const at = { x: v.ship.x, y: v.ship.y }, rate = tideHeight(world, world.t + TIDE_LOOK, at) - tideHeight(world, world.t, at);
-  const tide = Math.abs(rate) < SLACK ? "" : `, and the tide ${rate > 0 ? "rising" : "falling"}`;
   return `${last.fathoms === null ? "No bottom with the hand line" : fathomWords(last.fathoms)} at the last cast, sir${tide}.`;
 }
