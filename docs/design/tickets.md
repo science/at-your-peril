@@ -756,6 +756,28 @@ engine (`src/exercise/scenes.ts`, content as in `src/exercise/interlude.ts`), as
 6. Played through `play.ts career` in a test; help and `docs/player/career.md` updated.
 Take the recommended answers where open, recorded in the ticket's "Built" note, and send questions to the main session.
 
+Built (jersey worktree, 2026-12-17): `src/exercise/jersey.ts`, three scenes after the flagship (`BEFORE_SERVICE` in
+`missions.ts`), tested in `test/exercise/jersey.test.ts` and played through the career demo and `play.ts career`.
+- **Jersey** (`jersey`): d'Auvergne at Mont Orgueil gives the cove below the cape at Erquy, the lantern signal and its
+  answer, the two nights, the fallbacks, the pickup seven nights after, gold and letters (the paper money abolished in
+  the spring), and no Gazette. Sir Edmund's letter sets his first regard: +1 after a gazetted or distinguished day (or
+  the skip), -1 after the prize-hunter's, 0 else; the greeting has five variants. The captain asks one thing: what if
+  no signal comes (+1 with him), whether the second lieutenant may go ashore (no), or nothing.
+- **The passengers** (`passengers`): the Comte de Kerhallec, the Chevalier Armand de Kerhallec, the Abbé Le Moal and
+  Mademoiselle Jeanne Corlay (invented), met as acquaintances. Three choices, each written to `Career.service`: the
+  berth (cabin, gunroom, cable tier), the chevalier's wish to go with the boats (promised, refused, put off), and what
+  the first lieutenant is told (all, some, none). Regard moves with each (the count, his nephew, the first lieutenant).
+- **The council** (`council`): Jean Renouf of Gorey as pilot (the master's regard -1), or Mr Penhallow and the chart
+  (+1); the dark of the moon, 29 November (d'Auvergne's advice, his regard +1), or the half moon, 7 December (the
+  master's, +1). Then "the run in", and mission 2's placeholder page.
+- **The field for the landing**, agreed with at-your-peril-ce: `Career.service.night`, "dark" or "half-moon", read only
+  through `serviceNight(c?)`, which gives "dark" when the scenes were not played. The landing level maps them to 29
+  November and 7 December 1796, and of each night and the two beside it takes the one with the tide rising at 20:00.
+- **Defaults taken here:** the pilot costs the captain nothing (the King's charge); choosing against d'Auvergne's
+  advice costs no regard with him; the half moon's date is the first quarter, 7 December (new moon 29 November, full
+  14 December). A career saved waiting at mission 2 before these scenes is given them when loaded (`migrateCareer`,
+  no version change).
+
 #### T85. Phase 3 of mission 2: coastal batteries, and the raid on one (at-your-peril-4b, after T84)
 
 `a-particular-service.md`: "What the game needs", 8, and act 2's "Destroying a battery"; the research is

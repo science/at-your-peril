@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-17 (T84: mission 2's opening scenes)
+
+- **The night is the career's, read through one function.** `Career.service.night` ("dark" or "half-moon") is
+  written at Jersey and read by the landing only through `serviceNight`, which defaults to the dark: agreed with the
+  night-and-boats session so its level never depends on the scenes having been played.
+- **The choices aboard are written as plain values, not odds.** Where the passengers berth, what the chevalier was
+  told and what the first lieutenant knows are kept as what was chosen; phase 5 turns them into odds ashore.
+- **No version change for new scenes.** A save waiting at mission 2 without `service` is given the scenes at load.
+
 ## 2026-12-16 (T80 and T83: the master's work in action)
 
 - **In action the master never lets her lose way against an armed enemy** (T80): fighting sail and three knots at

@@ -15,7 +15,7 @@
  * (the user's choice, the plan's open question 1).
  */
 
-import { MISSIONS, type MissionId, type Outcome, type StepId } from "./missions.ts";
+import { BEFORE_SERVICE, MISSIONS, type MissionId, type Outcome, type StepId } from "./missions.ts";
 
 export const CAREER_VERSION = 3;
 
@@ -127,6 +127,8 @@ export interface Career {
   fittings: string[];
   /** Boats and stores lost in the service, gone from her establishment until made good (T83, Q5: "the cutter"). */
   lost?: string[];
+  /** Mission 2's arrangements, made in the scenes at Jersey (T84): absent until they are played. */
+  service?: Service;
   letters: Letter[];
   missions: Partial<Record<MissionId, MissionRecord>>;
   /** The steps still before him, in order; the head is where the career stands. Empty when it has ended. */
@@ -282,5 +284,33 @@ export function migrateCareer(raw: unknown): Career {
   if (c.version === 1) return fromVersion1(raw as Record<string, unknown>);
   if (c.version === 2) return fromVersion2(raw as Record<string, unknown>);
   if (c.version !== CAREER_VERSION) throw new Error(`a career save of version ${String(c.version)}, not ${CAREER_VERSION}`);
-  return c as Career;
+  return withServiceScenes(c as Career);
+}
+
+/**
+ * Mission 2's arrangements, made in the scenes at Jersey (tickets.md, T84), read by the mission's phases: the night by
+ * the landing level (through `serviceNight`, agreed with night-and-boats), the rest as the odds ashore (phase 5).
+ */
+export interface Service {
+  /** The dark of the moon, 29 November 1796 (springs), or the half moon, 7 December (neaps). */
+  night?: "dark" | "half-moon";
+  /** A Jersey smuggler shipped as pilot, or the master and the chart. */
+  pilot?: "smuggler" | "master";
+  /** Where the passengers berth: the captain's cabin, the gunroom, or the cable tier out of the people's sight. */
+  berth?: "cabin" | "gunroom" | "cable-tier";
+  /** What the count's nephew was told of going in with the boats on a raid. */
+  nephew?: "promised" | "refused" | "put-off";
+  /** How much the captain told his first lieutenant. */
+  told?: "all" | "some" | "none";
+}
+
+/** The night the passengers are landed: as chosen at Jersey, else the dark of the moon (a career that skipped it, or none). */
+export function serviceNight(c?: Career | null): "dark" | "half-moon" {
+  return c?.service?.night ?? "dark";
+}
+
+/** A career saved waiting at mission 2 before its opening scenes were written (T84) is given them. */
+function withServiceScenes(c: Career): Career {
+  if (c.path[0] !== "a-particular-service" || c.service) return c;
+  return { ...c, path: [...BEFORE_SERVICE, ...c.path] };
 }

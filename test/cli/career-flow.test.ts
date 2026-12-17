@@ -118,6 +118,13 @@ describe("the interlude, played", () => {
     r = type(flow, "", "2");                   // the summons; ask for marines
     expect(r.text).toMatch(/sergeant's party/);
     expect(r.text).toContain("YOUR ORDERS");
+    // Mission 2's opening scenes (T84): Mont Orgueil; asked what if no signal; the cable tier; the chevalier refused;
+    // the first lieutenant told all; the chart; the half moon.
+    r = type(flow, "");
+    expect(r.text).toContain("GOREY  (Mont Orgueil, Jersey, November 1796)");
+    r = type(flow, "", "1", "3", "2", "1", "2", "2");
+    expect(r.text).toContain("THE RUN IN");
+    expect(store.now()!.service).toEqual({ berth: "cable-tier", nephew: "refused", told: "all", pilot: "master", night: "half-moon" });
     const end = toEnd(flow);
     expect(end.text).toMatch(/A PARTICULAR SERVICE/);
     expect(end.text).toMatch(/not yet built/);

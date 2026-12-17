@@ -1130,8 +1130,9 @@ The skip: a mission tried honestly once (to the day's end, or for half an hour) 
 It counts as par: the par letter, and nothing better.
 
 Scenes between missions: a page or two, then a choice, typed as its number. The first are the
-letters at Plymouth, the dockyard's refit and the Admiral's summons to the flagship, ending
-with orders for Jersey. Some choices trade one good for another: the contractor's bad beef
+letters at Plymouth, the dockyard's refit, the Admiral's summons, and at Jersey the service:
+the passengers, a pilot or the chart, and the dark of the moon or the half moon. Some
+choices trade one good for another: the contractor's bad beef
 condemned pleases your people and makes the yard at Plymouth slow for you; let pass, the yard
 obliges you and your people, who eat it, are the sourer for it. The next mission, A particular
 service, is not yet built: the career waits there.

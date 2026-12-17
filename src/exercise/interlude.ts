@@ -8,6 +8,7 @@
 import { acquaintance, personIn, type Acquaintance, type Career } from "./career.ts";
 import type { Outcome, SceneId } from "./missions.ts";
 import { paragraphs } from "./intro.ts";
+import { council, jersey, passengers } from "./jersey.ts";
 import type { Choice, Effect, Scene, SceneScript } from "./scenes.ts";
 import { grudgesAt, yardFavour } from "./yards.ts";
 
@@ -155,4 +156,4 @@ function flagship(c: Career): SceneScript {
   };
 }
 
-export const SCENES: Record<SceneId, Scene> = { letters, dockyard, flagship };
+export const SCENES: Record<SceneId, Scene> = { letters, dockyard, flagship, jersey, passengers, council };

@@ -593,6 +593,18 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T84: mission 2's opening scenes (2026-12-17, jersey)
+
+- **What and where:** `src/exercise/jersey.ts` (the scenes `jersey`, `passengers`, `council`, the acquaintances
+  `PASSENGERS` and `RENOUF`), listed in `SCENES` (`interlude.ts`) and placed after the flagship by `BEFORE_SERVICE`
+  (`missions.ts`). A choice may now write `{ service }` (`scenes.ts`), kept in `Career.service` (`career.ts`); the
+  landing reads the night through `serviceNight`. `migrateCareer` gives the scenes to a save already waiting at
+  mission 2.
+- **For phase 5 (the shore):** `service.berth`, `nephew`, `told` and `pilot` are written but read by nothing yet; they
+  are meant as the odds ashore (who saw the passengers, whether the chevalier comes with a raid, what the gunroom
+  lets slip, whether Renouf talks).
+- **Tests:** `test/exercise/jersey.test.ts`; the career demo, the flow test and `play-career.test.ts` play the scenes.
+
 ### T80, T82 and T83's 3 and 12: the master's work in action, and orders not understood (2026-12-16, agent worktree)
 
 From the agent's UAT (`docs/review/first-command-agent-uat-2026-12-16.md`) and the career UAT; `tickets.md` T80 and

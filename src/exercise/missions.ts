@@ -8,7 +8,7 @@
 export type MissionId = "first-command" | "a-particular-service";
 
 /** The scenes between missions (interlude.ts). */
-export type SceneId = "letters" | "dockyard" | "flagship";
+export type SceneId = "letters" | "dockyard" | "flagship" | "jersey" | "passengers" | "council";
 
 /** A step of the career: a mission or a scene. */
 export type StepId = MissionId | SceneId;
@@ -37,7 +37,9 @@ export interface Mission {
 }
 
 /** The scenes after the first command, then mission 2. */
-const AFTER_FIRST: StepId[] = ["letters", "dockyard", "flagship", "a-particular-service"];
+/** Mission 2's opening scenes (T84): Jersey, the passengers, and the council on the pilot and the night. */
+export const BEFORE_SERVICE: StepId[] = ["jersey", "passengers", "council"];
+const AFTER_FIRST: StepId[] = ["letters", "dockyard", "flagship", ...BEFORE_SERVICE, "a-particular-service"];
 
 export const MISSIONS: Record<MissionId, Mission> = {
   "first-command": {

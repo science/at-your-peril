@@ -166,7 +166,7 @@ entry there, and here change only the line it changes.
   chasse-marée and the gun-brig, every decked class's hull friction held to the frigates' per
   square metre, and colours as ship state with the orders to hoist them); the overnight record of
   2026-12-10 is `docs/review/first-command-overnight.md`. The career save and intro pages are built
-  (`src/exercise/career.ts`, `intro.ts`, shown by the career flow, `src/cli/career-flow.ts`). The career frame (`the-career-frame.md`, T73, built 2026-12-16): the missions in order, the skip, hidden standing, the background, the papers and the scenes between missions, under "Your career" in the menu. A first playable form of the fight, `npm start
+  (`src/exercise/career.ts`, `intro.ts`, shown by the career flow, `src/cli/career-flow.ts`). The career frame (`the-career-frame.md`, T73, built 2026-12-16): the missions in order, the skip, hidden standing, the background, the papers and the scenes between missions, under "Your career" in the menu; mission 2's opening scenes at Jersey, the passengers and the night (T84, `src/exercise/jersey.ts`; the night read by `serviceNight`). A first playable form of the fight, `npm start
   first-command`, was built overnight on the user's direction ahead of phase 2's UAT gate: coded belief
   by colours and range, merchants striking and taken by lying by, the first lieutenant asking before
   firing under false colours, and the letter to the admiral (`src/orders/convoy.ts`,

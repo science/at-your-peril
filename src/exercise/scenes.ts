@@ -5,7 +5,7 @@
  * written from the career, so its variants by outcome and background are one script, not copies.
  */
 import { wrap } from "./intro.ts";
-import type { Acquaintance, Career, LedgerEntry, Letter, Role, Yard } from "./career.ts";
+import type { Acquaintance, Career, LedgerEntry, Letter, Role, Service, Yard } from "./career.ts";
 import type { SceneId } from "./missions.ts";
 
 /** One thing a choice writes. Regard is moved for an acquaintance's id, a role of his ship's people, or "people" for them all. */
@@ -19,7 +19,8 @@ export type Effect =
   | { money: Partial<Career["money"]> }
   | { fitting: string }
   | { ledger: Omit<LedgerEntry, "when"> }
-  | { letter: Letter };
+  | { letter: Letter }
+  | { service: Service };
 
 export interface Choice {
   /** As it is offered: "Ask him for an advance against it." */
@@ -64,6 +65,7 @@ export function applyEffects(c: Career, effects: readonly Effect[], when: string
     else if ("money" in e) for (const [k, v] of Object.entries(e.money) as [keyof Career["money"], number][]) out.money[k] += v;
     else if ("fitting" in e) { if (!out.fittings.includes(e.fitting)) out.fittings.push(e.fitting); }
     else if ("ledger" in e) out.ledger.push({ ...e.ledger, when });
+    else if ("service" in e) out.service = { ...out.service, ...e.service };
     else out.letters.push(e.letter);
   }
   return out;

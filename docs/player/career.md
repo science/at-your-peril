@@ -67,6 +67,18 @@ enemies. After the first command:
   your people, who eat it, think the less of you and are in worse heart.
 - **The flagship** (November 1796): the Admiral's summons, spoken as your first command earned it,
   ending with the Admiralty's orders to proceed to Jersey on a particular service.
+- **Jersey** (Mont Orgueil): Captain d'Auvergne, who runs the King's affairs on that coast, gives
+  you the service: four people to land unseen in the bay of Saint-Brieuc, the cove, the lantern
+  signals, the nights and the nights to fall back on. How your first command went colours how he
+  receives you. Nothing of it goes in the *Gazette*.
+- **The passengers** come aboard at night: an old count too well known on that coast, his nephew
+  who wants to see a fight, a priest, and a young woman who has made the crossing before. Where you
+  berth them, what you tell the nephew, and how much you tell your first lieutenant are remembered,
+  and will tell ashore.
+- **The council**: a Jersey smuggler as pilot, who knows the rocks and the patrols and talks in
+  taverns, or your master and the chart; and the night: the dark of the moon (the darkest night,
+  but spring tides, wide beaches and strong streams) or the half moon (gentler tides, and a little
+  light, for you and for them). The landing will be on the night you choose.
 
 The next mission, *A particular service*, is not yet built. Your career waits there, with your
 orders in your papers.

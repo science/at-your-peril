@@ -56,7 +56,12 @@ describe("the career frame's demo", () => {
     expect(summons).toContain("Lord Hatherleigh has written to me about you");
     say(""); say("2");
 
-    // 5. The orders for Jersey, and the career waiting at mission 2.
+    // 5. Jersey (T84): d'Auvergne asked what if no signal comes; the passengers in the cabin, the chevalier put off,
+    //    the first lieutenant told all; the smuggler shipped as pilot; the dark of the moon.
+    for (const line of ["", "", "1", "1", "3", "1", "1", "1"]) say(line);
+    expect(said.join("\n")).toMatch(/THE RUN IN/);
+
+    // 6. The orders for Jersey were read before Jersey; the career now waits at mission 2.
     let end: FlowResult = { lines: [] };
     for (let i = 0; i < 5 && !end.then; i++) end = say("");
     expect(said.join("\n")).toMatch(/proceed without loss of time .* to Jersey/s);
@@ -64,7 +69,7 @@ describe("the career frame's demo", () => {
     expect(end.then).toEqual({ menu: true });
     for (const l of [...open.lines, ...again.lines, ...said]) expect(l.length, l).toBeLessThanOrEqual(100);
 
-    // 6. The papers: the letters, the debt, his patron and his enemies with their causes, the launch; no number of standing.
+    // 7. The papers: the letters, the debt, his patron and his enemies with their causes, the launch; no number of standing.
     const c = store.load()!;
     const text = papers(c).join("\n"), flat = text.replace(/\s+/g, " ");
     expect(flat).toMatch(/November 1796, from the Admiralty/);
@@ -76,7 +81,7 @@ describe("the career frame's demo", () => {
     expect(flat).toMatch(/Given beyond her establishment: a launch/);
     expect(text.replace(/£[\d,]+/g, "").replace(/\b1[78]\d\d\b/g, "").replace(/\b\d{1,2}(st|nd|rd|th)\b/g, "").replace(/\d+-pounder/g, "")).not.toMatch(/\d/);
 
-    // 7. The inspect command: the numbers the choices moved.
+    // 8. The inspect command: the numbers the choices moved.
     const numbers = inspectCareer(c).join("\n");
     expect(numbers).toMatch(/Admiral Sir Edmund Carrow\s+\+1/); // par's +1; asking for marines spends none
     expect(numbers).toMatch(/Mr Elias Brockwell\s+-2/);
