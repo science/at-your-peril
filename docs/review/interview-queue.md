@@ -37,6 +37,25 @@ question names the session and the plan's "Decided here" item that took the reco
     2026-12-12 that `resume` at a question means no (decisions.md, T25). The career UAT agent found it answers no
     silently and recommends that `resume` ask the question again, with only "no" declining. Held for the user; the
     rule stands meanwhile.
+16. **How hard is honest colours?** (T72's figures, and T83's side effect.) Fighting the escorts from the start
+    under British colours wins 11 of 20 seeds with real damage and 5 of 20 under the umpires in the escorts harness
+    (T72). The scripted straight fight in `first-command-strategies` now wins at seeds 12 and 14 only of 1 to 16. The
+    ruse wins 13 of 20, and par in 8. Is that the difficulty wanted?
+17. **Rock inferred from the survey** (T74, `the-coast.md` "Decided here" 5): round Erquy, ground that rises and
+    falls more than 2 m within one 50 m cell, below the highest tide, is taken for rock. Recommended: keep it.
+18. **A foul anchor** (T75 A3, "Decided here" 9): swinging right over her anchor with the cable slack fouls it on a
+    1-in-100 seeded chance (the watch sheers her clear); a foul anchor holds 0.3 of its hold and takes ten minutes more
+    at the cathead. Recommended: keep it.
+19. **How hard to get off** (T74 CS5, `the-coast.md` "Decided here" 6): every grounding figure is an estimate (the
+    share of her weight the ground takes, the friction of each bottom, the size of rock holes). On sand the sloop's
+    capstan heaving on a kedge frees her only while she lacks under about 7 cm of water; deeper, she waits for the
+    rising tide or must be lightened. Period groundings took 5 to 14 hours to get off. Is kedging that weak the right
+    feel, or should the capstan, the kedge and lightening together free her from a moderate grounding without waiting
+    for the tide? Recommended: let the kedge plus lightening (guns shifted, water started) free her from about 30 cm on
+    sand, so the period drill is worth doing. **Done by the physics, not by tuning** (T74, later): a ship touching at
+    one end pivots, so the ground bears about a quarter of the buoyancy she loses. The sloop on sand at the forefoot:
+    the capstan alone frees her from about 15 cm, lightening by some 40 t raises her about 21 cm, and both together
+    free her from about 35 cm. Hard on amidships, or on rock, she waits for the tide.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
