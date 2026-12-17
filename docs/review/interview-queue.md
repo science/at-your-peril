@@ -157,6 +157,9 @@ question names the session and the plan's "Decided here" item that took the reco
     spring is needed to bear, and weighs when the gale eases, so a spring by boat gives about twenty minutes to fight
     her at anchor; with our colours read she looks in and bears away, or cuts and runs if anchored. Under fire she
     strikes by the merchant masters' own decision, and is taken as a prize by boat as in the first command. Right?
+    As built: she anchors about 13:50 and weighs about 20:30, when the sea is down enough for her five men to heave,
+    so the window for a spring runs from about 15:00 to dark. Firing on her without our colours hoisted counts as
+    firing under false colours, as in the first command.
 31. **The port's survey of a lost anchor** (T75 A13b, `anchoring.md` "Decided here" 18): built as a rule, called by
     nothing yet; the scene in port, what a charge costs him and the Navy Board's letter wait for the career frame.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
