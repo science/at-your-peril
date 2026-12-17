@@ -332,6 +332,13 @@ export interface WorldSetup {
   /** The coast she sails on (the-coast.md); none, open water. */
   coast?: Coast;
   objects?: SeaObject[];
+  /**
+   * The game time the world begins at (s after 08:00 on the ship's clock; night-and-boats.md, model 9): 32 400 is
+   * 17:00. None, 08:00.
+   */
+  t?: number;
+  /** The Unix milliseconds (Greenwich) at game time 0 (World.epoch): 08:00 local mean time at the place. None, DEFAULT_EPOCH. */
+  epoch?: number;
 }
 
 /** Another ship to put in the world: where she lies, how she sails, and her own id. */
@@ -377,7 +384,8 @@ export function createWorld(setup: WorldSetup): World {
   const ship = createShip(setup.cls, { name: setup.name, preset: setup.preset, heading: setup.heading, speed: knots(setup.speedKn) });
   const wind = createWind({ dirFrom: setup.wind.from, speed: knots(setup.wind.kn) });
   const world: World = {
-    t: 0,
+    t: setup.t ?? 0,
+    ...(setup.epoch !== undefined ? { epoch: setup.epoch } : {}),
     origin: { ...(setup.origin ?? DEFAULT_ORIGIN) },
     ...(setup.coast ? { coast: setup.coast } : {}),
     objects: structuredClone(setup.objects ?? []),

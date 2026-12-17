@@ -42,3 +42,6 @@ export function testCoast(origin: LatLon = TEST_ORIGIN): Coast {
     dangers: [{ x: PINNACLE.x, y: PINNACLE.y, least: PINNACLE.least, radius: 8, bottom: "rock" }],
   };
 }
+
+/** The fixture bay, a cove with a beach between rocky points and a tide (night-and-boats.md, model 9), is the game's own. */
+export { FIXTURE_BEACH, FIXTURE_ORIGIN, FIXTURE_POINTS, fixtureBay, shoreProfile } from "../../src/coast/fixture-bay.ts";
