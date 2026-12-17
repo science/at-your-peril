@@ -94,6 +94,10 @@ question names the session and the plan's "Decided here" item that took the reco
     Kept 29 November, so the tide falls while the boat is in; the other choice is a later hour on the flood, with the
     boat on the beach after midnight. The level starts at 16:00 to see the light go, opens hove to, and has a west
     wind. Recommended: keep it.
+25. **The anchor watch** (T75 A9, `anchoring.md` "Decided here" 12): the master says "She's riding hard, sir" when the
+    cable's strain over five minutes passes 0.45 of the anchor's hold, which at five times the depth in sand is force 6
+    (force 5 stays quiet); "She's driving" when she has dragged 20 m. He asks once to bend the cables when she comes
+    into soundings, proposed as under 20 charted fathoms. Recommended: keep both.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
