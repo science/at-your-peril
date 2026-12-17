@@ -1019,6 +1019,13 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings
   her up after `BRING_UP_S` lying still, marking `upTold` so the first bite is quiet and the riding answer says she
   lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
+- **T91 Q75, the anchorage's stranger** (anchoring.md, Decided here 19; `test/anchoring/stranger.test.ts`, about a
+  minute: the weigh test plays to midnight). `src/orders/coaster.ts`: `makeCoaster(v, {watch, berth, via, offing})`
+  gives a vessel a coaster's master (`Commander` now `BoatOfficer | Captain | Coaster`, stepped by `command`); phases
+  standing-in, anchoring, anchored, weighing, bearing-away; `steerFor` allows for leeway by her track over the ground.
+  `anchorage-level.ts` sets it on the chasse-marée in place of her old steer-and-heave-to orders (`STRANGER.berth`,
+  `via`, `offing`; `runNm` gone). `stepAnchors` returns only our ship's anchor events. `driftShare(lwl)` and
+  `DRIFT_FULL_LWL` in anchors.ts scale the wave drift for small hulls. Golden: the anchorage's frames only.
 - **A13b, the survey in port** (anchoring.md, Decided here 18; `test/exercise/anchor-survey.test.ts`).
   `survey(career, entry, yard)` in `src/exercise/anchor-survey.ts` passes or charges one entry of the expense book
   (`Expended`) by its `why` and `yardFavour`; pure, with its words. Nothing calls it yet: the career frame's scene

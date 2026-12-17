@@ -163,9 +163,20 @@ const SAG_SPAN = 20, SAG_FLOOR = 0.5;
  * 2 m sea, 30 in 4 m, 70 in 6 m.
  */
 export const DRIFT_SHARE = 0.15;
+/**
+ * A hull shorter than this on the waterline (m) rides the seas rather than standing in their way, and the drift
+ * on her falls as the cube of her length against it (the long-wave limit, taken against the seas of force 6 and
+ * more, all three times her length or longer; ESTIMATE, Decided here 19). The sloop and every larger ship keep the
+ * whole share; a coaster of 14 m has a third of it.
+ */
+export const DRIFT_FULL_LWL = 20;
 const RHO_G_SEA = 1025 * G;
 /** The longest wave's period the model uses (s), by the sea (the tow's). */
 const wavePeriod = (h: number): number => seaYawSpectrum(h).period;
+/** The share of the wave drift on her, for her length. */
+export function driftShare(lwl: number): number {
+  return DRIFT_SHARE * Math.min(1, (lwl / DRIFT_FULL_LWL) ** 3);
+}
 
 /** Her hawse (the bow, at the waterline), in the world's frame. */
 export function hawseOf(v: Vessel): Pt {
@@ -245,9 +256,11 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
  * holds, drags or bites; its cable chafes, and parts past its strength.
  */
 export function stepAnchors(world: World): GameEvent[] {
-  const out: GameEvent[] = [];
+  const told: GameEvent[] = [];
   for (const v of world.ships) {
     if (!v.anchors) continue;
+    // Another vessel's anchors are her people's matter: what they say is not told to our captain (Decided here 19).
+    const out: GameEvent[] = v === world.ships[0] ? told : [];
     if (v.comingTo) out.push(...stepComingTo(world, v));
     for (const a of v.anchors) if (a.work) out.push(...stepWork(world, v, a));
     // Riding to an anchor at her hawse: the master does not take her surging back for sternway (crew/master.ts).
@@ -256,7 +269,7 @@ export function stepAnchors(world: World): GameEvent[] {
     else delete v.crew.moored;
     if (!v.anchors.some((a) => a.where === "down")) continue;
     // The sea's drift on her while she rides, toward where it runs (from the wind's quarter).
-    const H = world.sea.waveHeight, drift = 0.5 * RHO_G_SEA * (H / 2) ** 2 * v.cls.hull.beam * DRIFT_SHARE;
+    const H = world.sea.waveHeight, drift = 0.5 * RHO_G_SEA * (H / 2) ** 2 * v.cls.hull.beam * driftShare(v.cls.hull.lwl);
     const toward = ((currentWind(world.wind).dir + 180) * Math.PI) / 180;
     if (drift > 0) addPull(v.ship, { from: "sea", fx: drift * Math.sin(toward), fy: drift * Math.cos(toward), x: 0, y: 0 });
     for (const a of v.anchors) {
@@ -265,7 +278,7 @@ export function stepAnchors(world: World): GameEvent[] {
       if (a.spring && a.where === "down") out.push(...stepSpring(world, v, a));
     }
   }
-  return out;
+  return told;
 }
 
 function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {

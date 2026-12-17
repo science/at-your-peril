@@ -128,8 +128,12 @@ Recovering it by its buoy before the day ends takes the loss off the books.
 `npm run game anchorage` plays a level that tries all of this. The brig-sloop *Pelican* stands in
 toward a sandy cove between rocky points, a moderate westerly blowing and her cables not bent; the
 tide there rises and falls ten metres at springs. An hour in, the wind begins to rise, and two
-hours later it blows a gale; the sea builds behind it. Later a sail comes in from seaward and heaves
-to off the cove, near enough to be made out. Bring her
-to an anchor where she will hold, keep her there, and decide what to do when the stranger comes.
+hours later it blows a gale; the sea builds behind it. Later a sail comes in from seaward, running for
+shelter as you did. What she does depends on what her people make of you. Showing no colours, or French
+ones, you are taken for French: she comes to an anchor in the cove a few cables off, rides out the gale,
+and weighs to go on her way once the sea has gone down, in the evening. Under your own colours she looks
+into the cove and bears away. Bring her to an anchor where she will hold, keep her there, and decide what
+to do about the stranger: slip and go after her, rig a spring to bring the broadside to bear on her
+where she lies (a boat can pass the spring only once the gale has eased), or let her be.
 In the god view each anchor is drawn at its point with its cable, coloured by the strain on it,
 and the circle she may swing in.

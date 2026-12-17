@@ -511,6 +511,30 @@ Each step lands green; the game is unchanged by A0 and A1.
     not his standing or the admirals' regard: the accounts are passed at the yard. Left for the career work: the
     scene in port that tells it, what a charge costs him, and marking each entry surveyed.
 
+19. **The anchorage's stranger** (T91 Q75, 2026-12-17; the UAT's fault 41, the recommended answer taken on the
+    coordinator's word). The chasse-marée is a French coaster running for shelter from the gale, with a coded master
+    (`src/orders/coaster.ts`, a commander of kind "coaster"). He stands in by a mark to windward of the cove's mouth,
+    allowing for leeway, and runs down to a berth where she lies about three cables off the Pelican's bow as the demo
+    brings her up, so the brig's broadside does not bear on her without a spring. What he does turns on what his
+    people have read of the brig (his own book, `known.ts`):
+    - **No colours, or French:** he takes her for French, as a master in home waters took a stranger until English
+      colours went up (the merchant masters' research, SOURCED). He comes to an anchor at his berth (`comeTo`, as our
+      master does), lets go his second bower if the first comes home, and rides out the gale. He weighs when the
+      wind is down to force 5 and the sea to 2 m (`WEIGH_FORCE`, `WEIGH_SEA`), one anchor at a time with all hands,
+      about 20:30 in this level, and stands out for the offing. The captain's choice is real: a spring and the guns
+      once a boat can live (below force 6, from about 15:00), or slipping and going after her, or letting her go.
+    - **English colours read:** he bears away for the offing before he is in the cove; at anchor, he slips his
+      cables and runs. He makes sail for the wind as he goes.
+    Two engine changes came with it. (a) Another vessel's anchor events are hers: `stepAnchors` tells our captain
+    only of ours. (b) The wave drift on a hull shorter than 20 m on the waterline falls as the cube of her length
+    over 20 m (`DRIFT_FULL_LWL`, `driftShare`; ESTIMATE): a body short against the seas rides them. Without it a
+    coaster of 14 m dragged two bowers through the gale and could not weigh against the sea her five men hove on.
+    The sloop and every larger class are unchanged.
+    Next, on the coordinator's defaults (to be put to the user): fired on, she behaves as the convoy's merchants do
+    (the merchant masters' model and `strike.ts`); struck, she is taken by boat as a prize, within the boats' sea
+    limits; the level ends when she is taken, has escaped, or at the day's end; and the first lieutenant offers a
+    spring against a vessel at anchor in gun range, as he does against a battery.
+
 ## The user's answers (2026-12-16)
 
 The six questions went to the main session for the interview; the answers are kept under T75 in

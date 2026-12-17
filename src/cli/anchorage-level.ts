@@ -6,15 +6,17 @@
  * bent, in a moderate westerly. The master will ask to bend them as she comes into soundings. An hour in, the wind
  * begins to rise, to a gale two hours later, and the sea builds behind it: riding to a single bower at the common
  * scope she will ride hard, and may drive. In the afternoon it falls away again. A French chasse-marée stands in from
- * the north all the while, too far off to be seen until the gale is at its height, and heaves to off the cove: at
- * anchor, once she is made out an enemy, the first lieutenant will offer to slip.
+ * the north all the while, too far off to be seen until the gale is at its height, running for shelter: taking the
+ * brig for French she anchors in the cove near her, and weighs in the evening once the sea is down; under English
+ * colours she looks in and bears away. Once she is made out an enemy, the first lieutenant will offer to slip.
  *
  * The times and strengths are the level's choice, for the demo (test/cli/anchoring-demo.test.ts), not a forecast.
  */
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { addVessel, createWorld, type World } from "../orders/world.ts";
-import { estimateWeatherliness, issueOrders } from "../orders/orders.ts";
+import { estimateWeatherliness } from "../orders/orders.ts";
+import { makeCoaster } from "../orders/coaster.ts";
 import { FIXTURE_ORIGIN, fixtureBay } from "../coast/fixture-bay.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
@@ -25,12 +27,13 @@ export const ANCHORAGE_START = 0;
 /** The gale: rising from an hour in, at its height two hours later, falling away from the sixth hour. */
 export const GALE = { from: 3600, over: 7200, kn: 36, easesAt: 6 * 3600, easesOver: 2 * 3600, after: 8 };
 /**
- * The chasse-marée: her start this far north of the cove (m), and this far west of it (the gale sets her five
- * kilometres to leeward on her run), under double-reefed lugs (in the gale a full lug knocks her round and she lies
- * stalled), running this far south (nm) before she heaves to about three quarters of a mile off, near enough for her
- * rig and her colours to be made out (T90: the first lieutenant offers to slip only then).
+ * The chasse-marée, a French coaster running for shelter (anchoring.md, Decided here 19; her master, orders/coaster.ts):
+ * her start this far north of the cove (m), and this far west of it, under double-reefed lugs (in the gale a full lug
+ * knocks her round and she lies stalled). She stands in by a mark to windward of the cove's mouth (`via`), then runs
+ * down to her berth, where she lies about three cables off the Pelican's bow as the demo brings her up, her broadside
+ * not bearing without a spring. Under English colours read she bears away for the offing instead.
  */
-export const STRANGER = { x: -5000, y: 72_000, kn: 8, runNm: 38 };
+export const STRANGER = { x: -5000, y: 72_000, kn: 8, berth: { x: -600, y: 500 }, via: { x: -1200, y: 2200 }, offing: { x: -2000, y: 12_000 } };
 
 export function anchorageLevel(seed = 1): World {
   const world = createWorld({
@@ -50,7 +53,7 @@ export function anchorageLevel(seed = 1): World {
   });
   stranger.nation = "french";
   stranger.colours = "french";
-  issueOrders(world, [{ kind: "steer", heading: 180, distanceNm: STRANGER.runNm }, { kind: "heave-to" }], stranger);
+  makeCoaster(stranger, { watch: me.id, berth: STRANGER.berth, via: STRANGER.via, offing: STRANGER.offing });
   world.aims = ["Bring the ship to an anchor in the cove", "Keep her safe at her anchors"];
   return world;
 }
