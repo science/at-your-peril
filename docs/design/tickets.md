@@ -1025,6 +1025,14 @@ of these at the interview (queue item 30).
   7. The moon is told as the dark of the moon, a crescent, a half moon or gibbous, waxing or waning, with her age in
      days.
 
+#### T92. The deck page's browser tests under load (to the first session free)
+
+Found by at-your-peril-21 (2026-12-17): with the machine's load at 18 to 23, `./scripts/test.sh deck` times out in the
+bench, F8-pitch and glass-steadying tests, on the page as last landed too. When the bench fails it leaves its report
+panel open over the chart, and the chart-drag test then fails behind it. Make each test close what it opens (in a
+`finally` or an `afterEach`), and give the timing-bound tests a wait for the condition rather than a fixed time, or a
+longer allowance, so that the deck suite is green on a loaded machine.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
