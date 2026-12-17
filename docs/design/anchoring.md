@@ -484,6 +484,21 @@ Each step lands green; the game is unchanged by A0 and A1.
     moderate weather is not the period's excuse for slipping. Not built: the judgement in port (the standing, the
     people ashore, the charge and the Navy Board's letter), for the career frame to take up.
 
+17. **The raid and anchorage UAT's faults** (T90, 2026-12-17; `test/anchoring/raid-uat.test.ts`). (a) An anchor
+    ordered carried out with its hawser or cable not bent is bent first and carried out when bent
+    (`bendAndLayOut`, `AnchorState.layAfter`), rather than refused. (b) An anchor laid out (`lead`) is reported as one
+    to heave on (`laid` in the event's data): bitten, ready to heave; come home, it will not hold her. Its sliding while
+    hove on is counted, so coming home is told. Hove taut with her aground and the capstan at a tenth of its rate for
+    two minutes (`STAND_S`), the first lieutenant says once that she won't come, and the men hold the strain. (c) At
+    anchor the status line's point of sail and the routine report say "at anchor". (d) The slip is offered only once
+    an enemy is made out: known by name, or her colours read and not ours (`enemyInSight(..., { madeOut })`). Ruses
+    under false colours therefore keep the first lieutenant quiet, as they would the deck. The anchorage's
+    chasse-marée now heaves to about three quarters of a mile off, where her colours can be read. (e) No spring by
+    boat, and no offer of one, from force 6 (the boats' `seaRisk`). (f) "Weigh anchor" with none named weighs every
+    anchor she rides to, together, as `weighThen` does, and says a spring is cast off. (g) "What water have we?" at
+    anchor gives at once the depth where she lies, to the quarter fathom, with the ground (T74 agreed the change in
+    lead.ts). (h) The god view's fit looks three miles about her (`FIT_REACH`) and takes in her anchors.
+
 ## The user's answers (2026-12-16)
 
 The six questions went to the main session for the interview; the answers are kept under T75 in

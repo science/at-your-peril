@@ -971,17 +971,20 @@ ANCHORING
   let go the anchor           at once, where she is (or let go the small bower)
   veer to sixty fathoms       (or veer to the long service, give her more cable)
   heave in to a short stay    the capstan (or heave in to thirty fathoms)
-  weigh anchor                (or up anchor): heave in, break it out, cat and fish it;
+  weigh anchor                (or up anchor): heave in, break it out, cat and fish it; with
+                              none named, every anchor she rides to, the spring cast off;
                               "get her under way" at anchor weighs first
   slip the cable              (or slip and buoy it): about a minute; the anchor stays, buoyed
   cut the cable               (or cut and run): at once; the cable outboard is lost
   recover the anchor          a slipped anchor, by its buoy: within two cables, no way on her
-  put a spring on the cable   at anchor, a boat takes a hawser out: about twenty minutes
+  put a spring on the cable   at anchor, a boat takes a hawser out: about twenty minutes;
+                              not in a strong breeze or more, which a boat cannot live in
   heave on the spring         turns her side toward the wind
   bring her broadside to bear on the battery
                               the master works the spring until a broadside bears, and holds it
   carry out the kedge         (or lay out the stream anchor astern, warp her ahead, kedge her off):
-                              a boat lays it out a cable's length; then heave in on it
+                              a boat lays it out a cable's length; then heave in on it.
+                              Its hawser not bent, it is bent first, then carried out
   how is she riding?          (or is she holding? how much cable have we out?): the master answers
 
 The master reports her brought up with the depth, the ground and the cable veered. At anchor she
@@ -991,13 +994,15 @@ the cable. Swinging over the anchor at the turn of the tide, the cable may now a
 The master keeps the anchor watch: riding hard or driving, he offers to veer to the long service,
 or to let go another anchor if one is ready. Answer yes, or give your own order. In soundings he
 asks to bend the cables; on rock he warns she will hold poorly. At anchor the first lieutenant
-offers to slip with an enemy in sight, and a spring with a battery bearing on her.
+offers to slip once a sail in sight is made out an enemy (her colours, or her name), and a spring
+with a battery bearing on her. The status line says "at anchor" while she rides to one.
 
 Aground, the stream anchor or the kedge laid out and hove on is the first answer, but in sand they
 often come home before she moves; a bower carried out by the launch (in smooth water only) holds
 far better. Hard aground, she comes off with the flood, or lightened. Fast aground a minute, the
 first lieutenant offers to carry out the stream anchor the way she came on, or, if it is not bent,
-to have its cable bent first.
+to have its cable bent first. An anchor laid out is reported as one to heave on: bitten, ready to
+heave, or come home. Hove taut with her fast, the first lieutenant says she won't come.
 More: docs/player/anchoring.md
 ```
 
@@ -1065,7 +1070,8 @@ you ordered keeps calling until you stop him).
   get a cast of the lead     (or heave the lead): one cast
   lay in the leadsman        (or stop the lead): no more casts; the master leaves it so until
                              she has been in deep water
-  what water have we?        the master gives the last cast, or has one got
+  what water have we?        the master gives the last cast, or has one got; at anchor, the
+                             depth where she lies, at once
   when is high water?        (or how is the tide?): the tide making or ebbing, and his
                              reckoning of the next high and low water, within half an hour
 These orders are read by the plain phrasings above; Jev and Claude learn them at the next

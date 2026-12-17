@@ -52,7 +52,8 @@ stop him. You may order the lead at any time:
 - **"lay in the leadsman"** (or "stop the lead"): no more casts. The master leaves the lead
   stopped until she has been in deep water.
 - **"what water have we?"** (or "how much water have we?"): the master gives the last cast if it is
-  fresh, or has one got, and says whether the tide is rising or falling.
+  fresh, or has one got, and says whether the tide is rising or falling. At anchor he gives at once
+  the depth where she lies, by the hand lead at the hawse, with the ground.
 - **"when is high water?"** (or "how is the tide?"): whether the tide is making (rising) or ebbing
   (falling), and when he reckons the next high and low water, by the clock. He works it out as
   masters did, from the port's establishment and the age of the moon, so he may be out by up to

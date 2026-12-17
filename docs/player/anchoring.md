@@ -55,9 +55,12 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
   says she is riding hard; when the anchor drags he says she is driving. Either way he offers what
   he would do: veer to the long service if she lies at less, else let go another anchor that is
   ready at the bow (have the cables bent first). Say yes, or give your own order.
-- At anchor or aground the officers say nothing of her sail or her course: she is not sailing.
+- At anchor or aground the officers say nothing of her sail or her course: she is not sailing. The
+  status line and the officer of the watch's reports say "at anchor" while she rides to one, and
+  "what water have we?" is answered at once with the depth where she lies.
 - At anchor with an enemy in sight, the first lieutenant offers to slip the cable and buoy it, so
-  she can get under way and come back for the anchor. With a battery bearing on her, he offers a
+  she can get under way and come back for the anchor. He waits until the sail is made out an enemy,
+  by her colours or her name: a strange sail on the horizon is not yet a reason to slip. With a battery bearing on her, he offers a
   spring on the cable, so her broadside can be brought to bear on it.
 - Swinging right over the anchor with the cable slack (the turn of the tide in a calm), the cable may
   now and then take a turn round it. A foul anchor holds poorly and is slow to clear when weighed.
@@ -66,7 +69,8 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
 
 - `weigh anchor` (or `up anchor`): the capstan heaves her up to it, breaks it out and brings it to
   the cathead to be catted and fished. Twenty to forty minutes from a common scope. The first
-  lieutenant says how long.
+  lieutenant says how long. With no anchor named and two down, both are weighed, and a spring on
+  the cable is cast off.
 - `get her under way` at anchor: the master weighs first, says how long, and gets her under way
   himself as soon as the anchor is a-weigh.
 - `slip the cable` (or `slip and buoy it`): a buoy on the cable's end, and she is free in a minute.
@@ -88,7 +92,9 @@ Recovering it by its buoy before the day ends takes the loss off the books.
 ## A spring
 
 - `put a spring on the cable`: at anchor, a boat takes a hawser from the starboard quarter to the
-  cable, about twenty minutes. Rigged when anchoring (`anchor with a spring`), it costs no time.
+  cable, about twenty minutes. Rigged when anchoring (`anchor with a spring`), it costs no time. In a
+  strong breeze or more (force 6) no boat is sent: the first lieutenant says so, and he does not
+  offer one.
 - `heave on the spring`: hove short, it turns her side toward the wind.
 - `bring her broadside to bear on the battery`: the master heaves on the spring or veers it until a
   broadside bears, says so, and keeps it bearing as the wind shifts. A spring on the starboard
@@ -99,7 +105,12 @@ Recovering it by its buoy before the day ends takes the loss off the books.
 - `carry out the kedge` (or `lay out the stream anchor astern`, `warp her ahead`, `kedge her off`): a
   boat takes the anchor out a cable's length, paying out its hawser, and lets it go. The cutter
   carries the kedge; the launch carries the stream, or a bower slung under her stern in smooth water
-  only. Then `heave in to thirty fathoms` hauls her toward it at the capstan.
+  only. Then `heave in to thirty fathoms` hauls her toward it at the capstan. If its hawser is not
+  bent, it is bent first, five minutes or so, and the boat carries it out as soon as it is.
+- An anchor laid out is spoken of as one to heave on, not one she rides to: "The stream anchor has
+  bitten, sir: ready to heave", or "The stream anchor has come home, sir: it will not hold her". Hove
+  taut with her hard and fast, the capstan comes to a stand and the first lieutenant says she won't
+  come; the men hold the strain while you lighten her or wait for the flood.
 - Fast aground for a minute, the first lieutenant offers to carry out the stream anchor (or the
   kedge) the way she came on: astern if she touched with her bow or amidships, ahead if with her
   stern. Say yes and it is done as `carry out the stream anchor astern`. If neither is bent, he
@@ -117,7 +128,8 @@ Recovering it by its buoy before the day ends takes the loss off the books.
 `npm run game anchorage` plays a level that tries all of this. The brig-sloop *Pelican* stands in
 toward a sandy cove between rocky points, a moderate westerly blowing and her cables not bent; the
 tide there rises and falls ten metres at springs. An hour in, the wind begins to rise, and two
-hours later it blows a gale; the sea builds behind it. Later a sail comes in from seaward. Bring her
+hours later it blows a gale; the sea builds behind it. Later a sail comes in from seaward and heaves
+to off the cove, near enough to be made out. Bring her
 to an anchor where she will hold, keep her there, and decide what to do when the stranger comes.
 In the god view each anchor is drawn at its point with its cable, coloured by the strain on it,
 and the circle she may swing in.

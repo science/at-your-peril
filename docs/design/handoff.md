@@ -985,6 +985,13 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings
   her up after `BRING_UP_S` lying still, marking `upTold` so the first bite is quiet and the riding answer says she
   lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
+- **T90, the raid and anchorage UAT's anchoring faults** (anchoring.md, Decided here 17;
+  `test/anchoring/raid-uat.test.ts`). `bendAndLayOut` bends then lays out (stepWork's bend end reads `layAfter`);
+  events of an anchor laid out carry `laid` and text.ts words them as one to heave on; `capstanStand` in the heave work
+  says `CapstanStand` once; `perceive` gives `AT_ANCHOR` as the point of sail when `crew.moored`; the slip offer reads
+  `enemyInSight(world, v, { madeOut: true })`; `rigSpring` refuses `too much sea` by `seaRisk`; `weighAnswer` with none
+  named weighs all she rides to; `depthAnswer` (T74's lead.ts) answers at anchor from `depthAt`; the god view's
+  `fitPoints` (tools/viz geometry.ts) keeps what lies within `FIT_REACH`.
 - **A12, the anchorage level and its demo** (`src/cli/anchorage-level.ts`, `anchorageLevel`; `SCENARIOS.anchorage`,
   a sailing level; golden script in `scripts/golden.ts`; acceptance test `test/cli/anchoring-demo.test.ts`, about
   seven seconds). The fixture bay; `GALE` and `STRANGER` say the level's weather and the chasse-marée's run. The
