@@ -8,6 +8,7 @@ import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
+import { BOTTOMS, bottomAt } from "../../src/coast/coast.ts";
 import { gunsOf } from "../../src/orders/guns.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 
@@ -148,6 +149,18 @@ describe("the master's new questions: aground, floating, the moon, the bottom (f
   it("what is the bottom here? By the chart, then by the arming", () => {
     const s = createSession(anchorageLevel(1), { autoPause: "off" });
     expect(say(s, "what is the bottom here?")).toBe("Master: Sand, by the chart, sir. I'll have the lead armed to make sure.");
+    say(s, "wait 2");
+    expect(say(s, "what is the bottom here?")).toBe("Master: Sand on the arming, sir.");
+  });
+
+  it("what is the bottom here? He reads his own chart, not the survey, until the arming comes up", () => {
+    const s = createSession(anchorageLevel(1), { autoPause: "off" });
+    const w = s.clock.world, coast = w.coast!, v = ours(w);
+    // The captain's chart marks mud everywhere, while the ground under her is sand.
+    const paper = coast.chart ?? { ...coast, sheet: { dx: 0, dy: 0, rot: 0 }, rocks: [] };
+    w.coast = { ...coast, chart: { ...paper, bottom: new Uint8Array(paper.bottom.length).fill(BOTTOMS.indexOf("mud")), dangers: [] } };
+    expect(bottomAt(w, v.ship)).toBe("sand");
+    expect(say(s, "what is the bottom here?")).toBe("Master: Mud, by the chart, sir. I'll have the lead armed to make sure.");
     say(s, "wait 2");
     expect(say(s, "what is the bottom here?")).toBe("Master: Sand on the arming, sir.");
   });

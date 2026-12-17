@@ -1064,9 +1064,8 @@ The tallow in the lead's foot brings up the bottom, said when it changes: "Sand 
 sir." A clean lead is rock. Above six knots the line cannot be got up and down in time: "Can't
 get bottom at this speed, sir."
 
-The master puts a man in the chains himself inside ten fathoms on the chart ("I've a man in
-the chains, sir") and takes him out past twenty, and when she rides to an anchor (a leadsman
-you ordered keeps calling until you stop him).
+The master puts a man in the chains inside ten fathoms on the chart and when she rides to an
+anchor, and takes him out past twenty; a leadsman you ordered keeps calling until you stop him.
   keep the lead going        (or a man in the chains): a cast every 45 seconds
   a man in each chains       a cast every 22 seconds or so
   get a cast of the lead     (or heave the lead): one cast
@@ -1079,17 +1078,15 @@ you ordered keeps calling until you stop him).
   what is the bottom here?   the arming of the last cast, or the chart's word and a cast got
   are we aground?            and where she is fast, and what water she wants
   when will she float?       the time the flood will lift her, by his tables
-These orders are read by the plain phrasings above; Jev and Claude learn them at the next
-re-record.
+Read by the plain phrasings above; Jev and Claude learn them at the next re-record.
 
 The master goes by the chart, the tide and every cast heard, and wants a fathom under her keel:
   "Shoal water ahead, sir: the chart gives no more than two fathoms a cable ahead. Shall we
   alter course two points to larboard, sir?"
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
   "We'll lose the water here before long, sir"         lying still on a falling tide
-He proposes the whole alteration that clears the shoal; told no, he asks again about that shoal
-only within a cable of it. With no way on her the leadsman sings out only when the water changes
-by a mark or a deep, or every five minutes.
+He proposes the whole alteration that clears a shoal; told no, he asks again only within a cable.
+With no way on her the leadsman sings out when the water changes a mark, or every five minutes.
 
 Told to make for a place on a coast, the master lays her way among the shoals himself, at the
 tide's lowest over the next two hours and a cable off where there is room, tacking within the

@@ -4,12 +4,12 @@
  * his tide tables and his almanac.
  *
  * Differs from a full reckoning: the time she floats is worked from the tide as it is (his tables taken as good to the
- * quarter hour), and the bottom by the chart is the survey's.
+ * quarter hour). The bottom by the chart is the captain's chart's (the period chart on the Breton coast), not the truth.
  */
 import { aboutTimeWords } from "../core/clock.ts";
 import { moonPhase, risings, isUp } from "../core/sky.ts";
 import { numberWords } from "../core/words.ts";
-import { bottomAt, tideHeight, type Bottom } from "../coast/coast.ts";
+import { chartBottom, tideHeight, type Bottom } from "../coast/coast.ts";
 import { momentOf } from "./clarity.ts";
 import { armingWords, castLead, FATHOM } from "./lead.ts";
 import type { Vessel, World } from "./world.ts";
@@ -71,7 +71,7 @@ export function bottomAnswer(world: World, v: Vessel): string {
     if (last.fathoms === null) return "No bottom with the hand line, sir.";
     if (last.bottom) return armingWords(last.bottom);
   }
-  const b = bottomAt(world, v.ship);
+  const b = chartBottom(world, v.ship);
   castLead(world, v);
   return `${b === "rock" ? "Rock" : b === "unknown" ? "The chart doesn't say" : `${groundWords(b).charAt(0).toUpperCase()}${groundWords(b).slice(1)}`}, by the chart, sir. I'll have the lead armed to make sure.`;
 }

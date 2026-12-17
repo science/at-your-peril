@@ -161,8 +161,17 @@ function depthOn(world: Coastal, coast: Coast, pt: Pt): number {
 
 /** The kind of bottom at a world position: a danger's where one lies, else the cell's; unknown with no coast. */
 export function bottomAt(world: Coastal, pt: Pt): Bottom {
+  return world.coast ? bottomOn(world, world.coast, pt) : "unknown";
+}
+
+/** The kind of bottom the captain's chart marks at a world position: the period chart's, or the survey's. */
+export function chartBottom(world: Coastal, pt: Pt): Bottom {
   const coast = world.coast;
-  if (!coast) return "unknown";
+  return coast ? bottomOn(world, coast.chart ?? coast, pt) : "unknown";
+}
+
+/** A grid's bottom at a world position: a danger's where one lies, else the cell's. */
+function bottomOn(world: Coastal, coast: Coast, pt: Pt): Bottom {
   const p = inCoast(world, coast, pt);
   const danger = dangersNear(coast, p)[0];
   return danger ? danger.bottom : BOTTOMS[coast.bottom[cellAt(coast, p)]!] ?? "unknown";

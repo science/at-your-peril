@@ -63,8 +63,9 @@ stop him. You may order the lead at any time:
   masters did, from the port's establishment and the age of the moon, so he may be out by up to
   half an hour.
 - **"what is the bottom here?"** (or "what's on the arming?", "is it good holding ground?"): what the
-  arming of a fresh cast brought up ("Sand on the arming, sir"); with no fresh cast, what the chart
-  says, and he has the lead armed to make sure.
+  arming of a fresh cast brought up ("Sand on the arming, sir"); with no fresh cast, what his chart
+  says, and he has the lead armed to make sure. On the Breton coast that is the old French chart,
+  which may name the bottom wrongly; the arming is the truth.
 - **"are we aground?"**: "No, sir: she's afloat", or where she is fast and what water she wants: "Yes,
   sir: she's fast on the sand forward, wanting two feet of water."
 - **"when will she float?"**: the time the flood will lift her where she lies, by his tables: "On the
