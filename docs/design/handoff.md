@@ -608,6 +608,16 @@ T83 have each item's "Built" and "Decided here".
 - **Found:** a test that waits a minute at a time until something happens (`until` in
   `first-command-strategies.test.ts`) ran for ever once the sloop was taken, since T79 makes time stand then, and the
   suite died of memory with no test named. Such loops now stop when time stands; write new ones so.
+### T77: night and the boats ashore (2026-12-16, night-and-boats; being built)
+
+Plan: `docs/design/night-and-boats.md` (its "As built" says what each step came out as). Also T77.1, the beef let
+pass lowering the company's spirits (`src/exercise/interlude.ts`).
+- **NB1, the sun and the moon** (`src/core/sky.ts`): Meeus's low-precision series; `skyPlace`, `moonPhase`,
+  `risings`, `isUp`. Pure functions of a Unix ms and a latitude and longitude.
+- **NB2, the light and darkness in sight** (`src/weather/light.ts`; `lightNow`, `momentOf` and the dark's veil in
+  `src/orders/clarity.ts`; `src/orders/sky-watch.ts`): the moment is `world.epoch` (or `DEFAULT_EPOCH`) plus game
+  time; the place is `world.origin`. By day the dark adds nothing, so the earlier levels are unchanged (golden
+  check). New code that needs "is it dark?" reads `lightNow(world) < DAYLIGHT_LUX`.
 
 ### T79 and T81: the first command's day end and the officers' words (2026-12-16, agent worktree)
 

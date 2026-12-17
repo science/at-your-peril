@@ -94,10 +94,10 @@ export function eyeOf(from: Vessel, post: Post): number {
   return post === "deck" ? h.eye : h.masthead;
 }
 
-/** What an observer at `post` on `from` makes of `target`. */
-export function seeing(world: World, from: Vessel, post: Post, target: Target): Seeing {
+/** What an observer at `post` on `from` makes of `target`; with `dark` false, as he would by day. */
+export function seeing(world: World, from: Vessel, post: Post, target: Target, dark = true): Seeing {
   const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
-  const air = Math.min(veilClarity(veilTo(world, from, target)), target.height < SMALL ? sizeClarity(d) : 1);
+  const air = Math.min(veilClarity(veilTo(world, from, target, dark)), target.height < SMALL ? sizeClarity(d) : 1);
   const hidden = Math.min(target.height, hiddenHeight(d, eyeOf(from, post)));
   const above = target.height > 0 ? Math.min(1, (target.height - hidden) / (target.height * PLAIN_ABOVE)) : 0;
   return { clarity: Math.max(0, Math.min(air, above)), air, hidden };
@@ -117,8 +117,9 @@ export function shipSees(world: World, from: Vessel, target: Target): boolean {
  * The veil between `from` and `target` now: the air's and the fog's (weather/visibility.ts), or the dark's, whichever
  * is the thicker. By day the dark's is nothing and the veil is the air's alone.
  */
-function veilTo(world: World, from: Vessel, target: Target): number {
+function veilTo(world: World, from: Vessel, target: Target, dark = true): number {
   const air = veil(world.visibility, world.t, from.ship.x, from.ship.y, target.x, target.y);
+  if (!dark) return air;
   const range = nightRange(lightNow(world));
   if (range === Infinity) return air;
   const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);

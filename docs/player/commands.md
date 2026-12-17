@@ -47,7 +47,7 @@ Type help <topic> for any of these:
   working-up every trial on one sea, in the order you choose: begin, give up, the day's results
   status     what each part of the status line and the reports means
   speech     plain speech, the three tiers, keys, 'I don't understand'
-  sight      how far off things are seen, from the deck and from the masthead; fog banks
+  sight      how far off things are seen, from the deck and from the masthead; fog banks; night
   chart      go below to the chart in your cabin, and back on deck; the pencil marks and the eraser
   deck       play from your own quarterdeck in the browser, seeing only what you could see
   record     keep the orders to replay a game exactly; the journal of what you typed
@@ -1284,9 +1284,9 @@ found and the lexicon taught new phrasings.
 More: docs/player/understanding.md
 ```
 
-## help sight: What can be seen: the horizon and fog
+## help sight: What can be seen: the horizon, fog and night
 
-Also found by: fog, visibility, horizon, lookout, weather. The guide's page: [What can be seen: the horizon and fog](sight.md).
+Also found by: fog, visibility, horizon, lookout, weather, night, dark, moon. The guide's page: [What can be seen: the horizon, fog and night](sight.md).
 
 ```text
 WHAT CAN BE SEEN
@@ -1304,8 +1304,13 @@ beyond two and a half miles in any weather.
 In fog the watch loses a vessel's course and speed, and a signal cannot be read for the thick
 weather.
 
+At night a ship is made out only so far off: about six cables on a dark night, a mile and a
+quarter under a half moon, two and a half miles under a full moon; a boat at a quarter of that.
+The sun and the moon keep their true times for the day and place. The officer of the watch says
+when the light goes and when day breaks, and when the moon rises or sets in the dark.
+
 What the ship knows: a new sail is hailed once the lookout is sure of her ("Sail ho! Two points
-on the larboard bow"); a thing lost in fog is reported, and reported again when it is seen.
+on the larboard bow"); a thing lost in fog or the dark is reported, and again when it is seen.
   marks                       what is in sight, what the masthead reports that the deck cannot
                               see, and what was lost in fog: where it was last seen, how long ago
 A sail whose name nobody aboard knows is "the strange sail" (or "the sail"). As she closes she is

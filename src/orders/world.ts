@@ -38,6 +38,7 @@ import { trackedVessel, vesselsInSight, type TrackedVessel } from "./tracked.ts"
 import { sightOf } from "./sight.ts";
 import type { Visibility } from "../weather/visibility.ts";
 import { keepKnown, knownDue, type KnownBook } from "./known.ts";
+import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
 import { FLAG_HEIGHT, flagHeight, GLASS, readRange, stepSignals, type Hoist } from "./signals.ts";
@@ -127,6 +128,8 @@ export interface World {
   coast?: Coast;
   /** The Unix milliseconds (Greenwich) at game time 0, which sets the tide's day and hour (the-coast.md); none, DEFAULT_EPOCH. */
   epoch?: number;
+  /** What the watch last noted of the sky, dark or light and the moon up or not (sky-watch.ts); set at the first step. */
+  sky?: SkyWatch;
   /** Buoys, mark boats and other things in the sea that are not ships. */
   objects: SeaObject[];
   /** What the ship's hull is touching now. */
@@ -506,6 +509,8 @@ export function stepWorld(world: World): GameEvent[] {
     const said = keepKnown(world, v);
     if (v === me) events.push(...said);
   }
+  // The light going and coming, and the moon in the dark (night-and-boats.md, model 3).
+  if (!world.forecast) events.push(...watchTheSky(world));
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.
   if (!world.forecast) keepReckoning(world, events, DT);
   // The chart: the master's glass, and the reports sent below while the captain is off the deck.

@@ -20,7 +20,7 @@
  * levels built before it gain no new reports. Our own boats are known. No chance is drawn.
  */
 import { isOurBoat } from "./boats.ts";
-import { clarity, objectTarget, POSTS, vesselTarget, type Post, type Target } from "./clarity.ts";
+import { clarity, objectTarget, POSTS, seeing, vesselTarget, type Post, type Target } from "./clarity.ts";
 import { reckoningOf } from "../crew/watch.ts";
 import { CABLE, toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
@@ -146,9 +146,12 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
         delete k.lostAt;
         if (ours) events.push({ t: world.t, type: "SightedAgain", significance: 1, data: { id: k.id, kind: k.kind, by, rel: relative(v, target), name: nameOf(world, k) } });
       }
-    } else if (was && k.lostAt === undefined && clearAirShows(world, v, target)) {
-      k.lostAt = world.t;
-      if (ours) events.push({ t: world.t, type: "LostToSight", significance: 1, data: { id: k.id, kind: k.kind, fog: true, name: nameOf(world, k) } });
+    } else if (was && k.lostAt === undefined) {
+      const hid = hiddenBy(world, v, target);
+      if (hid) {
+        k.lostAt = world.t;
+        if (ours) events.push({ t: world.t, type: "LostToSight", significance: 1, data: { id: k.id, kind: k.kind, ...(hid === "dark" ? { dark: true } : { fog: true }), name: nameOf(world, k) } });
+      }
     }
   }
   // A prize taken: her papers name her (T27). The report that she is ours says so (text.ts, PrizeTaken).
@@ -264,10 +267,17 @@ function takeFigure(v: Vessel, k: Known, t: number): void {
 }
 
 /** Whether she would be seen but for the fog. */
-function clearAirShows(world: World, v: Vessel, target: Target): boolean {
-  if (!world.visibility?.fog) return false;
-  const clear = { ...world, visibility: { clear: world.visibility.clear } } as World;
-  return POSTS.some((p) => clarity(clear, v, p, target) > 0);
+/**
+ * What hides a thing the ship has lost sight of, when the clear air of day would still show it: the fog, or the
+ * dark (night-and-boats.md, model 3). Null when it is simply too far off to be seen at all.
+ */
+function hiddenBy(world: World, v: Vessel, target: Target): "fog" | "dark" | null {
+  const fog = world.visibility?.fog;
+  const clear = fog ? ({ ...world, visibility: { clear: world.visibility!.clear } } as World) : world;
+  const sees = (w: World, dark: boolean) => POSTS.some((p) => seeing(w, v, p, target, dark).clarity > 0);
+  if (!sees(clear, false)) return null;
+  if (fog && !sees(world, false)) return "fog";
+  return sees(clear, true) ? null : "dark";
 }
 
 /** Where she bears from the ship's head (deg, + to starboard). */

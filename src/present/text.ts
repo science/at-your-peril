@@ -541,7 +541,12 @@ function eventWords(e: GameEvent, world: World): string | null {
       : d.why === "rope taken" ? `The boat rope's taken, sir: the ${d.name} waits until it is free.` : `The ${d.name} can't be hoisted out now, sir.`;
     // What the ship sees (the-captains-view.md, model 3): a new sail hailed, a thing lost in fog and found again.
     case "Sighted": return d.by === "masthead" ? `Sail ho! ${cap(describeRelative(Number(d.rel)))}.` : `A sail, sir, ${describeRelative(Number(d.rel))}.`;
-    case "LostToSight": return `We have lost ${d.name} in the fog, sir.`;
+    case "LostToSight": return `We have lost ${d.name} in the ${d.dark ? "dark" : "fog"}, sir.`;
+    // The sky (night-and-boats.md, model 3): the officer of the watch on the light and the moon.
+    case "LightFailing": return d.moon === undefined ? "The light's going, sir." : `The light's going, sir. The moon's up, bearing ${compassWords(Number(d.moon))}.`;
+    case "DayBreaking": return "Day's breaking, sir.";
+    case "MoonRose": return `Moon's rising, sir, bearing ${compassWords(Number(d.bearing))}.`;
+    case "MoonSet": return "The moon's set, sir.";
     case "MadeOut": {
       // Her colours hauled down when she has struck: her striking is told once, by the officer who tells it (T27).
       const struck = world.convoy?.vessels.find((x) => x.id === d.id)?.state, beaten = world.ships.find((v) => v.id === d.id)?.rulings?.beaten;

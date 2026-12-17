@@ -1251,8 +1251,8 @@ ${more("understanding.md")}`,
     examples: {},
   },
   {
-    id: "sight", title: "What can be seen: the horizon and fog", aliases: ["fog", "visibility", "horizon", "lookout", "weather"],
-    summary: "how far off things are seen, from the deck and from the masthead; fog banks",
+    id: "sight", title: "What can be seen: the horizon, fog and night", aliases: ["fog", "visibility", "horizon", "lookout", "weather", "night", "dark", "moon"],
+    summary: "how far off things are seen, from the deck and from the masthead; fog banks; night",
     guide: "sight.md",
     body: `WHAT CAN BE SEEN
 
@@ -1269,8 +1269,13 @@ beyond two and a half miles in any weather.
 In fog the watch loses a vessel's course and speed, and a signal cannot be read for the thick
 weather.
 
+At night a ship is made out only so far off: about six cables on a dark night, a mile and a
+quarter under a half moon, two and a half miles under a full moon; a boat at a quarter of that.
+The sun and the moon keep their true times for the day and place. The officer of the watch says
+when the light goes and when day breaks, and when the moon rises or sets in the dark.
+
 What the ship knows: a new sail is hailed once the lookout is sure of her ("Sail ho! Two points
-on the larboard bow"); a thing lost in fog is reported, and reported again when it is seen.
+on the larboard bow"); a thing lost in fog or the dark is reported, and again when it is seen.
   marks                       what is in sight, what the masthead reports that the deck cannot
                               see, and what was lost in fog: where it was last seen, how long ago
 A sail whose name nobody aboard knows is "the strange sail" (or "the sail"). As she closes she is

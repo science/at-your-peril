@@ -1,6 +1,6 @@
 [Player guide](README.md) › What can be seen
 
-# What can be seen: the horizon and fog
+# What can be seen: the horizon, fog and night
 
 What you know of the sea round you is what your people can see. One rule decides it, for your
 ship and for every other: how far off a thing is, how much of it stands above the horizon, and
@@ -44,6 +44,29 @@ When fog hides a vessel, the watch loses her course and speed, as it does for an
 sight. A signal she makes through fog cannot be read: the signal midshipman reports that the
 weather is too thick.
 
+## Night
+
+The sun and the moon rise and set at their true times for the level's day and place, and the
+moon shows her true phase. At night a dark ship is made out only so far off. The further off
+she can be seen, the more light there is:
+
+- **A dark night, no moon:** about six cables.
+- **A half moon up:** about a mile and a quarter.
+- **A full moon high:** about two and a half miles.
+- **A boat or a buoy** is made out at a quarter of a ship's distance.
+
+In twilight, until the sun is six degrees below the horizon, the light puts no limit on what
+is seen. When fog and the dark lie together, whichever hides more decides. Flags are read by the
+same rule, so at night a flag signal is read only close aboard.
+
+The officer of the watch reports the sky:
+
+- **"The light's going, sir"**, when twilight ends. If the moon is already up, he says where.
+- **"Day's breaking, sir"**, when it begins.
+- **"Moon's rising, sir, bearing east by north"** and **"The moon's set, sir"**, while it is dark.
+
+Nothing is said of the sky by day, nor when a level begins.
+
 ## What the ship knows
 
 Your ship keeps a record of everything her people have seen: when each thing was first seen and
@@ -54,7 +77,8 @@ speed. The officers speak from it.
   larboard bow." The masthead takes about a minute to be sure, the deck about two, and a sail at
   the very edge of sight five times as long. The game stops for it.
 - **A thing lost in fog is reported:** "Officer of the watch: We have lost No. 1 buoy in the fog,
-  sir." A thing that drops astern out of sight is not.
+  sir." So is a thing lost in the dark: "We have lost the brig in the dark, sir." A thing that
+  drops astern out of sight is not.
 - **Seen again, it is reported again:** "No. 1 buoy again, sir, two points abaft the larboard
   beam."
 - **What was in sight when the level began is known from the start,** and is not hailed.

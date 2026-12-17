@@ -11,6 +11,15 @@ settled questions.
 - **A turn from a rake is for the minute** (T83) whatever she was doing: with no station, she comes back to lying to,
   her course, or full and by.
 - **"The heels of us" is said of the course** when more sail would not draw on it (T83).
+## 2026-12-16 (T77: night)
+
+- **Darkness is a veil in the one rule of sight, and the thicker of the dark's and the air's counts.** Every
+  reader of `clarity()` sees less at night without being changed. Adding the two veils would have made the usual
+  4 miles' air cut every night range by a third or more, so the plan's ranges (6 cables on a dark night, 1¼ miles
+  under a half moon, 2½ under a full moon) would not have held. With the thicker counting they hold, and fog
+  still decides where it is the thicker.
+- **The sky is the true sky of the level's day and place** (`World.epoch`, `World.origin`), by Meeus's series. No
+  level before the landing reaches dusk, so nothing before it changes.
 
 ## 2026-12-16 (T78: the career played by an agent)
 

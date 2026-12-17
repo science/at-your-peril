@@ -96,8 +96,10 @@ night, and modern night-vision figures):
 - a full moon high (0.25 lux): a ship at about 2½ miles;
 - civil twilight (3 lux) and brighter: no limit beyond the day's air.
 
-Between these points the range follows the logarithm of the light. Darkness adds `LOST / nightRange` to the
-veil for each metre of the line of sight, so the night and fog add up, and every reader of `clarity()`
+Between these points the range follows the logarithm of the light. Darkness is a veil of `LOST / nightRange`
+for each metre of the line of sight. The thicker of the dark's veil and the air's counts, so the ranges above
+hold in the usual weather, and fog decides where it hides more than the dark. (As first planned, the two veils
+added up; that cut the full moon's 2½ miles to about 1½ in the usual 4 miles' air.) Every reader of `clarity()`
 (watches, stages, flags, the opposing captain's sight, the captain's view) sees less at night without being
 changed. Flags cannot be read at night by the same rule: the colours stage needs 20% of the contrast.
 
@@ -236,6 +238,20 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   the flood.
 - **NB8. The level and its demo:** `landing` in the menu, the demo script above, `help landing`, the player
   guide page, the god view's layers.
+
+## As built
+
+- **NB1 (2026-12-16):** `src/core/sky.ts`, tested in `test/core/sky.test.ts` against Meeus's examples 12.a, 25.a
+  and 47.a, the moons of late 1796, and sunrise (07:39) and sunset (16:17) by Greenwich at Erquy on 29 November.
+- **NB2 (2026-12-16):** `src/weather/light.ts` (`skyLight`, `luxAt`, which spares the moon while the sun is above
+  civil twilight, `nightRange`, `lightsShow`). In `src/orders/clarity.ts`: `momentOf(world)`, `lightNow(world)`
+  (kept for each world in a WeakMap by moment and place), and the dark's veil in `veilTo`. `seeing()` takes
+  `dark = false` to see as by day. `src/orders/sky-watch.ts`, `watchTheSky`, run in `stepWorld`: the events
+  LightFailing (with the moon's bearing if she is up), DayBreaking, MoonRose and MoonSet, kept in `World.sky`.
+  `known.ts` reports a thing lost in the dark (`LostToSight` with `dark: true`). Tests:
+  `test/weather/light.test.ts`, `test/orders/night-sight.test.ts`, `test/orders/sky-watch.test.ts`. The golden
+  check is unchanged; no level before this one reaches dusk.
+- **What differs from the plan:** the thicker veil counts, not the sum (model 3).
 
 ## Decided here (for the user to overrule)
 

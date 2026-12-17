@@ -3,7 +3,8 @@
  * within the night's range, and every reader of clarity() sees less without being changed.
  */
 import { describe, expect, it } from "vitest";
-import { F5_WEATHERLINESS, frigateAtSea } from "./support.ts";
+import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
+import { describeEvent } from "../../src/present/text.ts";
 import { clarity, clearEquivalent, objectTarget, seeing, vesselTarget } from "../../src/orders/clarity.ts";
 import { addVessel, ours, type World } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
@@ -94,5 +95,16 @@ describe("darkness in the rule of sight", () => {
     const before = seeing(w, ours(w), "deck", vesselTarget(v));
     w.epoch = Date.UTC(1796, 5, 21, 8);
     expect(seeing(w, ours(w), "deck", vesselTarget(v))).toEqual(before);
+  });
+
+  it("a ship lost in the dark is reported lost in the dark, not in the fog", () => {
+    const w = offErquy(10, 29);
+    const v = frigateNorth(w, 0.3);
+    at(w, 22);
+    sail(w, 60);
+    v.ship.y = ours(w).ship.y + miles(0.9);
+    const lost = sail(w, 120).filter((e) => e.type === "LostToSight");
+    expect(lost).toHaveLength(1);
+    expect(describeEvent(lost[0]!, w)).toBe("Officer of the watch: We have lost Circe in the dark, sir.");
   });
 });
