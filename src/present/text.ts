@@ -556,7 +556,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatNotHoisted": return d.why === "blowing too hard" ? `It's come on to blow too hard to hoist out the ${d.name}, sir: she stays where she is.`
       : d.why === "rope taken" ? `The boat rope's taken, sir: the ${d.name} waits until it is free.` : `The ${d.name} can't be hoisted out now, sir.`;
     // What the ship sees (the-captains-view.md, model 3): a new sail hailed, a thing lost in fog and found again.
-    case "Sighted": return d.by === "masthead" ? `Sail ho! ${cap(describeRelative(Number(d.rel)))}.` : `A sail, sir, ${describeRelative(Number(d.rel))}.`;
+    case "Sighted": if (d.light) return d.by === "masthead" ? `Deck there! A light, ${describeRelative(Number(d.rel))}.` : `A light, sir, ${describeRelative(Number(d.rel))}.`;
+      return d.by === "masthead" ? `Sail ho! ${cap(describeRelative(Number(d.rel)))}.` : `A sail, sir, ${describeRelative(Number(d.rel))}.`;
     case "LostToSight": return `We have lost ${d.name} in the ${d.dark ? "dark" : "fog"}, sir.`;
     // The sky (night-and-boats.md, model 3): the officer of the watch on the light and the moon.
     case "LightFailing": return d.moon === undefined ? "The light's going, sir." : `The light's going, sir. The moon's up, bearing ${compassWords(Number(d.moon))}.`;

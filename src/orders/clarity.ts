@@ -19,7 +19,7 @@ import { hiddenHeight } from "../core/horizon.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { heightsOf } from "../ship/heights.ts";
 import { LOST, USUAL_VISIBILITY, veil, veilClarity } from "../weather/visibility.ts";
-import { luxAt, nightRange, SMALL_AT_NIGHT } from "../weather/light.ts";
+import { lightsShow, luxAt, nightRange, SMALL_AT_NIGHT } from "../weather/light.ts";
 import { DEFAULT_EPOCH } from "../coast/coast.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import type { Vessel, World } from "./world.ts";
@@ -34,6 +34,8 @@ export interface Target {
   x: number;
   y: number;
   height: number;
+  /** A light it shows at night: how far off the light is seen in clear air, and how high it stands (m). */
+  light?: { range: number; height: number };
 }
 
 /** What one observer makes of one thing. */
@@ -44,6 +46,8 @@ export interface Seeing {
   air: number;
   /** How much of it, from the waterline up, is below the horizon (m). */
   hidden: number;
+  /** How clearly its light is seen in the dark, 0 if it shows none or none is seen (night-and-boats.md, model 3). */
+  light: number;
 }
 
 /** A thing lower than this (m) is small, and is lost sooner. */
@@ -53,8 +57,17 @@ export const SMALL_SIGHT = 2.5 * NAUTICAL_MILE;
 /** The share of a thing's height that must stand over the horizon for it to be seen plainly (its upper sails). */
 const PLAIN_ABOVE = 0.25;
 
+/** How far off a ship's lantern, or one ashore, is seen in the dark and clear air (m; ESTIMATE, the plan's "Decided here" 2). */
+export const LANTERN_RANGE = 2.5 * NAUTICAL_MILE;
+
+/** Whether a vessel shows her lights at night: a ship unless she is darkened; a boat never, unless told to. */
+export function showsLights(v: Vessel): boolean {
+  return v.lights ? v.lights === "shown" : !v.cls.boat;
+}
+
 export function vesselTarget(v: Vessel): Target {
-  return { id: v.id, x: v.ship.x, y: v.ship.y, height: heightsOf(v.cls).truck };
+  const h = heightsOf(v.cls);
+  return { id: v.id, x: v.ship.x, y: v.ship.y, height: h.truck, ...(showsLights(v) ? { light: { range: LANTERN_RANGE, height: h.eye } } : {}) };
 }
 
 export function objectTarget(o: SeaObject): Target {
@@ -94,13 +107,21 @@ export function eyeOf(from: Vessel, post: Post): number {
   return post === "deck" ? h.eye : h.masthead;
 }
 
-/** What an observer at `post` on `from` makes of `target`; with `dark` false, as he would by day. */
+/**
+ * What an observer at `post` on `from` makes of `target`; with `dark` false, as he would by day. A thing seen only
+ * by its light is in sight (its `clarity` is its light's), but its `air` is the dark's, so nothing of it is made
+ * out by the light alone.
+ */
 export function seeing(world: World, from: Vessel, post: Post, target: Target, dark = true): Seeing {
   const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
-  const air = Math.min(veilClarity(veilTo(world, from, target, dark)), target.height < SMALL ? sizeClarity(d) : 1);
-  const hidden = Math.min(target.height, hiddenHeight(d, eyeOf(from, post)));
+  const v = veils(world, from, target, dark);
+  const air = Math.min(veilClarity(Math.max(v.air, v.dark)), target.height < SMALL ? sizeClarity(d) : 1);
+  const horizon = hiddenHeight(d, eyeOf(from, post));
+  const hidden = Math.min(target.height, horizon);
   const above = target.height > 0 ? Math.min(1, (target.height - hidden) / (target.height * PLAIN_ABOVE)) : 0;
-  return { clarity: Math.max(0, Math.min(air, above)), air, hidden };
+  const lit = target.light && v.dark > 0 && lightsShow(lightNow(world)) && horizon < target.light.height
+    ? veilClarity(Math.max(v.air, (LOST * d) / target.light.range)) : 0;
+  return { clarity: Math.max(0, Math.min(air, above), lit), air, hidden, light: lit };
 }
 
 /** How clearly an observer at `post` on `from` sees `target`, from 0 to 1. */
@@ -118,12 +139,18 @@ export function shipSees(world: World, from: Vessel, target: Target): boolean {
  * is the thicker. By day the dark's is nothing and the veil is the air's alone.
  */
 function veilTo(world: World, from: Vessel, target: Target, dark = true): number {
+  const v = veils(world, from, target, dark);
+  return Math.max(v.air, v.dark);
+}
+
+/** The air's and the fog's veil between `from` and `target`, and the dark's (0 by day, or with `dark` false). */
+function veils(world: World, from: Vessel, target: Target, dark: boolean): { air: number; dark: number } {
   const air = veil(world.visibility, world.t, from.ship.x, from.ship.y, target.x, target.y);
-  if (!dark) return air;
+  if (!dark) return { air, dark: 0 };
   const range = nightRange(lightNow(world));
-  if (range === Infinity) return air;
+  if (range === Infinity) return { air, dark: 0 };
   const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
-  return Math.max(air, (LOST * d) / (target.height < SMALL ? range * SMALL_AT_NIGHT : range));
+  return { air, dark: (LOST * d) / (target.height < SMALL ? range * SMALL_AT_NIGHT : range) };
 }
 
 /** The moment it is in the world (Unix ms by Greenwich): its epoch, or the default day's, and its game time. */

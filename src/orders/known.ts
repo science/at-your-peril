@@ -287,7 +287,10 @@ function relative(v: Vessel, target: Target): number {
 }
 
 function sightedEvent(world: World, v: Vessel, target: Target, by: Post): GameEvent {
-  return { t: world.t, type: "Sighted", significance: 2, data: { id: target.id, by, rel: relative(v, target), range: Math.hypot(target.x - v.ship.x, target.y - v.ship.y) } };
+  const s = seeing(world, v, by, target);
+  // Seen only by her light, she is a light and nothing more (night-and-boats.md, model 3).
+  const light = s.light > 0 && s.air <= 0 ? { light: true } : {};
+  return { t: world.t, type: "Sighted", significance: 2, data: { id: target.id, by, rel: relative(v, target), range: Math.hypot(target.x - v.ship.x, target.y - v.ship.y), ...light } };
 }
 
 /**

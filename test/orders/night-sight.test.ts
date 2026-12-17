@@ -26,9 +26,12 @@ function offErquy(month: number, day: number): World {
 /** The ship's clock at `hour` (local) on the world's first day, or the next day's for hours past 24. */
 const at = (w: World, hour: number) => { w.t = (hour - 8) * HOUR; };
 
+/** A frigate `nm` miles due north of ours, darkened: these tests are of her hull in the dark, not her lights. */
 function frigateNorth(w: World, nm: number) {
   const me = ours(w).ship;
-  return addVessel(w, { id: "circe", cls: APOLLO, name: "Circe", preset: "plain sail", heading: 270, speedKn: 0, x: me.x, y: me.y + miles(nm), weatherliness: F5_WEATHERLINESS });
+  const v = addVessel(w, { id: "circe", cls: APOLLO, name: "Circe", preset: "plain sail", heading: 270, speedKn: 0, x: me.x, y: me.y + miles(nm), weatherliness: F5_WEATHERLINESS });
+  v.lights = "darkened";
+  return v;
 }
 
 describe("darkness in the rule of sight", () => {

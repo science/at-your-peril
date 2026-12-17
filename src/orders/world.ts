@@ -190,6 +190,8 @@ export interface Vessel {
   /** Unique in the world: ours is her name in lower case. */
   id: string;
   cls: ShipClass;
+  /** Her lights at night: shown or darkened (night-and-boats.md, model 4). Left out, a ship shows them and a boat does not. */
+  lights?: "shown" | "darkened";
   ship: ShipState;
   crew: CrewState;
   /** The helm/manoeuvre order in force, and the sail order in force. */
