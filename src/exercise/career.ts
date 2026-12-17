@@ -125,6 +125,8 @@ export interface Career {
   ledger: LedgerEntry[];
   /** What the ship has been given beyond her establishment ("a launch"). */
   fittings: string[];
+  /** Boats and stores lost in the service, gone from her establishment until made good (T83, Q5: "the cutter"). */
+  lost?: string[];
   letters: Letter[];
   missions: Partial<Record<MissionId, MissionRecord>>;
   /** The steps still before him, in order; the head is where the career stands. Empty when it has ended. */

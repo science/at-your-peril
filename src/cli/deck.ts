@@ -6,7 +6,7 @@
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
 import { possessive } from "../core/words.ts";
-import { bearingTo } from "../core/relative.ts";
+import { bearingTo, relativeBearing } from "../core/relative.ts";
 import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
 import { orderWreck } from "../orders/wreck.ts";
 import { POINT, norm360 } from "../core/angles.ts";
@@ -25,7 +25,7 @@ import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerHerBoat, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, secureCleared, type HoistAnswer } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -495,6 +495,16 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
     const wayKn = Math.abs(toKnots(me.ship.u)), wait = wayKn > SAFE_WAY ? ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.` : "";
     return [`Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}, and ${boatOfficerName(me.cls, id)} will take her to ${hers}.${wait}`];
   }
+  // A second prize ordered while the boat is hoisted out for another, or on her way to her (T83, item 5): she goes on
+  // to this one when she has put her first prize crew aboard, if she has men for two.
+  const hoisting = me.boats.sendTo?.boat === id ? me.boats.sendTo : undefined, bo = officerOf(world, id);
+  const first = hoisting?.vessel ?? (bo && (bo.duty === "possessing" || bo.duty === "making-sail") && bo.prize !== undefined && (bo.crews ?? 0) >= 2 ? bo.prize : undefined);
+  if (first && first !== her.id && (hoisting ? prizeCrewsOf(me.cls, id).crews >= 2 : true)) {
+    if (hoisting) hoisting.then = her.id; else bo!.next = her.id;
+    const firstName = spokenName(world, first) ?? world.ships.find((v) => v.id === first)?.ship.name ?? "her";
+    const how = hoisting ? `The ${name} is being hoisted out for the ${firstName}` : `The ${name}'s on her way to the ${firstName}`;
+    return [`Aye aye, sir. ${how}: when ${boatOfficerName(me.cls, id)} has put a prize crew aboard her, he'll go on to the ${hers}.`];
+  }
   const r = possess(world, her.id, id);
   if (r.ok && r.how === "from-tow") return fromTowAnswer(world, id, `${boatOfficerName(me.cls, id)} will take possession of ${hers}`);
   if (r.ok) return [r.how === "away" ? `Away the ${name}, aye aye, sir. ${capital(boatOfficerName(me.cls, id))} will take possession of ${hers}.` : `Signal the ${name} to take possession of ${hers}, aye aye, sir: her pendant over eight-nought, at the main.`];
@@ -651,7 +661,10 @@ function warningAnswer(world: World, target?: string): string[] {
       // A chasing ship's warning shot is the bow chaser's (playtest 2026-12-11: closing from astern, refused).
       const g = chasersFor(us, "bow").find((x) => !gunsOf(us).state[x.id]?.chase && chaseBears(us, x, "bow", her.ship));
       // At quarters already, not "beat to quarters" again (T81, the agent's UAT).
-      return [g ? `No gun of ours bears ahead of her from the broadside, sir. ${atQuarters(world, us) ? "Shift" : "Beat to quarters and shift"} the bow chasers forward, and they will; or put her on our beam.`
+      if (g) return [`No gun of ours bears ahead of her from the broadside, sir. ${atQuarters(world, us) ? "Shift" : "Beat to quarters and shift"} the bow chasers forward, and they will; or put her on our beam.`];
+      // On our beam already, and too close for a shot to clear her stem (T83, item 4).
+      const abeam = Math.abs(Math.abs(norm180(relativeBearing(us.ship, her.ship))) - 90) <= 25;
+      return [abeam ? "She's too close aboard, sir: no gun will bear ahead of her and clear her stem. Open the distance a little, and one will."
         : "No gun of ours will bear ahead of her, sir. Put her on our beam, and a gun will bear."];
     }
     case "long guns only": return ["Only the long sixes can be fired without beating to quarters, sir, and neither bears."];

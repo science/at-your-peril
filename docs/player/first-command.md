@@ -87,7 +87,7 @@ fly decide most of it (the orders are in [Signals](signals.md#colours)):
   and a half), and inside half a mile he may come to doubt you, about one chance in fifty each
   minute. A stubborn master takes you for French whatever he sees, until your own colours go up.
 - **A gun fired** is heard five miles off, whatever colours fly.
-- **A merchant seen to strike to you,** her colours down and lying to under bare poles, tells
+- **A merchant seen to strike to you,** her colours down and hove to, tells
   any French vessel within two miles (less in fog) what you are.
 - **Only what they can see.** Each French vessel judges you by what her own people see. In fog,
   or beyond her horizon, she makes out neither your colours nor your build; a gun is still heard.
@@ -218,6 +218,13 @@ steer south-east, sir?"
   clear, then turns for the prize: with the prize to windward the ship lies between them. Off the
   wind she sails, sheering off your side until twenty metres of water lie between you, and then
   turns for the prize at once.
+- **A second prize.** Named while the cutter is being hoisted out for the first, or is on her way to
+  it, she goes on to the second when she has put her first prize crew aboard, if she has men for two
+  ("Aye aye, sir. The cutter is being hoisted out for the Marie-Jeanne: when Mr Lisle has put a prize
+  crew aboard her, he'll go on to the Deux Frères.").
+- **A boat left behind.** A boat afloat a mile or more off at the day's end, with no prize of yours,
+  is abandoned; one in tow of a prize that is retaken is taken with her. The letter says so, and your
+  papers list her as lost until she is made good.
 - **The boat keeps clear of the ships.** A vessel under way that lies across her path, the sloop
   among them, she passes astern of: she bears away out and aft until the ship has drawn ahead, then
   crosses her wake. She crosses ahead of a vessel making way only a cable or more ahead of her. So
@@ -557,8 +564,9 @@ and says if they ruled the sloop beaten. A loss of a fifth of your people or mor
   "The Vigilante's coming to lay us aboard, sir: her boarders are mustering in her waist." Far off,
   she chases you under all sail; within three cables she closes your side. Slack and not beaten, you
   are pressed but not boarded.
-- **Taken:** beaten, with an escort within a cable of you for a minute, the French board and the
-  sloop is taken. The day ends there.
+- **Taken:** beaten, with an escort within a cable of you for a minute, and her boarders mustered
+  two and a half minutes since the first lieutenant's warning, the French board and the sloop is
+  taken. The day ends there.
 - **The letter** is written from a prison in Brest. On your exchange a court martial tries you for
   the loss of the sloop. If she fought (the enemy harmed by her guns, or a fifth of her people down),
   you are honourably acquitted, and the career goes on with the stain "lost his ship". If she was

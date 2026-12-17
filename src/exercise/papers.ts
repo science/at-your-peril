@@ -120,6 +120,7 @@ export function papers(c: Career): string[] {
   out.push("", "THE SHIP");
   out.push(...wrap(`The ${c.ship.name}: ${c.ship.armament}.`, "    ", "  "));
   for (const x of c.fittings) out.push(...wrap(`Given beyond her establishment: ${x}.`, "    ", "  "));
+  for (const x of c.lost ?? []) out.push(...wrap(`Lost in the service, and not yet made good: the ${x}.`, "    ", "  "));
   return out;
 }
 

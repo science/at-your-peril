@@ -28,6 +28,9 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { addVessel, createWorld, ours, type World } from "../orders/world.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { showColours } from "../orders/colours.ts";
+import { aboard } from "../crew/boats.ts";
+import { officerOf } from "../orders/boat-officer.ts";
+import { boatName, boatVessel } from "../orders/boats.ts";
 import { PELICAN_PEOPLE, type Career, type Letter } from "./career.ts";
 import type { Outcome } from "./missions.ts";
 
@@ -128,7 +131,29 @@ export function recordFirstCommand(career: Career, w: World): Career {
   const stains = verdict === "superseded" ? [...career.stains, c.firedUnder === "none" ? "fired under no colours" : "fired under false colours"]
     : verdict === "taken-fought" ? [...career.stains, "lost his ship"]
     : verdict === "taken-dismissed" ? [...career.stains, "lost his ship without a fight; dismissed the service"] : [...career.stains];
-  return { ...career, record, gazetted, stains };
+  // Boats lost (T83, Q5): gone from her establishment until made good.
+  const lostNow = c.ended === "taken" ? [] : boatsLost(w).map((b) => b.name);
+  return { ...career, record, gazetted, stains, ...(lostNow.length ? { lost: [...(career.lost ?? []), ...lostNow] } : {}) };
+}
+
+/**
+ * Our boats lost at the day's end (T83, Q5): one in tow of a prize retaken, or lying by her, is taken with her; one
+ * afloat and with no prize of ours, a mile or more from the sloop, is abandoned when the day ends.
+ */
+export function boatsLost(w: World): { boat: string; name: string; how: "abandoned" | "taken"; prize?: string }[] {
+  const us = ours(w), out: { boat: string; name: string; how: "abandoned" | "taken"; prize?: string }[] = [];
+  for (const [id, b] of Object.entries(us.boats.boats)) {
+    const v = boatVessel(w, id);
+    if (aboard(b) || b.stage !== "afloat" || !v) continue;
+    const o = officerOf(w, id), name = boatName(us.cls, id);
+    const withPrize = o?.duty === "in-tow" ? o.towedBy : o?.duty === "lying-by" ? o.prize : undefined;
+    if (withPrize === us.id) continue;
+    const prize = withPrize ? w.convoy?.vessels.find((x) => x.id === withPrize) : undefined;
+    if (prize?.retakenBy) { out.push({ boat: id, name, how: "taken", prize: w.ships.find((x) => x.id === prize.id)?.ship.name ?? prize.id }); continue; }
+    if (prize?.state === "taken") continue;
+    if (Math.hypot(v.ship.x - us.ship.x, v.ship.y - us.ship.y) >= NAUTICAL_MILE) out.push({ boat: id, name, how: "abandoned" });
+  }
+  return out;
 }
 
 export type FirstCommandVerdict = "superseded" | "taken-fought" | "taken-dismissed" | "par" | "some" | "nothing";
@@ -252,6 +277,8 @@ export function firstCommandReport(w: World): string[] {
     p.push(`${capital(count(taken.length, "vessel"))} of the convoy, ${listed(taken)}, ${one ? "was" : "were"} taken possession of${how}.`);
   }
   if (retaken.length) p.push(`I regret that ${listed(retaken)}, her prize crew being made prisoners.`);
+  for (const b of boatsLost(w)) p.push(b.how === "taken" ? `The ${b.name}, in tow of the ${b.prize}, was taken with her.`
+    : `The ${b.name}, which I could not recover${c.ended === "fog" ? " before the fog came down" : ""}, was abandoned.`);
   if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before the fog came down.`);
   if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);
   if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);

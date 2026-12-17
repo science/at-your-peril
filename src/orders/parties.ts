@@ -92,6 +92,17 @@ export function surplusLeft(v: Vessel): number {
   return Math.max(0, Math.floor(trimmers * SURPLUS_SHARE) - menAway(v, "surplus"));
 }
 
+/**
+ * How many men a party could have at quarters from the hands to spare and the guns' crews (T83, item 6: the
+ * boatswain was offered six from the after guns when none were left). Not at quarters the watch does the work.
+ */
+export function menToSpare(world: World, v: Vessel): number {
+  if (!atQuarters(world, v)) return Infinity;
+  const out = v.rulings?.out ?? {};
+  const guns = billFor(v.cls).groups.filter((g) => g.kind === "gun-crew").reduce((n, g) => n + Math.max(0, g.men - (out[g.id] ?? 0) - menAway(v, g.id)), 0);
+  return surplusLeft(v) + guns;
+}
+
 /** Draw up to `men` of the hands to spare to the party doing `id` (made if it is new); how many came. */
 export function drawSurplus(world: World, v: Vessel, id: string, men: number): number {
   const n = Math.min(men, surplusLeft(v));

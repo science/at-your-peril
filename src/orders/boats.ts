@@ -12,7 +12,7 @@
  * - Stove against the side, she is lost for the day: hoisting out, no vessel ever appears;
  *   hoisting in, the vessel is gone.
  */
-import { boatOfficerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
+import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
@@ -282,6 +282,8 @@ export function stepBoatWork(world: World): GameEvent[] {
   if (send && raw.some((e) => e.type === "BoatManned" && e.boat === send.boat)) {
     me.boats.sendTo = null;
     possess(world, send.vessel, send.boat);
+    const o = send.then ? officerOf(world, send.boat) : undefined;
+    if (o) o.next = send.then;
   }
   // The boat waiting her turn (T58): hoisted out as soon as the hands are free, or the first lieutenant says why not.
   const next = me.boats.next;

@@ -564,9 +564,27 @@ const LEAD_SPEED = 350;
 export type WarningAnswer = { ok: true; gun: string; seconds: number } | { ok: false; why: "no target" | "none bear" | "long guns only" | "none loaded" };
 
 /** The point a warning shot is laid on: a cable ahead of her, where she will be as it lands. */
-function warningPoint(her: Vessel, from: Pt): Pt {
-  const h = (her.ship.heading * Math.PI) / 180, flight = rangeTo(from, her.ship) / LEAD_SPEED, ahead = WARNING_AHEAD + her.ship.u * flight;
+function warningPoint(her: Vessel, from: Pt, before: number = WARNING_AHEAD): Pt {
+  const h = (her.ship.heading * Math.PI) / 180, flight = rangeTo(from, her.ship) / LEAD_SPEED, ahead = before + her.ship.u * flight;
   return { x: her.ship.x + Math.sin(h) * ahead, y: her.ship.y + Math.cos(h) * ahead };
+}
+
+/** The nearest a warning shot is laid ahead of her stem (m; ESTIMATE): clear of her, and no nearer (T83, item 4). */
+export const WARNING_CLEAR = 20;
+
+/**
+ * Where a gun lays a warning shot: a cable ahead of her, or as much nearer as it takes for the gun to bear, down to
+ * WARNING_CLEAR ahead of her stem (T83, item 4: on our beam at half a cable no gun bore a cable ahead of her). Null
+ * if it bears on none of them.
+ */
+function warningAim(v: Vessel, g: GunSpec, her: Vessel): Pt | null {
+  const from = portAt(v, g), nearest = her.cls.hull.lwl / 2 + WARNING_CLEAR;
+  for (let ahead = WARNING_AHEAD; ahead > nearest; ahead -= 10) {
+    const pt = warningPoint(her, from, ahead);
+    if (bears(v, g, pt)) return pt;
+  }
+  const pt = warningPoint(her, from, nearest);
+  return bears(v, g, pt) ? pt : null;
 }
 
 /**
@@ -579,7 +597,7 @@ export function fireWarningShot(world: World, target: string, v: Vessel = ours(w
   const her = world.ships.find((x) => x.id === target);
   if (!her || her === v) return { ok: false, why: "no target" };
   const st = ensureGuns(v), quarters = atQuarters(world, v);
-  const bearing = (v.cls.armament ?? []).filter((g) => bears(v, g, warningPoint(her, portAt(v, g))));
+  const bearing = (v.cls.armament ?? []).filter((g) => warningAim(v, g, her));
   if (!bearing.length) return { ok: false, why: "none bear" };
   const allowed = bearing.filter((g) => quarters || !GUN_KINDS[g.kind]!.carronade);
   if (!allowed.length) return { ok: false, why: "long guns only" };
@@ -601,8 +619,8 @@ function stepWarning(world: World, v: Vessel, st: GunsState, skill: number, reco
   if (!w || world.t + 1e-9 < w.at) return;
   const her = world.ships.find((x) => x.id === w.target), g = (v.cls.armament ?? []).find((x) => x.id === w.gun);
   if (!her || !g || !st.state[g.id]?.loaded) { st.warning = null; return; }
-  const pt = warningPoint(her, portAt(v, g));
-  if (!bears(v, g, pt)) {
+  const pt = warningAim(v, g, her);
+  if (!pt) {
     if (world.t - w.at > WARNING_WAITS) {
       st.warning = null;
       events.push({ t: world.t, type: "WarningNoLongerBears", significance: 1, data: { vessel: her.id, name: her.ship.name } });

@@ -725,8 +725,9 @@ ${more("first-command.md")}`,
     guide: "gunnery.md",
     body: `THE WARNING SHOT
 
-One gun fired across a vessel's bows, laid a cable ahead of her where she will be as it lands,
-to tell her to heave to. The first lieutenant chooses the gun: a loaded one whose training
+One gun fired across a vessel's bows, laid a cable ahead of her where she will be as it lands
+(nearer, close on the beam, so long as it clears her stem), to tell her to heave to. The first
+lieutenant chooses the gun: a loaded one whose training
 covers the point, a long six before a carronade, the foremost first.
 
   fire a warning shot at the Deux Frères     (or a shot across her bows, put a shot across
@@ -738,6 +739,7 @@ covers the point, a long six before a carronade, the foremost first.
   - At quarters, any loaded gun on her side; run out, it fires at the next moment in the roll.
   - No gun bears ahead of her: he says so. Put her on the beam, or, chasing her, beat to
     quarters and "shift the bow chasers forward" (help chasers): the shot is then theirs.
+  - On the beam but too close aboard for a shot to clear her stem: he says so. Open the distance.
   - Under false colours he asks to hoist your own first, as for any gun.
 
 It is heard five miles off like any gun, so every escort within hearing knows you. It may hit her.
@@ -1055,7 +1057,7 @@ ${more("gunnery.md")}`,
     guide: "first-command.md",
     body: `THE FIRST COMMAND
 
-Your first command, in its first playable form, after four pages of your career (help career):
+Your first command, after four pages of your career (help career):
   npm start first-command
 HMS Pelican, brig-sloop, sixteen 32-pounder carronades, steering north at daybreak in light
 airs, the fog breaking up. A French convoy lies scattered over the sea: the gun-brig Vigilante,
@@ -1081,8 +1083,8 @@ What the French make of you (help colours for the orders):
 Prizes: a shot near a merchant may make her strike: a timid master at once, an ordinary one at
 one in two, a stubborn one only when hit; a broadside about her always. An escort strikes by
 her captain's own decision. Struck, she is yours when your cutter puts five men aboard her,
-under your own colours (under French ones he offers to hoist ours). The cutter is lowered only
-once the way is off you; she lies by her prize until signalled. Or lay her aboard, or hail her.
+under your own colours (under French ones he offers to hoist ours), lowered once the way is off
+you. She lies by her prize, or goes on to a second named meanwhile. Or lay her aboard, or hail her.
 
   send the cutter to take possession of the Marie-Jeanne   (or take possession of her)
   fire at the Vigilante as they bear      names the vessel the guns are laid on
@@ -1096,7 +1098,7 @@ Ordered to fire under French colours, the first lieutenant asks to hoist yours: 
 
 The day ends when all is struck or gone (a struck escort within two miles holds it an hour, or
 while a boat is on its way to her), at the evening fog, or when an escort boards you beaten
-(three in five down, or disabled). An escort may retake a prize that is out of your reach.
+(three in five down, or disabled; her boarders muster first). An escort may retake a prize.
 ${more("first-command.md")}`,
     examples: { orders: ["hoist French colours", "close the Marie-Jeanne", "lay the Marie-Jeanne aboard", "fire at the Vigilante as they bear", "how many men have we lost?", "damage report", "what work is in hand?", "is a crew fishing the mainmast?", "sound the well", "man the pumps", "fother the leak", "fish the mainmast", "repair the damage", "haul off and refit", "what vessels are in sight?", "how many prizes have we?", "hail the Vigilante to send her boat", "where are our boats?"], commands: ["status"] },
   },

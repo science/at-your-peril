@@ -76,7 +76,7 @@ export interface BoatsState {
   /** The evolution in hand, if any. */
   work: BoatWork | null;
   /** Hoisted out to take possession of a struck vessel: when manned she goes to her (orders/boats.ts). */
-  sendTo?: { boat: string; vessel: string } | null;
+  sendTo?: { boat: string; vessel: string; then?: string } | null;
   /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */
   towOut?: string | null;
   /** A boat to be hoisted out when the work in hand is done (T58: "tow the cutter and jolly boat behind us"); `tow` to be towed astern. */

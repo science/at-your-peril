@@ -14,7 +14,7 @@ import { showColours } from "../../src/orders/colours.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { ensureGuns, runOut } from "../../src/orders/guns.ts";
 import { carryOutDeck } from "../../src/cli/deck.ts";
-import { SLACK_S, TAKEN_S, sloopBeaten } from "../../src/orders/press.ts";
+import { BOARD_CAREFUL_S, MUSTER_S, SLACK_S, TAKEN_S, sloopBeaten } from "../../src/orders/press.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -153,12 +153,13 @@ describe("taken", () => {
     beat(w);
     if (!fought) { rulingsOf(ours(w)).killed = 0; rulingsOf(ours(w)).wounded = 0; ours(w).ship.water = 1e9; }
     if (fought) rulingsOf(ship(w, "vigilante")).log.push({ by: "us" } as never);
-    const out = run(w, TAKEN_S + 10, (e) => e.type === "ConvoyEnded");
+    // A careful captain waits to see her done, then his boarders muster (T83, item 9).
+    const out = run(w, BOARD_CAREFUL_S + MUSTER_S + TAKEN_S + 10, (e) => e.type === "ConvoyEnded");
     expect(out.find((e) => e.type === "ConvoyEnded")?.data).toMatchObject({ how: "taken", by: "Vigilante" });
     return w;
   }
 
-  it("beaten, with an escort within a cable of her for a minute, she is boarded and taken; the day ends", () => {
+  it("beaten, with an escort within a cable of her for a minute, her boarders mustered, she is boarded and taken; the day ends", () => {
     const w = taken(true);
     expect(w.convoy!.ended).toBe("taken");
   });

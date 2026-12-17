@@ -18,7 +18,7 @@ import { untold } from "./damage.ts";
 import { spokenName } from "./known.ts";
 import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
 import { FOTHER_MEN, RIGGING_MEN, sailmakerQueue, sectionName, spareFor } from "./repairs.ts";
-import { partyOf } from "./parties.ts";
+import { menToSpare, partyOf } from "./parties.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { rangeWords } from "../core/distance.ts";
@@ -266,6 +266,8 @@ function pumpsChecks(world: World): Seen[] {
 function handsChecks(world: World): Seen[] {
   const me = ours(world);
   if (world.damage !== "real") return [];
+  // No hands left to give, he does not offer them (T83, item 6).
+  if (menToSpare(world, me) <= 0) return [];
   const whom = !atQuarters(world) ? "of the watch" : spareFor(me, FOTHER_MEN) ? "of the hands to spare" : "from the after guns' crews";
   const holes = (me.rulings?.holes ?? []).filter((h) => h.unreachable && h.fothered === undefined && h.plugged === undefined);
   // The pumps first: he asks to fother once the well has been sounded since the hole, and the pumps are

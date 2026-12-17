@@ -147,6 +147,8 @@ export interface ConvoyVessel {
   shots?: number;
   firedAt?: number;
   alongsideSince?: number;
+  /** An escort: when her boarders mustered to lay the sloop aboard (press.ts, T83). */
+  mustered?: number;
 }
 
 export interface Convoy {
@@ -599,7 +601,8 @@ function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEve
   cv.struckAt = w.t;
   cv.byUsSince = null;
   showColours(v, "none");
-  issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
+  // She heaves to (T83, Q6: under bare poles she kept three knots a minute after striking).
+  issueOrder(w, { kind: "heave-to" }, v);
   if (underOurColours(w)) {
     const send = boatToSend(w);
     out.push(ev(w, "MerchantStruck", 2, { vessel: v.id, name: v.ship.name, why, ...(send ? { boatName: send.name, officer: send.officer } : { officer: shipPrizeOfficer(w) }) }));

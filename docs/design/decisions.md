@@ -20,6 +20,16 @@ settled questions.
   still decides where it is the thicker.
 - **The sky is the true sky of the level's day and place** (`World.epoch`, `World.origin`), by Meeus's series. No
   level before the landing reaches dusk, so nothing before it changes.
+## 2026-12-16 (T83: the career UAT's faults)
+
+- **Defaults built while the user is away** (T83, the main session's word): S1 to S3 (seamanship and spirits by the
+  first command's outcome), Q5 (a boat left behind is told in the letter and lost to the ship, `Career.lost`), Q6 (a
+  struck merchant heaves to) and Q8 (two and a half minutes from the boarders mustering to the boarding). Each is in
+  the interview queue for the user to overrule.
+- **A default never reverses a decision the user has made.** Q7 (`resume` at a question asking it again) would have
+  undone the user's rule of 2026-12-12 (T25), so it was held for the interview, not built.
+- **The warning shot clears her stem by 20 m at the least:** nearer than that on our beam, no gun is laid, and the
+  first lieutenant says she is too close aboard.
 
 ## 2026-12-16 (T78: the career played by an agent)
 

@@ -695,6 +695,35 @@ The report's questions, with the defaults to build meanwhile (in the interview q
 - Q6. A struck merchant heaves to; making off later is a fresh decision of her master's.
 - Q7. `resume` at an officer's yes-or-no question asks it again; only "no" declines.
 
+Built (career-faults worktree, 2026-12-16), each with a test that plays the fault, red first
+(`test/cli/first-command-faults.test.ts`, `test/cli/career-faults.test.ts`):
+- **C1 to C9 and S1 to S3** (landed first, main 59e9af4): "play it again" and the ended career's "play the day
+  again" go straight to sea; "tried twice"; an empty day's page says why it does not count; the ending letters say
+  what may be done next; the birth line's one colon; the papers' letter without the framing line; `career inspect`
+  says "skipped" once; the Admiral names Mr Penhallow as a master who knows his charts and the coasting trade. S1:
+  seamanship +1 for a gazetted day or the skip, +2 distinguished; S2: the purse raises spirits by one; S3: the sloop
+  lost lowers them by one (`FIRST_COMMAND_STANDING`, `OutcomeStanding.spirits`).
+- **1.** The level's opening is "The first command." with no developer's note; the help likewise.
+- **4.** The warning shot is laid a cable ahead of her, or as much nearer as it takes for a gun to bear, down to
+  20 m ahead of her stem (`warningAim`, `WARNING_CLEAR` in `src/orders/firing.ts`, ESTIMATE). On the beam and
+  closer than that, the first lieutenant says she is too close aboard to clear her stem.
+- **5.** A second prize named while the cutter is hoisted out for the first (`sendTo.then`), or on her way to it
+  (`BoatOfficer.next`), is kept and said so; the boat goes on to her when she has put her first prize crew aboard, if
+  she has men for two.
+- **6.** The first lieutenant offers no hands for the carpenter, boatswain or sailmaker when none are left to give
+  (`menToSpare` in `src/orders/parties.ts`, read by `handsChecks` in `lieutenant.ts`).
+- **9 and Q8.** The boarders board only MUSTER_S (150 s, ESTIMATE) after "her boarders are mustering", and after a
+  minute within a cable as before (`ConvoyVessel.mustered`, `src/orders/press.ts`). The first lieutenant's offer to
+  repel boarders and `takenAfter` wait for T82's `src/orders/repel.ts`.
+- **Q5.** A boat afloat a mile or more off at the day's end with no prize of ours is abandoned; one in tow of (or
+  lying by) a prize that is retaken is taken with her (`boatsLost` in `src/exercise/first-command.ts`). The letter
+  says so, and the career keeps her in `Career.lost`, shown in the papers ("Lost in the service, and not yet made
+  good: the cutter."). Mission 2 should start without what is in `lost`.
+- **Q6.** A struck merchant heaves to (`strike` in `src/orders/convoy.ts`): a chasse-marée is all but stopped in five
+  minutes, where under bare poles she kept half a knot after ten.
+- **Q7: not built.** It would reverse the user's own decision of 2026-12-12 (`resume` at a question is a no;
+  decisions.md, T25), so the main session held it for the user's interview.
+
 #### T84. Mission 2's opening scenes: Jersey, the passengers, the pilot and the night (at-your-peril-4b)
 
 The career now waits after the Admiralty's orders for Jersey (T73). Write the scenes that follow, with T73's scene

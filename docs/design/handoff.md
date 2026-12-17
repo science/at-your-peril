@@ -618,6 +618,23 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   `src/orders/clarity.ts`; `src/orders/sky-watch.ts`): the moment is `world.epoch` (or `DEFAULT_EPOCH`) plus game
   time; the place is `world.origin`. By day the dark adds nothing, so the earlier levels are unchanged (golden
   check). New code that needs "is it dark?" reads `lightNow(world) < DAYLIGHT_LUX`.
+### T83: the career UAT's faults (2026-12-16, career-faults)
+
+From `docs/review/career-uat-2026-12-16.md`; `tickets.md` T83's "Built" lists each item with where it lives.
+- **The career** (`career-flow.ts`, `standing.ts`, `interlude.ts`, `career.ts`): "play it again" hands the level
+  straight over (`again`), seamanship and spirits move with the outcome, and texts mended.
+- **The first command:** the warning shot's aim comes nearer when she is close on the beam (`warningAim`); a second
+  possession order is kept (`BoatsState.sendTo.then`, `BoatOfficer.next`); hands are offered only when there are
+  some (`menToSpare`); the boarders muster MUSTER_S before they board (`ConvoyVessel.mustered`); a struck merchant
+  heaves to; boats lost at the day's end are in the letter and in `Career.lost` (`boatsLost`).
+- **Found:** the straight fight in `first-command-strategies.test.ts` is chance. Before T80 landed, a struck merchant
+  heaving to lost it at seed 2 (it won at 12 and 14 of 1 to 16); on T80's main it wins at its seed 1 as before. The
+  UAT's career logs no longer replay to what the report says (merchants heave to now); the report stands as a record
+  of the game before T83.
+- **A trap for probes (since T79):** the sloop taken ends the level, and "wait 1" no longer moves the clock. A loop
+  that waits for `w.t` to pass a time never ends, and runs out of memory; stop it when time stands (as the
+  strategies test's `until` now does) or on `w.convoy.ended`.
+- **Left:** "repel boarders" (T82) with the first lieutenant's offer and `takenAfter` in press.ts; Q7 with the user.
 
 ### T79 and T81: the first command's day end and the officers' words (2026-12-16, agent worktree)
 

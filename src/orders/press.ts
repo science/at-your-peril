@@ -30,6 +30,9 @@ export const SLACK_S = 300;
 /** Within this of a beaten sloop (m) for this long (s), the escort's people board her (ESTIMATES). */
 export const TAKEN_WITHIN = CABLE, TAKEN_S = 60;
 
+/** From her boarders mustering, as the first lieutenant warns, to their boarding (s; T83, Q8: two to three minutes, ESTIMATE). */
+export const MUSTER_S = 150;
+
 /** A careful captain waits this long (s) after she is beaten, to see she is done, before he lays her aboard (ESTIMATE). */
 export const BOARD_CAREFUL_S = 300;
 
@@ -67,12 +70,14 @@ export function stepPress(w: World): GameEvent[] {
   const boarder = beaten ? able.sort((a, b) => rangeTo(us.ship, a.ship) - rangeTo(us.ship, b.ship))[0] : undefined;
   for (const cv of c.vessels) {
     const ship = w.ships.find((x) => x.id === cv.id), captain = captainOf(ship);
-    if (captain && ship !== boarder) delete captain.boarding;
+    if (captain && ship !== boarder) { delete captain.boarding; delete cv.mustered; }
   }
   if (boarder) {
     const cap = captainOf(boarder)!;
     if (!cap.boarding && (cap.temperament === "eager" || w.t - c.beatenSince! >= BOARD_CAREFUL_S)) {
       cap.boarding = true;
+      const bv = c.vessels.find((x) => x.id === boarder.id);
+      if (bv) bv.mustered = w.t;
       out.push({ t: w.t, type: "EscortBoarding", significance: 3, data: { vessel: boarder.id, name: boarder.ship.name } });
     }
   }
@@ -102,7 +107,8 @@ export function stepPress(w: World): GameEvent[] {
     // Taken: she lies beaten with this escort close aboard a minute.
     if (beaten && range <= TAKEN_WITHIN) {
       cv.alongsideSince ??= w.t;
-      if (w.t - cv.alongsideSince >= TAKEN_S && !c.ended) {
+      // Only her boarders, mustered MUSTER_S since (T83, item 9: mustered and boarded within the minute).
+      if (w.t - cv.alongsideSince >= TAKEN_S && cv.mustered !== undefined && w.t - cv.mustered >= MUSTER_S && !c.ended) {
         c.ended = "taken";
         c.takenBy = v.ship.name;
       }
