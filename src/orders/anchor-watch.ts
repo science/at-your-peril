@@ -15,6 +15,8 @@ import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
 import { bottomAt, chartSays, depthAt } from "../coast/coast.ts";
 import { batteryBears, canServe } from "./battery.ts";
 import { enemyInSight } from "./quarters.ts";
+import { seaRisk } from "./boat-officer.ts";
+import { toKnots } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import { LONG_SCOPE, holdingOf, tackleOf, type AnchorState } from "./anchors.ts";
 import { noticed } from "./findings.ts";
@@ -112,13 +114,13 @@ function cablesChecks(world: World, v: Vessel): Seen[] {
   return [noticed("cables-unbent", { due: world.t, facts: {}, proposal: { kind: "anchor", deck: { kind: "anchor", what: "bend" } } })];
 }
 
-/** The first lieutenant at anchor: an enemy in sight, he offers to slip; a battery bearing on her, a spring. */
+/** The first lieutenant at anchor: an enemy in sight and made out (T90), he offers to slip; a battery bearing on her, a spring, in a sea a boat can work in. */
 function threatChecks(world: World, v: Vessel): Seen[] {
   const down = tackleOf(v).find((a) => a.where === "down" && !a.lead && !a.work);
   if (!down) return [];
   const out: Seen[] = [];
-  if (enemyInSight(world, v)) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: down.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: down.id } } }));
-  const b = down.spring ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
+  if (enemyInSight(world, v, { madeOut: true })) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: down.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: down.id } } }));
+  const b = down.spring || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
   if (b) out.push(noticed("spring-offered", { due: world.t, facts: { name: b.name }, matter: b.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
   return out;
 }

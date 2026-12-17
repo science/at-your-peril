@@ -6,8 +6,8 @@
  * bent, in a moderate westerly. The master will ask to bend them as she comes into soundings. An hour in, the wind
  * begins to rise, to a gale two hours later, and the sea builds behind it: riding to a single bower at the common
  * scope she will ride hard, and may drive. In the afternoon it falls away again. A French chasse-marée stands in from
- * the north all the while, too far off to be seen until the gale is at its height: at anchor with an enemy in sight,
- * the first lieutenant will offer to slip.
+ * the north all the while, too far off to be seen until the gale is at its height, and heaves to off the cove: at
+ * anchor, once she is made out an enemy, the first lieutenant will offer to slip.
  *
  * The times and strengths are the level's choice, for the demo (test/cli/anchoring-demo.test.ts), not a forecast.
  */
@@ -25,10 +25,12 @@ export const ANCHORAGE_START = 0;
 /** The gale: rising from an hour in, at its height two hours later, falling away from the sixth hour. */
 export const GALE = { from: 3600, over: 7200, kn: 36, easesAt: 6 * 3600, easesOver: 2 * 3600, after: 8 };
 /**
- * The chasse-marée: her start this far north of the cove (m), under double-reefed lugs (in the gale a full lug
- * knocks her round and she lies stalled), running this far south (nm) before she heaves to about three kilometres off.
+ * The chasse-marée: her start this far north of the cove (m), and this far west of it (the gale sets her five
+ * kilometres to leeward on her run), under double-reefed lugs (in the gale a full lug knocks her round and she lies
+ * stalled), running this far south (nm) before she heaves to about three quarters of a mile off, near enough for her
+ * rig and her colours to be made out (T90: the first lieutenant offers to slip only then).
  */
-export const STRANGER = { y: 72_000, kn: 8, runNm: 37 };
+export const STRANGER = { x: -5000, y: 72_000, kn: 8, runNm: 38 };
 
 export function anchorageLevel(seed = 1): World {
   const world = createWorld({
@@ -44,7 +46,7 @@ export function anchorageLevel(seed = 1): World {
   scheduleWindChange(world.wind, { at: GALE.easesAt, over: GALE.easesOver, toSpeed: knots(GALE.after) });
   const stranger = addVessel(world, {
     id: "stranger", cls: CHASSE_MAREE, name: "Espérance", preset: "double-reefed lugs", heading: 180, speedKn: STRANGER.kn,
-    x: 400, y: STRANGER.y, weatherliness: estimateWeatherliness(CHASSE_MAREE, "plain sail", WIND_KN),
+    x: STRANGER.x, y: STRANGER.y, weatherliness: estimateWeatherliness(CHASSE_MAREE, "plain sail", WIND_KN),
   });
   stranger.nation = "french";
   stranger.colours = "french";

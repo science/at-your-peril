@@ -102,9 +102,10 @@ describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
   it("at anchor with an enemy in sight, the first lieutenant offers to slip", () => {
     const { w, v } = riding({ windKn: 12, scope: 5 });
     rideFor(w, 10);
-    const foe = addVessel(w, { id: "foe", cls: ALBATROSS, name: "Furet", preset: "topsails", heading: 90, speedKn: 5, x: v.ship.x - 4000, y: v.ship.y, weatherliness: F5_WEATHERLINESS });
+    const foe = addVessel(w, { id: "foe", cls: ALBATROSS, name: "Furet", preset: "topsails", heading: 0, speedKn: 0, x: v.ship.x - 1500, y: v.ship.y, weatherliness: F5_WEATHERLINESS });
     foe.nation = "french";
-    const q = asked(rideFor(w, 5), "slip-offered")!;
+    foe.colours = "french";
+    const q = asked(rideFor(w, 15), "slip-offered")!;
     expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: "best-bower" } });
     expect(describeEvent(q, w)).toBe("First lieutenant: An enemy's in sight, sir, and we're riding at anchor. Shall I slip the cable and buoy it?");
   });

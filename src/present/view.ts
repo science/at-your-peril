@@ -138,7 +138,8 @@ export function perceive(world: World): CaptainView {
     heelDeg: Math.round(Math.abs(ship.heel)),
     // The wind as the officer of the watch has last told it (T81): the status and his reports agree.
     wind: { dirName: compassName(world.watch.windDir), force, forceName: beaufortName(force), relative: describeRelative(norm180(world.watch.windDir - ship.heading)) },
-    pointOfSail: pointOfSail(twa, crew.weatherliness.closeHauledTwa),
+    // Riding to an anchor at her hawse (T90): she is at anchor, whatever the wind's angle on her bow.
+    pointOfSail: crew.moored ? AT_ANCHOR : pointOfSail(twa, crew.weatherliness.closeHauledTwa),
     sails: sailsSet(world),
     sea: seaDescription(world.sea.waveHeight),
     order: ours(world).order ? describeOrder(ours(world).order!.spec) : null,
@@ -364,6 +365,9 @@ function trialView(world: World): TrialView | null {
  * (`describeRelative`), so the two never disagree (T28): on the beam, abeam; abaft it to two points on the
  * quarter, sailing large; a point on the quarter or right astern, running.
  */
+/** Her point of sail riding to an anchor at her hawse. */
+export const AT_ANCHOR = "at anchor";
+
 export function pointOfSail(twa: number, closeHauled: number): string {
   const a = Math.abs(twa), pts = Math.round(a / 11.25);
   const tack = twa >= 0 ? "starboard" : "larboard";

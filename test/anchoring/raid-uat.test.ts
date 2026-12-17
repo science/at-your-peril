@@ -8,9 +8,13 @@ import { describe, expect, it } from "vitest";
 import { setHelmOrder } from "../../src/crew/helmsman.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { heaveTo, layOut, tackleOf } from "../../src/orders/anchors.ts";
-import { describeEvent } from "../../src/present/text.ts";
+import { describeEvent, progressReport, statusLine } from "../../src/present/text.ts";
+import { perceive } from "../../src/present/view.ts";
 import type { World } from "../../src/orders/world.ts";
-import { floorDepth, rideFor, sloopOnTheAnchorage } from "./support.ts";
+import { addVessel } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { F5_WEATHERLINESS } from "../orders/support.ts";
+import { floorDepth, rideFor, riding, sloopOnTheAnchorage } from "./support.ts";
 
 /** The sloop aground by the head on the test anchorage's sand, heading south, her forefoot lacking `lack` m; nothing bent. */
 function aground(lack = 0.1): World {
@@ -73,5 +77,36 @@ describe("the anchoring faults from the raid and anchorage UAT (T90)", () => {
     const stand = events.filter((e) => e.type === "CapstanStand");
     expect(stand).toHaveLength(1);
     expect(describeEvent(stand[0]!, w)).toMatch(/^First lieutenant: She won't come, sir: /);
+  });
+
+  it("4: at anchor the status line and the routine report say so, not her point of sail", () => {
+    const w = sloopOnTheAnchorage({ heading: 270, speedKn: 1, windKn: 8, windFrom: 270, preset: "bare poles" });
+    for (const a of tackleOf(w.ships[0]!)) if (a.id.endsWith("bower")) { a.bent = true; a.where = "cock-billed"; }
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "come to an anchor");
+    rideFor(w, 20);
+    const view = perceive(w);
+    expect(statusLine(view)).toMatch(/\| at anchor \|/);
+    expect(statusLine(view)).not.toMatch(/wind's eye/);
+    expect(progressReport(view, view)).toMatch(/^\d\d:\d\d: at anchor\.$/);
+  });
+
+  it("6: a strange sail not yet made out an enemy is no cause to slip; her colours read French, it is", () => {
+    const { w, v } = riding({ windKn: 12, scope: 5 });
+    rideFor(w, 10);
+    const foe = addVessel(w, { id: "foe", cls: ALBATROSS, name: "Furet", preset: "topsails", heading: 0, speedKn: 0, x: v.ship.x - 1500, y: v.ship.y, weatherliness: F5_WEATHERLINESS });
+    foe.nation = "french";
+    const offered = (events: ReturnType<typeof rideFor>) => events.some((e) => e.type === "Inquiry" && e.data?.kind === "slip-offered");
+    expect(offered(rideFor(w, 15))).toBe(false);
+    foe.colours = "french";
+    expect(offered(rideFor(w, 15))).toBe(true);
+  });
+
+  it("7: a spring on the cable wants a boat: in a strong breeze or more he will not send one", () => {
+    const { w, v } = riding({ windKn: 26, scope: 5 });
+    rideFor(w, 5);
+    const s = createSession(w, { autoPause: "off" });
+    expect(execute(s, "put a spring on the cable").join("\n")).toMatch(/^First lieutenant: Not in this sea, sir: /);
+    expect(tackleOf(v).some((a) => a.spring)).toBe(false);
   });
 });

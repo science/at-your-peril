@@ -19,7 +19,7 @@ import { isOurs, ours, type GameEvent, type Vessel, type World } from "./world.t
 // guns.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { clearGuns, drawAndLoad, loadWith } from "./guns.ts";
 import { nationOf } from "./colours.ts";
-import { knownOf } from "./known.ts";
+import { knownByName, knownOf } from "./known.ts";
 import { liftRulings } from "./rulings.ts";
 import { returnChasers } from "./chasers.ts";
 import { hasStruck } from "./strike.ts";
@@ -68,14 +68,19 @@ export function clearingLeft(world: World, v: Vessel = ours(world)): number {
  * beat the retreat (UAT, the first command: he offered it with the convoy in sight, none of it fighting
  * yet). Our own boats are ours.
  */
-export function enemyInSight(world: World, v: Vessel = ours(world)): boolean {
+export function enemyInSight(world: World, v: Vessel = ours(world), o: { madeOut?: boolean } = {}): boolean {
   const mine = nationOf(v);
   return world.ships.some((x) => {
     if (x === v || isOurs(world, x) || nationOf(x) === mine || x.rulings?.beaten) return false;
     const state = world.convoy?.vessels.find((c) => c.id === x.id)?.state;
     if (state === "struck" || state === "taken" || state === "escaped") return false;
     const k = knownOf(v, x.id);
-    return !!k && (k.deck || k.masthead);
+    if (!k || !(k.deck || k.masthead)) return false;
+    // Made out an enemy (T90): known by name, or her colours read and not ours. A strange sail is not, yet.
+    if (!o.madeOut) return true;
+    if (knownByName(world, v, x.id)) return true;
+    const seen = k.made?.colours?.nation;
+    return !!seen && seen !== mine;
   });
 }
 

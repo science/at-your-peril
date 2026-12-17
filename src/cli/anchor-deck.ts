@@ -163,7 +163,8 @@ function springAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   if (o.how === "rig" || !o.how) {
     if (!a) return notAnchored;
     const r = rigSpring(world, v, a.id, 1);
-    if (!r.ok) return r.why === "already" ? `${LIEUTENANT}There's a spring on the cable already, sir.` : notAnchored;
+    if (!r.ok) return r.why === "already" ? `${LIEUTENANT}There's a spring on the cable already, sir.`
+      : r.why === "too much sea" ? `${LIEUTENANT}Not in this sea, sir: a boat could not live alongside the cable to pass it.` : notAnchored;
     return r.seconds
       ? `${LIEUTENANT}Aye aye, sir: the boat will have a spring on ${anchorWords(a.id)}'s cable, from the starboard quarter, within ${r.seconds === 1200 ? "twenty minutes" : minutesWords(r.seconds)}.`
       : `${LIEUTENANT}Aye aye, sir: a spring is bent to ${anchorWords(a.id)} from the starboard quarter, to go down with it.`;

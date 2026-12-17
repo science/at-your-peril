@@ -20,6 +20,7 @@ import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
 import { noteLoss, type AnchorLoss } from "./anchor-loss.ts";
+import { seaRisk } from "./boat-officer.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
 
@@ -874,12 +875,14 @@ function dropSpring(v: Vessel, a: AnchorState): void {
 }
 
 /** Put a spring on an anchor's cable from a quarter: at once if it is not yet let go, else with a boat. */
-export function rigSpring(world: World, v: Vessel, id: AnchorId, side: 1 | -1): WorkAnswer<"no such anchor" | "not down" | "already"> {
+export function rigSpring(world: World, v: Vessel, id: AnchorId, side: 1 | -1): WorkAnswer<"no such anchor" | "not down" | "already" | "too much sea"> {
   const a = anchorOf(v, id);
   if (!a) return { ok: false, why: "no such anchor" };
   if (a.spring) return { ok: false, why: "already" };
   if (a.where === "cock-billed" && a.bent) { a.spring = { side }; return { ok: true, seconds: 0 }; }
   if (a.where !== "down") return { ok: false, why: "not down" };
+  // The spring is passed along the cable by a boat (T90): not in a sea she is at risk in (the boats' rule, seaRisk).
+  if (seaRisk(toKnots(world.wind.meanSpeed))) return { ok: false, why: "too much sea" };
   a.spring = { side, rigUntil: world.t + SPRING_RIG_S };
   return { ok: true, seconds: SPRING_RIG_S };
 }

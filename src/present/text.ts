@@ -23,7 +23,7 @@ import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
 import { raidReportWords } from "./raid-words.ts";
-import { cablesWords, countWords, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
+import { AT_ANCHOR, cablesWords, countWords, describeOrder, hoursWords, fallVerdict, knotsWords, minutesWords, sectionName, stationWords, trainWay, type CaptainView } from "./view.ts";
 import { trackedVessel } from "../orders/tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -821,7 +821,7 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
   const speed = v.speedKn === 0 ? "no way on her" : v.speedKn < 0 ? `making sternway, ${knots}` : knots;
   // The bell is named only in the minute it is struck, at the half hour (the-convoy-orders.md, 3).
   const struck = Math.floor(v.t / 60) % 30 === 0;
-  let s = `${struck ? shipsTime(v.t) : clockTime(v.t)}: ${speed}${trend}, ${v.pointOfSail}.`;
+  let s = `${struck ? shipsTime(v.t) : clockTime(v.t)}: ${v.pointOfSail === AT_ANCHOR ? AT_ANCHOR : `${speed}${trend}, ${v.pointOfSail}`}.`;
   if (v.mark) s += ` The mark bears ${v.mark.bearingName}, ${v.mark.distanceNm} miles.`;
   if (v.activity) s += ` (${v.activity})`;
   return s;
