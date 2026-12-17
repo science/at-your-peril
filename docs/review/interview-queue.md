@@ -62,7 +62,10 @@ question names the session and the plan's "Decided here" item that took the reco
     to the career as stores lost of necessity (the 1731 custom: no charge). T75 checked the anchors' holding against
     the logs (the stream or kedge carried out first often came home in sand) and keeps sand at about 3 times the
     anchor's weight sustained, the low end of modern figures. To make the stream anchor work alone is one figure, but
-    a bower at long scope would then no longer drive in a gale (item 12).
+    a bower at long scope would then no longer drive in a gale (item 12). A ship lying level (short of water fore and
+    aft) is much harder: the ground takes all her lost buoyancy, so anchors alone barely move her (a bower at the
+    capstan frees her from about 3.6 cm) and lightening does the work (the stream and the water from about 22 cm, with
+    the carronades about 30 cm). Run up a slope bow first, the figures above stand.
 20. **Mission 2's opening scenes** (T84, at-your-peril-4b; built with these defaults): the Jersey pilot sails at the
     King's charge (the alternative: twenty guineas from the captain's purse); choosing the half moon against
     d'Auvergne's advice costs nothing (the dark raises his regard by one, the half moon the master's by one); the
