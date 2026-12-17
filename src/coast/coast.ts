@@ -15,6 +15,7 @@
 import { fromLatLon, toLatLon, type LatLon } from "../core/geo.ts";
 import { harmonicHeight, type TideConstants } from "./tide.ts";
 import type { StreamZone } from "./streams.ts";
+import type { PeriodChart } from "./period-chart.ts";
 
 /** The kinds of bottom (agreed with T75, which treats unknown as sand). */
 export const BOTTOMS = ["mud", "sand", "shell", "gravel", "rock", "unknown"] as const;
@@ -43,6 +44,8 @@ export interface Coast {
   tide?: CoastTide;
   /** The tide's streams by zones (streams.ts); none, the world's current alone. */
   streams?: StreamZone[];
+  /** The captain's chart of it, with the period's errors (period-chart.ts); none, the survey is his chart. */
+  chart?: PeriodChart;
 }
 
 /**
@@ -131,8 +134,25 @@ function dangersNear(coast: Coast, p: Pt): Danger[] {
 
 /** The depth below chart datum (m) at a world position, without the tide. Negative where it dries; Infinity with no coast. */
 export function chartedDepth(world: Coastal, pt: Pt): number {
+  return world.coast ? depthOn(world, world.coast, pt) : Infinity;
+}
+
+/**
+ * The depth below datum (m) the captain's chart gives at a world position: the period chart's, with its errors,
+ * or the survey's where the coast has none. What the master believes before the lead (CS9). Infinity with no coast.
+ */
+export function chartSays(world: Coastal, pt: Pt): number {
   const coast = world.coast;
-  if (!coast) return Infinity;
+  return coast ? depthOn(world, coast.chart ?? coast, pt) : Infinity;
+}
+
+/** The rocks the captain's chart shows, in the coast's plane: the period chart's, or the survey's. */
+export function chartDangers(world: Coastal): readonly Danger[] {
+  return world.coast ? (world.coast.chart ?? world.coast).dangers : [];
+}
+
+/** A grid's depth below datum at a world position, its dangers within. */
+function depthOn(world: Coastal, coast: Coast, pt: Pt): number {
   const p = inCoast(world, coast, pt);
   let d = gridDepth(coast, p);
   for (const danger of dangersNear(coast, p)) d = Math.min(d, danger.least);

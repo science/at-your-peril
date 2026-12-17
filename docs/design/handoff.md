@@ -1172,7 +1172,12 @@ the user has not made).
   tide's lowest over two hours, straightened into legs, each windward leg with a `channel`), used by "make for"
   on a coast (`routeLegs` in orders.ts); reach legs in `crew/pilot.ts` gained `from`, `turning` (passed counts)
   and `channel` (tack at its edge, `outOfChannel`); `shoalWater` in pilotage.ts is quiet while she follows it.
-  Decided here 13.
+  Decided here 13. CS9, the period chart (first part, 2026-12-17): `periodChart(coast, spec)` in
+  `src/coast/period-chart.ts` makes the captain's chart as a `Coast` of its own (`Coast.chart`), from
+  `data/coast/saint-brieuc.chart.json` by `loadCoast`; `chartSays(world, pt)` and `chartDangers(world)` in coast.ts
+  read it (the survey's own where a coast has no chart, so the test bay and the fixture bay are unchanged).
+  `chartedDepth` stays the truth. The master reads `chartSays` for his belief, his chains, the cables bent and
+  his way; his look-ahead now tests each charted rock on her track as well as every 25 m. Decided here 14.
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

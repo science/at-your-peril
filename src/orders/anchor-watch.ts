@@ -12,7 +12,7 @@
  * drag by design. The thresholds are ESTIMATES, measured on the frigate riding in sand (anchoring.md, "Decided here").
  */
 import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
-import { bottomAt, chartedDepth, depthAt } from "../coast/coast.ts";
+import { bottomAt, chartSays, depthAt } from "../coast/coast.ts";
 import { batteryBears, canServe } from "./battery.ts";
 import { enemyInSight } from "./quarters.ts";
 import { numberWords } from "../core/words.ts";
@@ -107,7 +107,7 @@ function cablesChecks(world: World, v: Vessel): Seen[] {
   if (!world.coast || v.ship.aground) return [];
   const bowers = tackleOf(v).filter((a) => a.id === "best-bower" || a.id === "small-bower");
   if (!bowers.length || bowers.some((a) => a.bent || a.work)) return [];
-  const depth = chartedDepth(world, v.ship);
+  const depth = chartSays(world, v.ship);
   if (!(depth > 0 && depth < SOUNDINGS)) return [];
   return [noticed("cables-unbent", { due: world.t, facts: {}, proposal: { kind: "anchor", deck: { kind: "anchor", what: "bend" } } })];
 }

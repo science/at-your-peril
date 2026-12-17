@@ -11,7 +11,7 @@
 import { CABLE } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
-import { tideHeight } from "../coast/coast.ts";
+import { chartDangers, tideHeight } from "../coast/coast.ts";
 import { believedDepth, UNDER_KEEL } from "./pilotage.ts";
 import { draughtOf } from "./lighten.ts";
 import { envOf, type Vessel, type World } from "./world.ts";
@@ -80,7 +80,7 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt): ShoalRout
       || shoalAt({ x: c.x - q, y: c.y + q }) || shoalAt({ x: c.x + q, y: c.y + q }) ? 1 : 0;
   }
   const tide = tideHeight(world, tLow, from);
-  for (const d of world.coast?.dangers ?? []) {
+  for (const d of chartDangers(world)) {
     if (d.least + tide >= need) continue;
     const r = d.radius + sq / 2;
     for (let x = d.x - r; x <= d.x + r; x += sq / 2) for (let y = d.y - r; y <= d.y + r; y += sq / 2) {

@@ -370,7 +370,8 @@ Each step lands on `main` when green.
 - **CS8: the master's route among the shoals** (built 2026-12-17, in `shoal-route.ts`: Decided here 13). The grid search. Test: he takes her
   into the synthetic bay and anchors without touching at seeds 1 to 8.
 - **CS9: the period chart.** The distortions, the chart frame's coast, the chart page's drawing.
-  Test: the charted rock lies where the errors put it; the casts are pencilled.
+  Test: the charted rock lies where the errors put it; the casts are pencilled. The distortions and the master
+  reading them are built (2026-12-17, Decided here 14); the chart frame's coast and the page's drawing are next.
 - **CS10: the god view's coast layer** and its browser test (`./scripts/test.sh viz`).
 - **CS11: the land in the captain's view** (if question 6 says phase 1) and its picture test.
 - **CS12: the pilotage trial level,** its par, its smart way, its demo script, the help and the player
@@ -467,8 +468,8 @@ Taken as recommended so that the work goes on; the user may overrule any.
    minutes, each a fathom or more short of the chart, he remarks on once for each half mile or so. Lying
    under a knot of way, he looks an hour ahead at the tide and warns once if it will leave her short where
    she lies. "What water have we?" gives the tide rising or falling with the last cast. The chart he
-   reads is the survey's own until CS9's period chart, so the test that he misses a rock the chart leaves
-   off waits for CS9. The three findings are about "pilotage", not "course", so the first lieutenant's
+   reads is the period chart where the coast has one (CS9, Decided here 14), and the test that he misses a
+   rock the chart leaves off is in `test/coast/pilotage.test.ts`. The three findings are about "pilotage", not "course", so the first lieutenant's
    calibration corpus (which covers the course kinds) is unchanged.
 10. **The god view's frame (agreed with T77, at-your-peril-ce, 2026-12-17):** T74 owns one per-frame field,
     `coast?: { tide: { height, rising }, stream?: { dir, kn }, underKeel?, believed? }`, and `aground?: { at,
@@ -501,6 +502,30 @@ Taken as recommended so that the work goes on; the user may overrule any.
     water on it than he reckoned (he keeps the way he laid; the warnings of less water than the chart still
     come). Tests: round the test bank to a buoy at seeds 1 to 8; into the fixture bay past the east point's reef
     and anchored without touching at seeds 1 to 8.
+14. **The period chart (CS9), estimates until a source is found:** in `src/coast/period-chart.ts`. The chart is
+    itself a coast on the survey's origin (`Coast.chart`), so the lookups read it as they read the survey:
+    `chartSays` is what the chart gives, `chartedDepth` stays the truth. Its errors are the same in every game
+    (question 2, as recommended), drawn from each place by a fixed hash, never from the world's dice; a list in
+    `data/coast/saint-brieuc.chart.json` chooses fates by hand (empty until CS12 chooses Erquy's rocks).
+    - **The grid:** blocks of 5 by 5 survey cells (250 m), each the mean of its cells, or its shallowest
+      where any of it dries at datum (what dried was seen from boats at low water and charted). Water is in
+      whole fathoms rounded toward the shallow side, then a fathom deeper at one block in four and a fathom
+      shallower at another one in four. So a shoal under a quarter of a kilometre across may be smoothed away.
+    - **The rocks:** each of the survey's small dangers is kept, moved a cable or two in a direction of its
+      own, doubled a cable or two away, marked doubtful (kept, and to be shown so on the page), or left off.
+      Of rocks that dry: 60, 20, 5, 10 and 5 in the hundred. Of rocks that never dry: 30, 20, 5, 10 and 35.
+      Every one of the bay's 873 dangers dries at datum, so they come out 539 kept, 161 moved, 35 doubled,
+      91 doubtful and 47 left off.
+    - **The sheet:** off by about half a mile (800 m west, 450 m north) and turned half a degree. This is in
+      the graticule only: the master pilots by the land he sees, so the land and the rocks agree with one
+      another, and only a latitude and longitude read off the sheet is wrong. The chart frame (CS9's next
+      part) draws it so.
+    - **What reads it:** the master's belief, his look-ahead, the man in the chains inside ten fathoms, the
+      cables bent in soundings, and his way among the shoals. Physics (the anchor's scope, the ground, the
+      beach) reads the truth. The look-ahead also tests each charted rock on her track, as an 8 m pinnacle
+      could lie between its 25 m samples (found writing the test that he misses a rock the chart leaves off).
+    - **The golden games:** raid and raid-night changed (the man in the chains a minute earlier, by the
+      chart's ten-fathom line); the rest are unchanged.
 
 ## Questions for the user (for the interview)
 

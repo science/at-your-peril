@@ -3,13 +3,14 @@
  * Here in the CLI's layer, so that nothing below it touches the file system: a level loads its coast
  * and hands it to the world at setup (WorldSetup.coast).
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { Coast, CoastTide, Danger } from "../coast/coast.ts";
 import type { StreamZone } from "../coast/streams.ts";
 import { fromLatLon } from "../core/geo.ts";
 import type { TideConstants } from "../coast/tide.ts";
+import { periodChart, type ChartSpec } from "../coast/period-chart.ts";
 
 export const COAST_DIR = join(import.meta.dirname, "../../data/coast");
 
@@ -30,7 +31,7 @@ function bayStreams(dir: string, origin: Coast["origin"]): StreamZone[] {
   return file.zones.map(({ lat, lon, ...z }) => (lat === undefined || lon === undefined ? z : { ...z, ...fromLatLon(origin, { lat, lon }) }));
 }
 
-/** The coast named, with its tide and streams. */
+/** The coast named, with its tide, streams and the captain's chart. */
 export function loadCoast(name = "saint-brieuc", dir = COAST_DIR): Coast {
   const h = JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8")) as Header;
   const bytes = gunzipSync(readFileSync(join(dir, `${name}.bin.gz`)));
@@ -38,9 +39,13 @@ export function loadCoast(name = "saint-brieuc", dir = COAST_DIR): Coast {
   if (bytes.length !== n * 3) throw new Error(`${name}.bin.gz holds ${bytes.length} bytes, not ${n * 3}`);
   const depth = new Int16Array(n);
   for (let k = 0; k < n; k++) depth[k] = bytes.readInt16LE(k * 2);
-  return {
+  const coast: Coast = {
     name: h.name, origin: h.origin, cell: h.cell, cols: h.cols, rows: h.rows, x0: h.x0, y0: h.y0,
     depth, bottom: new Uint8Array(bytes.subarray(n * 2, n * 3)), dangers: h.dangers, tide: bayTide(dir),
     streams: bayStreams(dir, h.origin),
   };
+  // The captain's chart of it, with the period's errors (data/coast/<name>.chart.json, CS9), where there is one.
+  const chartFile = join(dir, `${name}.chart.json`);
+  if (existsSync(chartFile)) coast.chart = periodChart(coast, JSON.parse(readFileSync(chartFile, "utf8")) as ChartSpec);
+  return coast;
 }

@@ -15,7 +15,7 @@
  */
 import { numberWords } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
-import { bottomAt, chartedDepth, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
+import { bottomAt, chartSays, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
 import { Rng } from "../core/rng.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -143,7 +143,7 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
 
 /** The master's own lead: a man in the chains in pilot water, out of them past the line's reach. */
 function masterLead(world: World, v: Vessel): GameEvent[] {
-  const charted = chartedDepth(world, v.ship) / FATHOM;
+  const charted = chartSays(world, v.ship) / FATHOM;
   const lead = v.lead;
   // Riding to an anchor his man comes out of the chains: the hand at the lead over the side is the anchor watch's,
   // feeling for her dragging (T75's riding answer), and calls nothing. The captain's own leadsman stays till stopped.

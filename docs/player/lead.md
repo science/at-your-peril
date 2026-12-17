@@ -89,3 +89,18 @@ shallow for her, he takes her to the nearest water that will float her.
 
 He knows only what the chart and the lead tell him. A rock the chart leaves off, he cannot warn of
 until the lead finds the water shoaling.
+
+## The chart is old
+
+On the coast of Brittany in 1796 the chart is a copy of the French *Neptune François*, a century
+old. It is the same chart in every game, so a captain can learn its faults:
+
+- **Its soundings** are few and in whole fathoms, a fathom out here and there. The banks and the
+  coastline are smoothed, so a shoal smaller than a quarter of a kilometre may not show at all.
+- **Its rocks** are mostly where they are. Some are drawn a cable or two out of place, some twice,
+  some marked doubtful, and a few are left off.
+- **The whole sheet** is drawn about half a mile out in latitude and longitude. The land and the
+  rocks agree with one another; a position by latitude and longitude does not agree with them.
+
+The master warns of what the chart shows, where the chart shows it. Where the lead and the chart
+disagree, trust the lead.

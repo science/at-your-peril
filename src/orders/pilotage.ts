@@ -1,7 +1,7 @@
 /**
  * The master's pilotage (docs/design/the-coast.md, section 5; CS7): what he believes of the depth, and his
- * warnings. He reads the chart (the survey's own depths until CS9 gives him the period chart with its
- * errors), the tide by his reckoning of it, and every cast of the lead heard this game, each good for a
+ * warnings. He reads the chart (the period chart with its errors where the coast has one, CS9, else the
+ * survey's own depths), the tide by his reckoning of it, and every cast of the lead heard this game, each good for a
  * cable around it. He knows nothing of this coast but the chart (question 3, as recommended).
  *
  * His warnings, each a finding of the master's (findings.ts, about "pilotage"):
@@ -15,7 +15,7 @@
  */
 import { CABLE, KNOT } from "../core/units.ts";
 import { POINT, norm180, norm360 } from "../core/angles.ts";
-import { chartedDepth, DEFAULT_EPOCH, tideHeight, tideTurns } from "../coast/coast.ts";
+import { chartDangers, chartSays, coastPoint, DEFAULT_EPOCH, tideHeight, tideTurns } from "../coast/coast.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { FATHOM, LINE_FATHOMS, keepCast, type Cast } from "./lead.ts";
 
@@ -43,9 +43,9 @@ const TIDE_AHEAD = 3600, TIDE_STEP = 300;
 /** The water lost within these (s), each nearer than the last, is the matter grown worse: he says it again. */
 const LOSING_SOONER = [1800, 900];
 
-/** The chart's depth below datum (m) at a point: the survey's, until the period chart (CS9). */
+/** The chart's depth below datum (m) at a point: the period chart's where the coast has one (CS9), else the survey's. */
 export function chartDepth(world: World, pt: { x: number; y: number }): number {
-  return chartedDepth(world, pt);
+  return chartSays(world, pt);
 }
 
 /** The nearest cast within a cable of a point, if any. */
@@ -79,12 +79,23 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number): { 
   const reach = Math.max(AHEAD_MIN, speed * AHEAD_S);
   const rad = (heading * Math.PI) / 180, ex = Math.sin(rad), ny = Math.cos(rad);
   const start = v.cls.hull.lwl / 2;
+  const when = (d: number) => world.t + d / Math.max(speed, UNDER_WAY);
+  let found: { distance: number; depth: number; by: "chart" | "lead" } | null = null;
   for (let d = start; d <= reach; d += SAMPLE) {
     const pt = { x: v.ship.x + ex * d, y: v.ship.y + ny * d };
-    const b = believedDepth(world, v, pt, world.t + d / Math.max(speed, UNDER_WAY));
-    if (b.depth < need) return { distance: d, ...b };
+    const b = believedDepth(world, v, pt, when(d));
+    if (b.depth < need) { found = { distance: d, ...b }; break; }
   }
-  return null;
+  // A charted rock smaller than the step between samples: tested where it lies, if her track passes over it.
+  const here = coastPoint(world, v.ship), half = v.cls.hull.beam / 2;
+  for (const r of chartDangers(world)) {
+    const rx = r.x - here.x, ry = r.y - here.y, along = rx * ex + ry * ny;
+    if (along < start || along > reach || (found && along >= found.distance)) continue;
+    if (Math.abs(rx * ny - ry * ex) > r.radius + half) continue;
+    const b = believedDepth(world, v, { x: v.ship.x + rx, y: v.ship.y + ry }, when(along));
+    if (b.depth < need) found = { distance: along, ...b };
+  }
+  return found;
 }
 
 /** He warns this long before she would reach the shoal, or at once if nearer (s). */

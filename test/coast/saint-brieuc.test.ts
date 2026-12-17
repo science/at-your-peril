@@ -159,3 +159,17 @@ describe("the bay's streams (the-coast.md, CS4)", () => {
     expect(coast.streams?.length).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe("the captain's chart of the bay (the-coast.md, section 6; CS9)", () => {
+  it("has the captain's chart of it, its sheet about half a mile off and some of its rocks wrong (CS9)", () => {
+    const chart = coast.chart!;
+    expect(chart).toBeDefined();
+    expect(Math.hypot(chart.sheet.dx, chart.sheet.dy)).toBeGreaterThan(800);
+    expect(Math.hypot(chart.sheet.dx, chart.sheet.dy)).toBeLessThan(1100);
+    expect(chart.rocks).toHaveLength(coast.dangers.length);
+    const share = (fate: string) => chart.rocks.filter((r) => r.fate === fate).length / chart.rocks.length;
+    expect(share("kept")).toBeGreaterThan(0.25);
+    expect(share("left-off")).toBeGreaterThan(0.03);
+    expect(share("moved")).toBeGreaterThan(0.1);
+  });
+});

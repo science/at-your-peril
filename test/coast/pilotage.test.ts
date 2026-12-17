@@ -12,7 +12,8 @@ import { tideHeight, type Coast } from "../../src/coast/coast.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
-import { BANK, TEST_ORIGIN, shoreDepth, testCoast } from "./support.ts";
+import { BANK, PINNACLE, TEST_ORIGIN, shoreDepth, testCoast } from "./support.ts";
+import { periodChart, type RockFate } from "../../src/coast/period-chart.ts";
 
 /** The test bay with the tide standing `h` m above datum everywhere, or rising and falling `range` m about it twice a day. */
 function tided(h: number, range = 0): Coast {
@@ -62,6 +63,19 @@ describe("the master's warnings (CS7)", () => {
     expect(warned).toBeDefined();
     expect(warned!.data!.proposal).toMatchObject({ kind: "steer" });
     expect(said(w, events, "shoal-water")[0]).toMatch(/^Master: Shoal water ahead, sir: the (chart|lead) gives no more than [a-zA-Z ]+fathoms?[a-z ]* (a|half a|[0-9.]+) cables? ahead\. Shall we alter course (a point|two points|four points) to (starboard|larboard), sir\?$/);
+  });
+
+  it("reads the period chart: he warns of the rock it shows, and not of one it leaves off (CS9)", () => {
+    const withChart = (fate: RockFate): Coast => {
+      const coast = tided(2);
+      return { ...coast, chart: periodChart(coast, { block: 5, sheet: { dx: 0, dy: 0, rot: 0 }, fates: [{ x: PINNACLE.x, y: PINNACLE.y, fate }] }) };
+    };
+    const warned = (fate: RockFate) => {
+      const w = sloop({ x: PINNACLE.x, y: PINNACLE.y - 500 }, { coast: withChart(fate), speedKn: 4, wind: { from: 90, kn: 8 } });
+      return sail(w, 150).some((e) => e.type === "Inquiry" && e.data!.kind === "shoal-water");
+    };
+    expect(warned("kept")).toBe(true);
+    expect(warned("left-off")).toBe(false);
   });
 
   it("does not ask to heave to while she is heaving to (T87, the agent's UAT)", () => {
