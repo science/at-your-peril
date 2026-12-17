@@ -3,7 +3,7 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
-import { bearingOf, GROUND_FRICTION } from "../../src/orders/ground.ts";
+import { borneOf, GROUND_FRICTION } from "../../src/orders/ground.ts";
 import type { Coast } from "../../src/coast/coast.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
 import { BANK, PINNACLE, ROCK_CELL, TEST_ORIGIN, testCoast } from "../coast/support.ts";
@@ -26,21 +26,21 @@ function tideAt(coast: Coast, h: number): Coast {
 
 describe("aground (the-coast.md, model 3; CS5)", () => {
   it("bears her weight on the ground by the water she lacks, never more than her weight", () => {
-    expect(bearingOf(APOLLO, 0)).toBe(0);
-    expect(bearingOf(APOLLO, 0.5)).toBeGreaterThan(0);
-    expect(bearingOf(APOLLO, 1)).toBeCloseTo(2 * bearingOf(APOLLO, 0.5), 0);
-    expect(bearingOf(APOLLO, 50)).toBeCloseTo(APOLLO.hull.displacement * 9.81, -3);
+    expect(borneOf(APOLLO, 0)).toBe(0);
+    expect(borneOf(APOLLO, 0.5)).toBeGreaterThan(0);
+    expect(borneOf(APOLLO, 1)).toBeCloseTo(2 * borneOf(APOLLO, 0.5), 0);
+    expect(borneOf(APOLLO, 50)).toBeCloseTo(APOLLO.hull.displacement * 9.81, -3);
     expect(GROUND_FRICTION.rock).toBeGreaterThan(GROUND_FRICTION.mud);
   });
 
   it("bears less of her at the forefoot than amidships, as she trims about her middle", () => {
     // Touching at one end she pivots by the head: the ground takes about a quarter of the lost buoyancy (ESTIMATE of her waterplane's inertia).
-    expect(bearingOf(APOLLO, 0.3, "forefoot") / bearingOf(APOLLO, 0.3, "midships")).toBeCloseTo(0.24, 2);
-    expect(bearingOf(APOLLO, 0.3, "heel")).toBeCloseTo(bearingOf(APOLLO, 0.3, "forefoot"), 6);
+    expect(borneOf(APOLLO, 0.3, "forefoot") / borneOf(APOLLO, 0.3, "midships")).toBeCloseTo(0.24, 2);
+    expect(borneOf(APOLLO, 0.3, "heel")).toBeCloseTo(borneOf(APOLLO, 0.3, "forefoot"), 6);
   });
 
   it("lets the sloop's capstan heave her off sand from about 15 cm at the forefoot (anchoring.md: 27 kN)", () => {
-    const holds = (lacking: number) => GROUND_FRICTION.sand * bearingOf(ALBATROSS, lacking, "forefoot");
+    const holds = (lacking: number) => GROUND_FRICTION.sand * borneOf(ALBATROSS, lacking, "forefoot");
     expect(holds(0.13)).toBeLessThan(27_000);
     expect(holds(0.18)).toBeGreaterThan(27_000);
   });
@@ -80,6 +80,22 @@ describe("aground (the-coast.md, model 3; CS5)", () => {
     expect(events.some((e) => e.type === "Floated")).toBe(true);
     expect(me.aground).toBeUndefined();
     expect(Math.hypot(me.u, me.v)).toBeGreaterThan(0.5);
+  });
+
+  it("is told afloat only once she has stayed clear a while, so a touch and a float are not both told in a moment (T89)", () => {
+    const w = standingFor(BANK.x, BANK.y);
+    sail(w, 180);
+    const lying = w.coast!;
+    const grounding = (events: ReturnType<typeof sail>) => events.filter((e) => e.type === "Floated" || e.type === "Grounded").map((e) => e.type);
+    // Clear for two seconds, then on the ground again: nothing told either way.
+    w.coast = tideAt(lying, APOLLO.hull.draught + 1);
+    const flicker = sail(w, 2);
+    w.coast = lying;
+    expect(grounding([...flicker, ...sail(w, 30)])).toEqual([]);
+    expect(w.ships[0]!.ship.aground).toBeDefined();
+    // Clear and staying so: told once.
+    w.coast = tideAt(lying, APOLLO.hull.draught + 1);
+    expect(grounding(sail(w, 60))).toEqual(["Floated"]);
   });
 
   it("is holed below the waterline striking rock with way on her", () => {

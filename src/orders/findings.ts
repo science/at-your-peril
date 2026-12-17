@@ -187,7 +187,7 @@ export const FINDINGS = {
   // the lead finding less than the chart; the falling tide leaving her short where she lies (pilotage.ts).
   "shoal-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
   "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
-  "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
+  "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE }, // again only when sooner (T89)
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

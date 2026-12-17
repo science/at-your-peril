@@ -283,6 +283,8 @@ export interface Vessel {
   lightened?: Lightening;
   /** The hand lead: a man in the chains, or one in each (lead.ts); absent until one is put there. */
   lead?: Leadsmen;
+  /** When her keel came clear of the ground, while her floating is not yet told (ground.ts, FLOAT_TOLD). */
+  clearSince?: number;
   /** The last cast of the lead, as the master has it (lead.ts). */
   sounded?: Sounded;
   /** Every cast heard this game, the latest last (lead.ts), for the master's belief of the depth (pilotage.ts). */

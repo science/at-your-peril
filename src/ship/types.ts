@@ -351,10 +351,11 @@ export interface ShipState {
   pulls?: Pull[];
   /**
    * Aground (the-coast.md, model 3; orders/ground.ts): since when, where her keel bears (the forefoot,
-   * midships or the heel), the water she lacks (m), the weight the ground bears (N), what it is, and when
+   * midships or the heel), the water she lacks (m), the weight the ground bears (`borne`, in newtons: not a
+   * compass bearing; T89 read it as one), what it is, and when
    * she bilged on rock, if she has. Absent while she floats.
    */
-  aground?: { since: number; at: "forefoot" | "midships" | "heel"; lacking: number; bearing: number; bottom: "mud" | "sand" | "shell" | "gravel" | "rock" | "unknown"; bilged?: number };
+  aground?: { since: number; at: "forefoot" | "midships" | "heel"; lacking: number; borne: number; bottom: "mud" | "sand" | "shell" | "gravel" | "rock" | "unknown"; bilged?: number };
   /** Her pitch's phase (rad) at `t` (s), and the frequency she meets the waves at (rad/s): kept so it never jumps (sailing/pitch.ts). */
   pitchClock?: { t: number; phase: number; w: number };
   /** Trim groups whose braces or sheets are cut: the yards and sails hold as they are until knotted (D8). */

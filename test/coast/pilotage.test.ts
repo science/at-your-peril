@@ -100,6 +100,10 @@ describe("the master's warnings (CS7)", () => {
     const w = sloop({ x: 0, y }, { coast, t: t0, wind: { from: 90, kn: 1 } });
     const events = sail(w, 30);
     expect(said(w, events, "losing-water")).toEqual([expect.stringMatching(/^Master: We'll lose the water here before long, sir: on this falling tide she'll take the ground in [a-z -]+\.$/)]);
+    // T89 (the landing UAT): said once, and again only when it has grown worse, within a quarter of an hour.
+    const later = said(w, sail(w, 900), "losing-water");
+    expect(later.length).toBeLessThanOrEqual(1);
+    if (later.length) expect(later[0]).toMatch(/minutes?\.$/);
   });
 
   it("gives the tide with the last cast when asked what water she has", () => {

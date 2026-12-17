@@ -38,11 +38,13 @@ export const GROUND_FRICTION: Record<Bottom, number> = { mud: 0.2, sand: 0.4, sh
 const HOLING_SPEED = 0.25;
 /** The hole's diameter (m) for each m/s she struck at, and the most (ESTIMATES: a shot hole is about 0.15 m). */
 const HOLE_PER_MS = 0.06, HOLE_MOST = 0.3;
+/** Clear of the ground this long (s) before she is told afloat (ESTIMATE). */
+const FLOAT_TOLD = 10;
 /** Held on rock bearing more than this share of her weight, she bilges: a hole of this size (ESTIMATE). */
 const BILGE_SHARE = 0.5, BILGE_HOLE = 0.4;
 
 /** The weight (N) the ground bears of her when her keel lacks `lacking` m of water at `at`; never more than her weight. */
-export function bearingOf(cls: ShipClass, lacking: number, at: KeelPoint = "midships"): number {
+export function borneOf(cls: ShipClass, lacking: number, at: KeelPoint = "midships"): number {
   if (lacking <= 0) return 0;
   const { lwl, beam, displacement } = cls.hull;
   return Math.min(RHO_SEA * G * 0.75 * lwl * beam * lacking * SHARE[at], displacement * G);
@@ -59,27 +61,32 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   const ship = v.ship, cls = v.cls;
   const g = keelOnGround(world, ship, v.lightened ? { lwl: cls.hull.lwl, draught: draughtOf(v) } : cls.hull);
   if (!g) {
-    if (!ship.aground) return [];
-    delete ship.aground;
+    // Clear of the ground: told only once she has stayed clear a while (T89: "she floats" and "she's taken the
+    // ground" told in the same second, driven up a slope or lifting on the last of the flood).
+    if (ship.aground) { delete ship.aground; v.clearSince = world.t; }
+    if (v.clearSince === undefined || world.t - v.clearSince < FLOAT_TOLD) return [];
+    delete v.clearSince;
     return [{ t: world.t, type: "Floated", significance: 2, data: {} }];
   }
   const events: GameEvent[] = [];
-  const bearing = bearingOf(cls, g.lacking, g.at);
+  const borne = borneOf(cls, g.lacking, g.at);
   const speed = Math.hypot(ship.u, ship.v);
   if (!ship.aground) {
-    events.push({ t: world.t, type: "Grounded", significance: 3, data: { at: g.at, bottom: g.bottom, speedKn: speed / 0.514444 } });
+    // On again before she was told afloat: the same grounding, nothing new to tell.
+    if (v.clearSince !== undefined) delete v.clearSince;
+    else events.push({ t: world.t, type: "Grounded", significance: 3, data: { at: g.at, bottom: g.bottom, speedKn: speed / 0.514444 } });
     if (g.bottom === "rock" && speed > HOLING_SPEED) hole(world, v, Math.min(HOLE_MOST, HOLE_PER_MS * speed), "struck");
   }
   // Rewritten each step: what stays with her (when she took the ground, and when she bilged) is carried over.
   const bilged = ship.aground?.bilged;
-  ship.aground = { since: ship.aground?.since ?? world.t, at: g.at, lacking: g.lacking, bearing, bottom: g.bottom, ...(bilged !== undefined ? { bilged } : {}) };
+  ship.aground = { since: ship.aground?.since ?? world.t, at: g.at, lacking: g.lacking, borne, bottom: g.bottom, ...(bilged !== undefined ? { bilged } : {}) };
 
   // The friction takes the way off her, by her mass and the water she carries with her.
   const mass = cls.hull.displacement * (1 + cls.hull.addedMassSurge);
-  const loss = (GROUND_FRICTION[g.bottom] * bearing / mass) * 0.5; // dt 0.5 s
+  const loss = (GROUND_FRICTION[g.bottom] * borne / mass) * 0.5; // dt 0.5 s
   const after = Math.max(0, speed - loss);
   const driven = tel ? driveOn(ship, tel) : 0;
-  if (after === 0 && driven <= GROUND_FRICTION[g.bottom] * bearing) {
+  if (after === 0 && driven <= GROUND_FRICTION[g.bottom] * borne) {
     // Held: she lies where she lay, her way and her swing gone.
     ship.x = prev.x; ship.y = prev.y; ship.heading = prev.heading;
     ship.u = 0; ship.v = 0; ship.r = 0;
@@ -89,7 +96,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   }
 
   // Held on rock with the tide leaving her, the rock takes her weight through her bottom: she bilges.
-  if (g.bottom === "rock" && bearing > BILGE_SHARE * cls.hull.displacement * G && ship.aground.bilged === undefined) {
+  if (g.bottom === "rock" && borne > BILGE_SHARE * cls.hull.displacement * G && ship.aground.bilged === undefined) {
     ship.aground.bilged = world.t;
     hole(world, v, BILGE_HOLE, "bilged");
     events.push({ t: world.t, type: "Bilged", significance: 3, data: {} });

@@ -40,6 +40,8 @@ const SHORT_OF_CHART = FATHOM;
 const CASTS_WITHIN = 600;
 /** The look at the tide, lying slow or at anchor (s), in steps of five minutes. */
 const TIDE_AHEAD = 3600, TIDE_STEP = 300;
+/** The water lost within these (s), each nearer than the last, is the matter grown worse: he says it again. */
+const LOSING_SOONER = [1800, 900];
 
 /** The chart's depth below datum (m) at a point: the survey's, until the period chart (CS9). */
 export function chartDepth(world: World, pt: { x: number; y: number }): number {
@@ -138,7 +140,9 @@ function losingWater(world: World, v: Vessel): Seen | null {
   if (believedDepth(world, v, at).depth < draught) return null; // on the ground already, or as good as
   for (let s = TIDE_STEP; s <= TIDE_AHEAD; s += TIDE_STEP) {
     if (believedDepth(world, v, at, world.t + s).depth < draught) {
-      return noticed("losing-water", { grace: 0, facts: { seconds: String(s) }, matter: `${Math.round(at.x / CABLE)},${Math.round(at.y / CABLE)}`, proposal: null });
+      // One matter where she lies, however she swings about her anchor: said once, and again only when the ground
+      // is nearer in time by a step of LOSING_SOONER (T89: said four to six times in a quarter of an hour).
+      return noticed("losing-water", { grace: 0, facts: { seconds: String(s) }, matter: "here", level: LOSING_SOONER.filter((x) => s <= x).length, proposal: null });
     }
   }
   return null;

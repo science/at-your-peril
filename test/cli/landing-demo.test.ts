@@ -73,7 +73,7 @@ describe("the landing's opening (T87, the agent's UAT)", () => {
   it("aground, her status says so (the UAT: it said 'hove to' while she lay on the sand)", () => {
     const s = createSession(landingLevel(1), { scenario: "landing", seed: 1, autoPause: "normal" });
     expect(execute(s, "status").join("\n")).not.toMatch(/Aground/);
-    ours(s.clock.world).ship.aground = { since: s.clock.world.t, at: "forefoot", lacking: 0.3, bearing: 180, bottom: "sand" };
+    ours(s.clock.world).ship.aground = { since: s.clock.world.t, at: "forefoot", lacking: 0.3, borne: 180, bottom: "sand" };
     expect(execute(s, "status").join("\n")).toMatch(/Aground forward, on sand\./);
   });
 });
