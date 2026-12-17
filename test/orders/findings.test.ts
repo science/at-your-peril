@@ -22,7 +22,7 @@ const KINDS: FindingKind[] = [
   "stalled", "griping", "cannot-lie", "out-of-balance", "spare-wanted", "storm-canvas", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "stay-gone", "her-boat-offered", "close-to-hail",
   "prize-waiting", "convoy-lost", "repel-offered", "battery-height", "battery-low",
   "riding-hard", "anchor-driving", "stream-offered", "cables-unbent", "slip-offered", "spring-offered",
-  "shoal-water", "less-than-chart", "losing-water",
+  "shoal-water", "less-than-chart", "losing-water", "setting-down",
 ];
 
 /** The master's judgement of sail: a question of these kinds no longer fits once the course, the wind or the sail has changed. */
@@ -77,6 +77,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "prize-waiting": "first-lieutenant", "convoy-lost": "first-lieutenant", // new with T83 (d)
   "repel-offered": "first-lieutenant", // new with T82
   "shoal-water": "master", "less-than-chart": "master", "losing-water": "master", // new with the-coast.md, CS7
+  "setting-down": "master",
   "battery-height": "first-lieutenant", "battery-low": "master", // new with T85
 };
 const NATURES: Record<FindingKind, Nature> = {
@@ -99,6 +100,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "prize-waiting": "objective", "convoy-lost": "objective", // new with T83 (d)
   "repel-offered": "danger", // new with T82
   "shoal-water": "danger", "less-than-chart": "danger", "losing-water": "danger", // new with the-coast.md, CS7
+  "setting-down": "danger",
   "battery-height": "danger", "battery-low": "opportunity", // new with T85
 };
 
@@ -127,7 +129,7 @@ describe("the table of the kinds of finding", () => {
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "her-boat-offered", "close-to-hail", "hook-on-with-way"]);
     // Every kind is about one thing, so the lists together are all of them.
     expect(kindsAbout("convoy")).toEqual(["prize-waiting", "convoy-lost"]);
-    expect(kindsAbout("pilotage")).toEqual(["shoal-water", "less-than-chart", "losing-water"]);
+    expect(kindsAbout("pilotage")).toEqual(["shoal-water", "less-than-chart", "losing-water", "setting-down"]);
     expect((["sail", "canvas", "course", "board", "quarters", "signals", "handling", "boats", "convoy", "pilotage"] as const).flatMap(kindsAbout).sort()).toEqual([...KINDS].sort());
   });
 

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
-import { createWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { createWorld, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { believedDepth, keepCast } from "../../src/orders/pilotage.ts";
 import { FATHOM, depthAnswer, keepLead } from "../../src/orders/lead.ts";
 import { tideHeight, type Coast } from "../../src/coast/coast.ts";
@@ -168,4 +168,42 @@ describe("the master's warnings (CS7)", () => {
     const now = tideHeight(w, w.t, v.ship), soon = tideHeight(w, w.t + 600, v.ship);
     expect(depthAnswer(w, v)).toBe(`Six fathoms and a half at the last cast, sir, and the tide ${soon > now ? "rising" : "falling"}.`);
   });
+});
+
+describe("setting down on the land, hove to or with little way (the coordinator's finding from ce's landing game)", () => {
+  /** Hove to in the test bay's deep water, the wind `from`, at 20 knots: she lies to before the test begins. */
+  function hoveTo(from: number): World {
+    const w = bowersBent(sloop({ x: -600, y: 700 }, { coast: tided(4), heading: (from + 60) % 360, speedKn: 0, wind: { from, kn: 20 } }));
+    issueOrder(w, { kind: "heave-to" });
+    for (let i = 0; i < 240 && w.ships[0]!.crew.manoeuvre?.phase !== "hove to"; i++) stepWorld(w);
+    expect(w.ships[0]!.crew.manoeuvre?.phase).toBe("hove to");
+    return w;
+  }
+
+  it("warns with time to act when her drift will set her onto the land or a shoal, and proposes to fill and stand off", () => {
+    const w = hoveTo(0), v = w.ships[0]!;
+    const events = sail(w, 3600, (types) => types.includes("Inquiry"));
+    const q = events.find((e) => e.type === "Inquiry" && e.data!.kind === "setting-down");
+    expect(q).toBeDefined();
+    expect(describeEvent(q!, w)).toMatch(/^Master: She's setting down on (the land|shoal water), sir: she'll be on it in [a-z -]+ as she drifts\. Shall I fill and stand off, sir\?$/);
+    expect(q!.data!.proposal).toMatchObject({ kind: "under-way" });
+    // She stands off to the north, away from the land, and does not take the ground.
+    const heading = (q!.data!.proposal as { heading: number }).heading;
+    expect(Math.cos((heading * Math.PI) / 180)).toBeGreaterThan(0);
+    expect(v.ship.aground).toBeFalsy();
+    // With time to act: more than ten minutes before her drift would carry her into it.
+    expect(Number((q!.data!.facts as Record<string, string>).seconds)).toBeGreaterThan(600);
+    const y0 = v.ship.y;
+    issueOrder(w, answerInquiry(w, "yes")!);
+    sail(w, 1200);
+    expect(v.ship.aground).toBeFalsy();
+    expect(v.ship.y).toBeGreaterThan(y0 + 400);
+  });
+
+  it("says nothing while her drift takes her into open water", () => {
+    const w = hoveTo(180);
+    const events = sail(w, 1800);
+    expect(said(w, events, "setting-down")).toEqual([]);
+  });
+
 });

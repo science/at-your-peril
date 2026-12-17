@@ -193,6 +193,8 @@ export const FINDINGS = {
   "shoal-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
   "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE }, // again only when sooner (T89)
+  // Hove to or with little way, her drift setting her onto the land: once for each shoal, again within ten minutes of it.
+  "setting-down": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

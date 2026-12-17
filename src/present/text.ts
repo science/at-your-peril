@@ -841,7 +841,7 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "losing-water": "the water falling where she lies", "wrong-side": "a mark on the wrong hand",
+  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "board-done": "every exercise performed", "next-station": "the next station",
@@ -936,6 +936,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
       return q(`Shall we ${describeOrder(p)}`);
     case "under-way": {
       const tack = p.tack ?? f.tack;
+      if (f.how === "stand-off") return q("Shall I fill and stand off");
       return q(f.how === "irons" && tack ? `Shall I box her off onto the ${tack} tack and get her under way` : "Shall I get her under way");
     }
     case "quarters": return q(p.beat === "to" ? "Shall I beat to quarters" : "Shall I beat the retreat");
@@ -1091,6 +1092,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     }
     case "less-than-chart":
       return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart has ${fathomWords(Number(f.chart)).toLowerCase()}.`;
+    case "setting-down":
+      return end(`She's setting down on ${f.ground === "land" ? "the land" : "shoal water"}, sir: she'll be on it in ${aboutWords(Number(f.seconds))} as she drifts.`);
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;
     case "standing-into-danger":

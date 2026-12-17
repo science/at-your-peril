@@ -8,14 +8,19 @@
  * - shoal water on the bow: as she stands, she will be in less water than her draught and a fathom within
  *   a few minutes; he proposes altering a point or two away from it where that clears it, else heaving to;
  * - less water than the chart gives: the last two casts each a fathom or more short of it;
- * - we'll lose the water here: lying slow or at anchor, the falling tide will leave her short within the hour.
+ * - we'll lose the water here: lying slow or at anchor, the falling tide will leave her short within the hour;
+ * - setting down on the land: hove to or with little way, not at anchor, her drift over the ground (the wind's and
+ *   the stream's) will carry her into shoal water within the hour; he warns twenty minutes before, and proposes to
+ *   fill and stand off on the tack that takes her away from it.
  *
  * ESTIMATES: the margin of a fathom under her keel; the look ahead of five minutes (at least three cables);
- * the hour's look at the tide.
+ * the hour's look at the tide; the hour's look along her drift, and the twenty minutes' warning of it.
  */
 import { CABLE, KNOT } from "../core/units.ts";
 import { POINT, norm180, norm360 } from "../core/angles.ts";
 import { chartDangers, chartSays, coastPoint, DEFAULT_EPOCH, tideHeight, tideTurns } from "../coast/coast.ts";
+import { streamAt } from "../coast/streams.ts";
+import { groundVelocity } from "../sailing/apparent.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { FATHOM, LINE_FATHOMS, keepCast, type Cast } from "./lead.ts";
 
@@ -195,6 +200,47 @@ function losingWater(world: World, v: Vessel): Seen | null {
   return null;
 }
 
+/** Lying with little way, he looks this far along her drift over the ground (s). */
+const DRIFT_AHEAD = 3600;
+/** He warns this long before her drift would set her into shoal water: time to fill and gain way (s, ESTIMATE). */
+const DRIFT_WARN = 1200;
+/** Within this he says it again, as the matter grown worse (s). */
+const DRIFT_NEAR = 600;
+/** A drift slower than this sets her nowhere (m/s): a tenth of a knot. */
+const DRIFT_LEAST = 0.1 * KNOT;
+/** The speed he reckons she will make standing off, for how far ahead he looks on her new course (m/s). */
+const STAND_OFF = 3 * KNOT;
+
+/**
+ * Hove to, or lying with little way and not at anchor: her drift over the ground, as he sees her go by the land and
+ * the stream, will set her into shoal water within the hour. He proposes to fill and stand off close-hauled on the
+ * tack whose course lies most away from her drift, if that course is clear of shoals; else on the other.
+ */
+function settingDown(world: World, v: Vessel): Seen | null {
+  // Lying hove to (her way off, not still heaving to), or with under a knot through the water: her motion is her drift.
+  const hoveTo = v.crew.manoeuvre?.kind === "heave-to" && v.crew.manoeuvre.phase === "hove to";
+  if (v.crew.moored || v.comingTo || v.crew.underWay) return null;
+  if (!hoveTo && Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
+  const g = groundVelocity(v.ship, streamAt(world, v.ship));
+  const drift = Math.hypot(g.east, g.north);
+  if (drift < DRIFT_LEAST) return null;
+  const towards = norm360((Math.atan2(g.east, g.north) * 180) / Math.PI);
+  const shoal = shoalAhead(world, v, towards, drift, { reach: drift * DRIFT_AHEAD });
+  if (!shoal) return null;
+  const seconds = shoal.distance / drift;
+  const windDir = world.wind.meanDir + world.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
+  const away = (h: number) => Math.cos(((h - towards) * Math.PI) / 180);
+  const tacks = [norm360(windDir + close), norm360(windDir - close)].sort((a, b) => away(a) - away(b));
+  const heading = tacks.find((h) => clears(world, v, h, STAND_OFF, 0)) ?? tacks[0]!;
+  const rad = (towards * Math.PI) / 180;
+  const known = shoalKnown(v, { x: v.ship.x + Math.sin(rad) * shoal.distance, y: v.ship.y + Math.cos(rad) * shoal.distance });
+  return noticed("setting-down", {
+    due: Math.max(world.t, world.t + seconds - DRIFT_WARN),
+    facts: { seconds: String(Math.round(seconds)), ground: shoal.depth <= 0 ? "land" : "shoal", how: "stand-off" },
+    matter: `${known.x},${known.y}`, level: seconds <= DRIFT_NEAR ? 1 : 0, proposal: { kind: "under-way", heading },
+  });
+}
+
 /** How often he looks (s): what he saw is kept on the ship between, so a game kept and restored sees the same. */
 const LOOK_EVERY = 5;
 
@@ -204,7 +250,7 @@ export function pilotageChecks(world: World): Seen[] {
   if (!world.coast || v.ship.aground) return [];
   const kept = v.pilotSeen;
   if (kept && world.t - kept.at < LOOK_EVERY) return kept.seen;
-  const seen = [shoalWater(world, v), lessThanChart(world, v), losingWater(world, v)].filter((s): s is Seen => s !== null);
+  const seen = [shoalWater(world, v), lessThanChart(world, v), losingWater(world, v), settingDown(world, v)].filter((s): s is Seen => s !== null);
   v.pilotSeen = { at: world.t, seen };
   return seen;
 }
