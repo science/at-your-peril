@@ -643,6 +643,10 @@ morale on board; vs the opposite. The obvious choice is to prefer the men, but e
   for they eat it.
 - Both written to the career and the ledger with their causes; the papers say each in words.
 
+**Built 2026-12-16** (career-frame): the save's version 3 with the company's spirits and the yards' favour,
+`src/exercise/yards.ts`, the papers' "THE DOCKYARDS", the flagship scene opening with the yard slow or quick.
+The plan's "The beef, a trade-off (T76)" has the figures and three small choices for the user.
+
 ## Underway (handed out 2026-12-14): the UAT of the first command, second round
 
 The user's findings from playing the first command after the re-record of 2026-12-13, one ticket each.

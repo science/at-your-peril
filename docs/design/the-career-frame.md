@@ -211,6 +211,7 @@ show them in; this is the UAT's window instead.
    - **The dockyard:** a second cutter, or a launch (the fitting); and the purser shows the beef
      the victualling yard has sent: condemn it by survey (his people's regard up, a grudge from the
      contractor, Mr Elias Brockwell) or let it pass (the purser obliged, the people's regard down).
+     The user made it a trade-off either way (T76): see "The beef, a trade-off (T76)" below.
    - **The flagship:** the admiral's offer, said by outcome; the captain may accept and ask nothing,
      or ask for something (marines lent and a boat's crew: granted on a warm footing and written as
      an obligation to the admiral; refused on a cool one, which costs a little regard).
@@ -279,4 +280,40 @@ build differs from the plan above, or adds to it:
 - **Not built:**
   - Prize money's sums: the letters scene's advance of £100 and the people's share of £60 are ESTIMATE.
   - A career begun under `--no-save`: it lives only in the flow, and is gone once the level starts.
+
+## The beef, a trade-off (T76, built 2026-12-16)
+
+The user accepted items 1 to 9 above, except the beef. The user: "The bad beef increases dispute on shore but
+gains credit with sloop's sailors. So a trade-off: make it a little harder to refit on shore, at least at this
+port but gain loyalty and morale on board; vs the opposite. The obvious choice is to prefer the men, but either
+choice should be playable."
+
+- **The save is version 3.** It adds two hidden values, each a small whole number with 0 ordinary:
+  - `spirits`: the ship's company's spirits, apart from each man's regard.
+  - `yards`: each dockyard's own favour. Only Plymouth's exists so far.
+  - A version 2 save is brought up with both at 0, and its checkpoint with it.
+- **A yard's favour** (`src/exercise/yards.ts`, `yardFavour`): the yard's own number, less one for each person
+  ashore who holds a grudge against him and has friends in that yard (`Acquaintance.friendsAt`). So the yard is
+  harder exactly while the grudge stands: if a later scene settles the grudge, the yard eases.
+- **What the favour does,** for the refits and requests to come (`refitDays`, `requestChance`):
+  - A refit takes a fifth longer for each step against him, and a fifth less for each step for him, up to two
+    steps.
+  - A request's chance moves 0.15 for each step, and is never below 0.05 or above 0.95.
+  - Both steps are ESTIMATE.
+- **Condemn it:** the people's regard +1, the company's spirits +1, and the purser -1. Mr Brockwell is met at
+  -2, with friends at Plymouth, and his grudge goes in the ledger with its cause. Plymouth's favour is then -1.
+- **Let it pass:** the people's regard -1, the purser +2 and obliged, and Plymouth's own favour +1, written in
+  the ledger as "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble". The
+  company's spirits are unchanged, as the ticket asked only for the people's regard to fall a little.
+- **Where it shows now:**
+  - The flagship scene opens with the refit's end: slow ("the squadron sails for the Black Rocks without
+    her"), or quick, or nothing said when the favour is 0.
+  - The papers have a section "THE DOCKYARDS" for a yard that has had to do with him: how it deals with him in
+    words, why, and whose friends are there.
+  - The papers open "YOUR OFFICERS AND PEOPLE" with the company's spirits in words.
+  - The inspect command prints the spirits and each yard's favour, with and without the grudges.
+- **Decided here, for the user to overrule:**
+  - The spirits are unchanged by letting the beef pass.
+  - The step sizes of a refit's time and a request's chance.
+  - The grudge counts against the yard for as long as it stands in the ledger; nothing settles it yet.
 

@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-16 (T76: the beef, a trade-off)
+
+- **The user accepted the career frame's "Decided here" items 1 to 9 as built.** The dockyard's beef became a
+  trade-off either way, so that both answers are playable.
+  - Condemned: the people's regard and the company's spirits rise, and Plymouth's yard is slower for him while
+    the contractor's grudge stands.
+  - Let pass: Plymouth's yard is easier for him, and the people's regard falls a little.
+- **Built that way:** the career keeps the company's spirits and each yard's favour (save version 3). A yard's
+  favour is its own number less one for each enemy of his with friends in it, so a grudge weighs on the yard
+  only while it stands (`the-career-frame.md`, "The beef, a trade-off (T76)").
+
 ## 2026-12-16 (T73: the career frame)
 
 - **The career is a chain of steps** (`the-career-frame.md`): missions and the scenes between them, in a path

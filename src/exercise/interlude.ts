@@ -9,6 +9,7 @@ import { acquaintance, personIn, type Acquaintance, type Career } from "./career
 import type { Outcome, SceneId } from "./missions.ts";
 import { paragraphs } from "./intro.ts";
 import type { Choice, Effect, Scene, SceneScript } from "./scenes.ts";
+import { grudgesAt, yardFavour } from "./yards.ts";
 
 /** How the first command came out, for the variants: skipped is told as par (the-full-game.md, decided 7). */
 function firstOutcome(c: Career): Outcome {
@@ -19,7 +20,7 @@ function firstOutcome(c: Career): Outcome {
 const warm = (o: Outcome) => o === "distinguished" || o === "gazetted";
 
 const PRATT: Acquaintance = { id: "pratt", name: "Mr Daniel Pratt", short: "Mr Pratt", who: "a prize agent of Plymouth", regard: 0 };
-const BROCKWELL: Acquaintance = { id: "brockwell", name: "Mr Elias Brockwell", short: "Mr Brockwell", who: "a contractor to the Victualling Board", regard: 0 };
+const BROCKWELL: Acquaintance = { id: "brockwell", name: "Mr Elias Brockwell", short: "Mr Brockwell", who: "a contractor to the Victualling Board", regard: 0, friendsAt: ["plymouth"] };
 
 /** The advance a prize agent will make against money not yet condemned (ESTIMATE). */
 export const ADVANCE = 100;
@@ -85,12 +86,14 @@ function dockyard(c: Career): SceneScript {
         question: "Do you have it surveyed?",
         choices: [
           { label: "Demand a survey, and have it condemned.", reply: paragraphs(
-              `Three masters from other ships survey it and condemn it, and it goes over the side in the Sound. Your people know why. Mr Brockwell knows your name.`),
-            effects: [{ meet: BROCKWELL }, { regard: "brockwell", by: -2 }, { regard: "people", by: 1 }, { regard: "purser", by: -1 },
+              `Three masters from other ships survey it and condemn it, and it goes over the side in the Sound. Your people know why, and the forecastle is the merrier for it. Mr Brockwell knows your name, and he dines with the officers of the yard.`),
+            effects: [{ meet: BROCKWELL }, { regard: "brockwell", by: -2 }, { regard: "people", by: 1 }, { spirits: 1 }, { regard: "purser", by: -1 },
               { ledger: { who: "brockwell", kind: "grudge", cause: "you had his beef surveyed and condemned at Plymouth" } }] },
           { label: "Let it pass; there is no time to lose.", reply: paragraphs(
-              `The beef is struck down into the hold. ${purser?.short ?? "The purser"} is grateful, and says so. Your people eat it, and say other things.`),
-            effects: [{ regard: "people", by: -1 }, { regard: "purser", by: 2 }, { ledger: { who: "purser", kind: "owes-him", cause: "you let the contractor's beef pass, which spared him a quarrel with the Board" } }] },
+              `The beef is struck down into the hold. ${purser?.short ?? "The purser"} is grateful, and says so, and so in their way are the officers of the yard, who have to dine with Mr Brockwell. Your people eat it, and say other things.`),
+            effects: [{ regard: "people", by: -1 }, { regard: "purser", by: 2 }, { yard: "plymouth", by: 1 },
+              { ledger: { who: "purser", kind: "owes-him", cause: "you let the contractor's beef pass, which spared him a quarrel with the Board" } },
+              { ledger: { who: "plymouth", kind: "owes-him", cause: "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble" } }] },
         ] },
     ],
   };
@@ -100,6 +103,10 @@ function flagship(c: Career): SceneScript {
   const o = firstOutcome(c), ship = c.ship.name, surname = c.name.split(" ").at(-1);
   const lisle = personIn(c, "second-lieutenant"), master = personIn(c, "master");
   const regard = acquaintance(c, "carrow")?.regard ?? 0;
+  const favour = yardFavour(c, "plymouth"), enemies = grudgesAt(c, "plymouth").map((p) => p.short);
+  const yard = favour < 0
+    ? [`The yard is slow with the ${ship}.${enemies.length ? ` ${enemies.join(" and ")} has friends in it.` : ""} Her stores and her new topmast come a fortnight after they were promised, and the squadron sails for the Black Rocks without her.`]
+    : favour > 0 ? [`The yard is quick with the ${ship}: her stores come down the day they are asked for, and she is out of the Hamoaze a week before she was looked for.`] : [];
   const greeting: Record<string, string> = {
     distinguished: `"Sit down, ${surname}, sit down. A glass of wine. I have not forgot your letter; nor have their Lordships."`,
     gazetted: `"Sit down, ${surname}. A glass of wine. Your letter did you credit."`,
@@ -124,6 +131,7 @@ function flagship(c: Career): SceneScript {
     id: "flagship", place: "Cawsand Bay, November 1796",
     beats: [
       { title: "The summons", lines: paragraphs(
+          ...yard,
           `In November a boat from the flagship brings a note: Admiral Sir Edmund Carrow desires to see the commander of the ${ship} at his earliest convenience, which means at once.`,
           `The great cabin is warm and smells of lamp oil. Sir Edmund is writing, and finishes his letter before he looks up.`,
           greeting[o] ?? greeting.gazetted!, ...background) },

@@ -4,8 +4,9 @@
  * each on how they stand, and the ship. Never a number of standing: each hidden value is told in words by
  * bands. An account is in pounds, as accounts are.
  */
-import { BACKGROUNDS, type Career, type LedgerEntry } from "./career.ts";
+import { BACKGROUNDS, type Career, type LedgerEntry, type Yard } from "./career.ts";
 import { wrap } from "./intro.ts";
+import { YARDS, grudgesAt, yardFavour } from "./yards.ts";
 
 const ROLE = (r: string) => r.replace("-", " ");
 
@@ -28,6 +29,24 @@ export function officerLine(regard: number): string {
   return "serves you because he must";
 }
 
+/** His ship's company's spirits, in words. */
+export function spiritsLine(n: number): string {
+  if (n >= 2) return "Your people are in high heart, and would go anywhere with you.";
+  if (n === 1) return "Your people are in good heart.";
+  if (n === 0) return "Your people are as content as seamen ever are.";
+  if (n === -1) return "Your people are sullen.";
+  return "Your people are discontented, and your officers fear trouble.";
+}
+
+/** How a dockyard deals with him, in words. */
+export function yardLine(favour: number): string {
+  if (favour >= 2) return "does all it can for you";
+  if (favour === 1) return "is ready to oblige you";
+  if (favour === 0) return "deals with you as with any other";
+  if (favour === -1) return "is slow with all you ask of it";
+  return "makes difficulties over everything you ask";
+}
+
 export function seamanshipLine(n: number): string {
   if (n >= 2) return "The service speaks of you as a fine seaman.";
   if (n === 1) return "The service speaks of you as a sound seaman.";
@@ -48,6 +67,12 @@ function ledgerLine(e: LedgerEntry): string {
   if (e.kind === "grudge") return `He has not forgotten that ${e.cause}.`;
   if (e.kind === "he-owes") return `You are in his debt: ${e.cause}.`;
   return `He is obliged to you: ${e.cause}.`;
+}
+
+function yardLedgerLine(e: LedgerEntry): string {
+  if (e.kind === "grudge") return `It has not forgotten that ${e.cause}.`;
+  if (e.kind === "he-owes") return `You are in its debt: ${e.cause}.`;
+  return `It remembers that ${e.cause}.`;
 }
 
 const pounds = (n: number) => `£${n.toLocaleString("en-GB")}`;
@@ -80,7 +105,14 @@ export function papers(c: Career): string[] {
     const notes = c.ledger.filter((e) => e.who === p.id).map(ledgerLine);
     out.push(...wrap(`${p.name}, ${p.who}: ${regardLine(p.regard)}. ${notes.join(" ")}`.trim(), "    ", "  "));
   }
+  const yards = (Object.keys(YARDS) as Yard[]).filter((y) => yardFavour(c, y) !== 0 || c.ledger.some((e) => e.who === y));
+  if (yards.length) out.push("", "THE DOCKYARDS");
+  for (const y of yards) {
+    const notes = [...c.ledger.filter((e) => e.who === y).map(yardLedgerLine), ...grudgesAt(c, y).map((p) => `${p.short} has friends there.`)];
+    out.push(...wrap(`${YARDS[y].name}: ${yardLine(yardFavour(c, y))}. ${notes.join(" ")}`.trim(), "    ", "  "));
+  }
   out.push("", "YOUR OFFICERS AND PEOPLE");
+  out.push(...wrap(spiritsLine(c.spirits), "  ", "  "));
   for (const p of c.people) {
     const notes = c.ledger.filter((e) => e.who === p.role).map(ledgerLine);
     out.push(...wrap(`${p.name}, ${ROLE(p.role)}: ${officerLine(p.regard)}. ${notes.join(" ")}`.trim(), "    ", "  "));

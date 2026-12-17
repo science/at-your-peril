@@ -1159,12 +1159,15 @@ It counts as par: the par letter, and nothing better.
 
 Scenes between missions: a page or two, then a choice, typed as its number. The first are the
 letters at Plymouth, the dockyard's refit and the Admiral's summons to the flagship, ending
-with orders for Jersey. The next mission, A particular service, is not yet built: the career
-waits there.
+with orders for Jersey. Some choices trade one good for another: the contractor's bad beef
+condemned pleases your people and makes the yard at Plymouth slow for you; let pass, the yard
+obliges you and your people think the less of you. The next mission, A particular service, is
+not yet built: the career waits there.
 
 Your papers (type papers at the menu or in a scene): your commission, your name in the service,
-the letters kept, your accounts, the people you know and how each stands with you, and the
-ship. How people stand is never a number: you learn it from what they say and do.
+the letters kept, your accounts, the people you know and how each stands with you, the yards
+that refit you, your people's spirits, and the ship. How people stand is never a number: you
+learn it from what they say and do.
 For UAT, npx tsx src/cli/career.ts show --save <name> prints the numbers behind it.
 
 The first command chosen from the menu after your career has gone past it is practice:

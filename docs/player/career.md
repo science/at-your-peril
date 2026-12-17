@@ -58,8 +58,12 @@ enemies. After the first command:
 
 - **The letters** (Plymouth, May 1796): the *Gazette*, or its silence, and the prize agent asking
   what to do about your prize money.
-- **The dockyard** (the summer's refit): one boat more for the sloop, and the victualling yard's
-  beef.
+- **The dockyard** (the summer's refit): one boat more for the sloop, and the contractor's bad
+  beef. It is a trade either way. Have it surveyed and condemned, and your people think the better
+  of you and are in better heart; but the contractor holds a grudge, and he has friends in the
+  yard at Plymouth, which is slower with your refits and less ready to grant what you ask for as
+  long as the grudge stands. Let it pass, and the yard and your purser are obliged to you, and
+  your people, who eat it, think the less of you.
 - **The flagship** (November 1796): the Admiral's summons, spoken as your first command earned it,
   ending with the Admiralty's orders to proceed to Jersey on a particular service.
 
@@ -76,9 +80,12 @@ Type `papers` at the level menu, or in a scene, to read your papers:
 - your accounts, in pounds: prize money owed, your own means and your debts;
 - the people you know, ashore and in your ship, each with a line on how they stand with you, and
   why when there is a cause (a favour owed, a grudge held);
+- the dockyards that have had to do with you, how readily each deals with you, and why;
+- your people's spirits;
 - the ship, and what she has been given beyond her establishment.
 
-How people stand with you is never shown as a number. You learn it from what they say and do.
+How people stand with you, how a yard deals with you and your people's spirits are never shown
+as a number. You learn it from what they say and do.
 For a UAT, `npx tsx src/cli/career.ts show --save <name>` prints the numbers behind the papers.
 
 ## Practice

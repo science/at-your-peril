@@ -21,6 +21,15 @@ describe("npx tsx src/cli/career.ts show", () => {
     expect(text).toContain("path: first-command");
   });
 
+  it("prints the company's spirits, and each yard's favour with and without the grudges of friends there (T76)", () => {
+    const c = { ...newCareer("A"), spirits: 1, yards: { plymouth: 1 },
+      ashore: [{ id: "brockwell", name: "Mr Elias Brockwell", short: "Mr Brockwell", who: "a contractor", regard: -2, friendsAt: ["plymouth" as const] }],
+      ledger: [{ who: "brockwell", kind: "grudge" as const, cause: "you had his beef condemned", when: "dockyard" }] };
+    const text = inspectCareer(c).join("\n");
+    expect(text).toMatch(/the company's spirits\s+\+1/);
+    expect(text).toMatch(/The yard at Plymouth Dock\s+0 \(its own \+1\)/);
+  });
+
   it("says when the career has ended", () => {
     const c = { ...newCareer("A"), path: [], ended: "dismissed the service" };
     expect(inspectCareer(c).join("\n")).toContain("ended: dismissed the service");

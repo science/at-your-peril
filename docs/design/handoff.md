@@ -627,6 +627,15 @@ the user has not made).
   - The letters scene's choices name an advance of £100 and a share of £60 (ESTIMATE), not figures reckoned
     from the prizes.
   - A career begun with `--no-save` lives only in the flow, and is gone once the level starts.
+- **T76, the beef as a trade-off** (built 2026-12-16; the plan's "The beef, a trade-off (T76)"):
+  - The save is version 3, with `spirits` and `yards`. `migrateCareer` brings a version 2 save up.
+  - `src/exercise/yards.ts` holds `yardFavour`, `refitDays` and `requestChance`, for the refits to come. A
+    yard's favour is its own number less the grudges of people with friends there (`Acquaintance.friendsAt`).
+  - New effects: `{ spirits }` and `{ yard, by }`.
+  - The papers' "THE DOCKYARDS" section and the spirits line come from `yardLine` and `spiritsLine`.
+  - The flagship scene opens with the yard slow or quick.
+  - Test: `test/exercise/beef.test.ts`.
+  - Nothing reads `refitDays` or `requestChance` yet: the first refit or request at Plymouth should.
 
 ### T74: the coast, research and plan (2026-12-16, the-coast)
 

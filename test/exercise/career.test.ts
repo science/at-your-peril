@@ -60,8 +60,8 @@ describe("the career", () => {
 });
 
 describe("standing in the career save (the-career-frame.md, CF1)", () => {
-  it("is version 2", () => {
-    expect(CAREER_VERSION).toBe(2);
+  it("is version 3 (T76: the company's spirits and the yards' favour)", () => {
+    expect(CAREER_VERSION).toBe(3);
   });
 
   it("a parson's son by default: ordinary standing, no means, no patron, no enemy; the admiral knows his name only", () => {
@@ -134,7 +134,7 @@ describe("standing in the career save (the-career-frame.md, CF1)", () => {
       record: [{ level: "first-command", t: 3000, who: "captain", what: "Vigilante struck to the Pelican" }],
     };
     const c = migrateCareer(structuredClone(v1));
-    expect(c.version).toBe(2);
+    expect(c.version).toBe(CAREER_VERSION);
     expect(c.background).toBe("parson");
     expect(c.standing).toEqual({ social: 0, seamanship: 0 });
     expect(c.money).toEqual({ owed: 0, paid: 0, private: 0, debt: 0 });

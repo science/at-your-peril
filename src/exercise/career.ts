@@ -8,6 +8,8 @@
  * people ashore and his own officers), a ledger of obligations and grudges with their causes, his
  * money and the ship's fittings, the letters kept, and where he stands in the chain of missions.
  *
+ * Version 3 (T76): the ship's company's spirits, and the favour of the dockyards he refits at (yards.ts).
+ *
  * Every person here is invented (the plan's "Originality": no character of O'Brian's). The sloop and
  * the year are historical: HMS Pelican, an Albatross-class brig-sloop, in 1796, her real year rewritten
  * (the user's choice, the plan's open question 1).
@@ -15,7 +17,7 @@
 
 import { MISSIONS, type MissionId, type Outcome, type StepId } from "./missions.ts";
 
-export const CAREER_VERSION = 2;
+export const CAREER_VERSION = 3;
 
 /** His name when he gives none. */
 export const DEFAULT_NAME = "James Darrow";
@@ -37,6 +39,9 @@ export interface Person {
   regard: number;
 }
 
+/** A dockyard he may refit at, whose favour the career keeps (yards.ts). */
+export type Yard = "plymouth";
+
 /** His birth, chosen when the career begins (the-full-game.md, section 6). */
 export type Background = "parson" | "peer" | "merchant";
 
@@ -51,11 +56,13 @@ export interface Acquaintance {
   who: string;
   /** How he stands with the captain (hidden), as Person.regard. */
   regard: number;
+  /** The yards where he has friends: his grudge against the captain makes them slower for him (yards.ts). */
+  friendsAt?: Yard[];
 }
 
 /** One entry of the ledger: whom he has served, whom he owes, and who holds a harm against him, with the cause. */
 export interface LedgerEntry {
-  /** An acquaintance's id, or a role of his ship's people. */
+  /** An acquaintance's id, a role of his ship's people, or a yard. */
   who: string;
   kind: "he-owes" | "owes-him" | "grudge";
   /** A sentence the papers can tell: "your father took the county's seat from his brother". */
@@ -109,6 +116,10 @@ export interface Career {
   background: Background;
   /** Hidden, as Person.regard: his birth and connections, and what the service has seen of him as a seaman. */
   standing: { social: number; seamanship: number };
+  /** His ship's company's spirits (hidden): a small whole number, 0 ordinary, about -3 to +3. */
+  spirits: number;
+  /** The favour of a dockyard, apart from the grudges of friends there (hidden; yards.ts, yardFavour). */
+  yards: Partial<Record<Yard, number>>;
   /** The people ashore who matter to him, the admiral first. */
   ashore: Acquaintance[];
   ledger: LedgerEntry[];
@@ -204,6 +215,8 @@ export function newCareer(name: string, background: Background = "parson"): Care
     record: [],
     background,
     standing: { social: bg.social, seamanship: 0 },
+    spirits: 0,
+    yards: {},
     ashore: [{ ...CARROW }, ...bg.ashore.map((a) => ({ ...a }))],
     ledger: bg.ledger.map((e) => ({ ...e, when: "background" })),
     fittings: [],
@@ -223,8 +236,16 @@ export function personIn(c: Career, role: Role): Person | undefined {
   return c.people.find((p) => p.role === role);
 }
 
+/** Version 2 brought up to 3: the spirits ordinary and no yard's favour, its checkpoint likewise. */
+function fromVersion2(c: Record<string, unknown>): Career {
+  const up = (x: Record<string, unknown>) => ({ spirits: 0, yards: {}, ...x, version: CAREER_VERSION });
+  const out = up(c) as unknown as Career;
+  if (out.checkpoint) out.checkpoint = up(out.checkpoint as unknown as Record<string, unknown>) as unknown as Career;
+  return out;
+}
+
 /**
- * Version 1 brought up to 2: the parson's son (it chose none), standing ordinary, and the first command
+ * Version 1 brought up to the present: the parson's son (it chose none), standing ordinary, and the first command
  * counted from what the save holds: a stain that ended the career, the action gazetted, or deeds done.
  */
 function fromVersion1(c: Record<string, unknown>): Career {
@@ -257,6 +278,7 @@ export function migrateCareer(raw: unknown): Career {
   const c = raw as Partial<Career>;
   if (typeof c.name !== "string" || !c.ship || !Array.isArray(c.people)) throw new Error("a career save missing its name, ship or people");
   if (c.version === 1) return fromVersion1(raw as Record<string, unknown>);
+  if (c.version === 2) return fromVersion2(raw as Record<string, unknown>);
   if (c.version !== CAREER_VERSION) throw new Error(`a career save of version ${String(c.version)}, not ${CAREER_VERSION}`);
   return c as Career;
 }

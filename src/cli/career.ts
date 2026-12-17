@@ -6,6 +6,7 @@
  * nothing to show it in; this is the UAT's window instead.
  */
 import { BACKGROUNDS, type Career } from "../exercise/career.ts";
+import { YARDS, yardFavour } from "../exercise/yards.ts";
 import { careerStore } from "./saves.ts";
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
@@ -15,7 +16,11 @@ const col = (label: string, value: string | number, width = 44) => `  ${label.pa
 export function inspectCareer(c: Career): string[] {
   const bg = BACKGROUNDS.find((b) => b.id === c.background);
   const out = [`${c.name}, ${c.rank}: ${(bg?.title ?? c.background).toLowerCase()}. The ${c.ship.name} (${c.ship.cls}).`, ""];
-  out.push("Standing (hidden):", col("social status", c.standing.social), col("seamanship stature", c.standing.seamanship), "");
+  out.push("Standing (hidden):", col("social status", c.standing.social), col("seamanship stature", c.standing.seamanship),
+    col("the company's spirits", signed(c.spirits)), "");
+  out.push("Yards' favour (hidden; with the grudges of friends there):");
+  for (const y of Object.keys(YARDS) as (keyof typeof YARDS)[]) out.push(col(YARDS[y].name, `${signed(yardFavour(c, y))} (its own ${signed(c.yards[y] ?? 0)})`));
+  out.push("");
   out.push("Regard (hidden):");
   for (const p of c.ashore) out.push(col(p.name, signed(p.regard)));
   for (const p of c.people) out.push(col(`${p.name} (${p.role.replace("-", " ")})`, signed(p.regard)));
