@@ -593,6 +593,16 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T79 and T81: the first command's day end and the officers' words (2026-12-16, agent worktree)
+
+From the agent's UAT (`docs/review/first-command-agent-uat-2026-12-16.md`); `tickets.md` T79 and T81 have each
+item's "Built" and "Decided here".
+- **T79, the day waits for a struck escort** (`awaitsPossession`, `POSSESSION_RANGE`, `POSSESSION_WAIT_S` and
+  `ConvoyVessel.struckAt` in `src/orders/convoy.ts`): within two miles, an hour from her striking, or while a boat is
+  on its way to her. The sloop taken ends the level in the session (`onEvent` and `afterTheDay` in
+  `src/cli/session.ts`, `AFTER_THE_LEVEL`). Tests: `test/orders/convoy.test.ts` ("T79"), `escorts-board.test.ts`;
+  the demo now hails the Furet's boat.
+
 ### T78: the career at the command line, for agent UAT (2026-12-16, career-uat)
 
 - **What changed, and where:** `src/cli/play-career.ts`, reached as `play.ts career new|say|move|look|papers|inspect

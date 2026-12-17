@@ -1122,10 +1122,10 @@ report harm as they would know it; of the enemy, only what they see. Ask: damage
 men lost?, how many prizes?, what work is in hand?, where are our boats? Sound the well; man the
 pumps. Repairs: fother the leak, fish the mainmast, repair the sails, cut away the wreck, haul off.
 
-Under French colours, ordered to fire, the first lieutenant asks to hoist your own first: yes
-hoists them and fires; no fires under them, which is perfidy: the Admiral will supersede you.
+Ordered to fire under French colours, the first lieutenant asks to hoist yours: "no" is perfidy.
 
-The day ends when all is struck or gone, at the evening fog, or when an escort boards you beaten
+The day ends when all is struck or gone (a struck escort within two miles holds it an hour, or
+while a boat is on its way to her), at the evening fog, or when an escort boards you beaten
 (three in five down, or disabled). An escort may retake a prize that is out of your reach.
 More: docs/player/first-command.md
 ```

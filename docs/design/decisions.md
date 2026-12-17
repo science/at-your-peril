@@ -15,6 +15,12 @@ settled questions.
   listed apart in `docs/review/career-uat-2026-12-16.md`.
 - **The career's questions found by the UAT take the recommended answers** (the user away; questions
   S1 to S3 and Q5 to Q8 of that report) and go to the main session for tickets; none is built in T78.
+## 2026-12-16 (T79 and T81: the first command's day end and the officers' words)
+
+- **A struck escort holds the day open** within two miles of the sloop, for an hour from her striking, or while a
+  boat is on its way to her (T79's default, taken while the user is away). Given up is out of that range or past the
+  hour; she does not make off. The fog still ends the day.
+- **The sloop taken ends the level:** no more orders and no more time, only the reports.
 
 ## 2026-12-16 (T74: the coast's data and tide, CS1 to CS3)
 

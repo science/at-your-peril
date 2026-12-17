@@ -78,7 +78,7 @@ describe("the first command's demo script in real damage", () => {
     expect(end).toContain("with great satisfaction");
     // The surgeon counts once the action is over: a quiet spell with no armed enemy in reach (T30). Since T72 the Furet,
     // sound and under the commodore's orders, is within reach until she strikes, and with the merchants gone into the fog
-    // the day ends in that minute: the loss is told in the letter alone (found, not mended: handoff.md, T72).
+    // the day ended in that minute (handoff.md, T72); since T79 it waits for the struck escorts to be taken, an hour at most.
     if (s.clock.world.t - struckAt > 120) {
       expect(log.join("\n")).toMatch(/(?:Mr Alexander Rennie, surgeon|Mr Rennie \(Surgeon\)): [^\n]*killed/);
     }

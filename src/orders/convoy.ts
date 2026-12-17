@@ -28,6 +28,7 @@ import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
 import { boatToSend, shipPrizeOfficer } from "./boats.ts";
+import { officerOf } from "./boat-officer.ts";
 import { stepHerBoats, type HerBoat } from "./her-boat.ts";
 import { gunsOf } from "./guns.ts";
 import { bears, ceaseFiring, setGunTarget } from "./firing.ts";
@@ -95,6 +96,13 @@ export type Belief = "friend" | "enemy";
 export type MerchantState = "lying-to" | "in-company" | "gathering" | "closing" | "running" | "covering" | "struck" | "taken" | "escaped";
 /** The escort the scattered convoy gathers on: the gun-brig, the escort's commander (the-merchant-masters.md, MM2). */
 export const GATHER_ON = "vigilante";
+/**
+ * T79 (the agent's UAT, 2026-12-16): a struck escort still to be taken possession of holds the day open while
+ * she lies within this of the sloop (Decided here: the ticket's default, for the user to overrule)...
+ */
+export const POSSESSION_RANGE = 2 * NAUTICAL_MILE;
+/** ...for up to this long after she struck, or while a boat, ours or hers, is on its way to her (s). */
+export const POSSESSION_WAIT_S = 3600;
 
 export interface ConvoyVessel {
   id: string;
@@ -104,6 +112,8 @@ export interface ConvoyVessel {
   state?: MerchantState;
   /** The escort she keeps company with (the merchant in company). */
   follows?: string;
+  /** When she struck (escorts; T79: the day waits for her to be taken). */
+  struckAt?: number;
   /** Possession: since when the sloop has lain by her, struck. */
   byUsSince?: number | null;
   /** Merchants: her master (the-merchant-masters.md, MM1). */
@@ -595,6 +605,23 @@ function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEve
   if (asked) out.push(asked);
 }
 
+/**
+ * Whether a struck escort still waits to be taken possession of (T79): within POSSESSION_RANGE of the sloop and
+ * POSSESSION_WAIT_S of striking, or with a boat on its way to her, ours or her own hailed across, or the sloop
+ * laying her aboard. The day does not end for "all done" while one does.
+ */
+export function awaitsPossession(w: World, c: Convoy): boolean {
+  const us = ours(w);
+  return c.vessels.some((x) => {
+    if (x.role !== "escort" || x.state !== "struck") return false;
+    const v = vesselOf(w, x.id);
+    if (!v) return false;
+    if (x.herBoat || w.boardPrize?.target === x.id) return true;
+    if (Object.keys(us.boats.boats).some((id) => { const o = officerOf(w, id); return o?.prize === x.id && o.duty !== "lying-by"; })) return true;
+    return w.t < (x.struckAt ?? w.t) + POSSESSION_WAIT_S && rangeTo(us.ship, v.ship) <= POSSESSION_RANGE;
+  });
+}
+
 /** One step of the convoy: every LOOK_EVERY seconds, what each French master makes of the sloop, and what he does. */
 export function stepConvoy(w: World, events: readonly GameEvent[], theirs: readonly GameEvent[] = []): GameEvent[] {
   const c = w.convoy;
@@ -668,6 +695,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
     // Struck: her colours down, and she lies to, a prize to be taken possession of like a merchant.
     if (cv.state === undefined) {
       cv.state = "struck";
+      cv.struckAt = w.t;
       cv.byUsSince = null;
       showColours(v, "none");
       issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
@@ -791,7 +819,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");
   if (c.ended === "taken") { /* the sloop boarded and taken (press.ts) */ }
-  else if (n.escortsBeaten === n.escorts && merchantsDone) c.ended = "all-done";
+  else if (n.escortsBeaten === n.escorts && merchantsDone && !awaitsPossession(w, c)) c.ended = "all-done";
   else if (w.t >= c.endsAt) {
     c.ended = "fog";
     // Whatever was not taken or struck is lost in the fog.

@@ -530,6 +530,20 @@ prize unless the other has not yet struck. (The report, "The day ends before str
   setting"); the day should end there.
 - The demo scripts that end at the last strike change; say what each now does.
 
+**Built 2026-12-16** (agent worktree; handoff log "T79 and T81"). `awaitsPossession` in `src/orders/convoy.ts`: the
+day's "all done" waits while a struck escort lies within two miles for an hour from her striking (`struckAt`), or
+while a boat is on its way to her (our boat's officer with her as his prize, her own boat hailed across, or the sloop
+laying her aboard). The fog ends the day as before. The sloop taken ends the level in the session: the letter, then
+"(The level is over: the sloop is taken. Quit to leave it.)"; time stands, and any order is answered "The sloop is the
+enemy's, sir: we have no more orders to give"; `status`, `sails` and `help` still answer. Demo scripts:
+`first-command-demo.test.ts` now hails the Furet to send her boat after she strikes, and its letter has the Furet taken
+and "I could not take possession of the Vigilante" (left astern, an hour); `first-command-real.test.ts` runs on to the
+hour's end, so the surgeon's count now comes before the letter (T72's finding). Replaying `uat-11` the Furet's hailed
+boat makes her a prize at 10:40, and the letter says so.
+- **Decided here:** the ticket's default, two miles and an hour, from her striking, not from the last escort's. Given
+  up means more than two miles off or the hour run out: no order "leave her". A struck escort does not make off when
+  the hour runs out (none does yet); the day simply ends, the letter saying she could not be taken.
+
 #### T80. The master's work in action: "make for", "close" and keeping station on an escort (first command)
 
 From the report, "The master's helm and sail work":

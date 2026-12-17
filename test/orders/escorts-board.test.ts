@@ -113,5 +113,13 @@ describe("in the game", () => {
     expect(said).toContain("Mr Robert Ashby, first lieutenant: The Vigilante's coming to lay us aboard, sir: her boarders are mustering in her waist.");
     expect(w.convoy!.ended).toBe("taken");
     expect(said).toContain("from a prison in Brest");
+    // The day ends there (T79, the agent's UAT: the master went on bending a new main course): no more time, no orders.
+    expect(said).toContain("(The level is over: the sloop is taken. Quit to leave it.)");
+    expect(said).not.toContain("sail on as you please");
+    const t = w.t;
+    expect(execute(s, "wait 10").join("\n")).toContain("The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)");
+    expect(execute(s, "make all plain sail").join("\n")).toContain("The sloop is the enemy's, sir");
+    expect(w.t).toBe(t);
+    expect(execute(s, "status").join("\n")).not.toContain("The sloop is the enemy's");
   });
 });

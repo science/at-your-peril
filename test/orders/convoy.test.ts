@@ -369,3 +369,57 @@ describe("merchants coming to us, told once (UAT)", () => {
     expect(said.indexOf(said.find((e) => e.type === "MerchantsComeToUs")!)).toBe(said.indexOf(closes[0]!) + 1);
   });
 });
+
+describe("the day waits for a struck escort to be taken (T79)", () => {
+  /** Every merchant done with, and both escorts struck: each `m` metres off. */
+  function bothStruck(w: World, m: number): void {
+    for (const x of w.convoy!.vessels) if (x.role === "merchant") x.state = "escaped";
+    for (const id of ["vigilante", "furet"]) vessel(w, id).rulings = { ...(vessel(w, id).rulings ?? {}), beaten: { t: w.t, why: "men" } } as Vessel["rulings"];
+    place(w, "vigilante", 90, m);
+    place(w, "furet", 270, m);
+  }
+
+  it("with a struck escort within two miles still to be boarded, the day goes on", () => {
+    const w = createFirstCommand(1);
+    bothStruck(w, 2 * CABLE);
+    expect(types(look(w))).not.toContain("ConvoyEnded");
+    expect(w.convoy!.ended).toBeNull();
+  });
+
+  it("it ends once she is taken possession of", () => {
+    const w = createFirstCommand(1);
+    bothStruck(w, 2 * CABLE);
+    look(w);
+    showColours(ours(w), "own");
+    stepConvoy(w, [boarded("vigilante")]);
+    expect(w.convoy!.ended).toBeNull(); // the Furet still waits
+    expect(look(w, [boarded("furet")]).find((e) => e.type === "ConvoyEnded")?.data?.how).toBe("all-done");
+    expect(firstCommandReport(w).join("\n")).not.toContain("could not take possession");
+  });
+
+  it("it waits an hour at most from her striking, then ends as before", () => {
+    const w = createFirstCommand(1);
+    bothStruck(w, 2 * CABLE);
+    look(w);
+    w.t += 3600 - 10;
+    expect(types(look(w))).not.toContain("ConvoyEnded");
+    w.t += 20;
+    expect(look(w).find((e) => e.type === "ConvoyEnded")?.data?.how).toBe("all-done");
+    expect(firstCommandReport(w).join("\n")).toContain("but I could not take possession of them");
+  });
+
+  it("beyond two miles of the sloop she does not hold it", () => {
+    const w = createFirstCommand(1);
+    bothStruck(w, 2.2 * NAUTICAL_MILE);
+    expect(look(w).find((e) => e.type === "ConvoyEnded")?.data?.how).toBe("all-done");
+  });
+
+  it("the evening fog, coming within the hour, ends it all the same", () => {
+    const w = createFirstCommand(1);
+    w.t = DAY_LENGTH - 600;
+    bothStruck(w, 2 * CABLE);
+    look(w);
+    w.t = DAY_LENGTH;
+    expect(look(w).find((e) => e.type === "ConvoyEnded")?.data?.how).toBe("fog");
+  });
+});

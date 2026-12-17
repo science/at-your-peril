@@ -188,7 +188,12 @@ function attach(s: Session, clock: Clock): void {
 function onEvent(s: Session, e: GameEvent): void {
   const text = describeEvent(e, s.clock.world);
   if (text) s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] ${text}`);
-  if (e.type === "ConvoyEnded") s.pending.push("", ...firstCommandReport(s.clock.world), "", "(The level is over: quit to leave it, or sail on as you please.)");
+  if (e.type === "ConvoyEnded" && e.data?.how === "taken") {
+    // The sloop taken, the day ends there (T79, the agent's UAT: her people went on bending a new main course).
+    s.pending.push("", ...firstCommandReport(s.clock.world), "", "(The level is over: the sloop is taken. Quit to leave it.)");
+    s.dayEnded = true;
+    pause(s.clock);
+  } else if (e.type === "ConvoyEnded") s.pending.push("", ...firstCommandReport(s.clock.world), "", "(The level is over: quit to leave it, or sail on as you please.)");
   if (e.type === "DayEnded") s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] Master: The rendezvous, sir. We're come to the end of the day.`, ...closeOfDay(s));
 }
 
@@ -1234,6 +1239,8 @@ const TOMORROW_WORDS = ["tomorrow", "yes", "y", "aye", "next day", "another day"
 const SECURE_WORDS = ["no", "n", "secure", "secure her", "see her secured", "save and quit", "save and exit"];
 /** What may still be asked once the day has ended: reports and the written word, not orders or time. */
 const AFTER_THE_DAY = ["help", "?", "board", "letters", "orders", "status", "s", "marks", "course", "sails"];
+/** What may still be asked once a level with no board has ended (the sloop taken, T79). */
+const AFTER_THE_LEVEL = ["help", "?", "status", "s", "sails"];
 
 /** A line after the day has ended: tomorrow, secure her and leave, a report, or "the day is done". */
 function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg: string): string[] {
@@ -1242,6 +1249,11 @@ function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg:
   s.history.push(entry);
   if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
   note(s, { kind: "command" });
+  // No board: the first command's sloop taken (T79). Reports may still be read; nothing else is done.
+  if (!world.board) {
+    if (AFTER_THE_LEVEL.includes(cmd) && (rest.length === 0 || cmd === "help" || cmd === "?")) return sessionCommand(s, cmd, rest, arg, false)!;
+    return [spoken("first-lieutenant", "The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)")];
+  }
   const words = text.toLowerCase().replace(/[.!?]+$/, "");
   if (TOMORROW_WORDS.includes(words)) return newDay(s);
   if (SECURE_WORDS.includes(words)) {

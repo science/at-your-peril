@@ -82,11 +82,13 @@ describe("the first command's demo script", () => {
     expect(parMet(s.clock.world)).toBe(true);
     expect(say(s, "status", log)).toMatch(/2 of 2 escorts struck/);
 
-    // The evening fog, and the letter.
-    // The merchants not taken have reached the fog by now, so the Furet's colours coming down may end the day.
+    // The day waits for the struck escorts to be taken (T79): the Furet, close aboard, is hailed to send her boat; the
+    // Vigilante, left astern, is not taken, and the day ends an hour after she struck (or with the fog).
+    expect(s.clock.world.convoy!.ended).toBeNull();
+    expect(say(s, "hail the Furet to send her boat", log)).toMatch(/Furet/);
     const end = second + until(s, (w) => !!w.convoy!.ended, log, 360);
-    // Struck and not taken: the fog may come down first, or the day end with the convoy gone (T46: the fights end sooner).
-    expect(end).toMatch(/After an action, Vigilante and Furet struck to the sloop, but (?:the fog came down before I could|I could not) take possession of them\./);
+    expect(end).toMatch(/After an action, Vigilante and Furet struck to the sloop, but (?:the fog came down before I could|I could not) take possession of the Vigilante\./);
+    expect(end).toMatch(/Furet[^.]*taken possession of/);
     expect(end).toMatch(/vessels? of the convoy, [^.]*Marie-Jeanne, (?:was|were) taken possession of/);
     expect(end).toContain("with great satisfaction");
     expect(s.clock.world.convoy!.firedUnderFalseColours).toBe(false);
