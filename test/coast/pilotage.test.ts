@@ -1,0 +1,106 @@
+/**
+ * The master's pilotage (the-coast.md, section 5; CS7): what he believes of the depth, from the chart, the
+ * tide and the casts of the lead, and his warnings: shoal water on the bow, less water than the chart gives,
+ * and the water lost to a falling tide where she lies.
+ */
+import { describe, expect, it } from "vitest";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { createWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { believedDepth, keepCast } from "../../src/orders/pilotage.ts";
+import { FATHOM, depthAnswer, keepLead } from "../../src/orders/lead.ts";
+import { tideHeight, type Coast } from "../../src/coast/coast.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
+import { BANK, TEST_ORIGIN, shoreDepth, testCoast } from "./support.ts";
+
+/** The test bay with the tide standing `h` m above datum everywhere, or rising and falling `range` m about it twice a day. */
+function tided(h: number, range = 0): Coast {
+  const terms: Record<string, { H: number; g: number }> = range ? { M2: { H: range / 2, g: 0 } } : {};
+  return { ...testCoast(), tide: { port: "test", constants: { z0: 0, terms }, minutes: 0, ratio: 1, z0: h } };
+}
+
+function sloop(at: { x: number; y: number }, opts: { coast: Coast; heading?: number; speedKn?: number; wind?: { from: number; kn: number }; t?: number }): World {
+  const w = createWorld({
+    cls: ALBATROSS, name: "Albatross", preset: "plain sail", heading: opts.heading ?? 0, speedKn: opts.speedKn ?? 0,
+    wind: opts.wind ?? { from: 90, kn: 10 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: opts.coast,
+    ...(opts.t !== undefined ? { t: opts.t } : {}),
+  });
+  Object.assign(w.ships[0]!.ship, at);
+  return w;
+}
+
+const said = (w: World, events: GameEvent[], kind: string): string[] =>
+  events.filter((e) => (e.type === "Inquiry" || e.type === "Remark") && e.data!.kind === kind).map((e) => describeEvent(e, w) ?? "");
+
+describe("what the master believes of the depth (CS7)", () => {
+  it("is the chart and the tide, until a cast within a cable says otherwise, corrected for the tide since", () => {
+    const w = sloop({ x: 0, y: 200 }, { coast: tided(2) }), v = w.ships[0]!;
+    const pt = { x: 0, y: 200 };
+    expect(believedDepth(w, v, pt).depth).toBeCloseTo(shoreDepth(200) + 2, 1);
+    expect(believedDepth(w, v, pt).by).toBe("chart");
+    keepCast(v, { t: w.t, x: 50, y: 200, fathoms: 3 });
+    expect(believedDepth(w, v, pt)).toEqual({ depth: 3 * FATHOM, by: "lead" });
+    expect(believedDepth(w, v, { x: 400, y: 200 }).by).toBe("chart"); // more than a cable from it
+  });
+
+  it("keeps every cast the leadsman calls", () => {
+    const w = sloop({ x: 0, y: 200 }, { coast: tided(2), wind: { from: 90, kn: 3 } }), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    sail(w, 200);
+    expect(v.casts!.length).toBeGreaterThanOrEqual(4);
+    expect(v.casts!.every((c) => c.fathoms !== null)).toBe(true);
+  });
+});
+
+describe("the master's warnings (CS7)", () => {
+  it("warns of shoal water on the bow, and proposes altering course round it", () => {
+    // Standing north for the bank, with a fathom or so less over it than she wants under her.
+    const w = sloop({ x: BANK.x, y: 0 }, { coast: tided(4), speedKn: 4 });
+    const events = sail(w, 120);
+    const warned = events.find((e) => e.type === "Inquiry" && e.data!.kind === "shoal-water");
+    expect(warned).toBeDefined();
+    expect(warned!.data!.proposal).toMatchObject({ kind: "steer" });
+    expect(said(w, events, "shoal-water")[0]).toMatch(/^Master: Shoal water ahead, sir: the (chart|lead) gives no more than [a-zA-Z ]+fathoms?[a-z ]* (a|half a|[0-9.]+) cables? ahead\. Shall we alter course (a point|two points|four points) to (starboard|larboard), sir\?$/);
+  });
+
+  it("does not warn in water deep enough for her", () => {
+    const w = sloop({ x: -600, y: 0 }, { coast: tided(4), speedKn: 4 });
+    const events = sail(w, 120);
+    expect(events.some((e) => (e.type === "Inquiry" || e.type === "Remark") && e.data!.kind === "shoal-water")).toBe(false);
+  });
+
+  it("says so when two casts find a fathom or more less than the chart", () => {
+    const w = sloop({ x: 0, y: 900 }, { coast: tided(2), wind: { from: 90, kn: 3 } }), v = w.ships[0]!;
+    const charted = (y: number) => (shoreDepth(y) + 2) / FATHOM;
+    keepCast(v, { t: w.t, x: 0, y: 900, fathoms: Math.floor(charted(900)) - 1 });
+    keepCast(v, { t: w.t, x: 0, y: 910, fathoms: Math.floor(charted(910)) - 1 });
+    const events = sail(w, 10);
+    expect(said(w, events, "less-than-chart")).toEqual([expect.stringMatching(/^Master: The lead gives less water than the chart, sir: [a-zA-Z ]+ where the chart has [a-zA-Z ]+\.$/)]);
+  });
+
+  it("warns that the falling tide will leave her short where she lies", () => {
+    const coast = tided(3, 4);
+    // A time with the tide falling hard: find it, and lie her where she floats now and will not in half an hour.
+    const probe = sloop({ x: 0, y: 0 }, { coast });
+    let t0 = 0;
+    while (!(tideHeight(probe, t0 + 1800, { x: 0, y: 0 }) < tideHeight(probe, t0, { x: 0, y: 0 }) - 0.4) && t0 < 86400) t0 += 600;
+    expect(t0).toBeLessThan(86400);
+    const draught = ALBATROSS.hull.draught;
+    const d = draught + 0.2 - tideHeight(probe, t0, { x: 0, y: 0 }); // the charted depth that leaves 0.2 m under her now
+    const y = (d * 1200) / 20 - 200;
+    const w = sloop({ x: 0, y }, { coast, t: t0, wind: { from: 90, kn: 1 } });
+    const events = sail(w, 30);
+    expect(said(w, events, "losing-water")).toEqual([expect.stringMatching(/^Master: We'll lose the water here before long, sir: on this falling tide she'll take the ground in [a-z -]+\.$/)]);
+  });
+
+  it("gives the tide with the last cast when asked what water she has", () => {
+    const coast = tided(3, 4), probe = sloop({ x: 0, y: 0 }, { coast });
+    let t0 = 0;
+    while (Math.abs(tideHeight(probe, t0 + 600, { x: 0, y: 0 }) - tideHeight(probe, t0, { x: 0, y: 0 })) < 0.1 && t0 < 86400) t0 += 600;
+    expect(t0).toBeLessThan(86400);
+    const w = sloop({ x: 0, y: 900 }, { coast, t: t0, wind: { from: 90, kn: 1 } }), v = w.ships[0]!;
+    v.sounded = { t: w.t, fathoms: 6.5, bottom: "sand" };
+    const now = tideHeight(w, w.t, v.ship), soon = tideHeight(w, w.t + 600, v.ship);
+    expect(depthAnswer(w, v)).toBe(`Six fathoms and a half at the last cast, sir, and the tide ${soon > now ? "rising" : "falling"}.`);
+  });
+});

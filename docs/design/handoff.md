@@ -1003,7 +1003,12 @@ the user has not made).
   nothing. The orders (CS6b): deck intent `{ kind: "lead"; what: "keep"|"both"|"cast"|"stop" }` read by
   `readLead` (deck-lexicon.ts; `wordsOf` drops every "the", so its patterns make "the" optional), answered by the
   master with `leadOrder`; the question `{ kind: "ask", about: "depth" }` ("what water have we?") answered by
-  `depthAnswer` from `Vessel.sounded` (the last cast, fresh within three minutes, else a cast got). Jev's verbs and
+  `depthAnswer` from `Vessel.sounded` (the last cast, fresh within three minutes, else a cast got, with the tide
+  rising or falling). The master's pilotage (CS7, `src/orders/pilotage.ts`): `believedDepth(world, v, pt, t)` (the
+  chart plus the tide, or the nearest of `Vessel.casts` within a cable, kept by `keepCast` in lead.ts);
+  `pilotageChecks` in the officers' list, looking every five seconds (`Vessel.pilotSeen`, plain data so a kept
+  game sees the same): findings `shoal-water` (an Inquiry proposing to alter a point, two or four, else heave to),
+  `less-than-chart` and `losing-water` (Remarks), about "pilotage". `chartDepth` is the survey's until CS9. Jev's verbs and
   the model's kinds are queued in `docs/review/rerecord-queue.md`; `lead` is in `WAITING_FOR_RERECORD`. `help
   lead`, `docs/player/lead.md`.
 - **What the next session needs to know:**

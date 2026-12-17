@@ -15,7 +15,7 @@
  */
 import { numberWords } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
-import { bottomAt, chartedDepth, depthAt, type Bottom } from "../coast/coast.ts";
+import { bottomAt, chartedDepth, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
 import { Rng } from "../core/rng.ts";
 import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -50,6 +50,19 @@ export interface Leadsmen {
   bottom?: Bottom;
   /** He has said he cannot get bottom at this speed, and not had bottom since. */
   tooFast?: boolean;
+}
+
+/** A cast of the lead as the master keeps it: when and where, and the depth called (null, no bottom). */
+export interface Cast { t: number; x: number; y: number; fathoms: number | null }
+
+/** Casts kept, the oldest dropped past this. */
+const CASTS_KEPT = 400;
+
+/** Keep a cast, for the master's belief of the depth (pilotage.ts). */
+export function keepCast(v: Vessel, cast: Cast): void {
+  const casts = (v.casts ??= []);
+  casts.push(cast);
+  if (casts.length > CASTS_KEPT) casts.splice(0, casts.length - CASTS_KEPT);
 }
 
 /** The last cast as the master has it: when, the depth called (null, no bottom), and the bottom brought up. */
@@ -124,6 +137,7 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   }
   events.push({ t: world.t, type: "Sounding", significance: 1, data });
   v.sounded = { t: world.t, fathoms, ...(fathoms !== null ? { bottom: lead.bottom! } : {}) };
+  keepCast(v, { t: world.t, x: at.x, y: at.y, fathoms });
   return events;
 }
 
@@ -149,6 +163,9 @@ export function fathomWords(fathoms: number): string {
   const base = `${cap(numberWords(whole))} fathom${whole === 1 ? "" : "s"}`;
   return part === 0.5 ? `${base} and a half` : part === 0.25 ? `${base} and a quarter` : base;
 }
+
+/** He judges the tide rising or falling by its height ten minutes on; less change than SLACK (m) and he says nothing of it. */
+const TIDE_LOOK = 600, SLACK = 0.05;
 
 /** A cast older than this is not the water she is in now (s). */
 const FRESH_S = 180;
@@ -182,5 +199,7 @@ export function depthAnswer(world: World, v: Vessel): string {
     castLead(world, v);
     return v.lead?.on && !v.lead.once ? "We've had no cast this while, sir: the next is coming." : "We've had no cast this while, sir: I'll have one got.";
   }
-  return `${last.fathoms === null ? "No bottom with the hand line" : fathomWords(last.fathoms)} at the last cast, sir.`;
+  const at = { x: v.ship.x, y: v.ship.y }, rate = tideHeight(world, world.t + TIDE_LOOK, at) - tideHeight(world, world.t, at);
+  const tide = Math.abs(rate) < SLACK ? "" : `, and the tide ${rate > 0 ? "rising" : "falling"}`;
+  return `${last.fathoms === null ? "No bottom with the hand line" : fathomWords(last.fathoms)} at the last cast, sir${tide}.`;
 }

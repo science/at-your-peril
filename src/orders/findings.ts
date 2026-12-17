@@ -18,7 +18,7 @@ import type { Seen } from "./officers.ts";
 export type Nature = "danger" | "harm" | "objective" | "strain" | "opportunity";
 export type OfficerRole = "master" | "officer-of-the-watch" | "first-lieutenant" | "signal-midshipman" | "lookout";
 /** What a kind is about: the kinds about one thing are seen by the same checks and treated alike. */
-export type About = "sail" | "canvas" | "course" | "board" | "quarters" | "signals" | "handling" | "boats" | "convoy";
+export type About = "sail" | "canvas" | "course" | "board" | "quarters" | "signals" | "handling" | "boats" | "convoy" | "pilotage";
 
 export interface FindingSpec {
   /** Who speaks of it. */
@@ -178,6 +178,11 @@ export const FINDINGS = {
   "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
   // The first lieutenant, the retreat beaten with spare topsails still in the tops: strike them below (T33). Once each retreat.
   "spares-aloft": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
+  // The master's pilotage (the-coast.md, section 5; CS7): shoal water on the bow, by what he believes of the depth;
+  // the lead finding less than the chart; the falling tide leaving her short where she lies (pilotage.ts).
+  "shoal-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
+  "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
+  "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

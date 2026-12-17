@@ -28,7 +28,8 @@ import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow
 import { clearPulls } from "./pulls.ts";
 import { stepGround } from "./ground.ts";
 import { stepLightening, type Lightening } from "./lighten.ts";
-import { stepLead, type Leadsmen, type Sounded } from "./lead.ts";
+import { stepLead, type Cast, type Leadsmen, type Sounded } from "./lead.ts";
+import type { Seen } from "./officers.ts";
 import { stepAnchors, type AnchorState, type ComingTo } from "./anchors.ts";
 import type { Expended } from "./expended.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
@@ -273,6 +274,10 @@ export interface Vessel {
   lead?: Leadsmen;
   /** The last cast of the lead, as the master has it (lead.ts). */
   sounded?: Sounded;
+  /** Every cast heard this game, the latest last (lead.ts), for the master's belief of the depth (pilotage.ts). */
+  casts?: Cast[];
+  /** What the master last saw of the pilotage, and when (pilotage.ts): kept so that he looks every few seconds. */
+  pilotSeen?: { at: number; seen: Seen[] };
   /** Every flag hoist she has made, oldest first (signals.ts); absent until she makes one. */
   hoists?: Hoist[];
   /** Her own nation (colours.ts); absent, British. */

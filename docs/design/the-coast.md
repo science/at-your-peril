@@ -450,6 +450,18 @@ Taken as recommended so that the work goes on; the user may overrule any.
    captain has stopped the lead, the master leaves it so until she has been past 20 fathoms. He sounds
    where the ship lies, not to windward of her: across her beam the depth differs by less than the survey's
    cell can tell.
+9. **The master's pilotage (CS7), estimates until a source is found:** he wants a fathom under her keel. He
+   looks five minutes ahead along her heading (never less than three cables), every five seconds, by what
+   he believes: the chart and the tide, or the nearest cast within a cable, corrected for the tide since. A
+   cast that found no bottom says at least twenty fathoms. With shoal water ahead he warns two minutes
+   before she would reach it (at once if nearer) and proposes altering a point, two or four toward the
+   deeper bow where that course clears it and she will lie it, else heaving to. Two casts within ten
+   minutes, each a fathom or more short of the chart, he remarks on once for each half mile or so. Lying
+   under a knot of way, he looks an hour ahead at the tide and warns once if it will leave her short where
+   she lies. "What water have we?" gives the tide rising or falling with the last cast. The chart he
+   reads is the survey's own until CS9's period chart, so the test that he misses a rock the chart leaves
+   off waits for CS9. The three findings are about "pilotage", not "course", so the first lieutenant's
+   calibration corpus (which covers the course kinds) is unchanged.
 
 ## Questions for the user (for the interview)
 

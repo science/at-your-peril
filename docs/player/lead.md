@@ -53,3 +53,20 @@ order the lead at any time:
 
 The lexicon reads these plain phrasings. Jev and Claude learn them at the next re-record of their
 answers, so for now other wordings may not be understood.
+
+## The master's warnings
+
+The master pilots by what he believes of the depth: the chart and the tide, and every cast of the
+lead heard this game, each trusted for a cable around it. He wants a fathom of water under her
+keel, and says so when he sees less:
+
+- **"Shoal water ahead, sir"**: as she stands, she will be in less water than that within a few
+  minutes. He warns about two minutes before she would reach it and proposes altering course a
+  point or two toward the deeper side, or heaving to if no small alteration clears it.
+- **"The lead gives less water than the chart, sir"**: two casts close together each found a
+  fathom or more less than the chart. Trust the lead.
+- **"We'll lose the water here before long, sir"**: she is lying still, at anchor or nearly so, and
+  the falling tide will leave her aground where she lies within the hour.
+
+He knows only what the chart and the lead tell him. A rock the chart leaves off, he cannot warn of
+until the lead finds the water shoaling.

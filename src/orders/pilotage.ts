@@ -1,0 +1,156 @@
+/**
+ * The master's pilotage (docs/design/the-coast.md, section 5; CS7): what he believes of the depth, and his
+ * warnings. He reads the chart (the survey's own depths until CS9 gives him the period chart with its
+ * errors), the tide by his reckoning of it, and every cast of the lead heard this game, each good for a
+ * cable around it. He knows nothing of this coast but the chart (question 3, as recommended).
+ *
+ * His warnings, each a finding of the master's (findings.ts, about "pilotage"):
+ * - shoal water on the bow: as she stands, she will be in less water than her draught and a fathom within
+ *   a few minutes; he proposes altering a point or two away from it where that clears it, else heaving to;
+ * - less water than the chart gives: the last two casts each a fathom or more short of it;
+ * - we'll lose the water here: lying slow or at anchor, the falling tide will leave her short within the hour.
+ *
+ * ESTIMATES: the margin of a fathom under her keel; the look ahead of five minutes (at least three cables);
+ * the hour's look at the tide.
+ */
+import { CABLE, KNOT } from "../core/units.ts";
+import { POINT, norm180, norm360 } from "../core/angles.ts";
+import { chartedDepth, tideHeight } from "../coast/coast.ts";
+import { FATHOM, LINE_FATHOMS, keepCast, type Cast } from "./lead.ts";
+
+export { keepCast, type Cast };
+import { draughtOf } from "./lighten.ts";
+import { noticed } from "./findings.ts";
+import type { Seen } from "./officers.ts";
+import { ours, type Vessel, type World } from "./world.ts";
+import type { OrderSpec } from "./types.ts";
+
+/** The water he wants under her keel (m, ESTIMATE: a fathom). */
+export const UNDER_KEEL = FATHOM;
+/** How far ahead he looks: five minutes' run, and never less than three cables (ESTIMATE). */
+const AHEAD_S = 300, AHEAD_MIN = 3 * CABLE;
+/** The step along her track (m). */
+const SAMPLE = 25;
+/** Below this speed he does not look ahead along her track (m/s). */
+const UNDER_WAY = 1 * KNOT;
+/** Short of the chart by this much in each of two casts, he says so (m). */
+const SHORT_OF_CHART = FATHOM;
+/** Two casts within this time of each other (s). */
+const CASTS_WITHIN = 600;
+/** The look at the tide, lying slow or at anchor (s), in steps of five minutes. */
+const TIDE_AHEAD = 3600, TIDE_STEP = 300;
+
+/** The chart's depth below datum (m) at a point: the survey's, until the period chart (CS9). */
+export function chartDepth(world: World, pt: { x: number; y: number }): number {
+  return chartedDepth(world, pt);
+}
+
+/** The nearest cast within a cable of a point, if any. */
+function castNear(v: Vessel, pt: { x: number; y: number }): Cast | undefined {
+  let best: Cast | undefined, bd = CABLE;
+  for (const c of v.casts ?? []) {
+    const d = Math.hypot(c.x - pt.x, c.y - pt.y);
+    if (d <= bd) { bd = d; best = c; }
+  }
+  return best;
+}
+
+/**
+ * The water the master believes is at a point at time `t` (m): the chart and the tide, or the nearest cast
+ * within a cable corrected for the tide since it was taken. A cast that found no bottom says at least the
+ * line's length.
+ */
+export function believedDepth(world: World, v: Vessel, pt: { x: number; y: number }, t: number = world.t): { depth: number; by: "chart" | "lead" } {
+  const tide = tideHeight(world, t, pt);
+  const charted = chartDepth(world, pt) + tide;
+  const cast = castNear(v, pt);
+  if (!cast) return { depth: charted, by: "chart" };
+  const since = tide - tideHeight(world, cast.t, pt);
+  if (cast.fathoms === null) return { depth: Math.max(charted, LINE_FATHOMS * FATHOM + since), by: "lead" };
+  return { depth: cast.fathoms * FATHOM + since, by: "lead" };
+}
+
+/** The first point ahead on a heading where he believes the water too little, within his look ahead. */
+function shoalAhead(world: World, v: Vessel, heading: number, speed: number): { distance: number; depth: number; by: "chart" | "lead" } | null {
+  const need = draughtOf(v) + UNDER_KEEL;
+  const reach = Math.max(AHEAD_MIN, speed * AHEAD_S);
+  const rad = (heading * Math.PI) / 180, ex = Math.sin(rad), ny = Math.cos(rad);
+  const start = v.cls.hull.lwl / 2;
+  for (let d = start; d <= reach; d += SAMPLE) {
+    const pt = { x: v.ship.x + ex * d, y: v.ship.y + ny * d };
+    const b = believedDepth(world, v, pt, world.t + d / Math.max(speed, UNDER_WAY));
+    if (b.depth < need) return { distance: d, ...b };
+  }
+  return null;
+}
+
+/** He warns this long before she would reach the shoal, or at once if nearer (s). */
+const WARN_AHEAD = 120;
+
+/** A point or more off, in words for his question: "a point to starboard". */
+function alterWords(points: number): string {
+  const n = Math.abs(points);
+  return `${n === 1 ? "a point" : n === 2 ? "two points" : "four points"} to ${points > 0 ? "starboard" : "larboard"}`;
+}
+
+/** Shoal water on the bow, and the way he would take round it. */
+function shoalWater(world: World, v: Vessel): Seen | null {
+  const speed = Math.hypot(v.ship.u, v.ship.v);
+  if (speed < UNDER_WAY) return null;
+  const shoal = shoalAhead(world, v, v.ship.heading, speed);
+  if (!shoal) return null;
+  const windDir = world.wind.meanDir + world.wind.veer;
+  // The deeper side first, by what he believes two cables off on either bow.
+  const side = (s: number) => believedDepth(world, v, { x: v.ship.x + Math.sin(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE, y: v.ship.y + Math.cos(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE }).depth;
+  const first = side(1) >= side(-1) ? 1 : -1;
+  let proposal: OrderSpec = { kind: "heave-to" };
+  const facts: Record<string, string> = { metres: String(Math.round(shoal.distance)), fathoms: String(Math.round((shoal.depth / FATHOM) * 4) / 4), by: shoal.by };
+  for (const points of [first, -first, 2 * first, -2 * first, 4 * first, -4 * first]) {
+    const heading = norm360(v.ship.heading + points * POINT);
+    if (Math.abs(norm180(windDir - heading)) < v.crew.weatherliness.closeHauledTwa) continue; // she won't lie it
+    if (shoalAhead(world, v, heading, speed)) continue;
+    proposal = { kind: "steer", heading };
+    facts.alter = alterWords(points);
+    break;
+  }
+  const arrive = world.t + shoal.distance / speed;
+  return noticed("shoal-water", { due: Math.max(world.t, arrive - WARN_AHEAD), facts, matter: `${Math.round(v.ship.heading / POINT)}`, proposal });
+}
+
+/** The last two casts each a fathom or more short of the chart: he says so, once for each half mile or so. */
+function lessThanChart(world: World, v: Vessel): Seen | null {
+  const sounded = (v.casts ?? []).filter((c) => c.fathoms !== null);
+  const [a, b] = sounded.slice(-2);
+  if (!a || !b || b.t - a.t > CASTS_WITHIN || world.t - b.t > CASTS_WITHIN) return null;
+  const charted = (c: Cast) => chartDepth(world, c) + tideHeight(world, c.t, c);
+  if ([a, b].some((c) => charted(c) - c.fathoms! * FATHOM < SHORT_OF_CHART)) return null;
+  const chart = Math.round((charted(b) / FATHOM) * 4) / 4;
+  return noticed("less-than-chart", { grace: 0, facts: { fathoms: String(b.fathoms), chart: String(chart) }, matter: `${Math.round(b.x / (5 * CABLE))},${Math.round(b.y / (5 * CABLE))}`, proposal: null });
+}
+
+/** Lying slow or at anchor, the tide will leave her short where she lies within the hour. */
+function losingWater(world: World, v: Vessel): Seen | null {
+  if (Math.hypot(v.ship.u, v.ship.v) >= UNDER_WAY) return null;
+  const at = { x: v.ship.x, y: v.ship.y }, draught = draughtOf(v);
+  if (believedDepth(world, v, at).depth < draught) return null; // on the ground already, or as good as
+  for (let s = TIDE_STEP; s <= TIDE_AHEAD; s += TIDE_STEP) {
+    if (believedDepth(world, v, at, world.t + s).depth < draught) {
+      return noticed("losing-water", { grace: 0, facts: { seconds: String(s) }, matter: `${Math.round(at.x / CABLE)},${Math.round(at.y / CABLE)}`, proposal: null });
+    }
+  }
+  return null;
+}
+
+/** How often he looks (s): what he saw is kept on the ship between, so a game kept and restored sees the same. */
+const LOOK_EVERY = 5;
+
+/** The master's pilotage findings for our ship: only on a coast, and not while she is aground. */
+export function pilotageChecks(world: World): Seen[] {
+  const v = ours(world);
+  if (!world.coast || v.ship.aground) return [];
+  const kept = v.pilotSeen;
+  if (kept && world.t - kept.at < LOOK_EVERY) return kept.seen;
+  const seen = [shoalWater(world, v), lessThanChart(world, v), losingWater(world, v)].filter((s): s is Seen => s !== null);
+  v.pilotSeen = { at: world.t, seen };
+  return seen;
+}

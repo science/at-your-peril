@@ -1062,6 +1062,12 @@ the chains, sir") and takes him out past twenty.
   what water have we?        the master gives the last cast, or has one got
 These orders are read by the plain phrasings above; Jev and Claude learn them at the next
 re-record.
+
+The master goes by the chart, the tide and every cast heard, and wants a fathom under her keel:
+  "Shoal water ahead, sir: the chart gives no more than two fathoms a cable ahead. Shall we
+  alter course two points to larboard, sir?"
+  "The lead gives less water than the chart, sir"     two casts a fathom short of it
+  "We'll lose the water here before long, sir"         lying still on a falling tide
 More: docs/player/lead.md
 ```
 

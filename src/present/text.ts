@@ -42,7 +42,7 @@ import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, wellDepth, wellTrend, wellWords } from "../orders/water.ts";
-import { armingWords, leadCall } from "../orders/lead.ts";
+import { armingWords, fathomWords, leadCall } from "../orders/lead.ts";
 import type { Bottom } from "../coast/coast.ts";
 
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
@@ -789,7 +789,8 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
 /** A kind of finding in words, for the status line and the like. */
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
-  "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger", "wrong-side": "a mark on the wrong hand",
+  "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
+  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "losing-water": "the water falling where she lies", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "board-done": "every exercise performed", "next-station": "the next station",
@@ -1028,6 +1029,15 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
   const [ask] = asks(q.proposal, f, roleOf(q.kind));
   const end = (said: string) => (ask ? `${said} ${ask}` : said);
   switch (q.kind) {
+    case "shoal-water": {
+      const fm = Number(f.fathoms);
+      const depth = fm <= 0 ? "it dry" : `no more than ${fathomWords(fm).toLowerCase()}`;
+      return end(`Shoal water ahead, sir: the ${f.by === "lead" ? "lead" : "chart"} gives ${depth} ${cablesWords(Number(f.metres), true)} ahead.`);
+    }
+    case "less-than-chart":
+      return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart has ${fathomWords(Number(f.chart)).toLowerCase()}.`;
+    case "losing-water":
+      return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;
     case "standing-into-danger":
       return end(`${cap(f.name ?? "something")} is ${bearingWords(world, f.object)}, sir. As she lies, I fear we shall ${f.touch === "yes" ? "run on board of it" : "pass very close aboard of it, and may touch it"}.`);
     case "wrong-side":
