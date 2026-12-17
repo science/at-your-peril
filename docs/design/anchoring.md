@@ -342,7 +342,7 @@ Each step lands green; the game is unchanged by A0 and A1.
 - **A4. The work** (M6): bending, letting go, veering, the capstan party heaving in, weighing with
   sail, catting; times within the research note's ranges.
 - **A5. Coming to an anchor** (M6): the master's evolution at the captain's spot, here or at a depth on
-  her heading.
+  her heading. Built (`comeTo`).
 - **A6. Slipping, cutting and recovering**: the buoy, the cast, the recovery by boat and warp.
 - **A7. The spring**: rigged before or after, hove and veered; the broadside kept on a mark as the
   wind shifts.

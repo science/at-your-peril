@@ -27,7 +27,7 @@ import { followRefit } from "./refit.ts";
 import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow.ts";
 import { clearPulls } from "./pulls.ts";
 import { stepGround } from "./ground.ts";
-import { stepAnchors, type AnchorState } from "./anchors.ts";
+import { stepAnchors, type AnchorState, type ComingTo } from "./anchors.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
 import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
@@ -220,6 +220,8 @@ export interface Vessel {
   parties?: Party[];
   /** Her anchors as they stand (anchors.ts, anchoring.md M2): absent until first asked for. */
   anchors?: AnchorState[];
+  /** The master bringing her to an anchor (anchors.ts, comeTo): absent unless he is. */
+  comingTo?: ComingTo;
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
   prize?: PrizeMaster;
   /** Nobody aboard: no helm and no sail (towing.md); a hulk in tow sheers. */

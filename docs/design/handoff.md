@@ -725,6 +725,13 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   weighing and `FOUL_CLEAR_S` more at the cathead. `swingRoom(world, v, a)`: the circle's radius (the cable's
   reach along the ground plus her length) and the least water in it at the lowest tide of the next 13 hours, with
   where and when, for the master's warnings (A9).
+- **A5, coming to an anchor.** `comeTo(world, v, { depth?, anchor? })` (the first bent, cock-billed bower unless
+  named): "here" heaves her to at once; with a depth he stands on her heading until the lead gives it (crossing it
+  from either side), then heaves to. Under half a knot of way he lets go (`letGo` with a short cable), `veerTo`
+  five times the depth (`COMMON_SCOPE`) or seven from 21 knots of wind (`LONG_SCOPE`), belays the heave-to with the
+  helm amidships, and makes "bare poles". When the veer is done and the anchor has bitten, `BroughtUp` (the master:
+  "Brought up in N fathoms, sir, sand, with M fathoms veered."), and his own bite report is not said twice.
+  `Vessel.comingTo`. An unbent cable: `{ ok: false, why: "not bent", seconds }`.
 
 ### T73: the career frame (2026-12-16, career-frame)
 

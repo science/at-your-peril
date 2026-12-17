@@ -13,6 +13,10 @@ import { FATHOM, cableStrength, type AnchorId, type AnchorSpec } from "../ship/g
 import { addPull } from "./pulls.ts";
 import { drawParty, partyMen, partyOf, releaseParty } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
+import { belay, issueOrder } from "./orders.ts";
+import { orderHelm } from "../crew/master.ts";
+import { presetSet } from "../ship/ship.ts";
+import { toKnots } from "../core/units.ts";
 import { endOf } from "./tow.ts";
 import type { GameEvent } from "./types.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
@@ -211,6 +215,7 @@ export function stepAnchors(world: World): GameEvent[] {
   const out: GameEvent[] = [];
   for (const v of world.ships) {
     if (!v.anchors) continue;
+    if (v.comingTo) out.push(...stepComingTo(world, v));
     for (const a of v.anchors) if (a.work) out.push(...stepWork(world, v, a));
     if (!v.anchors.some((a) => a.where === "down")) continue;
     // The sea's drift on her while she rides, toward where it runs (from the wind's quarter).
@@ -280,7 +285,9 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
       a.dragging = false;
       const first = !a.bitten;
       a.bitten = true;
-      if (ours) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id } });
+      // Coming to, the master reports her brought up himself, with the depth and the ground.
+      if (first && v.comingTo?.anchor === a.id) v.comingTo.bitten = true;
+      else if (ours) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id } });
     }
   } else if (pull > hold) {
     a.dragging = true;
@@ -486,4 +493,81 @@ export function swingRoom(world: World, v: Vessel, a: AnchorState): { radius: nu
     }
   }
   return { radius, least, at: where, lowAt };
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// A5: coming to an anchor at the captain's spot (anchoring.md, M6; the user, 2026-12-16: the captain chooses the
+// spot, the master does the work). "Anchor here": she is rounded to where she is. "Anchor in nine fathoms": the
+// master stands on her heading with the lead going until it gives the depth. He shortens to topsails, heaves her
+// to, lets go when her way is off, belays the heave-to with the helm amidships, furls, veers to five times the
+// depth (seven in a strong breeze), and reports her brought up with the depth, the ground and the cable veered.
+// ---------------------------------------------------------------------------------------------------------
+
+/** The master's evolution in hand. */
+export interface ComingTo {
+  anchor: AnchorId;
+  /** The depth asked for (m); none, here. */
+  depth?: number;
+  phase: "standing-on" | "rounding-to" | "veering";
+  /** Which side of the depth asked she started (1 deeper, -1 shoaler). */
+  side?: number;
+  /** The anchor has bitten since it was let go. */
+  bitten?: boolean;
+}
+
+/** The scope he veers, as a multiple of the depth: the common service, and the long service in a strong breeze (ESTIMATES). */
+export const COMMON_SCOPE = 5, LONG_SCOPE = 7;
+/** A strong breeze (kn): from here he veers to the long service. */
+export const LONG_SCOPE_KN = 21;
+/** He lets go when her way through the water is under this (m/s): about half a knot. */
+const WAY_OFF = 0.3;
+
+export type ComeToAnswer = { ok: true } | { ok: false; why: "not bent"; seconds: number } | { ok: false; why: "no such anchor" | "already" };
+
+/** The captain's "anchor here" or "anchor in N": the master's evolution at that spot (with the anchor named, else the first bent bower). */
+export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: AnchorId }): ComeToAnswer {
+  const tackle = tackleOf(v);
+  if (!tackle.length) return { ok: false, why: "no such anchor" };
+  if (v.comingTo) return { ok: false, why: "already" };
+  const named = o.anchor ? tackle.find((a) => a.id === o.anchor) : tackle.find((a) => a.bent && a.where === "cock-billed") ?? tackle[0];
+  if (!named) return { ok: false, why: "no such anchor" };
+  if (!named.bent) return { ok: false, why: "not bent", seconds: named.work?.kind === "bend" ? Math.max(0, named.work.until - world.t) : BEND_S[named.id] };
+  const here = depthAt(world, hawseOf(v));
+  v.comingTo = o.depth === undefined
+    ? { anchor: named.id, phase: "rounding-to" }
+    : { anchor: named.id, depth: o.depth, phase: "standing-on", side: Math.sign(here - o.depth) || 1 };
+  const set = presetSet(v.ship, v.cls);
+  if (set !== "topsails" && set !== "bare poles" && v.cls.presets.topsails) issueOrder(world, { kind: "make-sail", preset: "topsails" }, v);
+  if (v.comingTo.phase === "rounding-to") issueOrder(world, { kind: "heave-to" }, v);
+  return { ok: true };
+}
+
+function stepComingTo(world: World, v: Vessel): GameEvent[] {
+  const c = v.comingTo!, a = v.anchors?.find((x) => x.id === c.anchor);
+  if (!a) { delete v.comingTo; return []; }
+  if (c.phase === "standing-on") {
+    const d = depthAt(world, hawseOf(v));
+    if (Math.sign(d - c.depth!) === c.side && Math.abs(d - c.depth!) > 0.25) return [];
+    c.phase = "rounding-to";
+    issueOrder(world, { kind: "heave-to" }, v);
+    return [];
+  }
+  if (c.phase === "rounding-to") {
+    if (Math.abs(v.ship.u) > WAY_OFF) return [];
+    const depth = Math.max(0, depthAt(world, hawseOf(v)));
+    const scope = toKnots(currentWind(world.wind).speed) >= LONG_SCOPE_KN ? LONG_SCOPE : COMMON_SCOPE;
+    if (!letGo(world, v, c.anchor, depth + HAWSE_HEIGHT + 2).ok) { delete v.comingTo; return []; }
+    veerTo(world, v, c.anchor, Math.round((scope * depth) / FATHOM) * FATHOM);
+    belay(world, v);
+    orderHelm(v.crew, { kind: "rudder", angle: 0 });
+    if (v.cls.presets["bare poles"]) issueOrder(world, { kind: "make-sail", preset: "bare poles" }, v);
+    c.phase = "veering";
+    return [];
+  }
+  if (a.where !== "down") { delete v.comingTo; return []; }
+  if (a.work || !c.bitten) return [];
+  delete v.comingTo;
+  if (v !== world.ships[0]) return [];
+  const bottom = bottomAt(world, a.at!);
+  return [{ t: world.t, type: "BroughtUp", significance: 2, data: { anchor: a.id, fathoms: Math.round(depthAt(world, a.at!) / FATHOM), bottom, veered: Math.round(a.out / FATHOM) } }];
 }
