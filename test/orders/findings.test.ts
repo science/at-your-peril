@@ -20,7 +20,7 @@ const KINDS: FindingKind[] = [
   "will-miss-stays", "in-irons", "aback-strain", "nothing-aback",
   "way-on-for-boat", "boat-waiting", "boat-coming-back", "hook-on-with-way",
   "stalled", "griping", "cannot-lie", "out-of-balance", "spare-wanted", "storm-canvas", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft", "stay-gone", "her-boat-offered", "close-to-hail",
-  "prize-waiting", "convoy-lost",
+  "prize-waiting", "convoy-lost", "repel-offered",
 ];
 
 /** The master's judgement of sail: a question of these kinds no longer fits once the course, the wind or the sail has changed. */
@@ -73,6 +73,7 @@ const ROLES: Record<FindingKind, OfficerRole> = {
   "her-boat-offered": "first-lieutenant", // new with T62
   "close-to-hail": "master", // new with T62
   "prize-waiting": "first-lieutenant", "convoy-lost": "first-lieutenant", // new with T83 (d)
+  "repel-offered": "first-lieutenant", // new with T82
 };
 const NATURES: Record<FindingKind, Nature> = {
   "studding-forward-of-beam": "harm", headed: "harm", "could-carry-more": "opportunity", "pressed-hard": "strain",
@@ -92,6 +93,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "her-boat-offered": "opportunity", // new with T62
   "close-to-hail": "objective", // new with T62
   "prize-waiting": "objective", "convoy-lost": "objective", // new with T83 (d)
+  "repel-offered": "danger", // new with T82
 };
 
 describe("the table of the kinds of finding", () => {
@@ -113,7 +115,7 @@ describe("the table of the kinds of finding", () => {
     expect(kindsAbout("canvas")).toEqual(["shaking-canvas", "flogging-in-gear", "spare-wanted", "storm-canvas"]);
     expect(COURSE_KINDS).toEqual(["standing-into-danger", "wrong-side", "finish-early", "overstood", "not-making-ground", "time-at-risk", "losing-station"]);
     expect(BOARD_KINDS).toEqual(["board-done", "next-station"]);
-    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "coming-up-hard", "run-out", "allowance-fired", "false-colours", "pumps-wanted", "hands-wanted", "rake-coming", "heel-against", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft"]);
+    expect(QUARTERS_KINDS).toEqual(["to-quarters", "stand-down", "repel-offered", "coming-up-hard", "run-out", "allowance-fired", "false-colours", "pumps-wanted", "hands-wanted", "rake-coming", "heel-against", "refit-wanted", "refit-in-reach", "refit-followed", "spares-below", "spares-aloft"]);
     expect(SIGNAL_KINDS).toEqual(["signal-unread", "signals-blind", "recall-unanswered"]);
     expect(kindsAbout("handling")).toEqual(["will-miss-stays", "in-irons", "aback-strain", "nothing-aback", "stalled", "cannot-lie", "griping", "out-of-balance", "stay-gone", "tow-offered"]);
     expect(kindsAbout("boats")).toEqual(["way-on-for-boat", "boat-waiting", "boat-coming-back", "her-boat-offered", "close-to-hail", "hook-on-with-way"]);
@@ -127,7 +129,7 @@ describe("the table of the kinds of finding", () => {
       "standing-into-danger": "master", "wrong-side": "master", "finish-early": "master", overstood: "master", "losing-station": "master",
       "not-making-ground": "first-lieutenant", "time-at-risk": "first-lieutenant",
       "board-done": "first-lieutenant", "next-station": "first-lieutenant",
-      "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "run-out": "first-lieutenant", "allowance-fired": "first-lieutenant", "false-colours": "first-lieutenant", "pumps-wanted": "first-lieutenant", "hands-wanted": "first-lieutenant",
+      "coming-up-hard": "master", "to-quarters": "first-lieutenant", "stand-down": "first-lieutenant", "repel-offered": "first-lieutenant", "run-out": "first-lieutenant", "allowance-fired": "first-lieutenant", "false-colours": "first-lieutenant", "pumps-wanted": "first-lieutenant", "hands-wanted": "first-lieutenant",
       "rake-coming": "master", "heel-against": "master", "refit-wanted": "first-lieutenant", "refit-in-reach": "master", "refit-followed": "master", "spares-below": "first-lieutenant", "spares-aloft": "first-lieutenant",
     });
   });

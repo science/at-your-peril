@@ -31,6 +31,11 @@ const BOARD_WORDS = ["boarders away", "away boarders", "boarders", "send boarder
 /** Asking after the boarders: no order to board, and none to lay her aboard (the user's journals; A7). */
 const MUSTER_WORDS = ["prepare boarders", "prepare to board", "stand by to board", "stand by boarders", "boarders stand by", "muster boarders",
   "ready boarders", "call boarders", "make ready boarders", "make ready to board", "get boarders ready", "boarders make ready", "boarders ready"];
+/** Her people to the side against boarders (T82): "prepare to repel boarders" with the enemy's boarders mustering. */
+const REPEL_WORDS = ["repel boarders", "prepare to repel boarders", "stand by to repel boarders", "make ready to repel boarders", "ready to repel boarders",
+  "all hands to repel boarders", "all hands repel boarders", "muster to repel boarders", "boarders repel", "repel her boarders", "prepare to repel her boarders",
+  "stand by to repel her boarders", "prepare to repel", "stand by to repel", "pikes and cutlasses", "pikemen to side", "away pikemen", "call pikemen",
+  "prepare to receive boarders", "stand by to receive boarders", "prepare to be boarded", "repel boarding party", "repel boarding"];
 /** "Shiver the topsails": all three ("three" is a figure once normalised). */
 const TOPSAILS_WORDS = ["topsails", "all topsails", "3 topsails", "all 3 topsails", "her topsails"];
 const TOPSAILS: ShiverGroup[] = ["fore", "main", "mizzen"];
@@ -851,6 +856,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const boardHer = /^(?:board|board away) (.+)$/.exec(said), boarded = boardHer ? readTarget(boardHer[1]!, ctx) : null;
   if (boarded && boarded !== "her" && !BOAT_IDS.has(boarded) && !ctx.ours?.boats.includes(boarded)) return { kind: "boarders", what: "away", target: boarded };
   if (MUSTER_WORDS.includes(said)) return { kind: "boarders", what: "muster" };
+  if (REPEL_WORDS.includes(said)) return { kind: "repel-boarders" };
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
   const quiet = readQuiet(said);

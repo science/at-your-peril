@@ -30,6 +30,7 @@ import { legRay } from "../exercise/course.ts";
 import { routeFor, stationLeg } from "../exercise/exercise.ts";
 import { CABLE } from "../core/units.ts";
 import { TRIM_GROUPS } from "../ship/types.ts";
+import { repelBoarders } from "./repel.ts";
 import { envOf, isOurs, ours, type Vessel, type World } from "./world.ts";
 import { startCarrying } from "./officers.ts";
 import { beatRetreat, beatToQuarters } from "./quarters.ts";
@@ -56,6 +57,12 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const { crew, ship, cls } = v;
   const mine = isOurs(world, v);
   const env = envOf(world);
+  if (spec.kind === "repel-boarders") {
+    // At once, alongside the orders in force, as the drum is.
+    repelBoarders(world, v);
+    order.status = "completed";
+    return order;
+  }
   // Getting her under way, any order of the captain's but the drum, the guns and the boat's falls takes the ship back from the master.
   if (crew.underWay && spec.kind !== "quarters" && spec.kind !== "guns" && spec.kind !== "colours" && spec.kind !== "cease-fire" && spec.kind !== "hook-on" && spec.kind !== "recall-boat" && spec.kind !== "pumps" && spec.kind !== "repair" && spec.kind !== "bend") crew.underWay = null;
   // One speed order after another (a speed of our own, or matching a vessel's): the master's sail work passes from the
@@ -652,6 +659,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
   switch (spec.kind) {
     case "tow":
     case "hail-boat":
+    case "repel-boarders":
     case "tack":
     case "wear":
     case "heave-to":

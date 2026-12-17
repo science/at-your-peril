@@ -50,6 +50,7 @@ import { agoWords, minutesWords, perceive, secondsWords } from "../present/view.
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { issueOrder, stopAlongside, stopStation } from "../orders/orders.ts";
+import { billFor } from "../crew/quarter-bill.ts";
 import { isOurs, ours, type Vessel } from "../orders/world.ts";
 import { normalise } from "../command/normalise.ts";
 import { hailHerBoat, herBoatFacts } from "../orders/her-boat.ts";
@@ -900,7 +901,17 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return [pumpsWords(r)];
   }
   if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
+  if (order.kind === "repel-boarders") return [repelAnswer(world)];
   return trimAnswer(world, order);
+}
+
+/** "Prepare to repel boarders" (T82, repel.ts): the people to the side with pikes and cutlasses, the marines with them. */
+function repelAnswer(world: World): string {
+  const me = ours(world);
+  if (me.repelling) return "The people are mustered to repel boarders, sir.";
+  issueOrder(world, { kind: "repel-boarders" });
+  const marines = billFor(me.cls).groups.some((g) => g.kind === "marines") ? ", and the marines with them" : "";
+  return `Repel boarders, aye aye, sir! Pikes and cutlasses to the side${marines}.`;
 }
 
 /**

@@ -423,6 +423,7 @@ export function describeOrder(spec: OrderSpec): string {
   switch (spec.kind) {
     case "tow": return "take a vessel in tow";
     case "hail-boat": return "hail her to send her boat";
+    case "repel-boarders": return "muster the people to repel boarders";
     case "steer": return `steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` for ${distanceWords(spec.distanceNm)}`}`;
     case "full-and-by": return spec.tack ? `full and by, ${spec.tack} tack` : "full and by";
     case "tack": return "come about";

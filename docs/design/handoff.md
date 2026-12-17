@@ -605,6 +605,11 @@ T83 have each item's "Built" and "Decided here".
 - **Sail ordered while hove to** is kept on the manoeuvre (`sailAfter`) and set by the helm order that fills her away.
 - **A rake turn with no station** is `{ kind: "steer", forS: DODGE_S }` queued before what she was doing
   (`afterDodge`, session.ts); a steer with `forS` is done when the time is up (`updateOrders`, world.ts).
+- **Repelling boarders** (T82, `src/orders/repel.ts`): `{ kind: "repel-boarders" }` sets `Vessel.repelling =
+  { since }` at once, alongside the orders in force; beating the retreat clears it. press.ts's taking time is
+  `takenAfter(us, TAKEN_S, cv.alongsideSince)`: three times `TAKEN_S` if mustered `REPEL_READY_S` (60 s) before the
+  escort came within a cable, twice if later. The first lieutenant offers it while an enemy captain is `boarding`
+  (finding `repel-offered`, `repelChecks` in lieutenant.ts). Waiting for the re-record (`rerecord-queue.md`).
 - **Found:** a test that waits a minute at a time until something happens (`until` in
   `first-command-strategies.test.ts`) ran for ever once the sloop was taken, since T79 makes time stand then, and the
   suite died of memory with no test named. Such loops now stop when time stands; write new ones so.

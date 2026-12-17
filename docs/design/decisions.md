@@ -30,6 +30,8 @@ settled questions.
   undone the user's rule of 2026-12-12 (T25), so it was held for the interview, not built.
 - **The warning shot clears her stem by 20 m at the least:** nearer than that on our beam, no gun is laid, and the
   first lieutenant says she is too close aboard.
+- **Repelling boarders delays the taking, it does not fight it** (T82): three times the boarding rule's minute if
+  mustered in good time, twice if late. A boarding fight is for later.
 
 ## 2026-12-16 (T78: the career played by an agent)
 

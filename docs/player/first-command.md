@@ -567,6 +567,13 @@ and says if they ruled the sloop beaten. A loss of a fifth of your people or mor
 - **Taken:** beaten, with an escort within a cable of you for a minute, and her boarders mustered
   two and a half minutes since the first lieutenant's warning, the French board and the sloop is
   taken. The day ends there.
+- **Repel boarders.** `prepare to repel boarders` (or `stand by to receive boarders`, `pikes and
+  cutlasses`) musters your people at the side with pikes and cutlasses, the marines with them: "Repel
+  boarders, aye aye, sir! Pikes and cutlasses to the side, and the marines with them." When her
+  boarders muster the first lieutenant offers it: "The Vigilante's boarders are mustering, sir. Shall I
+  call away the boarders and pikemen to repel them?" Mustered a minute or more before she comes within
+  a cable, they hold her off three minutes in place of one; mustered later, two. That is time to fill
+  away and get clear of her. Beating the retreat stands them down.
 - **The letter** is written from a prison in Brest. On your exchange a court martial tries you for
   the loss of the sloop. If she fought (the enemy harmed by her guns, or a fifth of her people down),
   you are honourably acquitted, and the career goes on with the stain "lost his ship". If she was

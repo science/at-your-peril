@@ -1128,7 +1128,7 @@ Ordered to fire under French colours, the first lieutenant asks to hoist yours: 
 
 The day ends when all is struck or gone (a struck escort within two miles holds it an hour, or
 while a boat is on its way to her), at the evening fog, or when an escort boards you beaten
-(three in five down, or disabled; her boarders muster first). An escort may retake a prize.
+(three in five down, or disabled; her boarders muster first: "repel boarders" holds them off).
 More: docs/player/first-command.md
 ```
 

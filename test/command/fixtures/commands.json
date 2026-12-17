@@ -5087,6 +5087,32 @@
       "model": []
     },
     {
+      "id": "repel-boarders",
+      "section": "deck",
+      "status": "active",
+      "canonical": "prepare to repel boarders",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "repel-boarders"
+        }
+      },
+      "lexicon": [
+        "prepare to repel boarders",
+        "repel boarders",
+        "stand by to repel boarders",
+        "all hands to repel boarders",
+        "prepare to receive boarders",
+        "pikes and cutlasses"
+      ],
+      "jev": [
+        "get the people to the side with pikes, they mean to board us"
+      ],
+      "model": [
+        "they're coming over the rail: every man with a pike or a cutlass to meet them"
+      ]
+    },
+    {
       "id": "board-hoy",
       "section": "deck",
       "status": "active",

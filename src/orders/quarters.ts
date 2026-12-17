@@ -14,6 +14,7 @@
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { runOutAndFire, sideToFight } from "./firing.ts";
 import type { GunSide } from "../ship/guns.ts";
+import { standDownRepel } from "./repel.ts";
 import { isOurs, ours, type GameEvent, type Vessel, type World } from "./world.ts";
 // guns.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { clearGuns } from "./guns.ts";
@@ -121,6 +122,7 @@ export function beatRetreat(world: World, v: Vessel = ours(world)): QuartersAnsw
   if (!v.quarters) return { ok: false, why: "not at quarters" };
   if (isOurs(world, v) && world.grapple?.phase === "boarding") return { ok: false, why: "boarders across" };
   v.quarters = null;
+  standDownRepel(v);
   // The chase guns hauled back to their broadside ports, to be secured there (the user, 2026-12-11).
   const chasers = returnChasers(world, v);
   // Ours: the umpires lift every ruling of notional shot, aboard both ships (gunnery.md, D8).

@@ -650,6 +650,14 @@ intent, Jev's verb and the model's kind, queued in `docs/review/rerecord-queue.m
 - "prepare to repel boarders", with the enemy's boarders mustering;
 - "load the guns with double shot" before quarters: keep it for when she is cleared, and say so.
 
+**Repel boarders, built 2026-12-16** (agent worktree, the whole of it on the coordinator's word, so that
+at-your-peril-4b could end): "prepare to repel boarders" musters the people at the side (`src/orders/repel.ts`), and
+the first lieutenant offers it when her boarders muster ("The Vigilante's boarders are mustering, sir. Shall I call
+away the boarders and pikemen to repel them?"). **Decided here:** no boarding fight yet, only a factor on the boarding
+rule's time, no chance drawn: three times as long (three minutes in place of one) if mustered a minute or more before
+she comes within a cable, twice if later (ESTIMATES). The time bought is time to fill away or for her captain to think
+again. Beating the retreat stands them down.
+
 #### T83. The agent's UAT of the career: faults in the first command and the career (at-your-peril-4b)
 
 From `docs/review/career-uat-2026-12-16.md` (three careers played through `play.ts career`, T78; logs in

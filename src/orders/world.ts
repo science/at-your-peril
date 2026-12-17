@@ -218,6 +218,8 @@ export interface Vessel {
   rulings?: Rulings;
   /** Work parties drawn off their stations (parties.ts): absent until the first is drawn. */
   parties?: Party[];
+  /** Her people mustered to repel boarders, and since when (repel.ts, T82): absent unless they are. */
+  repelling?: { since: number };
   /** Her anchors as they stand (anchors.ts, anchoring.md M2): absent until first asked for. */
   anchors?: AnchorState[];
   /** The master bringing her to an anchor (anchors.ts, comeTo): absent unless he is. */

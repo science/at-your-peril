@@ -137,6 +137,8 @@ export type DeckIntent =
   /** Boarders away, or the question whether they are mustered ("prepare boarders"). */
   /** `target`: the vessel named ("board the Vigilante"); one that has struck is taken possession of, not boarded (T62). */
   | { kind: "boarders"; what: "away" | "muster"; target?: string }
+  /** "Prepare to repel boarders" (T82): the people mustered at the side with pikes and cutlasses (repel.ts). */
+  | { kind: "repel-boarders" }
   /** Hoist a boat out or in, by her id in the ship's class. */
   /**
    * Hoisted out or in; or, in advance, cleared away ready to hoist out, and secured again (T37). `tow`: hoisted
@@ -199,7 +201,7 @@ export type DeckKind = DeckIntent["kind"];
 const DECK_SET: Record<DeckKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
-  bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true,
+  bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, "repel-boarders": true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

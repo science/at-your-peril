@@ -46,6 +46,7 @@ import { boatToSend } from "./boats.ts";
 import { officerOf } from "./boat-officer.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { PASS_RANGE, PASS_SPEED_KN } from "./tow.ts";
+import { captainOf } from "./captain.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 
@@ -124,7 +125,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world), ...convoyChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world), ...convoyChecks(world), ...repelChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -661,6 +662,18 @@ function convoyChecks(world: World): Seen[] {
     }
   }
   return out;
+}
+
+/**
+ * The first lieutenant offers to muster our people to repel boarders (T82): an enemy's boarders mustering to lay us
+ * aboard (press.ts, `Captain.boarding`), and ours not mustered already. Closed when they are, or she stands off.
+ */
+function repelChecks(world: World): Seen[] {
+  const me = ours(world);
+  if (me.repelling) return [];
+  const v = world.ships.find((x) => x !== me && captainOf(x)?.boarding);
+  if (!v) return [];
+  return [noticed("repel-offered", { due: world.t, facts: { name: v.ship.name }, matter: v.id, proposal: { kind: "repel-boarders" } })];
 }
 
 function towChecks(world: World): Seen[] {

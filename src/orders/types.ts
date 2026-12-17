@@ -115,6 +115,8 @@ export type OrderSpec =
   | { kind: "tow"; what: "take"; vessel: string }
   /** Hail a struck vessel to send her own boat (her-boat.ts, T62): the first lieutenant's offer, carried out as the order on deck. */
   | { kind: "hail-boat"; vessel: string }
+  /** Her people mustered to repel boarders (T82, repel.ts): an officer's offer answered yes gives it too. */
+  | { kind: "repel-boarders" }
   /**
    * Shift split sails for the spares in the sail room (orders/spares.ts), done at once alongside the orders in
    * force: these sails, or every split sail. The master's offer when a sail splits (balance-and-spares.md, S4).

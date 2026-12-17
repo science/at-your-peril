@@ -9,7 +9,8 @@
  * - **Pressing:** an escort that knows her, not beaten, means to close whatever his odds (`Captain.pressing`,
  *   read by captain-rules.ts `rangeFor` and `strategyOn`). The first lieutenant warns once, for each escort.
  * - **Taken:** the sloop beaten and an escort not beaten within TAKEN_WITHIN of her for TAKEN_S: the French
- *   board, and she is taken; the day ends (`ConvoyEnded`, how "taken").
+ *   board, and she is taken; the day ends (`ConvoyEnded`, how "taken"). Two or three times as long if her people
+ *   were mustered to repel boarders (repel.ts, T82).
  * Only with a convoy: the coded captain's rules in the sham fight do not change. No chance is drawn.
  *
  * Two names: `Captain.pressing` (here) is "he presses his enemy"; `pressing(world, v)` in pressing.ts is
@@ -21,6 +22,7 @@ import { captainOf } from "./captain.ts";
 import { reachOf } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
 import { BRACED } from "./rulings.ts";
+import { takenAfter } from "./repel.ts";
 import { MOST_MEN } from "./strike.ts";
 import { DISABLED_FEET, wellFeet } from "./water.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -107,8 +109,9 @@ export function stepPress(w: World): GameEvent[] {
     // Taken: she lies beaten with this escort close aboard a minute.
     if (beaten && range <= TAKEN_WITHIN) {
       cv.alongsideSince ??= w.t;
-      // Only her boarders, mustered MUSTER_S since (T83, item 9: mustered and boarded within the minute).
-      if (w.t - cv.alongsideSince >= TAKEN_S && cv.mustered !== undefined && w.t - cv.mustered >= MUSTER_S && !c.ended) {
+      // Only her boarders, mustered MUSTER_S since (T83, item 9: mustered and boarded within the minute); and her
+      // people mustered to repel boarders hold them off longer (T82, repel.ts).
+      if (w.t - cv.alongsideSince >= takenAfter(us, TAKEN_S, cv.alongsideSince) && cv.mustered !== undefined && w.t - cv.mustered >= MUSTER_S && !c.ended) {
         c.ended = "taken";
         c.takenBy = v.ship.name;
       }

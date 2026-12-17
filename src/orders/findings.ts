@@ -77,6 +77,8 @@ export const FINDINGS = {
   // retreat with none; and the master's, that she will run aboard of the vessel engaged hard. Rules too.
   "to-quarters": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
   "stand-down": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
+  // The first lieutenant's (T82): an enemy's boarders mustering to lay us aboard, and ours not mustered to repel them.
+  "repel-offered": { role: "first-lieutenant", nature: "danger", about: "quarters", closedBy: "cause" },
   "coming-up-hard": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
   // The first lieutenant's offer when the captain orders fire with no gun run out (every-order-understood.md, O1).
   "run-out": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },

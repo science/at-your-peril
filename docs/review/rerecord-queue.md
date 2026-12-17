@@ -13,6 +13,20 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Repelling boarders (T82, 2026-12-16)
+
+Intent `{ kind: "repel-boarders" }`, an order on deck answered by the first lieutenant (`repelAnswer` in
+`src/cli/deck.ts`; `repelBoarders` in `src/orders/repel.ts`): the people mustered at the side with pikes and cutlasses,
+which makes an escort alongside a beaten sloop take her two or three times as long (`takenAfter`). The lexicon reads the
+plain phrasings (`REPEL_WORDS` in `deck-lexicon.ts`; fixture group `repel-boarders`, with Jev and model lines unrecorded
+until the run). It is listed in `WAITING_FOR_RERECORD` (test/command/coverage.test.ts).
+- Jev: a verb `repel_boarders` ("muster the people at the side with pikes and cutlasses to meet an enemy who means to
+  board us: 'prepare to repel boarders', 'stand by to receive boarders', 'pikes and cutlasses'"), read in `decide.ts`
+  as `{ kind: "repel-boarders" }`, in `VERB_KIND`.
+- The model: a kind `repel-boarders` in `DECK_KEYS` and `DECK_MODEL_KINDS`, described beside `boarders-muster` ("our
+  people to the side to meet boarders, not to board her"), and `repel-boarders` in `MODEL_INTENT_KINDS` and
+  `VERB_KIND`; then take it out of `WAITING_FOR_RERECORD`.
+
 ### The work in hand (T61, 2026-12-14)
 
 A new ask subject, lexicon only: `{ kind: "ask", about: "work", job?: { what: "mast" | "leak" | "rigging" |

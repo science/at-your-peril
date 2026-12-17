@@ -1133,6 +1133,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
   switch (spec.kind) {
     case "tow": return "Aye aye, sir.";
     case "hail-boat": return "Aye aye, sir.";
+    case "repel-boarders": return "Repel boarders, aye aye, sir!";
     case "steer": return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
     case "full-and-by": {
       const round = goingRound(world);
