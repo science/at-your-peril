@@ -42,3 +42,17 @@ question names the session and the plan's "Decided here" item that took the reco
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
     (sourced); the stream slackening below 5 m and stopping on dry ground; the 5 m survey used only around Erquy for
     now.
+12. **A gale drives one bower** (T75 A2, "Decided here" 8). A ship at anchor feels the sea's steady drift as well as
+    the wind (about 9 kN in a 2 m sea, 70 kN in 6 m), since the sailing model's windage is small head to wind. So one
+    bower on sand at seven times the depth holds the sloop through force 6 on every seed, is at its limit in force 7,
+    and drives in a gale; at three times the depth it drags in force 5. The player must veer to a long scope or let
+    go a second anchor. Recommended: keep it.
+13. **How dark is night** (T77, `night-and-boats.md` question 1). Set: a ship seen at about 6 cables on a moonless
+    night, 1¼ miles under a quarter moon, 2½ under a full moon; a lantern at 2½ miles; a darkened ship shows nothing,
+    and a light shows nothing of the ship behind it. Darker, so the sloop can creep close unseen, or lighter?
+14. **Surf** (T77, question 2). Set: the boat's officer runs in through surf up to 1.5 m, with a seeded chance of
+    broaching (about 10% at 1 m), and lies off above 1.5 m. Allow heavy surf at its risk, or have him refuse it?
+15. **The landing alone as a level** (T77, question 3). Set: no enemy at night in phase 2; the coast-guard boat comes
+    with phase 4's patrols. Is a landing with no patrol enough of a level, or bring the coast-guard boat forward?
+    (Also taken: the signal of three flashes repeated every ten minutes until answered; the night of the landing at the
+    dark of the moon, 29 November 1796, or its neighbour with the tide rising at 20:00; Erquy's beach on the real bay.)
