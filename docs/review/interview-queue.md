@@ -148,7 +148,10 @@ question names the session and the plan's "Decided here" item that took the reco
     are, but nothing showed where the batteries or the cape lie, and fighting a battery with the ship's guns could not
     be played (being mended: batteries as marks); the raid by night has the right mood but both games were lost to the
     returning cutter bilging on the cape unreported (being mended); the anchorage is clear and sound but not much of a
-    game, because the stranger never matters. What should the anchorage's stranger do?
+    game, because the stranger never matters. What should the anchorage's stranger do? (Being built as the default:
+    she stands in and anchors or looks into the cove.) Also (T85, `batteries.md` "Decided here" 10): the raid's boats.
+    The first cutter stands for the cutter and the launch together and carries forty; any other boat carries two men
+    a foot over eleven (the second cutter 14, the jolly boat 10); trips for more men are not built.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
