@@ -578,6 +578,17 @@ function eventWords(e: GameEvent, world: World): string | null {
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: landed unseen.`
       : `Day's breaking, sir, and ${d.party} are still aboard. We must stand off before we're seen.`;
     // The lantern signal from the shore (night-and-boats.md, model 5): the count of flashes the watch saw.
+    // A battery ashore (batteries.md): its alarm and each gun are learned by its fire, and not told.
+    case "BatteryAlarmed": case "BatteryFired": return null;
+    case "BatteryOpened": return `${cap(String(d.name))} has opened on us, sir!`;
+    case "FurnaceSmoke": return `Smoke over ${d.name}, sir, thick and steady. That's a furnace: they're heating shot.`;
+    case "BatterySlackened": return "Their fire's slackening, sir. I think we've driven them from their guns.";
+    case "BatterySilenced": return `${cap(String(d.name))} is silent, sir.`;
+    // Fire aboard (batteries.md, model 6).
+    case "FireFound": return `Fire, sir! In the ${FIRE_PLACES[String(d.place)] ?? "hold"}. ${d.quarters ? "The firemen are at it." : "I'm turning the hands up to it."}`;
+    case "FireSpreading": return "The fire's spreading, sir! I've put more men to it.";
+    case "FireOut": return "The fire's out, sir.";
+    case "FireLost": return "The fire's reached the magazine, sir!";
     case "ShoreLight": {
       const n = Number(d.flashes), count = `${numberWords(n)} flash${n === 1 ? "" : "es"}`;
       return d.again ? `The light again, sir: ${count}.` : `A light on the shore, sir, ${describeRelative(Number(d.rel))}. ${count.charAt(0).toUpperCase()}${count.slice(1)}.`;
@@ -796,7 +807,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
-  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "rake-coming": "being raked", "heel-against": "the heel against the guns",
+  "battery-height": "a battery on a height", "battery-low": "a battery low or without works", "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "rake-coming": "being raked", "heel-against": "the heel against the guns",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -1021,6 +1032,9 @@ function roughMinutes(seconds: number): string {
 }
 
 /** What the officer says when he asks (or, with no proposal, only mentions it). */
+/** Where a fire aboard is, as the first lieutenant names it (batteries.md, model 6). */
+const FIRE_PLACES: Record<string, string> = { forward: "fore hold", amidships: "main hold", aft: "after hold, by the bread room" };
+
 /** What the master names as telling against a tack he cannot promise (stayingAgainst in officers.ts). */
 const STAYING_AGAINST: Record<string, string> = { way: ", with so little way on her", sea: ", in this swell", light: ", in so light an air" };
 
@@ -1102,6 +1116,10 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end("An enemy's in sight, sir, and we're riding at anchor.");
     case "spring-offered":
       return end(`${cap(f.name ?? "the battery")} bears on us, sir.`);
+    case "battery-height":
+      return `Their height gives them the advantage of us, sir: our ${f.guns === "carronades" ? "carronades won't reach them up there" : "guns can't be laid up there"}, and what does reach will bury itself in the earth.`;
+    case "battery-low":
+      return f.why === "works" ? "That one has no works round it, sir. We can knock it about." : "That one sits low, sir. We can knock it about.";
     case "repel-offered":
       return end(`The ${f.name}'s boarders are mustering, sir.`);
     case "her-boat-offered":

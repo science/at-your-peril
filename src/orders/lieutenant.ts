@@ -39,6 +39,8 @@ import { sightOf } from "./sight.ts";
 import { presetSet } from "../ship/ship.ts";
 import { trialInHand } from "../exercise/board.ts";
 import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
+import { GUN_KINDS } from "../ship/guns.ts";
+import { tideHeight } from "../coast/coast.ts";
 import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { pressing } from "./pressing.ts";
 import { colours, nationOf } from "./colours.ts";
@@ -47,6 +49,8 @@ import { officerOf } from "./boat-officer.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { PASS_RANGE, PASS_SPEED_KN } from "./tow.ts";
 import { captainOf } from "./captain.ts";
+import { canServe } from "./battery.ts";
+import { REACH as BATTERY_REACH } from "./battery-commander.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 
@@ -125,7 +129,7 @@ export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const out: Seen[] = [];
   const time = timeAtRisk(world);
   if (time) out.push(time);
-  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world), ...convoyChecks(world), ...repelChecks(world));
+  out.push(...boardChecks(world), ...quartersChecks(world), ...pumpsChecks(world), ...handsChecks(world), ...towChecks(world), ...herBoatChecks(world), ...convoyChecks(world), ...repelChecks(world), ...batteryChecks(world));
   if (masterConning(world)) { l.reckoning = null; l.danger = null; l.progress = null; return out; }
   const next = nextWaypoint(world);
   // His reckoning, when there is something in the sea she could reach within it.
@@ -674,6 +678,26 @@ function repelChecks(world: World): Seen[] {
   const v = world.ships.find((x) => x !== me && captainOf(x)?.boarding);
   if (!v) return [];
   return [noticed("repel-offered", { due: world.t, facts: { name: v.ship.name }, matter: v.id, proposal: { kind: "repel-boarders" } })];
+}
+
+/** A battery on ground this high (m above the water) or more is on a height (batteries.md, model 7). */
+const HEIGHT_M = 20;
+
+/**
+ * Before a battery (batteries.md, model 7): within its reach, the first lieutenant says once that one on a height and
+ * alarmed has the advantage of us (after Sidney Smith at Erquy, 1795); the master, that one low or with no works can be
+ * knocked about. Remarks: neither proposes an order.
+ */
+function batteryChecks(world: World): Seen[] {
+  const me = ours(world), out: Seen[] = [];
+  for (const b of world.batteries ?? []) {
+    if (b.silenced !== undefined || !canServe(b) || rangeTo(me.ship, b) > BATTERY_REACH) continue;
+    const high = b.platform - tideHeight(world, world.t, b) >= HEIGHT_M;
+    const guns = (me.cls.armament ?? []).filter((g) => GUN_KINDS[g.kind]?.carronade).length * 2 > (me.cls.armament ?? []).length ? "carronades" : "guns";
+    if (high && b.alarm) out.push(noticed("battery-height", { due: world.t, facts: { name: b.name, guns }, matter: b.id, proposal: null }));
+    if (!high || b.works === "none") out.push(noticed("battery-low", { due: world.t, facts: { name: b.name, why: b.works === "none" ? "works" : "low" }, matter: b.id, proposal: null }));
+  }
+  return out;
 }
 
 function towChecks(world: World): Seen[] {

@@ -610,6 +610,8 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
 - **BA4, the furnace:** `src/orders/furnace.ts`; a heated flight carries `heated: true` into its `ShotStruck` data.
 - **BA5, fire aboard:** `src/orders/fire.ts`; `Vessel.fires` and `Vessel.burnt`; `stepFires` in `stepWorld`, its
   events told for our ship only; `hotBall` called from the hull ruling.
+- **BA6, the words:** in `present/text.ts` and `speaker.ts`; the remarks `battery-height` and `battery-low` in
+  `findings.ts`, seen by `batteryChecks` in `lieutenant.ts`.
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.

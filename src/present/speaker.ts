@@ -160,6 +160,10 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   // The spare topsails got up before action (C5): the first lieutenant's, as quarters are.
   SparesRoused: "first-lieutenant",
   SparesStruck: "first-lieutenant",
+  // A battery ashore (batteries.md): the officer of the watch sees it open and its furnace's smoke; the first
+  // lieutenant has its fire slackening or silenced, as he has the guns, and the fire aboard.
+  BatteryOpened: "officer-of-the-watch", FurnaceSmoke: "officer-of-the-watch", BatterySlackened: "first-lieutenant", BatterySilenced: "first-lieutenant",
+  FireFound: "first-lieutenant", FireSpreading: "first-lieutenant", FireOut: "first-lieutenant", FireLost: "first-lieutenant",
   // The flags: the masthead sees a hoist, the signal midshipman reads it.
   SignalSeen: "lookout", SignalRead: "signal-midshipman", DistressRead: "signal-midshipman", RecallAnswered: "signal-midshipman", BoatTakesSignal: "signal-midshipman", BoatAnswersSignal: "signal-midshipman", GivingWay: "master", BackOnCourse: "master", PrizeAnswers: "signal-midshipman", PrizeSignalUnread: "signal-midshipman", PrizeHoveTo: "master", PrizeSentIn: "lookout", SignalExecuted: "signal-midshipman",
 };

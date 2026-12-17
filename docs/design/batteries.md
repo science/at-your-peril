@@ -346,6 +346,16 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   lying still 800 m under a 24-pounder battery with a furnace for 80 minutes, over seeds 1 to 6: 0 to 4 fires, every
   one put out. The battery hits a still ship about one shot in two at 800 m (some 45 hull hits in 80 minutes): the
   raid's balance, in BA9, has to look at that.
+- **BA6 (2026-12-17):** the words. The officer of the watch: "The battery has opened on us, sir!" and the furnace's
+  smoke ("That's a furnace: they're heating shot."); the first lieutenant: the fire slackening, the battery silent, and
+  the fire aboard by its place (fore hold, main hold, after hold by the bread room), "The firemen are at it." at
+  quarters, else "I'm turning the hands up to it."; spreading, out, at the magazine. The alarm and each gun fired are
+  not told. Two remarks (`findings.ts`, checked in `lieutenant.ts`'s `batteryChecks`), each once while the matter
+  stands: `battery-height`, the first lieutenant's, within the battery's reach while it is alarmed and stands 20 m or
+  more above the water; `battery-low`, the master's, of one lower or with no works. Found: an open question holds a
+  remark back, and in soundings the master's first question is to bend the cables (T75's `cables-unbent`). Differs:
+  "ordered to fire at a battery on a height" is not built here; it comes with the order to fire at a battery, which
+  the raid's level needs (BA9), and so does `help batteries`, as no player can meet a battery before then.
 
 ## Decided here (for the user to overrule)
 

@@ -88,8 +88,9 @@ export function stepFires(world: World, dt: number): GameEvent[] {
       const data = { ship: v.id, place: f.place };
       if (!f.found && world.t >= f.findAt) {
         f.found = true;
-        f.foughtFrom = world.t + (atQuarters(world, v) ? 0 : TURN_UP_S);
-        out.push({ t: world.t, type: "FireFound", significance: 2, data });
+        const quarters = atQuarters(world, v);
+        f.foughtFrom = world.t + (quarters ? 0 : TURN_UP_S);
+        out.push({ t: world.t, type: "FireFound", significance: 2, data: { ...data, quarters } });
       }
       const men = f.foughtFrom !== undefined && world.t >= f.foughtFrom ? FIREMEN * (f.spreading ? 2 : 1) : 0;
       f.size = fireGrows(f.size, men, dt);

@@ -79,6 +79,11 @@ export const FINDINGS = {
   "stand-down": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
   // The first lieutenant's (T82): an enemy's boarders mustering to lay us aboard, and ours not mustered to repel them.
   "repel-offered": { role: "first-lieutenant", nature: "danger", about: "quarters", closedBy: "cause" },
+  // Before a battery (batteries.md, model 7), each said once while the matter stands: the first lieutenant's, that a
+  // battery on a height and alarmed has the advantage of us; the master's, that one low or without works can be
+  // knocked about. Remarks, with no order proposed.
+  "battery-height": { role: "first-lieutenant", nature: "danger", about: "quarters", closedBy: "cause", reask: ONCE },
+  "battery-low": { role: "master", nature: "opportunity", about: "quarters", closedBy: "cause", reask: ONCE },
   "coming-up-hard": { role: "master", nature: "danger", about: "quarters", closedBy: "cause" },
   // The first lieutenant's offer when the captain orders fire with no gun run out (every-order-understood.md, O1).
   "run-out": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
