@@ -1182,8 +1182,9 @@ boat ten); with none alongside they go as soon as one is. "belay" gives it up.
 While the first lieutenant leads the party, the officer of the watch speaks in his place.
 
 You stay aboard and learn what happens ashore as the ship would: shots, colours coming down, a
-rocket. The village's troops march once it is alarmed. Your guns run out on the beach within
-600 m cut their fire on the party by three quarters.
+rocket. The village's troops march once it is alarmed; by night a guard surprised may be taken
+unheard, and then the village hears only the work of destroying the guns. Your guns run out on
+the beach within 600 m cut their fire on the party by three quarters.
 
 The raid level (npm start raid, or raid-night): the Albatross four miles north of the Cap d'Erquy,
 1796. Two batteries on the heights, one with a furnace; a gun on the point with no works; troops

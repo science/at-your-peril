@@ -68,12 +68,13 @@ export const RAID_COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward:
 /**
  * The sloop a mile off the fixture bay (T77's `fixtureBay`), by day under French colours (so the battery is not
  * alarmed), her cutter on the boat rope; a battery of two French 24-pounders on the east point, 25 m up, facing the
- * sea; the cove behind the point a 25-minute climb from it; a company of troops twenty minutes' march off.
+ * sea; the cove behind the point a 25-minute climb from it; a company of troops twenty minutes' march off. With
+ * `night`, the same hour falls at ten past one in the morning, in the dark.
  */
-export function offErquyPoint(opts: { seed?: number } = {}): World {
+export function offErquyPoint(opts: { seed?: number; night?: boolean } = {}): World {
   const w = createWorld({
     cls: ALBATROSS, name: "Albatross", preset: "bare poles", heading: 270, speedKn: 0, wind: { from: 200, kn: 6 }, seed: opts.seed ?? 1,
-    weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: 5 * 3600, epoch: Date.UTC(1796, 2, 17, 8, 10),
+    weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: 5 * 3600, epoch: opts.night ? Date.UTC(1796, 2, 16, 20, 10) : Date.UTC(1796, 2, 17, 8, 10),
     waveHeight: 0.3,
   });
   ours(w).ship.y = 1200;

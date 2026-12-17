@@ -85,12 +85,24 @@ const ASSAULT_LOSS = { won: 0.1, lost: 0.3 };
 const TROOP_FIRE = 0.6, COVERED = 0.25;
 /** The way down to the boats, against the climb up. */
 const DOWN = 0.4;
+/**
+ * Whether the village hears the assault (the T85 night tuning, batteries.md Decided here 12). By day it is seen; a guard
+ * ready for them fires. By night a guard surprised and rushed with the bayonet, the muskets unprimed as cutting-out
+ * parties went in, is heard by half the time. Unheard, the village learns of it from the work: the carriages burning
+ * and the first gun burst, halfway through destroying them.
+ */
+const HEARD_NIGHT = 0.5, WORK_HEARD = 0.5;
 
 /** The figures the raid in the world (raid-ashore.ts) shares with `rollRaid`. */
 export const RAID = {
   noise: NOISE, spikeS: SPIKE_S, destroyS: DESTROY_S, destroyDeath: DESTROY_DEATH, down: DOWN,
-  troopFire: TROOP_FIRE, covered: COVERED, assaultLoss: ASSAULT_LOSS,
+  troopFire: TROOP_FIRE, covered: COVERED, assaultLoss: ASSAULT_LOSS, workHeard: WORK_HEARD,
 } as const;
+
+/** The chance the village hears the assault: always by day or against a guard ready for them; by night, surprised, half. */
+export function assaultHeardChance(sit: RaidSituation, ready: boolean): number {
+  return ready || !sit.dark ? 1 : HEARD_NIGHT;
+}
 
 /** The guard's strength in the assault: its men, ready or surprised, fewer if driven from its guns. */
 export function guardStrength(sit: RaidSituation, ready: boolean): number {
@@ -128,14 +140,18 @@ export function rollRaid(plan: RaidPlan, sit: RaidSituation, rng: Rng): RaidOutc
   t += climb;
   beats.push({ beat: "climbed", t });
   beats.push({ beat: "assault", t });
-  alarmAt = Math.min(alarmAt, t);
   const ready = discovered || sit.alarmed;
   const taken = rng.chance(assaultChance(plan, sit, ready), "raid.assault");
   const fell = poisson(rng, guardStrength(sit, ready) * (taken ? ASSAULT_LOSS.won : ASSAULT_LOSS.lost));
+  // Heard, the troops march from the assault; by day and against a ready guard always, and no die is drawn.
+  const heardP = assaultHeardChance(sit, ready);
+  if (heardP >= 1 || rng.chance(heardP, "raid.heard")) alarmAt = Math.min(alarmAt, t);
   lost += fell;
   t += 3 * 60;
   beats.push({ beat: taken ? "taken" : "repulsed", t, lost: fell });
-  const troops = alarmAt + sit.marchS;
+  // Repulsed and unheard, the village hears them going down: the alarm at the repulse.
+  if (!taken) alarmAt = Math.min(alarmAt, t);
+  let troops = alarmAt + sit.marchS;
   let done = false, destroyed = false;
   if (taken) {
     beats.push({ beat: "work", t });
@@ -144,6 +160,9 @@ export function rollRaid(plan: RaidPlan, sit: RaidSituation, rng: Rng): RaidOutc
     beats.push({ beat: "spiked", t });
     // To destroy them: burst each, burn the carriages, blow the magazine; left as it stands if the troops come up first.
     if (plan.work === "destroy") {
+      // Unheard until now, the village hears the work halfway through.
+      alarmAt = Math.min(alarmAt, t + DESTROY_S * WORK_HEARD);
+      troops = alarmAt + sit.marchS;
       if (troops < t + DESTROY_S) t = Math.max(t, troops);
       else {
         t += DESTROY_S;

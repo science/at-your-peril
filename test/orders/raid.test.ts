@@ -69,6 +69,27 @@ describe("the raid's beats (BA7)", () => {
     expect(share({ ...PLAN, work: "destroy" }, { ...ERQUY, marchS: 60 * 60 }, (o) => o.destroyed)).toBeGreaterThan(0.5);
   });
 
+  it("by night a guard surprised is often taken unheard, and then destroying has the time: in a third to a half of such raids", () => {
+    // The cove under the cape by night: a twelve-minute climb, the troops twenty minutes off once alarmed.
+    const night: RaidSituation = { ...ERQUY, dark: true, climbS: 12 * 60 };
+    const destroy = { ...PLAN, work: "destroy" as const };
+    let unseen = 0, burst = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const o = rollRaid(destroy, night, new Rng(seed));
+      if (o.discovered) continue;
+      unseen++;
+      if (o.destroyed) burst++;
+    }
+    expect(unseen).toBeGreaterThan(200);
+    expect(burst / unseen).toBeGreaterThanOrEqual(1 / 3);
+    expect(burst / unseen).toBeLessThanOrEqual(1 / 2);
+    // Discovered on the climb, the troops are always up first; and from the strand, eight minutes from the village.
+    expect(share(destroy, night, (o) => o.discovered && o.destroyed)).toBe(0);
+    expect(share(destroy, { ...night, marchS: 8 * 60 }, (o) => o.destroyed)).toBe(0);
+    // A guard already alarmed by the ship is ready: its firing is heard.
+    expect(share(destroy, { ...night, alarmed: true }, (o) => o.destroyed)).toBe(0);
+  });
+
   it("the ship's grape covering the beach saves men in the withdrawal", () => {
     const sit = { ...ERQUY, marchS: 5 * 60 }; // the troops close at hand
     const mean = (s: RaidSituation) => { let n = 0; for (let seed = 1; seed <= 400; seed++) n += rollRaid(PLAN, s, new Rng(seed)).lost; return n / 400; };

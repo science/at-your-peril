@@ -475,7 +475,8 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   - The night run (step 10) is held for the boats' owner's NB21 (a boat held aground, and the slow search for her way
     home): probed, the battery is surprised and spiked, and the troops are up before its guns can be burst
     (destroying takes 35 minutes, the troops' march 20 from the assault: BA7's measure, cut short 0.88), so "the guns
-    burst and the magazine blown" is not what the raid gives at Erquy.
+    burst and the magazine blown" was not what the raid gave at Erquy. Mended by Decided here 12: by night the assault
+    on a surprised guard is heard only half the time, and unheard the work is heard halfway through.
 
 
 ## Decided here (for the user to overrule)
@@ -509,6 +510,20 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     the party with the guard unalarmed and the row short. Measured over seeds 1 to 8 against par (the demo's way):
     the battery spiked 7 of 8 either way, and 26 men killed and wounded against 64. Seed by seed it is not always
     better, so the test proves it over seeds 5 to 8 (a play costs some thirteen seconds). Par is the demo's way.
+12. **By night, destroying the guns is a real choice** (on define-captain-chart-design's word, 2026-12-17: "spike or
+    destroy" is the raid's dilemma, so destroying should succeed in a third to a half of night raids that go unseen).
+    The troops' clock runs from the alarm, as it did, and the alarm is what changed. By day, or against a guard
+    already alarmed or one that saw the party coming, the village hears the assault, as before. By night, a guard
+    surprised and rushed with the bayonet is heard by half the time (`HEARD_NIGHT`, ESTIMATE), and a repulse always.
+    Unheard, the village learns of the raid from the work itself: halfway through destroying (`WORK_HEARD`, the
+    carriages burning and the first gun burst), so the troops come up some two minutes after the magazine is blown,
+    while the party goes down. A party that only spikes, unheard, comes off with no troops after it. The sources
+    agree: Fort Dunkirk (1803) was surprised by night and its carriages destroyed and magazines blown, and Cochrane's
+    night raid on Languedoc (1808) blew up its guns and magazine before the cavalry came at daybreak
+    (`docs/references/particular-service.md`). Measured by `rollRaid` over 2,000 seeds at the cove by night, thirty
+    men under the first lieutenant against twenty-two: unseen 0.87 of the time; of those, the guns destroyed in 0.44;
+    on average 5.4 men killed and wounded when destroying, against 2.6 when spiking. From the strand, eight minutes from
+    the village, the troops are still always up first.
 
 ## Questions for the user (for the interview)
 

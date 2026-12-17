@@ -726,6 +726,10 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   (strike.ts); the raid ends when its boat is lost (`boatLost`). The demo, `test/cli/raid-demo.test.ts`: down the west
   side clear of the rocks, the party sent first, the ship drawing the fire; the smart way, French colours (Decided
   here 11). The night run waits for NB21.
+- **The night's alarm (Decided here 12):** by night an assault on a surprised guard is heard in the village
+  half the time (`assaultHeardChance`, `raid.ts`; the die `raid.heard`, drawn only then, so day raids roll as
+  before); unheard, destroying is heard halfway (`RAID.workHeard`), and `Raid.alarmAt` may then lie in the future.
+  Unseen night raids at the cove destroy the guns 0.44 of the time.
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.

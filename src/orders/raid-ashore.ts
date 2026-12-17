@@ -33,7 +33,7 @@ import { lightNow, momentOf } from "./clarity.ts";
 import { gunsOf } from "./guns.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { atQuarters } from "./quarters.ts";
-import { assaultChance, discoveryChance, guardStrength, RAID, type RaidBeat, type RaidPlan, type RaidSituation } from "./raid.ts";
+import { assaultChance, assaultHeardChance, discoveryChance, guardStrength, RAID, type RaidBeat, type RaidPlan, type RaidSituation } from "./raid.ts";
 import { sideBearing } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
@@ -285,8 +285,8 @@ export function stepRaid(world: World): GameEvent[] {
   const say = (type: string, significance: 0 | 1 | 2 | 3, data: Record<string, unknown> = {}) =>
     out.push({ t, type, significance, data: { battery: b.id, name: b.name, dark: lightNow(world) < DAYLIGHT_LUX, ...data } });
   const g = world.raidGround!;
-  // The village hears the battery's guns.
-  if (r.alarmAt === undefined && b.opened !== undefined) r.alarmAt = b.opened;
+  // The village hears the battery's guns (sooner than the work it would hear later).
+  if (b.opened !== undefined && (r.alarmAt === undefined || b.opened < r.alarmAt)) r.alarmAt = b.opened;
   const troopsUp = r.alarmAt !== undefined && t >= r.alarmAt + marchFor(g, r.plan.place);
 
   // Recalled before they landed: aboard again once the boat is back on the boat rope.
@@ -326,7 +326,10 @@ export function stepRaid(world: World): GameEvent[] {
     r.taken = dice.chance(assaultChance(r.plan, sit, ready), "raid.assault");
     const fell = Math.min(party.count - (r.taken ? 1 : 0) - r.lost, poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : RAID.assaultLoss.lost)));
     r.lost += Math.max(0, fell);
-    r.alarmAt ??= t;
+    // Heard, the troops march from the assault: by day or against a ready guard always, and no die is drawn; by
+    // night, a guard surprised, by half (batteries.md Decided here 12). Repulsed, they are heard going down.
+    const heardP = assaultHeardChance(sit, ready);
+    if (heardP >= 1 || !r.taken || dice.chance(heardP, "raid.heard")) r.alarmAt ??= t;
     r.stage = "assault";
     r.until = t + ASSAULT_S;
     beat(world, r, "assault", fell);
@@ -351,8 +354,12 @@ export function stepRaid(world: World): GameEvent[] {
       for (const gun of b.guns) if (gun.state === "served") gun.state = "spiked";
       b.silenced ??= t;
       beat(world, r, "spiked");
-      if (r.plan.work === "destroy") r.until = t + RAID.destroyS;
-      else goDown(world, r, 1);
+      if (r.plan.work === "destroy") {
+        r.until = t + RAID.destroyS;
+        // Unheard until now, the village hears the work halfway through: the carriages burning, the first gun burst.
+        const work = t + RAID.destroyS * RAID.workHeard;
+        if (r.alarmAt === undefined || work < r.alarmAt) r.alarmAt = work;
+      } else goDown(world, r, 1);
     } else if (r.done && troopsUp) {
       goDown(world, r, 1); // the troops are up: the work is left as it stands
     } else if (r.done && t >= r.until) {

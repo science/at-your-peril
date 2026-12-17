@@ -67,6 +67,27 @@ describe("the raid in the world (BA8)", () => {
     expect(w.raid!.alarmAt).toBe(batteryOf(w, "battery")!.opened);
   });
 
+  it("by night, unseen on the climb, the village may not hear the assault; then the work is heard halfway, and destroying has the time", () => {
+    let unheard = 0, heard = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const w = offErquyPoint({ seed, night: true });
+      beginRaid(w, { ...PLAN, work: "destroy" });
+      run(w, 3600, () => w.raid!.stage === "climbing");
+      delete w.raid!.discoverAt;
+      run(w, 3600, () => w.raid!.stage !== "climbing");
+      if (!w.raid!.taken) continue;
+      if (w.raid!.alarmAt !== undefined) { heard++; continue; }
+      unheard++;
+      const events = run(w, 3 * 3600, has("RaidReported"));
+      const spiked = w.raid!.beats.find((x) => x.beat === "spiked")!.t;
+      expect(w.raid!.alarmAt).toBeCloseTo(spiked + 35 * 60 * 0.5, 0);
+      expect(events.find((e) => e.type === "RaidReported")!.data).toMatchObject({ destroyed: true });
+      expect(batteryOf(w, "battery")!.guns.every((g) => g.state === "burst")).toBe(true);
+    }
+    expect(unheard).toBeGreaterThanOrEqual(1);
+    expect(heard).toBeGreaterThanOrEqual(1);
+  });
+
   it("recalled on the climb, they go back down without assaulting and are taken off", () => {
     const w = offErquyPoint();
     beginRaid(w, PLAN);

@@ -72,7 +72,10 @@ seen, firing at the battery as they go in, the colours coming down (by night, a 
 explosion if the magazine goes up, musketry by the beach if the troops come up.
 
 - The troops march as soon as the village is alarmed: by the party being seen, by the assault, or by the battery's
-  own guns. Firing on the battery before the party lands brings the troops sooner. Standing in under French colours
+  own guns. Firing on the battery before the party lands brings the troops sooner. By night, a guard taken by
+  surprise may be overpowered without the village hearing; then it hears only the work of destroying the guns, about
+  halfway through. So a party unseen in the dark often has time to destroy them, and one that only spikes them may
+  come off with no troops after it. Standing in under French colours
   draws the battery's eyes without that.
 - Driving the gunners from their guns with your fire, while the party climbs, makes the assault easier.
 - The boat goes back in to wait for them on the beach. Your guns run out on the side bearing on the beach, within
