@@ -68,6 +68,20 @@ describe("carrying out an order for named sails", () => {
     expect(isSet(ours(world).ship.sails["fore-topsail"]!)).toBe(true);
   });
 
+  it("clewed up while other sails are still being furled, it is done when its own sails are in their gear (T86)", () => {
+    // UAT 11, 10:16 to 10:22: "clew up" was acknowledged only once the sails furling under an earlier order were furled
+    // too, six minutes after its own sails hung in their gear.
+    const world = frigateAtSea({ preset: "plain sail", windKn: 14 });
+    issueOrders(world, [order(world, "furl", "topgallants") as OrderSpec]);
+    sail(world, 5);
+    issueOrders(world, [order(world, "clew-up", "courses") as OrderSpec]);
+    const events = sail(world, 90);
+    const done = events.find((e) => e.type === "OrderCompleted" && e.data?.kind === "handle-sail");
+    expect(done?.data).toMatchObject({ work: "clew-up", name: "the courses" });
+    expect(ours(world).ship.sails["fore-course"]!.stage).toBe("gear");
+    expect(ours(world).ship.sails["main-topgallant"]!.stage).not.toBe("furled");
+  });
+
   it("set the courses again from their gear: drawing within a minute", () => {
     const world = frigateAtSea({ preset: "plain sail", windKn: 14 });
     issueOrders(world, [order(world, "clew-up", "courses") as OrderSpec]);

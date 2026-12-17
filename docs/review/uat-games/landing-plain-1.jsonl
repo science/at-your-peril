@@ -1,0 +1,50 @@
+{"type":"commands","v":3,"scenario":"landing","seed":1,"autoPause":"normal"}
+{"t":28800,"line":"where is the cove?"}
+{"t":28800,"line":"how much water have we?"}
+{"t":28800,"line":"what is the state of the tide?"}
+{"t":28800,"line":"next 1"}
+{"t":28800.5,"line":"yes"}
+{"t":28800.5,"line":"what water have we?"}
+{"t":28800.5,"line":"next 60"}
+{"t":32400.5,"line":"lay in the leadsman"}
+{"t":32400.5,"line":"darken ship"}
+{"t":32400.5,"line":"how far is the cove?"}
+{"t":32400.5,"line":"what time is high water?"}
+{"t":32400.5,"line":"next 60"}
+{"t":36000.5,"line":"wait 60"}
+{"t":39600.5,"line":"next 1"}
+{"t":39660.5,"line":"steer south"}
+{"t":39660.5,"line":"next 20"}
+{"t":39766.5,"line":"how far off the shore are we?"}
+{"t":39766.5,"line":"keep the lead going"}
+{"t":39766.5,"line":"next 30"}
+{"t":39961,"line":"no"}
+{"t":39961,"line":"next 30"}
+{"t":40861,"line":"no"}
+{"t":40861,"line":"next 14"}
+{"t":41701,"line":"heave to"}
+{"t":41701,"line":"lay in the leadsman"}
+{"t":41701,"line":"next 25"}
+{"t":41782,"line":"wait 30"}
+{"t":43216.5,"line":"next 30"}
+{"t":45016.5,"line":"answer the light"}
+{"t":45016.5,"line":"hoist out the cutter"}
+{"t":45016.5,"line":"next 10"}
+{"t":45211.5,"line":"Mr Lisle, take the passengers in to the beach"}
+{"t":45211.5,"line":"next 1"}
+{"t":45271.5,"line":"send the cutter to land the passengers"}
+{"t":45271.5,"line":"next 30"}
+{"t":47071.5,"line":"where is the cutter?"}
+{"t":47071.5,"line":"wait 30"}
+{"t":48871.5,"line":"next 30"}
+{"t":50671.5,"line":"wait 30"}
+{"t":51852.5,"line":"next 30"}
+{"t":53652.5,"line":"what water have we?"}
+{"t":53652.5,"line":"are we aground?"}
+{"t":53652.5,"line":"damage report"}
+{"t":53652.5,"line":"next 1"}
+{"t":53712.5,"line":"wait 30"}
+{"t":55512.5,"line":"next 30"}
+{"t":57312.5,"line":"wait 30"}
+{"t":59112.5,"line":"next 30"}
+{"type":"end","t":60912.5}

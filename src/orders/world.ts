@@ -1048,7 +1048,10 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
   };
   const sail = v.sailOrder;
   // A standing order ("all she can carry") is never done: the master goes on shifting sail under it.
-  if (sail && (sail.spec.kind === "make-sail" || sail.spec.kind === "handle-sail") && crewEvents.some((e) => e.type === "SailPlanSet")) {
+  // Named sails are done when their own work is, though the hands are still at others (T86: "clew up" was acknowledged
+  // only when sails furling under an earlier order were furled too).
+  const ownDone = sail?.spec.kind === "handle-sail" && !Object.values(v.crew.sails.lanes).some((q) => q.some((a) => (sail.spec as { sails: string[] }).sails.includes(a.sail)));
+  if (sail && (sail.spec.kind === "make-sail" || sail.spec.kind === "handle-sail") && (ownDone || crewEvents.some((e) => e.type === "SailPlanSet"))) {
     complete(sail);
     v.sailOrder = null;
   }

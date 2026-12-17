@@ -13,15 +13,17 @@ again later to bring them off.
 Hoist out a boat first (`hoist out the cutter`, [The ship's boats](boats.md)). She must lie
 alongside, on the boat rope, for the party to go down into her.
 
-- `land the passengers at the cove` (or `put the party ashore`, `send the cutter to land the
-  passengers`): the first lieutenant sends her. "First lieutenant: Land the passengers at the cove,
+- `land the passengers at the cove` (or `put the party ashore`, `take the passengers ashore`, `send
+  the cutter to land the passengers`): the first lieutenant sends her. "First lieutenant: Land the passengers at the cove,
   aye aye, sir. Mr Lisle will take them in with muffled oars."
 - `take off the shore party` (or `bring off the party`, `pick up the party`): she goes in for people
   ashore, and waits on the beach until they come down to her.
 - The party and the place may be left out when there is only one of each.
 
-He pulls in under muffled oars, a little slower than usual and much quieter, and comes back under
-sail when the work is done.
+He pulls in under muffled oars, a little slower than usual and much quieter. He goes in by the
+place's own line in from the sea: sent from off to one side, he first makes for that line by water
+clear of the rocks, and he comes off along it until the way to the ship is clear, then comes back to
+her under sail.
 
 ## The surf
 
@@ -64,13 +66,15 @@ woman. They are to be landed unseen before first light. Their friends will show 
 A way to play it:
 
 1. Wait for the light to go ("The light's going, sir"), and `darken ship`.
-2. Toward seven, stand in toward the cove (`steer south`) to about a mile off, and `heave to`.
+2. Toward seven, stand in toward the cove to about a mile off, and `heave to`. Hove to, she
+   drifts east, about half a mile in three hours: steer a little west of south (`steer south by
+   west`) to make up for it, or the rocks east of the cove are under your lee.
 3. Toward eight the officer of the watch reports the light on the shore and counts its flashes. If
    it shows three, `answer with one light`.
 4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove`.
 5. When she is back alongside, her officer's report is passed on deck. With the passengers ashore
-   and the boat back, the level ends: "landed unseen". If day breaks with them still aboard, it ends
-   unfinished.
+   and the boat back, the level ends: "landed unseen". If day breaks with them still aboard, or
+   with them ashore and the boat not back, it ends unfinished.
 
 The night is the dark of the moon, 29 November 1796. High water at the cove is about half past six
 in the evening, so the tide is falling while the boat is in.

@@ -65,7 +65,7 @@ export function landingLevel(seed = 1, career?: Career | null): World {
     names: ["the count", "his nephew", "the priest", "the young woman"],
   }];
   // The passengers' friends, at the head of the cove above the tide, show three flashes from eight.
-  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANTERN_FROM, flashes: 3 }];
+  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANTERN_FROM, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove" };
   world.aims = ["Land the passengers at the cove before first light", "Keep the ship unseen"];
   return world;

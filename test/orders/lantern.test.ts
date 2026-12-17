@@ -53,6 +53,19 @@ describe("the lantern's flashes", () => {
   });
 });
 
+describe("the lantern's friends (T87)", () => {
+  it("stops once the party it waits for is ashore with its friends (T87)", () => {
+    // The agent's UAT of the landing: the light went on flashing, and the watch reporting it, every ten minutes after
+    // the passengers had landed.
+    const w = darkNight();
+    const l = lanternNorth(w, 1);
+    l.party = "passengers";
+    l.met = 12 * HOUR + 100;
+    expect(lanternLit(l, 12 * HOUR + 0.5)).toBe(true);
+    expect(lanternLit(l, 12 * HOUR + 600.5)).toBe(false);
+  });
+});
+
 describe("the watch on the shore", () => {
   it("counts the flashes and reports the light with its bearing", () => {
     const w = darkNight();

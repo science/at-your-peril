@@ -124,6 +124,13 @@ describe("10. an offer of hands declined, read back as it is", () => {
     expect(declinedWords({ kind: "repair", what: "sails" })).toBe("The sailmaker will have no more hands: he and his mates go on with the sails as they are.");
     expect(declinedWords({ kind: "repair", what: "leak" })).toBe("We'll not fother the leak.");
   });
+  it("a staysail or jib hauled down is said to be hauled down, furled or clewed up (T86)", () => {
+    // UAT 14, 09:27: the master asked to haul down the flying jib, and declining it was read back "We'll not furl the
+    // flying jib". A headsail is hauled down, whether to its gear or stowed.
+    expect(declinedWords({ kind: "handle-sail", work: "furl", sails: ["flying-jib"], name: "the flying jib" })).toBe("We'll not haul down the flying jib.");
+    expect(declinedWords({ kind: "handle-sail", work: "furl", sails: ["main-topmast-staysail"], name: "the main topmast staysail" })).toBe("We'll not haul down the main topmast staysail.");
+    expect(declinedWords({ kind: "handle-sail", work: "furl", sails: ["fore-topsail"], name: "the fore topsail" })).toBe("We'll not furl the fore topsail.");
+  });
 });
 
 describe("8. the reason for shortening sail", () => {

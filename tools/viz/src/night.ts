@@ -26,7 +26,7 @@ export function tideText(coast: NonNullable<Frame["coast"]>): string {
 const STAGE_WORDS: Record<string, string> = {
   embarking: "embarking", clearing: "clearing the side", pulling: "pulling", "lying-off": "lying off the surf",
   bailing: "bailing", beached: "on the beach", hauling: "hauling down to the water", "waiting-flood": "waiting for the flood",
-  "shoving-off": "shoving off",
+  "shoving-off": "shoving off", "standing-out": "standing out from the shore",
 };
 
 /** A boat's errand in words: "landing the passengers at the cove: pulling". */

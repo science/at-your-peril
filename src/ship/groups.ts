@@ -112,7 +112,8 @@ export function sailWorkWords(work: SailWork | "shake-out", name: string): { ord
       const how = /course/.test(name) ? "haul up" : /staysail|jib|headsail/.test(name) ? "haul down" : /spanker/.test(name) ? "brail up" : "clew up";
       return { order: `${how} ${name}`, done: { "haul up": "hauled up", "haul down": "hauled down", "brail up": "brailed up", "clew up": "clewed up" }[how]! };
     }
-    case "furl": return { order: `furl ${name}`, done: "furled" };
+    // A staysail or jib is hauled down, to its gear or stowed (T86: "We'll not furl the flying jib").
+    case "furl": return /staysail|jib|headsail/.test(name) ? { order: `haul down ${name}`, done: "hauled down" } : { order: `furl ${name}`, done: "furled" };
     case "set": return { order: `set ${name}`, done: "set" };
     case "let-fly": return { order: `let fly ${name}`, done: "let fly and clewed up" };
     case "reef": return { order: `take a reef in ${name}`, done: "reefed" };

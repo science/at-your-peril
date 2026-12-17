@@ -1148,7 +1148,8 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
   const r = shiver(world, g, verb === "shiver");
   if (!r.ok) return [`${capital(name)} is ${verb === "shiver" ? "shivering" : "drawing"} already, sir.`];
   takeTheSail(world, [g]);
-  return [`${capital(verb)} ${name}, aye aye, sir.`];
+  // The spanker is brailed up, as the master names it when he asks for it (T87).
+  return [`${verb === "shiver" && g === "spanker" ? "Brail up" : capital(verb)} ${name}, aye aye, sir.`];
 }
 
 // ---- Signals to the prizes (signalling-prizes.md, PS3 and PS6) ----

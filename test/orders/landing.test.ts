@@ -10,7 +10,8 @@ import { F5_WEATHERLINESS } from "./support.ts";
 import { FIXTURE_ORIGIN, fixtureBay } from "../coast/support.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
 import { officerOf } from "../../src/orders/boat-officer.ts";
-import { HAUL_RATE, LIE_OFF_S, partyOf, sendToLand, type ShoreParty } from "../../src/orders/landing.ts";
+import { HAUL_RATE, LIE_OFF_S, partyOf, sendToLand, watchService, type ShoreParty } from "../../src/orders/landing.ts";
+import { describeEvent } from "../../src/present/text.ts";
 import { tideHeight, type Coast } from "../../src/coast/coast.ts";
 import { BOTTOMS } from "../../src/coast/coast.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
@@ -20,12 +21,13 @@ const EPOCH = Date.UTC(1796, 10, 29, 8, 10);
 const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
 
 /** The sloop a mile off the cove's beach at `hour`, the sea `sea` high, the four passengers aboard. */
-function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipY?: number } = {}): World {
+function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipX?: number; shipY?: number } = {}): World {
   const w = createWorld({
     cls: ALBATROSS, name: "Tern", preset: "bare poles", heading: 270, speedKn: 0, wind: { from: 200, kn: 6 }, seed: 1,
     weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: opts.coast ?? fixtureBay(), t: opts.t ?? 11 * 3600, epoch: EPOCH,
     waveHeight: opts.sea ?? 0.3,
   });
+  ours(w).ship.x = opts.shipX ?? 0;
   ours(w).ship.y = opts.shipY ?? 1200;
   w.officers.enabled = false;
   w.shorePlaces = [COVE];
@@ -183,5 +185,51 @@ describe("the orders on deck", () => {
     Object.assign(passengers(w), { where: "ashore", place: "cove" });
     expect(carryOutDeck(w, { kind: "take-off", boat: "first-cutter" }))
       .toEqual(["First lieutenant: Take off the passengers from the cove, aye aye, sir. Mr Lisle will bring them off."]);
+  });
+});
+
+describe("the way in and out by the place's line (T87, the agent's UAT)", () => {
+  it("sent from beyond the east point at low water, she lands them at the cove, not on the rocks, and comes back by clear water", () => {
+    // Game 3 of the UAT: sent from east of the point, she ran onto the rocky shore a kilometre from the cove, "beached"
+    // there, and the passengers counted as landed at the cove. Game 1: coming back, she sailed for the ship over the point.
+    const probe = offTheCove();
+    const low = nextTurn(probe, 11 * 3600, "low");
+    const w = offTheCove({ t: low - 3600, shipX: 1300, shipY: 700 });
+    expect(sendToLand(w, "land", "first-cutter", "passengers", "cove")).toEqual({ ok: true });
+    let beachedAt: { x: number; y: number } | null = null, touched = false;
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 3 * 3600 * 2 && !events.some((e) => e.type === "LandingReported"); i++) {
+      events.push(...stepWorld(w));
+      const l = landing(w), cutter = w.ships.find((v) => v.id === "first-cutter");
+      if (l?.stage === "beached" && !beachedAt) beachedAt = { ...l.at! };
+      if (cutter?.ship.aground) touched = true;
+    }
+    expect(beachedAt).not.toBeNull();
+    expect(Math.abs(beachedAt!.x - COVE.x)).toBeLessThan(150);
+    expect(passengers(w)).toMatchObject({ where: "ashore", place: "cove" });
+    expect(touched).toBe(false);
+    expect(events.some((e) => e.type === "LandingReported")).toBe(true);
+  });
+});
+
+describe("the level's service (T87, the agent's UAT)", () => {
+  it("at daybreak with the passengers ashore and the boat not back, it says so, not that they are still aboard", () => {
+    const w = offTheCove();
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    run(w, 3600, () => passengers(w).where === "ashore");
+    expect(passengers(w).where).toBe("ashore");
+    w.service = { party: "passengers", place: "cove", dark: true };
+    w.sky = { dark: false, moonUp: false };
+    const said = watchService(w);
+    expect(said).toEqual([{ type: "ServiceEnded", significance: 2, data: { how: "boat-out", party: "the passengers" } }]);
+    expect(describeEvent({ t: w.t, ...said[0]! }, w)).toContain("Day's breaking, sir. The passengers are ashore, but the boat is not back.");
+  });
+
+  it("their friends' light is shown no more once they are ashore with them", () => {
+    const w = offTheCove();
+    w.lanterns = [{ id: "cove-light", name: "the light in the cove", x: 0, y: -700, height: 3, from: 0, flashes: 3, party: "passengers" }];
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    run(w, 3600, () => passengers(w).where === "ashore");
+    expect(w.lanterns![0]!.met).toBeGreaterThan(w.t - 1);
   });
 });

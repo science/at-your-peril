@@ -61,5 +61,6 @@ not be your friends.
 - `answer the signal` means the same while a light ashore is waiting for its answer. Otherwise it
   answers a flag signal, as by day.
 - **Ashore they see your answer** only within about two and a half miles, and only if it was
-  aimed near them. Once answered, their lantern stops.
+  aimed near them. Once answered, or once the party they wait for is ashore with them, their
+  lantern stops.
 - With no light seen, the midshipman says so: "We've seen no light to answer, sir."

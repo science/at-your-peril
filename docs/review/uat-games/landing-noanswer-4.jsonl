@@ -1,0 +1,29 @@
+{"type":"commands","v":3,"scenario":"landing","seed":4,"autoPause":"normal"}
+{"t":28800,"line":"darken ship"}
+{"t":28800,"line":"next 1"}
+{"t":28800.5,"line":"no"}
+{"t":28800.5,"line":"lay in the leadsman"}
+{"t":28800.5,"line":"wait 180"}
+{"t":39600.5,"line":"next 1"}
+{"t":39660.5,"line":"steer south by west"}
+{"t":39660.5,"line":"next 1"}
+{"t":39720.5,"line":"wait 30"}
+{"t":39961,"line":"say no more of it"}
+{"t":39961,"line":"wait 28"}
+{"t":41641,"line":"next 28"}
+{"t":42390,"line":"yes"}
+{"t":42390,"line":"wait 20"}
+{"t":42403.5,"line":"yes"}
+{"t":42403.5,"line":"wait 15"}
+{"t":43216.5,"line":"next 15"}
+{"t":44116.5,"line":"hoist out the cutter"}
+{"t":44116.5,"line":"next 4"}
+{"t":44176.5,"line":"land the passengers"}
+{"t":44176.5,"line":"wait 60"}
+{"t":44311.5,"line":"next 60"}
+{"t":47911.5,"line":"land the passengers"}
+{"t":47911.5,"line":"wait 60"}
+{"t":51511.5,"line":"next 60"}
+{"t":55111.5,"line":"wait 480"}
+{"t":73442.5,"line":"next 1"}
+{"type":"end","t":73443}

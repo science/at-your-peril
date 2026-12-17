@@ -1,0 +1,37 @@
+{"type":"commands","v":3,"scenario":"landing","seed":2,"autoPause":"normal"}
+{"t":28800,"line":"darken ship"}
+{"t":28800,"line":"wait 170"}
+{"t":28800.5,"line":"steer south"}
+{"t":28800.5,"line":"no"}
+{"t":28800.5,"line":"next 25"}
+{"t":28840.5,"line":"yes"}
+{"t":28840.5,"line":"next 30"}
+{"t":28984.5,"line":"wait 40"}
+{"t":29101,"line":"no"}
+{"t":29101,"line":"wait 40"}
+{"t":30001,"line":"say no more of it"}
+{"t":30001,"line":"wait 40"}
+{"t":32401,"line":"next 40"}
+{"t":32760.5,"line":"no, stand on"}
+{"t":32760.5,"line":"no"}
+{"t":32760.5,"line":"next 10"}
+{"t":32885.5,"line":"no"}
+{"t":32885.5,"line":"next 10"}
+{"t":32925.5,"line":"resume"}
+{"t":32925.5,"line":"next 10"}
+{"t":33525.5,"line":"are we aground?"}
+{"t":33525.5,"line":"how do we get her off?"}
+{"t":33525.5,"line":"lay all aback"}
+{"t":33525.5,"line":"lay in the leadsman"}
+{"t":33525.5,"line":"next 15"}
+{"t":33526,"line":"back the fore topsail"}
+{"t":33526,"line":"back the main topsail"}
+{"t":33526,"line":"next 15"}
+{"t":34416.5,"line":"fill the sails"}
+{"t":34416.5,"line":"steer north"}
+{"t":34416.5,"line":"keep the lead going"}
+{"t":34416.5,"line":"next 15"}
+{"t":34476,"line":"back the fore topsail"}
+{"t":34476,"line":"back the main topsail"}
+{"t":34476,"line":"put the helm a-starboard"}
+{"type":"end","t":34476}

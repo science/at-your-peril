@@ -1000,7 +1000,8 @@ watch counts them: "A light on the shore, sir, broad on the larboard bow. Three 
                               signal" too, while a light ashore waits): the signal midshipman shows
                               it over the side toward where the light was seen. Ashore they see it
                               only within two and a half miles, and only near the line it was aimed
-                              on. Answered, the lantern stops.
+                              on. Answered, or once the party is ashore with them, the
+                              lantern stops.
 ${more("night.md")}`,
     examples: { orders: ["darken ship", "show lights", "answer with one light"] },
   },
@@ -1049,9 +1050,10 @@ ${more("lead.md")}`,
     body: `LANDING PEOPLE ON A BEACH
 
 Hoist out a boat first. She must be alongside to take the party in.
-  land the passengers at the cove   (or put the party ashore, send the cutter to land them):
-                                    her officer pulls in with muffled oars, lands them, and
-                                    comes back to the ship
+  land the passengers at the cove   (or put the party ashore, take the passengers ashore,
+                                    send the cutter to land them): her officer pulls in with
+                                    muffled oars by the cove's own line in from the sea, lands
+                                    them, and comes back to the ship by clear water
   take off the shore party          (or bring off the party, pick up the party): she goes in
                                     and waits on the beach until they come down to her
 The party and the place may be left out when there is only one.
@@ -1072,7 +1074,8 @@ all four."
 
 The landing level (npm start landing): the Pelican hove to three miles off a cove at four in the
 evening, four passengers aboard. Darken ship, stand in, answer the light on the shore, and land
-them before first light. It ends "landed unseen" when they are ashore and the boat is back.
+them before first light. It ends "landed unseen" when they are ashore and the boat is back. She
+drifts east while she lies hove to: allow for it when you stand in.
 ${more("landing.md")}`,
     examples: { orders: ["land the passengers at the cove", "take off the shore party"] },
   },

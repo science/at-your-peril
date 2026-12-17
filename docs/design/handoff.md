@@ -593,6 +593,44 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T87 and T86: the landing level's agent UAT, and the sails' words (2026-12-17, agent worktree)
+
+From the agent's UAT (`docs/review/landing-agent-uat-2026-12-17.md`, games in `docs/review/uat-games/landing-*.jsonl`);
+`tickets.md` T87 has the "Decided here".
+- **The level's opening** (`landingLevel`, `src/cli/landing-level.ts`): she is placed three miles off before she is hove
+  to, and `world.reckoned` is cleared after, so nothing of the beach at the origin carries over (the lead going, a cast
+  of four fathoms, the reckoning three miles out).
+- **The master's shoal-water question** (`shoalWater`, `src/orders/pilotage.ts`) is not asked while she heaves to or
+  comes to an anchor (`comingTo`); `fathomWords` under a fathom says "three quarters of a fathom".
+- **A brig's words** (`hasMizzen`, `src/cli/deck.ts`): "lay all aback" backs "the main topsail", and the answering
+  pendant and the interrogative fly "at the main".
+- **Replies and orders read:** "stand on", "hold your course", "keep your course" are no (`replies.ts`); "take / carry /
+  row / pull the passengers ashore (at the cove)" and "take them in to the cove" are `land` (`deck-lexicon.ts`).
+- **The way in and out by the place's line** (`src/orders/landing.ts`): within `ON_LINE` (100 m) of the place's seaward
+  line she goes in along it as before; off it, `wayIn` picks the nearest point of the line, from `APPROACH` outward,
+  that `clearTo` finds clear water to (the boat's draught and `CLEAR_UNDER`, 0.3 m, as the tide stands), kept on
+  `Landing.via` and looked for again every 15 s. Coming off (after shoving off, or giving up at the surf) the new stage
+  `standing-out` pulls out along the line until the water to the ship is clear (or 3 km out), then `comeBack`. The god
+  view's errand words: "standing out from the shore" (`tools/viz/src/night.ts`).
+- **The service at daybreak** (`watchService`): with the party ashore at the place and a boat still out it ends
+  `how: "boat-out"`, "Day's breaking, sir. The passengers are ashore, but the boat is not back."
+- **The friends' lantern** (`Lantern.party`, `Lantern.met`, `src/orders/lanterns.ts`): the party landed at its place
+  marks the lantern met, and it begins no group after, as when answered; the landing level's lantern names the
+  passengers.
+- **The status aground** (`status`, session.ts): "Aground forward, on sand." (aft, amidships; the bottom left out when
+  unknown).
+- **The spanker shivered** is read back "Brail up the spanker" (deck.ts and `acknowledge` in session.ts), as the master
+  asks it.
+- **The harness** (`played`, `src/cli/play.ts`): a wait cut short by a question has printed the call for orders, and it
+  is not printed again.
+- **T86:** a `handle-sail` order is done when no lane holds work for its own sails (`updateOrders`, world.ts), not when
+  every lane is empty, so "clew up" is answered as its sails hang in their gear while others are still furling; "furl"
+  of a staysail or jib is said "haul down" / "hauled down" (`sailWorkWords`, groups.ts).
+- **Found, not mended** (the review's list, with what is for the interview): the player cannot find the cove (no
+  answer to "where is the cove?", the land not drawn or reported); the deck page has no night; the wind told at every
+  point it swings; "we'll lose the water" said over and over; the answer to the light changes nothing; the level's sea
+  is always 0.3 m. A boat wrecked on her way back is still never reported.
+
 ### T85: batteries (2026-12-17, batteries; being built)
 
 Plan: `docs/design/batteries.md` (its "As built" says what each step came out as).

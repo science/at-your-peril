@@ -36,7 +36,7 @@ export interface ShoreParty {
   place?: string;
 }
 
-export type LandingStage = "embarking" | "clearing" | "pulling" | "lying-off" | "bailing" | "beached" | "hauling" | "waiting-flood" | "shoving-off";
+export type LandingStage = "embarking" | "clearing" | "pulling" | "lying-off" | "bailing" | "beached" | "hauling" | "waiting-flood" | "shoving-off" | "standing-out";
 
 /** The errand in hand: landing a party at a place or taking it off, and how it stands. */
 export interface Landing {
@@ -57,6 +57,8 @@ export interface Landing {
   dryFor?: number;
   /** Whether the party's work at the beach is done (landed, or taken into the boat). */
   done?: true;
+  /** Off the place's line, the point of it she makes for, and when she chose it (T87). */
+  via?: { x: number; y: number; t: number };
   /** Lying off for heavy surf: given up, coming back with the party. */
   gaveUp?: true;
 }
@@ -81,6 +83,16 @@ export const LIE_OFF_S = 600;
 const OFF_SURF = 60;
 /** How far out along the place's seaward line she first makes for, before turning in to the beach (m). */
 const APPROACH = 400;
+/**
+ * The way in and out by the place's seaward line (T87, the agent's UAT): within this of the line (m) she is on it, and
+ * goes in along it; off it, she makes for the nearest point of it she can reach by water clear of the ground, this much
+ * deeper than she draws (m), looking at points this far apart (m), and no further out than this beyond her (m).
+ */
+const ON_LINE = 100, CLEAR_UNDER = 0.3, LINE_STEP = 100, LINE_REACH = 3000;
+/** How far apart she looks along a line for ground (m). */
+const CLEAR_STEP = 10;
+/** Off the line, how often she looks again for her way to it (s). */
+const VIA_EVERY = 15;
 
 export function partyOf(world: World, id: string): ShoreParty | null {
   return world.shoreParties?.find((p) => p.id === id) ?? null;
@@ -187,9 +199,13 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       break;
     }
     case "pulling": {
-      const approach = along(place, seaward, APPROACH);
-      const out = projection(s, place, seaward);
-      const aim = out > APPROACH + 50 ? approach : place;
+      // On the place's line, in along it; off it, by clear water to it, looked for again every VIA_EVERY s (T87).
+      let aim: Pt;
+      if (Math.abs(across(s, place, seaward)) <= ON_LINE) aim = projection(s, place, seaward) > APPROACH + 50 ? along(place, seaward, APPROACH) : place;
+      else {
+        if (!l.via || world.t - l.via.t >= VIA_EVERY) l.via = { ...wayIn(world, s, place, seaward, draughtOf(boat, o)), t: world.t };
+        aim = l.via;
+      }
       pull(world, boat, o, aim, Math.hypot(s.x - place.x, s.y - place.y));
       const { bow } = ends(boat);
       const sea = world.sea.waveHeight;
@@ -221,7 +237,7 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       if (world.t < l.until!) break;
       if (world.sea.waveHeight <= SURF_MOST) { delete l.until; delete l.surf; l.stage = "pulling"; break; }
       l.gaveUp = true;
-      comeBack(world, boat, o);
+      l.stage = "standing-out";
       break;
     }
     case "beached": {
@@ -254,7 +270,15 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
     case "shoving-off": {
       const out = along(place, seaward, distanceOut(world, place, seaward) + OFF_SURF);
       pull(world, boat, o, out, Math.hypot(s.x - out.x, s.y - out.y) + 50);
-      if (projection(s, place, seaward) >= projection(out, place, seaward)) comeBack(world, boat, o);
+      if (projection(s, place, seaward) >= projection(out, place, seaward)) l.stage = "standing-out";
+      break;
+    }
+    case "standing-out": {
+      // Out along the place's line until the water to the ship is clear of the ground, then back to her (T87).
+      const from = projection(s, place, seaward);
+      if (clearTo(world, s, me.ship, draughtOf(boat, o)) || from > LINE_REACH) { comeBack(world, boat, o); break; }
+      const out = along(place, seaward, from + 200);
+      pull(world, boat, o, out, Math.hypot(s.x - out.x, s.y - out.y) + 50);
       break;
     }
   }
@@ -272,7 +296,12 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
   if (world.t < l.until) return;
   delete l.until;
   l.done = true;
-  if (l.how === "land") { Object.assign(party, { where: "ashore", place: l.place }); delete party.boat; }
+  if (l.how === "land") {
+    Object.assign(party, { where: "ashore", place: l.place });
+    delete party.boat;
+    // Their friends have them: the light ashore that waited for them is shown no more (T87).
+    for (const lt of world.lanterns ?? []) if (lt.party === party.id && lt.met === undefined) lt.met = world.t;
+  }
   else { Object.assign(party, { where: "boat", boat: boat.id }); delete party.place; }
 }
 
@@ -296,6 +325,35 @@ function holdStill(boat: Vessel): void {
   s.u = 0;
   s.v = 0;
   s.r = 0;
+}
+
+/** Whether the water from one point to another is clear of the ground for her draught, as the tide stands now. */
+function clearTo(world: World, from: Pt, to: Pt, draught: number): boolean {
+  const d = Math.hypot(to.x - from.x, to.y - from.y);
+  for (let m = CLEAR_STEP; m < d; m += CLEAR_STEP) {
+    const k = m / d;
+    if (depthAt(world, { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k }) < draught + CLEAR_UNDER) return false;
+  }
+  return true;
+}
+
+/**
+ * Where she makes for, going in off the place's seaward line (T87): the approach if the water to it is clear, else the
+ * nearest point of the line beyond it that is.
+ */
+function wayIn(world: World, s: Pt, place: ShorePlace, seaward: number, draught: number): Pt {
+  const out = projection(s, place, seaward);
+  const furthest = Math.max(out, APPROACH) + LINE_REACH;
+  for (let k = APPROACH; k <= furthest; k += LINE_STEP) {
+    const p = along(place, seaward, k);
+    if (clearTo(world, s, p, draught)) return p;
+  }
+  return along(place, seaward, furthest);
+}
+
+/** How far to the side of the place's seaward line a point lies (m, to starboard of the line looking out positive). */
+function across(p: Pt, place: Pt, seaward: number): number {
+  return (p.x - place.x) * Math.cos(rad(seaward)) - (p.y - place.y) * Math.sin(rad(seaward));
 }
 
 /** How far out from the place along its seaward line a point lies (m). */
@@ -377,7 +435,7 @@ export interface Service {
   party: string;
   place: string;
   dark?: true;
-  ended?: "landed" | "not-landed";
+  ended?: "landed" | "boat-out" | "not-landed";
 }
 
 /**
@@ -395,8 +453,10 @@ export function watchService(world: World): Said[] {
     return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name } }];
   }
   if (sv.dark && world.sky && !world.sky.dark) {
-    sv.ended = "not-landed";
-    return [{ type: "ServiceEnded", significance: 2, data: { how: "not-landed", party: party?.name ?? "" } }];
+    // Ashore, with the boat not back (T87): not "still aboard".
+    const how = party?.where === "ashore" && party.place === sv.place ? "boat-out" : "not-landed";
+    sv.ended = how;
+    return [{ type: "ServiceEnded", significance: 2, data: { how, party: party?.name ?? "" } }];
   }
   return [];
 }

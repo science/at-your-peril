@@ -838,6 +838,10 @@ here" sent to the main session. BA8 (the raid in the world) waits for T77's NB7 
   10:22): say it when the sail is clewed up.
 - "Haul down" of a staysail is read back as "furl".
 
+**Built 2026-12-17** with T87 (agent worktree; handoff log "T87 and T86"). The clew-up in UAT 11 was answered late
+because the hands were still furling other sails under an earlier order: a sail order is now done when its own sails
+are, not when every sail is. "Furl" of a staysail or jib is said "haul down" (T87's "Decided here", 7).
+
 #### T87. Agent UAT of the landing level, and T86 (a background agent, 2026-12-17 night)
 
 Play `landing` (T77 NB8) as a player would, with `npx tsx src/cli/play.ts new landing --seed N` and `move`, at
@@ -848,6 +852,26 @@ of the night. Write what was found in `docs/review/landing-agent-uat-2026-12-17.
 `docs/review/uat-games/`. Mend the faults that are plainly faults (words, a report missing or repeated, an order
 not understood that the lexicon should read), test-first; queue anything needing a decision for the main session,
 and new orders' Jev and model lines for the paid re-record (never run it). Then T86.
+
+**Built 2026-12-17** (agent worktree; the review is `docs/review/landing-agent-uat-2026-12-17.md`, the handoff log's
+"T87 and T86"). Decided here, each for the user to overrule:
+1. The landing boat goes in and out by the place's seaward line: off it, she makes for the nearest point of the line she
+   can reach by water clear of the ground for her draught, with 0.3 m to spare, as the tide stands; coming off, she
+   stands out along the line until the water to the ship is clear, then makes for the ship.
+2. At daybreak with the party ashore and the boat not back, the level ends saying so ("The passengers are ashore, but
+   the boat is not back"), not "still aboard".
+3. The friends' lantern stops once the party is ashore with them, as it stops once answered.
+4. "Stand on", "hold your course" and "keep your course" answer a question no.
+5. The spoken cables stay in figures ("1.25 cables"), as T30 decided, though the UAT met them in the master's warnings.
+6. "Shiver the spanker" is read back "Brail up the spanker": a fore-and-aft sail is brailed up, and it is what the
+   master says when he asks for it.
+7. T86: "furl" of a staysail or jib is said "haul down", the same words as clewing it up, since a headsail is hauled
+   down either way.
+
+For the interview (the review's "For the main session"): how the player finds the cove (recommended: the master
+answers "where is the cove?" from his reckoning, and the land is reported when first made out); night in the
+captain's view; whether answering the light should matter; the surf and the tide in the level; the master's chatter at
+night (the wind, the water, more sail); who reports a boat lost on her way back.
 
 #### T88. Phase 4 of mission 2: the week (at-your-peril-ce, after T77)
 

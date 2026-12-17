@@ -20,7 +20,8 @@ describe("shiver and fill", () => {
     expect(say(s, "fill the main topsail")).toBe("Master: Fill the main topsail, aye aye, sir.");
     expect(ours(s.clock.world).ship.trim.main.mode).toBe("auto");
     expect(say(s, "shiver the mizzen")).toBe("Master: Shiver the mizzen topsail, aye aye, sir.");
-    expect(say(s, "Shiver the spanker.")).toBe("Master: Shiver the spanker, aye aye, sir.");
+    // The spanker is brailed up, as the master says it when he asks for it (T87).
+    expect(say(s, "Shiver the spanker.")).toBe("Master: Brail up the spanker, aye aye, sir.");
     expect(say(s, "shiver fore topsail")).toBe("Master: Shiver the fore topsail, aye aye, sir.");
   });
 

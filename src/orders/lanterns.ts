@@ -23,6 +23,9 @@ export interface Lantern {
   /** When it saw our answer (game time), and the lights it counted in it; until then it goes on flashing. */
   answered?: number;
   answer?: number;
+  /** Whose friends show it (a ShoreParty's id), and when that party came ashore to them: then it is shown no more (T87). */
+  party?: string;
+  met?: number;
   /**
    * Our watch: the group being counted, the flashes seen in it, whether the light showed last step, the last count
    * reported and the true bearing it was seen on then (deg).
@@ -50,7 +53,8 @@ function groupAt(l: Lantern, t: number): { group: number; into: number } | null 
 export function lanternLit(l: Lantern, t: number): boolean {
   const g = groupAt(l, t);
   if (!g) return false;
-  if (l.answered !== undefined && l.from + g.group * GROUP_EVERY > l.answered) return false;
+  const done = Math.min(l.answered ?? Infinity, l.met ?? Infinity);
+  if (l.from + g.group * GROUP_EVERY > done) return false;
   const k = Math.floor(g.into / FLASH_GAP);
   return k < l.flashes && g.into - k * FLASH_GAP < FLASH_LIT;
 }
@@ -100,7 +104,7 @@ export function lastSeenLantern(world: World): Lantern | null {
 
 /** Whether a light seen ashore waits for our answer: seen by our watch, and not yet answered. */
 export function shoreAwaitsAnswer(world: World): boolean {
-  return (world.lanterns ?? []).some((l) => l.watch?.reported !== undefined && l.answered === undefined);
+  return (world.lanterns ?? []).some((l) => l.watch?.reported !== undefined && l.answered === undefined && l.met === undefined);
 }
 
 /**

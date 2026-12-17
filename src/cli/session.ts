@@ -931,6 +931,9 @@ function status(s: Session): string[] {
   if (!onDeck(s.clock.world)) return statusBelow(s);
   const v = perceive(s.clock.world);
   const lines = [statusLine(v)];
+  // Aground, she is not hove to whatever her yards say (T87).
+  const ground = ours(s.clock.world).ship.aground;
+  if (ground) lines.push(`Aground ${ground.at === "forefoot" ? "forward" : ground.at === "heel" ? "aft" : "amidships"}${ground.bottom === "unknown" ? "" : `, on ${ground.bottom}`}.`);
   // Laying her aboard, the stage he is at; alongside with the order done, he goes on keeping her there.
   const helm = !v.alongside ? v.order : v.order ? `${v.order} (${v.alongside.words})` : `keep ${v.alongside.name} alongside (${v.alongside.words})`;
   const orders = [helm, v.sailOrder].filter(Boolean).join("; ");
@@ -1207,7 +1210,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
       const hail = struck ? ` I've hailed her to keep way on under her ${steadySail(struck.cls)}, sir, steering ${compassName(steadyCourse(world))}, so we can range up on her. She's struck, and doing as she's bid.` : "";
       return `Lay ${spec.name} aboard, aye aye, sir.${hail}${task?.kind === "alongside" ? ` ${layAboardPlan(world, task, spec.side !== undefined)}` : ""}`;
     }
-    case "shiver": return `Shiver ${spec.name}, aye aye, sir.`;
+    case "shiver": return spec.groups.length === 1 && spec.groups[0] === "spanker" ? `Brail up ${spec.name}, aye aye, sir.` : `Shiver ${spec.name}, aye aye, sir.`;
     case "keep-station": case "match-course": case "keep-speed": { const words = describeOrder(spec); return `${words.charAt(0).toUpperCase()}${words.slice(1)}, aye aye, sir.`; }
     case "quarters": return spec.beat === "to" ? `Beat to quarters, aye aye, sir! She'll be cleared for action in ${minutesWords(CLEAR_FOR_ACTION)}.` : "Beat the retreat, aye aye, sir.";
     case "hook-on": return spec.when === "now" ? "Hook on at once, aye aye, sir." : "Aye aye, sir: we'll hook on when the way is off her.";

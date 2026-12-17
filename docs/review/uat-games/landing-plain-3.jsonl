@@ -1,0 +1,32 @@
+{"type":"commands","v":3,"scenario":"landing","seed":3,"autoPause":"normal"}
+{"t":28800,"line":"yes"}
+{"t":28800,"line":"darken ship"}
+{"t":28800,"line":"next 1"}
+{"t":28800.5,"line":"lay in the leadsman"}
+{"t":28800.5,"line":"wait 180"}
+{"t":39600.5,"line":"yes"}
+{"t":39600.5,"line":"steer south"}
+{"t":39600.5,"line":"next 1"}
+{"t":39660.5,"line":"say no more of it"}
+{"t":39660.5,"line":"wait 25"}
+{"t":39901,"line":"say no more of it"}
+{"t":39901,"line":"wait 28"}
+{"t":41581,"line":"next 28"}
+{"t":42080.5,"line":"come to an anchor"}
+{"t":42080.5,"line":"no"}
+{"t":42080.5,"line":"next 20"}
+{"t":42094,"line":"no"}
+{"t":42094,"line":"next 20"}
+{"t":42158,"line":"wait 20"}
+{"t":43216.5,"line":"next 20"}
+{"t":44416.5,"line":"where are we?"}
+{"t":44416.5,"line":"what is our position?"}
+{"t":44416.5,"line":"how does the cove bear?"}
+{"t":44416.5,"line":"what's the bearing of the light?"}
+{"t":44416.5,"line":"answer the signal"}
+{"t":44416.5,"line":"hoist out the cutter"}
+{"t":44416.5,"line":"next 5"}
+{"t":44611.5,"line":"Mr Lisle, take the passengers ashore"}
+{"t":44611.5,"line":"land the passengers"}
+{"t":44611.5,"line":"next 30"}
+{"type":"end","t":45424}

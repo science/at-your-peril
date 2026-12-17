@@ -118,7 +118,10 @@ function played(session: Session, log: CommandLog, orders: string[], minutes: nu
   for (const order of orders) lines.push(`> ${order}`, ...execute(session, order));
   // A question his orders raised waits on the captain, as the REPL would: the clock does not run on past it.
   // Asked in this move's lines, the call says only whom to answer; standing from before, it puts it again.
-  if (session.clock.world.officers.inquiry) lines.push(named(session.naming, interruptPrompt(session, lines, before)));
+  if (session.clock.world.officers.inquiry) {
+    // A wait cut short by the question has made the call already (T87: it was printed twice).
+    if (!lines.at(-1)?.startsWith("⚑")) lines.push(named(session.naming, interruptPrompt(session, lines, before)));
+  }
   else if (minutes > 0 && !session.quit) lines.push(...execute(session, `next ${minutes}`));
   const status = execute(session, "status");
   session.history = session.history.filter((e) => e.line !== "status"); // looking changes nothing: kept out of the log

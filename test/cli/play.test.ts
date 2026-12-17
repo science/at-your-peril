@@ -47,6 +47,11 @@ describe("the play harness", () => {
     expect(resumeGame(m.log, OPTS).session.clock.world.t).toBe(before);
   }, 300_000);
 
+  it("a wait cut short by a question puts the call for orders once, not twice (T87, the landing's UAT)", () => {
+    const m = moveGame(newGame("landing", 1, OPTS).log, ["wait 30"], { ...OPTS, minutes: 3 });
+    expect(m.lines.filter((l) => l.startsWith("⚑"))).toEqual(["⚑ Answer the master: yes; no; or a new order"]);
+  }, 300_000);
+
   it("prints the player's view only: what the officers say and her status, nothing of the Circe's commander", () => {
     let log = newGame("sham-fight", 4, OPTS).log;
     log = moveGame(log, ["beat to quarters"], { ...OPTS, minutes: 10 }).log;
