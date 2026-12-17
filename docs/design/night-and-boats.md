@@ -1,0 +1,266 @@
+# Night and the Boats Ashore
+
+Phase 2 of mission 2 (`a-particular-service.md`, "Is it too big", phase 2; "What the game needs", 5 and 6),
+ticket T77. This plan is in the milestone format. It was written on the evening of 2026-12-16 while the
+user was away: every choice the user has not made is taken as recommended, listed under "Decided here",
+and sent to the main session for the interview. The research behind it is
+`docs/references/particular-service.md`, section 3 (landing people at night), and the figures marked
+ESTIMATE below.
+
+## Target
+
+Night at sea, and a boat put on a beach in the dark:
+- the sun and the moon where they truly were on any night of 1796, with the moon's phase;
+- how dark it is, and how near a ship must be to be seen by it;
+- lights seen far off, and a ship darkened so she shows none;
+- the lantern signal from the shore (three flashes) and the ship's answer (one light);
+- a boat pulled through the surf, run up on the beach, people landed or taken off, and shoved off again;
+- a boat left high and dry by the falling tide, hauled down to the water or waiting for the flood.
+
+The playable end is act 1 of mission 2 alone: the run in and the landing.
+
+### Demo script (the acceptance test, `test/cli/landing-demo.test.ts`)
+
+1. `npm start landing`. The *Pelican* lies three miles off the cove at five in the evening of the night the
+   orders name, the sun just set. The four passengers are aboard. The wind is light from the south-west.
+2. The officer of the watch reports the light failing ("The light's going, sir"); by six it is full dark,
+   with no moon (it is the dark of the moon, and she rose and set by day).
+3. "Darken ship." The first lieutenant: "Ship darkened, sir: no light shows." (The god view shows the lights
+   out.)
+4. The master cons her in under topsails to a mile off the cove; she heaves to.
+5. Toward eight the lookout: "A light on the shore, sir, broad on the larboard bow. Three flashes." The
+   passengers' friends are on the beach.
+6. "Answer with one light." The signal midshipman shows the lantern once over the side toward the shore.
+7. "Hoist out the cutter." Then "Mr Lisle, land the passengers at the cove." The cutter pulls in with muffled
+   oars. Near the beach her officer: "Surf's small, sir, a foot or two." She runs up on the sand; the four go
+   ashore; she shoves off and pulls back.
+8. Recalled alongside and hoisted in, the level ends: "Landed unseen." The god view showed the light falling
+   and the moon's place, the shore lantern, the surf line, the water's edge and the boat's track.
+9. A second run waits too long on the beach as the tide falls (the level started on the ebb, by `--seed` or
+   the level's other night): "She's taking the ground, sir, the tide's left her." The coxswain's crew haul her
+   down to the water, slowly.
+
+## What exists today
+
+- **Sight** (`src/orders/clarity.ts`): one rule, the least of the air, the thing's size and the horizon. Every
+  watch, lookout, stage of sighting, flag signal and commander reads it. It knows nothing of day or night.
+- **The day's date** (T74, CS3): `World.epoch`, the Unix milliseconds by Greenwich at game time 0, which is
+  08:00 on the ship's clock (`START_HOUR`). With none the date is 18 March 1796 (`DEFAULT_EPOCH`).
+- **The coast** (T74): `depthAt`, `chartedDepth`, `bottomAt`, `tideHeight` (`src/coast/coast.ts`), the
+  harmonic tide (`tide.ts`), the test fixture `test/coast/support.ts`, and the real bay of Saint-Brieuc,
+  `loadCoast()` (`src/cli/coast-file.ts`), with Saint-Quay's tide and Erquy's beach cleaned of its modern
+  jetty and quays.
+- **The tide's streams** (T74, CS4): `streamAt(world, pt, t)` (`src/coast/streams.ts`) gives the current where
+  a vessel lies. New code reads the stream at the vessel, never `world.current`.
+- **Boats** (`src/orders/boats.ts`, `boat-officer.ts`): hoisted out as vessels of their own, sailing or
+  pulling under oars (OARS_KN), sent on errands by the boat officer (possession, prize crews, following,
+  recall), and hoisted in.
+- **A world always starts at game time 0**, 08:00 on the ship's clock.
+
+## The models
+
+### 1. The sun and the moon (`src/core/sky.ts`)
+
+Pure functions of a moment (Unix ms) and a place (latitude, longitude):
+- `sunPosition(ms)` and `moonPosition(ms)`: ecliptic longitude and latitude, by the low-precision series
+  (Meeus, *Astronomical Algorithms*, chapters 25 and 47 truncated to their main terms: the sun within a
+  hundredth of a degree, the moon within a few tenths). Accurate enough to say whether the moon is up and how
+  much of her is lit; a tenth of a degree is under a minute of her rising.
+- `altitude(body, ms, place)`: the altitude above the horizon (degrees), by sidereal time.
+- `moonPhase(ms)`: the illuminated fraction and whether waxing or waning.
+- `riseSet(body, day, place)`: the times of rising and setting, found by stepping the altitude.
+
+Tested against Meeus's worked examples, and against the research note's moon phases for late 1796 (new moon 29
+November, full moon 14 December).
+
+### 2. The light of the sky (`src/weather/light.ts`)
+
+`skyLight(origin, ms)`: how bright the night is, as illuminance in lux, the sum of
+- the sun's: full daylight above 10° of altitude, falling through the twilights to nothing at −18°;
+- the moon's: her lit fraction times her altitude's factor, a full moon high in a clear sky about 0.25 lux;
+- the stars' and the air's glow: about 0.001 lux.
+
+The figures (ESTIMATE, from standard photometry): sunset about 400 lux; the end of civil twilight (−6°) about
+3 lux; nautical twilight's end (−12°) about 0.01 lux; a quarter moon about 0.02 lux.
+
+A level may say the sky is overcast, which cuts the moon's and the stars' light to a fifth. Cloud has no other
+model yet.
+
+### 3. Darkness in the rule of sight
+
+Darkness veils a thing as fog does. At night a dark thing (a hull, sails) can be made out only so far off,
+its "night range", which grows with the light (ESTIMATE, from the period's accounts of ships seen and lost at
+night, and modern night-vision figures):
+- a starlit night, no moon (0.001 lux): a ship at about 6 cables, a boat at about 1½ cables;
+- a quarter moon up (0.02 lux): a ship at about a mile and a quarter;
+- a full moon high (0.25 lux): a ship at about 2½ miles;
+- civil twilight (3 lux) and brighter: no limit beyond the day's air.
+
+Between these points the range follows the logarithm of the light. Darkness adds `LOST / nightRange` to the
+veil for each metre of the line of sight, so the night and fog add up, and every reader of `clarity()`
+(watches, stages, flags, the opposing captain's sight, the captain's view) sees less at night without being
+changed. Flags cannot be read at night by the same rule: the colours stage needs 20% of the contrast.
+
+**Lights** are seen by a separate rule, as a light: a lit thing is seen while its distance is within its
+"luminous range" and the air's veil over that distance leaves its light above the eye's threshold, and only
+when the sky is darker than civil twilight. A light shows nothing of the ship behind it: the watch reports "a
+light", not a sail, and the stages read nothing by it. Luminous ranges (ESTIMATE):
+- a ship's lantern, or a lantern ashore: 2½ miles;
+- a lantern flashed toward the shore and screened from elsewhere: 2½ miles, seen only within 45° of its aim;
+- a blue light (a firework flare): 6 miles (not used in this phase).
+
+`seeing()` gains a `light` field: how clearly the light is seen, 0 if none. `clarity()` returns the greater of
+the thing's own clarity and its light's, so a thing seen only by its light is still in sight to every rule.
+
+**The watch's reports of the light:** the officer of the watch says when the light goes at the end of civil
+twilight ("The light's going, sir"), when it comes at its start ("Day's breaking, sir"), and when the moon
+rises or sets while it is dark ("Moon's rising, sir, bearing east-south-east"). No report at all by day, so
+the levels before this hear nothing new.
+
+### 4. Lights aboard, and the ship darkened
+
+Every vessel has `lights: "shown" | "darkened"`:
+- our ship begins with her lights shown (the binnacle, the stern lantern, the lanterns at the hatches), unless
+  the level says otherwise;
+- the French coastal craft show a light at night unless they are on the watch for us;
+- boats show none.
+
+"Darken ship" puts out every light that would show outboard; "show lights" lights them again. Both go through
+the parser (model 8).
+
+### 5. The lantern signal
+
+A lantern ashore is a sea object of a new kind, `lantern`, on the land, with a height (a man's arm, or a
+cliff top) and a script of flashes: when they begin, how many, and how long apart (three flashes, a few
+seconds apart, repeated every ten minutes until answered or the night ends).
+
+- **Seen:** the watch counts the flashes it saw and reports them with the bearing: "A light on the shore, sir,
+  broad on the larboard bow. Three flashes." A light seen but not counted (seen from the start of a group
+  partly, or too far) is reported as "a light".
+- **Answered:** "answer with one light" (or "show a light toward the shore") has a lantern shown once over the
+  side, aimed at the bearing of the last light seen. The shore party sees it if the shore lantern's place sees
+  our ship's light within its range and arc. Then the party comes down to the beach and waits there.
+- **The wrong count** (fewer or more flashes, or a light where none should be) belongs to the pickup, act 3. In
+  this phase the script may give any count, and the watch says what it saw.
+
+The shore party (the passengers' friends) is a point ashore that sees as a man on a beach sees (an eye 2 m up,
+the same rule of sight). The same point is the "observer" a later phase gives the French posts.
+
+### 6. The beach and the surf (`src/coast/beach.ts`)
+
+Reading only `depthAt`, `bottomAt` and `tideHeight`:
+- **The surf:** where the depth falls below the sea's height over 0.78 the sea breaks; the surf's height is the
+  sea's height there (`breakerHeight(world, pt, seaHeight)`). It is 0 in deep water.
+- **A beach:** a place whose bottom is sand, shell or gravel and which dries at some state of the tide.
+- **The water's edge:** `waterEdge(world, from, toward, t)`, where the water ends along a line from seaward to
+  the shore at that time.
+
+### 7. A boat on the beach (`src/orders/landing.ts`)
+
+A new errand of the boat officer's, "land" (and its reverse, "take off"), at a place on the shore:
+1. **Pulling in:** under oars (OARS_KN, muffled: a tenth slower, ESTIMATE), steering for the place. The tide's
+   stream sets her as it sets every vessel: `streamAt` at her own position.
+2. **The surf:** at the surf line her officer judges it. Under 0.6 m he runs in; 0.6 to 1.5 m he runs in
+   stern-first, on the coxswain's word, with a chance (seeded) of broaching (swamped: the people wet, an oar
+   lost, ten minutes lost bailing; ESTIMATE 10% at 1 m); over 1.5 m he lies off and reports "too much surf to
+   land, sir" and waits for orders.
+3. **Beached:** she runs up until her keel takes the sand, where the depth is less than her draught (0.6 m
+   laden for a cutter, ESTIMATE). Her people go over the bows: 20 s for each passenger with his baggage, 10 s
+   for a seaman (ESTIMATE).
+4. **Shoving off:** the crew push her off and pull out through the surf.
+5. **Left dry by the tide:** while she lies on the beach the water's edge moves with the tide. Once the water
+   at her stern is less than her draught, she is aground. Her crew haul her down toward the water at 5 m a
+   minute (ESTIMATE: eight men on a cutter of a ton and a half, on sand), and the officer reports it. If the
+   edge moves out faster than they haul her, she waits for the flood, and says so. On a rising tide she floats
+   where she lies.
+
+Boats stay out of T74's ship grounding (CS5): a boat run up and shoved off by hand is the errand's state,
+agreed with at-your-peril-21.
+
+### 8. Orders, through the parser
+
+Each needs an intent, a lexicon frame, fixture lines in every tier, Jev's verb and the model's kind, and joins
+`docs/review/rerecord-queue.md` for the paid re-record:
+- **darken ship** / **show lights** (`lights`, with `on: boolean`);
+- **answer the signal** / **show a light toward the shore** (`show-light`, with the count, one by default);
+- **land the passengers** / **land the party at the cove** (`land`, the boat and the place, the people);
+- **take off the party** (`take-off`).
+
+The boat's other orders (hoist out, recall, hoist in) are as built.
+
+### 9. The level (`landing`, `src/cli/scenarios.ts`) and the start of the night
+
+- **A world may begin at any time of its day:** `WorldSetup.t`, the game time it starts at (s after 08:00 on
+  the ship's clock). The landing starts at 17:00 (t = 32 400). `World.epoch` sets the date.
+- **The ship's clock is local time:** a level that sets a real date sets the epoch to the Greenwich instant of
+  08:00 local mean time at its place, agreed with at-your-peril-21. Erquy, at 2.47° west, keeps time about ten
+  minutes behind Greenwich, so 08:00 there is 08:10 at Greenwich.
+- **The night:** the dark of the moon, 29 November 1796 (the research note's new moon). Of that night and the
+  two beside it, the level takes the one whose tide is rising at 20:00.
+- **The place:** Erquy's beach (about 48.636 N, 2.47 W) on the real bay, from `loadCoast()`. For the unit
+  tests, and for any level that wants a small sea, `fixtureBay()` (`src/coast/fixture-bay.ts`): a cove with a sandy beach between rocky points, land
+  behind, and a tide of the Saint-Malo kind (ESTIMATE constants).
+- **The people:** the four passengers (from `a-particular-service.md`: the count, his nephew, the priest and
+  the young woman), counted in the ship and the boat. Landed ashore, they are gone from the world.
+- **Ending:** the boat back aboard with the passengers ashore: "landed unseen". The boat lost or the
+  passengers not landed by first light: the level ends unfinished. "Landed and seen" waits for the French posts
+  (phase 3 and 4); the shore party is the only observer ashore in this phase.
+
+### 10. The god view and the captain's view
+
+- **The god view:** the light (a band across the top: day, twilight, moonlit, dark), the moon's bearing and
+  altitude, each vessel's lights, the shore lantern's flashes, the surf line and the water's edge, the boat's
+  errand.
+- **The captain's view** (`tools/deck`): its sky darkened by the light, and lights drawn as points. Small: the
+  drawing of a night sea is its own work, left for a later ticket if the first pass is poor.
+
+## Work breakdown (test-first, landing after each)
+
+- **NB1. The sun and the moon:** `src/core/sky.ts`. Tests: Meeus's worked examples; the moon's phases of late
+  1796; sunrise and sunset at Erquy on a few dates within a few minutes of a standard almanac's figure.
+- **NB2. The light, and darkness in the rule of sight:** `src/weather/light.ts`, the darkness veil in
+  `clarity()`, the watch's reports of the light. Tests: a ship at 1 mile seen at noon, not at midnight without a moon, seen under a full moon;
+  the golden check unchanged (every level before this is by day).
+- **NB3. Lights:** `Vessel.lights`, the light's rule in `seeing()`, "a light" in the sighting report, darken
+  ship and show lights through the parser. Tests: a lit ship seen at 2 miles in the dark and a darkened one
+  not; a light not seen at noon; the report's words.
+- **NB4. The lantern signal:** the `lantern` object, the flash script, the watch counting flashes, "answer the
+  signal" through the parser, the shore party seeing it. Tests: three flashes counted; the answer seen within
+  range and arc and not beyond.
+- **NB5. A world begun at any hour, and the fixture bay:** `WorldSetup.t`, `fixtureBay()`. Tests: the ship's
+  clock reads 17:00 at the start; the tide at the start is the date's.
+- **NB6. The beach and the surf:** `src/coast/beach.ts`. Tests on the fixture: the surf where the sea breaks;
+  the water's edge moving out on the ebb.
+- **NB7. The landing errand:** `src/orders/landing.ts`, "land" and "take off" through the parser. Tests: the
+  cutter lands four and comes off; the surf too heavy and she lies off; left dry and hauled down; floating on
+  the flood.
+- **NB8. The level and its demo:** `landing` in the menu, the demo script above, `help landing`, the player
+  guide page, the god view's layers.
+
+## Decided here (for the user to overrule)
+
+1. **How far a ship is seen at night:** about 6 cables on a dark night, a mile and a quarter under a quarter
+   moon, two and a half miles under a full moon (model 3). These set the whole feel of night play.
+2. **Lights:** a lantern seen at two and a half miles; a ship darkened shows nothing; a light shows nothing of
+   the ship behind it (model 3).
+3. **The signal:** three flashes repeated every ten minutes until answered; the answer one light aimed at the
+   shore (model 5, after Biville 1803).
+4. **The surf:** a boat runs in under 0.6 m, runs in with a chance of broaching up to 1.5 m, and lies off
+   above it (model 7).
+5. **The night of the landing:** the dark of the moon, 29 November 1796, or the night beside it with the tide
+   rising at 20:00 (model 9). The interlude's choice of nights (dark against half moon) is mission 2's, later.
+6. **A world may start at any hour** (`WorldSetup.t`), the ship's clock reading from it; game time 0 stays
+   08:00 of the level's first day.
+7. **Erquy's beach** on the real bay for the level; the fixture bay for the tests.
+8. **Act 1's dilemma** (a coast-guard boat sighting the boat) is left to phase 4, with the French patrols: in
+   this phase the night holds no enemy.
+
+## Questions for the user (for the interview)
+
+These are the choices above that most change the game:
+1. Night ranges (Decided 1): darker, so the sloop can creep close unseen, or lighter, so night is less
+   different from day?
+2. The surf (Decided 4): should a landing in heavy surf be possible at a risk, or simply refused by the boat's
+   officer?
+3. Act 1's enemy (Decided 8): is the landing without a patrol enough to be fun as a level on its own, or should
+   a coast-guard boat come in this phase?
