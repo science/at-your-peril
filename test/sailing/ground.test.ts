@@ -24,6 +24,13 @@ describe("the keel against the bottom (the-coast.md, CS5)", () => {
     expect(g.at).toBe("forefoot");
   });
 
+  it("bears along her length lying level, not at the forefoot alone (the-coast.md, Decided here 11)", () => {
+    // In the bank's flat middle all three points lack the same: she lies level, the ground under her whole keel.
+    const g = keelOnGround(bay, ship(BANK.x, BANK.y, 90), HULL)!;
+    expect(g.at).toBe("midships");
+    expect(g.lacking).toBeCloseTo(HULL.draught - BANK.depth, 1);
+  });
+
   it("lacks nothing at high water where she lacked at low", () => {
     const low = keelOnGround(bay, ship(BANK.x, BANK.y, 90), HULL);
     const high = keelOnGround({ ...bay, coast: { ...bay.coast, tide: { port: "t", constants: { z0: 6, terms: {} }, minutes: 0, ratio: 1, z0: 6 } } }, ship(BANK.x, BANK.y, 90), HULL);

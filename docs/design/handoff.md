@@ -1115,9 +1115,10 @@ the user has not made).
   header's `sources.litto3d`. Erquy's works are still cleared after it.
 - **CS5, aground (2026-12-16):** `src/sailing/ground.ts` `keelOnGround` tests the forefoot, midships and
   heel against `depthAt`. `src/orders/ground.ts` `stepGround`, called after every ship's sailing step in
-  `stepWorld`: the ground bears `bearingOf(cls, lacking, at)` (the lost buoyancy of a waterplane of
+  `stepWorld`: the ground bears `borneOf(cls, lacking, at)` (the lost buoyancy of a waterplane of
   0.75·lwl·beam, all of it amidships and about a quarter at the forefoot or heel, where she trims as she
-  is lifted; at most her weight); its friction (`GROUND_FRICTION` by bottom) takes her way off; she is
+  is lifted; at most her weight; short of water at both ends she lies level and bears amidships by the mean
+  of the three points, the-coast.md Decided here 11, mended 2026-12-17); its friction (`GROUND_FRICTION` by bottom) takes her way off; she is
   held where she lay while her sails, windage and pulls (`pullSum`) are under the friction; she floats when
   the keel lacks nothing. `ShipState.aground` while she is on. Rock struck over half a knot pushes a hole on
   her rulings (`water.ts` carries it under real damage); held on rock bearing over half her weight she

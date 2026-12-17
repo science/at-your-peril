@@ -98,6 +98,22 @@ describe("aground (the-coast.md, model 3; CS5)", () => {
     expect(grounding(sail(w, 60))).toEqual(["Floated"]);
   });
 
+  it("takes her full weight on the ground lying level, and needs more than the capstan to get her off (Decided here 7 and 11)", () => {
+    // The sloop set down in the bank's flat middle, the tide leaving her 15 cm short along her whole keel.
+    const lacking = 0.15, h = ALBATROSS.hull.draught - BANK.depth - lacking;
+    const w = createWorld({
+      cls: ALBATROSS, name: "Albatross", preset: "plain sail", heading: 90, speedKn: 0,
+      wind: { from: 0, kn: 3 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: tideAt(testCoast(), h),
+    });
+    Object.assign(w.ships[0]!.ship, { x: BANK.x, y: BANK.y });
+    sail(w, 10);
+    const a = w.ships[0]!.ship.aground!;
+    expect(a.at).toBe("midships");
+    expect(a.borne).toBeCloseTo(borneOf(ALBATROSS, lacking, "midships"), -3);
+    // At the forefoot the capstan's 27 kN frees her from 15 cm; lying level it does not.
+    expect(GROUND_FRICTION.sand * a.borne).toBeGreaterThan(3 * 27_000);
+  });
+
   it("is holed below the waterline striking rock with way on her", () => {
     const w = standingFor(PINNACLE.x, PINNACLE.y, 40); // close, so her leeway does not carry her past it
     const events = sail(w, 180);

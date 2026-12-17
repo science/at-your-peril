@@ -440,6 +440,14 @@ Taken as recommended so that the work goes on; the user may overrule any.
    - **Guns thrown over** are stores expended of necessity: no charge (the 1731 Regulations' custom, T75),
      named in the letter, replaced at the next refit; kept by T75's `expended.ts`. Water started is the
      purser's and is not accounted.
+   - **Lying level** (item 11, mended 2026-12-17): short of water at both the forefoot and the heel, she
+     cannot trim about her middle, so the ground takes all her lost buoyancy, by the mean of what her keel
+     lacks at its three points. Each cm she lacks is then about 7.4 kN of friction on sand, four times the
+     forefoot's. Anchors hardly move her: the kedge holds against about 0.7 cm, the stream anchor about
+     1.5 cm, a bower at the capstan about 3.6 cm. Lightening raises her as before (the water about 21 cm,
+     the carronades about 7 cm), so lightening now does nearly all the work: the stream anchor and the water
+     started free her from about 22 cm; with the carronades too, about 30 cm; a bower with all of it about
+     32 cm. The forefoot figures above stand, as a ship driven up a slope bow first still bears there.
 8. **The lead (CS6), estimates until a source is found:** a cast every 45 seconds from one leadsman, twice
    as often with one in each chains; no bottom to be had above 6 knots through the water; his reading the
    truth plus an error of 0.15 fathom (one standard deviation) from his own dice, seeded from the world's
@@ -468,10 +476,12 @@ Taken as recommended so that the work goes on; the user may overrule any.
     `coastGrid`, never per frame. T77's `beaches` stays its own top-level field and holds no tide. T77's NB9 adds
     `coast: { tide: { height, rising } }` in this shape (only with a coast) and a line of text for the tide in the
     page's corner; CS10 extends the field and replaces that line if it draws the tide itself.
-11. **Found, not yet mended:** a ship lying level on flat rock (or any ground) is taken as bearing at her
-    forefoot, the first of her three keel points to lack the most water, so the ground takes about a quarter of
-    what it would amidships and she bilges only when far short of water. On level ground she should bear along
-    her length. To mend after the landing level (NB8) is on main, with the grounding tests run before and after.
+11. **A ship lying level bears along her length** (mended 2026-12-17, after NB8): she was taken as bearing at
+    her forefoot, the first of her three keel points to lack the most water, so on level ground the ground
+    took about a quarter of what it should and she bilged only when far short of water. Now, short of water
+    at both ends, she bears amidships by the mean of what the three points lack (`keelOnGround`). Her
+    figures are in item 7. The golden games are unchanged, and the grounding, lightening, kedging and
+    landing tests pass as before.
 12. **"When is high water?" (CS7):** the master's reckoning by the establishment and the moon's age is taken
     as the true turn of the tide plus an error of up to 20 minutes either way (ESTIMATE, inside the period's
     half hour), fixed by the port, the day and the turn so that he gives the same answer each time he is asked

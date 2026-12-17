@@ -96,6 +96,10 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
 - Aground, it is laid out the way she went on unless you say otherwise. In sand the kedge and the
   stream often come home before a ship hard aground moves; a bower holds far better. Lightly aground,
   a bower hove on gets her off; hard aground, she waits for the flood, or is lightened.
+- Where she touched matters. On by the bow or the stern, she pivots about her middle and the ground
+  takes about a quarter of what she has lost in buoyancy. Lying level, short of water from stem to
+  stern, the ground takes all of it, about four times as much: an anchor alone will hardly stir her,
+  and she comes off only by lightening or the flood.
 
 ## The anchorage
 
