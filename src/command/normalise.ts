@@ -63,7 +63,16 @@ export function normalise(line: string): Normalised {
     .trim()
     .replace(OPENERS, "")
     .trim();
-  return { text: numberWords(s), to };
+  return { text: andAHalf(numberWords(s)), to };
+}
+
+/**
+ * "A cable and a half", "two miles and a half" (T82: the master says it so himself): the half after the unit, as
+ * the figure before it, "1.5 cables".
+ */
+const AND_A_HALF = /\b(a|an|\d+(?:\.\d+)?) (cable|mile|knot|league|fathom|point|minute|hour)s? and a half\b/g;
+function andAHalf(text: string): string {
+  return text.replace(AND_A_HALF, (_m, n: string, unit: string) => `${(n === "a" || n === "an" ? 1 : Number(n)) + 0.5} ${unit}s`);
 }
 
 const UNITS: Record<string, number> = {

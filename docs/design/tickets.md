@@ -650,6 +650,21 @@ intent, Jev's verb and the model's kind, queued in `docs/review/rerecord-queue.m
 - "prepare to repel boarders", with the enemy's boarders mustering;
 - "load the guns with double shot" before quarters: keep it for when she is cleared, and say so.
 
+**Built 2026-12-16** (agent worktree; tests in `test/cli/agent-words.test.ts`, each red first):
+- "a cable and a half", "two miles and a half": read as 1.5 cables (`andAHalf` in `src/command/normalise.ts`).
+- A vessel named after her kind ("make for the gun-brig", "steer for the brig"): her kind when no other vessel known is
+  of that kind or rig, else her rig when it is hers alone (`kindNames` in `src/command/context.ts`). **Decided here:**
+  "the lugger" names no vessel in the first command, as the chasse-marées are lugger-rigged too; the master asks which.
+- "Fire another shot across her bows": at the vessel last warned (`GunsState.warnedLast`), else the one laid on.
+- "Which ship?": the vessel of the question standing, else of the last matter an officer raised about one in five
+  minutes (`whichAnswer`); "why are we steering north-north-west?" is "what are your intentions?".
+- "What sail is set?" is the master's answer of our own plan (`ourSailAnswer`); "what sail is she carrying?" is hers
+  only with a vessel in hand (kept station on, chased, alongside), not the last sighted. Our own boats are no longer
+  "the last sail sighted" (`ctx.sighted`).
+- "How many guns can we fight?" is the guns question.
+- "Load the guns with double shot" before quarters is kept (`GunsState.loadWhenCleared`) and loaded as she clears,
+  said so.
+
 **Repel boarders, built 2026-12-16** (agent worktree, the whole of it on the coordinator's word, so that
 at-your-peril-4b could end): "prepare to repel boarders" musters the people at the side (`src/orders/repel.ts`), and
 the first lieutenant offers it when her boarders muster ("The Vigilante's boarders are mustering, sir. Shall I call

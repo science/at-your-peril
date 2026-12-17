@@ -547,7 +547,7 @@ He says so each time one changes hands:
   what are your intentions?   what the master means to do with what he holds, at the stage he
                               has reached: "Sir, I intend to range up on the hoy's starboard
                               side at her speed and lay her aboard." Also "what do you
-                              intend", "master, what are you about"
+                              intend", "master, what are you about", "why this course?"
   what would you advise?      what would serve, as the master sees it: the question he would
                               have put to you, asked now ("She's in irons, sir... Shall I box
                               her off and get her under way?"), and yes does it; or "She's
@@ -755,7 +755,7 @@ covers the point, a long six before a carronade, the foremost first.
 
   fire a warning shot at the Deux Frères     (or a shot across her bows, put a shot across
                                              the Marie-Jeanne's bows, fire a shot ahead of her)
-  fire a warning shot                        at the vessel the guns are laid on
+  fire a warning shot                        at the one last warned, or the guns are laid on
 
   - Not at quarters, only the long sixes: one gun's crew casts it loose and fires it in about
     two minutes.
@@ -830,14 +830,14 @@ and 14 32-pounder carronades on the quarterdeck and forecastle. help firing for 
                               secured again at quarters; a minute and a half: "Guns cast loose, sir"
   load with grape             (or load, load the starboard guns with double shot, double shot your
                               guns). Shot: round, double, bar, chain, grape, canister (or case).
-                              Guns loaded already keep their shot until next loaded
+                              Loaded guns fire their shot first; before quarters, kept till cleared
   secure your guns            (or house the guns, secure the starboard battery). Run in, the
                               ports shut, the guns lashed. A minute and a half
   draw the charges and reload (or reload with fresh powder) draw any stale charge and load fresh.
                               Clearing for action does it already: "All the guns are loaded
                               with fresh powder already, sir"
   status                      names the guns once they are worked
-  which guns are loaded?      (or how much powder have we left? how many guns can we work?) what
+  which guns are loaded?      (or how much powder have we left? how many guns can we fight?) what
                               each side's guns hold, the powder, any silent; name a side to ask
 
 Name a side (starboard, larboard, or port) to work only that side; without one, both.
@@ -1273,6 +1273,7 @@ Also found by: report, reports, line, s. The guide's page: [Reading the status l
 STATUS
 
   status | s | sitrep        her state now (also "report", "status report"). For example:
+  what sail is set?           the master: the plan she is under. "Which ship?": the vessel spoken of
 
 08:00 | NNW (343°) | 4.0 kn | leeway 0° | wind NE force 4, two points before the starboard beam
   | close-hauled on the starboard tack | topsails | heel 0° | sea slight | next: the start line

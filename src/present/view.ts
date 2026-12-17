@@ -370,7 +370,7 @@ export function pointOfSail(twa: number, closeHauled: number): string {
   return "running before the wind";
 }
 
-function sailsSet(world: World): string {
+export function sailsSet(world: World): string {
   const { ship, cls } = ours(world);
   const name = presetSet(ship, cls);
   if (name) {

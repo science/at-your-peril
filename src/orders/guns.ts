@@ -145,6 +145,10 @@ export interface GunsState {
   last?: Record<string, GunSide>;
   /** What the guns are fired at: a vessel's or a sea object's id (D4). */
   target?: string;
+  /** The vessel a warning shot was last ordered at: "another shot across her bows" is at her (T82). */
+  warnedLast?: string;
+  /** A load ordered before she was cleared for action (T82): the guns take it as she clears. */
+  loadWhenCleared?: { shot?: ShotKind; side?: GunSide };
   /** The standing order to fire as they bear: every gun, or the chase guns alone (ticket T14), at `chasePort` or every chase port. */
   fire?: "as-they-bear" | "chasers" | null;
   chasePort?: "bow" | "stern" | null;
@@ -435,6 +439,11 @@ export function loadWith(world: World, shot?: ShotKind, side?: GunSide, v: Vesse
   }
   const kept = guns.filter((g) => { const s = st.state[g.id]!, h = holds(s); return h && h !== s.shot; }).length;
   return { ok: true, seconds: estimate(world, v, st, guns), kept, ...(held.size === 1 ? { held: [...held][0]! } : {}) };
+}
+
+/** A load ordered before she is cleared for action (T82): kept, and given as she clears (quarters.ts, `stepQuarters`). */
+export function loadWhenCleared(v: Vessel, shot: ShotKind, side?: GunSide): void {
+  ensureGuns(v).loadWhenCleared = side ? { shot, side } : { shot };
 }
 
 /**

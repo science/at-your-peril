@@ -777,10 +777,10 @@ function watchNames(ctx: ParseContext): Record<string, string> {
  * knows, or a mark the captain can name (a buoy, in sight or lost: the master gives its bearing and
  * range as best he has them), or "her", when one vessel is in hand.
  */
-function readMakeOf(text: string, ctx: ParseContext, frames: readonly string[] = MAKE_OF_FRAMES): string | null {
+function readMakeOf(text: string, ctx: ParseContext, frames: readonly string[] = MAKE_OF_FRAMES, sighted = true): string | null {
   const said = wordsOf(text.replace(/\bwhat's\b/g, "what is").replace(/\bwhere's\b/g, "where is").replace(/\bhow's\b/g, "how is")).join(" ");
   const names = { ...markNames(ctx), ...watchNames(ctx) };
-  const her = (ctx.watch ? ctx.watch.her : herVessel(ctx)) ?? ctx.sighted;
+  const her = (ctx.watch ? ctx.watch.her : herVessel(ctx)) ?? (sighted ? ctx.sighted : undefined);
   for (const f of frames) {
     for (const [name, id] of Object.entries(names)) if (f.replace("*", normalise(name).text.replace(/^the /, "")) === said) return id;
     if (her) for (const w of HER_WORDS) if (f.replace("*'s", w === "her" ? "her" : `${w}'s`).replace("*", w) === said) return her;
@@ -885,7 +885,8 @@ function readRepair(said: string): DeckIntent | null {
 export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   const asked = readMakeOf(text, ctx);
   if (asked) return { kind: "make-of", vessel: asked };
-  const sail = readMakeOf(text, ctx, SAIL_OF_FRAMES);
+  // "What sail is she carrying?" is hers only with a vessel in hand (T82: it was answered of our cutter, the last sighted); else our own.
+  const sail = readMakeOf(text, ctx, SAIL_OF_FRAMES, false);
   if (sail) return { kind: "make-of", vessel: sail, sail: true };
   const words = wordsOf(text), said = words.join(" ");
   if (GRAPPLE_WORDS.includes(said)) return { kind: "grapple" };
@@ -1222,7 +1223,9 @@ const ASK_OPENERS = new Set(["are", "is", "which", "how", "what", "what's", "wha
 const ASK_OPENS_SO: Record<string, string[]> = { have: ["we"], has: ["we"], tell: ["me", "us"], report: ["the", "me", "us"] };
 const ASK_HOLD = new Set(["loaded", "load", "round", "rounds", "charge", "charges", "charged", "shot", "powder", "cartridge", "cartridges", "empty", "state", "ammunition", "fired", "left",
   // Whether they can be worked (T19: "why are the guns not firing?", "how many guns can we work?").
-  "firing", "silent", "work", "worked", "working", "manned"]);
+  "firing", "silent", "work", "worked", "working", "manned",
+  // "How many guns can we fight?" (T82).
+  "fight", "fought", "fighting", "fit", "serviceable"]);
 const ASK_GUNS = new Set(["guns", "gun", "battery", "broadside", "side", "powder", "cartridge", "cartridges", "rounds", "ammunition", "charges"]);
 const ASK_FILL = new Set(["the", "any", "still", "with", "and", "on", "in", "them", "it", "there", "a", "an", "many", "much", "remaining", "of", "our", "we", "us", "me",
   "sir", "all", "yet", "gone", "have", "has", "got", "holding", "hold", "are", "is", "do", "does", "which", "what", "how", "great", "to", "serve", "served", "be", "been",

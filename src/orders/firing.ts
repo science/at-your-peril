@@ -597,6 +597,7 @@ export function fireWarningShot(world: World, target: string, v: Vessel = ours(w
   const her = world.ships.find((x) => x.id === target);
   if (!her || her === v) return { ok: false, why: "no target" };
   const st = ensureGuns(v), quarters = atQuarters(world, v);
+  st.warnedLast = her.id;
   const bearing = (v.cls.armament ?? []).filter((g) => warningAim(v, g, her));
   if (!bearing.length) return { ok: false, why: "none bear" };
   const allowed = bearing.filter((g) => quarters || !GUN_KINDS[g.kind]!.carronade);

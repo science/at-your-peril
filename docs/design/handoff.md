@@ -632,6 +632,10 @@ T83 have each item's "Built" and "Decided here".
   `takenAfter(us, TAKEN_S, cv.alongsideSince)`: three times `TAKEN_S` if mustered `REPEL_READY_S` (60 s) before the
   escort came within a cable, twice if later. The first lieutenant offers it while an enemy captain is `boarding`
   (finding `repel-offered`, `repelChecks` in lieutenant.ts). Waiting for the re-record (`rerecord-queue.md`).
+- **T82's words** (`test/cli/agent-words.test.ts`): `andAHalf` (normalise.ts), `kindNames` (context.ts, also added to
+  `ctx.watch.names`), `GunsState.warnedLast` (set in `fireWarningShot`; main's `warned` is the shot fired, for its
+  fall), the ask subjects `which` and `sail` (`whichAnswer`, `ourSailAnswer` in deck.ts, reading
+  `officers.memory`'s `kind|vessel` keys), `GunsState.loadWhenCleared` given in `stepQuarters` as she clears.
 - **Found:** a test that waits a minute at a time until something happens (`until` in
   `first-command-strategies.test.ts`) ran for ever once the sloop was taken, since T79 makes time stand then, and the
   suite died of memory with no test named. Such loops now stop when time stands; write new ones so.

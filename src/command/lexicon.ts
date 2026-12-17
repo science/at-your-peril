@@ -43,6 +43,9 @@ interface Frame {
   whole?: true;
 }
 
+/** "Why are we steering north-north-west?", "why this course?" (T82): asked of the master's intentions. */
+const WHY_THIS_COURSE = /^why (?:(?:are|is) (?:we|she|ship|you) (?:steering|heading|sailing|standing|going|running|keeping|on)\b|this course\b|that course\b|(?:are|is) (?:we|she|ship) on this course\b|(?:did|do|have) you (?:alter|change|turn|bear|haul)\b)/;
+
 /** Words that add nothing to an order once its verb is known. */
 const FILLERS = new Set(["her", "us", "now", "smartly", "we'll", "let's", "lets", "put"]);
 
@@ -499,6 +502,29 @@ const FRAMES: Frame[] = [
     phrases: ["what are your intentions", "what is your intention", "your intentions", "what do you intend", "what do you intend to do", "what do you mean to do", "what are you about",
       "what are you doing", "what are you up to", "what is your plan", "what do you plan", "what do you plan to do", "how do you mean to do it", "state your intentions"],
     read: nothing({ kind: "ask", about: "intentions" }),
+  },
+  {
+    // "Why are we steering north-north-west?" (T82): his intentions, which say why.
+    verb: "ask",
+    phrases: [""],
+    whole: true,
+    read: (rest) => (WHY_THIS_COURSE.test(rest) ? { kind: "ask", about: "intentions" } : null),
+  },
+  {
+    // "Which ship?" (T82, said to a warning just given): the officer names the vessel he spoke of.
+    verb: "ask",
+    phrases: ["which ship", "which vessel", "which 1", /* "which one", its number made a figure */ "which is it", "which ship is that", "which vessel is that", "which ship do you mean",
+      "which vessel do you mean", "which ship is it", "which of them", "which ship is she"],
+    read: nothing({ kind: "ask", about: "which" }),
+  },
+  {
+    // What sail we carry (T82: "what sail is set?" was not understood). "Her" with a vessel in hand is hers (deck-lexicon.ts).
+    verb: "ask",
+    phrases: ["what sail is set", "what sails are set", "what sail have we set", "what sails have we set", "what sail have we got set", "what sail have we",
+      "what sail are we carrying", "what sail are we under", "what sail do we carry", "what canvas is set", "what canvas have we set", "what canvas are we carrying",
+      "what sail is she carrying", "what sail is she under", "what sail has she set", "what are we carrying", "what sail is on her", "how is she canvassed",
+      "what sail are we showing", "what sail is she showing"],
+    read: nothing({ kind: "ask", about: "sail" }),
   },
   {
     // What the master would advise (under-way.md, U6).

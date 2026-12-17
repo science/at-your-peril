@@ -3,7 +3,8 @@
  * can see. Built from the captain's perceived situation, never from the truth.
  */
 import { knownByName, knownOf, madeWords, nameOf } from "../orders/known.ts";
-import type { World } from "../orders/world.ts";
+import type { Vessel, World } from "../orders/world.ts";
+import { kindWord, rigWord } from "../orders/stages.ts";
 import { perceive } from "../present/view.ts";
 import { exerciseObjects } from "../exercise/exercise.ts";
 import { nameKey } from "../objects/objects.ts";
@@ -54,8 +55,9 @@ export function contextFor(world: World): ParseContext {
   const me = ours(world), book = me.known;
   const strange = (id: string) => !knownByName(world, me, id) && world.ships.some((v) => v.id === id);
   const made = (id: string) => { const k = knownOf(me, id); return k ? madeWords(world, k) : []; };
+  const kinds = kindNames(world, me);
   const aliases = (id: string) => strange(id) ? ["sail", "strange sail", "stranger", ...made(id)]
-    : world.objects.find((o) => o.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).map((v) => v.ship.name);
+    : world.objects.find((o) => o.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).flatMap((v) => [v.ship.name, ...(kinds.get(v.id) ?? [])]);
   const ex = world.exercise;
   const inHand = new Set(ex && !ex.result ? exerciseObjects(ex) : []);
   const seen = perceive(world).marks;
@@ -93,9 +95,11 @@ export function contextFor(world: World): ParseContext {
   const laid = gunTarget(world);
   if (laid) ctx.gunTarget = laid.id;
   const names = vesselNames(world), ids = [...new Set(Object.values(names))], st = ours(world).crew;
+  // A vessel named after her kind, the only one of it (T82: "make for the gun-brig").
+  for (const [id, words] of kinds) for (const word of words) if (ids.includes(id)) names[word.toLowerCase()] ??= id;
   const her = st.station?.vessel ?? st.herCourse?.vessel ?? (st.task?.kind === "alongside" ? st.task.vessel : null) ?? (ids.length === 1 ? ids[0]! : null);
   if (ids.length) ctx.watch = her ? { names, her } : { names };
-  const latest = Object.values(book?.list ?? {}).filter((k) => k.lostAt === undefined && world.ships.some((v) => v.id === k.id)).sort((a, b) => b.first.t - a.first.t)[0];
+  const latest = Object.values(book?.list ?? {}).filter((k) => k.lostAt === undefined && world.ships.some((v) => v.id === k.id && !isOurs(world, v))).sort((a, b) => b.first.t - a.first.t)[0];
   // Nothing in the book yet (the game's first moment): the nearest vessel in sight.
   const near = vessels.map((id) => world.ships.find((v) => v.id === id)).filter((v) => !!v).sort((a, b) => Math.hypot(a!.ship.x - me.ship.x, a!.ship.y - me.ship.y) - Math.hypot(b!.ship.x - me.ship.x, b!.ship.y - me.ship.y))[0];
   if (latest) ctx.sighted = latest.id;
@@ -105,6 +109,31 @@ export function contextFor(world: World): ParseContext {
   const prizes = world.convoy?.vessels.filter((x) => x.state === "taken").map((x) => x.id) ?? [];
   if (boats.length || prizes.length) ctx.ours = { boats, prizes };
   return ctx;
+}
+
+/**
+ * A vessel known by name may be named after her kind too, when she is the only one of it (T82: "steer for the brig",
+ * "the gun-brig", the player guide's "after her kind"): her kind ("gun-brig", "lugger") when no other vessel known is of
+ * it, else her rig ("brig") when no other is of that rig or kind. A sail not known by name counts as what has been made
+ * out of her. Our own boats and prizes take no such name.
+ */
+function kindNames(world: World, me: Vessel): Map<string, string[]> {
+  const others = world.ships.filter((v) => v !== me && !isOurs(world, v) && (knownOf(me, v.id) || knownByName(world, me, v.id)));
+  const of = others.map((v) => {
+    const k = knownOf(me, v.id), named = knownByName(world, me, v.id);
+    return { v, named, kind: named || k?.made?.force !== undefined ? kindWord(v.cls) : null, rig: named || k?.made?.rig !== undefined ? rigWord(v.cls) : null };
+  });
+  const kindCount = (w: string) => of.filter((x) => x.kind === w).length, rigCount = (w: string) => of.filter((x) => x.rig === w).length;
+  const out = new Map<string, string[]>();
+  for (const x of of) {
+    if (!x.named) continue;
+    const words: string[] = [];
+    // Her kind, when no other vessel is of that kind or rig ("the lugger" is no name while chasse-marées are lugger-rigged).
+    if (x.kind && x.kind !== "boat" && kindCount(x.kind) === 1 && rigCount(x.kind) <= (x.rig === x.kind ? 1 : 0)) words.push(x.kind);
+    if (x.rig && x.rig !== x.kind && x.rig !== "boat" && kindCount(x.rig) === 0 && rigCount(x.rig) === 1) words.push(x.rig);
+    if (words.length) out.set(x.v.id, words);
+  }
+  return out;
 }
 
 /** "Her", no vessel named: the quarry, then the vessel kept station on, then the only vessel in sight. */

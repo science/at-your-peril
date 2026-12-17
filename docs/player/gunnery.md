@@ -60,6 +60,9 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   range), `bar` and `chain` (for the rigging), `grape` and `canister` (or `case`, for men on an open
   deck). A gun already loaded keeps its shot until it is fired: "Twenty-two guns hold grape already:
   they'll take double shot when next loaded." What the different shot do comes with firing.
+- **Before quarters.** A shot named before she is cleared for action is kept, and the guns take it as
+  she clears: "Aye aye, sir: the guns will be loaded with double shot when we beat to quarters and
+  clear for action."
 - **How long.** Loading and running out a long 18-pounder takes an average crew about a minute and
   three quarters: a minute and a half to load, and the rest to run it out. With pointing and firing, a round takes two minutes. A well-drilled crew fires a
   round in about 100 seconds: Collingwood wanted three broadsides in five minutes. A crack crew does
@@ -78,7 +81,7 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   ones. A crew thinned by a work party you ordered (the pumps) is left as you thinned it. With no
   men left to make a crew up, he says which guns are silent and what would free men: "The number
   five, six and eight guns can't be worked, sir: I've no more hands to make up their crews. Securing
-  the pumps would give me seven." Ask `how many guns can we work?` or `why are the guns not firing?`.
+  the pumps would give me seven." Ask `how many guns can we work?` (or `fight?`) or `why are the guns not firing?`.
 - **Housed loaded.** Securing the guns does not draw their charges: a ship kept her guns loaded.
 - **Fresh and stale powder.** A charge left in a gun at sea goes damp in the sea air and is stale.
   Clearing for action, the officers of the quarters draw every stale charge and load fresh from the
@@ -278,7 +281,8 @@ when you are chased, guns are shifted to the chase ports at the bow or the stern
 
 One gun fired across a vessel's bows tells her to heave to. "Fire a warning shot at the Deux
 Frères", "a shot across her bows", "put a shot across the Marie-Jeanne's bows" or "fire a shot
-ahead of her"; with no vessel named, at the one the guns are laid on.
+ahead of her"; with no vessel named ("another shot across her bows"), at the vessel last warned, else
+the one the guns are laid on.
 
 - **The gun.** The first lieutenant chooses a loaded gun whose training covers a point a cable
   ahead of her, allowing for her way while the shot flies: a long six before a carronade, the

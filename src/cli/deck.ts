@@ -32,7 +32,7 @@ import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
-import { castLoose, chasersReadyIn, gunsOf, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { castLoose, chasersReadyIn, gunsOf, loadWhenCleared, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -48,11 +48,12 @@ import { knownOf, nameOf, spokenName } from "../orders/known.ts";
 import { bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spokenAll, type Speaker } from "../present/speaker.ts";
-import { agoWords, minutesWords, perceive, secondsWords } from "../present/view.ts";
+import { agoWords, minutesWords, perceive, sailsSet, secondsWords } from "../present/view.ts";
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { issueOrder, stopAlongside, stopStation } from "../orders/orders.ts";
 import { billFor } from "../crew/quarter-bill.ts";
+import { specOf } from "../orders/findings.ts";
 import { isOurs, ours, type Vessel } from "../orders/world.ts";
 import { normalise } from "../command/normalise.ts";
 import { hailHerBoat, herBoatFacts } from "../orders/her-boat.ts";
@@ -614,6 +615,12 @@ function loadAnswer(world: World, shot?: ShotKind, side?: GunSide): string[] {
     const kept = r.kept ? ` ${capital(countWords(r.kept))} guns hold ${r.held ? SHOT_NAMES[r.held] : "another shot"} already: they'll take ${shot ? SHOT_NAMES[shot] : "it"} when next loaded.` : "";
     return [`${order}, aye aye, sir.${when}${kept}`];
   }
+  // A shot named before she is cleared (T82): kept, and loaded as she clears for action.
+  if (shot && (r.why === "not at quarters" || r.why === "clearing")) {
+    loadWhenCleared(ours(world), shot, side);
+    return r.why === "clearing" ? [`Aye aye, sir: ${guns} will be loaded with ${SHOT_NAMES[shot]} as she clears for action, ${clearingWords(world)} more.`]
+      : [`Aye aye, sir: ${guns} will be loaded with ${SHOT_NAMES[shot]} when we beat to quarters and clear for action.`];
+  }
   switch (r.why) {
     case "no guns": return ["We have no guns there, sir."];
     case "not at quarters": return ["We're not at quarters, sir: the guns' crews aren't at their guns."];
@@ -646,7 +653,7 @@ function freshAnswer(world: World, side?: GunSide): string[] {
  * one the guns are laid on. Under false colours the first lieutenant asks to hoist our own first.
  */
 function warningAnswer(world: World, target?: string): string[] {
-  const id = target ?? gunsOf(ours(world)).target;
+  const id = target ?? gunsOf(ours(world)).warnedLast ?? gunsOf(ours(world)).target;
   const her = id ? world.ships.find((x) => x.id === id) : undefined;
   if (!her || her === ours(world)) return ["At which vessel, sir? Name her, and I'll put a shot across her bows."];
   const us = ours(world), flying = colours(us);
@@ -909,6 +916,31 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
   if (order.kind === "repel-boarders") return [repelAnswer(world)];
   return trimAnswer(world, order);
+}
+
+/**
+ * "Which ship?" (T82: said to the master's raking warning): the officer whose question stands names the vessel it is
+ * about; else the officer who last spoke of a vessel, in the last five minutes, names her. Else none was spoken of.
+ */
+export function whichAnswer(world: World): string {
+  const named = (id: unknown) => (typeof id === "string" && world.ships.some((v) => v.id === id && !isOurs(world, v)) ? the(trackedVessel(world, id)?.name ?? id) : null);
+  const inq = world.officers.inquiry, asked = inq ? named(inq.matter) ?? named(inq.proposal && "target" in inq.proposal ? inq.proposal.target : undefined) : null;
+  if (inq && asked) return spokenAll(inq.role, [`${capital(asked)}, sir.`])[0]!;
+  // Else the latest matter an officer raised about a vessel, in the last five minutes (matterOf: "kind|vessel").
+  const last = Object.entries(world.officers.memory).filter(([k, r]) => r.at >= world.t - WHICH_WITHIN && named(k.split("|")[1]))
+    .sort((a, b) => b[1].at - a[1].at)[0];
+  if (last) return spokenAll(specOf(last[1].kind).role, [`${capital(named(last[0].split("|")[1])!)}, sir.`])[0]!;
+  return spokenAll("officer-of-the-watch", ["No vessel has been spoken of, sir."])[0]!;
+}
+/** "Which ship?" asks after a vessel spoken of this lately (s). */
+const the = (n: string) => (/^the /i.test(n) ? n : `the ${n}`);
+const WHICH_WITHIN = 300;
+
+/** "What sail is set?" (T82): the plan she is under, and the one the hands are making if it differs. */
+export function ourSailAnswer(world: World): string {
+  const me = ours(world), now = sailsSet(world), making = me.crew.sails.target;
+  const under = /^\d/.test(now) ? `She has ${now}, sir.` : `She's under ${now}, sir.`;
+  return making && making !== presetSet(me.ship, me.cls) ? `${under} The hands are making ${making}.` : under;
 }
 
 /** "Prepare to repel boarders" (T82, repel.ts): the people to the side with pikes and cutlasses, the marines with them. */

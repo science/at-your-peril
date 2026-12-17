@@ -196,7 +196,8 @@ prizes and what has struck and is not yet boarded.
 The first lieutenant tells you when she strikes. Struck, she is yours when your boat puts a prize
 crew aboard her: "send the cutter to take possession of the Marie-Jeanne", or "take possession of
 her" when only one vessel has struck. Her name may come with or without "the", after her kind ("the
-ship Marie-Jeanne", "the brig"), and a boarding party, a party or a prize crew sent "in the cutter" or
+ship Marie-Jeanne", "the brig"), or her kind alone when she is the only one of it in sight or
+known ("make for the gun-brig"; "the lugger" names none while the chasse-marées are lugger-rigged), and a boarding party, a party or a prize crew sent "in the cutter" or
 "in a boat" is the same order: "send a boarding party in the cutter to take possession of the
 Marie-Jeanne".
 

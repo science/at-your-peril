@@ -11,6 +11,7 @@ import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directi
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, norm180, parseCompass } from "../core/angles.ts";
 import { DODGE_S, dodgeWithin } from "../crew/station.ts";
+import { ourSailAnswer, whichAnswer } from "./deck.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
@@ -519,6 +520,8 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       // The work in hand (T61): every party, its men, where they came from and the time left; the job asked about first.
       if (compiled.ask === "work") return [...deckSaid, spoken("first-lieutenant", workAnswer(world, ours(world), compiled.job))];
       if (compiled.ask === "boats") return [...deckSaid, ...boatsAnswer(world)];
+      if (compiled.ask === "which") return [...deckSaid, whichAnswer(world)];
+      if (compiled.ask === "sail") return [...deckSaid, spoken("master", ourSailAnswer(world))];
       if (compiled.ask === "position") return [...deckSaid, spoken("master", positionAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }

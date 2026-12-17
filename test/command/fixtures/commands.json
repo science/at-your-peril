@@ -2299,6 +2299,27 @@
       "model": []
     },
     {
+      "id": "close-until-cable-and-a-half",
+      "section": "station",
+      "status": "active",
+      "canonical": "close the hoy to a cable and a half",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "close",
+          "until": 277.8
+        }
+      },
+      "lexicon": [
+        "close the hoy to a cable and a half",
+        "close the hoy to one and a half cables"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "separate-rate-until",
       "section": "station",
       "status": "active",
@@ -2767,7 +2788,9 @@
         "master, what are you about?",
         "what do you mean to do?",
         "what is your plan?",
-        "state your intentions"
+        "state your intentions",
+        "why are we steering north-north-west?",
+        "why this course?"
       ],
       "jev": [
         "what will you do next, master?",
@@ -2866,7 +2889,8 @@
         "have we any powder left?",
         "Mr Pullings, which guns have a round in them?",
         "why are the guns not firing?",
-        "how many guns can we work?"
+        "how many guns can we work?",
+        "how many guns can we fight?"
       ],
       "jev": [
         "is there a charge in any of our guns still",
@@ -2876,6 +2900,52 @@
       "model": [
         "before we go about I want to know which of our guns are still charged"
       ]
+    },
+    {
+      "id": "ask-which",
+      "section": "questions",
+      "status": "active",
+      "canonical": "which ship?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "which"
+        }
+      },
+      "lexicon": [
+        "which ship?",
+        "which vessel?",
+        "which one?",
+        "which ship do you mean?"
+      ],
+      "jev": [
+        "who are you talking about"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-sail",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what sail is set?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "sail"
+        }
+      },
+      "lexicon": [
+        "what sail is set?",
+        "what sail have we set?",
+        "what sail are we carrying?",
+        "what canvas have we set?"
+      ],
+      "jev": [
+        "how much canvas are we showing now"
+      ],
+      "model": []
     },
     {
       "id": "ask-guns-side",

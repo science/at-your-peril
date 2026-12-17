@@ -57,6 +57,22 @@ To add just before the run:
   and `["darken-ship", "lights"]`, `["show-lights", "lights"]` in `test/command/model.test.ts`. Then remove `lights`
   from `WAITING_FOR_RERECORD`.
 
+### "Which ship?" and "what sail is set?" (T82, 2026-12-16)
+
+Two new ask subjects, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "which" }` ("which
+ship?", "which vessel do you mean?"), answered by the officer whose question stands, else the last who spoke of a
+vessel (`whichAnswer` in `src/cli/deck.ts`); and `{ kind: "ask", about: "sail" }` ("what sail is set?", "what sail
+have we set?", "what sail is she carrying?" with no vessel in hand), answered by the master with our own plan
+(`ourSailAnswer`). Fixture groups `ask-which` and `ask-sail`, with Jev lines to record. To add just before the run:
+- Jev: verbs `ask_which` ("ask which vessel the officer just spoke of: 'which ship?', 'which one do you mean?'") and
+  `ask_sail` ("ask what sail our own ship is under: 'what sail is set?', 'what canvas are we carrying?'"), read in
+  `decide.ts` as the two intents above, in `VERB_KIND`, `QUESTION_VERBS` and `SAY`.
+- The model: kinds `ask-which` and `ask-sail` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), described beside
+  `ask-damage`; "what sail is the brig carrying?" stays `make-of` (her sail).
+- Lexicon lines added to existing groups (nothing to record): "why are we steering north-north-west?" and "why this
+  course?" in `ask-intentions`, "how many guns can we fight?" in `ask-guns`, and the group
+  `close-until-cable-and-a-half` ("a cable and a half" read as 1.5 cables by `normalise.ts`).
+
 ### Repelling boarders (T82, 2026-12-16)
 
 Intent `{ kind: "repel-boarders" }`, an order on deck answered by the first lieutenant (`repelAnswer` in

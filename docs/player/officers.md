@@ -25,7 +25,10 @@ Master: Aye aye, sir.
 - **The master** answers your orders for the ship's sailing (courses, sail, manoeuvres, laying a
   vessel aboard, keeping station) and reports how she sails: her course and sail, the wind, the
   vessels she keeps station on, the marks and the trial's clock. He answers "who has the ship?",
-  "what are your intentions?" and "what would you advise?".
+  "what are your intentions?" (or "why are we steering north-north-west?"), "what would you advise?"
+  and "what sail is set?" (of our own ship, unless you name a vessel or have one in hand).
+- **"Which ship?"** said after an officer speaks of a vessel names her: the vessel of the question he
+  has put to you, else the last he spoke of in five minutes.
 - **The first lieutenant** answers your orders for quarters, the guns, the boats, the grapnels
   and the boarders, and reports them. He keeps the tally at the mark, the working-up board and
   the close of the day.
