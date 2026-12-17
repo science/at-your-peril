@@ -7,6 +7,8 @@
  * as the firer, and are laid by `elevationTo`, which flies the ball to a point above or below the muzzle: the gunner's
  * table of a ship's guns knows muzzles only up to 8 m above the water.
  */
+import { correctionShare, fallScatter, judgedMiss, judgedRange, judgingSpread } from "../crew/laying.ts";
+import type { Estimate } from "./guns.ts";
 import { ballsInRound } from "../ballistics/flight.ts";
 import { worksBody, type WorksBody } from "../ballistics/strike.ts";
 import { elevationTo } from "../ballistics/table.ts";
@@ -48,6 +50,8 @@ export interface BatteryGun {
   state: BatteryGunState;
   /** Loaded and laid again by then (battery-commander.ts). */
   readyAt?: number;
+  /** The gun captain's estimate of the range and line to his target, as a ship's (guns.ts), corrected from his falls. */
+  estimate?: Estimate;
 }
 
 /** How a battery is given to a world: where it stands, what it faces, its guns and its gunners. */
@@ -135,11 +139,15 @@ export function fireBatteryGun(world: World, b: Battery, gunId: string, target: 
   const g = b.guns.find((x) => x.id === gunId), v = world.ships.find((x) => x.id === target);
   if (!g || g.state !== "served" || !v || !batteryBears(b, v.ship)) return null;
   const kind = GUN_KINDS[g.kind]!, m = muzzleOf(world, b, g), range = rangeTo(m, v.ship);
-  const wanted = elevationTo(kind, shot, range, AIM_ABOVE_WATER - m.z);
+  // Laid for the range as the gun captain judges it, as a ship's gun is (firing.ts), and on the line he has corrected
+  // to; with no dice, for the true range (the tests' exact laying).
+  const est = rng ? estimateFor(world, g, target, range, rng) : null;
+  const judged = est ? Math.max(10, range * (1 + est.error)) : range;
+  const wanted = elevationTo(kind, shot, judged, AIM_ABOVE_WATER - m.z);
   const carriage = Math.min(kind.elevation.up, Math.max(-kind.elevation.down, wanted));
   const spread = shotSpread(GARRISON_SKILL);
   const elevation = carriage + (rng ? spread.elevation * rng.normal() : 0);
-  const azimuth = bearingTo(m, v.ship) + (rng ? spread.line * rng.normal() : 0);
+  const azimuth = bearingTo(m, v.ship) + (est?.line ?? 0) + (rng ? spread.line * rng.normal() : 0);
   const velocity = 1 + (rng ? VELOCITY_ERROR * rng.normal() : 0);
   return loose(world, b.id, {
     // A battery's gun has no side or deck of a ship: "starboard" and "battery" fill the laying's fields.
@@ -148,6 +156,36 @@ export function fireBatteryGun(world: World, b: Battery, gunId: string, target: 
     kind: g.kind, shot, notional: false, at: m, azimuth, elevation, carrier: { east: 0, north: 0 }, velocity,
     ...(heated ? { heated: true } : {}),
   });
+}
+
+/** A battery gun captain's estimate kept this long (s), as a ship's (firing.ts). */
+const REJUDGE_S = 300;
+
+/** The gun captain's estimate for this target: kept, or judged afresh. */
+function estimateFor(world: World, g: BatteryGun, target: string, range: number, rng: Rng): Estimate {
+  const e = g.estimate;
+  if (e && e.target === target && world.t - e.t <= REJUDGE_S) return e;
+  return (g.estimate = { target, error: judgedRange(range, GARRISON_SKILL, rng.normal()) / range - 1, line: 0, t: world.t, seen: 0 });
+}
+
+/**
+ * The battery's own falls taken in (batteries.md, model 2, as built in BA9): each gun captain corrects his estimate
+ * from where his shot fell, as a ship's does (firing.ts, `correct`), by the garrison's skill.
+ */
+export function watchBatteryFalls(world: World, b: Battery, rng: Rng): void {
+  const g = world.gunnery;
+  if (!g?.falls.length) return;
+  const mine = g.falls.filter((f) => f.by === b.id);
+  if (!mine.length) return;
+  g.falls = g.falls.filter((f) => f.by !== b.id);
+  for (const f of mine) {
+    const gun = b.guns.find((x) => x.id === f.gun), est = gun?.estimate;
+    if (!gun || !est || est.target !== f.target || f.laid !== null) continue;
+    const miss = judgedMiss(f.along, f.across, GARRISON_SKILL, rng.normal(), rng.normal());
+    const k = correctionShare(GARRISON_SKILL, est.seen++, judgingSpread(f.range, GARRISON_SKILL), fallScatter(GUN_KINDS[gun.kind]!, f.shot, f.range, muzzleOf(world, b, gun).z, GARRISON_SKILL));
+    est.error -= (k * miss.along) / f.range;
+    est.line -= k * miss.across;
+  }
 }
 
 /**

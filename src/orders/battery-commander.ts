@@ -17,7 +17,7 @@ import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { GUN_KINDS } from "../ship/guns.ts";
 import { DAYLIGHT_LUX } from "../weather/light.ts";
-import { batteryBears, canServe, fireBatteryGun, type Battery } from "./battery.ts";
+import { batteryBears, canServe, fireBatteryGun, watchBatteryFalls, type Battery } from "./battery.ts";
 import { lightNow, seeingFrom, vesselTarget } from "./clarity.ts";
 import { colours, nationOf } from "./colours.ts";
 import { heatedFor, tendFurnace } from "./furnace.ts";
@@ -68,6 +68,8 @@ export function raiseAlarm(world: World, b: Battery, why: Alarm["why"], by?: str
 export function commandBattery(world: World, b: Battery, struck: readonly GameEvent[]): GameEvent[] {
   if (world.forecast) return [];
   const t = world.t, out: GameEvent[] = [];
+  // His gun captains correct their laying from where their last shot fell.
+  watchBatteryFalls(world, b, diceOf(world, b));
   if (!b.alarm) {
     // Struck, or shot laid on him falling anywhere (the cliff below, the sea before him).
     const hit = struck.find((e) => (e.type === "BatteryStruck" && e.data?.target === b.id) || (e.type === "ShotFell" && e.data?.target === b.id));

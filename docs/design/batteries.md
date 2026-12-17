@@ -400,6 +400,10 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   watch, and the leader's report by him or the first lieutenant. `help batteries`, `docs/player/batteries.md` (guide
   item 28). Differs: the boats are not an item (the cutter takes the party in one trip, as T77's errand lands any
   count); the second lieutenant speaks as the officer of the watch, as the game has no voice of his own.
+- **BA9a (2026-12-17):** the garrison's laying ("Decided here" 9): `BatteryGun.estimate`, judged in
+  `fireBatteryGun` when it is given dice (with none, the tests' exact laying for the true range), corrected by
+  `watchBatteryFalls` at the start of each step of its commander. The battery's falls no longer pile up in
+  `world.gunnery.falls` (each ship's `watchFalls` took only its own).
 
 ## Decided here (for the user to overrule)
 
@@ -415,6 +419,13 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
 6. **Both day and night**, one level with a night variant.
 7. **The officers' words are Smith's,** not "a ship's a fool to fight a fort", which the research could not source.
 8. **The troops are a clock,** not men on a map, until the map of the shore (decided 3).
+9. **A battery lays as a ship's gun captain does, the roll apart** (on define-captain-chart-design's word,
+   2026-12-17, passing on the user's review of BA5's measure). Each gun's captain judges the range by eye with the
+   ship's error at the garrison's skill (`judgedRange`, `crew/laying.ts`), lays for it, and corrects it from where
+   his shot falls (`correctionShare`, as `firing.ts` does). No source gives a battery's hits (the research note,
+   `docs/references/gunnery.md` 4.5, found none for ships either), so the steady platform is its only advantage over
+   a ship's gun: no roll to fire on. Before this he laid for the true range, and hit a sloop lying still at 800 m with
+   0.56 of his shot; now 0.31 (0.07 and 0.03 at 1,500 m), over seeds 1 to 6 (`test/orders/battery-aim.test.ts`).
 
 ## Questions for the user (for the interview)
 
