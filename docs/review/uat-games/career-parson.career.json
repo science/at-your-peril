@@ -1,0 +1,284 @@
+{
+  "version": 3,
+  "name": "Edward Lysaght",
+  "rank": "commander",
+  "seniority": "the 25th of June, 1794",
+  "ship": {
+    "name": "Pelican",
+    "cls": "albatross",
+    "armament": "sixteen 32-pounder carronades and two long 6-pounders"
+  },
+  "people": [
+    {
+      "role": "first-lieutenant",
+      "name": "Mr Robert Ashby",
+      "short": "Mr Ashby",
+      "regard": -1,
+      "character": "a Devon man of thirty, eleven years at sea, who kept her in order under her last commander and plainly means to go on doing so"
+    },
+    {
+      "role": "second-lieutenant",
+      "name": "Mr Henry Lisle",
+      "short": "Mr Lisle",
+      "regard": -2,
+      "character": "twenty-two and newly made, eager for a fight; his mother was a Jersey woman, and he speaks French like a Frenchman"
+    },
+    {
+      "role": "master",
+      "name": "Mr Josiah Penhallow",
+      "short": "Mr Penhallow",
+      "regard": -2,
+      "character": "a grey Cornishman who came up through the coasting trade, sure of his charts and of every port from Falmouth to the Downs, who owns he has never taken a ship in among the Breton rocks"
+    },
+    {
+      "role": "surgeon",
+      "name": "Mr Alexander Rennie",
+      "short": "Mr Rennie",
+      "regard": -2,
+      "character": "an Edinburgh man, dry and exact, who asks how many hammocks she slings before he asks anything else"
+    },
+    {
+      "role": "purser",
+      "name": "Mr Samuel Grigg",
+      "short": "Mr Grigg",
+      "regard": 0,
+      "character": "anxious about his accounts, and about the cheese"
+    },
+    {
+      "role": "boatswain",
+      "name": "Mr Abel Coombe",
+      "short": "Mr Coombe",
+      "regard": -2,
+      "character": "broad, loud and proud of his rigging, who has been in her since she was launched"
+    },
+    {
+      "role": "gunner",
+      "name": "Mr Walter Tilley",
+      "short": "Mr Tilley",
+      "regard": -2,
+      "character": "careful of his powder, and not easy about the weight of her guns"
+    },
+    {
+      "role": "coxswain",
+      "name": "Joseph Brand",
+      "short": "Brand",
+      "regard": -2,
+      "character": "a quiet seaman of the forecastle who steered the last captain's gig and asks, without fuss, to steer this one's",
+      "follows": true
+    }
+  ],
+  "money": {
+    "owed": 0,
+    "paid": 0,
+    "private": 100,
+    "debt": 100
+  },
+  "gazetted": [],
+  "stains": [
+    "lost his ship"
+  ],
+  "record": [
+    {
+      "level": "first-command",
+      "t": 8612,
+      "who": "captain",
+      "what": "Furet struck to the Pelican"
+    },
+    {
+      "level": "first-command",
+      "t": 13500.5,
+      "who": "captain",
+      "what": "Marie-Jeanne taken possession of"
+    }
+  ],
+  "background": "parson",
+  "standing": {
+    "social": 0,
+    "seamanship": -1
+  },
+  "spirits": 0,
+  "yards": {
+    "plymouth": 1
+  },
+  "ashore": [
+    {
+      "id": "carrow",
+      "name": "Admiral Sir Edmund Carrow",
+      "short": "Sir Edmund",
+      "who": "Commander-in-Chief of the ships in the Channel Soundings",
+      "regard": -2
+    },
+    {
+      "id": "pratt",
+      "name": "Mr Daniel Pratt",
+      "short": "Mr Pratt",
+      "who": "a prize agent of Plymouth",
+      "regard": 0
+    }
+  ],
+  "ledger": [
+    {
+      "who": "pratt",
+      "kind": "he-owes",
+      "cause": "he advanced you £100 against prize money not yet condemned",
+      "when": "letters"
+    },
+    {
+      "who": "purser",
+      "kind": "owes-him",
+      "cause": "you let the contractor's beef pass, which spared him a quarrel with the Board",
+      "when": "dockyard"
+    },
+    {
+      "who": "plymouth",
+      "kind": "owes-him",
+      "cause": "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble",
+      "when": "dockyard"
+    }
+  ],
+  "fittings": [
+    "a launch"
+  ],
+  "letters": [
+    {
+      "date": "April 1796",
+      "from": "Edward Lysaght",
+      "to": "Admiral Sir Edmund Carrow",
+      "lines": [
+        "Your letter to Admiral Sir Edmund Carrow, written from a French prison:",
+        "  Sir, it is with the deepest regret that I acquaint you, from a prison in Brest, that His Majesty's sloop late under my command was this day taken by the French gun-brig Vigilante, which laid her aboard when she could no longer be defended.",
+        "  The sloop was fought while she could be. Our loss is twenty-two killed and fifty-five wounded.",
+        "  Marie-Jeanne, taken possession of earlier in the day, was in company under a prize crew when the sloop was taken.",
+        "  I have the honour to be, Sir, your most obedient humble servant.",
+        "On your exchange, a court martial tries you for the loss of the sloop. It finds that she was defended as long as she could be, and you are honourably acquitted. (The career goes on, with a stain: lost his ship.)"
+      ]
+    },
+    {
+      "date": "November 1796",
+      "from": "the Admiralty",
+      "to": "Edward Lysaght",
+      "lines": [
+        "By the Commissioners for executing the Office of Lord High Admiral of Great Britain and Ireland,",
+        "&c.",
+        "You are hereby required and directed to proceed without loss of time in His Majesty's Sloop the",
+        "Pelican under your command to Jersey, and there put yourself under the direction of Captain",
+        "Philippe d'Auvergne, Prince de Bouillon, on a particular service, following such orders as you",
+        "shall receive from him; and to keep the whole of it secret. For which this shall be your order.",
+        "To Edward Lysaght, Esquire, Commander of His Majesty's Sloop the Pelican. Given under our hands,",
+        "the 21st of November, 1796."
+      ]
+    }
+  ],
+  "missions": {
+    "first-command": {
+      "attempts": 1,
+      "honest": true,
+      "outcome": "lost"
+    }
+  },
+  "path": [
+    "a-particular-service"
+  ],
+  "checkpoint": {
+    "version": 3,
+    "name": "Edward Lysaght",
+    "rank": "commander",
+    "seniority": "the 25th of June, 1794",
+    "ship": {
+      "name": "Pelican",
+      "cls": "albatross",
+      "armament": "sixteen 32-pounder carronades and two long 6-pounders"
+    },
+    "people": [
+      {
+        "role": "first-lieutenant",
+        "name": "Mr Robert Ashby",
+        "short": "Mr Ashby",
+        "regard": 0,
+        "character": "a Devon man of thirty, eleven years at sea, who kept her in order under her last commander and plainly means to go on doing so"
+      },
+      {
+        "role": "second-lieutenant",
+        "name": "Mr Henry Lisle",
+        "short": "Mr Lisle",
+        "regard": 0,
+        "character": "twenty-two and newly made, eager for a fight; his mother was a Jersey woman, and he speaks French like a Frenchman"
+      },
+      {
+        "role": "master",
+        "name": "Mr Josiah Penhallow",
+        "short": "Mr Penhallow",
+        "regard": 0,
+        "character": "a grey Cornishman who came up through the coasting trade, sure of his charts and of every port from Falmouth to the Downs, who owns he has never taken a ship in among the Breton rocks"
+      },
+      {
+        "role": "surgeon",
+        "name": "Mr Alexander Rennie",
+        "short": "Mr Rennie",
+        "regard": 0,
+        "character": "an Edinburgh man, dry and exact, who asks how many hammocks she slings before he asks anything else"
+      },
+      {
+        "role": "purser",
+        "name": "Mr Samuel Grigg",
+        "short": "Mr Grigg",
+        "regard": 0,
+        "character": "anxious about his accounts, and about the cheese"
+      },
+      {
+        "role": "boatswain",
+        "name": "Mr Abel Coombe",
+        "short": "Mr Coombe",
+        "regard": 0,
+        "character": "broad, loud and proud of his rigging, who has been in her since she was launched"
+      },
+      {
+        "role": "gunner",
+        "name": "Mr Walter Tilley",
+        "short": "Mr Tilley",
+        "regard": 0,
+        "character": "careful of his powder, and not easy about the weight of her guns"
+      },
+      {
+        "role": "coxswain",
+        "name": "Joseph Brand",
+        "short": "Brand",
+        "regard": 0,
+        "character": "a quiet seaman of the forecastle who steered the last captain's gig and asks, without fuss, to steer this one's",
+        "follows": true
+      }
+    ],
+    "money": {
+      "owed": 0,
+      "paid": 0,
+      "private": 0,
+      "debt": 0
+    },
+    "gazetted": [],
+    "stains": [],
+    "record": [],
+    "background": "parson",
+    "standing": {
+      "social": 0,
+      "seamanship": 0
+    },
+    "spirits": 0,
+    "yards": {},
+    "ashore": [
+      {
+        "id": "carrow",
+        "name": "Admiral Sir Edmund Carrow",
+        "short": "Sir Edmund",
+        "who": "Commander-in-Chief of the ships in the Channel Soundings",
+        "regard": 0
+      }
+    ],
+    "ledger": [],
+    "fittings": [],
+    "letters": [],
+    "missions": {},
+    "path": [
+      "first-command"
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{"type":"commands","v":3,"scenario":"first-command","seed":5,"autoPause":"normal","escorts":"coordinated"}
+{"t":0,"line":"help colours"}
+{"t":0,"line":"hoist French colours"}
+{"t":0,"line":"make for the Deux Frères"}
+{"t":0,"line":"next 20"}
+{"t":0.5,"line":"resume"}
+{"t":0.5,"line":"next 20"}
+{"t":1200.5,"line":"resume"}
+{"t":1200.5,"line":"next 20"}
+{"t":1589.5,"line":"resume"}
+{"t":1589.5,"line":"next 20"}
+{"t":1608,"line":"resume"}
+{"t":1608,"line":"next 20"}
+{"t":1980,"line":"resume"}
+{"t":1980,"line":"next 20"}
+{"t":3000,"line":"resume"}
+{"t":3000,"line":"next 20"}
+{"t":3680.5,"line":"gain time"}
+{"t":3680.5,"line":"where is the Deux Frères?"}
+{"t":3680.5,"line":"where is the Marie-Jeanne?"}
+{"t":3680.5,"line":"where is the Vigilante?"}
+{"t":3680.5,"line":"hoist our colours"}
+{"t":3680.5,"line":"fire a warning shot at the Deux Frères"}
+{"t":3680.5,"line":"heave to"}
+{"t":3680.5,"line":"next 3"}
+{"t":3690.5,"line":"beat to quarters"}
+{"t":3690.5,"line":"keep station on the Deux Frères's starboard beam, half a cable off"}
+{"t":3690.5,"line":"next 20"}
+{"t":3711,"line":"resume"}
+{"t":3711,"line":"next 20"}
+{"t":4104,"line":"resume"}
+{"t":4104,"line":"next 20"}
+{"t":4808.5,"line":"resume"}
+{"t":4808.5,"line":"next 20"}
+{"t":6008.5,"line":"resume"}
+{"t":6008.5,"line":"next 20"}
+{"t":6118,"line":"no"}
+{"t":6118,"line":"run out the guns"}
+{"t":6118,"line":"fire a warning shot at the Deux Frères"}
+{"t":6118,"line":"next 5"}
+{"t":6140.5,"line":"send the cutter to take possession of the Deux Frères"}
+{"t":6140.5,"line":"where is the Marie-Jeanne?"}
+{"t":6140.5,"line":"where is the Sainte-Anne?"}
+{"t":6140.5,"line":"where is the Jeune Adèle?"}
+{"t":6140.5,"line":"where is the Vigilante?"}
+{"t":6140.5,"line":"heave to"}
+{"t":6140.5,"line":"fire at the Vigilante as they bear"}
+{"t":6140.5,"line":"next 10"}
+{"t":6195,"line":"resume"}
+{"t":6195,"line":"next 20"}
+{"t":6231.5,"line":"yes"}
+{"t":6231.5,"line":"next 20"}
+{"t":6307,"line":"resume"}
+{"t":6307,"line":"next 20"}
+{"t":6335.5,"line":"resume"}
+{"t":6335.5,"line":"next 20"}
+{"t":6362,"line":"resume"}
+{"t":6362,"line":"next 20"}
+{"t":6391,"line":"resume"}
+{"t":6391,"line":"next 20"}
+{"t":6503,"line":"resume"}
+{"t":6503,"line":"next 20"}
+{"t":7020.5,"line":"resume"}
+{"t":7020.5,"line":"next 20"}
+{"t":7150.5,"line":"resume"}
+{"t":7150.5,"line":"next 20"}
+{"t":7235.5,"line":"resume"}
+{"t":7235.5,"line":"next 20"}
+{"t":7411.5,"line":"resume"}
+{"t":7411.5,"line":"next 20"}
+{"t":8611.5,"line":"resume"}
+{"t":8611.5,"line":"next 20"}
+{"t":9497.5,"line":"yes"}
+{"t":9497.5,"line":"next 20"}
+{"t":9830.5,"line":"no"}
+{"t":9830.5,"line":"where is the Sainte-Anne?"}
+{"t":9830.5,"line":"where is the cutter?"}
+{"t":9830.5,"line":"send the cutter to take possession of the Sainte-Anne"}
+{"t":9830.5,"line":"close the Sainte-Anne"}
+{"t":9830.5,"line":"next 20"}
+{"t":9896,"line":"resume"}
+{"t":9896,"line":"next 20"}
+{"t":10337.5,"line":"yes"}
+{"t":10337.5,"line":"next 20"}
+{"t":10397.5,"line":"yes"}
+{"t":10397.5,"line":"next 20"}
+{"t":10770.5,"line":"resume"}
+{"t":10770.5,"line":"next 20"}
+{"t":10791.5,"line":"yes"}
+{"t":10791.5,"line":"next 20"}
+{"t":11567.5,"line":"yes"}
+{"t":11567.5,"line":"next 20"}
+{"t":11912.5,"line":"yes"}
+{"t":11912.5,"line":"next 20"}
+{"t":11972.5,"line":"yes"}
+{"t":11972.5,"line":"next 20"}
+{"type":"end","t":12247}

@@ -1,0 +1,131 @@
+{"type":"commands","v":3,"scenario":"first-command","seed":3,"autoPause":"normal","escorts":"coordinated"}
+{"t":0,"line":"what do you make of her?"}
+{"t":0,"line":"hoist French colours"}
+{"t":0,"line":"beat to quarters"}
+{"t":0,"line":"close the Marie-Jeanne"}
+{"t":0,"line":"next 20"}
+{"t":0.5,"line":"resume"}
+{"t":0.5,"line":"next 20"}
+{"t":20.5,"line":"yes"}
+{"t":20.5,"line":"next 20"}
+{"t":1220.5,"line":"resume"}
+{"t":1220.5,"line":"next 20"}
+{"t":1780.5,"line":"yes"}
+{"t":1780.5,"line":"next 20"}
+{"t":2020.5,"line":"resume"}
+{"t":2020.5,"line":"next 20"}
+{"t":2265,"line":"resume"}
+{"t":2265,"line":"next 20"}
+{"t":3000,"line":"where is the Marie-Jeanne?"}
+{"t":3000,"line":"run out the guns"}
+{"t":3000,"line":"next 20"}
+{"t":3030.5,"line":"send the cutter to take possession of the Marie-Jeanne"}
+{"t":3030.5,"line":"where is the Vigilante?"}
+{"t":3030.5,"line":"where is the Furet?"}
+{"t":3030.5,"line":"next 20"}
+{"t":3120.5,"line":"take possession of the Deux Frères"}
+{"t":3120.5,"line":"where is the Deux Frères?"}
+{"t":3120.5,"line":"next 20"}
+{"t":3225.5,"line":"resume"}
+{"t":3225.5,"line":"next 20"}
+{"t":3562.5,"line":"resume"}
+{"t":3562.5,"line":"next 20"}
+{"t":4762.5,"line":"resume"}
+{"t":4762.5,"line":"next 20"}
+{"t":5750.5,"line":"resume"}
+{"t":5750.5,"line":"next 20"}
+{"t":6950.5,"line":"resume"}
+{"t":6950.5,"line":"next 20"}
+{"t":6959,"line":"yes"}
+{"t":6959,"line":"fire at the Furet as they bear"}
+{"t":6959,"line":"next 20"}
+{"t":7019,"line":"no"}
+{"t":7019,"line":"keep station on the Furet's larboard beam, half a cable off"}
+{"t":7019,"line":"fire at the Furet as they bear"}
+{"t":7019,"line":"next 20"}
+{"t":7229.5,"line":"resume"}
+{"t":7229.5,"line":"next 20"}
+{"t":7577,"line":"yes"}
+{"t":7577,"line":"next 20"}
+{"t":7685,"line":"resume"}
+{"t":7685,"line":"next 20"}
+{"t":7873,"line":"yes"}
+{"t":7873,"line":"next 20"}
+{"t":7889,"line":"resume"}
+{"t":7889,"line":"next 20"}
+{"t":8068.5,"line":"resume"}
+{"t":8068.5,"line":"next 20"}
+{"t":8078,"line":"yes"}
+{"t":8078,"line":"next 20"}
+{"t":8204,"line":"yes"}
+{"t":8204,"line":"next 20"}
+{"t":8298,"line":"yes"}
+{"t":8298,"line":"next 20"}
+{"t":8375,"line":"yes"}
+{"t":8375,"line":"next 20"}
+{"t":8483.5,"line":"resume"}
+{"t":8483.5,"line":"next 20"}
+{"t":8484,"line":"no"}
+{"t":8484,"line":"next 20"}
+{"t":8566,"line":"resume"}
+{"t":8566,"line":"next 20"}
+{"t":8568.5,"line":"resume"}
+{"t":8568.5,"line":"next 20"}
+{"t":8612,"line":"resume"}
+{"t":8612,"line":"next 20"}
+{"t":9053.5,"line":"resume"}
+{"t":9053.5,"line":"next 20"}
+{"t":9294,"line":"no"}
+{"t":9294,"line":"next 20"}
+{"t":9320.5,"line":"resume"}
+{"t":9320.5,"line":"next 20"}
+{"t":9380,"line":"no"}
+{"t":9380,"line":"next 20"}
+{"t":9829,"line":"resume"}
+{"t":9829,"line":"next 20"}
+{"t":10446,"line":"resume"}
+{"t":10446,"line":"next 20"}
+{"t":10589,"line":"no"}
+{"t":10589,"line":"next 20"}
+{"t":10898.5,"line":"fire at the Vigilante as they bear"}
+{"t":10898.5,"line":"keep station on the Vigilante's starboard beam, half a cable off"}
+{"t":10898.5,"line":"next 20"}
+{"t":11191.5,"line":"resume"}
+{"t":11191.5,"line":"next 20"}
+{"t":11503.5,"line":"yes"}
+{"t":11503.5,"line":"next 20"}
+{"t":11719,"line":"resume"}
+{"t":11719,"line":"next 20"}
+{"t":11791.5,"line":"yes"}
+{"t":11791.5,"line":"next 20"}
+{"t":11968.5,"line":"yes"}
+{"t":11968.5,"line":"next 20"}
+{"t":12076,"line":"yes"}
+{"t":12076,"line":"next 20"}
+{"t":12161,"line":"yes"}
+{"t":12161,"line":"next 20"}
+{"t":12716,"line":"yes"}
+{"t":12716,"line":"next 20"}
+{"t":12808,"line":"yes"}
+{"t":12808,"line":"next 20"}
+{"t":12813,"line":"resume"}
+{"t":12813,"line":"next 20"}
+{"t":12842.5,"line":"yes"}
+{"t":12842.5,"line":"next 20"}
+{"t":12868,"line":"yes"}
+{"t":12868,"line":"next 20"}
+{"t":12928,"line":"yes"}
+{"t":12928,"line":"next 20"}
+{"t":12988,"line":"yes"}
+{"t":12988,"line":"next 20"}
+{"t":13048,"line":"resume"}
+{"t":13048,"line":"next 20"}
+{"t":13071,"line":"no"}
+{"t":13071,"line":"next 20"}
+{"t":13408.5,"line":"no"}
+{"t":13408.5,"line":"next 20"}
+{"t":13440.5,"line":"resume"}
+{"t":13440.5,"line":"next 20"}
+{"t":13441,"line":"resume"}
+{"t":13441,"line":"next 20"}
+{"type":"end","t":13500.5}

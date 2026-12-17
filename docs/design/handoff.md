@@ -602,8 +602,18 @@ be quicker. Not tried.
   through play.ts's `moveFile` (factored out of its `main`, with `lookFile`). The career is written by the terminal
   loop's own code, factored out of `keepCareer` in `saves.ts`: `beginCareerDay` (the checkpoint), `writeCareerDay`
   (the convoy's day ended), `countCareerAttempt` (quit after half an hour).
-- **Tests:** `test/cli/play-career.test.ts`: the career demo's path through the command line, and the reload of an
-  ended career.
+- **Tests:** `test/cli/play-career.test.ts`: the career demo's path through the command line, the reload of an
+  ended career, and `play.ts career` run as a command (its entry no longer awaits at the top level, which
+  deadlocked on play-career.ts's import of play.ts).
+- **Found by the UAT, mended:** a game kept beside its log (T31's `.snap`) was a structured clone, and the master's
+  speed keeper asked `k.ladder === STATION_LADDER` to swap in her class's ladder: never true in a copy, so a game
+  played move by move departed from its log as soon as a station was kept. `SpeedKeeper.stock` (data) replaces the
+  identity test; `test/cli/play-harness.test.ts` now compares the whole world after a kept move. Anything else in the
+  world compared by identity with a module constant would break the same way: compare by a field.
+- **The playthrough:** `docs/review/career-uat-2026-12-16.md`, games in `docs/review/uat-games/career-*`. Driving
+  it: `say` answers the career's prompts (several lines in one call), `move` with `--for 20` runs to the next pause;
+  in a fight the game stops every minute or two, so a script that answers "resume" or a fixed yes/no helps (an agent
+  should still read each question). `autopause off` then `wait 330` runs a day to the fog in one move.
 ### T75: anchoring (2026-12-16, anchoring; being built)
 
 The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anchors.md`.

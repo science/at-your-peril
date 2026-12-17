@@ -1,0 +1,6 @@
+{"type":"commands","v":3,"scenario":"first-command","seed":7,"autoPause":"normal","escorts":"coordinated"}
+{"t":0,"line":"steer west"}
+{"t":0,"line":"wait 360"}
+{"t":3000,"line":"autopause off"}
+{"t":3000,"line":"wait 330"}
+{"type":"end","t":22800}

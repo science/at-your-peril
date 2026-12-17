@@ -1,0 +1,33 @@
+{"type":"commands","v":3,"scenario":"first-command","seed":7,"autoPause":"normal","escorts":"coordinated"}
+{"t":0,"line":"hoist French colours"}
+{"t":0,"line":"beat to quarters"}
+{"t":0,"line":"close the Marie-Jeanne"}
+{"t":0,"line":"next 15"}
+{"t":0.5,"line":"resume"}
+{"t":0.5,"line":"next 15"}
+{"t":20.5,"line":"resume"}
+{"t":20.5,"line":"next 20"}
+{"t":1220.5,"line":"resume"}
+{"t":1220.5,"line":"next 20"}
+{"t":1780.5,"line":"no"}
+{"t":1780.5,"line":"next 20"}
+{"t":1810.5,"line":"resume"}
+{"t":1810.5,"line":"next 20"}
+{"t":2190,"line":"where is the Marie-Jeanne?"}
+{"t":2190,"line":"run out the guns"}
+{"t":2190,"line":"fire at the Marie-Jeanne"}
+{"t":2190,"line":"no"}
+{"t":2190,"line":"next 3"}
+{"t":2370,"line":"resume"}
+{"t":2370,"line":"next 20"}
+{"t":3000,"line":"resume"}
+{"t":3000,"line":"next 20"}
+{"t":3027,"line":"yes"}
+{"t":3027,"line":"next 20"}
+{"t":4227,"line":"resume"}
+{"t":4227,"line":"next 20"}
+{"t":5427,"line":"resume"}
+{"t":5427,"line":"next 20"}
+{"t":6231.5,"line":"autopause off"}
+{"t":6231.5,"line":"wait 320"}
+{"type":"end","t":25431.5}

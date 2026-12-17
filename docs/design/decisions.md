@@ -3,6 +3,19 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-16 (T78: the career played by an agent)
+
+- **Nothing kept in the world is known by object identity.** The play harness keeps a game between
+  moves as a structured clone (T31), so a test like `k.ladder === STATION_LADDER` is false in every
+  kept game, and the game departs from its log. Found when a career's day was written from a game its
+  log did not replay. What must survive a copy is kept as data (`SpeedKeeper.stock`); the kept-game
+  test compares the whole world, not only the frame.
+- **An agent's UAT finding stands only if its log replays to it.** Every career game was played again
+  after the mend and its log checked against what was seen; findings from games before the mend are
+  listed apart in `docs/review/career-uat-2026-12-16.md`.
+- **The career's questions found by the UAT take the recommended answers** (the user away; questions
+  S1 to S3 and Q5 to Q8 of that report) and go to the main session for tickets; none is built in T78.
+
 ## 2026-12-16 (T74: the coast's data and tide, CS1 to CS3)
 
 - **The user answered the coast plan's ten questions** (`tickets.md`, T74): every recommendation taken.

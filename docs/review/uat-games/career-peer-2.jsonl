@@ -1,0 +1,80 @@
+{"type":"commands","v":3,"scenario":"first-command","seed":5,"autoPause":"normal","escorts":"coordinated"}
+{"t":0,"line":"hoist French colours"}
+{"t":0,"line":"make for the Deux Frères"}
+{"t":0,"line":"next 15"}
+{"t":0.5,"line":"resume"}
+{"t":0.5,"line":"next 18"}
+{"t":1080.5,"line":"beat to quarters"}
+{"t":1080.5,"line":"where is the Deux Frères?"}
+{"t":1080.5,"line":"next 8"}
+{"t":1101,"line":"yes"}
+{"t":1101,"line":"keep station on the Deux Frères's starboard beam, half a cable off"}
+{"t":1101,"line":"next 10"}
+{"t":1701,"line":"where is the Deux Frères?"}
+{"t":1701,"line":"next 6"}
+{"t":1857.5,"line":"close the Deux Frères"}
+{"t":1857.5,"line":"hoist our colours"}
+{"t":1857.5,"line":"run out the guns"}
+{"t":1857.5,"line":"next 8"}
+{"t":1970.5,"line":"fire a warning shot at the Deux Frères"}
+{"t":1970.5,"line":"where is the Deux Frères?"}
+{"t":1970.5,"line":"next 10"}
+{"t":2570.5,"line":"resume"}
+{"t":2570.5,"line":"next 20"}
+{"t":3000,"line":"resume"}
+{"t":3000,"line":"next 20"}
+{"t":4200,"line":"resume"}
+{"t":4200,"line":"next 20"}
+{"t":4821,"line":"yes"}
+{"t":4821,"line":"next 20"}
+{"t":4911,"line":"where is the Deux Frères?"}
+{"t":4911,"line":"fire a warning shot at the Deux Frères"}
+{"t":4911,"line":"yes"}
+{"t":4911,"line":"shift guns to the bow ports"}
+{"t":4911,"line":"next 5"}
+{"t":4922.5,"line":"fire a warning shot at the Deux Frères"}
+{"t":4922.5,"line":"next 5"}
+{"t":4941,"line":"yes"}
+{"t":4941,"line":"wait 3"}
+{"t":5121,"line":"next 4"}
+{"t":5253,"line":"fire a warning shot at the Deux Frères"}
+{"t":5253,"line":"next 5"}
+{"t":5283,"line":"resume"}
+{"t":5283,"line":"next 20"}
+{"t":6045.5,"line":"resume"}
+{"t":6045.5,"line":"next 20"}
+{"t":6166.5,"line":"resume"}
+{"t":6166.5,"line":"next 20"}
+{"t":7366.5,"line":"resume"}
+{"t":7366.5,"line":"next 20"}
+{"t":7459.5,"line":"yes"}
+{"t":7459.5,"line":"next 20"}
+{"t":7494,"line":"resume"}
+{"t":7494,"line":"next 20"}
+{"t":8694,"line":"resume"}
+{"t":8694,"line":"next 20"}
+{"t":8910.5,"line":"yes"}
+{"t":8910.5,"line":"fire at the Furet as they bear"}
+{"t":8910.5,"line":"keep station on the Furet's starboard beam, half a cable off"}
+{"t":8910.5,"line":"next 1"}
+{"t":8970.5,"line":"resume"}
+{"t":8970.5,"line":"next 20"}
+{"t":9331.5,"line":"yes"}
+{"t":9331.5,"line":"next 20"}
+{"t":9424,"line":"yes"}
+{"t":9424,"line":"next 20"}
+{"t":9432,"line":"yes"}
+{"t":9432,"line":"next 20"}
+{"t":9484,"line":"yes"}
+{"t":9484,"line":"next 20"}
+{"t":9544,"line":"yes"}
+{"t":9544,"line":"next 20"}
+{"t":9633.5,"line":"yes"}
+{"t":9633.5,"line":"next 20"}
+{"t":9793,"line":"yes"}
+{"t":9793,"line":"next 20"}
+{"t":10140.5,"line":"resume"}
+{"t":10140.5,"line":"next 20"}
+{"t":10842.5,"line":"yes"}
+{"t":10842.5,"line":"next 20"}
+{"type":"end","t":11160.5}

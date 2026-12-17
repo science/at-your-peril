@@ -495,6 +495,15 @@ move at a time; the career (T73, T76: `npm start career`, `src/cli/career-flow.t
    text that reads wrong, standing that moves the wrong way, anything a player would find confusing or dull. Send
    the main session the faults as a list for tickets, and the questions for the user's interview.
 
+**Built 2026-12-16 (career-uat).** The harness is `play.ts career new|say|move|look|papers|inspect <name>`
+(`src/cli/play-career.ts`; handoff log "T78"). The playthrough, three careers, is
+`docs/review/career-uat-2026-12-16.md`, with its games in `docs/review/uat-games/career-*`. It found a fault in the
+harness itself, mended and landed: a game kept between moves (T31) departed from its log once the master kept station,
+because the speed keeper knew its stock ladder by identity (now `SpeedKeeper.stock`); the other agent's
+`uat-14.jsonl` was played before the mend and does not replay to the loss its report describes. The report's faults
+(1 to 12, C1 to C9) and questions (S1 to S3, Q5 to Q8, each with the recommended answer taken) went to the main
+session for tickets and the interview; nothing in them is built here.
+
 ### Queued tonight, to the first session free: the agent's UAT of the first command (2026-12-16)
 
 An agent played the first command four times (seeds 2, 5, 11 and 14, real damage, the escorts together, offline):
