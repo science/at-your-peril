@@ -246,11 +246,11 @@ export async function moveFile(file: string, orders: string[], m0: { minutes?: n
   return { lines: [...m.lines, "", why ?? `Picture: ${png}`, ...(existsSync(join(DECK_DIR, "index.html")) ? [deckWhy ?? `${chart ? "At the chart" : "From the deck"}: ${deckPng}`] : [])], session: m.session };
 }
 
+// Not awaited at the top: `career` imports play-career.ts, which imports this module, and a top-level await here
+// would leave that import waiting on itself (T78).
 if (import.meta.url === `file://${process.argv[1]}`) {
-  try {
-    console.log((await main(process.argv.slice(2))).join("\n"));
-  } catch (err) {
+  main(process.argv.slice(2)).then((lines) => console.log(lines.join("\n")), (err: unknown) => {
     console.error((err as Error).message);
     process.exit(1);
-  }
+  });
 }

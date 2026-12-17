@@ -3,6 +3,7 @@
  * (test/cli/career-demo.test.ts) through the harness, each step a separate call that starts where the last ended,
  * kept in files under games/. And the reload of an ended career.
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -49,6 +50,12 @@ describe("the career at the command line (T78)", () => {
     expect(numbers).toMatch(/first-command: 1 attempt, honest, skipped, skipped/);
     expect(numbers).toContain("path: a-particular-service");
   }, 600_000);
+
+  it("is reached from play.ts at the command line", () => {
+    const root = mkdtempSync(join(tmpdir(), "ayp-play-career-"));
+    const out = execFileSync("npx", ["tsx", join(process.cwd(), "src/cli/play.ts"), "career", "new", "cli"], { cwd: root, encoding: "utf8" });
+    expect(out).toContain("How were you born, sir?");
+  }, 120_000);
 
   it("the reload: an ended career's day played again from where it began", async () => {
     const root = mkdtempSync(join(tmpdir(), "ayp-play-career-"));
