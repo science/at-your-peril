@@ -145,6 +145,12 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
 function masterLead(world: World, v: Vessel): GameEvent[] {
   const charted = chartedDepth(world, v.ship) / FATHOM;
   const lead = v.lead;
+  // Riding to an anchor his man comes out of the chains: the hand at the lead over the side is the anchor watch's,
+  // feeling for her dragging (T75's riding answer), and calls nothing. The captain's own leadsman stays till stopped.
+  if (v.crew.moored) {
+    if (lead?.by === "master") delete v.lead;
+    return [];
+  }
   if (charted > LINE_FATHOMS) {
     // Deep water: his own man comes out of the chains, and the captain's stopping the lead lapses.
     if (lead && (lead.by === "master" || !lead.on)) delete v.lead;

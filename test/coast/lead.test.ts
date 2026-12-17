@@ -3,6 +3,7 @@ import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
 import { armingWords, castLead, FATHOM, keepLead, leadCall, stopLead } from "../../src/orders/lead.ts";
 import { depthAt, type Coast } from "../../src/coast/coast.ts";
+import { letGo, tackleOf } from "../../src/orders/anchors.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
 import { ROCK_CELL, TEST_ORIGIN, testCoast } from "./support.ts";
@@ -120,5 +121,26 @@ describe("the master and the lead (the-coast.md, Decided here; question 7)", () 
     stopLead(w, v);
     const events = sail(w, 300);
     expect(events.some((e) => e.type === "LeadGoing" || e.type === "Sounding")).toBe(false);
+  });
+
+  it("takes his man out of the chains once she rides to an anchor, and puts him back when she is under way (T75)", () => {
+    const w = sloopAt(0, 200, 2), v = w.ships[0]!;
+    sail(w, 60);
+    tackleOf(v)[0]!.bent = true;
+    expect(letGo(w, v, "best-bower", 7 * depthAt(w, v.ship)).ok).toBe(true);
+    const riding = sail(w, 600);
+    expect(v.crew.moored).toBe(true);
+    expect(riding.some((e) => e.type === "Sounding" || e.type === "LeadGoing")).toBe(false);
+    expect(v.lead).toBeUndefined();
+    tackleOf(v)[0]!.where = "stowed";
+    expect(said(w, sail(w, 60), "LeadGoing")).toEqual(["Master: I've a man in the chains, sir."]);
+  });
+
+  it("leaves the captain's own leadsman calling at anchor, until the captain stops him", () => {
+    const w = sloopAt(0, 200, 2), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    tackleOf(v)[0]!.bent = true;
+    expect(letGo(w, v, "best-bower", 7 * depthAt(w, v.ship)).ok).toBe(true);
+    expect(sail(w, 300).filter((e) => e.type === "Sounding").length).toBeGreaterThan(3);
   });
 });

@@ -1023,7 +1023,8 @@ sir." A clean lead is rock. Above six knots the line cannot be got up and down i
 get bottom at this speed, sir."
 
 The master puts a man in the chains himself inside ten fathoms on the chart ("I've a man in
-the chains, sir") and takes him out past twenty.
+the chains, sir") and takes him out past twenty, and when she rides to an anchor (a leadsman
+you ordered keeps calling until you stop him).
   keep the lead going        (or a man in the chains): a cast every 45 seconds
   a man in each chains       a cast every 22 seconds or so
   get a cast of the lead     (or heave the lead): one cast

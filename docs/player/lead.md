@@ -41,8 +41,10 @@ need the soundings.
 ## The master and the lead
 
 In pilot water, inside ten fathoms on the chart, the master puts a man in the chains himself and
-tells you: "I've a man in the chains, sir." He takes him out again past twenty fathoms. You may
-order the lead at any time:
+tells you: "I've a man in the chains, sir." He takes him out again past twenty fathoms, and
+when she rides to an anchor: the anchor watch keeps a hand at a lead over the side to feel for her
+dragging, and he calls nothing. A leadsman you ordered yourself keeps calling at anchor until you
+stop him. You may order the lead at any time:
 
 - **"keep the lead going"** (or "a man in the chains"): a cast every 45 seconds.
 - **"a man in each chains"**: two leadsmen, a cast every 22 seconds or so.
