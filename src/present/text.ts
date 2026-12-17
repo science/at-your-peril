@@ -602,7 +602,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "RaidExplosion": return `An explosion at ${d.name}, sir! That's the magazine gone.`;
     case "RaidAtBeach": return d.dark ? null : "The party's down on the beach, sir."; // at night the deck cannot see it
     case "RaidAway": return `The party's going down into the ${d.boat}, sir.`;
-    case "RaidPartyLost": return "The firing by the beach has died away, sir, and nobody's come down to the boat. I fear the party's taken.";
+    case "RaidPartyLost": return d.where === "battery"
+      ? "The firing on the heights has stopped, sir, and their colours are still flying. Nobody's come down. I fear the party's taken."
+      : "The firing by the beach has died away, sir, and nobody's come down to the boat. I fear the party's taken.";
     case "RaidTroops": return "Musketry by the beach, sir: the troops are up!";
     case "RaidReported": return raidReportWords(d);
     case "RaidEnded": return null; // the session gives the letter and ends the level

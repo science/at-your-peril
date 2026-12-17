@@ -449,6 +449,11 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   batteries (fired on, which silenced) with or without a landing, and the loss is the party's and the ship's
   together (`rulings.killed`, `wounded`); the raid's share killed is real damage's `KILLED_SHARE`. "What work is in
   hand?" begins with where the party is (`raidWork`).
+- **BA9f (2026-12-17), found playing the demo:** the assault's losses are capped at the party's strength (one left
+  standing if the battery is taken), and the troops' fire does not run during the assault, so a party cut down
+  storming the battery is lost when the assault is over (`RaidPartyLost` with `where: "battery"`, "their colours are
+  still flying"), not in its first second with the beach's words. `Raid.lostAt` says where. The letter tells the
+  sloop fired on before the party is sent, and a party lost in the assault as "overpowered in the assault".
 
 ## Decided here (for the user to overrule)
 

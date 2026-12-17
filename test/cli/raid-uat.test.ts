@@ -53,6 +53,32 @@ describe("the raid after the T90 UAT (BA9e)", () => {
     expect(types).toContain("RaidPartyLost");
   });
 
+  it("cut down in the assault, they are lost at the battery when the assault is over, not in its first second (BA9f)", () => {
+    const w = offTheCove();
+    sendTo(w);
+    for (let i = 0; i < 4 * 7200 && w.raid!.stage !== "climbing"; i++) stepWorld(w);
+    expect(w.raid!.stage).toBe("climbing");
+    w.raid!.alarmAt = w.t - 3600; // the troops are up at the battery
+    w.raid!.lost = partyOf(w, RAIDERS)!.count - 1; // and the party nearly spent before it goes in
+    const told: { t: number; type: string; where?: unknown }[] = [];
+    let assaultAt = -1;
+    for (let i = 0; i < 4 * 7200 && w.raid!.stage !== "over"; i++) {
+      for (const e of stepWorld(w)) told.push({ t: e.t, type: e.type, where: e.data?.where });
+      if (assaultAt < 0 && w.raid!.stage === "assault") assaultAt = w.t;
+    }
+    expect(w.raid!.lost).toBe(partyOf(w, RAIDERS)!.count);
+    const lost = told.find((e) => e.type === "RaidPartyLost")!;
+    expect(lost.where).toBe("battery");
+    expect(lost.t - assaultAt).toBeGreaterThanOrEqual(150);
+    expect(describeEvent({ t: 0, type: "RaidPartyLost", significance: 3, data: { where: "battery" } }, w)).toMatch(/colours are still flying/);
+    // The letter tells it in the order it happened: fired on standing in, then the party sent, then overpowered.
+    w.batteries!.find((b) => b.id === "erquy-point")!.opened = 0;
+    const letter = raidLetter(w).join(" ");
+    expect(letter.indexOf("fired upon")).toBeGreaterThan(-1);
+    expect(letter.indexOf("fired upon")).toBeLessThan(letter.indexOf("I sent"));
+    expect(letter).toMatch(/overpowered in the assault/);
+  });
+
   it("recalled still alongside, they come back up the side and nothing is landed (fault 3)", () => {
     const w = offTheCove();
     sendTo(w);

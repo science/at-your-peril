@@ -82,6 +82,8 @@ export interface Raid {
   covered?: boolean;
   /** Every man of the party killed, wounded or taken ashore: none came off. */
   lostAll?: boolean;
+  /** Where they were overpowered: storming the battery, or waiting by the beach. */
+  lostAt?: "battery" | "beach";
 }
 
 /** What the raid did and what it cost (T88's week reads it): its battery, the battery's state, and the losses. */
@@ -251,6 +253,16 @@ function goDown(world: World, r: Raid, share: number): void {
 }
 
 /** One step of the raid. */
+/** Every man of the party killed, wounded or taken, at the battery or by the beach: the raid is over. */
+function partyLost(world: World, r: Raid, party: { place?: string }, where: "battery" | "beach", say: (type: string, significance: 0 | 1 | 2 | 3, data?: Record<string, unknown>) => void): void {
+  r.lostAll = true;
+  r.lostAt = where;
+  r.stage = "over";
+  party.place = "taken";
+  beat(world, r, "off");
+  say("RaidPartyLost", 3, { where });
+}
+
 export function stepRaid(world: World): GameEvent[] {
   // A raid planned for a later hour: sent when it comes, once the boat is on the boat rope.
   const away: GameEvent[] = [];
@@ -305,8 +317,8 @@ export function stepRaid(world: World): GameEvent[] {
     const sit = situation(world, r, b);
     const ready = !!r.discovered || sit.alarmed;
     r.taken = dice.chance(assaultChance(r.plan, sit, ready), "raid.assault");
-    const fell = poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : RAID.assaultLoss.lost));
-    r.lost += fell;
+    const fell = Math.min(party.count - (r.taken ? 1 : 0) - r.lost, poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : RAID.assaultLoss.lost)));
+    r.lost += Math.max(0, fell);
     r.alarmAt ??= t;
     r.stage = "assault";
     r.until = t + ASSAULT_S;
@@ -318,6 +330,9 @@ export function stepRaid(world: World): GameEvent[] {
       r.until = t + RAID.spikeS;
       beat(world, r, "taken");
       say("RaidTaken", 2);
+    } else if (r.lost >= party.count) {
+      partyLost(world, r, party, "battery", say);
+      return out;
     } else {
       beat(world, r, "repulsed");
       say("RaidRepulsed", 2);
@@ -346,19 +361,16 @@ export function stepRaid(world: World): GameEvent[] {
     party.place = r.plan.place;
     say("RaidAtBeach", 2);
   }
-  // The troops' fire on the party ashore, a quarter of it with the ship's grape on the beach.
-  if (troopsUp && party.where === "ashore" && r.stage !== "climbing") {
+  // The troops' fire on the party ashore, a quarter of it with the ship's grape on the beach. In the assault the
+  // party is fighting the guard with the troops beside it: its losses are the assault's own.
+  if (troopsUp && party.where === "ashore" && r.stage !== "climbing" && r.stage !== "assault") {
     const place = placeOf(world, r.plan.place)!;
     r.covered = coversBeach(world, place);
     const hit = poisson(dice, (RAID.troopFire / 60) * DT * (r.covered ? RAID.covered : 1));
     r.lost = Math.min(party.count, r.lost + hit);
     if (r.lost >= party.count) {
       // None left to come off (the T90 UAT: 191 lost of 40): the party is taken, and the boat waits for nobody.
-      r.lostAll = true;
-      r.stage = "over";
-      party.place = "taken";
-      beat(world, r, "off");
-      say("RaidPartyLost", 3);
+      partyLost(world, r, party, "beach", say);
       return out;
     }
     if (!r.troopsTold) { r.troopsTold = true; beat(world, r, "troops"); say("RaidTroops", 2); }

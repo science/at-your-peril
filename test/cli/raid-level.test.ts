@@ -120,6 +120,6 @@ describe("the raid's level (BA9b)", () => {
     expect(r.state === "standing").toBe(!w.raid!.done);
     if (r.state === "spiked") expect(r.spikedUntil).toBeGreaterThan(w.t);
     const letter = raidLetter(w).join(" ");
-    expect(letter).toMatch(/finding the battery on the cape commanded the anchorage of Erquy, I sent my first lieutenant with thirty seamen to land at the cove under the cape and take it from the land side\./);
+    expect(letter).toMatch(/the battery on the cape commanded the anchorage(?: of Erquy)?, I sent my first lieutenant with thirty seamen to land at the cove under the cape and take it from the land side\./);
   });
 });

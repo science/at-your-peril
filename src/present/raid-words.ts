@@ -121,11 +121,15 @@ export function raidLetter(world: World): string[] {
   else {
     const place = placeOf(world, r.plan.place)?.name ?? "a beach near it";
     const men = `${countWords(r.plan.men)} seamen${r.plan.marines ? ` and ${countWords(r.plan.marines)} marines` : ""}`;
-    parts.push(`I have the honour to acquaint you that, finding ${name} commanded the anchorage of Erquy, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.${fight}`);
+    // Told in the order it happened: fired on standing in, then the party sent.
+    if (fought.length) parts.push(`I have the honour to acquaint you that, standing in to look into the bay of Erquy,${fight.replace(/^ I was/, " I was")} Finding ${name} commanded the anchorage, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.`);
+    else parts.push(`I have the honour to acquaint you that, finding ${name} commanded the anchorage of Erquy, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.`);
     const landed = r.beats.some((x) => x.beat === "landed");
     parts.push(res.state === "destroyed" ? "They carried it, spiked and burst its guns, burned the carriages and blew up the magazine."
       : res.state === "spiked" ? "They carried it and spiked its guns."
-      : r.lostAll ? "They were overpowered by the troops of the district before the boat could bring them off."
+      : r.lostAll ? (r.lostAt === "battery"
+        ? "They were overpowered in the assault, the troops of the district having come up to the battery."
+        : "They were overpowered by the troops of the district before the boat could bring them off.")
       : r.recalled ? (landed ? "I judged it necessary to recall them before they could effect their object." : "I judged it necessary to recall them before they had landed.")
       : "They found the enemy prepared, and were obliged to re-embark.");
     parts.push(res.missing ? `${capital(countWords(res.missing))} of the party could not be brought off.` : "");
