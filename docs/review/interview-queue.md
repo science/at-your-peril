@@ -101,6 +101,18 @@ question names the session and the plan's "Decided here" item that took the reco
     rock draws the master's warning when told to anchor; at anchor with an enemy in sight the first lieutenant offers
     to slip and buoy, and with a battery bearing within 2500 m offers a spring. Should an enemy that is herself at
     anchor draw a spring offer rather than a slip? Left for a fight at anchor.
+26. **The week** (T88, `the-week.md`, at-your-peril-ce). Built with: six districts (Bréhat, Saint-Quay,
+    Saint-Brieuc, Erquy, Fréhel, Saint-Cast) and the offing; a raid far from the cove draws troops away from it, a raid
+    at Erquy raises it most; the alarm passes post to post (10 to 25 min a hop by day, 20 to 45 by night, an hour per
+    10 km in thick weather); a corvette sails from Saint-Malo past a summed attention of 1.5, a frigate from Brest two
+    days after 2.5; the week's weather drawn at its start, west-south-west, one lee-shore blow in about half the
+    weeks; the morning's choice a scene's numbered choice, then "I'll take her in myself" or "Carry on, Mr Ashby".
+    Questions:
+    - A day left to the officers: a paragraph of report each evening, or a line?
+    - Should the French attention ever be put into words ("the coast is roused in the west"), or only shown through
+      fishermen, prizes and smoke?
+    - With the corvette out, may the officers avoid her by a report, or must meeting her always be played?
+    - Six days, or three?
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
