@@ -119,6 +119,12 @@ question names the session and the plan's "Decided here" item that took the reco
       fishermen, prizes and smoke?
     - With the corvette out, may the officers avoid her by a report, or must meeting her always be played?
     - Six days, or three?
+27. **The landing level after the agent's UAT** (T87, T89; `docs/review/landing-agent-uat-2026-12-17.md`). Its
+    verdict: atmospheric and well told, but games were lost because the player could not find the cove. Defaults
+    being built: the master answers "where is the cove?" from his reckoning and the land is reported when made out;
+    answering the light matters (unanswered, the friends do not come down to the beach); a seeded surf and a stay long
+    enough to dry out, so there is a risk the player sees coming; a boat lost on her way back is reported; the
+    officers quieter at night. Is that the level you want?
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
