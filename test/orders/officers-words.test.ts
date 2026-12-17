@@ -11,6 +11,7 @@ import { rulingsOf } from "../../src/orders/rulings.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { lieutenantChecks } from "../../src/orders/lieutenant.ts";
+import { reaskWait } from "../../src/orders/officers.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { declinedWords, perceive } from "../../src/present/view.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -35,6 +36,30 @@ describe("1. the wind reported as the status shows it", () => {
     }
     expect(reports.length).toBeGreaterThanOrEqual(3);
     expect(reports.length).toBeLessThanOrEqual(6);
+  });
+});
+
+describe("11 (b). an offer declined is not made again unless the thing grows worse", () => {
+  // The agent's UAT (uat-11, after the retreat): "fish the foremast" asked again ten minutes after it was declined,
+  // and the split sails offered again. In action they were said once already (quarters.md); now out of it too.
+  it("hands for the work and a spare sail: once, whether in action or not", () => {
+    for (const kind of ["hands-wanted", "spare-wanted"] as const) {
+      expect(reaskWait({ kind, nature: "harm", raises: 1 }, false), kind).toBe(Infinity);
+    }
+  });
+
+  it("the boatswain's hands asked again only when three more pieces of rigging are cut", () => {
+    const w = createFirstCommand(1), v = ours(w), r = rulingsOf(v);
+    w.damage = "real";
+    r.real = true;
+    beatToQuarters(w);
+    const rigging = () => lieutenantChecks(w, []).find((f) => f.kind === "hands-wanted" && f.facts.work === "rigging")!;
+    r.cut = [{ group: "fore", done: 0 }, { group: "main", done: 0 }]; // two pieces: asked, level 0
+    const first = rigging().level ?? 0;
+    r.cut.push({ group: "head", done: 0 }, { group: "stay", done: 0 });
+    expect(rigging().level ?? 0).toBe(first);
+    r.cut.push({ group: "spanker", done: 0 });
+    expect(rigging().level).toBe(first + 1);
   });
 });
 

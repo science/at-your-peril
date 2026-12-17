@@ -109,6 +109,8 @@ export const UNDER_LEE = 2 * CABLE;
 export const CONSORT_SIGNAL = { recall: 21, station: 22 } as const;
 /** He recalls the raker when the enemy's broadside has been on her this long, as he sees them; and sends her back once she has lain clear this long (s). ESTIMATES. */
 export const RECALL_S = 120, RESUME_S = 300;
+/** The same signal of the commodore's is told again by our officer of the watch only after this (s; T81, 11). */
+const CONSORT_TOLD_S = 300;
 /** A signal comes down once answered this long (s), as ours to the prizes. */
 const DOWN_AFTER = 20;
 /** Her signal midshipman looks again this soon (s) when he could not make it out. */
@@ -154,6 +156,10 @@ function ourWatch(world: World): GameEvent[] {
       const key = `${v.id}:${h.serial}`;
       if (h.kind !== "consort" || cv.consortSeen?.includes(key) || !inSight(world, v, us, GLASS)) continue;
       (cv.consortSeen ??= []).push(key);
+      // The same signal again within five minutes is not told again (T81, 11: eight in 26 minutes in uat-14).
+      const last = cv.consortTold?.[v.id];
+      if (last && last.number === h.number && world.t < last.t + CONSORT_TOLD_S) continue;
+      (cv.consortTold ??= {})[v.id] = { t: world.t, ...(h.number !== undefined ? { number: h.number } : {}) };
       const to = world.ships.find((x) => x.id === h.to?.[0]);
       out.push({ t: world.t, type: "ConsortSignalSeen", significance: 0, data: { vessel: v.id, name: v.ship.name, ...(to ? { escort: to.ship.name } : {}) } });
     }

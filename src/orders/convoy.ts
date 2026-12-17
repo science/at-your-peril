@@ -182,6 +182,8 @@ export interface Convoy {
   signals?: { kind: ConvoySignal; at: number; by: string }[];
   /** The commodore's signals to his consort that our officer of the watch has reported, as "vessel:serial" (T72, consort.ts). */
   consortSeen?: string[];
+  /** The last of each commodore's signals told, and when (consort.ts: the same one not told again within five minutes). */
+  consortTold?: Record<string, { t: number; number?: number }>;
 }
 
 /**

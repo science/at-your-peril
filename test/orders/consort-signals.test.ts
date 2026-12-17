@@ -95,6 +95,19 @@ describe("our officers see the brig's signals to the lugger (T72)", () => {
     for (const rate of [1, 60]) for (const mode of ["aggressive", "normal"] as const) expect(interrupts(events[0]!, rate, mode)).toBe(false);
   });
 
+  // T81, 11 (uat-14: eight in 26 minutes): the same signal again within five minutes is not told; another is.
+  it("the same signal made again within five minutes is not told again; a different one is", () => {
+    const { w, events } = seen(1);
+    const brig = ship(w, "vigilante"), more: GameEvent[] = [];
+    const run = (s: number) => { for (const end = w.t + s; w.t < end;) more.push(...stepWorld(w).filter((e) => e.type === "ConsortSignalSeen")); };
+    signalConsort(w, brig, "recall");
+    run(120);
+    expect(events.length + more.length).toBe(1);
+    signalConsort(w, brig, "station");
+    run(120);
+    expect(events.length + more.length).toBe(2);
+  });
+
   it("beyond our glass's reach, nothing is said", () => {
     expect(seen(15).events).toHaveLength(0); // a ship's hoist is noticed with the glass to some 13 miles in clear air
   });

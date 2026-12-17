@@ -91,7 +91,7 @@ export const FINDINGS = {
   "pumps-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
   // The first lieutenant's, for the carpenter (the-convoy-orders.md, 7): a shot hole he cannot come at and no
   // sail fothered over it, or a mast wounded and not fished; he begs for hands. Closed when the work is in hand.
-  "hands-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
+  "hands-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE }, // declined, again only when worse (T81, 11)
   // The master's, in a fight (gunnery.md, section 8; D10): the ship we fight will rake us, or rakes us
   // now; and her heel keeps the guns of the side engaged from reaching her.
   "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause", reask: RAKE_REASK },
@@ -148,7 +148,7 @@ export const FINDINGS = {
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },
   // The master's (balance-and-spares.md, S4): a sail split with a spare in the sail room, and the sails the
   // captain's or the ship at quarters, where the topmen would come off the sails: he asks to bend it.
-  "spare-wanted": { role: "master", nature: "harm", about: "canvas", closedBy: "cause" },
+  "spare-wanted": { role: "master", nature: "harm", about: "canvas", closedBy: "cause", reask: ONCE }, // another sail is another matter (T81, 11)
   // The master, a gale come on or gone by: storm canvas bent in its places, or the ordinary again (balance-and-spares.md, C8).
   "storm-canvas": { role: "master", nature: "strain", about: "canvas", closedBy: "cause" },
   // The first lieutenant clearing for action with an enemy in sight: the spare topsails got up (balance-and-spares.md, C5). Once a commission at quarters.
