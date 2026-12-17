@@ -495,6 +495,83 @@ move at a time; the career (T73, T76: `npm start career`, `src/cli/career-flow.t
    text that reads wrong, standing that moves the wrong way, anything a player would find confusing or dull. Send
    the main session the faults as a list for tickets, and the questions for the user's interview.
 
+### Queued tonight, to the first session free: the agent's UAT of the first command (2026-12-16)
+
+An agent played the first command four times (seeds 2, 5, 11 and 14, real damage, the escorts together, offline):
+three won, one lost. The report is `docs/review/first-command-agent-uat-2026-12-16.md`, and its four games are in
+`docs/review/uat-games/` (each a command log `play.ts` and `--replay` play again). Its verdict: the escorts together
+are clearly smarter and the level is winnable by good play and losable by a bad turn; the opening is the most fun;
+the long fight with the brig is blind and stops too often; every win ends badly. The user has not seen this yet:
+take the recommended answers, and send questions to the main session.
+
+#### T79. The day waits for the struck escorts to be taken (first command)
+
+In every won game the day ended the instant the last escort struck or the last merchant reached the fog, with three
+and a half hours of daylight left and a struck escort a cable or two off, and the letter said "I could not take
+possession of them". In seed 11 her boat had already been hailed across. So the player can never take an escort as a
+prize unless the other has not yet struck. (The report, "The day ends before struck escorts can be taken";
+`uat-2` 10:39, `uat-5` 10:58, `uat-11` 10:26.) T72 found the same end cutting off the surgeon's count.
+- The day goes on while a struck vessel is still to be boarded and our boat or hers is on the way, or the captain has
+  not yet had the time to send one; it ends when possession is taken, given up, or she makes off (and may then be
+  fired on). Default, for the user to overrule: a struck vessel within two miles holds the day open for up to an hour.
+- Also from the report: the sim runs on after the sloop is taken (`uat-14` 10:17, a new main course "bent and
+  setting"); the day should end there.
+- The demo scripts that end at the last strike change; say what each now does.
+
+#### T80. The master's work in action: "make for", "close" and keeping station on an escort (first command)
+
+From the report, "The master's helm and sail work":
+1. **"Make for the Vigilante" circles among the merchants** that came to us under French colours: 80 degrees off, the
+   Marie-Jeanne struck (a collision), two tacks and a circle, half an hour lost, no word why (`uat-2` 08:30 to 09:06).
+2. **Keeping an escort on the beam at a cable shortens sail until she is helpless:** close-reefed topsails "not to
+   overrun", 1.5 knots, no steerage, raked (`uat-2` 09:51 to 09:55).
+3. **"Close the Vigilante" at five cables:** "We'll overrun Vigilante ... I cannot hold her under two knots" with
+   her four and a half cables off (`uat-5` 09:52 to 09:57). The order that serves for a struck merchant does not for
+   an escort who keeps her distance.
+4. **"Make all plain sail" while hove to** shortens sail and leaves the courses up; she then sails seven minutes under
+   twelve sails (`uat-11` 08:33 to 08:57).
+In action the master should keep steerage way and fighting sail, and never take her below what she needs to steer and
+turn; an escort who holds off is closed under the sail it takes.
+
+#### T81. The officers' words in the fight: order, names and repetition (first command)
+
+From the report, "Officers saying things wrong or out of order", each with its replay:
+1. The master reports a change of wind that has not happened, or a wind that disagrees with the status (every game).
+2. The first lieutenant asks to fish a mast before the carpenter has reported it wounded (three games); the master
+   offers to bend a split sail before reporting it shot away.
+3. **The raking warning never names the ship.** Say which: "The Vigilante will cross our bow within the minute, sir".
+4. **"The lugger" for the merchant Jeune Adèle,** which a player reads as the Furet escaping. A merchant made out as
+   lug-rigged is called by her rig only until she is named, and never "the lugger" while an armed lugger is in the
+   game: "the lugger-rigged sail", or her name once known.
+5. Vessels listed both "in sight" and "escaped"; "The cutter" and "The lugger" capitalised mid-sentence.
+6. A warning shot's result not reported (`uat-11` 08:30); the refusal "Beat to quarters" when at quarters.
+7. "The Vigilante's fire is slackening" said twice in a minute by two officers.
+8. The reason for shortening sail given wrongly ("She'll not bear more with the wind on the quarter" in force 3, when
+   it was the wounded mainmast).
+9. Times promised not kept (the chasers "about three minutes" took ten).
+10. Declining the boatswain's hands read back as "We'll not repair the damage" while his mates go on knotting.
+11. **The fight is blind and stops too often** (a question for the user, the default taken): the first lieutenant says
+    how the enemy looks every ten minutes or so of the fight (her sails, her rigging, men seen falling, her fire), from
+    what our officers see (`src/orders/seen.ts`); and an offer declined (bend a sail, fish a mast, fother a leak, the
+    boatswain's hands) is not made again for the same thing unless it gets worse. The brig's signals to the lugger
+    (eight in 26 minutes in `uat-14`) are said at most once in five minutes unless the hoist differs.
+
+#### T82. Orders the agent typed that the game did not understand (first command; parser)
+
+From the report, "Orders the game did not understand". Each goes to the lexicon, its fixture lines, and, if new, an
+intent, Jev's verb and the model's kind, queued in `docs/review/rerecord-queue.md` for the next paid re-record.
+- "close the Vigilante to a cable and a half" (the master uses the form himself);
+- "steer for the brig", "steer for the gun-brig" (the guide says a vessel may be named after her kind);
+- "fire another shot across her bows" (the vessel just named);
+- "which ship?" (to a warning just given), "why are we steering north-north-west?";
+- "what sail is set?", and "what sail is she carrying?" answered of the cutter rather than our ship;
+- "how many guns can we fight?";
+- "send the marines to man the guns", "man the guns with the marines", "put the sail trimmers on the guns": the first
+  lieutenant offers this himself ("Only men from the sails or the marines would man them"), so the order must exist
+  (T19's question 2, now answered by the player's need);
+- "prepare to repel boarders", with the enemy's boarders mustering;
+- "load the guns with double shot" before quarters: keep it for when she is cleared, and say so.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and

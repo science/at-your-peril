@@ -1,0 +1,227 @@
+{"type":"commands","v":3,"scenario":"first-command","seed":11,"autoPause":"normal","damage":"real","escorts":"coordinated"}
+{"t":0,"line":"hoist French colours"}
+{"t":0,"line":"beat to quarters"}
+{"t":0,"line":"make for the Furet"}
+{"t":0,"line":"next 1"}
+{"t":0.5,"line":"what vessels are in sight?"}
+{"t":0.5,"line":"set all the sail she can carry"}
+{"t":0.5,"line":"next 10"}
+{"t":350.5,"line":"what vessels are in sight?"}
+{"t":350.5,"line":"yes"}
+{"t":350.5,"line":"next 10"}
+{"t":950.5,"line":"what vessels are in sight?"}
+{"t":950.5,"line":"resume"}
+{"t":950.5,"line":"next 15"}
+{"t":1580.5,"line":"what vessels are in sight?"}
+{"t":1580.5,"line":"resume"}
+{"t":1580.5,"line":"next 15"}
+{"t":1640.5,"line":"what vessels are in sight?"}
+{"t":1640.5,"line":"hoist our colours"}
+{"t":1640.5,"line":"run out the guns"}
+{"t":1640.5,"line":"steer east south east"}
+{"t":1640.5,"line":"fire a warning shot at the Marie-Jeanne"}
+{"t":1640.5,"line":"next 1"}
+{"t":1700.5,"line":"what vessels are in sight?"}
+{"t":1700.5,"line":"steer north"}
+{"t":1700.5,"line":"next 1"}
+{"t":1760.5,"line":"what vessels are in sight?"}
+{"t":1760.5,"line":"resume"}
+{"t":1760.5,"line":"next 1"}
+{"t":1820.5,"line":"what vessels are in sight?"}
+{"t":1820.5,"line":"fire a warning shot at the Deux Frères"}
+{"t":1820.5,"line":"next 2"}
+{"t":1822,"line":"what vessels are in sight?"}
+{"t":1822,"line":"resume"}
+{"t":1822,"line":"next 2"}
+{"t":1861,"line":"what vessels are in sight?"}
+{"t":1861,"line":"resume"}
+{"t":1861,"line":"next 2"}
+{"t":1981,"line":"what vessels are in sight?"}
+{"t":1981,"line":"heave to"}
+{"t":1981,"line":"send the cutter to take possession of the Marie-Jeanne"}
+{"t":1981,"line":"next 5"}
+{"t":2048,"line":"what vessels are in sight?"}
+{"t":2048,"line":"resume"}
+{"t":2048,"line":"next 4"}
+{"t":2176,"line":"what vessels are in sight?"}
+{"t":2176,"line":"resume"}
+{"t":2176,"line":"next 4"}
+{"t":2416,"line":"what vessels are in sight?"}
+{"t":2416,"line":"resume"}
+{"t":2416,"line":"next 4"}
+{"t":2656,"line":"what vessels are in sight?"}
+{"t":2656,"line":"what sail is set?"}
+{"t":2656,"line":"what vessels are in sight?"}
+{"t":2656,"line":"what sail is she carrying?"}
+{"t":2656,"line":"what vessels are in sight?"}
+{"t":2656,"line":"sails"}
+{"t":2656,"line":"what vessels are in sight?"}
+{"t":2656,"line":"resume"}
+{"t":2656,"line":"next 4"}
+{"t":2896,"line":"what vessels are in sight?"}
+{"t":2896,"line":"resume"}
+{"t":2896,"line":"next 4"}
+{"t":2959,"line":"what vessels are in sight?"}
+{"t":2959,"line":"make all plain sail"}
+{"t":2959,"line":"make for the Furet"}
+{"t":2959,"line":"fire at the Furet as they bear"}
+{"t":2959,"line":"next 4"}
+{"t":3000,"line":"what vessels are in sight?"}
+{"t":3000,"line":"resume"}
+{"t":3000,"line":"next 4"}
+{"t":3169,"line":"what vessels are in sight?"}
+{"t":3169,"line":"resume"}
+{"t":3169,"line":"next 4"}
+{"t":3409,"line":"what vessels are in sight?"}
+{"t":3409,"line":"make all plain sail"}
+{"t":3409,"line":"next 3"}
+{"t":3454,"line":"what vessels are in sight?"}
+{"t":3454,"line":"fire a warning shot at the Deux Frères"}
+{"t":3454,"line":"next 2"}
+{"t":3540.5,"line":"what vessels are in sight?"}
+{"t":3540.5,"line":"hail the Deux Frères to send her boat"}
+{"t":3540.5,"line":"what vessels are in sight?"}
+{"t":3540.5,"line":"no"}
+{"t":3540.5,"line":"send the cutter to take possession of the Deux Frères"}
+{"t":3540.5,"line":"next 3"}
+{"t":3720.5,"line":"what vessels are in sight?"}
+{"t":3720.5,"line":"shift guns to the bow ports"}
+{"t":3720.5,"line":"make for the Furet"}
+{"t":3720.5,"line":"next 3"}
+{"t":3900.5,"line":"what vessels are in sight?"}
+{"t":3900.5,"line":"resume"}
+{"t":3900.5,"line":"next 3"}
+{"t":4080.5,"line":"what vessels are in sight?"}
+{"t":4080.5,"line":"resume"}
+{"t":4080.5,"line":"next 3"}
+{"t":4224.5,"line":"what vessels are in sight?"}
+{"t":4224.5,"line":"resume"}
+{"t":4224.5,"line":"next 3"}
+{"t":4346,"line":"what vessels are in sight?"}
+{"t":4346,"line":"resume"}
+{"t":4346,"line":"next 3"}
+{"t":4436,"line":"what vessels are in sight?"}
+{"t":4436,"line":"steer north west by north"}
+{"t":4436,"line":"next 3"}
+{"t":4476.5,"line":"what vessels are in sight?"}
+{"t":4476.5,"line":"resume"}
+{"t":4476.5,"line":"next 3"}
+{"t":4526,"line":"what vessels are in sight?"}
+{"t":4526,"line":"resume"}
+{"t":4526,"line":"next 3"}
+{"t":4706,"line":"what vessels are in sight?"}
+{"t":4706,"line":"resume"}
+{"t":4706,"line":"next 3"}
+{"t":4886,"line":"what vessels are in sight?"}
+{"t":4886,"line":"fire at the Vigilante as they bear"}
+{"t":4886,"line":"next 3"}
+{"t":5066,"line":"what vessels are in sight?"}
+{"t":5066,"line":"steer north"}
+{"t":5066,"line":"next 3"}
+{"t":5135,"line":"what vessels are in sight?"}
+{"t":5135,"line":"resume"}
+{"t":5135,"line":"next 3"}
+{"t":5315,"line":"what vessels are in sight?"}
+{"t":5315,"line":"steer north north east"}
+{"t":5315,"line":"next 3"}
+{"t":5349,"line":"what vessels are in sight?"}
+{"t":5349,"line":"resume"}
+{"t":5349,"line":"next 3"}
+{"t":5371,"line":"what vessels are in sight?"}
+{"t":5371,"line":"resume"}
+{"t":5371,"line":"next 3"}
+{"t":5551,"line":"what vessels are in sight?"}
+{"t":5551,"line":"resume"}
+{"t":5551,"line":"next 3"}
+{"t":5640,"line":"what vessels are in sight?"}
+{"t":5640,"line":"resume"}
+{"t":5640,"line":"next 3"}
+{"t":5650.5,"line":"what vessels are in sight?"}
+{"t":5650.5,"line":"resume"}
+{"t":5650.5,"line":"next 3"}
+{"t":5830.5,"line":"what vessels are in sight?"}
+{"t":5830.5,"line":"resume"}
+{"t":5830.5,"line":"next 3"}
+{"t":6010.5,"line":"what vessels are in sight?"}
+{"t":6010.5,"line":"resume"}
+{"t":6010.5,"line":"next 3"}
+{"t":6139,"line":"what vessels are in sight?"}
+{"t":6139,"line":"resume"}
+{"t":6139,"line":"next 3"}
+{"t":6148.5,"line":"what vessels are in sight?"}
+{"t":6148.5,"line":"no"}
+{"t":6148.5,"line":"next 3"}
+{"t":6188.5,"line":"what vessels are in sight?"}
+{"t":6188.5,"line":"resume"}
+{"t":6188.5,"line":"next 3"}
+{"t":6368.5,"line":"what vessels are in sight?"}
+{"t":6368.5,"line":"resume"}
+{"t":6368.5,"line":"next 3"}
+{"t":6548.5,"line":"what vessels are in sight?"}
+{"t":6548.5,"line":"fire at the Furet as they bear"}
+{"t":6548.5,"line":"next 3"}
+{"t":6728.5,"line":"what vessels are in sight?"}
+{"t":6728.5,"line":"steer north"}
+{"t":6728.5,"line":"next 3"}
+{"t":6788.5,"line":"what vessels are in sight?"}
+{"t":6788.5,"line":"resume"}
+{"t":6788.5,"line":"next 3"}
+{"t":6849,"line":"what vessels are in sight?"}
+{"t":6849,"line":"resume"}
+{"t":6849,"line":"next 3"}
+{"t":7029,"line":"what vessels are in sight?"}
+{"t":7029,"line":"resume"}
+{"t":7029,"line":"next 3"}
+{"t":7209,"line":"what vessels are in sight?"}
+{"t":7209,"line":"resume"}
+{"t":7209,"line":"next 3"}
+{"t":7389,"line":"what vessels are in sight?"}
+{"t":7389,"line":"resume"}
+{"t":7389,"line":"next 3"}
+{"t":7569,"line":"what vessels are in sight?"}
+{"t":7569,"line":"steer north east"}
+{"t":7569,"line":"next 3"}
+{"t":7651,"line":"what vessels are in sight?"}
+{"t":7651,"line":"resume"}
+{"t":7651,"line":"next 3"}
+{"t":7831,"line":"what vessels are in sight?"}
+{"t":7831,"line":"resume"}
+{"t":7831,"line":"next 3"}
+{"t":7881,"line":"what vessels are in sight?"}
+{"t":7881,"line":"no"}
+{"t":7881,"line":"next 3"}
+{"t":7968,"line":"what vessels are in sight?"}
+{"t":7968,"line":"steer north"}
+{"t":7968,"line":"next 3"}
+{"t":8055,"line":"what vessels are in sight?"}
+{"t":8055,"line":"resume"}
+{"t":8055,"line":"next 3"}
+{"t":8132.5,"line":"what vessels are in sight?"}
+{"t":8132.5,"line":"resume"}
+{"t":8132.5,"line":"next 3"}
+{"t":8169,"line":"what vessels are in sight?"}
+{"t":8169,"line":"yes"}
+{"t":8169,"line":"next 3"}
+{"t":8307.5,"line":"what vessels are in sight?"}
+{"t":8307.5,"line":"steer north west"}
+{"t":8307.5,"line":"next 3"}
+{"t":8319,"line":"what vessels are in sight?"}
+{"t":8319,"line":"resume"}
+{"t":8319,"line":"next 3"}
+{"t":8388.5,"line":"what vessels are in sight?"}
+{"t":8388.5,"line":"resume"}
+{"t":8388.5,"line":"next 3"}
+{"t":8424,"line":"what vessels are in sight?"}
+{"t":8424,"line":"hail the Furet to send her boat"}
+{"t":8424,"line":"next 3"}
+{"t":8527,"line":"what vessels are in sight?"}
+{"t":8527,"line":"heave to"}
+{"t":8527,"line":"next 4"}
+{"t":8614.5,"line":"what vessels are in sight?"}
+{"t":8614.5,"line":"resume"}
+{"t":8614.5,"line":"next 4"}
+{"t":8617.5,"line":"what vessels are in sight?"}
+{"t":8617.5,"line":"resume"}
+{"t":8617.5,"line":"next 4"}
+{"t":8800.5,"line":"what vessels are in sight?"}
+{"type":"end","t":8800.5}
