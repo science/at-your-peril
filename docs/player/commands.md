@@ -1131,6 +1131,9 @@ COASTAL BATTERIES AND RAIDS
 A battery's commander is alarmed by a ship of war seen within about two miles (under French colours,
 within three cables), or by shot falling about him. He fires on the nearest enemy he sees in his
 traverse, out to a mile and a half, each gun about once in two minutes.
+Batteries in sight are named like any mark: engage the gun on the point, fire at the battery as
+they bear. The guns are laid on it and fire as they bear; the ship is not moved, for it is ashore
+(make for the battery is answered with a request for a course).
   On a height        the first lieutenant warns you: your shot buries itself in the earth
   Low down           the master says you can knock it about: drive its gunners to cover, then
                      dismount its guns until it is silent

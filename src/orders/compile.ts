@@ -67,6 +67,9 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     const lost = outOfSight(world, target);
     if (lost) return lost;
   }
+  // A battery is ashore: the master will not steer for it (batteries.md, model 9; T90).
+  const ashore = target ? world.batteries?.find((b) => b.id === target) : undefined;
+  if (ashore) return `${capital(ashore.name)} is ashore, sir: give me a course or a bearing to stand in by, and how near you'd have her.`;
   // "Make for" a ship under way is a chase: steering for her as she moves (make-for-and-intercept.md).
   const ship = target ? world.ships.find((v) => v.id === target && v !== ours(world)) : undefined;
   if (ship && i.kind === "make-for") return { kind: "chase", target: ship.id, name: called(ship.id) ?? ship.ship.name, how: "pursue" };

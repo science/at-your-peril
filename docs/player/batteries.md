@@ -18,6 +18,10 @@ to take it from the land side.
   half, each gun about once in two minutes. The officer of the watch tells you when he opens on you.
 - **On a height** a battery is hard to hurt. Your carronades will not reach up to it, and what does reach mostly
   buries itself in the earth bank. The first lieutenant says so once, as you stand into its reach.
+- **Firing at one.** A battery in sight is named like any mark, and `marks` lists it: `engage the gun on the point`,
+  `fire at the battery as they bear`. The guns are laid on it and fire as they bear. The master does not move the
+  ship for it, as he would for a ship: it is ashore, and `make for the battery` is answered by asking you for a course
+  to stand in by.
 - **Low down, or with no works,** a battery can be knocked about. The master says so once. Strike it hard enough and
   its gunners take cover for a few minutes ("Their fire's slackening, sir"); dismount its guns or kill enough of its
   men and it falls silent.

@@ -15,7 +15,7 @@ import { alongsideStage, type AlongsideTask } from "../crew/alongside.ts";
 import { spillOf, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { trackedVessel } from "../orders/tracked.ts";
-import { clarity, judgedRange, objectTarget, vesselTarget, type Target } from "../orders/clarity.ts";
+import { clarity, judgedRange, objectTarget, targetOf, vesselTarget, type Target } from "../orders/clarity.ts";
 import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
 import { isSet, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
@@ -310,6 +310,11 @@ function sightedMarks(world: World): SightedMark[] {
   const me = ours(world), { ship } = me;
   const things: { id: string; name: string; describe: string; target: Target; x: number; y: number }[] =
     world.objects.map((o) => ({ id: o.id, name: o.name, describe: OBJECT_KINDS[o.kind].describe, target: objectTarget(o), x: o.x, y: o.y }));
+  // The batteries ashore (batteries.md, model 9): an earthwork with its guns, or a gun alone on its platform.
+  for (const b of world.batteries ?? []) {
+    const describe = b.works === "none" ? "a gun on a platform, with no works round it" : `a battery of ${b.guns.length === 1 ? "one gun" : `${b.guns.length} guns`} behind an earth bank`;
+    things.push({ id: b.id, name: b.name, describe, target: targetOf(world, b.id)!, x: b.x, y: b.y });
+  }
   for (const v of world.ships.slice(1)) {
     if (me.boatRope?.vessel === v.id) continue;
     const seen = trackedVessel(world, v.id)!;

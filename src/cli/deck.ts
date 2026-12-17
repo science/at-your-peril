@@ -704,6 +704,9 @@ function notOurColours(world: World, target?: string | null): boolean {
  */
 function engageAnswer(world: World, target?: string): string[] {
   const us = ours(world);
+  // A battery (batteries.md, model 9): the guns laid on it and fired as they bear; the ship is not moved, for it is ashore.
+  const ashore = target ? world.batteries?.find((b) => b.id === target) : undefined;
+  if (ashore) return fireAnswer(world, "as-they-bear", undefined, ashore.id);
   const id = target ?? gunsOf(us).target ?? enemyOf(world)?.id ?? null;
   const her = id ? world.ships.find((x) => x.id === id && x !== us) : undefined;
   const seen = her ? trackedVessel(world, her.id) : null;
@@ -765,7 +768,7 @@ function fireChasersAnswer(world: World, port?: "bow" | "stern", target?: string
 function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning", side?: GunSide, target?: string): string[] {
   if (how === "warning") return warningAnswer(world, target);
   // Out of a trial (whose orders name the target), a vessel named is the one the guns are laid on (the-first-command.md).
-  const named = target && !world.exercise ? trackedVessel(world, target) : null;
+  const named = target && !world.exercise ? trackedVessel(world, target) ?? world.batteries?.find((b) => b.id === target) : null;
   if (named && target) setGunTarget(world, target);
   const laid = target ? gunTarget(world) : null;
   if (target && laid && laid.id !== target) return [`We're laid on ${laid.name}, sir.`];

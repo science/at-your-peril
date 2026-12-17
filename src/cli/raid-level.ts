@@ -67,9 +67,9 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   world.officers = createOfficers(world);
   const site = (dx: number, dy: number) => ({ x: post.x + dx, y: post.y + dy, platform: -chartedDepth(world, { x: post.x + dx, y: post.y + dy }) });
   const gun = (id: string, along: number) => ({ id, kind: "french-long-24", along });
-  placeBattery(world, { id: ERQUY, name: "the battery on the cape", ...site(-100, 0), facing: 300, arc: 60, works: "earthwork", guns: [gun("g1", -5), gun("g2", 5)], gunners: 22, district: "erquy" });
-  placeBattery(world, { id: "erquy-town", name: "the battery above the town", ...site(-250, -400), facing: 250, arc: 60, works: "earthwork", guns: [gun("g1", 0)], gunners: 11, district: "erquy" });
-  placeBattery(world, { id: "erquy-point", name: "the gun on the point", ...site(-750, 150), facing: 315, arc: 60, works: "none", guns: [gun("g1", 0)], gunners: 11, district: "erquy" });
+  placeBattery(world, { id: ERQUY, name: "the battery on the cape", aliases: ["the battery", "the main battery", "the cape battery", "the battery on the heights"], ...site(-100, 0), facing: 300, arc: 60, works: "earthwork", guns: [gun("g1", -5), gun("g2", 5)], gunners: 22, district: "erquy" });
+  placeBattery(world, { id: "erquy-town", name: "the battery above the town", aliases: ["the town battery", "the battery above erquy", "the second battery"], ...site(-250, -400), facing: 250, arc: 60, works: "earthwork", guns: [gun("g1", 0)], gunners: 11, district: "erquy" });
+  placeBattery(world, { id: "erquy-point", name: "the gun on the point", aliases: ["the point gun", "the battery on the point", "the detached gun"], ...site(-750, 150), facing: 315, arc: 60, works: "none", guns: [gun("g1", 0)], gunners: 11, district: "erquy" });
   world.batteries!.find((b) => b.id === ERQUY)!.furnace = {};
   world.shorePlaces = RAID_PLACES.map((p) => ({ id: p.id, name: p.name, x: post.x + p.dx, y: post.y + p.dy, seaward: p.seaward }));
   world.raidGround = {

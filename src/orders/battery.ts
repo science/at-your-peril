@@ -59,6 +59,8 @@ export interface BatterySpec {
   id: string;
   /** As the officers name it: "the battery on the heights". */
   name: string;
+  /** Other names an order may call it by ("the battery", "the point gun"). */
+  aliases?: string[];
   /** Its middle in the world's frame (m). */
   x: number;
   y: number;

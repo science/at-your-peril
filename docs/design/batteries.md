@@ -431,6 +431,12 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   Measured over seeds 1 to 6, thirty men spiking, on the fixture's point and at Erquy's cove (the ship hove to a mile
   off): 3 to 14 men lost, most runs 3 to 6, against 12 to 27 when the boat went back to the ship first; the battery
   carried in 9 of the 12. Smith's own loss at Erquy was two killed and five wounded.
+- **BA9d (2026-12-17), batteries from the deck** (the T90 agent's UAT, fault 1): `targetOf` (clarity.ts) knows a
+  battery, its platform and four metres of works above the tide, so the one rule of sight sees it; `perceive()` lists
+  the batteries among the marks; `BatterySpec.aliases` gives other names (Erquy's: "the battery" for the one on the
+  cape, "the point gun", "the town battery"), read into the orders' context. "Engage" or "fire at" a battery lays the
+  guns on it and fires as they bear, with no manoeuvre (deck.ts); any order that would steer for one is answered that
+  it is ashore (compile.ts). No new intent: the target is a mark's id, so no re-record is owed.
 
 ## Decided here (for the user to overrule)
 

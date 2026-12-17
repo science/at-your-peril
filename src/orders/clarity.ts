@@ -20,7 +20,7 @@ import { NAUTICAL_MILE } from "../core/units.ts";
 import { heightsOf } from "../ship/heights.ts";
 import { LOST, USUAL_VISIBILITY, veil, veilClarity } from "../weather/visibility.ts";
 import { lightsShow, luxAt, nightRange, SMALL_AT_NIGHT } from "../weather/light.ts";
-import { DEFAULT_EPOCH } from "../coast/coast.ts";
+import { DEFAULT_EPOCH, tideHeight } from "../coast/coast.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import type { Vessel, World } from "./world.ts";
 
@@ -74,12 +74,17 @@ export function objectTarget(o: SeaObject): Target {
   return { id: o.id, x: o.x, y: o.y, height: o.height };
 }
 
-/** The thing with this id, a ship or a sea object, or null. */
+/** What of a battery shows above its platform: the parapet and the guns over it, the flagstaff (m; ESTIMATE). */
+const BATTERY_SHOWS = 4;
+
+/** The thing with this id, a ship, a sea object or a battery ashore, or null. */
 export function targetOf(world: World, id: string): Target | null {
   const v = world.ships.find((s) => s.id === id);
   if (v) return vesselTarget(v);
   const o = world.objects.find((s) => s.id === id);
-  return o ? objectTarget(o) : null;
+  if (o) return objectTarget(o);
+  const b = world.batteries?.find((s) => s.id === id);
+  return b ? { id: b.id, x: b.x, y: b.y, height: b.platform - tideHeight(world, world.t, b) + BATTERY_SHOWS } : null;
 }
 
 /** A buoy's or a boat's hull above the water, at most (m). A ship's is her rail, about as high as her quarterdeck eye. */

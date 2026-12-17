@@ -57,7 +57,7 @@ export function contextFor(world: World): ParseContext {
   const made = (id: string) => { const k = knownOf(me, id); return k ? madeWords(world, k) : []; };
   const kinds = kindNames(world, me);
   const aliases = (id: string) => strange(id) ? ["sail", "strange sail", "stranger", ...made(id)]
-    : world.objects.find((o) => o.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).flatMap((v) => [v.ship.name, ...(kinds.get(v.id) ?? [])]);
+    : world.objects.find((o) => o.id === id)?.aliases ?? world.batteries?.find((b) => b.id === id)?.aliases ?? world.ships.slice(1).filter((v) => v.id === id).flatMap((v) => [v.ship.name, ...(kinds.get(v.id) ?? [])]);
   const ex = world.exercise;
   const inHand = new Set(ex && !ex.result ? exerciseObjects(ex) : []);
   const seen = perceive(world).marks;
