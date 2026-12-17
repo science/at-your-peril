@@ -13,6 +13,7 @@ import { applyEffects, type Beat } from "../exercise/scenes.ts";
 import { SCENES } from "../exercise/interlude.ts";
 import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
+import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
 
 /** What the flow hands back: lines to print, and whether a level now begins or the menu comes back. */
@@ -72,6 +73,15 @@ function beatLines(st: Extract<Stage, { kind: "scene" }>): string[] {
   return b.choices ? [...head, ...choices(b.question ?? "What do you do?", b.choices.map((x) => x.label))] : [...head, "", ON];
 }
 
+/** A mission played again: straight to sea, the intro's pages being in his papers (T83, C2). */
+function again(f: CareerFlow, level: string): FlowResult {
+  f.stage = { kind: "done" };
+  return { lines: ["", ...wrap("The day again, from daybreak. (Your commission and orders are in your papers.)")], then: { level } };
+}
+
+/** "once", "twice", "three times" (T83, C3). */
+const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${numberWords(n)} times`);
+
 function toPages(f: CareerFlow, level: string): FlowResult {
   const st = { kind: "pages" as const, level, page: 0 };
   f.stage = st;
@@ -96,7 +106,9 @@ function proceed(f: CareerFlow): FlowResult {
     }
     if (r?.honest) {
       f.stage = { kind: "decide", mission: head };
-      return { lines: ["", ...wrap(`${m.title}: tried ${r.attempts === 1 ? "once" : `${r.attempts} times`}, and not yet done.`),
+      // A day that ended with nothing struck or taken does not pass the gate: say so (T83, C4).
+      const why = r.outcome === "empty" ? " The Admiral will not let a day stand in which nothing was struck or taken: play it again, or skip it." : "";
+      return { lines: ["", ...wrap(`${m.title}: tried ${times(r.attempts)}, and not yet done.${why}`),
         ...choices("What now?", ["Play it again.", "Skip it: it will count as par (the par letter, and nothing better).", "Go back to the levels."])] };
     }
     return toPages(f, m.level);
@@ -150,7 +162,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
     case "decide": {
       const k = pick(said, 3);
       if (k === null) return { lines: ["(Choose 1 to 3.)"] };
-      if (k === 0) return toPages(f, MISSIONS[st.mission].level!);
+      if (k === 0) return again(f, MISSIONS[st.mission].level!);
       if (k === 1) return skip(f, f.career!, st.mission);
       f.stage = { kind: "done" };
       return { lines: [], then: MENU };
@@ -162,7 +174,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       // Played again from the career as it stood when the day began (the user's reload, decided 8); its attempts kept.
       const from: Career = { ...structuredClone(c.checkpoint ?? newCareer(c.name, c.background)), missions: structuredClone(c.missions) };
       const mission = isMission(from.path[0] ?? "first-command") ? (from.path[0] as MissionId) : "first-command";
-      if (k === 0) { keep(f, from); return toPages(f, MISSIONS[mission].level!); }
+      if (k === 0) { keep(f, from); return again(f, MISSIONS[mission].level!); }
       if (k === 1) return skip(f, from, mission);
       if (k === 2) { f.career = null; f.stage = { kind: "background" }; return { lines: backgroundLines() }; }
       f.stage = { kind: "done" };

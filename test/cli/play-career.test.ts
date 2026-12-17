@@ -47,7 +47,7 @@ describe("the career at the command line (T78)", () => {
 
     expect(await run("papers", "hale")).toMatch(/Your debts: £100/);
     const numbers = await run("inspect", "hale");
-    expect(numbers).toMatch(/first-command: 1 attempt, honest, skipped, skipped/);
+    expect(numbers).toMatch(/first-command: 1 attempt, honest, skipped$/m);
     expect(numbers).toContain("path: a-particular-service");
   }, 600_000);
 

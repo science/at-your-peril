@@ -41,7 +41,8 @@ people who matter.
   under false colours): the career ends. You may play the day again from where it began, skip it,
   or begin a new career.
 
-Quitting the level after half an hour or more of the day counts as an attempt; sooner, it does not.
+Playing a day again takes you straight to sea at daybreak; the commission and your orders are in
+your papers. Quitting the level after half an hour or more of the day counts as an attempt; sooner, it does not.
 
 ## The skip
 

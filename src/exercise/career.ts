@@ -171,12 +171,12 @@ export const BACKGROUNDS: readonly {
 }[] = [
   {
     id: "parson", title: "A parson's son",
-    line: "the son of a Somerset rector: no money, no interest, and no enemies; the service knows you by your record alone",
+    line: "your father a Somerset rector. No money, no interest, and no enemies; the service knows you by your record alone",
     social: 0, private: 0, ashore: [], ledger: [], officers: {},
   },
   {
     id: "peer", title: "A peer's younger son",
-    line: "the younger son of Viscount Harland: an allowance, a friend of your father's at the Admiralty, and your family's rivals",
+    line: "your father Viscount Harland. An allowance, a friend of your father's at the Admiralty, and your family's rivals",
     social: 2, private: 200,
     ashore: [
       { id: "hatherleigh", name: "Lord Hatherleigh", short: "Lord Hatherleigh", who: "a Lord of the Admiralty, and your father's friend", regard: 2 },
@@ -187,7 +187,7 @@ export const BACKGROUNDS: readonly {
   },
   {
     id: "merchant", title: "A merchant's son",
-    line: "the son of a Bristol house in the West India trade: capital of your own, friends in the City, and your father's rivals",
+    line: "your father's house in Bristol, in the West India trade. Capital of your own, friends in the City, and your father's rivals",
     social: -1, private: 600,
     ashore: [
       { id: "fenwick", name: "Mr Nathaniel Fenwick, M.P.", short: "Mr Fenwick", who: "member for a Cornish borough, and your father's partner", regard: 2 },

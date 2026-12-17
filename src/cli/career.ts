@@ -34,7 +34,7 @@ export function inspectCareer(c: Career): string[] {
   out.push(`Letters kept: ${c.letters.length}`, "", "Missions:");
   const missions = Object.entries(c.missions);
   if (!missions.length) out.push("  (none begun)");
-  for (const [id, r] of missions) out.push(`  ${id}: ${r.attempts} attempt${r.attempts === 1 ? "" : "s"}${r.honest ? ", honest" : ""}${r.outcome ? `, ${r.outcome}` : ""}${r.skipped ? ", skipped" : ""}`);
+  for (const [id, r] of missions) out.push(`  ${id}: ${r.attempts} attempt${r.attempts === 1 ? "" : "s"}${r.honest ? ", honest" : ""}${r.outcome ? `, ${r.outcome}` : ""}${r.skipped && r.outcome !== "skipped" ? ", skipped" : ""}`);
   out.push("", `path: ${c.path.join(" > ") || "(none)"}`);
   if (c.ended) out.push(`ended: ${c.ended}${c.checkpoint ? " (a checkpoint is kept)" : ""}`);
   return out;

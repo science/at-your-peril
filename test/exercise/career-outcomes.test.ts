@@ -67,7 +67,7 @@ describe("the outcome written into the career", () => {
   it("distinguished: the admiral warmer still, his seamanship spoken of, his officers' regard up", () => {
     const c = recordOutcome(newCareer("Thomas Hale"), "first-command", "distinguished", {});
     expect(acquaintance(c, "carrow")!.regard).toBe(2);
-    expect(c.standing.seamanship).toBe(1);
+    expect(c.standing.seamanship).toBe(2); // T83, S1
     for (const p of c.people) expect(p.regard, p.role).toBe(1);
   });
 
@@ -132,7 +132,7 @@ describe("the skip (the-career-frame.md, 'The skip and the honest attempt')", ()
     expect(c.letters.at(-1)!.lines.join(" ")).toMatch(/great satisfaction.*Gazette/);
     expect(c.letters.at(-1)!.lines.join(" ")).toMatch(/stands for the day/);
     expect(acquaintance(c, "carrow")!.regard).toBe(1);
-    expect(c.standing.seamanship).toBe(0);
+    expect(c.standing.seamanship).toBe(1); // as par's (T83, S1)
     expect(c.path).toEqual(["letters", "dockyard", "flagship", "a-particular-service"]);
   });
 

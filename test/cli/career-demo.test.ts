@@ -81,7 +81,7 @@ describe("the career frame's demo", () => {
     expect(numbers).toMatch(/Admiral Sir Edmund Carrow\s+\+1/); // par's +1; asking for marines spends none
     expect(numbers).toMatch(/Mr Elias Brockwell\s+-2/);
     expect(numbers).toMatch(/Mr Abel Coombe \(boatswain\)\s+\+1/); // the people's regard, for the beef
-    expect(numbers).toMatch(/first-command: 1 attempt, honest, skipped, skipped/);
+    expect(numbers).toMatch(/first-command: 1 attempt, honest, skipped$/m);
     expect(numbers).toContain("path: a-particular-service");
   });
 

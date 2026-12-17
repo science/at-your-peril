@@ -212,7 +212,8 @@ export function firstCommandPar(c: Career): { gazetted: string; letter: Letter }
 
 /** The day's letter and the Admiral's answer, kept in his papers (the-career-frame.md, "The papers"). */
 export function firstCommandLetter(c: Career, w: World): Letter {
-  return { date: "April 1796", from: c.name, to: "Admiral Sir Edmund Carrow", lines: firstCommandReport(w).filter(Boolean).slice(1) };
+  // The letter itself and the Admiral's answer, without the game's framing line before it (T83, C7).
+  return { date: "April 1796", from: c.name, to: "Admiral Sir Edmund Carrow", lines: firstCommandReport(w).filter(Boolean).slice(1).filter((l) => !/^Your letter to .*:$/.test(l)) };
 }
 
 /**
@@ -270,7 +271,7 @@ export function firstCommandReport(w: World): string[] {
   const answerAt = lines.length;
   switch (firstCommandVerdict(w)) {
     case "superseded":
-      lines.push(`The Admiral's answer: you are superseded in the command, and are to strike your pennant and come ashore. To fire ${c.firedUnder === "none" ? "without first showing his colours" : "under false colours"} is a thing the service will not forgive, whatever else was done. (The career ends here; a new one may be begun.)`);
+      lines.push(`The Admiral's answer: you are superseded in the command, and are to strike your pennant and come ashore. To fire ${c.firedUnder === "none" ? "without first showing his colours" : "under false colours"} is a thing the service will not forgive, whatever else was done. (The career ends here. You may play the day again from where it began, skip it, or begin a new career.)`);
       break;
     case "par":
       lines.push(`The Admiral's answer: ${PAR_ANSWER}`);
@@ -314,6 +315,6 @@ function takenReport(w: World): string[] {
   const lines = ["The French are aboard. The sloop is taken.", "", "Your letter to Admiral Sir Edmund Carrow, written from a French prison:", "", ...p.map((x) => `  ${x}`), ""];
   lines.push(fought
     ? "On your exchange, a court martial tries you for the loss of the sloop. It finds that she was defended as long as she could be, and you are honourably acquitted. (The career goes on, with a stain: lost his ship.)"
-    : "On your exchange, a court martial tries you for the loss of the sloop. It finds that she was given up without a fight, and you are dismissed the service. (The career ends here; a new one may be begun.)");
+    : "On your exchange, a court martial tries you for the loss of the sloop. It finds that she was given up without a fight, and you are dismissed the service. (The career ends here. You may play the day again from where it began, skip it, or begin a new career.)");
   return lines;
 }

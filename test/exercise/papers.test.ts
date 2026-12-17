@@ -28,7 +28,7 @@ describe("his papers", () => {
     expect(text).toContain("THE PAPERS OF THOMAS HALE, COMMANDER");
     expect(flat).toMatch(/Commander of His Majesty's Sloop the Pelican/);
     expect(text).toMatch(/well born and well connected/);
-    expect(text).toMatch(/not yet made up its mind about you as a seaman/);
+    expect(text).toMatch(/speaks of you as a sound seaman/); // a gazetted day (T83, S1)
   });
 
   it("the letters kept, newest first", () => {

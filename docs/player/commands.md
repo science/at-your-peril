@@ -1153,6 +1153,7 @@ Then the pages and the first command. When its day ends, or you quit after half 
   - Nothing struck and nothing taken does not pass: play it again, or skip it.
   - Dismissed or superseded, the career ends: play the day again from its start, skip it, or
     begin a new career.
+  A day played again goes straight to sea; the commission and your orders are in your papers.
 
 The skip: a mission tried honestly once (to the day's end, or for half an hour) may be skipped.
 It counts as par: the par letter, and nothing better.

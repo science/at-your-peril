@@ -43,7 +43,13 @@ function letters(c: Career): SceneScript {
     o === "lost" ? `"Nothing of yours was condemned, sir, the sloop being taken; but a commander who has been a prisoner has expenses, and I am at your service."`
       : `"The condemnation is before the court, sir, with the head money for the vessels that struck. I cannot say when it will be paid, nor how much: the court takes its time, and the Admiral's eighth comes off the top."`,
   );
-  const choices: Choice[] = [
+  // With the sloop lost nothing was condemned: he offers credit, not money (T83, C1).
+  const choices: Choice[] = o === "lost" ? [
+    { label: "Thank him, and say you will manage on your pay.", reply: paragraphs(`Mr Pratt replies that he quite understands, and that his door is open. You live on your half-pay arrears until the Pelican is given back.`),
+      effects: [{ meet: PRATT }] },
+    { label: `Accept a loan of £${ADVANCE} on your note.`, reply: paragraphs(`The money comes by return, at five per cent. You are in Mr Pratt's debt, and he does not let you forget it.`),
+      effects: [{ meet: PRATT }, { money: { private: ADVANCE, debt: ADVANCE } }, { ledger: { who: "pratt", kind: "he-owes", cause: `he lent you £${ADVANCE} on your note when the sloop was lost` } }] },
+  ] : [
     { label: "Leave the money in his hands until the court pays.", reply: paragraphs(`Mr Pratt is obliged to you. An agent who holds a captain's money earns by it, and knows it.`),
       effects: [{ meet: PRATT }, { regard: "pratt", by: 1 }] },
     { label: `Ask him for an advance of £${ADVANCE} against it.`, reply: paragraphs(`The bill comes by return, at five per cent. You are in Mr Pratt's debt until the court pays, and he does not let you forget it.`),
@@ -53,7 +59,7 @@ function letters(c: Career): SceneScript {
     const short = c.money.private < PEOPLE_SHARE;
     choices.push({ label: "Advance your people their share from your own purse.", reply: paragraphs(
       `You pay the people their share on the capstan head, from your own purse${short ? ", borrowed in part from Mr Pratt" : ""}. It is talked of on the lower deck for a week. Captains who paid before the court were rare.`),
-      effects: [{ meet: PRATT }, { regard: "people", by: 1 }, ...(short ? [{ money: { debt: PEOPLE_SHARE - c.money.private, private: -c.money.private } }] : [{ money: { private: -PEOPLE_SHARE } }])] });
+      effects: [{ meet: PRATT }, { regard: "people", by: 1 }, { spirits: 1 }, ...(short ? [{ money: { debt: PEOPLE_SHARE - c.money.private, private: -c.money.private } }] : [{ money: { private: -PEOPLE_SHARE } }])] });
   }
   return {
     id: "letters", place: "Plymouth, May 1796",
@@ -136,7 +142,7 @@ function flagship(c: Career): SceneScript {
           `The great cabin is warm and smells of lamp oil. Sir Edmund is writing, and finishes his letter before he looks up.`,
           greeting[o] ?? greeting.gazetted!, ...background) },
       { title: "A particular service", lines: paragraphs(
-          `"I have been asked by the Admiralty for a discreet officer with a small vessel, an officer who speaks French, and a master who knows the coast of Brittany. You have ${lisle?.short ?? "a lieutenant"}, whose mother was a Jersey woman, and ${master?.short ?? "your master"}. I have named you."`,
+          `"I have been asked by the Admiralty for a discreet officer with a small vessel, an officer who speaks French, and a master who knows his charts and the coasting trade. You have ${lisle?.short ?? "a lieutenant"}, whose mother was a Jersey woman, and ${master?.short ?? "your master"}. I have named you."`,
           `"What the service is, I am not told, and you will not ask. You will proceed to Jersey and put yourself under the direction of Captain d'Auvergne. Nothing of it goes in the Gazette, ${surname}; whatever comes of it."`),
         question: "What do you say?",
         choices: [

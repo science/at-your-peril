@@ -12,16 +12,19 @@ export interface OutcomeStanding {
   admiral?: number;
   seamanship?: number;
   officers?: number;
+  /** The company's spirits (T83, S3: the sloop lost). */
+  spirits?: number;
   stain?: string;
 }
 
 /** The first command's table (the-career-frame.md). The skip moves what par does, and nothing better. */
 export const FIRST_COMMAND_STANDING: Partial<Record<Outcome, OutcomeStanding>> = {
-  distinguished: { admiral: 2, seamanship: 1, officers: 1 },
-  gazetted: { admiral: 1 },
-  skipped: { admiral: 1 },
+  // Seamanship: a gazetted day (and the skip, which counts as one) +1, distinguished +2 (T83, S1, the default taken).
+  distinguished: { admiral: 2, seamanship: 2, officers: 1 },
+  gazetted: { admiral: 1, seamanship: 1 },
+  skipped: { admiral: 1, seamanship: 1 },
   "prize-hunter": { admiral: -1, stain: "the prize-hunter" },
-  lost: { admiral: -1, seamanship: -1 },
+  lost: { admiral: -1, seamanship: -1, spirits: -1 },
 };
 
 /** The admiral whose regard a mission's outcome moves. */
@@ -51,6 +54,7 @@ export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o
   const admiral = out.ashore.find((p) => p.id === ADMIRAL[mission]);
   if (admiral && s.admiral) admiral.regard += s.admiral;
   if (s.seamanship) out.standing.seamanship += s.seamanship;
+  if (s.spirits) out.spirits += s.spirits;
   const officers = (s.officers ?? 0) - (o.heavyLoss ? 1 : 0);
   if (officers) for (const p of out.people) p.regard += officers;
   if (s.stain && !out.stains.includes(s.stain)) out.stains.push(s.stain);

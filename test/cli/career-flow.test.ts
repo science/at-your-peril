@@ -74,7 +74,10 @@ describe("after an honest attempt that did not pass", () => {
     const { flow, lines } = openCareer(memory(tried()));
     expect(lines.join("\n")).toMatch(/tried once, and not yet done/);
     expect(lines.join("\n")).toMatch(/2\. Skip it: it will count as par/);
-    expect(type(flow, "1").text).toContain("(1 of 4)");
+    // Straight to sea, not through the pages again (T83, C2).
+    const again = type(flow, "1");
+    expect(again.text).toContain("The day again, from daybreak");
+    expect(again.last.then).toEqual({ level: "first-command" });
     expect(openCareer(memory(tried())).flow && type(openCareer(memory(tried())).flow, "3").last.then).toEqual({ menu: true });
   });
 
@@ -154,7 +157,10 @@ describe("an ended career", () => {
   it("again: the career as it was when the day began, the attempts kept", () => {
     const store = memory(dismissed());
     const { flow } = openCareer(store);
-    expect(type(flow, "1").text).toContain("(1 of 4)");
+    // Straight to sea, not through the pages again (T83, C2).
+    const again = type(flow, "1");
+    expect(again.text).toContain("The day again, from daybreak");
+    expect(again.last.then).toEqual({ level: "first-command" });
     const c = store.now()!;
     expect(c.ended).toBeUndefined();
     expect(c.path[0]).toBe("first-command");
