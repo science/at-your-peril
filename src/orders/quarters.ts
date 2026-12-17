@@ -69,8 +69,13 @@ export function clearingLeft(world: World, v: Vessel = ours(world)): number {
  * yet). Our own boats are ours.
  */
 export function enemyInSight(world: World, v: Vessel = ours(world), o: { madeOut?: boolean } = {}): boolean {
+  return enemiesInSight(world, v, o).length > 0;
+}
+
+/** The enemies in sight of her, as `enemyInSight` reads them; with `madeOut`, only those made out an enemy (T90). */
+export function enemiesInSight(world: World, v: Vessel = ours(world), o: { madeOut?: boolean } = {}): Vessel[] {
   const mine = nationOf(v);
-  return world.ships.some((x) => {
+  return world.ships.filter((x) => {
     if (x === v || isOurs(world, x) || nationOf(x) === mine || x.rulings?.beaten) return false;
     const state = world.convoy?.vessels.find((c) => c.id === x.id)?.state;
     if (state === "struck" || state === "taken" || state === "escaped") return false;

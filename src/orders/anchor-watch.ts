@@ -14,7 +14,9 @@
 import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
 import { bottomAt, chartSays, depthAt } from "../coast/coast.ts";
 import { batteryBears, canServe } from "./battery.ts";
-import { enemyInSight } from "./quarters.ts";
+import { enemiesInSight, enemyInSight } from "./quarters.ts";
+import { bears } from "./firing.ts";
+import { spokenName } from "./known.ts";
 import { seaRisk } from "./boat-officer.ts";
 import { toKnots } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
@@ -104,6 +106,9 @@ export const SOUNDINGS = 20 * FATHOM;
 /** A battery this near (m) and bearing on her at anchor, the first lieutenant offers a spring. ESTIMATE. */
 export const BATTERY_REACH = 2500;
 
+/** An enemy at anchor this near (m, gun-shot for a sloop's guns), and no broadside bearing, the first lieutenant offers a spring. ESTIMATE. */
+export const VESSEL_REACH = 1000;
+
 /** The master, under way in soundings with no bower's cable bent: he would have them bent, ready to let go. */
 function cablesChecks(world: World, v: Vessel): Seen[] {
   if (!world.coast || v.ship.aground) return [];
@@ -114,7 +119,7 @@ function cablesChecks(world: World, v: Vessel): Seen[] {
   return [noticed("cables-unbent", { due: world.t, facts: {}, proposal: { kind: "anchor", deck: { kind: "anchor", what: "bend" } } })];
 }
 
-/** The first lieutenant at anchor: an enemy in sight and made out (T90), he offers to slip; a battery bearing on her, a spring, in a sea a boat can work in. */
+/** The first lieutenant at anchor: an enemy in sight and made out (T90), he offers to slip; a battery bearing on her, or an enemy at anchor her broadside does not bear on, a spring, in a sea a boat can work in. */
 function threatChecks(world: World, v: Vessel): Seen[] {
   const down = tackleOf(v).find((a) => a.where === "down" && !a.lead && !a.work);
   if (!down) return [];
@@ -122,6 +127,12 @@ function threatChecks(world: World, v: Vessel): Seen[] {
   if (enemyInSight(world, v, { madeOut: true })) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: down.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: down.id } } }));
   const b = down.spring || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
   if (b) out.push(noticed("spring-offered", { due: world.t, facts: { name: b.name }, matter: b.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
+  // An enemy made out, herself at anchor within gun-shot, and no gun of ours bearing on her (Decided here 21).
+  const guns = v.cls.armament ?? [];
+  const foe = b || down.spring || !guns.length || seaRisk(toKnots(world.wind.meanSpeed)) ? undefined
+    : enemiesInSight(world, v, { madeOut: true }).find((x) => x.crew.moored && Math.hypot(x.ship.x - v.ship.x, x.ship.y - v.ship.y) <= VESSEL_REACH
+      && !guns.some((g) => bears(v, g, x.ship)));
+  if (foe) out.push(noticed("spring-offered", { due: world.t, facts: { name: spokenName(world, foe.id) ?? foe.ship.name, vessel: "yes" }, matter: foe.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
   return out;
 }
 

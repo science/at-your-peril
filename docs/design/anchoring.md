@@ -530,8 +530,7 @@ Each step lands green; the game is unchanged by A0 and A1.
     over 20 m (`DRIFT_FULL_LWL`, `driftShare`; ESTIMATE): a body short against the seas rides them. Without it a
     coaster of 14 m dragged two bowers through the gale and could not weigh against the sea her five men hove on.
     The sloop and every larger class are unchanged.
-    Fired on, taken, and the level's end: Decided here 20. Still to come: the first lieutenant offering a spring
-    against a vessel at anchor in gun range, as he does against a battery.
+    Fired on, taken, and the level's end: Decided here 20; the spring offered against her at anchor, 21.
 
 20. **The stranger fired on and taken** (T91 Q75 step 2, 2026-12-17; the coordinator's defaults, to be put to the
     user). She is the convoy's one merchant (`world.convoy`, `Convoy.stranger`), so everything the first command's
@@ -546,6 +545,14 @@ Each step lands green; the game is unchanged by A0 and A1.
     to seaward, or at midnight (`ANCHORAGE_ENDS`). Firing on her under French colours or none is perfidy, as in the
     first command (`FiredUnderFalseColours`). The first command's convoy count, its remark that the convoy has not
     been seen and its fog are not said in the anchorage.
+
+21. **A spring against an enemy at anchor** (T91 Q75 step 3, 2026-12-17; the coordinator's yes). At anchor, an enemy
+    made out (T90), herself at anchor within `VESSEL_REACH` (1000 m, gun-shot for a sloop's guns; ESTIMATE), with no
+    gun of ours bearing on her, the first lieutenant offers a spring as he does for a battery ("spring-offered",
+    with `vessel` in its facts): "The chasse-marée lies at anchor within gun-shot, sir, and our broadside won't bear
+    on her. Shall I put a spring on the cable?" Not in a sea a boat is at risk in, nor with a spring rigged already.
+    The slip offer comes first when she is made out; the spring is asked once that is answered. A battery bearing
+    is offered before a vessel. `enemiesInSight` (quarters.ts) gives the vessels `enemyInSight` counts.
 
 ## The user's answers (2026-12-16)
 

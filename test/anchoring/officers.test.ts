@@ -6,11 +6,13 @@
 import { describe, expect, it } from "vitest";
 import { setHelmOrder } from "../../src/crew/helmsman.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
-import { tackleOf } from "../../src/orders/anchors.ts";
+import { letGo, tackleOf } from "../../src/orders/anchors.ts";
+import { depthAt } from "../../src/coast/coast.ts";
+import { CHASSE_MAREE } from "../../src/ship/classes/chasse-maree.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
-import { addVessel } from "../../src/orders/world.ts";
+import { addVessel, type Vessel, type World } from "../../src/orders/world.ts";
 import { placeBattery } from "../../src/orders/battery.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { F5_WEATHERLINESS } from "../orders/support.ts";
@@ -18,6 +20,16 @@ import { bandX, floorDepth, rideFor, riding, sloopOnTheAnchorage } from "./suppo
 
 const ANCHOR_KINDS = new Set(["riding-hard", "anchor-driving", "stream-offered", "cables-unbent", "slip-offered", "spring-offered"]);
 const asked = (events: GameEvent[], kind: string) => events.find((e) => e.type === "Inquiry" && e.data?.kind === kind);
+
+/** A French chasse-marée lying at anchor at (x, y), head to the westerly, her colours flying. */
+function anchoredFoe(w: World, x: number, y: number): Vessel {
+  const foe = addVessel(w, { id: "foe", cls: CHASSE_MAREE, name: "Espérance", preset: "bare poles", heading: 270, speedKn: 0, x, y, weatherliness: F5_WEATHERLINESS });
+  foe.nation = "french";
+  foe.colours = "french";
+  for (const a of tackleOf(foe)) a.bent = true;
+  if (!letGo(w, foe, "best-bower", 5 * depthAt(w, foe.ship)).ok) throw new Error("foe not anchored");
+  return foe;
+}
 
 describe("the officers at anchor (anchoring.md, A9)", () => {
   it("the master says nothing of her sail while she lies at anchor", () => {
@@ -116,6 +128,29 @@ describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
     const q = asked(rideFor(w, 15), "spring-offered")!;
     expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } });
     expect(describeEvent(q, w)).toBe("First lieutenant: The battery on the point bears on us, sir. Shall I put a spring on the cable?");
+  });
+
+  it("at anchor with an enemy at anchor within gun-shot and no broadside bearing, the first lieutenant offers a spring (Decided here 21)", () => {
+    const { w, v } = riding({ windKn: 12, scope: 5 });
+    rideFor(w, 10);
+    // On her bow, as she rides head to the westerly: no gun of hers bears. Made out, she is offered the slip first.
+    const foe = anchoredFoe(w, v.ship.x - 450, v.ship.y + 350);
+    expect(asked(rideFor(w, 15), "slip-offered")).toBeDefined();
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "no");
+    const q = asked(rideFor(w, 5), "spring-offered")!;
+    expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } });
+    expect(describeEvent(q, w)).toBe("First lieutenant: The chasse-marée lies at anchor within gun-shot, sir, and our broadside won't bear on her. Shall I put a spring on the cable?");
+    expect(foe.crew.moored).toBe(true);
+  });
+
+  it("an enemy at anchor on her beam, where the broadside bears already, wants no spring", () => {
+    const { w, v } = riding({ windKn: 12, scope: 5 });
+    rideFor(w, 10);
+    anchoredFoe(w, v.ship.x, v.ship.y + 550);
+    expect(asked(rideFor(w, 15), "slip-offered")).toBeDefined();
+    execute(createSession(w, { autoPause: "off" }), "no");
+    expect(asked(rideFor(w, 10), "spring-offered")).toBeUndefined();
   });
 });
 
