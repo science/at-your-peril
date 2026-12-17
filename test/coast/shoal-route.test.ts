@@ -1,0 +1,151 @@
+/**
+ * The master's route among the shoals (the-coast.md, CS8): a way laid on what he believes of the water, at the
+ * tide's lowest while she is on her way, a cable off shoal water where there is room, straightened into legs.
+ */
+import { describe, expect, it } from "vitest";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { createWorld, type World } from "../../src/orders/world.ts";
+import { believedDepth } from "../../src/orders/pilotage.ts";
+import { shoalRoute } from "../../src/orders/shoal-route.ts";
+import { tideHeight, type Coast } from "../../src/coast/coast.ts";
+import { createObject } from "../../src/objects/objects.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
+import { BANK, FIXTURE_ORIGIN, FIXTURE_POINTS, PINNACLE, TEST_ORIGIN, fixtureBay, shoreDepth, testCoast } from "./support.ts";
+import { comeTo, tackleOf } from "../../src/orders/anchors.ts";
+
+/** The test bay with the tide standing `h` m above datum, or rising and falling `range` m about it twice a day. */
+function tided(h: number, range = 0): Coast {
+  const terms: Record<string, { H: number; g: number }> = range ? { M2: { H: range / 2, g: 0 } } : {};
+  return { ...testCoast(), tide: { port: "test", constants: { z0: 0, terms }, minutes: 0, ratio: 1, z0: h } };
+}
+
+function sloop(at: { x: number; y: number }, coast: Coast, wind = { from: 0, kn: 10 }, seed = 1, t?: number): World {
+  const w = createWorld({
+    cls: ALBATROSS, name: "Albatross", preset: "plain sail", heading: 270, speedKn: 0, wind, seed,
+    weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast, ...(t !== undefined ? { t } : {}),
+  });
+  Object.assign(w.ships[0]!.ship, at);
+  return w;
+}
+
+/** The least water he believes lies along the legs from `from` through the points, at the tide he reckoned with. */
+function leastAlong(w: World, from: { x: number; y: number }, points: { x: number; y: number }[], t: number): number {
+  const v = w.ships[0]!;
+  let least = Infinity, p = from;
+  for (const q of points) {
+    const d = Math.hypot(q.x - p.x, q.y - p.y);
+    for (let s = 0; s <= d; s += 10) {
+      const pt = { x: p.x + ((q.x - p.x) * s) / d, y: p.y + ((q.y - p.y) * s) / d };
+      if (Math.hypot(pt.x - from.x, pt.y - from.y) < 50) continue;
+      least = Math.min(least, believedDepth(w, v, pt, t).depth);
+    }
+    p = q;
+  }
+  return least;
+}
+
+describe("the master's route among the shoals (CS8)", () => {
+  it("is the straight line where the water is deep enough all the way", () => {
+    const w = sloop({ x: 600, y: 900 }, tided(3));
+    const r = shoalRoute(w, w.ships[0]!, { x: 600, y: 900 }, { x: -600, y: 900 })!;
+    expect(r.points).toEqual([{ x: -600, y: 900 }]);
+  });
+
+  it("goes round the bank, every leg in water that floats her", () => {
+    const from = { x: 900, y: 380 }, to = { x: -100, y: 420 };
+    const w = sloop(from, tided(3));
+    const r = shoalRoute(w, w.ships[0]!, from, to)!;
+    expect(r.points.length).toBeGreaterThan(1);
+    expect(r.points.at(-1)).toEqual(to);
+    expect(leastAlong(w, from, r.points, w.t)).toBeGreaterThanOrEqual(r.need);
+    // and keeps some room off the bank's edge
+    for (const p of r.points) expect(Math.hypot(p.x - BANK.x, p.y - BANK.y)).toBeGreaterThan(BANK.r + 40);
+  });
+
+  it("keeps clear of a pinnacle smaller than a square", () => {
+    const from = { x: 0, y: 900 }, to = { x: 0, y: 300 };
+    const w = sloop(from, tided(3));
+    const r = shoalRoute(w, w.ships[0]!, from, to)!;
+    expect(r.points.length).toBeGreaterThan(1);
+    let p = from, nearest = Infinity;
+    for (const q of r.points) {
+      const d = Math.hypot(q.x - p.x, q.y - p.y);
+      for (let s = 0; s <= d; s += 5) nearest = Math.min(nearest, Math.hypot(p.x + ((q.x - p.x) * s) / d - PINNACLE.x, p.y + ((q.y - p.y) * s) / d - PINNACLE.y));
+      p = q;
+    }
+    expect(nearest).toBeGreaterThan(50);
+  });
+
+  it("reckons with the tide's lowest while she is on her way, not the water now", () => {
+    // A moment with the tide falling a metre and a half or more within the two hours he looks at.
+    // The bare shore, with neither the bank nor the rock, so only the tide moves the way.
+    const coast = { ...tided(0, 6), dangers: [] };
+    coast.depth = coast.depth.map((_, k) => Math.round(shoreDepth(coast.y0 + (Math.floor(k / coast.cols) + 0.5) * coast.cell) * 10));
+    const probe = sloop({ x: 0, y: 900 }, coast);
+    let t0 = 0;
+    const fall = (t: number) => tideHeight(probe, t, { x: 0, y: 0 }) - Math.min(...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((k) => tideHeight(probe, t + k * 600, { x: 0, y: 0 })));
+    while (fall(t0) < 1.5) t0 += 600;
+    expect(t0).toBeLessThan(86400);
+    const low = Math.min(...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((k) => tideHeight(probe, t0 + k * 600, { x: 0, y: 0 })));
+    // A line along the shore with water enough now, and half a metre too little at the tide's lowest.
+    const need = 3.3 + 1.8288;
+    const y = (1200 * (need - low - 0.5)) / 20 - 200;
+    const from = { x: 900, y }, to = { x: -900, y };
+    const w = sloop(from, coast, { from: 0, kn: 10 }, 1, t0);
+    expect(believedDepth(w, w.ships[0]!, { x: 0, y }).depth).toBeGreaterThan(need);
+    const r = shoalRoute(w, w.ships[0]!, from, to)!;
+    expect(Math.max(...r.points.map((p) => p.y))).toBeGreaterThan(y + 50);
+  });
+
+  it("ends at the nearest water that floats her when the place itself does not", () => {
+    const from = { x: 900, y: 900 };
+    const w = sloop(from, tided(3));
+    const r = shoalRoute(w, w.ships[0]!, from, { x: BANK.x, y: BANK.y })!;
+    const end = r.points.at(-1)!;
+    expect(believedDepth(w, w.ships[0]!, end).depth).toBeGreaterThanOrEqual(r.need);
+    expect(Math.hypot(end.x - BANK.x, end.y - BANK.y)).toBeLessThan(BANK.r + 150);
+  });
+
+  it("takes her round the bank to a buoy behind it without touching, at seeds 1 to 8", () => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const from = { x: 900, y: 380 }, buoy = { x: -100, y: 420 };
+      // Two metres of tide: a metre short of floating her over the bank, so the straight line would ground.
+      const w = sloop(from, tided(2), { from: 0, kn: 10 }, seed);
+      w.ships[0]!.ship.u = 2;
+      w.objects.push(createObject("can", { id: "b", name: "the buoy", x: buoy.x, y: buoy.y }));
+      issueOrder(w, { kind: "make-for", target: "b", name: "the buoy" });
+      const events = sail(w, 1800, (types) => types.includes("RouteDone"));
+      const v = w.ships[0]!;
+      expect(events.filter((e) => e.type === "Grounded"), `seed ${seed}`).toEqual([]);
+      // His own way: he does not ask the captain about the shoals he is steering clear of.
+      expect(events.filter((e) => e.type === "Inquiry" && e.data?.kind === "shoal-water"), `seed ${seed}`).toEqual([]);
+      expect(events.some((e) => e.type === "RouteDone"), `seed ${seed}`).toBe(true);
+      expect(Math.hypot(v.ship.x - buoy.x, v.ship.y - buoy.y), `seed ${seed}`).toBeLessThan(250);
+    }
+  });
+
+  it("takes her into the fixture bay past the east point's reef and brings her to an anchor without touching, at seeds 1 to 8 (the plan's test)", () => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const w = createWorld({
+        cls: ALBATROSS, name: "Albatross", preset: "plain sail", heading: 270, speedKn: 4, wind: { from: 20, kn: 10 }, seed,
+        weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: fixtureBay(),
+      });
+      const v = w.ships[0]!;
+      // East of the cove, where the straight line to the anchorage lies across the east point and its reef.
+      Object.assign(v.ship, { x: 1600, y: 500 });
+      for (const a of tackleOf(v)) a.bent = true;
+      w.objects.push(createObject("can", { id: "b", name: "the anchorage", x: 0, y: 450 }));
+      issueOrder(w, { kind: "make-for", target: "b", name: "the anchorage" });
+      const legs = v.crew.route!.legs;
+      expect(legs.length, `seed ${seed}`).toBeGreaterThan(1);
+      const events = sail(w, 3600, (types) => types.includes("RouteDone"));
+      expect(events.some((e) => e.type === "RouteDone"), `seed ${seed}`).toBe(true);
+      expect(comeTo(w, v, {})).toEqual({ ok: true });
+      events.push(...sail(w, 3600, () => !!v.crew.moored), ...sail(w, 600));
+      expect(v.crew.moored, `seed ${seed}`).toBe(true);
+      expect(Math.abs(v.ship.x), `seed ${seed}`).toBeLessThan(FIXTURE_POINTS.east.x - 200); // inside the cove
+      expect(events.filter((e) => e.type === "Grounded"), `seed ${seed}`).toEqual([]);
+    }
+  });
+});

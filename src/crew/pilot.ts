@@ -28,7 +28,12 @@ export type RouteLeg =
   /** Cross the line a–b to the side `toward` (+1 left of a→b, −1 right). */
   /** `start`: a start line, before which the time is her own, so he may spend way to cross it clear of its ends (T69). */
   | { kind: "line"; a: Pt; b: Pt; toward: -1 | 1; start?: true }
-  | { kind: "reach"; point: Pt; arrival: number }
+  /**
+   * Reach the point, within `arrival`. On a way among shoals (orders/shoal-route.ts) a leg has `from`, its start:
+   * a `turning` point is reached also once she is past it, beyond the line square to the leg through it; and with
+   * `channel`, beating up to the point she goes about before she stands further than that either side of the leg.
+   */
+  | { kind: "reach"; point: Pt; arrival: number; from?: Pt; turning?: true; channel?: number }
   /** Make for the point and heave to so that she stops there: on her track, at most `within` to either side of it. */
   | { kind: "heave-to"; point: Pt; within: number };
 
@@ -134,7 +139,7 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
       task.net += rayCrossing(leg.mark, leg.ray, leg.side, prev, pos);
       done = task.net >= 1;
     } else if (leg.kind === "line") done = lineCrossing(leg.a, leg.b, prev, pos) === leg.toward;
-    else if (leg.kind === "reach") done = Math.hypot(pos.x - leg.point.x, pos.y - leg.point.y) < leg.arrival;
+    else if (leg.kind === "reach") done = Math.hypot(pos.x - leg.point.x, pos.y - leg.point.y) < leg.arrival || (!!leg.turning && !!leg.from && passed(leg.from, leg.point, pos));
     else if (steer && stopsAt(ship, leg, env)) {
       crew.manoeuvre = startHeaveTo(ship, env, crew.weatherliness.closeHauledTwa);
       done = true;
@@ -195,10 +200,33 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
     return events;
   }
   delete task.laid;
+  // Beating up a channel among shoals, he goes about at its edge on either board (CS8).
+  if (now.kind === "reach" && now.channel !== undefined && now.from && outOfChannel(crew, ship, env, now.from, now.point, now.channel)) {
+    crew.manoeuvre = goAbout(ship, crew.helm, cls, env, crew.weatherliness.closeHauledTwa, crew.boat);
+    return events;
+  }
   // Working up to a line, keep within its ends rather than standing off across the wind.
   const lane = now.kind === "line" ? Math.max(LINE_LANE, Math.hypot(now.b.x - now.a.x, now.b.y - now.a.y) / 2) : task.lane;
   navigateTo(crew, ship, env, task.aim, lane, cls);
   return events;
+}
+
+/** Whether she is past `to` on the leg from `from`: beyond the line square to the leg through it. */
+function passed(from: Pt, to: Pt, pos: Pt): boolean {
+  return (pos.x - to.x) * (to.x - from.x) + (pos.y - to.y) * (to.y - from.y) > 0;
+}
+
+/**
+ * Beating up the leg `from`–`to` (the point in the dead angle), she stands further than `channel` to one side of it
+ * and her board takes her further still: time to go about.
+ */
+function outOfChannel(crew: CrewState, ship: ShipState, env: Env, from: Pt, to: Pt, channel: number): boolean {
+  if (Math.abs(norm180(env.wind.dir - bearingTo(ship, to))) >= crew.weatherliness.madeGoodTwa) return false;
+  const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len; // to the left of the leg
+  const across = (ship.x - from.x) * nx + (ship.y - from.y) * ny;
+  const h = (ship.heading * Math.PI) / 180, going = Math.sin(h) * nx + Math.cos(h) * ny;
+  return Math.abs(across) > channel && Math.sign(going) === Math.sign(across);
 }
 
 /**

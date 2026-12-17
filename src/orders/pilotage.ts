@@ -102,6 +102,8 @@ function shoalWater(world: World, v: Vessel): Seen | null {
   if (speed < UNDER_WAY) return null;
   // Her way coming off already, heaving to or coming to an anchor: he does not ask to heave her to (T87).
   if (v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to" || v.comingTo) return null;
+  // Steering his own way among the shoals (shoal-route.ts, CS8), he turns and tacks clear of them as he laid it.
+  if (v.crew.route?.legs.some((l) => l.kind === "reach" && l.from)) return null;
   const shoal = shoalAhead(world, v, v.ship.heading, speed);
   if (!shoal) return null;
   const windDir = world.wind.meanDir + world.wind.veer;

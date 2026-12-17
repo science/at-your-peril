@@ -19,6 +19,7 @@ import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel, weatherSide } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
+import { shoalRoute } from "./shoal-route.ts";
 import { chaseLeg, fromHer, quarryOf } from "./chase.ts";
 import { orderRepair } from "./repairs.ts";
 import { boardingQuarry, hailToSteady, struckVessel } from "./board-prize.ts";
@@ -614,6 +615,9 @@ function objectAt(world: World, id: string): { x: number; y: number } {
   return { x: o.x, y: o.y };
 }
 
+/** A turning point of his way among the shoals is reached within this (m): the next leg is laid from there. */
+const TURNING_POINT = 60;
+
 /** The master's route for a sea-trials order. */
 function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sail-course" | "round" | "make-for" | "bring-to" }>): RouteLeg[] {
   // The trial's course is laid for our ship; another sails only to marks and buoys.
@@ -623,8 +627,17 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
     case "sail-course":
       if (!ex) throw new Error("there is no course laid out");
       return routeFor(ex, world.objects, windDir, v.ship);
-    case "make-for":
-      return [{ kind: "reach", point: objectAt(world, spec.target), arrival: CABLE }];
+    case "make-for": {
+      // On a coast the master lays her way among the shoals (shoal-route.ts, the-coast.md CS8): a reach to each
+      // turning point, then to the place itself (or the nearest water that floats her, if it does not).
+      const point = objectAt(world, spec.target);
+      const way = world.coast ? shoalRoute(world, v, v.ship, point) : null;
+      if (!way) return [{ kind: "reach", point, arrival: CABLE }];
+      return way.points.map((p, i): RouteLeg => {
+        const last = i === way.points.length - 1, channel = way.channels[i];
+        return { kind: "reach", point: p, arrival: last ? CABLE : TURNING_POINT, from: i ? way.points[i - 1]! : { x: v.ship.x, y: v.ship.y }, ...(last ? {} : { turning: true as const }), ...(channel !== undefined ? { channel } : {}) };
+      });
+    }
     case "bring-to":
       // The trial's own station: across the start line first, if she has not crossed it yet.
       if (ex?.kind === "station" && ex.station.object === spec.target) return routeFor(ex, world.objects, windDir);
