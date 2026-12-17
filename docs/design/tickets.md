@@ -944,6 +944,51 @@ player could not find the cove, not by a choice. Defaults taken tonight (the use
     back when the master's route ends is not a new order. After a new order, or a force more or less, he waits the
     usual five minutes before he asks.
 
+#### T90. Agent UAT of the raid and the anchorage (a background agent, 2026-12-17 night)
+
+Play `raid`, `raid-night` and `anchorage` as a player would, through `play.ts`, at several seeds and with several
+plans. Write what was found in `docs/review/raid-anchorage-agent-uat-2026-12-17.md`, with the games under
+`docs/review/uat-games/`. Mend the faults that are plainly faults, and send the deep ones to the levels' owners.
+
+**Built 2026-12-17** (agent worktree; the review is `docs/review/raid-anchorage-agent-uat-2026-12-17.md`). Eight games.
+- The raid's council and its beats are good. Game 4, by day at the cove, was won cleanly.
+- The player cannot find the batteries or the cape: no view draws them, no officer says where they lie, and the chart
+  is blank.
+- No order fires at a battery.
+- Both night games were lost because the returning cutter bilged on the cape without a word.
+- The anchorage works and is told well, but its stranger never matters.
+
+Sent to their owners:
+- at-your-peril-4b: firing at a battery, the raid's boat, the recall, real damage, the losses' ceiling, the first
+  lieutenant ashore, the letter.
+- at-your-peril-75: carrying out an anchor not yet bent, the anchor watch aground, slipping for an unknown sail, a
+  spring in a gale, weighing two anchors, "at anchor" in the status, the god view's frame.
+- at-your-peril-ce: the boat lost on her way back, and her path.
+
+Decided here, each for the user to overrule:
+1. A refusal said before an order is the order: "No, heave to" is read as "heave to" (the comma is needed, and a word
+   must follow it: "No. 1" is a buoy).
+2. "Heave in", "heave away", "heave her off" and "man the capstan and heave in", with no scope said, are a heave to a
+   short stay on the anchor she has down. "Heave in on the kedge" names the anchor.
+3. While the raid's council sits, "help" and "status" are answered as always. Every other line, "next" included, is
+   still an answer to the council.
+4. The first lieutenant's remark on batteries on a height is made once for all of them. The master names a low battery
+   ("The gun on the point has no works round it").
+5. No offer to beat the retreat while a battery that can still fire is within its reach.
+6. On a brig, "back the topsails" backs the main topsail alone, and "back the mizzen topsail" is answered "She has no
+   mizzen, sir."
+
+For the interview (the review's "Questions", each with an answer recommended):
+- where things lie: the master gives the bearing of the battery and the cape (NB12 has since answered the cove), and the
+  chart draws the coast;
+- the leadsman's calls with no way on her;
+- the master's shoal questions after a "no";
+- "full and by" when it is the course refused;
+- "what would you advise?" with an aim in hand, and aground;
+- "load with grape" with the guns already loaded;
+- the anchorage's stranger;
+- new asks for the re-record.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
