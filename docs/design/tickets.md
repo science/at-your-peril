@@ -849,6 +849,31 @@ of the night. Write what was found in `docs/review/landing-agent-uat-2026-12-17.
 not understood that the lexicon should read), test-first; queue anything needing a decision for the main session,
 and new orders' Jev and model lines for the paid re-record (never run it). Then T86.
 
+#### T88. Phase 4 of mission 2: the week (at-your-peril-ce, after T77)
+
+`a-particular-service.md`, act 2 ("the week, days one to six") and "What the game needs" 9 and 10; the user's
+decisions there: day-turns on the chart (decided 5), episodes played in full or reported ("Carry on, Mr Ashby"),
+failure that depends on its cause. Write `docs/design/the-week.md` in the milestone format, then build it, taking
+the recommended answers tonight and sending the questions to the main session.
+1. **The day-turn:** each morning on the chart (the chart table, `the-chart-table.md`), the captain chooses where she
+   goes and what she does, or keeps out of sight; the day's weather over a week (a seeded sequence, real November
+   1796 if the research has it); the night's watch. An episode is played in full when something happens or the
+   captain chooses, else done by his officers and reported.
+2. **What the French believe:** a hidden attention by district; a raid draws it, more for a bigger raid and nearer
+   the cove; quiet days let it drift back. **The alarm travels** by flags and smoke by day, fire by night, bells and
+   riders, as a spreading signal the player can see (smoke on the headlands) and race. The player learns of it as a
+   captain would: fishermen, a coaster's master, papers in a prize, troops on the roads.
+3. **Patrols afloat:** coast-guard boats, gun-boats, chasse-marées (the classes built: the lugger, the chasse-marée,
+   the gun-brig), sent where attention is; and a warship that may come out (avoid unless clearly inferior: the
+   user's direction).
+4. **Temptations:** coasters in harbour, a gun-boat at her moorings, the targets of the research note's section 6,
+   each with its risk.
+5. **Playable at the end:** the week from the landing's morning to the pickup's eve, a day at a time, with a demo
+   script as its acceptance test, the god view's layer for attention and the alarm, and the career written.
+Cuts if it runs long, in the plan's order: the week shortened to three days; the attention reduced to two districts.
+Agree with at-your-peril-4b (T85, batteries: the raid's attention and alarm) and at-your-peril-21 (T74, the coast)
+before naming shared fields. New orders land under the `directive.ts` claim rule.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
