@@ -634,6 +634,30 @@ The report's questions, with the defaults to build meanwhile (in the interview q
 - Q6. A struck merchant heaves to; making off later is a fresh decision of her master's.
 - Q7. `resume` at an officer's yes-or-no question asks it again; only "no" declines.
 
+#### T84. Mission 2's opening scenes: Jersey, the passengers, the pilot and the night (at-your-peril-4b)
+
+The career now waits after the Admiralty's orders for Jersey (T73). Write the scenes that follow, with T73's scene
+engine (`src/exercise/scenes.ts`, content as in `src/exercise/interlude.ts`), as `a-particular-service.md` lays them out
+("The interlude before it", items 4 to 7) and the user decided (its "Decided" list):
+1. **Jersey: d'Auvergne at Mont Orgueil** (decided 6: d'Auvergne himself, a real officer; `docs/references/particular-service.md`
+   section 1 for who he was and what he did; keep him to what the sources support, and his words period-plain). The
+   cove, the dates, the moon and tide, the signals (three flashes answered by one light), the fallback nights, what the
+   passengers carry (gold and letters; the forged assignats were gone), and that nothing of it may go in the *Gazette*.
+   How the first command went (the career's outcome and standing) colours how he receives the captain.
+2. **The passengers come aboard at night** (decided 7: a risk, not a traitor): the elderly count too well known on that
+   coast, his nephew who wants to see a fight, the priest, the young woman who has made the crossing before. Invented
+   people. Small choices aboard with them (where they berth, whether the nephew may watch a raid, how much the captain
+   tells his officers) are written to the career for phase 5 to read as the odds ashore.
+3. **The choice of help:** a Jersey smuggler as pilot (he knows the cove and the patrols, and he talks), or the master and
+   the chart (decided 3 in the coast's answers: Mr Penhallow knows only the chart).
+4. **The choice of nights:** the dark of the moon (29 November 1796, spring tides: dark, but wide beaches at low water
+   and fast streams) or the half moon (neaps: gentler water, more light). D'Auvergne advises the dark; the master may
+   prefer the neaps. The chosen night is written to the career for T77's landing level to read (agree the field with
+   at-your-peril-ce, who builds night and boats).
+5. Mission 2 stays a placeholder after these scenes ("the run in"), until the phases are built.
+6. Played through `play.ts career` in a test; help and `docs/player/career.md` updated.
+Take the recommended answers where open, recorded in the ticket's "Built" note, and send questions to the main session.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
