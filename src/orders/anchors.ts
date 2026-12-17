@@ -9,8 +9,10 @@ import { bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
 import type { Pt } from "../core/relative.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import { currentWind } from "../weather/wind.ts";
-import { cableStrength, type AnchorId, type AnchorSpec } from "../ship/ground-tackle.ts";
+import { FATHOM, cableStrength, type AnchorId, type AnchorSpec } from "../ship/ground-tackle.ts";
 import { addPull } from "./pulls.ts";
+import { drawParty, partyMen, partyOf, releaseParty } from "./parties.ts";
+import { atQuarters } from "./quarters.ts";
 import { endOf } from "./tow.ts";
 import type { GameEvent } from "./types.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
@@ -21,9 +23,10 @@ const G = 9.80665;
 /**
  * Where an anchor is: `stowed` (at the cathead or in the chains, or on the booms for the stream and kedge),
  * `cock-billed` (hanging from the cathead ready to let go), `down` (on the bottom at `at`, her cable out to
- * `out` m), `slipped` (on the bottom with a buoy on its cable's end, no longer hers to pull), `lost`.
+ * `out` m), `weighing` (a-weigh, being hove up to the cathead), `slipped` (on the bottom with a buoy on its
+ * cable's end, no longer hers to pull), `lost`.
  */
-export type AnchorWhere = "stowed" | "cock-billed" | "down" | "slipped" | "lost";
+export type AnchorWhere = "stowed" | "cock-billed" | "down" | "weighing" | "slipped" | "lost";
 
 export interface AnchorState {
   id: AnchorId;
@@ -46,7 +49,19 @@ export interface AnchorState {
   /** The sea's phase on this cable (rad), drawn when let go; the hawse-to-anchor distance at the last step (m). */
   phase?: number;
   last?: number;
+  /** The work in hand at it (A4), with its party "anchor:<id>". */
+  work?: AnchorWork;
 }
+
+/**
+ * Work at an anchor: bending its cable (done at `until`), veering or heaving in to `to` m, weighing (heaving in
+ * to up and down, then a-weigh and up to the cathead, `up` m still to come), catting and fishing (done at `until`).
+ */
+export type AnchorWork =
+  | { kind: "bend"; until: number }
+  | { kind: "veer"; to: number }
+  | { kind: "heave"; to: number; men: number; weigh: boolean; upAndDown?: boolean; up?: number }
+  | { kind: "cat"; until: number };
 
 /** Her anchors as they stand, made when first asked for (all stowed, unbent); none if her class has no ground tackle. */
 export function tackleOf(v: Vessel): AnchorState[] {
@@ -187,7 +202,9 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
 export function stepAnchors(world: World): GameEvent[] {
   const out: GameEvent[] = [];
   for (const v of world.ships) {
-    if (!v.anchors?.some((a) => a.where === "down")) continue;
+    if (!v.anchors) continue;
+    for (const a of v.anchors) if (a.work) out.push(...stepWork(world, v, a));
+    if (!v.anchors.some((a) => a.where === "down")) continue;
     // The sea's drift on her while she rides, toward where it runs (from the wind's quarter).
     const H = world.sea.waveHeight, drift = 0.5 * RHO_G_SEA * (H / 2) ** 2 * v.cls.hull.beam * DRIFT_SHARE;
     const toward = ((currentWind(world.wind).dir + 180) * Math.PI) / 180;
@@ -232,6 +249,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     delete a.at;
     a.out = 0;
     a.tension = 0;
+    if (a.work) { releaseParty(v, partyIdOf(a.id)); delete a.work; }
     return ours ? [{ t: world.t, type: "CableParted", significance: 3, data: { anchor: a.id, tension, strength } }] : [];
   }
   // The pull on her, along the ground toward the anchor, at her hawse (its point on her: the bow).
@@ -260,4 +278,134 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     if (ours) events.push({ t: world.t, type: "AnchorDragging", significance: 3, data: { anchor: a.id } });
   }
   return events;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// A4: the work at the anchors and who does it (anchoring.md, M6). Times and hands are ESTIMATES from the
+// research note (sections 1, 2 and 5): a bower's cable bent by about ten men in ten minutes, the sheet's in
+// fifteen (got over the side by tackles first); veering as fast as the stoppers let it run; heaving in at the
+// capstan, the messenger and nippers, about two fathoms a minute with her full party in fair weather and slower
+// against a strain, nothing past what the bars can hold; weighing from fifty fathoms about half an hour.
+// ---------------------------------------------------------------------------------------------------------
+
+/** Men to bend a cable, and how long (s) for a bower, the sheet, and the stream's or kedge's hawser. */
+export const BEND_MEN = 10;
+export const BEND_S: Record<AnchorId, number> = { "best-bower": 600, "small-bower": 600, sheet: 900, stream: 300, kedge: 300 };
+/** Veering (m/s): a fathom every three or four seconds at the stoppers. */
+export const VEER_RATE = 0.5;
+/** The capstan's party as a share of her company: some 36 at the bars of a sloop and ten more about it. */
+export const CAPSTAN_SHARE = 0.38;
+/** Heaving in with her full party and no strain (m/s): about two fathoms a minute. */
+export const HEAVE_RATE = (2 * FATHOM) / 60;
+/** What each man at the capstan holds on the messenger (N): Boyd's 70 men to 4½ tons, a sloop's about 27 kN. */
+export const PULL_PER_MAN = 600;
+/** Catting and fishing an anchor a-weigh (s). */
+export const CAT_S = 300;
+/** Up and down: the cable within this of the depth (m). */
+const UP_AND_DOWN = 2;
+
+/** The party at an anchor's work. */
+export const partyIdOf = (id: AnchorId): string => `anchor:${id}`;
+/** The capstan's party for her company. */
+export const capstanMen = (v: Vessel): number => Math.round(CAPSTAN_SHARE * v.cls.complement);
+const fathoms = (m: number): number => Math.round(m / FATHOM);
+
+export type WorkAnswer<Why extends string> = { ok: true; seconds?: number } | { ok: false; why: Why };
+
+/** Bend an anchor's cable and cock-bill it (a bower or the sheet), or bend the stream's or kedge's hawser. */
+export function bendCable(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such anchor" | "already" | "in hand"> {
+  const a = tackleOf(v).find((x) => x.id === id);
+  if (!a) return { ok: false, why: "no such anchor" };
+  if (a.work) return { ok: false, why: "in hand" };
+  if (a.bent) return { ok: false, why: "already" };
+  drawParty(world, v, partyIdOf(id), BEND_MEN, "trimmers");
+  a.work = { kind: "bend", until: world.t + BEND_S[id] };
+  return { ok: true, seconds: BEND_S[id] };
+}
+
+/** Veer an anchor's cable to `to` m (at most its length). */
+export function veerTo(world: World, v: Vessel, id: AnchorId, to: number): WorkAnswer<"no such anchor" | "not down"> {
+  const a = tackleOf(v).find((x) => x.id === id), spec = specOf(v, id);
+  if (!a || !spec) return { ok: false, why: "no such anchor" };
+  if (a.where !== "down") return { ok: false, why: "not down" };
+  if (a.work?.kind === "heave") releaseParty(v, partyIdOf(id));
+  a.work = { kind: "veer", to: Math.min(to, spec.cable.length) };
+  return { ok: true };
+}
+
+/** Heave an anchor's cable in at the capstan to `to` m; `weigh`, on until it is a-weigh, catted and fished. */
+export function heaveTo(world: World, v: Vessel, id: AnchorId, to: number, weigh = false): WorkAnswer<"no such anchor" | "not down" | "no men"> {
+  const a = tackleOf(v).find((x) => x.id === id);
+  if (!a) return { ok: false, why: "no such anchor" };
+  if (a.where !== "down") return { ok: false, why: "not down" };
+  const party = partyOf(v, partyIdOf(id));
+  let men = partyMen(party);
+  if (!men) {
+    const drawn = drawParty(world, v, partyIdOf(id), capstanMen(v), atQuarters(world, v) ? "guns" : "trimmers");
+    if (!drawn.ok) return { ok: false, why: "no men" };
+    men = drawn.men;
+  }
+  a.work = { kind: "heave", to: Math.max(0, to), men, weigh };
+  return { ok: true };
+}
+
+/** Weigh an anchor: heave in to up and down, break it out, heave it up to the cathead, cat and fish it. */
+export function weigh(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such anchor" | "not down" | "no men"> {
+  return heaveTo(world, v, id, 0, true);
+}
+
+function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
+  const w = a.work!, ours = v === world.ships[0];
+  const say = (type: string, data: Record<string, unknown> = {}, significance: GameEvent["significance"] = 1): GameEvent[] =>
+    ours ? [{ t: world.t, type, significance, data: { anchor: a.id, ...data } }] : [];
+  if (w.kind === "bend") {
+    if (world.t < w.until - 1e-9) return [];
+    delete a.work;
+    releaseParty(v, partyIdOf(a.id));
+    a.bent = true;
+    if (a.where === "stowed" && (a.id === "best-bower" || a.id === "small-bower" || a.id === "sheet")) a.where = "cock-billed";
+    return say("CableBent");
+  }
+  if (w.kind === "cat") {
+    if (world.t < w.until - 1e-9) return [];
+    delete a.work;
+    releaseParty(v, partyIdOf(a.id));
+    a.where = "stowed";
+    return say("AnchorCatted");
+  }
+  if (w.kind === "veer") {
+    a.out = Math.min(w.to, a.out + VEER_RATE * DT);
+    if (a.out < w.to - 1e-9) return [];
+    delete a.work;
+    return say("CableVeered", { fathoms: fathoms(a.out) });
+  }
+  // Heaving: the rate falls as the strain nears what the bars hold, and with fewer men.
+  const full = capstanMen(v), hold = w.men * PULL_PER_MAN;
+  const rate = HEAVE_RATE * Math.min(1, w.men / full) * Math.max(0, 1 - (a.mean ?? 0) / hold);
+  if (a.where === "weighing") {
+    w.up = Math.max(0, (w.up ?? 0) - HEAVE_RATE * Math.min(1, w.men / full) * DT);
+    if (w.up > 0) return [];
+    a.work = { kind: "cat", until: world.t + CAT_S };
+    return [];
+  }
+  if (a.where !== "down" || !a.at) { delete a.work; releaseParty(v, partyIdOf(a.id)); return []; }
+  const vertical = Math.max(0, depthAt(world, a.at)) + HAWSE_HEIGHT;
+  a.out = Math.max(w.weigh ? vertical : w.to, a.out - rate * DT);
+  if (!w.weigh) {
+    if (a.out > w.to + 1e-9) return [];
+    delete a.work;
+    releaseParty(v, partyIdOf(a.id));
+    return say("CableHoveIn", { fathoms: fathoms(a.out) });
+  }
+  if (a.out > vertical + UP_AND_DOWN) return [];
+  if (!w.upAndDown) { w.upAndDown = true; return say("AnchorUpAndDown"); }
+  // Up and down: the next heave breaks it out of the ground, and it comes up to the cathead.
+  if (a.out > vertical + 1e-9) return [];
+  a.where = "weighing";
+  w.up = vertical - HAWSE_HEIGHT;
+  delete a.at;
+  a.out = 0;
+  a.tension = 0;
+  a.mean = 0;
+  return say("AnchorAweigh");
 }

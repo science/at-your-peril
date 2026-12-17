@@ -414,6 +414,13 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "AnchorHolding": return `She's brought up again, sir: the ${String(d.anchor).replace("-", " ")} has bitten.`;
     case "AnchorDragging": return `She's driving, sir: the ${String(d.anchor).replace("-", " ")} has come home.`;
     case "CableParted": return `The cable has parted, sir! The ${String(d.anchor).replace("-", " ")} is gone.`;
+    // The work at the anchors (anchoring.md, A4).
+    case "CableBent": return ["stream", "kedge"].includes(String(d.anchor)) ? `The ${d.anchor}'s hawser is bent, sir.` : `The ${String(d.anchor).replace("-", " ")}'s cable is bent and the anchor cock-billed, sir.`;
+    case "CableVeered": return `Veered to ${d.fathoms} fathoms, sir.`;
+    case "CableHoveIn": return `Hove in to ${d.fathoms} fathoms, sir.`;
+    case "AnchorUpAndDown": return `Up and down, sir.`;
+    case "AnchorAweigh": return `The ${String(d.anchor).replace("-", " ")}'s a-weigh, sir.`;
+    case "AnchorCatted": return `The ${String(d.anchor).replace("-", " ")} is catted and fished, sir.`;
     case "EscortRetaking": return `The ${d.name}'s making for the ${d.prizeName}, sir: she means to retake her.`;
     case "PrizeRetaken": return `The ${d.by} has retaken the ${d.name}, sir: her prize crew are prisoners.`;
     case "ChasersSwamped": return d.how === "shut" ? "The bridle ports are shut in this sea, sir: the bow chasers can't be worked." : "The sea's coming green over the bow, sir: the bow chasers can't be worked.";

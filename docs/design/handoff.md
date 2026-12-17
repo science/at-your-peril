@@ -650,6 +650,14 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   anchor is down the sea's drift (`DRIFT_SHARE`) is a `Pull` from `"sea"` at her centre. Events `AnchorBitten`,
   `AnchorHolding`, `AnchorDragging` (the master), `CableParted` (the first lieutenant). Measured with
   `games/T75/ride.ts` and `seeds.ts` (gitignored): the plan's "Decided here" 8 has the numbers.
+- **A4, the work.** `bendCable` (ten men, `BEND_S`: a bower ten minutes, the sheet fifteen; a bower or the sheet
+  ends cock-billed), `veerTo` (`VEER_RATE`, half a metre a second), `heaveTo` and `weigh` (the capstan's party,
+  `CAPSTAN_SHARE` of her company, 46 in the sloop, off the guns at quarters; `HEAVE_RATE` two fathoms a minute,
+  slowed by the averaged tension against `PULL_PER_MAN` × men and stopped past it; up and down, a-weigh (`weighing`),
+  hove up to the cathead, `CAT_S` to cat and fish, then `stowed` with the cable still bent). Each has its party
+  `anchor:<id>` (`partyIdOf`), released when done or when the cable parts. `AnchorState.work`; events `CableBent`,
+  `CableVeered`, `CableHoveIn`, `AnchorUpAndDown`, `AnchorAweigh`, `AnchorCatted`. Weighing from fifty fathoms in
+  fair weather: 20 to 40 minutes (the test's bounds).
 
 ### T73: the career frame (2026-12-16, career-frame)
 
