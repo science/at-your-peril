@@ -380,6 +380,20 @@ Each step lands green; the game is unchanged by A0 and A1.
    *Pelican*'s 13½ inches, so a cable's strength keeps step with what its anchor holds; a new cable breaks
    at its girth squared over six, in tons (30 tons for 13½ inches). The French gun-brig is taken at 180
    tons. All ESTIMATES past Steel's columns.
+8. **What holds her and what drives her** (A2, `src/orders/anchors.ts`). The hold is the anchor's weight
+   times 5 on sand, mud and unknown ground, 3.5 on shell, 3 on gravel, 1 on rock, times a share for the
+   cable's angle at the bottom that falls as (angle / 25°)^1.5. The anchor holds against the tension
+   averaged over ten seconds, and the cable parts on the tension at each moment, so a sea's snatch can
+   part a cable without dragging the anchor. The slack cable pulls by its sag (a hemp cable of 3 kg a
+   metre, the hanging rope's formula), which is what makes a long scope soft. The sailing step's
+   calibrated windage is small for a ship lying head to wind (an area of 15 for the sloop), so a ship with
+   an anchor down also feels the sea's steady drift: half the water's weight times the wave's half-height
+   squared times her beam times 0.15 (about 9 kN in a 2 m sea, 30 in 4 m, 70 in 6 m). Under way nothing
+   changes. Riding head to sea she puts half the sea's surge on her cable. So, on sand at seven times the
+   depth, one bower holds the sloop through force 6 on every seed and is at its limit in force 7; in a gale
+   she drives, and wants a second anchor or the long service. Three times the depth drags in force 5.
+   Chafe takes a tenth of a cable's strength for each hour at full strain, and a twentieth an hour more on
+   rock. All ESTIMATES.
 
 ## The user's answers (2026-12-16)
 

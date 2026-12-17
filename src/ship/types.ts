@@ -292,10 +292,11 @@ export const RAW_CREW: CrewSkill = { seamanship: 0.6, master: 0.5, training: 0.1
 
 /**
  * A pull from outside a ship (anchoring.md, M1): a force in the world's frame (N east and north) at a point
- * of her (m forward of midships, m to starboard), and what pulls: a tow line, a cable, a spring.
+ * of her (m forward of midships, m to starboard), and what pulls: a tow line, a cable, a spring, the sea's
+ * drift on a ship riding at anchor.
  */
 export interface Pull {
-  from: "tow" | "cable" | "spring" | "hawser";
+  from: "tow" | "cable" | "spring" | "hawser" | "sea";
   fx: number;
   fy: number;
   x: number;

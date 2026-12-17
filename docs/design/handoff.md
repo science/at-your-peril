@@ -640,6 +640,16 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   (`stowed`, `cock-billed`, `down`, `slipped`, `lost`; bent; cable out; place on the bottom), `tackleOf(v)`,
   kept on `Vessel.anchors` from the first ask. The test sea floor is `test/anchoring/support.ts`
   (`anchorage()`: bands of mud, shell, sand, gravel and rock, 5 to 25 m; `sloopOnTheAnchorage`).
+- **A2, the cable and the anchor.** `src/orders/anchors.ts`: `letGo(world, v, id, out)` (at once, bent cables
+  only; the work's times are A4's), `stepAnchors(world)` called in `stepWorld` after `stepTows`. The cable is
+  the tow's damped spring with the slack cable's sag pull (`sagPull`) below straight, the sea's surge at half the
+  tow's, its rate of stretch taken from the hawse-to-anchor distance between steps (so it needs no current).
+  `holdingOf` is weight × `BOTTOM_HOLD` × `angleFactor(cableAngle(depth, out))`, held against the tension
+  averaged over `HOLD_MEAN_S`; dragging slides at `SLIDING` of the hold and bites again by `BOTTOM_BITE` dice only
+  once stopped; parting is on the instant tension against `cableStrengthNow` (less `wear` by chafe). While an
+  anchor is down the sea's drift (`DRIFT_SHARE`) is a `Pull` from `"sea"` at her centre. Events `AnchorBitten`,
+  `AnchorHolding`, `AnchorDragging` (the master), `CableParted` (the first lieutenant). Measured with
+  `games/T75/ride.ts` and `seeds.ts` (gitignored): the plan's "Decided here" 8 has the numbers.
 
 ### T73: the career frame (2026-12-16, career-frame)
 

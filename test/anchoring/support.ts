@@ -5,7 +5,11 @@
  * the northern, the same in every band, so one place differs from its neighbour band only in its ground.
  */
 import { type Bottom, type Coast, BOTTOMS } from "../../src/coast/coast.ts";
-import { createWorld, type World } from "../../src/orders/world.ts";
+import { depthAt } from "../../src/coast/coast.ts";
+import { setHelmOrder } from "../../src/crew/helmsman.ts";
+import { letGo, tackleOf, type AnchorState } from "../../src/orders/anchors.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
+import { DT, createWorld, stepWorld, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { F5_WEATHERLINESS } from "../orders/support.ts";
 import { TEST_ORIGIN } from "../coast/support.ts";
@@ -49,3 +53,31 @@ export function sloopOnTheAnchorage(o: { x?: number; y?: number; heading?: numbe
   w.ships[0]!.ship.y = o.y ?? 0;
   return w;
 }
+
+/** Riding: the sloop under bare poles, head to wind, on a bottom, a bower bent and let go with `scope` times the depth veered. */
+export function riding(o: { bottom?: Bottom; windKn?: number; scope?: number; sea?: number; seed?: number; y?: number } = {}) {
+  const w = createWorld({
+    cls: ALBATROSS, name: "Pelican", preset: "bare poles", heading: 270, speedKn: 0,
+    wind: { from: 270, kn: o.windKn ?? 20 }, seed: o.seed ?? 1, weatherliness: F5_WEATHERLINESS,
+    origin: TEST_ORIGIN, coast: anchorage(), ...(o.sea !== undefined ? { waveHeight: o.sea } : {}),
+  });
+  const v = w.ships[0]!;
+  v.ship.x = bandX(o.bottom ?? "sand");
+  v.ship.y = o.y ?? 0;
+  setHelmOrder(v.crew.helm, { kind: "rudder", angle: 0 });
+  const a = tackleOf(v)[0]!;
+  a.bent = true;
+  const answer = letGo(w, v, "best-bower", (o.scope ?? 7) * depthAt(w, v.ship));
+  if (!answer.ok) throw new Error(answer.why);
+  return { w, v, a, from: { ...a.at! } };
+}
+
+/** Run the world on for `minutes`, collecting the events. */
+export function rideFor(w: World, minutes: number): GameEvent[] {
+  const out: GameEvent[] = [];
+  for (let i = 0; i < (minutes * 60) / DT; i++) out.push(...stepWorld(w));
+  return out;
+}
+
+/** How far an anchor has moved from where it was let go (m). */
+export const moved = (a: AnchorState, from: { x: number; y: number }): number => (a.at ? Math.hypot(a.at.x - from.x, a.at.y - from.y) : Infinity);

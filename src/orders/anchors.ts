@@ -5,8 +5,18 @@
  * A1: the state of each anchor, kept on the vessel from the first time it is asked for. At sea every anchor
  * is stowed and every cable unbent (Lever: the bower cables are bent "when Land is expected to be made").
  */
-import type { AnchorId } from "../ship/ground-tackle.ts";
-import type { Vessel } from "./world.ts";
+import { bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
+import type { Pt } from "../core/relative.ts";
+import { seaYawSpectrum } from "../sea/effects.ts";
+import { currentWind } from "../weather/wind.ts";
+import { cableStrength, type AnchorId, type AnchorSpec } from "../ship/ground-tackle.ts";
+import { addPull } from "./pulls.ts";
+import { endOf } from "./tow.ts";
+import type { GameEvent } from "./types.ts";
+import { DT, rngOf, type Vessel, type World } from "./world.ts";
+
+/** Gravity (m/s²). */
+const G = 9.80665;
 
 /**
  * Where an anchor is: `stowed` (at the cathead or in the chains, or on the booms for the stream and kedge),
@@ -24,6 +34,18 @@ export interface AnchorState {
   out: number;
   /** On the bottom (down or slipped): its place in the world (m). */
   at?: { x: number; y: number };
+  /** Down: it has bitten since it was let go; it is dragging now. */
+  bitten?: boolean;
+  dragging?: boolean;
+  /** The cable's tension now, as it has stood over HOLD_MEAN_S, and the most since let go (N). */
+  tension?: number;
+  mean?: number;
+  peak?: number;
+  /** The share of its strength the cable has lost to chafe. */
+  wear?: number;
+  /** The sea's phase on this cable (rad), drawn when let go; the hawse-to-anchor distance at the last step (m). */
+  phase?: number;
+  last?: number;
 }
 
 /** Her anchors as they stand, made when first asked for (all stowed, unbent); none if her class has no ground tackle. */
@@ -32,4 +54,210 @@ export function tackleOf(v: Vessel): AnchorState[] {
   const specs = v.cls.groundTackle?.anchors;
   if (!specs) return [];
   return (v.anchors = specs.map((a) => ({ id: a.id, where: "stowed", bent: false, out: 0 })));
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// A2: the cable and the anchor (anchoring.md, M3 and M4).
+//
+// The cable is the tow's damped spring (towing.md) from her hawse to the anchor on the bottom: it pulls only
+// when the distance from hawse to anchor, the depth counted, nears what is veered; its stiffness is its
+// strength over the stretch at which it parts; the sea surges her against it as it surges a tow. Its weight
+// in water (about 3 kg a metre) makes little sag under a strain, so the model keeps only the angle at which
+// it leaves the bottom, which lifts the anchor's shank and costs it its hold.
+//
+// The anchor holds its weight times a factor for the bottom's kind, times a factor for that angle. It holds
+// against the cable's tension as it has stood over some seconds (`mean`): a snatch in a sea is too quick to
+// drag it, but can part the cable, which is judged on the tension at each moment. Pulled past its hold it
+// comes home, dragging toward her, and bites again by the seeded dice, soon on good ground, seldom on rock.
+// Let go, it drags a little before it first bites. The cable chafes at the hawse while it is strained, and
+// on a rock bottom, and is weaker for it. All figures are ESTIMATES (docs/references/anchors.md, 3 and 5).
+// ---------------------------------------------------------------------------------------------------------
+
+/** An anchor's hold on each bottom, as a multiple of its weight with the pull along the ground. */
+export const BOTTOM_HOLD: Record<Bottom, number> = { sand: 5, mud: 5, unknown: 5, shell: 3.5, gravel: 3, rock: 1 };
+/** How readily it bites, a chance each second while dragging (biting faster with the pull along the ground). */
+export const BOTTOM_BITE: Record<Bottom, number> = { sand: 0.04, mud: 0.04, unknown: 0.04, shell: 0.02, gravel: 0.015, rock: 0.003 };
+/** The cable's angle at the anchor (deg) at which its hold is gone: the hold falls as (angle / this)^1.5. */
+export const LIFT_ANGLE = 25;
+/** Dragging, it holds this share of its hold, sliding through the ground. */
+export const SLIDING = 0.6;
+/** How fast it drags (m/s) for each multiple of its sliding hold the pull exceeds it by, and at most. */
+const DRAG_RATE = 0.4, DRAG_MAX = 1;
+/** Seconds over which the tension is taken for the anchor's hold: shorter pulls are snatches. */
+export const HOLD_MEAN_S = 10;
+/** The hawse's height above the water (m), counted with the depth. */
+const HAWSE_HEIGHT = 3;
+/** The cable's stretch before it parts as a share of its length, and its damping (the tow's, towing.md). */
+const CABLE_STRETCH = 0.25, CABLE_DAMPING = 0.4;
+/**
+ * The share of the sea's surge a ship riding head to it puts on her cable, her bow lifting to it and the cable's
+ * sag taking up the rest (ESTIMATE; a hulk in tow takes the whole), and the groups of waves (the tow's).
+ */
+const RIDING_SURGE = 0.5, GROUP = 0.6, GROUP_WAVES = 8;
+/** Chafe: the share of its strength a cable loses for each hour at its full strength, and on rock besides. */
+const CHAFE_PER_HOUR = 0.1, ROCK_CHAFE_PER_HOUR = 0.05;
+/** A 13½-inch cable's weight in sea water (N/m): about 3 kg a metre (anchors.md, 1); others by girth squared. */
+const CABLE_WEIGHT_13 = 3 * G;
+/** Slack beyond this (m), the hanging cable pulls nothing to speak of; within it, it pulls as a catenary does. */
+const SAG_SPAN = 20, SAG_FLOOR = 0.5;
+/**
+ * The sea's steady push on a ship riding head to it (wave drift), which the sailing step's calibrated hull
+ * leaves out: ½ρg(H/2)² × her beam × DRIFT_SHARE, toward where the sea runs, while an anchor is down. The
+ * share is small because the waves are long against so short a hull (ESTIMATE): about 9 kN on the sloop in a
+ * 2 m sea, 30 in 4 m, 70 in 6 m.
+ */
+export const DRIFT_SHARE = 0.15;
+const RHO_G_SEA = 1025 * G;
+/** The longest wave's period the model uses (s), by the sea (the tow's). */
+const wavePeriod = (h: number): number => seaYawSpectrum(h).period;
+
+/** Her hawse (the bow, at the waterline), in the world's frame. */
+export function hawseOf(v: Vessel): Pt {
+  return endOf(v, "bow");
+}
+
+const specOf = (v: Vessel, id: AnchorId): AnchorSpec | undefined => v.cls.groundTackle?.anchors.find((a) => a.id === id);
+
+/** A cable's strength now (N): new, less its chafe. */
+export function cableStrengthNow(v: Vessel, a: AnchorState): number {
+  const spec = specOf(v, a.id);
+  return spec ? cableStrength(spec.cable.circ) * (1 - (a.wear ?? 0)) : 0;
+}
+
+/**
+ * The pull of a slack cable by its own weight (N), `slack` m short of straight: the sag of a hanging rope,
+ * H = wL^1.5 / sqrt(24 × slack), from SAG_FLOOR m of slack (so it is finite when straight) and none at SAG_SPAN.
+ * A long scope pulls gently over many metres; a short one hardly at all, then all at once.
+ */
+export function sagPull(circ: number, out: number, slack: number): number {
+  const w = CABLE_WEIGHT_13 * (circ / 13.5) ** 2, k = (w * out ** 1.5) / Math.sqrt(24);
+  const at = (x: number) => k / Math.sqrt(x + SAG_FLOOR);
+  return Math.max(0, at(Math.max(0, slack)) - at(SAG_SPAN));
+}
+
+/** The angle (deg) at which the cable leaves the bottom: the depth over what is veered, taut. */
+export function cableAngle(depth: number, out: number): number {
+  const h = Math.max(0, depth) + HAWSE_HEIGHT;
+  return out <= h ? 90 : (Math.asin(h / out) * 180) / Math.PI;
+}
+
+/** The share of an anchor's hold its cable's angle leaves it. */
+export function angleFactor(angle: number): number {
+  return Math.max(0, 1 - (angle / LIFT_ANGLE) ** 1.5);
+}
+
+/** What an anchor down holds (N) against a steady pull, by its weight, the bottom and the cable's angle. */
+export function holdingOf(world: World, v: Vessel, a: AnchorState): number {
+  const spec = specOf(v, a.id);
+  if (!spec || !a.at) return 0;
+  const bottom = bottomAt(world, a.at);
+  return spec.weight * G * BOTTOM_HOLD[bottom] * angleFactor(cableAngle(depthAt(world, a.at), a.out));
+}
+
+export type LetGoAnswer = { ok: true } | { ok: false; why: "no such anchor" | "not bent" | "already down" | "aground" };
+
+/**
+ * Let go an anchor at once, under her hawse, with `out` m of cable veered (anchoring.md, A2; the work and its
+ * times are A4's). It must be bent. It lies where it fell and has not yet bitten.
+ */
+export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGoAnswer {
+  const a = tackleOf(v).find((x) => x.id === id), spec = specOf(v, id);
+  if (!a || !spec) return { ok: false, why: "no such anchor" };
+  if (!a.bent) return { ok: false, why: "not bent" };
+  if (a.where === "down") return { ok: false, why: "already down" };
+  const at = hawseOf(v);
+  if (depthAt(world, at) <= 0) return { ok: false, why: "aground" };
+  a.where = "down";
+  a.at = at;
+  a.out = Math.min(out, spec.cable.length);
+  a.bitten = false;
+  a.dragging = true;
+  a.tension = 0;
+  a.mean = 0;
+  a.peak = 0;
+  a.phase = 2 * Math.PI * rngOf(world, v).next();
+  delete a.last;
+  return { ok: true };
+}
+
+/**
+ * Each step, before the ships are stepped (after `clearPulls`): every anchor down pulls her by its cable; it
+ * holds, drags or bites; its cable chafes, and parts past its strength.
+ */
+export function stepAnchors(world: World): GameEvent[] {
+  const out: GameEvent[] = [];
+  for (const v of world.ships) {
+    if (!v.anchors?.some((a) => a.where === "down")) continue;
+    // The sea's drift on her while she rides, toward where it runs (from the wind's quarter).
+    const H = world.sea.waveHeight, drift = 0.5 * RHO_G_SEA * (H / 2) ** 2 * v.cls.hull.beam * DRIFT_SHARE;
+    const toward = ((currentWind(world.wind).dir + 180) * Math.PI) / 180;
+    if (drift > 0) addPull(v.ship, { from: "sea", fx: drift * Math.sin(toward), fy: drift * Math.cos(toward), x: 0, y: 0 });
+    for (const a of v.anchors) {
+      if (a.where !== "down" || !a.at) continue;
+      out.push(...stepCable(world, v, a));
+    }
+  }
+  return out;
+}
+
+function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
+  const spec = specOf(v, a.id)!;
+  const hawse = hawseOf(v);
+  const dx = hawse.x - a.at!.x, dy = hawse.y - a.at!.y, flat = Math.hypot(dx, dy) || 1e-9;
+  const depth = Math.max(0, depthAt(world, a.at!)) + HAWSE_HEIGHT;
+  const d = Math.hypot(flat, depth);
+  // Opening: the distance's change since the last step (the anchor is still, so this is her hawse's motion).
+  const rate = a.last === undefined ? 0 : (d - a.last) / DT;
+  a.last = d;
+  const strength = cableStrengthNow(v, a);
+  const stiffness = cableStrength(spec.cable.circ) / (CABLE_STRETCH * Math.max(a.out, depth));
+  // The sea surges her against the cable at its period, in groups (the tow's model).
+  const H = world.sea.waveHeight, T = wavePeriod(H), w = (2 * Math.PI) / T;
+  const group = 1 + GROUP * Math.sin((w * world.t) / GROUP_WAVES + 2 * (a.phase ?? 0));
+  const surge = ((Math.PI * H) / T) * RIDING_SURGE * group, swing = w * world.t + (a.phase ?? 0);
+  const stretch = d - a.out + (surge / w) * Math.sin(swing);
+  const damping = 2 * CABLE_DAMPING * Math.sqrt(stiffness * v.cls.hull.displacement);
+  // Short of straight, the hanging cable's weight; straight, its stretch and damping besides.
+  const sag = sagPull(spec.cable.circ, a.out, -stretch);
+  const tension = stretch > 0 ? Math.max(0, sag + stiffness * stretch + damping * (rate + surge * Math.cos(swing))) : sag;
+  a.tension = tension;
+  a.peak = Math.max(a.peak ?? 0, tension);
+  a.mean = (a.mean ?? 0) + (tension - (a.mean ?? 0)) * Math.min(1, DT / HOLD_MEAN_S);
+  const ours = v === world.ships[0];
+  // Chafe, while strained, at the hawse; and on rock.
+  const rock = bottomAt(world, a.at!) === "rock";
+  a.wear = Math.min(0.9, (a.wear ?? 0) + (DT / 3600) * (CHAFE_PER_HOUR * (tension / cableStrength(spec.cable.circ)) + (rock && tension > 0 ? ROCK_CHAFE_PER_HOUR : 0)));
+  if (tension > strength) {
+    a.where = "lost";
+    delete a.at;
+    a.out = 0;
+    a.tension = 0;
+    return ours ? [{ t: world.t, type: "CableParted", significance: 3, data: { anchor: a.id, tension, strength } }] : [];
+  }
+  // The pull on her, along the ground toward the anchor, at her hawse (its point on her: the bow).
+  const horizontal = tension * (flat / d);
+  addPull(v.ship, { from: "cable", fx: (-dx / flat) * horizontal, fy: (-dy / flat) * horizontal, x: v.cls.hull.lwl / 2, y: 0 });
+  // The anchor: holds, drags or bites, against the tension as it has stood (along the ground).
+  const events: GameEvent[] = [];
+  const hold = holdingOf(world, v, a), pull = (a.mean ?? 0) * (flat / d);
+  const rng = rngOf(world, v);
+  if (a.dragging) {
+    const sliding = SLIDING * hold;
+    if (pull > sliding) {
+      const step = Math.min(DRAG_MAX, DRAG_RATE * (pull / Math.max(sliding, 1) - 1)) * DT;
+      a.at = { x: a.at!.x + (dx / flat) * step, y: a.at!.y + (dy / flat) * step };
+    }
+    const angle = cableAngle(depthAt(world, a.at!), a.out);
+    // It bites only once it has stopped sliding, with the strain on it.
+    if (pull > 0.05 * hold && pull <= sliding && rng.next() < BOTTOM_BITE[bottomAt(world, a.at!)] * angleFactor(angle) * DT) {
+      a.dragging = false;
+      const first = !a.bitten;
+      a.bitten = true;
+      if (ours) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id } });
+    }
+  } else if (pull > hold) {
+    a.dragging = true;
+    if (ours) events.push({ t: world.t, type: "AnchorDragging", significance: 3, data: { anchor: a.id } });
+  }
+  return events;
 }

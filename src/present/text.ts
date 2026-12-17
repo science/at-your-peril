@@ -409,6 +409,11 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "TowFast": return d.ours === false ? `The ${d.byName} has the ${d.name} in tow, sir.` : `The tow is fast, sir: the ${d.name} is in tow.`;
     case "TowSailShortened": return `I've shortened sail for the tow, sir: ${d.preset}.`;
     case "TowParted": return `The tow has parted, sir! The ${d.name} is adrift.`;
+    // Anchoring (anchoring.md, A2): the master's anchor watch, the cable at the bitts. A9 gives them depth and ground.
+    case "AnchorBitten": return `Brought up, sir: the ${String(d.anchor).replace("-", " ")} is holding.`;
+    case "AnchorHolding": return `She's brought up again, sir: the ${String(d.anchor).replace("-", " ")} has bitten.`;
+    case "AnchorDragging": return `She's driving, sir: the ${String(d.anchor).replace("-", " ")} has come home.`;
+    case "CableParted": return `The cable has parted, sir! The ${String(d.anchor).replace("-", " ")} is gone.`;
     case "EscortRetaking": return `The ${d.name}'s making for the ${d.prizeName}, sir: she means to retake her.`;
     case "PrizeRetaken": return `The ${d.by} has retaken the ${d.name}, sir: her prize crew are prisoners.`;
     case "ChasersSwamped": return d.how === "shut" ? "The bridle ports are shut in this sea, sir: the bow chasers can't be worked." : "The sea's coming green over the bow, sir: the bow chasers can't be worked.";

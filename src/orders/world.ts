@@ -26,7 +26,7 @@ import { giveWay } from "./give-way.ts";
 import { followRefit } from "./refit.ts";
 import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow.ts";
 import { clearPulls } from "./pulls.ts";
-import type { AnchorState } from "./anchors.ts";
+import { stepAnchors, type AnchorState } from "./anchors.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
 import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
@@ -457,6 +457,7 @@ export function stepWorld(world: World): GameEvent[] {
   // Tow lines: their pull on both ships, set before either is stepped; the tow's helm and sail (towing.md).
   clearPulls(world); // every pull is set again each step by whatever pulls (anchoring.md, M1)
   const towing = stepTows(world);
+  towing.push(...stepAnchors(world)); // cables to anchors on the bottom (anchors.ts, anchoring.md A2)
   steerTow(world, me);
   towing.push(...allowForTow(world, me));
   const crewEvents = stepCrew(me.crew, me.ship, env, DT, world.rng, me.cls);
