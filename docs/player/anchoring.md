@@ -90,3 +90,13 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
 - Aground, it is laid out the way she went on unless you say otherwise. In sand the kedge and the
   stream often come home before a ship hard aground moves; a bower holds far better. Lightly aground,
   a bower hove on gets her off; hard aground, she waits for the flood, or is lightened.
+
+## The anchorage
+
+`npm run game anchorage` plays a level that tries all of this. The brig-sloop *Pelican* stands in
+toward a sandy cove between rocky points, a moderate westerly blowing and her cables not bent; the
+tide there rises and falls ten metres at springs. An hour in, the wind begins to rise, and two
+hours later it blows a gale; the sea builds behind it. Later a sail comes in from seaward. Bring her
+to an anchor where she will hold, keep her there, and decide what to do when the stranger comes.
+In the god view each anchor is drawn at its point with its cable, coloured by the strain on it,
+and the circle she may swing in.

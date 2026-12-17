@@ -371,7 +371,11 @@ Each step lands green; the game is unchanged by A0 and A1.
   boat's run laying one out, and a buoy. Not yet: the depth at low water under the circle (`swingRoom` is too
   slow for every frame), a dragging anchor's track, the panel's list of the tackle, and the captain's view
   (`/pov`: the buoys, the cable at the bow, the boat).
-- **A12. The demo**: the level `anchorage` and `test/cli/anchoring-demo.test.ts`.
+- **A12. The demo**: the level `anchorage` and `test/cli/anchoring-demo.test.ts`. Built on the fixture bay
+  (`src/cli/anchorage-level.ts`, Decided here 14): the master asks to bend the cables, she anchors in nine fathoms,
+  rides hard in the gale and veers to the long service, lets go the small bower, and slips both cables, buoyed,
+  when a French chasse-marée comes in sight. Not in the demo: the recovery the next morning, kedging off the bank
+  and the spring off a battery, each tested on its own (slip, kedge and spring tests in `test/anchoring/`).
 - **A13. A lost anchor in the career** (M9): each loss written with its circumstances; necessity or
   neglect; the judgement by standing and the people ashore; the charge and the Navy Board's letter.
 
@@ -447,6 +451,15 @@ Each step lands green; the game is unchanged by A0 and A1.
     (`enemyInSight`): the first lieutenant offers to slip, the danger that matters most. A battery within 2500 m
     that can be served and bears on her, with no spring on the cable: he offers one. An enemy ship lying at
     anchor would want a spring rather than a slip; that waits for a fight at anchor. All ESTIMATES.
+14. **The anchorage level** (A12, 2026-12-17). The fixture bay stands in for the plan's test bay: its cove is sand,
+    its points rock, its tide ten metres at springs. The gale rises from an hour in to 36 knots two hours later
+    and eases from the sixth hour; a gale over flat water does not make a sloop ride hard (her steady pull is
+    about 5 kN), so the gale must have hours to raise its sea. The French chasse-marée starts 72 km off under
+    double-reefed lugs (under full lugs the gale knocks her round and she lies stalled), runs 37 miles south and
+    heaves to: she is sighted about five hours in, after the master's two offers. Making the demo found and
+    mended: an anchor order dropped while the cables were being bent, the sternway report repeated at anchor,
+    dragging told and untold every few minutes, riding hard said again the moment a second anchor was let go, a
+    second slip offered for the anchor already slipping, and the wind said to "come aft" as she swung to it.
 
 ## The user's answers (2026-12-16)
 

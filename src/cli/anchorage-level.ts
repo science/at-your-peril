@@ -1,0 +1,54 @@
+/**
+ * The anchorage (anchoring.md, A12): the level that tries the anchors, on the fixture bay (src/coast/fixture-bay.ts),
+ * a cove with a sandy floor between rocky points and a tide of ten metres at springs.
+ *
+ * The brig-sloop Pelican stands in from seaward under topsails, three kilometres off the cove's head, her cables not
+ * bent, in a moderate westerly. The master will ask to bend them as she comes into soundings. An hour in, the wind
+ * begins to rise, to a gale two hours later, and the sea builds behind it: riding to a single bower at the common
+ * scope she will ride hard, and may drive. In the afternoon it falls away again. A French chasse-marée stands in from
+ * the north all the while, too far off to be seen until the gale is at its height: at anchor with an enemy in sight,
+ * the first lieutenant will offer to slip.
+ *
+ * The times and strengths are the level's choice, for the demo (test/cli/anchoring-demo.test.ts), not a forecast.
+ */
+import { ALBATROSS } from "../ship/classes/albatross.ts";
+import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
+import { addVessel, createWorld, type World } from "../orders/world.ts";
+import { estimateWeatherliness, issueOrders } from "../orders/orders.ts";
+import { FIXTURE_ORIGIN, fixtureBay } from "../coast/fixture-bay.ts";
+import { scheduleWindChange } from "../weather/wind.ts";
+import { knots } from "../core/units.ts";
+
+const WIND_KN = 10;
+/** The ship's clock at the start: 08:00. */
+export const ANCHORAGE_START = 0;
+/** The gale: rising from an hour in, at its height two hours later, falling away from the sixth hour. */
+export const GALE = { from: 3600, over: 7200, kn: 36, easesAt: 6 * 3600, easesOver: 2 * 3600, after: 8 };
+/**
+ * The chasse-marée: her start this far north of the cove (m), under double-reefed lugs (in the gale a full lug
+ * knocks her round and she lies stalled), running this far south (nm) before she heaves to about three kilometres off.
+ */
+export const STRANGER = { y: 72_000, kn: 8, runNm: 37 };
+
+export function anchorageLevel(seed = 1): World {
+  const world = createWorld({
+    cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 180, speedKn: 4,
+    wind: { from: 270, kn: WIND_KN }, seed, waveHeight: 0.5,
+    weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
+    origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: ANCHORAGE_START,
+  });
+  const me = world.ships[0]!;
+  me.ship.x = 0;
+  me.ship.y = 3000;
+  scheduleWindChange(world.wind, { at: GALE.from, over: GALE.over, toSpeed: knots(GALE.kn) });
+  scheduleWindChange(world.wind, { at: GALE.easesAt, over: GALE.easesOver, toSpeed: knots(GALE.after) });
+  const stranger = addVessel(world, {
+    id: "stranger", cls: CHASSE_MAREE, name: "Espérance", preset: "double-reefed lugs", heading: 180, speedKn: STRANGER.kn,
+    x: 400, y: STRANGER.y, weatherliness: estimateWeatherliness(CHASSE_MAREE, "plain sail", WIND_KN),
+  });
+  stranger.nation = "french";
+  stranger.colours = "french";
+  issueOrders(world, [{ kind: "steer", heading: 180, distanceNm: STRANGER.runNm }, { kind: "heave-to" }], stranger);
+  world.aims = ["Bring the ship to an anchor in the cove", "Keep her safe at her anchors"];
+  return world;
+}

@@ -112,7 +112,7 @@ function threatChecks(world: World, v: Vessel): Seen[] {
   const down = tackleOf(v).find((a) => a.where === "down" && !a.lead && !a.work);
   if (!down) return [];
   const out: Seen[] = [];
-  if (enemyInSight(world, v)) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: down.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip" } } }));
+  if (enemyInSight(world, v)) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: down.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: down.id } } }));
   const b = down.spring ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
   if (b) out.push(noticed("spring-offered", { due: world.t, facts: { name: b.name }, matter: b.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
   return out;

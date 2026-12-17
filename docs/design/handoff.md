@@ -926,6 +926,12 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   surges back on her cable, which the master took for sternway ("She has sternway, sir: the helm is amidships",
   over and over): `stepAnchors` sets `crew.moored` while an anchor at her hawse is down, and the master's sternway
   rule (crew/master.ts) skips a moored ship.
+- **A12, the anchorage level and its demo** (`src/cli/anchorage-level.ts`, `anchorageLevel`; `SCENARIOS.anchorage`,
+  a sailing level; golden script in `scripts/golden.ts`; acceptance test `test/cli/anchoring-demo.test.ts`, about
+  seven seconds). The fixture bay; `GALE` and `STRANGER` say the level's weather and the chasse-marée's run. The
+  slip offer now names its anchor (`deck.anchor`), so a yes while one cable is slipping slips the other. A wind
+  shift at anchor is said as veered or backed (`WindShift.data.moored`, from `crew.moored`). The leadsman's calls
+  at anchor are T74's (lead.ts): the master takes his own leadsman out once she is moored.
 - **The anchor watch in a rising gale** (prototyping A12, 2026-12-17). Driving is told (`AnchorDragging`) only
   once an anchor has slid `DRAG_TOLD` (10 m) since it last held, bitten before or not, and not while the master
   is coming to on it; biting again (`AnchorHolding`) only if its driving was told (`AnchorState.toldDrag`). Slip

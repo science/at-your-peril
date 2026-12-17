@@ -332,7 +332,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.why === "heels" ? `${capital(name)} has the heels of us, sir, ${d.course ? "on this course, under all the sail that will draw" : "under all the sail she'll bear"}.` : `We'll overrun ${name}, sir, even with every sail spilled.`;
     }
     // Said as the seaman feels it, relative to her (Falconer's "veer" is the wind drawing aft), not clockwise or anticlockwise.
-    case "WindShift": return `The wind's ${d.forward ? "hauling forward" : "come aft"}, sir: ${compassName(Number(d.to))} now.`;
+    // At anchor she swings with the wind: it veers or backs, it does not come aft (anchoring.md, A12).
+    case "WindShift": return `The wind's ${d.moored ? (d.veered ? "veered" : "backed") : d.forward ? "hauling forward" : "come aft"}, sir: ${compassName(Number(d.to))} now.`;
     case "WindRising": return pick(e.t, [
       `Wind's freshening, sir: force ${d.force}, ${beaufortName(Number(d.force)).toLowerCase()}.`,
       `It's coming on to blow, sir: force ${d.force}.`,

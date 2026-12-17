@@ -120,6 +120,8 @@ The levels:
 - `thick-weather` (`npm run game thick-weather`): a clear day with fog banks drifting across a
   short buoy course, and a strange sail far off. See [What can be seen](sight.md). Play it from
   the quarterdeck with `--viz` and the captain's view: see [The captain's view](deck.md).
+- `anchorage` (`npm run game anchorage`): the brig-sloop standing into a sandy cove with her cables
+  not bent; bring her to an anchor and keep her there through a gale. See [Anchoring](anchoring.md#the-anchorage).
 - The sea trials: timed courses round buoys, with written orders, such as `windward-leeward`.
   See [Sea trials](sea-trials.md) for them all.
 - `working-up`: every trial as a station on one sea, sailed over several days, with the Port

@@ -11,6 +11,7 @@ import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
 import { thickWeather } from "./thick-weather.ts";
 import { landingLevel } from "./landing-level.ts";
+import { anchorageLevel } from "./anchorage-level.ts";
 
 /**
  * The milestone 1 demo: HMS Apollo hove to under topsails in a moderate breeze (force 4) from
@@ -92,6 +93,14 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help night for "
       + "darkening ship and the lantern signal, help landing for the boat.",
     create: (seed?: number) => landingLevel(seed ?? 1),
+  },
+  anchorage: {
+    title: "The anchorage: to an anchor in a cove, and a gale",
+    kind: "sailing",
+    describe: "The anchorage.\n"
+      + "HMS Pelican, 18, brig-sloop, standing in under topsails toward a sandy cove between rocky points, a moderate westerly, "
+      + "her cables not bent. Bring her to an anchor and keep her there: help anchor for the orders.",
+    create: (seed?: number) => anchorageLevel(seed ?? 1),
   },
   "working-up": {
     title: "Working up: every exercise on one board",

@@ -9,6 +9,7 @@ import { createSession, execute } from "../../src/cli/session.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { scheduleWindChange } from "../../src/weather/wind.ts";
 import { addVessel } from "../../src/orders/world.ts";
 import { placeBattery } from "../../src/orders/battery.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
@@ -104,7 +105,7 @@ describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
     const foe = addVessel(w, { id: "foe", cls: ALBATROSS, name: "Furet", preset: "topsails", heading: 90, speedKn: 5, x: v.ship.x - 4000, y: v.ship.y, weatherliness: F5_WEATHERLINESS });
     foe.nation = "french";
     const q = asked(rideFor(w, 5), "slip-offered")!;
-    expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "slip" } });
+    expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "slip", anchor: "best-bower" } });
     expect(describeEvent(q, w)).toBe("First lieutenant: An enemy's in sight, sir, and we're riding at anchor. Shall I slip the cable and buoy it?");
   });
 
@@ -158,5 +159,16 @@ describe("a second anchor let go (anchoring.md, A12)", () => {
     rideFor(w, 30);
     execute(createSession(w, { autoPause: "off" }), "let go the small bower");
     expect(rideFor(w, 10).filter((e) => e.type === "AnchorDragging")).toEqual([]);
+  });
+});
+
+describe("the wind's shifts at anchor (anchoring.md, A12)", () => {
+  it("are said as veering or backing, not as coming aft or hauling forward: she swings with them", () => {
+    const { w } = riding({ windKn: 12, scope: 5 });
+    rideFor(w, 10);
+    scheduleWindChange(w.wind, { at: w.t + 60, over: 600, toDir: 300 });
+    const shifts = rideFor(w, 30).filter((e) => e.type === "WindShift").map((e) => describeEvent(e, w));
+    expect(shifts.length).toBeGreaterThan(0);
+    for (const s of shifts) expect(s).toMatch(/^Master: The wind's (veered|backed), sir: .* now\.$/);
   });
 });

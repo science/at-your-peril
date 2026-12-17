@@ -38,6 +38,7 @@ const SCRIPTS: Record<string, string[]> = {
   "sail-drill": COMMON,
   "working-up": ["board", "begin out and back", "make sail plain sail", "sail the course", "wait 40", "wait 40", "wait 30", "board",
     "that will do for today", "tomorrow", "wait 3", "board"],
+  anchorage: ["have the cables bent", "wait 12", "anchor in nine fathoms", "wait 30", "how is she riding?", "wait 30", "status"],
   hoy: ["beat to quarters", "make sail plain sail", "sail the course", "wait 6", "lay her aboard", "wait 25", "grapple her", "wait 3",
     "boarders away", "wait 5", "cast off", "wait 2", "beat the retreat", "status"],
 };
