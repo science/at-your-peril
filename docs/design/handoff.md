@@ -749,6 +749,12 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   helm amidships, and makes "bare poles". When the veer is done and the anchor has bitten, `BroughtUp` (the master:
   "Brought up in N fathoms, sir, sand, with M fathoms veered."), and his own bite report is not said twice.
   `Vessel.comingTo`. An unbent cable: `{ ok: false, why: "not bent", seconds }`.
+- **A6, slipping, cutting and recovering.** `slip(world, v, id)`: `SLIP_S` (60 s) of work, then `where: "slipped"`
+  with `buoy` at her hawse and `CableSlipped` (first lieutenant); the anchor stays at `at`. `cut`: at once, the
+  buoy over the anchor, the cable outboard added to `cableLost` (the most `veerTo` can veer after). `recover`:
+  within `RECOVER_RANGE` (two cables) of the buoy with under a knot of way, a boat takes the cable's end aboard in
+  ten minutes plus the pull there and back, then `CableRecovered` and the anchor is weighed by `weigh` as any
+  other. The boat is not one of `BoatsState`'s yet (A8 makes the launch a boat).
 
 ### T73: the career frame (2026-12-16, career-frame)
 

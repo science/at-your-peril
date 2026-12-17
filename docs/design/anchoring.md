@@ -343,7 +343,7 @@ Each step lands green; the game is unchanged by A0 and A1.
   sail, catting; times within the research note's ranges.
 - **A5. Coming to an anchor** (M6): the master's evolution at the captain's spot, here or at a depth on
   her heading. Built (`comeTo`).
-- **A6. Slipping, cutting and recovering**: the buoy, the cast, the recovery by boat and warp.
+- **A6. Slipping, cutting and recovering**: the buoy, the cast, the recovery by boat and warp. Built (`slip`, `cut`, `recover`).
 - **A7. The spring**: rigged before or after, hove and veered; the broadside kept on a mark as the
   wind shifts.
 - **A8. Kedging and getting off** (M7): the launch as a boat, `laying-out`, heaving up to a kedge;

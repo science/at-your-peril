@@ -10,7 +10,7 @@ import type { Pt } from "../core/relative.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import { currentWind } from "../weather/wind.ts";
 import { FATHOM, cableStrength, type AnchorId, type AnchorSpec } from "../ship/ground-tackle.ts";
-import { addPull } from "./pulls.ts";
+import { addPull, dropPulls } from "./pulls.ts";
 import { drawParty, partyMen, partyOf, releaseParty } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
 import { belay, issueOrder } from "./orders.ts";
@@ -63,6 +63,9 @@ export interface AnchorState {
   slackLie?: number;
   swings?: number;
   foul?: boolean;
+  /** A6: slipped or cut, where its buoy floats (m); the length of its cable lost by cutting (m). */
+  buoy?: { x: number; y: number };
+  cableLost?: number;
 }
 
 /**
@@ -73,7 +76,9 @@ export type AnchorWork =
   | { kind: "bend"; until: number }
   | { kind: "veer"; to: number }
   | { kind: "heave"; to: number; men: number; weigh: boolean; upAndDown?: boolean; up?: number; foul?: boolean }
-  | { kind: "cat"; until: number };
+  | { kind: "cat"; until: number }
+  | { kind: "slip"; until: number }
+  | { kind: "recover"; until: number };
 
 /** Her anchors as they stand, made when first asked for (all stowed, unbent); none if her class has no ground tackle. */
 export function tackleOf(v: Vessel): AnchorState[] {
@@ -345,7 +350,7 @@ export function veerTo(world: World, v: Vessel, id: AnchorId, to: number): WorkA
   if (!a || !spec) return { ok: false, why: "no such anchor" };
   if (a.where !== "down") return { ok: false, why: "not down" };
   if (a.work?.kind === "heave") releaseParty(v, partyIdOf(id));
-  a.work = { kind: "veer", to: Math.min(to, spec.cable.length) };
+  a.work = { kind: "veer", to: Math.min(to, spec.cable.length - (a.cableLost ?? 0)) };
   return { ok: true };
 }
 
@@ -388,6 +393,34 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     releaseParty(v, partyIdOf(a.id));
     a.where = "stowed";
     return say("AnchorCatted");
+  }
+  if (w.kind === "slip") {
+    if (world.t < w.until - 1e-9) return [];
+    delete a.work;
+    a.where = "slipped";
+    a.buoy = hawseOf(v);
+    a.tension = 0;
+    a.mean = 0;
+    if (v.comingTo?.anchor === a.id) delete v.comingTo;
+    return say("CableSlipped", {}, 2);
+  }
+  if (w.kind === "recover") {
+    if (world.t < w.until - 1e-9) return [];
+    delete a.work;
+    const hawse = hawseOf(v), at = a.at!;
+    const vertical = Math.max(0, depthAt(world, at)) + HAWSE_HEIGHT;
+    a.where = "down";
+    a.bent = true;
+    a.out = Math.hypot(Math.hypot(hawse.x - at.x, hawse.y - at.y), vertical) + 2;
+    a.bitten = true;
+    a.dragging = false;
+    a.tension = 0;
+    a.mean = 0;
+    delete a.last;
+    delete a.buoy;
+    const events = say("CableRecovered", {}, 2);
+    weigh(world, v, a.id);
+    return events;
   }
   if (w.kind === "veer") {
     a.out = Math.min(w.to, a.out + VEER_RATE * DT);
@@ -570,4 +603,63 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
   if (v !== world.ships[0]) return [];
   const bottom = bottomAt(world, a.at!);
   return [{ t: world.t, type: "BroughtUp", significance: 2, data: { anchor: a.id, fathoms: Math.round(depthAt(world, a.at!) / FATHOM), bottom, veered: Math.round(a.out / FATHOM) } }];
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// A6: slipping, cutting and recovering (anchoring.md; the research note, 2.5). Slipping: a buoy bent to the
+// cable's end, the clinch cast off and the cable run out end for end, about a minute; the anchor and its cable
+// lie on the bottom, the buoy where her hawse was. Cutting: at once, at the hawse; the anchor keeps its own buoy
+// and the cable outboard is lost. Recovering: with her near the buoy and her way off, a boat takes the cable's
+// end (or the buoy rope) aboard, and it is weighed as any anchor is.
+// ---------------------------------------------------------------------------------------------------------
+
+/** Slipping (s): the buoy bent on, the clinch cast off, the cable run out. */
+export const SLIP_S = 60;
+/** How near the buoy she must be to recover it (m): two cables. */
+export const RECOVER_RANGE = 370;
+/** Recovering: hoisting out a boat and the cable's end brought aboard (s), and the boat's pull there and back (m/s). ESTIMATES. */
+const RECOVER_BASE_S = 600, BOAT_PULL = 1.2;
+/** With more way than this (m/s), about a knot, he cannot send the boat. */
+const RECOVER_WAY = 0.6;
+
+const anchorOf = (v: Vessel, id: AnchorId): AnchorState | undefined => tackleOf(v).find((x) => x.id === id);
+
+/** Slip an anchor's cable with a buoy on its end. */
+export function slip(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such anchor" | "not down"> {
+  const a = anchorOf(v, id);
+  if (!a) return { ok: false, why: "no such anchor" };
+  if (a.where !== "down") return { ok: false, why: "not down" };
+  if (a.work) releaseParty(v, partyIdOf(id));
+  a.work = { kind: "slip", until: world.t + SLIP_S };
+  return { ok: true, seconds: SLIP_S };
+}
+
+/** Cut an anchor's cable at the hawse: at once. */
+export function cut(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such anchor" | "not down"> {
+  const a = anchorOf(v, id);
+  if (!a) return { ok: false, why: "no such anchor" };
+  if (a.where !== "down") return { ok: false, why: "not down" };
+  if (a.work) { releaseParty(v, partyIdOf(id)); delete a.work; }
+  a.where = "slipped";
+  a.buoy = { ...a.at! };
+  a.cableLost = (a.cableLost ?? 0) + a.out;
+  a.out = 0;
+  a.tension = 0;
+  a.mean = 0;
+  if (v.comingTo?.anchor === id) delete v.comingTo;
+  if (v.ship.pulls) dropPulls(v.ship, "cable");
+  return { ok: true };
+}
+
+/** Recover a slipped or cut anchor by its buoy: a boat, then the capstan. */
+export function recover(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such anchor" | "not slipped" | "too far" | "too much way"> {
+  const a = anchorOf(v, id);
+  if (!a) return { ok: false, why: "no such anchor" };
+  if (a.where !== "slipped" || !a.buoy) return { ok: false, why: "not slipped" };
+  const hawse = hawseOf(v), range = Math.hypot(a.buoy.x - hawse.x, a.buoy.y - hawse.y);
+  if (range > RECOVER_RANGE) return { ok: false, why: "too far" };
+  if (Math.abs(v.ship.u) > RECOVER_WAY) return { ok: false, why: "too much way" };
+  const seconds = Math.round(RECOVER_BASE_S + (2 * range) / BOAT_PULL);
+  a.work = { kind: "recover", until: world.t + seconds };
+  return { ok: true, seconds };
 }
