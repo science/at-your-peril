@@ -175,6 +175,12 @@ export interface SpillState { trim: SpillTrim; speedKn: number; helm: number }
 
 export interface SpeedKeeper {
   ladder: readonly SpillStep[];
+  /**
+   * The ladder is the stock one (`STATION_LADDER`), to be swapped for her class's own at his next step. Kept as data
+   * and not asked of the ladder by identity: a game kept by the play harness is a copy, in which no ladder is the
+   * stock one by identity (T78).
+   */
+  stock: boolean;
   /** Seconds to man the braces, and to wait after a change before judging it (HANDS_TO_BRACES, SETTLE unless stationed ready). */
   hands: number;
   settle: number;
@@ -242,7 +248,7 @@ export interface SpeedKeeper {
 export const READY = { hands: 3, settle: 20 };
 
 export function createKeeper(ladder: readonly SpillStep[] = STATION_LADDER, timing: { hands: number; settle: number } = { hands: HANDS_TO_BRACES, settle: SETTLE }): SpeedKeeper {
-  return { ladder, ...timing, pace: 1, rung: 0, pending: null, tabled: ladder === STATION_LADDER, state: null, steps: 0, rho: 1, helmFor: 0, barred: null, shunned: null, steering: false, felt: 1, byEye: null, past: null, gapSince: null,
+  return { ladder, stock: ladder === STATION_LADDER, ...timing, pace: 1, rung: 0, pending: null, tabled: ladder === STATION_LADDER, state: null, steps: 0, rho: 1, helmFor: 0, barred: null, shunned: null, steering: false, felt: 1, byEye: null, past: null, gapSince: null,
     changedAt: -timing.settle, pinnedSince: null, cannot: null, rightSince: null, seen: {}, took: false, deep: 0, working: false, lastU: null, accel: 0, t: 0 };
 }
 
@@ -278,7 +284,7 @@ export function keepSpeed(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls:
   // no rung (the-first-command.md, S6 step 3).
   if (cls) {
     k.pace = (cls.answers ?? ANSWER) / ANSWER;
-    if (k.ladder === STATION_LADDER && cls.spillLadder) k.ladder = cls.spillLadder;
+    if (k.stock && cls.spillLadder) { k.ladder = cls.spillLadder; k.stock = false; }
     const groups = groupsOf(cls);
     if (k.ladder.some((x) => !groups.has(x.group))) k.ladder = k.ladder.filter((x) => groups.has(x.group));
   }
@@ -512,6 +518,7 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
     // A reef comes only when that too is at an end, after the full wait (below, on a later call).
     const base: SpillStep[] = TRIM_GROUPS.filter((g) => end.trim[g]).map((g) => ({ group: g, mode: end.trim[g]! }));
     k.ladder = [...base, ...(cls.spillLadder ?? STATION_LADDER).filter((x) => end.trim[x.group] === undefined || (x.mode === "aback" && end.trim[x.group] === "luff"))];
+    k.stock = false;
     k.past = { preset: end.preset, twa: end.twa, base: base.length, since: k.t, leastKn: end.leastKn };
     k.rung = base.length;
     k.state = null;
@@ -760,6 +767,7 @@ function shift(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: ShipClass,
 function backToTable(k: SpeedKeeper): void {
   k.past = null;
   k.ladder = STATION_LADDER;
+  k.stock = true;
   k.barred = null;
   k.seen = {};
   k.deep = 0;

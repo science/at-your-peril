@@ -16,6 +16,8 @@ import { execute, type Session } from "../../src/cli/session.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 
 const hash = (s: Session) => createHash("sha1").update(JSON.stringify(snapshot(s.clock.world, []))).digest("hex");
+/** The whole world as data: what the next step reads, which the frame may not show yet. */
+const whole = (s: Session) => createHash("sha1").update(JSON.stringify(s.clock.world)).digest("hex");
 const OPTS = { par: false } as const;
 const root = () => mkdtempSync(join(tmpdir(), "play-t31-"));
 
@@ -23,8 +25,11 @@ describe("a move from a snapshot kept beside the game (T31)", () => {
   for (const [level, seed, first, second] of [
     ["sham-fight", 4, ["beat to quarters"], ["keep station on her beam, two cables off", "run out your guns"]],
     ["first-command", 6, ["make all plain sail"], ["make for the Deux Frères"]],
+    // The agent's UAT of the career (T78): the master closing a vessel keeps his speed by the stock ladder until he
+    // has the class's own, and the snapshot must not lose that it is the stock one.
+    ["first-command", 7, ["hoist our colours", "close the Vigilante"], ["resume"]],
   ] as const) {
-    it(`${level}: is the same game, printed the same, as the move played from the start`, () => {
+    it(`${level} (seed ${seed}): is the same game, printed the same, as the move played from the start`, () => {
       const one = moveGame(newGame(level, seed, OPTS).log, [...first], { ...OPTS, minutes: 5, keep: true });
       expect(one.snapshot).not.toBeNull();
       const replayed = moveGame(one.log, [...second], { ...OPTS, minutes: 5 });
@@ -34,6 +39,7 @@ describe("a move from a snapshot kept beside the game (T31)", () => {
       expect(kept.lines).toEqual(replayed.lines);
       expect(writeGame(kept.log)).toBe(writeGame(replayed.log));
       expect(hash(kept.session)).toBe(hash(replayed.session));
+      expect(whole(kept.session)).toBe(whole(replayed.session));
       // And on again from there: the snapshot carries all she needs, the officers' questions and reports among it.
       const kept2 = moveGame(kept.log, ["status"], { ...OPTS, minutes: 5, from: moveGame(one.log, [...second], { ...OPTS, minutes: 5, from: one.snapshot!, keep: true }).snapshot! });
       const replayed2 = moveGame(replayed.log, ["status"], { ...OPTS, minutes: 5 });
