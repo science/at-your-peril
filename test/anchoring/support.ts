@@ -7,7 +7,7 @@
 import { type Bottom, type Coast, BOTTOMS } from "../../src/coast/coast.ts";
 import { depthAt } from "../../src/coast/coast.ts";
 import { setHelmOrder } from "../../src/crew/helmsman.ts";
-import { letGo, tackleOf, type AnchorState } from "../../src/orders/anchors.ts";
+import { letGo, rigSpring, tackleOf, type AnchorState } from "../../src/orders/anchors.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { DT, createWorld, stepWorld, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
@@ -55,7 +55,7 @@ export function sloopOnTheAnchorage(o: { x?: number; y?: number; heading?: numbe
 }
 
 /** Riding: the sloop under bare poles, head to wind, on a bottom, a bower bent and let go with `scope` times the depth veered. */
-export function riding(o: { bottom?: Bottom; windKn?: number; scope?: number; sea?: number; seed?: number; y?: number } = {}) {
+export function riding(o: { bottom?: Bottom; windKn?: number; scope?: number; sea?: number; seed?: number; y?: number; spring?: 1 | -1 } = {}) {
   const w = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "bare poles", heading: 270, speedKn: 0,
     wind: { from: 270, kn: o.windKn ?? 20 }, seed: o.seed ?? 1, weatherliness: F5_WEATHERLINESS,
@@ -67,6 +67,7 @@ export function riding(o: { bottom?: Bottom; windKn?: number; scope?: number; se
   setHelmOrder(v.crew.helm, { kind: "rudder", angle: 0 });
   const a = tackleOf(v)[0]!;
   a.bent = true;
+  if (o.spring) { a.where = "cock-billed"; rigSpring(w, v, "best-bower", o.spring); }
   const answer = letGo(w, v, "best-bower", (o.scope ?? 7) * depthAt(w, v.ship));
   if (!answer.ok) throw new Error(answer.why);
   return { w, v, a, from: { ...a.at! } };

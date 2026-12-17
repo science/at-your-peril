@@ -755,6 +755,16 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   within `RECOVER_RANGE` (two cables) of the buoy with under a knot of way, a boat takes the cable's end aboard in
   ten minutes plus the pull there and back, then `CableRecovered` and the anchor is weighed by `weigh` as any
   other. The boat is not one of `BoatsState`'s yet (A8 makes the launch a boat).
+- **A7, the spring.** `AnchorState.spring` (`Spring`): a hawser (the stream cable's size, else 8 in) from her
+  aftermost port on a side to the anchor's ring, its pull a `Pull` from "spring" at her quarter, with the cable's
+  stretch and damping and no surge or sag. `rigSpring(world, v, id, side)`: on a bent, cock-billed anchor at once,
+  and then veered with the cable, slack, until worked; on one down, `SPRING_RIG_S` (20 min) with a boat, then
+  `SpringRigged`. `heaveSpring(world, v, id, to)`: the capstan's men (party `spring:<id>`), slower against the
+  strain; veered at the heaving rate. `bearOn(world, v, id, bearing)`: the broadside whose heading the spring can
+  reach (within 100° of her lie to the cable, on the spring's side: a starboard spring turns her head to
+  larboard), or "cannot bear"; the master then heaves or veers by her heading 30 s ahead, keeps it within 3°, says
+  `SpringBears` once, and holds it as the wind shifts (the test: 25° of shift, within 10°). Weighing, slipping,
+  cutting or a parted cable casts it off; `SpringParted` if it parts itself.
 
 ### T73: the career frame (2026-12-16, career-frame)
 

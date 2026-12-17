@@ -423,6 +423,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "AnchorDragging": return `She's driving, sir: the ${String(d.anchor).replace("-", " ")} has come home.`;
     case "CableParted": return `The cable has parted, sir! The ${String(d.anchor).replace("-", " ")} is gone.`;
     case "BroughtUp": return `Brought up in ${d.fathoms} fathoms, sir, ${d.bottom === "unknown" ? "good holding ground by the arming" : d.bottom}, with ${d.veered} fathoms veered.`;
+    case "SpringRigged": return `The spring is on the cable, sir, from the ${d.side} quarter.`;
+    case "SpringBears": return `The ${d.broadside} broadside bears, sir.`;
+    case "SpringParted": return `The spring has parted, sir!`;
     case "CableSlipped": return `Cable slipped and buoyed, sir.`;
     case "CableRecovered": return `We have the cable's end aboard, sir: heaving in.`;
     // The work at the anchors (anchoring.md, A4).

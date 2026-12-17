@@ -345,7 +345,7 @@ Each step lands green; the game is unchanged by A0 and A1.
   her heading. Built (`comeTo`).
 - **A6. Slipping, cutting and recovering**: the buoy, the cast, the recovery by boat and warp. Built (`slip`, `cut`, `recover`).
 - **A7. The spring**: rigged before or after, hove and veered; the broadside kept on a mark as the
-  wind shifts.
+  wind shifts. Built (`rigSpring`, `heaveSpring`, `bearOn`).
 - **A8. Kedging and getting off** (M7): the launch as a boat, `laying-out`, heaving up to a kedge;
   aground, through T74's grounding.
 - **A9. The officers** (the master's advice on the ground, his warnings and anchor watch; the first

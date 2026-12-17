@@ -17,6 +17,7 @@ import { belay, issueOrder } from "./orders.ts";
 import { orderHelm } from "../crew/master.ts";
 import { presetSet } from "../ship/ship.ts";
 import { toKnots } from "../core/units.ts";
+import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
 import type { GameEvent } from "./types.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
@@ -66,6 +67,8 @@ export interface AnchorState {
   /** A6: slipped or cut, where its buoy floats (m); the length of its cable lost by cutting (m). */
   buoy?: { x: number; y: number };
   cableLost?: number;
+  /** A7: a spring from her quarter to this anchor's ring. */
+  spring?: Spring;
 }
 
 /**
@@ -230,6 +233,7 @@ export function stepAnchors(world: World): GameEvent[] {
     for (const a of v.anchors) {
       if (a.where !== "down" || !a.at) continue;
       out.push(...stepCable(world, v, a));
+      if (a.spring && a.where === "down") out.push(...stepSpring(world, v, a));
     }
   }
   return out;
@@ -265,6 +269,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   a.wear = Math.min(0.9, (a.wear ?? 0) + (DT / 3600) * (CHAFE_PER_HOUR * (tension / cableStrength(spec.cable.circ)) + (rock && tension > 0 ? ROCK_CHAFE_PER_HOUR : 0)));
   if (tension > strength) {
     a.where = "lost";
+    dropSpring(v, a);
     delete a.at;
     a.out = 0;
     a.tension = 0;
@@ -366,6 +371,7 @@ export function heaveTo(world: World, v: Vessel, id: AnchorId, to: number, weigh
     if (!drawn.ok) return { ok: false, why: "no men" };
     men = drawn.men;
   }
+  if (weigh) dropSpring(v, a);
   a.work = { kind: "heave", to: Math.max(0, to), men, weigh };
   return { ok: true };
 }
@@ -630,6 +636,7 @@ export function slip(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such
   if (!a) return { ok: false, why: "no such anchor" };
   if (a.where !== "down") return { ok: false, why: "not down" };
   if (a.work) releaseParty(v, partyIdOf(id));
+  dropSpring(v, a);
   a.work = { kind: "slip", until: world.t + SLIP_S };
   return { ok: true, seconds: SLIP_S };
 }
@@ -640,6 +647,7 @@ export function cut(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such 
   if (!a) return { ok: false, why: "no such anchor" };
   if (a.where !== "down") return { ok: false, why: "not down" };
   if (a.work) { releaseParty(v, partyIdOf(id)); delete a.work; }
+  dropSpring(v, a);
   a.where = "slipped";
   a.buoy = { ...a.at! };
   a.cableLost = (a.cableLost ?? 0) + a.out;
@@ -662,4 +670,168 @@ export function recover(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no s
   const seconds = Math.round(RECOVER_BASE_S + (2 * range) / BOAT_PULL);
   a.work = { kind: "recover", until: world.t + seconds };
   return { ok: true, seconds };
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// A7: a spring on the cable (anchoring.md; the research note, 2.6). A hawser from her aftermost port to the
+// anchor's ring (Steel p. 295), rigged before letting go at once, or afterwards with a boat in a quarter to half
+// an hour (ESTIMATE). It pulls at her quarter as the cable pulls at her bow, so hove short it turns her side to
+// the wind (Steel p. 297); a spring from the starboard quarter turns her head to larboard. The master, told to
+// bring a broadside to bear on a bearing, heaves on it or veers it until the broadside bears and keeps it there as
+// the wind shifts. Heaving draws the capstan's men, as the cable does.
+// ---------------------------------------------------------------------------------------------------------
+
+export interface Spring {
+  /** Its quarter: 1 starboard, -1 larboard. */
+  side: 1 | -1;
+  /** Its length from the quarter port to the anchor's ring (m); unset until the anchor is down. */
+  out?: number;
+  /** Rigged afterwards: when the boat will have it on the cable (s). */
+  rigUntil?: number;
+  /** Being hove in or veered to (m). */
+  to?: number;
+  /** The true bearing the master keeps a broadside on, and which broadside. */
+  bear?: number;
+  broadside?: 1 | -1;
+  /** He has said it bears. */
+  told?: boolean;
+  /** Hove on or veered by order: until then a spring rigged before letting go is veered with the cable (Steel p. 295). */
+  worked?: boolean;
+  tension?: number;
+  last?: number;
+}
+
+/** Rigging a spring afterwards, with a boat (s). ESTIMATE: a quarter to half an hour. */
+export const SPRING_RIG_S = 1200;
+/** The slack it is rigged with (m), so she rides to her cable until it is hove on. */
+const SPRING_SLACK = 5;
+/** The hawser's size (in) when she has no stream cable to say it. */
+const SPRING_CIRC = 8;
+/** How far a spring turns her from her lie to the cable (deg), short of her stern to the anchor. */
+const SPRING_TURN = 100;
+/** The master's mark: it bears within this (deg); he looks ahead this far at her turning (s). */
+const BEARS_WITHIN = 3, LOOK_AHEAD_S = 30;
+
+const springId = (id: AnchorId): string => `spring:${id}`;
+const springCirc = (v: Vessel): number => specOf(v, "stream")?.cable.circ ?? SPRING_CIRC;
+
+/** Where the spring leads from her: the aftermost port on that side. */
+function quarterOf(v: Vessel, side: 1 | -1): Pt {
+  const h = (v.ship.heading * Math.PI) / 180, aft = -v.cls.hull.lwl / 2, out = (side * v.cls.hull.beam) / 2;
+  return { x: v.ship.x + aft * Math.sin(h) + out * Math.cos(h), y: v.ship.y + aft * Math.cos(h) - out * Math.sin(h) };
+}
+
+function dropSpring(v: Vessel, a: AnchorState): void {
+  if (!a.spring) return;
+  releaseParty(v, springId(a.id));
+  delete a.spring;
+}
+
+/** Put a spring on an anchor's cable from a quarter: at once if it is not yet let go, else with a boat. */
+export function rigSpring(world: World, v: Vessel, id: AnchorId, side: 1 | -1): WorkAnswer<"no such anchor" | "not down" | "already"> {
+  const a = anchorOf(v, id);
+  if (!a) return { ok: false, why: "no such anchor" };
+  if (a.spring) return { ok: false, why: "already" };
+  if (a.where === "cock-billed" && a.bent) { a.spring = { side }; return { ok: true, seconds: 0 }; }
+  if (a.where !== "down") return { ok: false, why: "not down" };
+  a.spring = { side, rigUntil: world.t + SPRING_RIG_S };
+  return { ok: true, seconds: SPRING_RIG_S };
+}
+
+/** Heave in or veer the spring to `to` m. */
+export function heaveSpring(world: World, v: Vessel, id: AnchorId, to: number): WorkAnswer<"no such anchor" | "no spring" | "no men"> {
+  const a = anchorOf(v, id);
+  if (!a) return { ok: false, why: "no such anchor" };
+  const s = a.spring;
+  if (!s || s.out === undefined || s.rigUntil !== undefined) return { ok: false, why: "no spring" };
+  if (to < s.out && !partyMen(partyOf(v, springId(id)))) {
+    const drawn = drawParty(world, v, springId(id), capstanMen(v), atQuarters(world, v) ? "guns" : "trimmers");
+    if (!drawn.ok) return { ok: false, why: "no men" };
+  }
+  delete s.bear;
+  delete s.broadside;
+  s.worked = true;
+  s.to = Math.max(SPRING_SLACK, to);
+  return { ok: true };
+}
+
+/**
+ * Bring a broadside to bear on a true bearing with the spring: the broadside whose heading the spring can turn her
+ * to from her lie to the cable. Returns which.
+ */
+export function bearOn(world: World, v: Vessel, id: AnchorId, bearing: number): { ok: true; side: "larboard" | "starboard" } | { ok: false; why: "no such anchor" | "no spring" | "cannot bear" } {
+  const a = anchorOf(v, id);
+  if (!a) return { ok: false, why: "no such anchor" };
+  const s = a.spring;
+  if (!s || a.where !== "down" || !a.at) return { ok: false, why: "no spring" };
+  // Her lie to the cable: head to the anchor. A spring on the starboard quarter turns her head to larboard.
+  const hawse = hawseOf(v), lie = (Math.atan2(a.at.x - hawse.x, a.at.y - hawse.y) * 180) / Math.PI;
+  for (const broadside of [-1, 1] as const) {
+    const heading = bearing - broadside * 90, turn = norm180(heading - lie);
+    if (Math.abs(turn) <= SPRING_TURN && (Math.abs(turn) < BEARS_WITHIN || Math.sign(turn) === -s.side)) {
+      s.bear = bearing;
+      s.broadside = broadside;
+      s.worked = true;
+      delete s.told;
+      return { ok: true, side: broadside === 1 ? "starboard" : "larboard" };
+    }
+  }
+  return { ok: false, why: "cannot bear" };
+}
+
+function stepSpring(world: World, v: Vessel, a: AnchorState): GameEvent[] {
+  const s = a.spring!, ours = v === world.ships[0];
+  const say = (type: string, data: Record<string, unknown> = {}, significance: GameEvent["significance"] = 1): GameEvent[] =>
+    ours ? [{ t: world.t, type, significance, data: { anchor: a.id, side: s.side === 1 ? "starboard" : "larboard", ...data } }] : [];
+  const q = quarterOf(v, s.side), at = a.at!;
+  const dx = q.x - at.x, dy = q.y - at.y, flat = Math.hypot(dx, dy) || 1e-9;
+  const d = Math.hypot(flat, Math.max(0, depthAt(world, at)) + HAWSE_HEIGHT);
+  const events: GameEvent[] = [];
+  if (s.rigUntil !== undefined) {
+    if (world.t < s.rigUntil - 1e-9) return [];
+    delete s.rigUntil;
+    s.out = d + SPRING_SLACK;
+    events.push(...say("SpringRigged"));
+  }
+  // Rigged before letting go, it is veered with the cable, slack, until it is worked.
+  if (s.out === undefined || !s.worked) s.out = Math.max(s.out ?? 0, a.out + v.cls.hull.lwl + SPRING_SLACK, d + SPRING_SLACK);
+  // The master keeping a broadside on its bearing: heave to turn her toward the spring's side, veer to let her back.
+  if (s.bear !== undefined && s.broadside !== undefined) {
+    const want = s.bear - s.broadside * 90;
+    const ahead = v.ship.heading + ((v.ship.r * 180) / Math.PI) * LOOK_AHEAD_S;
+    const err = norm180(want - ahead), now = norm180(want - v.ship.heading);
+    if (Math.abs(now) < BEARS_WITHIN && !s.told) { s.told = true; events.push(...say("SpringBears", { broadside: s.broadside === 1 ? "starboard" : "larboard" }, 2)); }
+    if (Math.abs(err) < BEARS_WITHIN) delete s.to;
+    else if (Math.sign(err) === -s.side) {
+      s.to = s.out - 1;
+      if (!partyMen(partyOf(v, springId(a.id)))) drawParty(world, v, springId(a.id), capstanMen(v), atQuarters(world, v) ? "guns" : "trimmers");
+    } else s.to = s.out + 1;
+  }
+  // Heaving at the capstan, slower against the strain; veering at the stoppers.
+  if (s.to !== undefined) {
+    const party = partyOf(v, springId(a.id)), men = partyMen(party);
+    if (s.to < s.out) {
+      const rate = HEAVE_RATE * Math.min(1, men / capstanMen(v)) * Math.max(0, 1 - (s.tension ?? 0) / Math.max(1, men * PULL_PER_MAN));
+      s.out = Math.max(s.to, s.out - rate * DT);
+    } else s.out = Math.min(s.to, s.out + HEAVE_RATE * DT);
+    if (Math.abs(s.out - s.to) < 1e-6 && s.bear === undefined) { delete s.to; releaseParty(v, springId(a.id)); }
+  }
+  // Its pull: a hawser's stretch and damping, at her quarter toward the anchor.
+  const rate = s.last === undefined ? 0 : (d - s.last) / DT;
+  s.last = d;
+  const strength = cableStrength(springCirc(v));
+  const stiffness = strength / (CABLE_STRETCH * Math.max(s.out, 1));
+  const damping = 2 * CABLE_DAMPING * Math.sqrt(stiffness * v.cls.hull.displacement);
+  const stretch = d - s.out;
+  const tension = stretch > 0 ? Math.max(0, stiffness * stretch + damping * rate) : 0;
+  s.tension = tension;
+  if (tension > strength) {
+    dropSpring(v, a);
+    return [...events, ...say("SpringParted", {}, 2)];
+  }
+  if (tension > 0) {
+    const horizontal = tension * (flat / d), body = { x: -v.cls.hull.lwl / 2, y: (s.side * v.cls.hull.beam) / 2 };
+    addPull(v.ship, { from: "spring", fx: (-dx / flat) * horizontal, fy: (-dy / flat) * horizontal, ...body });
+  }
+  return events;
 }
