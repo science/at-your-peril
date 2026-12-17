@@ -343,6 +343,15 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   above the water and the highest within a kilometre behind it, seen by the one rule of sight. By day at the level's
   start, three miles off; on a dark night about a kilometre off, "a dark shore against the sky, close". The guide
   says to ask the master instead of steering south by west; the demo asks.
+- **NB13 (2026-12-17, T89 item 1):** the god view draws the land. The server's hello carries the coast's grid
+  once (`coastGrid`, `src/inspect/coast-grid.ts`: the coast's depths in decimetres, rows from the south, placed in
+  the world's plane; coarsened to 100 m blocks, each its shallowest cell with the dangers folded in, when it has
+  more than 100 000 cells, as the real bay has). The page fills the ground standing above the tide in brown and
+  water under two metres in pale blue (`tools/viz/src/land.ts`), redrawn when the tide changes by a tenth of a
+  metre, under every other layer (the layer "the land and shoal water"). The recording written beside a game
+  carries the grid in its first line, so `play.ts`'s pictures and a recording opened later draw it too. Agreed with
+  the coast session as a first form of its CS10, which adds the water under the keel, what the master believes,
+  the streams and where she is aground.
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided

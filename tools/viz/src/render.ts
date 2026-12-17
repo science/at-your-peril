@@ -3,7 +3,8 @@
  * geometry module, then drawn into one Graphics per layer group, cleared and redrawn each frame.
  */
 import { bodyToWorld } from "./geometry.ts";
-import { Container, Graphics, Text, type Application } from "pixi.js";
+import { Container, Graphics, Sprite, Text, Texture, type Application } from "pixi.js";
+import { landPixels, landPlacement, tideKey, type CoastGrid } from "./land.ts";
 import type { ExerciseFrame, Frame, ObjectFrame, ShipFrame } from "../../../src/inspect/frame.ts";
 import {
   flagParts,
@@ -17,6 +18,8 @@ import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.t
 import { layoutLabels } from "../../../src/core/labels.ts";
 
 export interface Layers {
+  /** The land and shoal water from the coast's grid (absent in older saved settings: drawn). */
+  land?: boolean;
   /** The night and the beach: the sky's band, lights, lanterns, the water's edge and the surf (absent in older saved settings: drawn). */
   night?: boolean;
   grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
@@ -72,6 +75,9 @@ const SIG_COLOR = [0x6c8a9b, 0x9fd3ff, 0xffd166, 0xff6b6b];
 export interface Scene {
   app: Application;
   bg: Graphics;
+  /** The land, drawn from the coast's grid, and the grid and tide it was last drawn for (NB13). */
+  land: Sprite;
+  landFor?: { grid: CoastGrid; tide: number };
   world: Graphics;
   ship: Graphics;
   overlay: Graphics;
@@ -84,9 +90,11 @@ export interface Scene {
 
 export function createScene(app: Application): Scene {
   const bg = new Graphics(), world = new Graphics(), ship = new Graphics(), overlay = new Graphics();
+  const land = new Sprite(Texture.EMPTY);
+  land.visible = false;
   const labels = new Container();
-  app.stage.addChild(bg, world, ship, overlay, labels);
-  return { app, bg, world, ship, overlay, labels, pool: [], used: 0, notes: [] };
+  app.stage.addChild(bg, land, world, ship, overlay, labels);
+  return { app, bg, land, world, ship, overlay, labels, pool: [], used: 0, notes: [] };
 }
 
 /** Size of the god view's 10 px words: a character's width and a line's height (px), for laying out labels. */
@@ -189,6 +197,8 @@ export interface DrawInput {
   ruler: { a: Pt; b: Pt } | null;
   /** Bearing marks (absent: none). */
   bearings?: BearingMarks;
+  /** The coast's grid, sent once with the hello (absent: no coast). */
+  coastGrid?: CoastGrid | null;
 }
 
 export function draw(s: Scene, d: DrawInput): void {
@@ -201,6 +211,7 @@ export function draw(s: Scene, d: DrawInput): void {
 
   // Recordings made before the chart origin was added have no grid.
   if (L.grid && frame.chart?.origin) drawChartGrid(s, c, frame.chart.origin);
+  drawLand(s, c, L.land !== false ? d.coastGrid ?? null : null, frame.coast?.tide.height ?? 0);
   if (L.wind) windGrid(s.bg, c, frame.wind.dir, frame.wind.speed);
   if (L.wind && frame.current && Math.hypot(frame.current.east, frame.current.north) > 0.05) currentGrid(s.bg, c, frame.current);
   if (L.fog !== false && frame.visibility) drawVisibility(s, c, frame.visibility, ship.pose);
@@ -324,6 +335,30 @@ function drawSky(s: Scene, c: Camera, frame: Frame): void {
 }
 
 /** Each landing place's beach: the water's edge in sand, the surf line in white where the sea breaks (NB9). */
+/**
+ * The land (NB13): the coast's grid as an image, one pixel to a cell, drawn again only when the grid or the tide (to
+ * the tenth of a metre) changes, and placed, scaled and turned with the camera each frame. Under everything else.
+ */
+function drawLand(s: Scene, c: Camera, grid: CoastGrid | null, tide: number): void {
+  if (!grid) { s.land.visible = false; return; }
+  if (s.landFor?.grid !== grid || tideKey(s.landFor.tide) !== tideKey(tide)) {
+    const canvas = document.createElement("canvas");
+    canvas.width = grid.cols;
+    canvas.height = grid.rows;
+    canvas.getContext("2d")!.putImageData(new ImageData(landPixels(grid, tide), grid.cols, grid.rows), 0, 0);
+    const old = s.land.texture;
+    s.land.texture = Texture.from(canvas);
+    s.land.texture.source.scaleMode = "nearest";
+    if (old !== Texture.EMPTY) old.destroy(true);
+    s.landFor = { grid, tide };
+  }
+  const p = landPlacement(grid, c);
+  s.land.position.set(p.x, p.y);
+  s.land.scale.set(p.scale);
+  s.land.rotation = p.rotation;
+  s.land.visible = true;
+}
+
 function drawBeaches(s: Scene, c: Camera, frame: Frame): void {
   for (const b of frame.beaches ?? []) {
     polyline(s.world, c, b.edge, 0xd8c08a, 2);

@@ -107,4 +107,15 @@ describe("the page's frame store", () => {
     expect(st.history).toEqual([]);
     expect(st.current()).toBeNull();
   });
+
+  it("keeps the coast's grid from a recording's first line, and writes it back (NB13)", () => {
+    const st = createStore();
+    const grid = { x0: -10, y0: -10, cell: 10, cols: 2, rows: 1, depth: [-20, 10] };
+    const frames = recordTack(10);
+    st.openRecording([JSON.stringify({ type: "recording", v: 1, scenario: "landing", seed: 1, coastGrid: grid }), ...frames.map((f) => JSON.stringify(f))].join("\n"));
+    expect(st.meta.coastGrid).toEqual(grid);
+    expect(JSON.parse(st.toRecording().split("\n")[0]!).coastGrid).toEqual(grid);
+    st.openRecording([JSON.stringify({ type: "recording", v: 1, scenario: "x", seed: 1 }), JSON.stringify(frames[0])].join("\n"));
+    expect(st.meta.coastGrid ?? null).toBeNull();
+  });
 });

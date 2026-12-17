@@ -3,8 +3,10 @@
  * cursor for scrubbing. Pure data, no drawing, so it can be unit tested.
  */
 import type { Frame, FrameEvent } from "../../../src/inspect/frame.ts";
+import type { CoastGrid } from "../../../src/inspect/coast-grid.ts";
 
-export interface Meta { scenario: string | null; seed: number | null }
+/** What the game is: its level and seed, and the coast's grid when it has one (NB13), from the hello or a recording's first line. */
+export interface Meta { scenario: string | null; seed: number | null; coastGrid?: CoastGrid | null }
 export interface TrackPoint { t: number; x: number; y: number; speedKn: number }
 export type PlacedEvent = FrameEvent & { x: number; y: number };
 
@@ -110,7 +112,7 @@ export function createStore(): Store {
       const lines = text.split("\n").filter((l) => l.trim());
       const header = JSON.parse(lines[0]!) as { type?: string } & Partial<Meta>;
       if (header.type !== "recording") throw new Error("Not a god-view recording");
-      st.reset({ scenario: header.scenario ?? null, seed: header.seed ?? null });
+      st.reset({ scenario: header.scenario ?? null, seed: header.seed ?? null, ...(header.coastGrid ? { coastGrid: header.coastGrid } : {}) });
       st.addFrames(lines.slice(1).map((l) => JSON.parse(l) as Frame));
       st.seek(st.history[0]?.t ?? 0);
     },

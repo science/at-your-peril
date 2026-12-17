@@ -4,8 +4,9 @@
  * the simulation; the page only draws.
  *
  * Messages to the page:
- *   hello   { v, scenario, seed }                 on connect, on a new day, and when the server
- *                                                  moves on to the next level (use)
+ *   hello   { v, scenario, seed, coastGrid? }     on connect, on a new day, and when the server
+ *                                                  moves on to the next level (use); coastGrid, the
+ *                                                  coast's depths once (src/inspect/coast-grid.ts)
  *   frames  { frames: Frame[] }                    kept frames (every KEEP_EVERY steps and every
  *                                                  step with events), history first on connect
  *   live    { frame }                              the latest state, up to liveHz per wall second
@@ -33,6 +34,7 @@ import type { AddressInfo } from "node:net";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
+import { coastGrid } from "../inspect/coast-grid.ts";
 import { predict } from "../inspect/predict.ts";
 import { submit, type Session } from "./session.ts";
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
@@ -161,6 +163,11 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     if (text !== chartSent) { chartSent = text; toAll(pov, msg); }
   };
   const hello = () => ({ type: "hello", v: POV_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
+  /** The god view's hello: with the coast's grid once, when the world has a coast (NB13). */
+  const godHello = () => {
+    const grid = coastGrid(session.clock.world);
+    return { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(grid ? { coastGrid: grid } : {}) };
+  };
   /** A line typed in either page: run as if typed at the terminal. */
   const command = (line: string) => {
     if (session.quit) {
@@ -192,7 +199,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   });
 
   wss.on("connection", (ws) => {
-    send(ws, { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
+    send(ws, godHello());
     send(ws, { type: "frames", frames: kept });
     send(ws, { type: "live", frame: snapshot(session.clock.world) });
     ws.on("message", (data) => {
@@ -212,7 +219,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     if (session.clock.world !== shown) newWorld(session.clock.world);
     if (greet) {
       greet = false;
-      broadcast({ type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed });
+      broadcast(godHello());
       broadcast({ type: "frames", frames: kept });
       toAll(pov, hello());
       chartSent = "";

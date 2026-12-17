@@ -49,6 +49,10 @@ The keys do nothing while you are typing in the order box.
 The layer controls turn each kind of drawing on and off:
 
 - the latitude and longitude grid;
+- the land and shoal water, in a level on a coast such as the landing: the ground standing above the
+  tide in brown, and water less than two metres deep in pale blue, both changing as the tide rises
+  and falls; under everything else, and drawn by the chart (a picture taken by `play.ts`, or a
+  recording opened later, draws it too);
 - the hull, rig (each yard at its brace angle, coloured set, reefed, furled or lost) and rudder;
   every other vessel (the cutter, once she is in the water) is drawn the same way, at your
   ship's scale and never shorter than 14 pixels, with her name beside her; beside the quarter,

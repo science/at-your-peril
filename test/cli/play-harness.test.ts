@@ -83,6 +83,15 @@ describe("the frames of a long game (T31)", () => {
     expect(written).toBe(readFileSync(join(dir, "whole.frames.jsonl"), "utf8"));
   }, 600_000);
 
+  it("carry the coast's grid in their first line, so a picture or a recording opened later draws the land (NB13)", () => {
+    const dir = root();
+    const { log } = newGame("landing", 1, OPTS);
+    moveGame(log, [], { minutes: 0, frames: join(dir, "l.frames.jsonl") });
+    const header = JSON.parse(readFileSync(join(dir, "l.frames.jsonl"), "utf8").split("\n")[0]!) as { coastGrid?: { cols: number; depth: number[] } };
+    expect(header.coastGrid?.cols).toBe(200);
+    expect(header.coastGrid?.depth.length).toBeGreaterThan(0);
+  }, 600_000);
+
   it("are given to the picture thinned to a bounded number, the first and last kept and no event lost", () => {
     const dir = root();
     const file = join(dir, "f.jsonl");
