@@ -81,8 +81,9 @@ What makes it a different game from the first command:
 - **The coast is the enemy as much as the French.** Rocks running miles offshore, a tide that
   rises and falls by over ten metres (Saint-Malo twelve to thirteen at springs), a lee shore when
   the wind comes north, and charts that are not quite right. The master's
-  knowledge of the coast (Mr Penhallow "knows the Breton shore as well as his own parish") and the
-  lead going in the chains matter more than the guns.
+  pilotage and the lead going in the chains matter more than the guns. Mr Penhallow knows his
+  charts and the coasting trade, not this bay's rocks (the user, 2026-12-16, T74 question 3): a
+  Jersey pilot may be shipped.
 - **Night.** The landing and the pickup are done in the dark, under a moon chosen for it, by lantern
   signals that may be the wrong ones.
 - **Secrecy is the objective, not victory.** Every raid is noise; noise is the point, but noise in

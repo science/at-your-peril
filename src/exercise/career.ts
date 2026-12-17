@@ -131,7 +131,7 @@ export const PELICAN_PEOPLE: readonly Person[] = [
   { role: "second-lieutenant", name: "Mr Henry Lisle", short: "Mr Lisle",
     regard: 0, character: "twenty-two and newly made, eager for a fight; his mother was a Jersey woman, and he speaks French like a Frenchman" },
   { role: "master", name: "Mr Josiah Penhallow", short: "Mr Penhallow",
-    regard: 0, character: "a grey Cornishman who came up through the coasting trade and knows the Breton shore as well as his own parish" },
+    regard: 0, character: "a grey Cornishman who came up through the coasting trade, sure of his charts and of every port from Falmouth to the Downs, who owns he has never taken a ship in among the Breton rocks" },
   { role: "surgeon", name: "Mr Alexander Rennie", short: "Mr Rennie",
     regard: 0, character: "an Edinburgh man, dry and exact, who asks how many hammocks she slings before he asks anything else" },
   { role: "purser", name: "Mr Samuel Grigg", short: "Mr Grigg",

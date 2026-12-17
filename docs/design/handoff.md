@@ -632,7 +632,23 @@ the user has not made).
 
 - **What was written:** `docs/references/the-coast.md` (the data and licences, the tide, the bottom, the
   lead, grounding, the period charts, recommended figures) and `docs/design/the-coast.md` (the plan,
-  CS0 to CS12). Docs only: nothing is built until the user answers the plan's ten questions.
+  CS0 to CS12). The user answered its ten questions the same day (`tickets.md`, T74): build CS1 onward.
+- **CS1, built (2026-12-16): the sea floor's lookups.**
+  - **Where:** `src/coast/coast.ts` (rank 1): `Coast` (a grid of int16 decimetres below chart datum, one
+    bottom kind a cell, a list of dangers smaller than a cell), `chartedDepth`, `bottomAt`, `depthAt`,
+    `tideHeight` (0 until CS3: the water stands at datum, low water springs).
+  - **How a point is read:** blended between cell centres; a rock cell's own value holds over the whole
+    cell where it is shallower; a danger within its radius sets the least depth and the bottom; beyond
+    the grid the edge cell holds; no coast is bottomless (`Infinity`, "unknown").
+  - **The world:** `World.coast` and `WorldSetup.coast`. `cloneWorld` shares the coast, never copies it
+    (the forecast ghost clones the world often). The lookups take any `{ origin, coast?, t }`, and a world
+    about another origin than the coast's is converted through latitude and longitude.
+  - **The fixture:** `test/coast/support.ts`, `testCoast()`: a sandy shore, a bank, a drying rock cell
+    and a pinnacle, 2 km square in 50 m cells.
+  - **Not yet:** the command logs' kept games (`src/cli/keep.ts`) have not met a coast; a level on one
+    (CS12) must check that the snapshot does not write the grid.
+  - **Mr Penhallow** (`src/exercise/career.ts`) knows his charts and the coasting trade, not the Breton
+    rocks (the user's answer 3).
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

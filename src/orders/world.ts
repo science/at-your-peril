@@ -53,6 +53,7 @@ import { keepOrderBook, type OrderSection } from "./order-book.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
 import type { LatLon } from "../core/geo.ts";
+import type { Coast } from "../coast/coast.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -119,6 +120,8 @@ export interface World {
   t: number;
   /** The latitude and longitude of the world's (0, 0); positions are metres from here. */
   origin: LatLon;
+  /** The coast and its sea floor (the-coast.md), absent on open water. Shared by copies, never changed. */
+  coast?: Coast;
   /** Buoys, mark boats and other things in the sea that are not ships. */
   objects: SeaObject[];
   /** What the ship's hull is touching now. */
@@ -299,6 +302,8 @@ export interface WorldSetup {
   weatherliness: Weatherliness;
   /** Where on the globe the world's (0, 0) lies; DEFAULT_ORIGIN if not given. */
   origin?: LatLon;
+  /** The coast she sails on (the-coast.md); none, open water. */
+  coast?: Coast;
   objects?: SeaObject[];
 }
 
@@ -321,9 +326,10 @@ export interface VesselSetup {
  * classes are shared, since nothing changes them; each RNG continues the same stream.
  */
 export function cloneWorld(world: World): World {
-  const { ships, rng, umpires, ...rest } = world;
+  const { ships, rng, umpires, coast, ...rest } = world;
   return {
     ...structuredClone(rest),
+    ...(coast ? { coast } : {}),
     ships: ships.map(({ cls, rng: own, ...v }) => ({ ...structuredClone(v), cls, ...(own ? { rng: own.clone() } : {}) })),
     rng: rng.clone(),
     ...(umpires ? { umpires: Object.fromEntries(Object.entries(umpires).map(([id, r]) => [id, r.clone()])) } : {}),
@@ -346,6 +352,7 @@ export function createWorld(setup: WorldSetup): World {
   const world: World = {
     t: 0,
     origin: { ...(setup.origin ?? DEFAULT_ORIGIN) },
+    ...(setup.coast ? { coast: setup.coast } : {}),
     objects: structuredClone(setup.objects ?? []),
     contacts: createContactState(),
     rubs: {},

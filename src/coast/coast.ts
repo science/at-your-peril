@@ -1,0 +1,127 @@
+/**
+ * The coast: the depth of the sea floor and its kind, from a grid over a bay
+ * (docs/design/the-coast.md, model 1; the lookups agreed with anchoring, T75).
+ *
+ * A coast is one grid of square cells in its own plane about its own origin on the globe. Each cell
+ * holds the height of the ground relative to chart datum (lowest astronomical tide) in decimetres:
+ * positive is depth below datum, negative is ground that dries or land. Each cell holds one kind of
+ * bottom. Small dangers (a pinnacle of rock smaller than a cell) are kept apart in a list, each with
+ * its least depth, and are tested as well as the grid.
+ *
+ * Between cell centres the depth is blended (sand and mud change smoothly). In a rock cell the cell's
+ * own value holds over the whole cell, where it is shallower, so a rock is never lost between cells.
+ * Beyond the grid the nearest edge cell's value holds.
+ */
+import { fromLatLon, toLatLon, type LatLon } from "../core/geo.ts";
+
+/** The kinds of bottom (agreed with T75, which treats unknown as sand). */
+export const BOTTOMS = ["mud", "sand", "shell", "gravel", "rock", "unknown"] as const;
+export type Bottom = (typeof BOTTOMS)[number];
+
+/** A danger smaller than a cell: its place in the coast's plane (m), least depth below datum (m), and size. */
+export interface Danger { x: number; y: number; least: number; radius: number; bottom: Bottom }
+
+export interface Coast {
+  name: string;
+  /** The latitude and longitude of the coast's own (0, 0). */
+  origin: LatLon;
+  /** Cell size (m), the grid's columns (east) and rows (north). */
+  cell: number;
+  cols: number;
+  rows: number;
+  /** The grid's west and south edges in the coast's plane (m). */
+  x0: number;
+  y0: number;
+  /** Depth below datum in decimetres, row by row from the south (index row * cols + col). */
+  depth: Int16Array;
+  /** Each cell's bottom, as an index into BOTTOMS. */
+  bottom: Uint8Array;
+  dangers: readonly Danger[];
+}
+
+/** What the lookups need of the world (orders' World has it): where it lies, its coast if any, and the time. */
+export interface Coastal { origin: LatLon; coast?: Coast; t: number }
+
+interface Pt { x: number; y: number }
+
+/** A world position in the coast's own plane. */
+function inCoast(world: Coastal, coast: Coast, pt: Pt): Pt {
+  const a = world.origin, b = coast.origin;
+  if (a.lat === b.lat && a.lon === b.lon) return pt;
+  return fromLatLon(b, toLatLon(a, pt));
+}
+
+const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
+
+function cellAt(coast: Coast, p: Pt): number {
+  const i = clamp(Math.floor((p.x - coast.x0) / coast.cell), 0, coast.cols - 1);
+  const j = clamp(Math.floor((p.y - coast.y0) / coast.cell), 0, coast.rows - 1);
+  return j * coast.cols + i;
+}
+
+/** The grid's depth (m below datum) at a point in the coast's plane, before the dangers. */
+function gridDepth(coast: Coast, p: Pt): number {
+  const { cell, cols, rows, depth } = coast;
+  const fx = clamp((p.x - coast.x0) / cell - 0.5, 0, cols - 1);
+  const fy = clamp((p.y - coast.y0) / cell - 0.5, 0, rows - 1);
+  const i = Math.min(Math.floor(fx), cols - 2), j = Math.min(Math.floor(fy), rows - 2);
+  const u = fx - i, v = fy - j;
+  const at = (ii: number, jj: number): number => depth[jj * cols + ii]!;
+  const blended = ((1 - u) * (1 - v) * at(i, j) + u * (1 - v) * at(i + 1, j)
+    + (1 - u) * v * at(i, j + 1) + u * v * at(i + 1, j + 1)) / 10;
+  const k = cellAt(coast, p);
+  return BOTTOMS[coast.bottom[k]!] === "rock" ? Math.min(blended, depth[k]! / 10) : blended;
+}
+
+const BUCKET = 200;
+const buckets = new WeakMap<Coast, Map<string, Danger[]>>();
+
+/** The dangers within a bucket of a point, from an index kept by coast. */
+function dangersNear(coast: Coast, p: Pt): Danger[] {
+  let index = buckets.get(coast);
+  if (!index) {
+    index = new Map();
+    for (const d of coast.dangers) {
+      const key = `${Math.floor(d.x / BUCKET)},${Math.floor(d.y / BUCKET)}`;
+      const list = index.get(key);
+      if (list) list.push(d); else index.set(key, [d]);
+    }
+    buckets.set(coast, index);
+  }
+  const bx = Math.floor(p.x / BUCKET), by = Math.floor(p.y / BUCKET);
+  const near: Danger[] = [];
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    const list = index.get(`${bx + dx},${by + dy}`);
+    if (list) for (const d of list) if (Math.hypot(p.x - d.x, p.y - d.y) <= d.radius) near.push(d);
+  }
+  return near;
+}
+
+/** The depth below chart datum (m) at a world position, without the tide. Negative where it dries; Infinity with no coast. */
+export function chartedDepth(world: Coastal, pt: Pt): number {
+  const coast = world.coast;
+  if (!coast) return Infinity;
+  const p = inCoast(world, coast, pt);
+  let d = gridDepth(coast, p);
+  for (const danger of dangersNear(coast, p)) d = Math.min(d, danger.least);
+  return d;
+}
+
+/** The kind of bottom at a world position: a danger's where one lies, else the cell's; unknown with no coast. */
+export function bottomAt(world: Coastal, pt: Pt): Bottom {
+  const coast = world.coast;
+  if (!coast) return "unknown";
+  const p = inCoast(world, coast, pt);
+  const danger = dangersNear(coast, p)[0];
+  return danger ? danger.bottom : BOTTOMS[coast.bottom[cellAt(coast, p)]!] ?? "unknown";
+}
+
+/** The tide's height above chart datum (m) at a time and place. None is modelled yet: the water stands at datum. */
+export function tideHeight(_world: Coastal, _t: number, _pt: Pt): number {
+  return 0;
+}
+
+/** Metres of water at a world position and time: the charted depth plus the tide's height. Negative where dry. */
+export function depthAt(world: Coastal, pt: Pt, t: number = world.t): number {
+  return chartedDepth(world, pt) + tideHeight(world, t, pt);
+}
