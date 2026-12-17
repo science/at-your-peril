@@ -1,0 +1,79 @@
+/**
+ * The week (docs/design/the-week.md, models 1 and 6; ticket T88): the six days between the landing and the pickup,
+ * kept as plain data in the career while mission 2 is under way. This step holds the days, their dates and the
+ * week's weather, drawn at its start by its own seed; the districts, the attention, the alarm, the patrols and the
+ * temptations follow (WK2 to WK8).
+ */
+import { Rng } from "../core/rng.ts";
+
+/** The days of the week, from the morning after the landing to the morning before the pickup's night. */
+export const WEEK_DAYS = 6;
+
+/**
+ * The epoch of a day of the week (Greenwich ms at 08:00 local mean time at Erquy, ten minutes behind Greenwich):
+ * day 1 is 30 November 1796, the morning after the landing on the dark of the moon.
+ */
+export function dayEpoch(day: number): number {
+  return Date.UTC(1796, 10, 29 + day, 8, 10);
+}
+
+/** A day's weather: the wind's direction (deg true, from) and force (Beaufort), and whether it is the week's blow. */
+export interface DayWeather {
+  from: number;
+  force: number;
+  blow?: true;
+}
+
+export interface Week {
+  /** The week's own seed: its weather and every roll of a day left to the officers come from it. */
+  seed: number;
+  /** The day in hand, 1 to WEEK_DAYS. */
+  day: number;
+  weather: DayWeather[];
+}
+
+/** The season's wind in the mouth of the Channel in late November: from the west-south-west. */
+const MEAN_FROM = 247.5;
+/** Two points: a day's ordinary shift. */
+const TWO_POINTS = 22.5;
+
+/** Whether a wind from here blows onto this coast (the bay of Saint-Brieuc faces north): north-west to north-east. */
+export function isLeeShore(from: number): boolean {
+  const f = ((from % 360) + 360) % 360;
+  return f >= 315 || f <= 45;
+}
+
+const norm = (d: number) => ((d % 360) + 360) % 360;
+
+/**
+ * The week's weather (model 6): the first day near the season's wind, a moderate breeze or less; each day after near
+ * the last (a shift of up to two points), but one day in four the wind goes round a quarter; its force a step up or
+ * down at most, between 2 and 6. In about half the weeks one day (the second to the fifth) brings a blow, force 6,
+ * from the north-west to the north-east: a lee shore. No other day blows onshore: a wind that would is turned off it.
+ */
+function drawWeather(rng: Rng): DayWeather[] {
+  const blowDay = rng.chance(0.5, "week: a blow") ? 2 + Math.floor(rng.next() * 4) : 0;
+  const days: DayWeather[] = [];
+  let from = norm(MEAN_FROM + rng.range(-TWO_POINTS, TWO_POINTS)), force = 3 + Math.floor(rng.next() * 2);
+  for (let day = 1; day <= WEEK_DAYS; day++) {
+    if (day > 1) {
+      const quarter = rng.chance(0.25, "week: the wind goes round");
+      from = norm(from + (quarter ? (rng.next() < 0.5 ? -90 : 90) : 0) + rng.range(-TWO_POINTS, TWO_POINTS));
+      force = Math.max(2, Math.min(6, force + Math.floor(rng.next() * 3) - 1));
+    }
+    if (day === blowDay) {
+      days.push({ from: norm(Math.round(rng.range(-45, 45))), force: 6, blow: true });
+      continue;
+    }
+    from = norm(Math.round(from));
+    if (isLeeShore(from)) from = norm(from + 180);
+    days.push({ from, force });
+  }
+  return days;
+}
+
+/** A new week from its seed, on its first morning. */
+export function createWeek(seed: number): Week {
+  const rng = new Rng(seed * 7919 + 88);
+  return { seed, day: 1, weather: drawWeather(rng) };
+}

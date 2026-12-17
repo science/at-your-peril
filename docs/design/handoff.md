@@ -750,6 +750,14 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   points drawn in `main.ts`. A deck picture at an exact moment: `captureDeck(createSession(world, ...), png)` from a
   scratch script (the play harness's moves end on its own seconds, which miss a lantern's 1.5 s flash).
 
+### T88: the week (2026-12-17, night-and-boats worktree)
+
+Phase 4 of mission 2, `the-week.md` (its "As built" says how each step came out).
+- **WK1, the week's state and weather** (`src/exercise/week.ts`): plain data, to be kept in the career; its own
+  seed for the weather and every roll of a reported day.
+- **Agreed with T85** (the alarm: `World.alarm`, `alarmReached`, `why: "coast"`, `raidResult`, the battery ids) and
+  **with T74** (`src/coast/places.ts` owned by T74, its ids; episodes on the real bay, `loadCoast("saint-brieuc")`).
+
 ### T83: the career UAT's faults (2026-12-16, career-faults)
 
 From `docs/review/career-uat-2026-12-16.md`; `tickets.md` T83's "Built" lists each item with where it lives.
