@@ -69,6 +69,8 @@ export interface CrewState {
   boat?: boolean;
   /** She has sternway and the helm is held amidships for it (said once, when it is put there). */
   helmAmidships?: boolean;
+  /** Riding to an anchor (set by orders/anchors.ts each step): she surges back on her cable, and that is no sternway to report. */
+  moored?: boolean;
   /** Getting her under way, "get her under way" (crew/under-way.ts): the master has the ship until she is under command. */
   underWay: UnderWayTask | null;
   /** The helm order to take up once the manoeuvre in hand is done: an order on the other tack, gone about for (ticket T1). */
@@ -210,7 +212,7 @@ export function stepCrew(crew: CrewState, ship: ShipState, env: Env, dt: number,
     if (h.kind !== "course" || h.heading !== crew.giveWay.heading) setHelmOrder(crew.helm, { kind: "course", heading: crew.giveWay.heading });
   }
   steer(crew.helm, ship, env, dt, rng);
-  if (!crew.boat && !crew.manoeuvre && (ship.u < -HELM_AMIDSHIPS_KN * KNOT || (crew.helmAmidships && ship.u < 0))) {
+  if (!crew.boat && !crew.manoeuvre && !crew.moored && (ship.u < -HELM_AMIDSHIPS_KN * KNOT || (crew.helmAmidships && ship.u < 0))) {
     ship.rudderCmd = 0;
     if (!crew.helmAmidships) events.push({ type: "HelmAmidships" });
     crew.helmAmidships = true;

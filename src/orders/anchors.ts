@@ -237,6 +237,10 @@ export function stepAnchors(world: World): GameEvent[] {
     if (!v.anchors) continue;
     if (v.comingTo) out.push(...stepComingTo(world, v));
     for (const a of v.anchors) if (a.work) out.push(...stepWork(world, v, a));
+    // Riding to an anchor at her hawse: the master does not take her surging back for sternway (crew/master.ts).
+    const moored = v.anchors.some((a) => a.where === "down" && !a.lead);
+    if (moored) v.crew.moored = true;
+    else delete v.crew.moored;
     if (!v.anchors.some((a) => a.where === "down")) continue;
     // The sea's drift on her while she rides, toward where it runs (from the wind's quarter).
     const H = world.sea.waveHeight, drift = 0.5 * RHO_G_SEA * (H / 2) ** 2 * v.cls.hull.beam * DRIFT_SHARE;
@@ -634,7 +638,8 @@ export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: An
   if (v.comingTo) return { ok: false, why: "already" };
   const named = o.anchor ? tackle.find((a) => a.id === o.anchor) : tackle.find((a) => a.bent && a.where === "cock-billed") ?? tackle[0];
   if (!named) return { ok: false, why: "no such anchor" };
-  if (!named.bent) return { ok: false, why: "not bent", seconds: named.work?.kind === "bend" ? Math.max(0, named.work.until - world.t) : BEND_S[named.id] };
+  // Being bent, he takes the order and waits for the anchor before he lets go (stepComingTo).
+  if (!named.bent && named.work?.kind !== "bend") return { ok: false, why: "not bent", seconds: BEND_S[named.id] };
   const here = depthAt(world, hawseOf(v));
   v.comingTo = o.depth === undefined
     ? { anchor: named.id, phase: "rounding-to" }
@@ -657,6 +662,8 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
   }
   if (c.phase === "rounding-to") {
     if (Math.abs(v.ship.u) > WAY_OFF) return [];
+    // The cable still being bent: she lies hove to until the anchor is cock-billed.
+    if (!a.bent || a.work?.kind === "bend") return [];
     const depth = Math.max(0, depthAt(world, hawseOf(v)));
     const scope = toKnots(currentWind(world.wind).speed) >= LONG_SCOPE_KN ? LONG_SCOPE : COMMON_SCOPE;
     if (!letGo(world, v, c.anchor, depth + HAWSE_HEIGHT + 2).ok) { delete v.comingTo; return []; }

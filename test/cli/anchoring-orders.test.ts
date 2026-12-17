@@ -117,6 +117,16 @@ describe("the anchoring orders on deck (anchoring.md, A10)", () => {
     expect(v.ship.u / 0.514444).toBeGreaterThan(2);
   });
 
+  it("'anchor in eleven fathoms' while the cables are being bent: the master takes it, and waits for the anchor", () => {
+    const { w, say, bower } = onDeck({ unbent: true, y: 600 });
+    say("have the cables bent");
+    expect(say("anchor in eleven fathoms")).toMatch(/^Master: Aye aye, sir\. I'll bring her to in eleven fathoms, once the cables are bent: [a-z- ]+ minutes?\.$/);
+    const events = rideFor(w, 30);
+    expect(bower().where).toBe("down");
+    expect(events.some((e) => e.type === "BroughtUp")).toBe(true);
+    expect(events.some((e) => e.type === "Grounded")).toBe(false);
+  });
+
   it("'is she holding?' not at anchor: the master says so", () => {
     const { say } = onDeck();
     expect(say("is she holding?")).toBe("Master: We're not at anchor, sir.");

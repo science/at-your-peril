@@ -89,7 +89,8 @@ function comeToAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   if (!r.ok) return r.why === "not bent" ? notBent(v) : r.why === "already" ? `${MASTER}We are coming to now, sir.` : `${LIEUTENANT}She has no such anchor, sir.`;
   const a = tackleOf(v).find((x) => x.id === v.comingTo!.anchor)!;
   const spring = o.spring && rigSpring(world, v, a.id, 1).ok ? ", with a spring on the cable from the starboard quarter" : "";
-  return `${MASTER}Aye aye, sir. I'll bring her to ${o.fathoms !== undefined ? `in ${numberWords(o.fathoms)} fathoms` : "here"}${spring}.${badGround(world, v)}`;
+  const bending = a.work?.kind === "bend" ? `, once the cables are bent: ${minutesWords(Math.max(0, a.work.until - world.t))}` : "";
+  return `${MASTER}Aye aye, sir. I'll bring her to ${o.fathoms !== undefined ? `in ${numberWords(o.fathoms)} fathoms` : "here"}${spring}${bending}.${badGround(world, v)}`;
 }
 
 function letGoAnswer(world: World, v: Vessel, o: AnchorOrder): string {

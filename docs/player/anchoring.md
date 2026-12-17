@@ -18,6 +18,9 @@ people do the heaving.
 
 ## Coming to an anchor
 
+An order to anchor given while the cables are still being bent is taken: the master stands in as ordered and,
+if the depth comes before the anchor is ready, lies hove to until it is.
+
 - `come to an anchor` (or `anchor here`): the master shortens to topsails, heaves her to, lets go
   when her way is off, veers the cable to five times the depth (seven in a strong breeze), and
   furls. "Brought up in nine fathoms, sir, sand, with forty-five fathoms veered."

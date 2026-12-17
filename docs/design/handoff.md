@@ -875,6 +875,12 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `anchor-deck.ts` (`badGround`), appended to the let-go and come-to answers. The first lieutenant's
   `slip-offered` (danger, once) at anchor with `enemyInSight`, and `spring-offered` (harm, once) with a
   battery that `canServe`, within `BATTERY_REACH` (2500 m) and `batteryBears` on her, and no spring rigged.
+- **Two faults found prototyping A12** (2026-12-17). "Anchor in nine fathoms" with the cables being bent was
+  refused and dropped: `comeTo` now takes it when the anchor's bend is in hand, and `stepComingTo` holds her hove
+  to until the anchor is cock-billed; the master says "once the cables are bent: N minutes". And at anchor she
+  surges back on her cable, which the master took for sternway ("She has sternway, sir: the helm is amidships",
+  over and over): `stepAnchors` sets `crew.moored` while an anchor at her hawse is down, and the master's sternway
+  rule (crew/master.ts) skips a moored ship.
 - **A11, the anchors in the god view.** `ShipFrame.anchors?: AnchorFrame[]` (frame.ts, `anchorFrames`): every
   anchor down, weighing, being laid out, or with a buoy; its point, the cable's end aboard (`leadOf`), cable out,
   strain (`mean`) and strength (`cableStrengthNow`), bitten, dragging and `slid`, foul, the swinging radius (the

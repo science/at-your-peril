@@ -116,3 +116,10 @@ describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
     expect(describeEvent(q, w)).toBe("First lieutenant: The battery on the point bears on us, sir. Shall I put a spring on the cable?");
   });
 });
+
+describe("the master at anchor, on the helm (anchoring.md, A12)", () => {
+  it("riding, he does not report sternway as she surges back on her cable", () => {
+    const { w } = riding({ windKn: 25, scope: 5 });
+    expect(rideFor(w, 40).filter((e) => e.type === "HelmAmidships")).toEqual([]);
+  });
+});
