@@ -715,7 +715,7 @@ export function offerQuartersToFire(world: World, then?: { how: "as-they-bear" |
 /** The ship's way no longer keeps a boat from coming alongside: she is heaving to or hove to, the way is off her, or the boat has our line. */
 function wayNoMatter(world: World): boolean {
   const me = ours(world);
-  return me.crew.manoeuvre?.kind === "heave-to" || Math.abs(toKnots(me.ship.u)) <= TOO_MUCH_WAY || !!me.boatRope;
+  return lyingFast(me) || me.crew.manoeuvre?.kind === "heave-to" || Math.abs(toKnots(me.ship.u)) <= TOO_MUCH_WAY || !!me.boatRope;
 }
 
 /** A boat is being hoisted in and the hands have not yet hooked on. */
@@ -759,7 +759,8 @@ const LYING_STILL_KN = 0.5;
 /** The ship hove to or heaving to, laid aback to stop her, or every sail spilled, or with next to no way on her. */
 function lyingToForHer(world: World): boolean {
   const me = ours(world);
-  return me.crew.manoeuvre?.kind === "heave-to" || !!me.stopping || TRIM_GROUPS.every((g) => me.ship.trim[g].mode === "luff")
+  // Riding to an anchor (or fast aground) she lies where the boat can come to her (NB21; 4b: asked every few minutes).
+  return lyingFast(me) || me.crew.manoeuvre?.kind === "heave-to" || !!me.stopping || TRIM_GROUPS.every((g) => me.ship.trim[g].mode === "luff")
     || Math.abs(toKnots(me.ship.u)) <= LYING_STILL_KN;
 }
 

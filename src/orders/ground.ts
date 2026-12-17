@@ -43,7 +43,8 @@ const FLOAT_TOLD = 10;
 /** Held on rock bearing more than this share of her weight, she bilges: a hole of this size (ESTIMATE). */
 const BILGE_SHARE = 0.5, BILGE_HOLE = 0.4;
 /**
- * A boat of ours touching lacks no more than this (m), and her people go over the side and ease her off by hand
+ * A boat of ours touching lacks no more than this (m), measured as `keelOnGround` gives it (the end that lacks most,
+ * or the mean of her three ends when she lies level), and her people go over the side and ease her off by hand
  * (boat-officer.ts, `shoveOff`): she does not bilge while they can (NB20; 4b: a cutter bearing her whole weight on
  * rock 0.18 m short of water bilged in the step she touched). ESTIMATE.
  */

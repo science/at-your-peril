@@ -582,8 +582,8 @@ How it goes:
   - The work takes 1.3 times as long in force 4, 1.7 in force 5, 2.5 in force 6. In force 7 it
     is refused. A well-drilled crew is quicker, a poor one slower.
   - One boat in the tackles at a time. Guns abreast a boat alongside hold their fire.
-  - She comes to your lee side. Recalled with the ship not hove to, the first lieutenant names
-    the side and offers to heave to. Over two knots on she stands by till the way falls.
+  - She comes to your lee side. Recalled with the ship not hove to nor at anchor, the first
+    lieutenant names the side and offers to heave to. Over two knots on, she waits for the way.
   - She waits for your signal: three minutes lying to at the end of her course and the first
     lieutenant offers to recall her, again after 3, 6 and 12 minutes. Ordered hoisted in, laid
     aboard or grappled while away, she comes to us: he offers the same.

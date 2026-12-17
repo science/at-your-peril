@@ -300,7 +300,8 @@ sir, on her boat rope." Then you can hoist her in. If she comes in too fast, or 
 away to leeward and comes round again.
 
 **The first lieutenant asks you to heave to.** A minute after you recall her, if the ship is
-not hove to (nor heaving to, laid aback, every sail spilled, or all but stopped), he says which
+not hove to (nor heaving to, laid aback, every sail spilled, all but stopped, riding to an anchor or
+aground), he says which
 side she will come to: "The cutter's coming back to us, sir, and we're not hove to. Hove to on
 the larboard tack she'll come to our starboard side, and I'll have the boat rope ready there.
 Shall we heave to, sir?" The side is the lee side if the ship heaves to as she heads now. The
@@ -356,7 +357,8 @@ headland or shoal lies across the straight way, he goes round it by the master's
 shoals (keeping a fathom under her), and comes straight in once the water ahead is clear. If she
 has to beat back up to the ship with ground near either tack, she strikes her sails and pulls up the
 clear water instead, making sail again near the ship. If she touches and is held a little short of
-water (half a metre or less), her people go over the side and shove her off into deeper water. If she
+water (half a metre or less), her people go over the side and shove her off into deeper water; held
+harder than that, she lies where she is until the tide rises to her. If she
 strikes a rock and bilges, she is lost; the watch reports it if she is seen or heard, and otherwise
 she is missed when she is overdue (see [Landing people on a beach](landing.md#overdue-or-lost)).
 

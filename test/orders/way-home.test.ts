@@ -9,6 +9,8 @@ import { createWorld, ours, stepWorld, type World } from "../../src/orders/world
 import { awayBoat, obeyRecall, officerOf } from "../../src/orders/boat-officer.ts";
 import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import { BOTTOMS, depthAt, type Coast } from "../../src/coast/coast.ts";
+import { letGo, tackleOf } from "../../src/orders/anchors.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { F5_WEATHERLINESS, sail } from "./support.ts";
 import { TEST_ORIGIN, testCoast } from "../coast/support.ts";
 
@@ -136,4 +138,45 @@ describe("beating home on a coast (NB20, 4b's raid-night)", () => {
     expect(boat.ship.aground ?? null).toBeNull();
     expect(officerOf(w)?.wrecked).toBeUndefined();
   }, 600_000);
+});
+
+describe("held aground, and coming back to a ship at anchor (NB21, 4b's raid-night anchored)", () => {
+  /** The reef channel with its southern reef made a bar of sand drying a metre right across, the cutter put on it. */
+  function onTheBar(): World {
+    const w = cutterToLeeward({ x: 0, y: 0, heading: 270 });
+    const c = w.coast!;
+    for (let j = 0; j < c.rows; j++) for (let i = 0; i < c.cols; i++) {
+      const x = c.x0 + (i + 0.5) * c.cell, y = c.y0 + (j + 0.5) * c.cell, k = j * c.cols + i;
+      if (Math.abs(x) < 150 && Math.abs(y) < 300) { c.depth[k] = -1; c.bottom[k] = BOTTOMS.indexOf("sand"); }
+    }
+    for (let i = 0; i < 4; i++) stepWorld(w);
+    return w;
+  }
+
+  it("held more than half a metre short, she lies where she is until the water rises", () => {
+    const w = onTheBar(), boat = boatVessel(w)!;
+    expect(boat.ship.aground?.lacking).toBeGreaterThan(0.5);
+    const at = { x: boat.ship.x, y: boat.ship.y };
+    for (let i = 0; i < 2 * 60; i++) stepWorld(w);
+    expect(Math.hypot(boat.ship.x - at.x, boat.ship.y - at.y)).toBeLessThan(1);
+  });
+
+  it("held there, a game minute costs no more than one with her afloat: she does not look for a way home each step", () => {
+    const timed = (w: World) => { const t0 = performance.now(); for (let i = 0; i < 2 * 60; i++) stepWorld(w); return performance.now() - t0; };
+    const afloat = cutterToLeeward({ x: 600, y: 0, heading: 270 });
+    timed(afloat);
+    const free = timed(afloat), held = timed(onTheBar());
+    expect(held).toBeLessThan(3 * free + 100);
+  });
+
+  it("with the ship riding to her anchor, neither officer offers to heave to or take the way off her for the boat coming back", () => {
+    const w = cutterToLeeward({ x: 600, y: 0, heading: 270 }), me = ours(w);
+    issueOrder(w, { kind: "make-sail", preset: "topsails" });
+    tackleOf(me)[0]!.bent = true;
+    expect(letGo(w, me, tackleOf(me)[0]!.id, 300).ok).toBe(true);
+    const said: string[] = [];
+    for (let i = 0; i < 2 * 600 && officerOf(w); i++) said.push(...stepWorld(w).map((e) => String(e.data?.kind)));
+    expect(said).not.toContain("boat-coming-back");
+    expect(said).not.toContain("way-on-for-boat");
+  });
 });

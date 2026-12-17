@@ -399,6 +399,12 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   keel takes the ground; still afloat 500 m past it (`INLAND_MOST`), she lands the party from where she lies, held on
   her oars (`Landing.afloat`, told in her officer's report). 4b's finding 2 (a cutter stuck on drying rock standing
   out) no longer reproduces and was withdrawn by 4b.
+- **NB21 (2026-12-17, from 4b's raid-night anchored at seed 1):** a boat of ours held aground more than half a
+  metre short lies where she is until the water rises to her; her officer looks for no way home meanwhile (a way
+  round that could not be laid from the ground was searched for again every step, and the game ran about fifty
+  times slower). With the ship riding to an anchor or fast aground (`lyingFast`), neither the first lieutenant's
+  offer to heave to for a boat coming back (R8) nor the master's way-on-for-boat is raised: she lies where the boat
+  can come to her. Tests: `test/orders/way-home.test.ts`.
 - **NB20 (2026-12-17, from 4b's raid-night at seed 1):** beating home on a coast. The straight line from the cove to
   the ship was clear, so no way round was laid, but she had to beat, and her tack took her off it onto rock; held 8 cm
   short she bore her whole weight (a light boat's in a few centimetres) and bilged. Now a boat whose way home lies to

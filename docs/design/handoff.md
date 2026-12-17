@@ -813,6 +813,9 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   from the frame. The beaches are recomputed once a game minute (a `WeakMap` by world).
 - **NB19, a place reached afloat** (`ARRIVED`, `INLAND_MOST`, `Landing.afloat` in `landing.ts`'s "pulling" stage). A
   `ShorePlace` still belongs at the head of its beach; one below the tide's mark now works too.
+- **NB21, held aground and the ship at anchor** (`commandBoat` returns at once for a boat aground; `lyingToForHer`
+  and `wayNoMatter` in `officers.ts` read `lyingFast`). `wayRound` still searches again each step when no route can
+  be laid from where a boat afloat lies; nothing reaches that now, but a cache of the failure belongs there if it does.
 - **NB20, beating home and shoving off** (`oarsHome`, `shoveOff`, `BoatOfficer.homeOars` in `boat-officer.ts`;
   `SHOVE_MOST` and `easedByHand` in `src/orders/ground.ts`, the coast's file: a boat of ours eased off by hand does not
   bilge). The bilging rule's borne weight reaches a light boat's whole weight within a few centimetres.
