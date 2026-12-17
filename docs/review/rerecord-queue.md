@@ -13,6 +13,31 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### The anchors (T75 A10, 2026-12-17)
+
+Intent `{ kind: "anchor"; what; anchor?; fathoms?; scope?; spring?; how?; target?; astern?; ahead? }`
+(`src/orders/directive.ts`), orders on deck answered by the master or the first lieutenant (`anchorAnswer` in
+`src/cli/anchor-deck.ts`; anchoring.md, "The orders"). `what` is one of `bend`, `come-to`, `let-go`, `veer`,
+`heave-in`, `weigh`, `slip`, `cut`, `spring`, `kedge`, `recover`. The lexicon reads the plain phrasings (`readAnchor` in
+`src/command/deck-lexicon.ts`; 22 fixture groups `anchor-*`, with Jev and model lines unrecorded until the run).
+"Get under way" at anchor stays the master's under-way order for now; it should weigh first (A10b). Listed in
+`WAITING_FOR_RERECORD` (`test/command/coverage.test.ts`).
+To add just before the run:
+- Jev: verbs in `VERB_OPTIONS` (`src/command/jev.ts`), each mapped to `anchor` in `VERB_KIND` (`src/command/decide.ts`)
+  and read in `deckValues` with the anchor named, the fathoms and the direction found in the words:
+  `bend_cables` ("bend the cables to the anchors and cock-bill them, ready to let go"), `come_to_anchor` ("bring the
+  ship to an anchor where she is, or where the lead gives the depth said; with a spring if said"), `let_go_anchor`,
+  `veer_cable` ("veer out more cable: to so many fathoms, to the long service, or more"), `heave_in_cable` ("heave
+  the cable in: to so many fathoms or a short stay"), `weigh_anchor`, `slip_cable` ("slip the cable with a buoy on
+  its end"), `cut_cable`, `spring` ("put a spring on the cable, heave on it, or bring a broadside to bear on a vessel
+  or mark with it"), `lay_out_anchor` ("carry out the kedge, the stream or a bower by boat, ahead or astern, to warp
+  or heave her off"), `recover_anchor` ("pick up a slipped anchor by its buoy").
+- The model: the kinds `bend-cables`, `come-to-anchor`, `let-go-anchor`, `veer-cable`, `heave-in-cable`, `weigh-anchor`,
+  `slip-cable`, `cut-cable`, `spring`, `lay-out-anchor`, `recover-anchor` in `DECK_KEYS`, each mapped to `anchor` in
+  model.ts's kind table, described in the prompt as above, read in `deckIntent` into the intent's fields (the anchor in
+  detail_words; fathoms; "long", "short" or "more"; "astern" or "ahead"; the mark for a spring's broadside). Put
+  `anchor` into `MODEL_INTENT_KINDS` and take it out of `WAITING_FOR_RERECORD`.
+
 ### Answer the shore's lantern (T77 NB4, 2026-12-16)
 
 Intent `{ kind: "show-light"; count: number }`, an order on deck answered by the signal midshipman

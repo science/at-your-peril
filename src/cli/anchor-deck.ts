@@ -1,0 +1,200 @@
+/**
+ * The anchoring orders on deck (anchoring.md, "The orders, each through the parser"; A10): carried out at once and
+ * answered by whoever's work it is. The master has the ship's place and the cable's scope (coming to, letting go,
+ * veering, the spring's broadside); the first lieutenant has the hands (bending, the capstan, slipping, cutting, the
+ * boats). The work itself is `src/orders/anchors.ts`.
+ */
+import { depthAt } from "../coast/coast.ts";
+import { norm360 } from "../core/angles.ts";
+import { CABLE } from "../core/units.ts";
+import { numberWords } from "../core/words.ts";
+import {
+  BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendCable, comeTo, cut, heaveSpring, heaveTo,
+  hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
+} from "../orders/anchors.ts";
+import type { DeckIntent } from "../orders/directive.ts";
+import { ours, type Vessel, type World } from "../orders/world.ts";
+import { FATHOM, type AnchorId } from "../ship/ground-tackle.ts";
+import { currentWind } from "../weather/wind.ts";
+import { toKnots } from "../core/units.ts";
+
+type AnchorOrder = Extract<DeckIntent, { kind: "anchor" }>;
+
+const MASTER = "Master: ", LIEUTENANT = "First lieutenant: ";
+const BOWERS: readonly AnchorId[] = ["best-bower", "small-bower"];
+/** Veering "more": this much more cable (m). */
+const MORE_CABLE = 20 * FATHOM;
+/** A short stay: the cable about half again the depth at the hawse. */
+const SHORT_STAY = 1.5;
+
+/** An anchor's name in the officers' words: "the best bower", "the stream anchor", "the kedge". */
+export function anchorWords(id: AnchorId): string {
+  return id === "stream" ? "the stream anchor" : id === "sheet" ? "the sheet anchor" : `the ${id.replace("-", " ")}`;
+}
+
+const fathomWords = (m: number): string => `${numberWords(Math.round(m / FATHOM))} fathoms`;
+const minutesWords = (s: number): string => { const n = Math.max(1, Math.round(s / 60)); return `${numberWords(n)} minute${n === 1 ? "" : "s"}`; };
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The anchor the order names, else the one the work is about: down (or slipped, to recover), else the first bower bent. */
+function chosen(v: Vessel, o: AnchorOrder, want: AnchorState["where"][]): AnchorState | undefined {
+  const tackle = tackleOf(v);
+  if (o.anchor) return tackle.find((a) => a.id === o.anchor);
+  return tackle.find((a) => want.includes(a.where));
+}
+
+/** Carry out an anchoring order on deck, and the answer. */
+export function anchorAnswer(world: World, o: AnchorOrder): string[] {
+  const v = ours(world);
+  if (!tackleOf(v).length) return [`${LIEUTENANT}She carries no anchors, sir.`];
+  switch (o.what) {
+    case "bend": return [bendAnswer(world, v, o)];
+    case "come-to": return [comeToAnswer(world, v, o)];
+    case "let-go": return [letGoAnswer(world, v, o)];
+    case "veer": return [veerAnswer(world, v, o)];
+    case "heave-in": return [heaveInAnswer(world, v, o)];
+    case "weigh": return [weighAnswer(world, v, o)];
+    case "slip": case "cut": return [slipAnswer(world, v, o)];
+    case "spring": return [springAnswer(world, v, o)];
+    case "kedge": return [kedgeAnswer(world, v, o)];
+    case "recover": return [recoverAnswer(world, v, o)];
+  }
+}
+
+function bendAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const ids = o.anchor ? [o.anchor] : BOWERS.filter((id) => tackleOf(v).some((a) => a.id === id));
+  let most = 0;
+  const begun: AnchorId[] = [];
+  for (const id of ids) {
+    const r = bendCable(world, v, id);
+    if (r.ok) { begun.push(id); most = Math.max(most, r.seconds ?? 0); }
+  }
+  if (!begun.length) return `${LIEUTENANT}${o.anchor ? `${capital(anchorWords(o.anchor))}'s cable is` : "The cables are"} bent already, sir.`;
+  const what = begun.length > 1 ? "The cables" : `${capital(anchorWords(begun[0]!))}'s cable`;
+  return `${LIEUTENANT}Aye aye, sir. ${what} will be bent and ${begun.length > 1 ? "the anchors" : "the anchor"} cock-billed within ${minutesWords(most)}.`;
+}
+
+/** The common or the long service, by the wind now. */
+const serviceFor = (world: World): number => (toKnots(currentWind(world.wind).speed) >= LONG_SCOPE_KN ? LONG_SCOPE : COMMON_SCOPE);
+
+function notBent(v: Vessel): string {
+  const bower = tackleOf(v).find((a) => BOWERS.includes(a.id));
+  const s = bower?.work?.kind === "bend" ? undefined : BEND_S[bower?.id ?? "best-bower"];
+  return `${LIEUTENANT}The cables are not bent, sir${s ? `: it wants ${minutesWords(s)} to bend them` : ": they are being bent now"}.`;
+}
+
+function comeToAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const depth = o.fathoms !== undefined ? o.fathoms * FATHOM : undefined;
+  const r = comeTo(world, v, { ...(depth !== undefined ? { depth } : {}), ...(o.anchor ? { anchor: o.anchor } : {}) });
+  if (!r.ok) return r.why === "not bent" ? notBent(v) : r.why === "already" ? `${MASTER}We are coming to now, sir.` : `${LIEUTENANT}She has no such anchor, sir.`;
+  const a = tackleOf(v).find((x) => x.id === v.comingTo!.anchor)!;
+  const spring = o.spring && rigSpring(world, v, a.id, 1).ok ? ", with a spring on the cable from the starboard quarter" : "";
+  return `${MASTER}Aye aye, sir. I'll bring her to ${o.fathoms !== undefined ? `in ${numberWords(o.fathoms)} fathoms` : "here"}${spring}.`;
+}
+
+function letGoAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const a = chosen(v, o, ["cock-billed"]) ?? tackleOf(v).find((x) => BOWERS.includes(x.id));
+  if (!a) return `${LIEUTENANT}She has no such anchor, sir.`;
+  const depth = Math.max(0, depthAt(world, hawseOf(v)));
+  const r = letGo(world, v, a.id, depth + HAWSE_HEIGHT + 2);
+  if (!r.ok) {
+    if (r.why === "not bent") return notBent(v);
+    if (r.why === "already down") return `${MASTER}${capital(anchorWords(a.id))} is down already, sir.`;
+    if (r.why === "aground") return `${MASTER}She's aground, sir: let go where she lies, she'd strike on it.`;
+    return `${LIEUTENANT}She has no such anchor, sir.`;
+  }
+  veerTo(world, v, a.id, Math.round((serviceFor(world) * depth) / FATHOM) * FATHOM);
+  return `${MASTER}Let go, sir. ${capital(anchorWords(a.id))} is down in ${fathomWords(depth)}: I'll veer to ${fathomWords(serviceFor(world) * depth)}.`;
+}
+
+const notAnchored = `${MASTER}We're not at anchor, sir.`;
+
+function veerAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const a = chosen(v, o, ["down"]);
+  if (!a || a.where !== "down" || !a.at) return notAnchored;
+  const depth = Math.max(0, depthAt(world, a.at));
+  const to = o.fathoms !== undefined ? o.fathoms * FATHOM : o.scope === "long" ? LONG_SCOPE * depth : a.out + MORE_CABLE;
+  veerTo(world, v, a.id, to);
+  return `${MASTER}Veer to ${o.scope === "long" ? "the long service" : fathomWords(to)}, aye aye, sir.`;
+}
+
+function heaveInAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const a = chosen(v, o, ["down"]);
+  if (!a || a.where !== "down" || !a.at) return notAnchored;
+  const vertical = Math.max(0, depthAt(world, a.at)) + HAWSE_HEIGHT;
+  const to = o.fathoms !== undefined ? o.fathoms * FATHOM : SHORT_STAY * vertical;
+  const r = heaveTo(world, v, a.id, to);
+  if (!r.ok) return `${LIEUTENANT}I have no men to spare for the capstan, sir.`;
+  return `${LIEUTENANT}Man the capstan, aye aye, sir: heaving in to ${o.scope === "short" ? "a short stay" : fathomWords(to)}.`;
+}
+
+function weighAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const a = chosen(v, o, ["down"]);
+  if (!a || a.where !== "down") return notAnchored;
+  const r = weigh(world, v, a.id);
+  if (!r.ok) return `${LIEUTENANT}I have no men to spare for the capstan, sir.`;
+  return `${LIEUTENANT}Man the capstan, aye aye, sir: ${anchorWords(a.id)} will be a-weigh and catted in about ${minutesWords(a.out / HEAVE_RATE + CAT_S)}.`;
+}
+
+function slipAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const a = chosen(v, o, ["down"]);
+  if (!a || a.where !== "down") return notAnchored;
+  if (o.what === "cut") {
+    cut(world, v, a.id);
+    return `${LIEUTENANT}Cut, sir. ${capital(anchorWords(a.id))} is gone, with its buoy.`;
+  }
+  slip(world, v, a.id);
+  return `${LIEUTENANT}Slip the cable, aye aye, sir: a buoy on the end, and she'll be free of it in a minute.`;
+}
+
+function springAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const a = chosen(v, o, ["down"]) ?? chosen(v, o, ["cock-billed"]);
+  if (o.how === "rig" || !o.how) {
+    if (!a) return notAnchored;
+    const r = rigSpring(world, v, a.id, 1);
+    if (!r.ok) return r.why === "already" ? `${LIEUTENANT}There's a spring on the cable already, sir.` : notAnchored;
+    return r.seconds
+      ? `${LIEUTENANT}Aye aye, sir: the boat will have a spring on ${anchorWords(a.id)}'s cable, from the starboard quarter, within ${r.seconds === 1200 ? "twenty minutes" : minutesWords(r.seconds)}.`
+      : `${LIEUTENANT}Aye aye, sir: a spring is bent to ${anchorWords(a.id)} from the starboard quarter, to go down with it.`;
+  }
+  if (!a?.spring) return `${MASTER}There's no spring on the cable, sir.`;
+  if (o.how === "heave") {
+    const out = a.spring.out;
+    const r = out === undefined ? { ok: false as const } : heaveSpring(world, v, a.id, out - 10 * FATHOM);
+    return r.ok ? `${LIEUTENANT}Heave on the spring, aye aye, sir.` : `${MASTER}The spring is not yet on the cable, sir.`;
+  }
+  const t = world.ships.find((x) => x.id === o.target)?.ship ?? world.objects.find((x) => x.id === o.target);
+  if (!t) return `${MASTER}I cannot see her from here, sir.`;
+  const bearing = norm360((Math.atan2(t.x - v.ship.x, t.y - v.ship.y) * 180) / Math.PI);
+  const r = bearOn(world, v, a.id, bearing);
+  if (r.ok) return `${MASTER}Aye aye, sir: I'll work the spring until the ${r.side} broadside bears.`;
+  return r.why === "cannot bear"
+    ? `${MASTER}With the spring on the starboard quarter she'll not bring a broadside to bear there, sir.`
+    : `${MASTER}There's no spring on the cable, sir.`;
+}
+
+function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const id = o.anchor ?? "kedge", a = tackleOf(v).find((x) => x.id === id);
+  if (!a) return `${LIEUTENANT}She has no ${id === "stream" ? "stream anchor" : id}, sir.`;
+  // Astern or ahead as said; else off the way she went on when aground, and ahead when warping.
+  const astern = o.astern || (!o.ahead && !!v.ship.aground);
+  const bearing = norm360(v.ship.heading + (astern ? 180 : 0));
+  const r = layOut(world, v, id, { bearing, distance: CABLE });
+  if (r.ok) return `${LIEUTENANT}Aye aye, sir: ${id === "kedge" ? "the cutter" : "the launch"} will have ${anchorWords(id)} laid out a cable's length ${astern ? "astern" : "ahead"} in about ${minutesWords(r.seconds ?? 0)}.`;
+  switch (r.why) {
+    case "not bent": return `${LIEUTENANT}${capital(anchorWords(id))}'s hawser is not bent, sir: it wants ${minutesWords(BEND_S[id])}.`;
+    case "too much sea": return `${LIEUTENANT}Not in this sea, sir: the launch cannot carry a bower out in it.`;
+    case "too far": return `${LIEUTENANT}Its hawser will not reach so far, sir.`;
+    case "not ready": return `${LIEUTENANT}${capital(anchorWords(id))} is in use, sir.`;
+    default: return `${LIEUTENANT}She has no such anchor, sir.`;
+  }
+}
+
+function recoverAnswer(world: World, v: Vessel, o: AnchorOrder): string {
+  const a = chosen(v, o, ["slipped"]);
+  if (!a || a.where !== "slipped") return `${LIEUTENANT}We have no anchor slipped, sir.`;
+  const r = recover(world, v, a.id);
+  if (r.ok) return `${LIEUTENANT}Aye aye, sir: the boat will have the cable's end aboard in about ${minutesWords(r.seconds ?? 0)}, and we'll weigh it.`;
+  return r.why === "too far" ? `${LIEUTENANT}The buoy is more than two cables off, sir: bring her nearer first.`
+    : r.why === "too much way" ? `${LIEUTENANT}Not with this way on her, sir.` : `${LIEUTENANT}We have no anchor slipped, sir.`;
+}

@@ -353,6 +353,9 @@ Each step lands green; the game is unchanged by A0 and A1.
   lieutenant's offers).
 - **A10. The words**: the intent, the lexicon, the fixtures, the queued Jev verbs and model kinds, the
   help and the player guide.
+  A10a built: the orders on deck (`anchor` in `DeckIntent`, `readAnchor`, 22 fixture groups, `anchorAnswer` in
+  `src/cli/anchor-deck.ts`, queued for the re-record), `help anchor` and `docs/player/anchoring.md`. A10b, the
+  questions ("how much cable is out?") and "get under way" at anchor weighing first, not yet.
 - **A11. The god view** and the captain's view.
 - **A12. The demo**: the level `anchorage` and `test/cli/anchoring-demo.test.ts`.
 - **A13. A lost anchor in the career** (M9): each loss written with its circumstances; necessity or

@@ -39,6 +39,7 @@ Type help <topic> for any of these:
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
   firing     fire as they bear, a broadside, aim; engage her, the weather gauge, raking her
   towing     take a ship in tow, cast it off; when the tow line parts
+  anchor     come to an anchor, veer and heave in, weigh, slip or cut, a spring, kedging off
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   chasers    shift guns to the bow or stern ports to fire ahead or astern
   mark       Broke's cask: four rounds a gun, shot close enough to be called effective
@@ -949,6 +950,44 @@ the rope, a steering ship less, a ship under sail least; a strong wind adds its 
 rope's strength: "The tow has parted, sir!" A moderate breeze holds a ship under sail easily; a
 gale and a higher sea than six metres part a hulk's tow in about twenty minutes.
 More: docs/player/towing.md
+```
+
+## help anchor: Anchoring
+
+Also found by: anchors, anchoring, cable, cables, kedge, kedging, spring, weigh, slip, aground. The guide's page: [Anchoring](anchoring.md).
+
+```text
+ANCHORING
+
+  have the cables bent        (or bend the cables, get the anchors ready): the bowers' cables bent
+                              and the anchors cock-billed, ready to let go; about ten minutes
+  come to an anchor           (or anchor here): the master rounds her to where she is, lets go when
+                              her way is off and veers 5 times the depth (7 in a strong breeze)
+  anchor in nine fathoms      he stands on her heading until the lead gives it, then brings her to
+  anchor with a spring        the same, with a spring led from the starboard quarter to the anchor
+  let go the anchor           at once, where she is (or let go the small bower)
+  veer to sixty fathoms       (or veer to the long service, give her more cable)
+  heave in to a short stay    the capstan (or heave in to thirty fathoms)
+  weigh anchor                (or up anchor): heave in, break it out, cat and fish it
+  slip the cable              (or slip and buoy it): about a minute; the anchor stays, buoyed
+  cut the cable               (or cut and run): at once; the cable outboard is lost
+  recover the anchor          a slipped anchor, by its buoy: within two cables, no way on her
+  put a spring on the cable   at anchor, a boat takes a hawser out: about twenty minutes
+  heave on the spring         turns her side toward the wind
+  bring her broadside to bear on the battery
+                              the master works the spring until a broadside bears, and holds it
+  carry out the kedge         (or lay out the stream anchor astern, warp her ahead, kedge her off):
+                              a boat lays it out a cable's length; then heave in on it
+
+The master reports her brought up with the depth, the ground and the cable veered. At anchor she
+swings to the wind and the tide. A long scope and good ground (sand, mud) hold best; shell and
+gravel less; rock worst. A strong wind and a sea can drag her anchor ("She's driving, sir") or part
+the cable. Swinging over the anchor at the turn of the tide, the cable may now and then foul it.
+
+Aground, the stream anchor or the kedge laid out and hove on is the first answer, but in sand they
+often come home before she moves; a bower carried out by the launch (in smooth water only) holds
+far better. Hard aground, she comes off with the flood, or lightened.
+More: docs/player/anchoring.md
 ```
 
 ## help night: Night: the dark, the moon and lights

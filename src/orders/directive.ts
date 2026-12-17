@@ -14,6 +14,7 @@ import type { StationMode } from "../crew/station.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import type { Aim } from "../crew/laying.ts";
 import type { ShiverGroup } from "./deck.ts";
+import type { AnchorId } from "../ship/ground-tackle.ts";
 
 /** A station on a vessel as the captain names it: her quarter, her lee beam, two cables astern. */
 export type StationPart = "astern" | "ahead" | "bow" | "beam" | "quarter";
@@ -197,7 +198,21 @@ export type DeckIntent =
    * their canonical words (ship/groups.ts), or every split sail. With `up`, get the spare topsails up into the
    * tops before action (C5), answered by the first lieutenant.
    */
-  | { kind: "bend"; sails?: string; up?: true; down?: true; storm?: boolean };
+  | { kind: "bend"; sails?: string; up?: true; down?: true; storm?: boolean }
+  /**
+   * The anchors (anchoring.md, "The orders, each through the parser"): bend the cables; come to an anchor here or
+   * in `fathoms`, with a spring; let go; veer to `fathoms`, the long service or more; heave in to `fathoms` or a
+   * short stay; weigh; slip; cut; a spring rigged, hove on, or a broadside brought to bear on `target`; an anchor
+   * laid out by boat (the kedge, the stream or a bower, `astern` or `ahead`); a slipped anchor recovered.
+   * `anchor`: the one named, else the one the work is about.
+   */
+  | {
+    kind: "anchor"; what: AnchorWhat; anchor?: AnchorId; fathoms?: number; scope?: "long" | "short" | "more"; spring?: true;
+    how?: "rig" | "heave" | "bear"; target?: string; astern?: true; ahead?: true;
+  };
+
+/** What an anchoring order does. */
+export type AnchorWhat = "bend" | "come-to" | "let-go" | "veer" | "heave-in" | "weigh" | "slip" | "cut" | "spring" | "kedge" | "recover";
 
 export type DeckKind = DeckIntent["kind"];
 // Every kind of DeckIntent, as a record so that a new one left out is a type error (the chase guns and the tow,
@@ -206,7 +221,7 @@ const DECK_SET: Record<DeckKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lights: true, "repel-boarders": true,
-  "show-light": true,
+  "show-light": true, anchor: true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

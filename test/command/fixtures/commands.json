@@ -6362,6 +6362,572 @@
       ]
     },
     {
+      "id": "anchor-bend",
+      "section": "deck",
+      "status": "active",
+      "canonical": "have the cables bent",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "bend"
+        }
+      },
+      "lexicon": [
+        "have the cables bent",
+        "bend the cables",
+        "get the cables bent",
+        "get the anchors ready",
+        "bend cables"
+      ],
+      "jev": [
+        "get the cables bent and the anchors ready for letting go"
+      ],
+      "model": [
+        "we'll be anchoring this evening, have the ground tackle got ready"
+      ]
+    },
+    {
+      "id": "anchor-bend-named",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cock-bill the best bower",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "bend",
+          "anchor": "best-bower"
+        }
+      },
+      "lexicon": [
+        "cock-bill the best bower",
+        "cock bill the best bower",
+        "bend the best bower's cable",
+        "get the best bower ready"
+      ],
+      "jev": [
+        "have the best bower got ready to let go"
+      ],
+      "model": [
+        "bend the cable to the best bower and have her cock-billed"
+      ]
+    },
+    {
+      "id": "anchor-come-to",
+      "section": "deck",
+      "status": "active",
+      "canonical": "come to an anchor",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "come-to"
+        }
+      },
+      "lexicon": [
+        "come to an anchor",
+        "anchor here",
+        "bring her to an anchor",
+        "come to anchor here",
+        "come to an anchor here"
+      ],
+      "jev": [
+        "we'll anchor where we are"
+      ],
+      "model": [
+        "this will do, bring her to an anchor"
+      ]
+    },
+    {
+      "id": "anchor-come-to-depth",
+      "section": "deck",
+      "status": "active",
+      "canonical": "anchor in nine fathoms",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "come-to",
+          "fathoms": 9
+        }
+      },
+      "lexicon": [
+        "anchor in nine fathoms",
+        "come to an anchor in nine fathoms",
+        "come to in nine fathoms",
+        "bring her to in 9 fathoms"
+      ],
+      "jev": [
+        "stand on until the lead gives nine fathoms, then anchor"
+      ],
+      "model": [
+        "carry on in and bring her to an anchor in nine fathoms of water"
+      ]
+    },
+    {
+      "id": "anchor-come-to-spring",
+      "section": "deck",
+      "status": "active",
+      "canonical": "anchor with a spring",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "come-to",
+          "spring": true
+        }
+      },
+      "lexicon": [
+        "anchor with a spring",
+        "come to an anchor with a spring",
+        "come to an anchor with a spring on the cable"
+      ],
+      "jev": [
+        "anchor her with a spring on the cable"
+      ],
+      "model": [
+        "we'll anchor with a spring on the cable so we can turn the broadside"
+      ]
+    },
+    {
+      "id": "anchor-let-go",
+      "section": "deck",
+      "status": "active",
+      "canonical": "let go the anchor",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "let-go"
+        }
+      },
+      "lexicon": [
+        "let go the anchor",
+        "drop the anchor",
+        "let fall the anchor",
+        "let go anchor"
+      ],
+      "jev": [
+        "drop the hook now"
+      ],
+      "model": [
+        "let the anchor go this instant"
+      ]
+    },
+    {
+      "id": "anchor-let-go-named",
+      "section": "deck",
+      "status": "active",
+      "canonical": "let go the small bower",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "let-go",
+          "anchor": "small-bower"
+        }
+      },
+      "lexicon": [
+        "let go the small bower",
+        "drop the small bower",
+        "let go the small bower anchor"
+      ],
+      "jev": [
+        "let the small bower go"
+      ],
+      "model": [
+        "get the small bower down as well"
+      ]
+    },
+    {
+      "id": "anchor-veer",
+      "section": "deck",
+      "status": "active",
+      "canonical": "veer to sixty fathoms",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "veer",
+          "fathoms": 60
+        }
+      },
+      "lexicon": [
+        "veer to sixty fathoms",
+        "veer away to 60 fathoms",
+        "veer the cable to sixty fathoms",
+        "veer cable to sixty fathoms"
+      ],
+      "jev": [
+        "pay out cable until there's sixty fathoms out"
+      ],
+      "model": [
+        "give her sixty fathoms of cable"
+      ]
+    },
+    {
+      "id": "anchor-veer-long",
+      "section": "deck",
+      "status": "active",
+      "canonical": "veer to the long service",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "veer",
+          "scope": "long"
+        }
+      },
+      "lexicon": [
+        "veer to the long service",
+        "veer away to the long service",
+        "give her the long service"
+      ],
+      "jev": [
+        "veer away cable to the long service"
+      ],
+      "model": [
+        "it's coming on to blow, veer to the long service"
+      ]
+    },
+    {
+      "id": "anchor-veer-more",
+      "section": "deck",
+      "status": "active",
+      "canonical": "give her more cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "veer",
+          "scope": "more"
+        }
+      },
+      "lexicon": [
+        "give her more cable",
+        "veer more cable",
+        "veer away more cable",
+        "pay out more cable"
+      ],
+      "jev": [
+        "let her have some more cable"
+      ],
+      "model": [
+        "she's snubbing at it, ease her some more cable"
+      ]
+    },
+    {
+      "id": "anchor-heave-short",
+      "section": "deck",
+      "status": "active",
+      "canonical": "heave in to a short stay",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "heave-in",
+          "scope": "short"
+        }
+      },
+      "lexicon": [
+        "heave in to a short stay",
+        "heave short",
+        "heave in short",
+        "heave in to short stay"
+      ],
+      "jev": [
+        "man the capstan and heave her short"
+      ],
+      "model": [
+        "get the cable in to a short stay, we'll weigh shortly"
+      ]
+    },
+    {
+      "id": "anchor-heave-in",
+      "section": "deck",
+      "status": "active",
+      "canonical": "heave in to thirty fathoms",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "heave-in",
+          "fathoms": 30
+        }
+      },
+      "lexicon": [
+        "heave in to thirty fathoms",
+        "heave in to 30 fathoms",
+        "heave in the cable to thirty fathoms"
+      ],
+      "jev": [
+        "take in cable until there's thirty fathoms out"
+      ],
+      "model": [
+        "heave the cable in to thirty fathoms"
+      ]
+    },
+    {
+      "id": "anchor-weigh",
+      "section": "deck",
+      "status": "active",
+      "canonical": "weigh anchor",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "weigh"
+        }
+      },
+      "lexicon": [
+        "weigh anchor",
+        "up anchor",
+        "weigh the anchor",
+        "weigh"
+      ],
+      "jev": [
+        "man the capstan and get the anchor up"
+      ],
+      "model": [
+        "get the anchor up, we're leaving"
+      ]
+    },
+    {
+      "id": "anchor-slip",
+      "section": "deck",
+      "status": "active",
+      "canonical": "slip the cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "slip"
+        }
+      },
+      "lexicon": [
+        "slip the cable",
+        "slip and buoy it",
+        "slip and buoy the cable",
+        "slip our cable",
+        "slip the cable and buoy it"
+      ],
+      "jev": [
+        "slip the cable and leave a buoy on it"
+      ],
+      "model": [
+        "no time to weigh, slip it and buoy the end"
+      ]
+    },
+    {
+      "id": "anchor-cut",
+      "section": "deck",
+      "status": "active",
+      "canonical": "cut the cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "cut"
+        }
+      },
+      "lexicon": [
+        "cut the cable",
+        "cut and run",
+        "cut our cable",
+        "cut the cable at the hawse"
+      ],
+      "jev": [
+        "take an axe to the cable"
+      ],
+      "model": [
+        "cut the cable this instant, we must get under way"
+      ]
+    },
+    {
+      "id": "anchor-spring",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put a spring on the cable",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "spring",
+          "how": "rig"
+        }
+      },
+      "lexicon": [
+        "put a spring on the cable",
+        "get a spring on the cable",
+        "clap a spring on the cable",
+        "rig a spring"
+      ],
+      "jev": [
+        "run a hawser from the quarter to the cable"
+      ],
+      "model": [
+        "I want a spring on our cable so she can be turned"
+      ]
+    },
+    {
+      "id": "anchor-spring-heave",
+      "section": "deck",
+      "status": "active",
+      "canonical": "heave on the spring",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "spring",
+          "how": "heave"
+        }
+      },
+      "lexicon": [
+        "heave on the spring",
+        "haul on the spring",
+        "heave in the spring"
+      ],
+      "jev": [
+        "take the spring to the capstan and heave"
+      ],
+      "model": [
+        "heave in on the spring and bring her round"
+      ]
+    },
+    {
+      "id": "anchor-spring-bear",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bring her broadside to bear on the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "spring",
+          "how": "bear",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "bring her broadside to bear on the hoy",
+        "bring our broadside to bear on the hoy",
+        "bring the broadside to bear on the hoy",
+        "spring her broadside onto the hoy"
+      ],
+      "jev": [
+        "work the spring till the guns bear on the hoy"
+      ],
+      "model": [
+        "use the spring to swing her so the broadside points at the hoy"
+      ]
+    },
+    {
+      "id": "anchor-kedge",
+      "section": "deck",
+      "status": "active",
+      "canonical": "carry out the kedge",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "kedge",
+          "anchor": "kedge"
+        }
+      },
+      "lexicon": [
+        "carry out the kedge",
+        "lay out the kedge",
+        "kedge her off",
+        "carry out the kedge anchor"
+      ],
+      "jev": [
+        "get the kedge into a boat and lay it out"
+      ],
+      "model": [
+        "send the kedge out in a boat and we'll heave her off"
+      ]
+    },
+    {
+      "id": "anchor-kedge-stream-astern",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lay out the stream anchor astern",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "kedge",
+          "anchor": "stream",
+          "astern": true
+        }
+      },
+      "lexicon": [
+        "lay out the stream anchor astern",
+        "carry out the stream anchor astern",
+        "carry the stream out astern",
+        "lay out the stream astern"
+      ],
+      "jev": [
+        "put the stream anchor in the launch and lay it out astern"
+      ],
+      "model": [
+        "take the stream anchor out astern of us in the launch"
+      ]
+    },
+    {
+      "id": "anchor-warp",
+      "section": "deck",
+      "status": "active",
+      "canonical": "warp her ahead",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "kedge",
+          "anchor": "kedge",
+          "ahead": true
+        }
+      },
+      "lexicon": [
+        "warp her ahead",
+        "warp ahead",
+        "carry out the kedge ahead",
+        "lay out the kedge ahead"
+      ],
+      "jev": [
+        "warp the ship ahead on the kedge"
+      ],
+      "model": [
+        "no wind: we'll warp her up the channel with the kedge"
+      ]
+    },
+    {
+      "id": "anchor-recover",
+      "section": "deck",
+      "status": "active",
+      "canonical": "recover the anchor",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "recover"
+        }
+      },
+      "lexicon": [
+        "recover the anchor",
+        "pick up the buoyed cable",
+        "pick up the buoy",
+        "recover the cable"
+      ],
+      "jev": [
+        "go and pick up the anchor we slipped"
+      ],
+      "model": [
+        "send a boat to the buoy and get our anchor back"
+      ]
+    },
+    {
       "id": "gun-leeward",
       "section": "deck",
       "status": "active",

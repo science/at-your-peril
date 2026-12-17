@@ -124,7 +124,7 @@ const DRAG_RATE = 0.4, DRAG_MAX = 1;
 /** Seconds over which the tension is taken for the anchor's hold: shorter pulls are snatches. */
 export const HOLD_MEAN_S = 10;
 /** The hawse's height above the water (m), counted with the depth. */
-const HAWSE_HEIGHT = 3;
+export const HAWSE_HEIGHT = 3;
 /** The cable's stretch before it parts as a share of its length, and its damping (the tow's, towing.md). */
 const CABLE_STRETCH = 0.25, CABLE_DAMPING = 0.4;
 /**

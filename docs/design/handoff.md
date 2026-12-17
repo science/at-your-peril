@@ -813,6 +813,16 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   "anchor:<id>", "cable:<id>", a gun's kind ("carronade-32"). Water started is not an entry. Nothing writes it
   yet: T74's lightening will, and A13 the anchors lost, with the copy into the career at the level's close
   (`Career.expended`, to be agreed with the career frame's owner) and the letters' sentences.
+- **A10a, the anchoring orders on deck.** `{ kind: "anchor", what, ... }` in `DeckIntent` (`AnchorWhat`: bend, come-to,
+  let-go, veer, heave-in, weigh, slip, cut, spring, kedge, recover), read by `readAnchor` in
+  `src/command/deck-lexicon.ts` ahead of the tow's frames (each frame matched whole: "pick up the anchor" must not
+  read as "up anchor"), checked in `reply.ts`, refused inside a sequence by `compile.ts`, and carried out by
+  `anchorAnswer` (`src/cli/anchor-deck.ts`), each answer prefixed by its speaker: the master for the ship's place and
+  scope, the first lieutenant for the hands. Defaults: the anchor down (or slipped, to recover), else the first bent
+  bower; "let go" veers a common scope after; a short stay is 1.5 times the depth at the hawse; "more cable" 20
+  fathoms; a spring from the starboard quarter; a kedge laid a cable's length astern when aground, else ahead. The
+  Jev verbs and model kinds are queued (`rerecord-queue.md`, "The anchors"; `WAITING_FOR_RERECORD`). Help: `help
+  anchor`, `docs/player/anchoring.md`. Not yet: the questions, and "get under way" at anchor weighing first (A10b).
 
 ### T73: the career frame (2026-12-16, career-frame)
 

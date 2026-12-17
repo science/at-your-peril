@@ -1,0 +1,68 @@
+[Player guide](README.md) › Anchoring
+
+# Anchoring
+
+A ship lies at anchor to wait for a tide or a wind, to land people or stores, or to fight a battery
+from one place. You choose the spot; the master does the work there, and the first lieutenant's
+people do the heaving.
+
+## Getting ready
+
+- `have the cables bent` (or `bend the cables`, `get the anchors ready`): the bowers' cables are
+  bent to the anchors and the anchors cock-billed, ready to let go. About ten minutes. "Aye aye,
+  sir. The cables will be bent and the anchors cock-billed within ten minutes." Until they are, no
+  anchor can be let go. `cock-bill the best bower` does one.
+
+## Coming to an anchor
+
+- `come to an anchor` (or `anchor here`): the master shortens to topsails, heaves her to, lets go
+  when her way is off, veers the cable to five times the depth (seven in a strong breeze), and
+  furls. "Brought up in nine fathoms, sir, sand, with forty-five fathoms veered."
+- `anchor in nine fathoms`: he stands on her present heading with the lead going until it gives the
+  depth, then brings her to there.
+- `anchor with a spring`: as above, with a spring led from the starboard quarter to the anchor, so
+  that her broadside can be turned once she lies to it.
+- `let go the anchor` (or `let go the small bower`): at once, where she is. The master veers a common
+  scope after it. Never where she lies aground: she would strike on it.
+
+## Lying at anchor
+
+She lies down-wind and down-tide of her anchor and swings with them. The cable leads along the
+ground; the longer the scope, the better it holds and the softer it rides in a sea.
+
+- `veer to sixty fathoms`, `veer to the long service` (seven times the depth), `give her more cable`.
+- `heave in to a short stay` (or `heave in to thirty fathoms`): at the capstan, about two fathoms a
+  minute, slower against a strain.
+- Sand and mud hold best, shell and gravel less, rock worst. In a gale a single anchor may come
+  home: "She's driving, sir: the best bower has come home." A cable can part in a heavy sea.
+- Swinging right over the anchor with the cable slack (the turn of the tide in a calm), the cable may
+  now and then take a turn round it. A foul anchor holds poorly and is slow to clear when weighed.
+
+## Leaving
+
+- `weigh anchor` (or `up anchor`): the capstan heaves her up to it, breaks it out and brings it to
+  the cathead to be catted and fished. Twenty to forty minutes from a common scope. The first
+  lieutenant says how long.
+- `slip the cable` (or `slip and buoy it`): a buoy on the cable's end, and she is free in a minute.
+  The anchor stays where it lay. `recover the anchor` sends a boat to the buoy when she is within two
+  cables of it with no way on her, and the anchor is weighed.
+- `cut the cable` (or `cut and run`): at once. The anchor keeps its buoy; the cable outboard is lost.
+
+## A spring
+
+- `put a spring on the cable`: at anchor, a boat takes a hawser from the starboard quarter to the
+  cable, about twenty minutes. Rigged when anchoring (`anchor with a spring`), it costs no time.
+- `heave on the spring`: hove short, it turns her side toward the wind.
+- `bring her broadside to bear on the battery`: the master heaves on the spring or veers it until a
+  broadside bears, says so, and keeps it bearing as the wind shifts. A spring on the starboard
+  quarter turns her head to larboard: a bearing it cannot reach, he says so.
+
+## Kedging and getting off the ground
+
+- `carry out the kedge` (or `lay out the stream anchor astern`, `warp her ahead`, `kedge her off`): a
+  boat takes the anchor out a cable's length, paying out its hawser, and lets it go. The cutter
+  carries the kedge; the launch carries the stream, or a bower slung under her stern in smooth water
+  only. Then `heave in to thirty fathoms` hauls her toward it at the capstan.
+- Aground, it is laid out the way she went on unless you say otherwise. In sand the kedge and the
+  stream often come home before a ship hard aground moves; a bower holds far better. Lightly aground,
+  a bower hove on gets her off; hard aground, she waits for the flood, or is lightened.

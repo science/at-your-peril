@@ -12,7 +12,8 @@
 import type { PrizeStep } from "../orders/prizes.ts";
 import { findCourse, parseCourse } from "./compass.ts";
 import { findDistance as findRun } from "../core/distance.ts";
-import type { AskJob, DeckIntent } from "../orders/directive.ts";
+import type { AnchorWhat, AskJob, DeckIntent } from "../orders/directive.ts";
+import type { AnchorId } from "../ship/ground-tackle.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
 import type { Aim } from "../crew/laying.ts";
 import type { ShiverGroup } from "../orders/deck.ts";
@@ -306,6 +307,60 @@ function readTow(said: string, ctx: ParseContext): DeckIntent | null {
     const id = HER.has(name) ? herVessel(ctx) ?? null : parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
     if (id) return { kind: "tow", what: "take", vessel: id };
   }
+  return null;
+}
+
+// ---- The anchors (anchoring.md, "The orders, each through the parser") ----
+
+const AN = "(best bower|small bower|sheet anchor|sheet|stream anchor|stream|kedge anchor|kedge|bower)";
+const FATHOMS = "(\\d+(?:\\.\\d+)?) fathoms?";
+const ON_CABLE = "(?: on (?:cable|our cable|her cable))?";
+
+/** An anchor's words to its id: "the best bower", "the stream anchor", "the kedge"; "the bower" is the best. */
+function anchorNamed(w: string | undefined): AnchorId | undefined {
+  if (!w) return undefined;
+  for (const [start, id] of [["best", "best-bower"], ["small", "small-bower"], ["sheet", "sheet"], ["stream", "stream"], ["kedge", "kedge"], ["bower", "best-bower"]] as const) {
+    if (w.startsWith(start)) return id;
+  }
+  return undefined;
+}
+
+const anchorOrder = (what: AnchorWhat, more: Partial<Extract<DeckIntent, { kind: "anchor" }>> = {}): DeckIntent => ({ kind: "anchor", what, ...more });
+const named = (w: string | undefined) => { const id = anchorNamed(w); return id ? { anchor: id } : {}; };
+
+/** "Have the cables bent", "anchor in nine fathoms", "veer to the long service", "slip the cable", "carry out the kedge". */
+function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
+  const m = (re: string) => new RegExp(`^(?:${re})$`).exec(said);
+  let r: RegExpExecArray | null;
+  if (m("(?:have|get) (?:cables|anchors|bowers|ground tackle) (?:bent|ready|got ready)|bend (?:cables|on cables)")) return anchorOrder("bend");
+  if ((r = m(`(?:cock[- ]?bill ${AN}(?: anchor)?|(?:get|have) ${AN}(?: anchor)? (?:ready|bent|cock[- ]?billed)|bend ${AN}(?:'s| anchor's)? cable)`))) {
+    return anchorOrder("bend", named(r[1] ?? r[2] ?? r[3]));
+  }
+  // Coming to: "anchor" or a depth must be said, for "come to" alone is the helm's.
+  if ((r = m(`(?:(?:come to|bring her to|bring to)(?: an)?(?: (anchor))?|(anchor))(?: here)?(?: in ${FATHOMS})?(?: (with) (?:a )?spring${ON_CABLE})?`)) && (r[1] || r[2] || r[3])) {
+    return anchorOrder("come-to", { ...(r[3] ? { fathoms: Number(r[3]) } : {}), ...(r[4] ? { spring: true } : {}) });
+  }
+  if ((r = m(`(?:let go|drop|let fall) (?:${AN}|anchor)(?: anchor)?`))) return anchorOrder("let-go", named(r[1]));
+  if ((r = m(`(?:veer|veer away|pay out)(?: cable)? to ${FATHOMS}|give her ${FATHOMS}(?: of cable)?`))) return anchorOrder("veer", { fathoms: Number(r[1] ?? r[2]) });
+  if (m("(?:veer|veer away)(?: cable)? to long service|give her long service")) return anchorOrder("veer", { scope: "long" });
+  if (m("(?:give her|veer|veer away|pay out) more cable")) return anchorOrder("veer", { scope: "more" });
+  if (m("heave (?:in )?(?:to )?(?:a )?short(?: stay)?")) return anchorOrder("heave-in", { scope: "short" });
+  if ((r = m(`heave in(?: cable)?(?: to)? ${FATHOMS}`))) return anchorOrder("heave-in", { fathoms: Number(r[1]) });
+  if ((r = m(`weigh|up anchor|weigh anchor|weigh ${AN}(?: anchor)?`))) return anchorOrder("weigh", named(r[1]));
+  if ((r = m(`slip (?:cable|our cable|${AN}(?:'s)? cable)(?: and buoy it)?|slip and buoy (?:it|cable|our cable)`))) return anchorOrder("slip", named(r[1]));
+  if ((r = m(`cut (?:cable|our cable|${AN}(?:'s)? cable)(?: at hawse)?|cut and run`))) return anchorOrder("cut", named(r[1]));
+  if (m(`(?:put|get|clap|rig) (?:a )?spring${ON_CABLE}`)) return anchorOrder("spring", { how: "rig" });
+  if (m("(?:heave|haul) (?:on|in) spring")) return anchorOrder("spring", { how: "heave" });
+  if ((r = m("(?:bring|spring) (?:her |our )?broadside (?:to bear )?(?:on|onto) (.+)"))) {
+    const name = r[1]!, id = HER.has(name) ? herVessel(ctx) ?? null : parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
+    return id ? anchorOrder("spring", { how: "bear", target: id }) : null;
+  }
+  if ((r = m(`(?:carry out|lay out|carry) (?:${AN}|an anchor)(?: anchor)?(?: out)?(?: (astern|ahead))?`))) {
+    return anchorOrder("kedge", { anchor: anchorNamed(r[1]) ?? "stream", ...(r[2] ? { [r[2]]: true } : {}) });
+  }
+  if (m("kedge (?:her |us )?off")) return anchorOrder("kedge", { anchor: "kedge" });
+  if (m("warp (?:her |us )?ahead")) return anchorOrder("kedge", { anchor: "kedge", ahead: true });
+  if (m("(?:recover|pick up) (?:anchor|cable|buoyed cable|buoy|slipped anchor|our anchor)")) return anchorOrder("recover");
   return null;
 }
 
@@ -915,6 +970,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (lights) return lights;
   const shown = readShowLight(said);
   if (shown) return shown;
+  const anchor = readAnchor(said, ctx);
+  if (anchor) return anchor;
   const towed = boatIn(towSaid(said), TOW_BOAT_FRAMES);
   if (towed) return { kind: "hoist", way: "out", boat: towed, tow: true };
   const tow = readTow(said, ctx);

@@ -60,6 +60,7 @@ import { hailHerBoat, herBoatFacts } from "../orders/her-boat.ts";
 import { oneSlip } from "../command/slips.ts";
 import { reachOf } from "../orders/tactics.ts";
 import { enemyOf } from "../orders/gun-reports.ts";
+import { anchorAnswer } from "./anchor-deck.ts";
 
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
 /** A sail the captain may shiver, by her own name for it: a brig's boom mainsail for the spanker (S6 step 6). */
@@ -906,6 +907,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "repair") return repairDeckAnswer(world, order);
   if (order.kind === "wreck") return [wreckAnswer(world, order.how)];
   if (order.kind === "tow") return [towAnswer(world, order.what === "take" ? order.vessel : null)];
+  if (order.kind === "anchor") return anchorAnswer(world, order);
   if (order.kind === "pumps") {
     const me = ours(world);
     if (order.stop) { const n = stopPumps(world, me); enforce(world, me); return [stopPumpsWords(n, atQuarters(world, me))]; }

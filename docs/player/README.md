@@ -57,9 +57,11 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 23. [The god view](god-view.md): watching the whole truth in the browser while you play.
 24. [Towing](towing.md): taking a ship in tow, what she does for herself, and when the tow line
    parts.
-25. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-26. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-27. [Command reference](commands.md): the in-game help, every topic, word for word.
+25. [Anchoring](anchoring.md): coming to an anchor, riding to it, weighing, slipping, springs, and
+   kedging off the ground.
+26. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+27. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+28. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

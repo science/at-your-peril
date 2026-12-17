@@ -7,6 +7,9 @@ import { ASK_ABOUT, type Directive, type Intent, type IntentKind } from "../orde
 import type { ParseContext } from "./context.ts";
 import { BOAT_IDS } from "./deck-lexicon.ts";
 
+const ANCHOR_WHATS = new Set(["bend", "come-to", "let-go", "veer", "heave-in", "weigh", "slip", "cut", "spring", "kedge", "recover"]);
+const ANCHOR_IDS = new Set(["best-bower", "small-bower", "sheet", "stream", "kedge"]);
+
 export type Reply =
   | { kind: "directive"; directive: Directive }
   /** Understood in part: the officer needs one more fact. `verb` is the order he understood. */
@@ -64,6 +67,10 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "repel-boarders": return true;
     case "tow": return i.what === "cast-off" || (i.what === "take" && typeof i.vessel === "string" && (mark(i.vessel) || known(i.vessel)));
     case "chasers": return i.port === "bow" || i.port === "stern" || i.port === "back";
+    case "anchor": return ANCHOR_WHATS.has(i.what) && (i.anchor === undefined || ANCHOR_IDS.has(i.anchor))
+      && (i.fathoms === undefined || (i.fathoms > 0 && i.fathoms <= 200)) && (i.scope === undefined || ["long", "short", "more"].includes(i.scope))
+      && (i.how === undefined || (i.what === "spring" && ["rig", "heave", "bear"].includes(i.how)))
+      && (i.target === undefined || (i.how === "bear" && (mark(i.target) || known(i.target))));
     case "lights": return typeof i.on === "boolean";
     case "show-light": return Number.isInteger(i.count) && i.count >= 1 && i.count <= 4;
     case "gun": return i.to === "leeward" || i.to === "windward";
