@@ -238,6 +238,13 @@ describe("fitting the view to a course", () => {
     // Nothing far off: no closer than the usual close view.
     expect(fitScale({ x: 0, y: 0 }, [{ x: 5, y: 5 }], 1000, 600)).toBe(1.4);
   });
+
+  it("fits what lies within reach of her: a sail forty miles off is left out, her anchors kept (T90)", async () => {
+    const { FIT_REACH, fitPoints } = await import("../../tools/viz/src/geometry.ts");
+    const near = { x: 0, y: 3000 }, far = { x: 0, y: 74_000 }, anchor = { x: -200, y: 50 };
+    expect(fitPoints({ x: 0, y: 0 }, [near, far, anchor])).toEqual([near, anchor]);
+    expect(fitPoints({ x: 0, y: 0 }, [{ x: FIT_REACH + 1, y: 0 }])).toEqual([]);
+  });
 });
 
 describe("other vessels beside ours (the-boat-ahead.md, C4b)", () => {

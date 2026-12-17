@@ -9,7 +9,7 @@ import { Application } from "pixi.js";
 import { formatLat, formatLon, toLatLon } from "../../../src/core/geo.ts";
 import type { Frame, ShipFrame } from "../../../src/inspect/frame.ts";
 import { createCharts, clock } from "./charts.ts";
-import { fitScale, rangeBearing, screenToWorld, shipDrawScale, spillLine, worldToScreen, type Camera, type Pt } from "./geometry.ts";
+import { fitPoints, fitScale, rangeBearing, screenToWorld, shipDrawScale, spillLine, worldToScreen, type Camera, type Pt } from "./geometry.ts";
 import { COLORS, createScene, draw, type Layers, type View } from "./render.ts";
 import { createStore, type PlacedEvent } from "./store.ts";
 import { armLeg, clearMarks, clickMark, createMarks, deleteMark, markAt, undoLeg } from "./bearings.ts";
@@ -113,12 +113,16 @@ async function openFromUrl(url: string, t: number | null): Promise<void> {
   (window as unknown as { __vizReady?: boolean }).__vizReady = true;
 }
 
-/** Zoom out (never in past the usual close view) so the ship and every buoy, boat and other ship are on screen. */
+/**
+ * Zoom out (never in past the usual close view) so the ship and every buoy, boat, other ship and anchor of hers
+ * within FIT_REACH are on screen: a sail forty miles off would leave her and her anchors a speck (T90).
+ */
 function fitView(app: Application, frame: Frame): void {
   const ship = frame.ships[0]!;
   const center = view.follow ? ship.pose : { x: cam.cx, y: cam.cy };
-  const points = [...(frame.objects ?? []).map((o) => o.pose), ...frame.ships.slice(1).map((v) => v.pose)];
-  cam.scale = fitScale(center, points, app.screen.width, app.screen.height, view.headingUp);
+  const anchors = (ship.anchors ?? []).flatMap((a) => (a.at ? [a.at] : []));
+  const points = [...(frame.objects ?? []).map((o) => o.pose), ...frame.ships.slice(1).map((v) => v.pose), ...anchors];
+  cam.scale = fitScale(center, fitPoints(center, points), app.screen.width, app.screen.height, view.headingUp);
 }
 
 function cameraFor(app: Application, ship: ShipFrame): Camera {

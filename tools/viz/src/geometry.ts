@@ -271,6 +271,14 @@ export function objectRadiusPx(footprint: { half: number; radius: number }, scal
 /** The usual close view (px per m), and the closest a fit will zoom. */
 export const CLOSE_SCALE = 1.4;
 
+/** How far from her the view's fit looks (m): three sea miles, about her horizon from the deck (T90). */
+export const FIT_REACH = 3 * 1852;
+
+/** The points within FIT_REACH of `center`: a sail far off is not fitted, so what lies about her stays in view. */
+export function fitPoints(center: Pt, points: Pt[], reach = FIT_REACH): Pt[] {
+  return points.filter((p) => Math.hypot(p.x - center.x, p.y - center.y) <= reach);
+}
+
 /**
  * The scale (px per m) at which every point lies on screen round `center`, inside a margin. With
  * the view turned (heading up) any direction may point up, so the shorter side governs all round.
