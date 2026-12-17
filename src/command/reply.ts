@@ -74,6 +74,8 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "lights": return typeof i.on === "boolean";
     case "lead": return ["keep", "both", "cast", "stop"].includes(i.what);
     case "show-light": return Number.isInteger(i.count) && i.count >= 1 && i.count <= 4;
+    case "land": case "take-off":
+      return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.place === undefined || typeof i.place === "string");
     case "gun": return i.to === "leeward" || i.to === "windward";
     case "wreck": return i.how === "save" || i.how === "cut";
     case "repair": return (i.what === undefined || ["holes", "leak", "rigging", "sails", "mast"].includes(i.what)) && (i.section === undefined || (i.what === "mast" && typeof i.section === "string"))

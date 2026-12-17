@@ -281,6 +281,18 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   and the surf lessens inside), `isBeach` (sand, shell or gravel that dries), `waterEdge` and `surfLine` along a
   line from seaward to the shore at a time, walked in 5 m steps and halved to 5 cm. On the fixture a 1 m sea
   breaks about 64 m outside the water's edge. Tests: `test/coast/beach.test.ts`.
+- **NB7 (2026-12-17):** `src/orders/landing.ts`: `ShoreParty` (a count, names, "passengers" or "armed", and where
+  they are: ship, boat or ashore at a place) in `World.shoreParties`; `World.shorePlaces`; `sendToLand(world, "land" |
+  "take-off", boat, party, place)` gives the boat on the boat rope the duty "landing", stepped by `stepLanding` from
+  `commandBoat`. Its stages: embarking, clearing the side (`pullOff`), pulling under muffled oars (`pull`, `MUFFLED`
+  0.9) out along the place's seaward line and in, the surf judged at the surf line, beached where her bow lacks her
+  laden draught, the party's work (`PER_HEAD`), hauling down after the ebb at 5 m a minute or waiting for the flood,
+  shoving off, then back as a recalled boat under sail. `ground.ts` leaves a boat on the errand alone. Her report,
+  `LandingReported`, waits in `World.landingsDue` until she is on the boat rope (`watchLandings`), and the first
+  lieutenant passes it. The orders `land` and `take-off` (the party and the place as said, matched by `partyFor` and
+  `placeFor`), answered by `landAnswer` in `src/cli/deck.ts`, read by `readLanding`, queued for the re-record. `help
+  landing`, `docs/player/landing.md`. On the fixture with a calm sea the cutter pulls 1.6 km in about 28 minutes,
+  lands four in a minute and a half and is alongside again an hour after she left. Tests: `test/orders/landing.test.ts`.
 - **What differs from the plan:** the thicker veil counts, not the sum (model 3). "Answer the signal" was already
   the flag signal's answer; it is the lantern's only while a light ashore waits for an answer (Decided here, 9).
 
@@ -305,6 +317,11 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
    otherwise it answers a flag signal, as it did. "Answer with one light" and "show a light toward the shore"
    always mean the lantern. The answer is aimed at the bearing the light was last seen on, and seen within 45°
    of it (ESTIMATE).
+10. **Surf too heavy:** over 1.5 m the boat lies off ten minutes to see if it eases, then brings the party back to
+    the ship; she does not wait off the beach for orders that cannot reach her at night.
+11. **What the ship knows:** nothing of the boat's work at the beach is told while it happens (dark, and a mile
+    off); her officer's report is passed by the first lieutenant when she is alongside.
+12. **The party in the world** is `ShoreParty`, not `Party` (the work parties of `parties.ts` hold that name).
 
 ## Questions for the user (for the interview)
 

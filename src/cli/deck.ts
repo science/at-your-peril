@@ -12,6 +12,7 @@ import { orderWreck } from "../orders/wreck.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { shoreAwaitsAnswer, showLight } from "../orders/lanterns.ts";
+import { partyFor, placeFor, sendToLand } from "../orders/landing.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
@@ -905,6 +906,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "lights") return [lightsAnswer(world, order.on)];
   if (order.kind === "lead") return [leadOrder(world, ours(world), order.what)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
+  if (order.kind === "land" || order.kind === "take-off") return [landAnswer(world, order.kind, order.boat, order.party, order.place)];
   if (order.kind === "gun") return [signalGunAnswer(world, order.to)];
   if (order.kind === "repair") return repairDeckAnswer(world, order);
   if (order.kind === "wreck") return [wreckAnswer(world, order.how)];
@@ -1218,6 +1220,34 @@ function lightsAnswer(world: World, on: boolean): string {
   if (showsLights(me) === on) return on ? "Our lights are showing, sir." : "The ship is darkened, sir.";
   me.lights = on ? "shown" : "darkened";
   return on ? "Show lights, aye aye, sir." : "Darken ship, aye aye, sir: every light out, and the binnacle screened.";
+}
+
+/**
+ * Land people on a beach or take them off (night-and-boats.md, model 7): the first lieutenant sends the boat on the
+ * boat rope with her officer, or says why not.
+ */
+function landAnswer(world: World, how: "land" | "take-off", boatId: string, partyWords?: string, placeWords?: string): string {
+  const cls = ours(world).cls, name = boatName(cls, boatId), places = world.shorePlaces ?? [];
+  if (!places.length) return how === "land" ? "There's nowhere here to land them, sir." : "There's nobody ashore here to take off, sir.";
+  const party = partyFor(world, how, partyWords);
+  if (!party) return how === "land" ? "We've nobody aboard to land, sir." : "We've nobody ashore to take off, sir.";
+  const place = placeFor(world, placeWords, how === "take-off" ? party : undefined);
+  if (!place) return `I know of no landing place by that name, sir: there's ${places.map((p) => p.name).join(", ")}.`;
+  const r = sendToLand(world, how, boatId, party.id, place.id);
+  const officer = boatOfficerName(cls, boatId);
+  if (r.ok) {
+    return how === "land"
+      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in with muffled oars.`
+      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will bring them off.`;
+  }
+  switch (r.why) {
+    case "not afloat": return `The ${name}'s on the booms, sir: she must be hoisted out first.`;
+    case "not alongside": return `The ${name} must be alongside to take them in, sir.`;
+    case "away": return `The ${name}'s away already, sir.`;
+    case "party ashore": return `${capital(party.name)} are ashore already, sir.`;
+    case "party not ashore": return `${capital(party.name)} aren't ashore, sir.`;
+    default: return "I don't follow you, sir.";
+  }
 }
 
 /** Answer the shore's lantern (night-and-boats.md, model 5): the signal midshipman shows lights toward where it was seen. */

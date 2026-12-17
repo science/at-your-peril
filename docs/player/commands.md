@@ -42,6 +42,7 @@ Type help <topic> for any of these:
   anchor     come to an anchor, veer and heave in, weigh, slip or cut, a spring, kedging off
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   lead       the leadsman in the chains, his calls, and what water she is in
+  landing    a boat sent to land people on a beach or take them off; the surf and the tide
   chasers    shift guns to the bow or stern ports to fire ahead or astern
   mark       Broke's cask: four rounds a gun, shot close enough to be called effective
   sham-fight against HMS Circe with blank powder: umpires rule on every shot until one is beaten
@@ -1057,6 +1058,37 @@ the chains, sir") and takes him out past twenty.
 These orders are read by the plain phrasings above; Jev and Claude learn them at the next
 re-record.
 More: docs/player/lead.md
+```
+
+## help landing: Landing people on a beach
+
+Also found by: land, beach, surf, take-off, ashore, passengers. The guide's page: [Landing people on a beach](landing.md).
+
+```text
+LANDING PEOPLE ON A BEACH
+
+Hoist out a boat first. She must be alongside to take the party in.
+  land the passengers at the cove   (or put the party ashore, send the cutter to land them):
+                                    her officer pulls in with muffled oars, lands them, and
+                                    comes back to the ship
+  take off the shore party          (or bring off the party, pick up the party): she goes in
+                                    and waits on the beach until they come down to her
+The party and the place may be left out when there is only one.
+
+At the surf line her officer judges the surf:
+  under two feet                    he runs straight in
+  up to a metre and a half          he runs in stern-first; she may broach and lose ten
+                                    minutes bailing
+  more than that                    he lies off ten minutes, then brings them back
+
+On the beach each passenger takes twenty seconds over the bows, an armed man ten. If the tide
+leaves her dry, her crew haul her down after the water; on a flat strand on the ebb they cannot
+keep up, and she waits for the flood.
+
+At night nothing of this is seen from the ship. When she is alongside again, the first lieutenant
+passes on her officer's report: "The cutter's back, sir. Mr Lisle reports the passengers landed,
+all four."
+More: docs/player/landing.md
 ```
 
 ## help chasers: Bow and stern chasers

@@ -44,6 +44,8 @@ import type { Visibility } from "../weather/visibility.ts";
 import { keepKnown, knownDue, type KnownBook } from "./known.ts";
 import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
+import { watchLandings, type Landing, type ShoreParty } from "./landing.ts";
+import type { ShorePlace } from "../coast/beach.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
 import { FLAG_HEIGHT, flagHeight, GLASS, readRange, stepSignals, type Hoist } from "./signals.ts";
@@ -142,6 +144,12 @@ export interface World {
   sky?: SkyWatch;
   /** Lanterns ashore showing a signal, and what our watch has made of each (lanterns.ts, night-and-boats.md, model 5). */
   lanterns?: Lantern[];
+  /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
+  shorePlaces?: ShorePlace[];
+  /** People to be landed or taken off by boat, and where each party is (landing.ts). */
+  shoreParties?: ShoreParty[];
+  /** Boats back from the beach whose officer's report waits until she is alongside (landing.ts, watchLandings). */
+  landingsDue?: { boat: string; landing: Landing }[];
   /** Buoys, mark boats and other things in the sea that are not ships. */
   objects: SeaObject[];
   /** What the ship's hull is touching now. */
@@ -537,6 +545,7 @@ export function stepWorld(world: World): GameEvent[] {
   holdPrize(world);
   hailed.push(...holdBoat(world));
   hailed.push(...holdInTow(world));
+  if (world.landingsDue?.length) hailed.push(...watchLandings(world)); // a boat back from the beach, alongside
   stepSignals(world);
   const signalled = stepMidshipman(world);
 

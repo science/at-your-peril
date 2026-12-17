@@ -672,6 +672,11 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   ten-metre tide, for tests and small levels; add cells to it, do not change its beach, cove or points (the beach
   tests read them). `ShorePlace` lives in `beach.ts`; the surf, the beach and the water's edge read only `depthAt`,
   `bottomAt` and the tide.
+- **NB7, the landing errand** (`src/orders/landing.ts`; the duty "landing" in `boat-officer.ts`, whose `pull`,
+  `pullOff`, `waterBetween`, `SIDE_CLEAR` and `obeyRecall` are now exported for it; `World.shoreParties`,
+  `World.shorePlaces`, `World.landingsDue`): a boat on the errand is held by it on the beach, and `stepGround` leaves
+  her alone. The orders `land` and `take-off` wait for the re-record. T85's raid (BA8) uses `sendToLand` with a party
+  of kind "armed".
 
 ### T83: the career UAT's faults (2026-12-16, career-faults)
 

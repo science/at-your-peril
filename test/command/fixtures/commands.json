@@ -4136,6 +4136,89 @@
       ]
     },
     {
+      "id": "land-passengers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "land the passengers at the cove",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "land",
+          "boat": "first-cutter",
+          "party": "passengers",
+          "place": "cove"
+        }
+      },
+      "lexicon": [
+        "land the passengers at the cove",
+        "Mr Lisle, land the passengers at the cove",
+        "put the passengers ashore at the cove",
+        "put the passengers on the cove",
+        "send the cutter to land the passengers at the cove",
+        "land the passengers at the cove in the cutter"
+      ],
+      "jev": [
+        "take our four guests in to the cove and set them on the sand"
+      ],
+      "model": [
+        "row the gentlemen and the lady in to the little cove, quietly mind, and leave them on the beach"
+      ]
+    },
+    {
+      "id": "land-party",
+      "section": "deck",
+      "status": "active",
+      "canonical": "land the party",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "land",
+          "boat": "first-cutter",
+          "party": "party"
+        }
+      },
+      "lexicon": [
+        "land the party",
+        "put the party ashore",
+        "put the party on the beach",
+        "land the party on the beach"
+      ],
+      "jev": [
+        "get the shore party onto the sand"
+      ],
+      "model": [
+        "the boat's to go in and put our people on the beach"
+      ]
+    },
+    {
+      "id": "take-off-party",
+      "section": "deck",
+      "status": "active",
+      "canonical": "take off the shore party",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "take-off",
+          "boat": "first-cutter",
+          "party": "shore party"
+        }
+      },
+      "lexicon": [
+        "take off the shore party",
+        "bring off the shore party",
+        "bring the shore party off",
+        "take the shore party off the beach",
+        "fetch off the shore party",
+        "pick up the shore party"
+      ],
+      "jev": [
+        "go in and lift the shore party off the sand"
+      ],
+      "model": [
+        "our friends ashore want collecting: send in for the shore party and bring them back to the ship"
+      ]
+    },
+    {
       "id": "stall",
       "section": "deck",
       "status": "active",

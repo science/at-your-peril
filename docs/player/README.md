@@ -50,20 +50,22 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
 19. [What can be seen](sight.md): the horizon, the masthead and the deck, fog banks.
 20. [Night](night.md): the sun and the moon, how far off things are seen in the dark, ships'
    lights and darkening ship.
-21. [The captain's view](deck.md): playing from your own quarterdeck in the browser, seeing only
+21. [Landing people on a beach](landing.md): a boat sent in with muffled oars, the surf, the
+   tide on the beach, and taking people off again.
+22. [The captain's view](deck.md): playing from your own quarterdeck in the browser, seeing only
    what you could see.
-22. [Below at the chart table](chart.md): going below to your cabin and back on deck, and what you
+23. [Below at the chart table](chart.md): going below to your cabin and back on deck, and what you
    know below.
-23. [The god view](god-view.md): watching the whole truth in the browser while you play.
-24. [Towing](towing.md): taking a ship in tow, what she does for herself, and when the tow line
+24. [The god view](god-view.md): watching the whole truth in the browser while you play.
+25. [Towing](towing.md): taking a ship in tow, what she does for herself, and when the tow line
    parts.
-25. [Anchoring](anchoring.md): coming to an anchor, riding to it, weighing, slipping, springs, and
+26. [Anchoring](anchoring.md): coming to an anchor, riding to it, weighing, slipping, springs, and
    kedging off the ground.
-26. [The lead](lead.md): the leadsman in the chains, his calls, the arming, and asking what water
+27. [The lead](lead.md): the leadsman in the chains, his calls, the arming, and asking what water
    she is in.
-27. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-28. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-29. [Command reference](commands.md): the in-game help, every topic, word for word.
+28. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+29. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+30. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

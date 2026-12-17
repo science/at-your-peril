@@ -13,6 +13,26 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Land and take off a party by boat (T77 NB7, 2026-12-17)
+
+Intent `{ kind: "land"; boat; party?; place? }` lands a party; Intent `{ kind: "take-off"; boat; party?; place? }`
+takes one off. Both are orders on deck, answered by the first lieutenant (`landAnswer` in `src/cli/deck.ts`): the boat on the boat rope sent to land a party at
+a place on the shore, or to take one off (`sendToLand` in `src/orders/landing.ts`; night-and-boats.md, model 7). The
+party and the place are carried as said ("passengers", "shore party", "cove") and matched on deck (`partyFor`,
+`placeFor`); left out, the only one there is. The lexicon reads the plain phrasings (`readLanding` in
+`src/command/deck-lexicon.ts`; fixture groups `land-passengers`, `land-party` and `take-off-party`, with Jev and model
+lines unrecorded until the run). Listed in `WAITING_FOR_RERECORD` (`test/command/coverage.test.ts`).
+To add just before the run:
+- Jev: verbs `land_party` ("send a boat to put people ashore on a beach: 'land the passengers at the cove', 'put the
+  party ashore'") and `take_off_party` ("send a boat to bring people off a beach: 'take off the shore party', 'bring
+  the party off'"), each with the boat, the party and the place as values. In `src/command/decide.ts`: `land_party:
+  "land"`, `take_off_party: "take-off"` in `VERB_KIND`, read in `deckValues` with the boat by `BOAT_WORDS` (default
+  the cutter).
+- The model: kinds `land` and `take-off` in `DECK_KEYS`, with `boat`, `party` and `place` as said, described in the
+  prompt beside `show-light`; put both into `MODEL_INTENT_KINDS`.
+- Tests: `["land_party", "land"]`, `["take_off_party", "take-off"]` in `test/command/deck-jev.test.ts`, and `["land",
+  "land"]`, `["take-off", "take-off"]` in `test/command/model.test.ts`. Then remove both from `WAITING_FOR_RERECORD`.
+
 ### The lead, and "what water have we?" (T74 CS6, 2026-12-17)
 
 Intent `{ kind: "lead"; what: "keep" | "both" | "cast" | "stop" }`, an order on deck answered by the master

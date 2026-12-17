@@ -1,0 +1,375 @@
+/**
+ * Landing people on a beach and taking them off (docs/design/night-and-boats.md, model 7): a boat officer's errand.
+ *
+ * Sent from the boat rope with a party aboard (or for one waiting ashore), the boat pulls in under muffled oars to a
+ * place on the shore. At the surf line her officer judges the surf: under SURF_RUN he runs in; up to SURF_MOST he runs
+ * in stern-first on the coxswain's word, with a chance of broaching (swamped: ten minutes bailing); over it he lies off
+ * a while, then pulls back to report. Run up until her keel takes the sand, the party goes over the bows (or comes
+ * aboard), each person in their time. While she lies there the tide may leave her: her crew haul her down toward the
+ * water, or, if the edge goes out faster than they can haul, she waits for the flood. Then she shoves off, pulls out
+ * through the surf and comes back to the ship, and her officer's report is passed on deck by the first lieutenant.
+ *
+ * In the dark nothing of this is seen from the ship while it happens: the report comes when the boat is alongside.
+ * The boat is held on the beach by the errand, not by the ship's grounding (agreed with at-your-peril-21).
+ */
+import { norm180 } from "../core/angles.ts";
+import type { Pt } from "../core/shapes.ts";
+import { breakerHeight, type ShorePlace } from "../coast/beach.ts";
+import { depthAt, tideHeight } from "../coast/coast.ts";
+import { boatName, boatOfficerName, boatVessel } from "./boats.ts";
+import { boatOfficerOf, obeyRecall, planFor, pull, pullOff, waterBetween, SIDE_CLEAR, type BoatOfficer, type Said } from "./boat-officer.ts";
+import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
+import { toKnots } from "../core/units.ts";
+import { makeSail } from "../crew/master.ts";
+
+/** People to be landed or taken off: their count, their names if known, and whether they are passengers or an armed party. */
+export interface ShoreParty {
+  id: string;
+  /** What they are called on deck: "the passengers", "the raiding party". */
+  name: string;
+  count: number;
+  names?: string[];
+  kind: "passengers" | "armed";
+  /** Where they are: in the ship, in a boat (her id), or ashore at a place (its id). */
+  where: "ship" | "boat" | "ashore";
+  boat?: string;
+  place?: string;
+}
+
+export type LandingStage = "embarking" | "clearing" | "pulling" | "lying-off" | "bailing" | "beached" | "hauling" | "waiting-flood" | "shoving-off";
+
+/** The errand in hand: landing a party at a place or taking it off, and how it stands. */
+export interface Landing {
+  how: "land" | "take-off";
+  place: string;
+  party: string;
+  stage: LandingStage;
+  /** When the stage in hand ends (game time), where it has an end. */
+  until?: number;
+  /** The surf as her officer judged it at the surf line (m), and whether she ran in stern-first or broached. */
+  surf?: number;
+  sternFirst?: true;
+  broached?: true;
+  /** Where she lies on the beach while beached or hauled down, and since when she has been left dry. */
+  at?: Pt;
+  dry?: number;
+  /** How long she lay dry (s), told in the report. */
+  dryFor?: number;
+  /** Whether the party's work at the beach is done (landed, or taken into the boat). */
+  done?: true;
+  /** Lying off for heavy surf: given up, coming back with the party. */
+  gaveUp?: true;
+}
+
+/** Muffled oars pull a tenth slower (ESTIMATE). */
+export const MUFFLED = 0.9;
+/** Surf (m) under which he runs straight in, and over which he will not land (ESTIMATES). */
+export const SURF_RUN = 0.6;
+export const SURF_MOST = 1.5;
+/** The chance of broaching for each metre of surf, running in stern-first (ESTIMATE: 10% at 1 m), and the bailing after. */
+export const BROACH_PER_M = 0.1;
+export const BAIL_S = 600;
+/** How long each person takes over the bows, with baggage or armed (s, ESTIMATES). */
+export const PER_HEAD: Record<ShoreParty["kind"], number> = { passengers: 20, armed: 10 };
+/** How much deeper than her class's draught she floats laden (m, ESTIMATE): the cutter 0.45 m light, 0.6 m laden. */
+const LADEN = 0.15;
+/** How fast her crew haul her down the sand toward the water (m/s; ESTIMATE, 5 m a minute: eight men, a ton and a half). */
+export const HAUL_RATE = 5 / 60;
+/** Lying off for heavy surf, how long he waits for it to ease before he comes back (s, ESTIMATE). */
+export const LIE_OFF_S = 600;
+/** How far outside the surf line she lies off, and how far past it she pulls before she is clear of the beach (m). */
+const OFF_SURF = 60;
+/** How far out along the place's seaward line she first makes for, before turning in to the beach (m). */
+const APPROACH = 400;
+
+export function partyOf(world: World, id: string): ShoreParty | null {
+  return world.shoreParties?.find((p) => p.id === id) ?? null;
+}
+
+export function placeOf(world: World, id: string): ShorePlace | null {
+  return world.shorePlaces?.find((p) => p.id === id) ?? null;
+}
+
+/** Words as said, matched against a name: "passengers" is "the passengers", "party" is "the shore party". */
+function answersTo(name: string, words: string): boolean {
+  const n = name.toLowerCase().replace(/^the /, ""), w = words.toLowerCase().replace(/^the /, "");
+  return n === w || n.endsWith(` ${w}`) || w.endsWith(` ${n}`) || n.split(" ").includes(w);
+}
+
+const PRONOUNS = new Set(["them", "they", "people", "everyone"]);
+
+/**
+ * The party an order to land (or take off) means: the one named, else the only one that could be meant, in the ship
+ * to land or ashore to take off. Null if none, or none answers to the words.
+ */
+export function partyFor(world: World, how: Landing["how"], words?: string): ShoreParty | null {
+  const can = (world.shoreParties ?? []).filter((p) => (how === "land" ? p.where === "ship" : p.where === "ashore"));
+  if (!words || PRONOUNS.has(words)) return can.length === 1 ? can[0]! : null;
+  return can.find((p) => p.id === words || answersTo(p.name, words)) ?? null;
+}
+
+/** The place an order means: the one named, else the party's own (taking off), else the only one. */
+export function placeFor(world: World, words?: string, party?: ShoreParty): ShorePlace | null {
+  const places = world.shorePlaces ?? [];
+  if (!words || ["beach", "shore", "there"].includes(words)) {
+    if (party?.place) return placeOf(world, party.place) ?? (places.length === 1 ? places[0]! : null);
+    return places.length === 1 ? places[0]! : null;
+  }
+  return places.find((p) => p.id === words || answersTo(p.name, words)) ?? null;
+}
+
+const rad = (d: number) => (d * Math.PI) / 180;
+const along = (p: Pt, deg: number, m: number): Pt => ({ x: p.x + m * Math.sin(rad(deg)), y: p.y + m * Math.cos(rad(deg)) });
+const bearing = (a: Pt, b: Pt) => (Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI;
+
+/** The bearing from the place out to sea: its own, or from the place toward the boat. */
+function seawardOf(place: ShorePlace, boat: Pt): number {
+  return place.seaward ?? bearing(place, boat);
+}
+
+/** Her draught as she floats now (m). */
+const draughtOf = (boat: Vessel, o: BoatOfficer) => boat.cls.hull.draught + (partyIn(o) ? LADEN : 0);
+const partyIn = (o: BoatOfficer) => !!o.landing && ((o.landing.how === "land") !== !!o.landing.done);
+
+/** Her bow and her stern (m from her centre along her heading). */
+function ends(boat: Vessel): { bow: Pt; stern: Pt } {
+  const half = boat.cls.hull.lwl / 2, s = boat.ship;
+  return { bow: along(s, s.heading, half), stern: along(s, s.heading, -half) };
+}
+
+export type LandingAnswer = { ok: true } | { ok: false; why: "not afloat" | "not alongside" | "away" | "no place" | "no party" | "party ashore" | "party not ashore" };
+
+/**
+ * "Land the passengers at the cove" / "take off the party": the boat on the boat rope is given the errand. To land,
+ * the party must be in the ship; to take off, ashore (where they wait for her or not: she waits on the beach).
+ */
+export function sendToLand(world: World, how: Landing["how"], boatId: string, partyId: string, placeId: string): LandingAnswer {
+  const me = ours(world), boat = boatVessel(world, boatId);
+  if (!boat || me.boats.boats[boatId]?.stage !== "afloat") return { ok: false, why: "not afloat" };
+  if (boat.officer) return { ok: false, why: "away" };
+  if (me.boatRope?.vessel !== boatId || me.boatRope.to) return { ok: false, why: "not alongside" };
+  const place = placeOf(world, placeId);
+  if (!place) return { ok: false, why: "no place" };
+  const party = partyOf(world, partyId);
+  if (!party) return { ok: false, why: "no party" };
+  if (how === "land" && party.where !== "ship") return { ok: false, why: "party ashore" };
+  if (how === "take-off" && party.where !== "ashore") return { ok: false, why: "party not ashore" };
+  boat.officer = {
+    kind: "boat", duty: "landing", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [],
+    oars: true, muffled: true,
+    landing: { how, place: placeId, party: partyId, stage: how === "land" ? "embarking" : "clearing", ...(how === "land" ? { until: world.t + party.count * PER_HEAD[party.kind] } : {}) },
+  };
+  return { ok: true };
+}
+
+/** One step of the errand. */
+export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] {
+  const l = o.landing!, me = ours(world), s = boat.ship;
+  const place = placeOf(world, l.place)!, party = partyOf(world, l.party)!;
+  const seaward = seawardOf(place, s);
+  const said: Said[] = [];
+  switch (l.stage) {
+    case "embarking": {
+      holdStill(boat);
+      if (world.t < l.until!) break;
+      Object.assign(party, { where: "boat", boat: boat.id });
+      delete party.place;
+      me.boatRope = null;
+      o.sheer = me.ship.heading + (Math.sign(norm180(bearing(me.ship, s) - me.ship.heading)) || 1) * (180 - 35);
+      l.stage = "clearing";
+      delete l.until;
+      break;
+    }
+    case "clearing": {
+      if (me.boatRope?.vessel === boat.id) me.boatRope = null;
+      if (waterBetween(me, boat) < SIDE_CLEAR) { pullOff(world, boat, o, me); break; }
+      l.stage = "pulling";
+      break;
+    }
+    case "pulling": {
+      const approach = along(place, seaward, APPROACH);
+      const out = projection(s, place, seaward);
+      const aim = out > APPROACH + 50 ? approach : place;
+      pull(world, boat, o, aim, Math.hypot(s.x - place.x, s.y - place.y));
+      const { bow } = ends(boat);
+      const sea = world.sea.waveHeight;
+      if (l.surf === undefined && breakerHeight(world, bow, sea) > 0) {
+        l.surf = sea;
+        if (sea > SURF_MOST) { l.stage = "lying-off"; l.until = world.t + LIE_OFF_S; break; }
+        if (sea >= SURF_RUN) {
+          l.sternFirst = true;
+          if (rngOf(world, boat).next() < BROACH_PER_M * sea) {
+            l.broached = true;
+            l.stage = "bailing";
+            l.until = world.t + BAIL_S;
+            break;
+          }
+        }
+      }
+      if (depthAt(world, bow) <= draughtOf(boat, o)) beach(world, boat, l, party);
+      break;
+    }
+    case "bailing": {
+      holdStill(boat);
+      if (world.t >= l.until!) { delete l.until; l.stage = "pulling"; }
+      break;
+    }
+    case "lying-off": {
+      // Outside the surf, holding her place on her oars, watching it.
+      const off = along(place, seaward, distanceOut(world, place, seaward) + OFF_SURF);
+      pull(world, boat, o, off, Math.hypot(s.x - off.x, s.y - off.y));
+      if (world.t < l.until!) break;
+      if (world.sea.waveHeight <= SURF_MOST) { delete l.until; delete l.surf; l.stage = "pulling"; break; }
+      l.gaveUp = true;
+      comeBack(world, boat, o);
+      break;
+    }
+    case "beached": {
+      hold(boat, l);
+      const { stern } = ends(boat);
+      if (depthAt(world, stern) < draughtOf(boat, o)) l.dry ??= world.t;
+      partyWork(world, boat, l, party);
+      if (l.dry !== undefined) l.stage = "hauling";
+      else if (l.done) l.stage = "shoving-off";
+      break;
+    }
+    case "hauling":
+    case "waiting-flood": {
+      partyWork(world, boat, l, party);
+      // Her stern in the water again, she floats: on the flood where she lies, or hauled down to it.
+      const { stern } = ends(boat);
+      if (depthAt(world, stern) >= draughtOf(boat, o)) {
+        if (l.dry !== undefined) { l.dryFor = (l.dryFor ?? 0) + world.t - l.dry; delete l.dry; }
+        // Afloat again: off, if the party's work is done; else she keeps her nose on the sand where she now lies.
+        l.stage = l.done ? "shoving-off" : "beached";
+        hold(boat, l);
+        break;
+      }
+      const falling = tideHeight(world, world.t + 60, place) < tideHeight(world, world.t, place);
+      l.stage = falling && edgeSpeed(world, place, seaward) > HAUL_RATE ? "waiting-flood" : "hauling";
+      if (l.stage === "hauling") l.at = along(l.at!, seaward, HAUL_RATE * DT);
+      hold(boat, l);
+      break;
+    }
+    case "shoving-off": {
+      const out = along(place, seaward, distanceOut(world, place, seaward) + OFF_SURF);
+      pull(world, boat, o, out, Math.hypot(s.x - out.x, s.y - out.y) + 50);
+      if (projection(s, place, seaward) >= projection(out, place, seaward)) comeBack(world, boat, o);
+      break;
+    }
+  }
+  return said;
+}
+
+/**
+ * The party's work while she lies on the beach: over the bows, or into her, each in their time. Taking off, the party
+ * must have come down to the place first.
+ */
+function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): void {
+  if (l.done) return;
+  if (l.how === "take-off" && !(party.where === "ashore" && party.place === l.place)) return;
+  if (l.until === undefined) { l.until = world.t + party.count * PER_HEAD[party.kind]; return; }
+  if (world.t < l.until) return;
+  delete l.until;
+  l.done = true;
+  if (l.how === "land") { Object.assign(party, { where: "ashore", place: l.place }); delete party.boat; }
+  else { Object.assign(party, { where: "boat", boat: boat.id }); delete party.place; }
+}
+
+/** Run up on the beach: she stops where her keel takes the sand. */
+function beach(world: World, boat: Vessel, l: Landing, _party: ShoreParty): void {
+  l.stage = "beached";
+  l.at = { x: boat.ship.x, y: boat.ship.y };
+  holdStill(boat);
+  void world;
+}
+
+/** Held on the sand where `l.at` says, her way off. */
+function hold(boat: Vessel, l: Landing): void {
+  boat.ship.x = l.at!.x;
+  boat.ship.y = l.at!.y;
+  holdStill(boat);
+}
+
+function holdStill(boat: Vessel): void {
+  const s = boat.ship;
+  s.u = 0;
+  s.v = 0;
+  s.r = 0;
+}
+
+/** How far out from the place along its seaward line a point lies (m). */
+function projection(p: Pt, place: Pt, seaward: number): number {
+  return (p.x - place.x) * Math.sin(rad(seaward)) + (p.y - place.y) * Math.cos(rad(seaward));
+}
+
+/** How far out from the place the sea breaks now (m along the seaward line), or where the water ends if it does not. */
+function distanceOut(world: World, place: ShorePlace, seaward: number): number {
+  const sea = Math.max(world.sea.waveHeight, 0.01);
+  for (let m = 0; m < 3000; m += 5) {
+    const p = along(place, seaward, m);
+    if (depthAt(world, p) > sea / 0.78) return m;
+  }
+  return 3000;
+}
+
+/** How fast the water's edge moves out along the seaward line (m/s), over the next minute. */
+function edgeSpeed(world: World, place: ShorePlace, seaward: number): number {
+  const edge = (t: number) => {
+    for (let m = 0; m < 3000; m += 1) if (depthAt(world, along(place, seaward, m), t) > 0) return m;
+    return 3000;
+  };
+  return (edge(world.t + 60) - edge(world.t)) / 60;
+}
+
+/**
+ * The errand over (or given up): she makes sail and comes back to the ship as a recalled boat does. Her officer's
+ * report waits until she is alongside (`watchLandings`).
+ */
+function comeBack(world: World, boat: Vessel, o: BoatOfficer): void {
+  (world.landingsDue ??= []).push({ boat: boat.id, landing: { ...o.landing! } });
+  delete o.landing;
+  o.oars = false;
+  delete o.muffled;
+  o.plan = planFor(toKnots(world.wind.meanSpeed));
+  makeSail(boat.crew, boat.ship, boat.cls, o.plan, toKnots(world.wind.meanSpeed));
+  obeyRecall(world, boat, o, null);
+}
+
+/**
+ * After each step: a boat back from the beach, once she is on the boat rope (or hoisted in), brings her party into the
+ * ship, and her officer's report is passed on deck.
+ */
+export function watchLandings(world: World): Said[] {
+  const said: Said[] = [];
+  const me = ours(world);
+  for (const due of [...(world.landingsDue ?? [])]) {
+    const boat = boatVessel(world, due.boat);
+    const home = me.boatRope?.vessel === due.boat || !boat;
+    if (!home) continue;
+    world.landingsDue = world.landingsDue!.filter((d) => d !== due);
+    const party = partyOf(world, due.landing.party);
+    if (party?.where === "boat" && party.boat === due.boat) { party.where = "ship"; delete party.boat; }
+    said.push(landingReport(world, due.boat, due.landing));
+  }
+  return said;
+}
+
+/** Her officer's report of the errand, passed on deck by the first lieutenant when she is alongside. */
+export function landingReport(world: World, boatId: string, l: Landing): Said {
+  const party = partyOf(world, l.party);
+  return {
+    type: "LandingReported", significance: 2,
+    data: {
+      boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
+      how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
+      ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}),
+      ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}),
+    },
+  };
+}
+
+/** Whether the errand holds this boat on or near the beach, so the ship's grounding is not hers (ground.ts). */
+export function onLandingErrand(v: Vessel): boolean {
+  return boatOfficerOf(v)?.duty === "landing";
+}

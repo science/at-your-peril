@@ -572,6 +572,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "DayBreaking": return "Day's breaking, sir.";
     case "MoonRose": return `Moon's rising, sir, bearing ${compassWords(Number(d.bearing))}.`;
     case "MoonSet": return "The moon's set, sir.";
+    // A boat back from the beach (night-and-boats.md, model 7): her officer's report, passed on deck.
+    case "LandingReported": return landingWords(d);
     // The lantern signal from the shore (night-and-boats.md, model 5): the count of flashes the watch saw.
     case "ShoreLight": {
       const n = Number(d.flashes), count = `${numberWords(n)} flash${n === 1 ? "" : "es"}`;
@@ -1574,3 +1576,23 @@ function madeOutWords(d: Record<string, unknown>): string {
 }
 
 
+
+/** A boat officer's report of a landing or a taking off, as the first lieutenant passes it on deck (night-and-boats.md, 7). */
+function landingWords(d: Record<string, unknown>): string {
+  const boat = `The ${d.name}'s back, sir.`, who = String(d.officer ?? "Her officer"), party = String(d.party), n = Number(d.count);
+  const all = n === 1 ? "" : n === 2 ? ", both of them" : `, all ${numberWords(n)}`;
+  if (d.gaveUp) return `${boat} ${who} reports too much surf to land: ${surfWords(Number(d.surf))} on the beach. He has brought ${party} back.`;
+  const how = d.how === "land" ? `${party} landed${all}` : `${party} taken off${all}`;
+  const notes: string[] = [];
+  if (d.broached) notes.push("she broached in the surf and was bailed out");
+  else if (d.sternFirst) notes.push(`she ran in stern-first through ${surfWords(Number(d.surf))} of surf`);
+  if (d.dryMinutes) notes.push(`she lay dry ${numberWords(Number(d.dryMinutes))} minutes on the ebb, and was hauled down after the water`);
+  return `${boat} ${who} reports ${how}${notes.length ? `; ${notes.join("; ")}` : ""}.`;
+}
+
+/** Surf in words, to the half metre: "a foot or two", "a metre", "two metres". */
+function surfWords(m: number): string {
+  if (m < 0.6) return "a foot or two";
+  const halves = Math.round(m * 2) / 2;
+  return halves === 1 ? "a metre" : `${halves % 1 ? `${numberWords(Math.floor(halves))} and a half` : numberWords(halves)} metres`;
+}

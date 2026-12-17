@@ -684,6 +684,43 @@ export function possessedVessel(clause: string, ctx: ParseContext, find: (c: str
   return named ? { named } : {};
 }
 
+/**
+ * Landing people on a beach and taking them off (night-and-boats.md, model 7): "land the passengers at the cove",
+ * "put the party ashore", "send the cutter to land them", "take off the shore party", "bring the party off the
+ * beach". The boat named, else the cutter; the party and the place as said, matched on deck.
+ */
+const LANDING_PARTIES = "(?:(?:our )?passengers|(?:shore |landing |raiding |boarding )?party|them|agents|guests|friends|our friends|marines|men|people|seamen)";
+const LANDING_BOAT = new RegExp(`^send (${Object.keys(BOAT_WORDS).join("|")}|boat) (?:in )?to `);
+const LANDING_IN = new RegExp(` in (${Object.keys(BOAT_WORDS).join("|")})$`);
+const LAND = [
+  new RegExp(`^land (${LANDING_PARTIES})(?: (?:at|on|in) (.+))?$`),
+  new RegExp(`^(?:put|set) (${LANDING_PARTIES}) (?:ashore|on shore|on beach)(?: (?:at|on|in) (.+))?$`),
+  new RegExp(`^(?:put|set) (${LANDING_PARTIES}) on (.+)$`),
+];
+const TAKE_OFF = [
+  new RegExp(`^(?:take|bring|fetch|get) off (${LANDING_PARTIES})(?: (?:from|at|on|off) (.+))?$`),
+  new RegExp(`^(?:take|bring|fetch|get) (${LANDING_PARTIES}) off(?: (?:from|at|on))?(?: (.+))?$`),
+  new RegExp(`^(?:pick up|embark) (${LANDING_PARTIES})(?: (?:from|at|on|off) (.+))?$`),
+];
+
+function readLanding(said: string): DeckIntent | null {
+  let boat = "first-cutter";
+  const sent = LANDING_BOAT.exec(said);
+  if (sent) { boat = BOAT_WORDS[sent[1]!] ?? "first-cutter"; said = said.slice(sent[0].length); }
+  const inBoat = LANDING_IN.exec(said);
+  if (inBoat) { boat = BOAT_WORDS[inBoat[1]!]!; said = said.slice(0, inBoat.index); }
+  for (const [kind, frames] of [["land", LAND], ["take-off", TAKE_OFF]] as const) {
+    for (const f of frames) {
+      const m = f.exec(said);
+      if (!m) continue;
+      const party = m[1] === "them" ? undefined : m[1]!.replace(/^our /, "");
+      const place = m[2] && !["beach", "shore"].includes(m[2]) ? m[2] : undefined;
+      return { kind, boat, ...(party ? { party } : {}), ...(place ? { place } : {}) };
+    }
+  }
+  return null;
+}
+
 /** Who comes across in her boat, or what she sends. */
 const HER_PEOPLE = "(?:her|a|his|their|the|your|its) (?:boat|captain|master|skipper|papers)";
 /**
@@ -1011,6 +1048,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (shown) return shown;
   const anchor = readAnchor(said, ctx);
   if (anchor) return anchor;
+  const landed = readLanding(said);
+  if (landed) return landed;
   const towed = boatIn(towSaid(said), TOW_BOAT_FRAMES);
   if (towed) return { kind: "hoist", way: "out", boat: towed, tow: true };
   const tow = readTow(said, ctx);

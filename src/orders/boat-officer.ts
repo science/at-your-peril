@@ -52,6 +52,7 @@ import { prizesInHand, stepFlags, type PrizeStep } from "./prizes.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
+import { MUFFLED, stepLanding, type Landing } from "./landing.ts";
 
 /** The officer of a boat, if she has one (a ship's captain is no boat's officer). */
 export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null {
@@ -64,7 +65,7 @@ export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null 
  * waiting for the ship's signal (the-convoy-and-the-summons.md, 5).
  */
 /** "in-tow": her last prize crew gone aboard a prize, the empty boat towed astern of her (UAT, 2026-12-11; a stand-in for towing.md). */
-export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow" | "weathering";
+export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow" | "weathering" | "landing";
 
 export interface BoatOfficer extends Clearing {
   /** His kind of commander (orders/commander.ts). */
@@ -157,6 +158,10 @@ export interface BoatOfficer extends Clearing {
   answered?: number[];
   /** What he has to report at the next step. */
   say: Said[];
+  /** Landing people on a beach or taking them off (landing.ts, duty "landing"). */
+  landing?: Landing;
+  /** Her oars muffled: pulling a tenth slower, and quietly (landing.ts). */
+  muffled?: boolean;
 }
 
 /** The cutter's crew of ten makes two prize crews of five (the-first-command.md, "The boat"); other boats by `prizeCrewsOf`. */
@@ -232,10 +237,10 @@ const CLEAR = 60;
  * sloop came round after her). Then she turns for her prize at once, passing astern of the ship by T39's rule.
  * ESTIMATE: two of her own lengths, room for the ship to swing without touching her.
  */
-const SIDE_CLEAR = 20;
+export const SIDE_CLEAR = 20;
 
 /** The water (m) between a boat's hull and the ship's, taking the ship as her centreline from stern to stem. */
-function waterBetween(me: Vessel, boat: Vessel): number {
+export function waterBetween(me: Vessel, boat: Vessel): number {
   const at = worldToBody(me.ship, boat.ship);
   return Math.hypot(Math.max(0, Math.abs(at.x) - me.cls.hull.lwl / 2), at.y) - me.cls.hull.beam / 2 - boat.cls.hull.beam / 2;
 }
@@ -551,7 +556,7 @@ function upWind(world: World, boat: Vessel, at: Pt): boolean {
  * Pulling for her side under oars, sails down: she is turned toward `at` (her side, or a point clear of a vessel in
  * the way) and driven by her oars, easing as `off`, her distance from the prize's side, closes (ticket T24).
  */
-function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number): void {
+export function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number): void {
   const s = boat.ship;
   if (!o.oars) {
     o.oars = true;
@@ -561,7 +566,7 @@ function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number): 
   }
   const want = bearingTo(s, at), dh = norm180(want - s.heading);
   s.heading = (s.heading + Math.max(-OARS_TURN * DT, Math.min(OARS_TURN * DT, dh)) + 360) % 360;
-  const oars = (ours(world).cls.boats?.find((b) => b.id === boat.id)?.crew ?? 10) >= 8 ? OARS_KN[0] : OARS_KN[1];
+  const oars = ((ours(world).cls.boats?.find((b) => b.id === boat.id)?.crew ?? 10) >= 8 ? OARS_KN[0] : OARS_KN[1]) * (o.muffled ? MUFFLED : 1);
   const ahead = Math.max(0, Math.cos(((world.wind.meanDir - s.heading) * Math.PI) / 180)) * Math.min(1, toKnots(world.wind.meanSpeed) / 16);
   const target = Math.min(oars * (1 - OARS_HEAD_WIND * ahead) * KNOT, OARS_EASE * off + 0.3) * Math.max(0.2, Math.cos((dh * Math.PI) / 180));
   s.u += (target - s.u) * (1 - Math.exp(-DT / OARS_TAU));
@@ -574,7 +579,7 @@ function pull(world: World, boat: Vessel, o: BoatOfficer, at: Pt, off: number): 
  * Off the side under oars (T40): shoved off square to the ship's side, keeping her heading, until `SHOVE_ROOM` lies
  * between her side and ours; then pulling out on `o.sheer`, off the lee quarter, until she is clear of the side (`SIDE_CLEAR`).
  */
-function pullOff(world: World, boat: Vessel, o: BoatOfficer, me: Vessel): void {
+export function pullOff(world: World, boat: Vessel, o: BoatOfficer, me: Vessel): void {
   const s = boat.ship, at = worldToBody(me.ship, s);
   const out = Math.sign(at.y) || 1, room = Math.abs(at.y) - me.cls.hull.beam / 2 - boat.cls.hull.beam / 2;
   if (room < SHOVE_ROOM && Math.abs(at.x) < me.cls.hull.lwl / 2 + boat.cls.hull.lwl / 2) {
@@ -1058,7 +1063,7 @@ function repeatSignal(world: World, boat: Vessel, o: BoatOfficer): void {
  * signal comes down, and he comes back. Lying already within a heaving line's throw of her lee side, he
  * makes no sail: a line is hove to him and he is hauled in (recalling-the-boat.md, R5).
  */
-function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist | null): void {
+export function obeyRecall(world: World, boat: Vessel, o: BoatOfficer, recall: Hoist | null): void {
   if (recall) o.answer = makeHoist(world, boat, { kind: "answer", answers: recall }).serial;
   for (const h of hoistsOf(boat)) if (h.kind === "signal") haulDown(world, h);
   delete o.signal;
@@ -1122,6 +1127,8 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   if (!o) return [];
   const said = o.say.splice(0);
   const me = ours(world);
+  // Landing people on a beach or taking them off (night-and-boats.md, model 7): the errand is hers alone.
+  if (o.duty === "landing") { said.push(...stepLanding(world, boat, o)); return said; }
   // Swamped (T42): she lies where she is while her people bail her out, her oars holding her; then she comes back.
   if (o.bailing !== undefined) {
     if (world.t < o.bailing) { boat.ship.u *= Math.exp(-DT / OARS_HOLD); return said; }

@@ -1,0 +1,187 @@
+/**
+ * The landing errand (docs/design/night-and-boats.md, NB7), on the fixture bay at night: the cutter lands four and
+ * comes off; the surf too heavy and she lies off, then comes back with them; left dry by the ebb and hauled down;
+ * floating on the flood; and taking a party off.
+ */
+import { describe, expect, it } from "vitest";
+import { createWorld, ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { F5_WEATHERLINESS } from "./support.ts";
+import { FIXTURE_ORIGIN, fixtureBay } from "../coast/support.ts";
+import { hoistOut } from "../../src/orders/boats.ts";
+import { officerOf } from "../../src/orders/boat-officer.ts";
+import { HAUL_RATE, LIE_OFF_S, partyOf, sendToLand, type ShoreParty } from "../../src/orders/landing.ts";
+import { tideHeight, type Coast } from "../../src/coast/coast.ts";
+import { BOTTOMS } from "../../src/coast/coast.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
+import { carryOutDeck } from "../../src/cli/deck.ts";
+
+const EPOCH = Date.UTC(1796, 10, 29, 8, 10);
+const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
+
+/** The sloop a mile off the cove's beach at `hour`, the sea `sea` high, the four passengers aboard. */
+function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipY?: number } = {}): World {
+  const w = createWorld({
+    cls: ALBATROSS, name: "Tern", preset: "bare poles", heading: 270, speedKn: 0, wind: { from: 200, kn: 6 }, seed: 1,
+    weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: opts.coast ?? fixtureBay(), t: opts.t ?? 11 * 3600, epoch: EPOCH,
+    waveHeight: opts.sea ?? 0.3,
+  });
+  ours(w).ship.y = opts.shipY ?? 1200;
+  w.officers.enabled = false;
+  w.shorePlaces = [COVE];
+  w.shoreParties = [{ id: "passengers", name: "the passengers", count: 4, names: ["the count", "his nephew", "the priest", "the young woman"], kind: "passengers", where: "ship" }];
+  if (!hoistOut(w).ok) throw new Error("no boat");
+  run(w, 1800, (es) => es.some((e) => e.type === "BoatHoistedOut"));
+  return w;
+}
+
+function run(w: World, seconds: number, until: (es: GameEvent[]) => boolean = () => false): GameEvent[] {
+  const all: GameEvent[] = [];
+  for (let i = 0; i < seconds * 2; i++) {
+    all.push(...stepWorld(w));
+    if (until(all)) break;
+  }
+  return all;
+}
+
+const passengers = (w: World) => partyOf(w, "passengers")!;
+const landing = (w: World) => officerOf(w)?.landing;
+
+/** The game time of the next high or low water after `from` (s, to the minute). */
+function nextTurn(w: World, from: number, kind: "high" | "low"): number {
+  const z = (t: number) => tideHeight(w, t, COVE);
+  for (let t = from + 60; t < from + 86400; t += 60) {
+    if (kind === "high" ? z(t) >= z(t - 60) && z(t) > z(t + 60) : z(t) <= z(t - 60) && z(t) < z(t + 60)) return t;
+  }
+  throw new Error("no turn");
+}
+
+describe("landing the passengers", () => {
+  it("the cutter lands all four and comes back, and her officer's report is passed on deck", () => {
+    const w = offTheCove();
+    expect(sendToLand(w, "land", "first-cutter", "passengers", "cove")).toEqual({ ok: true });
+    run(w, 1200, () => passengers(w).where === "boat");
+    expect(passengers(w)).toMatchObject({ where: "boat", boat: "first-cutter" });
+    run(w, 3600, () => passengers(w).where === "ashore");
+    expect(passengers(w)).toMatchObject({ where: "ashore", place: "cove" });
+    const back = run(w, 3600, (es) => es.some((e) => e.type === "LandingReported"));
+    const report = back.find((e) => e.type === "LandingReported")!;
+    expect(report.data).toMatchObject({ how: "land", count: 4, done: true });
+    expect(report.data!.sternFirst).toBeUndefined();
+  });
+
+  it("over a metre and a half of surf she lies off, then comes back with them aboard", () => {
+    const w = offTheCove({ sea: 2 });
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    run(w, 3600, () => landing(w)?.stage === "lying-off");
+    expect(landing(w)?.stage).toBe("lying-off");
+    const back = run(w, LIE_OFF_S + 3600, (es) => es.some((e) => e.type === "LandingReported"));
+    expect(back.find((e) => e.type === "LandingReported")!.data).toMatchObject({ done: false, gaveUp: true });
+    expect(passengers(w).where).toBe("ship");
+  });
+
+  it("is refused with nobody in the ship to land, or no boat alongside", () => {
+    const w = offTheCove();
+    passengers(w).where = "ashore";
+    expect(sendToLand(w, "land", "first-cutter", "passengers", "cove")).toEqual({ ok: false, why: "party ashore" });
+    expect(sendToLand(w, "land", "jolly-boat", "passengers", "cove")).toEqual({ ok: false, why: "not afloat" });
+  });
+});
+
+describe("on the beach with the tide", () => {
+  /** The cutter on the beach waiting for a party not yet come down to it, from `t`. */
+  function waiting(t: number, coast?: Coast, shipY?: number): World {
+    const w = offTheCove({ t, coast, shipY });
+    // They are ashore, but not yet at the cove: she waits for them there.
+    const friends: ShoreParty = { id: "friends", name: "the shore party", count: 3, kind: "passengers", where: "ashore", place: "elsewhere" };
+    w.shoreParties!.push(friends);
+    expect(sendToLand(w, "take-off", "first-cutter", "friends", "cove")).toEqual({ ok: true });
+    run(w, 3600, () => landing(w)?.stage === "beached");
+    expect(landing(w)?.stage).toBe("beached");
+    return w;
+  }
+
+  it("left dry on the ebb, her crew haul her down after the water", () => {
+    const probe = offTheCove();
+    const w = waiting(nextTurn(probe, 9 * 3600, "high"));
+    const first = { ...landing(w)!.at! };
+    run(w, 2 * 3600);
+    const l = landing(w)!;
+    expect(l.at!.y).toBeGreaterThan(first.y + 20);
+    expect(["beached", "hauling"]).toContain(l.stage);
+  });
+
+  it("on the flood she floats where she lies, and stays", () => {
+    const probe = offTheCove();
+    const w = waiting(nextTurn(probe, 9 * 3600, "low") + 600);
+    const first = { ...landing(w)!.at! };
+    run(w, 1800);
+    const l = landing(w)!;
+    expect(l.stage).toBe("beached");
+    expect(l.dry).toBeUndefined();
+    expect(l.at).toEqual(first);
+  });
+
+  it("on a flat strand the ebb runs out faster than they can haul, and she waits for the flood", () => {
+    const probe = offTheCove();
+    const w = waiting(nextTurn(probe, 9 * 3600, "high") + 2 * 3600, flatStrand(), 2800);
+    run(w, 1800, () => landing(w)?.stage === "waiting-flood");
+    expect(landing(w)?.stage).toBe("waiting-flood");
+    expect(HAUL_RATE).toBeCloseTo(5 / 60);
+  });
+
+  it("takes the party off when they come down, and brings them into the ship", () => {
+    const probe = offTheCove();
+    const w = waiting(nextTurn(probe, 9 * 3600, "low") + 600);
+    partyOf(w, "friends")!.place = "cove";
+    const back = run(w, 3 * 3600, (es) => es.some((e) => e.type === "LandingReported"));
+    expect(back.find((e) => e.type === "LandingReported")!.data).toMatchObject({ how: "take-off", count: 3, done: true });
+    expect(partyOf(w, "friends")!.where).toBe("ship");
+  });
+});
+
+/**
+ * A sandy strand rising 1 in 250 southward, 12 m above datum at y = 0 and 4 m at y = 2000, with deep water falling
+ * away 1 in 20 north of that: on the ebb its edge runs out faster than a boat's crew can haul her.
+ */
+function flatStrand(): Coast {
+  const bay = fixtureBay();
+  const depth = new Int16Array(bay.depth.length);
+  const bottom = new Uint8Array(bay.bottom.length).fill(BOTTOMS.indexOf("sand"));
+  for (let j = 0; j < bay.rows; j++) {
+    const y = bay.y0 + (j + 0.5) * bay.cell;
+    const d = y <= 2000 ? y / 250 - 12 : -4 + (y - 2000) / 20;
+    for (let i = 0; i < bay.cols; i++) depth[j * bay.cols + i] = Math.round(d * 10);
+  }
+  return { ...bay, name: "a flat strand", depth, bottom };
+}
+
+describe("the orders on deck", () => {
+  it("\"land the passengers at the cove\": the first lieutenant sends the cutter", () => {
+    const w = offTheCove();
+    expect(carryOutDeck(w, { kind: "land", boat: "first-cutter", party: "passengers", place: "cove" }))
+      .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. Mr Lisle will take them in with muffled oars."]);
+    expect(officerOf(w)?.landing).toMatchObject({ how: "land", party: "passengers", place: "cove" });
+  });
+
+  it("the party and the place may be left out when there is only one", () => {
+    const w = offTheCove();
+    expect(carryOutDeck(w, { kind: "land", boat: "first-cutter" })[0]).toMatch(/^First lieutenant: Land the passengers at the cove, aye aye/);
+  });
+
+  it("says why not: the boat not in the water, nobody aboard to land, a place unknown", () => {
+    const w = offTheCove();
+    expect(carryOutDeck(w, { kind: "land", boat: "jolly-boat" })).toEqual(["First lieutenant: The jolly boat's on the booms, sir: she must be hoisted out first."]);
+    expect(carryOutDeck(w, { kind: "land", boat: "first-cutter", place: "lighthouse" })).toEqual(["First lieutenant: I know of no landing place by that name, sir: there's the cove."]);
+    passengers(w).where = "ashore";
+    passengers(w).place = "cove";
+    expect(carryOutDeck(w, { kind: "land", boat: "first-cutter" })).toEqual(["First lieutenant: We've nobody aboard to land, sir."]);
+  });
+
+  it("\"take off the passengers\": the cutter sent for them", () => {
+    const w = offTheCove();
+    Object.assign(passengers(w), { where: "ashore", place: "cove" });
+    expect(carryOutDeck(w, { kind: "take-off", boat: "first-cutter" }))
+      .toEqual(["First lieutenant: Take off the passengers from the cove, aye aye, sir. Mr Lisle will bring them off."]);
+  });
+});

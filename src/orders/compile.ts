@@ -193,7 +193,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     // The orders on deck are carried out at once by those who answer them (src/cli/deck.ts), never compiled into the sequence.
     case "quarters": case "guns": case "load": case "fire": case "aim": case "cease-fire": case "grapple": case "cast-off":
     case "boarders": case "hoist": case "boat": case "signal": case "make-of": case "trim-sail": case "colours": case "pumps": case "signal-vessel": case "bend": case "chasers": case "tow": case "hail-boat": case "gun": case "repair": case "wreck": case "lights": case "lead": case "show-light":
-    case "repel-boarders": case "anchor":
+    case "repel-boarders": case "anchor": case "land": case "take-off":
       return "That's an order on deck, sir: give it on its own.";
   }
 }

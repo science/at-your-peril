@@ -452,3 +452,5 @@ nobody to bail her, and is at risk from force 5.
 
 The times and chances here are the game's estimates. Period manuals describe the evolution in
 detail, but none gives a timed drill.
+
+Landing people on a beach, and taking them off again, is in [Landing people on a beach](landing.md).

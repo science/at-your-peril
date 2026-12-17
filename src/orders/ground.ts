@@ -20,6 +20,7 @@ import type { ShipClass, ShipState } from "../ship/types.ts";
 import { pullSum } from "./pulls.ts";
 import { draughtOf } from "./lighten.ts";
 import { rulingsOf } from "./rulings.ts";
+import { onLandingErrand } from "./landing.ts";
 import type { GameEvent, Vessel, World } from "./world.ts";
 
 const G = 9.81;
@@ -53,6 +54,8 @@ export function bearingOf(cls: ShipClass, lacking: number, at: KeelPoint = "mids
  */
 export function stepGround(world: World, v: Vessel, prev: { x: number; y: number; heading: number }, tel: Telemetry | undefined): GameEvent[] {
   if (!world.coast) return [];
+  // A boat landing people is run up and shoved off by hand: the errand holds her, not the ground (night-and-boats.md, 7).
+  if (onLandingErrand(v)) return [];
   const ship = v.ship, cls = v.cls;
   const g = keelOnGround(world, ship, v.lightened ? { lwl: cls.hull.lwl, draught: draughtOf(v) } : cls.hull);
   if (!g) {
