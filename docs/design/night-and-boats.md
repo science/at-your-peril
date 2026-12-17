@@ -318,6 +318,16 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   the surf in white, and the errand beside the boat. Its words and colours are pure, in `tools/viz/src/night.ts`.
   Tests: `test/inspect/night-frame.test.ts`, `test/viz/night.test.ts`. Not checked by a picture: Playwright is
   not installed in the shared `node_modules`.
+- **NB10, the captain's view at night (2026-12-17, the ticket's (c)):** the captain's frame
+  (`src/present/captain-frame.ts`) carries `sky` (its lux, the sun's and the moon's places, the moon's lit part)
+  and `lights` (each ship's or lantern's light the deck sees by `lightClarity`: kind, offset, height, clarity), both
+  only in a level on a real date. The deck page (`tools/deck`) takes the sun's direction from it (`skyVector`),
+  darkens the haze, the sky, the sea and the scene's lights by the log of the sky's light (`daylight`, 0 under
+  starlight, 1 from 400 lux), dims the clouds, the glitter, the light through the crests and the white water by a
+  new uniform `uDay` (`sea.sun(toward, day)`), and draws the lights as yellow points of fixed size. Pure parts in
+  `tools/deck/src/night.ts`. Tests: `test/present/captain-night.test.ts`, `test/deck/night.test.ts`; pictures of
+  the deck at 16:00, 20:05 and at a lantern's flash a mile off the cove were looked at. Not done: the moon's disc
+  and her light on the water, the stars, and the sails, which keep a little of the day's colour.
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided

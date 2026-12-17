@@ -26,7 +26,10 @@
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
 import { compassName } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
-import { clarity, judgedRange, POSTS, seeing, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
+import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
+import { skyLight } from "../weather/light.ts";
+import { skyPlace } from "../core/sky.ts";
+import { lanternLit } from "../orders/lanterns.ts";
 import { knownByName, nameOf, type Known } from "../orders/known.ts";
 import { hoistsFlying } from "../orders/signals.ts";
 import { canMakeOut } from "../orders/stages.ts";
@@ -78,6 +81,13 @@ export interface PovFrame {
   told: CaptainView;
   /** Where he is (the-chart-table.md, model 1): on deck or below, and where he is going if he is on the ladder. */
   captain: { at: Where; to: Where | null };
+  /**
+   * The sky as the deck sees it (night-and-boats.md, model 10): its light (lux), the sun's and the moon's places
+   * (deg true, deg above the horizon) and how much of the moon is lit. Only in a level on a real date.
+   */
+  sky?: { lux: number; sun: { bearing: number; altitude: number }; moon: { bearing: number; altitude: number; lit: number } };
+  /** Lights the deck sees in the dark: a vessel's or a lantern's ashore, its offset (m east, m north), its height (m) and how plainly. */
+  lights?: { kind: "ship" | "lantern"; dx: number; dy: number; height: number; clarity: number }[];
 }
 
 export interface OwnShip {
@@ -191,7 +201,24 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     ...sightOf(world, me),
     told: perceive(world),
     captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null },
+    ...nightOf(world, me),
   });
+}
+
+/** The sky, and the lights the deck sees by night, in a level on a real date; nothing otherwise. */
+function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights"> {
+  if (world.epoch === undefined) return {};
+  const ms = momentOf(world), s = skyLight(world.origin, ms), sun = skyPlace("sun", ms, world.origin);
+  const sky = { lux: s.lux, sun: { bearing: sun.bearing, altitude: s.sun }, moon: { bearing: s.moon.bearing, altitude: s.moon.altitude, lit: s.moon.fraction } };
+  const at = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") };
+  const lights: NonNullable<PovFrame["lights"]> = [];
+  const look = (kind: "ship" | "lantern", x: number, y: number, height: number) => {
+    const c = lightClarity(world, at, { x, y, range: LANTERN_RANGE, height });
+    if (c > 0) lights.push({ kind, dx: x - me.ship.x, dy: y - me.ship.y, height, clarity: c });
+  };
+  for (const v of world.ships) if (v !== me && showsLights(v)) look("ship", v.ship.x, v.ship.y, heightsOf(v.cls).eye);
+  for (const l of world.lanterns ?? []) if (lanternLit(l, world.t)) look("lantern", l.x, l.y, l.height);
+  return { sky, ...(lights.length ? { lights } : {}) };
 }
 
 /**

@@ -697,6 +697,11 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   "night" layer, `tools/viz/src/night.ts` and four drawing functions in `render.ts`). `coast` is T74's field: it
   extends it at CS10 with the stream, the water under the keel and the master's shoals; the land is never drawn
   from the frame. The beaches are recomputed once a game minute (a `WeakMap` by world).
+- **NB9b:** `legible()` gives "dark" for flags the night hides; `clearEquivalent(world, from, target, dark = true)`.
+- **NB10, the captain's view at night:** PovFrame `sky` and `lights` (only with `World.epoch`); in `tools/deck`,
+  `night.ts` (`daylight`, `skyVector`, `sunStrength`), the sea's `uDay` uniform and `sea.sun(toward, day)`, and the
+  points drawn in `main.ts`. A deck picture at an exact moment: `captureDeck(createSession(world, ...), png)` from a
+  scratch script (the play harness's moves end on its own seconds, which miss a lantern's 1.5 s flash).
 
 ### T83: the career UAT's faults (2026-12-16, career-faults)
 

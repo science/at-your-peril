@@ -27,6 +27,11 @@ You see only what you could see from the deck, and nothing more.
   beyond it shows her upper sails and hides her hull, exactly as the lookout reckons it.
 - **The air.** Far things fade. In fog a thing fades out and is gone, and a fog bank you are not
   in stands as a grey wall on the sea.
+- **The night.** In a level set on a real date (the landing) the sun stands where it stands at
+  that hour, and as it sets the sky, the clouds, the sea and her deck darken with the light. In the
+  dark a ship's lights and a lantern ashore are yellow points, drawn only while the deck can see
+  them: a darkened ship shows none, and the shore's lantern only while it flashes. A first pass:
+  her sails still keep a little of the day's colour.
 - **A strange sail.** A sail nobody aboard has made out is a plain grey shape: no rig, no name,
   no flags. Once her rig is made out she is drawn as she is, masts, yards and sails, still with
   no name; once her colours are read, her ensign flies at her stern.

@@ -73,6 +73,8 @@ export interface Sea {
   colour(horizon: THREE.Color, zenith: THREE.Color, water: THREE.Color, fogginess?: number): void;
   /** The scene's fog, as the sea and sky must follow it (their shaders do their own). */
   fog(colour: THREE.Color, density: number): void;
+  /** Toward the sun (a unit vector in the scene), and how much of the day's light there is (0 to 1). */
+  sun(toward: THREE.Vector3, day?: number): void;
   /** The sea's height (m, from her waterline's level) at a place in the scene, for things floating on it. */
   heightAt(x: number, z: number): number;
   /** The hulls to keep the water out of, nearest first; past `DRY_MAX` they are left out. */
@@ -86,12 +88,15 @@ const COMMON = /* glsl */ `
   uniform float uFog;
   uniform vec3 uFogColour;
   uniform float uFogDensity;
+  // How much of the day's light there is (1 by day, 0 on a dark night): the sun's haze, the clouds, the glitter,
+  // the light through the crests and the white water are all lit by it.
+  uniform float uDay;
   vec3 skyAt(vec3 d) {
     float up = clamp(d.y, 0.0, 1.0);
     vec3 c = mix(uHorizon, uZenith, clamp(pow(up, 0.5) * 1.15, 0.0, 1.0));
     // A brighter haze toward the sun.
     float toSun = max(dot(d, uSun), 0.0);
-    c += vec3(1.0, 0.93, 0.8) * (0.25 * pow(toSun, 8.0) + 0.15 * pow(toSun, 2.0)) * (1.0 - uFog);
+    c += vec3(1.0, 0.93, 0.8) * (0.25 * pow(toSun, 8.0) + 0.15 * pow(toSun, 2.0)) * (1.0 - uFog) * uDay;
     return mix(c, uFogColour, uFog);
   }
   float hash(vec2 p, float period) {
@@ -215,11 +220,11 @@ const SEA_FRAGMENT = /* glsl */ `
     vec3 body = uDeep * (0.55 + 0.45 * sunUp);
     float h = clamp(crest / max(uAmp, 0.05) * 0.5 + 0.5, 0.0, 1.0);
     float through = pow(max(dot(-v, uSun) * 0.5 + 0.5, 0.0), 2.0) * 0.6 + 0.4;
-    body += uThin * h * h * through * (1.0 - fresnel) * lift;
+    body += uThin * h * h * through * (1.0 - fresnel) * lift * uDay;
     vec3 col = mix(body, sky, fresnel);
     // The sun on it: the glitter path and a broader sheen.
     float toSun = max(dot(rd, uSun), 0.0);
-    col += vec3(1.0, 0.95, 0.85) * (pow(toSun, 900.0) * 9.0 + pow(toSun, 90.0) * 0.35) * (1.0 - uFog);
+    col += vec3(1.0, 0.95, 0.85) * (pow(toSun, 900.0) * 9.0 + pow(toSun, 90.0) * 0.35) * (1.0 - uFog) * uDay;
     // White water where the crests are squeezed sharpest, broken up; more of it as the wind rises.
     float j = jxx * jzz - jxz * jxz;
     // Its noise is worked out only where there can be white water: near, or far with wind and light (T17).
@@ -236,7 +241,7 @@ const SEA_FRAGMENT = /* glsl */ `
         foam = max(foam, horses * 0.7);
       }
     }
-    col = mix(col, vec3(0.92, 0.95, 0.95) * (0.6 + 0.4 * sunUp), foam * 0.85);
+    col = mix(col, vec3(0.92, 0.95, 0.95) * (0.6 + 0.4 * sunUp) * (0.05 + 0.95 * uDay), foam * 0.85);
     // The haze or the fog, as the scene's fog has it.
     float f = 1.0 - exp(-pow(uFogDensity * dist, 2.0));
     col = mix(col, uFogColour, f);
@@ -283,7 +288,7 @@ const SKY_FRAGMENT = /* glsl */ `
       float shade = smoothstep(0.4, 0.95, fbm(uv * 1.7 + 3.1));
       vec3 lit = vec3(1.0, 0.98, 0.95) * (0.9 + 0.3 * pow(toSun, 6.0));
       vec3 under = mix(uHorizon, vec3(0.55, 0.58, 0.62), 0.6);
-      vec3 cloud = mix(lit, under, shade * 0.7);
+      vec3 cloud = mix(lit, under, shade * 0.7) * (0.03 + 0.97 * uDay);
       float low = smoothstep(0.0, 0.25, d.y);
       cover *= low * (1.0 - uFog);
       col = mix(col, mix(uHorizon, cloud, low), cover * 0.9);
@@ -323,6 +328,7 @@ export function buildSea(): Sea {
 
   const shared = {
     uSun: { value: SUN.clone() },
+    uDay: { value: 1 },
     uHorizon: { value: new THREE.Color(0xbac8d1) },
     uZenith: { value: new THREE.Color(0x5b87b0) },
     uFog: { value: 0 },
@@ -412,6 +418,10 @@ export function buildSea(): Sea {
     fog(colour, density) {
       shared.uFogColour.value.copy(colour);
       shared.uFogDensity.value = density;
+    },
+    sun(toward, day = 1) {
+      shared.uSun.value.copy(toward);
+      shared.uDay.value = day;
     },
     heightAt(x, z) {
       const r = Math.hypot(x, z);

@@ -12,6 +12,7 @@ import { fogDensity, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pi
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
+import { daylight, skyVector, sunStrength } from "./night.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, WORDS_FILTERS, type WordsFilter } from "./words.ts";
@@ -57,6 +58,12 @@ sun.shadow.normalBias = 0.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 scene.add(hemi, sun, sun.target);
+// Lights seen in the dark (night-and-boats.md, model 10): a ship's lantern or one ashore, each a point.
+const nightLights = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xffd36a, size: 4, sizeAttenuation: false, fog: false, transparent: true }));
+nightLights.frustumCulled = false;
+scene.add(nightLights);
+/** The night's colours: the haze at the horizon, the sky overhead and the sea. */
+const NIGHT_HAZE = new THREE.Color(0x0b1018), NIGHT_ZENITH = new THREE.Color(0x03060c), NIGHT_SEA = new THREE.Color(0x020507);
 const sea = buildSea();
 scene.add(sea.sky, sea.mesh);
 const fogWall = buildFogWall();
@@ -254,10 +261,20 @@ function drawFrame(f: PovFrame, wall: number): void {
   // The air: clear haze or fog, from how far one can see round her.
   const seen = [...f.seeTo].sort((a, b) => a - b)[Math.floor(f.seeTo.length / 2)]!;
   const fogginess = Math.max(0, Math.min(1, 1 - seen / 7400));
-  fogColour.set(0xbac8d1).lerp(new THREE.Color(0xc7cbcc), fogginess);
+  // By night everything is darkened by the light of the sky; by day (or with no sky in the frame) nothing changes.
+  const day = f.sky ? daylight(f.sky.lux) : 1, dark = 1 - day;
+  fogColour.set(0xbac8d1).lerp(new THREE.Color(0xc7cbcc), fogginess).lerp(NIGHT_HAZE, dark);
   (scene.fog as THREE.FogExp2).color.copy(fogColour);
   (scene.fog as THREE.FogExp2).density = fogDensity(seen);
-  sea.colour(fogColour, new THREE.Color(0x4f7fae).lerp(new THREE.Color(0xb9bfc2), fogginess), new THREE.Color(0x1b4541).lerp(new THREE.Color(0x4b5a5c), fogginess), fogginess);
+  sea.colour(fogColour, new THREE.Color(0x4f7fae).lerp(new THREE.Color(0xb9bfc2), fogginess).lerp(NIGHT_ZENITH, dark), new THREE.Color(0x1b4541).lerp(new THREE.Color(0x4b5a5c), fogginess).lerp(NIGHT_SEA, dark), fogginess);
+  const toSun = f.sky ? new THREE.Vector3(...skyVector(f.sky.sun.bearing, f.sky.sun.altitude)) : SUN;
+  sea.sun(toSun, day);
+  sun.position.copy(toSun).multiplyScalar(120);
+  sun.intensity = 1.9 * (f.sky ? sunStrength(f.sky.sun.altitude) : 1);
+  hemi.intensity = 1.6 * (0.03 + 0.97 * day);
+  const lit = f.lights ?? [];
+  nightLights.geometry.setAttribute("position", new THREE.Float32BufferAttribute(lit.flatMap((l) => { const p = offsetToScene(l.dx, l.dy); return [p[0], p[1] + l.height, p[2]]; }), 3));
+  nightLights.visible = lit.length > 0;
   sea.fog(fogColour, fogDensity(seen));
   wakeMat.uniforms.uFogColour!.value.copy(fogColour);
   wakeMat.uniforms.uFogDensity!.value = fogDensity(seen);
