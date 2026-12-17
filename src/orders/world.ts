@@ -45,6 +45,7 @@ import type { Visibility } from "../weather/visibility.ts";
 import { keepKnown, knownDue, type KnownBook } from "./known.ts";
 import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
+import { watchTheLand, type LandWatch } from "./land-watch.ts";
 import { watchLandings, watchService, type Landing, type Service, type ShoreParty } from "./landing.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
@@ -147,6 +148,8 @@ export interface World {
   batteries?: Battery[];
   /** What the watch last noted of the sky, dark or light and the moon up or not (sky-watch.ts); set at the first step. */
   sky?: SkyWatch;
+  /** What our watch has made of the land: when it was last in sight (land-watch.ts, NB12). */
+  landWatch?: LandWatch;
   /** Lanterns ashore showing a signal, and what our watch has made of each (lanterns.ts, night-and-boats.md, model 5). */
   lanterns?: Lantern[];
   /** Places on the shore where boats land people (beach.ts; night-and-boats.md, model 7; T85 adds its own). */
@@ -591,6 +594,8 @@ export function stepWorld(world: World): GameEvent[] {
   if (!world.forecast) events.push(...watchTheSky(world));
   // The lantern signal from the shore: the flashes counted and the light reported (night-and-boats.md, model 5).
   if (!world.forecast && world.lanterns) events.push(...watchLanterns(world));
+  // The land made out, and made out again after it was lost to sight (night-and-boats.md, NB12).
+  if (!world.forecast && world.coast) events.push(...watchTheLand(world, DT));
   // The master's reckoning of her own position: the run by log and compass, and a fix at the turn of the glass.
   if (!world.forecast) keepReckoning(world, events, DT);
   // The chart: the master's glass, and the reports sent below while the captain is off the deck.

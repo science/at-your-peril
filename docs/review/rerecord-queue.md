@@ -13,6 +13,18 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### "Where is the cove?" (T77 NB12, T89, 2026-12-17)
+
+A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "bearing", of }`
+("where is the cove?", "how does the land bear?", "how far off the shore are we?"), `of` the place asked after (a
+place's name, "land", "shore", "coast", "beach", "light"), answered by the master from his reckoning (`whereAnswer`
+in `src/orders/land-watch.ts`). Fixture groups `ask-bearing-cove` (with a Jev line to record) and
+`ask-bearing-land`. To add just before the run:
+- Jev: a verb `ask_bearing` ("ask the master where a place lies, a bearing and a distance: 'where is the cove?',
+  'how does the land bear?'"), with the place as its object, read in `decide.ts` as `{ kind: "ask", about:
+  "bearing", of }`, in `VERB_KIND`, `QUESTION_VERBS` and `SAY`.
+- The model: kind `ask-bearing` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), with the place, beside `ask-tide`.
+
 ### "When is high water?" (T74 CS7, 2026-12-17)
 
 A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "tide" }` ("when is

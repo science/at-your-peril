@@ -11,6 +11,7 @@ import { ridingAnswer } from "../orders/anchor-watch.ts";
 import { CAT_S, weighThen } from "../orders/anchors.ts";
 import { numberWords } from "../core/words.ts";
 import { tideAnswer } from "../orders/pilotage.ts";
+import { whereAnswer } from "../orders/land-watch.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
@@ -552,6 +553,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "depth") return [...deckSaid, spoken("master", depthAnswer(world, ours(world)))];
       if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
       if (compiled.ask === "tide") return [...deckSaid, spoken("master", tideAnswer(world))];
+      if (compiled.ask === "bearing") return [...deckSaid, spoken("master", whereAnswer(world, compiled.of ?? "land"))];
       if (compiled.ask === "position") return [...deckSaid, spoken("master", positionAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }

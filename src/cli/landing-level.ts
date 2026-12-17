@@ -58,6 +58,7 @@ export function landingLevel(seed = 1, career?: Career | null): World {
   ours(world).ship.x = 0;
   ours(world).ship.y = 3 * NAUTICAL_MILE;
   delete world.reckoned;
+  delete world.landWatch;
   world.officers = createOfficers(world);
   world.shorePlaces = [{ ...COVE }];
   world.shoreParties = [{

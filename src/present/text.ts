@@ -17,7 +17,7 @@ import { START_HOUR } from "../core/clock.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
-import { compassName, compassWords, describeRelative } from "../core/angles.ts";
+import { compassName, compassWords, describeRelative, norm180, POINT } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import { CREDITABLE, type LeadMeasures } from "../exercise/result.ts";
@@ -605,6 +605,13 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "FireSpreading": return "The fire's spreading, sir! I've put more men to it.";
     case "FireOut": return "The fire's out, sir.";
     case "FireLost": return "The fire's reached the magazine, sir!";
+    case "LandSighted": {
+      // The land made out (NB12): by day its reach, at night a dark shore close; the nearest of it by the bow.
+      const where = describeRelative(Number(d.rel));
+      if (d.dark) return `The land, sir, ${where}: a dark shore against the sky${Number(d.nm) < 1 ? ", close" : ""}.`;
+      const wide = Math.abs(norm180(Number(d.to) - Number(d.from))) >= 2 * POINT;
+      return `Land in sight, sir, ${where}${wide ? `, from ${compassWords(Number(d.from))} to ${compassWords(Number(d.to))}` : ""}.`;
+    }
     case "ShoreLight": {
       const n = Number(d.flashes), count = `${numberWords(n)} flash${n === 1 ? "" : "es"}`;
       return d.again ? `The light again, sir: ${count}.` : `A light on the shore, sir, ${describeRelative(Number(d.rel))}. ${count.charAt(0).toUpperCase()}${count.slice(1)}.`;

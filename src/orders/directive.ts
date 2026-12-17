@@ -37,7 +37,7 @@ export type Course =
   | { kind: "wind"; deg: number };
 
 /** The questions answered at once ("ask"): who has the ship, the master's intentions and advice, the last signal, what the guns hold, the men lost. */
-export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide"] as const;
+export const ASK_ABOUT = ["con", "intentions", "advice", "signal", "guns", "losses", "well", "damage", "sight", "prizes", "position", "work", "boats", "which", "sail", "depth", "anchor", "tide", "bearing"] as const;
 export type AskAbout = (typeof ASK_ABOUT)[number];
 /** The work asked about (T61): a mast (a section, or any), the leak, the rigging, the sails, the pumps. */
 export interface AskJob { what: "mast" | "leak" | "rigging" | "sails" | "pumps"; section?: string }
@@ -106,7 +106,8 @@ export type Intent =
    * lieutenant, what the guns hold and the powder left (`guns`, one side if named). Answered at once; it
    * changes nothing.
    */
-  | { kind: "ask"; about: AskAbout; side?: GunSide | "lee" | "weather"; job?: AskJob }
+  /** `of`, with "bearing": the place asked after ("where is the cove?", T89): a place's name, "land", "light". */
+  | { kind: "ask"; about: AskAbout; side?: GunSide | "lee" | "weather"; job?: AskJob; of?: string }
   /**
    * Get her under way (docs/design/under-way.md, U1): the master has the ship until she is under
    * command, on the tack named if one is. "Get her under way and steer west" is this and a course.

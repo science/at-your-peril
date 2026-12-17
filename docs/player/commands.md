@@ -1116,7 +1116,8 @@ all four."
 The landing level (npm start landing): the Pelican hove to three miles off a cove at four in the
 evening, four passengers aboard. Darken ship, stand in, answer the light on the shore, and land
 them before first light. It ends "landed unseen" when they are ashore and the boat is back. She
-drifts east while she lies hove to: allow for it when you stand in.
+drifts east while she lies hove to: ask the master "where is the cove?" and steer as he says.
+The watch reports the land when it is made out; at night, only close in.
 More: docs/player/landing.md
 ```
 

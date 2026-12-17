@@ -36,6 +36,7 @@ describe("the landing, the demo script", () => {
     expect(say(s, "darken ship", log).join("\n")).toMatch(/Darken ship, aye aye, sir/);
     // 4. Toward seven she stands in to a mile off the cove, and heaves to.
     for (let i = 0; i < 40 && w().t < 11 * 3600; i++) say(s, "wait 10", log);
+    expect(say(s, "where is the cove?", log).join("\n")).toMatch(/Master: The cove bears south.*, by account, sir\./);
     expect(say(s, "steer south", log).join("\n")).toMatch(/Aye aye, sir/);
     for (let i = 0; i < 40 && ours(w()).ship.y > NAUTICAL_MILE; i++) say(s, "wait 2", log);
     expect(ours(w()).ship.y).toBeLessThan(NAUTICAL_MILE + 300);

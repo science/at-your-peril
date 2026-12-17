@@ -44,6 +44,9 @@ interface Frame {
 }
 
 /** "Why are we steering north-north-west?", "why this course?" (T82): asked of the master's intentions. */
+/** "Where is the cove?", "how does the land bear?", "how far off the shore are we?" (T89): the place asked after. */
+const WHERE_IS = /^(?:where(?: is| lies| does)?|where's|where away is|which way is|which way does|how does|how far (?:off |away )?is|how far are we from|how far off are we from|what is (?:the )?bearing of|bearing of|what is (?:the )?distance to|how far to) (?:the )?(cove|land|shore|coast|beach|landing place|light|lantern)(?: bear| lie| lies| from us| from here| away| off)?$|^how far (?:off|from) (?:the )?(cove|land|shore|coast|beach) are we$/;
+
 const WHY_THIS_COURSE = /^why (?:(?:are|is) (?:we|she|ship|you) (?:steering|heading|sailing|standing|going|running|keeping|on)\b|this course\b|that course\b|(?:are|is) (?:we|she|ship) on this course\b|(?:did|do|have) you (?:alter|change|turn|bear|haul)\b)/;
 
 /** Words that add nothing to an order once its verb is known. */
@@ -545,6 +548,16 @@ const FRAMES: Frame[] = [
       "when does the tide make", "how is the tide", "how's the tide", "what is the tide doing", "what's the tide doing", "is the tide rising", "is the tide falling",
       "is the tide making", "is the tide ebbing", "is it flood or ebb", "high water", "low water"],
     read: nothing({ kind: "ask", about: "tide" }),
+  },
+  {
+    // Where a place lies (night-and-boats.md, NB12; T89): the master answers from his reckoning, a bearing and a distance.
+    verb: "ask",
+    phrases: [""],
+    whole: true,
+    read: (rest) => {
+      const m = WHERE_IS.exec(rest);
+      return m ? { kind: "ask", about: "bearing", of: m[1] ?? m[2]! } : null;
+    },
   },
   {
     // What sail we carry (T82: "what sail is set?" was not understood). "Her" with a vessel in hand is hers (deck-lexicon.ts).

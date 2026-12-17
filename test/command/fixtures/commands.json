@@ -2998,6 +2998,55 @@
       "model": []
     },
     {
+      "id": "ask-bearing-cove",
+      "section": "questions",
+      "status": "active",
+      "canonical": "where is the cove?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "bearing",
+          "of": "cove"
+        }
+      },
+      "lexicon": [
+        "where is the cove?",
+        "how does the cove bear?",
+        "where's the cove?",
+        "which way is the cove?",
+        "how far off is the cove?",
+        "what is the bearing of the cove?",
+        "how far off the cove are we?"
+      ],
+      "jev": [
+        "can you point me toward the cove"
+      ],
+      "model": []
+    },
+    {
+      "id": "ask-bearing-land",
+      "section": "questions",
+      "status": "active",
+      "canonical": "where away is the land?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "bearing",
+          "of": "land"
+        }
+      },
+      "lexicon": [
+        "where away is the land?",
+        "how does the land bear?",
+        "where is the land?",
+        "how far off the land are we?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-tide",
       "section": "questions",
       "status": "active",

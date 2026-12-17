@@ -189,6 +189,7 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   // What the ship sees: the masthead hails it, or the officer of the watch reports it from the deck.
   if (e.type === "Sighted" || e.type === "SightedAgain" || e.type === "MadeOut") return d.by === "masthead" ? "lookout" : "officer-of-the-watch";
   if (e.type === "LostToSight") return "officer-of-the-watch";
+  if (e.type === "LandSighted") return d.by === "masthead" ? "lookout" : "officer-of-the-watch";
   // The sky: the light going and coming, the moon rising and setting in the dark (night-and-boats.md, model 3).
   if (e.type === "LightFailing" || e.type === "DayBreaking" || e.type === "MoonRose" || e.type === "MoonSet" || e.type === "ShoreLight") return "officer-of-the-watch";
   if (e.type === "LandingReported" || e.type === "ServiceEnded") return "first-lieutenant";

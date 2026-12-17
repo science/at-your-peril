@@ -334,6 +334,15 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   she runs in (`BoatRunningIn { boat, place }`, significance 0, no words), takes it off and comes back, her report
   "landed, and brought off again". She has no give-up of her own: the raid recalls her if the party is lost. Not an
   order on deck. Tests in `test/orders/landing.test.ts`.
+- **NB12 (2026-12-17, T89 item 1, from T87's UAT):** finding the cove (`src/orders/land-watch.ts`). The master
+  answers "where is the cove?", "how does the land bear?", "where is the light?" from his reckoning
+  (`whereAnswer`: a place by its name, "the beach" for the level's one place, the nearest land by the chart, the
+  bearing the light was last seen on), a new ask subject `{ kind: "ask", about: "bearing", of }`, lexicon only
+  (queued in the re-record). The watch reports the land (`LandSighted`, `watchTheLand`) when it is first made out
+  and again when it is made out after half an hour lost to sight: rays every 5 degrees, on each the first ground
+  above the water and the highest within a kilometre behind it, seen by the one rule of sight. By day at the level's
+  start, three miles off; on a dark night about a kilometre off, "a dark shore against the sky, close". The guide
+  says to ask the master instead of steering south by west; the demo asks.
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided
@@ -371,6 +380,15 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
     night from 25 November to 3 December, so no such night exists near the new moon. The named night is kept;
     high water is about 18:30, and the tide falls while the boat is in, which is the danger the beach is built
     for. The other way, a later landing hour on the flood, would put the boat on the beach after midnight.
+
+14. **T89's defaults (the coordinator, 2026-12-17, from T87's UAT), taken as the ticket gives them:** the master
+    answers where the cove lies from his reckoning and the land is reported when made out (NB12); the god view
+    draws the land (a first form of the coast's CS10, at the coast session's asking); answering the light matters;
+    the surf varies by seed and the boat may stay long enough on the beach to dry out; "land the passengers" given
+    while the boat is hoisted out is kept; a boat lost on her way back is reported.
+15. **The land at night is seen by the one rule of sight (NB12):** no more readily for its height than a ship, so on
+    a dark night it is made out about a kilometre off. A high coast standing against the sky further off is not
+    modelled.
 
 ## Questions for the user (for the interview)
 

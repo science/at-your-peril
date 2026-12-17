@@ -771,6 +771,8 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   "night" layer, `tools/viz/src/night.ts` and four drawing functions in `render.ts`). `coast` is T74's field: it
   extends it at CS10 with the stream, the water under the keel and the master's shoals; the land is never drawn
   from the frame. The beaches are recomputed once a game minute (a `WeakMap` by world).
+- **NB12, finding the cove** (`src/orders/land-watch.ts`: `whereAnswer`, `watchTheLand`, `World.landWatch`; the
+  ask subject "bearing" with `of`). The landing level clears `landWatch` with the reckoning after heaving her to.
 - **NB11, land and wait** (`Landing.wait`, `left`, `broughtOff`; `sendToLand(..., { wait: true })`) for T85's raid.
 - **NB9b:** `legible()` gives "dark" for flags the night hides; `clearEquivalent(world, from, target, dark = true)`.
 - **NB10, the captain's view at night:** PovFrame `sky` and `lights` (only with `World.epoch`); in `tools/deck`,
