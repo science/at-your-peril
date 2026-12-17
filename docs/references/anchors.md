@@ -14,7 +14,9 @@ volumes; those places say "read from the scan".
 - **The sources for 1796.** Hutchinson 1777, Falconer 1780, Steel 1794 (two volumes) and Lever
   1808 (the 1827 printing in `sources/`). These four describe the hemp cable and the capstan with
   messenger and nippers of our period. The *Logs of the Great Sea Fights* (Navy Records Society)
-  give real cases from 1794 to 1805: the Nile, Copenhagen and the Trafalgar gale.
+  give real cases from 1794 to 1805: the Nile, Copenhagen and the Trafalgar gale. The
+  *Regulations and Instructions relating to His Majesty's Service at Sea* (1731, in force until
+  1806) give the rules for the stores and who answers for them.
 - **The later sources.** Dana 1840 and 1841, Glascock 1836, Brady 1848, Boyd 1860, Smyth 1867 and
   Luce 1868. By the 1830s chain cable had come in, so these are used only where they plainly
   describe the older practice, or where the earlier books say nothing. Each such use is marked
@@ -538,6 +540,90 @@ ESTIMATES the game needs.
 - Silent: no source here gives the precautions of a King's ship at anchor at night off a hostile coast
   against boats.
 
+### A lost anchor: the accounts, and who paid
+
+Added 2026-12-16 for the user's answer 4 to the plan's questions: a lost anchor is charged only if it
+was lost by negligence, and only if that was the custom. The rule in force in 1796 is the
+*Regulations and Instructions relating to His Majesty's Service at Sea*, established by Order in
+Council in January 1730/31 and printed in 1731 (`sources/regulations-1731-service-at-sea.txt`, cited
+as "Regulations 1731"). It was reprinted with additions until the new edition of 1806 (Outside the
+sources: the later printings were not compared here).
+
+- **The boatswain holds the anchors and cables.** "The Boatswain is to receive into his Charge the
+  Rigging, Cables, Anchors, Sails, Boats, and other Stores committed to him by Indenture from the
+  Surveyor of the Navy" (Regulations 1731, the Boatswain, art. I, p. 96). Smyth (later), BOATSWAIN:
+  "anchors, cables and cordage, committed to his charge".
+- **His accounts hold back his pay.** "At the End of the Voyage, he is to present to the Surveyor of the
+  Navy an Account of the Expence that has been made of Stores under his Charge, audited and vouched by
+  the Captain and Master ... with proper Receipts for the same, without which his Accounts will not be
+  allowed; and he is not to receive his Wages, until the said Accounts are passed" (the Boatswain, art.
+  IV, p. 97). The master is "to sign to the Boatswain's and Carpenter's Expence Book, taking great Care
+  not to sign to any undue Allowances thereupon" (the Master, art. V, p. 94). Smyth (later), EXPENSE
+  BOOKS: "Accounts of the expenditure of the warrant officer's stores, attested by the signing
+  officers."
+- **So an anchor slipped or cut of necessity is an expense, not a charge.** It goes into the expense book
+  as expended, the captain and master vouch it, and the account passes (INFERENCE from the articles
+  above; Steel's "practised but in cases of the greatest necessity", 2.5, is the necessity). The logs
+  write such losses plainly: Defiance's "lost one bower anchor and cable, buoy and buoy rope" (2.5).
+- **A man's carelessness is charged to him, and the captain decides.** "If any Stores shall be lost by
+  the Carelessness or Wilfulness of any of the Ship's Company, he [the captain] is to charge the Value
+  thereof against the Wages of the Offender on the Muster and Pay-Books, that the same may be abated
+  from him at the Pay-Table" (Regulations 1731, the Captain, art. XIX, p. 25). Smyth (later), NEGLECT:
+  "A charge not exceeding £3, from the wages of a seaman, in the Complete Book, for any part of the
+  ship's stores lost overboard, or damaged, from his gross carelessness."
+- **The captain's own neglect is charged to him, and the Admiralty decides.** "As he is not to receive
+  his Wages, without producing Certificates from the Secretary of the Admiralty, and from the Navy,
+  Victualling, Ordnance, Sick and Wounded Offices, that they have nothing to object against him, so is
+  he to expect to make good out of his Wages any Damage His Majesty may have sustained from his Neglect
+  or Irregularity; and in case of the Ship's being paid off before such Discovery is made, to answer
+  the same out of his Half-Pay, or be otherwise accountable, as the Lord High Admiral, or Lords
+  Commissioners of the Admiralty shall judge proper" (Regulations 1731, the Captain, p. 43). So the
+  captain's pay waits on the boards' certificates, and a loss by his neglect is met from it.
+- **The boatswain can complain of the officers.** If he has "Cause of Complaint against any of the
+  Officers of the Ship, with Relation to the Disposition of the Stores under his Charge, he is to
+  represent the same to the Navy Board before the Pay of the Ship, in order to their doing Right
+  between them and His Majesty, before the said Officers receive their Pay" (the Boatswain, art. V, p.
+  97).
+- **The officers' word was doubted.** A midshipman in Marryat, about 1806: "after every action there is
+  more canvas, rope, and paint, expended in the warrant-officer's accounts than were destroyed by the
+  enemy" (Marryat 1829, ch. III). The expense book was only as good as the signatures on it, and the
+  boards knew it.
+- **Stores worn out are condemned by survey**, by officers named for it, the report signed by them and
+  approved by the captain (Regulations 1731, the Captain, art. XXIV, p. 26; Glascock 1836, pp.
+  147–148, later). An anchor lost at the bottom cannot be surveyed: the log, the captain's certificate
+  and the master's signature are its record (INFERENCE).
+- **Getting it back was expected.** A buoy rope is passed before a cable is cut or slipped "that it may
+  be easily regained" (Steel, 2.5), and Glascock (later, p. 149, note) has a slip rope over the head "so
+  that when the cable be cut, a buoy may be left in the roadstead to denote the position of the anchor".
+  The *Queen's Regulations* of 1861 (later; Outside the sources: ch. XLIV, art. 38, read in the
+  pdavis.nl transcription) forbid cutting or slipping "while there is a possibility of weighing the
+  anchor" except in an emergency, and require the captain to try to recover it and, if it is left, to
+  report it to the Secretary of the Admiralty through his commander-in-chief, with a plan of the spot.
+  The same code (ch. XXXVI, art. 7) will not allow "the expenditure of articles lost by neglect" unless
+  the loss is also noted against the person through whose neglect it happened.
+- **A real case.** A letter received by the Navy Board reports that the captain of the *St Albans* lost
+  "his strongest Bower Cable" in a gale at the Nore, and instructs the Board to confer with him and try
+  to recover it (Royal Museums Greenwich, the Navy Board's in-letters, catalogue entry only, its date not
+  read; Outside the sources).
+
+What the game takes from it (for the plan's answer 4):
+
+- **Necessity is no charge.** An anchor slipped or cut in a blow, under the guns, off a lee shore or to
+  chase is expended and vouched. The career notes it; no money moves.
+- **Neglect is charged, and judged above the ship.** An anchor lost with no necessity in the log (the
+  buoy not passed when there was time, the anchor let go on rock when the master said rock, left behind
+  when it could have been weighed) may be charged to the captain's pay when the ship is paid or the
+  mission is closed. The period's judges are the Navy Board, which passes the accounts and certifies the
+  captain's pay, and the Admiralty, "as they shall judge proper". Neither article says how a captain's
+  friends weighed, but the decision lay with boards of men whom patrons could reach and enemies could
+  move (INFERENCE). So the game's judgement reads the career's standing and its people ashore
+  (`the-career-frame.md`): a friend at the Board or the Admiralty lets it pass; an enemy there presses
+  it.
+- **A man's carelessness** (a cable let run out end for end because the clinch was not seized, the kedge
+  dropped from the launch) is the captain's to charge to the man, at most £3 (Smyth, later). The game
+  may leave this out.
+- **Recovery** clears it: an anchor swept for and weighed is not lost.
+
 ## 4. Sea anchors
 
 - **Steel 1794, vol. 2, pp. 296–297**, "Description of a floating anchor to ride a vessel by in a gale
@@ -587,6 +673,9 @@ Each figure with its ground. The plan uses these and does not repeat the sources
   hundred yards an hour in still water (ESTIMATE).
 - **Getting off**: the stream first, then a heavier anchor, lightening, the tide; hours, not minutes
   (the logs).
+- **A lost anchor**: expended without charge when lost of necessity; charged to the captain's pay only
+  for his neglect, judged by the Navy Board and the Admiralty (Regulations 1731; "A lost anchor: the
+  accounts, and who paid", in section 3).
 
 ## Where the sources are silent
 
@@ -598,3 +687,5 @@ Each figure with its ground. The plan uses these and does not repeat the sources
 - Bearings of the shore as the check for dragging.
 - A cable's breaking strength in our period.
 - Any real use of a sea anchor from the bows by a warship before 1850.
+- A case of a captain charged for a lost anchor in our period, and the sum; how patrons weighed in the
+  boards' judgement.

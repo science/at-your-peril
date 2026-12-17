@@ -1,8 +1,8 @@
 # Anchoring: lying at anchor, slipping the cable, springs and kedging (ticket T75)
 
-**Status:** plan, waiting on the user's interview (questions at the end, sent to the main session
-`define-captain-chart-design` on 2026-12-16). Nothing is built. The build waits for the answers and
-for T74's sea floor (`the-coast.md`, the at-your-peril-21 worktree), which this plan reads.
+**Status:** plan, the user's answers given (interview of 2026-12-16, kept under T75 in `tickets.md`;
+"The user's answers" at the end). Nothing is built. The build waits for T74's sea floor
+(`the-coast.md`, the at-your-peril-21 worktree), which this plan reads.
 
 The research is `docs/references/anchors.md`: the *Pelican*'s ground tackle, each evolution with its
 hands and time, and the risks, from Steel, Lever, Falconer, Hutchinson and the ships' logs. This plan
@@ -57,12 +57,13 @@ gale after midnight. If T74's coast is not yet ready, the same script runs on a 
 1. "Have the cables bent." The first lieutenant: the cables will be bent and the anchors cock-billed
    within a quarter of an hour. The master has already said, nearing the land, that he would like
    them bent.
-2. "Where would you anchor, Mr Penhallow?" The master names a berth: so far off the cove, in 9
-   fathoms, sand, with room to swing clear of the ledge at low water, and the reason.
-3. "Come to an anchor there." The master takes her in under topsails, rounds to, lets go the best
-   bower and veers to 50 fathoms. "Brought up in nine fathoms, sir, sand, with fifty fathoms
-   veered." The god view shows the anchor, the cable, and her swinging circle over the depths at low
-   water.
+2. "What would you want to anchor in, Mr Penhallow?" The master advises on the ground and the depth:
+   nine or ten fathoms, sand, and room to swing clear of the ledge at low water; we are in fifteen
+   over rock here, and the sand lies further in. He does not choose the spot: the captain does.
+3. "Anchor in nine fathoms." The master stands on her heading under topsails with the lead going, rounds
+   to when it gives nine, lets go the best bower and veers to 50 fathoms. "Brought up in nine fathoms,
+   sir, sand, with fifty fathoms veered." The god view shows the anchor, the cable, and her swinging
+   circle over the depths at low water.
 4. Time runs on to the turn of the tide. She swings to the ebb; the god view draws her round her
    anchor.
 5. The wind freshens. The master: "She's riding hard, sir. I'd veer to the long service." "Veer to a
@@ -107,7 +108,11 @@ ship can anchor.
 Each ship carries the state of her own: for each anchor where it is (`stowed`, `cock-billed` and ready,
 `down` at a point, `weighing`, `catted`, `slipped` with its buoy at a point, `lost`), and for each
 cable whether it is bent and how much is out. At sea the cables are unbent (Lever: bent "when Land is
-expected to be made").
+expected to be made"); the player has them bent, and the master asks for it when land is near (the
+user, 2026-12-16). An anchor ordered let go on an unbent cable is answered: the cable is not bent, and
+how long bending it will take.
+
+A lost anchor is gone for the rest of the mission, and noted in the career (M9).
 
 ### M3. The cable
 
@@ -142,6 +147,11 @@ A rope from the hawse (the bow) to the anchor, or from a quarter port for a spri
 - **It comes home** when the pull exceeds its holding: it drags toward the ship at a slow rate while
   the pull lasts, and may bite again (likelier on good ground, as the dice fall). On rock it may hook
   fast instead and refuse to weigh.
+- **The dice** (the user, 2026-12-16): seeded dice for the anchor biting, coming home, fouling and the
+  cable parting, but effectively none on sand with a long scope. Each chance is scaled by the bottom
+  (sand and firm mud near nothing, rock the most) and by the scope (five times the depth or more near
+  nothing on good ground). The tests prove a 24 cwt bower on sand at seven times the depth never drags
+  or fouls over many seeds in a moderate gale.
 - **A foul anchor.** When she swings over her anchor with a slack cable (the wind dropping, the turn of
   the tide) there is a small chance, by the seeded dice, that the cable takes a turn round the stock or
   fluke. A foul anchor holds poorly and may come up foul when weighed, which takes longer. The officer
@@ -206,6 +216,38 @@ The model is any vessel's. French coasters and chasse-marées can be placed at a
 prize can be brought to an anchor by her prize master. The coded captains anchoring and weighing of
 their own accord is later work; at first other ships anchor only as a level places them.
 
+### M9. A lost anchor in the career
+
+The user (2026-12-16): a lost anchor is charged only if it was lost by negligence, and only as the
+period judged it; whoever judges it in port knows the captain's friends and enemies; the loss is noted
+in the career either way. The period's custom is in the research note (section 3, "A lost anchor: the
+accounts, and who paid"): the boatswain's expense book, vouched by the captain and master, passes an
+anchor slipped or cut of necessity; a loss by the captain's neglect is made good from his pay, as the
+Admiralty and the Navy Board judge.
+
+- **During the mission** each anchor that ends `slipped` and not recovered, cut, or lost with a parted
+  cable is written with its circumstances, from what the game knows at that moment: an enemy in sight
+  or firing, the wind's force and whether she lay on a lee shore, the cable parting under strain, the
+  master's warnings that went unheeded (a rock bottom, a short scope he advised against), whether the
+  buoy was passed, and whether it could have been weighed in the time there was.
+- **Necessity** (an enemy in sight or firing, a gale on a lee shore, a cable parted in a sea at the scope
+  the master advised): expended, no charge.
+- **Neglect** (let go on rock against the master's word, a short scope in a rising wind against his
+  advice, slipped with no enemy and no weather when there was time to weigh, the buoy not passed): the
+  loss goes to the judgement when the mission closes. The judge is the Navy Board, at the paying of the
+  ship, and above it the Admiralty. The judgement reads the career (`the-career-frame.md`, T73): the
+  captain's standing, and the people ashore with their regard and their place (a Lord of the Admiralty
+  who is his father's friend lets it pass; a flag officer who holds a grudge presses it). A charge is the
+  anchor's value stopped from his pay, set against `money` in the career; a letter from the Navy Board
+  says so in the period's words. The values and the weights are ESTIMATES set at the build.
+- **The boatswain** has the anchors in his charge, and his own pay waits on the accounts passing; the
+  career's boatswain (`Person`, role `boatswain`) may think the less of a captain whose neglect puts his
+  accounts in question (a small change of regard, the career frame's to agree).
+- **Either way** the career notes the loss, for the letters and the papers to mention.
+
+The function's name, its inputs and where it runs (at the mission's close, with T73's outcome) are
+agreed with the career-frame worktree before A13 is built.
+
 ## The orders, each through the parser
 
 One deck intent, `anchor`, in `DeckIntent` (`src/orders/directive.ts`), as `tow` is, with a closed
@@ -214,9 +256,11 @@ kind for each closed value, queued in `docs/review/rerecord-queue.md` for the ne
 
 - **`bend`**: "have the cables bent", "bend the cables", "get the anchors ready", "cock-bill the best
   bower". Which cable, if named.
-- **`come-to`**: "come to an anchor", "anchor here", "anchor off the cove in nine fathoms", "bring her
-  to an anchor there". The master's evolution; a place, a depth or a mark if given, else where he
-  advises. `spring: true` for "anchor with a spring".
+- **`come-to`**: "come to an anchor", "anchor here", "anchor in nine fathoms", "come to in nine
+  fathoms". The captain chooses the spot (the user, 2026-12-16): here, where she is, or, given a depth,
+  where the lead first gives it on her present heading. The master does the work at that spot (M6). No
+  mark or point is read: "come to an anchor there", pointing at the chart, waits for the chart below
+  (`captains-chart.md`, the backlog). `spring: true` for "anchor with a spring".
 - **`let-go`**: "let go the anchor", "let go the small bower". At once, where she is, by the captain's
   word.
 - **`veer`** and **`heave-in`**: "veer to sixty fathoms", "veer to the long service", "give her more
@@ -231,8 +275,9 @@ kind for each closed value, queued in `docs/review/rerecord-queue.md` for the ne
 - **`recover`**: "recover the anchor", "pick up the buoyed cable".
 
 Questions, as `ask` subjects in the lexicon (their Jev verbs and model kinds queued with the rest):
-"how much cable is out?", "what is the bottom?", "is she holding?", "how long to weigh?", "where would
-you anchor?" The master answers the berth and the bottom; the first lieutenant the time to weigh.
+"how much cable is out?", "what is the bottom?", "how much water have we?", "is she holding?", "how long
+to weigh?", "what would you anchor in?" The master answers the ground and the depth, here and what the
+chart and the lead show ahead; he names no spot. The first lieutenant answers the time to weigh.
 
 Help: a topic `help anchor`, and a page `docs/player/anchoring.md`, regenerated into
 `docs/player/commands.md`.
@@ -241,13 +286,14 @@ Help: a topic `help anchor`, and a page `docs/player/anchoring.md`, regenerated 
 
 - **The master** (pilotage is his):
   - Nearing the land, he asks to have the cables bent, once.
-  - Asked where to anchor, he names a berth: depth (five to fifteen fathoms), the bottom's kind, room
-    to swing clear of shoal water at the lowest of the night's tide, and shelter from the wind. His
-    knowledge of the coast (`a-particular-service.md`: his skill, the chart's errors) decides how good
-    the berth he names is.
-  - Ordered to anchor in a bad berth (on rock, too deep, too shallow at low water, a lee shore with the
+  - Asked, he advises on the ground and the depth: what is under her now by the lead and the chart, what
+    depth and bottom he would want (five to fifteen fathoms, sand or firm mud), and room to swing clear of
+    shoal water at the lowest of the night's tide. He names no spot: the captain chooses it (the user,
+    2026-12-16). His knowledge of the coast (`a-particular-service.md`: his skill, the chart's errors)
+    decides how good his advice is.
+  - Ordered to anchor where it is bad (on rock, too deep, too shallow at low water, a lee shore with the
     glass falling), he says so once, as he warns of dangers on the course today (`first-lieutenant.md`,
-    the coded rule for raising a matter again).
+    the coded rule for raising a matter again). His warning is written with the anchor, for M9.
   - Brought up, he reports the depth, the bottom and the scope.
   - At anchor he keeps the anchor watch: the lead over the side, the bearings taken on anchoring. He
     reports "riding hard" (the tension near the cable's working limit) with his advice to veer, and
@@ -293,17 +339,21 @@ Each step lands green; the game is unchanged by A0 and A1.
   the swinging circle against the lowest water.
 - **A4. The work** (M6): bending, letting go, veering, the capstan party heaving in, weighing with
   sail, catting; times within the research note's ranges.
-- **A5. Coming to an anchor** (M6): the master's evolution at a berth.
+- **A5. Coming to an anchor** (M6): the master's evolution at the captain's spot, here or at a depth on
+  her heading.
 - **A6. Slipping, cutting and recovering**: the buoy, the cast, the recovery by boat and warp.
 - **A7. The spring**: rigged before or after, hove and veered; the broadside kept on a mark as the
   wind shifts.
 - **A8. Kedging and getting off** (M7): the launch as a boat, `laying-out`, heaving up to a kedge;
   aground, through T74's grounding.
-- **A9. The officers** (the master's berth, warnings and anchor watch; the first lieutenant's offers).
+- **A9. The officers** (the master's advice on the ground, his warnings and anchor watch; the first
+  lieutenant's offers).
 - **A10. The words**: the intent, the lexicon, the fixtures, the queued Jev verbs and model kinds, the
   help and the player guide.
 - **A11. The god view** and the captain's view.
 - **A12. The demo**: the level `anchorage` and `test/cli/anchoring-demo.test.ts`.
+- **A13. A lost anchor in the career** (M9): each loss written with its circumstances; necessity or
+  neglect; the judgement by standing and the people ashore; the charge and the Navy Board's letter.
 
 ## Decided here (for the user to overrule)
 
@@ -322,27 +372,20 @@ Each step lands green; the game is unchanged by A0 and A1.
 6. **Other ships anchor only as a level places them** at first; the coded captains do not anchor or
    weigh of their own accord.
 
-## Questions for the user
+## The user's answers (2026-12-16)
 
-Sent to the main session for the interview, the ones that change the build first:
+The six questions went to the main session for the interview; the answers are kept under T75 in
+`tickets.md`, and the six "Decided here" stand.
 
-1. **Who brings her to an anchor?** (a) The master, as a whole evolution on the captain's order
-   ("come to an anchor there"), as he heaves to today; the captain can still "let go the anchor" at
-   any moment himself. (b) The captain, step by step (shorten sail, round to, let go, veer). The plan
-   takes (a).
-2. **Real times?** Weighing takes about half an hour, kedging off a shoal hours, as the period's did.
-   (a) Real times, with time compression to pass them. (b) Shortened for play. The plan takes (a):
-   the half hour is what makes slipping a real choice.
-3. **Chance at anchor.** (a) Seeded dice for the anchor biting, coming home, a foul anchor and a cable
-   parting, all small on good ground with a long scope, as the period's risks were. (b) No dice: the
-   same berth and weather always give the same result. The plan takes (a).
-4. **What a lost anchor costs.** An anchor cut or slipped and not recovered is gone for the rest of the
-   mission. Should it also be charged in the career, among the sloop's fittings and the captain's
-   accounts (T73's career frame)? The plan takes: gone for the mission, and noted in the career for the
-   letters to mention, with no charge in money.
-5. **The launch.** Kedging needs the launch as a boat that can be hoisted out (a quarter of an hour by
-   the yard and stay tackles) and carry the stream anchor. A bower too, slung under her stern, in
-   smooth water only? The plan takes yes, in smooth water only.
-6. **Cables bent at sea.** At sea the cables are unbent, and bending them takes a party a quarter of an
-   hour. (a) The player must have them bent, with the master asking when the land is near, as the
-   period did. (b) They are always bent in a coast level. The plan takes (a).
+1. **Who brings her to an anchor?** The captain chooses the spot: "let go the anchor", "anchor here",
+   "anchor in nine fathoms". The master does the work at that spot, and may advise on the ground and the
+   depth, but no longer chooses a berth. There is no way yet to tell him "there": "come to an anchor
+   there" waits for the chart below (`captains-chart.md` and `roadmap.md`).
+2. **Real times**, with time compression to pass them.
+3. **Seeded dice**, but effectively none on sand with a long scope (M4).
+4. **A lost anchor** is charged only if lost by negligence, and only as the period judged it (the
+   research note, section 3); whoever judges it knows the captain's friends and enemies, so the
+   judgement reads the career's standing and people ashore (T73). The career notes the loss either way
+   (M9, A13).
+5. **The launch** may carry a bower, slung under her stern, in smooth water only.
+6. **Cables bent at sea:** the player has them bent; the master asks when land is near.

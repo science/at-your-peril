@@ -620,6 +620,15 @@ the swing are T75's.
 6. **The player has the cables bent;** the master asks when land is near.
 The plan's six "Decided here" defaults stand unless the user says otherwise.
 
+**The custom found (2026-12-16, the anchoring worktree).** The *Regulations and Instructions* of 1731, in
+force until 1806 (now in `docs/references/sources/`): the boatswain holds the anchors and cables, and his
+wages wait until his accounts, vouched by the captain and master, are passed by the Navy Board; an anchor
+slipped or cut of necessity is written off as expended. Stores lost by a man's carelessness are charged to
+his wages by the captain; damage by the captain's own neglect is made good from his pay, "as the ... Lords
+Commissioners of the Admiralty shall judge proper". So the charge for neglect was the period's custom, and
+the judges were the Navy Board and the Admiralty. `anchors.md`, section 3, "A lost anchor: the accounts, and
+who paid"; the plan's M9 and step A13 build it.
+
 ### T76. The contractor's beef: a trade-off either way (engine-speed) (the user, 2026-12-16)
 
 The user accepted T73's "Decided here" items 1 to 9, except the dockyard's beef, which is to be a real trade-off

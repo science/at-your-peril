@@ -108,3 +108,11 @@ Added 2026-12-11 for `docs/references/spare-sails.md`:
   and Seamanship*, vol. 1 (1794). "The Practice of Sail-making": the canvas number of every sail,
   storm sails, a brig's boom mainsail. Long-s OCR.
   [archive.org](https://archive.org/details/bim_eighteenth-century_the-elements-and-practic_steel-david_1794_1)
+
+Added 2026-12-16 for `docs/references/anchors.md` (who answered for a lost anchor):
+
+- `regulations-1731-service-at-sea.txt`: *Regulations and Instructions relating to His Majesty's
+  Service at Sea*, established by Order in Council, 7 January 1730/31 (London, 1731). The captain's,
+  master's and boatswain's articles on the stores, the expense books and charges against wages. The
+  text layer of the Naval Marine Archive's scan, long-s OCR.
+  [navalmarinearchive.com](https://navalmarinearchive.com/pdf/reg_instructions_service_sea_1731.pdf)
