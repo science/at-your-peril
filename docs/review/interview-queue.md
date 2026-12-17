@@ -166,7 +166,12 @@ question names the session and the plan's "Decided here" item that took the reco
     normal way) spiked the guns in 7 of 8 and lost 64 men; the smart way, lying a mile off the cove under French
     colours, spiked 7 of 8 and lost 26. Found: by night the troops always arrived before the 35 minutes of destroying
     the guns were done, so "spike or destroy" was no choice. Being tuned so that destroying succeeds in about a third
-    to a half of undiscovered night raids. Is that the balance you want?
+    to a half of undiscovered night raids. Is that the balance you want? As tuned (`batteries.md` "Decided here" 12):
+    the assault had always raised the alarm; now, by night against a surprised guard, the village hears it half the
+    time, and otherwise learns of the raid only when the carriages burn halfway through. From the cove by night 0.87
+    of raids go unseen and 0.44 of those destroy the guns (5.4 men lost on average, against 2.6 for spiking); from the
+    strand the troops are always up first. Day raids are unchanged. Sources: Fort Dunkirk 1803, Cochrane in
+    Languedoc 1808.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
