@@ -40,6 +40,16 @@ describe("the brig's officers name her boom mainsail", () => {
     expect(said).not.toMatch(/mizzen/);
   });
 
+  it("backing the topsails, the master names only her main topsail; her mizzen, she has none (T90, the agent's UAT)", () => {
+    const s = createSession(landingLevel(1), { scenario: "landing", seed: 1, autoPause: "off" });
+    execute(s, "steer south by west");
+    execute(s, "wait 3");
+    const said = execute(s, "back the topsails").join("\n");
+    expect(said).toMatch(/Back the main topsail, aye aye, sir/);
+    expect(said).not.toMatch(/mizzen/);
+    expect(execute(s, "back the mizzen topsail").join("\n")).toMatch(/She has no mizzen, sir/);
+  });
+
   it("spilled to hold a speed", () => {
     const k = createKeeper([{ group: "spanker", mode: "luff" }]);
     k.rung = 1;

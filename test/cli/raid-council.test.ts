@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { createSession, execute, tick } from "../../src/cli/session.ts";
 import { offErquyPoint } from "../orders/battery-support.ts";
+import { raidLevel } from "../../src/cli/raid-level.ts";
 
 const said = (lines: string[]) => lines.join("\n");
 
@@ -30,6 +31,29 @@ describe("the raid at the prompt (BA8b)", () => {
     expect(w.council).toBeUndefined();
     expect(w.raid!.plan.men).toBe(40);
     expect(said(execute(s, "recall the party"))).toMatch(/not ashore yet/);
+  });
+
+  it("help and status are answered while the council sits, and leave it sitting (T90)", () => {
+    const w = offErquyPoint();
+    const s = createSession(w, { autoPause: false });
+    execute(s, "storm the battery");
+    const help = said(execute(s, "help raid"));
+    expect(help).toMatch(/COASTAL BATTERIES AND RAIDS/);
+    expect(help).not.toMatch(/Beg pardon/);
+    const status = said(execute(s, "status"));
+    expect(status).toMatch(/Orders:/);
+    expect(status).not.toMatch(/Beg pardon/);
+    expect(w.council).toBeDefined();
+    expect(said(execute(s, "carry on"))).toMatch(/The party's going down into the boat/);
+  });
+
+  it("the hour offered for after dark is the dark's, not the present time (T90: 'after dark, about 13:00')", () => {
+    const w = raidLevel(1);
+    const s = createSession(w, { autoPause: false });
+    execute(s, "storm the battery");
+    const asked = said(execute(s, "5"));
+    expect(asked).toMatch(/2\. after dark, about 18:45/);
+    expect(said(execute(s, "2"))).toMatch(/5\. When: after dark, about 18:45/);
   });
 
   it("belay gives it up, and with no battery there is nothing to storm", () => {

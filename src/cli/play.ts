@@ -122,7 +122,8 @@ function played(session: Session, log: CommandLog, orders: string[], minutes: nu
     // A wait cut short by the question has made the call already (T87: it was printed twice).
     if (!lines.at(-1)?.startsWith("⚑")) lines.push(named(session.naming, interruptPrompt(session, lines, before)));
   }
-  else if (minutes > 0 && !session.quit) lines.push(...execute(session, `next ${minutes}`));
+  // While the raid's council sits the clock stands still, and every line would be an answer to it (T90).
+  else if (minutes > 0 && !session.quit && !session.clock.world.council) lines.push(...execute(session, `next ${minutes}`));
   const status = execute(session, "status");
   session.history = session.history.filter((e) => e.line !== "status"); // looking changes nothing: kept out of the log
   lines.push("", ...status);

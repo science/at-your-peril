@@ -1142,7 +1142,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "battery-height":
       return `Their height gives them the advantage of us, sir: our ${f.guns === "carronades" ? "carronades won't reach them up there" : "guns can't be laid up there"}, and what does reach will bury itself in the earth.`;
     case "battery-low":
-      return f.why === "works" ? "That one has no works round it, sir. We can knock it about." : "That one sits low, sir. We can knock it about.";
+      // Named, for nothing has been said of it before (T90: "That one has no works round it").
+      return `${cap(f.name ?? "that one")} ${f.why === "works" ? "has no works round it" : "sits low"}, sir. We can knock it about.`;
     case "repel-offered":
       return end(`The ${f.name}'s boarders are mustering, sir.`);
     case "her-boat-offered":

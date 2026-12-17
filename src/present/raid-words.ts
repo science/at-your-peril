@@ -4,7 +4,7 @@
  * (The plan put them in src/exercise/raid-words.ts; the officers' names are the present layer's, so they are here.)
  */
 import type { CouncilItem } from "../orders/raid-council.ts";
-import { COUNCIL_ITEMS, councilFlaws, councilOptions } from "../orders/raid-council.ts";
+import { COUNCIL_ITEMS, councilFlaws, councilOptions, nextDark } from "../orders/raid-council.ts";
 import type { FlawId, RaidLeader, RaidPlan } from "../orders/raid.ts";
 import { placeOf } from "../orders/landing.ts";
 import { raidResult } from "../orders/raid-ashore.ts";
@@ -28,7 +28,8 @@ function optionWords(world: World, item: CouncilItem, value: string | number, pl
     case "men": return `${countWords(Number(value))} men${plan.marines ? ` and the ${countWords(plan.marines)} marines` : ""}`;
     case "place": return placeWords(world, String(value));
     case "work": return value === "spike" ? "spike the guns" : "destroy them: spike them, burst them, burn the carriages and blow the magazine";
-    case "when": return value === "now" ? "now" : `after dark, about ${clockTime(world.raidDue?.at ?? planAt(world) ?? world.t)}`;
+    // The dark to come when the plan does not yet name it (T90: the list said "after dark, about 13:00").
+    case "when": return value === "now" ? "now" : `after dark, about ${clockTime(world.raidDue?.at ?? planAt(world) ?? nextDark(world) ?? world.t)}`;
   }
 }
 

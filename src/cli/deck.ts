@@ -1117,7 +1117,9 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
   }
   const verb = order.work;
   if (verb === "back") {
-    const groups = order.groups as BackGroup[];
+    // A brig has no mizzen: "the topsails" are her main topsail alone (T90, as T87 for laying all aback).
+    const groups = (order.groups as BackGroup[]).filter((g) => g !== "mizzen" || hasMizzen(world));
+    if (!groups.length) return ["She has no mizzen, sir."];
     const name = groups.length > 1 ? `the ${list(groups)} topsails` : sailWord(world, groups[0]!);
     const pressed = !order.atOnce && noTimeToShorten(world) && needsSailIn(world, groups);
     const r = back(world, groups, !!order.atOnce || pressed);

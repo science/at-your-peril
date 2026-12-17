@@ -458,8 +458,9 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       note(s, { kind: "belay" });
       return belayLine(s, which);
     }
-    // The raid's council (batteries.md, model 8): while it is open, every line is an answer to it.
-    if (world.council && cmd !== "record" && !((cmd === "quit" || cmd === "exit") && alone)) {
+    // The raid's council (batteries.md, model 8): while it is open, every line is an answer to it, but for the game's
+    // own help and status (T90: they were answered "Beg pardon").
+    if (world.council && cmd !== "record" && cmd !== "help" && !(cmd === "status" && alone) && !((cmd === "quit" || cmd === "exit") && alone)) {
       const entry: CommandEntry = { t: world.t, line: text };
       s.history.push(entry);
       if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");

@@ -6895,6 +6895,58 @@
       ]
     },
     {
+      "id": "anchor-bend-kedge",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bend the kedge",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "bend",
+          "anchor": "kedge"
+        }
+      },
+      "lexicon": [
+        "bend the kedge",
+        "bend the kedge's hawser",
+        "bend the kedge anchor",
+        "bend a hawser to the kedge"
+      ],
+      "jev": [
+        "get a hawser bent on the kedge"
+      ],
+      "model": [
+        "we may have to warp her off, have the kedge's hawser bent"
+      ]
+    },
+    {
+      "id": "anchor-bend-stream",
+      "section": "deck",
+      "status": "active",
+      "canonical": "bend the stream anchor",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "bend",
+          "anchor": "stream"
+        }
+      },
+      "lexicon": [
+        "bend the stream anchor",
+        "bend the stream",
+        "bend the stream anchor's hawser",
+        "bend the stream cable"
+      ],
+      "jev": [
+        "get the stream anchor's hawser bent"
+      ],
+      "model": [
+        "bend a hawser to the stream anchor in case we take the ground"
+      ]
+    },
+    {
       "id": "anchor-come-to",
       "section": "deck",
       "status": "active",
@@ -7115,7 +7167,12 @@
         "heave in to a short stay",
         "heave short",
         "heave in short",
-        "heave in to short stay"
+        "heave in to short stay",
+        "heave in",
+        "heave away",
+        "heave her off",
+        "man the capstan and heave in",
+        "man the capstan and heave away"
       ],
       "jev": [
         "man the capstan and heave her short"
@@ -7147,6 +7204,33 @@
       ],
       "model": [
         "heave the cable in to thirty fathoms"
+      ]
+    },
+    {
+      "id": "anchor-heave-kedge",
+      "section": "deck",
+      "status": "active",
+      "canonical": "heave in on the kedge",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "heave-in",
+          "scope": "short",
+          "anchor": "kedge"
+        }
+      },
+      "lexicon": [
+        "heave in on the kedge",
+        "heave in on the kedge's hawser",
+        "heave her off on the kedge",
+        "heave in on the kedge anchor"
+      ],
+      "jev": [
+        "man the capstan and heave in the kedge's hawser"
+      ],
+      "model": [
+        "heave on the kedge and see if she'll come off"
       ]
     },
     {

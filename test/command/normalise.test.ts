@@ -57,6 +57,11 @@ describe("normalise", () => {
     ["stunsails alow and aloft", "studding sails alow and aloft", undefined],
     ["set the studdingsails", "set the studding sails", undefined],
     ["stu'n'sails", "studding sails", undefined],
+    // T90: a refusal before an order is the order ("No, heave to" to the master's question).
+    ["no, heave to", "heave to", undefined],
+    ["No, sir, steer south-west", "steer south west", undefined],
+    ["No. Master, heave to", "heave to", "master"],
+    ["no more sail", "no more sail", undefined],
   ])("%s", (line, text, to) => {
     expect(normalise(line)).toEqual({ text, to });
   });

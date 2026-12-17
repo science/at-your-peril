@@ -10,7 +10,7 @@ import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { eventSpeaker } from "../../src/present/speaker.ts";
 import { describeEvent } from "../../src/present/text.ts";
-import { underTheBattery } from "./battery-support.ts";
+import { HEADLAND_BATTERY, underTheBattery } from "./battery-support.ts";
 import { hold } from "./support.ts";
 
 const said = (w: World, e: GameEvent) => ({ who: eventSpeaker(e, w), line: describeEvent(e, w) });
@@ -70,6 +70,14 @@ describe("the officers' advice before a battery (BA6)", () => {
     expect(describeEvent(r[0]!, w)).not.toMatch(/fool to fight a fort/);
   });
 
+  it("the first lieutenant says it once for all the batteries on the heights, not once for each (T90: three times in a second)", () => {
+    const w = underTheBattery({ south: 1500, still: true });
+    officersOn(w);
+    placeBattery(w, { ...HEADLAND_BATTERY, id: "battery-2", name: "the battery above the town", x: 300 });
+    for (const b of w.batteries!) b.alarm = { t: 0, why: "coast" };
+    expect(remarks(hold(w, 5 * 60), "battery-height").length).toBe(1);
+  });
+
   it("the master, of a battery on low ground in reach: we can knock it about", () => {
     const w = underTheBattery({ south: 1500, still: true });
     officersOn(w);
@@ -78,6 +86,16 @@ describe("the officers' advice before a battery (BA6)", () => {
     for (let i = 0; i < w.coast!.depth.length; i++) if (w.coast!.depth[i]! < 0) w.coast!.depth[i] = -8;
     const r = remarks(hold(w, 5 * 60), "battery-low");
     expect(r.length).toBe(1);
-    expect(describeEvent(r[0]!, w)).toMatch(/no works round it, sir\. We can knock it about/);
+    // T90: named, for nothing has been said of it before ("That one has no works round it").
+    expect(describeEvent(r[0]!, w)).toMatch(/(^|: )The gun on the point has no works round it, sir\. We can knock it about/);
+  });
+
+  it("at quarters within a battery's reach, the first lieutenant does not offer to beat the retreat (T90: 'There's nothing to engage')", () => {
+    const w = underTheBattery({ south: 1500, still: true });
+    officersOn(w);
+    beatToQuarters(w);
+    expect(remarks(hold(w, 10 * 60), "stand-down")).toEqual([]);
+    batteryOf(w, "battery")!.silenced = w.t;
+    expect(remarks(hold(w, 5 * 60), "stand-down").length).toBe(1);
   });
 });

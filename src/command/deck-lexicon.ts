@@ -333,8 +333,9 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   const m = (re: string) => new RegExp(`^(?:${re})$`).exec(said);
   let r: RegExpExecArray | null;
   if (m("(?:have|get) (?:cables|anchors|bowers|ground tackle) (?:bent|ready|got ready)|bend (?:cables|on cables)")) return anchorOrder("bend");
-  if ((r = m(`(?:cock[- ]?bill ${AN}(?: anchor)?|(?:get|have) ${AN}(?: anchor)? (?:ready|bent|cock[- ]?billed)|bend ${AN}(?:'s| anchor's)? cable)`))) {
-    return anchorOrder("bend", named(r[1] ?? r[2] ?? r[3]));
+  // "Bend the kedge", "bend the stream anchor's hawser", "bend a hawser to the kedge" (T90).
+  if ((r = m(`(?:cock[- ]?bill ${AN}(?: anchor)?|(?:get|have) ${AN}(?: anchor)? (?:ready|bent|cock[- ]?billed)|bend ${AN}(?: anchor)?(?:(?:'s)? (?:cable|hawser))?|bend (?:a )?(?:hawser|cable) (?:to|on) ${AN}(?: anchor)?)`))) {
+    return anchorOrder("bend", named(r[1] ?? r[2] ?? r[3] ?? r[4]));
   }
   // Coming to: "anchor" or a depth must be said, for "come to" alone is the helm's.
   if ((r = m(`(?:(?:come to|bring her to|bring to)(?: an)?(?: (anchor))?|(anchor))(?: here)?(?: in ${FATHOMS})?(?: (with) (?:a )?spring${ON_CABLE})?`)) && (r[1] || r[2] || r[3])) {
@@ -345,6 +346,9 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   if (m("(?:veer|veer away)(?: cable)? to long service|give her long service")) return anchorOrder("veer", { scope: "long" });
   if (m("(?:give her|veer|veer away|pay out) more cable")) return anchorOrder("veer", { scope: "more" });
   if (m("heave (?:in )?(?:to )?(?:a )?short(?: stay)?")) return anchorOrder("heave-in", { scope: "short" });
+  // At the capstan with no scope said, as when kedging off (T90): "heave in", "heave her off", "man the capstan and heave away".
+  if (m("(?:man capstan and )?heave (?:in|away)|heave (?:her |us )?off")) return anchorOrder("heave-in", { scope: "short" });
+  if ((r = m(`heave (?:in |away )?(?:(?:her |us )?off )?on ${AN}(?: anchor)?(?:(?:'s)? (?:cable|hawser))?`))) return anchorOrder("heave-in", { scope: "short", ...named(r[1]) });
   if ((r = m(`heave in(?: cable)?(?: to)? ${FATHOMS}`))) return anchorOrder("heave-in", { fathoms: Number(r[1]) });
   if ((r = m(`weigh|up anchor|weigh anchor|weigh ${AN}(?: anchor)?`))) return anchorOrder("weigh", named(r[1]));
   if ((r = m(`slip (?:cable|our cable|${AN}(?:'s)? cable)(?: and buoy it)?|slip and buoy (?:it|cable|our cable)`))) return anchorOrder("slip", named(r[1]));

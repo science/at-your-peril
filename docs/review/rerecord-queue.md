@@ -148,6 +148,11 @@ To add just before the run:
   model.ts's kind table, described in the prompt as above, read in `deckIntent` into the intent's fields (the anchor in
   detail_words; fathoms; "long", "short" or "more"; "astern" or "ahead"; the mark for a spring's broadside). Put
   `anchor` into `MODEL_INTENT_KINDS` and take it out of `WAITING_FOR_RERECORD`.
+- T90 (the agent's UAT, 2026-12-17) added three fixture groups, `anchor-bend-kedge`, `anchor-bend-stream` and
+  `anchor-heave-kedge`, and more lexicon lines in `anchor-heave-short`: "heave in", "heave away", "heave her off" and
+  "man the capstan and heave in" are a heave to a short stay on whatever anchor she has out. With the anchor named,
+  "heave in on the kedge" is the same heave on that anchor. `heave_in_cable` and `heave-in-cable` should take the
+  anchor from the words, as `bend_cables` does.
 
 ### Answer the shore's lantern (T77 NB4, 2026-12-16)
 

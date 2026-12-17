@@ -52,6 +52,15 @@ describe("the play harness", () => {
     expect(m.lines.filter((l) => l.startsWith("⚑"))).toEqual(["⚑ Answer the master: yes; no; or a new order"]);
   }, 300_000);
 
+  it("a move that leaves the raid's council sitting runs no time on and answers nothing for it (T90)", () => {
+    const m = moveGame(newGame("raid", 1, OPTS).log, ["storm the battery", "3"], { ...OPTS, minutes: 3 });
+    const said = m.lines.join("\n");
+    expect(said).toMatch(/Where, sir\?/);
+    expect(said).not.toMatch(/Beg pardon/);
+    expect(said).toMatch(/Orders:/);
+    expect(m.log.entries.map((e) => e.line)).toEqual(["storm the battery", "3"]);
+  }, 300_000);
+
   it("prints the player's view only: what the officers say and her status, nothing of the Circe's commander", () => {
     let log = newGame("sham-fight", 4, OPTS).log;
     log = moveGame(log, ["beat to quarters"], { ...OPTS, minutes: 10 }).log;

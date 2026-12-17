@@ -237,13 +237,19 @@ function quartersChecks(world: World): Seen[] {
   const fight = clearedForAction(world) ? [rakeComing(world), heelAgainstGuns(world)].filter((x): x is Seen => x !== null) : [];
   const allowance = allowanceFired(world);
   if (allowance) fight.push(allowance);
-  if (engaged(world) || world.grapple?.phase === "boarding" || enemyInSight(world)) return fight;
+  if (engaged(world) || world.grapple?.phase === "boarding" || enemyInSight(world) || batteryInReach(world)) return fight;
   // Still firing, the retreat waits until the guns have ceased.
   if (allowance?.proposal || fight.some((x) => x !== allowance)) return fight;
   const quarry = world.exercise?.kind === "board" && world.exercise.progress.taken ? world.objects.find((x) => x.id === (world.exercise as { boarding: { vessel: string } }).boarding.vessel) : null;
   return [...fight, noticed("stand-down", { facts: quarry ? { taken: quarry.name } : {}, matter: String(q.since), proposal: { kind: "quarters", beat: "retreat" } })];
 }
 const TO_QUARTERS_GRACE = 60; // s
+
+/** A battery that can still be served, within its reach of us: something to engage (T90: the retreat offered under Erquy's guns). */
+function batteryInReach(world: World): boolean {
+  const me = ours(world);
+  return (world.batteries ?? []).some((b) => b.silenced === undefined && canServe(b) && rangeTo(me.ship, b) <= BATTERY_REACH);
+}
 
 /**
  * The carpenter presses for men (real-damage.md, step 4b; the user, 2026-12-10): at a sounding that finds
@@ -694,7 +700,8 @@ function batteryChecks(world: World): Seen[] {
     if (b.silenced !== undefined || !canServe(b) || rangeTo(me.ship, b) > BATTERY_REACH) continue;
     const high = b.platform - tideHeight(world, world.t, b) >= HEIGHT_M;
     const guns = (me.cls.armament ?? []).filter((g) => GUN_KINDS[g.kind]?.carronade).length * 2 > (me.cls.armament ?? []).length ? "carronades" : "guns";
-    if (high && b.alarm) out.push(noticed("battery-height", { due: world.t, facts: { name: b.name, guns }, matter: b.id, proposal: null }));
+    // Said once for every battery on a height, not once for each (T90: three times in one second at Erquy).
+    if (high && b.alarm && !out.some((s) => s.kind === "battery-height")) out.push(noticed("battery-height", { due: world.t, facts: { name: b.name, guns }, matter: "height", proposal: null }));
     if (!high || b.works === "none") out.push(noticed("battery-low", { due: world.t, facts: { name: b.name, why: b.works === "none" ? "works" : "low" }, matter: b.id, proposal: null }));
   }
   return out;
