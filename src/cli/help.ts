@@ -1090,9 +1090,11 @@ On the beach each passenger takes twenty seconds over the bows, an armed man ten
 leaves her dry, her crew haul her down after the water; on a flat strand on the ebb they cannot
 keep up, and she waits for the flood.
 
-At night nothing of this is seen from the ship. When she is alongside again, the first lieutenant
-passes on her officer's report: "The cutter's back, sir. Mr Lisle reports the passengers landed,
-all four."
+Her officer names the time he looks to be back. At night nothing of this is seen from the ship;
+status gives her errand. Alongside again, the first lieutenant passes on her officer's report:
+"The cutter's back, sir. Mr Lisle reports the passengers landed, all four." Not back by the time
+named, she is reported overdue, once. Bilged on a rock she is lost, reported at once if seen or
+within half a mile to be heard.
 
 The landing level (npm start landing): the Pelican hove to three miles off a cove at four in the
 evening, four passengers aboard. Darken ship, stand in, answer the light on the shore, and land

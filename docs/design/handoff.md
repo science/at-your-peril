@@ -806,6 +806,10 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   "night" layer, `tools/viz/src/night.ts` and four drawing functions in `render.ts`). `coast` is T74's field: it
   extends it at CS10 with the stream, the water under the keel and the master's shoals; the land is never drawn
   from the frame. The beaches are recomputed once a game minute (a `WeakMap` by world).
+- **NB15, a boat lost or overdue** (`src/orders/boat-lost.ts`: `wreckBoat`, `watchOverdue`, `boatLost`,
+  `boatLostTold`; `BoatOfficer.wrecked`, `wreckTold`, `due`, `overdueTold`; `dueBack` in `landing.ts`; the status's
+  `landingErrand` in `boats.ts`). Only a boat with a boat officer is wrecked this way; a ship that bilges is
+  unchanged. A boat's sight at night is her class's truck height, so the cutter is no "small thing" in the dark.
 - **NB14, the way home on a coast** (`wayRound` and `BoatOfficer.round` in `boat-officer.ts`, called from
   `comeAlongside` when the world has a coast; `clearTo` moved to `src/orders/clear-water.ts`). It uses the coast's
   `shoalRoute` with the boat as the vessel: a change to its cost or margins moves the boats too.

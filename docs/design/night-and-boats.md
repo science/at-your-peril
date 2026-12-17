@@ -361,6 +361,18 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   shared (`src/orders/clear-water.ts`). T90's game `raid-cove-aground-1` played again: before, the cutter bilged on
   the rock at 21:04 and was "returning" to the end; now she comes alongside and the raid ends. Test:
   `test/orders/way-home.test.ts`, a cape across the straight way. Golden unchanged (19).
+- **NB15 (2026-12-17, T89 item 6, from T90's UAT):** a boat lost on her way back is reported. A boat of ours that
+  bilges on the ground is lost (`src/orders/boat-lost.ts`: `wreckBoat` from the world step on the ground's `Bilged`,
+  `BoatOfficer.wrecked`; `boatLost(world, id)` for the raid's end): her officer commands her no more. The officer of
+  the watch tells it at once (`BoatWrecked`) if the ship sees her, or if she is within half a mile to be heard
+  (ESTIMATE); else nothing is told. Sent on a landing, her officer names the time he looks to be back (`dueBack` in
+  `landing.ts`: the pull there and back at muffled oars, the party handled, half an hour more, to the next half
+  hour; none for a boat told to wait), said in the first lieutenant's answer; not alongside by then she is missed
+  once, by the first lieutenant (`BoatOverdue`, `watchOverdue`). The status gives a boat's landing errand while she
+  is away (T90: beached, it read "standing on her course"), "and overdue" once missed, "lost on the rocks" once
+  told. Found: a boat's height as a mark is her class's truck, so a cutter counts as a ship at night and is seen a
+  little over half a mile on the darkest night; the heard-only case is in thick weather. Tests:
+  `test/orders/boat-lost.test.ts`, and the status in `landing.test.ts`. Golden unchanged (19).
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided
@@ -407,6 +419,12 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
 15. **The land at night is seen by the one rule of sight (NB12):** no more readily for its height than a ship, so on
     a dark night it is made out about a kilometre off. A high coast standing against the sky further off is not
     modelled.
+16. **A boat lost, and missed (NB15):** a boat that bilges is lost outright; she is not refloated and her people
+    are not saved (a later piece may give them a swim ashore or a rescue). She is heard to strike half a mile off,
+    by night or day (ESTIMATE). Her officer's time is the pull at the reckoned muffled speed (two and a half knots,
+    times 0.9) there and back, the party handled, and half an hour more for the beach and the surf, to the next
+    half hour; she is missed once, at that time, by the first lieutenant. A boat told to wait for her party names
+    no time and is never missed.
 
 ## Questions for the user (for the interview)
 

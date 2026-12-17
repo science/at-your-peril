@@ -15,7 +15,10 @@ alongside, on the boat rope, for the party to go down into her.
 
 - `land the passengers at the cove` (or `put the party ashore`, `take the passengers ashore`, `send
   the cutter to land the passengers`): the first lieutenant sends her. "First lieutenant: Land the passengers at the cove,
-  aye aye, sir. Mr Lisle will take them in with muffled oars."
+  aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by half past nine in
+  the evening." The time he names is the pull there and back at muffled oars, the party handled on
+  the beach, and half an hour more, to the next half hour. A boat told to wait for the party names
+  none.
 - `take off the shore party` (or `bring off the party`, `pick up the party`): she goes in for people
   ashore, and waits on the beach until they come down to her.
 - The party and the place may be left out when there is only one of each.
@@ -56,6 +59,27 @@ lieutenant passes on her officer's report:
 - "... landed, all four; she ran in stern-first through a metre of surf."
 - "... reports too much surf to land: two metres on the beach. He has brought the passengers back."
 - "... she lay dry twenty minutes on the ebb, and was hauled down after the water."
+
+While she is away, `status` gives her errand ("The cutter is away to land the passengers at the
+cove"), whether she is on the beach or coming back, for the ship cannot see which.
+
+## Overdue, or lost
+
+If she is not alongside by the time her officer named, the first lieutenant says so, once: "The
+cutter is overdue, sir. Mr Lisle looked to be back by half past nine in the evening, and there's no
+sign of her." The status then adds "and overdue". Whether she is only late or lost, the ship does
+not know.
+
+A boat that strikes a rock and bilges (her bottom broken by her weight on it) is lost: her officer
+commands her no more. If the watch can see her, or she is within about half a mile to be heard,
+the officer of the watch reports it at once:
+
+- "The cutter has struck, sir, two points on the larboard bow: she's on the rocks, and bilged."
+- "Breakers and cries from the cutter, sir, ...: I fear she has struck." (heard in thick weather)
+
+The status then reads "The cutter is lost on the rocks". Farther off she is missed only when she
+is overdue. A cutter's masts are made out a little over half a mile off even on the darkest night,
+so at night she is seen to strike about as far as she would be heard.
 
 ## The landing level
 
