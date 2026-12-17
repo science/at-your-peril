@@ -1059,6 +1059,10 @@ keep up, and she waits for the flood.
 At night nothing of this is seen from the ship. When she is alongside again, the first lieutenant
 passes on her officer's report: "The cutter's back, sir. Mr Lisle reports the passengers landed,
 all four."
+
+The landing level (npm start landing): the Pelican hove to three miles off a cove at four in the
+evening, four passengers aboard. Darken ship, stand in, answer the light on the shore, and land
+them before first light. It ends "landed unseen" when they are ashore and the boat is back.
 ${more("landing.md")}`,
     examples: { orders: ["land the passengers at the cove", "take off the shore party"] },
   },

@@ -184,7 +184,7 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   if (e.type === "LostToSight") return "officer-of-the-watch";
   // The sky: the light going and coming, the moon rising and setting in the dark (night-and-boats.md, model 3).
   if (e.type === "LightFailing" || e.type === "DayBreaking" || e.type === "MoonRose" || e.type === "MoonSet" || e.type === "ShoreLight") return "officer-of-the-watch";
-  if (e.type === "LandingReported") return "first-lieutenant";
+  if (e.type === "LandingReported" || e.type === "ServiceEnded") return "first-lieutenant";
   // A name read on her stern (T27): the officer of the watch, with his glass.
   if (e.type === "NameRead") return "officer-of-the-watch";
   // Real damage: the officer whose matter it is (real-damage.md).

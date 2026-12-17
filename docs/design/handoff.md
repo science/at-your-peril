@@ -679,6 +679,13 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   `World.shorePlaces`, `World.landingsDue`): a boat on the errand is held by it on the beach, and `stepGround` leaves
   her alone. The orders `land` and `take-off` wait for the re-record. T85's raid (BA8) uses `sendToLand` with a party
   of kind "armed".
+- **NB8, the landing level** (`npm start landing`, `src/cli/landing-level.ts`; `World.service` and `watchService` in
+  `landing.ts` end it, "landed unseen" or unfinished at daybreak). It opens hove to as the milestone 1 demo does
+  (heave to, step until done, then the clock, the position and the officers set back). Acceptance test
+  `test/cli/landing-demo.test.ts`. Found: a ship ordered south from three miles off at 16:00 is on the rocks of
+  the cove before 17:00 at seven knots, so the player must wait for the dark before standing in; and once she has
+  bilged on a rock the carpenter's "She's bilged on the rock" is said again at every step (reported to the coast's
+  session, not mended here).
 
 ### T83: the career UAT's faults (2026-12-16, career-faults)
 

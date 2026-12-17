@@ -369,6 +369,38 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
   };
 }
 
+/**
+ * A level's particular service (the landing level): a party to be landed at a place before first light. `dark` is
+ * set once night has fallen, so that the next daybreak ends it.
+ */
+export interface Service {
+  party: string;
+  place: string;
+  dark?: true;
+  ended?: "landed" | "not-landed";
+}
+
+/**
+ * After each step, in a level with a service: it ends when the party is ashore at the place and no boat is still out
+ * on the errand ("landed unseen": nothing French watches in this phase), or at daybreak with the party not landed.
+ */
+export function watchService(world: World): Said[] {
+  const sv = world.service;
+  if (!sv || sv.ended) return [];
+  if (world.sky?.dark) sv.dark = true;
+  const party = partyOf(world, sv.party);
+  const out = world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0;
+  if (party?.where === "ashore" && party.place === sv.place && !out) {
+    sv.ended = "landed";
+    return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name } }];
+  }
+  if (sv.dark && world.sky && !world.sky.dark) {
+    sv.ended = "not-landed";
+    return [{ type: "ServiceEnded", significance: 2, data: { how: "not-landed", party: party?.name ?? "" } }];
+  }
+  return [];
+}
+
 /** Whether the errand holds this boat on or near the beach, so the ship's grounding is not hers (ground.ts). */
 export function onLandingErrand(v: Vessel): boolean {
   return boatOfficerOf(v)?.duty === "landing";

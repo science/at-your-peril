@@ -10,6 +10,7 @@ import type { Progress } from "../exercise/progress.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
 import { thickWeather } from "./thick-weather.ts";
+import { landingLevel } from "./landing-level.ts";
 
 /**
  * The milestone 1 demo: HMS Apollo hove to under topsails in a moderate breeze (force 4) from
@@ -82,6 +83,15 @@ export const SCENARIOS: Record<string, Scenario> = {
     kind: "sailing",
     describe: "Thick weather: HMS Apollo under topsails off the Start, on a clear day with fog banks drifting down on a moderate breeze from the north. No. 1 buoy lies on the larboard bow and No. 2 beyond it.\nMake for the buoys, and keep a lookout: what the masthead sees, the deck may not. A level for the captain's view; there is no judging.",
     create: thickWeather,
+  },
+  landing: {
+    title: "The landing: passengers put ashore by night, 1796",
+    kind: "sailing",
+    describe: "The landing.\n"
+      + "HMS Pelican, 18, brig-sloop, under topsails three miles off a cove at five in the evening, the sun just set. Four passengers "
+      + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help night for "
+      + "darkening ship and the lantern signal, help landing for the boat.",
+    create: (seed?: number) => landingLevel(seed ?? 1),
   },
   "working-up": {
     title: "Working up: every exercise on one board",

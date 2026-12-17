@@ -574,6 +574,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MoonSet": return "The moon's set, sir.";
     // A boat back from the beach (night-and-boats.md, model 7): her officer's report, passed on deck.
     case "LandingReported": return landingWords(d);
+    case "ServiceEnded": return d.how === "landed"
+      ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: landed unseen.`
+      : `Day's breaking, sir, and ${d.party} are still aboard. We must stand off before we're seen.`;
     // The lantern signal from the shore (night-and-boats.md, model 5): the count of flashes the watch saw.
     case "ShoreLight": {
       const n = Number(d.flashes), count = `${numberWords(n)} flash${n === 1 ? "" : "es"}`;

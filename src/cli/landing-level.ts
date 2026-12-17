@@ -1,0 +1,67 @@
+/**
+ * The landing (docs/design/night-and-boats.md, demo script; act 1 of mission 2, a-particular-service.md): HMS
+ * Pelican three miles off a cove at four in the evening, the four passengers aboard, on the night the orders name.
+ * Darken ship, stand in, answer the light on the shore, and land them by boat before first light.
+ *
+ * It is played on the fixture bay (src/coast/fixture-bay.ts): a cove with a sandy beach between rocky points, at
+ * Erquy's latitude and longitude, so the sun, the moon and the hour are Erquy's. The night is the dark of the moon,
+ * 29 November 1796, or the half moon of 7 December (the career's choice at Jersey, T84). The plan asked for the
+ * night beside it whose tide rises at 20:00; Saint-Quay's tide has high water between 18:00 and 20:00 on every
+ * night from 25 November to 3 December, so the night named is kept and the tide falls through the landing
+ * (night-and-boats.md, "Decided here" 13). Nothing French watches in this phase: the shore party is the only
+ * observer ashore.
+ */
+import { ALBATROSS } from "../ship/classes/albatross.ts";
+import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
+import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
+import { createOfficers } from "../orders/officers.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
+import { FIXTURE_ORIGIN, fixtureBay } from "../coast/fixture-bay.ts";
+import { serviceNight } from "../exercise/career.ts";
+import type { Career } from "../exercise/career.ts";
+
+const WIND_KN = 7;
+/** The ship's clock at the start: 16:00 (s after 08:00), before sunset, so the light is seen to go. */
+export const LANDING_START = 8 * 3600;
+/** The lantern's first group of flashes: 20:00. */
+const LANTERN_FROM = 12 * 3600;
+/** Erquy keeps local mean time about ten minutes behind Greenwich: 08:00 there is 08:10 at Greenwich (model 9). */
+const LOCAL_08 = { h: 8, m: 10 };
+/** The nights the orders may name: the dark of the moon, and the half moon (the research note). */
+const NIGHTS = { dark: { month: 10, day: 29 }, "half-moon": { month: 11, day: 7 } } as const;
+
+export const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
+
+/** The epoch (Greenwich ms at 08:00 local) of the landing's day: the night named. */
+export function landingEpoch(night: "dark" | "half-moon"): number {
+  const { month, day } = NIGHTS[night];
+  return Date.UTC(1796, month, day, LOCAL_08.h, LOCAL_08.m);
+}
+
+/** The landing level: the night from the career if one is given (serviceNight), else the dark of the moon. */
+export function landingLevel(seed = 1, career?: Career | null): World {
+  const world = createWorld({
+    cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
+    wind: { from: 270, kn: WIND_KN }, seed, waveHeight: 0.3,
+    weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
+    origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: LANDING_START, epoch: landingEpoch(serviceNight(career)),
+  });
+  // She lies hove to, three miles off: the master heaves her to before the level begins, as in the first demo.
+  issueOrder(world, { kind: "heave-to" });
+  for (let i = 0; i < 1200 && ours(world).order; i++) stepWorld(world);
+  world.t = LANDING_START;
+  world.sky = undefined;
+  ours(world).ship.x = 0;
+  ours(world).ship.y = 3 * NAUTICAL_MILE;
+  world.officers = createOfficers(world);
+  world.shorePlaces = [{ ...COVE }];
+  world.shoreParties = [{
+    id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship",
+    names: ["the count", "his nephew", "the priest", "the young woman"],
+  }];
+  // The passengers' friends, at the head of the cove above the tide, show three flashes from eight.
+  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANTERN_FROM, flashes: 3 }];
+  world.service = { party: "passengers", place: "cove" };
+  world.aims = ["Land the passengers at the cove before first light", "Keep the ship unseen"];
+  return world;
+}

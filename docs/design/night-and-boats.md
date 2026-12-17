@@ -21,13 +21,14 @@ The playable end is act 1 of mission 2 alone: the run in and the landing.
 
 ### Demo script (the acceptance test, `test/cli/landing-demo.test.ts`)
 
-1. `npm start landing`. The *Pelican* lies three miles off the cove at five in the evening of the night the
-   orders name, the sun just set. The four passengers are aboard. The wind is light from the south-west.
+1. `npm start landing`. The *Pelican* lies hove to three miles off the cove at four in the evening of the
+   night the orders name, the sun about to set. The four passengers are aboard. The wind is light from the
+   west (as built: the plan's south-west put the cove inside the wind).
 2. The officer of the watch reports the light failing ("The light's going, sir"); by six it is full dark,
    with no moon (it is the dark of the moon, and she rose and set by day).
 3. "Darken ship." The first lieutenant: "Ship darkened, sir: no light shows." (The god view shows the lights
    out.)
-4. The master cons her in under topsails to a mile off the cove; she heaves to.
+4. Toward seven, "steer south": she stands in under topsails to a mile off the cove; "heave to".
 5. Toward eight the lookout: "A light on the shore, sir, broad on the larboard bow. Three flashes." The
    passengers' friends are on the beach.
 6. "Answer with one light." The signal midshipman shows the lantern once over the side toward the shore.
@@ -193,12 +194,13 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
 ### 9. The level (`landing`, `src/cli/scenarios.ts`) and the start of the night
 
 - **A world may begin at any time of its day:** `WorldSetup.t`, the game time it starts at (s after 08:00 on
-  the ship's clock). The landing starts at 17:00 (t = 32 400). `World.epoch` sets the date.
+  the ship's clock). The landing starts at 16:00 (t = 28 800), before sunset, so that the light is seen to go
+  (at 17:00 it had gone already). `World.epoch` sets the date.
 - **The ship's clock is local time:** a level that sets a real date sets the epoch to the Greenwich instant of
   08:00 local mean time at its place, agreed with at-your-peril-21. Erquy, at 2.47° west, keeps time about ten
   minutes behind Greenwich, so 08:00 there is 08:10 at Greenwich.
-- **The night:** the dark of the moon, 29 November 1796 (the research note's new moon). Of that night and the
-  two beside it, the level takes the one whose tide is rising at 20:00.
+- **The night:** the dark of the moon, 29 November 1796 (the research note's new moon). As built, that night
+  is kept whatever the tide (Decided here, 13).
 - **The place:** Erquy's beach (about 48.636 N, 2.47 W) on the real bay, from `loadCoast()`. For the unit
   tests, and for any level that wants a small sea, `fixtureBay()` (`src/coast/fixture-bay.ts`): a cove with a sandy beach between rocky points, land
   behind, and a tide of the Saint-Malo kind (ESTIMATE constants).
@@ -293,7 +295,22 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   `placeFor`), answered by `landAnswer` in `src/cli/deck.ts`, read by `readLanding`, queued for the re-record. `help
   landing`, `docs/player/landing.md`. On the fixture with a calm sea the cutter pulls 1.6 km in about 28 minutes,
   lands four in a minute and a half and is alongside again an hour after she left. Tests: `test/orders/landing.test.ts`.
-- **What differs from the plan:** the thicker veil counts, not the sum (model 3). "Answer the signal" was already
+- **NB8 (2026-12-17):** the level `landing` (`src/cli/landing-level.ts`, `landingLevel` and `landingEpoch`; in
+  `SCENARIOS` as a sailing level, so in the level menu). HMS *Pelican* (Albatross class) hove to under topsails
+  three miles north of the fixture bay's cove at 16:00 on 29 November 1796 (or 7 December when a career chose the
+  half moon at Jersey, by `serviceNight`), the wind west at 7 knots, the four passengers aboard, their friends'
+  lantern at the head of the cove from 20:00. `World.service` (`Service` in `landing.ts`, the party and the place)
+  is watched by `watchService` after `watchLandings`: `ServiceEnded` "landed" when the party is ashore and the
+  boat back ("The passengers are ashore, sir, and the boat is back: landed unseen."), "not-landed" when day breaks
+  with them aboard. Played to the end by `test/cli/landing-demo.test.ts`: the light goes at 16:43, she stands in
+  at 19:00 and is hove to a mile off at 19:35, the light is reported at 20:00, the cutter is sent at 20:03, is lost
+  to sight in the dark at 20:23 and seen again at 20:55, and is back with the report at 21:09. `help landing`
+  and `docs/player/landing.md` describe the level.
+- **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
+  ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
+  wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided
+  here, 13). The demo's second run (the boat left dry) is in `test/orders/landing.test.ts`, not in the demo.
+- **What differs from the plan (NB3 to NB7):** the thicker veil counts, not the sum (model 3). "Answer the signal" was already
   the flag signal's answer; it is the lantern's only while a light ashore waits for an answer (Decided here, 9).
 
 ## Decided here (for the user to overrule)
@@ -306,8 +323,7 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
    shore (model 5, after Biville 1803).
 4. **The surf:** a boat runs in under 0.6 m, runs in with a chance of broaching up to 1.5 m, and lies off
    above it (model 7).
-5. **The night of the landing:** the dark of the moon, 29 November 1796, or the night beside it with the tide
-   rising at 20:00 (model 9). The interlude's choice of nights (dark against half moon) is mission 2's, later.
+5. **The night of the landing:** the dark of the moon, 29 November 1796 (model 9; see 13). The interlude's choice of nights (dark against half moon) is mission 2's, later.
 6. **A world may start at any hour** (`WorldSetup.t`), the ship's clock reading from it; game time 0 stays
    08:00 of the level's first day.
 7. **Erquy's beach** on the real bay for the level; the fixture bay for the tests.
@@ -322,6 +338,11 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
 11. **What the ship knows:** nothing of the boat's work at the beach is told while it happens (dark, and a mile
     off); her officer's report is passed by the first lieutenant when she is alongside.
 12. **The party in the world** is `ShoreParty`, not `Party` (the work parties of `parties.ts` hold that name).
+13. **The tide on the night (NB8):** the plan asked for the night beside the dark of the moon whose tide rises at
+    20:00. On the fixture bay's tide (Saint-Quay's constants) high water falls between 18:00 and 20:00 on every
+    night from 25 November to 3 December, so no such night exists near the new moon. The named night is kept;
+    high water is about 18:30, and the tide falls while the boat is in, which is the danger the beach is built
+    for. The other way, a later landing hour on the flood, would put the boat on the beach after midnight.
 
 ## Questions for the user (for the interview)
 

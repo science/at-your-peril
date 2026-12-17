@@ -44,7 +44,7 @@ import type { Visibility } from "../weather/visibility.ts";
 import { keepKnown, knownDue, type KnownBook } from "./known.ts";
 import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
-import { watchLandings, type Landing, type ShoreParty } from "./landing.ts";
+import { watchLandings, watchService, type Landing, type Service, type ShoreParty } from "./landing.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
@@ -151,6 +151,8 @@ export interface World {
   shoreParties?: ShoreParty[];
   /** Boats back from the beach whose officer's report waits until she is alongside (landing.ts, watchLandings). */
   landingsDue?: { boat: string; landing: Landing }[];
+  /** A level's particular service: the party to be landed, and how it ended (landing.ts, watchService). */
+  service?: Service;
   /** Buoys, mark boats and other things in the sea that are not ships. */
   objects: SeaObject[];
   /** What the ship's hull is touching now. */
@@ -550,6 +552,7 @@ export function stepWorld(world: World): GameEvent[] {
   hailed.push(...holdBoat(world));
   hailed.push(...holdInTow(world));
   if (world.landingsDue?.length) hailed.push(...watchLandings(world)); // a boat back from the beach, alongside
+  if (world.service) hailed.push(...watchService(world));
   stepSignals(world);
   const signalled = stepMidshipman(world);
 

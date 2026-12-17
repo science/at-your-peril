@@ -54,5 +54,26 @@ lieutenant passes on her officer's report:
 - "... reports too much surf to land: two metres on the beach. He has brought the passengers back."
 - "... she lay dry twenty minutes on the ebb, and was hauled down after the water."
 
+## The landing level
+
+`npm start landing` (or choose it from the level menu) puts you in HMS *Pelican*, 18, hove to three
+miles off a small cove at four in the evening of a late autumn night in 1796, the sun about to set and the
+wind light from the west. Four passengers are aboard: a count, his nephew, a priest and a young
+woman. They are to be landed unseen before first light. Their friends will show a light on the shore.
+
+A way to play it:
+
+1. Wait for the light to go ("The light's going, sir"), and `darken ship`.
+2. Toward seven, stand in toward the cove (`steer south`) to about a mile off, and `heave to`.
+3. Toward eight the officer of the watch reports the light on the shore and counts its flashes. If
+   it shows three, `answer with one light`.
+4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove`.
+5. When she is back alongside, her officer's report is passed on deck. With the passengers ashore
+   and the boat back, the level ends: "landed unseen". If day breaks with them still aboard, it ends
+   unfinished.
+
+The night is the dark of the moon, 29 November 1796. High water at the cove is about half past six
+in the evening, so the tide is falling while the boat is in.
+
 See also [Night](night.md): the dark, the moon, darkening ship and the lantern signal from the
 shore.

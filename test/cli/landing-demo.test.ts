@@ -1,0 +1,71 @@
+/**
+ * The landing's acceptance test (docs/design/night-and-boats.md, demo script): the level played through the REPL
+ * as a player would type it. The light goes, the ship is darkened and stands in, the light on the shore is
+ * answered, the cutter lands the four passengers, and the level ends "landed unseen".
+ */
+import { describe, expect, it } from "vitest";
+import { landingEpoch, landingLevel } from "../../src/cli/landing-level.ts";
+import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { ours } from "../../src/orders/world.ts";
+import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { tideHeight } from "../../src/coast/coast.ts";
+import { FIXTURE_ORIGIN, fixtureBay } from "../../src/coast/fixture-bay.ts";
+
+const say = (s: Session, line: string, log: string[]) => {
+  const out = execute(s, line);
+  log.push(`> ${line}`, ...out);
+  return out;
+};
+/** Wait some minutes at a time until a line matching `re` has been said. */
+const waitFor = (s: Session, re: RegExp, log: string[], limit = 60, step = 5) => {
+  for (let i = 0; i < limit && !log.some((l) => re.test(l)); i++) say(s, `wait ${step}`, log);
+  expect(log.some((l) => re.test(l)), log.slice(-40).join("\n")).toBe(true);
+};
+
+describe("the landing, the demo script", () => {
+  it("darkened, stood in, the light answered, the passengers landed by the cutter: landed unseen", () => {
+    const s = createSession(landingLevel(1), { scenario: "landing", seed: 1, autoPause: "normal" });
+    const w = () => s.clock.world;
+    const log: string[] = [];
+    // 1. Hove to three miles off the cove at four in the evening, the four passengers aboard.
+    expect(ours(w()).ship.y).toBeCloseTo(3 * NAUTICAL_MILE, -1);
+    expect(ours(w()).ship.u).toBeLessThan(1);
+    // 2. The light goes.
+    waitFor(s, /Officer of the watch: The light's going, sir\./, log);
+    // 3. Darken ship.
+    expect(say(s, "darken ship", log).join("\n")).toMatch(/Darken ship, aye aye, sir/);
+    // 4. Toward seven she stands in to a mile off the cove, and heaves to.
+    for (let i = 0; i < 40 && w().t < 11 * 3600; i++) say(s, "wait 10", log);
+    expect(say(s, "steer south", log).join("\n")).toMatch(/Aye aye, sir/);
+    for (let i = 0; i < 40 && ours(w()).ship.y > NAUTICAL_MILE; i++) say(s, "wait 2", log);
+    expect(ours(w()).ship.y).toBeLessThan(NAUTICAL_MILE + 300);
+    expect(say(s, "heave to", log).join("\n")).toMatch(/aye aye, sir/i);
+    // 5. Toward eight, the light on the shore: three flashes.
+    waitFor(s, /Officer of the watch: A light on the shore, sir, .*\. Three flashes\./, log);
+    // 6. Answered with one light.
+    expect(say(s, "answer with one light", log).join("\n")).toMatch(/Signal midshipman: One light toward the shore, aye aye, sir\./);
+    expect(w().lanterns![0]!.answered).toBeDefined();
+    // 7. The cutter hoisted out, and sent in with the passengers.
+    say(s, "hoist out the cutter", log);
+    waitFor(s, /The cutter's in the water, sir/, log, 20, 2);
+    expect(say(s, "Mr Lisle, land the passengers at the cove", log).join("\n"))
+      .toMatch(/First lieutenant: Land the passengers at the cove, aye aye, sir\. Mr Lisle will take them in with muffled oars\./);
+    // 8. She comes back: her officer's report, and the level's end.
+    waitFor(s, /Mr Lisle reports the passengers landed, all four/, log, 40);
+    waitFor(s, /The passengers are ashore, sir, and the boat is back: landed unseen\./, log, 5);
+    expect(w().shoreParties![0]).toMatchObject({ where: "ashore", place: "cove" });
+  });
+});
+
+describe("the night of the landing", () => {
+  it("is the dark of the moon, 29 November 1796, high water about half past six, the tide falling at eight", () => {
+    const epoch = landingEpoch("dark");
+    expect(new Date(epoch).toISOString()).toBe("1796-11-29T08:10:00.000Z");
+    const w = { origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: 0, epoch };
+    expect(tideHeight(w, 12 * 3600 + 600, { x: 0, y: 0 })).toBeLessThan(tideHeight(w, 12 * 3600, { x: 0, y: 0 }));
+  });
+
+  it("is the half moon of 7 December when the career chose it at Jersey", () => {
+    expect(new Date(landingEpoch("half-moon")).toISOString()).toBe("1796-12-07T08:10:00.000Z");
+  });
+});
