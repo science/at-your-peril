@@ -536,7 +536,7 @@ function sailAtAnEnd(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
     // By his table: the plan the speed needs, if that is a change the right way from the sail she has. Far off the speed, he does not wait long.
     const c = choose(cls, ship, table, toKnots(planFor)), has = canvas(sailsInHandToRead(crew.sails, ship, cls), cls), area = presetArea(cls, c.preset);
     const said: CrewEvent[] = [];
-    if (change === "more" && !c.enough && k.cannot !== "heels") { k.cannot = "heels"; said.push({ type: "SpeedBeyond", why: "heels" }); }
+    if (change === "more" && !c.enough && k.cannot !== "heels") { k.cannot = "heels"; said.push(heels(c.preset, limits)); }
     if (change === "more" ? area > has : area < has) return [...said, ...shift(k, crew, ship, cls, limits, c.preset, change === "more")];
     if (said.length) return said;
   }
@@ -710,6 +710,14 @@ function isInHand(plan: PresetPlan, target: Readonly<SailTarget>): boolean {
 }
 
 /**
+ * "She has the heels of us": under all the sail she'll bear, or, when the most that draws on this course is less than the
+ * most she may carry (studding sails close-hauled), on this course (T83: said 13 minutes before he made all sail).
+ */
+function heels(most: string, limits: KeepLimits): CrewEvent {
+  return most === limits.ceiling ? { type: "SpeedBeyond", why: "heels" } : { type: "SpeedBeyond", why: "heels", course: true };
+}
+
+/**
  * Given a speed, his first look at the sail: if the plan in hand gives too little for it, or so
  * much that half his canvas would be shaking to hold it, he orders the plan his table gives, at
  * once, in place of whatever the hands were at.
@@ -723,7 +731,7 @@ function firstChoice(k: SpeedKeeper, crew: CrewState, ship: ShipState, cls: Ship
   const gives = now?.speedKn ?? (has < presetArea(cls, slowest.preset) ? 0 : has > presetArea(cls, fastest.preset) ? Infinity : null);
   if (gives === null) return [];
   const said: CrewEvent[] = [];
-  if (!c.enough && gives < wantKn && k.cannot !== "heels") { k.cannot = "heels"; said.push({ type: "SpeedBeyond", why: "heels" }); }
+  if (!c.enough && gives < wantKn && k.cannot !== "heels") { k.cannot = "heels"; said.push(heels(c.preset, limits)); }
   const tooLittle = gives < wantKn + SLACK_KN && area > has;
   // Too much: holding the speed under it would keep three rungs or more spilled, which he would not bear for long.
   const tooMuch = shorten && gives > wantKn + OVER_KN + STEP_KN * DEEP_RUNGS && area < has;

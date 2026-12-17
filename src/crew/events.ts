@@ -25,7 +25,9 @@ export type CrewEvent =
   | { type: "AlongsidePhase"; phase: "crossing" | "ranging" | "dropping" | "closing" | "alongside" | "chasing"; side: "larboard" | "starboard"; crossed: boolean }
   /** Keeping a speed (crew/speed-keeper.ts): she cannot make it ("heels": she is faster than all she can carry) or lose it ("overrun"). */
   /** `handy`: by his table's ladder she cannot be held so slow with the helm in balance; `leastKn` is the slowest he can hold her (the-con.md, K5). */
-  | { type: "SpeedBeyond"; why: "heels" | "overrun" | "handy"; leastKn?: number }
+  | { type: "SpeedBeyond"; why: "heels" | "overrun" | "handy"; leastKn?: number;
+      /** She has the heels of us under the most sail that draws on this course, less than the most she may carry (T83). */
+      course?: true }
   /** Keeping a speed, he changes the sail plan by his table: the plan, and whether it is more sail. */
   | { type: "SailForSpeed"; preset: string; more: boolean }
   /** Keeping station (crew/station.ts): he has her course and speed, his first figure. */

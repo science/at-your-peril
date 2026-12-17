@@ -987,6 +987,10 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       done = crewEvents.some((e) => e.type === "UnderCommand" || e.type === "UnderWayFailed");
       break;
     case "steer":
+      if (spec.forS !== undefined) {
+        done = world.t - o.issuedAt >= spec.forS;
+        break;
+      }
       if (spec.distanceNm !== undefined) {
         v.run += Math.max(0, tel.speedKn) * KNOT * DT;
         done = v.run >= spec.distanceNm * NAUTICAL_MILE;

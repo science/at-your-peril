@@ -170,6 +170,14 @@ describe("he chooses the sail by his table, not one step at a time", () => {
     expect(r.crew.sails.target).toBe("all plain sail");
   });
 
+  it("the most that draws on this course is less than the most she may carry: he says she has the heels of us on this course (T83)", () => {
+    // Close-hauled, studding sails would not draw: "all sail" is not in his table for the course, so all plain sail is the most
+    // he will make; off the wind he may make more, so he does not say "under all the sail she'll bear" (career-peer-1 09:08).
+    const r = byTable("topsails", 9.5, 60, { ceiling: "all sail" });
+    expect(r.events.filter((x) => x.e.type === "SpeedBeyond").map((x) => x.e)).toEqual([{ type: "SpeedBeyond", why: "heels", course: true }]);
+    expect(r.crew.sails.target).toBe("all plain sail");
+  });
+
   it("half his canvas shaking for some minutes: he shortens sail by the table, whether or not her speed is right", () => {
     // Under plain sail she makes about seven and a half knots; five and a quarter is four or five rungs of spilling,
     // and her speed passes through the right figure again and again as he works them.

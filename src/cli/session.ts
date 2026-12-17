@@ -9,7 +9,7 @@ import { showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, norm180, parseCompass } from "../core/angles.ts";
-import { dodgeWithin } from "../crew/station.ts";
+import { DODGE_S, dodgeWithin } from "../crew/station.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
@@ -23,7 +23,7 @@ import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./bela
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
 import { boatsAnswer, herBoatOfferLines } from "./deck.ts";
 import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts";
-import type { GameEvent, World } from "../orders/world.ts";
+import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming } from "../present/speaker.ts";
 import { clockTime, damageReport, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
@@ -610,10 +610,33 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     const then = st.mode === "close" ? `close ${name} again` : `take up our station on ${name} again`;
     return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${then}.`)]);
   }
+  // With no station, the turn is for the minute and then back to the helm order in force (T83: hove to, she sailed on).
+  const back = dodge?.kind === "steer" ? afterDodge(ours(world)) : null;
+  if (dodge?.kind === "steer" && back) {
+    issueOrders(world, [{ ...dodge, forS: DODGE_S }, back.spec]);
+    return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${back.words}.`)]);
+  }
   if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.
   const told = asked?.orders && answer !== "yes" && answer !== "no" ? `${ANSWERED[answer]} ` : "";
   return drain(s, [spoken(who, told + issueAndAcknowledge(world, specs))]);
+}
+
+/**
+ * What a turn from a rake comes back to after the minute (T83), with no station conned: lying to, the course she was
+ * steering, or full and by. Null under any other order in hand (a chase, a route, laying her aboard): the turn is then the
+ * captain's helm, as before.
+ */
+function afterDodge(v: Vessel): { spec: OrderSpec; words: string } | null {
+  const { crew } = v, spec = v.order?.spec;
+  if (crew.station?.conned) return null;
+  if (crew.manoeuvre?.kind === "heave-to" || spec?.kind === "heave-to") return { spec: { kind: "heave-to" }, words: "heave her to again" };
+  if (spec && spec.kind !== "steer" && spec.kind !== "full-and-by") return null;
+  if (spec?.kind === "steer" && spec.distanceNm !== undefined) return null;
+  const helm = crew.helm.order;
+  if (helm.kind === "course") return { spec: { kind: "steer", heading: Math.round(helm.heading) }, words: `come back to ${compassName(helm.heading)}` };
+  if (helm.kind === "wind") return { spec: { kind: "full-and-by" }, words: "bring her to the wind again" };
+  return null;
 }
 
 /**

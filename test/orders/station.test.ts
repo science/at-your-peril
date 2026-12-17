@@ -156,6 +156,8 @@ describe("what the officers say, and what status shows", () => {
     expect(e("VesselJudged", { speedKn: 0.25, course: 350 })).toBe("Master: The hoy is making next to no way, sir.");
     expect(e("VesselJudged", { speedKn: 3.5, course: 90 })).toMatch(/^Master: I make the hoy three and a half knots, sir, steering /);
     expect(e("SpeedBeyond", { why: "heels" })).toBe("Master: The hoy has the heels of us, sir, under all the sail she'll bear.");
+    // Close-hauled the studding sails would not draw (T83): he speaks of this course, not of all she may carry.
+    expect(e("SpeedBeyond", { why: "heels", course: true })).toBe("Master: The hoy has the heels of us, sir, on this course, under all the sail that will draw.");
     expect(e("SpeedBeyond", { why: "overrun" })).toBe("Master: We'll overrun the hoy, sir, even with every sail spilled.");
     // By his table's ladder (the-con.md, K5): the slowest he can hold her with the helm in balance, to the half knot above.
     expect(e("SpeedBeyond", { why: "handy", leastKn: 2.66 })).toBe("Master: We'll overrun the hoy, sir: I cannot hold her under three knots on this course and keep her handy.");

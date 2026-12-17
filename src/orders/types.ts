@@ -12,6 +12,8 @@ export type OrderSpec =
    * distance run, then report and wait for orders, holding the course.
    */
   | { kind: "steer"; heading: number; distanceNm?: number;
+      /** Hold it this long (s), then the order queued after it: the turn from a rake, for the minute (T83). */
+      forS?: number;
       /** The captain has heard the master say she will not lie it (under-way.md, U4), and means it: not questioned again. */
       regardless?: boolean }
   /** Close-hauled on the present tack, or the one named. */

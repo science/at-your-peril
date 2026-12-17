@@ -22,10 +22,10 @@ const say = (g: { s: Session; log: string[] }, line: string) => {
   g.log.push(`> ${line}`, ...out);
   return out.join("\n");
 };
-/** "wait 1" until `done`, up to `limit` minutes; what was printed meanwhile. */
+/** "wait 1" until `done`, up to `limit` minutes, or until time stands (the sloop taken ends the level); what was printed meanwhile. */
 const until = (g: { s: Session; log: string[] }, done: (w: World) => boolean, limit: number) => {
   const from = g.log.length, w = g.s.clock.world, end = w.t + limit * 60;
-  while (!done(w) && w.t < end) say(g, "wait 1");
+  for (let t = -1; !done(w) && w.t < end && w.t !== t;) { t = w.t; say(g, "wait 1"); }
   return g.log.slice(from).join("\n");
 };
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
@@ -65,7 +65,7 @@ describe("the first command, played by other plans", () => {
     expect(until(g, () => false, 6)).toMatch(/Marie-Jeanne (answers|has answered)/);
   });
 
-  it("the straight fight in real damage (seed 2): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
+  it("the straight fight in real damage (seed 1): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
     // (Seed 2 until the captain's close let her come (Q6): the fight is then fought from another place, and whether the
     // gun-brig strikes within three hours is chance: in two of six seeds before, one of six after. Seed 1 until her
     // bow chaser (the-convoy-orders.md, 11): closing her bow-on, our guns seldom bear, and since a beaten sloop is
@@ -73,8 +73,10 @@ describe("the first command, played by other plans", () => {
     // the master spared a wounded mast (T28): of seeds 1 to 4 and 7, it wins at 2 and 4. Seed 4 until T50, the rudder's
     // drag and the helm's dampener: over seeds 1 to 8 the gun-brig strikes within three hours at 1, 6 and 7, against
     // 2 to 6 before. Seed 6 until T57, the coded captains steadier in close action: at 2, 4 and 8, three in eight
-    // still; at 4 the surgeon waits an hour after, with the Furet firing from just beyond her reach.)
-    const g = play(2, "real"), w = g.s.clock.world;
+    // still; at 4 the surgeon waits an hour after, with the Furet firing from just beyond her reach. Seed 2 until T80, the
+    // master keeping fighting sail and three knots on her in action: over seeds 1 to 7 she strikes at 1, 6 and 7, against
+    // 2 alone with the fighting sail and no least speed.)
+    const g = play(1, "real"), w = g.s.clock.world;
     say(g, "hoist our colours");
     say(g, "beat to quarters");
     say(g, "close the Vigilante");

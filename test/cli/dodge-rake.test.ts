@@ -53,6 +53,35 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     expect(ours(w).crew.station?.dodge).toBeUndefined();
   });
 
+  it("hove to, with nothing else in hand, he turns for the minute and heaves her to again (T83, career-peer-1 09:43)", () => {
+    const w = scene();
+    const s = createSession(w, { autoPause: "off" });
+    issueOrder(w, { kind: "heave-to" });
+    run(w, 240);
+    const away = Math.round((w.wind.meanDir + 120) % 360);
+    offer(w, away);
+    expect(execute(s, "yes").join("\n")).toMatch(/for the minute, and then heave her to again/);
+    run(w, 40);
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: away });
+    run(w, 300);
+    expect(ours(w).crew.manoeuvre?.kind).toBe("heave-to");
+  });
+
+  it("steering a course of his own, he comes back to it after the minute", () => {
+    const w = scene();
+    const s = createSession(w, { autoPause: "off" });
+    const course = Math.round(ours(w).ship.heading);
+    issueOrder(w, { kind: "steer", heading: course });
+    run(w, 30);
+    const away = Math.round((course + 315) % 360);
+    offer(w, away);
+    expect(execute(s, "yes").join("\n")).toMatch(/for the minute, and then come back to/);
+    run(w, 30);
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: away });
+    run(w, 60);
+    expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: course });
+  });
+
   it("with no station in force, it is the captain's helm", () => {
     const w = scene();
     const s = createSession(w, { autoPause: "off" });
