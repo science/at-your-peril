@@ -18,7 +18,8 @@ export type OrderSpec =
       /** The captain has heard the master say she will not lie it (under-way.md, U4), and means it: not questioned again. */
       regardless?: boolean }
   /** Close-hauled on the present tack, or the one named. */
-  | { kind: "full-and-by"; tack?: "starboard" | "larboard" }
+  /** `nearest`: the course she lies at that, when the captain ordered one that rounds to it (T91): said as it is taken. */
+  | { kind: "full-and-by"; tack?: "starboard" | "larboard"; nearest?: number }
   /**
    * Go about. `regardless`: the captain has heard the master's doubt that she will stay, and means
    * it (out-of-irons.md); he does not question it again.

@@ -560,6 +560,24 @@ function questionCourse(world: World, first: Extract<OrderSpec, { kind: "steer" 
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 
+/**
+ * A course ordered inside the wind that rounds to the nearest she will lie (T91, fault 23): the master takes it as full
+ * and by on that tack without asking, the course refused being the course he would offer. The orders as they stand
+ * otherwise. Judged as questionCourse judges, in the mean wind.
+ */
+export function takeNearest(world: World, specs: OrderSpec[]): OrderSpec[] {
+  const o = world.officers, v = ours(world), first = specs[0];
+  if (first?.kind !== "steer" || first.distanceNm !== undefined || first.regardless || !o.enabled || o.silenced.includes("cannot-lie")) return specs;
+  if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return specs;
+  const close = v.crew.weatherliness.closeHauledTwa, wind = meanWindDir(world);
+  const off = norm180(wind - first.heading);
+  if (Math.abs(off) >= close || Math.abs(off) < POINT) return specs;
+  const side = off > 0 ? 1 : -1;
+  const point = (deg: number) => Math.round(norm360(deg) / POINT) % 32;
+  if (point(first.heading) !== point(wind - side * close)) return specs;
+  return [{ kind: "full-and-by", tack: side > 0 ? "starboard" : "larboard", nearest: norm360(wind - side * close) }, ...specs.slice(1)];
+}
+
 /** Out of irons (out-of-irons.md, I4): she has lain in irons this long since she missed stays, and he tells the captain (s). */
 export const OUT_OF_COMMAND = 600;
 

@@ -51,8 +51,10 @@ A course inside the closest she will lie (about six points, 67°, from the wind)
 questions when you give it: "She'll not lie N, sir: the wind's dead ahead. Full and by on the
 larboard tack, NE by E, is as near as she'll go. Shall I keep her so?" Yes, and she sails full
 and by on that tack. No, or "I know it", and he answers "We'll try her, sir"; the helmsman steers
-the course, and she loses way with her sails shaking or pressed back against the masts. To work
-to windward, use `full and by` or `beat to`.
+the course, and she loses way with her sails shaking or pressed back against the masts. A course
+that is the nearest she will lie, to the point, he does not question: he takes it as full and by
+on that tack and says so, "Full and by, sir: N by W." To work to windward, use `full and by` or
+`beat to`.
 
 A course ordered while she already lies in irons, or has sternway, she cannot steer: the master
 takes the ship to put her on it, as `get her under way, then steer` would (below), and says so:

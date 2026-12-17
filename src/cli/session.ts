@@ -39,7 +39,7 @@ import type { OrderSpec } from "../orders/types.ts";
 import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming } from "../present/speaker.ts";
 import { clockTime, damageReport, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
-import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
+import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
 import { interpretReply, isSpeakFreely, replyOffline } from "../command/replies.ts";
 import type { JournalRow } from "./journal.ts";
@@ -559,7 +559,8 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }
     note(s, { kind: "order" });
-    const specs = compiled.specs;
+    // A course that rounds to the nearest she will lie is taken as full and by, without asking (T91).
+    const specs = takeNearest(world, compiled.specs);
     closeInquiry(world); // an order of his own answers any question put to him
     if (specs.some((x) => WINDWARD_ORDERS.includes(x.kind))) refreshWeatherliness(world);
     // The master may question it first (a tack she will not stay through): the question waits on the captain.
@@ -1186,7 +1187,11 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "steer": return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;
     case "full-and-by": {
       const round = goingRound(world);
-      return round === null ? "Full and by, sir." : `Full and by on the ${spec.tack ?? (norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? "larboard" : "starboard")} tack, sir${round}`;
+      // A course ordered that rounds to the nearest she lies, taken without asking (T91): the course said.
+      const at = spec.nearest === undefined ? "" : `: ${compassName(spec.nearest)}`;
+      if (round === null) return `Full and by, sir${at}.`;
+      const tack = `Full and by on the ${spec.tack ?? (norm180(envOf(world).wind.dir - ours(world).ship.heading) >= 0 ? "larboard" : "starboard")} tack, sir`;
+      return at ? `${tack}${at}.${round === "." ? "" : ` ${round.charAt(2).toUpperCase()}${round.slice(3)}`}` : `${tack}${round}`;
     }
     case "tack": return spec.regardless ? "We'll try her, sir. Ready about!" : "Ready about, sir. Aye aye.";
     case "wear": return "Wear ship, aye aye, sir.";

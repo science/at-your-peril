@@ -134,15 +134,15 @@ Manoeuvres:
                               which, sir: the sail, or the course?": name one, "the last", or
                               "all". Or name it outright: "belay the sail", "belay grappling"
 Two orders in one: "tack, then make for No. 1", or "wear and steer SE" (the second when the first
-is done). A sail order
-and the order after it are given together: "make sail topsails, then steer 330" does both at once.
+is done). A sail order and the order after it are given together: "make sail topsails, then steer
+330" does both at once.
 
 She cannot sail closer than about six points (67°) to the wind. Order a course inside that and the
 master says so first: "She'll not lie N, sir: the wind's dead ahead. Full and by on the larboard
 tack, NE by E, is as near as she'll go. Shall I keep her so?" Yes, and she sails full and by; no,
-and the helmsman steers it, and she loses way with her sails shaking or aback. If she gathers
-sternway (half a knot astern) the helm is put amidships and you are told: "She has sternway, sir:
-the helm is amidships." A course ordered while she lies in irons or has sternway hands her to the
+and she loses way with her sails shaking or aback. The nearest she lies, to the point, he takes
+unasked: "Full and by, sir: N by W." With sternway (half a knot astern) the helm is put amidships
+and you are told. A course ordered while she lies in irons or has sternway hands her to the
 master to get her onto it, as "get her under way, then steer" would.
 
 Plain speech works too: "set a course ESE 9.3 cables", "bring her two points to starboard",
