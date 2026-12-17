@@ -40,6 +40,7 @@ import { DISABLED_FEET, NEAR_WATER, stepWater, wellFeet, type Hole } from "./wat
 import type { EngageSeen } from "../exercise/exercise.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
+import { hotBall } from "./fire.ts";
 import { DT, seedFor, type Vessel, type World } from "./world.ts";
 
 // --- Whether it goes through -------------------------------------------------------------------
@@ -436,6 +437,8 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     // The share of its penetrating power a ball has left once through the planks: little after a
     // thick side at long range, nearly all after the thin stern.
     const left = through ? 1 - oak / pen : 0;
+    // A heated ball in her, lodged or through, may set her on fire (batteries.md, model 6).
+    if (s.heated && !s.notional) hotBall(world, v, u, through ? "through" : "lodged");
     if (!through) { const x = { ...base, kind: "lodged" as const }; r.log.push(x); return x; }
     const sw = sweepOf(cls, s);
     const ruling: Ruling = { ...base, raking: raking || face === "stern", sweep: { from: { ...sw.from }, to: { ...sw.to } } };

@@ -334,6 +334,18 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   `ShotStruck` event for the fire aboard (BA5). By day our deck sees the smoke once it is lit, as a thing 20 m above the
   platform, and reports it once (`FurnaceSmoke`, from `watchFurnaces` in `stepWorld`); at night nothing. The furnace
   keeps no count of balls: three men heat more than two guns fire.
+- **BA5 (2026-12-17):** `src/orders/fire.ts`. A heated, real ball ruled on her hull (`rule` in `rulings.ts`) starts a
+  fire on the fire's own dice (`fire:<ship>` in `world.umpires`, so the umpires' draws do not move): 0.15 for a ball
+  lodged, 0.03 for one through (ESTIMATES). The place is by where it struck (thirds of her length). Found at once at
+  quarters (the gun crews saw it), else one to three minutes after (`FireFound`); fought by six firemen at once at
+  quarters, else a minute later. Differs: the first lieutenant does not ask "Shall I turn the hands to it?"; a fire
+  is no matter to wait for an order, so he turns them up. The size grows by a half every three minutes, less 0.4 of
+  the growth at size 1 for each man; six men put out a new fire in about four minutes; twelve when it is spreading
+  (size 4, about ten minutes unfought, `FireSpreading`); at size 8 (about 15 minutes unfought) the ship is lost
+  (`FireLost`, `Vessel.burnt`; ending the level is BA9's). The men are not taken from the guns. Measured: the sloop
+  lying still 800 m under a 24-pounder battery with a furnace for 80 minutes, over seeds 1 to 6: 0 to 4 fires, every
+  one put out. The battery hits a still ship about one shot in two at 800 m (some 45 hull hits in 80 minutes): the
+  raid's balance, in BA9, has to look at that.
 
 ## Decided here (for the user to overrule)
 

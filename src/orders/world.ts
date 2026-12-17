@@ -67,6 +67,7 @@ import type { Coast } from "../coast/coast.ts";
 import { stepBatteries, type Battery } from "./battery.ts";
 import { commandBattery } from "./battery-commander.ts";
 import { watchFurnaces } from "./furnace.ts";
+import { stepFires, type Fire } from "./fire.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -245,6 +246,9 @@ export interface Vessel {
   anchors?: AnchorState[];
   /** Stores expended in the service today (expended.ts): absent until something is. */
   expended?: Expended[];
+  /** Fires burning in her (fire.ts, batteries.md model 6), and when the fire reached her magazine. */
+  fires?: Fire[];
+  burnt?: number;
   /** The master bringing her to an anchor (anchors.ts, comeTo): absent unless he is. */
   comingTo?: ComingTo;
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
@@ -610,6 +614,8 @@ export function stepWorld(world: World): GameEvent[] {
     // What our deck sees of a furnace lit: its smoke, by day (batteries.md, model 5).
     events.push(...watchFurnaces(world));
   }
+  // Fires aboard: found, fought, spreading or out (batteries.md, model 6). Ours are told; another ship's burn unseen.
+  events.push(...stepFires(world, DT).filter((e) => e.data?.ship === world.ships[0]!.id));
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).
   events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
   events.push(...stepMarkBearing(world));
