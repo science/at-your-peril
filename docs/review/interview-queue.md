@@ -55,7 +55,14 @@ question names the session and the plan's "Decided here" item that took the reco
     sand, so the period drill is worth doing. **Done by the physics, not by tuning** (T74, later): a ship touching at
     one end pivots, so the ground bears about a quarter of the buoyancy she loses. The sloop on sand at the forefoot:
     the capstan alone frees her from about 15 cm, lightening by some 40 t raises her about 21 cm, and both together
-    free her from about 35 cm. Hard on amidships, or on rock, she waits for the tide.
+    free her from about 35 cm. Hard on amidships, or on rock, she waits for the tide. **Reconciled with anchoring**
+    (T74 and T75, later): the stream anchor holds about 11 kN in sand, so alone it frees her from about 6 cm; with her
+    water started (about 40 t, 21 cm) from about 27 cm; with the sixteen carronades over the side too (14 t, 7 cm more)
+    from about 34 cm. The period's drill works, and its cost is time while the tide falls. Guns thrown over are lost
+    to the career as stores lost of necessity (the 1731 custom: no charge). T75 checked the anchors' holding against
+    the logs (the stream or kedge carried out first often came home in sand) and keeps sand at about 3 times the
+    anchor's weight sustained, the low end of modern figures. To make the stream anchor work alone is one figure, but
+    a bower at long scope would then no longer drive in a gale (item 12).
 20. **Mission 2's opening scenes** (T84, at-your-peril-4b; built with these defaults): the Jersey pilot sails at the
     King's charge (the alternative: twenty guineas from the captain's purse); choosing the half moon against
     d'Auvergne's advice costs nothing (the dark raises his regard by one, the half moon the master's by one); the
