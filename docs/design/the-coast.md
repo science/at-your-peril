@@ -442,7 +442,8 @@ Taken as recommended so that the work goes on; the user may overrule any.
      purser's and is not accounted.
 8. **The lead (CS6), estimates until a source is found:** a cast every 45 seconds from one leadsman, twice
    as often with one in each chains; no bottom to be had above 6 knots through the water; his reading the
-   truth plus a seeded error of 0.15 fathom (one standard deviation), called to the nearest quarter. The
+   truth plus an error of 0.15 fathom (one standard deviation) from his own dice, seeded from the world's
+   without moving them, so the lead changes no other chance; called to the nearest quarter. The
    arming is named on the first cast and whenever the bottom changes, not at every cast; ground the survey
    has no record of comes up as sand, as anchoring takes it. The master puts a man in the chains inside 10
    fathoms on the chart where she lies (question 7, as recommended) and takes him out past 20; once the

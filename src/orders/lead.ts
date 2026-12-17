@@ -16,7 +16,8 @@
 import { numberWords } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
 import { bottomAt, chartedDepth, depthAt, type Bottom } from "../coast/coast.ts";
-import type { GameEvent, Vessel, World } from "./world.ts";
+import { Rng } from "../core/rng.ts";
+import { seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** A fathom (m). */
 export const FATHOM = 1.8288;
@@ -109,7 +110,8 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   lead.tooFast = false;
   const at = { x: v.ship.x, y: v.ship.y };
   const truth = depthAt(world, at) / FATHOM;
-  const read = truth + ERROR_FM * world.rng.normal();
+  // His own dice for each cast, drawn from the world's state without moving it, so the lead changes no other chance.
+  const read = truth + ERROR_FM * new Rng(seedFor(world.rng, `${v.id}:lead:${world.t}`)).normal();
   const fathoms = read > LINE_FATHOMS ? null : Math.max(0, Math.round(read * 4) / 4);
   const data: Record<string, unknown> = { fathoms, x: at.x, y: at.y };
   if (fathoms !== null) {
