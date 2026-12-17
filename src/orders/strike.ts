@@ -8,7 +8,7 @@
  */
 import { BEATEN_GUNS, BEATEN_MEN, BRACED, type Rulings } from "./rulings.ts";
 import { DISABLED_FEET, wellFeet } from "./water.ts";
-import type { Vessel, World } from "./world.ts";
+import { ours, type Vessel, type World } from "./world.ts";
 import type { GunSide } from "../ship/guns.ts";
 
 /**
@@ -47,6 +47,8 @@ export function toldOf(r: Rulings): { men: number; gunIds: string[] } {
 export function strikesWhy(world: World, v: Vessel): NonNullable<Rulings["beaten"]>["why"] | null {
   const r = v.rulings;
   if (!r) return null;
+  // Our own boats: striking is the captain's, not a boat officer's (the raid's cutter swamped coming home, BA9h).
+  if (v.cls.boat && ours(world).boats.boats[v.id]) return null;
   // A merchant's master decides for himself, by the shot about him (the-merchant-masters.md).
   if (world.convoy?.vessels.some((x) => x.id === v.id && x.role === "merchant")) return null;
   // Disabled: he knows it, and strikes whatever his resolve.

@@ -14,6 +14,9 @@ import { placeOf, partyOf } from "../../src/orders/landing.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { workAnswer } from "../../src/orders/work.ts";
 import { raidLetter } from "../../src/present/raid-words.ts";
+import { casualtiesOf } from "../../src/orders/damage.ts";
+import { strikesWhy } from "../../src/orders/strike.ts";
+import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 
 /** The level, hove to a mile off the cove in deep water, with a boat hoisted out and lying alongside. */
 function offTheCove(seed = 2, boat = "first-cutter"): World {
@@ -81,6 +84,34 @@ describe("the raid after the T90 UAT (BA9e)", () => {
     // With only the gunners to fight, the letter does not bring the troops in.
     w.raid!.lostToTroops = false;
     expect(raidLetter(w).join(" ")).toMatch(/overpowered in the assault\./);
+  });
+
+  it("the boat lost on the rocks: the party waiting for her, or in her, is lost, and the raid ends (BA9h, NB15)", () => {
+    for (const where of ["beach", "boat"] as const) {
+      const w = offTheCove();
+      sendTo(w);
+      const party = partyOf(w, RAIDERS)!;
+      const reached = () => where === "beach" ? w.raid!.stage === "beach" : w.raid!.stage === "beach" && party.where === "boat";
+      for (let i = 0; i < 6 * 7200 && !reached() && w.raid!.stage !== "over"; i++) stepWorld(w);
+      expect(reached(), where).toBe(true);
+      const boat = w.ships.find((v) => v.id === w.raid!.boat)!;
+      boatOfficerOf(boat)!.wrecked = w.t; // bilged on a rock
+      const types = stepWorld(w).map((e) => e.type);
+      expect(w.raid!.stage, where).toBe("over");
+      expect(w.raid!.lostAll).toBe(true);
+      expect(w.raid!.lostAt).toBe(where);
+      expect(types).toContain("RaidPartyLost");
+      if (where === "boat") expect(raidLetter(w).join(" ")).toMatch(/the boat bringing them off was lost on the rocks/i);
+    }
+  });
+
+  it("our own boat never strikes her colours under real damage: striking is the captain's (BA9h)", () => {
+    const w = offTheCove();
+    expect(w.damage).toBe("real");
+    const boat = w.ships.find((v) => v.id === "first-cutter")!;
+    casualtiesOf(boat);
+    boat.ship.water = 50_000; // swamped
+    expect(strikesWhy(w, boat)).toBeNull();
   });
 
   it("recalled still alongside, they come back up the side and nothing is landed (fault 3)", () => {

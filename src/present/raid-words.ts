@@ -127,11 +127,13 @@ export function raidLetter(world: World): string[] {
     const landed = r.beats.some((x) => x.beat === "landed");
     parts.push(res.state === "destroyed" ? "They carried it, spiked and burst its guns, burned the carriages and blew up the magazine."
       : res.state === "spiked" ? "They carried it and spiked its guns."
+      : r.lostAll && r.lostAt === "boat" ? ""
       : r.lostAll ? (r.lostAt === "battery"
         ? (r.lostToTroops === false ? "They were overpowered in the assault." : "They were overpowered in the assault, the troops of the district having come up to the battery.")
         : "They were overpowered by the troops of the district before the boat could bring them off.")
       : r.recalled ? (landed ? "I judged it necessary to recall them before they could effect their object." : "I judged it necessary to recall them before they had landed.")
       : "They found the enemy prepared, and were obliged to re-embark.");
+    if (r.lostAll && r.lostAt === "boat") parts.push("The boat bringing them off was lost on the rocks, and with her the party.");
     parts.push(res.missing ? `${capital(countWords(res.missing))} of the party could not be brought off.` : "");
   }
   // The loss of the whole: the party's and the sloop's under the batteries' fire.

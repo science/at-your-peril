@@ -6,7 +6,8 @@
  */
 import { belayCouncil, carryOn, councilPick, openCouncil } from "../orders/raid-council.ts";
 import { recallRaid } from "../orders/raid-ashore.ts";
-import type { World } from "../orders/world.ts";
+import { ours, type World } from "../orders/world.ts";
+import { boatName } from "../orders/boats.ts";
 import { councilAskLines, councilLines } from "../present/raid-words.ts";
 import { spoken } from "../present/speaker.ts";
 import { clockTime } from "../present/text.ts";
@@ -39,7 +40,13 @@ export function councilAnswer(world: World, text: string): string[] {
   if (CARRY_ON.test(said)) {
     const at = world.council!.plan.at;
     const r = carryOn(world);
-    if (r.waiting) return [spoken("first-lieutenant", "Aye aye, sir. They'll go down into the boat as soon as a boat is alongside: there's none on the boat rope now.")];
+    if (r.waiting) {
+      // A boat on her way into the water (hoisted out, not yet afloat), or none at all.
+      const coming = ours(world).boatRope?.vessel;
+      return [spoken("first-lieutenant", coming
+        ? `Aye aye, sir. They'll go down into the ${boatName(ours(world).cls, coming)} as soon as she's in the water.`
+        : "Aye aye, sir. They'll go down into the boat as soon as a boat is alongside: there's none on the boat rope now.")];
+    }
     return [spoken("first-lieutenant", at !== undefined && at > world.t ? `Aye aye, sir. They'll go in after dark, at about ${clockTime(at)}.` : "Aye aye, sir. The party's going down into the boat.")];
   }
   const n = /^\d+$/.test(said) ? Number(said) : NaN;

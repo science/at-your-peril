@@ -24,6 +24,7 @@
 import { boatName } from "./boats.ts";
 import { KILLED_SHARE } from "./damage.ts";
 import { boatOfficerOf, obeyRecall } from "./boat-officer.ts";
+import { boatLost } from "./boat-lost.ts";
 import { Rng, poisson } from "../core/rng.ts";
 import { DAYLIGHT_LUX, skyLight } from "../weather/light.ts";
 import { batteryOf, type Battery } from "./battery.ts";
@@ -82,8 +83,8 @@ export interface Raid {
   covered?: boolean;
   /** Every man of the party killed, wounded or taken ashore: none came off. */
   lostAll?: boolean;
-  /** Where they were overpowered: storming the battery, or waiting by the beach. */
-  lostAt?: "battery" | "beach";
+  /** Where they were lost: storming the battery, waiting by the beach, or in the boat lost on the rocks. */
+  lostAt?: "battery" | "beach" | "boat";
   /** Whether the troops of the district were up when they were. */
   lostToTroops?: boolean;
 }
@@ -258,7 +259,7 @@ function goDown(world: World, r: Raid, share: number): void {
 
 /** One step of the raid. */
 /** Every man of the party killed, wounded or taken, at the battery or by the beach: the raid is over. */
-function partyLost(world: World, r: Raid, party: { place?: string }, where: "battery" | "beach", troops: boolean, say: (type: string, significance: 0 | 1 | 2 | 3, data?: Record<string, unknown>) => void): void {
+function partyLost(world: World, r: Raid, party: { place?: string }, where: "battery" | "beach" | "boat", troops: boolean, say: (type: string, significance: 0 | 1 | 2 | 3, data?: Record<string, unknown>) => void): void {
   r.lostAll = true;
   r.lostAt = where;
   r.lostToTroops = troops;
@@ -366,6 +367,12 @@ export function stepRaid(world: World): GameEvent[] {
     r.stage = "beach";
     party.place = r.plan.place;
     say("RaidAtBeach", 2);
+  }
+  // The boat lost on the rocks (NB15) with the party in her, or with them waiting for her on the beach: nobody comes
+  // for them. Those in her are taken ashore or drowned; those on the beach are taken.
+  if ((party.where === "boat" || r.stage === "beach") && boatLost(world, r.boat)) {
+    partyLost(world, r, party, party.where === "boat" ? "boat" : "beach", troopsUp, say);
+    return out;
   }
   // The troops' fire on the party ashore, a quarter of it with the ship's grape on the beach. In the assault the
   // party is fighting the guard with the troops beside it: its losses are the assault's own.
