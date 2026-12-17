@@ -449,6 +449,52 @@ reaches this path. Notes and questions, with the default taken:
    reefs, when no whole-sail plan gives the speed. It costs canvas shaking, not speed, so it is left as it is.
    Default: unchanged; a ticket if the UAT finds it.
 
+## Underway (handed out 2026-12-16, evening): the user away, the work going on
+
+**The user, 2026-12-16, evening:** "I'm going afk for the entire evening ... try to get as much work done as you can
+today and tonight, accumulating questions for an interview later, but try to keep the subagent workers busy moving
+the project forward. Conduct (or have them conduct) agent-based UAT and trials to see how the project is progressing,
+and build out capacity to run tests for this specific project where possible." And: 7-Zip may be installed (done by
+the main session, `/usr/bin/7z`).
+
+**How the sessions work tonight:** where a plan would wait on the user's answer, take the recommended answer, write it
+in the plan's "Decided here" for the user to overrule, and build on. Send each question to the main session
+(`define-captain-chart-design`) as well; it keeps them for the next interview in
+`docs/review/interview-queue.md`. Stop and wait only where a wrong guess would throw away a day's work, or for anything
+protocol item 11 does not cover (paid runs, credentials, configuration).
+
+### T77. The beef let pass lowers spirits; then phase 2, night and the boats ashore (engine-speed) (the user, 2026-12-16)
+
+1. **The user on T76:** "Spirits down too: they are eating rotten beef or eating less." Letting the beef pass lowers
+   the company's spirits as well as the people's regard. And: "Nothing YET settles the grudge, but possibly there are
+   ways to make amends down the road in the game roadmap (or more likely the captain is restationed to another port
+   and has to start over)." No code for amends now; it is in `the-full-game.md`'s backlog. A yard's favour is already
+   kept per yard, so a new port starts fresh.
+2. **Phase 2 of mission 2** (`a-particular-service.md`, "Is it too big", phase 2; "What the game needs", 5 and 6): write
+   `docs/design/night-and-boats.md` in the milestone format, then build it. Darkness in the rule of sight
+   (`clarity()`, `src/orders/clarity.ts`), the moon's phase, rise and set on real 1796 dates (the coast's
+   `World.epoch`, from T74's CS3, sets the day), lights seen far and ships seen near, the sloop darkened (no lights
+   shown, an order), lantern signals (three flashes answered by one light: `particular-service.md`, section 3),
+   the boats pulled through surf onto a beach and off again, people landed and taken off, a boat aground on a falling
+   tide. The beach and surf read T74's lookups (`depthAt`, `bottomAt`, `tideHeight`; `test/coast/support.ts` has a
+   fixture bay) and agree any new names with at-your-peril-21. Playable at its end: act 1 alone, the landing, on the
+   fixture bay until the real bay lands. New orders go through the parser and are queued for the re-record.
+
+### T78. Agent UAT of the career: a harness for it, and a first playthrough (at-your-peril-4b) (the user, 2026-12-16)
+
+The user asks for agent-based UAT and for capacity to run it. The play harness (`src/cli/play.ts`) plays one level a
+move at a time; the career (T73, T76: `npm start career`, `src/cli/career-flow.ts`) cannot be played by it.
+
+1. **The harness:** let an agent play the career a step at a time from the command line, as `play.ts` plays a level:
+   a new career (birth, name), the intro pages, the first command's moves (by the existing `move`), the scenes'
+   choices, the papers, the skip and the reload, kept in files under `games/` so each step starts where the last
+   ended. A test plays the career demo's path through it.
+2. **A first playthrough by an agent,** as a new player would: three careers, one for each birth, with different
+   choices in the first command (the ruse and par; the prize-hunter; a loss or an empty day and the skip) and in the
+   scenes. Write what was found in `docs/review/career-uat-2026-12-16.md`: faults (with the files to replay them),
+   text that reads wrong, standing that moves the wrong way, anything a player would find confusing or dull. Send
+   the main session the faults as a list for tickets, and the questions for the user's interview.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and

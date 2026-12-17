@@ -245,6 +245,11 @@ which the simulation feels. He is told: the player hears of it from a friend, a 
 and can learn why. And he can be answered: reconciled by a service, outweighed by a stronger patron,
 or defeated by a success too public to ignore.
 
+**Grudges settled, later** (the user, 2026-12-16, on the contractor's beef): "Nothing YET settles the grudge, but
+possibly there are ways to make amends down the road in the game roadmap (or more likely the captain is restationed
+to another port and has to start over)." A dockyard's favour is kept per yard, so a new port starts fresh; scenes of
+amends are for later.
+
 ### 5. The ship: fittings, refits and better ships
 
 Each fitting changes something the simulation already models, and is earned, granted or bought:
