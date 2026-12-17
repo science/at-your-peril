@@ -61,6 +61,16 @@ export interface Landing {
   via?: { x: number; y: number; t: number };
   /** Lying off for heavy surf: given up, coming back with the party. */
   gaveUp?: true;
+  /**
+   * Landing a party and waiting for it (NB11, for T85's raid): landed, she lies off outside the surf instead of coming
+   * back, until the party has gone up from the place and come down to it again; then she runs in and takes it off.
+   * She has no limit of her own: whoever sent the party recalls her if it is lost.
+   */
+  wait?: true;
+  /** Waiting: the party has gone up from the place. */
+  left?: true;
+  /** Waiting: the party came down again and she has run in for it: taking it off now, the errand still a landing. */
+  broughtOff?: true;
 }
 
 /** Muffled oars pull a tenth slower (ESTIMATE). */
@@ -155,7 +165,7 @@ export type LandingAnswer = { ok: true } | { ok: false; why: "not afloat" | "not
  * "Land the passengers at the cove" / "take off the party": the boat on the boat rope is given the errand. To land,
  * the party must be in the ship; to take off, ashore (where they wait for her or not: she waits on the beach).
  */
-export function sendToLand(world: World, how: Landing["how"], boatId: string, partyId: string, placeId: string): LandingAnswer {
+export function sendToLand(world: World, how: Landing["how"], boatId: string, partyId: string, placeId: string, opts: { wait?: boolean } = {}): LandingAnswer {
   const me = ours(world), boat = boatVessel(world, boatId);
   if (!boat || me.boats.boats[boatId]?.stage !== "afloat") return { ok: false, why: "not afloat" };
   if (boat.officer) return { ok: false, why: "away" };
@@ -169,7 +179,10 @@ export function sendToLand(world: World, how: Landing["how"], boatId: string, pa
   boat.officer = {
     kind: "boat", duty: "landing", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [],
     oars: true, muffled: true,
-    landing: { how, place: placeId, party: partyId, stage: how === "land" ? "embarking" : "clearing", ...(how === "land" ? { until: world.t + party.count * PER_HEAD[party.kind] } : {}) },
+    landing: {
+      how, place: placeId, party: partyId, stage: how === "land" ? "embarking" : "clearing",
+      ...(how === "land" ? { until: world.t + party.count * PER_HEAD[party.kind] } : {}), ...(how === "land" && opts.wait ? { wait: true as const } : {}),
+    },
   };
   return { ok: true };
 }
@@ -234,6 +247,17 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
       // Outside the surf, holding her place on her oars, watching it.
       const off = along(place, seaward, distanceOut(world, place, seaward) + OFF_SURF);
       pull(world, boat, o, off, Math.hypot(s.x - off.x, s.y - off.y));
+      // Waiting for the party landed: when it has been up from the place and come down to it again, she runs in.
+      if (l.wait && l.done) {
+        const down = party.where === "ashore" && party.place === l.place;
+        if (!down) l.left = true;
+        else if (l.left) {
+          Object.assign(l, { stage: "pulling", broughtOff: true });
+          for (const k of ["done", "left", "surf", "sternFirst", "broached"] as const) delete l[k];
+          said.push({ type: "BoatRunningIn", significance: 0, data: { boat: boat.id, place: l.place } });
+        }
+        break;
+      }
       if (world.t < l.until!) break;
       if (world.sea.waveHeight <= SURF_MOST) { delete l.until; delete l.surf; l.stage = "pulling"; break; }
       l.gaveUp = true;
@@ -270,7 +294,9 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
     case "shoving-off": {
       const out = along(place, seaward, distanceOut(world, place, seaward) + OFF_SURF);
       pull(world, boat, o, out, Math.hypot(s.x - out.x, s.y - out.y) + 50);
-      if (projection(s, place, seaward) >= projection(out, place, seaward)) l.stage = "standing-out";
+      if (projection(s, place, seaward) < projection(out, place, seaward)) break;
+      // Landed with orders to wait: she lies off for the party; else she stands out and comes back to the ship.
+      l.stage = l.wait && l.done && !l.broughtOff ? "lying-off" : "standing-out";
       break;
     }
     case "standing-out": {
@@ -291,12 +317,13 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
  */
 function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): void {
   if (l.done) return;
-  if (l.how === "take-off" && !(party.where === "ashore" && party.place === l.place)) return;
+  const takingOff = l.how === "take-off" || !!l.broughtOff;
+  if (takingOff && !(party.where === "ashore" && party.place === l.place)) return;
   if (l.until === undefined) { l.until = world.t + party.count * PER_HEAD[party.kind]; return; }
   if (world.t < l.until) return;
   delete l.until;
   l.done = true;
-  if (l.how === "land") {
+  if (!takingOff) {
     Object.assign(party, { where: "ashore", place: l.place });
     delete party.boat;
     // Their friends have them: the light ashore that waited for them is shown no more (T87).
@@ -422,7 +449,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
       boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
       ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}),
-      ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}),
+      ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}),
     },
   };
 }

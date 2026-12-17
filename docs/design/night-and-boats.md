@@ -328,6 +328,12 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   `tools/deck/src/night.ts`. Tests: `test/present/captain-night.test.ts`, `test/deck/night.test.ts`; pictures of
   the deck at 16:00, 20:05 and at a lantern's flash a mile off the cove were looked at. Not done: the moon's disc
   and her light on the water, the stars, and the sails, which keep a little of the day's colour.
+- **NB11 (2026-12-17, asked by T85 for its raid):** landing and waiting. `sendToLand(world, "land", boat, party,
+  place, { wait: true })` (`Landing.wait`): landed, she shoves off and lies off outside the surf (the lying-off
+  stage, with no limit) instead of coming back; when the party has gone up from the place and come down to it again
+  she runs in (`BoatRunningIn { boat, place }`, significance 0, no words), takes it off and comes back, her report
+  "landed, and brought off again". She has no give-up of her own: the raid recalls her if the party is lost. Not an
+  order on deck. Tests in `test/orders/landing.test.ts`.
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided

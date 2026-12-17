@@ -158,6 +158,38 @@ function flatStrand(): Coast {
   return { ...bay, name: "a flat strand", depth, bottom };
 }
 
+describe("landing a party and waiting for it (NB11, for T85's raid)", () => {
+  it("lies off outside the surf while the party is up the cliff, runs in when it comes down, and brings it off", () => {
+    const w = offTheCove();
+    expect(sendToLand(w, "land", "first-cutter", "passengers", "cove", { wait: true })).toEqual({ ok: true });
+    run(w, 3600, () => passengers(w).where === "ashore");
+    expect(passengers(w)).toMatchObject({ where: "ashore", place: "cove" });
+    // Landed, she shoves off and lies off the beach; she does not go back to the ship.
+    run(w, 600, () => landing(w)?.stage === "lying-off");
+    expect(landing(w)?.stage).toBe("lying-off");
+    passengers(w).place = "battery"; // up the cliff
+    const away = run(w, 1800);
+    expect(landing(w)?.stage).toBe("lying-off");
+    expect(away.some((e) => e.type === "LandingReported")).toBe(false);
+    passengers(w).place = "cove"; // back down on the beach
+    const running = run(w, 60, (es) => es.some((e) => e.type === "BoatRunningIn"));
+    expect(running.find((e) => e.type === "BoatRunningIn")!.data).toMatchObject({ boat: "first-cutter", place: "cove" });
+    run(w, 3600, () => passengers(w).where === "boat");
+    expect(passengers(w)).toMatchObject({ where: "boat", boat: "first-cutter" });
+    const back = run(w, 3600, (es) => es.some((e) => e.type === "LandingReported"));
+    expect(back.find((e) => e.type === "LandingReported")!.data).toMatchObject({ how: "land", broughtOff: true });
+    expect(passengers(w).where).toBe("ship");
+  });
+
+  it("an errand without waiting goes back to the ship as before", () => {
+    const w = offTheCove();
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    run(w, 3600, () => passengers(w).where === "ashore");
+    run(w, 600);
+    expect(landing(w)).toBeUndefined();
+  });
+});
+
 describe("the orders on deck", () => {
   it("\"land the passengers at the cove\": the first lieutenant sends the cutter", () => {
     const w = offTheCove();
