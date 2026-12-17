@@ -9,6 +9,7 @@ import type { Frame } from "../../src/inspect/frame.ts";
 import type { PovFrame } from "../../src/present/captain-frame.ts";
 import type { ChartFrame } from "../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../src/present/chart-coast.ts";
+import type { LandSheet } from "../../src/present/land.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import type { ShipShape } from "../../src/ship/shape.ts";
@@ -263,15 +264,20 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
     const coast = (await deck.waitFor((m) => m.type === "chart-coast")).coast as ChartCoast;
     expect(coast.soundings.length).toBeGreaterThan(0);
+    // And the land, once, for the quarterdeck to draw (CS11), placed by each captain's frame.
+    const land = (await deck.waitFor((m) => m.type === "land")).land as LandSheet;
+    expect(land.height.length).toBe(land.cols * land.rows);
+    expect(((await deck.waitFor((m) => m.type === "pov")).frame as PovFrame).land).toBeDefined();
     expect(coast.shore.length).toBeGreaterThan(0);
     for (let i = 0; i < 3; i++) { execute(s, "wait 1"); tick(s, 1); await new Promise((r) => setTimeout(r, 40)); }
     expect(deck.msgs.filter((m) => m.type === "chart-coast")).toHaveLength(1);
+    expect(deck.msgs.filter((m) => m.type === "land")).toHaveLength(1);
     deck.ws.close();
     await server.close();
     server = await startVizServer(createSession(frigateAtSea({ heading: 90 })), { port: 0, liveHz: 50 });
     const open = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
     await open.waitFor((m) => m.type === "chart");
-    expect(open.msgs.some((m) => m.type === "chart-coast")).toBe(false);
+    expect(open.msgs.some((m) => m.type === "chart-coast" || m.type === "land")).toBe(false);
     open.ws.close();
   });
 

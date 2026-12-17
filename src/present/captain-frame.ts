@@ -23,6 +23,7 @@
  * nor has seen leaves the frame the same, byte for byte (test/present/captain-frame.test.ts).
  */
 // The world first: its modules load in the order the game itself loads them (signals before the officers who read them).
+import { landPlace, type LandPlace } from "./land.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
 import { compassName } from "../core/angles.ts";
 import { KNOT } from "../core/units.ts";
@@ -88,6 +89,8 @@ export interface PovFrame {
   sky?: { lux: number; sun: { bearing: number; altitude: number }; moon: { bearing: number; altitude: number; lit: number } };
   /** Lights the deck sees in the dark: a vessel's or a lantern's ashore, its offset (m east, m north), its height (m) and how plainly. */
   lights?: { kind: "ship" | "lantern"; dx: number; dy: number; height: number; clarity: number }[];
+  /** On a coast (the-coast.md, CS11): where the land sheet (sent once, present/land.ts) lies from her, and the tide's height. */
+  land?: LandPlace;
 }
 
 export interface OwnShip {
@@ -202,6 +205,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     told: perceive(world),
     captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null },
     ...nightOf(world, me),
+    ...(world.coast ? { land: landPlace(world)! } : {}),
   });
 }
 

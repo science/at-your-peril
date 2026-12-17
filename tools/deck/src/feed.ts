@@ -70,6 +70,8 @@ export function blend(a: PovFrame, b: PovFrame, s: number): PovFrame {
       })) as PovFrame["own"]["trim"],
     },
     things: blendThings(a, b, s),
+    // The land (the-coast.md, CS11) moves with her as the things do: its place blended where both frames have it.
+    ...(a.land && b.land ? { land: { dx: mix(a.land.dx, b.land.dx, s), dy: mix(a.land.dy, b.land.dy, s), tide: mix(a.land.tide, b.land.tide, s) } } : {}),
   };
 }
 

@@ -437,3 +437,51 @@ describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)
     expect(errors).toEqual([]);
   });
 });
+
+describe.skipIf(!RUN)("the land from the quarterdeck in the browser (the-coast.md, CS11)", () => {
+  let browser: Browser, page: Page, server: VizServer, toward = 0;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
+    const { landOf, landPlace } = await import("../../src/present/land.ts");
+    const session = createSession(raidLevel(1), { scenario: "raid", seed: 1, autoPause: false });
+    // The nearest land standing ten metres above the water, as a bearing off her bow, to look at.
+    const w = session.clock.world, sheet = landOf(w)!, at = landPlace(w)!;
+    let best = Infinity, bearing = 0;
+    for (let j = 0; j < sheet.rows; j++) for (let i = 0; i < sheet.cols; i++) {
+      if (sheet.height[j * sheet.cols + i]! / 10 - at.tide < 10) continue;
+      const e = at.dx + (i + 0.5) * sheet.cell, n = at.dy + (j + 0.5) * sheet.cell, d = Math.hypot(e, n);
+      if (d < best) { best = d; bearing = Math.atan2(e, n); }
+    }
+    // She is set down two kilometres off it, well inside the day's seven: the picture is of the land, not the haze.
+    const me = ours(w).ship;
+    me.x += Math.sin(bearing) * (best - 2000); me.y += Math.cos(bearing) * (best - 2000);
+    toward = (bearing * 180) / Math.PI - me.heading;
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => {
+      const d = (window as unknown as { __deck?: DeckHandle }).__deck;
+      return !!d && d.connected && d.framesIn > 0 && d.renders > 5;
+    }, undefined, { timeout: 30_000 });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("draws the land where it lies from her, and no errors", async () => {
+    const latest = await page.evaluate(() => (window as unknown as { __deck: { latest(): { land?: unknown } | null } }).__deck.latest()!.land);
+    expect(latest).toBeDefined();
+    await page.evaluate((r: number) => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = ((r % 360) + 540) % 360 - 180; }, toward);
+    await page.waitForTimeout(800);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "12-the-land.png") }); }
+    expect(errors).toEqual([]);
+  });
+});

@@ -26,6 +26,8 @@
  *   log     { lines, kinds, backlog: true }        on connecting: what was said before the page came
  *   chart-coast { coast }                          on connect and on a new day or level, on a coast only: what
  *                                                  the captain's chart prints of it (present/chart-coast.ts)
+ *   land    { land }                               likewise: the coast's heights for the quarterdeck to draw, in a
+ *                                                  plane of their own that each pov frame's land places (present/land.ts)
  * From the deck page: command { line }, as from the god view.
  */
 import { answering, attributed } from "../present/speaker.ts";
@@ -42,6 +44,7 @@ import { submit, type Session } from "./session.ts";
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
 import { chartFrame } from "../present/chart-frame.ts";
 import { chartCoast, type ChartCoast } from "../present/chart-coast.ts";
+import { landOf } from "../present/land.ts";
 import { PLAIN_SAIL, scaledShape, shapeOf, type ShipShape } from "../ship/shape.ts";
 import { boatShapeId } from "../orders/boats.ts";
 import { SHIP_CLASSES } from "../ship/classes/index.ts";
@@ -173,6 +176,11 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     if (coastOf?.world !== world) coastOf = { world, coast: chartCoast(world) };
     return coastOf.coast ? { type: "chart-coast", coast: coastOf.coast } : null;
   };
+  /** The land for the quarterdeck (CS11): once for each world on a coast. */
+  const landMessage = () => {
+    const land = landOf(session.clock.world);
+    return land ? { type: "land", land } : null;
+  };
   /** The god view's hello: with the coast's grid once, when the world has a coast (NB13). */
   const godHello = () => {
     const grid = coastGrid(session.clock.world), errors = chartErrors(session.clock.world);
@@ -197,8 +205,9 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     send(ws, hello());
     send(ws, { type: "shapes", shapes: allShapes() });
     send(ws, povMessage());
-    const coast = coastMessage();
+    const coast = coastMessage(), land = landMessage();
     if (coast) send(ws, coast);
+    if (land) send(ws, land);
     // Everyone is brought up to date if the chart has changed; otherwise only the new page needs it.
     const chart = chartMessage(), text = JSON.stringify(chart.chart);
     if (text !== chartSent) { chartSent = text; toAll(pov, chart); } else send(ws, chart);
@@ -234,8 +243,9 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
       broadcast(godHello());
       broadcast({ type: "frames", frames: kept });
       toAll(pov, hello());
-      const coast = coastMessage();
+      const coast = coastMessage(), land = landMessage();
       if (coast) toAll(pov, coast);
+      if (land) toAll(pov, land);
       chartSent = "";
       pending = [];
     }

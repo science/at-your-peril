@@ -19,6 +19,8 @@ import { compassPoint, slateLines, clockLine, shownIn, gunsOut, WORDS_FILTERS, t
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
+import type { LandSheet } from "../../../src/present/land.ts";
+import { LandView } from "./land3d.ts";
 import { ChartPage } from "./chart-view.ts";
 import { STATIONS, nextStation, stationAt, stationForKey, weatherSide } from "./stations.ts";
 import { buildCrew, type Crew } from "./figures.ts";
@@ -44,6 +46,8 @@ renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
+/** The land on a coast (the-coast.md, CS11): sent once as a sheet, placed by each frame. */
+const landView = new LandView(scene);
 const camera = new THREE.PerspectiveCamera(FOV, 1, 0.3, 120_000);
 camera.rotation.order = "YXZ";
 const hemi = new THREE.HemisphereLight(0xdfe9f2, 0x2a3a44, 1.6);
@@ -178,7 +182,8 @@ function connect(): void {
     }
     else if (msg.type === "chart") chartPage.set(msg.chart as ChartFrame);
     else if (msg.type === "chart-coast") chartPage.setCoast(msg.coast as ChartCoast);
-    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); chartPage.setCoast(null); }
+    else if (msg.type === "land") landView.set(msg.land as LandSheet);
+    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); chartPage.setCoast(null); landView.set(null); }
   };
 }
 
@@ -332,6 +337,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
   drawThings(f, wall);
+  landView.place(f.land);
   const dry = dryPlaces(eye, shape);
   dryNow = dry.length;
   sea.dry(dry);
@@ -930,6 +936,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   chart: () => chartPage.chart,
   /** The coast as the chart prints it, or null (the-coast.md, CS9). */
   chartCoast: () => chartPage.coast,
+  /** The land on a coast: how many rocks show and break now (the-coast.md, CS11). */
+  get land() { return landView.shown; },
   get chartDraws() { return chartPage.draws; },
   chartTool: (t: "move" | "rule" | "eraser") => chartPage.setTool(t),
   chartScreen: (id: string) => chartPage.screenOf(id),

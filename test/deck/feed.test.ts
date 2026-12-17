@@ -23,6 +23,13 @@ describe("the deck page's feed: drawing between frames (the-captains-view.md, CV
     expect(tm.dx).toBeCloseTo((ta.dx + tb.dx) / 2, 9);
   });
 
+  it("blends the land's place between two frames on a coast (the-coast.md, CS11)", () => {
+    const land = (dx: number, dy: number, tide: number) => ({ ...a, land: { dx, dy, tide } });
+    const mid = blend(land(-1000, 200, 2), { ...land(-1010, 180, 2.1), t: a.t + 2 }, 0.5);
+    expect(mid.land).toEqual({ dx: -1005, dy: 190, tide: 2.05 });
+    expect(blend(a, { ...land(-1010, 180, 2.1), t: a.t + 2 }, 0.5).land).toEqual({ dx: -1010, dy: 180, tide: 2.1 });
+  });
+
   it("shows the older frame at first, then runs on at the clock's rate to the newest, and no further", () => {
     const feed = createFeed();
     feed.push(a, 1, false);
