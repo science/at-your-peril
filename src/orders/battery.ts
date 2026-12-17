@@ -18,6 +18,7 @@ import { shotSpread } from "../crew/laying.ts";
 import { GUN_KINDS, type GunKind, type ShotKind } from "../ship/guns.ts";
 import { loose, type InFlight } from "./shot.ts";
 import type { Alarm } from "./battery-commander.ts";
+import type { Furnace } from "./furnace.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { seedFor, type World } from "./world.ts";
@@ -84,6 +85,8 @@ export interface Battery extends Omit<BatterySpec, "guns"> {
   /** Its commander's alarm (battery-commander.ts), when his guns are manned, and when he first fired. */
   alarm?: Alarm;
   mannedAt?: number;
+  /** Its furnace for heating shot, if it has one (furnace.ts). */
+  furnace?: Furnace;
   opened?: number;
 }
 
@@ -126,7 +129,7 @@ export function gunOf(world: World, by: string, gun: string): GunKind | undefine
  * the battery's dice given, with the spread of the garrison's pointing and of the charge. Null if the gun cannot be
  * served, the vessel is not in the world, or she is beyond the traverse.
  */
-export function fireBatteryGun(world: World, b: Battery, gunId: string, target: string, shot: ShotKind = "round", rng?: Rng): InFlight | null {
+export function fireBatteryGun(world: World, b: Battery, gunId: string, target: string, shot: ShotKind = "round", rng?: Rng, heated = false): InFlight | null {
   const g = b.guns.find((x) => x.id === gunId), v = world.ships.find((x) => x.id === target);
   if (!g || g.state !== "served" || !v || !batteryBears(b, v.ship)) return null;
   const kind = GUN_KINDS[g.kind]!, m = muzzleOf(world, b, g), range = rangeTo(m, v.ship);
@@ -141,6 +144,7 @@ export function fireBatteryGun(world: World, b: Battery, gunId: string, target: 
     gun: g.id, side: "starboard", deck: "battery", target, rigging: false, aimHeight: AIM_ABOVE_WATER,
     laid: wanted > kind.elevation.up ? "short" : wanted < -kind.elevation.down ? "over" : null, origin: { x: m.x, y: m.y },
     kind: g.kind, shot, notional: false, at: m, azimuth, elevation, carrier: { east: 0, north: 0 }, velocity,
+    ...(heated ? { heated: true } : {}),
   });
 }
 

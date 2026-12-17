@@ -50,6 +50,8 @@ export interface Laying {
   salvo?: number;
   /** The muzzle it left (m). */
   origin: { x: number; y: number };
+  /** Heated in a battery's furnace (batteries.md, model 5): it may set what it lodges in on fire. */
+  heated?: boolean;
 }
 
 export interface InFlight extends Laying {
@@ -216,7 +218,7 @@ export function stepShot(world: World, dt: number): GameEvent[] {
       }
       for (const st of hit?.strikes ?? []) {
         // A strike on a battery's works is ruled by the battery (battery.ts), not by a ship's umpire.
-        events.push({ t, type: hit!.works ? "BatteryStruck" : "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...st } });
+        events.push({ t, type: hit!.works ? "BatteryStruck" : "ShotStruck", significance: 0, data: { by: s.by, gun: s.gun, flight: s.id, from: { ...s.origin }, target: hit!.id, aimedAt: s.target, shot: s.shot, notional: s.notional, speed: Math.hypot(f.vx, f.vy, f.vz), ...(s.heated ? { heated: true } : {}), ...st } });
         g.effects.push({ kind: "strike", x: f.x, y: f.y, t, part: st.part, z: f.z });
         if (st.part !== "sail" && st.part !== "canvas" && st.part !== "rigging" && st.part !== "men") f.alive = false;
       }

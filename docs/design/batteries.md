@@ -328,6 +328,12 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   dice), slower with short crews. Found: a ship shows her lights unless darkened (T77's NB3), so at night he sees an
   undarkened ship by her lights at two and a half miles. With the exposed gun firing back, the sloop silences it in 12
   to 17 minutes over seeds 1 to 4 (8 to 11 unopposed).
+- **BA4 (2026-12-17):** `src/orders/furnace.ts`. A battery's `furnace` is lit at the alarm (`tendFurnace`, called by
+  its commander); its first shot is hot 20 to 75 minutes after, drawn on his dice. From then each shot at a ship within
+  1,000 m is heated (`heatedFor`; `BatteryFired` says `heated`), carried on the flight's laying (`heated`) into its
+  `ShotStruck` event for the fire aboard (BA5). By day our deck sees the smoke once it is lit, as a thing 20 m above the
+  platform, and reports it once (`FurnaceSmoke`, from `watchFurnaces` in `stepWorld`); at night nothing. The furnace
+  keeps no count of balls: three men heat more than two guns fire.
 
 ## Decided here (for the user to overrule)
 

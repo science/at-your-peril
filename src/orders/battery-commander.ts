@@ -20,6 +20,7 @@ import { DAYLIGHT_LUX } from "../weather/light.ts";
 import { batteryBears, canServe, fireBatteryGun, type Battery } from "./battery.ts";
 import { lightNow, seeingFrom, vesselTarget } from "./clarity.ts";
 import { colours, nationOf } from "./colours.ts";
+import { heatedFor, tendFurnace } from "./furnace.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { seedFor, type Vessel, type World } from "./world.ts";
@@ -79,6 +80,7 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
       break;
     }
   }
+  if (b.alarm) tendFurnace(world, b, diceOf(world, b));
   if (!b.alarm || t < b.mannedAt! || !canServe(b) || b.slackUntil! > t) return out;
   // The nearest enemy of war he sees in his traverse and reach.
   let target: Vessel | null = null, best = REACH;
@@ -94,13 +96,14 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
   const slow = Math.max(1, crews / Math.max(1, b.gunners));
   for (const g of served) {
     if ((g.readyAt ?? 0) > t) continue;
-    if (!fireBatteryGun(world, b, g.id, target.id, "round", dice)) continue;
+    const heated = heatedFor(world, b, best);
+    if (!fireBatteryGun(world, b, g.id, target.id, "round", dice, heated)) continue;
     g.readyAt = t + RELOAD_S * slow * (0.85 + 0.3 * dice.next());
     if (b.opened === undefined) {
       b.opened = t;
       out.push({ t, type: "BatteryOpened", significance: 2, data: { battery: b.id, name: b.name, on: target.id } });
     }
-    out.push({ t, type: "BatteryFired", significance: 0, data: { battery: b.id, gun: g.id, on: target.id } });
+    out.push({ t, type: "BatteryFired", significance: 0, data: { battery: b.id, gun: g.id, on: target.id, heated } });
   }
   return out;
 }

@@ -607,6 +607,7 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   bear: `fireAsTheyBear` alone refuses with "none out".
 - **BA3, the battery's commander:** `src/orders/battery-commander.ts`, `commandBattery`. Its dice, and the battery's
   strike dice, are kept in `world.umpires` under `battery-commander:<id>` and `battery:<id>`.
+- **BA4, the furnace:** `src/orders/furnace.ts`; a heated flight carries `heated: true` into its `ShotStruck` data.
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.

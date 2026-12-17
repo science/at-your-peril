@@ -64,6 +64,7 @@ import type { LatLon } from "../core/geo.ts";
 import type { Coast } from "../coast/coast.ts";
 import { stepBatteries, type Battery } from "./battery.ts";
 import { commandBattery } from "./battery-commander.ts";
+import { watchFurnaces } from "./furnace.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, knots, toKnots } from "../core/units.ts";
 import { apparentWind } from "../sailing/apparent.ts";
@@ -597,6 +598,8 @@ export function stepWorld(world: World): GameEvent[] {
     events.push(...stepBatteries(world, shot));
     // Each battery's commander: alarmed, manning his guns, firing (batteries.md, model 4).
     for (const b of world.batteries) events.push(...commandBattery(world, b, shot));
+    // What our deck sees of a furnace lit: its smoke, by day (batteries.md, model 5).
+    events.push(...watchFurnaces(world));
   }
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).
   events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
