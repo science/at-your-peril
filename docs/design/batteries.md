@@ -1,0 +1,322 @@
+# Batteries: guns ashore, heated shot, and the raid on Erquy
+
+Phase 3 of mission 2 (`a-particular-service.md`, "Is it too big", phase 3; "What the game needs", 8; act 2's
+"Destroying a battery"), ticket T85. This plan is in the milestone format. It was written on the night of
+2026-12-16 on the user's direction to take the recommended answers: every choice the user has not made is taken
+as recommended, listed under "Decided here", and sent to the main session for the interview. The research
+behind it is `docs/references/particular-service.md`, sections 2 ("Coastal batteries: their guns, men and
+furnaces") and 4 ("Ships against batteries, and raids on batteries"), and figures marked ESTIMATE below.
+
+The user decided (`a-particular-service.md`, "Decided"): shore action as scenes of beats now, a map of the
+shore later (3); par is one battery or post destroyed (10).
+
+## Target
+
+Guns ashore that a ship must respect, and the way the period took them:
+- a battery on the real bay, with its guns, its arc over the sea, its height, its earthwork and its garrison,
+  firing the shot already built;
+- its commander, coded: when it is alarmed, when it opens fire, and on what;
+- the furnace: heated shot after twenty minutes to an hour and a quarter, its smoke seen from the sea, and a ship
+  set on fire by a ball that lodges;
+- fire aboard, kept simple: a fire found, fought by a party, put out or spreading;
+- the ship against the battery: a battery on low ground silenced by her fire, one on a height hardly touched,
+  and the officers saying so;
+- the raid: a council in the cabin, the party landed behind the point by the boats of T77, beats ashore as
+  seeded rolls (the climb, discovery, the assault, the work on the guns, the withdrawal), and the ship's part
+  played in the simulation (covering fire, standing in, recovering the boats).
+
+The playable end is a raid on Erquy's battery, by day or by night: `npm start raid`.
+
+### Demo script (the acceptance test, `test/cli/raid-demo.test.ts`)
+
+1. `npm start raid`. The *Albatross* lies four miles north of Cap d'Erquy at one in the afternoon, as Smith's
+   *Diamond* did on 17 March 1796. The wind is west-north-west, moderate. The first lieutenant reads the
+   intelligence: two batteries on the heights of the cape with three 24-pounders between them, a detached gun on
+   a point at the entrance with no works round it, a furnace for heating shot, troops in the village.
+2. "Stand in toward the point." At about a mile and a half the detached gun opens: "The gun on the point has
+   opened on us, sir." The master: "That one has no works round it, sir. We can knock it about."
+3. "Beat to quarters." "Engage the gun on the point." The carronades are out of range; the long sixes and then,
+   closer, the carronades with grape drive its gunners off: "Her fire's slackened, sir: I think they've left her."
+   (Smith silenced his in eleven minutes with a frigate's broadside; a sloop takes longer.)
+4. Standing on, the batteries on the heights open. "Smoke over the battery, sir. They're heating shot." The
+   first lieutenant: "Their height gives them the advantage of us, sir. Our carronades won't reach them up there,
+   and if they did, they'd only bury the ball in the earth."
+5. A heated ball lodges forward. "Fire, sir! In the fore hold." The firemen of the quarter bill fight it; "Fire's
+   out, sir."
+6. "Haul off." Out of the arc. "Land the party to take the battery." The council in the cabin: who leads (Mr Lisle),
+   how many (thirty seamen and the sergeant's marines if lent), which boats (the cutter and the launch), where (the
+   beach behind the point, out of the guns' arc), when (now, while the ship holds their eye), and what to do with
+   the guns (spike them, or burst them and blow the magazine). Mr Ashby: "The beach behind the point is a long
+   climb, sir, and the troops in the village are nearer it than we are."
+7. The boats land the party behind the point (T77's land errand). The beats are told as they happen: "The party's
+   ashore, sir." "They're on the slope." The ship stands in to draw the battery's fire and covers the beach.
+8. "Firing on the heights, sir! Small arms." "The battery's colours are down, sir." Mr Lisle's party spikes the
+   guns; the troops come up from the village; the party falls back to the boats under the ship's grape.
+9. "Recall the boats." They are hoisted in. The level ends: the battery silenced, two killed and five wounded. The
+   letter to the admiral. Leaving the bay that evening, one gun fires again: "They've drawn the spike from one,
+   sir."
+10. A second run by night: the furnace cold, the battery surprised, the guns burst and the magazine blown, for a
+    longer stay ashore.
+
+## What exists today
+
+- **The shot in flight** (`src/ballistics/flight.ts`, `src/orders/shot.ts`): `loose()` from any point at any
+  height, flown in 0.02 s pieces against every vessel's body and every cask; it meets the sea at z = 0. It knows
+  nothing of land.
+- **What a shot strikes** (`src/ballistics/strike.ts`): a ship as boxes (hull, sails, masts, rigging); the
+  umpires' and real damage's rulings (`rulings.ts`, `damage.ts`), with balls that pass through or lodge. A
+  ruling looks up the firing gun among the ships only (`rule`, the firer's armament).
+- **Guns and laying** (`src/ship/guns.ts`, `src/orders/firing.ts`, `src/ballistics/table.ts`): the gun kinds, a
+  carriage's elevation (9° up, 4° down), the gunner's table of elevation for a range from a muzzle's height above
+  the water. No 24-pounder long gun; no table for a target above or below the water.
+- **Commanders** (`src/orders/commander.ts`): the boat's officer and the opposing captain, each with his own
+  dice, his orders through the order system, his sight through `sightOf`.
+- **The coast** (T74): `chartedDepth`, `depthAt` (negative is land above the water), `bottomAt`, `loadCoast()` with
+  the bay of Saint-Brieuc and Litto3D's 5 m survey round Erquy; ships go aground (CS5).
+- **Night** (T77, NB1 and NB2): the sun and moon, the light, the dark's veil in sight. Coming from T77, agreed with
+  at-your-peril-ce on 2026-12-16: `ShorePlace { id, name, x, y, seaward? }` in `src/coast/beach.ts` on
+  `World.shorePlaces`; the boat officer's errands `land` and `take-off` with `party: { count, names?, kind:
+  "passengers" | "armed" }` (an armed man over the bows in 10 s); `WorldSetup.t`; `fixtureBay()` with its east
+  point 25 m high and its west 15 m.
+- **The scene engine** (T73, `src/exercise/scenes.ts`): pages and choices with effects on the career. No rolls,
+  no game time.
+- **Work parties** (`src/orders/parties.ts`): men taken from the quarter bill for the pumps and repairs.
+- **The career** (T73, T84): the officers with their regard; the flagship's loan of a sergeant's party of marines
+  (`fittings`); the launch (`fittings`); the night chosen (`serviceNight`).
+
+## The models
+
+### 1. The battery (`src/orders/battery.ts`; data in `src/coast/batteries.ts`)
+
+A battery is a fixed thing on the land, kept in `World.batteries`, not a vessel:
+- **Where:** a point on the coast, its platform's height above datum (read from the coast's grid at that point
+  unless the level gives it: on the fixture's east point, 25 m; on Cap d'Erquy, the grid's height, about 50 to
+  60 m), and the bearing it faces.
+- **Its guns:** each with a kind and a place along the parapet. A new kind, the French long 24-pounder
+  (`french-long-24`: shot of 26 English pounds, 49 cwt, a crew of 11; ESTIMATE from the French 24's 48 livres
+  weight and its ball of 24 livres), on a coast carriage that traverses 60° each side of the battery's facing and
+  depresses 8° (ESTIMATE: a garrison carriage on a platform, firing over the parapet en barbette).
+- **Its works:** an earth parapet 2 m high above the platform and 6 m thick (ESTIMATE), the platform 12 m deep
+  behind it, a guardhouse, a magazine, and perhaps a furnace.
+- **Its people:** gunners (a crew for each gun, from the garde-côtes; by day a guard of four or five, by night
+  the post of five that the 1756 regulation sets, the rest in the guardhouse or the village), and the troops in
+  the district, who come when the alarm is given (model 6).
+- **Its state:** quiet, alarmed (manned), firing, slackened (gunners under cover), silenced (no gun that can be
+  served), spiked, destroyed; and each gun's own: served, dismounted, spiked (until when), burst.
+
+Erquy in the level, after Smith's letter: the main battery of two 24-pounders and a second of one on the heights of
+the cape, about 40 to 50 m up in the coast's grid, and the detached gun on "a very commanding Point of the
+Entrance" (the letter's words; a 24-pounder too, ESTIMATE: the letter gives no calibre), exposed: a gun on a
+platform with no parapet, which is how a frigate could silence it in eleven minutes. The furnace stands with the main battery (the 1794 furnace at Port-Blanc; its exact place on the cape is
+Unverified, so it is put beside the main battery).
+
+### 2. The battery's guns and the shot meeting the land
+
+- **Firing:** the gun captain lays on a target by a new table read for a target above or below the muzzle
+  (`elevationTo(kind, shot, range, dz)` in `src/ballistics/table.ts`, solved by flying the ball as the guns
+  already do). The battery's guns loose their shot through `loose()` with the battery as `by`. A garrison crew
+  reloads a 24-pounder in two minutes (ESTIMATE; a ship's crew in action about 1½).
+- **The land stops a ball** (`shot.ts`): each piece of flight is tested against the ground's height beneath it
+  (`-chartedDepth`, the land above datum, and the tide's height over the drying ground). Meeting rock or earth the
+  ball stops; meeting sand at a low angle it grazes as on the sea. So a ship's shot into the cliff under a battery
+  does nothing.
+- **The rulings find the battery's gun** (`rule` in `rulings.ts`): the firing gun is looked up among ships and
+  batteries (one function, `gunOf(world, by, gun)`).
+
+### 3. The battery struck, and the ship against it
+
+The battery is a target of three parts, each a box: the parapet's face and crest, the guns over it, and the
+platform behind it where the gunners stand.
+- **The parapet** stops round shot: earth swallows a ball (the research's "round shot hardly harms it"). Grape and
+  canister striking it are stopped too.
+- **Over the parapet:** a ball or pellets that clear the crest and come down on the platform within its depth
+  strike what is there. A ball on a gun's box dismounts it with a chance (ESTIMATE 0.5 for a 24-pound ball, 0.3 for
+  a 32-pound carronade ball, which is slower; 0.15 for a 6). Balls and pellets on the platform kill or wound
+  gunners by the same mean as on a ship's deck (`meanMen`, `putOut`).
+- **Driven off:** each strike within 15 m of the battery in the last minute adds to the gunners' fear; past a
+  threshold (ESTIMATE: 4 strikes a minute, or 2 men down in a minute) they take cover and the battery
+  slackens: no gun fires for 3 minutes (ESTIMATE). Smith's eleven minutes against the exposed gun come from this,
+  with a frigate's broadside of 18s.
+- **Silenced:** when no gun is left with its crew and its carriage, the battery is silenced: "The battery's
+  silenced, sir."
+- **Height decides it.** A battery 50 m up is out of the carronades' reach at any range they can reach it from (9°
+  of elevation reaches 50 m up only at long range, where the carronade's ball is spent), its parapet's face is all
+  a ship's long gun can see, and balls coming up at it from below mostly bury in the earth. A battery 8 m up is
+  hit over its parapet at grape range, and a gun with no parapet (Erquy's detached gun) is hit wherever a ball
+  reaches its platform. No rule says "height wins": the geometry and the works do it.
+- **The ship's fire at it:** `fire at the battery` (an existing intent; the target named), laid at the platform's
+  height (`aimHeight` above the water, by `elevationTo`). The battery is a target of `targetOf` and `gunTarget`.
+- **The officers' advice** (model 7).
+
+### 4. The battery's commander (`src/orders/battery-commander.ts`)
+
+Coded, as the opposing captain is, with his own dice (`rngOf`), seeing through `sightOf` (the dark and the fog
+included):
+- **Alarmed** when he sees a ship of war standing in within two miles by day (one mile at night) under British
+  colours or none; when a gun is fired at him or near him; when boats are seen landing within a mile; when the
+  party is discovered (model 6); or when the alarm reaches him from along the coast (phase 4). Under French colours
+  he is not alarmed until she is within three cables or fires (decided here: the period's ruse; the private signal
+  between a battery and a ship is phase 4's).
+- **Opens fire** on the nearest vessel of war in his arc within his reach: a mile and a half for a 24-pounder from
+  a height (ESTIMATE, the range at which the gunners' table gives about 4° from 50 m up), boats within 1,000 m.
+- **Lights the furnace** when alarmed if he has one (model 5), and fires heated shot once it is ready at a ship
+  within 1,000 m (ESTIMATE: hot shot was fired at reduced charge and short range).
+- **Strikes his colours or runs** when the party storms the battery (model 6, the assault beat).
+
+### 5. The furnace and heated shot (`src/orders/furnace.ts`)
+
+- **Heating:** lit when the battery is alarmed. The first shot is ready after a time drawn on his dice between 20
+  and 75 minutes (the research's figures; a large furnace of 60 balls nearer the long end, ESTIMATE). Then three
+  balls a minute (three men working it).
+- **Its smoke** is seen from the sea by day within the sight of a large thing (`clarity`); the officer of the watch
+  reports it once: "Smoke over the battery, sir. They're heating shot." At night it shows nothing (the glow is left
+  for later).
+- **Heated shot** is a round shot marked `heated` in flight. Struck on a ship's hull and lodged, it sets her on fire
+  with a chance of 0.6; through her side and stopped inside, 0.3; on her deck, 0.4 (ESTIMATES: the period called the
+  effect "assez aléatoire").
+
+### 6. Fire aboard (`src/orders/fire.ts`), kept simple
+
+- **A fire** has a place (forward, amidships, aft; by where the ball struck), a size (1 at the start), and its
+  firemen.
+- **Found:** at once if a ball was seen to lodge hot (at quarters the gun crews see it), else after 1 to 3 minutes on
+  the ship's dice. The first lieutenant: "Fire, sir! In the fore hold."
+- **Fought:** at quarters the quarter bill's firemen (the boarders' second division with the buckets and the
+  engine, period practice) fight it without an order; not at quarters the first lieutenant asks to send a party
+  ("Shall I turn the hands to it, sir?"), and men are taken by `parties.ts`. Fought by six men or more a fire of size
+  1 is out in about 4 minutes (ESTIMATE); each size takes longer.
+- **Unfought** it grows by a half every 3 minutes (ESTIMATE). At size 4 it is spreading: the first lieutenant says so
+  and more men go to it from the guns. At size 8, the magazine: the ship is lost (the level ends). Fire aboard is
+  rare: a sloop fighting a battery with a furnace for an hour expects one or two fires, each put out.
+- **Left for later:** smoke and men overcome, the fire in the rigging and sails, flooding the magazine, burning
+  vessels drifting (fireships, the prizes burned at Erquy), the surgeon's burns, the umpires' ruling of fire in the
+  sham fight.
+
+### 7. The officers' advice (`src/orders/lieutenant.ts`, a new finding)
+
+- **Standing into a battery's arc on a height:** the first lieutenant, once, when she comes within its reach with
+  the battery alarmed: "Their height gives them the advantage of us, sir: our carronades won't reach them up there,
+  and what does will bury itself in the earth." (After Smith: "their commanding Situation giving them a decided
+  Advantage over a Ship in our Position".) "A ship's a fool to fight a fort" is not used: the research found it only
+  in quotation collections.
+- **A battery on low ground, or a gun without works, in reach:** the master: "That one has no works round it,
+  sir. We can knock it about." (or "That one sits low, sir.")
+- **Ordered to fire at a battery on a height:** the first lieutenant says it once, then obeys.
+
+### 8. The raid (`src/orders/raid.ts` for the beats; its words in `src/exercise/raid-words.ts`)
+
+The cutting-out structure of `ships-company.md`, section 7, with the ship's part in the simulation.
+
+**The council** (a scene of beats, its choices typed as numbers, the game paused): opened by the order "land the
+party to take the battery" (the `storm` intent).
+- **Who leads:** the first lieutenant (the best in the assault; the ship then has the master and the second
+  lieutenant, and the guns are worked worse: `gunSkill` less 10%, ESTIMATE), the second lieutenant, or the
+  sergeant of marines if lent.
+- **How many:** twenty, thirty or forty, taken from the quarter bill; the marines if lent go with them. Fewer men
+  climb quieter and are discovered less; more carry the assault.
+- **Which boats:** the cutter (twenty men), the cutter and the launch if the career has one (forty), each a trip
+  for more. T77's `land` errand with `party: { count, kind: "armed" }`.
+- **Where:** a `ShorePlace` of the level's: at Erquy the beach behind the point (out of the guns' arc, a 25-minute
+  climb, ESTIMATE) or the cove under the cliff (in the detached gun's arc, a 10-minute climb).
+- **When:** now, or at a stated hour (after dark, the middle watch).
+- **The work:** spike the guns (5 minutes; the French restore a spiked gun in 2 to 5 hours on the battery's dice,
+  ESTIMATE from Erquy's "within hours"), or destroy them (burst each with a charge, burn the carriages, blow the
+  magazine: 40 minutes, ESTIMATE, with a chance of 0.1 of a man killed doing it, after Cochrane).
+- **The flaws pointed out:** each officer whose regard for the captain is above -2 says the flaw he sees in the plan
+  as it stands (a long climb with the troops near, the moon up, the party too small for the guard, the boats in the
+  gun's arc, the ship short of men at the guns); below that he keeps quiet. The plan may be changed before "carry
+  on".
+
+**The beats ashore**, each a seeded roll on the raid's own dice at its time, told to the captain as the ship would
+learn it (firing heard, colours seen to fall, a rocket):
+1. **The landing:** T77's errand; the surf may delay it or swamp a boat (T77's rule).
+2. **The climb:** its time by the place; a fall or noise (ESTIMATE 0.1 a climb, more by night).
+3. **Discovery:** the chance the party is seen before it reaches the battery, from the guard's alertness (quiet or
+   alarmed), the light (`lightNow`), the party's size, and whether the battery's eyes are on the ship (standing in
+   to draw them halves it, ESTIMATE). Discovered, the alarm goes to the troops (model 9's clock starts) and the
+   guard is ready.
+4. **The assault:** the party's strength (men, the leader, the marines) against the guard's (its men, ready or not,
+   slackened by the ship's fire). Won, the battery's colours come down; lost, the party falls back with its loss.
+5. **The work:** spike or destroy, for its time; troops may arrive meanwhile.
+6. **The withdrawal:** down to the boats; troops arriving before the party is off fire on it (men lost by the time
+   they are in reach), unless the ship's grape covers the beach (her guns bearing on the beach within 600 m).
+7. **Taken off:** T77's `take-off` errand.
+
+Losses are told by the leader's report on return, written from the beats in the form that went to the *Gazette*.
+
+**The troops** (model 9, kept small): a company in the village (ESTIMATE 60 men), marching once alarmed, at the
+time the distance takes (a 20-minute march from Erquy to the cape, ESTIMATE). They are a clock, not men on a map.
+
+**The captain stays aboard** in this phase: the beats are resolved and told, not played choice by choice.
+
+### 9. Orders, through the parser
+
+Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb and the model's kind, and joins
+`docs/review/rerecord-queue.md`:
+- **storm** ("land the party to take the battery", "storm the battery", "send the boats to spike the guns"):
+  opens the council, the battery named or the nearest.
+- **withdraw** ("recall the party", "bring them off"): the party gives up its work and falls back to the boats.
+- Firing at a battery is the existing `fire` intent with a battery for its target; the lexicon learns battery
+  names ("the battery", "the gun on the point", "the battery on the heights").
+
+### 10. The level (`raid`, `src/cli/scenarios.ts`)
+
+- **Place and date:** Erquy on the real bay (`loadCoast()`), 17 March 1796 at 13:00 by day (Smith's day); by night
+  (`--night` or the menu's second entry), the dark of the moon of 29 November 1796 at 18:00 (T77's night).
+- **The ship:** the *Albatross*, with the career's fittings if a career is open, else the cutter and the launch.
+- **The batteries:** as in model 1. The troops in the village.
+- **Ending:** the party back aboard (or lost), or the sloop out of the bay. "Silenced" (spiked) and "destroyed"
+  are told apart. The letter to the admiral says what was done.
+- **Par:** the battery spiked and the party back, by the normal way (the master's run: stand off out of the arc,
+  land behind the point, spike). The smart way to name and prove (`SMART_WAYS`): draw the battery's eye with the
+  ship standing in under French colours while the party climbs, then hoist our own as they go in.
+- **For mission 2:** the raid becomes one of the week's episodes (phase 4); the level here is its trial.
+
+### 11. The god view and the captain's view
+
+- **The god view:** each battery's arc and reach, its guns and their states, the furnace's heat (a bar), the
+  gunners' fear, the troops' clock, the party's beat and place, fires aboard.
+- **The captain's view:** the battery drawn as an earthwork on the land with its guns and colours; smoke from the
+  furnace; muzzle flashes. Small; a later ticket if the first pass is poor.
+
+## Work breakdown (test-first, landing after each)
+
+- **BA1. The battery and the land stopping shot:** `World.batteries`, the battery's data on the fixture bay (or a
+  fixture of its own until NB5 lands) and Erquy's three; `french-long-24`; `elevationTo`; the ground in `stepShot`;
+  `gunOf` in the rulings. Tests: a 24-pounder from 50 m reaches a ship at a mile; a ship's ball into the cliff stops;
+  the arcs.
+- **BA2. The battery struck:** its boxes, the parapet stopping shot, guns dismounted, gunners down, slackened and
+  silenced; the ship's fire at it (`targetOf`, laying for height). Tests: a sloop's grape silences the exposed gun in a
+  quarter of an hour; an hour's fire at the battery on the heights hardly touches it.
+- **BA3. The battery's commander:** alarm, opening fire, target, rate, colours. Tests.
+- **BA4. The furnace and heated shot:** heating, smoke and its report, heated shot. Tests.
+- **BA5. Fire aboard:** started, found, fought at quarters and by a party, out or spreading, the ship lost. Tests.
+- **BA6. The officers' advice:** the findings of model 7. Tests; the help.
+- **BA7. The raid's council and beats, pure:** the plan, the flaws by regard, the beats as rolls with their
+  modifiers. Tests over seeds: the odds move as the plan does.
+- **BA8. The raid in the world** (after T77's NB7): the party in the boats, the beats on game time, the ship's
+  fire read by the assault and the withdrawal, `storm` and `withdraw` through the parser. Tests.
+- **BA9. The level and its demo:** `raid` in the menu, the demo script, par and the smart way, `help batteries`, the
+  player guide page `docs/player/batteries.md`, the god view's layer.
+
+## Decided here (for the user to overrule)
+
+1. **Spiking counts for par** (the raid's, and mission 2's "one battery or post destroyed"): Smith's Erquy raid was
+   gazetted for spiking. Destroying the guns counts better and stops the battery firing again.
+2. **Under French colours a battery holds its fire** until she is within three cables, fires, or lands boats.
+3. **A fire unfought can take the ship**, at the magazine after about twenty minutes; at quarters the firemen fight
+   it without an order, so it seldom comes to that.
+4. **The captain stays aboard** during the raid in this phase; going ashore himself comes with the ship's company
+   (`ships-company.md`, "When the captain goes").
+5. **Erquy as Smith found it:** two batteries on the heights with three 24-pounders, and the detached gun (a
+   24-pounder, ESTIMATE) on its commanding point without works. The furnace with the main battery.
+6. **Both day and night**, one level with a night variant.
+7. **The officers' words are Smith's,** not "a ship's a fool to fight a fort", which the research could not source.
+8. **The troops are a clock,** not men on a map, until the map of the shore (decided 3).
+
+## Questions for the user (for the interview)
+
+The eight above, and:
+- Should the first lieutenant be allowed to lead the party, taking him from the ship? (Built: yes, with the guns
+  worked worse while he is away.)
+- Should a battery left standing fire on the boats at the pickup in phase 5? (Assumed yes.)

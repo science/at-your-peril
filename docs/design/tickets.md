@@ -807,6 +807,9 @@ beats now, a map of the shore later (decided 3); par needs one battery or post d
    as its acceptance test, a smart way named, and the god view's layer.
 New orders through the parser, queued for the re-record. Send questions to the main session.
 
+Plan (batteries worktree, 2026-12-17): `docs/design/batteries.md`, BA1 to BA9, with its defaults under "Decided
+here" sent to the main session. BA8 (the raid in the world) waits for T77's NB7 (the land and take-off errands).
+
 #### T86. Small read-backs found by the T81 builder (to the first session free)
 
 - A "clew up" order is acknowledged only once the sail is also furled (`docs/review/uat-games/uat-11.jsonl` 10:16 to
