@@ -1,0 +1,68 @@
+{"type":"commands","v":3,"scenario":"anchorage","seed":1,"autoPause":"normal"}
+{"t":0,"line":"where are we?"}
+{"t":0,"line":"what water have we?"}
+{"t":0,"line":"what is the bottom here?"}
+{"t":0,"line":"what would you advise?"}
+{"t":0,"line":"next 1"}
+{"t":0.5,"line":"yes"}
+{"t":0.5,"line":"keep the lead going"}
+{"t":0.5,"line":"next 10"}
+{"t":300.5,"line":"no"}
+{"t":300.5,"line":"how far off is the land?"}
+{"t":300.5,"line":"where is the cove?"}
+{"t":300.5,"line":"next 10"}
+{"t":900.5,"line":"next 15"}
+{"t":995.5,"line":"come to an anchor"}
+{"t":995.5,"line":"yes"}
+{"t":995.5,"line":"next 20"}
+{"t":1076.5,"line":"next 10"}
+{"t":1364.5,"line":"how is she riding?"}
+{"t":1364.5,"line":"lay in the leadsman"}
+{"t":1364.5,"line":"next 30"}
+{"t":3164.5,"line":"next 30"}
+{"t":3738.5,"line":"next 30"}
+{"t":4104,"line":"next 30"}
+{"t":5400,"line":"next 30"}
+{"t":6785,"line":"next 30"}
+{"t":8446.5,"line":"next 30"}
+{"t":10108,"line":"next 30"}
+{"t":11151.5,"line":"yes"}
+{"t":11151.5,"line":"next 30"}
+{"t":12951.5,"line":"next 30"}
+{"t":14751.5,"line":"next 30"}
+{"t":15258.5,"line":"how is she riding?"}
+{"t":15258.5,"line":"what water have we?"}
+{"t":15258.5,"line":"no"}
+{"t":15258.5,"line":"let go the small bower"}
+{"t":15258.5,"line":"next 30"}
+{"t":17058.5,"line":"next 30"}
+{"t":18858.5,"line":"next 30"}
+{"t":19250,"line":"what do you make of her?"}
+{"t":19250,"line":"how far off is she?"}
+{"t":19250,"line":"no"}
+{"t":19250,"line":"beat to quarters"}
+{"t":19250,"line":"next 30"}
+{"t":20550,"line":"where is the stranger?"}
+{"t":20550,"line":"yes"}
+{"t":20550,"line":"put a spring on the cable"}
+{"t":20550,"line":"next 30"}
+{"t":20823.5,"line":"heave on the spring"}
+{"t":20823.5,"line":"next 20"}
+{"t":20903,"line":"next 20"}
+{"t":21204,"line":"next 20"}
+{"t":21312,"line":"heave on the spring"}
+{"t":21312,"line":"yes"}
+{"t":21312,"line":"next 20"}
+{"t":21332.5,"line":"next 30"}
+{"t":22243,"line":"next 30"}
+{"t":23786,"line":"next 30"}
+{"t":25329,"line":"heave on the spring"}
+{"t":25329,"line":"next 15"}
+{"t":26229,"line":"weigh anchor"}
+{"t":26229,"line":"next 30"}
+{"t":26614.5,"line":"next 30"}
+{"t":28157.5,"line":"next 30"}
+{"t":29957.5,"line":"get her under way"}
+{"t":29957.5,"line":"next 30"}
+{"t":31757.5,"line":"next 15"}
+{"type":"end","t":32428}

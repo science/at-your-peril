@@ -1,0 +1,42 @@
+{"type":"commands","v":3,"scenario":"raid","seed":4,"autoPause":"normal"}
+{"t":18000,"line":"hoist out the cutter"}
+{"t":18000,"line":"hoist French colours"}
+{"t":18000,"line":"next 5"}
+{"t":18000.5,"line":"yes"}
+{"t":18000.5,"line":"next 6"}
+{"t":18253.5,"line":"steer south-west"}
+{"t":18253.5,"line":"next 25"}
+{"t":18352.5,"line":"next 15"}
+{"t":19252.5,"line":"next 15"}
+{"t":20152.5,"line":"next 15"}
+{"t":21052.5,"line":"lay in the leadsman"}
+{"t":21052.5,"line":"steer east-south-east"}
+{"t":21052.5,"line":"next 2"}
+{"t":21147,"line":"next 14"}
+{"t":21987,"line":"next 14"}
+{"t":22827,"line":"next 7"}
+{"t":23247,"line":"heave to"}
+{"t":23247,"line":"storm the battery"}
+{"t":23247,"line":"3"}
+{"t":23247,"line":"2"}
+{"t":23247,"line":"carry on"}
+{"t":23247,"line":"next 1"}
+{"t":23301,"line":"beat to quarters"}
+{"t":23301,"line":"load with grape"}
+{"t":23301,"line":"next 8"}
+{"t":23422,"line":"no"}
+{"t":23422,"line":"next 8"}
+{"t":23902,"line":"who has the deck?"}
+{"t":23902,"line":"where is the first lieutenant?"}
+{"t":23902,"line":"next 15"}
+{"t":24802,"line":"next 15"}
+{"t":25532.5,"line":"next 15"}
+{"t":25712.5,"line":"next 15"}
+{"t":26160.5,"line":"next 15"}
+{"t":26185,"line":"next 15"}
+{"t":26304.5,"line":"next 15"}
+{"t":26732.5,"line":"next 15"}
+{"t":27632.5,"line":"next 15"}
+{"t":28532.5,"line":"next 15"}
+{"t":28819.5,"line":"next 15"}
+{"type":"end","t":28819.5}

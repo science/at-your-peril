@@ -1,0 +1,90 @@
+{"type":"commands","v":3,"scenario":"raid","seed":2,"autoPause":"normal"}
+{"t":18000,"line":"no"}
+{"t":18000,"line":"hoist French colours"}
+{"t":18000,"line":"set the courses"}
+{"t":18000,"line":"steer south-west"}
+{"t":18000,"line":"next 1"}
+{"t":18000.5,"line":"no"}
+{"t":18000.5,"line":"next 20"}
+{"t":18108,"line":"next 25"}
+{"t":18135,"line":"next 25"}
+{"t":19635,"line":"steer south"}
+{"t":19635,"line":"lay in the leadsman"}
+{"t":19635,"line":"next 15"}
+{"t":19700,"line":"next 15"}
+{"t":20600,"line":"how does the gun on the point bear?"}
+{"t":20600,"line":"what do you see ashore?"}
+{"t":20600,"line":"beat to quarters"}
+{"t":20600,"line":"steer south-east"}
+{"t":20600,"line":"next 3"}
+{"t":20660,"line":"steer east by north"}
+{"t":20660,"line":"next 6"}
+{"t":20731,"line":"next 6"}
+{"t":20780.5,"line":"no"}
+{"t":20780.5,"line":"next 5"}
+{"t":21080.5,"line":"run out the guns"}
+{"t":21080.5,"line":"steer north"}
+{"t":21080.5,"line":"hoist our colours"}
+{"t":21080.5,"line":"fire at the gun on the point as they bear"}
+{"t":21080.5,"line":"next 3"}
+{"t":21169.5,"line":"fire at the gun on the point"}
+{"t":21169.5,"line":"engage the battery"}
+{"t":21169.5,"line":"fire as they bear"}
+{"t":21169.5,"line":"next 1"}
+{"t":21229.5,"line":"steer north-east"}
+{"t":21229.5,"line":"next 2"}
+{"t":21231,"line":"fire the starboard broadside"}
+{"t":21231,"line":"next 2"}
+{"t":21289.5,"line":"heave to"}
+{"t":21289.5,"line":"how far is the battery on the cape?"}
+{"t":21289.5,"line":"are we hit?"}
+{"t":21289.5,"line":"next 10"}
+{"t":21369.5,"line":"next 30"}
+{"t":22460.5,"line":"next 30"}
+{"t":24260.5,"line":"steer south-east"}
+{"t":24260.5,"line":"next 6"}
+{"t":24394,"line":"next 6"}
+{"t":24719,"line":"no, heave to"}
+{"t":24719,"line":"heave to"}
+{"t":24719,"line":"next 10"}
+{"t":24765,"line":"next 30"}
+{"t":24784.5,"line":"next 30"}
+{"t":25254.5,"line":"next 30"}
+{"t":25749,"line":"next 30"}
+{"t":27549,"line":"next 30"}
+{"t":29349,"line":"make all plain sail"}
+{"t":29349,"line":"steer north"}
+{"t":29349,"line":"next 2"}
+{"t":29469,"line":"next 30"}
+{"t":29539,"line":"next 30"}
+{"t":29554,"line":"next 30"}
+{"t":29586.5,"line":"next 30"}
+{"t":30000.5,"line":"yes"}
+{"t":30000.5,"line":"next 1"}
+{"t":30030.5,"line":"yes"}
+{"t":30030.5,"line":"next 1"}
+{"t":30031.5,"line":"next 30"}
+{"t":30040.5,"line":"yes"}
+{"t":30040.5,"line":"next 30"}
+{"t":30079,"line":"yes"}
+{"t":30079,"line":"next 30"}
+{"t":30219,"line":"yes"}
+{"t":30219,"line":"next 30"}
+{"t":30225.5,"line":"yes"}
+{"t":30225.5,"line":"next 30"}
+{"t":30262.5,"line":"next 30"}
+{"t":30485.5,"line":"yes"}
+{"t":30485.5,"line":"steer north by west"}
+{"t":30485.5,"line":"yes"}
+{"t":30485.5,"line":"next 30"}
+{"t":30534.5,"line":"yes"}
+{"t":30534.5,"line":"next 30"}
+{"t":32334.5,"line":"yes"}
+{"t":32334.5,"line":"next 30"}
+{"t":33757.5,"line":"yes"}
+{"t":33757.5,"line":"next 30"}
+{"t":33757.5,"line":"yes"}
+{"t":33757.5,"line":"next 30"}
+{"t":33757.5,"line":"yes"}
+{"t":33757.5,"line":"next 30"}
+{"type":"end","t":33757.5}

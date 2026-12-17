@@ -1,0 +1,23 @@
+{"type":"commands","v":3,"scenario":"raid","seed":3,"autoPause":"normal"}
+{"t":18000,"line":"storm the battery"}
+{"t":18000,"line":"1"}
+{"t":18000,"line":"1"}
+{"t":18000,"line":"carry on"}
+{"t":18000,"line":"hoist out the cutter"}
+{"t":18000,"line":"help raid"}
+{"t":18000,"line":"belay"}
+{"t":18000,"line":"hoist out the cutter"}
+{"t":18000,"line":"hoist French colours"}
+{"t":18000,"line":"steer south-west"}
+{"t":18000,"line":"next 1"}
+{"t":18000.5,"line":"yes"}
+{"t":18000.5,"line":"next 25"}
+{"t":18097.5,"line":"heave to"}
+{"t":18097.5,"line":"hoist out the launch"}
+{"t":18097.5,"line":"next 6"}
+{"t":18140.5,"line":"hoist out the jolly boat"}
+{"t":18140.5,"line":"next 5"}
+{"t":18394,"line":"storm the battery"}
+{"t":18394,"line":"carry on"}
+{"t":18394,"line":"belay"}
+{"type":"end","t":18394}

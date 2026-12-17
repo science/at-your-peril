@@ -1,0 +1,105 @@
+{"type":"commands","v":3,"scenario":"raid","seed":1,"autoPause":"normal"}
+{"t":18000,"line":"where are we?"}
+{"t":18000,"line":"how does the battery bear?"}
+{"t":18000,"line":"what do you make of the battery, Mr Lisle?"}
+{"t":18000,"line":"what would you advise?"}
+{"t":18000,"line":"next 1"}
+{"t":18000.5,"line":"yes"}
+{"t":18000.5,"line":"where is the battery?"}
+{"t":18000.5,"line":"how far is the cape?"}
+{"t":18000.5,"line":"what boats have we?"}
+{"t":18000.5,"line":"hoist out the launch"}
+{"t":18000.5,"line":"storm the battery"}
+{"t":18000.5,"line":"next 1"}
+{"t":18000.5,"line":"3"}
+{"t":18000.5,"line":"next 10"}
+{"t":18000.5,"line":"2"}
+{"t":18000.5,"line":"5"}
+{"t":18000.5,"line":"2"}
+{"t":18000.5,"line":"1"}
+{"t":18000.5,"line":"2"}
+{"t":18000.5,"line":"2"}
+{"t":18000.5,"line":"3"}
+{"t":18000.5,"line":"carry on"}
+{"t":18000.5,"line":"hoist out the cutter"}
+{"t":18000.5,"line":"how does the cape bear?"}
+{"t":18000.5,"line":"where away is the land?"}
+{"t":18000.5,"line":"what's the bearing of the battery?"}
+{"t":18000.5,"line":"next 5"}
+{"t":18254,"line":"next 240"}
+{"t":32654,"line":"stand in toward the cape"}
+{"t":32654,"line":"make for the battery"}
+{"t":32654,"line":"lay in the leadsman"}
+{"t":32654,"line":"next 1"}
+{"t":32714,"line":"steer south"}
+{"t":32714,"line":"next 20"}
+{"t":32794,"line":"next 25"}
+{"t":33008.5,"line":"yes"}
+{"t":33008.5,"line":"next 20"}
+{"t":33057.5,"line":"next 30"}
+{"t":33230.5,"line":"no, steer south-west"}
+{"t":33230.5,"line":"steer south-west"}
+{"t":33230.5,"line":"next 30"}
+{"t":33240.5,"line":"heave to"}
+{"t":33240.5,"line":"go below"}
+{"t":33240.5,"line":"chart"}
+{"t":33240.5,"line":"next 1"}
+{"t":33280.5,"line":"go on deck"}
+{"t":33280.5,"line":"steer west"}
+{"t":33280.5,"line":"yes"}
+{"t":33280.5,"line":"next 20"}
+{"t":33285.5,"line":"no"}
+{"t":33285.5,"line":"next 20"}
+{"t":33295.5,"line":"no"}
+{"t":33295.5,"line":"next 20"}
+{"t":33315.5,"line":"no, say no more of it"}
+{"t":33315.5,"line":"next 20"}
+{"t":33384.5,"line":"are we aground?"}
+{"t":33384.5,"line":"what water have we?"}
+{"t":33384.5,"line":"next 3"}
+{"t":33410.5,"line":"next 5"}
+{"t":33710.5,"line":"lay out the stream anchor astern"}
+{"t":33710.5,"line":"back the topsails"}
+{"t":33710.5,"line":"next 10"}
+{"t":34310.5,"line":"bend the stream anchor"}
+{"t":34310.5,"line":"next 8"}
+{"t":34790.5,"line":"bend the stream cable"}
+{"t":34790.5,"line":"carry out the kedge"}
+{"t":34790.5,"line":"next 8"}
+{"t":35091,"line":"yes"}
+{"t":35091,"line":"next 20"}
+{"t":36291,"line":"next 15"}
+{"t":36300.5,"line":"heave her off"}
+{"t":36300.5,"line":"next 1"}
+{"t":36360.5,"line":"man the capstan and heave in"}
+{"t":36360.5,"line":"next 1"}
+{"t":36420.5,"line":"heave in on the stream anchor"}
+{"t":36420.5,"line":"next 15"}
+{"t":37320.5,"line":"heave in"}
+{"t":37320.5,"line":"next 15"}
+{"t":38220.5,"line":"heave in to a short stay"}
+{"t":38220.5,"line":"next 20"}
+{"t":38256.5,"line":"next 30"}
+{"t":39519,"line":"how is she riding?"}
+{"t":39519,"line":"where is the cutter?"}
+{"t":39519,"line":"what of the party?"}
+{"t":39519,"line":"next 1"}
+{"t":39579,"line":"next 60"}
+{"t":43106,"line":"next 60"}
+{"t":43282.5,"line":"next 60"}
+{"t":43462.5,"line":"next 90"}
+{"t":44053.5,"line":"next 120"}
+{"t":44306,"line":"next 120"}
+{"t":46718.5,"line":"next 120"}
+{"t":46751.5,"line":"no"}
+{"t":46751.5,"line":"next 120"}
+{"t":46828,"line":"yes"}
+{"t":46828,"line":"next 120"}
+{"t":46838,"line":"next 120"}
+{"t":46849,"line":"next 120"}
+{"t":47164.5,"line":"next 120"}
+{"t":52108.5,"line":"next 120"}
+{"t":59292.5,"line":"next 120"}
+{"t":65558,"line":"where is the cutter?"}
+{"t":65558,"line":"next 1"}
+{"type":"end","t":65563}

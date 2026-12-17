@@ -1,0 +1,50 @@
+{"type":"commands","v":3,"scenario":"raid-night","seed":5,"autoPause":"normal"}
+{"t":36000,"line":"darken ship"}
+{"t":36000,"line":"hoist out the cutter"}
+{"t":36000,"line":"what is the moon?"}
+{"t":36000,"line":"what time is moonrise?"}
+{"t":36000,"line":"next 5"}
+{"t":36000.5,"line":"yes"}
+{"t":36000.5,"line":"next 5"}
+{"t":36253.5,"line":"steer south-west"}
+{"t":36253.5,"line":"next 30"}
+{"t":36373,"line":"lay in the leadsman"}
+{"t":36373,"line":"next 15"}
+{"t":37273,"line":"lay in the leadsman"}
+{"t":37273,"line":"next 25"}
+{"t":38773,"line":"steer south"}
+{"t":38773,"line":"next 25"}
+{"t":38841.5,"line":"next 25"}
+{"t":40341.5,"line":"steer east-north-east"}
+{"t":40341.5,"line":"next 2"}
+{"t":40439,"line":"next 20"}
+{"t":41252.5,"line":"next 3"}
+{"t":41432.5,"line":"heave to"}
+{"t":41432.5,"line":"storm the battery"}
+{"t":41432.5,"line":"1"}
+{"t":41432.5,"line":"2"}
+{"t":41432.5,"line":"2"}
+{"t":41432.5,"line":"3"}
+{"t":41432.5,"line":"4"}
+{"t":41432.5,"line":"2"}
+{"t":41432.5,"line":"carry on"}
+{"t":41432.5,"line":"next 1"}
+{"t":41492.5,"line":"next 15"}
+{"t":41496,"line":"next 15"}
+{"t":42396,"line":"next 15"}
+{"t":43296,"line":"next 15"}
+{"t":44196,"line":"next 15"}
+{"t":45096,"line":"next 15"}
+{"t":45996,"line":"next 15"}
+{"t":46155,"line":"next 15"}
+{"t":46335,"line":"next 15"}
+{"t":46635,"line":"next 15"}
+{"t":47063,"line":"next 15"}
+{"t":47963,"line":"next 15"}
+{"t":48863,"line":"next 15"}
+{"t":49763,"line":"next 15"}
+{"t":50663,"line":"next 15"}
+{"t":51563,"line":"next 15"}
+{"t":52463,"line":"next 15"}
+{"t":53363,"line":"next 15"}
+{"type":"end","t":54263}

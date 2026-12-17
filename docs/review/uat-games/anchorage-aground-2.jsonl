@@ -1,0 +1,32 @@
+{"type":"commands","v":3,"scenario":"anchorage","seed":2,"autoPause":"normal"}
+{"t":0,"line":"no"}
+{"t":0,"line":"next 20"}
+{"t":0.5,"line":"no"}
+{"t":0.5,"line":"next 30"}
+{"t":300.5,"line":"no"}
+{"t":300.5,"line":"next 30"}
+{"t":1021,"line":"no, say no more of it"}
+{"t":1021,"line":"next 30"}
+{"t":1176.5,"line":"next 5"}
+{"t":1476.5,"line":"lay in the leadsman"}
+{"t":1476.5,"line":"furl the topsails"}
+{"t":1476.5,"line":"carry out the kedge astern"}
+{"t":1476.5,"line":"next 1"}
+{"t":1536.5,"line":"bend the kedge"}
+{"t":1536.5,"line":"bend the kedge's hawser"}
+{"t":1536.5,"line":"get the kedge ready"}
+{"t":1536.5,"line":"next 6"}
+{"t":1716.5,"line":"next 6"}
+{"t":1837,"line":"yes"}
+{"t":1837,"line":"next 30"}
+{"t":2643.5,"line":"next 30"}
+{"t":3738.5,"line":"heave in on the kedge"}
+{"t":3738.5,"line":"heave in to 10 fathoms"}
+{"t":3738.5,"line":"next 30"}
+{"t":5400,"line":"next 30"}
+{"t":6785,"line":"next 30"}
+{"t":7745.5,"line":"next 30"}
+{"t":7876,"line":"how is the tide?"}
+{"t":7876,"line":"when will she float?"}
+{"t":7876,"line":"what would you advise?"}
+{"type":"end","t":7876}
