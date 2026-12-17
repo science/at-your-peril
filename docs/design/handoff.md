@@ -654,6 +654,11 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   every ten minutes until answered; the watch counts the flashes and reports `ShoreLight`. The deck intent
   `show-light` ("answer with one light") is queued for the re-record; "answer the signal" turns to one light while
   a light ashore waits for its answer (`shoreAwaitsAnswer`), else it is the flag signal's answer as before.
+- **NB5 and NB6, a world begun at any hour, the fixture bay and the beach** (`WorldSetup.t`, `WorldSetup.epoch`;
+  `src/coast/fixture-bay.ts`; `src/coast/beach.ts`): `fixtureBay()` is a cove with a sandy beach, rocky points and a
+  ten-metre tide, for tests and small levels; add cells to it, do not change its beach, cove or points (the beach
+  tests read them). `ShorePlace` lives in `beach.ts`; the surf, the beach and the water's edge read only `depthAt`,
+  `bottomAt` and the tide.
 
 ### T83: the career UAT's faults (2026-12-16, career-faults)
 

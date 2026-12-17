@@ -269,6 +269,18 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   midshipman (`showLightAnswer`, `src/cli/deck.ts`), shows the lights toward the bearing the light was last
   seen on; the party sees them within 2½ miles and 45° of that line. Read by the lexicon (`readShowLight`),
   queued for the re-record. Tests: `test/orders/lantern.test.ts`.
+- **NB5 (2026-12-17):** `WorldSetup.t` (the game time the world begins at; 32 400 is 17:00) and `WorldSetup.epoch`
+  (World.epoch). `src/coast/fixture-bay.ts`: `fixtureBay()`, a coast built in memory, 5 km by 4 km in 25 m cells,
+  its origin Erquy's. A cove open to the north, its sandy foreshore rising 1 in 50 from datum at the beach's middle
+  (`FIXTURE_BEACH`, 0, 0) to 13 m; the rocky points (`FIXTURE_POINTS`) at x = -900 (15 m, to y = 300) and x = 900
+  (25 m, to y = 400), each with a reef drying 2 m for 150 m off its end; the tide Saint-Quay's four largest
+  constituents, 1.9 to 11.2 m over a fortnight. `test/coast/support.ts` re-exports it. A battery (T85) adds new
+  cells only. Tests: `test/coast/fixture-bay.test.ts`.
+- **NB6 (2026-12-17):** `src/coast/beach.ts`: `ShorePlace` (agreed with T85: id, name, x, y, `seaward`), the list
+  for `World.shorePlaces` (NB7). `breakerHeight` (the sea breaks where the depth is under its height over 0.78,
+  and the surf lessens inside), `isBeach` (sand, shell or gravel that dries), `waterEdge` and `surfLine` along a
+  line from seaward to the shore at a time, walked in 5 m steps and halved to 5 cm. On the fixture a 1 m sea
+  breaks about 64 m outside the water's edge. Tests: `test/coast/beach.test.ts`.
 - **What differs from the plan:** the thicker veil counts, not the sum (model 3). "Answer the signal" was already
   the flag signal's answer; it is the lantern's only while a light ashore waits for an answer (Decided here, 9).
 
