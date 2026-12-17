@@ -97,7 +97,7 @@ function dockyard(c: Career): SceneScript {
               { ledger: { who: "brockwell", kind: "grudge", cause: "you had his beef surveyed and condemned at Plymouth" } }] },
           { label: "Let it pass; there is no time to lose.", reply: paragraphs(
               `The beef is struck down into the hold. ${purser?.short ?? "The purser"} is grateful, and says so, and so in their way are the officers of the yard, who have to dine with Mr Brockwell. Your people eat it, and say other things.`),
-            effects: [{ regard: "people", by: -1 }, { regard: "purser", by: 2 }, { yard: "plymouth", by: 1 },
+            effects: [{ regard: "people", by: -1 }, { spirits: -1 }, { regard: "purser", by: 2 }, { yard: "plymouth", by: 1 },
               { ledger: { who: "purser", kind: "owes-him", cause: "you let the contractor's beef pass, which spared him a quarrel with the Board" } },
               { ledger: { who: "plymouth", kind: "owes-him", cause: "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble" } }] },
         ] },

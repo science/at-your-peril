@@ -64,7 +64,7 @@ enemies. After the first command:
   of you and are in better heart; but the contractor holds a grudge, and he has friends in the
   yard at Plymouth, which is slower with your refits and less ready to grant what you ask for as
   long as the grudge stands. Let it pass, and the yard and your purser are obliged to you, and
-  your people, who eat it, think the less of you.
+  your people, who eat it, think the less of you and are in worse heart.
 - **The flagship** (November 1796): the Admiral's summons, spoken as your first command earned it,
   ending with the Admiralty's orders to proceed to Jersey on a particular service.
 

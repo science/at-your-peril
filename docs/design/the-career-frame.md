@@ -302,9 +302,9 @@ choice should be playable."
   - Both steps are ESTIMATE.
 - **Condemn it:** the people's regard +1, the company's spirits +1, and the purser -1. Mr Brockwell is met at
   -2, with friends at Plymouth, and his grudge goes in the ledger with its cause. Plymouth's favour is then -1.
-- **Let it pass:** the people's regard -1, the purser +2 and obliged, and Plymouth's own favour +1, written in
-  the ledger as "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble". The
-  company's spirits are unchanged, as the ticket asked only for the people's regard to fall a little.
+- **Let it pass:** the people's regard -1, the company's spirits -1, the purser +2 and obliged, and Plymouth's
+  own favour +1, written in the ledger as "you let Mr Brockwell's beef pass without a survey, and made the yard
+  no trouble". The spirits fall by the user's word (T77): "they are eating rotten beef or eating less."
 - **Where it shows now:**
   - The flagship scene opens with the refit's end: slow ("the squadron sails for the Black Rocks without
     her"), or quick, or nothing said when the favour is 0.
@@ -312,8 +312,7 @@ choice should be playable."
     words, why, and whose friends are there.
   - The papers open "YOUR OFFICERS AND PEOPLE" with the company's spirits in words.
   - The inspect command prints the spirits and each yard's favour, with and without the grudges.
-- **Decided here, for the user to overrule:**
-  - The spirits are unchanged by letting the beef pass.
-  - The step sizes of a refit's time and a request's chance.
-  - The grudge counts against the yard for as long as it stands in the ledger; nothing settles it yet.
+- **The user's answers (T77):** the spirits fall when the beef is let pass; the step sizes stand; nothing settles
+  a grudge yet, and amends are in `the-full-game.md`'s backlog. A yard's favour is kept per yard, so a new port
+  starts fresh.
 

@@ -1131,8 +1131,8 @@ Scenes between missions: a page or two, then a choice, typed as its number. The 
 letters at Plymouth, the dockyard's refit and the Admiral's summons to the flagship, ending
 with orders for Jersey. Some choices trade one good for another: the contractor's bad beef
 condemned pleases your people and makes the yard at Plymouth slow for you; let pass, the yard
-obliges you and your people think the less of you. The next mission, A particular service, is
-not yet built: the career waits there.
+obliges you and your people, who eat it, are the sourer for it. The next mission, A particular
+service, is not yet built: the career waits there.
 
 Your papers (type papers at the menu or in a scene): your commission, your name in the service,
 the letters kept, your accounts, the people you know and how each stands with you, the yards

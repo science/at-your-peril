@@ -58,20 +58,20 @@ describe("the beef condemned", () => {
 describe("the beef let pass", () => {
   const c = beef(1);
 
-  it("the yard's goodwill, with its cause; the people think the less of him; their spirits as they were", () => {
+  it("the yard's goodwill, with its cause; the people think the less of him, and their spirits fall (T77)", () => {
     const before = atDockyard();
     expect(yardFavour(c, "plymouth")).toBe(1);
     expect(c.ledger).toContainEqual(expect.objectContaining({ who: "plymouth", kind: "owes-him", cause: "you let Mr Brockwell's beef pass without a survey, and made the yard no trouble" }));
     expect(personIn(c, "master")!.regard).toBe(personIn(before, "master")!.regard - 1);
     expect(personIn(c, "purser")!.regard).toBe(personIn(before, "purser")!.regard + 1);
-    expect(c.spirits).toBe(before.spirits);
+    expect(c.spirits).toBe(before.spirits - 1);
     expect(acquaintance(c, "brockwell")).toBeUndefined();
   });
 
   it("the papers say it in words", () => {
     const t = flat(c);
     expect(t).toMatch(/The yard at Plymouth Dock: is ready to oblige you\. It remembers that you let Mr Brockwell's beef pass without a survey/);
-    expect(t).toMatch(/Your people are as content as seamen ever are\./);
+    expect(t).toMatch(/Your people are sullen\./);
   });
 
   it("the next scene opens with the yard quick", () => {
