@@ -458,6 +458,25 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   ashore at the cove under the cape, sir", by day only: the boat's own report comes at the end of her errand and is
   not told for the raiders). "What work is in hand?" with the party in the boat coming off says so. The letter brings
   in the troops only if they were up (`Raid.lostToTroops`), and says once that the sloop was standing in.
+- **BA9h (2026-12-17), the raid's boat:** under real damage our own swamped cutter was ruled to have struck
+  (`strikesWhy` now never rules our own boats); with the raid's boat lost on the rocks (NB15's `boatLost`) the party in
+  her or waiting for her is lost (`lostAt: "boat"`), and the letter says the boat bringing them off was lost.
+- **BA9i (2026-12-17), the demo as built** (`test/cli/raid-demo.test.ts`, seed 1). It differs from the script above:
+  - The ship cannot stand straight in: rocks lie from 2.5 to 4.5 km north of the point, between a kilometre west of
+    it and a kilometre and a half east, and the master warns of them. She goes down the west side (south-west by
+    south, then south).
+  - The party is sent first. The troops march when the battery on the cape opens (twenty minutes to the cove, eight
+    to the strand), so a party sent after the fight finds them waiting: played that way the party was lost entire.
+    As built, the ship heaves to outside the batteries' two miles, sends the party to the cove, and stands in to
+    engage the gun on the point when the deck sees them ashore, drawing the batteries' fire while they climb (the
+    script's "now, while the ship holds their eye"). The cape battery is carried and spiked, the party comes down,
+    the ship heaves to for the boat, and the letter follows.
+  - The carronades reach only some 840 m, so she closes the point to about 800 m to engage it.
+  - The night run (step 10) is held for the boats' owner's NB21 (a boat held aground, and the slow search for her way
+    home): probed, the battery is surprised and spiked, and the troops are up before its guns can be burst
+    (destroying takes 35 minutes, the troops' march 20 from the assault: BA7's measure, cut short 0.88), so "the guns
+    burst and the magazine blown" is not what the raid gives at Erquy.
+
 
 ## Decided here (for the user to overrule)
 
@@ -485,6 +504,11 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     boat two men for each foot over eleven (ESTIMATE, the design's twenty for a 21-ft cutter alone): the
     second cutter fourteen, the jolly boat ten. Trips for more are not built. The council offers twenty, thirty and
     forty up to what she carries, or all she carries if under twenty.
+11. **The smart way is French colours** (the ruse of the period; no gun is fired under them). A battery takes no alarm
+    at a ship under French colours until she is within three cables, so she can heave to a mile off the cove and send
+    the party with the guard unalarmed and the row short. Measured over seeds 1 to 8 against par (the demo's way):
+    the battery spiked 7 of 8 either way, and 26 men killed and wounded against 64. Seed by seed it is not always
+    better, so the test proves it over seeds 5 to 8 (a play costs some thirteen seconds). Par is the demo's way.
 
 ## Questions for the user (for the interview)
 

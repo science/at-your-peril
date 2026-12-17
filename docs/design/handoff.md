@@ -721,6 +721,11 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   `raidDue` (`RaidAway`); real damage in the level; `standIn` in session.ts gives the first lieutenant's lines to the
   officer of the watch while he is ashore; the letter tells a fight with the batteries and the ship's loss;
   `raidWork` heads the work answer.
+- **BA9f to BA9i, found playing the demo:** the assault's losses capped and the party lost there told from the
+  heights (`RaidPartyLost.where`, `Raid.lostAt`, `lostToTroops`); `RaidLanded` by day; our own boats never strike
+  (strike.ts); the raid ends when its boat is lost (`boatLost`). The demo, `test/cli/raid-demo.test.ts`: down the west
+  side clear of the rocks, the party sent first, the ship drawing the fire; the smart way, French colours (Decided
+  here 11). The night run waits for NB21.
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.
