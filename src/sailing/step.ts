@@ -280,11 +280,13 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     X += fx; Y += fy; N += d.x * fy - d.y * fx;
     resist.x += fx; resist.y += fy; resist.n += d.x * fy - d.y * fx;
   }
-  // A pull from outside her (a tow line), turned into her own frame, and its moment about her centre.
-  if (ship.pulled) {
-    const h = toRad(ship.heading), p = ship.pulled;
-    const fx = p.fx * Math.sin(h) + p.fy * Math.cos(h), fy = p.fx * Math.cos(h) - p.fy * Math.sin(h);
-    X += fx; Y += fy; N += p.x * fy - p.y * fx;
+  // The pulls from outside her (a tow line, a cable), each turned into her own frame, with its moment about her centre.
+  if (ship.pulls?.length) {
+    const h = toRad(ship.heading), sh = Math.sin(h), ch = Math.cos(h);
+    for (const p of ship.pulls) {
+      const fx = p.fx * sh + p.fy * ch, fy = p.fx * ch - p.fy * sh;
+      X += fx; Y += fy; N += p.x * fy - p.y * fx;
+    }
   }
 
   // Rudder, yaw damping, sea disturbance.

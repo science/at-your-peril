@@ -2,7 +2,7 @@
  * Ships towing ships (docs/design/towing.md): a hawser from the tower's stern to the tow's bow, a
  * spring with damping that pulls only when stretched, jerked by the sea, parting over its strength.
  *
- * - **The pull** is set on both ships before the sailing step (`ShipState.pulled`), so the tow is
+ * - **The pull** is added to both ships' pulls before the sailing step (`ShipState.pulls`), so the tow is
  *   dragged along, the tower slowed, and her stern drawn toward the tow.
  * - **The sea** swings the rope's stretch at its period, at the waves' orbital speed times how much
  *   the tow follows the sea: a hulk all of it, a ship that steers less, one with a little sail least.
@@ -21,6 +21,7 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, rngOf, type Vessel, type World } from "./world.ts";
 import { issueOrder } from "./orders.ts";
+import { addPull, dropPulls } from "./pulls.ts";
 
 /** The hawser's length (m): about 110 fathoms (ESTIMATE). */
 export const TOW_LENGTH = 200;
@@ -139,7 +140,7 @@ export function castOffTow(world: World, by: Vessel = ours(world)): Tow | null {
   const t = (world.tows ?? []).find((x) => x.by === by.id);
   if (!t) return null;
   world.tows = world.tows!.filter((x) => x !== t);
-  for (const id of [t.by, t.towed]) { const v = world.ships.find((s) => s.id === id); if (v) delete v.ship.pulled; }
+  for (const id of [t.by, t.towed]) { const v = world.ships.find((s) => s.id === id); if (v) dropPulls(v.ship, "tow"); }
   return t;
 }
 
@@ -195,7 +196,6 @@ export function easeHelmForTow(world: World, v: Vessel): void {
  */
 export function stepTows(world: World): GameEvent[] {
   const out: GameEvent[] = [];
-  for (const v of world.ships) delete v.ship.pulled;
   if (!world.tows?.length) return out;
   const H = world.sea.waveHeight, T = seaYawSpectrum(H).period, w = (2 * Math.PI) / T;
   const orbital = (Math.PI * H) / T;
@@ -229,8 +229,8 @@ export function stepTows(world: World): GameEvent[] {
       continue;
     }
     // The pull: on the tower at her stern toward the tow, on the tow at her bow toward the tower.
-    by.ship.pulled = { fx: tension * ux, fy: tension * uy, x: -by.cls.hull.lwl / 2, y: 0 };
-    towed.ship.pulled = { fx: -tension * ux, fy: -tension * uy, x: towed.cls.hull.lwl / 2, y: 0 };
+    addPull(by.ship, { from: "tow", fx: tension * ux, fy: tension * uy, x: -by.cls.hull.lwl / 2, y: 0 });
+    addPull(towed.ship, { from: "tow", fx: -tension * ux, fy: -tension * uy, x: towed.cls.hull.lwl / 2, y: 0 });
   }
   return out;
 }

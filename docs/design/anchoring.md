@@ -36,7 +36,7 @@ What the mission needs, act by act:
   It is not anchoring: she drifts to leeward at a knot or so.
 - **The tow** (`src/orders/tow.ts`, `towing.md`): a hawser as a damped spring between two ships,
   pulling only when stretched, jerked by the sea at the waves' orbital speed, parting over its
-  strength, its pull set on both ships before the sailing step (`ShipState.pulled`). The cable here
+  strength, its pull set on both ships before the sailing step (`ShipState.pulls` since A0). The cable here
   is the same rope with the anchor at one end instead of a ship.
 - **Boats as vessels** with a boat officer and duties (`src/orders/boat-officer.ts`): away, returning,
   lying to, in tow. The launch is in the *Pelican*'s list of boats but is not yet a boat that can be
@@ -88,12 +88,14 @@ as the wind shifts.
 
 ### M1. Every pull on a ship, not one
 
-`ShipState.pulled` is one force today. A ship may ride to an anchor while a consort tows her (the
+**Built (A0, 2026-12-16).** `ShipState.pulled` was one force. A ship may ride to an anchor while a consort tows her (the
 *Diamond* at Saint-Marcouf), lie to a bower and a spring at once, or kedge while aground. It becomes
 `ShipState.pulls: Pull[]`, each a force and the point of the ship it acts at, summed in the sailing
 step. The tow pushes its pull to the list. Agreed with T74 (2026-12-16): this plan makes the change,
 T74's plan does not touch it, and T74's grounding reads the sum of every pull on her. A refactor that
-changes nothing in the game: the golden hashes are unchanged.
+changes nothing in the game: the golden hashes are unchanged. As built: `Pull` (`from`: tow, cable, spring or
+hawser; force and point) in `src/ship/types.ts`; `clearPulls`, `addPull`, `dropPulls` and `pullSum` (the sum
+for T74's grounding) in `src/orders/pulls.ts`; `stepWorld` clears them once before the tows are stepped.
 
 ### M2. The ground tackle
 

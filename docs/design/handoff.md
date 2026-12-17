@@ -604,6 +604,15 @@ be quicker. Not tried.
   (the convoy's day ended), `countCareerAttempt` (quit after half an hour).
 - **Tests:** `test/cli/play-career.test.ts`: the career demo's path through the command line, and the reload of an
   ended career.
+### T75: anchoring (2026-12-16, anchoring; being built)
+
+The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anchors.md`.
+
+- **A0, pulls as a list.** `ShipState.pulled` (one force) became `ShipState.pulls: Pull[]` (`src/ship/types.ts`),
+  each with `from` (tow, cable, spring, hawser), a force in the world's frame and the point of her it acts at.
+  The sailing step sums them (`src/sailing/step.ts`). `src/orders/pulls.ts`: `clearPulls` (once each step in
+  `stepWorld`, before the tows), `addPull`, `dropPulls` (a tow cast off), `pullSum` (for T74's grounding). The
+  golden hashes are unchanged.
 
 ### T73: the career frame (2026-12-16, career-frame)
 
@@ -1677,7 +1686,7 @@ allowances) replaces it. The first command's issue of 8 a gun (`first-command.ts
 Plan and "As built": `towing.md`. A hawser from the tower's stern to the tow's bow is a damped
 spring (`src/orders/tow.ts`): 200 m, stiffness its strength over a quarter of its length, the
 strength by the tower's size (300, 150 or 60 kN, a tenth either way). `stepTows`, called in
-`stepWorld` before the ships are stepped, sets `ShipState.pulled` on both ships, which the sailing
+`stepWorld` before the ships are stepped, adds a pull to `ShipState.pulls` on both ships (a list since T75 A0), which the sailing
 step adds as a force at the bow or stern. The sea swings the stretch at its period, in groups of
 eight waves, by how much the tow follows it (`FOLLOWS_SEA`: hulk 1, steering 0.6, sailing 0.4);
 past its strength the rope parts.

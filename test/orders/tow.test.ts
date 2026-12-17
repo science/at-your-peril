@@ -151,7 +151,7 @@ describe("the tow line parting (the user, 2026-12-10)", () => {
     expect(parted).toBeDefined();
     expect(describeEvent(parted!, w)).toMatch(/First lieutenant: The tow has parted, sir!/);
     expect(w.tows ?? []).toHaveLength(0);
-    expect(ours(w).ship.pulled).toBeUndefined();
+    expect(ours(w).ship.pulls ?? []).toHaveLength(0);
   });
   it("in the same strong wind and rough sea, a hulk jerks the rope hardest, a ship that steers less, one that steers and sets sail least", () => {
     const peak = (state: TowState) => towFor(towing({ windKn: 25, heading: 240, state }).w, "reefed topsails", 20, 3).peak;
@@ -183,7 +183,7 @@ describe("passing the tow, and casting it off", () => {
     run(w, 300, 1);
     expect(castOffTow(w)).not.toBeNull();
     run(w, 1);
-    expect(ours(w).ship.pulled).toBeUndefined();
+    expect(ours(w).ship.pulls ?? []).toHaveLength(0);
     expect(castOffTow(w)).toBeNull();
   });
 });

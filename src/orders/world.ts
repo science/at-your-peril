@@ -25,6 +25,7 @@ import { followChase } from "./chase.ts";
 import { giveWay } from "./give-way.ts";
 import { followRefit } from "./refit.ts";
 import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow.ts";
+import { clearPulls } from "./pulls.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
 import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
@@ -449,6 +450,7 @@ export function stepWorld(world: World): GameEvent[] {
   if (me.crew.speed && Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) me.crew.speed.limits = stationLimits(world, me);
   const balanced = [...keepSpares(world, me, env, DT), ...keepBalance(world, me, env)];
   // Tow lines: their pull on both ships, set before either is stepped; the tow's helm and sail (towing.md).
+  clearPulls(world); // every pull is set again each step by whatever pulls (anchoring.md, M1)
   const towing = stepTows(world);
   steerTow(world, me);
   towing.push(...allowForTow(world, me));

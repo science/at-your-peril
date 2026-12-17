@@ -231,7 +231,7 @@ entry there, and here change only the line it changes.
   (`ease`), she pitches at the encounter period and pitching in a head sea costs drive (`pitch.ts`); every sail
   table regenerated. Its "Status" says what moved and the faults found.
 - **Built 2026-12-11, towing** (`towing.md`): a hawser between two ships as a damped spring
-  (`src/orders/tow.ts`, `ShipState.pulled`), jerked by the sea, parting past its strength; a hulk
+  (`src/orders/tow.ts`, one of `ShipState.pulls`), jerked by the sea, parting past its strength; a hulk
   is the hardest tow, a ship under a little sail the easiest; "take the brig in tow", "cast off the
   tow"; the `tow` intent waits for the paid re-record.
 - **Built 2026-12-12, T16, the engine made quicker from profiles** (`./scripts/test.sh profile`;

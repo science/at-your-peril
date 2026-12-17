@@ -287,6 +287,18 @@ export const AVERAGE_CREW: CrewSkill = { seamanship: 0.5, master: 0.5, training:
  */
 export const RAW_CREW: CrewSkill = { seamanship: 0.6, master: 0.5, training: 0.15, gunnery: 0.15 };
 
+/**
+ * A pull from outside a ship (anchoring.md, M1): a force in the world's frame (N east and north) at a point
+ * of her (m forward of midships, m to starboard), and what pulls: a tow line, a cable, a spring.
+ */
+export interface Pull {
+  from: "tow" | "cable" | "spring" | "hawser";
+  fx: number;
+  fy: number;
+  x: number;
+  y: number;
+}
+
 export interface ShipState {
   classId: string;
   name: string;
@@ -329,10 +341,10 @@ export interface ShipState {
   /** Masts held by a preventer set up in place of a stay shot away, until it is knotted (the-wreck.md). */
   preventer?: Partial<Record<MastId, boolean>>;
   /**
-   * A pull from outside her, a tow line's (towing.md): a force in the world's frame (N east and north)
-   * at a point of her (m forward of midships, m to starboard). Set before each step by whoever pulls.
+   * The pulls from outside her, a tow line's or a cable's (towing.md; anchoring.md, M1), summed in the
+   * sailing step. Cleared and set again before each step by whoever pulls (`clearPulls`, `addPull`).
    */
-  pulled?: { fx: number; fy: number; x: number; y: number };
+  pulls?: Pull[];
   /** Her pitch's phase (rad) at `t` (s), and the frequency she meets the waves at (rad/s): kept so it never jumps (sailing/pitch.ts). */
   pitchClock?: { t: number; phase: number; w: number };
   /** Trim groups whose braces or sheets are cut: the yards and sails hold as they are until knotted (D8). */

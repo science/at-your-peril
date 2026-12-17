@@ -19,7 +19,7 @@ forces, which the user asked for now. The boat's tow is left as it is.
    Its stiffness is its breaking strength over the stretch at which it breaks, a quarter of its
    length (ESTIMATE: the catenary's sag straightening and the hemp's own stretch together). Its
    damping is 0.4 of critical for the tow's mass. The pull is applied to both ships in the sailing
-   step as an external force at those points (`ShipState.pulled`), so the tow is dragged along, the
+   step as an external force at those points (one of `ShipState.pulls`, anchoring.md M1), so the tow is dragged along, the
    tower is slowed and her stern is pulled toward the tow.
 2. **Its strength** is the tower's hawser's: 300 kN (about 30 tons) for a frigate, 150 kN for a
    sloop or brig, 60 kN for anything smaller (ESTIMATES, from the old rule of thumb of the square
@@ -68,10 +68,10 @@ forces, which the user asked for now. The boat's tow is left as it is.
 ## As built (2026-12-11)
 
 - **Where it lives.** `src/orders/tow.ts`: `passTow`, `castOffTow`, `stepTows` (called in
-  `stepWorld` before either ship is stepped; it clears every `ShipState.pulled` and sets the pull
-  of each fast rope on both ships), `steerTow` (called just before a ship's crew is stepped, ours
+  `stepWorld` before either ship is stepped, after `clearPulls` (`src/orders/pulls.ts`); it adds
+  the pull of each fast rope to both ships' `ShipState.pulls`), `steerTow` (called just before a ship's crew is stepped, ours
   and the others'), `towState`, `hawserStrength`. `World.tows` holds the ropes; `Vessel.hulk`
-  marks a ship with nobody aboard. The sailing step adds `ShipState.pulled` as a force at a body
+  marks a ship with nobody aboard. The sailing step adds each of `ShipState.pulls` as a force at a body
   point (`src/sailing/step.ts`).
 - **Groups of waves, not in the plan.** A steady swing at the sea's period did not part a hulk's
   rope in a gale: the peak stayed near four fifths of its strength. The sea comes in groups, so the
