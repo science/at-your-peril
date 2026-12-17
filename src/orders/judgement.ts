@@ -29,6 +29,7 @@ import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
 import type { KeepLimits, PlanSpeed } from "../crew/speed-keeper.ts";
 import { atQuarters, enemyInSight } from "./quarters.ts";
+import { armedEnemy } from "./enemies.ts";
 
 /** A larger plan must gain more than this to be worth its strain and its handling. */
 export const SAME_SPEED_KN = 0.1;
@@ -149,11 +150,12 @@ function captainCeiling(v: Vessel, windKn: number): string {
   return ladder.includes(plan) ? plan : ladder[0]!;
 }
 
-export function stationLimits(world: World, v: Vessel = ours(world), course?: number, station = false): KeepLimits {
+export function stationLimits(world: World, v: Vessel = ours(world), course?: number, on?: Vessel): KeepLimits {
   const meanKn = toKnots(world.wind.meanSpeed);
   const ceiling = v === ours(world) ? recommendSail(world).preset : v.officer?.kind === "captain" ? captainCeiling(v, meanKn) : "all plain sail";
-  // Keeping station in action (T80), never less than fighting sail, and never slower than she needs to steer and turn.
-  const fighting = station && inAction(world, v) ? fightingFloor(v.cls, ceiling) : null;
+  // Keeping station on an armed enemy in action (T80), never less than fighting sail, nor slower than she needs to steer and
+  // turn. On a merchant or a prize he keeps her pace, lying to if she does.
+  const fighting = on && inAction(world, v) && armedEnemy(world, v, on) ? fightingFloor(v.cls, ceiling) : null;
   const floor = fighting ?? (v.cls.sailLadder.includes("close-reefed topsails") ? "close-reefed topsails" : v.cls.sailLadder[v.cls.sailLadder.length - 3] ?? ceiling);
   const plans = v === ours(world) ? planSpeeds(world, floor, course) : null;
   const most = plans?.length ? Math.max(...plans.map((p) => p.speedKn)) : Infinity;
