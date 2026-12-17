@@ -84,6 +84,8 @@ export interface Raid {
   lostAll?: boolean;
   /** Where they were overpowered: storming the battery, or waiting by the beach. */
   lostAt?: "battery" | "beach";
+  /** Whether the troops of the district were up when they were. */
+  lostToTroops?: boolean;
 }
 
 /** What the raid did and what it cost (T88's week reads it): its battery, the battery's state, and the losses. */
@@ -166,7 +168,9 @@ export function raidWork(world: World): string | null {
     case "climbing": return `${capitalised(RAIDERS_NAME)} is ashore, climbing from ${place} to ${name}, sir.`;
     case "assault": case "work": return `${capitalised(RAIDERS_NAME)} is at ${name}, sir.`;
     case "down": return `${capitalised(RAIDERS_NAME)} is coming down to ${place}, sir.`;
-    case "beach": return `${capitalised(RAIDERS_NAME)} is down at ${place}, waiting for the boat, sir.`;
+    case "beach": return partyOf(world, r.party)?.where === "boat"
+      ? `${capitalised(RAIDERS_NAME)} is coming off in the boat, sir.`
+      : `${capitalised(RAIDERS_NAME)} is down at ${place}, waiting for the boat, sir.`;
     default: return null;
   }
 }
@@ -254,9 +258,10 @@ function goDown(world: World, r: Raid, share: number): void {
 
 /** One step of the raid. */
 /** Every man of the party killed, wounded or taken, at the battery or by the beach: the raid is over. */
-function partyLost(world: World, r: Raid, party: { place?: string }, where: "battery" | "beach", say: (type: string, significance: 0 | 1 | 2 | 3, data?: Record<string, unknown>) => void): void {
+function partyLost(world: World, r: Raid, party: { place?: string }, where: "battery" | "beach", troops: boolean, say: (type: string, significance: 0 | 1 | 2 | 3, data?: Record<string, unknown>) => void): void {
   r.lostAll = true;
   r.lostAt = where;
+  r.lostToTroops = troops;
   r.stage = "over";
   party.place = "taken";
   beat(world, r, "off");
@@ -305,6 +310,7 @@ export function stepRaid(world: World): GameEvent[] {
     if (dice.chance(discoveryChance(r.plan, sit, r.noise), "raid.seen")) r.discoverAt = t + r.climbS * (0.3 + 0.6 * dice.next());
     party.place = b.id; // up the cliff, not on the beach: the boat waits for them there
     beat(world, r, "landed");
+    say("RaidLanded", 2, { place: placeOf(world, r.plan.place)?.name ?? "the beach" });
   }
   if (r.stage === "climbing" && r.discoverAt !== undefined && !r.discovered && t >= r.discoverAt) {
     r.discovered = true;
@@ -331,7 +337,7 @@ export function stepRaid(world: World): GameEvent[] {
       beat(world, r, "taken");
       say("RaidTaken", 2);
     } else if (r.lost >= party.count) {
-      partyLost(world, r, party, "battery", say);
+      partyLost(world, r, party, "battery", troopsUp, say);
       return out;
     } else {
       beat(world, r, "repulsed");
@@ -370,7 +376,7 @@ export function stepRaid(world: World): GameEvent[] {
     r.lost = Math.min(party.count, r.lost + hit);
     if (r.lost >= party.count) {
       // None left to come off (the T90 UAT: 191 lost of 40): the party is taken, and the boat waits for nobody.
-      partyLost(world, r, party, "beach", say);
+      partyLost(world, r, party, "beach", true, say);
       return out;
     }
     if (!r.troopsTold) { r.troopsTold = true; beat(world, r, "troops"); say("RaidTroops", 2); }

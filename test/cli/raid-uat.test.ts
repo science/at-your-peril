@@ -76,7 +76,11 @@ describe("the raid after the T90 UAT (BA9e)", () => {
     const letter = raidLetter(w).join(" ");
     expect(letter.indexOf("fired upon")).toBeGreaterThan(-1);
     expect(letter.indexOf("fired upon")).toBeLessThan(letter.indexOf("I sent"));
-    expect(letter).toMatch(/overpowered in the assault/);
+    expect(letter).toMatch(/overpowered in the assault, the troops of the district having come up/);
+    expect(letter).not.toMatch(/standing in.*stood in/);
+    // With only the gunners to fight, the letter does not bring the troops in.
+    w.raid!.lostToTroops = false;
+    expect(raidLetter(w).join(" ")).toMatch(/overpowered in the assault\./);
   });
 
   it("recalled still alongside, they come back up the side and nothing is landed (fault 3)", () => {
@@ -145,6 +149,25 @@ describe("the raid after the T90 UAT (BA9e)", () => {
   it("the boat's own report of the raiding party is not told; the leader's is (fault 7)", () => {
     const e = { t: 0, type: "LandingReported", significance: 2 as const, data: { boat: "first-cutter", name: "first cutter", officer: "Mr Lisle", how: "land", count: 30, party: "the raiding party", done: true, surf: 0 } };
     expect(describeEvent(e, raidLevel(1))).toBeNull();
+  });
+
+  it("by day the deck sees the party land, and is told; by night it is not (BA9g)", () => {
+    const w = offTheCove();
+    sendTo(w);
+    const told: string[] = [];
+    for (let i = 0; i < 4 * 7200 && !w.raid!.beats.some((b) => b.beat === "landed"); i++)
+      for (const e of stepWorld(w)) if (e.type === "RaidLanded") told.push(describeEvent(e, w) ?? "");
+    expect(told).toEqual(["Officer of the watch: The party's ashore at the cove under the cape, sir."]);
+    const night = { t: 0, type: "RaidLanded", significance: 2 as const, data: { battery: "erquy", name: "the battery on the cape", place: "the cove under the cape", dark: true } };
+    expect(describeEvent(night, w)).toBeNull();
+  });
+
+  it("what work is in hand, with the party in the boat coming off: they are in the boat (BA9g)", () => {
+    const w = offTheCove();
+    sendTo(w);
+    w.raid!.stage = "beach";
+    partyOf(w, RAIDERS)!.where = "boat";
+    expect(workAnswer(w, ours(w))).toMatch(/coming off in the boat/);
   });
 
   it("at night the deck does not see the party come down to the beach (fault 9)", () => {

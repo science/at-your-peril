@@ -600,6 +600,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "RaidTaken": return d.dark ? `A rocket from ${d.name}, sir: they've carried it!` : `The colours are coming down at ${d.name}, sir! They've carried it.`;
     case "RaidRepulsed": return d.dark ? `The firing's died away at ${d.name}, sir, and no rocket.` : `The firing's stopped at ${d.name}, sir, and their colours still fly.`;
     case "RaidExplosion": return `An explosion at ${d.name}, sir! That's the magazine gone.`;
+    case "RaidLanded": return d.dark ? null : `The party's ashore at ${d.place}, sir.`; // seen through the glass by day
     case "RaidAtBeach": return d.dark ? null : "The party's down on the beach, sir."; // at night the deck cannot see it
     case "RaidAway": return `The party's going down into the ${d.boat}, sir.`;
     case "RaidPartyLost": return d.where === "battery"

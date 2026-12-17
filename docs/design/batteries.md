@@ -454,6 +454,10 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   storming the battery is lost when the assault is over (`RaidPartyLost` with `where: "battery"`, "their colours are
   still flying"), not in its first second with the beach's words. `Raid.lostAt` says where. The letter tells the
   sloop fired on before the party is sent, and a party lost in the assault as "overpowered in the assault".
+- **BA9g (2026-12-17), found playing the demo:** the deck is told when the party lands (`RaidLanded`, "The party's
+  ashore at the cove under the cape, sir", by day only: the boat's own report comes at the end of her errand and is
+  not told for the raiders). "What work is in hand?" with the party in the boat coming off says so. The letter brings
+  in the troops only if they were up (`Raid.lostToTroops`), and says once that the sloop was standing in.
 
 ## Decided here (for the user to overrule)
 

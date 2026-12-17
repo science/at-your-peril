@@ -116,19 +116,19 @@ export function raidLetter(world: World): string[] {
   const fought = (world.batteries ?? []).filter((b) => b.opened !== undefined), silenced = fought.filter((b) => b.silenced !== undefined).map((b) => b.name);
   const ship = { killed: me.rulings?.killed ?? 0, wounded: me.rulings?.wounded ?? 0 };
   const fight = fought.length ? ` I was fired upon by ${fought.length === 1 ? fought[0]!.name : "the batteries on the Cap d'Erquy"} as the sloop stood in${silenced.length ? `, and engaged them; ${silenced.join(" and ")} ${silenced.length === 1 ? "was" : "were"} silenced` : ""}.` : "";
-  if ((!r || !res) && fought.length) parts.push(`I have the honour to acquaint you that, standing in to look into the bay of Erquy, I found ${name} and the batteries about it.${fight} Finding them too strong to be attempted by a party from the sloop, I stood out again.`);
+  if ((!r || !res) && fought.length) parts.push(`I have the honour to acquaint you that, standing in to look into the bay of Erquy, I found ${name} and the batteries about it.${fight.replace(" as the sloop stood in", "")} Finding them too strong to be attempted by a party from the sloop, I stood out again.`);
   else if (!r || !res) parts.push(`I have the honour to acquaint you that, having looked into the bay of Erquy and found ${name} and the batteries about it, I did not judge it prudent to attempt them, and stood out again.`);
   else {
     const place = placeOf(world, r.plan.place)?.name ?? "a beach near it";
     const men = `${countWords(r.plan.men)} seamen${r.plan.marines ? ` and ${countWords(r.plan.marines)} marines` : ""}`;
     // Told in the order it happened: fired on standing in, then the party sent.
-    if (fought.length) parts.push(`I have the honour to acquaint you that, standing in to look into the bay of Erquy,${fight.replace(/^ I was/, " I was")} Finding ${name} commanded the anchorage, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.`);
+    if (fought.length) parts.push(`I have the honour to acquaint you that, standing in to look into the bay of Erquy,${fight.replace(" as the sloop stood in", "")} Finding ${name} commanded the anchorage, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.`);
     else parts.push(`I have the honour to acquaint you that, finding ${name} commanded the anchorage of Erquy, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.`);
     const landed = r.beats.some((x) => x.beat === "landed");
     parts.push(res.state === "destroyed" ? "They carried it, spiked and burst its guns, burned the carriages and blew up the magazine."
       : res.state === "spiked" ? "They carried it and spiked its guns."
       : r.lostAll ? (r.lostAt === "battery"
-        ? "They were overpowered in the assault, the troops of the district having come up to the battery."
+        ? (r.lostToTroops === false ? "They were overpowered in the assault." : "They were overpowered in the assault, the troops of the district having come up to the battery.")
         : "They were overpowered by the troops of the district before the boat could bring them off.")
       : r.recalled ? (landed ? "I judged it necessary to recall them before they could effect their object." : "I judged it necessary to recall them before they had landed.")
       : "They found the enemy prepared, and were obliged to re-embark.");
