@@ -97,7 +97,10 @@ question names the session and the plan's "Decided here" item that took the reco
 25. **The anchor watch** (T75 A9, `anchoring.md` "Decided here" 12): the master says "She's riding hard, sir" when the
     cable's strain over five minutes passes 0.45 of the anchor's hold, which at five times the depth in sand is force 6
     (force 5 stays quiet); "She's driving" when she has dragged 20 m. He asks once to bend the cables when she comes
-    into soundings, proposed as under 20 charted fathoms. Recommended: keep both.
+    into soundings, proposed as under 20 charted fathoms. Recommended: keep both. Also (A9b, "Decided here" 13): only
+    rock draws the master's warning when told to anchor; at anchor with an enemy in sight the first lieutenant offers
+    to slip and buoy, and with a battery bearing within 2500 m offers a spring. Should an enemy that is herself at
+    anchor draw a spring offer rather than a slip? Left for a fight at anchor.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3

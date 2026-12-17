@@ -838,6 +838,17 @@ here" sent to the main session. BA8 (the raid in the world) waits for T77's NB7 
   10:22): say it when the sail is clewed up.
 - "Haul down" of a staysail is read back as "furl".
 
+#### T87. Agent UAT of the landing level, and T86 (a background agent, 2026-12-17 night)
+
+Play `landing` (T77 NB8) as a player would, with `npx tsx src/cli/play.ts new landing --seed N` and `move`, at
+several seeds and with several plans: the plain way (stand in, see the light, answer it, send the cutter), answering
+late or not at all, standing in too close (the coast's grounding, the lead and the master's pilotage, T74), the
+surf, and the boat left dry. Playwright is installed again (2026-12-17), so look at the god view and deck pictures
+of the night. Write what was found in `docs/review/landing-agent-uat-2026-12-17.md`, the games kept under
+`docs/review/uat-games/`. Mend the faults that are plainly faults (words, a report missing or repeated, an order
+not understood that the lexicon should read), test-first; queue anything needing a decision for the main session,
+and new orders' Jev and model lines for the paid re-record (never run it). Then T86.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
