@@ -17,7 +17,7 @@ import type { GunSide } from "../ship/guns.ts";
 import { standDownRepel } from "./repel.ts";
 import { isOurs, ours, type GameEvent, type Vessel, type World } from "./world.ts";
 // guns.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
-import { clearGuns, loadWith } from "./guns.ts";
+import { clearGuns, drawAndLoad, loadWith } from "./guns.ts";
 import { nationOf } from "./colours.ts";
 import { knownOf } from "./known.ts";
 import { liftRulings } from "./rulings.ts";
@@ -142,7 +142,7 @@ export function stepQuarters(world: World, v: Vessel = ours(world)): GameEvent[]
   q.reported = true;
   const drawn = clearGuns(v);
   const load = v.guns?.loadWhenCleared;
-  if (load) { delete v.guns!.loadWhenCleared; loadWith(world, load.shot, load.side, v); }
+  if (load) { delete v.guns!.loadWhenCleared; if (load.draw && load.shot) drawAndLoad(world, load.shot, load.side, v); else loadWith(world, load.shot, load.side, v); }
   if (q.then) runOutAndFire(world, q.then.side ?? sideToFight(world, v), q.then.how, v);
   const mark = isOurs(world, v) && world.exercise?.kind === "mark" && !world.exercise.progress.finished && drawn > 0;
   return [{ t: world.t, type: "ClearedForAction", significance: 1, ...(mark ? { data: { drawn, mark: true } } : {}) }];

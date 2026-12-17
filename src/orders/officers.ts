@@ -56,7 +56,7 @@ import { ours } from "./world.ts";
 import { atQuarters } from "./quarters.ts";
 import { wantedOut } from "./firing.ts";
 import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
-import type { GunSide } from "../ship/guns.ts";
+import type { GunSide, ShotKind } from "../ship/guns.ts";
 import { streamAt } from "../coast/streams.ts";
 import { anchorChecks, lyingFast } from "./anchor-watch.ts";
 import { pilotageChecks } from "./pilotage.ts";
@@ -612,6 +612,19 @@ export function offerRunOut(world: World, side: GunSide, then: "as-they-bear" | 
   world.officers.inquiry = {
     ...ofKind("run-out"), facts: { side }, proposal: { kind: "guns", work: "run-out", side, then },
     at: world.t, matter: "fire with none run out", offered: true,
+  };
+}
+
+/**
+ * A shot ordered and the guns loaded with another (T91, fault 13): the first lieutenant says so and offers to draw it
+ * and load with the shot ordered, now or as she clears for action (`clearing`). `all`: every gun ordered holds it.
+ */
+export function offerDraw(world: World, o: { shot: ShotKind; side?: GunSide; held?: ShotKind; count: number; all: boolean; clearing: boolean }): void {
+  world.officers.inquiry = {
+    ...ofKind("draw-shot"),
+    facts: { shot: o.shot, count: String(o.count), all: o.all ? "yes" : "no", clearing: o.clearing ? "yes" : "no", ...(o.held ? { held: o.held } : {}) },
+    proposal: { kind: "draw", shot: o.shot, ...(o.side ? { side: o.side } : {}) },
+    at: world.t, matter: "another shot in the guns", offered: true,
   };
 }
 

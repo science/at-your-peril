@@ -805,12 +805,12 @@ and 14 32-pounder carronades on the quarterdeck and forecastle. help firing for 
                               secured again at quarters; a minute and a half: "Guns cast loose, sir"
   load with grape             (or load, load the starboard guns with double shot, double shot your
                               guns). Shot: round, double, bar, chain, grape, canister (or case).
-                              Loaded guns fire their shot first; before quarters, kept till cleared
+                              Loaded with another, he asks to draw it ("They're loaded with
+                              round, sir"); no, they fire it first. Before quarters, kept to clear
   secure your guns            (or house the guns, secure the starboard battery). Run in, the
                               ports shut, the guns lashed. A minute and a half
   draw the charges and reload (or reload with fresh powder) draw any stale charge and load fresh.
-                              Clearing for action does it already: "All the guns are loaded
-                              with fresh powder already, sir"
+                              Clearing for action does it already
   status                      names the guns once they are worked
   which guns are loaded?      (or how much powder have we left? how many guns can we fight?) what
                               each side's guns hold, the powder, any silent; name a side to ask

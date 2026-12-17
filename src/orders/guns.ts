@@ -153,7 +153,7 @@ export interface GunsState {
   /** The vessel a warning shot was last ordered at: "another shot across her bows" is at her (T82). */
   warnedLast?: string;
   /** A load ordered before she was cleared for action (T82): the guns take it as she clears. */
-  loadWhenCleared?: { shot?: ShotKind; side?: GunSide };
+  loadWhenCleared?: { shot?: ShotKind; side?: GunSide; /** The charges in them drawn first (T91). */ draw?: true };
   /** The standing order to fire as they bear: every gun, or the chase guns alone (ticket T14), at `chasePort` or every chase port. */
   fire?: "as-they-bear" | "chasers" | null;
   chasePort?: "bow" | "stern" | null;
@@ -217,7 +217,7 @@ export type GunsAnswer =
   | { ok: false; why: "clearing"; seconds: number };
 
 export type LoadAnswer =
-  | { ok: true; seconds: number; /** Guns holding another shot already, which keep it, and that shot if they all hold the same. */ kept: number; held?: ShotKind }
+  | { ok: true; seconds: number; /** Guns holding another shot already, which keep it, and that shot if they all hold the same. */ kept: number; held?: ShotKind; /** The guns ordered. */ of: number }
   | { ok: false; why: "no guns" | "not at quarters" | "done already" | "no powder" }
   | { ok: false; why: "clearing"; seconds: number };
 
@@ -443,12 +443,52 @@ export function loadWith(world: World, shot?: ShotKind, side?: GunSide, v: Vesse
     if (h && h !== s.shot) held.add(h);
   }
   const kept = guns.filter((g) => { const s = st.state[g.id]!, h = holds(s); return h && h !== s.shot; }).length;
-  return { ok: true, seconds: estimate(world, v, st, guns), kept, ...(held.size === 1 ? { held: [...held][0]! } : {}) };
+  return { ok: true, seconds: estimate(world, v, st, guns), kept, of: guns.length, ...(held.size === 1 ? { held: [...held][0]! } : {}) };
+}
+
+/** The guns on a side (or both) loaded, or loading, with a shot other than `shot`; and that shot if they all hold the same. */
+export function heldOtherThan(v: Vessel, shot: ShotKind, side?: GunSide): { count: number; held?: ShotKind } {
+  const st = ensureGuns(v), held = new Set<ShotKind>();
+  let count = 0;
+  for (const g of (v.cls.armament ?? []).filter((x) => onSide(x, side))) {
+    const s = st.state[g.id]!, h = s.busy?.load?.shot ?? s.loaded?.shot;
+    if (s.dismounted || !h || h === shot) continue;
+    count++;
+    held.add(h);
+  }
+  return { count, ...(held.size === 1 ? { held: [...held][0]! } : {}) };
+}
+
+/**
+ * "Draw it and load with grape" (T91, fault 13): every gun loaded, or loading, with another shot has it drawn, run in
+ * first if it is run out, and is loaded with `shot`; the rest are loaded with it. Drawing is the load's work again: the
+ * time is the loading and the running out again.
+ */
+export function drawAndLoad(world: World, shot: ShotKind, side?: GunSide, v: Vessel = ours(world)): { ok: true; seconds: number; drawn: number } | Exclude<LoadAnswer, { ok: true }> {
+  const guns = ready(world, v, side);
+  if (!Array.isArray(guns)) return guns;
+  const st = ensureGuns(v);
+  if (!hasPowder(st)) return { ok: false, why: "no powder" };
+  let drawn = 0;
+  for (const g of guns) {
+    const s = st.state[g.id]!;
+    s.shot = shot;
+    s.load = true;
+    if (ORDER[s.want] < 1) s.want = "cast-loose";
+    if (s.busy?.load && s.busy.load.shot !== shot) { s.busy = null; drawn++; } // the charge going in is drawn with it
+    else if (s.loaded && s.loaded.shot !== shot) {
+      s.loaded = null;
+      drawn++;
+      // Run in to draw it, and out again when loaded if it was wanted out.
+      if (s.stage === "run-out") { s.stage = "cast-loose"; s.portOpen = false; delete s.readyAt; delete st.told?.[g.side]; }
+    }
+  }
+  return { ok: true, seconds: estimate(world, v, st, guns), drawn };
 }
 
 /** A load ordered before she is cleared for action (T82): kept, and given as she clears (quarters.ts, `stepQuarters`). */
-export function loadWhenCleared(v: Vessel, shot: ShotKind, side?: GunSide): void {
-  ensureGuns(v).loadWhenCleared = side ? { shot, side } : { shot };
+export function loadWhenCleared(v: Vessel, shot: ShotKind, side?: GunSide, draw = false): void {
+  ensureGuns(v).loadWhenCleared = { shot, ...(side ? { side } : {}), ...(draw ? { draw: true as const } : {}) };
 }
 
 /** Whom the captain sends to the guns (T82): the marines, the sail trimmers past the hands to spare, or both. */

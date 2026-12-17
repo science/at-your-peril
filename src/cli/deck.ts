@@ -29,14 +29,14 @@ import type { World } from "../orders/world.ts";
 import { presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerHerBoat, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
-import { castLoose, chasersReadyIn, gunsOf, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { castLoose, chasersReadyIn, drawAndLoad, gunsOf, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -619,12 +619,25 @@ function loadAnswer(world: World, shot?: ShotKind, side?: GunSide): string[] {
   if (r.ok) {
     const order = side || !shot ? `Load ${guns}${what}` : `Load${what}`;
     const when = r.seconds > 0 ? ` They'll be loaded in ${minutesWords(Math.max(60, Math.round(r.seconds / 60) * 60)).replace(/^one minute$/, "a minute")}.` : "";
-    const kept = r.kept ? ` ${capital(countWords(r.kept))} guns hold ${r.held ? SHOT_NAMES[r.held] : "another shot"} already: they'll take ${shot ? SHOT_NAMES[shot] : "it"} when next loaded.` : "";
+    // A shot named and guns holding another (T91, fault 13): he says so and asks to draw it; told no, they keep it.
+    if (r.kept && shot) {
+      offerDraw(world, { shot, ...(side ? { side } : {}), ...(r.held ? { held: r.held } : {}), count: r.kept, all: r.kept === r.of, clearing: false });
+      const ask = inquiryWords(world.officers.inquiry!, world);
+      return [r.kept === r.of ? ask : `${order}, aye aye, sir.${when} ${ask}`];
+    }
+    const kept = r.kept ? ` ${capital(countWords(r.kept))} guns hold ${r.held ? SHOT_NAMES[r.held] : "another shot"} already: they'll take it when next loaded.` : "";
     return [`${order}, aye aye, sir.${when}${kept}`];
   }
   // A shot named before she is cleared (T82): kept, and loaded as she clears for action.
   if (shot && (r.why === "not at quarters" || r.why === "clearing")) {
     loadWhenCleared(ours(world), shot, side);
+    // Loaded at sea with another shot (T91): he says so, and asks to draw it as she clears.
+    const other = heldOtherThan(ours(world), shot, side);
+    if (other.count) {
+      const all = other.count === (ours(world).cls.armament ?? []).filter((g) => !side || g.side === side).length;
+      offerDraw(world, { shot, ...(side ? { side } : {}), ...(other.held ? { held: other.held } : {}), count: other.count, all, clearing: true });
+      return [inquiryWords(world.officers.inquiry!, world)];
+    }
     return r.why === "clearing" ? [`Aye aye, sir: ${guns} will be loaded with ${SHOT_NAMES[shot]} as she clears for action, ${clearingWords(world)} more.`]
       : [`Aye aye, sir: ${guns} will be loaded with ${SHOT_NAMES[shot]} when we beat to quarters and clear for action.`];
   }
@@ -637,11 +650,31 @@ function loadAnswer(world: World, shot?: ShotKind, side?: GunSide): string[] {
   }
 }
 
+/** The answer to "draw it and load with grape" (T91): the guns holding another shot drawn, and loaded with this. */
+function drawAnswer(world: World, shot: ShotKind, side?: GunSide): string[] {
+  const r = drawAndLoad(world, shot, side);
+  const guns = side ? `the ${side} guns` : "the guns", name = SHOT_NAMES[shot];
+  if (r.ok) {
+    const when = minutesWords(Math.max(60, Math.round(r.seconds / 60) * 60)).replace(/^one minute$/, "a minute");
+    return [`Draw and load with ${name}, aye aye, sir. ${r.drawn ? `${capital(countWords(r.drawn))} ${r.drawn === 1 ? "gun" : "guns"} to draw: they'll` : "They'll"} be loaded with ${name} in ${when}.`];
+  }
+  if (r.why === "not at quarters" || r.why === "clearing") {
+    loadWhenCleared(ours(world), shot, side, true);
+    return [`Aye aye, sir: the charges will be drawn and ${guns} loaded with ${name} ${r.why === "clearing" ? `as she clears for action, ${clearingWords(world)} more` : "when we beat to quarters and clear for action"}.`];
+  }
+  switch (r.why) {
+    case "no guns": return ["We have no guns there, sir."];
+    case "no powder": return ["We've no powder left, sir."];
+    case "done already": return [`${capital(guns)} are loaded with ${name} already, sir.`];
+  }
+}
+
 /**
  * The answer to "draw the charges and load fresh" (every-order-understood.md, O3). While the officers
  * of the quarters are skilled, clearing for action has drawn every stale charge already.
  */
-function freshAnswer(world: World, side?: GunSide): string[] {
+function freshAnswer(world: World, side?: GunSide, shot?: ShotKind): string[] {
+  if (shot) return drawAnswer(world, shot, side);
   const r = reloadFresh(world, side);
   const guns = side ? `the ${side} guns` : "the guns";
   if (r.ok) return [`Draw the charges and load fresh, aye aye, sir. ${capital(countWords(r.drawn))} ${r.drawn === 1 ? "gun" : "guns"} to draw: they'll be loaded fresh in ${minutesWords(Math.max(60, Math.round(r.seconds / 60) * 60)).replace(/^one minute$/, "a minute")}.`];
@@ -861,7 +894,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return ["We're not at quarters, sir, and the boarders are mustered when the drum beats. Shall I beat to quarters?"];
   }
   if (order.kind === "guns") return gunsAnswer(world, order.work, order.side);
-  if (order.kind === "load") return order.fresh ? freshAnswer(world, order.side) : loadAnswer(world, order.shot, order.side);
+  if (order.kind === "load") return order.fresh ? freshAnswer(world, order.side, order.shot) : loadAnswer(world, order.shot, order.side);
   if (order.kind === "fire" && order.how === "chasers") return fireChasersAnswer(world, order.port, order.target);
   if (order.kind === "fire") return order.how === "engage" ? engageAnswer(world, order.target) : fireAnswer(world, order.how, order.side, order.target);
   if (order.kind === "aim") { aimAt(world, order.aim); return [`Aim at her ${order.aim}, aye aye, sir.`]; }

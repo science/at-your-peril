@@ -43,7 +43,7 @@ describe("the great guns, through the REPL", () => {
     expect(say(s, "status")).toMatch(/starboard guns cast loose, loaded with grape/);
     expect(say(s, "run out the starboard guns")).toMatch(/Run out the starboard guns, aye aye, sir\./);
     say(s, "wait 1");
-    expect(say(s, "load with double shot")).toMatch(/Load with double shot, aye aye, sir\. They'll be loaded in \w+ minutes\. Twenty-two guns hold grape already: they'll take double shot when next loaded\./);
+    expect(say(s, "load with double shot")).toMatch(/Load with double shot, aye aye, sir\. They'll be loaded in \w+ minutes\. Twenty-two guns are loaded with grape already, sir\. Shall I draw it and load them with double shot\?$/);
     const later = say(s, "wait 4");
     expect(later).toMatch(/The gunner reports a quarter of the powder left, sir: eleven rounds of blank\./);
     say(s, "wait 2"); // the report comes as the last cartridges are drawn, before they are rammed home
@@ -103,7 +103,7 @@ describe("the great guns, through the REPL", () => {
     const s = createSession(SCENARIOS.demo!.create(1));
     for (const line of ["load", "load the guns", "load your guns", "load with grape", "load with grapeshot", "load with grape shot", "load round shot", "load with canister", "load the larboard battery with chain shot", "load with bar shot", "load port guns with case shot", "double shot your guns", "double shot the starboard guns"]) {
       // Not at quarters: refused, or with a shot named kept until she is cleared (T82).
-      expect(say(s, line), line).toMatch(/not at quarters|when we beat to quarters and clear for action/);
+      expect(say(s, line), line).toMatch(/not at quarters|when we beat to quarters and clear for action|Shall I draw it/);
     }
   });
 

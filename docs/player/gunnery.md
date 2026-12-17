@@ -58,11 +58,15 @@ wad. Then it is run out, and pointed and fired (firing comes next).
 
 - **The shot.** Round shot unless you order otherwise: `round`, `double` (two round shot, for close
   range), `bar` and `chain` (for the rigging), `grape` and `canister` (or `case`, for men on an open
-  deck). A gun already loaded keeps its shot until it is fired: "Twenty-two guns hold grape already:
-  they'll take double shot when next loaded." What the different shot do comes with firing.
+  deck). Guns already loaded with another shot, the first lieutenant says so and asks: "They're loaded
+  with round, sir. Shall I draw it and load with grape?" Yes, and the shot is drawn (the gun run in
+  first if it is out) and the guns loaded again with the shot ordered, which takes the time of
+  loading and running out; no, and they keep it until it is fired and take the new shot when next
+  loaded. What the different shot do comes with firing.
 - **Before quarters.** A shot named before she is cleared for action is kept, and the guns take it as
   she clears: "Aye aye, sir: the guns will be loaded with double shot when we beat to quarters and
-  clear for action."
+  clear for action." Loaded at sea with another shot, he asks to draw it as she clears: "They're
+  loaded with round, sir. Shall I draw it and load with double shot as she clears for action?"
 - **How long.** Loading and running out a long 18-pounder takes an average crew about a minute and
   three quarters: a minute and a half to load, and the rest to run it out. With pointing and firing, a round takes two minutes. A well-drilled crew fires a
   round in about 100 seconds: Collingwood wanted three broadsides in five minutes. A crack crew does

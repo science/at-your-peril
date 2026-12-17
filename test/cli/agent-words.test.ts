@@ -109,7 +109,8 @@ describe("the agent's words (T82)", () => {
   it("'load the guns with double shot' before quarters is kept for when she is cleared, and said so", () => {
     const { s, w } = game();
     const out = say(s, "load the guns with double shot");
-    expect(out).toContain("will be loaded with double shot when we beat to quarters");
+    // Loaded with round at sea, the first lieutenant asks to draw it as she clears (T91); not answered, the round stays.
+    expect(out).toContain("They're loaded with round, sir. Shall I draw it and load with double shot as she clears for action?");
     say(s, "beat to quarters");
     say(s, "wait 8");
     // Each gun's shot is double from now; the round shot already in them is kept until fired (loadWith).

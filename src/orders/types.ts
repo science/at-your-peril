@@ -2,7 +2,7 @@
 import type { Hand } from "../core/marks.ts";
 import type { SailWork } from "../ship/groups.ts";
 import type { TrimGroupId } from "../ship/types.ts";
-import type { GunSide } from "../ship/guns.ts";
+import type { GunSide, ShotKind } from "../ship/guns.ts";
 import type { ColoursOrder } from "./colours.ts";
 import type { DeckIntent } from "./directive.ts";
 import type { StationAt, StationMode } from "../crew/station.ts";
@@ -119,6 +119,8 @@ export type OrderSpec =
   | { kind: "anchor"; deck: Extract<DeckIntent, { kind: "anchor" }> }
   /** Hail a struck vessel to send her own boat (her-boat.ts, T62): the first lieutenant's offer, carried out as the order on deck. */
   | { kind: "hail-boat"; vessel: string }
+  /** Draw the charges in the guns and load with this shot (guns.ts, drawAndLoad): the first lieutenant's offer (T91). */
+  | { kind: "draw"; shot: ShotKind; side?: GunSide }
   /** Her people mustered to repel boarders (T82, repel.ts): an officer's offer answered yes gives it too. */
   | { kind: "repel-boarders" }
   /**
