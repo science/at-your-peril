@@ -12,7 +12,7 @@
  * drag by design. The thresholds are ESTIMATES, measured on the frigate riding in sand (anchoring.md, "Decided here").
  */
 import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
-import { chartedDepth, depthAt } from "../coast/coast.ts";
+import { bottomAt, chartedDepth, depthAt } from "../coast/coast.ts";
 import { batteryBears, canServe } from "./battery.ts";
 import { enemyInSight } from "./quarters.ts";
 import { numberWords } from "../core/words.ts";
@@ -114,4 +114,27 @@ function threatChecks(world: World, v: Vessel): Seen[] {
 export function anchorChecks(world: World): Seen[] {
   const v = ours(world);
   return [...watchChecks(world, v), ...agroundChecks(world, v), ...cablesChecks(world, v), ...threatChecks(world, v)];
+}
+
+const fathomsIn = (m: number): string => { const n = Math.max(1, Math.round(m / FATHOM)); return `${numberWords(n)} fathom${n === 1 ? "" : "s"}`; };
+
+/**
+ * "How is she riding?" (A10b): the anchor she rides to, the depth and ground where it lies, the cable veered, and
+ * how it holds, as the master judges it (his anchor watch's measures). Not at anchor, he says so.
+ */
+export function ridingAnswer(world: World, v: Vessel): string {
+  const tackle = tackleOf(v);
+  const a = tackle.find((x) => x.where === "down" && !x.lead && x.at);
+  if (!a) {
+    const laid = tackle.find((x) => x.where === "laying-out" || (x.where === "down" && x.lead));
+    return laid ? `We're not at anchor, sir: ${anchorName(laid.id)} is laid out ${laid.lead === "bow" ? "ahead" : "astern"}.` : "We're not at anchor, sir.";
+  }
+  const bottom = bottomAt(world, a.at!);
+  const where = `${anchorName(a.id).replace(/^t/, "T")} is down in ${fathomsIn(Math.max(0, depthAt(world, a.at!)))}${bottom === "unknown" ? "" : `, ${bottom}`}, with ${fathomsIn(a.out ?? 0)} veered.`;
+  const how = a.dragging && (a.slid ?? 0) > DRIVING_M ? "She's driving, sir: the lead shows it."
+    : !a.bitten ? "It has not bitten yet, sir."
+    : (a.watch ?? 0) > RIDING_HARD * holdingOf(world, v, a) ? "She's riding hard, sir."
+    : "She holds, sir.";
+  const others = tackle.filter((x) => x !== a && x.where === "down" && !x.lead);
+  return `${where}${others.length ? ` ${others.map((x) => anchorName(x.id)).join(" and ").replace(/^t/, "T")} ${others.length === 1 ? "is" : "are"} down too.` : ""} ${how}`;
 }

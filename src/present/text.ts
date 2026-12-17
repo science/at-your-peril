@@ -441,7 +441,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "CableVeered": return `Veered to ${d.fathoms} fathoms, sir.`;
     case "CableHoveIn": return `Hove in to ${d.fathoms} fathoms, sir.`;
     case "AnchorUpAndDown": return `Up and down, sir.`;
-    case "AnchorAweigh": return `The ${String(d.anchor).replace("-", " ")}'s a-weigh, sir.`;
+    case "AnchorAweigh": return `The ${String(d.anchor).replace("-", " ")}'s a-weigh, sir.${d.then === "under-way" ? " I'll get her under way." : ""}`;
     case "AnchorFoul": return `The ${String(d.anchor).replace("-", " ")}'s come up foul, sir: a turn of the cable round the stock. We'll clear it at the cathead.`;
     case "AnchorCatted": return `The ${String(d.anchor).replace("-", " ")} is catted and fished, sir.`;
     case "EscortRetaking": return `The ${d.name}'s making for the ${d.prizeName}, sir: she means to retake her.`;

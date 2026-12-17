@@ -254,6 +254,8 @@ export interface Vessel {
   burnt?: number;
   /** The master bringing her to an anchor (anchors.ts, comeTo): absent unless he is. */
   comingTo?: ComingTo;
+  /** Orders to give once her anchors are a-weigh (anchors.ts, weighThen): "get her under way" given at anchor. */
+  afterWeigh?: OrderSpec[];
   /** Taken: her prize master, his orders and her pendant (prizes.ts). Absent unless she is a prize. */
   prize?: PrizeMaster;
   /** Nobody aboard: no helm and no sail (towing.md); a hulk in tow sheers. */

@@ -939,7 +939,8 @@ ${more("towing.md")}`,
   let go the anchor           at once, where she is (or let go the small bower)
   veer to sixty fathoms       (or veer to the long service, give her more cable)
   heave in to a short stay    the capstan (or heave in to thirty fathoms)
-  weigh anchor                (or up anchor): heave in, break it out, cat and fish it
+  weigh anchor                (or up anchor): heave in, break it out, cat and fish it;
+                              "get her under way" at anchor weighs first
   slip the cable              (or slip and buoy it): about a minute; the anchor stays, buoyed
   cut the cable               (or cut and run): at once; the cable outboard is lost
   recover the anchor          a slipped anchor, by its buoy: within two cables, no way on her
@@ -949,6 +950,7 @@ ${more("towing.md")}`,
                               the master works the spring until a broadside bears, and holds it
   carry out the kedge         (or lay out the stream anchor astern, warp her ahead, kedge her off):
                               a boat lays it out a cable's length; then heave in on it
+  how is she riding?          (or is she holding? how much cable have we out?): the master answers
 
 The master reports her brought up with the depth, the ground and the cable veered. At anchor she
 swings to the wind and the tide. A long scope and good ground (sand, mud) hold best; shell and

@@ -13,13 +13,13 @@ import { FATHOM, cableStrength, type AnchorId, type AnchorSpec } from "../ship/g
 import { addPull, dropPulls } from "./pulls.ts";
 import { drawParty, partyMen, partyOf, releaseParty } from "./parties.ts";
 import { atQuarters } from "./quarters.ts";
-import { belay, issueOrder } from "./orders.ts";
+import { belay, issueOrder, issueOrders } from "./orders.ts";
 import { orderHelm } from "../crew/master.ts";
 import { presetSet } from "../ship/ship.ts";
 import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
-import type { GameEvent } from "./types.ts";
+import type { GameEvent, OrderSpec } from "./types.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
 
 /** Gravity (m/s²). */
@@ -396,6 +396,24 @@ export function weigh(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no suc
   return heaveTo(world, v, id, 0, true);
 }
 
+/**
+ * Orders that mean her to sail, given at anchor (A10b; "get her under way"): the master weighs every anchor down
+ * first (not one laid out to heave on), and gives the orders when the last is a-weigh. Null if she is not at
+ * anchor, or no anchor can be weighed; else the seconds until the last is a-weigh.
+ */
+export function weighThen(world: World, v: Vessel, specs: OrderSpec[]): { seconds: number } | null {
+  if (v.ship.aground) return null;
+  const down = tackleOf(v).filter((a) => a.where === "down" && !a.lead);
+  if (!down.length) return null;
+  let seconds = 0;
+  for (const a of down) {
+    if (a.work?.kind !== "heave" || !a.work.weigh) { if (!weigh(world, v, a.id).ok) return null; }
+    seconds = Math.max(seconds, (a.out ?? 0) / HEAVE_RATE);
+  }
+  v.afterWeigh = specs;
+  return { seconds };
+}
+
 function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const w = a.work!, ours = v === world.ships[0];
   const say = (type: string, data: Record<string, unknown> = {}, significance: GameEvent["significance"] = 1): GameEvent[] =>
@@ -502,6 +520,13 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   a.tension = 0;
   a.mean = 0;
   a.watch = 0;
+  // The last anchor a-weigh with orders waiting on it (weighThen): she is free, and they are given now.
+  if (v.afterWeigh && !tackleOf(v).some((x) => x.where === "down" && !x.lead)) {
+    const specs = v.afterWeigh;
+    delete v.afterWeigh;
+    issueOrders(world, specs, v);
+    return say("AnchorAweigh", { then: "under-way" });
+  }
   return say("AnchorAweigh");
 }
 

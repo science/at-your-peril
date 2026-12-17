@@ -99,4 +99,26 @@ describe("the anchoring orders on deck (anchoring.md, A10)", () => {
     expect(say("veer to sixty fathoms")).toMatch(/not at anchor/i);
     expect(say("weigh anchor")).toMatch(/not at anchor/i);
   });
+  it("'how is she riding?': the master names the anchor, the depth, the ground and the cable veered, and how she holds", () => {
+    const { say } = atAnchor();
+    expect(say("how is she riding?")).toMatch(/^Master: The best bower is down in [a-z-]+ fathoms?, sand, with [a-z- ]+ fathoms veered\. She holds, sir\.$/);
+    expect(say("is she holding?")).toMatch(/She holds, sir\./);
+    expect(say("how much cable have we out?")).toMatch(/fathoms veered/);
+  });
+
+  it("'get her under way' at anchor: the master weighs first, then gets her under way", () => {
+    const { say, w, v, bower } = atAnchor();
+    expect(say("get her under way")).toMatch(/^Master: Aye aye, sir\. I'll weigh first: [a-z- ]+ minutes? at the capstan, then get her under way\.$/);
+    expect(bower().work?.kind).toBe("heave");
+    const events = rideFor(w, 30);
+    const aweigh = events.find((e) => e.type === "AnchorAweigh")!;
+    expect(aweigh).toBeDefined();
+    expect(events.some((e) => e.type === "UnderWayFailed")).toBe(false);
+    expect(v.ship.u / 0.514444).toBeGreaterThan(2);
+  });
+
+  it("'is she holding?' not at anchor: the master says so", () => {
+    const { say } = onDeck();
+    expect(say("is she holding?")).toBe("Master: We're not at anchor, sir.");
+  });
 });

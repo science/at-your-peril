@@ -33,6 +33,22 @@ To add just before the run:
 - Tests: `["land_party", "land"]`, `["take_off_party", "take-off"]` in `test/command/deck-jev.test.ts`, and `["land",
   "land"]`, `["take-off", "take-off"]` in `test/command/model.test.ts`. Then remove both from `WAITING_FOR_RERECORD`.
 
+### "How is she riding?" (T75 A10b, 2026-12-17)
+
+A new ask subject, `{ kind: "ask", about: "anchor" }` ("how is she riding?", "is she holding?", "how much cable
+have we out?"), answered by the master (`ridingAnswer` in `src/orders/anchor-watch.ts`, called from
+`src/cli/session.ts`): the anchor she rides to, the depth and ground, the cable veered, and whether she holds,
+rides hard or drives. The lexicon reads the plain phrasings (fixture group `ask-anchor`). Jev and model lines are
+unrecorded until the run.
+To add just before the run:
+- Jev: `ask_anchor` in `VERB_OPTIONS` (`src/command/jev.ts`) ("ask how the ship rides at anchor, whether the
+  anchor holds and how much cable is out: 'how is she riding?', 'is she holding?'"). In `src/command/decide.ts`:
+  `ask_anchor` to `"ask"` in `VERB_KIND`, in `QUESTION_VERBS` and `SAY`; in `deckValues` `case "ask_anchor": return
+  ok({ kind: "ask", about: "anchor" });`.
+- The model: kind `ask-anchor` mapped to `"ask"`, described in the prompt beside `ask-depth` ('"ask-anchor": how
+  she rides at anchor, whether it holds, the cable out'), read in `deckIntent` as `{ kind: "ask", about: "anchor" }`.
+- Tests: `ask_anchor` in the lists of `test/command/deck-jev.test.ts`, `ask-anchor` in `test/command/model.test.ts`.
+
 ### The lead, and "what water have we?" (T74 CS6, 2026-12-17)
 
 Intent `{ kind: "lead"; what: "keep" | "both" | "cast" | "stop" }`, an order on deck answered by the master

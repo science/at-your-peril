@@ -868,6 +868,14 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `anchor-deck.ts` (`badGround`), appended to the let-go and come-to answers. The first lieutenant's
   `slip-offered` (danger, once) at anchor with `enemyInSight`, and `spring-offered` (harm, once) with a
   battery that `canServe`, within `BATTERY_REACH` (2500 m) and `batteryBears` on her, and no spring rigged.
+- **A10b, the anchor question and getting under way at anchor.** `ASK_ABOUT` gains `anchor` (directive.ts), a
+  lexicon frame in `src/command/lexicon.ts` after `depth`, answered in `session.ts` by `ridingAnswer`
+  (anchor-watch.ts): the anchor, depth and ground, cable veered, and holds / riding hard / driving / not bitten,
+  by the anchor watch's own measures. Fixture group `ask-anchor`; its Jev verb `ask_anchor` and model kind
+  `ask-anchor` queued in rerecord-queue.md. "Get her under way" at anchor (an `under-way` first spec, not
+  aground): `weighThen` (anchors.ts) weighs every anchor down and not laid out, keeps the specs on
+  `Vessel.afterWeigh`, and `issueOrders` them when the last is a-weigh (`AnchorAweigh` with `then: "under-way"`:
+  "... a-weigh, sir. I'll get her under way."). The master answers with the time at the capstan and the cat.
 - **A10a, the anchoring orders on deck.** `{ kind: "anchor", what, ... }` in `DeckIntent` (`AnchorWhat`: bend, come-to,
   let-go, veer, heave-in, weigh, slip, cut, spring, kedge, recover), read by `readAnchor` in
   `src/command/deck-lexicon.ts` ahead of the tow's frames (each frame matched whole: "pick up the anchor" must not

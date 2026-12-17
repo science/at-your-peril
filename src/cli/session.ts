@@ -5,6 +5,10 @@
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { spokenName } from "../orders/known.ts";
 import { depthAnswer } from "../orders/lead.ts";
+import { ridingAnswer } from "../orders/anchor-watch.ts";
+import { CAT_S, weighThen } from "../orders/anchors.ts";
+import { numberWords } from "../core/words.ts";
+
 import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
@@ -69,6 +73,9 @@ import { lastPumps, pumpsWords, stopPumpsWords, wellAnswer } from "../orders/wat
 import { repairWords } from "../orders/repairs.ts";
 import { workAnswer, workStatus } from "../orders/work.ts";
 import { bendWords, sparesDownWords, sparesUpWords, stormWords } from "../present/text.ts";
+
+/** A span of time in the master's words: "twelve minutes". */
+const minutesSaid = (s: number): string => { const n = Math.max(1, Math.round(s / 60)); return `${numberWords(n)} minute${n === 1 ? "" : "s"}`; };
 
 const PROGRESS_EVERY = 15 * 60; // game seconds between progress reports while compressing
 const NEXT_LIMIT = 240 * 60; // game seconds a bare "next" may run
@@ -524,6 +531,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "which") return [...deckSaid, whichAnswer(world)];
       if (compiled.ask === "sail") return [...deckSaid, spoken("master", ourSailAnswer(world))];
       if (compiled.ask === "depth") return [...deckSaid, spoken("master", depthAnswer(world, ours(world)))];
+      if (compiled.ask === "anchor") return [...deckSaid, spoken("master", ridingAnswer(world, ours(world)))];
       if (compiled.ask === "position") return [...deckSaid, spoken("master", positionAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }
@@ -535,6 +543,12 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     // A tack he cannot promise goes ahead, and he says so after the order is acknowledged.
     const heard = questionOrders(world, specs);
     if (heard?.type === "Inquiry") { pause(s.clock); return [...deckSaid, ...drain(s, [spoken(world.officers.inquiry!.role, inquiryWords(world.officers.inquiry!, world))])]; }
+    // At anchor, an order to get her under way waits on the anchors: the master weighs first (anchors.ts, weighThen).
+    const weighing = specs[0]!.kind === "under-way" ? weighThen(world, ours(world), specs) : null;
+    if (weighing) {
+      resume(s.clock);
+      return [...deckSaid, ...drain(s, [spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(weighing.seconds + CAT_S)} at the capstan, then get her under way.`)])];
+    }
     const said = issueAndAcknowledge(world, specs);
     resume(s.clock); // an order answers the call for orders
     const then = specs.slice(stepsTogether(specs)).map((x) => describeOrder(x)).join(", then ");

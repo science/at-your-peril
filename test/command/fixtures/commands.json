@@ -2974,6 +2974,29 @@
       "model": []
     },
     {
+      "id": "ask-anchor",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how is she riding?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "anchor"
+        }
+      },
+      "lexicon": [
+        "how is she riding?",
+        "is she holding?",
+        "is the anchor holding?",
+        "is she driving?",
+        "how much cable have we out?",
+        "what scope have we?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-guns-side",
       "section": "questions",
       "status": "active",

@@ -527,6 +527,16 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "depth" }),
   },
   {
+    // How she rides at anchor (anchoring.md, A10b): the master names the anchor, the depth, the ground, the cable
+    // veered, and whether she holds, rides hard or drives (ridingAnswer in orders/anchor-watch.ts).
+    verb: "ask",
+    phrases: ["how is she riding", "how does she ride", "how is she lying", "is she holding", "is the anchor holding", "does the anchor hold",
+      "does she hold", "is she driving", "is the anchor dragging", "is she dragging", "how much cable have we out", "how much cable is out",
+      "how much cable have we veered", "how much cable", "what scope have we", "what scope", "what is the scope", "what's the scope",
+      "how is the cable", "how are we riding", "how do we ride"],
+    read: nothing({ kind: "ask", about: "anchor" }),
+  },
+  {
     // What sail we carry (T82: "what sail is set?" was not understood). "Her" with a vessel in hand is hers (deck-lexicon.ts).
     verb: "ask",
     phrases: ["what sail is set", "what sails are set", "what sail have we set", "what sails have we set", "what sail have we got set", "what sail have we",

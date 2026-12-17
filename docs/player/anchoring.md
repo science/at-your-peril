@@ -37,6 +37,8 @@ She lies down-wind and down-tide of her anchor and swings with them. The cable l
 ground; the longer the scope, the better it holds and the softer it rides in a sea.
 
 - `veer to sixty fathoms`, `veer to the long service` (seven times the depth), `give her more cable`.
+- `how is she riding?` (or `is she holding?`, `how much cable have we out?`): the master names the
+  anchor, the depth and the ground, the cable veered, and whether she holds, rides hard or drives.
 - `heave in to a short stay` (or `heave in to thirty fathoms`): at the capstan, about two fathoms a
   minute, slower against a strain.
 - Sand and mud hold best, shell and gravel less, rock worst. In a gale a single anchor may come
@@ -57,6 +59,8 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
 - `weigh anchor` (or `up anchor`): the capstan heaves her up to it, breaks it out and brings it to
   the cathead to be catted and fished. Twenty to forty minutes from a common scope. The first
   lieutenant says how long.
+- `get her under way` at anchor: the master weighs first, says how long, and gets her under way
+  himself as soon as the anchor is a-weigh.
 - `slip the cable` (or `slip and buoy it`): a buoy on the cable's end, and she is free in a minute.
   The anchor stays where it lay. `recover the anchor` sends a boat to the buoy when she is within two
   cables of it with no way on her, and the anchor is weighed.

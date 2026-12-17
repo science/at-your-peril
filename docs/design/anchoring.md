@@ -359,8 +359,11 @@ Each step lands green; the game is unchanged by A0 and A1.
 - **A10. The words**: the intent, the lexicon, the fixtures, the queued Jev verbs and model kinds, the
   help and the player guide.
   A10a built: the orders on deck (`anchor` in `DeckIntent`, `readAnchor`, 22 fixture groups, `anchorAnswer` in
-  `src/cli/anchor-deck.ts`, queued for the re-record), `help anchor` and `docs/player/anchoring.md`. A10b, the
-  questions ("how much cable is out?") and "get under way" at anchor weighing first, not yet.
+  `src/cli/anchor-deck.ts`, queued for the re-record), `help anchor` and `docs/player/anchoring.md`. A10b built:
+  the ask subject `anchor` ("how is she riding?", "is she holding?", "how much cable have we out?", answered by
+  `ridingAnswer`; fixture group `ask-anchor`, queued), and "get her under way" at anchor weighing every anchor
+  down first (`weighThen`, `Vessel.afterWeigh`), the orders given when the last is a-weigh. "How much water have
+  we?" is T74's `depth`.
 - **A11. The god view** and the captain's view.
 - **A12. The demo**: the level `anchorage` and `test/cli/anchoring-demo.test.ts`.
 - **A13. A lost anchor in the career** (M9): each loss written with its circumstances; necessity or
