@@ -94,7 +94,10 @@ export function stepPress(w: World): GameEvent[] {
     const slack = range <= reachOf(us.cls).long && w.t - ref.t >= SLACK_S && firedOn && cap.consort?.role !== "rake";
     if ((beaten || slack) && !cap.pressing) {
       cap.pressing = true;
-      out.push({ t: w.t, type: "EscortPressing", significance: 2, data: { vessel: v.id, name: v.ship.name, why: beaten ? "beaten" : "slack" } });
+      // Our guns laid on her under an order to fire, and silent: none has borne (T83, career-peer-1: "our guns have been
+      // silent" with "fire as they bear at the Vigilante" standing and no gun bearing).
+      const g = us.guns, laid = !beaten && g?.target === v.id && !!g.fire;
+      out.push({ t: w.t, type: "EscortPressing", significance: 2, data: { vessel: v.id, name: v.ship.name, why: beaten ? "beaten" : "slack", ...(laid ? { laid: true } : {}) } });
     }
     // Taken: she lies beaten with this escort close aboard a minute.
     if (beaten && range <= TAKEN_WITHIN) {

@@ -12,7 +12,7 @@ import { rangeFor, strategyOn, type RuleFacts } from "../../src/orders/captain-r
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
-import { runOut } from "../../src/orders/guns.ts";
+import { ensureGuns, runOut } from "../../src/orders/guns.ts";
 import { carryOutDeck } from "../../src/cli/deck.ts";
 import { SLACK_S, TAKEN_S, sloopBeaten } from "../../src/orders/press.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
@@ -84,6 +84,24 @@ describe("an escort presses her", () => {
     expect(w.gunnery?.next.vigilante).toBeGreaterThan(1);
     run(w, 60);
     expect(captainOf(vig)!.pressing).toBe(true);
+  });
+
+  // T83 (career-peer-1): "Our guns have been silent, she takes us for beaten" with "fire as they bear at the
+  // Vigilante" standing and no gun bearing. He says why they are silent.
+  it("slack with our guns laid on her and none bearing: he says no gun has borne on her", () => {
+    const w = scene(4);
+    knowsUs(w);
+    const vig = ship(w, "vigilante");
+    beatToQuarters(w, vig);
+    vig.quarters!.readyAt = w.t;
+    beatToQuarters(w);
+    ours(w).quarters!.readyAt = w.t;
+    const st = ensureGuns(ours(w));
+    Object.assign(st, { target: "vigilante", fire: "as-they-bear" });
+    w.officers.enabled = true;
+    const told = run(w, SLACK_S + 60).filter((e) => e.type === "EscortPressing");
+    expect(told).toHaveLength(1);
+    expect(describeEvent(told[0]!, w)).toBe("First lieutenant: The Vigilante's bearing down on us, sir: no gun of ours has borne on her these five minutes, and she takes us for beaten.");
   });
 
   // Ticket T30, the playtest (seeds 1, 2, 4, 5): "our guns have been silent" while they fired. Our shots were
