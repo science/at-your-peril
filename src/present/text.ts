@@ -46,6 +46,7 @@ import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, wellDepth, wellTrend, wellWords } from "../orders/water.ts";
 import { armingWords, fathomWords, leadCall } from "../orders/lead.ts";
 import type { Bottom } from "../coast/coast.ts";
+import { anchorName, type AnchorId } from "../ship/ground-tackle.ts";
 
 /** Whole fathoms as the officers say them (T89, 24): "one fathom", "thirty-seven fathoms". */
 const fathomsSaid = (n: number): string => `${countWords(n)} fathom${n === 1 ? "" : "s"}`;
@@ -431,9 +432,10 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "TowSailShortened": return `I've shortened sail for the tow, sir: ${d.preset}.`;
     case "TowParted": return `The tow has parted, sir! The ${d.name} is adrift.`;
     // Anchoring (anchoring.md, A2): the master's anchor watch, the cable at the bitts. A9 gives them depth and ground.
-    case "AnchorBitten": return `Brought up, sir: the ${String(d.anchor).replace("-", " ")} is holding.`;
-    case "AnchorHolding": return `She's brought up again, sir: the ${String(d.anchor).replace("-", " ")} has bitten.`;
-    case "AnchorDragging": return `She's driving, sir: the ${String(d.anchor).replace("-", " ")} has come home.`;
+    case "AnchorBitten": return d.laid ? `${cap(laidName(d.anchor))} has bitten, sir: ready to heave.` : `Brought up, sir: the ${String(d.anchor).replace("-", " ")} is holding.`;
+    case "AnchorHolding": return d.laid ? `${cap(laidName(d.anchor))} has bitten again, sir.` : `She's brought up again, sir: the ${String(d.anchor).replace("-", " ")} has bitten.`;
+    case "AnchorDragging": return d.laid ? `${cap(laidName(d.anchor))} has come home, sir: it will not hold her.` : `She's driving, sir: the ${String(d.anchor).replace("-", " ")} has come home.`;
+    case "CapstanStand": return `She won't come, sir: the capstan's at a stand with the ${["stream", "kedge"].includes(String(d.anchor)) ? "hawser" : "cable"} hove taut. We'll hold the strain.`;
     case "CableParted": return `The cable has parted, sir! The ${String(d.anchor).replace("-", " ")} is gone.`;
     case "BroughtUp": return `Brought up in ${fathomsSaid(Number(d.fathoms))}, sir, ${d.bottom === "unknown" ? "good holding ground by the arming" : d.bottom}, with ${fathomsSaid(Number(d.veered))} veered.`;
     case "SpringRigged": return `The spring is on the cable, sir, from the ${d.side} quarter.`;
@@ -443,7 +445,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "CableSlipped": return `Cable slipped and buoyed, sir.`;
     case "CableRecovered": return `We have the cable's end aboard, sir: heaving in.`;
     // The work at the anchors (anchoring.md, A4).
-    case "CableBent": return ["stream", "kedge"].includes(String(d.anchor)) ? `The ${d.anchor}'s hawser is bent, sir.` : `The ${String(d.anchor).replace("-", " ")}'s cable is bent and the anchor cock-billed, sir.`;
+    case "CableBent": if (typeof d.layingOut === "number") return `The ${String(d.anchor).replace("-", " ")}'s ${["stream", "kedge"].includes(String(d.anchor)) ? "hawser" : "cable"} is bent, sir, and ${d.anchor === "kedge" ? "the cutter" : "the launch"} is carrying it out ${d.astern ? "astern" : "ahead"}: about ${minutesWords(d.layingOut)}.`;
+      return ["stream", "kedge"].includes(String(d.anchor)) ? `The ${d.anchor}'s hawser is bent, sir.` : `The ${String(d.anchor).replace("-", " ")}'s cable is bent and the anchor cock-billed, sir.`;
     case "CableVeered": return `Veered to ${fathomsSaid(Number(d.fathoms))}, sir.`;
     case "CableHoveIn": return `Hove in to ${fathomsSaid(Number(d.fathoms))}, sir.`;
     case "AnchorUpAndDown": return `Up and down, sir.`;
@@ -764,6 +767,7 @@ export function duration(seconds: number): string {
 
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const laidName = (id: unknown): string => anchorName(String(id) as AnchorId);
 
 /** The master sets her time against his own, in words: "Smartly done, sir." */
 /** Following the boat: what the seconds added were for. */

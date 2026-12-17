@@ -9,7 +9,7 @@ import { norm360 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
 import {
-  BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendCable, comeTo, cut, heaveSpring, heaveTo,
+  BEND_S, CAT_S, HAWSE_HEIGHT, HEAVE_RATE, LONG_SCOPE, LONG_SCOPE_KN, COMMON_SCOPE, bearOn, bendAndLayOut, bendCable, comeTo, cut, heaveSpring, heaveTo,
   hawseOf, layOut, letGo, recover, rigSpring, slip, tackleOf, veerTo, weigh, type AnchorState,
 } from "../orders/anchors.ts";
 import type { DeckIntent } from "../orders/directive.ts";
@@ -193,7 +193,18 @@ function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const r = layOut(world, v, id, { bearing, distance: CABLE });
   if (r.ok) return `${LIEUTENANT}Aye aye, sir: ${id === "kedge" ? "the cutter" : "the launch"} will have ${anchorWords(id)} laid out a cable's length ${astern ? "astern" : "ahead"} in about ${minutesWords(r.seconds ?? 0)}.`;
   switch (r.why) {
-    case "not bent": return `${LIEUTENANT}${capital(anchorWords(id))}'s hawser is not bent, sir: it wants ${minutesWords(BEND_S[id])}.`;
+    case "not bent": {
+      const b = bendAndLayOut(world, v, id, { bearing, distance: CABLE });
+      const rope = id === "stream" || id === "kedge" ? "hawser" : "cable";
+      if (b.ok) return `${LIEUTENANT}Aye aye, sir: its ${rope} bent first, ${minutesWords(b.seconds ?? 0)}; then ${id === "kedge" ? "the cutter" : "the launch"} will carry ${anchorWords(id)} out a cable's length ${astern ? "astern" : "ahead"}.`;
+      return kedgeRefused(id, b.why);
+    }
+    default: return kedgeRefused(id, r.why);
+  }
+}
+
+function kedgeRefused(id: AnchorId, why: string): string {
+  switch (why) {
     case "too much sea": return `${LIEUTENANT}Not in this sea, sir: the launch cannot carry a bower out in it.`;
     case "too far": return `${LIEUTENANT}Its hawser will not reach so far, sir.`;
     case "not ready": return `${LIEUTENANT}${capital(anchorWords(id))} is in use, sir.`;

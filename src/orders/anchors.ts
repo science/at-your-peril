@@ -82,6 +82,8 @@ export interface AnchorState {
   spring?: Spring;
   /** A8: where its cable comes in, when not at her hawse: a stern port, for an anchor laid out astern. */
   lead?: Lead;
+  /** T90: being bent to be laid out by boat (bendAndLayOut): where, as ordered; carried out when bent. */
+  layAfter?: { bearing: number; distance: number };
 }
 
 /**
@@ -91,7 +93,7 @@ export interface AnchorState {
 export type AnchorWork =
   | { kind: "bend"; until: number }
   | { kind: "veer"; to: number }
-  | { kind: "heave"; to: number; men: number; weigh: boolean; upAndDown?: boolean; up?: number; foul?: boolean }
+  | { kind: "heave"; to: number; men: number; weigh: boolean; upAndDown?: boolean; up?: number; foul?: boolean; standSince?: number; standTold?: boolean }
   | { kind: "cat"; until: number }
   | { kind: "slip"; until: number }
   | { kind: "lay-out"; until: number; to: Pt; lead: Lead }
@@ -317,10 +319,11 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
       const step = Math.min(DRAG_MAX, DRAG_RATE * (pull / Math.max(sliding, 1) - 1)) * DT;
       a.at = { x: a.at!.x + (dx / flat) * step, y: a.at!.y + (dy / flat) * step };
       // Dragged along while its cable is veered or hove is the work, not driving: counted only when left to ride.
-      if (!a.work) a.slid = (a.slid ?? 0) + step;
+      // An anchor laid out and hove on is another matter (T90): its coming home is what the heaving is watched for.
+      if (!a.work || (a.lead && a.work.kind === "heave")) a.slid = (a.slid ?? 0) + step;
       if (!a.toldDrag && (a.slid ?? 0) > DRAG_TOLD && !(v.comingTo?.anchor === a.id && !a.bitten)) {
         a.toldDrag = true;
-        if (ours) events.push({ t: world.t, type: "AnchorDragging", significance: 3, data: { anchor: a.id } });
+        if (ours) events.push({ t: world.t, type: "AnchorDragging", significance: 3, data: { anchor: a.id, ...laidOf(a) } });
       }
     }
     const angle = cableAngle(depthAt(world, a.at!), a.out);
@@ -335,7 +338,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
       // Coming to, the master reports her brought up himself, with the depth and the ground. Biting again after
       // a slip too short to tell is not told either.
       if (first && v.comingTo?.anchor === a.id) v.comingTo.bitten = true;
-      else if (ours && ((first && !upTold) || told)) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id } });
+      else if (ours && ((first && !upTold) || told)) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id, ...laidOf(a) } });
     }
   } else if (pull > hold) {
     // It comes home: told once it has slid DRAG_TOLD, above.
@@ -376,6 +379,25 @@ export const capstanMen = (v: Vessel): number => Math.round(CAPSTAN_SHARE * v.cl
 const fathoms = (m: number): number => Math.round(m / FATHOM);
 
 export type WorkAnswer<Why extends string> = { ok: true; seconds?: number } | { ok: false; why: Why };
+
+/** An anchor laid out (A8), told as one to heave on (T90): the event's data says so. */
+const laidOf = (a: AnchorState): { laid?: true } => (a.lead ? { laid: true } : {});
+
+/** Hove taut on an anchor laid out with her aground and the capstan at a stand this long (s), she will not come: told. */
+export const STAND_S = 120;
+
+/**
+ * Heaving on an anchor laid out, aground (T90): the bars at a stand, the cable coming in at less than a tenth of
+ * its rate for STAND_S, and she does not come. The first lieutenant says so once; the men hold the strain.
+ */
+function capstanStand(world: World, v: Vessel, a: AnchorState, w: Extract<AnchorWork, { kind: "heave" }>, rate: number,
+  say: (type: string, data?: Record<string, unknown>, significance?: GameEvent["significance"]) => GameEvent[]): GameEvent[] {
+  if (!a.lead || !v.ship.aground || rate > 0.1 * HEAVE_RATE) { delete w.standSince; return []; }
+  w.standSince ??= world.t;
+  if (w.standTold || world.t - w.standSince < STAND_S) return [];
+  w.standTold = true;
+  return say("CapstanStand", { fathoms: fathoms(a.out) }, 2);
+}
 
 /** Bend an anchor's cable and cock-bill it (a bower or the sheet), or bend the stream's or kedge's hawser. */
 export function bendCable(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such anchor" | "already" | "in hand"> {
@@ -448,6 +470,12 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     releaseParty(v, partyIdOf(a.id));
     a.bent = true;
     if (a.where === "stowed" && (a.id === "best-bower" || a.id === "small-bower" || a.id === "sheet")) a.where = "cock-billed";
+    const after = a.layAfter;
+    delete a.layAfter;
+    if (after) {
+      const r = layOut(world, v, a.id, after);
+      if (r.ok) return say("CableBent", { layingOut: r.seconds, astern: Math.abs(norm180(after.bearing - v.ship.heading)) > 90 });
+    }
     return say("CableBent");
   }
   if (w.kind === "cat") {
@@ -529,7 +557,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const vertical = Math.max(0, depthAt(world, a.at)) + HAWSE_HEIGHT;
   a.out = Math.max(w.weigh ? vertical : w.to, a.out - rate * DT);
   if (!w.weigh) {
-    if (a.out > w.to + 1e-9) return [];
+    if (a.out > w.to + 1e-9) return capstanStand(world, v, a, w, rate, say);
     delete a.work;
     releaseParty(v, partyIdOf(a.id));
     return say("CableHoveIn", { fathoms: fathoms(a.out) });
@@ -984,15 +1012,38 @@ export function leadOf(v: Vessel, a: AnchorState): Pt {
   return a.lead === "stern" ? endOf(v, "stern") : hawseOf(v);
 }
 
+/** Why an anchor bent or to be bent cannot be laid out where asked, if it cannot. */
+function cannotLayOut(world: World, a: AnchorState, spec: { cable: { length: number } }, where: { distance: number }): "not ready" | "too far" | "too much sea" | null {
+  if ((a.where !== "stowed" && a.where !== "cock-billed") || a.work) return "not ready";
+  if (BOWERS.includes(a.id) && world.sea.waveHeight > LAY_OUT.slung.sea) return "too much sea";
+  if (where.distance > LAY_REACH * (spec.cable.length - (a.cableLost ?? 0))) return "too far";
+  return null;
+}
+
+/**
+ * T90: lay an anchor out whose cable or hawser is not bent: bend it first, and the boat carries it out when it is
+ * (stepWork). The seconds are the bending's; the carrying out is told when it starts.
+ */
+export function bendAndLayOut(world: World, v: Vessel, id: AnchorId, where: { bearing: number; distance: number }): WorkAnswer<"no such anchor" | "already" | "not ready" | "too far" | "too much sea"> {
+  const a = anchorOf(v, id), spec = specOf(v, id);
+  if (!a || !spec) return { ok: false, why: "no such anchor" };
+  if (a.bent) return { ok: false, why: "already" };
+  const why = cannotLayOut(world, a, spec, where);
+  if (why) return { ok: false, why };
+  const r = bendCable(world, v, id);
+  if (!r.ok) return { ok: false, why: r.why === "in hand" ? "not ready" : r.why };
+  a.layAfter = { bearing: where.bearing, distance: where.distance };
+  return r;
+}
+
 /** Lay an anchor out by boat, on a true bearing and at a distance (m) from her. */
 export function layOut(world: World, v: Vessel, id: AnchorId, where: { bearing: number; distance: number }): WorkAnswer<"no such anchor" | "not bent" | "not ready" | "too far" | "too much sea"> {
   const a = anchorOf(v, id), spec = specOf(v, id);
   if (!a || !spec) return { ok: false, why: "no such anchor" };
   if (!a.bent) return { ok: false, why: "not bent" };
-  if ((a.where !== "stowed" && a.where !== "cock-billed") || a.work) return { ok: false, why: "not ready" };
+  const why = cannotLayOut(world, a, spec, where);
+  if (why) return { ok: false, why };
   const bower = BOWERS.includes(id);
-  if (bower && world.sea.waveHeight > LAY_OUT.slung.sea) return { ok: false, why: "too much sea" };
-  if (where.distance > LAY_REACH * (spec.cable.length - (a.cableLost ?? 0))) return { ok: false, why: "too far" };
   const lead: Lead = Math.abs(norm180(where.bearing - v.ship.heading)) > 90 ? "stern" : "bow";
   const from = endOf(v, lead), b = (where.bearing * Math.PI) / 180;
   const to = { x: from.x + where.distance * Math.sin(b), y: from.y + where.distance * Math.cos(b) };
