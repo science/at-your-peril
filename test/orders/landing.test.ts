@@ -169,6 +169,34 @@ describe("the stay on the beach and the surf foreseen (NB18, T89 item 4)", () =>
   });
 });
 
+describe("a place reached still afloat (NB19, 4b's finding 1)", () => {
+  // 4b put a place 1 to 3 m above datum: near high water the boat reached it afloat and pulled on there for hours.
+  it("she goes on in along its line until her keel takes the ground, and lands them there", () => {
+    const w = offTheCove();
+    w.shorePlaces = [{ id: "cove", name: "the cove", x: 0, y: -300, seaward: 0 }];
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    run(w, 3600, () => landing(w)?.stage === "beached");
+    expect(landing(w)?.stage).toBe("beached");
+    expect(landing(w)?.at!.y).toBeLessThan(-300 - 100);
+    expect(landing(w)?.afloat).toBeUndefined();
+    const back = run(w, 3 * 3600, (es) => es.some((e) => e.type === "LandingReported"));
+    expect(passengers(w)).toMatchObject({ where: "ashore", place: "cove" });
+    expect(back.find((e) => e.type === "LandingReported")!.data!.afloat).toBeUndefined();
+  });
+
+  it("with deep water all the way in, she lands them from where she lies, held on her oars, and says so", () => {
+    const coast = fixtureBay();
+    coast.depth.fill(300);
+    const w = offTheCove({ coast });
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    const back = run(w, 3 * 3600, (es) => es.some((e) => e.type === "LandingReported"));
+    const report = back.find((e) => e.type === "LandingReported")!;
+    expect(report.data).toMatchObject({ done: true, afloat: true });
+    expect(passengers(w)).toMatchObject({ where: "ashore", place: "cove" });
+    expect(describeEvent(report, w)).toMatch(/she could not take the ground there, and lay at the water's edge on her oars/);
+  });
+});
+
 describe("on the beach with the tide", () => {
   /** The cutter on the beach waiting for a party not yet come down to it, from `t`. */
   function waiting(t: number, coast?: Coast, shipY?: number): World {

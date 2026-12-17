@@ -1690,6 +1690,7 @@ function landingWords(d: Record<string, unknown>): string {
   const notes: string[] = [];
   if (d.broached) notes.push("she broached in the surf and was bailed out");
   else if (d.sternFirst) notes.push(`she ran in stern-first through ${surfWords(Number(d.surf))} of surf`);
+  if (d.afloat) notes.push("she could not take the ground there, and lay at the water's edge on her oars");
   if (d.dryMinutes) notes.push(`she lay dry ${numberWords(Number(d.dryMinutes))} minutes on the ebb, and was hauled down after the water`);
   // Met on the beach by their friends, or not (NB17).
   const met = d.met === true ? ", and their friends were on the beach to meet them" : "";

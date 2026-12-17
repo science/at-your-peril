@@ -394,6 +394,11 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   passenger with his baggage takes three minutes over the bows (`PER_HEAD.passengers` 180 s): on the falling tide of
   the level's night she lies dry four to seven minutes and is hauled down, landing before half past ten. The demo
   plays seed 6, a light night. Golden: the landing changes (its seed 1 is a heavy night).
+- **NB19 (2026-12-17, 4b's finding 1):** a place reached still afloat. 4b set a place 1 to 3 m above datum, and near
+  high water the boat pulled on at it for hours. Within 10 m of the place she goes on in along its line until her
+  keel takes the ground; still afloat 500 m past it (`INLAND_MOST`), she lands the party from where she lies, held on
+  her oars (`Landing.afloat`, told in her officer's report). 4b's finding 2 (a cutter stuck on drying rock standing
+  out) no longer reproduces and was withdrawn by 4b.
 - **NB20 (2026-12-17, from 4b's raid-night at seed 1):** beating home on a coast. The straight line from the cove to
   the ship was clear, so no way round was laid, but she had to beat, and her tack took her off it onto rock; held 8 cm
   short she bore her whole weight (a light boat's in a few centimetres) and bilged. Now a boat whose way home lies to

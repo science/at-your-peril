@@ -51,7 +51,10 @@ wind is light, so a night too heavy at eight may be fit to land by midnight.
 
 ## On the beach
 
-She runs up until her keel takes the sand. Each passenger and his baggage takes about three minutes
+She runs up until her keel takes the sand. If she reaches the landing place still afloat (near high
+water, with the place below the tide's mark), she goes on in along the same line until she touches.
+If she has gone 500 m past it and still floats, the party go over the side from her where she lies,
+held on her oars, and her officer says so in his report. Each passenger and his baggage takes about three minutes
 to go over the bows (four passengers, twelve minutes), an armed man about ten seconds. They take as
 long getting down into her at the ship's side. On a falling tide twelve minutes is long enough for
 the water to leave her.

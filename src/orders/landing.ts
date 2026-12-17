@@ -78,6 +78,8 @@ export interface Landing {
   left?: true;
   /** Waiting: the party came down again and she has run in for it: taking it off now, the errand still a landing. */
   broughtOff?: true;
+  /** She could not take the ground, and lay at the water's edge held on her oars while the party went over (NB19). */
+  afloat?: true;
 }
 
 /** Muffled oars pull a tenth slower (ESTIMATE). */
@@ -106,6 +108,11 @@ const APPROACH = 400;
  * (`clearTo`), looking at points this far apart (m), and no further out than this beyond her (m).
  */
 const ON_LINE = 100, LINE_STEP = 100, LINE_REACH = 3000;
+/**
+ * At the place still afloat (4b: a place set below high-water mark; she pulled on for hours), she goes on in along its
+ * line within ARRIVED of it; still afloat INLAND_MOST past it, the party goes over from her held on her oars (m; NB19).
+ */
+const ARRIVED = 10, INLAND_MOST = 500;
 /** Off the line, how often she looks again for her way to it (s). */
 const VIA_EVERY = 15;
 
@@ -241,12 +248,16 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
     case "pulling": {
       // On the place's line, in along it; off it, by clear water to it, looked for again every VIA_EVERY s (T87).
       let aim: Pt;
-      if (Math.abs(across(s, place, seaward)) <= ON_LINE) aim = projection(s, place, seaward) > APPROACH + 50 ? along(place, seaward, APPROACH) : place;
+      const out = projection(s, place, seaward);
+      if (Math.abs(across(s, place, seaward)) <= ON_LINE) {
+        aim = out > APPROACH + 50 ? along(place, seaward, APPROACH) : out > ARRIVED ? place : along(place, seaward, -INLAND_MOST - 50);
+        if (out < -INLAND_MOST) { l.afloat = true; beach(world, boat, l, party); break; }
+      }
       else {
         if (!l.via || world.t - l.via.t >= VIA_EVERY) l.via = { ...wayIn(world, s, place, seaward, draughtOf(boat, o)), t: world.t };
         aim = l.via;
       }
-      pull(world, boat, o, aim, Math.hypot(s.x - place.x, s.y - place.y));
+      pull(world, boat, o, aim, out > ARRIVED ? Math.hypot(s.x - place.x, s.y - place.y) : ARRIVED);
       const { bow } = ends(boat);
       const sea = world.sea.waveHeight;
       if (l.surf === undefined && breakerHeight(world, bow, sea) > 0) {
@@ -472,7 +483,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
       boat: boatId, name: boatName(ours(world).cls, boatId), officer: boatOfficerName(ours(world).cls, boatId),
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
       ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}),
-      ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}),
+      ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}), ...(l.afloat ? { afloat: true } : {}),
       ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
     },
   };
