@@ -134,6 +134,10 @@ ones, you are taken for French: she comes to an anchor in the cove a few cables 
 and weighs to go on her way once the sea has gone down, in the evening. Under your own colours she looks
 into the cove and bears away. Bring her to an anchor where she will hold, keep her there, and decide what
 to do about the stranger: slip and go after her, rig a spring to bring the broadside to bear on her
-where she lies (a boat can pass the spring only once the gale has eased), or let her be.
+where she lies (a boat can pass the spring only once the gale has eased), or let her be. Like the
+merchants of your first command, she runs at the first gun unless your guns are run out and bearing on
+her within two cables, and a shot about her may make her master strike; hoist your own colours before
+you fire. Struck, send a boat to take possession of her. The level ends when she is taken, when she has
+got away to seaward, or at midnight.
 In the god view each anchor is drawn at its point with its cable, coloured by the strain on it,
 and the circle she may swing in.

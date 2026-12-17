@@ -14,7 +14,11 @@
  */
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
-import { addVessel, createWorld, type World } from "../orders/world.ts";
+import { addVessel, createWorld, seedFor, type World } from "../orders/world.ts";
+import { createConvoy } from "../orders/convoy.ts";
+import { spokenName } from "../orders/known.ts";
+import { drawMaster } from "../orders/merchant-master.ts";
+import { Rng } from "../core/rng.ts";
 import { estimateWeatherliness } from "../orders/orders.ts";
 import { makeCoaster } from "../orders/coaster.ts";
 import { FIXTURE_ORIGIN, fixtureBay } from "../coast/fixture-bay.ts";
@@ -24,6 +28,8 @@ import { knots } from "../core/units.ts";
 const WIND_KN = 10;
 /** The ship's clock at the start: 08:00. */
 export const ANCHORAGE_START = 0;
+/** The day's end, midnight (s from 08:00): whatever the stranger has done by then, the level is over. */
+export const ANCHORAGE_ENDS = 16 * 3600;
 /** The gale: rising from an hour in, at its height two hours later, falling away from the sixth hour. */
 export const GALE = { from: 3600, over: 7200, kn: 36, easesAt: 6 * 3600, easesOver: 2 * 3600, after: 8 };
 /**
@@ -33,7 +39,13 @@ export const GALE = { from: 3600, over: 7200, kn: 36, easesAt: 6 * 3600, easesOv
  * down to her berth, where she lies about three cables off the Pelican's bow as the demo brings her up, her broadside
  * not bearing without a spring. Under English colours read she bears away for the offing instead.
  */
-export const STRANGER = { x: -5000, y: 72_000, kn: 8, berth: { x: -600, y: 500 }, via: { x: -1200, y: 2200 }, offing: { x: -2000, y: 12_000 } };
+export const STRANGER = { x: -5000, y: 72_000, kn: 8, berth: { x: -600, y: 500 }, via: { x: -1200, y: 2200 }, offing: { x: -1500, y: 6000 } };
+
+/** The level's end in words (anchoring.md, Decided here 20): the stranger taken, got away, or the day done. */
+export function strangerEndWords(w: World): string {
+  const cv = w.convoy?.vessels[0], name = cv ? spokenName(w, cv.id) ?? "the stranger" : "the stranger";
+  return cv?.state === "taken" ? `${name} is taken` : cv?.state === "escaped" ? `${name} has got away` : "the day is done";
+}
 
 export function anchorageLevel(seed = 1): World {
   const world = createWorld({
@@ -54,6 +66,9 @@ export function anchorageLevel(seed = 1): World {
   stranger.nation = "french";
   stranger.colours = "french";
   makeCoaster(stranger, { watch: me.id, berth: STRANGER.berth, via: STRANGER.via, offing: STRANGER.offing });
+  // The convoy's one merchant (Decided here 20): fired on she weighs striking as its merchants do, and is taken by boat.
+  const master = drawMaster(new Rng(seedFor(world.rng, "stranger:master")));
+  world.convoy = { ...createConvoy([{ id: stranger.id, role: "merchant", believes: "friend", state: "sheltering", master }], STRANGER.offing, ANCHORAGE_ENDS), stranger: true };
   world.aims = ["Bring the ship to an anchor in the cove", "Keep her safe at her anchors"];
   return world;
 }

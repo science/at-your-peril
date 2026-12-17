@@ -52,6 +52,7 @@ import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWord
 import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { convoyStatus, firstCommandReport } from "../exercise/first-command.ts";
+import { strangerEndWords } from "./anchorage-level.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
@@ -208,7 +209,10 @@ function onEvent(s: Session, e: GameEvent): void {
   if (e.type === "ConvoyEnded") {
     // The day over, however it ended, nothing more happens (T79, the agent's UAT: her people went on bending a new
     // main course with the sloop taken; T83: the escorts went on firing into her an hour after the fog).
-    s.pending.push("", ...firstCommandReport(s.clock.world), "", `(The level is over: ${e.data?.how === "taken" ? "the sloop is taken" : "the day is done"}. Quit to leave it.)`);
+    const w = s.clock.world;
+    // The anchorage's stranger (anchoring.md, Decided here 20): no first command's report, and her end in its words.
+    if (w.convoy?.stranger) s.pending.push("", `(The level is over: ${strangerEndWords(w)}. Quit to leave it.)`);
+    else s.pending.push("", ...firstCommandReport(w), "", `(The level is over: ${e.data?.how === "taken" ? "the sloop is taken" : "the day is done"}. Quit to leave it.)`);
     s.dayEnded = true;
     pause(s.clock);
   }
@@ -972,7 +976,7 @@ function status(s: Session): string[] {
   if (v.quarters) lines.push(`${v.quarters}.`);
   if (v.boats) lines.push(`${v.boats}.`);
   if (v.colours) lines.push(`Colours: ${v.colours}.`);
-  if (s.clock.world.convoy) lines.push(convoyStatus(s.clock.world));
+  if (s.clock.world.convoy && !s.clock.world.convoy.stranger) lines.push(convoyStatus(s.clock.world));
   const damage = damageStatus(s.clock.world);
   if (damage) lines.push(damage);
   // The parties at work, with their time left (T61).

@@ -17,14 +17,17 @@
  * research's odds. A struck vessel is taken when the sloop's boat comes alongside her and puts a prize
  * crew aboard, under the sloop's own colours (the-convoy-and-the-summons.md, 5; boat-officer.ts, `possess`).
  */
-import { spokenName } from "./known.ts";
+import { knownOf, spokenName } from "./known.ts";
+import { slip, tackleOf } from "./anchors.ts";
 import { takePrize } from "./prizes.ts";
 import { noteOurShots, stepPress } from "./press.ts";
 import { stepRetake } from "./retake.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { norm180 } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
-import { CABLE, KNOT, NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { beaufortForce } from "../weather/beaufort.ts";
+import { coasterSail } from "./coaster.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
 import { boatToSend, shipPrizeOfficer } from "./boats.ts";
@@ -93,7 +96,12 @@ export const COVER = 1.5 * CABLE;
 export const SHUN = 4 * CABLE;
 
 export type Belief = "friend" | "enemy";
-export type MerchantState = "lying-to" | "in-company" | "gathering" | "closing" | "running" | "covering" | "struck" | "taken" | "escaped";
+/**
+ * "sheltering": a coaster's master has her in hand (coaster.ts, the anchorage's stranger, anchoring.md Decided here 20):
+ * standing in, at anchor, weighing. The convoy leaves her sailing to him, and judges what she makes of us by her own
+ * book's colours read; fired on, or knowing us, she is the convoy's like any merchant.
+ */
+export type MerchantState = "lying-to" | "in-company" | "gathering" | "closing" | "running" | "covering" | "struck" | "taken" | "escaped" | "sheltering";
 /** The escort the scattered convoy gathers on: the gun-brig, the escort's commander (the-merchant-masters.md, MM2). */
 export const GATHER_ON = "vigilante";
 /**
@@ -166,6 +174,12 @@ export interface Convoy {
   firedUnder?: "french" | "none";
   /** The end, once it has come: why. */
   ended: null | "all-done" | "fog" | "taken";
+  /**
+   * One stranger and no escorts (the anchorage, anchoring.md Decided here 20): she runs for the open sea (`fog` is her
+   * offing), and the day ends at `endsAt` with no evening fog. The first command's own words (its count in the
+   * status, its report, the convoy lost to sight) are not said.
+   */
+  stranger?: true;
   /** The escort that took the sloop (the-convoy-orders.md, 8). */
   takenBy?: string;
   /** When our guns last fired (press.ts: slack). */
@@ -536,7 +550,11 @@ function commodore(w: World, out: GameEvent[]): void {
 
 /** A merchant runs for the fog under all she can carry. */
 function run(w: World, v: Vessel): void {
-  issueOrder(w, { kind: "make-sail", preset: v.cls.sailLadder[0]! }, v);
+  // At anchor, her cables slipped first (the anchorage's stranger: cut and run).
+  for (const a of tackleOf(v)) if (a.where === "down") slip(w, v, a.id);
+  delete v.comingTo;
+  // The anchorage's stranger runs under sail for the wind (a full lug in a gale knocks her round); the convoy's, all sail.
+  issueOrder(w, { kind: "make-sail", preset: w.convoy?.stranger ? coasterSail(beaufortForce(toKnots(w.wind.meanSpeed))) : v.cls.sailLadder[0]! }, v);
   issueOrder(w, { kind: "steer", heading: fogHeading(w, v) }, v);
 }
 
@@ -601,8 +619,15 @@ function strike(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: GameEve
   cv.struckAt = w.t;
   cv.byUsSince = null;
   showColours(v, "none");
-  // She heaves to (T83, Q6: under bare poles she kept three knots a minute after striking).
-  issueOrder(w, { kind: "heave-to" }, v);
+  // She heaves to (T83, Q6: under bare poles she kept three knots a minute after striking). At anchor (the anchorage's
+  // stranger) she lies to it: a slip begun as she ran is stopped, her sail taken in and her course given up.
+  const riding = tackleOf(v).filter((a) => a.where === "down");
+  if (!riding.length) issueOrder(w, { kind: "heave-to" }, v);
+  else {
+    for (const a of riding) if (a.work?.kind === "slip") { delete a.work; delete a.loss; }
+    belay(w, v);
+    if (v.cls.presets["bare poles"]) issueOrder(w, { kind: "make-sail", preset: "bare poles" }, v);
+  }
   if (underOurColours(w)) {
     const send = boatToSend(w);
     out.push(ev(w, "MerchantStruck", 2, { vessel: v.id, name: v.ship.name, why, ...(send ? { boatName: send.name, officer: send.officer } : { officer: shipPrizeOfficer(w) }) }));
@@ -743,7 +768,10 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
     // She judges the sloop by what her people see (the-convoy-orders.md, 9): out of sight, she makes out nothing.
     const seen = sightOf(w, v, us), inSight = !!seen && seen.lost === undefined;
     const range = inSight ? rangeTo(us.ship, v.ship) : Infinity;
-    if (cv.believes === "friend") {
+    if (cv.state === "sheltering") {
+      // A coaster sheltering: what her people have read of our colours (her book, known.ts), and nothing else.
+      if (cv.believes === "friend" && knownOf(v, us.id)?.made?.colours?.nation === nationOf(us)) knowEnemy(w, cv, v, "colours", out);
+    } else if (cv.believes === "friend") {
       if (british && range <= COLOURS_READ) knowEnemy(w, cv, v, "colours", out);
       else if (cv.role === "merchant") {
         // Her master, by his character and his own dice (MM4).
@@ -816,7 +844,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
       case "running":
         if (rangeTo(v.ship, c.fog) < CABLE * 3 || rangeTo(us.ship, v.ship) >= ESCAPED) {
           cv.state = "escaped";
-          out.push(ev(w, "MerchantEscaped", 1, { vessel: v.id, name: v.ship.name }));
+          out.push(ev(w, "MerchantEscaped", 1, { vessel: v.id, name: v.ship.name, ...(c.stranger ? { seaward: true } : {}) }));
         } else issueOrder(w, { kind: "steer", heading: fogHeading(w, v) }, v);
         break;
       default:
@@ -843,8 +871,8 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   else if (n.escortsBeaten === n.escorts && merchantsDone && !awaitsPossession(w, c)) c.ended = "all-done";
   else if (w.t >= c.endsAt) {
     c.ended = "fog";
-    // Whatever was not taken or struck is lost in the fog.
-    for (const x of c.vessels) if (x.role === "merchant" && x.state !== "taken" && x.state !== "struck") x.state = "escaped";
+    // Whatever was not taken or struck is lost in the fog; the anchorage's stranger is where she is (no fog there).
+    if (!c.stranger) for (const x of c.vessels) if (x.role === "merchant" && x.state !== "taken" && x.state !== "struck") x.state = "escaped";
   }
   if (c.ended) out.push(ev(w, "ConvoyEnded", 3, { how: c.ended, ...n, ...(c.takenBy ? { by: c.takenBy } : {}) }));
   return out;

@@ -503,7 +503,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantStandsOn": return d.wide ? `The shot fell wide of ${String(d.name)}, sir: she stands on.` : `${capital(String(d.name))} stands on, sir: the shot has not brought her to.`;
     case "MerchantTakesCover": return `${capital(String(d.name))} is making for ${theOf(d.escort)}, sir, to get under her guns.`;
     case "MerchantAlarmSeen": return `Deck there! ${capital(String(d.name))} has a flag at her masthead, and she's fired a musket!`;
-    case "MerchantEscaped": return `We've lost ${d.name}, sir: she's away into the fog.`;
+    case "MerchantEscaped": return d.seaward ? `We've lost ${d.name}, sir: she's away to seaward.` : `We've lost ${d.name}, sir: she's away into the fog.`;
     case "MerchantStruck": {
       if (d.unowned) return null;
       // The boat free to go and her officer (ticket T24); with none free, she is laid aboard. Named by our book (T27).

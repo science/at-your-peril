@@ -661,7 +661,8 @@ function convoyChecks(world: World): Seen[] {
       proposal: { kind: "colours", show: "own", then: { how: "possess", target: cv.id, boat: boat.boat } },
     }));
   }
-  const open = c.vessels.filter((x) => x.state !== "taken" && x.state !== "escaped" && world.ships.some((v) => v.id === x.id));
+  // The anchorage's one stranger is no convoy to lose (anchoring.md, Decided here 20).
+  const open = c.stranger ? [] : c.vessels.filter((x) => x.state !== "taken" && x.state !== "escaped" && world.ships.some((v) => v.id === x.id));
   const book = me.known?.list ?? {};
   if (open.length && !open.some((x) => book[x.id]?.deck || book[x.id]?.masthead)) {
     const seen = open.map((x) => book[x.id]).filter((k) => !!k).sort((a, b) => b!.last.t - a!.last.t)[0];

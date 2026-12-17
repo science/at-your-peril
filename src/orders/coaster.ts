@@ -8,6 +8,9 @@
  *   master does), lets go his second bower if the first comes home, and rides out the gale; he weighs when the wind
  *   and the sea have gone down (WEIGH_FORCE, WEIGH_SEA), one anchor at a time with all hands, and stands out;
  * - English colours read, he bears away for the offing: before he is in, or, at anchor, by slipping his cable.
+ * She is the convoy's one merchant (convoy.ts, state "sheltering"; Decided here 20): what she makes of us, the alarm,
+ * running, striking when fired on and being taken are the convoy's, as for the first command's merchants. He has her
+ * only while she shelters, and hands her to the convoy as a merchant running for the offing once she is weighed.
  * Orders go through the order system and the anchors' own work (rule 2); in a forecast he gives none (rule 3).
  */
 import { bearingTo, type Pt } from "../core/relative.ts";
@@ -16,12 +19,10 @@ import { norm180, norm360 } from "../core/angles.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
-import { comeTo, LONG_SCOPE, letGo, partyIdOf, slip, tackleOf, veerTo, weigh } from "./anchors.ts";
+import { comeTo, LONG_SCOPE, letGo, partyIdOf, tackleOf, veerTo, weigh } from "./anchors.ts";
 import { drawParty } from "./parties.ts";
 import { depthAt } from "../coast/coast.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
-import { nationOf } from "./colours.ts";
-import { knownOf } from "./known.ts";
 import { issueOrder } from "./orders.ts";
 import type { Vessel, World } from "./world.ts";
 
@@ -62,12 +63,6 @@ export function makeCoaster(v: Vessel, o: { watch: string; berth: Pt; via?: Pt; 
   return (v.officer = { kind: "coaster", ...o, phase: "standing-in", nextLook: 0 });
 }
 
-/** English colours, or any not his own, read on the vessel he watches. */
-function enemyColours(v: Vessel, c: Coaster): boolean {
-  const n = knownOf(v, c.watch)?.made?.colours?.nation;
-  return n !== undefined && n !== null && n !== nationOf(v);
-}
-
 /** The most he allows for leeway and the stream in steering for a mark (deg). */
 const MOST_ALLOWED = 30;
 
@@ -87,14 +82,14 @@ export function coasterSail(force: number): string {
   return force >= 7 ? "double-reefed lugs" : force >= 5 ? "reefed lugs" : "plain sail";
 }
 
-/** He stands out for the offing under sail for the wind: from the cove, or slipping his cables. */
+/** Weighed, he stands out for the offing under sail for the wind, and she is the convoy's, a merchant running. */
 function standOut(world: World, v: Vessel, c: Coaster): void {
-  for (const a of tackleOf(v)) if (a.where === "down") slip(world, v, a.id);
-  delete v.comingTo;
   c.phase = "bearing-away";
   delete c.steering;
   issueOrder(world, { kind: "make-sail", preset: coasterSail(beaufortForce(toKnots(world.wind.meanSpeed))) }, v);
   steerFor(world, v, c, c.offing);
+  const cv = world.convoy?.vessels.find((x) => x.id === v.id);
+  if (cv?.state === "sheltering") cv.state = "running";
 }
 
 /** Her first anchor coming home, he lets go the other at the long scope, as any master would. True if he did. */
@@ -112,8 +107,10 @@ export function commandCoaster(world: World, v: Vessel): void {
   const c = coasterOf(v);
   if (!c || world.forecast || world.t + 1e-9 < c.nextLook) return;
   c.nextLook = world.t + LOOK_S;
+  // Once she is the convoy's (knowing us, running, struck), he has her no longer.
+  const cv = world.convoy?.vessels.find((x) => x.id === v.id);
+  if (cv && cv.state !== "sheltering") return;
   const down = tackleOf(v).some((a) => a.where === "down");
-  if (c.phase !== "bearing-away" && enemyColours(v, c)) return standOut(world, v, c);
   switch (c.phase) {
     case "standing-in":
       // By the mark to windward first, then down to the berth.

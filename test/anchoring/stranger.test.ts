@@ -5,38 +5,15 @@
  * colours go up.
  */
 import { describe, expect, it } from "vitest";
-import { anchorageLevel, STRANGER } from "../../src/cli/anchorage-level.ts";
-import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { STRANGER } from "../../src/cli/anchorage-level.ts";
+import { execute } from "../../src/cli/session.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { bearingTo } from "../../src/core/relative.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { CABLE } from "../../src/core/units.ts";
-import { stepWorld, type Vessel } from "../../src/orders/world.ts";
+import { stepWorld } from "../../src/orders/world.ts";
+import { anchored, apart, down, her, HOUR, me, until } from "./stranger-support.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
-
-const HOUR = 3600;
-const her = (s: Session): Vessel => s.clock.world.ships.find((v) => v.id === "stranger")!;
-const me = (s: Session): Vessel => s.clock.world.ships[0]!;
-const apart = (a: Vessel, b: Vessel) => Math.hypot(a.ship.x - b.ship.x, a.ship.y - b.ship.y);
-const down = (v: Vessel) => tackleOf(v).filter((a) => a.where === "down").map((a) => a.id);
-
-/** The Pelican brought up in nine fathoms in the cove, as the demo does it, with the colours named hoisted. */
-function anchored(colours?: string): { s: Session; log: string[] } {
-  const s = createSession(anchorageLevel(1), { scenario: "anchorage", seed: 1, autoPause: "off" });
-  const log: string[] = [];
-  for (let i = 0; i < 5 && !log.some((l) => /Shall I have them bent\?/.test(l)); i++) log.push(...execute(s, "wait 1"));
-  log.push(...execute(s, "yes"), ...execute(s, "anchor in nine fathoms"), ...execute(s, "wait 30"));
-  // Riding out the gale as the demo does: veered to the long service, and the small bower let go.
-  log.push(...execute(s, "veer to the long service"), ...execute(s, "wait 10"), ...execute(s, "let go the small bower"), ...execute(s, "wait 10"));
-  if (down(me(s)).length !== 2) throw new Error(`not anchored:\n${log.slice(-20).join("\n")}`);
-  if (colours) log.push(...execute(s, colours));
-  return { s, log };
-}
-
-/** Run the game on to the clock time (s since 08:00), a quarter hour at a time, or until `done`. */
-function until(s: Session, log: string[], t: number, done: () => boolean = () => false): void {
-  while (s.clock.world.t < t && !done()) log.push(...execute(s, "wait 15"));
-}
 
 describe("the anchorage's stranger (Decided here 19)", () => {
   it("taking the brig for French, she stands in and comes to an anchor near her berth in the cove", { timeout: 600_000 }, () => {

@@ -1030,6 +1030,13 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings
   her up after `BRING_UP_S` lying still, marking `upTold` so the first bite is quiet and the riding answer says she
   lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
+- **T91 Q75 step 2, the stranger fired on and taken** (anchoring.md, Decided here 20;
+  `test/anchoring/stranger-taken.test.ts`; helpers in `stranger-support.ts`). The anchorage sets `world.convoy` with
+  her as its one merchant and `stranger: true`; `MerchantState` "sheltering" is the coaster's (convoy.ts reads her
+  book's colours then, and its switch leaves her be); `run` slips anchors down and, for the stranger, makes sail for
+  the wind (`coasterSail`); `strike` at anchor stops a slip and takes in sail; `MerchantEscaped` says "to seaward";
+  the end of day sets no one escaped. Gated on `stranger`: the status line's convoy count (session.ts), the convoy-lost
+  remark (lieutenant.ts), and `ConvoyEnded`'s report, replaced by `strangerEndWords` (anchorage-level.ts).
 - **T91 Q75, the anchorage's stranger** (anchoring.md, Decided here 19; `test/anchoring/stranger.test.ts`, about a
   minute: the weigh test plays to midnight). `src/orders/coaster.ts`: `makeCoaster(v, {watch, berth, via, offing})`
   gives a vessel a coaster's master (`Commander` now `BoatOfficer | Captain | Coaster`, stepped by `command`); phases

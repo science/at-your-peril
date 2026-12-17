@@ -530,10 +530,22 @@ Each step lands green; the game is unchanged by A0 and A1.
     over 20 m (`DRIFT_FULL_LWL`, `driftShare`; ESTIMATE): a body short against the seas rides them. Without it a
     coaster of 14 m dragged two bowers through the gale and could not weigh against the sea her five men hove on.
     The sloop and every larger class are unchanged.
-    Next, on the coordinator's defaults (to be put to the user): fired on, she behaves as the convoy's merchants do
-    (the merchant masters' model and `strike.ts`); struck, she is taken by boat as a prize, within the boats' sea
-    limits; the level ends when she is taken, has escaped, or at the day's end; and the first lieutenant offers a
-    spring against a vessel at anchor in gun range, as he does against a battery.
+    Fired on, taken, and the level's end: Decided here 20. Still to come: the first lieutenant offering a spring
+    against a vessel at anchor in gun range, as he does against a battery.
+
+20. **The stranger fired on and taken** (T91 Q75 step 2, 2026-12-17; the coordinator's defaults, to be put to the
+    user). She is the convoy's one merchant (`world.convoy`, `Convoy.stranger`), so everything the first command's
+    merchants do is hers: the merchant masters' character drawn by the seed, the alarm, running, striking by his dice
+    when fired on (`strikeChance`), the first lieutenant offering the boat, and possession by boat with a prize
+    master (`PrizeTaken`). While the coaster's master has her (state "sheltering", `coaster.ts`) the convoy reads
+    what she makes of us from her own book's colours, and leaves her sailing to him; once she knows us, or has
+    weighed, she is the convoy's, her offing standing for the first command's fog. As with those merchants, the
+    first gun she hears tells her what we are: she cuts and runs unless already under our guns (two cables), and a
+    shot falling about her may then make her strike. Struck at anchor she lies to it, the slip stopped and her sail
+    taken in. The level ends, in its own words and with no first command's report, when she is taken, has got away
+    to seaward, or at midnight (`ANCHORAGE_ENDS`). Firing on her under French colours or none is perfidy, as in the
+    first command (`FiredUnderFalseColours`). The first command's convoy count, its remark that the convoy has not
+    been seen and its fog are not said in the anchorage.
 
 ## The user's answers (2026-12-16)
 
