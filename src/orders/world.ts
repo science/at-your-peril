@@ -350,6 +350,8 @@ interface Watch {
   /** The wind as he last reported it (deg from), a compass point once reported: the status names it (T81). */
   windDir: number;
   windForce: number;
+  /** Since when the wind has stood a point or more from what he last told (T89); unset while it is within the point. */
+  windOffSince?: number;
   /** Sections reported overpressed, until eased for a while. */
   overpressed: Record<string, boolean>;
   /** Seconds each reported section has been eased below the re-arm stress. */
@@ -920,14 +922,23 @@ function fromCrew(t: number, e: CrewEvent): GameEvent {
   return { t, type, significance: CREW_SIGNIFICANCE[type], data };
 }
 
+/** A shift of a point is told when it has held this long (s); one of two points or more at once (T89). */
+const WIND_HELD = 300, WIND_TOLD_AT_ONCE = 2 * POINT - 1e-6;
+
 /** The officer of the watch: changes in wind, strain aloft, sails aback. */
 function watchFor(world: World, tel: Telemetry): GameEvent[] {
   const t = world.t, w = world.watch, events: GameEvent[] = [];
   // The wind as before, told once it stands a point from what he last told, but named by its nearest compass point,
   // which the status then shows (T81, the agent's UAT: "the wind's come aft, SSW now" with the status showing SSW
-  // for minutes, and once a point the status did not show).
+  // for minutes, and once a point the status did not show). A point off is told only when it has stood so for five
+  // minutes, two points at once (T89, the landing's UAT: W and W by N told turn about all evening, the wind wandering
+  // a point either side of its mean): a master judges a shift by whether it holds, not by the vane's swing.
   const windDir = world.wind.meanDir + world.wind.veer; // ignoring gusts' flicker
-  if (Math.abs(norm180(windDir - w.windDir)) >= POINT) {
+  const off = Math.abs(norm180(windDir - w.windDir));
+  if (off < POINT) delete w.windOffSince;
+  else w.windOffSince ??= t;
+  if (off >= WIND_TOLD_AT_ONCE || (w.windOffSince !== undefined && t - w.windOffSince >= WIND_HELD)) {
+    delete w.windOffSince;
     const point = norm360(Math.round(norm360(windDir) / POINT) * POINT), shift = norm180(point - w.windDir);
     events.push({ t, type: "WindShift", significance: Math.abs(shift) >= 2 * POINT - 1e-6 ? 2 : 1, data: { from: w.windDir, to: point, veered: shift > 0, forward: Math.abs(norm180(point - ours(world).ship.heading)) < Math.abs(norm180(w.windDir - ours(world).ship.heading)), ...(ours(world).crew.moored ? { moored: true } : {}) } });
     w.windDir = point;

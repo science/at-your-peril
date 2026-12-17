@@ -50,7 +50,9 @@ export const FINDINGS = {
   // The master's: how she is sailing, and his judgement of the sail she should carry (judgement.ts).
   "studding-forward-of-beam": { role: "master", nature: "harm", about: "sail", closedBy: "conditions" },
   headed: { role: "master", nature: "harm", about: "sail", closedBy: "conditions" },
-  "could-carry-more": { role: "master", nature: "opportunity", about: "sail", closedBy: "conditions" },
+  // Told no, he does not offer it again while things stand: the matter is the plan, the wind's force and the captain's
+  // orders, so a force more or less or a new order of his is a new matter (T89: offered all night at the landing).
+  "could-carry-more": { role: "master", nature: "opportunity", about: "sail", closedBy: "conditions", reask: ONCE },
   "pressed-hard": { role: "master", nature: "strain", about: "sail", closedBy: "conditions" },
   // The master's: canvas flogging in a wind that will split it (working-the-sails.md, R6). A change of
   // sail or course does not make it safe: the question closes when the canvas is.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
+import { knots } from "../../src/core/units.ts";
 import { answerInquiry, GRACE, REASK, speakFreely, type Finding, type FindingKind } from "../../src/orders/officers.ts";
 import { DT, type World, ours } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -177,10 +178,11 @@ describe("officers who notice: the inquiry", () => {
 
   it("a wind shift the officer of the watch reports (a point or more) is not a new situation until it reaches two points", () => {
     const w = studdingOnTheBeam();
+    w.wind.params = { ...w.wind.params, veerSd: 0 }; // the shifts below and no wandering: a point and a half holds
     sail(w, 120);
     scheduleWindChange(w.wind, { at: w.t, over: 60, toDir: 343.125, toSpeed: w.wind.meanSpeed });
     const before = w.officers.conditionsAt;
-    const shifted = sail(w, 200);
+    const shifted = sail(w, 420); // a point, told when it has held five minutes (T89)
     expect(shifted.some((e) => e.type === "WindShift")).toBe(true);
     expect(w.officers.conditionsAt).toBe(before);
     scheduleWindChange(w.wind, { at: w.t, over: 60, toDir: 326.25, toSpeed: w.wind.meanSpeed });
@@ -264,7 +266,27 @@ describe("officers who notice: raising a matter again", () => {
     const first = sayNo(w, 600, "could-carry-more");
     expect(first).toHaveLength(1);
     const keys = Object.keys(w.officers.memory);
-    expect(keys).toEqual([`could-carry-more|${w.officers.inquiry?.facts.proposed ?? keys[0]!.split("|")[1]}`]);
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).toMatch(/^could-carry-more\|all sail\|/); // the plan proposed, then the force and the orders (T89)
+  });
+
+  it("T89: more sail, told no, is not offered again while things stand (the landing's UAT: all night)", () => {
+    const w = running("plain sail");
+    expect(sayNo(w, 3 * 3600, "could-carry-more")).toHaveLength(1);
+  });
+
+  it("T89: more sail, told no, is offered again when the wind falls a force", () => {
+    const w = running("plain sail");
+    expect(sayNo(w, 900, "could-carry-more")).toHaveLength(1);
+    scheduleWindChange(w.wind, { at: w.t, over: 60, toSpeed: knots(9) }); // force 4 to force 3
+    expect(sayNo(w, 1200, "could-carry-more")).toHaveLength(1);
+  });
+
+  it("T89: more sail, told no, is offered again when the captain gives another order", () => {
+    const w = running("plain sail");
+    expect(sayNo(w, 900, "could-carry-more")).toHaveLength(1);
+    issueOrder(w, { kind: "steer", heading: 191.25 }); // a point: the same situation, but his order
+    expect(sayNo(w, 1200, "could-carry-more")).toHaveLength(1);
   });
 
   it("objectives: once only, unless it grows worse", () => {

@@ -23,7 +23,7 @@ describe("1. the wind reported as the status shows it", () => {
   it("each report names the wind the status shows, and the status's wind changes only with a report", () => {
     const w = frigateAtSea({ windKn: 12, seed: 2 });
     issueOrder(w, { kind: "steer", heading: 90 });
-    scheduleWindChange(w.wind, { at: 60, over: 1800, toDir: 40 });
+    scheduleWindChange(w.wind, { at: 60, over: 1800, toDir: 70 }); // six points: a shift that stands (T89)
     let shown = perceive(w).wind.dirName;
     const reports: string[] = [];
     for (let i = 0; i < 2400 * 2; i++) {
@@ -39,6 +39,53 @@ describe("1. the wind reported as the status shows it", () => {
     }
     expect(reports.length).toBeGreaterThanOrEqual(3);
     expect(reports.length).toBeLessThanOrEqual(6);
+  });
+});
+
+describe("T89. the wind told only when a shift stands (the landing's UAT: W and W by N all evening)", () => {
+  /** A frigate with the wind's own wandering stilled, so the test moves it by hand (deg from). */
+  function stilled() {
+    const w = frigateAtSea({ windKn: 12, seed: 2 });
+    issueOrder(w, { kind: "steer", heading: 90 });
+    w.wind.params = { ...w.wind.params, veerSd: 0 };
+    return w;
+  }
+  const shifts = (w: World, seconds: number) => {
+    const out: { t: number; to: number }[] = [];
+    for (const end = w.t + seconds; w.t < end - 1e-9;) for (const e of stepWorld(w)) if (e.type === "WindShift") out.push({ t: e.t, to: Number(e.data!.to) });
+    return out;
+  };
+
+  it("a wind a point off for a few minutes and back is not told, and the status keeps the point told", () => {
+    const w = stilled();
+    shifts(w, 60);
+    w.wind.meanDir = 12; // past N by E, a point and a little from the north told
+    expect(shifts(w, 240)).toEqual([]);
+    expect(perceive(w).wind.dirName).toBe("N");
+    w.wind.meanDir = 0;
+    expect(shifts(w, 600)).toEqual([]);
+  });
+
+  it("a point off and held five minutes, it is told, by the point it stands nearest", () => {
+    const w = stilled();
+    shifts(w, 60);
+    w.wind.meanDir = 12;
+    const from = w.t;
+    const told = shifts(w, 600);
+    expect(told).toHaveLength(1);
+    expect(told[0]!.to).toBeCloseTo(11.25, 5);
+    expect(told[0]!.t - from).toBeGreaterThanOrEqual(300);
+    expect(told[0]!.t - from).toBeLessThan(310);
+    expect(perceive(w).wind.dirName).toBe("N by E");
+  });
+
+  it("two points off, it is told at once", () => {
+    const w = stilled();
+    shifts(w, 60);
+    w.wind.meanDir = 24;
+    const told = shifts(w, 10);
+    expect(told).toHaveLength(1);
+    expect(told[0]!.to).toBeCloseTo(22.5, 5);
   });
 });
 

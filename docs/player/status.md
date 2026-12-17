@@ -25,7 +25,10 @@ In the game: `help status`.
 - **wind NE force 4, two points before the starboard beam**: the direction the wind blows
   from; its strength on the Beaufort scale (force 4 is a moderate breeze, force 6 a strong
   breeze, force 8 a gale); and where it comes from relative to her ("before the beam" means
-  ahead of square-on to her side).
+  ahead of square-on to her side). The direction is the compass point the master last
+  reported. The wind wanders a little either side of where it blows from, and he does not
+  report every swing. He reports a shift of a point once it has held for five minutes, and a
+  shift of two points at once.
 - **close-hauled on the starboard tack**: her point of sail (how the wind meets her: close-
   hauled, on a close reach, with the wind abeam, sailing large, running before the wind) and her
   tack (the side the wind comes over). Off the wind it goes by the wind's words beside it: "on the

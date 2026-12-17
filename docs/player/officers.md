@@ -256,7 +256,8 @@ Each kind of matter has its own wait, which doubles with each no, up to a limit:
   minutes, to at most 30. Flogging canvas he raises again at once if the mean wind itself, not
   only its gusts, comes to be enough to split it.
 - **Strain on the spars** (over-pressed): 5 minutes, to at most 20.
-- **A chance missed** (she could carry more sail): 15 minutes, to at most 60.
+- **A chance missed** (she could carry more sail): once only. He offers it again only when things
+  change: the wind rises or falls a force, or you give another order for her course or her sail.
 - **Your aims** (the wrong hand, standing on too far, the time allowed): once only, unless it
   grows worse. A mark on the wrong hand grows worse when she stands past its lay line.
 

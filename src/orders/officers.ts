@@ -1168,7 +1168,9 @@ function checks(world: World, twa: number): Seen[] {
     const now = j.plans.find((p) => p.preset === current);
     const rec = j.plans.find((p) => p.preset === j.preset)!;
     if (now && j.preset !== current && rec.area > now.area && rec.speedKn - now.speedKn >= MORE_SAIL_GAIN) {
-      out.push(noticed("could-carry-more", { facts: { ...facts, proposed: j.preset, gainKn: (rec.speedKn - now.speedKn).toFixed(1) }, proposal: proposal(j.preset) }));
+      // Asked once (findings.ts, ONCE): the matter is the plan in this force of wind under these orders of the captain's (T89).
+      const v = ours(world), matter = `${j.preset}|force ${world.watch.windForce}|orders ${v.order?.id ?? "-"},${v.sailOrder?.id ?? "-"}`;
+      out.push(noticed("could-carry-more", { matter, facts: { ...facts, proposed: j.preset, gainKn: (rec.speedKn - now.speedKn).toFixed(1) }, proposal: proposal(j.preset) }));
     }
   }
   return out;

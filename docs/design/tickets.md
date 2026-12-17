@@ -926,6 +926,21 @@ player could not find the cove, not by a choice. Defaults taken tonight (the use
 - **The officers at night (to the first session free):** the wind report swinging a point between W and W by N all
   evening (T81's snap to the nearest point needs a hysteresis: report a shift only when it holds past half a point
   beyond the boundary), and more sail offered all night (asked once, again only if things change).
+  **Built 2026-12-17** (agent worktree; handoff log "T89: the officers at night"). The wind: `watchFor` in
+  `src/orders/world.ts` (`WIND_HELD`, `WIND_TOLD_AT_ONCE`, `Watch.windOffSince`); tests in
+  `test/orders/officers-words.test.ts` ("T89"). More sail: `could-carry-more` has `reask: ONCE` (`findings.ts`), and
+  its matter is the plan, the reported force and the ids of the captain's helm and sail orders (`checks` in
+  `officers.ts`); tests in `test/orders/officers.test.ts` ("T89").
+  - **Decided here (the wind):** a shift of a point is told when it has held five minutes, one of two points at once.
+    The ticket's "half a point past the boundary" was already the T81 rule: told W, he spoke at 281.25 degrees, half a
+    point past the W / W by N boundary. The flicker came from the wind itself, which wanders about its mean with a
+    spread of 6 degrees and a time constant of 15 minutes, so a full point either way is common. Simulated over 12
+    hours on 40 seeds: about 1.6 reports an hour before, 0.3 to 0.45 after (one every two to three hours); a steady
+    shift of four points over half an hour is first told after about 13 minutes instead of 7. A wider band (a point
+    and a half) gave 0.3 to 0.7 an hour and jumped two points in one report. The hold reads truest: a master judges a
+    shift by whether it stands, and two points at once keeps a sudden shift, the one that takes her aback, prompt.
+  - **Decided here (more sail):** "the captain's orders change" is a new helm order or sail order, including the
+    helm handed back to him when the master's route ends (the trials' scripts are asked again then).
 
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 

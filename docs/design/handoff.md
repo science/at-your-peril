@@ -593,6 +593,23 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T89: the officers at night (2026-12-17, agent worktree)
+
+From the landing's agent UAT (`docs/review/landing-agent-uat-2026-12-17.md`, faults 19 and 22); `tickets.md` T89's last
+bullet has the "Decided here".
+- **The wind report holds** (`watchFor` in `src/orders/world.ts`): a point from the point last told is reported only
+  when it has stood so for five minutes (`WIND_HELD`, timed by `Watch.windOffSince`), two points at once
+  (`WIND_TOLD_AT_ONCE`). The status still shows the point last told. A wind that wanders about a boundary no longer
+  swings the report between two points; a steady shift is told about six minutes later than before, often two points at
+  a time. Tests: `test/orders/officers-words.test.ts` ("T89").
+- **More sail is offered once** (`could-carry-more`, `reask: ONCE` in `src/orders/findings.ts`): its matter (`checks`
+  in `src/orders/officers.ts`) is the plan, `world.watch.windForce` and the ids of `order` and `sailOrder`, so a
+  force more or less, or a new order of the captain's (or the helm handed back to him), makes it a new matter. Tests:
+  `test/orders/officers.test.ts` ("T89").
+- **Golden hashes:** fourteen of sixteen moved (not `demo` or `sail-drill`): each first differs at a wind report of
+  one point no longer made, or at a second "She'll bear more sail" after a no no longer asked. `out-and-back` (4561.5
+  to 4577 s) and `boat` (4555 to 4561 s) end later, as their scripts no longer stop for those questions.
+
 ### T87 and T86: the landing level's agent UAT, and the sails' words (2026-12-17, agent worktree)
 
 From the agent's UAT (`docs/review/landing-agent-uat-2026-12-17.md`, games in `docs/review/uat-games/landing-*.jsonl`);
