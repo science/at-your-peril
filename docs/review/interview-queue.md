@@ -134,6 +134,11 @@ question names the session and the plan's "Decided here" item that took the reco
     8), veers and lets go the small bower, then slips both when a French chasse-marée comes in sight. Are the gale's
     pace and the stranger's timing right? Also: the master reports her brought up once she has lain five minutes to
     her cable without dragging, and the anchoring orders that take the ship in hand answer any question standing.
+29. **An anchor lost: necessity, neglect or accident** (T75 A13, `anchoring.md` "Decided here" 16), judged as it goes:
+    lost with the enemy in sight or while getting her off the ground is necessity; parted after the master's advice
+    was refused, or on rock against his word, is neglect; parted in force 8 or more is necessity, otherwise an
+    accident; slipped or cut in moderate weather with no enemy in sight is neglect. Your answer was that the person in
+    port judging would know the captain's friends and enemies: asked of T75 whether that part is built.
 11. **The tide's streams** (T74 CS4, `the-coast.md` "Decided here"): every stream strongest at half tide, the bay
     filling and emptying as one (hours estimated; SHOM's stream atlas is not open); rates of a knot in the open bay at
     mean springs, 2 to 2½ off the capes, half a knot in the inner bay (estimates), the Ferlas 4 and the Kerpont 3
