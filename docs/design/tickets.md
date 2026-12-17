@@ -506,6 +506,9 @@ session for tickets and the interview; nothing in them is built here.
 
 ### Queued tonight, to the first session free: the agent's UAT of the first command (2026-12-16)
 
+*Taken 2026-12-16 evening by two background agents of the tickets session, each in its own coord worktree: T79 and
+T81 in one, T82 and T80 in the other.*
+
 An agent played the first command four times (seeds 2, 5, 11 and 14, real damage, the escorts together, offline):
 three won, one lost. The report is `docs/review/first-command-agent-uat-2026-12-16.md`, and its four games are in
 `docs/review/uat-games/` (each a command log `play.ts` and `--replay` play again). Its verdict: the escorts together
@@ -580,6 +583,42 @@ intent, Jev's verb and the model's kind, queued in `docs/review/rerecord-queue.m
   (T19's question 2, now answered by the player's need);
 - "prepare to repel boarders", with the enemy's boarders mustering;
 - "load the guns with double shot" before quarters: keep it for when she is cleared, and say so.
+
+#### T83. The agent's UAT of the career: faults in the first command and the career (at-your-peril-4b)
+
+From `docs/review/career-uat-2026-12-16.md` (three careers played through `play.ts career`, T78; logs in
+`docs/review/uat-games/career-*.jsonl`, game times in the report). Items that belong with T79 to T81 went to those
+tickets' builders: item 10 (the escorts fire for an hour after the fog ends the day) with T79; items 2, 7, 8 and 11 (the
+master naming the raking ship as his order, "the shot has not brought her to" nine times, "she takes us for beaten" with
+no gun bearing, officers silent about the day's object) with T81; items 3 and 12 (a rake turn hove to that never ends;
+"she has the heels of us" before all sail is made) with T80. The rest, here:
+
+In the first command:
+1. The level's opening shows the developer's note "(a first playable form; docs/review/first-command-overnight.md says
+   what is stood in)". Take it out of the player's text.
+4. The warning shot refused ("No gun of ours will bear ahead of her ... put her on our beam") with the Deux Frères on our
+   beam at half a cable (peer-1 09:41).
+5. "Take possession of the Deux Frères", ordered while the cutter is hoisted out for the first prize, is lost ("The hands
+   are at the tackles", nothing follows; parson-1 08:52). Keep it and do it next, and say so.
+6. The boatswain offered six men from the after guns; "yes" gets "There's nobody left to take, sir", and he asks every
+   minute (parson-1 11:33).
+9. The boarders muster and she is boarded within one minute (parson-1 11:44 to 11:45). Default (Q8): two to three minutes
+   from mustering to boarding, the first lieutenant offering to call the boarders and pikemen ("repel boarders" is
+   T82's new order; agree it with T82's builder).
+
+In the career (C1 to C9): the prize agent's choices after a loss with nothing condemned; "play it again" going through
+every intro page; "tried 2 times"; an empty day's page not saying why it does not count; the superseding letter
+offering what the page does not; the birth line's two colons; the papers' copy of the letter beginning with the game's
+framing line; `career inspect` printing "skipped, skipped"; and the Admiral calling Mr Penhallow "a master who knows the
+coast of Brittany", against the user's T74 decision.
+
+The report's questions, with the defaults to build meanwhile (in the interview queue for the user):
+- S1. A gazetted day or the skip raises seamanship stature by one, distinguished by two.
+- S2. Paying the people from his own purse raises the company's spirits by one as well as their regard.
+- S3. Losing the sloop lowers spirits by one.
+- Q5. An abandoned boat, or a prize crew taken prisoner, is told in the letter, and the boat is lost as a fitting.
+- Q6. A struck merchant heaves to; making off later is a fresh decision of her master's.
+- Q7. `resume` at an officer's yes-or-no question asks it again; only "no" declines.
 
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 

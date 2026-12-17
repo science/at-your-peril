@@ -22,3 +22,14 @@ question names the session and the plan's "Decided here" item that took the reco
 5. **A struck escort holds the day open** (T79). Default taken: up to an hour while she lies within two miles.
 6. **Men to the guns** (T82): "send the marines to man the guns" becomes an order, since the first lieutenant himself
    offers it. It needs a paid re-record with the rest of the queue.
+7. **Every class's anchors by one rule** (T75 A1, "Decided here" 7, not urgent): 6½ cwt of heavy anchor for every
+   100 tons burthen (Steel's 300- and 400-ton columns), cable girth by the square root of the anchor's weight, a
+   stream anchor from 300 tons, two bowers and a kedge under 100 tons; the French gun-brig taken at 180 tons. The
+   Pelican: three anchors of 24 cwt, a stream of 7½, a kedge of 3½.
+8. **The career's standing after a day** (T83, from the agent's career UAT; defaults built meanwhile): a gazetted day
+   or the skip raises seamanship stature by one, distinguished by two (S1); paying the people from his own purse lifts
+   the company's spirits too (S2); losing the sloop lowers spirits (S3).
+9. **Smaller rules taken meanwhile** (T83): an abandoned boat or a prize crew taken is told in the letter and the boat
+   lost as a fitting (Q5); a struck merchant heaves to (Q6); `resume` at an officer's yes-or-no question asks it again,
+   only "no" declines (Q7); boarders muster two or three minutes before they board, with an offer to call the
+   boarders and pikemen (Q8).

@@ -19,6 +19,10 @@ because the game stops for a decision or a report about every minute or two in t
 
 ## The games
 
+**Note (2026-12-16, later):** game 4 (`uat-14`) was played before T78's mend to the play harness (a kept game
+departed from its log once the master kept station). Its log now replays to 10:35 with the day still going, not to the
+loss reported below; games 1 to 3 replay as reported (`docs/review/career-uat-2026-12-16.md`).
+
 ### Game 1: seed 2, the ruse (`docs/review/uat-games/uat-2.jsonl`)
 
 Plan: close the gun-brig under French colours, hoist British colours inside carronade range, fight.
