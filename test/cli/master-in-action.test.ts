@@ -15,7 +15,7 @@ import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
-import { presetArea, setSailArea } from "../../src/ship/ship.ts";
+import { presetArea, presetSet, setSailArea } from "../../src/ship/ship.ts";
 
 const OPTS = { autoPause: "normal", station: null, save: null, par: false, damage: "real" } as const;
 
@@ -99,6 +99,42 @@ describe("keeping a slow enemy on the beam in action (T80, 2)", () => {
     expect(m.slowest).toBeGreaterThan(1.75);
     expect(m.abaft).toBeGreaterThan(20);
     expect(m.far).toBeLessThan(3 * CABLE);
+  });
+});
+
+describe("closing an enemy who holds her distance (T80, 3)", () => {
+  it("from her bow he closes her, on to her quarter, under the sail it takes, and never says he will overrun her (uat-5, 09:52)", () => {
+    // As at 09:52 in uat-5: she five cables off on our larboard quarter, steering our course or near it; we on her starboard bow.
+    const w = action(5.4, -115, "plain sail", 126, 130);
+    const me = ours(w), her = w.ships.find((v) => v.id === "vigilante")!;
+    issueOrder(w, { kind: "keep-station", target: "vigilante", name: "Vigilante", mode: "close", until: CABLE });
+    const said: GameEvent[] = [];
+    let nearest = Infinity, slowest = Infinity;
+    for (let t = 0; t < 900; t += 10) {
+      said.push(...run(w, 10));
+      nearest = Math.min(nearest, rangeTo(me.ship, her.ship));
+      if (t >= 60) slowest = Math.min(slowest, toKnots(me.ship.u));
+    }
+    expect(said.filter((e) => e.type === "SpeedBeyond")).toEqual([]);
+    expect(nearest).toBeLessThan(1.5 * CABLE);
+    expect(slowest).toBeGreaterThan(1.75);
+  });
+});
+
+describe("all plain sail ordered while hove to (T80, 4)", () => {
+  it("is set in full, the courses with it, when she fills away (uat-11, 08:33 to 08:57)", () => {
+    const w = createFirstCommand(1);
+    w.officers.enabled = false;
+    const me = ours(w);
+    issueOrder(w, { kind: "make-sail", preset: "all sail" });
+    run(w, 240);
+    issueOrder(w, { kind: "heave-to" });
+    run(w, 240);
+    issueOrder(w, { kind: "make-sail", preset: "all plain sail" });
+    run(w, 120);
+    issueOrder(w, { kind: "steer", heading: 45 });
+    run(w, 420);
+    expect(presetSet(me.ship, me.cls)).toBe("all plain sail");
   });
 });
 

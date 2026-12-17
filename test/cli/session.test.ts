@@ -52,7 +52,7 @@ describe("the REPL session", () => {
 
   it("hove to, making sail fills her, and shortening sail is done as she lies", () => {
     const s = createSession(demo(1)); // hove to under topsails, wind NE: on her starboard side
-    expect(execute(s, "reef topsails")).toEqual(["Master: Aye aye, sir: reefed topsails. All hands to shorten sail; the courses stay hauled up while she lies to."]);
+    expect(execute(s, "reef topsails")).toEqual(["Master: Aye aye, sir: reefed topsails. All hands to shorten sail; the courses stay hauled up while she lies to, and are set when she fills away."]);
     expect(ours(s.clock.world).crew.manoeuvre?.phase).toBe("hove to");
     expect(execute(s, "make all plain sail, then steer W")).toEqual(["Master: Aye aye, sir: all plain sail. All hands to make sail. Fill away, and steer W."]);
     expect(ours(s.clock.world).crew.manoeuvre).toBeNull();

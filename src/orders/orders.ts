@@ -187,7 +187,10 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     else if (mine) startCarrying(world); // the master sets what he judges best, now and as things change
     else throw new Error("only our own master carries sail by his judgement");
     if (fill) fillAway(world, v, lying);
-    else if (lying) leaveSails(crew.sails, COURSES); // the courses stay hauled up while she lies to
+    else if (lying) {
+      leaveSails(crew.sails, COURSES); // the courses stay hauled up while she lies to
+      if (spec.kind === "make-sail") lying.sailAfter = spec.preset; // and are set with the rest when she fills away (T80)
+    }
     return order;
   }
   // Heave to again while she is heaving to, or hove to: she carries on as she is, not starting over.
@@ -213,9 +216,13 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   // A helm order ends any manoeuvre (hove to included): the yards go back to normal trimming.
   // So does any other order while he is laying her aboard: the sails he spilled to keep her speed are filled.
   const wasAlongside = crew.task?.kind === "alongside";
+  // Filling away from lying to under a plan ordered as she lay (T80, 4: "make all plain sail" hove to, then a course):
+  // the plan in full, the courses she kept hauled up with it.
+  const sailAfter = spec.kind !== "tack" && spec.kind !== "wear" && spec.kind !== "heave-to" && crew.manoeuvre?.kind === "heave-to" ? crew.manoeuvre.sailAfter : undefined;
   if ((crew.manoeuvre && spec.kind !== "tack" && spec.kind !== "wear" && spec.kind !== "heave-to") || wasAlongside) {
     for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto";
   }
+  if (sailAfter) makeSail(crew, ship, cls, sailAfter, toKnots(env.wind.speed));
   switch (spec.kind) {
     case "steer":
       orderHelmRound(crew, ship, env, { kind: "course", heading: spec.heading }, cls);

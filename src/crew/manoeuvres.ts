@@ -79,6 +79,11 @@ export interface ManoeuvreState {
   /** Wearing: the main topsail lifted as well, the wear having stalled with it full. */
   mainLifted?: boolean;
   /**
+   * Hove to: a sail plan ordered while she lies to whose courses were left hauled up (T80, 4). When she fills away,
+   * the plan is set in full.
+   */
+  sailAfter?: string;
+  /**
    * Seconds since she was found in irons: since she missed stays, or since a wear that would not go
    * was first box-hauled. Undefined in an ordinary manoeuvre.
    */

@@ -1087,7 +1087,7 @@ function issueAndSay(world: World, specs: OrderSpec[]): string {
   }
   // Kept hove to, the order took sail in; a plan with the courses in it would read as more canvas.
   if (first.kind !== "make-sail" || !COURSES.some((id) => resolvePreset(ours(world).cls, first.preset)[id]?.set)) return said;
-  return `Aye aye, sir: ${first.preset}. All hands to shorten sail; the courses stay hauled up while she lies to.`;
+  return `Aye aye, sir: ${first.preset}. All hands to shorten sail; the courses stay hauled up while she lies to, and are set when she fills away.`;
 }
 
 /**
