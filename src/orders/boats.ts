@@ -13,7 +13,7 @@
  *   hoisting in, the vessel is gone.
  */
 import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
-import { partyOf, placeOf } from "./landing.ts";
+import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -286,6 +286,22 @@ export function stepBoatWork(world: World): GameEvent[] {
     possess(world, send.vessel, send.boat);
     const o = send.then ? officerOf(world, send.boat) : undefined;
     if (o) o.next = send.then;
+  }
+  // Hoisted out to land a party or take one off (NB16): manned, she goes, and the report of her in the water says so.
+  // Refused then (the party gone ashore some other way), she lies alongside as any boat hoisted out, and the order
+  // given again says why.
+  const land = me.boats.landAfter;
+  if (land && raw.some((e) => e.type === "BoatStove" && e.boat === land.boat)) me.boats.landAfter = null;
+  if (land && raw.some((e) => e.type === "BoatManned" && e.boat === land.boat)) {
+    me.boats.landAfter = null;
+    const r = sendToLand(world, land.how, land.boat, land.party, land.place);
+    const told = out.find((e) => e.type === "BoatHoistedOut" && e.data?.boat === land.boat);
+    if (r.ok && told) {
+      told.data = {
+        ...told.data, landing: land.how, party: partyOf(world, land.party)?.name ?? "the party", place: placeOf(world, land.place)?.name ?? "the beach",
+        officer: boatOfficerName(me.cls, land.boat), ...(r.due !== undefined ? { due: r.due } : {}),
+      };
+    }
   }
   // The boat waiting her turn (T58): hoisted out as soon as the hands are free, or the first lieutenant says why not.
   const next = me.boats.next;

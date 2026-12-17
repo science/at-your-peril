@@ -77,6 +77,11 @@ export interface BoatsState {
   work: BoatWork | null;
   /** Hoisted out to take possession of a struck vessel: when manned she goes to her (orders/boats.ts). */
   sendTo?: { boat: string; vessel: string; then?: string } | null;
+  /**
+   * Hoisted out to land people or take them off (night-and-boats.md, NB16; T89 item 5): when manned she is sent on the
+   * errand (orders/boats.ts). The party and the place by their ids.
+   */
+  landAfter?: { boat: string; how: "land" | "take-off"; party: string; place: string } | null;
   /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */
   towOut?: string | null;
   /** A boat to be hoisted out when the work in hand is done (T58: "tow the cutter and jolly boat behind us"); `tow` to be towed astern. */

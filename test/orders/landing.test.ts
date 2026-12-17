@@ -21,7 +21,7 @@ const EPOCH = Date.UTC(1796, 10, 29, 8, 10);
 const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
 
 /** The sloop a mile off the cove's beach at `hour`, the sea `sea` high, the four passengers aboard. */
-function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipX?: number; shipY?: number } = {}): World {
+function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipX?: number; shipY?: number; hoisted?: false } = {}): World {
   const w = createWorld({
     cls: ALBATROSS, name: "Tern", preset: "bare poles", heading: 270, speedKn: 0, wind: { from: 200, kn: 6 }, seed: 1,
     weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: opts.coast ?? fixtureBay(), t: opts.t ?? 11 * 3600, epoch: EPOCH,
@@ -32,6 +32,7 @@ function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipX?: num
   w.officers.enabled = false;
   w.shorePlaces = [COVE];
   w.shoreParties = [{ id: "passengers", name: "the passengers", count: 4, names: ["the count", "his nephew", "the priest", "the young woman"], kind: "passengers", where: "ship" }];
+  if (opts.hoisted === false) return w;
   if (!hoistOut(w).ok) throw new Error("no boat");
   run(w, 1800, (es) => es.some((e) => e.type === "BoatHoistedOut"));
   return w;
@@ -212,6 +213,20 @@ describe("the orders on deck", () => {
     expect(carryOutDeck(w, { kind: "land", boat: "first-cutter", party: "passengers", place: "cove" }))
       .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. Mr Lisle will take them in with muffled oars, and looks to be back by half past eight in the evening."]);
     expect(officerOf(w)?.landing).toMatchObject({ how: "land", party: "passengers", place: "cove" });
+  });
+
+  it("given while the cutter is being hoisted out, it is kept, and she goes when she is manned (NB16, T89 item 5)", () => {
+    // T87's UAT: "land the passengers" during the hoisting out was refused, "she must be hoisted out first".
+    const w = offTheCove({ hoisted: false });
+    expect(hoistOut(w).ok).toBe(true);
+    run(w, 60);
+    expect(carryOutDeck(w, { kind: "land", boat: "first-cutter" }))
+      .toEqual(["First lieutenant: Land the passengers at the cove, aye aye, sir. Mr Lisle will take them in as soon as she's manned."]);
+    const out = run(w, 1800, (es) => es.some((e) => e.type === "BoatHoistedOut"));
+    const manned = out.find((e) => e.type === "BoatHoistedOut")!;
+    expect(describeEvent(manned, w)).toMatch(/^First lieutenant: The cutter's in the water, sir, and Mr Lisle is away to land the passengers at the cove: he looks to be back by [^.]+\.$/);
+    expect(landing(w)).toMatchObject({ how: "land", party: "passengers", place: "cove" });
+    expect(officerOf(w)?.due).toBeGreaterThan(w.t);
   });
 
   it("the party and the place may be left out when there is only one", () => {

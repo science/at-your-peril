@@ -22,6 +22,10 @@ alongside, on the boat rope, for the party to go down into her.
 - `take off the shore party` (or `bring off the party`, `pick up the party`): she goes in for people
   ashore, and waits on the beach until they come down to her.
 - The party and the place may be left out when there is only one of each.
+- Given while the boat is being hoisted out, the order is kept: "Mr Lisle will take them in as soon as
+  she's manned." When she is in the water the first lieutenant reports her away: "The cutter's in the
+  water, sir, and Mr Lisle is away to land the passengers at the cove: he looks to be back by ten
+  o'clock in the evening."
 
 He pulls in under muffled oars, a little slower than usual and much quieter. He goes in by the
 place's own line in from the sea: sent from off to one side, he first makes for that line by water

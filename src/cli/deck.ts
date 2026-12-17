@@ -1306,8 +1306,15 @@ function landAnswer(world: World, how: "land" | "take-off", boatId: string, part
   if (!party) return how === "land" ? "We've nobody aboard to land, sir." : "We've nobody ashore to take off, sir.";
   const place = placeFor(world, placeWords, how === "take-off" ? party : undefined);
   if (!place) return `I know of no landing place by that name, sir: there's ${places.map((p) => p.name).join(", ")}.`;
+  const officer = boatOfficerName(cls, boatId), me = ours(world);
+  // Being hoisted out (NB16, T89 item 5): kept, and carried out when she is manned, as possession is.
+  if (me.boats.work?.kind === "hoist-out" && me.boats.work.boat === boatId && me.boats.towOut !== boatId && me.boats.sendTo?.boat !== boatId) {
+    me.boats.landAfter = { boat: boatId, how, party: party.id, place: place.id };
+    return how === "land"
+      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in as soon as she's manned.`
+      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will go for them as soon as she's manned.`;
+  }
   const r = sendToLand(world, how, boatId, party.id, place.id);
-  const officer = boatOfficerName(cls, boatId);
   if (r.ok) {
     return how === "land"
       ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in with muffled oars${backBy(r.due)}.`

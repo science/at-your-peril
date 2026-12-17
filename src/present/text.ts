@@ -554,7 +554,12 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "GunsFiredOut": return `The ${d.side} guns are out of powder, sir: each has fired its last round.${Number(d.inOther) > 0 ? ` The ${d.other} guns have ${countWords(Number(d.inOther))} round${Number(d.inOther) === 1 ? "" : "s"} in them still.` : ""}`;
     case "PortsAwash": return `The ${d.side} ports are under at every roll, sir: we cannot open them. ${cap(countWords(Number(d.guns)))} guns of the ${d.side} battery are in.`;
     case "BoatStage": case "BoatInWater": case "BoatOutOfWater": return null; // for the log; `status` names the stage
-    case "BoatHoistedOut": return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
+    case "BoatHoistedOut": {
+      // Hoisted out for a landing ordered meanwhile (NB16): she is away at once.
+      if (!d.landing) return `The ${d.name}'s in the water, sir, manned and lying alongside under our lee.`;
+      const errand = d.landing === "take-off" ? `take off ${d.party} from ${d.place}` : `land ${d.party} at ${d.place}`;
+      return `The ${d.name}'s in the water, sir, and ${d.officer} is away to ${errand}${d.due !== undefined ? `: he looks to be back by ${aboutTimeWords(Number(d.due))}` : ""}.`;
+    }
     case "BoatSwamped": return `The ${d.name}'s swamped astern, sir, in this sea: we've had to cut her adrift.`;
     case "BoatSwampedAway": {
       const lost = Number(d.lost ?? 0);

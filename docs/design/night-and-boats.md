@@ -373,6 +373,14 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   told. Found: a boat's height as a mark is her class's truck, so a cutter counts as a ship at night and is seen a
   little over half a mile on the darkest night; the heard-only case is in thick weather. Tests:
   `test/orders/boat-lost.test.ts`, and the status in `landing.test.ts`. Golden unchanged (19).
+- **T89 item 2, checked (2026-12-17):** the deck at night is dark (NB10; pictures at 20:30 and 21:24 of a landing
+  game at seed 4), and the god view's sky words sit at the top right clear of the panel (NB9b). The agent's games
+  ran on 25328e6, before both. Nothing to mend. Found while checking: hove to and left alone for twenty hours she
+  drifted ashore with no warning of the land under her lee (passed to the coordinator).
+- **NB16 (2026-12-17, T89 item 5):** "land the passengers" (or "take off") given while the boat is being hoisted out
+  is kept (`BoatsState.landAfter`, beside possession's `sendTo`) and carried out when she is manned (`stepBoatWork`
+  calls `sendToLand`); the first lieutenant's report of her in the water says she is away, on what errand, and when
+  she looks to be back. Refused then (the party gone ashore another way), she lies alongside as any boat hoisted out.
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided
