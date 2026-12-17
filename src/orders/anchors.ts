@@ -44,6 +44,8 @@ export interface AnchorState {
   at?: { x: number; y: number };
   /** Down and dragging: how far it has slid since it last held (m); the master's "driving" (anchor-watch.ts). */
   slid?: number;
+  /** Its driving told the captain (past DRAG_TOLD): then, and only then, its biting again is told. */
+  toldDrag?: boolean;
   /** Down: it has bitten since it was let go; it is dragging now. */
   bitten?: boolean;
   dragging?: boolean;
@@ -127,6 +129,8 @@ export const SLIDING = 0.6;
 const DRAG_RATE = 0.4, DRAG_MAX = 1;
 /** Seconds over which the tension is taken for the anchor's hold: shorter pulls are snatches. */
 export const HOLD_MEAN_S = 10;
+/** Dragging is told once it has slid this far (m): a slip of a few metres and a bite again is nothing to report. */
+export const DRAG_TOLD = 10;
 /** The master's measure of the strain, over minutes: she yaws and snubs, and he judges the whole (s). */
 export const WATCH_MEAN_S = 300;
 /** The hawse's height above the water (m), counted with the depth. */
@@ -218,6 +222,7 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   a.bitten = false;
   a.dragging = true;
   delete a.slid;
+  delete a.toldDrag;
   a.tension = 0;
   a.mean = 0;
   a.watch = 0;
@@ -305,22 +310,30 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     if (pull > sliding) {
       const step = Math.min(DRAG_MAX, DRAG_RATE * (pull / Math.max(sliding, 1) - 1)) * DT;
       a.at = { x: a.at!.x + (dx / flat) * step, y: a.at!.y + (dy / flat) * step };
-      a.slid = (a.slid ?? 0) + step;
+      // Dragged along while its cable is veered or hove is the work, not driving: counted only when left to ride.
+      if (!a.work) a.slid = (a.slid ?? 0) + step;
+      if (!a.toldDrag && (a.slid ?? 0) > DRAG_TOLD && !(v.comingTo?.anchor === a.id && !a.bitten)) {
+        a.toldDrag = true;
+        if (ours) events.push({ t: world.t, type: "AnchorDragging", significance: 3, data: { anchor: a.id } });
+      }
     }
     const angle = cableAngle(depthAt(world, a.at!), a.out);
     // It bites only once it has stopped sliding, with the strain on it.
     if (pull > 0.05 * hold && pull <= sliding && rng.next() < BOTTOM_BITE[bottomAt(world, a.at!)] * angleFactor(angle) * DT) {
       a.dragging = false;
       delete a.slid;
-      const first = !a.bitten;
+      const first = !a.bitten, told = !!a.toldDrag;
+      delete a.toldDrag;
       a.bitten = true;
-      // Coming to, the master reports her brought up himself, with the depth and the ground.
+      // Coming to, the master reports her brought up himself, with the depth and the ground. Biting again after
+      // a slip too short to tell is not told either.
       if (first && v.comingTo?.anchor === a.id) v.comingTo.bitten = true;
-      else if (ours) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id } });
+      else if (ours && (first || told)) events.push({ t: world.t, type: first ? "AnchorBitten" : "AnchorHolding", significance: first ? 1 : 2, data: { anchor: a.id } });
     }
   } else if (pull > hold) {
+    // It comes home: told once it has slid DRAG_TOLD, above.
     a.dragging = true;
-    if (ours) events.push({ t: world.t, type: "AnchorDragging", significance: 3, data: { anchor: a.id } });
+    a.slid = 0;
   }
   return events;
 }
@@ -449,6 +462,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.bitten = false;
     a.dragging = true;
     delete a.slid;
+    delete a.toldDrag;
     a.tension = 0;
     a.mean = 0;
     a.watch = 0;

@@ -888,6 +888,15 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   surges back on her cable, which the master took for sternway ("She has sternway, sir: the helm is amidships",
   over and over): `stepAnchors` sets `crew.moored` while an anchor at her hawse is down, and the master's sternway
   rule (crew/master.ts) skips a moored ship.
+- **The anchor watch in a rising gale** (prototyping A12, 2026-12-17). Driving is told (`AnchorDragging`) only
+  once an anchor has slid `DRAG_TOLD` (10 m) since it last held, bitten before or not, and not while the master
+  is coming to on it; biting again (`AnchorHolding`) only if its driving was told (`AnchorState.toldDrag`). Slip
+  while the anchor's cable is being veered or hove is not counted. Before, a gale gave "driving / brought up
+  again" five times in twenty minutes, and an anchor that never bit was never told. The master's question about
+  it now says "She's still driving, sir", as it follows the report. Riding hard is judged on all the anchors
+  down together, and he is quiet while one is being worked or lies let go and slack (a second anchor under foot,
+  "riding hard at the long service" said a moment after it was let go); with two holding he says "to both
+  anchors".
 - **A11, the anchors in the god view.** `ShipFrame.anchors?: AnchorFrame[]` (frame.ts, `anchorFrames`): every
   anchor down, weighing, being laid out, or with a buoy; its point, the cable's end aboard (`leadOf`), cable out,
   strain (`mean`) and strength (`cableStrengthNow`), bitten, dragging and `slid`, foul, the swinging radius (the

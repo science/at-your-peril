@@ -40,7 +40,7 @@ describe("the officers at anchor (anchoring.md, A9)", () => {
   it("driving at a short scope: he warns her, and offers the long service", () => {
     const { w } = riding({ windKn: 40, scope: 3, sea: 5 });
     const q = asked(rideFor(w, 30), "anchor-driving")!;
-    expect(describeEvent(q, w)).toMatch(/^Master: She's driving, sir: the lead shows it\. .*Shall I veer to the long service\?$/);
+    expect(describeEvent(q, w)).toMatch(/^Master: She's still driving, sir: the lead shows it\. .*Shall I veer to the long service\?$/);
   });
 
   it("driving at the long service: he offers to let go the small bower", () => {
@@ -121,5 +121,42 @@ describe("the master at anchor, on the helm (anchoring.md, A12)", () => {
   it("riding, he does not report sternway as she surges back on her cable", () => {
     const { w } = riding({ windKn: 25, scope: 5 });
     expect(rideFor(w, 40).filter((e) => e.type === "HelmAmidships")).toEqual([]);
+  });
+});
+
+describe("the anchor watch in a rising gale (anchoring.md, A12)", () => {
+  it("a short slip and bite is not told: driving is told once it has slid ten metres, and brought up again only then", () => {
+    const { w, a } = riding({ windKn: 34, scope: 5, sea: 4.8 });
+    const events = rideFor(w, 60);
+    const told = events.filter((e) => e.type === "AnchorDragging" || e.type === "AnchorHolding").map((e) => e.type);
+    expect(told.length).toBeLessThanOrEqual(4);
+    expect(told[0]).toBe("AnchorDragging");
+    for (let i = 1; i < told.length; i++) expect(told[i]).not.toBe(told[i - 1]);
+    expect(a.slid === undefined || a.slid >= 0).toBe(true);
+  });
+
+  it("with the small bower let go to help her, he does not at once say she is riding hard at the long service", () => {
+    const { w, v } = riding({ windKn: 30, scope: 7, sea: 3 });
+    const small = tackleOf(v)[1]!;
+    small.bent = true;
+    small.where = "cock-billed";
+    const q = asked(rideFor(w, 60), "riding-hard")!;
+    expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "let-go", anchor: "small-bower" } });
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "yes");
+    const after = rideFor(w, 10).filter((e) => (e.type === "Inquiry" || e.type === "Remark") && e.data?.kind === "riding-hard");
+    expect(after).toEqual([]);
+  });
+});
+
+describe("a second anchor let go (anchoring.md, A12)", () => {
+  it("is not told as driving while its cable is veered", () => {
+    const { w, v } = riding({ windKn: 30, scope: 7, sea: 3 });
+    const small = tackleOf(v)[1]!;
+    small.bent = true;
+    small.where = "cock-billed";
+    rideFor(w, 30);
+    execute(createSession(w, { autoPause: "off" }), "let go the small bower");
+    expect(rideFor(w, 10).filter((e) => e.type === "AnchorDragging")).toEqual([]);
   });
 });

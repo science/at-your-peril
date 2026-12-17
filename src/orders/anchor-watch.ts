@@ -62,12 +62,20 @@ function watchChecks(world: World, v: Vessel): Seen[] {
     const { proposal, facts } = advice(world, v, driving);
     return [noticed("anchor-driving", { due: world.t, facts: { anchor: anchorName(driving.id), ...facts }, matter: driving.id, proposal })];
   }
+  // An anchor being let go, veered or hove at: the hands are at it, and he waits to see how she rides after.
+  if (tackleOf(v).some((a) => a.work && (a.where === "down" || a.where === "cock-billed"))) return [];
+  // A second anchor let go under foot, its cable slack until she drives back onto it: that is all he can give her.
+  if (watched.some((a) => !a.bitten)) return [];
+  // Riding hard on all her anchors together: the strain they bear against what they hold between them.
+  const holding = watched.filter((a) => a.bitten && !a.dragging);
+  if (!holding.length) return [];
   const seen = world.officers.findings.some((f) => f.kind === "riding-hard");
   const bar = RIDING_HARD * (seen ? EASED : 1);
-  const hard = watched.find((a) => a.bitten && !a.dragging && (a.watch ?? 0) > bar * holdingOf(world, v, a));
-  if (!hard) return [];
+  const strain = holding.reduce((n, a) => n + (a.watch ?? 0), 0), hold = holding.reduce((n, a) => n + holdingOf(world, v, a), 0);
+  if (strain <= bar * hold) return [];
+  const hard = holding.reduce((p, a) => ((a.watch ?? 0) / Math.max(1, holdingOf(world, v, a)) > (p.watch ?? 0) / Math.max(1, holdingOf(world, v, p)) ? a : p));
   const { proposal, facts } = advice(world, v, hard);
-  return [noticed("riding-hard", { due: world.t, facts: { anchor: anchorName(hard.id), ...facts }, matter: hard.id, proposal })];
+  return [noticed("riding-hard", { due: world.t, facts: { anchor: anchorName(hard.id), ...facts, ...(holding.length > 1 ? { both: "yes" } : {}) }, matter: hard.id, proposal })];
 }
 
 /** The first lieutenant, she fast aground: the stream anchor (else the kedge) carried out the way she came on. */

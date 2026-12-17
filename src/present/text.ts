@@ -1115,9 +1115,9 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "tow-offered":
       return end(`The ${f.name} can't make sail, sir: her canvas is all gone.`);
     case "riding-hard":
-      return end(f.long ? "She's riding hard, sir, at the long service." : "She's riding hard, sir.");
+      return end(f.both ? "She's riding hard, sir, to both anchors." : f.long ? "She's riding hard, sir, at the long service." : "She's riding hard, sir.");
     case "anchor-driving":
-      return end(`She's driving, sir: the lead shows it.${f.scope ? ` We've but ${f.scope} times the depth veered.` : f.long ? " She has all the cable we can give her." : ""}`);
+      return end(`She's still driving, sir: the lead shows it.${f.scope ? ` We've but ${f.scope} times the depth veered.` : f.long ? " She has all the cable we can give her." : ""}`);
     case "stream-offered":
       return end("She's fast aground, sir.");
     case "cables-unbent":
