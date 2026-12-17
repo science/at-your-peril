@@ -594,7 +594,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       : `Breakers and cries from the ${d.name}, sir, ${describeRelative(Number(d.rel))}: I fear she has struck.`;
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${d.officer} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "ServiceEnded": return d.how === "landed"
-      ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: landed unseen.`
+      ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: landed unseen${d.met === false ? ", but no one met them on the beach" : ""}.`
       : d.how === "boat-out" ? `Day's breaking, sir. ${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, but the boat is not back.`
       : `Day's breaking, sir, and ${d.party} are still aboard. We must stand off before we're seen.`;
     // The lantern signal from the shore (night-and-boats.md, model 5): the count of flashes the watch saw.
@@ -1691,7 +1691,10 @@ function landingWords(d: Record<string, unknown>): string {
   if (d.broached) notes.push("she broached in the surf and was bailed out");
   else if (d.sternFirst) notes.push(`she ran in stern-first through ${surfWords(Number(d.surf))} of surf`);
   if (d.dryMinutes) notes.push(`she lay dry ${numberWords(Number(d.dryMinutes))} minutes on the ebb, and was hauled down after the water`);
-  return `${boat} ${who} reports ${how}${notes.length ? `; ${notes.join("; ")}` : ""}.`;
+  // Met on the beach by their friends, or not (NB17).
+  const met = d.met === true ? ", and their friends were on the beach to meet them" : "";
+  const alone = d.met === false ? " No one was on the beach to meet them: they went up alone." : "";
+  return `${boat} ${who} reports ${how}${met}${notes.length ? `; ${notes.join("; ")}` : ""}.${alone}`;
 }
 
 /** Surf in words, to the half metre: "a foot or two", "a metre", "two metres". */

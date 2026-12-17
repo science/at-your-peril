@@ -67,4 +67,7 @@ not be your friends.
 - **Ashore they see your answer** only within about two and a half miles, and only if it was
   aimed near them. Once answered, or once the party they wait for is ashore with them, their
   lantern stops.
+- **Answering matters.** Answered, the friends come down to the beach, and the party you land is
+  met there. Unanswered, they do not know a boat is coming: a party landed unannounced is met only
+  about one time in three, and goes up alone the rest. See [Landing people on a beach](landing.md).
 - With no light seen, the midshipman says so: "We've seen no light to answer, sir."

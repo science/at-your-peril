@@ -381,6 +381,11 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   is kept (`BoatsState.landAfter`, beside possession's `sendTo`) and carried out when she is manned (`stepBoatWork`
   calls `sendToLand`); the first lieutenant's report of her in the water says she is away, on what errand, and when
   she looks to be back. Refused then (the party gone ashore another way), she lies alongside as any boat hoisted out.
+- **NB17 (2026-12-17, T89 item 3):** answering the light matters. A party landed where its friends show a light
+  (`Lantern.party`) is met on the beach if the light was answered; unanswered, the friends have not come down, and it
+  is met one time in three by the boat's dice (`MET_UNANNOUNCED`, ESTIMATE). `ShoreParty.met` keeps it for phase 5;
+  her officer's report and the level's end say it ("landed unseen, but no one met them on the beach"). A party with
+  no light of its own (the raid) is told nothing of meeting.
 - **What differs from the plan:** the level is on the fixture bay, not Erquy's beach on the real bay (the
   ticket's "playable on the fixture bay"; Decided here, 7, waits for the coast's lookups on the real chart). The
   wind is west, not south-west. The night is the one named, not the one beside it with a rising tide (Decided
@@ -433,6 +438,9 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
     times 0.9) there and back, the party handled, and half an hour more for the beach and the surf, to the next
     half hour; she is missed once, at that time, by the first lieutenant. A boat told to wait for her party names
     no time and is never missed.
+17. **The friends' light answered (NB17):** answered before the party steps ashore, the friends are on the beach;
+    they need no time to come down. Unanswered, the party is met one time in three (ESTIMATE). The count of lights
+    in the answer is not checked. Whether an unmet party comes to harm is phase 5's.
 
 ## Questions for the user (for the interview)
 

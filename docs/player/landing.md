@@ -63,6 +63,9 @@ lieutenant passes on her officer's report:
 - "... landed, all four; she ran in stern-first through a metre of surf."
 - "... reports too much surf to land: two metres on the beach. He has brought the passengers back."
 - "... she lay dry twenty minutes on the ebb, and was hauled down after the water."
+- "... landed, all four, and their friends were on the beach to meet them." (the light answered)
+- "... landed, all four. No one was on the beach to meet them: they went up alone." (a landing
+  unannounced, where the friends' light was not answered: met only about one time in three)
 
 While she is away, `status` gives her errand ("The cutter is away to land the passengers at the
 cove"), whether she is on the beach or coming back, for the ship cannot see which.

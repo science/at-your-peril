@@ -1042,7 +1042,8 @@ watch counts them: "A light on the shore, sir, broad on the larboard bow. Three 
                               it over the side toward where the light was seen. Ashore they see it
                               only within two and a half miles, and only near the line it was aimed
                               on. Answered, or once the party is ashore with them, the
-                              lantern stops.
+                              lantern stops. Answered, the friends come down to the beach to
+                              meet the party; unanswered, it is met about one time in three.
 More: docs/player/night.md
 ```
 

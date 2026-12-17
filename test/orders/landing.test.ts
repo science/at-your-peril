@@ -21,9 +21,9 @@ const EPOCH = Date.UTC(1796, 10, 29, 8, 10);
 const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
 
 /** The sloop a mile off the cove's beach at `hour`, the sea `sea` high, the four passengers aboard. */
-function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipX?: number; shipY?: number; hoisted?: false } = {}): World {
+function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipX?: number; shipY?: number; hoisted?: false; seed?: number } = {}): World {
   const w = createWorld({
-    cls: ALBATROSS, name: "Tern", preset: "bare poles", heading: 270, speedKn: 0, wind: { from: 200, kn: 6 }, seed: 1,
+    cls: ALBATROSS, name: "Tern", preset: "bare poles", heading: 270, speedKn: 0, wind: { from: 200, kn: 6 }, seed: opts.seed ?? 1,
     weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: opts.coast ?? fixtureBay(), t: opts.t ?? 11 * 3600, epoch: EPOCH,
     waveHeight: opts.sea ?? 0.3,
   });
@@ -104,6 +104,50 @@ describe("landing the passengers", () => {
     passengers(w).where = "ashore";
     expect(sendToLand(w, "land", "first-cutter", "passengers", "cove")).toEqual({ ok: false, why: "party ashore" });
     expect(sendToLand(w, "land", "jolly-boat", "passengers", "cove")).toEqual({ ok: false, why: "not afloat" });
+  });
+});
+
+describe("the light answered (NB17, T89 item 3)", () => {
+  /** The cove with the friends' light above it, answered or not; the passengers landed. */
+  function landedBy(answered: boolean, seed = 1): { w: World; report: GameEvent } {
+    const w = offTheCove({ seed });
+    w.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: w.t, flashes: 3, party: "passengers", ...(answered ? { answered: w.t, answer: 1 } : {}) }];
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    const back = run(w, 3 * 3600, (es) => es.some((e) => e.type === "LandingReported"));
+    return { w, report: back.find((e) => e.type === "LandingReported")! };
+  }
+
+  it("answered, their friends are on the beach to meet them, and her officer says so", () => {
+    const { w, report } = landedBy(true);
+    expect(passengers(w)).toMatchObject({ where: "ashore", met: true });
+    expect(describeEvent(report, w)).toMatch(/reports the passengers landed, all four, and their friends were on the beach to meet them\.$/);
+  });
+
+  it("unanswered, they are met less often: one landing in three, by the seed", () => {
+    const met = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((seed) => landedBy(false, seed));
+    const n = met.filter(({ w }) => passengers(w).met).length;
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThan(8);
+    const alone = met.find(({ w }) => passengers(w).met === false)!;
+    expect(describeEvent(alone.report, alone.w)).toMatch(/landed, all four\. No one was on the beach to meet them: they went up alone\.$/);
+  });
+
+  it("with no light of their friends' (the raid), nothing is said of meeting", () => {
+    const w = offTheCove();
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    const report = run(w, 3 * 3600, (es) => es.some((e) => e.type === "LandingReported")).find((e) => e.type === "LandingReported")!;
+    expect(passengers(w).met).toBeUndefined();
+    expect(describeEvent(report, w)).toMatch(/landed, all four\.$/);
+  });
+
+  it("the service ends landed, but unmet when no one met them", () => {
+    const w = offTheCove();
+    passengers(w).where = "ashore";
+    Object.assign(passengers(w), { place: "cove", met: false });
+    w.service = { party: "passengers", place: "cove" };
+    const said = watchService(w);
+    expect(said[0]!.data).toMatchObject({ how: "landed", met: false });
+    expect(describeEvent({ t: w.t, ...said[0]! }, w)).toMatch(/landed unseen, but no one met them on the beach\.$/);
   });
 });
 

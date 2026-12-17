@@ -36,6 +36,11 @@ export interface ShoreParty {
   where: "ship" | "boat" | "ashore";
   boat?: string;
   place?: string;
+  /**
+   * Landed where their friends show a light (NB17): whether the friends met them on the beach. Unset where no light
+   * is theirs. Phase 5 reads it for the passengers' safety.
+   */
+  met?: boolean;
 }
 
 export type LandingStage = "embarking" | "clearing" | "pulling" | "lying-off" | "bailing" | "beached" | "hauling" | "waiting-flood" | "shoving-off" | "standing-out";
@@ -348,11 +353,17 @@ function partyWork(world: World, boat: Vessel, l: Landing, party: ShoreParty): v
   if (!takingOff) {
     Object.assign(party, { where: "ashore", place: l.place });
     delete party.boat;
-    // Their friends have them: the light ashore that waited for them is shown no more (T87).
+    // Their friends' light (NB17, T89 item 3): answered, the friends came down to the beach and meet them; unanswered,
+    // they did not, and the party is met only by chance. Either way the light is shown no more (T87).
+    const light = (world.lanterns ?? []).find((lt) => lt.party === party.id);
+    if (light) party.met = light.answered !== undefined || rngOf(world, boat).next() < MET_UNANNOUNCED;
     for (const lt of world.lanterns ?? []) if (lt.party === party.id && lt.met === undefined) lt.met = world.t;
   }
   else { Object.assign(party, { where: "boat", boat: boat.id }); delete party.place; }
 }
+
+/** A party landed without its friends' light answered is met on the beach this often (ESTIMATE, NB17). */
+export const MET_UNANNOUNCED = 1 / 3;
 
 /** Run up on the beach: she stops where her keel takes the sand. */
 function beach(world: World, boat: Vessel, l: Landing, _party: ShoreParty): void {
@@ -462,6 +473,7 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
       how: l.how, count: party?.count ?? 0, party: party?.name ?? "", done: !!l.done, surf: l.surf ?? 0,
       ...(l.sternFirst ? { sternFirst: true } : {}), ...(l.broached ? { broached: true } : {}), ...(l.gaveUp ? { gaveUp: true } : {}),
       ...(l.dryFor ? { dryMinutes: Math.round(l.dryFor / 60) } : {}), ...(l.broughtOff ? { broughtOff: true } : {}),
+      ...(l.how === "land" && l.done && !l.broughtOff && party?.met !== undefined ? { met: party.met } : {}),
     },
   };
 }
@@ -489,7 +501,7 @@ export function watchService(world: World): Said[] {
   const out = world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0;
   if (party?.where === "ashore" && party.place === sv.place && !out) {
     sv.ended = "landed";
-    return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name } }];
+    return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name, ...(party.met !== undefined ? { met: party.met } : {}) } }];
   }
   if (sv.dark && world.sky && !world.sky.dark) {
     // Ashore, with the boat not back (T87): not "still aboard".
