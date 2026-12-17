@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { createWorld, type World } from "../../src/orders/world.ts";
+import { armingWords, castLead, FATHOM, keepLead, leadCall, stopLead } from "../../src/orders/lead.ts";
+import { depthAt, type Coast } from "../../src/coast/coast.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
+import { ROCK_CELL, TEST_ORIGIN, testCoast } from "./support.ts";
+
+/** The same coast with the tide standing `h` m above datum everywhere. */
+function tideAt(coast: Coast, h: number): Coast {
+  return { ...coast, tide: { port: "test", constants: { z0: 0, terms: {} }, minutes: 0, ratio: 1, z0: h } };
+}
+
+/** The sloop lying at (x, y) in a light air, the tide `h` m above datum; no coast at all with `coast` false. */
+function sloopAt(x: number, y: number, h: number, opts: { coast?: boolean; kn?: number; speedKn?: number } = {}): World {
+  const w = createWorld({
+    cls: ALBATROSS, name: "Albatross", preset: "plain sail", heading: 90, speedKn: opts.speedKn ?? 0,
+    wind: { from: 0, kn: opts.kn ?? 3 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN,
+    ...(opts.coast === false ? {} : { coast: tideAt(testCoast(), h) }),
+  });
+  Object.assign(w.ships[0]!.ship, { x, y });
+  return w;
+}
+
+const said = (w: World, events: ReturnType<typeof sail>, type: string): string[] =>
+  events.filter((e) => e.type === type).map((e) => describeEvent(e, w) ?? "");
+
+describe("the leadsman's calls (the-coast.md, section 4; Falconer)", () => {
+  it("calls the marks, the dips and the quarters in the period's words", () => {
+    expect(leadCall(5)).toBe("By the mark five!");
+    expect(leadCall(7)).toBe("By the mark seven!");
+    expect(leadCall(17)).toBe("By the mark seventeen!");
+    expect(leadCall(4)).toBe("By the dip four!");
+    expect(leadCall(9)).toBe("By the dip nine!");
+    expect(leadCall(4.25)).toBe("And a quarter four!");
+    expect(leadCall(4.5)).toBe("And a half four!");
+    expect(leadCall(4.75)).toBe("A quarter less five!");
+    expect(leadCall(4.6)).toBe("And a half four!"); // to the nearest quarter
+    expect(leadCall(null)).toBe("No bottom with this line!");
+  });
+
+  it("names the bottom by the arming, and a clean lead is rock", () => {
+    expect(armingWords("sand")).toBe("Sand on the arming, sir.");
+    expect(armingWords("shell")).toBe("Sand and shell on the arming, sir.");
+    expect(armingWords("rock")).toBe("The lead comes up clean, sir: rock.");
+  });
+});
+
+describe("the lead kept going (CS6)", () => {
+  it("heaves every 45 seconds and reads the depth within half a fathom", () => {
+    const w = sloopAt(0, 200, 2), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    const events = sail(w, 300);
+    const casts = events.filter((e) => e.type === "Sounding");
+    expect(casts.length).toBeGreaterThanOrEqual(6);
+    expect(casts.length).toBeLessThanOrEqual(7);
+    for (const c of casts) {
+      const truth = depthAt(w, { x: c.data!.x as number, y: c.data!.y as number }, c.t) / FATHOM;
+      expect(Math.abs((c.data!.fathoms as number) - truth)).toBeLessThanOrEqual(0.5);
+    }
+    expect(said(w, events, "Sounding")[0]).toMatch(/^Leadsman: (By the (mark|dip)|And a (quarter|half)|A quarter less) [a-z-]+! Sand on the arming, sir\.$/);
+    expect(said(w, events, "Sounding")[1]).toMatch(/^Leadsman: [^.]*!$/); // the arming said again only when the bottom changes
+  });
+
+  it("finds no bottom past twenty fathoms", () => {
+    const w = sloopAt(0, 200, 40), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    expect(said(w, sail(w, 60), "Sounding")[0]).toBe("Leadsman: No bottom with this line!");
+  });
+
+  it("brings up a clean lead over rock", () => {
+    const w = sloopAt(ROCK_CELL.x, ROCK_CELL.y, 10), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    expect(said(w, sail(w, 60), "Sounding")[0]).toMatch(/^Leadsman: .*! The lead comes up clean, sir: rock\.$/);
+  });
+
+  it("casts twice as often with a man in each chains", () => {
+    const w = sloopAt(0, 200, 2), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain", chains: 2 });
+    const casts = sail(w, 300).filter((e) => e.type === "Sounding");
+    expect(casts.length).toBeGreaterThanOrEqual(12);
+  });
+
+  it("cannot get bottom above six knots, and says so once", () => {
+    const w = sloopAt(0, 200, 2, { kn: 16, speedKn: 7 }), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    const events = sail(w, 120);
+    expect(events.some((e) => e.type === "Sounding")).toBe(false);
+    expect(said(w, events, "LeadTooFast")).toEqual(["Leadsman: Can't get bottom at this speed, sir."]);
+  });
+
+  it("gets a single cast when asked for one, then stops", () => {
+    const w = sloopAt(0, 200, 2, { coast: true }), v = w.ships[0]!;
+    stopLead(w, v); // the captain wants none kept going, so the master does not put one there
+    castLead(w, v);
+    const casts = sail(w, 300).filter((e) => e.type === "Sounding");
+    expect(casts).toHaveLength(1);
+    expect(casts[0]!.t).toBeLessThan(30);
+  });
+});
+
+describe("the master and the lead (the-coast.md, Decided here; question 7)", () => {
+  it("puts a man in the chains of himself in pilot water, and says so", () => {
+    const w = sloopAt(0, 200, 2);
+    const events = sail(w, 60);
+    expect(said(w, events, "LeadGoing")).toEqual(["Master: I've a man in the chains, sir."]);
+    expect(events.some((e) => e.type === "Sounding")).toBe(true);
+  });
+
+  it("does not on open water, where there is no coast", () => {
+    const w = sloopAt(0, 200, 2, { coast: false });
+    const events = sail(w, 120);
+    expect(events.some((e) => e.type === "LeadGoing" || e.type === "Sounding")).toBe(false);
+  });
+
+  it("does not put him back after the captain has had the lead stopped", () => {
+    const w = sloopAt(0, 200, 2), v = w.ships[0]!;
+    sail(w, 60);
+    stopLead(w, v);
+    const events = sail(w, 300);
+    expect(events.some((e) => e.type === "LeadGoing" || e.type === "Sounding")).toBe(false);
+  });
+});

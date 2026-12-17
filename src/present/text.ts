@@ -42,6 +42,8 @@ import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, wellDepth, wellTrend, wellWords } from "../orders/water.ts";
+import { armingWords, leadCall } from "../orders/lead.ts";
+import type { Bottom } from "../coast/coast.ts";
 
 /** The master, when a yard is ordered aback with the wind abaft the beam: what will not serve, and what would. */
 export const NOTHING_ABACK = "Nothing will lie aback with the wind abaft the beam, sir: to check her way we must shorten sail, or come to the wind.";
@@ -395,6 +397,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "Floated": return "She floats, sir.";
     case "WaterStarted": return `The water's started and pumped over the side, sir: some ${numberWords(d.tons as number)} tons of it.`;
+    case "Sounding": return [leadCall(d.fathoms as number | null), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");
+    case "LeadTooFast": return "Can't get bottom at this speed, sir.";
+    case "LeadGoing": return "I've a man in the chains, sir.";
     case "GunsOverboard": { const n = d.count as number; return n === 1 ? "The gun's over the side, sir." : `${cap(numberWords(n))} guns over the side, sir.`; }
     case "Bilged": return "She's bilged on the rock, sir: her bottom's stove in, and the water coming in faster than the pumps will clear it.";
     case "StartCrossed": return "We're across the line, sir, and I've noted the time.";

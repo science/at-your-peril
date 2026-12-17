@@ -924,8 +924,17 @@ the user has not made).
   (heaviest first, one every 90 s by two parties; `GunState.overboard`, kept dismounted when the rulings are
   lifted), `draughtOf(v)` read by `stepGround`; events `WaterStarted` and `GunsOverboard` (first
   lieutenant). No order reaches it yet (it waits for an intent and the paid re-record), and the guns are not
-  yet written as stores expended (T75's `expended.ts`, agreed, not landed). Not yet: heaving off by kedge (T75
-  brings the cable's pull, which the rule already counts), the lead (CS6).
+  yet written as stores expended (T75's `expended.ts`, agreed, not landed). Heaving off by kedge is T75's (the
+  cable's pull, which the rule already counts). The lead (CS6, `src/orders/lead.ts`): `Vessel.lead` (one man in
+  the chains or one in each, kept going or for a single cast; `keepLead`, `castLead`, `stopLead`), `stepLead`
+  for our ship after her ground step; a cast every 45 s (22.5 s with two), the depth where she lies plus a
+  seeded error of 0.15 fathom, called to the quarter (`leadCall`: "By the mark five!", "By the dip four!",
+  "A quarter less five!", "No bottom with this line!" past 20 fathoms); the arming named when the bottom
+  changes (`armingWords`; rock a clean lead); above 6 knots through the water "Can't get bottom at this
+  speed, sir", once. The master puts a man in the chains inside 10 charted fathoms and says "I've a man in the
+  chains, sir"; past 20 he takes him out, and the captain's stopping it lapses. Events `Sounding`,
+  `LeadTooFast` (speaker `leadsman`, new) and `LeadGoing` (master), all routine. Levels without a coast draw
+  nothing. The orders for it wait for the parser step (CS6b) and the paid re-record.
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

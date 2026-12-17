@@ -28,6 +28,7 @@ import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow
 import { clearPulls } from "./pulls.ts";
 import { stepGround } from "./ground.ts";
 import { stepLightening, type Lightening } from "./lighten.ts";
+import { stepLead, type Leadsmen } from "./lead.ts";
 import { stepAnchors, type AnchorState, type ComingTo } from "./anchors.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
@@ -249,6 +250,8 @@ export interface Vessel {
   guns?: GunsState;
   /** What she has put out of her to lighten her: water started, guns over the side (lighten.ts). */
   lightened?: Lightening;
+  /** The hand lead: a man in the chains, or one in each (lead.ts); absent until one is put there. */
+  lead?: Leadsmen;
   /** Every flag hoist she has made, oldest first (signals.ts); absent until she makes one. */
   hoists?: Hoist[];
   /** Her own nation (colours.ts); absent, British. */
@@ -495,6 +498,7 @@ export function stepWorld(world: World): GameEvent[] {
   advancePitch(world.t + DT, me.cls, me.ship, env, me.id); // her pitch at the encounter period, kept so it never jumps
   me.tel = tel;
   const grounded = [...stepLightening(world, me, DT), ...stepGround(world, me, prev, tel)]; // her keel against the bottom (the-coast.md, CS5)
+  grounded.push(...stepLead(world, me, true)); // the leadsman's casts, and the master putting him in the chains (CS6)
   // The other ships sail in the same wind, each on her own chance, over the same step.
   const hailed: Said[] = []; // what our boats' officers report to the ship
   const others = world.ships.slice(1).map((v) => {
@@ -937,7 +941,7 @@ const SQUARE_GROUPS = ["fore", "main", "mizzen"] as const;
  * under the master's pilotage, the start crossed, the station taken. Normal auto-pause lets these
  * pass; aggressive auto-pause stops for them as for anything else.
  */
-const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "SailShifting", "SailBent", "SailRepaired", "SparesRoused", "SparesStruck", "RefitLyingTo", "GivingWay", "BackOnCourse"]);
+const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounded", "GatePassed", "StartCrossed", "StationTaken", "SailShifted", "ClearedForAction", "GunsCastLoose", "GunsRunOut", "GunsSecured", "GunsLoaded", "ShotsFired", "ShotStruck", "BroadsideFell", "CourseMatched", "VesselJudged", "GrapnelThrown", "AlongsidePhase", "SailForSpeed", "SignalSeen", "RecallAnswered", "SailBalanced", "BalanceRestored", "SailShifting", "SailBent", "SailRepaired", "SparesRoused", "SparesStruck", "RefitLyingTo", "GivingWay", "BackOnCourse", "Sounding", "LeadGoing"]);
 /**
  * Orders that end in a settled state the ship simply keeps: sail set, a course steadied on, a tack
  * or wear done, hove to. Orders with an objective (a mark, a distance, the course) end in a decision,

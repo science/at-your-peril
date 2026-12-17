@@ -10,12 +10,12 @@ import type { OfficerRole } from "../orders/findings.ts";
 import type { GameEvent, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 
-export type Speaker = OfficerRole | "deck-lieutenant" | "umpire" | "boatswain" | "carpenter" | "surgeon" | "sailmaker";
+export type Speaker = OfficerRole | "deck-lieutenant" | "umpire" | "boatswain" | "carpenter" | "surgeon" | "sailmaker" | "leadsman";
 
 export const SPEAKER_NAMES: Record<Speaker, string> = {
   master: "Master", "officer-of-the-watch": "Officer of the watch", "first-lieutenant": "First lieutenant",
   "signal-midshipman": "Signal midshipman", lookout: "Lookout",
-  "deck-lieutenant": "Lieutenant of the main deck", umpire: "Umpire", boatswain: "Boatswain", carpenter: "Carpenter", surgeon: "Surgeon", sailmaker: "Sailmaker",
+  "deck-lieutenant": "Lieutenant of the main deck", umpire: "Umpire", boatswain: "Boatswain", carpenter: "Carpenter", surgeon: "Surgeon", sailmaker: "Sailmaker", leadsman: "Leadsman",
 };
 
 /** The officers' names, by role, as printed before what they say. */
@@ -136,7 +136,7 @@ export const spokenAll = (who: Speaker, lines: string[]): string[] => lines.map(
  */
 const EVENT_SPEAKERS: Record<string, Speaker> = {
   // The officer of the watch: she is about to touch something, or has (officers.md); what he sees of the enemy (gunnery.md, D10).
-  CloseQuarters: "officer-of-the-watch", ContactStarted: "officer-of-the-watch", Grounded: "officer-of-the-watch", Floated: "master", Bilged: "carpenter", WaterStarted: "first-lieutenant", GunsOverboard: "first-lieutenant", Struck: "officer-of-the-watch",
+  CloseQuarters: "officer-of-the-watch", ContactStarted: "officer-of-the-watch", Grounded: "officer-of-the-watch", Floated: "master", Bilged: "carpenter", WaterStarted: "first-lieutenant", GunsOverboard: "first-lieutenant", Sounding: "leadsman", LeadTooFast: "leadsman", LeadGoing: "master", Struck: "officer-of-the-watch",
   BoatFouled: "officer-of-the-watch", HerSailsLetFly: "officer-of-the-watch", HerFireSlackens: "officer-of-the-watch",
   // The first lieutenant: quarters, the guns, the powder, the boats, the grapnels and the boarders.
   ClearedForAction: "first-lieutenant", GunsCastLoose: "first-lieutenant", GunsRunOut: "first-lieutenant", GunsSecured: "first-lieutenant",

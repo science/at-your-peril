@@ -1,0 +1,136 @@
+/**
+ * The hand lead (docs/design/the-coast.md, section 4; CS6; the research note's section 4, after
+ * Falconer): a leadsman in the main chains heaves the lead and sings out the depth in the period's words,
+ * to the quarter fathom, with the bottom brought up on the arming. A clean lead is rock. The line is
+ * twenty fathoms; deeper than that he finds no bottom.
+ *
+ * ESTIMATES, since no source read gives them (research note, "How fast, and how often"): a cast every 45
+ * seconds from one leadsman, twice as often with a man in each chains; no bottom to be had above six
+ * knots through the water; his reading the truth plus a few tenths of a fathom.
+ *
+ * The master puts a man in the chains of himself in pilot water (inside ten fathoms on the chart, where
+ * she lies) and says so; he takes him out again past twenty. The captain may keep the lead going or have
+ * it stopped at any time, and once stopped by him the master does not put a man back until she has been
+ * in deep water (Decided here, question 7).
+ */
+import { numberWords } from "../core/words.ts";
+import { toKnots } from "../core/units.ts";
+import { bottomAt, chartedDepth, depthAt, type Bottom } from "../coast/coast.ts";
+import type { GameEvent, Vessel, World } from "./world.ts";
+
+/** A fathom (m). */
+export const FATHOM = 1.8288;
+/** The hand-lead line (fathoms). */
+export const LINE_FATHOMS = 20;
+/** One leadsman's cast (s, ESTIMATE). */
+const CAST_S = 45;
+/** Getting into the chains and the first cast (s, ESTIMATE). */
+const FIRST_CAST_S = 15;
+/** Above this speed through the water the line cannot be got up and down (kn, ESTIMATE). */
+const LEAD_KN = 6;
+/** The leadsman's error, one standard deviation (fathoms, ESTIMATE). */
+const ERROR_FM = 0.15;
+/** Pilot water: the master puts a man in the chains inside this charted depth, and takes him out past the line's (fathoms). */
+const PILOT_FM = 10;
+/** The marks on the hand-lead line (Falconer); the depths between are "by the dip". */
+const MARKS = new Set([2, 3, 5, 7, 10, 13, 15, 17]);
+
+/** The lead and who keeps it: one man in the chains or one in each, kept going or for a single cast. */
+export interface Leadsmen {
+  on: boolean;
+  /** Who put him there: the captain by order, or the master in pilot water. */
+  by: "captain" | "master";
+  chains: 1 | 2;
+  /** A single cast, then he comes out of the chains; `stopped`, the captain had stopped the lead before he asked for it. */
+  once?: { stopped: boolean };
+  /** Game time of the next cast (s). */
+  next: number;
+  /** The bottom last named from the arming; named again when it changes. */
+  bottom?: Bottom;
+  /** He has said he cannot get bottom at this speed, and not had bottom since. */
+  tooFast?: boolean;
+}
+
+/** A sounding as the leadsman calls it: the depth to the nearest quarter, null for no bottom. */
+export function leadCall(fathoms: number | null): string {
+  if (fathoms === null) return "No bottom with this line!";
+  const q = Math.round(fathoms * 4) / 4, whole = Math.floor(q), part = q - whole;
+  if (part === 0.75) return `A quarter less ${numberWords(whole + 1)}!`;
+  if (part === 0.5) return `And a half ${numberWords(whole)}!`;
+  if (part === 0.25) return `And a quarter ${numberWords(whole)}!`;
+  return MARKS.has(whole) ? `By the mark ${numberWords(whole)}!` : `By the dip ${numberWords(whole)}!`;
+}
+
+/** What the arming brings up, as he says it. The kind the survey has no record of is taken for sand. */
+export function armingWords(bottom: Bottom): string {
+  switch (bottom) {
+    case "rock": return "The lead comes up clean, sir: rock.";
+    case "mud": return "Soft mud on the arming, sir.";
+    case "shell": return "Sand and shell on the arming, sir.";
+    case "gravel": return "Gravel on the arming, sir.";
+    case "sand": case "unknown": return "Sand on the arming, sir.";
+  }
+}
+
+/** Keep the lead going: a man in the chains, or one in each. */
+export function keepLead(world: World, v: Vessel, how: { by: "captain" | "master"; chains?: 1 | 2 }): void {
+  const was = v.lead?.on ? v.lead : undefined;
+  v.lead = { on: true, by: how.by, chains: how.chains ?? was?.chains ?? 1, next: was && !was.once ? was.next : world.t + FIRST_CAST_S };
+}
+
+/** One cast of the lead, then out of the chains; a lead already going stays going. */
+export function castLead(world: World, v: Vessel): void {
+  if (v.lead?.on) return;
+  v.lead = { on: true, by: "captain", chains: 1, once: { stopped: !!v.lead }, next: world.t + FIRST_CAST_S };
+}
+
+/** The captain has the lead stopped: the master leaves it so until she has been in deep water. */
+export function stopLead(world: World, v: Vessel): void {
+  v.lead = { on: false, by: "captain", chains: 1, next: world.t };
+}
+
+/** The lead each step: the master's putting a man in the chains, and each cast as it falls due. */
+export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] {
+  const events: GameEvent[] = [];
+  if (master && world.coast) events.push(...masterLead(world, v));
+  const lead = v.lead;
+  if (!lead?.on || world.t < lead.next) return events;
+  lead.next = world.t + CAST_S / lead.chains;
+  if (lead.once) {
+    if (lead.once.stopped) stopLead(world, v);
+    else delete v.lead;
+  }
+  const kn = toKnots(Math.hypot(v.ship.u, v.ship.v));
+  if (kn > LEAD_KN) {
+    if (!lead.tooFast) events.push({ t: world.t, type: "LeadTooFast", significance: 1, data: { kn } });
+    lead.tooFast = true;
+    return events;
+  }
+  lead.tooFast = false;
+  const at = { x: v.ship.x, y: v.ship.y };
+  const truth = depthAt(world, at) / FATHOM;
+  const read = truth + ERROR_FM * world.rng.normal();
+  const fathoms = read > LINE_FATHOMS ? null : Math.max(0, Math.round(read * 4) / 4);
+  const data: Record<string, unknown> = { fathoms, x: at.x, y: at.y };
+  if (fathoms !== null) {
+    const bottom = bottomAt(world, at);
+    if (bottom !== lead.bottom) data.bottom = bottom;
+    lead.bottom = bottom;
+  }
+  events.push({ t: world.t, type: "Sounding", significance: 1, data });
+  return events;
+}
+
+/** The master's own lead: a man in the chains in pilot water, out of them past the line's reach. */
+function masterLead(world: World, v: Vessel): GameEvent[] {
+  const charted = chartedDepth(world, v.ship) / FATHOM;
+  const lead = v.lead;
+  if (charted > LINE_FATHOMS) {
+    // Deep water: his own man comes out of the chains, and the captain's stopping the lead lapses.
+    if (lead && (lead.by === "master" || !lead.on)) delete v.lead;
+    return [];
+  }
+  if (charted >= PILOT_FM || lead) return [];
+  keepLead(world, v, { by: "master" });
+  return [{ t: world.t, type: "LeadGoing", significance: 1, data: {} }];
+}
