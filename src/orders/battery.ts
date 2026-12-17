@@ -72,6 +72,8 @@ export interface BatterySpec {
   guns: { id: string; kind: string; along: number }[];
   /** Men at the guns when manned. */
   gunners: number;
+  /** The coast's district (T88). */
+  district?: string;
 }
 
 export interface Battery extends Omit<BatterySpec, "guns"> {

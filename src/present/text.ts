@@ -596,6 +596,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "RaidAtBeach": return "The party's down on the beach, sir.";
     case "RaidTroops": return "Musketry by the beach, sir: the troops are up!";
     case "RaidReported": return raidReportWords(d);
+    case "RaidEnded": return null; // the session gives the letter and ends the level
     // Fire aboard (batteries.md, model 6).
     case "FireFound": return `Fire, sir! In the ${FIRE_PLACES[String(d.place)] ?? "hold"}. ${d.quarters ? "The firemen are at it." : "I'm turning the hands up to it."}`;
     case "FireSpreading": return "The fire's spreading, sir! I've put more men to it.";

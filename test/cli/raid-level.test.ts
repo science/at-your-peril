@@ -1,0 +1,114 @@
+/**
+ * The raid's level on the real bay (batteries.md, model 10; BA9b): the three batteries of Smith's letter on the Cap
+ * d'Erquy, the landing places, the ship four miles off, by day and by night; and what T88 reads of it, raidResult.
+ */
+import { describe, expect, it } from "vitest";
+import { ERQUY, raidLevel } from "../../src/cli/raid-level.ts";
+import { batteryBears, batteryOf } from "../../src/orders/battery.ts";
+import { isBeach } from "../../src/coast/beach.ts";
+import { chartedDepth } from "../../src/coast/coast.ts";
+import { ours, stepWorld } from "../../src/orders/world.ts";
+import { createSession, execute, tick } from "../../src/cli/session.ts";
+import { carryOn } from "../../src/orders/raid-council.ts";
+import { hoistOut } from "../../src/orders/boats.ts";
+import { councilFlaws, openCouncil } from "../../src/orders/raid-council.ts";
+import { raidResult } from "../../src/orders/raid-ashore.ts";
+import { placeOf } from "../../src/orders/landing.ts";
+import { clockTime } from "../../src/present/text.ts";
+import { raidLetter } from "../../src/present/raid-words.ts";
+
+const day = raidLevel(1);
+const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+
+describe("the raid's level (BA9b)", () => {
+  it("has the battery on the cape on the heights, with its furnace, and the gun on the point exposed", () => {
+    const cape = batteryOf(day, ERQUY)!, town = batteryOf(day, "erquy-town")!, point = batteryOf(day, "erquy-point")!;
+    expect(cape.guns).toHaveLength(2);
+    expect(cape.furnace).toBeDefined();
+    expect(cape.platform - 12.7).toBeGreaterThan(40); // above high water
+    expect(town.platform - 12.7).toBeGreaterThan(40);
+    expect(point.works).toBe("none");
+    expect(point.platform - 12.7).toBeGreaterThan(15);
+    for (const b of [cape, town, point]) expect(b.district).toBe("erquy");
+  });
+
+  it("lies four miles north of the cape in open water, hove to, at one in the afternoon", () => {
+    const me = ours(day);
+    expect(dist(me.ship, batteryOf(day, ERQUY)!) / 1852).toBeCloseTo(4, 0);
+    expect(chartedDepth(day, me.ship)).toBeGreaterThan(15);
+    expect(clockTime(day.t)).toBe("13:00");
+    expect(day.sky?.dark ?? false).toBe(false);
+  });
+
+  it("has two beaches: the cove under the town battery's gun, the strand out of every arc", () => {
+    const cove = placeOf(day, "cove")!, strand = placeOf(day, "strand")!;
+    expect(isBeach(day, cove)).toBe(true);
+    expect(isBeach(day, strand)).toBe(true);
+    expect(batteryBears(batteryOf(day, "erquy-town")!, cove)).toBe(true);
+    for (const b of day.batteries!) expect(batteryBears(b, strand) && dist(b, strand) < 2800).toBe(false);
+  });
+
+  it("the council takes the strand first, and the second lieutenant says it is a long climb", () => {
+    const w = raidLevel(1);
+    w.raidGround!.regard = { "second-lieutenant": 0 };
+    expect(openCouncil(w, {}).ok).toBe(true);
+    expect(w.council!.plan.place).toBe("strand");
+    expect(councilFlaws(w).map((f) => f.flaw)).toContain("long-climb");
+    w.council!.plan.place = "cove";
+    expect(councilFlaws(w).map((f) => f.flaw)).toContain("boats-in-arc");
+  });
+
+  it("by night it is dark at six in the evening, in November", () => {
+    const w = raidLevel(1, { night: true });
+    expect(clockTime(w.t)).toBe("18:00");
+    stepWorld(w);
+    expect(w.sky!.dark).toBe(true);
+    const d = raidLevel(1);
+    stepWorld(d);
+    expect(d.sky!.dark).toBe(false);
+  });
+
+  it("raidResult: none before a party is sent", () => {
+    expect(raidResult(day)).toBeNull();
+  });
+
+  it("ends when she leaves the bay with no party out: the letter says the batteries were not attempted", () => {
+    const w = raidLevel(1);
+    const s = createSession(w, { autoPause: false });
+    execute(s, "go");
+    ours(w).ship.y += 3 * 1852;
+    const said = tick(s, 2).join("\n");
+    expect(w.raidLevel!.ended).toBe("left");
+    expect(said).toMatch(/Your letter to the admiral:/);
+    expect(said).toMatch(/His Majesty's Sloop Albatross, off the Cap d'Erquy, 17 March 1796\./);
+    expect(said).toMatch(/I did not judge it prudent to attempt them/);
+    expect(said).toMatch(/\(The level is over: the sloop has left the bay\. Quit to leave it\.\)/);
+  });
+
+  it("a party sent by day: the raid runs to its end, raidResult and the letter agree with it", () => {
+    const w = raidLevel(2);
+    w.officers.enabled = false;
+    // Hove to in deep water a mile off the cove, as her captain would lie while his boat is away.
+    const cove = placeOf(w, "cove")!;
+    ours(w).ship.x = cove.x - 1200;
+    ours(w).ship.y = cove.y - 775;
+    if (!hoistOut(w).ok) throw new Error("no boat");
+    for (let i = 0; i < 3600 && ours(w).boats.boats["first-cutter"]?.stage !== "afloat"; i++) stepWorld(w);
+    expect(openCouncil(w, {}).ok).toBe(true);
+    w.council!.plan.place = "cove";
+    expect(carryOn(w).ok).toBe(true);
+    const types: string[] = [];
+    for (let i = 0; i < 4 * 7200 && !w.raidLevel!.ended; i++) types.push(...stepWorld(w).map((e) => e.type));
+    expect(w.raidLevel!.ended).toBe("back");
+    expect(types).toContain("RaidReported");
+    expect(types).toContain("RaidEnded");
+    const r = raidResult(w)!;
+    expect(r.battery).toBe(ERQUY);
+    expect(r.killed + r.wounded).toBe(w.raid!.lost);
+    expect(r.missing).toBe(0);
+    expect(r.state === "standing").toBe(!w.raid!.done);
+    if (r.state === "spiked") expect(r.spikedUntil).toBeGreaterThan(w.t);
+    const letter = raidLetter(w).join(" ");
+    expect(letter).toMatch(/finding the battery on the cape commanded the anchorage of Erquy, I sent my first lieutenant with thirty seamen to land at the cove under the cape and take it from the land side\./);
+  });
+});

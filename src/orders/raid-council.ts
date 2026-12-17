@@ -7,10 +7,11 @@
  * Differs from the plan: the boats are not an item; the party goes in the cutter, whatever its number, and is landed
  * in one trip (T77's errand lands any count).
  */
+import { REACH } from "./battery-commander.ts";
 import { DAYLIGHT_LUX, luxAt, skyLight } from "../weather/light.ts";
 import { batteryBears, type Battery } from "./battery.ts";
 import { placeOf } from "./landing.ts";
-import { beginRaid } from "./raid-ashore.ts";
+import { beginRaid, marchFor } from "./raid-ashore.ts";
 import { flawsIn, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
 import { ours, type World } from "./world.ts";
 
@@ -28,22 +29,24 @@ const RAID_BOAT = "first-cutter";
 /** Time to look ahead for the dark (s), and the step to look in. */
 const DARK_WITHIN = 24 * 3600, DARK_STEP = 300;
 
-/** The battery named (by a word of its name), else the nearest to us. */
+/** The battery named (by a word of its name), else the one the level's orders are for, else the nearest to us. */
 function batteryFor(world: World, words?: string): Battery | null {
   const all = world.batteries ?? [];
   if (words) {
     const named = all.find((b) => b.name.toLowerCase().includes(words.toLowerCase()) || words.toLowerCase().includes(b.name.toLowerCase().replace(/^the /, "")));
     if (named) return named;
   }
+  const ordered = world.raidLevel && all.find((b) => b.id === world.raidLevel!.battery);
+  if (ordered) return ordered;
   const me = ours(world).ship;
   return all.slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] ?? null;
 }
 
-/** The places the party may land at: the level's, out of the battery's arc first, then the shortest climb. */
+/** The places the party may land at: the level's, out of every battery's guns first (underTheGuns), then the shortest climb. */
 function placesFor(world: World, b: Battery): string[] {
   const climbs = world.raidGround?.climbS ?? {};
   return Object.keys(climbs).filter((id) => placeOf(world, id)).sort((p, q) => {
-    const arc = (id: string) => (batteryBears(b, placeOf(world, id)!) ? 1 : 0);
+    const arc = (id: string) => (underTheGuns(world, placeOf(world, id)!) ? 1 : 0);
     return arc(p) - arc(q) || climbs[p]! - climbs[q]!;
   });
 }
@@ -103,6 +106,11 @@ export function councilPick(world: World, n: number): { asking: CouncilItem } | 
   return { set: item };
 }
 
+/** Whether a place lies in any battery's arc within its reach: the boats under its guns. */
+export function underTheGuns(world: World, place: { x: number; y: number }): boolean {
+  return (world.batteries ?? []).some((x) => batteryBears(x, place) && Math.hypot(place.x - x.x, place.y - x.y) <= REACH);
+}
+
 /** What the beats would read of the world at the plan's hour, as the officers judge it at the council. */
 export function planSituation(world: World, plan: RaidPlan): RaidSituation {
   const b = (world.batteries ?? []).find((x) => x.id === plan.battery)!, g = world.raidGround!;
@@ -110,8 +118,8 @@ export function planSituation(world: World, plan: RaidPlan): RaidSituation {
   const dark = luxAt(world.origin, ms) < DAYLIGHT_LUX;
   const place = placeOf(world, plan.place)!;
   return {
-    climbS: g.climbS[plan.place]!, inArc: batteryBears(b, place), dark, moon: dark && skyLight(world.origin, ms).moon.altitude > 0,
-    guard: b.gunners - b.down, alarmed: !!b.alarm, slackened: false, drawing: false, marchS: g.marchS, covered: false, boatsS: 0,
+    climbS: g.climbS[plan.place]!, inArc: underTheGuns(world, place), dark, moon: dark && skyLight(world.origin, ms).moon.altitude > 0,
+    guard: b.gunners - b.down, alarmed: !!b.alarm, slackened: false, drawing: false, marchS: marchFor(g, plan.place), covered: false, boatsS: 0,
   };
 }
 

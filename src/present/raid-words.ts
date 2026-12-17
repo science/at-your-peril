@@ -7,7 +7,8 @@ import type { CouncilItem } from "../orders/raid-council.ts";
 import { COUNCIL_ITEMS, councilFlaws, councilOptions } from "../orders/raid-council.ts";
 import type { FlawId, RaidLeader, RaidPlan } from "../orders/raid.ts";
 import { placeOf } from "../orders/landing.ts";
-import type { World } from "../orders/world.ts";
+import { raidResult } from "../orders/raid-ashore.ts";
+import { ours, type World } from "../orders/world.ts";
 import { spoken, type Speaker } from "./speaker.ts";
 import { clockTime } from "./text.ts";
 import { countWords } from "./view.ts";
@@ -87,4 +88,51 @@ export function raidReportWords(d: Record<string, unknown>): string {
   if (!d.taken) return `We were beaten back at the top, sir, ${d.discovered ? "for they were ready for us" : "by a guard stronger than we looked for"}, and came off ${loss}. ${capital(name)} stands.`;
   const work = d.destroyed ? "burst its guns, burned the carriages and blew up the magazine" : d.work === "destroy" ? "spiked its guns, but the troops came up before we could burst them" : "spiked its guns";
   return `We carried ${name}${d.discovered ? ", though they had seen us coming," : " before they knew we were there"} and ${work}, sir. We came off ${loss}.`;
+}
+
+const LETTER_LEADS: Record<RaidLeader, string> = { "first-lieutenant": "my first lieutenant", "second-lieutenant": "the second lieutenant", sergeant: "the sergeant of marines" };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** Lines of at most `width` characters. */
+function wrapped(text: string, width = 96): string[] {
+  const out: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    if (line && line.length + 1 + word.length > width) { out.push(line); line = word; } else line = line ? `${line} ${word}` : word;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+/** The captain's letter to the admiral at the raid level's end, in the form such letters took in the Gazette. */
+export function raidLetter(world: World): string[] {
+  const l = world.raidLevel!, r = world.raid, res = raidResult(world), me = ours(world);
+  const name = (world.batteries ?? []).find((x) => x.id === l.battery)?.name ?? "the battery";
+  const d = new Date((world.epoch ?? 0) + world.t * 1000);
+  const dateline = `His Majesty's Sloop ${me.ship.name}, off the Cap d'Erquy, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}.`;
+  const parts: string[] = [];
+  if (!r || !res) parts.push(`I have the honour to acquaint you that, having looked into the bay of Erquy and found ${name} and the batteries about it, I did not judge it prudent to attempt them, and stood out again.`);
+  else {
+    const place = placeOf(world, r.plan.place)?.name ?? "a beach near it";
+    const men = `${countWords(r.plan.men)} seamen${r.plan.marines ? ` and ${countWords(r.plan.marines)} marines` : ""}`;
+    parts.push(`I have the honour to acquaint you that, finding ${name} commanded the anchorage of Erquy, I sent ${LETTER_LEADS[r.plan.leader]} with ${men} to land at ${place} and take it from the land side.`);
+    parts.push(res.state === "destroyed" ? "They carried it, spiked and burst its guns, burned the carriages and blew up the magazine."
+      : res.state === "spiked" ? "They carried it and spiked its guns."
+      : r.recalled ? "I judged it necessary to recall them before they could effect their object."
+      : "They found the enemy prepared, and were obliged to re-embark.");
+    const lost = res.killed + res.wounded;
+    parts.push(res.missing ? `${capital(countWords(res.missing))} of the party could not be brought off.` : "");
+    parts.push(lost ? `Our loss is ${countWords(res.killed)} killed and ${countWords(res.wounded)} wounded.` : "This service was performed without loss.");
+  }
+  if (l.ended === "burnt") parts.push("I have further to report, with the deepest regret, the loss of the sloop by fire, kindled by the enemy's heated shot.");
+  return ["Your letter to the admiral:", "", dateline, "", "Sir,", "", ...wrapped(parts.filter(Boolean).join(" ")), "",
+    "I have the honour to be, Sir, your most obedient humble servant."];
+}
+
+/** The level's end, for the line after the letter. */
+export function raidEndWords(world: World): string {
+  const l = world.raidLevel!, res = raidResult(world);
+  if (l.ended === "burnt") return "the sloop is lost by fire";
+  if (l.ended === "left") return "the sloop has left the bay";
+  return res?.state === "destroyed" ? "the battery destroyed and the party back aboard" : res?.state === "spiked" ? "the battery spiked and the party back aboard" : "the party back aboard, the battery standing";
 }

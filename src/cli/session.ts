@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { spokenName } from "../orders/known.ts";
@@ -204,6 +205,13 @@ function onEvent(s: Session, e: GameEvent): void {
     // The day over, however it ended, nothing more happens (T79, the agent's UAT: her people went on bending a new
     // main course with the sloop taken; T83: the escorts went on firing into her an hour after the fog).
     s.pending.push("", ...firstCommandReport(s.clock.world), "", `(The level is over: ${e.data?.how === "taken" ? "the sloop is taken" : "the day is done"}. Quit to leave it.)`);
+    s.dayEnded = true;
+    pause(s.clock);
+  }
+  if (e.type === "RaidEnded") {
+    // The raid level over (batteries.md, model 10): the letter to the admiral, and nothing more happens.
+    const w = s.clock.world;
+    s.pending.push("", ...raidLetter(w), "", `(The level is over: ${raidEndWords(w)}. Quit to leave it.)`);
     s.dayEnded = true;
     pause(s.clock);
   }

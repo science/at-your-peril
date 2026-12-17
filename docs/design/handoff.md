@@ -659,6 +659,12 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
 - **BA8b, the orders and the council:** intents `storm` and `withdraw` (queued for the re-record); the council in
   `src/orders/raid-council.ts` (`World.council`, `World.raidDue`), its words in `src/present/raid-words.ts`, its
   prompt in `src/cli/raid-deck.ts` (the session sends every line to it while it sits, and the clock stands still).
+- **BA9a, the garrison's laying:** each battery gun judges the range and corrects from its falls as a ship's does,
+  the roll apart (`watchBatteryFalls`); "Decided here" 9.
+- **BA9b, the raid level:** `src/cli/raid-level.ts` (`raid`, `raid-night`), on the real bay with the world's origin
+  the coast's; Erquy's three batteries and two landing places read from the grid; `World.raidLevel` and
+  `watchRaidLevel` end it, `raidLetter` writes the letter, `raidResult` is T88's. A landing place stands at the head
+  of its beach. The losses at the beach wait on NB11.
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.

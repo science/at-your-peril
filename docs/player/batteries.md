@@ -73,3 +73,30 @@ explosion if the magazine goes up, musketry by the beach if the troops come up.
 
 When they are back aboard, the leader reports what was done and what it cost: "We carried the battery on the point
 before they knew we were there and spiked its guns, sir. We came off with the loss of three killed and wounded."
+
+## The raid level
+
+`npm start raid` (by day, 17 March 1796, one in the afternoon) or `npm start raid-night` (the dark of the moon, 29
+November 1796, six in the evening). HMS *Albatross*, 18, lies hove to four miles north of the Cap d'Erquy, on the
+real bay. The ground is the real ground, from the coast's survey; the batteries stand where Sir Sidney Smith's
+letter of 17 March 1796 puts them:
+
+- **The battery on the cape:** two 24-pounders behind an earth bank, 46 m above high water, with a furnace. This is
+  the one your orders are for, and `storm the battery` means it unless you name another.
+- **The battery above the town:** one 24-pounder on the heights over Erquy's anchorage.
+- **The gun on the point:** one 24-pounder on the cape's western shoulder with no works round it, which the master
+  will say you can knock about.
+- **The troops:** a company in the village of Erquy.
+
+There are two places to land the party:
+
+- **The cove under the cape:** sand on the cape's south-west face, with water close in. A twelve-minute climb, but
+  the boat goes in under the town battery's gun.
+- **The strand below the town:** Erquy's sand flat, out of every battery's guns. A twenty-minute climb, the village
+  and its troops only eight minutes off once they are alarmed, and the flat dries far out on the ebb.
+
+The beaches on the cape's north side have drying rock before them, and a boat cannot be got off them near low water.
+
+Keep the ship in deep water, a mile or so off, while the boat is away: Erquy's bay is shoal, and a ship hove to
+drifts. The level ends when the party is back aboard, when the ship is lost to fire, or when you take her more than
+six miles from the battery with no party out. Your letter to the admiral says what was done and what it cost.

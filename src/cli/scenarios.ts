@@ -1,4 +1,5 @@
 /** Scenario set-ups for the REPL and the demo. */
+import { raidLevel } from "./raid-level.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { createWorld, stepWorld, type World, ours } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -101,6 +102,25 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, standing in under topsails toward a sandy cove between rocky points, a moderate westerly, "
       + "her cables not bent. Bring her to an anchor and keep her there: help anchor for the orders.",
     create: (seed?: number) => anchorageLevel(seed ?? 1),
+  },
+  raid: {
+    title: "The raid: Erquy's battery, by day, 1796",
+    kind: "sailing",
+    describe: "The raid.\n"
+      + "HMS Albatross, 18, brig-sloop, hove to four miles north of the Cap d'Erquy at one in the afternoon, 17 March 1796. "
+      + "The first lieutenant has the intelligence: two batteries on the heights of the cape, three 24-pounders between them "
+      + "and a furnace for heating shot; a gun on the point at the entrance with no works round it; troops in the village. "
+      + "Take the battery on the cape: help batteries for its guns and for storming it.",
+    create: (seed?: number) => raidLevel(seed ?? 1),
+  },
+  "raid-night": {
+    title: "The raid by night: Erquy's battery in the dark of the moon, 1796",
+    kind: "sailing",
+    describe: "The raid by night.\n"
+      + "HMS Albatross, 18, brig-sloop, hove to four miles north of the Cap d'Erquy at six in the evening, 29 November 1796, "
+      + "the dark of the moon. The batteries on the heights, the gun on the point and the troops are as by day. Take the "
+      + "battery on the cape: help batteries for storming it, help night for darkening ship.",
+    create: (seed?: number) => raidLevel(seed ?? 1, { night: true }),
   },
   "working-up": {
     title: "Working up: every exercise on one board",

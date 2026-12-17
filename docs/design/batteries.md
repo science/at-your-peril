@@ -404,6 +404,28 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   `fireBatteryGun` when it is given dice (with none, the tests' exact laying for the true range), corrected by
   `watchBatteryFalls` at the start of each step of its commander. The battery's falls no longer pile up in
   `world.gunnery.falls` (each ship's `watchFalls` took only its own).
+- **BA9b (2026-12-17):** the level on the real bay, `npm start raid` and `raid-night` (`src/cli/raid-level.ts`), the
+  world's origin the coast's own. The sites are read from the grid about T74's post on the cape (`cap-erquy`): the
+  battery on the cape (`erquy`, T88's id; two 24-pounders and the furnace, 100 m west of the post, 59 m above datum,
+  facing 300°), the battery above the town (`erquy-town`, one gun, 63 m, facing 250°) and the gun on the point
+  (`erquy-point`, exposed, on the western shoulder at 35 m, facing 315°), all of district `erquy`. Landing places:
+  the grid has only one beach about the cape with sand from its head down to a fathom of water, the cove on its
+  south-west face (12 minutes' climb, in the town battery's arc); the north side's beaches have drying rock before
+  them, and a boat landed there sat on the rock at low water and could not get off. The second place is the strand
+  below the town, Erquy's sand flat, out of every arc but drying 750 m out, a 20-minute climb, the village 600 m off.
+  Found: a place must stand at the head of its beach (T77's convention), or a boat coming in near high water never
+  takes the ground and never lands. `RaidGround.marchFrom` gives the troops' march by place (8 minutes from the
+  strand, else 20). The boats under the guns (the flaw, and the council's order of places) now means any battery's arc
+  within its reach (`underTheGuns`), not only the target's. "Storm the battery" with no battery named means the
+  level's (`World.raidLevel`) before the nearest. The level ends (`watchRaidLevel`, `RaidEnded`) with the party back
+  aboard, the ship burnt, or the ship more than six miles from the battery with nothing in hand; the session then
+  gives the captain's letter to the admiral (`raidLetter` in `src/present/raid-words.ts`) and ends the level, as the
+  first command's does. `raidResult(world)` for T88, null until a party is sent; killed are 0.3 of the men lost
+  (ESTIMATE) and a spiked gun is reckoned served again six hours on (`SPIKE_HOLDS_S`; the game does not yet draw the
+  spike). Measured, seed 2, the cove by day, the ship hove to a mile off in deep water: carried and spiked, back
+  aboard two hours after the boat left, five killed and thirteen wounded of thirty: the troops' fire at the beach
+  while the boat goes back to the ship and in again, which NB11 (the boat lying off) is to mend. Not yet: the career's
+  fittings and marines, par and the smart way, the demo test, the god view's layer (BA9c, BA9d).
 
 ## Decided here (for the user to overrule)
 

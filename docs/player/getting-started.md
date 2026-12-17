@@ -122,6 +122,9 @@ The levels:
   the quarterdeck with `--viz` and the captain's view: see [The captain's view](deck.md).
 - `anchorage` (`npm run game anchorage`): the brig-sloop standing into a sandy cove with her cables
   not bent; bring her to an anchor and keep her there through a gale. See [Anchoring](anchoring.md#the-anchorage).
+- `raid` and `raid-night` (`npm run game raid`): the brig-sloop off the Cap d'Erquy in 1796, with
+  three batteries on the cape and troops in the village; take the battery on the cape from the
+  land side. See [Coastal batteries and raids](batteries.md#the-raid-level).
 - The sea trials: timed courses round buoys, with written orders, such as `windward-leeward`.
   See [Sea trials](sea-trials.md) for them all.
 - `working-up`: every trial as a station on one sea, sailed over several days, with the Port

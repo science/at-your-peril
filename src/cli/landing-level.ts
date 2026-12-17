@@ -26,7 +26,7 @@ export const LANDING_START = 8 * 3600;
 /** The lantern's first group of flashes: 20:00. */
 const LANTERN_FROM = 12 * 3600;
 /** Erquy keeps local mean time about ten minutes behind Greenwich: 08:00 there is 08:10 at Greenwich (model 9). */
-const LOCAL_08 = { h: 8, m: 10 };
+export const LOCAL_08 = { h: 8, m: 10 };
 /** The nights the orders may name: the dark of the moon, and the half moon (the research note). */
 const NIGHTS = { dark: { month: 10, day: 29 }, "half-moon": { month: 11, day: 7 } } as const;
 

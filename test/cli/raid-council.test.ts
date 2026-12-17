@@ -13,6 +13,7 @@ describe("the raid at the prompt (BA8b)", () => {
   it("storm the battery: the council, changed by number, time standing still, and carried on", () => {
     const w = offErquyPoint();
     const s = createSession(w, { autoPause: false });
+    execute(s, "go"); // time running, until the council sits
     const opened = said(execute(s, "storm the battery"));
     expect(opened).toMatch(/To take the battery on the point from the land side, sir: I lead them myself/);
     expect(opened).toMatch(/1\. Who leads: I do, sir/);

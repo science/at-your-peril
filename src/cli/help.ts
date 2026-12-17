@@ -1109,6 +1109,12 @@ The officers say the flaws they see. "carry on" sends them; "belay" gives it up.
 You stay aboard and learn what happens ashore as the ship would: shots, colours coming down, a
 rocket. The village's troops march once it is alarmed. Your guns run out on the beach within
 600 m cut their fire on the party by three quarters.
+
+The raid level (npm start raid, or raid-night): the Albatross four miles north of the Cap d'Erquy,
+1796. Two batteries on the heights, one with a furnace; a gun on the point with no works; troops
+in the village. Land at the cove under the cape (short climb, under the town battery's gun) or the
+strand below the town (out of the guns, but beside the village). It ends with the party back
+aboard, the ship lost, or the ship gone from the bay, and your letter to the admiral.
 ${more("batteries.md")}`,
     examples: { orders: ["storm the battery", "land the party to destroy the battery", "recall the party"] },
   },

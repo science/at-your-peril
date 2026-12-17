@@ -35,10 +35,17 @@ import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, ours, seedFor, type World } from "./world.ts";
 
+/** The troops' march for a party landed at a place (s). */
+export function marchFor(g: RaidGround, place: string): number {
+  return g.marchFrom?.[place] ?? g.marchS;
+}
+
 /** The ground of a raid, the level's: each landing place's climb to the battery, and the troops' march and number. */
 export interface RaidGround {
   climbS: Record<string, number>;
+  /** The troops' march once alarmed, until they are up with the party (s); by landing place where it differs. */
   marchS: number;
+  marchFrom?: Record<string, number>;
   troops: number;
   /** Marines lent, who go with the party, and their sergeant may lead it. */
   marines?: number;
@@ -71,6 +78,52 @@ export interface Raid {
   takeOff?: boolean;
   /** The ship's grape on the beach when it was last read. */
   covered?: boolean;
+}
+
+/** What the raid did and what it cost (T88's week reads it): its battery, the battery's state, and the losses. */
+export interface RaidResult {
+  battery: string;
+  state: "standing" | "spiked" | "destroyed";
+  /** A spiked gun is drilled out and served again by then (ESTIMATE: six hours). */
+  spikedUntil?: number;
+  killed: number;
+  wounded: number;
+  missing: number;
+  boatsLost: number;
+}
+
+/** A spike is drawn in this (s): ESTIMATE, "the French will have them served again in hours". */
+export const SPIKE_HOLDS_S = 6 * 3600;
+/** The share of the men lost who are killed, the rest wounded: ESTIMATE, about two killed to five wounded (Smith's). */
+const KILLED_SHARE = 0.3;
+
+/** The raid's result; null if no party was sent. */
+export function raidResult(world: World): RaidResult | null {
+  const r = world.raid;
+  if (!r) return null;
+  const state = r.destroyed ? "destroyed" : r.done ? "spiked" : "standing";
+  const spiked = r.beats.find((x) => x.beat === "spiked")?.t;
+  const party = world.shoreParties?.find((x) => x.id === r.party);
+  const missing = r.stage !== "over" && party && party.where !== "ship" ? Math.max(0, party.count - r.lost) : 0;
+  const killed = Math.round(r.lost * KILLED_SHARE);
+  return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: r.lost - killed, missing, boatsLost: 0 };
+}
+
+/** A level that ends with the raid (the raid level): its battery, and how it ended once it has. */
+export interface RaidLevel { battery: string; ended?: "back" | "burnt" | "left" }
+/** Farther than this from the battery with no party out, she has left the bay (m). */
+const LEFT_M = 6 * 1852;
+
+/** After each step of the raid level: it ends with the party back aboard, the ship burnt, or the ship gone. */
+export function watchRaidLevel(world: World): GameEvent[] {
+  const l = world.raidLevel;
+  if (!l || l.ended) return [];
+  const me = ours(world), b = world.batteries?.find((x) => x.id === l.battery), r = world.raid;
+  const idle = (!r || r.stage === "over") && !world.raidDue && !world.council;
+  const how = me.burnt !== undefined ? "burnt" : r?.stage === "over" ? "back" : idle && b && Math.hypot(me.ship.x - b.x, me.ship.y - b.y) > LEFT_M ? "left" : null;
+  if (!how) return [];
+  l.ended = how;
+  return [{ t: world.t, type: "RaidEnded", significance: 3, data: { how, battery: l.battery, name: b?.name ?? l.battery } }];
 }
 
 /** The party's id. */
@@ -117,14 +170,14 @@ export function coversBeach(world: World, at: { x: number; y: number }): boolean
 function situation(world: World, r: Raid, b: Battery): RaidSituation {
   const g = world.raidGround!, place = placeOf(world, r.plan.place)!, me = ours(world);
   const dark = lightNow(world) < DAYLIGHT_LUX;
-  const troopsUp = r.alarmAt !== undefined && world.t >= r.alarmAt + g.marchS;
+  const troopsUp = r.alarmAt !== undefined && world.t >= r.alarmAt + marchFor(g, r.plan.place);
   return {
     climbS: g.climbS[r.plan.place]!, inArc: false, dark,
     moon: dark && skyLight(world.origin, momentOf(world)).moon.altitude > 0,
     guard: b.gunners - b.down + (troopsUp ? g.troops : 0),
     alarmed: !!b.alarm, slackened: (b.slackUntil ?? 0) > world.t || b.silenced !== undefined,
     drawing: Math.hypot(me.ship.x - b.x, me.ship.y - b.y) <= REACH && batterySees(world, b, me),
-    marchS: g.marchS, covered: coversBeach(world, place), boatsS: 0,
+    marchS: marchFor(g, r.plan.place), covered: coversBeach(world, place), boatsS: 0,
   };
 }
 
@@ -152,7 +205,7 @@ export function stepRaid(world: World): GameEvent[] {
   const g = world.raidGround!;
   // The village hears the battery's guns.
   if (r.alarmAt === undefined && b.opened !== undefined) r.alarmAt = b.opened;
-  const troopsUp = r.alarmAt !== undefined && t >= r.alarmAt + g.marchS;
+  const troopsUp = r.alarmAt !== undefined && t >= r.alarmAt + marchFor(g, r.plan.place);
 
   if (r.stage === "boats" && party.where === "ashore") {
     const sit = situation(world, r, b);
