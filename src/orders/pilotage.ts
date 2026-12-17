@@ -98,6 +98,8 @@ function alterWords(points: number): string {
 function shoalWater(world: World, v: Vessel): Seen | null {
   const speed = Math.hypot(v.ship.u, v.ship.v);
   if (speed < UNDER_WAY) return null;
+  // Her way coming off already, heaving to or coming to an anchor: he does not ask to heave her to (T87).
+  if (v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to" || v.comingTo) return null;
   const shoal = shoalAhead(world, v, v.ship.heading, speed);
   if (!shoal) return null;
   const windDir = world.wind.meanDir + world.wind.veer;

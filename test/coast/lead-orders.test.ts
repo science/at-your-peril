@@ -71,6 +71,11 @@ describe("the lead's orders (CS6)", () => {
     expect(fathomWords(4.25)).toBe("Four fathoms and a quarter");
     expect(fathomWords(4.5)).toBe("Four fathoms and a half");
     expect(fathomWords(4.75)).toBe("A quarter less five fathoms");
+    // Not "a quarter less one fathoms" (T87, the agent's UAT); and a fathom alone is one.
+    expect(fathomWords(0.75)).toBe("Three quarters of a fathom");
+    expect(fathomWords(0.5)).toBe("Half a fathom");
+    expect(fathomWords(1.75)).toBe("A quarter less two fathoms");
+    expect(fathomWords(1)).toBe("One fathom");
   });
 
   it("on open water the lead finds no bottom", () => {

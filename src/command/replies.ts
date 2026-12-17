@@ -31,7 +31,8 @@ export const REPLY_ACCEPT = 0.6;
 
 const PHRASES: Record<ReplyKind, string[]> = {
   yes: ["yes", "y", "aye", "aye aye", "make it so", "very well", "very good", "do so", "do it", "carry on", "if you please", "by all means"],
-  no: ["no", "n", "leave them", "leave it", "leave her", "leave her be", "leave her as she is", "not now", "not yet", "as you were", "resume", "no thank you"],
+  no: ["no", "n", "leave them", "leave it", "leave her", "leave her be", "leave her as she is", "not now", "not yet", "as you were", "resume", "no thank you",
+    "stand on", "stand on as we are", "hold your course", "keep your course"],
   noted: ["i know", "i know it", "i see it", "i see her", "i have it", "i have seen it", "i mean to", "i mean it", "i intend it", "i intend to",
     "i'm aware", "i am aware", "i'm aware of it", "i am aware of it", "noted", "i know what i'm about", "i have it in hand"],
   silence: ["say no more", "say no more of it", "no more of it", "not another word", "that will do", "that'll do", "don't speak of it again",

@@ -57,6 +57,20 @@ describe("the landing, the demo script", () => {
   });
 });
 
+describe("the landing's opening (T87, the agent's UAT)", () => {
+  it("carries nothing over from where she was hove to before she was placed: no lead going, no cast, the reckoning from three miles off", () => {
+    const w = landingLevel(1), me = ours(w);
+    // She was hove to at the beach and then moved: the master's lead was going and he believed four fathoms.
+    expect(me.lead?.on ?? false).toBe(false);
+    expect(me.sounded).toBeUndefined();
+    expect(me.casts ?? []).toEqual([]);
+    if (w.reckoned) expect(Math.hypot(w.reckoned.x - me.ship.x, w.reckoned.y - me.ship.y)).toBeLessThan(50);
+    const s = createSession(landingLevel(1), { scenario: "landing", seed: 1, autoPause: "normal" });
+    expect(execute(s, "what water have we?").join("\n")).not.toMatch(/Four fathoms/);
+    expect(execute(s, "where are we?").join("\n")).toMatch(/48°41′N/);
+  });
+});
+
 describe("the night of the landing", () => {
   it("is the dark of the moon, 29 November 1796, high water about half past six, the tide falling at eight", () => {
     const epoch = landingEpoch("dark");

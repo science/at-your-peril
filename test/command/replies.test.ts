@@ -32,6 +32,12 @@ describe("the captain's reply, offline", () => {
     expect(replyOffline("Don't trouble me with such things")).toBe("silence-kind");
   });
 
+  it("reads 'stand on' as no to a question (T87, the agent's UAT: 'no, stand on' to 'Shall we heave to?')", () => {
+    expect(replyOffline("no, stand on")).toBe("no");
+    expect(replyOffline("Stand on, Mr Hale")).toBe("no");
+    expect(replyOffline("no, hold your course")).toBe("no");
+  });
+
   it("a no with more to it is the stronger: 'no, I know it' is noted; 'no, say no more' is silence", () => {
     expect(replyOffline("No, I know it")).toBe("noted");
     expect(replyOffline("No. Say no more.")).toBe("silence");

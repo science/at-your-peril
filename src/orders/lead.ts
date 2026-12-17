@@ -159,6 +159,8 @@ function masterLead(world: World, v: Vessel): GameEvent[] {
 export function fathomWords(fathoms: number): string {
   const q = Math.round(fathoms * 4) / 4, whole = Math.floor(q), part = q - whole;
   const cap = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1);
+  // Under a fathom (T87: not "a quarter less one fathoms").
+  if (whole === 0) return part === 0.75 ? "Three quarters of a fathom" : part === 0.5 ? "Half a fathom" : "A quarter of a fathom";
   if (part === 0.75) return `A quarter less ${numberWords(whole + 1)} fathoms`;
   const base = `${cap(numberWords(whole))} fathom${whole === 1 ? "" : "s"}`;
   return part === 0.5 ? `${base} and a half` : part === 0.25 ? `${base} and a quarter` : base;

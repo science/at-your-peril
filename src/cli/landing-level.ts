@@ -47,12 +47,17 @@ export function landingLevel(seed = 1, career?: Career | null): World {
     origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: LANDING_START, epoch: landingEpoch(serviceNight(career)),
   });
   // She lies hove to, three miles off: the master heaves her to before the level begins, as in the first demo.
+  // Placed there first (T87): hove to at the world's origin, on the beach, she kept the master's lead going, his
+  // casts of four fathoms, and a reckoning begun three miles from where she lay.
+  ours(world).ship.x = 0;
+  ours(world).ship.y = 3 * NAUTICAL_MILE;
   issueOrder(world, { kind: "heave-to" });
   for (let i = 0; i < 1200 && ours(world).order; i++) stepWorld(world);
   world.t = LANDING_START;
   world.sky = undefined;
   ours(world).ship.x = 0;
   ours(world).ship.y = 3 * NAUTICAL_MILE;
+  delete world.reckoned;
   world.officers = createOfficers(world);
   world.shorePlaces = [{ ...COVE }];
   world.shoreParties = [{

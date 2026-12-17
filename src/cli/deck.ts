@@ -65,6 +65,8 @@ import { reachOf } from "../orders/tactics.ts";
 import { enemyOf } from "../orders/gun-reports.ts";
 import { anchorAnswer } from "./anchor-deck.ts";
 
+/** Whether our ship has a mizzen mast (a brig has not). */
+const hasMizzen = (world: World): boolean => ours(world).cls.sails.some((x) => x.mast === "mizzen");
 const SAIL_NAME: Record<ShiverGroup, string> = { fore: "the fore topsail", main: "the main topsail", mizzen: "the mizzen topsail", spanker: "the spanker" };
 /** A sail the captain may shiver, by her own name for it: a brig's boom mainsail for the spanker (S6 step 6). */
 const sailWord = (world: World, g: ShiverGroup) => (g === "spanker" ? `the ${spankerName(ours(world).cls)}` : SAIL_NAME[g]);
@@ -874,8 +876,8 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     }
     // A lantern signal from the shore waiting for its answer is answered with a light (night-and-boats.md, model 5).
     if (order.what === "answer" && shoreAwaitsAnswer(world)) return [showLightAnswer(world, 1)];
-    if (order.what === "answer") return answer(answerOrder(world), "Answer it, aye aye, sir: the answering pendant, at the mizzen.", ANSWER_SAYS);
-    return answer(askRepeat(world), "Ask her to repeat it, aye aye, sir: the interrogative, at the mizzen.", REPEAT_SAYS);
+    if (order.what === "answer") return answer(answerOrder(world), `Answer it, aye aye, sir: the answering pendant, at the ${hasMizzen(world) ? "mizzen" : "main"}.`, ANSWER_SAYS);
+    return answer(askRepeat(world), `Ask her to repeat it, aye aye, sir: the interrogative, at the ${hasMizzen(world) ? "mizzen" : "main"}.`, REPEAT_SAYS);
   }
   if (order.kind === "colours") return [coloursAnswer(world, order.show, !!order.any)];
   if (order.kind === "signal-vessel") return [prizeSignalAnswer(world, order.to, order.steps)];
@@ -1105,7 +1107,9 @@ function trimAnswer(world: World, order: Extract<DeckIntent, { kind: "trim-sail"
       return [r.why === "nothing" ? "There's no sail set to lay aback, sir." : "She is laid aback already, sir."];
     }
     takeTheSail(world, TRIM_GROUPS);
-    return [`Lay all aback${order.atOnce ? " at once" : ""}, aye aye, sir. Main and mizzen topsails aback, and spill the rest!`,
+    // A brig has no mizzen: her main topsail alone is laid aback (T87).
+    const after = hasMizzen(world) ? "Main and mizzen topsails aback" : "The main topsail aback";
+    return [`Lay all aback${order.atOnce ? " at once" : ""}, aye aye, sir. ${after}, and spill the rest!`,
       ...(pressed ? [`${ROLE_NAMES.master}: No time to shorten sail, sir: all aback as she is!`] : abackWords(world, ["main", "mizzen"], r))];
   }
   const verb = order.work;

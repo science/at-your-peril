@@ -11,6 +11,9 @@ import type { GameEvent } from "../../src/orders/types.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { spilledWords } from "../../src/present/view.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { carryOutDeck } from "../../src/cli/deck.ts";
+import { landingLevel } from "../../src/cli/landing-level.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 
 const event = (type: string, data: Record<string, unknown>): GameEvent => ({ t: 0, type, significance: 2, data });
@@ -25,6 +28,16 @@ describe("the brig's officers name her boom mainsail", () => {
   it("boxing her off, the call brails up the boom mainsail", () => {
     const w = createFirstCommand(1);
     expect(describeEvent(event("ManoeuvrePhase", { phase: "box off" }), w)).toMatch(/Brail up the boom mainsail!/);
+  });
+
+  it("laying all aback, the master names only her main topsail: a brig has no mizzen (T87, the agent's UAT)", () => {
+    // The landing's brig, put on a reach with the wind forward of the beam, so that her yards will lie aback.
+    const s = createSession(landingLevel(1), { scenario: "landing", seed: 1, autoPause: "off" });
+    execute(s, "steer south by west");
+    execute(s, "wait 3");
+    const said = carryOutDeck(s.clock.world, { kind: "trim-sail", work: "stop" }).join("\n");
+    expect(said).toMatch(/Lay all aback, aye aye, sir\. The main topsail aback, and spill the rest!/);
+    expect(said).not.toMatch(/mizzen/);
   });
 
   it("spilled to hold a speed", () => {

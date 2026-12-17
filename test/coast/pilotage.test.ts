@@ -10,6 +10,7 @@ import { believedDepth, keepCast } from "../../src/orders/pilotage.ts";
 import { FATHOM, depthAnswer, keepLead } from "../../src/orders/lead.ts";
 import { tideHeight, type Coast } from "../../src/coast/coast.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
 import { BANK, TEST_ORIGIN, shoreDepth, testCoast } from "./support.ts";
 
@@ -61,6 +62,14 @@ describe("the master's warnings (CS7)", () => {
     expect(warned).toBeDefined();
     expect(warned!.data!.proposal).toMatchObject({ kind: "steer" });
     expect(said(w, events, "shoal-water")[0]).toMatch(/^Master: Shoal water ahead, sir: the (chart|lead) gives no more than [a-zA-Z ]+fathoms?[a-z ]* (a|half a|[0-9.]+) cables? ahead\. Shall we alter course (a point|two points|four points) to (starboard|larboard), sir\?$/);
+  });
+
+  it("does not ask to heave to while she is heaving to (T87, the agent's UAT)", () => {
+    // Asked "Shall we heave to?" and told yes, he asked it again as she came round, a point being a new matter.
+    const w = sloop({ x: BANK.x, y: 0 }, { coast: tided(4), speedKn: 4 });
+    issueOrder(w, { kind: "heave-to" });
+    const events = sail(w, 120);
+    expect(said(w, events, "shoal-water")).toEqual([]);
   });
 
   it("does not warn in water deep enough for her", () => {
