@@ -62,6 +62,7 @@ describe("normalise", () => {
     ["No, sir, steer south-west", "steer south west", undefined],
     ["No. Master, heave to", "heave to", "master"],
     ["no more sail", "no more sail", undefined],
+    ["No. 1", "no 1", undefined], // a buoy's name, not a refusal
   ])("%s", (line, text, to) => {
     expect(normalise(line)).toEqual({ text, to });
   });

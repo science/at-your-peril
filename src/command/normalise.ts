@@ -31,8 +31,8 @@ const TOLD = new RegExp(`^(?:tell|order|have|ask|get|pass the word to)\\s+(?:the
 const POLITE = /\b(if you please|please|thank you|thankee|sir)\b/g;
 const OPENERS = /^(very well|now then|right then|well then|right)\b/;
 
-/** "No, heave to": a refusal said before an order of his own (T90). The order is what is read; the comma is needed. */
-const REFUSED = /^\s*(?:no|nay)\s*(?:,\s*sir\s*)?[,;:.!]\s*(?=\S)/i;
+/** "No, heave to": a refusal said before an order of his own (T90). The order is what is read; the comma is needed, and a word must follow ("No. 1" is a buoy). */
+const REFUSED = /^\s*(?:no|nay)\s*(?:,\s*sir\s*)?[,;:.!]\s*(?=[a-z])/i;
 
 export function normalise(line: string): Normalised {
   let s = line.trim().replace(REFUSED, "");
