@@ -74,6 +74,17 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
   cables of it with no way on her, and the anchor is weighed.
 - `cut the cable` (or `cut and run`): at once. The anchor keeps its buoy; the cable outboard is lost.
 
+## An anchor lost
+
+An anchor slipped or cut and not recovered, or lost when its cable parts, goes into the boatswain's
+accounts when the day ends, with how it was lost. One lost of necessity passes, and your letter
+says so: slipped or cut with the enemy in sight, in a gale, or in getting her off the ground, or a
+cable parted in a gale. One lost by neglect does not: slipped or cut in moderate weather with no
+enemy in sight, when there was time to weigh it; a cable parted after you refused the master's
+advice to veer or to let go another; or a cable parted on rock, where he told you she would hold
+poorly. A cable parted in moderate weather, with no advice refused and good ground, is an accident.
+Recovering it by its buoy before the day ends takes the loss off the books.
+
 ## A spring
 
 - `put a spring on the cable`: at anchor, a boat takes a hawser from the starboard quarter to the

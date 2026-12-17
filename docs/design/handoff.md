@@ -964,6 +964,11 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   surges back on her cable, which the master took for sternway ("She has sternway, sir: the helm is amidships",
   over and over): `stepAnchors` sets `crew.moored` while an anchor at her hawse is down, and the master's sternway
   rule (crew/master.ts) skips a moored ship.
+- **A13, an anchor lost** (anchoring.md, Decided here 16; `src/orders/anchor-loss.ts`; tests
+  `test/anchoring/loss.test.ts` and `test/exercise/expended.test.ts`). `noteLoss` is called by `slip`, `cut` and the
+  parting in `stepAnchor`; recovery deletes `AnchorState.loss`. `bookAtClose(world, v)` is the book plus the anchors
+  still lost (pure); `bookLostAnchors` writes them once. The first command's record and letter read `bookAtClose`.
+  Other missions that copy the book into the career should read it too.
 - **T89, the landing UAT's anchoring faults** (anchoring.md, Decided here 15; `test/anchoring/landing-uat.test.ts`).
   Aground with nothing bent, `agroundChecks` offers to bend the stream (`stream-offered` with `unbent`, proposal
   `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings

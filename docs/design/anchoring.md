@@ -377,7 +377,8 @@ Each step lands green; the game is unchanged by A0 and A1.
   when a French chasse-marée comes in sight. Not in the demo: the recovery the next morning, kedging off the bank
   and the spring off a battery, each tested on its own (slip, kedge and spring tests in `test/anchoring/`).
 - **A13. A lost anchor in the career** (M9): each loss written with its circumstances; necessity or
-  neglect; the judgement by standing and the people ashore; the charge and the Navy Board's letter.
+  neglect; the judgement by standing and the people ashore; the charge and the Navy Board's letter. The first
+  half is built (Decided here 16, `test/anchoring/loss.test.ts`); the judgement in port waits for the career frame.
 
 ## Decided here (for the user to overrule)
 
@@ -472,6 +473,16 @@ Each step lands green; the game is unchanged by A0 and A1.
     5): bending ten minutes, standing in at the master's pace, letting go and veering three or four; brought up
     within a quarter of an hour of the anchor going, in any weather the anchor holds in. (d) The master's anchoring
     reports give fathoms in words, as the other officers do.
+16. **A lost anchor, judged as it goes** (A13, 2026-12-17). The judgement is made when the anchor is slipped
+    (at the order), cut or parted, from what the game knows then, and kept on the anchor (`AnchorState.loss`,
+    `src/orders/anchor-loss.ts`); recovering it drops the judgement, and the day's end writes the anchors still
+    lost into the vessel's book (`bookAtClose`, read by the first command's record and letter). Necessity: an enemy
+    in sight; force 8 or more (`GALE_FORCE`, by the mean wind); an anchor laid out, or she aground. Neglect: slipped
+    or cut with none of those; parted when the master's last word on her riding (riding hard or driving) was not
+    taken; parted on rock, where he warned at the letting go. Accident: parted in moderate weather, no advice
+    refused, good ground. A lee shore is not judged apart: a gale is enough for necessity, and a lee shore in
+    moderate weather is not the period's excuse for slipping. Not built: the judgement in port (the standing, the
+    people ashore, the charge and the Navy Board's letter), for the career frame to take up.
 
 ## The user's answers (2026-12-16)
 

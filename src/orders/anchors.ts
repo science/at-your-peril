@@ -19,6 +19,7 @@ import { presetSet } from "../ship/ship.ts";
 import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
+import { noteLoss, type AnchorLoss } from "./anchor-loss.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
 
@@ -74,6 +75,8 @@ export interface AnchorState {
   foul?: boolean;
   /** A6: slipped or cut, where its buoy floats (m); the length of its cable lost by cutting (m). */
   buoy?: { x: number; y: number };
+  /** A13: lost (slipped, cut or parted), its circumstances judged as it went (anchor-loss.ts); dropped if recovered. */
+  loss?: AnchorLoss;
   cableLost?: number;
   /** A7: a spring from her quarter to this anchor's ring. */
   spring?: Spring;
@@ -292,6 +295,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const rock = bottomAt(world, a.at!) === "rock";
   a.wear = Math.min(0.9, (a.wear ?? 0) + (DT / 3600) * (CHAFE_PER_HOUR * (tension / cableStrength(spec.cable.circ)) + (rock && tension > 0 ? ROCK_CHAFE_PER_HOUR : 0)));
   if (tension > strength) {
+    noteLoss(world, v, a, "parted");
     a.where = "lost";
     dropSpring(v, a);
     delete a.at;
@@ -490,6 +494,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     delete a.work;
     const hawse = hawseOf(v), at = a.at!;
     const vertical = Math.max(0, depthAt(world, at)) + HAWSE_HEIGHT;
+    delete a.loss;
     a.where = "down";
     a.bent = true;
     delete a.lead;
@@ -747,6 +752,7 @@ export function slip(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such
   if (a.where !== "down") return { ok: false, why: "not down" };
   if (a.work) releaseParty(v, partyIdOf(id));
   dropSpring(v, a);
+  noteLoss(world, v, a, "slipped");
   a.work = { kind: "slip", until: world.t + SLIP_S };
   return { ok: true, seconds: SLIP_S };
 }
@@ -758,6 +764,7 @@ export function cut(world: World, v: Vessel, id: AnchorId): WorkAnswer<"no such 
   if (a.where !== "down") return { ok: false, why: "not down" };
   if (a.work) { releaseParty(v, partyIdOf(id)); delete a.work; }
   dropSpring(v, a);
+  noteLoss(world, v, a, "cut");
   a.where = "slipped";
   a.buoy = { ...a.at! };
   a.cableLost = (a.cableLost ?? 0) + a.out;

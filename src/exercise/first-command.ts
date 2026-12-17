@@ -33,7 +33,8 @@ import { officerOf } from "../orders/boat-officer.ts";
 import { boatName, boatVessel } from "../orders/boats.ts";
 import { PELICAN_PEOPLE, withExpended, type Career, type Letter } from "./career.ts";
 import type { Outcome } from "./missions.ts";
-import { expendedOf, expendedSentence } from "../orders/expended.ts";
+import { expendedSentence } from "../orders/expended.ts";
+import { bookAtClose } from "../orders/anchor-loss.ts";
 
 /** Light airs from the southward (force 2), freshening to a light breeze (force 3) over the morning. */
 export const FIRST_COMMAND_WIND = { from: 200, kn: 6 };
@@ -136,7 +137,7 @@ export function recordFirstCommand(career: Career, w: World): Career {
   const lostNow = c.ended === "taken" ? [] : boatsLost(w).map((b) => b.name);
   const kept = { ...career, record, gazetted, stains, ...(lostNow.length ? { lost: [...(career.lost ?? []), ...lostNow] } : {}) };
   // Stores expended (orders/expended.ts): the vessel's book, with the level; none from a ship taken, gone with her.
-  return c.ended === "taken" ? kept : withExpended(kept, expendedOf(ours(w)), "first-command");
+  return c.ended === "taken" ? kept : withExpended(kept, bookAtClose(w, ours(w)), "first-command");
 }
 
 /**
@@ -283,7 +284,7 @@ export function firstCommandReport(w: World): string[] {
   for (const b of boatsLost(w)) p.push(b.how === "taken" ? `The ${b.name}, in tow of the ${b.prize}, was taken with her.`
     : `The ${b.name}, which I could not recover${c.ended === "fog" ? " before the fog came down" : ""}, was abandoned.`);
   // Stores expended of necessity, as the boatswain's and gunner's accounts will show them (anchoring.md, M9).
-  for (const e of expendedOf(ours(w))) if (e.why === "necessity") p.push(expendedSentence(e));
+  for (const e of bookAtClose(w, ours(w))) if (e.why === "necessity") p.push(expendedSentence(e));
   if (struck.length) p.push(`${listed(struck)} struck, but could not be boarded before the fog came down.`);
   if (unbeaten.length) p.push(`${listed(unbeaten)} did not strike, and ${unbeaten.length === 1 ? "was" : "were"} lost to sight in the fog.`);
   if (escaped.length) p.push(`${listed(escaped)} escaped into the fog.`);

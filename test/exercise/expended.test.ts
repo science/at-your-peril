@@ -8,6 +8,7 @@ import { migrateCareer, newCareer } from "../../src/exercise/career.ts";
 import { createFirstCommand, firstCommandReport, recordFirstCommand } from "../../src/exercise/first-command.ts";
 import { expend, expendedSentence } from "../../src/orders/expended.ts";
 import { ours } from "../../src/orders/world.ts";
+import { letGo, tackleOf } from "../../src/orders/anchors.ts";
 
 /** The first command's day, ended by the fog, with six carronades thrown over and a bower cut. */
 function aDayOfLosses() {
@@ -56,5 +57,27 @@ describe("Career.expended", () => {
     expect(letter).toMatch(/Six 32-pounder carronades were thrown overboard to lighten her, aground\./);
     expect(letter).toMatch(/The best bower was cut, the enemy in sight\./);
     expect(letter).not.toMatch(/small bower/);
+  });
+});
+
+describe("anchors lost in the day, written at its end (A13)", () => {
+  /** The first command's day, ended by the fog, with the best bower slipped as an enemy came in sight and not recovered. */
+  function aDaySlipped() {
+    const w = createFirstCommand(1);
+    const v = ours(w);
+    const a = tackleOf(v).find((x) => x.id === "best-bower")!;
+    a.bent = true;
+    if (!letGo(w, v, "best-bower", 60).ok) throw new Error("not let go");
+    a.where = "slipped";
+    a.buoy = { ...a.at! };
+    a.loss = { why: "necessity", what: "slipped with the enemy in sight" };
+    w.convoy!.ended = "fog";
+    return w;
+  }
+
+  it("the day's end writes the anchor into the career, and the letter names it", () => {
+    const c = recordFirstCommand(newCareer("Test"), aDaySlipped());
+    expect(c.expended).toMatchObject([{ kind: "anchor:best-bower", why: "necessity", what: "slipped with the enemy in sight, and not recovered", level: "first-command" }]);
+    expect(firstCommandReport(aDaySlipped()).join("\n")).toMatch(/The best bower was slipped with the enemy in sight, and not recovered\./);
   });
 });
