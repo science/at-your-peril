@@ -989,6 +989,22 @@ For the interview (the review's "Questions", each with an answer recommended):
 - the anchorage's stranger;
 - new asks for the re-record.
 
+#### T91. T90's questions, built with their recommended answers (2026-12-17 night)
+
+From `docs/review/raid-anchorage-agent-uat-2026-12-17.md`, "Questions for the main session"; the user may change any
+of these at the interview (queue item 30).
+- **at-your-peril-21 (the coast):** 2, the leadsman with no way on calls only on a change of a mark or a deep, or every
+  five minutes; 3, the master told no about a shoal does not ask again for it unless within a cable, and proposes the
+  whole alteration that clears it.
+- **at-your-peril-75 (anchoring):** 7, the anchorage's stranger stands in to the cove and anchors or looks into it, so
+  slipping, a spring, or letting her be is a real choice.
+- **A background agent:** 1 (the master's part only), "how does the battery bear?" and "how far is the cape?" answered
+  from his chart beside ce's "where is the cove?" (`src/orders/land-watch.ts`); 4, "full and by" taken without asking
+  when the nearest she will lie rounds to the point ordered; 5, "what would you advise?" names the next step with an
+  aim in hand (the raid, the anchorage) and aground; 6, "load with grape" over round shot asks to draw and reload;
+  8, ask subjects "are we aground?", "when will she float?", the moon, "what is the bottom here?", queued for the
+  re-record.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
