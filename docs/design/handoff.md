@@ -658,6 +658,14 @@ the user has not made).
     (CS12) must check that the snapshot does not write the grid.
   - **Mr Penhallow** (`src/exercise/career.ts`) knows his charts and the coasting trade, not the Breton
     rocks (the user's answer 3).
+- **CS3, the tide's model (2026-12-16):** `src/coast/tide.ts`: the mean longitudes of the moon and sun
+  (`astro`), eight constituents with their nodal corrections (`CONSTITUENTS`, `argument`),
+  `harmonicHeight`, `fitTide` (least squares; a year of hourly heights recovers the constants), and
+  `coefficient` (SHOM's 20 to 120, scaled so a mean spring is 95). `Coast.tide` (`CoastTide`: a port's
+  constants and the bay's differences in minutes and range) drives `tideHeight`, one height over the
+  bay. `World.epoch` (Unix ms, Greenwich, at game time 0; `DEFAULT_EPOCH` 18 March 1796 08:00) sets the
+  day. The real constants wait on the fetch (CS2): every source fetches by script with no account
+  (SHOM's tide-gauge service serves Saint-Malo, 410, and Saint-Quay, 506, in the bay itself).
 - **What the next session needs to know:**
   - **The interface agreed with T75:** `depthAt`, `chartedDepth`, `tideHeight`, `bottomAt`, `streamAt`,
     `ShipState.aground`.

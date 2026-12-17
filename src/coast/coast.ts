@@ -13,6 +13,7 @@
  * Beyond the grid the nearest edge cell's value holds.
  */
 import { fromLatLon, toLatLon, type LatLon } from "../core/geo.ts";
+import { harmonicHeight, type TideConstants } from "./tide.ts";
 
 /** The kinds of bottom (agreed with T75, which treats unknown as sand). */
 export const BOTTOMS = ["mud", "sand", "shell", "gravel", "rock", "unknown"] as const;
@@ -37,10 +38,33 @@ export interface Coast {
   /** Each cell's bottom, as an index into BOTTOMS. */
   bottom: Uint8Array;
   dangers: readonly Danger[];
+  /** The bay's tide, from a standard port's constants by the place's differences; none, the water stands at datum. */
+  tide?: CoastTide;
 }
 
-/** What the lookups need of the world (orders' World has it): where it lies, its coast if any, and the time. */
-export interface Coastal { origin: LatLon; coast?: Coast; t: number }
+/**
+ * The tide over a coast: a standard port's harmonic constants, and the differences that make it the bay's.
+ * The bay's height at a moment is z0 + ratio × (the port's height `minutes` later − the port's mean level).
+ */
+export interface CoastTide {
+  port: string;
+  constants: TideConstants;
+  /** How many minutes earlier the tide comes here than at the port. */
+  minutes: number;
+  /** The bay's range as a share of the port's. */
+  ratio: number;
+  /** The bay's mean level above its chart datum (m). */
+  z0: number;
+}
+
+/** The moment of game time 0 when a world names none: 08:00 on 18 March 1796, by Greenwich (the-coast.md, CS3). */
+export const DEFAULT_EPOCH = Date.UTC(1796, 2, 18, 8);
+
+/**
+ * What the lookups need of the world (orders' World has it): where it lies, its coast if any, the time, and
+ * `epoch`, the Unix milliseconds (Greenwich) at game time 0, which sets the day's tide (DEFAULT_EPOCH if none).
+ */
+export interface Coastal { origin: LatLon; coast?: Coast; t: number; epoch?: number }
 
 interface Pt { x: number; y: number }
 
@@ -116,9 +140,12 @@ export function bottomAt(world: Coastal, pt: Pt): Bottom {
   return danger ? danger.bottom : BOTTOMS[coast.bottom[cellAt(coast, p)]!] ?? "unknown";
 }
 
-/** The tide's height above chart datum (m) at a time and place. None is modelled yet: the water stands at datum. */
-export function tideHeight(_world: Coastal, _t: number, _pt: Pt): number {
-  return 0;
+/** The tide's height above chart datum (m) at game time `t` (s); one height over the whole bay. At datum with no tide. */
+export function tideHeight(world: Coastal, t: number, _pt: Pt): number {
+  const tide = world.coast?.tide;
+  if (!tide) return 0;
+  const ms = (world.epoch ?? DEFAULT_EPOCH) + t * 1000 + tide.minutes * 60_000;
+  return tide.z0 + tide.ratio * (harmonicHeight(tide.constants, ms) - tide.constants.z0);
 }
 
 /** Metres of water at a world position and time: the charted depth plus the tide's height. Negative where dry. */

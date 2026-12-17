@@ -122,6 +122,8 @@ export interface World {
   origin: LatLon;
   /** The coast and its sea floor (the-coast.md), absent on open water. Shared by copies, never changed. */
   coast?: Coast;
+  /** The Unix milliseconds (Greenwich) at game time 0, which sets the tide's day and hour (the-coast.md); none, DEFAULT_EPOCH. */
+  epoch?: number;
   /** Buoys, mark boats and other things in the sea that are not ships. */
   objects: SeaObject[];
   /** What the ship's hull is touching now. */
