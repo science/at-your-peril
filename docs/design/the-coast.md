@@ -376,7 +376,9 @@ Each step lands on `main` when green.
 - **CS10: the god view's coast layer** and its browser test (`./scripts/test.sh viz`). Built 2026-12-17
   (Decided here 10): the frame's coast part, aground on each ship, the chart's errors in the hello, and the
   page's "coast" layer, on top of T77's land.
-- **CS11: the land in the captain's view** (if question 6 says phase 1) and its picture test.
+- **CS11: the land in the captain's view** (if question 6 says phase 1) and its picture test. Built 2026-12-17
+  with question 6's recommended answer (Decided here 15): the land as a coarse mesh, the shore at the tide, the
+  rocks showing or breaking; the sea's colour over sand is not done.
 - **CS12: the pilotage trial level,** its par, its smart way, its demo script, the help and the player
   guide.
 
@@ -565,6 +567,21 @@ Taken as recommended so that the work goes on; the user may overrule any.
       could lie between its 25 m samples (found writing the test that he misses a rock the chart leaves off).
     - **The golden games:** raid and raid-night changed (the man in the chains a minute earlier, by the
       chart's ten-fathom line); the rest are unchanged.
+
+15. **The land in the captain's view (CS11), question 6 taken as recommended, "yes, simply":** the deck page is sent
+    the land once (`src/present/land.ts`, message `land` on `/pov`), in a plane of its own with no place on the
+    earth, as the captain's frame carries none: blocks of 200 m, each its highest point (so no headland or rock is
+    lost to the blocks), heights in decimetres above datum, and the rocks within a metre of datum apart, each from
+    the sheet's corner. Each captain's frame carries `land: { dx, dy, tide }`, the sheet's corner from her and the
+    tide's height where she is, blended between frames like the things' offsets. The page (`tools/deck/src/land.ts`,
+    `land3d.ts`) stands a vertex at each block's middle at its height above the water, the earth's curve taken off
+    as the sea's is, and holds land under the sea four metres down, under the surface; it works the heights again
+    when she has run 60 m or the tide has moved 5 cm. Colours by height above datum: sand below 8 m (the foreshore
+    of a bay with a twelve-metre range), green from 12 m, darker towards 60 m. A rock shows above the water when its
+    top is above the tide, and the sea breaks over it within a metre. Not done: the sea paler over sand in shallow
+    water, finer blocks near her, and buildings for leading marks (CS12 places those it needs). On the raid the
+    nearest high land is about four miles off and the day's seeing four: the picture test sets her two kilometres
+    off it.
 
 ## Questions for the user (for the interview)
 

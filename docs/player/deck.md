@@ -32,6 +32,13 @@ You see only what you could see from the deck, and nothing more.
   dark a ship's lights and a lantern ashore are yellow points, drawn only while the deck can see
   them: a darkened ship shows none, and the shore's lantern only while it flashes. A first pass:
   her sails still keep a little of the day's colour.
+- **The land.** On a coast (the landing, the raid) the land stands where it is: the foreshore
+  sand-coloured, the land above it green and darker on the heights, its edge where the tide
+  stands now, so the shore moves out as the tide falls. A far headland sinks below the horizon as
+  a ship's hull does, and fades in haze or fog like everything else. A rock near the surface
+  shows above the water, or the sea breaks white over it when it is less than a metre down. The
+  land is drawn coarsely, in blocks of 200 metres: a first pass, with no church towers or mills
+  yet for leading marks.
 - **A strange sail.** A sail nobody aboard has made out is a plain grey shape: no rig, no name,
   no flags. Once her rig is made out she is drawn as she is, masts, yards and sails, still with
   no name; once her colours are read, her ensign flies at her stern.

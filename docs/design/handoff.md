@@ -1272,6 +1272,9 @@ the user has not made).
   `chart-coast` on `/pov`; `Cast.reckoned` (lead.ts) and `ChartFrame.casts`; the deck page's `drawCoast`,
   `drawCasts` and the graticule by `printedLines` (tools/deck/src/chart-view.ts, chart.ts); the browser test
   "the coast on the chart in the browser" (picture 11-chart-coast). Decided here 14.
+  CS11 (2026-12-17): `landOf` and `landPlace` in `src/present/land.ts`; `PovFrame.land`; viz-server's `land` message
+  on `/pov`; the deck's `tools/deck/src/land.ts` (pure, `test/deck/land.test.ts`) and `land3d.ts` (`LandView`), the
+  feed blending `land`; the browser test "the land from the quarterdeck" (picture 12-the-land). Decided here 15.
   CS10 (2026-12-17): `coastFrame` and `ShipFrame.aground` in `src/inspect/frame.ts`; `chartErrors` in
   `src/inspect/coast-grid.ts`, sent in viz-server's god hello and `keepFramesTo`'s header; the page's `coast`
   layer (`tools/viz/src/coast.ts`, `drawCoast` in render.ts); tests `test/inspect/coast-frame.test.ts`,
