@@ -194,6 +194,8 @@ export function eventSpeaker(e: GameEvent, world: World): Speaker {
   // The sky: the light going and coming, the moon rising and setting in the dark (night-and-boats.md, model 3).
   if (e.type === "LightFailing" || e.type === "DayBreaking" || e.type === "MoonRose" || e.type === "MoonSet" || e.type === "ShoreLight") return "officer-of-the-watch";
   if (e.type === "LandingReported" || e.type === "ServiceEnded") return "first-lieutenant";
+  if (e.type === "BoatWrecked") return "officer-of-the-watch";
+  if (e.type === "BoatOverdue") return "first-lieutenant";
   // The raid's leader reports on his return: the second lieutenant is the officer of the watch's voice, and the first
   // lieutenant passes on the sergeant's.
   if (e.type === "RaidReported") return d.leader === "second-lieutenant" ? "officer-of-the-watch" : "first-lieutenant";

@@ -49,6 +49,7 @@ import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { compassName, compassWords, describeRelative, norm180 } from "../core/angles.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import { knownOf, nameOf, spokenName } from "../orders/known.ts";
+import { aboutTimeWords } from "../core/clock.ts";
 import { bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
 import { spokenAll, type Speaker } from "../present/speaker.ts";
@@ -1291,6 +1292,9 @@ function lightsAnswer(world: World, on: boolean): string {
   return on ? "Show lights, aye aye, sir." : "Darken ship, aye aye, sir: every light out, and the binnacle screened.";
 }
 
+/** When the boat's officer looks to be back (NB15): ", and looks to be back by half past ten in the evening". */
+const backBy = (due: number | undefined) => (due === undefined ? "" : `, and looks to be back by ${aboutTimeWords(due)}`);
+
 /**
  * Land people on a beach or take them off (night-and-boats.md, model 7): the first lieutenant sends the boat on the
  * boat rope with her officer, or says why not.
@@ -1306,8 +1310,8 @@ function landAnswer(world: World, how: "land" | "take-off", boatId: string, part
   const officer = boatOfficerName(cls, boatId);
   if (r.ok) {
     return how === "land"
-      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in with muffled oars.`
-      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will bring them off.`;
+      ? `Land ${party.name} at ${place.name}, aye aye, sir. ${officer} will take them in with muffled oars${backBy(r.due)}.`
+      : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will bring them off${backBy(r.due)}.`;
   }
   switch (r.why) {
     case "not afloat": return `The ${name}'s on the booms, sir: she must be hoisted out first.`;

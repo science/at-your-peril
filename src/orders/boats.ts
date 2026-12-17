@@ -13,6 +13,8 @@
  *   hoisting in, the vessel is gone.
  */
 import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
+import { partyOf, placeOf } from "./landing.ts";
+import { aboutTimeWords } from "../core/clock.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
@@ -303,6 +305,18 @@ const STAGE_WORDS: Record<string, string> = {
 };
 
 /**
+ * The errand a boat of ours was sent on, in the words of the status (NB15): "to land the passengers at the cove". Kept
+ * until she is alongside again, for the ship does not see her come off the beach. Null if she is on none.
+ */
+function landingErrand(world: World, id: string): string | null {
+  const l = boatOfficerOf(boatVessel(world, id))?.landing ?? world.landingsDue?.find((d) => d.boat === id)?.landing;
+  if (!l) return null;
+  const party = partyOf(world, l.party)?.name ?? "the party", place = placeOf(world, l.place)?.name ?? "the beach";
+  if (l.how === "take-off") return `to take off ${party} from ${place}`;
+  return l.wait ? `to land ${party} at ${place} and bring them off` : `to land ${party} at ${place}`;
+}
+
+/**
  * What the captain can see of his boats, for `status`: the evolution in hand with its stage and
  * the whole minutes it has still to run, a boat alongside or away, a boat stove. Null when all
  * are stowed. `minutes` puts a number of seconds in words ("five minutes").
@@ -337,6 +351,10 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     if (me.boatRope?.vessel === id) return `The ${name} lies alongside under our lee, ${duty === "making-sail" ? "making sail" : "manned"}`;
     // In a heavy sea (T44): what her officer chose, and his signal of distress.
     const distress = bo?.distress !== undefined ? ", flying a signal of distress" : "";
+    // Lost, as the ship was told; away on a landing, as far as the ship knows, and overdue once missed (NB15).
+    if (bo?.wreckTold !== undefined) return `The ${name} is lost on the rocks`;
+    const errand = landingErrand(world, id);
+    if (errand) return `The ${name} is away ${errand}${bo?.overdueTold !== undefined ? `, and overdue: ${boatOfficerName(me.cls, id)} looked to be back by ${aboutTimeWords(bo.due!)}` : ""}`;
     if (duty === "returning") return bo?.signalled ? `The ${name} is returning${distress}, and ${signalledWords(world, bo)}` : `The ${name} is returning${distress}`;
     if (duty === "weathering" && !bo!.signalled) return `The ${name} is ${weatherWords(world, bo!)}${distress}`;
     if (duty === "in-tow") {

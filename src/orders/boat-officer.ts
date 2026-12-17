@@ -97,6 +97,14 @@ export interface BoatOfficer extends Clearing {
    * last looked at the water ahead.
    */
   round?: { points: Pt[]; leg: number; for: Pt; looked: number };
+  /** Bilged on the ground (NB15): she is lost, and he commands her no more; since when (s). */
+  wrecked?: number;
+  /** When the ship was told she was lost (s): seen or heard to strike. */
+  wreckTold?: number;
+  /** When he looked to be back alongside, as he named it when sent (s; NB15). */
+  due?: number;
+  /** When the ship missed her, overdue (s). */
+  overdueTold?: number;
   /** The way in he has chosen (kept unless the other becomes much the better). */
   wayIn?: WayIn;
   /** A course given him (a test's); else it is laid from the boat's dice as he casts off. */
@@ -1141,6 +1149,7 @@ function takeLine(world: World, boat: Vessel, prefer?: WayIn): void {
 export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   const o = boatOfficerOf(boat);
   if (!o) return [];
+  if (o.wrecked !== undefined) return []; // lost on the ground (NB15)
   const said = o.say.splice(0);
   const me = ours(world);
   // Landing people on a beach or taking them off (night-and-boats.md, model 7): the errand is hers alone.

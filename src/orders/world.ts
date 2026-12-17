@@ -47,6 +47,7 @@ import { watchTheSky, type SkyWatch } from "./sky-watch.ts";
 import { watchLanterns, type Lantern } from "./lanterns.ts";
 import { watchTheLand, type LandWatch } from "./land-watch.ts";
 import { watchLandings, watchService, type Landing, type Service, type ShoreParty } from "./landing.ts";
+import { watchOverdue, wreckBoat } from "./boat-lost.ts";
 import type { ShorePlace } from "../coast/beach.ts";
 import { dropReckoning, sightingDue } from "../crew/watch.ts";
 import { endStation } from "../crew/station.ts";
@@ -565,7 +566,9 @@ export function stepWorld(world: World): GameEvent[] {
     const was = { x: v.ship.x, y: v.ship.y, heading: v.ship.heading };
     v.tel = stepShip(v.ship, v.cls, own, DT, rngOf(world, v));
     stepLightening(world, v, DT);
-    stepGround(world, v, was, v.tel); // her grounding is not ours to be told of
+    const ground = stepGround(world, v, was, v.tel); // her grounding is not ours to be told of
+    // Our boat bilged is lost, and told if seen or heard (NB15).
+    if (v.officer?.kind === "boat" && ground.some((e) => e.type === "Bilged")) hailed.push(...wreckBoat(world, v));
     advancePitch(world.t + DT, v.cls, v.ship, own, v.id);
     return { v, crew, tel: v.tel };
   });
@@ -577,6 +580,7 @@ export function stepWorld(world: World): GameEvent[] {
   hailed.push(...holdBoat(world));
   hailed.push(...holdInTow(world));
   if (world.landingsDue?.length) hailed.push(...watchLandings(world)); // a boat back from the beach, alongside
+  hailed.push(...watchOverdue(world)); // a boat not back by the time her officer named (NB15)
   if (world.service) hailed.push(...watchService(world));
   stepSignals(world);
   const signalled = stepMidshipman(world);

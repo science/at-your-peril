@@ -14,7 +14,7 @@ import { stormName } from "../ship/storm.ts";
 import type { SalvoFall } from "../orders/guns.ts";
 import { GUN_KINDS, SHOT_NAMES, type ShotKind } from "../ship/guns.ts";
 import { distanceWords } from "../core/distance.ts";
-import { START_HOUR } from "../core/clock.ts";
+import { aboutTimeWords, START_HOUR } from "../core/clock.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
@@ -583,6 +583,11 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MoonSet": return "The moon's set, sir.";
     // A boat back from the beach (night-and-boats.md, model 7): her officer's report, passed on deck.
     case "LandingReported": return d.party === RAIDERS_NAME ? null : landingWords(d); // the raid's leader reports for it
+    // A boat of ours lost, or missed (NB15).
+    case "BoatWrecked": return d.seen
+      ? `The ${d.name} has struck, sir, ${describeRelative(Number(d.rel))}: she's on the rocks, and bilged.`
+      : `Breakers and cries from the ${d.name}, sir, ${describeRelative(Number(d.rel))}: I fear she has struck.`;
+    case "BoatOverdue": return `The ${d.name} is overdue, sir. ${d.officer} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "ServiceEnded": return d.how === "landed"
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: landed unseen.`
       : d.how === "boat-out" ? `Day's breaking, sir. ${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, but the boat is not back.`

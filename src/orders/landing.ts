@@ -21,6 +21,7 @@ import { boatOfficerOf, obeyRecall, planFor, pull, pullOff, waterBetween, SIDE_C
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
 import { clearTo } from "./clear-water.ts";
 import { toKnots } from "../core/units.ts";
+import { START_HOUR } from "../core/clock.ts";
 import { makeSail } from "../crew/master.ts";
 
 /** People to be landed or taken off: their count, their names if known, and whether they are passengers or an armed party. */
@@ -158,12 +159,33 @@ function ends(boat: Vessel): { bow: Pt; stern: Pt } {
   return { bow: along(s, s.heading, half), stern: along(s, s.heading, -half) };
 }
 
-export type LandingAnswer = { ok: true } | { ok: false; why: "not afloat" | "not alongside" | "away" | "no place" | "no party" | "party ashore" | "party not ashore" };
+export type LandingAnswer = { ok: true; due?: number } | { ok: false; why: "not afloat" | "not alongside" | "away" | "no place" | "no party" | "party ashore" | "party not ashore" };
 
 /**
  * "Land the passengers at the cove" / "take off the party": the boat on the boat rope is given the errand. To land,
  * the party must be in the ship; to take off, ashore (where they wait for her or not: she waits on the beach).
  */
+/** The pace her officer reckons on, pulling (m/s): a cutter's under muffled oars. */
+const PULL_RECKONED = 2.5 * 0.514444 * MUFFLED;
+/** What he allows over his reckoning for the beach and the surf (s). ESTIMATE. */
+const DUE_ALLOWED = 1800;
+/** He names the time to the half hour, later rather than sooner (s). */
+const DUE_TO = 1800;
+
+/**
+ * When her officer looks to be back alongside (NB15): the party into the boat, the pull in and out at muffled oars'
+ * pace, the party out of the boat or into it, and half an hour for the beach, named at the next half hour of the
+ * clock. None when she waits off the beach for the party: when she comes back is theirs.
+ */
+export function dueBack(world: World, how: Landing["how"], party: ShoreParty, place: ShorePlace, wait: boolean): number | undefined {
+  if (wait) return undefined;
+  const me = ours(world).ship, d = Math.hypot(place.x - me.x, place.y - me.y);
+  const handling = (how === "land" ? 2 : 1) * party.count * PER_HEAD[party.kind];
+  const back = world.t + handling + (2 * d) / PULL_RECKONED + DUE_ALLOWED;
+  const clock = back + START_HOUR * 3600;
+  return Math.ceil(clock / DUE_TO) * DUE_TO - START_HOUR * 3600;
+}
+
 export function sendToLand(world: World, how: Landing["how"], boatId: string, partyId: string, placeId: string, opts: { wait?: boolean } = {}): LandingAnswer {
   const me = ours(world), boat = boatVessel(world, boatId);
   if (!boat || me.boats.boats[boatId]?.stage !== "afloat") return { ok: false, why: "not afloat" };
@@ -175,15 +197,16 @@ export function sendToLand(world: World, how: Landing["how"], boatId: string, pa
   if (!party) return { ok: false, why: "no party" };
   if (how === "land" && party.where !== "ship") return { ok: false, why: "party ashore" };
   if (how === "take-off" && party.where !== "ashore") return { ok: false, why: "party not ashore" };
+  const due = dueBack(world, how, party, place, !!opts.wait);
   boat.officer = {
     kind: "boat", duty: "landing", since: world.t, course: [], leg: 0, plan: "bare poles", clear: false, sheer: 0, standingOff: false, runIn: false, say: [],
-    oars: true, muffled: true,
+    oars: true, muffled: true, ...(due !== undefined ? { due } : {}),
     landing: {
       how, place: placeId, party: partyId, stage: how === "land" ? "embarking" : "clearing",
       ...(how === "land" ? { until: world.t + party.count * PER_HEAD[party.kind] } : {}), ...(how === "land" && opts.wait ? { wait: true as const } : {}),
     },
   };
-  return { ok: true };
+  return { ok: true, ...(due !== undefined ? { due } : {}) };
 }
 
 /** One step of the errand. */
