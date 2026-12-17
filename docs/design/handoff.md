@@ -842,6 +842,12 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   not laid out, or aground) keeps the master's sail and course checks (`checks`, `handlingChecks`) silent. The
   anchors' names moved to `anchorName` in `ship/ground-tackle.ts` (`anchorWords` and `expendedName` use it).
   Test `test/anchoring/officers.test.ts`.
+- **A9b, the officers' warnings and offers** (`anchor-watch.ts`, `cablesChecks` and `threatChecks`). The master's
+  `cables-unbent` (objective, once): a coast, under way, charted depth under `SOUNDINGS` (20 fathoms), no bower
+  bent or bending; proposal bend. No level has a coast yet, so the game is unchanged. His rock warning is in
+  `anchor-deck.ts` (`badGround`), appended to the let-go and come-to answers. The first lieutenant's
+  `slip-offered` (danger, once) at anchor with `enemyInSight`, and `spring-offered` (harm, once) with a
+  battery that `canServe`, within `BATTERY_REACH` (2500 m) and `batteryBears` on her, and no spring rigged.
 - **A10a, the anchoring orders on deck.** `{ kind: "anchor", what, ... }` in `DeckIntent` (`AnchorWhat`: bend, come-to,
   let-go, veer, heave-in, weigh, slip, cut, spring, kedge, recover), read by `readAnchor` in
   `src/command/deck-lexicon.ts` ahead of the tow's frames (each frame matched whole: "pick up the anchor" must not

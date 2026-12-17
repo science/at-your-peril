@@ -792,7 +792,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "board-done": "every exercise performed", "next-station": "the next station",
   "shaking-canvas": "canvas shaking itself to pieces", "flogging-in-gear": "canvas flogging in its gear",
   "coming-up-hard": "coming up on her too fast", "to-quarters": "beating to quarters", "stand-down": "beating the retreat",
-  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "rake-coming": "being raked", "heel-against": "the heel against the guns",
+  "run-out": "running out the guns", "allowance-fired": "the shot allowed fired", "false-colours": "firing under false colours", "pumps-wanted": "men wanted at the pumps", "hands-wanted": "the carpenter wanting hands", "tow-offered": "a tow for a vessel that cannot make sail", "riding-hard": "riding hard at anchor", "anchor-driving": "driving at anchor", "stream-offered": "the stream anchor carried out, aground", "cables-unbent": "the cables not bent in soundings", "slip-offered": "an enemy in sight at anchor", "spring-offered": "a battery bearing on her at anchor", "repel-offered": "her boarders mustering to lay us aboard", "her-boat-offered": "a struck vessel hailed to send her boat", "close-to-hail": "closing a struck vessel to hail her", "prize-waiting": "a struck vessel waiting for a boat", "convoy-lost": "the convoy out of sight", "rake-coming": "being raked", "heel-against": "the heel against the guns",
   "signal-unread": "a signal he cannot read", "signals-blind": "lying where her signals cannot be read",
   "recall-unanswered": "the recall unanswered",
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
@@ -890,6 +890,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "anchor": {
       const d = p.deck;
       const ask = d.what === "veer" ? "Shall I veer to the long service?" : d.what === "let-go" ? `Shall I let go ${f.next ?? "another anchor"}?`
+        : d.what === "bend" ? "Shall I have them bent?" : d.what === "slip" ? "Shall I slip the cable and buoy it?" : d.what === "spring" ? "Shall I put a spring on the cable?"
         : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.ahead ? "ahead" : "astern"}, the way she came on?` : "Shall I see to the anchors?";
       return [ask, ask];
     }
@@ -1082,6 +1083,12 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`She's driving, sir: the lead shows it.${f.scope ? ` We've but ${f.scope} times the depth veered.` : f.long ? " She has all the cable we can give her." : ""}`);
     case "stream-offered":
       return end("She's fast aground, sir.");
+    case "cables-unbent":
+      return end("We're in soundings, sir, and the cables are not bent.");
+    case "slip-offered":
+      return end("An enemy's in sight, sir, and we're riding at anchor.");
+    case "spring-offered":
+      return end(`${cap(f.name ?? "the battery")} bears on us, sir.`);
     case "repel-offered":
       return end(`The ${f.name}'s boarders are mustering, sir.`);
     case "her-boat-offered":

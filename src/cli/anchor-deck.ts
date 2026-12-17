@@ -4,7 +4,7 @@
  * veering, the spring's broadside); the first lieutenant has the hands (bending, the capstan, slipping, cutting, the
  * boats). The work itself is `src/orders/anchors.ts`.
  */
-import { depthAt } from "../coast/coast.ts";
+import { bottomAt, depthAt } from "../coast/coast.ts";
 import { norm360 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
@@ -89,7 +89,7 @@ function comeToAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   if (!r.ok) return r.why === "not bent" ? notBent(v) : r.why === "already" ? `${MASTER}We are coming to now, sir.` : `${LIEUTENANT}She has no such anchor, sir.`;
   const a = tackleOf(v).find((x) => x.id === v.comingTo!.anchor)!;
   const spring = o.spring && rigSpring(world, v, a.id, 1).ok ? ", with a spring on the cable from the starboard quarter" : "";
-  return `${MASTER}Aye aye, sir. I'll bring her to ${o.fathoms !== undefined ? `in ${numberWords(o.fathoms)} fathoms` : "here"}${spring}.`;
+  return `${MASTER}Aye aye, sir. I'll bring her to ${o.fathoms !== undefined ? `in ${numberWords(o.fathoms)} fathoms` : "here"}${spring}.${badGround(world, v)}`;
 }
 
 function letGoAnswer(world: World, v: Vessel, o: AnchorOrder): string {
@@ -104,7 +104,12 @@ function letGoAnswer(world: World, v: Vessel, o: AnchorOrder): string {
     return `${LIEUTENANT}She has no such anchor, sir.`;
   }
   veerTo(world, v, a.id, Math.round((serviceFor(world) * depth) / FATHOM) * FATHOM);
-  return `${MASTER}Let go, sir. ${capital(anchorWords(a.id))} is down in ${fathomWords(depth)}: I'll veer to ${fathomWords(serviceFor(world) * depth)}.`;
+  return `${MASTER}Let go, sir. ${capital(anchorWords(a.id))} is down in ${fathomWords(depth)}: I'll veer to ${fathomWords(serviceFor(world) * depth)}.${badGround(world, v)}`;
+}
+
+/** The master's warning of foul ground where she lets go (A9b): rock holds poorly and chafes the cable. */
+function badGround(world: World, v: Vessel): string {
+  return bottomAt(world, hawseOf(v)) === "rock" ? " The bottom's rock here, sir: she'll hold poorly, and it will chafe the cable." : "";
 }
 
 const notAnchored = `${MASTER}We're not at anchor, sir.`;

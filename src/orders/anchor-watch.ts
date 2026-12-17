@@ -11,8 +11,10 @@
  * The master's own work (coming to, `v.comingTo`) and an anchor laid out or being worked are not watched: they
  * drag by design. The thresholds are ESTIMATES, measured on the frigate riding in sand (anchoring.md, "Decided here").
  */
-import { anchorName, type AnchorId } from "../ship/ground-tackle.ts";
-import { depthAt } from "../coast/coast.ts";
+import { FATHOM, anchorName, type AnchorId } from "../ship/ground-tackle.ts";
+import { chartedDepth, depthAt } from "../coast/coast.ts";
+import { batteryBears, canServe } from "./battery.ts";
+import { enemyInSight } from "./quarters.ts";
 import { numberWords } from "../core/words.ts";
 import { LONG_SCOPE, holdingOf, tackleOf, type AnchorState } from "./anchors.ts";
 import { noticed } from "./findings.ts";
@@ -82,8 +84,34 @@ function agroundChecks(world: World, v: Vessel): Seen[] {
   return [noticed("stream-offered", { due: g.since + AGROUND_OFFER_S, facts: { anchor: anchorName(a.id), way: ahead ? "ahead" : "astern" }, matter: a.id, proposal: { kind: "anchor", deck } })];
 }
 
-/** The officers' findings at anchor and aground, for our own ship. */
+/** In soundings: charted depth under this (m, 20 fathoms), the master would have the cables bent. ESTIMATE. */
+export const SOUNDINGS = 20 * FATHOM;
+/** A battery this near (m) and bearing on her at anchor, the first lieutenant offers a spring. ESTIMATE. */
+export const BATTERY_REACH = 2500;
+
+/** The master, under way in soundings with no bower's cable bent: he would have them bent, ready to let go. */
+function cablesChecks(world: World, v: Vessel): Seen[] {
+  if (!world.coast || v.ship.aground) return [];
+  const bowers = tackleOf(v).filter((a) => a.id === "best-bower" || a.id === "small-bower");
+  if (!bowers.length || bowers.some((a) => a.bent || a.work)) return [];
+  const depth = chartedDepth(world, v.ship);
+  if (!(depth > 0 && depth < SOUNDINGS)) return [];
+  return [noticed("cables-unbent", { due: world.t, facts: {}, proposal: { kind: "anchor", deck: { kind: "anchor", what: "bend" } } })];
+}
+
+/** The first lieutenant at anchor: an enemy in sight, he offers to slip; a battery bearing on her, a spring. */
+function threatChecks(world: World, v: Vessel): Seen[] {
+  const down = tackleOf(v).find((a) => a.where === "down" && !a.lead && !a.work);
+  if (!down) return [];
+  const out: Seen[] = [];
+  if (enemyInSight(world, v)) out.push(noticed("slip-offered", { due: world.t, facts: {}, matter: down.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "slip" } } }));
+  const b = down.spring ? undefined : (world.batteries ?? []).find((x) => canServe(x) && Math.hypot(x.x - v.ship.x, x.y - v.ship.y) <= BATTERY_REACH && batteryBears(x, v.ship));
+  if (b) out.push(noticed("spring-offered", { due: world.t, facts: { name: b.name }, matter: b.id, proposal: { kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } } }));
+  return out;
+}
+
+/** The officers' findings at anchor and aground, and of the cables nearing land, for our own ship. */
 export function anchorChecks(world: World): Seen[] {
   const v = ours(world);
-  return [...watchChecks(world, v), ...agroundChecks(world, v)];
+  return [...watchChecks(world, v), ...agroundChecks(world, v), ...cablesChecks(world, v), ...threatChecks(world, v)];
 }

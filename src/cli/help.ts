@@ -955,7 +955,9 @@ swings to the wind and the tide. A long scope and good ground (sand, mud) hold b
 gravel less; rock worst. A strong wind and a sea can drag her anchor ("She's driving, sir") or part
 the cable. Swinging over the anchor at the turn of the tide, the cable may now and then foul it.
 The master keeps the anchor watch: riding hard or driving, he offers to veer to the long service,
-or to let go another anchor if one is ready. Answer yes, or give your own order.
+or to let go another anchor if one is ready. Answer yes, or give your own order. In soundings he
+asks to bend the cables; on rock he warns she will hold poorly. At anchor the first lieutenant
+offers to slip with an enemy in sight, and a spring with a battery bearing on her.
 
 Aground, the stream anchor or the kedge laid out and hove on is the first answer, but in sand they
 often come home before she moves; a bower carried out by the launch (in smooth water only) holds

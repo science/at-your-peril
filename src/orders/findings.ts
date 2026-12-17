@@ -148,6 +148,11 @@ export const FINDINGS = {
   "riding-hard": { role: "master", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
   "anchor-driving": { role: "master", nature: "danger", about: "handling", closedBy: "cause" },
   "stream-offered": { role: "first-lieutenant", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
+  // A9b: the master's, the cables not bent in soundings; the first lieutenant's at anchor, to slip with an enemy in
+  // sight, and a spring on the cable with a battery bearing on her.
+  "cables-unbent": { role: "master", nature: "objective", about: "handling", closedBy: "cause", reask: ONCE },
+  "slip-offered": { role: "first-lieutenant", nature: "danger", about: "handling", closedBy: "cause", reask: ONCE },
+  "spring-offered": { role: "first-lieutenant", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
   // The first lieutenant's (T62): a vessel struck, not yet ours, and no boat of ours to send to her; shall we hail
   // her to send her own boat? Asked once for each vessel; offered too when the captain's order needs a boat.
   "her-boat-offered": { role: "first-lieutenant", nature: "opportunity", about: "boats", closedBy: "cause" },

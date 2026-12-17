@@ -13,6 +13,9 @@ people do the heaving.
   sir. The cables will be bent and the anchors cock-billed within ten minutes." Until they are, no
   anchor can be let go. `cock-bill the best bower` does one.
 
+- Under way in soundings (less than twenty fathoms on the chart) with the cables not bent, the master
+  asks to bend them. Told no, he does not ask again.
+
 ## Coming to an anchor
 
 - `come to an anchor` (or `anchor here`): the master shortens to topsails, heaves her to, lets go
@@ -24,6 +27,9 @@ people do the heaving.
   that her broadside can be turned once she lies to it.
 - `let go the anchor` (or `let go the small bower`): at once, where she is. The master veers a common
   scope after it. Never where she lies aground: she would strike on it.
+
+- Let go on rock and the master warns: "The bottom's rock here, sir: she'll hold poorly, and it will
+  chafe the cable." Sand and mud are what he looks for.
 
 ## Lying at anchor
 
@@ -40,6 +46,9 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
   he would do: veer to the long service if she lies at less, else let go another anchor that is
   ready at the bow (have the cables bent first). Say yes, or give your own order.
 - At anchor or aground the officers say nothing of her sail or her course: she is not sailing.
+- At anchor with an enemy in sight, the first lieutenant offers to slip the cable and buoy it, so
+  she can get under way and come back for the anchor. With a battery bearing on her, he offers a
+  spring on the cable, so her broadside can be brought to bear on it.
 - Swinging right over the anchor with the cable slack (the turn of the tide in a calm), the cable may
   now and then take a turn round it. A foul anchor holds poorly and is slow to clear when weighed.
 

@@ -353,8 +353,9 @@ Each step lands green; the game is unchanged by A0 and A1.
   lieutenant's offers). Split in two (Decided here, 12). A9a built (`src/orders/anchor-watch.ts`): the anchor
   watch, riding hard and driving, each with his advice (veer to the long service, else let go another anchor
   ready); the first lieutenant's offer of the stream anchor when she is fast aground; the officers silent on
-  her sail at anchor and aground. A9b to come: the cables bent nearing land, a warning of bad ground, slipping
-  with an enemy in sight, a spring off an enemy or battery.
+  her sail at anchor and aground. A9b built: the master asks to bend the cables in soundings, and warns of rock
+  when he lets go or comes to; at anchor the first lieutenant offers to slip with an enemy in sight, and a
+  spring with a battery bearing on her (Decided here, 13).
 - **A10. The words**: the intent, the lexicon, the fixtures, the queued Jev verbs and model kinds, the
   help and the player guide.
   A10a built: the orders on deck (`anchor` in `DeckIntent`, `readAnchor`, 22 fixture groups, `anchorAnswer` in
@@ -431,6 +432,12 @@ Each step lands green; the game is unchanged by A0 and A1.
     coming to veers seven times the depth from 21 knots), and drives in force 7 at that scope. Driving is an
     anchor slid 20 m since it last held. Aground, the offer is made a minute after she touched, astern unless
     she touched with her heel. All ESTIMATES.
+13. **A9b's thresholds** (2026-12-17). "Nearing land" is in soundings, charted depth under 20 fathoms, with no
+    bower's cable bent: the master asks once. Rock is the only bottom he warns of, in his answer to the order
+    (a warning, not a question). An enemy is a vessel of another nation in her book of what is in sight
+    (`enemyInSight`): the first lieutenant offers to slip, the danger that matters most. A battery within 2500 m
+    that can be served and bears on her, with no spring on the cable: he offers one. An enemy ship lying at
+    anchor would want a spring rather than a slip; that waits for a fight at anchor. All ESTIMATES.
 
 ## The user's answers (2026-12-16)
 

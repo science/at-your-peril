@@ -9,9 +9,13 @@ import { createSession, execute } from "../../src/cli/session.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { describeEvent } from "../../src/present/text.ts";
-import { floorDepth, rideFor, riding, sloopOnTheAnchorage } from "./support.ts";
+import { addVessel } from "../../src/orders/world.ts";
+import { placeBattery } from "../../src/orders/battery.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { F5_WEATHERLINESS } from "../orders/support.ts";
+import { bandX, floorDepth, rideFor, riding, sloopOnTheAnchorage } from "./support.ts";
 
-const ANCHOR_KINDS = new Set(["riding-hard", "anchor-driving", "stream-offered"]);
+const ANCHOR_KINDS = new Set(["riding-hard", "anchor-driving", "stream-offered", "cables-unbent", "slip-offered", "spring-offered"]);
 const asked = (events: GameEvent[], kind: string) => events.find((e) => e.type === "Inquiry" && e.data?.kind === kind);
 
 describe("the officers at anchor (anchoring.md, A9)", () => {
@@ -62,5 +66,53 @@ describe("the officers at anchor (anchoring.md, A9)", () => {
     const s = createSession(w, { autoPause: "off" });
     execute(s, "yes");
     expect(tackleOf(v).find((a) => a.id === "stream")!.where).toBe("laying-out");
+  });
+});
+
+describe("the officers' warnings and offers (anchoring.md, A9b)", () => {
+  it("in soundings with the cables not bent, the master asks to bend them; told no, he does not ask again", () => {
+    const w = sloopOnTheAnchorage({ heading: 0, speedKn: 3, windKn: 10, windFrom: 270 });
+    const q = asked(rideFor(w, 5), "cables-unbent")!;
+    expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "bend" } });
+    expect(describeEvent(q, w)).toBe("Master: We're in soundings, sir, and the cables are not bent. Shall I have them bent?");
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "no");
+    expect(asked(rideFor(w, 30), "cables-unbent")).toBeUndefined();
+  });
+
+  it("answered yes, the cables are bent", () => {
+    const w = sloopOnTheAnchorage({ heading: 0, speedKn: 3, windKn: 10, windFrom: 270 });
+    expect(asked(rideFor(w, 5), "cables-unbent")).toBeDefined();
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "yes");
+    expect(tackleOf(w.ships[0]!).some((a) => a.work?.kind === "bend")).toBe(true);
+  });
+
+  it("told to let go on rock, the master warns that she will hold poorly", () => {
+    const w = sloopOnTheAnchorage({ x: bandX("rock"), heading: 270, speedKn: 0, windKn: 10, windFrom: 270, preset: "bare poles" });
+    for (const a of tackleOf(w.ships[0]!)) { a.bent = true; a.where = "cock-billed"; }
+    const s = createSession(w, { autoPause: "off" });
+    expect(execute(s, "let go the anchor").join("\n")).toMatch(/The bottom's rock here, sir: she'll hold poorly, and it will chafe the cable\./);
+    const sand = sloopOnTheAnchorage({ heading: 270, speedKn: 0, windKn: 10, windFrom: 270, preset: "bare poles" });
+    for (const a of tackleOf(sand.ships[0]!)) { a.bent = true; a.where = "cock-billed"; }
+    expect(execute(createSession(sand, { autoPause: "off" }), "let go the anchor").join("\n")).not.toMatch(/rock/);
+  });
+
+  it("at anchor with an enemy in sight, the first lieutenant offers to slip", () => {
+    const { w, v } = riding({ windKn: 12, scope: 5 });
+    rideFor(w, 10);
+    const foe = addVessel(w, { id: "foe", cls: ALBATROSS, name: "Furet", preset: "topsails", heading: 90, speedKn: 5, x: v.ship.x - 4000, y: v.ship.y, weatherliness: F5_WEATHERLINESS });
+    foe.nation = "french";
+    const q = asked(rideFor(w, 5), "slip-offered")!;
+    expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "slip" } });
+    expect(describeEvent(q, w)).toBe("First lieutenant: An enemy's in sight, sir, and we're riding at anchor. Shall I slip the cable and buoy it?");
+  });
+
+  it("at anchor with a battery bearing on her, the first lieutenant offers a spring", () => {
+    const { w, v } = riding({ windKn: 12, scope: 5 });
+    placeBattery(w, { id: "battery", name: "the battery on the point", x: v.ship.x, y: v.ship.y + 1500, platform: 20, facing: 180, arc: 60, works: "earthwork", guns: [{ id: "g1", kind: "french-long-24", along: 0 }], gunners: 11 });
+    const q = asked(rideFor(w, 15), "spring-offered")!;
+    expect(q.data!.proposal).toEqual({ kind: "anchor", deck: { kind: "anchor", what: "spring", how: "rig" } });
+    expect(describeEvent(q, w)).toBe("First lieutenant: The battery on the point bears on us, sir. Shall I put a spring on the cable?");
   });
 });

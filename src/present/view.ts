@@ -422,7 +422,8 @@ export function declinedWords(spec: OrderSpec): string {
 export function describeOrder(spec: OrderSpec): string {
   switch (spec.kind) {
     case "tow": return "take a vessel in tow";
-    case "anchor": return spec.deck.what === "veer" ? "veer to the long service" : spec.deck.what === "let-go" ? "let go another anchor" : spec.deck.what === "kedge" ? "carry out the stream anchor" : "see to the anchors";
+    case "anchor": return spec.deck.what === "veer" ? "veer to the long service" : spec.deck.what === "let-go" ? "let go another anchor" : spec.deck.what === "kedge" ? "carry out the stream anchor"
+      : spec.deck.what === "bend" ? "bend the cables" : spec.deck.what === "slip" ? "slip the cable" : spec.deck.what === "spring" ? "put a spring on the cable" : "see to the anchors";
     case "hail-boat": return "hail her to send her boat";
     case "repel-boarders": return "muster the people to repel boarders";
     case "steer": return `steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` for ${distanceWords(spec.distanceNm)}`}`;
