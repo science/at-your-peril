@@ -106,3 +106,11 @@ export class Rng {
     return weights.length - 1;
   }
 }
+
+/** A count drawn from the Poisson distribution of this mean, by one draw on the dice (at most 50). */
+export function poisson(rng: Rng, mean: number): number {
+  let k = 0, p = Math.exp(-mean), s = p;
+  const u = rng.next();
+  while (u > s && k < 50) { k++; p *= mean / k; s += p; }
+  return k;
+}

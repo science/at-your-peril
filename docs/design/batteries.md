@@ -356,6 +356,20 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   remark back, and in soundings the master's first question is to bend the cables (T75's `cables-unbent`). Differs:
   "ordered to fire at a battery on a height" is not built here; it comes with the order to fire at a battery, which
   the raid's level needs (BA9), and so does `help batteries`, as no player can meet a battery before then.
+- **BA7 (2026-12-17):** `src/orders/raid.ts`, pure: `RaidPlan` (leader, 20/30/40 men, marines, boats, place, spike or
+  destroy, the hour), `RaidSituation` (what the beats read of the world: the climb, the arc, the dark and the moon,
+  the guard and its alarm, the ship's fire and her drawing their eyes, the troops' march, the grape on the beach),
+  `rollRaid` (the beats on the raid's dice, with their times and losses) and `flawsIn` (each officer's flaw, said if
+  his regard is -2 or better: the first lieutenant too few men for the guard, the second lieutenant a long climb
+  with the troops near, the master the boats in the arc, the daylight or the moon, and the guns short of men with
+  the first lieutenant away). Differs: destroying the guns spikes them first, so a party cut short by the troops
+  leaves them spiked (`done`, and `destroyed` apart); the way down takes 0.4 of the climb, not the plan's unstated
+  figure. Measured over 1,000 seeds at Erquy by day (30 men, the first lieutenant leading, a 25-minute climb, the
+  guard of 22 quiet, troops 20 minutes off): discovered 0.33, taken 0.76, the troops up before they are off 0.30,
+  4.8 men lost on the mean; by night or with the ship drawing their eyes, discovered 0.15 to 0.17 and taken 0.80;
+  the guard alarmed, taken 0.56 and 9.1 lost; twenty men, taken 0.61; forty, 0.84; destroying, the troops up 0.88
+  and 9.4 lost, 4.9 with the grape on the beach. `poisson` is now one function in `core/rng.ts` (it was copied in
+  `rulings.ts` and `battery.ts`; the same draws).
 
 ## Decided here (for the user to overrule)
 

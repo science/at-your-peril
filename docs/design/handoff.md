@@ -612,6 +612,8 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   events told for our ship only; `hotBall` called from the hull ruling.
 - **BA6, the words:** in `present/text.ts` and `speaker.ts`; the remarks `battery-height` and `battery-low` in
   `findings.ts`, seen by `batteryChecks` in `lieutenant.ts`.
+- **BA7, the raid's beats, pure:** `src/orders/raid.ts` (`rollRaid`, `flawsIn`, `discoveryChance`,
+  `assaultChance`). `poisson(rng, mean)` is exported from `core/rng.ts`.
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.

@@ -1,0 +1,180 @@
+/**
+ * The raid on a battery, pure (docs/design/batteries.md, model 8; BA7): the captain's plan, the flaws his officers
+ * see in it, and the beats ashore as rolls on the raid's own dice, each with its modifiers. The raid in the world
+ * (BA8) reads the situation from the world at each beat's time; here it is given whole, so the odds can be tried over
+ * many seeds. Every figure is an ESTIMATE, set so that Smith's thirty-odd men taking Erquy's battery by day, quiet,
+ * succeed in most raids.
+ */
+import { poisson, type Rng } from "../core/rng.ts";
+
+export type RaidLeader = "first-lieutenant" | "second-lieutenant" | "sergeant";
+export type RaidWork = "spike" | "destroy";
+
+export interface RaidPlan {
+  battery: string;
+  leader: RaidLeader;
+  men: 20 | 30 | 40;
+  /** The marines lent, who go with them (0 if none). */
+  marines: number;
+  boats: string[];
+  /** The ShorePlace landed at. */
+  place: string;
+  work: RaidWork;
+  /** Game time to land at; now if absent. */
+  at?: number;
+}
+
+/** What the beats read of the world. */
+export interface RaidSituation {
+  /** The climb from the place landed at to the battery (s). */
+  climbS: number;
+  /** The place landed at lies in a gun's arc. */
+  inArc: boolean;
+  dark: boolean;
+  /** The moon up (only matters in the dark). */
+  moon: boolean;
+  /** The battery's men. */
+  guard: number;
+  alarmed: boolean;
+  /** Driven from its guns by the ship's fire. */
+  slackened: boolean;
+  /** The ship standing in to draw the battery's eyes. */
+  drawing: boolean;
+  /** The troops' march from the village once alarmed (s). */
+  marchS: number;
+  /** The ship's guns bear on the beach within grape range. */
+  covered: boolean;
+  /** The boats' pull in (s). */
+  boatsS: number;
+}
+
+export type BeatId = "landed" | "noise" | "discovered" | "climbed" | "assault" | "repulsed" | "taken" | "work" | "spiked" | "destroyed" | "troops" | "fell-back" | "off";
+
+export interface RaidBeat {
+  beat: BeatId;
+  /** Seconds after the boats left the ship. */
+  t: number;
+  /** Men lost in this beat. */
+  lost?: number;
+}
+
+export interface RaidOutcome {
+  beats: RaidBeat[];
+  discovered: boolean;
+  taken: boolean;
+  /** The guns spiked (a party sent to destroy them spikes them first), and destroyed. */
+  done: boolean;
+  destroyed: boolean;
+  /** Men killed and wounded. */
+  lost: number;
+}
+
+/** A noise on the climb (a fall, a musket dropped): more by night. */
+const NOISE = { day: 0.1, night: 0.15 };
+/** The chance of discovery on the climb by the guard's watch, and what moves it. */
+const SEEN = { quiet: 0.3, alarmed: 0.6, dark: 0.4, moon: 1.6, drawing: 0.5, noise: 2 };
+/** Spiking the guns, and then destroying them (more than spiking). */
+const SPIKE_S = 5 * 60, DESTROY_S = 35 * 60, DESTROY_DEATH = 0.1;
+const LEADS: Record<RaidLeader, number> = { "first-lieutenant": 1.2, "second-lieutenant": 1, sergeant: 1.1 };
+const MARINE = 1.3;
+/** The guard's strength for each man: ready, or surprised; less when driven from its guns. */
+const GUARD = { ready: 1.5, surprised: 0.7, slackened: 0.6 };
+/** Losses in the assault: a share of the guard's strength, won or lost. */
+const ASSAULT_LOSS = { won: 0.1, lost: 0.3 };
+/** The troops' fire on the party within reach, men for each minute; a quarter with the ship's grape on the beach. */
+const TROOP_FIRE = 0.6, COVERED = 0.25;
+/** The way down to the boats, against the climb up. */
+const DOWN = 0.4;
+
+/** The share of the climb on which the party can be seen. */
+export function discoveryChance(plan: RaidPlan, sit: RaidSituation, noise: boolean): number {
+  let p = sit.alarmed ? SEEN.alarmed : SEEN.quiet;
+  if (sit.dark) p *= SEEN.dark * (sit.moon ? SEEN.moon : 1);
+  if (sit.drawing) p *= SEEN.drawing;
+  if (noise) p *= SEEN.noise;
+  p *= Math.sqrt((plan.men + plan.marines) / 30);
+  return Math.min(0.95, Math.max(0.02, p));
+}
+
+/** The chance the party carries the battery. */
+export function assaultChance(plan: RaidPlan, sit: RaidSituation, ready: boolean): number {
+  const ours = plan.men * LEADS[plan.leader] + plan.marines * MARINE;
+  const theirs = sit.guard * (ready ? GUARD.ready : GUARD.surprised) * (sit.slackened ? GUARD.slackened : 1);
+  return 1 / (1 + (theirs / ours) ** 2);
+}
+
+/** The raid's beats rolled on its dice (`rng`, the raid's own). */
+export function rollRaid(plan: RaidPlan, sit: RaidSituation, rng: Rng): RaidOutcome {
+  const beats: RaidBeat[] = [];
+  let t = sit.boatsS, lost = 0;
+  beats.push({ beat: "landed", t });
+  const noise = rng.chance(sit.dark ? NOISE.night : NOISE.day, "raid.noise");
+  const climb = sit.climbS * (0.85 + 0.3 * rng.next());
+  if (noise) beats.push({ beat: "noise", t: t + climb * rng.next() });
+  const discovered = rng.chance(discoveryChance(plan, sit, noise), "raid.seen");
+  // Discovered, the alarm goes to the village as he is seen; else when the assault's firing is heard.
+  let alarmAt = discovered ? t + climb * (0.3 + 0.6 * rng.next()) : Infinity;
+  if (discovered) beats.push({ beat: "discovered", t: alarmAt });
+  t += climb;
+  beats.push({ beat: "climbed", t });
+  beats.push({ beat: "assault", t });
+  alarmAt = Math.min(alarmAt, t);
+  const ready = discovered || sit.alarmed;
+  const taken = rng.chance(assaultChance(plan, sit, ready), "raid.assault");
+  const strength = sit.guard * (ready ? GUARD.ready : GUARD.surprised) * (sit.slackened ? GUARD.slackened : 1);
+  const fell = poisson(rng, strength * (taken ? ASSAULT_LOSS.won : ASSAULT_LOSS.lost));
+  lost += fell;
+  t += 3 * 60;
+  beats.push({ beat: taken ? "taken" : "repulsed", t, lost: fell });
+  const troops = alarmAt + sit.marchS;
+  let done = false, destroyed = false;
+  if (taken) {
+    beats.push({ beat: "work", t });
+    t += SPIKE_S;
+    done = true;
+    beats.push({ beat: "spiked", t });
+    // To destroy them: burst each, burn the carriages, blow the magazine; left as it stands if the troops come up first.
+    if (plan.work === "destroy") {
+      if (troops < t + DESTROY_S) t = Math.max(t, troops);
+      else {
+        t += DESTROY_S;
+        destroyed = true;
+        if (rng.chance(DESTROY_DEATH, "raid.blast")) lost += 1;
+        beats.push({ beat: "destroyed", t });
+      }
+    }
+  }
+  // Down to the boats, and off: under the troops' fire for the time they are in reach.
+  const down = sit.climbS * DOWN;
+  const off = t + down + 2 * 60;
+  if (troops < off) {
+    const minutes = (off - Math.max(troops, t)) / 60;
+    const hit = poisson(rng, minutes * TROOP_FIRE * (sit.covered ? COVERED : 1));
+    lost += hit;
+    beats.push({ beat: "troops", t: Math.max(troops, t), lost: hit });
+  }
+  beats.push({ beat: "fell-back", t: t + down });
+  beats.push({ beat: "off", t: off });
+  beats.sort((a, b) => a.t - b.t);
+  return { beats, discovered, taken, done, destroyed, lost };
+}
+
+export type FlawId = "too-few" | "long-climb" | "boats-in-arc" | "daylight" | "moon" | "guns-short";
+/** Who sees each flaw. */
+const SEES: Record<FlawId, "first-lieutenant" | "second-lieutenant" | "master"> = {
+  "too-few": "first-lieutenant", "long-climb": "second-lieutenant", "boats-in-arc": "master", daylight: "master", moon: "master", "guns-short": "master",
+};
+/** An officer whose regard for the captain is below this keeps his doubts to himself. */
+export const SPEAKS_ABOVE = -2;
+
+/** The flaws in the plan as it stands, each said by the officer who sees it, if he thinks well enough of his captain. */
+export function flawsIn(plan: RaidPlan, sit: RaidSituation, regard: Partial<Record<string, number>>): { who: string; flaw: FlawId }[] {
+  const seen: FlawId[] = [];
+  if (plan.men + plan.marines < sit.guard * 1.2) seen.push("too-few");
+  if (sit.climbS >= 20 * 60 && sit.marchS <= 30 * 60) seen.push("long-climb");
+  if (sit.inArc) seen.push("boats-in-arc");
+  if (!sit.dark) seen.push("daylight");
+  else if (sit.moon) seen.push("moon");
+  if (plan.leader === "first-lieutenant") seen.push("guns-short");
+  return seen.filter((f) => (regard[SEES[f]] ?? 0) >= SPEAKS_ABOVE).map((flaw) => ({ who: SEES[flaw], flaw }));
+}

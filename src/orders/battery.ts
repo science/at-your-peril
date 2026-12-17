@@ -13,7 +13,7 @@ import { elevationTo } from "../ballistics/table.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo, rangeTo, type Pt } from "../core/relative.ts";
-import { Rng } from "../core/rng.ts";
+import { poisson, Rng } from "../core/rng.ts";
 import { shotSpread } from "../crew/laying.ts";
 import { GUN_KINDS, type GunKind, type ShotKind } from "../ship/guns.ts";
 import { loose, type InFlight } from "./shot.ts";
@@ -168,12 +168,6 @@ function batteryDice(world: World, b: Battery): Rng {
   return (world.umpires[`battery:${b.id}`] ??= new Rng(seedFor(world.rng, `battery:${b.id}`)));
 }
 
-function poisson(rng: Rng, mean: number): number {
-  let k = 0, p = Math.exp(-mean), s = p;
-  const u = rng.next();
-  while (u > s && k < 50) { k++; p *= mean / k; s += p; }
-  return k;
-}
 
 /** The battery's boxes as it stands now, the tide as it is. */
 export function worksOf(world: World, b: Battery): WorksBody {

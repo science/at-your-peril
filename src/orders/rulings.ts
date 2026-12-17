@@ -24,7 +24,7 @@ import { rigFactor } from "./repairs.ts";
 import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { bearingTo } from "../core/relative.ts";
-import { Rng } from "../core/rng.ts";
+import { poisson, Rng } from "../core/rng.ts";
 import { mastSections, sweepLine } from "../ballistics/strike.ts";
 import { ballsInRound } from "../ballistics/flight.ts";
 import { mastStation } from "../ship/ship.ts";
@@ -227,12 +227,6 @@ function umpire(world: World, v: Vessel): Rng {
   return world.umpires[v.id] ??= new Rng(seedFor(world.rng, `umpire:${v.id}`));
 }
 
-function poisson(rng: Rng, mean: number): number {
-  let k = 0, p = Math.exp(-mean), s = p;
-  const u = rng.next();
-  while (u > s && k < 50) { k++; p *= mean / k; s += p; }
-  return k;
-}
 
 const totalOut = (r: Rulings) => Object.values(r.out).reduce((n, m) => n + m, 0);
 
