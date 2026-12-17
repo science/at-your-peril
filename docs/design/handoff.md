@@ -627,7 +627,23 @@ item's "Built" and "Decided here".
   `ConvoyVessel.struckAt` in `src/orders/convoy.ts`): within two miles, an hour from her striking, or while a boat is
   on its way to her. The sloop taken ends the level in the session (`onEvent` and `afterTheDay` in
   `src/cli/session.ts`, `AFTER_THE_LEVEL`). Tests: `test/orders/convoy.test.ts` ("T79"), `escorts-board.test.ts`;
-  the demo now hails the Furet's boat.
+  the demo now hails the Furet's boat. Any `ConvoyEnded` now ends the level (T83: the world ran on after the fog);
+  `test/cli/first-command-day-over.test.ts`.
+- **T81, the officers' words** (each item's "Built" in `tickets.md`): the reported wind is the status's
+  (`world.ts` WindShift, `view.ts`); `untold` in `damage.ts` holds offers until the harm is told; `rigName` and
+  `rigStageWords` in `known.ts` (the lug-rigged sail); `sightAnswer` in `deck.ts`; `GunsState.warned` and the wide
+  warning shot in `convoy.ts`; `fireToldLately` and the ten-minute `HerLooks` report in `seen.ts`; `sparedMast` in
+  `officers.ts`; `chasersReadyIn` in `guns.ts`; `declinedWords` in `view.ts`; `reask: ONCE` for `hands-wanted` and
+  `spare-wanted`; `consortTold` in `consort.ts`.
+- **T83's (a) to (d) for this session:** the dodge answer names the station's vessel (`session.ts`); "stands on" only
+  of shot aimed at her (`convoy.ts`); `EscortPressing` says no gun bore when our guns were laid on her (`press.ts`);
+  the first lieutenant's `prize-waiting` and `convoy-lost` (`convoyChecks` in `lieutenant.ts`, a new `About`
+  "convoy"; `ConvoyVessel.struckAt` now set for merchants too). Yes to the prize offer goes through the colours-then-
+  possess path, which no longer says "Hoist our colours!" with them flying.
+- **Golden hashes:** every scenario's moved, only in the status line's wind name and relative wind (item 1); report
+  timings as before.
+- **Not mended:** a clew-up order is acknowledged only when the furl after it is done (uat-11 10:16 to 10:22); a
+  handle-sail "haul down" of a staysail is read back as "furl". `uat-14` was not replayed to its loss here.
 
 ### T78: the career at the command line, for agent UAT (2026-12-16, career-uat)
 

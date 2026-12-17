@@ -539,7 +539,8 @@ enemy's, sir: we have no more orders to give"; `status`, `sails` and `help` stil
 `first-command-demo.test.ts` now hails the Furet to send her boat after she strikes, and its letter has the Furet taken
 and "I could not take possession of the Vigilante" (left astern, an hour); `first-command-real.test.ts` runs on to the
 hour's end, so the surgeon's count now comes before the letter (T72's finding). Replaying `uat-11` the Furet's hailed
-boat makes her a prize at 10:40, and the letter says so.
+boat makes her a prize at 10:40, and the letter says so. With T83: any end of the day, the fog's too, ends the level the
+same way ("(The level is over: the day is done. Quit to leave it.)"); the escorts no longer fire on after it.
 - **Decided here:** the ticket's default, two miles and an hour, from her striking, not from the last escort's. Given
   up means more than two miles off or the hour run out: no order "leave her". A struck escort does not make off when
   the hour runs out (none does yet); the day simply ends, the letter saying she could not be taken.
@@ -603,6 +604,35 @@ From the report, "Officers saying things wrong or out of order", each with its r
     what our officers see (`src/orders/seen.ts`); and an offer declined (bend a sail, fish a mast, fother a leak, the
     boatswain's hands) is not made again for the same thing unless it gets worse. The brig's signals to the lugger
     (eight in 26 minutes in `uat-14`) are said at most once in five minutes unless the hoist differs.
+
+**Built 2026-12-16** (agent worktree; handoff log "T79 and T81"), each with a failing test first
+(`test/orders/officers-words.test.ts` and the files named):
+1. The master's wind report snaps to the nearest point and becomes the watch's wind; the status names the watch's wind,
+   so the two always agree (`world.ts`, `view.ts`). A report comes when the true wind is a point from the last.
+2. No offer before the report: the master's spare sail and the first lieutenant's hands to fish a mast wait until the
+   harm is told (`untold` in `damage.ts`).
+3. The raking warning names her: "The Vigilante will cross our bow within the minute, sir, and rake us." With T83 (a):
+   the dodge answer names the order he goes back to ("and then close the Marie-Jeanne again"), not the raking ship.
+4. A merchant known by her lug rig is "the lug-rigged sail" while an armed lugger is in the game (`rigName` in
+   `known.ts`); the lookout says she is "lug-rigged".
+5. An escaped vessel is listed only as escaped; no capitals mid-sentence in the lost and escaped lists (`deck.ts`).
+6. A warning shot that falls wide is told: "The shot fell wide of Deux Frères, sir: she stands on." At quarters the
+   refusal says only "Shift the bow chasers forward". With T83 (b): "stands on" only of shot laid on her.
+7. Her fire slackening is told by one officer, not both, within five minutes (`fireToldLately` in `seen.ts`).
+8. Shortened for a wounded mast: "Shortening sail to topsails, sir, to spare the wounded mainmast." (`sparedMast` in
+   `officers.ts`, judged without the mast against the wind alone; `judgement.ts` untouched).
+9. The chasers' time is the whole of it, shift, loading and running out (`chasersReadyIn` in `guns.ts`): "about four
+   minutes, before they are loaded and run out", kept within a minute in the test.
+10. Hands for the rigging or the sails declined: "The boatswain will have no more hands: his mates go on knotting and
+    splicing as they are." (the sailmaker likewise).
+11. (a) In the fight, both ships at quarters and real damage, the first lieutenant says how she looks every ten minutes
+    ("The Vigilante as she looks, sir: her fore topsail shot away; her fire slackening."), significance 0. (b) Hands and
+    spare sails are offered once (`reask: ONCE`); the rigging asked again when three more pieces are cut, the sails when
+    one more waits. (c) The commodore's same signal is told once in five minutes.
+- **Decided here:** the wind report on a whole point, not finer, so report times in every scenario stay as they were and
+  only the status line's wind moves (every golden hash moved for that alone). The look report is real damage only (the
+  umpires already tell her harm) and does not stop the game; men are "seen falling" only within two cables. Hands
+  declined for a leak or a mast keep their old words ("We'll not fother the leak").
 
 #### T82. Orders the agent typed that the game did not understand (first command; parser)
 

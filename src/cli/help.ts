@@ -742,7 +742,7 @@ covers the point, a long six before a carronade, the foremost first.
 
 It is heard five miles off like any gun, so every escort within hearing knows you. It may hit her.
 A merchant's master weighs it as a shot fallen near him (help first-command); if it does not bring
-her to, the first lieutenant says she stands on.
+her to, or falls wide of her, the first lieutenant says she stands on.
 ${more("gunnery.md")}`,
     examples: { orders: ["fire a warning shot", "fire a shot across her bows"], commands: [] },
   },

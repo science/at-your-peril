@@ -38,7 +38,13 @@ settled questions.
 - **A struck escort holds the day open** within two miles of the sloop, for an hour from her striking, or while a
   boat is on its way to her (T79's default, taken while the user is away). Given up is out of that range or past the
   hour; she does not make off. The fog still ends the day.
-- **The sloop taken ends the level:** no more orders and no more time, only the reports.
+- **The sloop taken ends the level:** no more orders and no more time, only the reports. So does any end of the day
+  (T83: after the fog, the escorts fired for an hour).
+- **The wind the master reports is the wind the status shows** (T81, 1): reported on whole points, the watch's wind.
+- **The fight is told, not stopped** (T81, 11, the default): every ten minutes in real damage the first lieutenant says
+  how the enemy looks, at significance 0; an offer of hands or a spare sail declined is not made again unless worse.
+- **The first lieutenant keeps the day's object before the captain** (T83 d): a struck vessel ten minutes unboarded
+  within two miles, the convoy an hour out of sight; each again every hour.
 
 ## 2026-12-16 (T74: the coast's data and tide, CS1 to CS3)
 

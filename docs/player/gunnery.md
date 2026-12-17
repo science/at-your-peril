@@ -245,8 +245,9 @@ when you are chased, guns are shifted to the chase ports at the bow or the stern
 - **How long:** at quarters and cleared for action, each gun is run in and hauled to its new port
   by its own crew, about 8 seconds for every hundredweight of gun (3½ minutes for a long 9, a
   little over 2 for a long 6), less for a well-drilled crew. Then it is loaded and run out there.
-  The first lieutenant gives the time when you order it, and says "The bow chasers are run out,
-  sir: two long 9-pounders" when they are ready.
+  The first lieutenant gives the whole time when you order it, the shift, the loading and the
+  running out ("about four minutes, before they are loaded and run out"), and says "The bow chasers
+  are run out, sir: two long 9-pounders" when they are ready.
 - **What they bear on:** it depends on where the gun stands.
   - A bow gun on an open deck (a forecastle, or a sloop's or brig's flush deck) fires through a port
     in the bulwark beside the head. It bears from a little across the stem to four points on its
@@ -289,7 +290,8 @@ ahead of her"; with no vessel named, at the one the guns are laid on.
 - **When no gun bears** ahead of her (she lies astern, or too far forward for the guns' 25° of
   training), he says so: "No gun of ours will bear ahead of her, sir. Put her on our beam, and a
   gun will bear." Chasing her from astern, the bow chasers would bear: he says "Beat to quarters and
-  shift the bow chasers forward, and they will". At quarters, "shift the bow chasers forward"
+  shift the bow chasers forward, and they will" (at quarters already, only "Shift the bow chasers
+  forward"). At quarters, "shift the bow chasers forward"
   ([chasers](commands.md)) brings them to the bow ports, and the warning shot is then theirs. A gun
   that stops bearing for two minutes while it waits is given up.
 - **Under false colours** he asks to hoist your own first, as for any gun ([False
@@ -298,7 +300,9 @@ ahead of her"; with no vessel named, at the one the guns are laid on.
 The gun is heard five miles off, like any other, and it can hit her. In the first command a
 merchant's master weighs it as a shot fallen near him; if he does not strike, the first
 lieutenant says so a minute after the shot, if she has not struck by then: "Deux Frères stands on, sir:
-the shot has not brought her to."
+the shot has not brought her to." A warning shot that falls too far from her for her master to mark
+it is told too: "The shot fell wide of Deux Frères, sir: she stands on." Only shot laid on her is
+said to have not brought her to; shot at an escort falling about her is not.
 
 ## Firing at a mark
 
