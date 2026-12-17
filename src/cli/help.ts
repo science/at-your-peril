@@ -1051,12 +1051,12 @@ The master goes by the chart, the tide and every cast heard, and wants a fathom 
   alter course two points to larboard, sir?"
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
   "We'll lose the water here before long, sir"         lying still on a falling tide
+  "She's setting down on the land, sir"                hove to or drifting: he offers to stand off
 He proposes the whole alteration that clears a shoal; told no, he asks again only within a cable.
 With no way on her the leadsman sings out when the water changes a mark, or every five minutes.
 
-Told to make for a place on a coast, the master lays her way among the shoals himself, at the
-tide's lowest over the next two hours and a cable off where there is room, tacking within the
-clear water where she must beat; he does not ask about the shoals on his own way.
+Told to make for a place on a coast, the master lays her way among the shoals himself (at the
+tide's lowest in the next two hours, a cable off), and does not ask about the shoals on it.
 
 On the Breton coast the chart is an old French one, the same in every game: few soundings, the
 banks smoothed, some rocks a cable or two out, doubled or left off, and the sheet half a mile out
@@ -1555,6 +1555,9 @@ and every vessel where she was last seen (one hailed from the masthead, as a bea
 master pencils her position at each turn of the half-hour glass, and a sail reported while you
 are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
 comes back only if she is seen again. The chart is read and rubbed out only below.
+Each cast of the lead is pencilled where the master reckoned she was, with its depth. On a coast
+the sheet prints the coast as your old chart has it: shore, drying edge, soundings and rocks
+("*" dries, "+" covered, "?" doubtful), its grid off the true by the sheet's error.
 
 what's our position?         the master's reckoning: latitude and longitude by account, and how
                               far she has run, and on what bearing, from his last fix or her

@@ -370,8 +370,9 @@ Each step lands on `main` when green.
 - **CS8: the master's route among the shoals** (built 2026-12-17, in `shoal-route.ts`: Decided here 13). The grid search. Test: he takes her
   into the synthetic bay and anchors without touching at seeds 1 to 8.
 - **CS9: the period chart.** The distortions, the chart frame's coast, the chart page's drawing.
-  Test: the charted rock lies where the errors put it; the casts are pencilled. The distortions and the master
-  reading them are built (2026-12-17, Decided here 14); the chart frame's coast and the page's drawing are next.
+  Test: the charted rock lies where the errors put it; the casts are pencilled. Built 2026-12-17 (Decided here
+  14): the distortions and the master reading them; then the chart's coast sent to the deck page, the casts
+  pencilled in the chart frame, and the page drawing both, with its picture test.
 - **CS10: the god view's coast layer** and its browser test (`./scripts/test.sh viz`).
 - **CS11: the land in the captain's view** (if question 6 says phase 1) and its picture test.
 - **CS12: the pilotage trial level,** its par, its smart way, its demo script, the help and the player
@@ -478,6 +479,16 @@ Taken as recommended so that the work goes on; the user may overrule any.
    first found it (another within three cables is the same); told no, he asks again only once she is within a
    cable of it. He proposes the least of 1, 2, 3, 4, 6 or 8 points, the deeper side first, that she will lie and
    that shows no shoal on her track or half a cable either side of it until two cables past the shoal.
+   Setting down (2026-12-17, the coordinator's finding from ce's landing game: left hove to with no orders she
+   drifted for twenty hours and took the ground unwarned, as he looked only along her heading): lying hove to
+   (her way off, not while still heaving to) or under a knot through the water, and not at anchor, coming to or
+   getting under way, he looks an hour along her drift over the ground (`groundVelocity` with `streamAt`, as he
+   sees her go by the land), if it is a tenth of a knot or more. Shoal water on it, he warns twenty minutes
+   before she would be in it (at once if nearer), again within ten minutes (level 1), one matter for each shoal
+   as for shoal water ahead, and proposes `under-way` with the close-hauled heading that lies most away from
+   her drift and clears, else that heading all the same: "Shall I fill and stand off?" The finding
+   `setting-down`, about "pilotage", reask ONCE. ESTIMATES: the hour, the twenty and ten minutes, the tenth of
+   a knot, and three knots as her speed standing off for the look along her new course.
 10. **The god view's frame (agreed with T77, at-your-peril-ce, 2026-12-17):** T74 owns one per-frame field,
     `coast?: { tide: { height, rising }, stream?: { dir, kn }, underKeel?, believed? }`, and `aground?: { at,
     bottom, bilged? }` on each ShipFrame; the grid is sent once beside the snapshot channel's first message as
@@ -525,8 +536,19 @@ Taken as recommended so that the work goes on; the user may overrule any.
       91 doubtful and 47 left off.
     - **The sheet:** off by about half a mile (800 m west, 450 m north) and turned half a degree. This is in
       the graticule only: the master pilots by the land he sees, so the land and the rocks agree with one
-      another, and only a latitude and longitude read off the sheet is wrong. The chart frame (CS9's next
-      part) draws it so.
+      another, and only a latitude and longitude read off the sheet is wrong. The page draws it so: the
+      coast and the pencil where they truly lie, the graticule's lines where the sheet prints them.
+    - **The chart's coast on the page** (`src/present/chart-coast.ts`): sent once to each deck page on a
+      coast (`chart-coast` on `/pov`, at connecting and at a new day or level), never the survey. The shore is
+      the chart's contour at half tide and the drying edge its contour at datum, by marching squares over its
+      250 m blocks, so the shore comes out square-cornered, as an old survey's might. A sounding about every
+      square mile, each moved up to a third of a mile off the lattice by a fixed hash: the chart's depth in
+      whole fathoms with the bottom's letter. Rocks as the fates put them: a moved rock at its new place only,
+      a doubled one at both, a doubtful one marked "?", a left-off one not at all.
+    - **The casts pencilled:** each cast of our own ship keeps where the master reckoned she was
+      (`Cast.reckoned`, from `reckonedOf`), and the chart frame carries them (`ChartFrame.casts`) and
+      widens its sheet to hold them. The page writes the newest where casts fall within 14 pixels of
+      one another.
     - **What reads it:** the master's belief, his look-ahead, the man in the chains inside ten fathoms, the
       cables bent in soundings, and his way among the shoals. Physics (the anchor's scope, the ground, the
       beach) reads the truth. The look-ahead also tests each charted rock on her track, as an 8 m pinnacle

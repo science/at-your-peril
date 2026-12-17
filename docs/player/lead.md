@@ -88,6 +88,13 @@ keel, and says so when he sees less:
   fathom or more less than the chart. Trust the lead.
 - **"We'll lose the water here before long, sir"**: she is lying still, at anchor or nearly so, and
   the falling tide will leave her aground where she lies within the hour.
+- **"She's setting down on the land, sir: she'll be on it in about a quarter of an hour as she
+  drifts. Shall I fill and stand off, sir?"** (or "on shoal water"): she is lying hove to, or with
+  under a knot through the water and not at anchor, and her drift over the ground, the wind's and
+  the stream's together, will carry her into less water than she wants within the hour. He warns
+  twenty minutes before she would be in it, or at once if nearer, and proposes to fill and stand off
+  close-hauled on the tack that takes her away from it. Told no, he says it again within ten minutes
+  of it.
 
 Told once that she will lose the water, he says it again only when it comes sooner: within half an
 hour, then within a quarter.

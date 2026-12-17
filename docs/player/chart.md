@@ -53,6 +53,19 @@ she knew it.
   it is reported.
 - **Nothing is rubbed out but by you.** A vessel pencilled again keeps her earlier marks, so her
   marks show where she has been. A mark you rub out is not put back unless she is seen again.
+- **Every cast of the lead** is pencilled where the master reckoned she was when it was cast, with
+  the depth found: "4¾", or "no bottom". Where casts fall on one another, as at anchor, only the
+  newest is written.
+
+On a coast the sheet also prints the coast, in ink, as the chart you were given shows it. That
+is an old chart, not the truth (see [the lead](lead.md#the-chart-is-old)):
+- the shore at half tide as a line, and the edge of the ground that dries at low water dotted;
+- soundings about a mile apart, in whole fathoms at low water, with the bottom's letter beside
+  each: s sand, m mud, sh shell, g gravel, r rock;
+- rocks: "*" for one that dries, "+" for one always covered, and "?" beside a doubtful one;
+- the lines of latitude and longitude where the old sheet prints them. On the Breton coast they
+  lie about half a mile from the true ones, so a position taken off the grid is wrong by as much,
+  while the coast, the rocks and the soundings agree with one another.
 
 At the chart table:
 

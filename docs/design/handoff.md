@@ -1238,6 +1238,12 @@ the user has not made).
   read it (the survey's own where a coast has no chart, so the test bay and the fixture bay are unchanged).
   `chartedDepth` stays the truth. The master reads `chartSays` for his belief, his chains, the cables bent and
   his way; his look-ahead now tests each charted rock on her track as well as every 25 m. Decided here 14.
+  CS9's second part (2026-12-17): `chartCoast(world)` in `src/present/chart-coast.ts`, sent by viz-server as
+  `chart-coast` on `/pov`; `Cast.reckoned` (lead.ts) and `ChartFrame.casts`; the deck page's `drawCoast`,
+  `drawCasts` and the graticule by `printedLines` (tools/deck/src/chart-view.ts, chart.ts); the browser test
+  "the coast on the chart in the browser" (picture 11-chart-coast). Decided here 14.
+  Setting down (2026-12-17): `settingDown` in pilotage.ts, finding `setting-down`; the under-way question
+  "Shall I fill and stand off?" by facts.how "stand-off" (text.ts). Decided here 9.
   T91 (2026-12-17): `Leadsmen.called` and the still rule in `stepLead` (lead.ts); `Vessel.shoals`, `shoalKnown`,
   `clears` and `ALTERATIONS` in pilotage.ts, `shoal-water` reask ONCE (Decided here 8 and 9).
 - **What the next session needs to know:**
