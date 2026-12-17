@@ -19,6 +19,7 @@ import { depthAt, tideHeight } from "../coast/coast.ts";
 import { boatName, boatOfficerName, boatVessel } from "./boats.ts";
 import { boatOfficerOf, obeyRecall, planFor, pull, pullOff, waterBetween, SIDE_CLEAR, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
+import { clearTo } from "./clear-water.ts";
 import { toKnots } from "../core/units.ts";
 import { makeSail } from "../crew/master.ts";
 
@@ -95,12 +96,10 @@ const OFF_SURF = 60;
 const APPROACH = 400;
 /**
  * The way in and out by the place's seaward line (T87, the agent's UAT): within this of the line (m) she is on it, and
- * goes in along it; off it, she makes for the nearest point of it she can reach by water clear of the ground, this much
- * deeper than she draws (m), looking at points this far apart (m), and no further out than this beyond her (m).
+ * goes in along it; off it, she makes for the nearest point of it she can reach by water clear of the ground
+ * (`clearTo`), looking at points this far apart (m), and no further out than this beyond her (m).
  */
-const ON_LINE = 100, CLEAR_UNDER = 0.3, LINE_STEP = 100, LINE_REACH = 3000;
-/** How far apart she looks along a line for ground (m). */
-const CLEAR_STEP = 10;
+const ON_LINE = 100, LINE_STEP = 100, LINE_REACH = 3000;
 /** Off the line, how often she looks again for her way to it (s). */
 const VIA_EVERY = 15;
 
@@ -352,16 +351,6 @@ function holdStill(boat: Vessel): void {
   s.u = 0;
   s.v = 0;
   s.r = 0;
-}
-
-/** Whether the water from one point to another is clear of the ground for her draught, as the tide stands now. */
-function clearTo(world: World, from: Pt, to: Pt, draught: number): boolean {
-  const d = Math.hypot(to.x - from.x, to.y - from.y);
-  for (let m = CLEAR_STEP; m < d; m += CLEAR_STEP) {
-    const k = m / d;
-    if (depthAt(world, { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k }) < draught + CLEAR_UNDER) return false;
-  }
-  return true;
 }
 
 /**

@@ -53,6 +53,8 @@ import { prizesInHand, stepFlags, type PrizeStep } from "./prizes.ts";
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
 import { MUFFLED, stepLanding, type Landing } from "./landing.ts";
+import { clearTo } from "./clear-water.ts";
+import { shoalRoute } from "./shoal-route.ts";
 
 /** The officer of a boat, if she has one (a ship's captain is no boat's officer). */
 export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null {
@@ -89,6 +91,12 @@ export interface BoatOfficer extends Clearing {
   standingSince?: number;
   /** Coming alongside: he has made his gate and is running in to his place. */
   runIn: boolean;
+  /**
+   * Coming back on a coast with ground between him and the ship (NB14): his way round it, laid by the master's
+   * search among the shoals, the point of it he makes for, where he was making for when it was laid, and when he
+   * last looked at the water ahead.
+   */
+  round?: { points: Pt[]; leg: number; for: Pt; looked: number };
   /** The way in he has chosen (kept unless the other becomes much the better). */
   wayIn?: WayIn;
   /** A course given him (a test's); else it is laid from the boat's dice as he casts off. */
@@ -314,6 +322,14 @@ const KEEP_OUT = 40;
 const BEAR_AWAY = 50;
 /** Beating up to the gate he stands no further than this either side of the wind's line through it (m). */
 const RETURN_LANE = 80;
+/** Coming back on a coast he looks again at the water between him and the ship this often (s). ESTIMATE. */
+const ROUND_EVERY = 15;
+/** He lays his way round again when what he makes for has moved this far from where it was (m). ESTIMATE. */
+const ROUND_STALE = 300;
+/** A point of his way round is made when he is this close to it (m). */
+const ROUND_MADE = 40;
+/** Within this of what he makes for he comes straight on (m). ESTIMATE. */
+const ROUND_NEAR = 300;
 /**
  * He looks ahead: if the way he has over the ship would bring him, within this many seconds, inside a box
  * round her hull this much larger than it fore and aft and on each side (m), he turns away, to leeward of
@@ -1491,6 +1507,33 @@ export function returnMarks(world: World, boat: Vessel): { place: Pt; gate: Pt; 
 }
 
 /** Recalled: one step of coming back to the ship's lee side and catching the boat rope. */
+/**
+ * Coming back on a coast (NB14; T90's UAT, the raid's cutter bilged on the Cap d'Erquy steering straight for the
+ * ship): the point he steers for to go round the ground between him and `to`, or null when the water between is
+ * clear and he goes straight. His way round is laid by the master's search (`shoalRoute`, a fathom under her), and
+ * laid again when what he makes for has moved or the water to his next point is no longer clear; he makes for the
+ * furthest point of it he can reach in clear water. No way round to be found, he goes straight as before.
+ */
+function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt | null {
+  const s = boat.ship, draught = boat.cls.hull.draught;
+  if (Math.hypot(to.x - s.x, to.y - s.y) < ROUND_NEAR) { delete o.round; return null; }
+  const was = o.round;
+  if (was && world.t - was.looked < ROUND_EVERY) {
+    const p = was.points[was.leg]!;
+    if (Math.hypot(p.x - s.x, p.y - s.y) < ROUND_MADE && was.leg < was.points.length - 1) was.leg++;
+    return was.points[was.leg]!;
+  }
+  if (clearTo(world, s, to, draught)) { delete o.round; return null; }
+  if (!was || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearTo(world, s, was.points[was.leg]!, draught)) {
+    const laid = shoalRoute(world, boat, s, to);
+    if (!laid || laid.points.length < 2) { delete o.round; return null; }
+    o.round = { points: laid.points, leg: 0, for: { x: to.x, y: to.y }, looked: world.t };
+  } else was.looked = world.t;
+  const r = o.round!;
+  for (let k = r.points.length - 1; k > r.leg; k--) if (clearTo(world, s, r.points[k]!, draught)) { r.leg = k; break; }
+  return r.points[r.leg]!;
+}
+
 function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Said[] {
   const me = ours(world), T = me.ship, said: Said[] = [];
   const { lee, shipTwa } = lying(world); // from the mean wind: a gust that veers must not move his marks
@@ -1547,12 +1590,15 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     const lead = Math.min(LEAD_MOST, r / Math.max(closing, LEAD_SLOWEST));
     to = { x: to.x + hers.east * lead, y: to.y + hers.north * lead };
   }
+  // On a coast, with ground between him and her, he goes round it (NB14).
+  const round = world.coast && !avoid && !o.runIn ? wayRound(world, boat, o, to) : null;
   // Running in he never tacks: headed off his place, he hugs the wind on the tack he is on, and the ship's drift
   // brings her down to him, or he passes her and goes round again.
   const side = norm180(env.wind.dir - boat.ship.heading) >= 0 ? 1 : -1;
   const headed = o.runIn && Math.abs(norm180(env.wind.dir - bearingTo(boat.ship, to))) < boat.crew.weatherliness.madeGoodTwa;
   if (boat.crew.manoeuvre) { /* a tack or wear in hand: let it finish */ }
   else if (avoid) keep(boat.crew, { kind: "course", heading: bearingTo(boat.ship, to) }); // the helm over, away from her: no tack
+  else if (round) navigateTo(boat.crew, boat.ship, env, round, RETURN_LANE);
   else if (headed) keep(boat.crew, { kind: "wind", twa: side * boat.crew.weatherliness.closeHauledTwa });
   else navigateTo(boat.crew, boat.ship, env, to, RETURN_LANE);
   // Slowing as he closes: the sheets fly whenever he has more way than the distance still to go allows. A boat
