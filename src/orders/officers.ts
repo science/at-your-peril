@@ -24,6 +24,7 @@ import { reachOf } from "./tactics.ts";
 import { knownOf, spokenName } from "./known.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { damageAloft } from "../crew/balance.ts";
+import { untold } from "./damage.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
 import { GLASS, inSight, legible } from "./signals.ts";
@@ -884,7 +885,8 @@ const SPARE_GRACE = 90;
  */
 function spareChecks(world: World): Seen[] {
   const v = ours(world);
-  const ids = shiftable(v);
+  // A sail he has not yet reported shot away is not offered for (T81).
+  const ids = shiftable(v).filter((id) => !untold(v, (f) => f.what === "sail" && f.sail === id));
   if (!ids.length) return [];
   const quarters = atQuarters(world, v);
   if (conOf(world, v).sails === "master" && !quarters) return [];

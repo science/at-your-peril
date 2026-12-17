@@ -82,6 +82,18 @@ describe("yes to the master's offer to dodge a rake (ticket T20 b)", () => {
     expect(ours(w).crew.helm.order).toMatchObject({ kind: "course", heading: course });
   });
 
+  it("closing another vessel, he names the order he goes back to, not the raking ship (T83, career-parson-1 09:55)", () => {
+    const w = scene();
+    const s = createSession(w, { autoPause: "off" });
+    const mj = w.ships.find((x) => x.id === "marie-jeanne")!, at = bodyToWorld(ours(w).ship, 8 * CABLE, -2 * CABLE);
+    Object.assign(mj.ship, { x: at.x, y: at.y });
+    for (let i = 0; i < 300; i++) stepWorld(w); // in our book (by her rig, at this range)
+    issueOrder(w, { kind: "keep-station", target: "marie-jeanne", name: "Marie-Jeanne", mode: "close", until: CABLE });
+    run(w, 5);
+    offer(w, Math.round((ours(w).ship.heading + 315) % 360));
+    expect(execute(s, "yes").join("\n")).toMatch(/for the minute, and then close (?!Vigilante)[^.]+ again\./);
+  });
+
   it("with no station in force, it is the captain's helm", () => {
     const w = scene();
     const s = createSession(w, { autoPause: "off" });

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
-import { bookOf, keepKnown, nameOf, type Known } from "../../src/orders/known.ts";
+import { bookOf, keepKnown, nameOf, rigStageWords, type Known } from "../../src/orders/known.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { ours, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { CABLE } from "../../src/core/units.ts";
@@ -34,8 +34,18 @@ describe("one name for each vessel at each stage", () => {
   it("the strange sail, then her rig, then her kind: the same name wherever she is named", () => {
     const w = createFirstCommand(3);
     expect(nameOf(w, sighted(w))).toBe("the strange sail");
-    expect(nameOf(w, sighted(w, { rig: 0 }))).toBe("the lugger");
+    // Lug-rigged, and not "the lugger" while an armed lugger is in the game (T81, the agent's UAT: read as the Furet).
+    expect(nameOf(w, sighted(w, { rig: 0 }))).toBe("the lug-rigged sail");
     expect(nameOf(w, sighted(w, { rig: 0, force: 0 }))).toBe("the chasse-marée");
+  });
+
+  it("the armed lugger herself, by her rig, is the lugger; the stage is told as lug-rigged for any other", () => {
+    const w = createFirstCommand(3);
+    const furet = w.ships.find((v) => v.id === "furet")!;
+    const k: Known = { id: "furet", kind: "vessel", first: { t: w.t, by: "deck" }, last: { t: w.t, by: "deck", x: furet.ship.x, y: furet.ship.y, bearing: 0, range: 4000 }, deck: true, masthead: true, named: false, made: { rig: 0 } };
+    expect(nameOf(w, k)).toBe("the lugger");
+    const made: GameEvent = { t: w.t, type: "MadeOut", significance: 1, data: { id: "jeune-adele", detail: "rig", by: "deck", name: "the strange sail", words: rigStageWords(w, her(w)) } };
+    expect(describeEvent(made, w)).toMatch(/The strange sail is lug-rigged, sir\./);
   });
 
   it("an event about a vessel never sighted is not told", () => {

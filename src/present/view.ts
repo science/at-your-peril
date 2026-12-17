@@ -136,7 +136,8 @@ export function perceive(world: World): CaptainView {
     speedKn: Math.round(toKnots(ship.u) * 2) / 2 || 0, // never negative zero, with a trace of sternway
     leewayDeg: Math.round(Math.abs(tel?.leewayDeg ?? 0)),
     heelDeg: Math.round(Math.abs(ship.heel)),
-    wind: { dirName: compassName(env.wind.dir), force, forceName: beaufortName(force), relative: describeRelative(twa) },
+    // The wind as the officer of the watch has last told it (T81): the status and his reports agree.
+    wind: { dirName: compassName(world.watch.windDir), force, forceName: beaufortName(force), relative: describeRelative(norm180(world.watch.windDir - ship.heading)) },
     pointOfSail: pointOfSail(twa, crew.weatherliness.closeHauledTwa),
     sails: sailsSet(world),
     sea: seaDescription(world.sea.waveHeight),

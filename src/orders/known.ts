@@ -136,8 +136,8 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
         for (const r of readStages(world, v, ship, (k.made ??= {}))) {
           if (!ours) continue;
           // Named as she was before this stage: "The brig is a brig-sloop of 18 guns", not "The brig-sloop is" (T27).
-          const before = r.detail === "rig" ? name : r.detail === "force" && k.made!.rig !== undefined ? `the ${rigWord(ship.cls)}` : r.detail === "force" ? name : nameOf(world, k);
-          const data: Record<string, unknown> = { id: k.id, detail: r.detail, by: r.by, name: before, words: stageWords(ship.cls, r.detail, r.nation) };
+          const before = r.detail === "rig" ? name : r.detail === "force" && k.made!.rig !== undefined ? rigName(world, ship) : r.detail === "force" ? name : nameOf(world, k);
+          const data: Record<string, unknown> = { id: k.id, detail: r.detail, by: r.by, name: before, words: r.detail === "rig" ? rigStageWords(world, ship) : stageWords(ship.cls, r.detail, r.nation) };
           if (r.detail === "colours") { data.nation = r.nation ?? null; if (r.was !== undefined) data.was = r.was; }
           events.push({ t: world.t, type: "MadeOut", significance: 1, data });
         }
@@ -206,7 +206,7 @@ export function nameOf(world: World, k: Known): string {
   if (!k.named) {
     const s = k.made?.rig !== undefined ? world.ships.find((x) => x.id === k.id) : undefined;
     // Her kind once her force is made out ("the chasse-marée"), her rig before (T27: one name at each stage).
-    return s ? `the ${k.made?.force !== undefined ? kindWord(s.cls) : rigWord(s.cls)}` : "the strange sail";
+    return s ? (k.made?.force !== undefined ? `the ${kindWord(s.cls)}` : rigName(world, s)) : "the strange sail";
   }
   const s = world.ships.find((x) => x.id === k.id);
   if (s) return s.cls.boat ? `the ${s.ship.name}` : s.ship.name;
@@ -288,6 +288,27 @@ function relative(v: Vessel, target: Target): number {
 
 function sightedEvent(world: World, v: Vessel, target: Target, by: Post): GameEvent {
   return { t: world.t, type: "Sighted", significance: 2, data: { id: target.id, by, rel: relative(v, target), range: Math.hypot(target.x - v.ship.x, target.y - v.ship.y) } };
+}
+
+/**
+ * Whether her rig's word is another vessel's kind in this sea: a lug-rigged merchant is not "the lugger" while an armed
+ * lugger is about (T81, the agent's UAT: "the lugger is running" of the Jeune Adèle was read as the Furet escaping).
+ */
+function rigConfused(world: World, ship: Vessel): boolean {
+  const rig = rigWord(ship.cls);
+  return kindWord(ship.cls) !== rig && world.ships.some((x) => x !== ship && kindWord(x.cls) === rig);
+}
+const RIGGED: Readonly<Record<string, string>> = { lugger: "lug-rigged", brig: "brig-rigged", ship: "ship-rigged", cutter: "cutter-rigged" };
+const rigged = (rig: string) => RIGGED[rig] ?? `${rig}-rigged`;
+
+/** A vessel known by her rig alone: "the brig", or "the lug-rigged sail" where "the lugger" would be another's kind. */
+export function rigName(world: World, ship: Vessel): string {
+  return rigConfused(world, ship) ? `the ${rigged(rigWord(ship.cls))} sail` : `the ${rigWord(ship.cls)}`;
+}
+
+/** Her rig as the lookout tells it: "a brig", or "lug-rigged" where "a lugger" would be another's kind. */
+export function rigStageWords(world: World, ship: Vessel): string {
+  return rigConfused(world, ship) ? rigged(rigWord(ship.cls)) : stageWords(ship.cls, "rig");
 }
 
 /** The words a strange sail answers to as she is made out: "brig", then "brig-sloop" (the-captains-view.md, model 4). */

@@ -288,6 +288,7 @@ export function rngOf(world: World, v: Vessel): Rng {
 
 /** What the officer of the watch last reported, so changes can be noticed. */
 interface Watch {
+  /** The wind as he last reported it (deg from), a compass point once reported: the status names it (T81). */
   windDir: number;
   windForce: number;
   /** Sections reported overpressed, until eased for a while. */
@@ -836,11 +837,14 @@ function fromCrew(t: number, e: CrewEvent): GameEvent {
 /** The officer of the watch: changes in wind, strain aloft, sails aback. */
 function watchFor(world: World, tel: Telemetry): GameEvent[] {
   const t = world.t, w = world.watch, events: GameEvent[] = [];
+  // The wind as before, told once it stands a point from what he last told, but named by its nearest compass point,
+  // which the status then shows (T81, the agent's UAT: "the wind's come aft, SSW now" with the status showing SSW
+  // for minutes, and once a point the status did not show).
   const windDir = world.wind.meanDir + world.wind.veer; // ignoring gusts' flicker
-  const shift = norm180(windDir - w.windDir);
-  if (Math.abs(shift) >= POINT) {
-    events.push({ t, type: "WindShift", significance: Math.abs(shift) >= 2 * POINT ? 2 : 1, data: { from: w.windDir, to: windDir, veered: shift > 0, forward: Math.abs(norm180(windDir - ours(world).ship.heading)) < Math.abs(norm180(w.windDir - ours(world).ship.heading)) } });
-    w.windDir = windDir;
+  if (Math.abs(norm180(windDir - w.windDir)) >= POINT) {
+    const point = norm360(Math.round(norm360(windDir) / POINT) * POINT), shift = norm180(point - w.windDir);
+    events.push({ t, type: "WindShift", significance: Math.abs(shift) >= 2 * POINT - 1e-6 ? 2 : 1, data: { from: w.windDir, to: point, veered: shift > 0, forward: Math.abs(norm180(point - ours(world).ship.heading)) < Math.abs(norm180(w.windDir - ours(world).ship.heading)) } });
+    w.windDir = point;
   }
   const force = beaufortForce(toKnots(world.wind.meanSpeed));
   if (force !== w.windForce) {

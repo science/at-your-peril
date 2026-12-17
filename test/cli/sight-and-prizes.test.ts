@@ -87,12 +87,25 @@ describe("the list of vessels in sight (ticket T30)", () => {
     expect(out).toMatch(/Lost to sight: [^.]*Marie-Jeanne/);
   });
 
-  it("an escaped vessel still in sight is named once, as escaped", () => {
+  // T81 (the agent's UAT): "the lugger E by S, 4 miles, escaped" in the in-sight list just after "We've lost the lugger,
+  // sir: she's away into the fog". Escaped, she is named once, among the escaped, and not as in sight.
+  it("an escaped vessel still in sight is named once, as escaped, not in sight", () => {
     const s = play(), w = s.clock.world;
     say(s, "wait 1");
     w.convoy!.vessels.find((x) => x.id === "marie-jeanne")!.state = "escaped";
     const out = say(s, "what vessels are in sight?");
     expect(out.match(/Marie-Jeanne/g)).toHaveLength(1);
-    expect(out).toMatch(/Marie-Jeanne [^;]*, escaped/);
+    expect(out).not.toMatch(/In sight, sir: [^.]*Marie-Jeanne/);
+    expect(out).toMatch(/Escaped: [^.]*Marie-Jeanne/);
+  });
+
+  it("the lists of lost and escaped vessels do not capitalise 'the' mid-sentence", () => {
+    const s = play(), w = s.clock.world;
+    say(s, "wait 1");
+    const book = w.ships[0]!.known!.list;
+    for (const id of ["marie-jeanne", "deux-freres"]) { if (book[id]) book[id]!.named = false; w.convoy!.vessels.find((x) => x.id === id)!.state = "escaped"; }
+    const out = say(s, "what vessels are in sight?");
+    expect(out).toMatch(/Escaped: the /);
+    expect(out).not.toMatch(/(?:Escaped|Lost to sight): [^.]*The /);
   });
 });

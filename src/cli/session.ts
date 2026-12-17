@@ -3,6 +3,7 @@
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
+import { spokenName } from "../orders/known.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { showColours } from "../orders/colours.ts";
@@ -188,12 +189,13 @@ function attach(s: Session, clock: Clock): void {
 function onEvent(s: Session, e: GameEvent): void {
   const text = describeEvent(e, s.clock.world);
   if (text) s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] ${text}`);
-  if (e.type === "ConvoyEnded" && e.data?.how === "taken") {
-    // The sloop taken, the day ends there (T79, the agent's UAT: her people went on bending a new main course).
-    s.pending.push("", ...firstCommandReport(s.clock.world), "", "(The level is over: the sloop is taken. Quit to leave it.)");
+  if (e.type === "ConvoyEnded") {
+    // The day over, however it ended, nothing more happens (T79, the agent's UAT: her people went on bending a new
+    // main course with the sloop taken; T83: the escorts went on firing into her an hour after the fog).
+    s.pending.push("", ...firstCommandReport(s.clock.world), "", `(The level is over: ${e.data?.how === "taken" ? "the sloop is taken" : "the day is done"}. Quit to leave it.)`);
     s.dayEnded = true;
     pause(s.clock);
-  } else if (e.type === "ConvoyEnded") s.pending.push("", ...firstCommandReport(s.clock.world), "", "(The level is over: quit to leave it, or sail on as you please.)");
+  }
   if (e.type === "DayEnded") s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] Master: The rendezvous, sir. We're come to the end of the day.`, ...closeOfDay(s));
 }
 
@@ -606,7 +608,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // Yes to his offer to turn away from a rake while he cons a station: a step within it (ticket T20), not the end.
   const dodge = asked?.kind === "rake-coming" && specs.length === 1 && specs[0]!.kind === "steer" ? specs[0]! : null;
   if (dodge?.kind === "steer" && dodgeWithin(ours(world).crew, dodge.heading, world.t)) {
-    const st = ours(world).crew.station!, name = String(asked!.facts.name ?? "her");
+    const st = ours(world).crew.station!, name = spokenName(world, st.vessel) ?? String(asked!.facts.name ?? "her"); // the order he goes back to (T83)
     const then = st.mode === "close" ? `close ${name} again` : `take up our station on ${name} again`;
     return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${then}.`)]);
   }
@@ -1272,10 +1274,11 @@ function afterTheDay(s: Session, text: string, cmd: string, rest: string[], arg:
   s.history.push(entry);
   if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
   note(s, { kind: "command" });
-  // No board: the first command's sloop taken (T79). Reports may still be read; nothing else is done.
+  // No board: the first command's day over (T79). Reports may still be read; nothing else is done.
   if (!world.board) {
     if (AFTER_THE_LEVEL.includes(cmd) && (rest.length === 0 || cmd === "help" || cmd === "?")) return sessionCommand(s, cmd, rest, arg, false)!;
-    return [spoken("first-lieutenant", "The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)")];
+    return [spoken("first-lieutenant", world.convoy?.ended === "taken" ? "The sloop is the enemy's, sir: we have no more orders to give. (quit to leave the level)"
+      : "The day is done, sir: there is no more to be done today. (quit to leave the level)")];
   }
   const words = text.toLowerCase().replace(/[.!?]+$/, "");
   if (TOMORROW_WORDS.includes(words)) return newDay(s);

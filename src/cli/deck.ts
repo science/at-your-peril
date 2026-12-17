@@ -142,13 +142,14 @@ function makeOf(world: World, id: string): string {
  */
 export function sightAnswer(world: World): string {
   const me = ours(world);
-  const seen = perceive(world).marks.filter((m) => trackedVessel(world, m.id));
+  // Escaped, she is named among the escaped only, not in sight (T81: "in sight ... escaped" just after "she's away into the fog").
+  const seen = perceive(world).marks.filter((m) => trackedVessel(world, m.id) && world.convoy?.vessels.find((x) => x.id === m.id)?.state !== "escaped");
   const state = (id: string) => world.convoy?.vessels.find((x) => x.id === id)?.state;
   const said = seen.map((m) => {
     const v = world.ships.find((x) => x.id === m.id);
     // Ours before struck (ticket T24): a prize taken is ours though she struck, and an escort ruled beaten and taken too.
     const what = state(m.id) === "taken" || v?.prize ? ", our prize" : v && v !== me && (isOurs(world, v) || !!boatOfficerOf(v)) ? ", ours"
-      : state(m.id) === "struck" || v?.rulings?.beaten ? ", struck" : state(m.id) === "escaped" ? ", escaped" : "";
+      : state(m.id) === "struck" || v?.rulings?.beaten ? ", struck" : "";
     // No capital mid-list (ticket T30: "; A strange sail"): a name is capitalised already.
     // Under half a cable she is close aboard (ticket T30: "0 cables").
     return `${m.name} ${m.bearingName}, ${m.rangeCables === null ? "hull down" : m.rangeCables < 0.5 ? "close aboard" : rangeWords(m.rangeCables / 10)}${what}`;
@@ -156,9 +157,9 @@ export function sightAnswer(world: World): string {
   // Lost in the fog, or run out of sight in clear air (ticket T30: those dropped out of the list unnamed).
   const lost = Object.values(me.known?.list ?? {}).filter((k) => (k.lostAt !== undefined || (k.kind === "vessel" && !k.deck && !k.masthead && trackedVessel(world, k.id)))
     && !seen.some((m) => m.id === k.id) && state(k.id) !== "escaped")
-    .map((k) => capital(nameOf(world, k)));
-  // Escaped and still in sight, she is named above, once (ticket T30).
-  const gone = world.convoy?.vessels.filter((x) => x.state === "escaped" && !seen.some((m) => m.id === x.id) && spokenName(world, x.id) !== null).map((x) => capital(spokenName(world, x.id)!)) ?? [];
+    .map((k) => nameOf(world, k)); // after the colon, no capital (T81: "Lost to sight: The cutter")
+  // Escaped, she is named here, once (ticket T30), in sight or not (T81).
+  const gone = world.convoy?.vessels.filter((x) => x.state === "escaped" && !seen.some((m) => m.id === x.id) && spokenName(world, x.id) !== null).map((x) => spokenName(world, x.id)!) ?? [];
   const parts = [said.length ? `In sight, sir: ${said.join("; ")}.` : "Nothing in sight, sir."];
   if (lost.length) parts.push(`Lost to sight: ${list(lost)}.`);
   if (gone.length) parts.push(`Escaped: ${list(gone)}.`);

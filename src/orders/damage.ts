@@ -116,6 +116,15 @@ export function findingsOf(cls: ShipClass, rulings: readonly Ruling[]): Finding[
   return out;
 }
 
+/**
+ * Whether harm to her is found and not yet told (T81, the agent's UAT: the first lieutenant asked hands to fish the
+ * mainmast before the carpenter had reported it wounded; the master offered to bend a sail before he said it was shot
+ * away). No officer offers to mend what has not been reported.
+ */
+export function untold(v: Vessel, pred: (f: Finding) => boolean): boolean {
+  return (v.rulings?.found ?? []).some(pred);
+}
+
 /** The rulings just made on her, noted as findings to be told. */
 export function noteFindings(world: World, v: Vessel, rulings: readonly Ruling[]): void {
   const r = casualtiesOf(v);

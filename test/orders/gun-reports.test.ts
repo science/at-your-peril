@@ -188,7 +188,7 @@ describe("the master in a fight: a rake coming, and the heel against the guns", 
     expect(p.kind).toBe("steer");
     const bearing = Math.atan2(her.x - ours(w).ship.x, her.y - ours(w).ship.y) * 180 / Math.PI;
     expect(Math.abs(Math.abs(norm180(p.heading - bearing)) - 90)).toBeLessThan(25); // she abeam
-    expect(inquiryWords({ kind: "rake-coming", facts: q!.data!.facts as Record<string, string>, proposal: p }, w)).toMatch(/^She('ll cross our stern within the minute, sir, and rake us\.|'s raking us across the stern, sir!) Shall we alter course \w+ points? to (starboard|larboard), sir\?$/);
+    expect(inquiryWords({ kind: "rake-coming", facts: q!.data!.facts as Record<string, string>, proposal: p }, w)).toMatch(/^The [\w-]+ (will cross our stern within the minute, sir, and rake us\.|is raking us across the stern, sir!) Shall we alter course \w+ points? to (starboard|larboard), sir\?$/);
   });
 
   it("does not ask again at once when the captain says yes and she has not yet turned (P9 matches: asked twice, three times in three)", async () => {

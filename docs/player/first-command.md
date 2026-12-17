@@ -521,7 +521,8 @@ evening fog comes down, six hours after daybreak. A struck escort still to be ta
 open while she lies within two miles of you, for up to an hour after she struck, and for as long as
 a boat, yours or hers, is on its way to her: so you may send the cutter, hail her to send her boat,
 or lay her aboard. Leave her more than two miles astern and she is given up. Whatever is neither
-taken nor struck by the fog is lost in it. Your clerk's letter to Admiral Sir Edmund Carrow is read out, from the log,
+taken nor struck by the fog is lost in it. Once the day is over, however it ended, time stands and no
+orders are given: the reports may still be read, and quit leaves the level. Your clerk's letter to Admiral Sir Edmund Carrow is read out, from the log,
 with the Admiral's answer. Par is both escorts beaten and one merchant taken. The letter says a prize
 was sent in under a prize crew only if you signalled her to a port; the others are in company. It says
 you exchanged fire only if your guns fired. With the umpires it gives the men they ruled out of action,
@@ -541,7 +542,7 @@ and says if they ruled the sloop beaten. A loss of a fifth of your people or mor
   she chases you under all sail; within three cables she closes your side. Slack and not beaten, you
   are pressed but not boarded.
 - **Taken:** beaten, with an escort within a cable of you for a minute, the French board and the
-  sloop is taken. The day ends there: no more orders are given, and time does not run on.
+  sloop is taken. The day ends there.
 - **The letter** is written from a prison in Brest. On your exchange a court martial tries you for
   the loss of the sloop. If she fought (the enemy harmed by her guns, or a fifth of her people down),
   you are honourably acquitted, and the career goes on with the stain "lost his ship". If she was
