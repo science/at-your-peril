@@ -414,8 +414,14 @@ Taken as recommended so that the work goes on; the user may overrule any.
 5. **Litto3D sets the depth where it covers a cell** (half its 5 m points or more): their mean, and their
    highest point for a rock. **Ground rising and falling over 2 m within a 50 m cell under the highest
    tide is taken for rock,** over what the coarser maps say: an inference from the survey's roughness.
-6. **Aground, the figures (CS5), all estimates until a source is found:** the ground bears half the
-   buoyancy lost over a waterplane of three quarters of her length by her beam; friction 0.2 on mud, 0.4 on
+6. **Aground, the figures (CS5), all estimates until a source is found:** the buoyancy she loses is
+   reckoned over a waterplane of three quarters of her length by her beam. Bearing amidships the ground
+   takes all of it; bearing at the forefoot or the heel she trims about her middle as she is lifted, and
+   the ground takes about a quarter (her waterplane's inertia taken as its area by her length squared over
+   16). So the sloop's capstan alone (27 kN, anchoring.md) heaves her off sand from about 15 cm at the
+   forefoot; lightening her by some 40 tonnes (her water and a few guns) raises her about 21 cm, and with
+   the kedge frees her from about 35 cm (the coordinator's recommendation, 2026-12-16: about 30 cm, met by
+   the physics, not tuned). Hard on amidships, or on rock, she waits for the tide. Friction 0.2 on mud, 0.4 on
    sand, shell and unknown ground, 0.5 on gravel, 0.6 on rock; rock struck faster than half a knot makes a
    hole 0.06 m across for each m/s (at most 0.3 m; a shot hole is about 0.15 m) low on her bottom; held on
    rock with more than half her weight on it, she bilges (a 0.4 m hole the carpenter cannot reach).

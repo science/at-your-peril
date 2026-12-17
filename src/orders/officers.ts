@@ -1066,6 +1066,7 @@ function handlingChecks(world: World): Seen[] {
   const con = conOf(world);
   const m = crew.manoeuvre;
   if (con.helm !== "captain" || crew.underWay || (m && !m.done) || m?.kind === "heave-to") return [];
+  if (ship.aground) return []; // held by the ground, not stalled: getting her under way will not serve (the-coast.md, CS5)
   const helm = crew.helm.order;
   if (helm.kind !== "course" && helm.kind !== "wind") return [];
   const env = envOf(world), close = crew.weatherliness.closeHauledTwa;

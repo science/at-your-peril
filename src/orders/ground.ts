@@ -9,10 +9,10 @@
  * and taking much of her weight there, she bilges.
  *
  * ESTIMATES, all of them, until a source is found (the-coast.md, "Not verified"): the waterplane as
- * three quarters of her length by her beam; half the buoyancy lost bearing on the ground (the rest
- * taken up as she settles into it and heels); the friction by bottom; the hole's size by her speed.
+ * three quarters of her length by her beam, and its inertia; the friction by bottom; the hole's size by
+ * her speed.
  */
-import { keelOnGround } from "../sailing/ground.ts";
+import { keelOnGround, type KeelPoint } from "../sailing/ground.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { Bottom } from "../coast/coast.ts";
 import { RHO_SEA } from "../core/units.ts";
@@ -22,8 +22,14 @@ import { rulingsOf } from "./rulings.ts";
 import type { GameEvent, Vessel, World } from "./world.ts";
 
 const G = 9.81;
-/** The share of her waterplane's lost buoyancy the ground bears (ESTIMATE). */
-const BEARING_SHARE = 0.5;
+/**
+ * The share of her lost buoyancy the ground bears at each point of her keel. Bearing amidships, all of it.
+ * At an end (0.45 of her length from the middle) she trims about her centre of flotation as she is lifted,
+ * so the ground takes R = ρg·Aw·lacking / (1 + x²·Aw/I): with her waterplane's inertia I about Aw·L²/16
+ * (ESTIMATE: a rectangle's is /12, a ship's finer ends less), about a quarter.
+ */
+const END_SHARE = 1 / (1 + 0.45 ** 2 * 16);
+const SHARE: Record<KeelPoint, number> = { forefoot: END_SHARE, midships: 1, heel: END_SHARE };
 /** Friction of a hull's bottom on each kind of ground (ESTIMATES). */
 export const GROUND_FRICTION: Record<Bottom, number> = { mud: 0.2, sand: 0.4, shell: 0.4, gravel: 0.5, rock: 0.6, unknown: 0.4 };
 /** Rock struck faster than this (m/s, about half a knot) starts a plank. */
@@ -33,11 +39,11 @@ const HOLE_PER_MS = 0.06, HOLE_MOST = 0.3;
 /** Held on rock bearing more than this share of her weight, she bilges: a hole of this size (ESTIMATE). */
 const BILGE_SHARE = 0.5, BILGE_HOLE = 0.4;
 
-/** The weight (N) the ground bears of her when her keel lacks `lacking` m of water; never more than her weight. */
-export function bearingOf(cls: ShipClass, lacking: number): number {
+/** The weight (N) the ground bears of her when her keel lacks `lacking` m of water at `at`; never more than her weight. */
+export function bearingOf(cls: ShipClass, lacking: number, at: KeelPoint = "midships"): number {
   if (lacking <= 0) return 0;
   const { lwl, beam, displacement } = cls.hull;
-  return Math.min(RHO_SEA * G * 0.75 * lwl * beam * lacking * BEARING_SHARE, displacement * G);
+  return Math.min(RHO_SEA * G * 0.75 * lwl * beam * lacking * SHARE[at], displacement * G);
 }
 
 /**
@@ -54,7 +60,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
     return [{ t: world.t, type: "Floated", significance: 2, data: {} }];
   }
   const events: GameEvent[] = [];
-  const bearing = bearingOf(cls, g.lacking);
+  const bearing = bearingOf(cls, g.lacking, g.at);
   const speed = Math.hypot(ship.u, ship.v);
   if (!ship.aground) {
     events.push({ t: world.t, type: "Grounded", significance: 3, data: { at: g.at, bottom: g.bottom, speedKn: speed / 0.514444 } });

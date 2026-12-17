@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { bearingOf, GROUND_FRICTION } from "../../src/orders/ground.ts";
@@ -32,6 +33,18 @@ describe("aground (the-coast.md, model 3; CS5)", () => {
     expect(GROUND_FRICTION.rock).toBeGreaterThan(GROUND_FRICTION.mud);
   });
 
+  it("bears less of her at the forefoot than amidships, as she trims about her middle", () => {
+    // Touching at one end she pivots by the head: the ground takes about a quarter of the lost buoyancy (ESTIMATE of her waterplane's inertia).
+    expect(bearingOf(APOLLO, 0.3, "forefoot") / bearingOf(APOLLO, 0.3, "midships")).toBeCloseTo(0.24, 2);
+    expect(bearingOf(APOLLO, 0.3, "heel")).toBeCloseTo(bearingOf(APOLLO, 0.3, "forefoot"), 6);
+  });
+
+  it("lets the sloop's capstan heave her off sand from about 15 cm at the forefoot (anchoring.md: 27 kN)", () => {
+    const holds = (lacking: number) => GROUND_FRICTION.sand * bearingOf(ALBATROSS, lacking, "forefoot");
+    expect(holds(0.13)).toBeLessThan(27_000);
+    expect(holds(0.18)).toBeGreaterThan(27_000);
+  });
+
   it("runs onto the bank, stops, and the officer of the watch cries it", () => {
     const w = standingFor(BANK.x, BANK.y);
     const events = sail(w, 180);
@@ -50,6 +63,12 @@ describe("aground (the-coast.md, model 3; CS5)", () => {
     sail(w, 120);
     expect(Math.hypot(me.x - before.x, me.y - before.y)).toBeLessThan(1);
     expect(Math.abs(me.heading - before.heading)).toBeLessThan(1);
+  });
+
+  it("is not taken by the master for stalled while she lies aground", () => {
+    const w = standingFor(BANK.x, BANK.y);
+    const events = sail(w, 600);
+    expect(events.filter((e) => e.type === "Inquiry" && e.data?.kind === "stalled")).toEqual([]);
   });
 
   it("floats when the tide makes up the water she lacks, and sails on", () => {
