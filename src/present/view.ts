@@ -411,6 +411,10 @@ export function canvasOut(world: World): string[] {
  * "Aye aye, sir" left the player unsure what was declined): "We'll not set all plain sail."
  */
 export function declinedWords(spec: OrderSpec): string {
+  // Hands for the rigging or the sails declined: the work goes on with the men at it (T81, 10: "We'll not repair
+  // the damage" while the boatswain's mates went on knotting).
+  if (spec.kind === "repair" && spec.what === "rigging") return "The boatswain will have no more hands: his mates go on knotting and splicing as they are.";
+  if (spec.kind === "repair" && spec.what === "sails") return "The sailmaker will have no more hands: he and his mates go on with the sails as they are.";
   const what = spec.kind === "make-sail" ? `set ${spec.preset}` : spec.kind === "pumps" && !spec.stop ? "send men to the pumps" : describeOrder(spec);
   return `We'll not ${what}.`;
 }

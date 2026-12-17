@@ -52,6 +52,24 @@ describe("a warning shot from the bow chaser", () => {
     expect(out).not.toMatch(/Beat to quarters/);
   });
 
+  // T81, 9: "about three minutes" to shift the chasers, and they were run out in ten. The time promised is the whole
+  // of it, the shift, the loading and the running out, and it is kept within a minute.
+  it("the time promised for the chasers is the time until they are run out", () => {
+    const s = play(), w = s.clock.world;
+    say(s, "hoist our colours");
+    say(s, "beat to quarters");
+    say(s, "wait 4");
+    say(s, "wait 4");
+    const t0 = w.t, said = say(s, "shift the bow chasers forward");
+    const m = /about (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) minutes?, before they are loaded and run out/.exec(said);
+    expect(m, said).not.toBeNull();
+    const promised = ["a", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"].indexOf(m![1]!) || 1;
+    let out = "";
+    for (let i = 0; i < 40 && !/bow chasers are run out/.test(out); i++) out += say(s, "wait 0.5");
+    expect(out).toMatch(/bow chasers are run out/);
+    expect(Math.abs((w.t - t0) / 60 - promised)).toBeLessThanOrEqual(1);
+  });
+
   it("at quarters with the chasers shifted forward, the shot is fired from the bow", () => {
     const s = play(), w = s.clock.world;
     say(s, "hoist our colours");

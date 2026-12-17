@@ -1197,6 +1197,8 @@ function balanceWords(d: Record<string, unknown>, world: World): string {
 function shiftWords(d: Record<string, unknown>, world: World): string {
   const from = d.from as string | null, to = String(d.to), pos = d.pointOfSail as PointOfSail;
   const had = from !== null && studdingIn(world, from), will = studdingIn(world, to);
+  // Shortened for a wounded mast, he says so, not that she'll not bear more (T81, 8).
+  if (d.spare) return had && !will ? `Taking in the studding sails, sir, to spare the wounded ${String(d.spare)}mast.` : `Shortening sail to ${to}, sir, to spare the wounded ${String(d.spare)}mast.`;
   if (had && !will) return `Taking in the studding sails, sir, ${WIND_WITH[pos].replace(/^with/, "now we've")}. She'll go as well under ${to}.`;
   if (will && !had) return `Setting the studding sails, sir, ${WIND_WITH[pos]}.`;
   return d.smaller ? `Shortening sail to ${to}, sir. She'll not bear more ${WIND_WITH[pos]}.` : `Making sail, sir: ${to}, ${WIND_WITH[pos]}.`;

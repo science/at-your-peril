@@ -336,6 +336,24 @@ function estimate(world: World, v: Vessel, st: GunsState, guns: readonly GunSpec
   return most;
 }
 
+/**
+ * Seconds until chase guns now being shifted stand loaded and run out at their new port: the shift, then the jobs
+ * left at each as stepChasers will want them (T81, 9: "about three minutes" was the shift alone, and took ten).
+ */
+export function chasersReadyIn(world: World, v: Vessel, guns: readonly GunSpec[]): number {
+  const st = gunsOf(v);
+  let shift = 0;
+  const state: Record<string, GunState> = { ...st.state };
+  for (const g of guns) {
+    const s = st.state[g.id]!;
+    if (!s.shifting) continue;
+    shift = Math.max(shift, s.shifting.until - world.t);
+    const { shifting: _shifting, ...rest } = s;
+    state[g.id] = { ...rest, busy: null, stage: "cast-loose", portOpen: false, want: "run-out", load: true };
+  }
+  return shift + estimate(world, v, { ...st, state }, guns);
+}
+
 /** Seconds until the guns of a side (or both) are as wanted. */
 export function gunsReadyIn(world: World, side?: GunSide, v: Vessel = ours(world)): number {
   return estimate(world, v, gunsOf(v), (v.cls.armament ?? []).filter((g) => onSide(g, side)));

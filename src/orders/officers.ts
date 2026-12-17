@@ -30,7 +30,7 @@ import { boatName } from "./boats.ts";
 import { GLASS, inSight, legible } from "./signals.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
-import { isSet, presetSet, sectionName, spankerName } from "../ship/ship.ts";
+import { isSet, presetArea, presetNames, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { abackStress } from "../sailing/rig-loads.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
@@ -46,7 +46,7 @@ import { reckoningSeed } from "./reckoning.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
 import type { Telemetry } from "../sailing/step.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
-import { designWindKn, recommendSail, steeredTwa, type SailJudgement } from "./judgement.ts";
+import { designWindKn, judgeSail, presetWithin, recommendSail, sailTerms, spareWounded, steeredTwa, type SailJudgement } from "./judgement.ts";
 import { nameOfSails } from "../ship/groups.ts";
 import { noticed, ofKind, specOf, type FindingKind, type Nature, type OfficerRole } from "./findings.ts";
 import { createLieutenant, lieutenantChecks, type LieutenantState } from "./lieutenant.ts";
@@ -417,13 +417,30 @@ export function startCarrying(world: World): void {
 }
 
 /** Set the master's judgement of sail, if it is not set already. Returns the change, or null. */
-function shiftSail(world: World): { from: string | null; to: string; smaller: boolean } | null {
+function shiftSail(world: World): { from: string | null; to: string; smaller: boolean; spare?: string } | null {
   const j = recommendSail(world);
   const from = presetSet(ours(world).ship, ours(world).cls);
   if (from === j.preset) return null;
   const area = (p: string | null) => (p === null ? Infinity : j.plans.find((x) => x.preset === p)?.area ?? Infinity);
   makeSail(ours(world).crew, ours(world).ship, ours(world).cls, j.preset, toKnots(world.wind.meanSpeed));
-  return { from, to: j.preset, smaller: area(j.preset) < area(from) };
+  const smaller = area(j.preset) < area(from), spare = smaller ? sparedMast(world, j.preset) : null;
+  return { from, to: j.preset, smaller, ...(spare ? { spare } : {}) };
+}
+
+/**
+ * The wounded mast that makes him shorten to `to`, when the wind alone would let her carry more (T81, 8: "She'll not
+ * bear more with the wind on the quarter" in force 3, when it was the wounded mainmast). Null when the wind is cause.
+ */
+function sparedMast(world: World, to: string): string | null {
+  const v = ours(world), { cls, ship } = v;
+  if (!spareWounded(v)) return null;
+  const terms = sailTerms(world);
+  const names = presetNames(cls).filter((p) => !terms || presetWithin(cls, p, terms));
+  const free = judgeSail(cls, { windKn: toKnots(world.wind.meanSpeed), twa: steeredTwa(world), closeHauledTwa: v.crew.weatherliness.closeHauledTwa, ...(terms ? { allowed: names } : {}) });
+  if (presetArea(cls, free.preset) <= presetArea(cls, to)) return null;
+  const fished = v.repairs?.fished ?? [];
+  const mast = Object.keys(ship.wounded ?? {}).filter((id) => !fished.includes(id)).map((id) => cls.sections.find((x) => x.id === id)?.mast).find(Boolean);
+  return mast ?? null;
 }
 
 /**

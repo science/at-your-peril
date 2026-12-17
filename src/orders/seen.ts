@@ -25,6 +25,16 @@ export interface SeenOfHer {
   fire: number;
   low: boolean;
   next: number;
+  /** When an officer last told her fire slackening, the first lieutenant or the officer of the watch (T81, 7). */
+  fireAt?: number;
+}
+
+/** Her fire told slackening by one officer is not told again by another within this (s; T81, 7: twice in a minute). */
+export const FIRE_TOLD_S = 300;
+
+/** Whether her fire has been told slackening lately, by either officer. */
+export function fireToldLately(world: World, s: SeenOfHer | undefined): boolean {
+  return s?.fireAt !== undefined && world.t - s.fireAt < FIRE_TOLD_S;
 }
 
 export type SeenItem = { what: "sail"; sail: string } | { what: "mast"; mast: string } | { what: "fire"; stage: 1 | 2 } | { what: "low" };
@@ -52,7 +62,11 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
   const guns = her.cls.armament?.length ?? 0;
   if (guns) {
     const share = r.dismounted.length / guns, stage = share >= 2 / 3 ? 2 : share >= 1 / 3 ? 1 : 0;
-    if (stage > s.fire) { fire.push({ what: "fire", stage: stage as 1 | 2 }); s.fire = stage; }
+    if (stage > s.fire) {
+      // The first stage is the slackening told; not twice in a few minutes by two officers (T81, 7).
+      if (stage === 2 || !fireToldLately(world, s)) { fire.push({ what: "fire", stage: stage as 1 | 2 }); s.fireAt = world.t; }
+      s.fire = stage;
+    }
   }
   if (!s.low && wellFeet(her) >= LOW_FEET) { water.push({ what: "low" }); s.low = true; }
   const out: GameEvent[] = [];

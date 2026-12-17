@@ -30,7 +30,7 @@ import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
-import { castLoose, gunsOf, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { castLoose, chasersReadyIn, gunsOf, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -1158,11 +1158,11 @@ function chasersAnswer(world: World, port: "bow" | "stern" | "back"): string {
   }
   const kind = (ours(world).cls.chasers ?? []).map((c) => ours(world).cls.armament!.find((g) => g.id === c.gun)!).find((g) => port === "back" || ours(world).cls.chasers!.some((c) => c.gun === g.id && c.port === port));
   const name = kind ? GUN_KINDS[kind.kind]!.name : "guns";
-  const mins = Math.max(1, Math.round(r.seconds / 60));
-  const time = mins === 1 ? "about a minute" : `about ${countWords(mins)} minutes`;
-  return port === "back"
-    ? `Return ${where} to their broadside ports, aye aye, sir: ${time}.`
-    : `Shift ${where}, aye aye, sir: the ${name}s to the ${port} ports, ${time}, then load and run out.`;
+  const minutes = (sec: number) => { const m = Math.max(1, Math.round(sec / 60)); return m === 1 ? "about a minute" : `about ${countWords(m)} minutes`; };
+  if (port === "back") return `Return ${where} to their broadside ports, aye aye, sir: ${minutes(r.seconds)}.`;
+  // The whole time, to loaded and run out at the new ports (T81, 9: "about three minutes" was the shift alone, and took ten).
+  const us = ours(world), shifting = (us.cls.armament ?? []).filter((g) => gunsOf(us).state[g.id]?.shifting?.to === port);
+  return `Shift ${where}, aye aye, sir: the ${name}s to the ${port} ports, ${minutes(chasersReadyIn(world, us, shifting))}, before they are loaded and run out.`;
 }
 
 /** "Take the cutter in tow" of a boat in the water: veered astern on her painter (towing.md Q6). */

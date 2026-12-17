@@ -12,7 +12,7 @@ import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { lieutenantChecks } from "../../src/orders/lieutenant.ts";
 import { scheduleWindChange } from "../../src/weather/wind.ts";
-import { perceive } from "../../src/present/view.ts";
+import { declinedWords, perceive } from "../../src/present/view.ts";
 import { describeEvent } from "../../src/present/text.ts";
 
 describe("1. the wind reported as the status shows it", () => {
@@ -35,6 +35,31 @@ describe("1. the wind reported as the status shows it", () => {
     }
     expect(reports.length).toBeGreaterThanOrEqual(3);
     expect(reports.length).toBeLessThanOrEqual(6);
+  });
+});
+
+describe("10. an offer of hands declined, read back as it is", () => {
+  // The agent's UAT: declining the boatswain's hands was read back "We'll not repair the damage" while his mates went
+  // on knotting. Declined, the work goes on with the men already at it.
+  it("the boatswain's hands and the sailmaker's: no more men, and the mates go on", () => {
+    expect(declinedWords({ kind: "repair", what: "rigging" })).toBe("The boatswain will have no more hands: his mates go on knotting and splicing as they are.");
+    expect(declinedWords({ kind: "repair", what: "sails" })).toBe("The sailmaker will have no more hands: he and his mates go on with the sails as they are.");
+    expect(declinedWords({ kind: "repair", what: "leak" })).toBe("We'll not fother the leak.");
+  });
+});
+
+describe("8. the reason for shortening sail", () => {
+  // The agent's UAT: "She'll not bear more with the wind on the quarter" in force 3, when it was the wounded mainmast.
+  it("shortened for a wounded mast, he says it is to spare the mast, not that she will not bear more", () => {
+    const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 });
+    issueOrder(w, { kind: "carry-sail" });
+    sail(w, 60);
+    ours(w).ship.wounded = { "main-lower": 0.4 };
+    const shifted = sail(w, 600).filter((e) => e.type === "SailShifted" && e.data!.smaller);
+    expect(shifted.length).toBeGreaterThan(0);
+    const said = describeEvent(shifted[0]!, w)!;
+    expect(said).toMatch(/to spare the wounded mainmast/);
+    expect(said).not.toMatch(/not bear more/);
   });
 });
 

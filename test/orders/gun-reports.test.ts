@@ -9,6 +9,7 @@ import { closeInquiry } from "../../src/orders/officers.ts";
 import { beatRetreat } from "../../src/orders/quarters.ts";
 import { DT, ours, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
 import { engaged, hold, sail } from "./support.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { inquiryWords } from "../../src/present/text.ts";
@@ -160,6 +161,15 @@ describe("the officer of the watch: what can be seen of her", () => {
     const e = wait(w, SLACK_WINDOW, shots(0.5));
     expect(words(w, e, "HerFireSlackens")).toEqual(["Officer of the watch: The Target's fire is slackening, sir."]);
     expect(of(wait(w, SLACK_WINDOW, shots(0.25)), "HerFireSlackens")).toEqual([]);
+  });
+
+  it("her fire told slackening by the first lieutenant a minute ago: the officer of the watch does not say it again (T81, 7)", () => {
+    const w = engaged({ south: 900 });
+    const shots = (n: number) => (i: number): GameEvent[] => (i % 30 === 0 ? [{ t: 0, type: "ShotsFired", significance: 1, data: { side: "larboard", guns: n } }] : []);
+    wait(w, SLACK_WINDOW + 1, shots(2));
+    wait(w, SLACK_WINDOW, shots(2));
+    rulingsOf(target(w)).seenFromUs = { upTo: 0, fire: 1, low: false, next: 0, fireAt: w.t + SLACK_WINDOW - 60 };
+    expect(of(wait(w, SLACK_WINDOW, shots(0.5)), "HerFireSlackens")).toEqual([]);
   });
 
   it("does not take her silence out of the arc for her fire slackening", () => {

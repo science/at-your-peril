@@ -51,6 +51,17 @@ describe("her damage, as seen from our deck", () => {
     expect(seen(w, 10)).toContainEqual("First lieutenant: The Vigilante's fire is half what it was, sir: there's little left of her broadside.");
   });
 
+  // T81, 7: "The Vigilante's fire is slackening" said twice in a minute, by the officer of the watch and the first
+  // lieutenant. Whichever speaks first, the other does not say it again within five minutes; the second stage is new.
+  it("her fire told slackening by the officer of the watch a minute ago: the first lieutenant does not say it again", () => {
+    const w = near(), her = brig(w), r = rulingsOf(her), guns = her.cls.armament!.map((g) => g.id);
+    r.seenFromUs = { upTo: 0, fire: 0, low: false, next: 0, fireAt: w.t - 60 };
+    r.dismounted.push(...guns.slice(0, Math.ceil(guns.length / 3)));
+    expect(seen(w, 10).join("\n")).not.toMatch(/fire is slackening/);
+    r.dismounted.push(...guns.slice(Math.ceil(guns.length / 3), Math.ceil((2 * guns.length) / 3)));
+    expect(seen(w, 10)).toContainEqual("First lieutenant: The Vigilante's fire is half what it was, sir: there's little left of her broadside.");
+  });
+
   it("water in her: the master sees her low in the water", () => {
     const w = near(), her = brig(w);
     rulingsOf(her);

@@ -25,6 +25,7 @@ import { nameOfSails } from "../ship/groups.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { bears, targetName } from "./firing.ts";
 import { gunsOf } from "./guns.ts";
+import { fireToldLately } from "./seen.ts";
 import { clearedForAction, engaged } from "./quarters.ts";
 import { DT, ours, type GameEvent, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -234,7 +235,12 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
     const steady = p && p.bore >= SLACK_BORE * SLACK_WINDOW && f.bore >= SLACK_BORE * span;
     if (steady && p.shots >= SLACK_MIN_SHOTS && f.shots <= p.shots / 2 && !f.slack) {
       f.slack = true;
-      events.push({ t, type: "HerFireSlackens", significance: 1, data: { name, shots: f.shots, before: p.shots } });
+      // Not said again if the first lieutenant has just said it (T81, 7); the time kept on what our officers have seen of her.
+      const seen = her.rulings ? (her.rulings.seenFromUs ??= { upTo: 0, fire: 0, low: false, next: 0 }) : undefined;
+      if (!fireToldLately(world, seen)) {
+        events.push({ t, type: "HerFireSlackens", significance: 1, data: { name, shots: f.shots, before: p.shots } });
+        if (seen) seen.fireAt = t;
+      }
     } else if (steady && f.shots > p.shots) f.slack = false;
     f.prev = { shots: f.shots, bore: f.bore };
     f.since = t;
