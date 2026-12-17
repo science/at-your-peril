@@ -4,7 +4,9 @@
  * captain's view and every other ship read it, and nothing else decides what is seen.
  *
  * It is the least of three things:
- * - the air: how plain a thing so far off stands out through the weather (`src/weather/visibility.ts`);
+ * - the air: how plain a thing so far off stands out through the weather (`src/weather/visibility.ts`), or
+ *   through the dark, whichever veils it more (docs/design/night-and-boats.md, model 3: by night a ship is made
+ *   out only within the night's range, which grows with the light of the sky, `src/weather/light.ts`);
  * - its size: a thing under 5 m high (a buoy, a raft) is lost beyond 2½ miles, as it was before;
  * - the horizon: how much of it stands above the horizon from the observer's height of eye
  *   (`src/core/horizon.ts`), so a far ship shows her topsails and not her hull.
@@ -17,6 +19,8 @@ import { hiddenHeight } from "../core/horizon.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { heightsOf } from "../ship/heights.ts";
 import { LOST, USUAL_VISIBILITY, veil, veilClarity } from "../weather/visibility.ts";
+import { luxAt, nightRange, SMALL_AT_NIGHT } from "../weather/light.ts";
+import { DEFAULT_EPOCH } from "../coast/coast.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import type { Vessel, World } from "./world.ts";
 
@@ -109,9 +113,35 @@ export function shipSees(world: World, from: Vessel, target: Target): boolean {
   return POSTS.some((p) => clarity(world, from, p, target) > 0);
 }
 
-/** The veil of air and fog between `from` and `target` now (weather/visibility.ts). */
+/**
+ * The veil between `from` and `target` now: the air's and the fog's (weather/visibility.ts), or the dark's, whichever
+ * is the thicker. By day the dark's is nothing and the veil is the air's alone.
+ */
 function veilTo(world: World, from: Vessel, target: Target): number {
-  return veil(world.visibility, world.t, from.ship.x, from.ship.y, target.x, target.y);
+  const air = veil(world.visibility, world.t, from.ship.x, from.ship.y, target.x, target.y);
+  const range = nightRange(lightNow(world));
+  if (range === Infinity) return air;
+  const d = Math.hypot(target.x - from.ship.x, target.y - from.ship.y);
+  return Math.max(air, (LOST * d) / (target.height < SMALL ? range * SMALL_AT_NIGHT : range));
+}
+
+/** The moment it is in the world (Unix ms by Greenwich): its epoch, or the default day's, and its game time. */
+export function momentOf(world: World): number {
+  return (world.epoch ?? DEFAULT_EPOCH) + world.t * 1000;
+}
+
+/** The light of the sky over each world (lux), kept for the moment and the place it was last asked for. */
+const LIGHT = new WeakMap<World, { ms: number; lat: number; lon: number; lux: number }>();
+
+/** The light of the sky over the world now (lux), at its origin: the miles of a level make no difference to it. */
+export function lightNow(world: World): number {
+  const ms = momentOf(world);
+  const { lat, lon } = world.origin;
+  const kept = LIGHT.get(world);
+  if (kept && kept.ms === ms && kept.lat === lat && kept.lon === lon) return kept.lux;
+  const lux = luxAt(world.origin, ms);
+  LIGHT.set(world, { ms, lat, lon, lux });
+  return lux;
 }
 
 /**
