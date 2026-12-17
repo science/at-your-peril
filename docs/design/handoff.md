@@ -647,6 +647,10 @@ T83 have each item's "Built" and "Decided here".
   `ctx.watch.names`), `GunsState.warnedLast` (set in `fireWarningShot`; main's `warned` is the shot fired, for its
   fall), the ask subjects `which` and `sail` (`whichAnswer`, `ourSailAnswer` in deck.ts, reading
   `officers.memory`'s `kind|vessel` keys), `GunsState.loadWhenCleared` given in `stepQuarters` as she clears.
+- **Men sent to the guns** (T82): `GunsState.hands` (the leave, cleared in `beatRetreat`); `enforce` in rulings.ts adds
+  the marines and the trimmers past the hands to spare to `makeUpCrews`' spare, and `setGunCrewsDraft(world, v, men,
+  more)` keeps the GUN_CREWS party's draw by station (`surplus`, `marines`, `sail-trimmers`), so `menAway` and the
+  sail trimmers' share at the sails (`ship.crew.hands`) see them.
 - **Found:** a test that waits a minute at a time until something happens (`until` in
   `first-command-strategies.test.ts`) ran for ever once the sloop was taken, since T79 makes time stand then, and the
   suite died of memory with no test named. Such loops now stop when time stands; write new ones so.

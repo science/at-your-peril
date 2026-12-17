@@ -664,6 +664,13 @@ intent, Jev's verb and the model's kind, queued in `docs/review/rerecord-queue.m
 - "How many guns can we fight?" is the guns question.
 - "Load the guns with double shot" before quarters is kept (`GunsState.loadWhenCleared`) and loaded as she clears,
   said so.
+- "Send the marines to man the guns", "man the guns with the marines", "put the sail trimmers on the guns": a new order
+  (`{ kind: "man-guns", from }`, queued for the re-record), the captain's leave (`GunsState.hands`, `manGunsFrom`) for
+  the first lieutenant to make up the crews from them after the hands to spare (`enforce` in `rulings.ts`); men from
+  the sails count as gone from them, so she is slower handled, and he says so. **Decided here:** the sail trimmers give
+  at most half their number in all, the hands to spare among them (`TRIMMERS_TO_GUNS`, an ESTIMATE); the marines all
+  of theirs not struck or in another party; the hands to spare go first, then the marines, then the trimmers; the leave
+  ends with the retreat. Tests: `test/orders/making-up-crews.test.ts`, `test/cli/agent-words.test.ts`.
 
 **Repel boarders, built 2026-12-16** (agent worktree, the whole of it on the coordinator's word, so that
 at-your-peril-4b could end): "prepare to repel boarders" musters the people at the side (`src/orders/repel.ts`), and

@@ -15,6 +15,7 @@ import type { GunSide, ShotKind } from "../ship/guns.ts";
 import type { Aim } from "../crew/laying.ts";
 import type { ShiverGroup } from "./deck.ts";
 import type { AnchorId } from "../ship/ground-tackle.ts";
+import type { GunHandsFrom } from "./guns.ts";
 
 /** A station on a vessel as the captain names it: her quarter, her lee beam, two cables astern. */
 export type StationPart = "astern" | "ahead" | "bow" | "beam" | "quarter";
@@ -140,6 +141,11 @@ export type DeckIntent =
   | { kind: "boarders"; what: "away" | "muster"; target?: string }
   /** "Prepare to repel boarders" (T82): the people mustered at the side with pikes and cutlasses (repel.ts). */
   | { kind: "repel-boarders" }
+  /**
+   * "Send the marines to man the guns", "put the sail trimmers on the guns" (T82): the first lieutenant may make up the gun
+   * crews from the marines, or from the sail trimmers past the hands to spare, as well (rulings.ts, `enforce`).
+   */
+  | { kind: "man-guns"; from: GunHandsFrom }
   /** Hoist a boat out or in, by her id in the ship's class. */
   /**
    * Hoisted out or in; or, in advance, cleared away ready to hoist out, and secured again (T37). `tow`: hoisted
@@ -229,6 +235,7 @@ const DECK_SET: Record<DeckKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
+  "man-guns": true,
   "show-light": true, anchor: true, land: true, "take-off": true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];

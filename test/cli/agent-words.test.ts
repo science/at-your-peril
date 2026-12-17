@@ -91,6 +91,21 @@ describe("the agent's words (T82)", () => {
     expect(say(s, "which ship?")).not.toMatch(NOT_READ);
   });
 
+  it("'send the marines to man the guns', 'man the guns with the marines', 'put the sail trimmers on the guns': his leave to make up the crews from them", () => {
+    const cases: [string, string, object][] = [
+      ["send the marines to man the guns", "the marines", { marines: true }],
+      ["man the guns with the marines", "the marines", { marines: true }],
+      ["put the sail trimmers on the guns", "the sail trimmers", { trimmers: true }],
+      ["man the guns with the marines and the sail trimmers", "the marines and the sail trimmers", { marines: true, trimmers: true }],
+    ];
+    for (const [line, who, hands] of cases) {
+      const { s, w } = game();
+      const out = say(s, line);
+      expect(out, line).toContain(`Aye aye, sir: at quarters I'll make up any crew too few to work its guns from ${who}.`);
+      expect(gunsOf(ours(w)).hands, line).toEqual(hands);
+    }
+  });
+
   it("'load the guns with double shot' before quarters is kept for when she is cleared, and said so", () => {
     const { s, w } = game();
     const out = say(s, "load the guns with double shot");

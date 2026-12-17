@@ -118,12 +118,20 @@ export function drawSurplus(world: World, v: Vessel, id: string, men: number): n
 export const GUN_CREWS = "gun-crews";
 
 /** The hands to spare at the guns, as many as `men` now (none: the party stays, empty, as every party does). */
-export function setGunCrewsDraft(world: World, v: Vessel, men: number): void {
+export function setGunCrewsDraft(world: World, v: Vessel, men: number, more: Record<string, number> = {}): void {
   let p = partyOf(v, GUN_CREWS);
-  if (!p && !men) return;
+  const others = Object.values(more).reduce((n, x) => n + x, 0);
+  if (!p && !men && !others) return;
   if (!p) (v.parties ??= []).push((p = { id: GUN_CREWS, from: {}, since: world.t }));
-  p.from.surplus = men;
+  p.from = { surplus: men };
+  for (const [id, n] of Object.entries(more)) if (n > 0) p.from[id] = n;
 }
+
+/**
+ * Of the sail trimmers, at most this share is drawn from the sails to the guns, the hands to spare among them (T82: "put the
+ * sail trimmers on the guns"; ESTIMATE, Decided here): the rest stay to work the sails.
+ */
+export const TRIMMERS_TO_GUNS = 1 / 2;
 
 /** The party's men go back to their stations; how many there were. */
 export function releaseParty(v: Vessel, id: string): number {

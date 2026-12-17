@@ -194,6 +194,7 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
     case "quarters": case "guns": case "load": case "fire": case "aim": case "cease-fire": case "grapple": case "cast-off":
     case "boarders": case "hoist": case "boat": case "signal": case "make-of": case "trim-sail": case "colours": case "pumps": case "signal-vessel": case "bend": case "chasers": case "tow": case "hail-boat": case "gun": case "repair": case "wreck": case "lights": case "lead": case "show-light":
     case "repel-boarders": case "anchor": case "land": case "take-off":
+    case "man-guns":
       return "That's an order on deck, sir: give it on its own.";
   }
 }

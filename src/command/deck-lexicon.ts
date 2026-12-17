@@ -1027,6 +1027,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (boarded && boarded !== "her" && !BOAT_IDS.has(boarded) && !ctx.ours?.boats.includes(boarded)) return { kind: "boarders", what: "away", target: boarded };
   if (MUSTER_WORDS.includes(said)) return { kind: "boarders", what: "muster" };
   if (REPEL_WORDS.includes(said)) return { kind: "repel-boarders" };
+  const manned = readManGuns(said);
+  if (manned) return manned;
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
   const quiet = readQuiet(said);
@@ -1343,6 +1345,26 @@ export function findStorm(clause: string): boolean | undefined {
 
 /** A single sail named by its kind but not its mast ("a new topsail"): the officer asks which. */
 export const namesSailKindOnly = (clause: string) => /\b(?:topsail|topgallant|royal|course|staysail)\b/.test(clause) && !/\b(?:fore|main|mizzen)\b/.test(clause);
+
+/**
+ * "Send the marines to man the guns", "man the guns with the marines", "put the sail trimmers on the guns", "make up the
+ * crews from the marines" (T82): the men named, and the guns or their crews. Every word is one of these.
+ */
+const MAN_VERBS = new Set(["man", "send", "put", "make", "take", "draft", "use", "bring", "give", "order", "fill", "work", "serve", "have"]);
+const MAN_GUNS = new Set(["guns", "gun", "crews", "crew", "great", "battery", "silent"]);
+const MAN_FILL = new Set(["up", "to", "on", "the", "with", "from", "into", "at", "and", "a", "of", "some", "spare", "all", "our", "help", "them", "short", "handed", "fight", "man", "men", "hands", "more"]);
+const MAN_FROM: Record<string, "marines" | "trimmers"> = { marines: "marines", marine: "marines", jollies: "marines", soldiers: "marines",
+  trimmers: "trimmers", trimmer: "trimmers", sail: "trimmers", sails: "trimmers", topmen: "trimmers", afterguard: "trimmers", waisters: "trimmers" };
+function readManGuns(said: string): DeckIntent | null {
+  const words = said.split(" ").filter(Boolean);
+  if (!words.length || (!MAN_VERBS.has(words[0]!) && !MAN_FROM[words[0]!])) return null;
+  if (!words.every((w) => MAN_VERBS.has(w) || MAN_GUNS.has(w) || MAN_FILL.has(w) || MAN_FROM[w])) return null;
+  if (!words.some((w) => w === "guns" || w === "gun" || w === "crews" || w === "crew" || w === "battery")) return null;
+  // "Sail" alone ("man the guns and make sail") is no word for the trimmers: "sail trimmers", or "the men from the sails".
+  const from = new Set(words.filter((w, i) => MAN_FROM[w] && (w !== "sail" || words[i + 1] === "trimmers")).map((w) => MAN_FROM[w]!));
+  if (!from.size) return null;
+  return { kind: "man-guns", from: from.size > 1 ? "both" : [...from][0]! };
+}
 
 /** The boats' ids, for checking a directive (reply.ts). */
 export const BOAT_IDS = new Set(Object.values(BOAT_WORDS));

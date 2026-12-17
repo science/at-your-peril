@@ -5513,6 +5513,72 @@
       ]
     },
     {
+      "id": "man-guns-marines",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the marines to man the guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "man-guns",
+          "from": "marines"
+        }
+      },
+      "lexicon": [
+        "send the marines to man the guns",
+        "man the guns with the marines",
+        "put the marines on the guns",
+        "make up the gun crews from the marines"
+      ],
+      "jev": [
+        "have the soldiers help work the silent guns"
+      ],
+      "model": [
+        "the marines can haul on a gun tackle as well as anyone: put them to the guns"
+      ]
+    },
+    {
+      "id": "man-guns-trimmers",
+      "section": "deck",
+      "status": "active",
+      "canonical": "put the sail trimmers on the guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "man-guns",
+          "from": "trimmers"
+        }
+      },
+      "lexicon": [
+        "put the sail trimmers on the guns",
+        "send the sail trimmers to the guns",
+        "man the guns with men from the sails"
+      ],
+      "jev": [
+        "take hands off the sails to work the guns"
+      ],
+      "model": []
+    },
+    {
+      "id": "man-guns-both",
+      "section": "deck",
+      "status": "active",
+      "canonical": "man the guns with the marines and the sail trimmers",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "man-guns",
+          "from": "both"
+        }
+      },
+      "lexicon": [
+        "man the guns with the marines and the sail trimmers",
+        "make up the crews from the marines and the sail trimmers"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "board-hoy",
       "section": "deck",
       "status": "active",

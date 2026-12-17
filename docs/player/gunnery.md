@@ -82,6 +82,12 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   men left to make a crew up, he says which guns are silent and what would free men: "The number
   five, six and eight guns can't be worked, sir: I've no more hands to make up their crews. Securing
   the pumps would give me seven." Ask `how many guns can we work?` (or `fight?`) or `why are the guns not firing?`.
+- **The marines and the sail trimmers.** `send the marines to man the guns` (or `man the guns with the
+  marines`), `put the sail trimmers on the guns`, or both named, gives him leave to make up the crews from
+  them as well, after the hands to spare: the marines, and the sail trimmers up to half of them in all.
+  Men taken from the sails make her slower to handle: "Aye aye, sir: the sail trimmers to the guns. Four
+  men from the sails: she'll be slower handled." Given before quarters, he says he will do it at quarters.
+  The leave ends when the retreat is beaten.
 - **Housed loaded.** Securing the guns does not draw their charges: a ship kept her guns loaded.
 - **Fresh and stale powder.** A charge left in a gun at sea goes damp in the sea air and is stale.
   Clearing for action, the officers of the quarters draw every stale charge and load fresh from the

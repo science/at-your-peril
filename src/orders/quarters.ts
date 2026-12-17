@@ -123,6 +123,7 @@ export function beatRetreat(world: World, v: Vessel = ours(world)): QuartersAnsw
   if (isOurs(world, v) && world.grapple?.phase === "boarding") return { ok: false, why: "boarders across" };
   v.quarters = null;
   standDownRepel(v);
+  if (v.guns) delete v.guns.hands;
   // The chase guns hauled back to their broadside ports, to be secured there (the user, 2026-12-11).
   const chasers = returnChasers(world, v);
   // Ours: the umpires lift every ruling of notional shot, aboard both ships (gunnery.md, D8).

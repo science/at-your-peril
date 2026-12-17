@@ -147,6 +147,20 @@ have we set?", "what sail is she carrying?" with no vessel in hand), answered by
   course?" in `ask-intentions`, "how many guns can we fight?" in `ask-guns`, and the group
   `close-until-cable-and-a-half` ("a cable and a half" read as 1.5 cables by `normalise.ts`).
 
+### Sending the marines or the sail trimmers to the guns (T82, 2026-12-16)
+
+Intent `{ kind: "man-guns"; from: "marines" | "trimmers" | "both" }`, an order on deck answered by the first lieutenant
+(`manGunsAnswer` in `src/cli/deck.ts`; `manGunsFrom` in `src/orders/guns.ts`): his leave to make up the gun crews from
+the marines, or from the sail trimmers past the hands to spare (up to half the trimmers in all), as well as from the
+hands to spare (`enforce` in `rulings.ts`). The lexicon reads the plain phrasings (`readManGuns` in `deck-lexicon.ts`;
+fixture groups `man-guns-marines`, `man-guns-trimmers`, `man-guns-both`, with Jev and model lines unrecorded until the
+run). Listed in `WAITING_FOR_RERECORD`.
+- Jev: a verb `man_guns` ("send the marines, or men from the sails, to help man the guns that are short-handed: 'send
+  the marines to man the guns', 'put the sail trimmers on the guns'"), read in `decide.ts` as `{ kind: "man-guns",
+  from }`, `from` by the words ("marines", "soldiers": marines; "trimmers", "the sails": trimmers; both named: both).
+- The model: a kind `man-guns` in `DECK_KEYS` and `DECK_MODEL_KINDS`, with detail_words naming whom, read the same;
+  `man-guns` in `MODEL_INTENT_KINDS` and `VERB_KIND`; then take it out of `WAITING_FOR_RERECORD`.
+
 ### Repelling boarders (T82, 2026-12-16)
 
 Intent `{ kind: "repel-boarders" }`, an order on deck answered by the first lieutenant (`repelAnswer` in

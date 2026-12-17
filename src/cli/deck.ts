@@ -17,6 +17,7 @@ import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
 import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } from "../orders/prizes.ts";
 import { enforce } from "../orders/rulings.ts";
+import { GUN_CREWS, partyOf } from "../orders/parties.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
@@ -34,7 +35,7 @@ import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
-import { castLoose, chasersReadyIn, gunsOf, loadWhenCleared, loadWith, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { castLoose, chasersReadyIn, gunsOf, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -921,6 +922,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
   if (order.kind === "repel-boarders") return [repelAnswer(world)];
+  if (order.kind === "man-guns") return [manGunsAnswer(world, order.from)];
   return trimAnswer(world, order);
 }
 
@@ -956,6 +958,27 @@ function repelAnswer(world: World): string {
   issueOrder(world, { kind: "repel-boarders" });
   const marines = billFor(me.cls).groups.some((g) => g.kind === "marines") ? ", and the marines with them" : "";
   return `Repel boarders, aye aye, sir! Pikes and cutlasses to the side${marines}.`;
+}
+
+/**
+ * "Send the marines to man the guns", "put the sail trimmers on the guns" (T82): his leave to make up the crews from them
+ * as well as from the hands to spare; at quarters he does it at once and says how the guns stand.
+ */
+function manGunsAnswer(world: World, from: GunHandsFrom): string {
+  const me = ours(world);
+  if (!me.cls.armament?.length) return "We have no guns, sir.";
+  const marines = billFor(me.cls).groups.some((g) => g.kind === "marines");
+  if (from === "marines" && !marines) return "We carry no marines, sir.";
+  const take: GunHandsFrom = marines ? from : "trimmers";
+  manGunsFrom(me, take);
+  enforce(world, me);
+  const who = take === "marines" ? "the marines" : take === "trimmers" ? "the sail trimmers" : "the marines and the sail trimmers";
+  if (!atQuarters(world, me)) return `Aye aye, sir: at quarters I'll make up any crew too few to work its guns from ${who}.`;
+  const st = gunsOf(me), silent = st.silent?.length ?? 0, sails = partyOf(me, GUN_CREWS)?.from["sail-trimmers"] ?? 0;
+  const slower = sails > 0 ? ` ${capital(countWords(sails))} men from the sails: she'll be slower handled.` : "";
+  if (silent) return `Aye aye, sir: ${who} to the guns.${slower} ${capital(countWords(silent))} ${silent === 1 ? "crew" : "crews"} still can't work ${silent === 1 ? "its gun" : "their guns"}.`;
+  if (st.madeUp) return `Aye aye, sir: ${who} to the guns. Every gun can be worked.${slower}`;
+  return `Aye aye, sir: every crew has its men, and I'll make them up from ${who} as they fall.`;
 }
 
 /**

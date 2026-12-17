@@ -7,8 +7,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { casualtiesOf } from "../../src/orders/damage.ts";
-import { gunPace, gunsOf } from "../../src/orders/guns.ts";
-import { drawSurplus, surplusLeft } from "../../src/orders/parties.ts";
+import { gunPace, gunsOf, manGunsFrom } from "../../src/orders/guns.ts";
+import { drawSurplus, GUN_CREWS, partyOf, surplusLeft } from "../../src/orders/parties.ts";
+import { beatRetreat } from "../../src/orders/quarters.ts";
+import { billFor } from "../../src/crew/quarter-bill.ts";
 import { enforce } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -68,6 +70,52 @@ describe("making up the gun crews", () => {
     down(w, { "upper-5": 10 });
     expect(gunsOf(ours(w)).men?.["upper-5"]).toBe(0);
     expect(surplusLeft(ours(w))).toBe(7);
+  });
+});
+
+describe("the marines and the sail trimmers sent to the guns (T82)", () => {
+  it("with no hands to spare, a silent crew stays silent until the captain sends the marines; then it is made up from them", () => {
+    const w = engaged({ seed: 1 });
+    expect(drawSurplus(w, ours(w), "pumps", 7)).toBe(7);
+    down(w, { "upper-5": 10 });
+    expect(workable(w, "upper-5")).toBe(false);
+    manGunsFrom(ours(w), "marines");
+    enforce(w, ours(w));
+    expect(workable(w, "upper-5")).toBe(true);
+    const p = partyOf(ours(w), GUN_CREWS)!;
+    expect(p.from.marines).toBeGreaterThan(0);
+    expect(p.from.surplus ?? 0).toBe(0);
+  });
+
+  it("the sail trimmers past the hands to spare, at most half of them in all: those drawn are gone from the sails", () => {
+    const w = engaged({ seed: 1 });
+    expect(drawSurplus(w, ours(w), "pumps", 7)).toBe(7);
+    down(w, { "upper-5": 6 }); // four men left of ten: under half, with no hands to spare
+    const hands = ours(w).ship.crew.hands;
+    manGunsFrom(ours(w), "trimmers");
+    enforce(w, ours(w));
+    const p = partyOf(ours(w), GUN_CREWS)!;
+    expect(p.from["sail-trimmers"]!).toBeGreaterThan(0);
+    const trimmers = billFor(ours(w).cls).groups.find((g) => g.id === "sail-trimmers")!.men;
+    expect(p.from["sail-trimmers"]!).toBeLessThanOrEqual(Math.floor(trimmers / 2) - Math.floor(trimmers / 3));
+    expect(ours(w).ship.crew.hands ?? 1).toBeLessThan(hands ?? 1); // the share of the sail trimmers left at the sails
+  });
+
+  it("the hands to spare go first: the marines only for the rest of the crew's number", () => {
+    const w = engaged({ seed: 1 });
+    manGunsFrom(ours(w), "marines");
+    down(w, { "upper-5": 10 });
+    const p = partyOf(ours(w), GUN_CREWS)!;
+    expect(p.from.surplus).toBe(7);
+    expect(p.from.marines).toBe(billFor(ours(w).cls).groups.find((g) => g.id === "upper-5")!.men - 7);
+  });
+
+  it("the leave ends with the retreat", () => {
+    const w = engaged({ seed: 1 });
+    manGunsFrom(ours(w), "both");
+    expect(gunsOf(ours(w)).hands).toEqual({ marines: true, trimmers: true });
+    beatRetreat(w);
+    expect(gunsOf(ours(w)).hands).toBeUndefined();
   });
 });
 

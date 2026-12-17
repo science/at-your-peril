@@ -141,6 +141,11 @@ export interface GunsState {
   madeUp?: Record<string, number>;
   /** The crews made up to none: too few to work their guns, and no men to make them up (T19). */
   silent?: string[];
+  /**
+   * The captain's leave to make up the crews from the marines, or from the sail trimmers past the hands to spare, as well
+   * (T82: "send the marines to man the guns"). It stands until the retreat is beaten.
+   */
+  hands?: { marines?: true; trimmers?: true };
   /** The side each crew loaded last, so that it serves its pair turn about. */
   last?: Record<string, GunSide>;
   /** What the guns are fired at: a vessel's or a sea object's id (D4). */
@@ -444,6 +449,21 @@ export function loadWith(world: World, shot?: ShotKind, side?: GunSide, v: Vesse
 /** A load ordered before she is cleared for action (T82): kept, and given as she clears (quarters.ts, `stepQuarters`). */
 export function loadWhenCleared(v: Vessel, shot: ShotKind, side?: GunSide): void {
   ensureGuns(v).loadWhenCleared = side ? { shot, side } : { shot };
+}
+
+/** Whom the captain sends to the guns (T82): the marines, the sail trimmers past the hands to spare, or both. */
+export type GunHandsFrom = "marines" | "trimmers" | "both";
+
+/**
+ * "Send the marines to man the guns" (T82): the captain's leave to make up the crews from the marines, the sail trimmers
+ * past the hands to spare, or both (rulings.ts, `enforce`, makes them up at quarters). What leave she has now.
+ */
+export function manGunsFrom(v: Vessel, from: GunHandsFrom): { marines?: true; trimmers?: true } {
+  const st = ensureGuns(v);
+  const hands = (st.hands ??= {});
+  if (from !== "trimmers") hands.marines = true;
+  if (from !== "marines") hands.trimmers = true;
+  return hands;
 }
 
 /**

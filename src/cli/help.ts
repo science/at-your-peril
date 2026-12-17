@@ -821,8 +821,8 @@ Loading and running out take an average crew about a minute and three quarters f
 18-pounder (with pointing, a round in two minutes); a crack crew about a minute. A lighter gun
 is quicker, a carronade quickest. One crew serves each pair of guns, one on either side of the
 deck, and loads one at a time: loading both broadsides takes twice as long. Guns are housed
-loaded. Short of men a gun is slower, under half its crew it cannot be worked: at quarters the
-first lieutenant makes it up from others, or says which guns are silent and what would free men.
+loaded. A gun short of men is slower, under half its crew silent: at quarters the first lieutenant
+makes it up (from marines or sail trimmers too if you send them) or says what would free men.
 
 The powder: 80 rounds a gun (an exercise's allowance in its place), shot uncounted, in status.
 Each gun loaded takes a cartridge; the gunner reports a quarter left and none, then guns run empty.
@@ -838,7 +838,7 @@ opened ("The starboard ports are under at every roll, sir"); its gun is run in u
 The upper-deck sills stand 7 ft 6 in above the water, under at about 21 degrees of heel and roll:
 in a fresh breeze with a sea running, shorten sail to bring her upright.
 ${more("gunnery.md")}`,
-    examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "reload with fresh powder", "which guns are loaded?", "status"] },
+    examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "reload with fresh powder", "which guns are loaded?", "send the marines to man the guns", "put the sail trimmers on the guns", "status"] },
   },
   {
     id: "firing", title: "Firing the guns", aliases: ["fire", "broadside", "bear", "aim", "cease", "heel", "roll", "elevation", "range", "engage", "rake", "gauge"],
