@@ -87,3 +87,39 @@ describe("a place named in the written orders (75's find; the user's E2)", () =>
     expect(placeTarget(w, "nowhere")).toBeNull();
   });
 });
+
+// Found playing the landing from the deck (seed 3): hove to, darkened, a mile and a half off the cove at seven, the
+// first lieutenant still said every twenty minutes that she should be off it by eight.
+describe("the landing's aim before the light, with her lying off already", () => {
+  it("is to lie off and wait, with no reminder, once she is darkened within two miles of the cove by the reckoning", async () => {
+    const { reckonedOf } = await import("../../src/orders/dead-reckoning.ts");
+    const { landingStep } = await import("../../src/orders/landing-aims.ts");
+    const w = landingLevel(6), me = ours(w);
+    me.lights = "darkened";
+    const r = reckonedOf(w);
+    // Move the ship and her reckoning together to a mile and a half north of the cove.
+    const dx = 0 - r.x, dy = -600 + 1.5 * 1852 - r.y;
+    me.ship.x += dx; me.ship.y += dy;
+    if (w.reckoned) { w.reckoned.x += dx; w.reckoned.y += dy; }
+    expect(reckonedOf(w).y).toBeCloseTo(-600 + 1.5 * 1852, -1);
+    const step = landingStep(w)!;
+    expect(step.aim).toMatch(/^Lie off the cove, darkened, until eight/);
+    expect(step.remind).toBeUndefined();
+  });
+});
+
+describe("the pickup's aim before the light, with her lying off already", () => {
+  it("is likewise to lie off and wait, with no reminder", async () => {
+    const { pickupLevel } = await import("../../src/cli/landing-level.ts");
+    const { reckonedOf } = await import("../../src/orders/dead-reckoning.ts");
+    const { pickupStep } = await import("../../src/orders/pickup-aims.ts");
+    const w = pickupLevel(6), me = ours(w);
+    me.lights = "darkened";
+    const r = reckonedOf(w), dx = 0 - r.x, dy = -600 + 1.5 * 1852 - r.y;
+    me.ship.x += dx; me.ship.y += dy;
+    if (w.reckoned) { w.reckoned.x += dx; w.reckoned.y += dy; }
+    const step = pickupStep(w)!;
+    expect(step.aim).toMatch(/^Lie off the cove, darkened, until eight/);
+    expect(step.remind).toBeUndefined();
+  });
+});

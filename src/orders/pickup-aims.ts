@@ -6,6 +6,7 @@ import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatVessel } from "./boats.ts";
 import { lastSeenLantern } from "./lanterns.ts";
+import { lyingOff } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { ours, type World } from "./world.ts";
 
@@ -25,6 +26,7 @@ export function pickupStep(world: World): LevelStep | null {
   if (lantern && world.t >= lantern.from) {
     return { aim: "Lie off the cove, darkened, and watch for their light.", remind: `No light yet from the shore, sir. The cove bears ${where}: we should lie within a mile or two of it, darkened, and keep a sharp lookout.` };
   }
+  if (lyingOff(world, cove)) return { aim: "Lie off the cove, darkened, until eight in the evening, and watch for their light." };
   const dark = me.lights === "darkened" ? "" : " (darken ship)";
   return { aim: "Close the cove, darkened, by eight in the evening, when their light should show.", remind: `The cove bears ${where}, sir. We should be off it, darkened, by eight o'clock, when their light should show.${dark}` };
 }
