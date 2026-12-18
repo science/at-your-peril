@@ -203,6 +203,19 @@ describe("printed names kept apart (J6's UAT: the raid's places at the cape writ
     expect(second.y).toBeGreaterThan(first.y);
     const third = placeLabel({ px: 102, py: 101 }, 80, 11, [first.box, second.box]);
     expect(third.x).toBeLessThan(102);
+    expect([first, second, third].some((l) => l.leader)).toBe(false);
+  });
+
+  // The raid by night at the chart (2026-12-18): five places within a mile at the cape; with the four places beside a
+  // dot taken, the name was written over the others, and it was not plain which dot was the cove.
+  it("with every place beside its dot taken, sets the name further off, clear of the others, with a leader to its dot", () => {
+    const dot = { px: 100, py: 100 };
+    const blockers = [{ x0: 0, y0: 80, x1: 220, y1: 125 }]; // everything within a line or so of the dot, either side
+    const l = placeLabel(dot, 80, 11, blockers);
+    const clear = (b: typeof l.box) => !blockers.some((p) => b.x0 < p.x1 && p.x0 < b.x1 && b.y0 < p.y1 && p.y0 < b.y1);
+    expect(clear(l.box)).toBe(true);
+    expect(l.leader).toBe(true);
+    expect(Math.hypot((l.box.x0 + l.box.x1) / 2 - dot.px, (l.box.y0 + l.box.y1) / 2 - dot.py)).toBeLessThan(120);
   });
 });
 

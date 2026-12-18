@@ -136,19 +136,36 @@ export function trackLegs<P extends { id: string; t: number; from?: unknown }>(p
 /** A name's box on the screen (px). */
 export interface LabelBox { x0: number; y0: number; x1: number; y1: number }
 
+/** Rings of places further from a dot tried for its name when none beside it is clear, each this far out (px). */
+const LABEL_RING = 14, LABEL_RINGS = 5;
+
 /**
  * Where a printed name goes beside its dot (J6's UAT: the raid's four places at the cape were written over one another):
- * above right, below right, above left, below left, the first clear of the names already placed; above right if none is.
- * Returns the text's left end, its baseline, and its box.
+ * above right, below right, above left, below left, the first clear of the names already placed. None clear, the same
+ * four further off, a ring at a time (the raid by night at the chart: the names crowded at the cape were written over
+ * one another and over the other dots, and it was not plain which dot was the cove), and then `leader`: the page draws
+ * a line from the dot to the name. Nowhere clear, above right. Returns the text's left end, its baseline, and its box.
  */
-export function placeLabel(dot: { px: number; py: number }, width: number, height: number, placed: readonly LabelBox[]): { x: number; y: number; box: LabelBox } {
-  const tries = [{ dx: 9, dy: -6 }, { dx: 9, dy: 6 + height }, { dx: -9 - width, dy: -6 }, { dx: -9 - width, dy: 6 + height }];
-  const at = (t: { dx: number; dy: number }) => {
-    const x = dot.px + t.dx, y = dot.py + t.dy;
-    return { x, y, box: { x0: x, y0: y - height, x1: x + width, y1: y + 2 } };
+export function placeLabel(dot: { px: number; py: number }, width: number, height: number, placed: readonly LabelBox[]): { x: number; y: number; box: LabelBox; leader: boolean } {
+  const beside = [{ dx: 9, dy: -6 }, { dx: 9, dy: 6 + height }, { dx: -9 - width, dy: -6 }, { dx: -9 - width, dy: 6 + height }];
+  const at = (t: { dx: number; dy: number }, ring: number) => {
+    const out = ring * LABEL_RING, x = dot.px + t.dx + Math.sign(t.dx) * out, y = dot.py + t.dy + (t.dy < 0 ? -out : out);
+    return { x, y, box: { x0: x, y0: y - height, x1: x + width, y1: y + 2 }, leader: ring > 0 };
   };
   const clear = (b: LabelBox) => !placed.some((p) => b.x0 < p.x1 && p.x0 < b.x1 && b.y0 < p.y1 && p.y0 < b.y1);
-  return tries.map(at).find((c) => clear(c.box)) ?? at(tries[0]!);
+  for (let ring = 0; ring <= LABEL_RINGS; ring++) {
+    const found = beside.map((t) => at(t, ring)).find((c) => clear(c.box));
+    if (found) return found;
+  }
+  return at(beside[0]!, 0);
+}
+
+/** A dot's own box (px), so that no name is written over it. */
+export const dotBox = (p: { px: number; py: number }, r = 5): LabelBox => ({ x0: p.px - r, y0: p.py - r, x1: p.px + r, y1: p.py + r });
+
+/** The point on a box nearest a dot: where a name's leader line meets it. */
+export function leaderEnd(dot: { px: number; py: number }, b: LabelBox): { px: number; py: number } {
+  return { px: Math.min(Math.max(dot.px, b.x0), b.x1), py: Math.min(Math.max(dot.py, b.y0 + 3), b.y1 - 3) };
 }
 
 /** Positions whose dots lie within this of one another (px) share one time label. */

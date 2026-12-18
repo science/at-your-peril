@@ -13,7 +13,7 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, type LabelBox, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -248,6 +248,8 @@ export class ChartPage {
     if (this.coast) drawCoast(g, this.coast, at);
     drawCourse(g, chart, at);
     const names: LabelBox[] = [];
+    // Every printed dot first, so that no name is written over another place's dot.
+    names.push(...chart.printed.map((m) => dotBox(at(m))));
     for (const m of chart.printed) names.push(drawPrinted(g, m, at(m), names));
     drawCasts(g, chart.casts ?? [], at);
     drawAnchors(g, chart.anchors ?? [], at, v.pxPerMile);
@@ -393,7 +395,13 @@ function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][numbe
   else g.arc(s.px, s.py, 4, 0, 2 * Math.PI);
   g.fill();
   g.font = `italic 13px ${SERIF}`; g.textAlign = "left";
-  const l = placeLabel(s, g.measureText(m.name).width, 11, placed);
+  // Its own dot is in `placed` too (the caller's dotBox): left out here, as the name sits beside it.
+  const own = dotBox(s);
+  const l = placeLabel(s, g.measureText(m.name).width, 11, placed.filter((b) => b.x0 !== own.x0 || b.y0 !== own.y0));
+  if (l.leader) {
+    const e = leaderEnd(s, l.box);
+    g.save(); g.lineWidth = 0.7; g.beginPath(); g.moveTo(s.px, s.py); g.lineTo(e.px, e.py); g.stroke(); g.restore();
+  }
   g.fillText(m.name, l.x, l.y);
   return l.box;
 }
