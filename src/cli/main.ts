@@ -17,7 +17,7 @@ import { createInterface } from "node:readline";
 import { gameSeed, npmKept, parseArgs, seedLine } from "./args.ts";
 import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
-import { careerStore, readMenu, type CareerKeeper } from "./saves.ts";
+import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
 import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { openWeek, weekLine, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { pageNote } from "./page-age.ts";
@@ -102,7 +102,7 @@ async function main(argv: string[]): Promise<void> {
     if (r.then) flow = null;
     if (r.then && "level" in r.then) {
       if (r.lines.length) print(r.lines);
-      return begin(r.then.level, !!r.then.service);
+      return begin(r.then.level, !!r.then.service, true);
     }
     if (r.then) { showMenu([...r.lines, ""]); return true; }
     rl.setPrompt("> ");
@@ -149,12 +149,13 @@ async function main(argv: string[]): Promise<void> {
   };
 
   /** Start the level `name`; false (with the reason printed) if it cannot be. */
-  const begin = async (name: string, service = false): Promise<boolean> => {
+  const begin = async (name: string, service = false, fromCareer = false): Promise<boolean> => {
     const replay = firstLevel ? log : null, station = firstLevel ? args.station : null;
     firstLevel = false;
     const journal = args.journal ? journalFile(name) : null;
     // A new seed for every new game (V1), unless --seed or a replay fixed it for the run.
-    const { seed, drawn } = gameSeed(args.seed);
+    // A level the career hands over takes its seed from the career's (J6's UAT), unless a replay fixes it.
+    const { seed, drawn } = fromCareer && !replay ? careerLevelSeed(args.save ? careerStore(args.save) : null, args.seed) : gameSeed(args.seed);
     // --damage overrides the level's (real-damage.md); a replay plays under the mode its log names, else under --damage.
     const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, damage: args.damage, escorts: args.escorts, ...(service ? { service: true as const } : {}) });
     if ("error" in started) {

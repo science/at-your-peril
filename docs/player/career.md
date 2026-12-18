@@ -133,3 +133,11 @@ For a UAT, `npx tsx src/cli/career.ts show --save <name>` prints the numbers beh
 
 The first command chosen from the level menu after your career has gone past it (or after it has
 ended) is played for practice: the level says so, and nothing is written to your career.
+
+## Playing a career again
+
+A career has one seed, which decides its weather, the enemy's dice and everything else left to
+chance. The first day at sea takes the one you name with `--seed`, or draws one and prints it; every
+later day takes its own seed from the career's. Each day prints its seed as it opens, so one day can
+be played again alone with `npm start <level> -- --seed N`. A new career begun with the same seed and
+the same choices plays out the same way.

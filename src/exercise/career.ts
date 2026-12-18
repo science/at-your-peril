@@ -106,6 +106,12 @@ export interface Deed {
 export type CareerExpended = Expended & { level: string };
 
 export interface Career {
+  /**
+   * The career's seed, from the first level begun from it, and the count of levels begun since: every level's seed is
+   * derived from them (`nextCareerSeed`), so that a run plays again whole. Unset until a level is begun.
+   */
+  seed?: number;
+  days?: number;
   version: number;
   name: string;
   rank: "commander";
@@ -216,6 +222,28 @@ export const BACKGROUNDS: readonly {
 ];
 
 /** A new career: a commander of 1794, appointed in 1796 to the Pelican, of the background chosen. */
+/**
+ * The seed of the next level begun from the career (J6's UAT: a career's run is played again whole from one seed).
+ * The first takes the seed `first` gives (the one named, or one drawn), and the career keeps it; each later one is
+ * derived from it and the count of levels begun. Returns the career with the count advanced.
+ */
+export function nextCareerSeed(c: Career, first: () => number): { career: Career; seed: number } {
+  if (c.seed === undefined) {
+    const seed = first();
+    return { career: { ...c, seed, days: 1 }, seed };
+  }
+  const days = c.days ?? 0;
+  return { career: { ...c, days: days + 1 }, seed: days === 0 ? c.seed : derivedSeed(c.seed, days) };
+}
+
+/** A whole number from 1 to 99999 mixed from a career's seed and a count (an integer hash: the same on every machine). */
+function derivedSeed(seed: number, n: number): number {
+  let h = (Math.imul(seed, 0x9e3779b1) ^ Math.imul(n + 1, 0x85ebca6b)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 0x846ca68b) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) % 99999 + 1;
+}
+
 export function newCareer(name: string, background: Background = "parson"): Career {
   const bg = BACKGROUNDS.find((b) => b.id === background)!;
   return {

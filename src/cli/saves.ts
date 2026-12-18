@@ -26,7 +26,8 @@ import type { CommandLog } from "./record.ts";
 import type { World } from "../orders/world.ts";
 import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
 import { SCENARIOS } from "./scenarios.ts";
-import { DEFAULT_NAME, migrateCareer, newCareer, type Career } from "../exercise/career.ts";
+import { nextCareerSeed, DEFAULT_NAME, migrateCareer, newCareer, type Career } from "../exercise/career.ts";
+import { drawSeed, gameSeed } from "./args.ts";
 import { firstCommandLetter, firstCommandOutcome, heavyLoss, recordFirstCommand } from "../exercise/first-command.ts";
 import { recordAttempt, recordOutcome } from "../exercise/standing.ts";
 
@@ -91,6 +92,21 @@ export interface CareerStore {
 
 export function careerStore(name: string, dir = SAVES_DIR): CareerStore {
   return jsonFile(name, ".career.json", dir, migrateCareer);
+}
+
+/**
+ * The seed of a level the career hands over (J6's UAT: a run plays again whole from the career's seed). The first
+ * takes `given` or one drawn, and the career keeps it; later ones are derived from it (`nextCareerSeed`), unless
+ * `given` names one for this level. With no career saved, `given` or one drawn. `drawn`: the seed is to be told.
+ */
+export function careerLevelSeed(store: CareerStore | null, given: number | null, draw: () => number = drawSeed): { seed: number; drawn: boolean } {
+  const c = store?.load();
+  if (!store || !c) return gameSeed(given, draw);
+  let first = { seed: 0, drawn: false };
+  const r = nextCareerSeed(c, () => (first = gameSeed(given, draw)).seed);
+  store.save(r.career);
+  if (c.seed === undefined) return first;
+  return given !== null ? { seed: given, drawn: false } : { seed: r.seed, drawn: true };
 }
 
 /** A record of levels in memory, for tests: every save is kept in `saved`. */

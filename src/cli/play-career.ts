@@ -26,7 +26,7 @@ import { drawSeed, gameSeed, seedLine } from "./args.ts";
 import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { inspectCareer } from "./career.ts";
 import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "./play.ts";
-import { beginCareerDay, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
+import { beginCareerDay, careerLevelSeed, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
 import { serviceNight, type Career } from "../exercise/career.ts";
 import { strandedAt } from "../orders/landing.ts";
 import { anchorageEnded, anchorageOptionsFor, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
@@ -85,7 +85,8 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   const at0 = store.load(), raidDay = service && (level === "raid" || level === "raid-night") && at0 ? at0 : null;
   // The raid as the career's day (J6, finding 4): its seed the week's for the day, unless --seed names one.
   const daySeed = raidDay && seedFlag === null ? careerDaySeed(raidDay, level) : null;
-  const { seed, drawn } = daySeed !== null ? { seed: daySeed, drawn: false } : gameSeed(seedFlag, draw);
+  // Every other level the career hands over takes its seed from the career's (J6's UAT, harness).
+  const { seed, drawn } = daySeed !== null ? { seed: daySeed, drawn: false } : practice ? gameSeed(seedFlag, draw) : careerLevelSeed(store, seedFlag, draw);
   const n = readdirSync(dir).filter((f) => f.startsWith(`${level}-`) && f.endsWith(".jsonl") && !f.endsWith(".frames.jsonl")).length + 1;
   const file = join(dir, `${level}-${n}.jsonl`);
   const at = store.load(), raid = level === "raid" || level === "raid-night";
