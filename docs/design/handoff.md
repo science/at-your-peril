@@ -2917,6 +2917,8 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     hidden while the glass is up (`ShipModel.flagsRoot`): looking aft at the Furet, the ensign filled half the glass.
     The wind dial's words sit on a faint slate of their own (`#wind-words`, `#wind-rel`), so they read over the pale
     deck. Head and course pinned to one end of the ribbon are written as one, "head, course 045° ▶" (they overprinted).
+    With ce's J7 4, the names' and the edge markers' ranges are in the officers' words (`rangeWords` in
+    `src/core/distance.ts`, which the page already called): "◀ Vigilante three and a half cables".
   - **The horizon over her rail** (finding 15, 2026-12-18, the agent's UAT of mission 2): the
     rail's height along her length (sheer, the hammocks in the nettings) now lives in
     `tools/deck/src/rail.ts`, which ship3d.ts draws from; `eyeOverRail` raises the captain's eye on

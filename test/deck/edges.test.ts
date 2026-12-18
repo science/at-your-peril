@@ -68,10 +68,10 @@ describe("what is in the picture", () => {
 
 describe("a marker's words", () => {
   it("points to her from the edge, with her name and range", () => {
-    expect(edgeText("left", "Marie-Jeanne", "15 cables")).toBe("◀ Marie-Jeanne 15 cables");
+    expect(edgeText("left", "Marie-Jeanne", "fifteen cables")).toBe("◀ Marie-Jeanne fifteen cables");
     expect(edgeText("right", "Marie-Jeanne", "hull down")).toBe("Marie-Jeanne hull down ▶");
-    expect(edgeText("top", "A strange sail", "2 miles")).toBe("▲ A strange sail 2 miles");
-    expect(edgeText("bottom", "A strange sail", "2 miles")).toBe("▼ A strange sail 2 miles");
+    expect(edgeText("top", "A strange sail", "two miles")).toBe("▲ A strange sail two miles");
+    expect(edgeText("bottom", "A strange sail", "two miles")).toBe("▼ A strange sail two miles");
   });
 });
 

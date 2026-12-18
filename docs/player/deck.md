@@ -61,7 +61,8 @@ You see only what you could see from the deck, and nothing more.
   no flags. Once her rig is made out she is drawn as she is, masts, yards and sails, still with
   no name; once her colours are read, her ensign flies at her stern.
 - **Names and ranges.** What the ship knows is labelled with its name and its range as the deck
-  judges it, rounded the coarser the further off (sight.md, "Ranges by eye"). A ship whose hull
+  judges it, in words as the officers say it ("a cable and a half", "seven cables", "two and a
+  half miles"), rounded the coarser the further off (sight.md, "Ranges by eye"). A ship whose hull
   is below the horizon is labelled "hull down": her range cannot be judged. Only what is in the
   picture is named; names that would lie over each other are set one above the other, the
   nearest keeping its place, and none runs off the edge or lies over a marker at the edge or a
@@ -69,7 +70,7 @@ You see only what you could see from the deck, and nothing more.
 - **Ships and marks out of the picture.** A vessel or a buoy the ship knows that is out of the picture (astern of
   where you look, beside you, or below the picture while you look aloft) has a marker pinned to
   the edge of the picture nearest her: an arrow pointing toward her, her name as known, and her
-  range as the deck judges it, "◀ Marie-Jeanne 15 cables". Vessels behind you go to the left or
+  range as an officer would say it, "◀ Marie-Jeanne fifteen cables". Vessels behind you go to the left or
   right edge, whichever side is nearer by bearing. Several on one edge are stacked, the nearest
   at the height of the horizon, and none lies over the slate, the officers' words, the binnacle
   or the order line. A ship lost in fog has a fainter marker, "last seen 4 min ago". With the
