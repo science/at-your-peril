@@ -5,6 +5,8 @@
  * order in force. The order parser reads them (src/command/deck-lexicon.ts and the tiers above, as
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
+import { orderedPlace } from "../orders/level-orders.ts";
+import { whereAnswer } from "../orders/land-watch.ts";
 import { stormAnswer, withdrawAnswer } from "./raid-deck.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import { bearingTo, relativeBearing } from "../core/relative.ts";
@@ -137,6 +139,9 @@ function makeOf(world: World, id: string): string {
     const figure = fixed ? null : watchFigure(world, id);
     return figure ? `${said} ${figureWords(figure)}` : said;
   }
+  // A place the written orders name: where his reckoning puts it, as "where is the cove?" was answered before it was a mark.
+  const place = seen ? null : orderedPlace(world, id);
+  if (place) return whereAnswer(world, place.name.replace(/^the /, ""));
   if (!k) return `${name} is not in sight, sir.`;
   const away = `${name} is out of sight, sir`;
   // From where he reckons she is (the-chart-table.md, decision 4).
