@@ -191,3 +191,42 @@ facing.
 
 Heaving to or yawing about to lose ground when overrunning; several ships in one line; signals
 for station; station keeping at night or in haze; the skill figures themselves (only the hooks).
+
+## Decided here: closing a vessel with no headway (2026-12-18, the user's UAT)
+
+The fault: in the first command (seed 27205), "close with the Vigilante" with her two kilometres
+to leeward, in irons and drifting stern first at a knot, her head paying off through half the
+compass in six minutes. The master steered at her for four minutes, then turned away until she
+lay a hundred degrees off the bow. The user's guess, an intercept point thrown out toward infinity
+by her lack of way, was not the cause. There were two causes.
+
+1. Her frame changed and the close's end did not. The line from her to us was held in her frame:
+   her course while she made more than half a knot, and her heading while she lay still. Going
+   astern, her course is the reverse of her head. The order found her nearly still, so the close's
+   end, her quarter on our side, was set in her heading's frame. A step later her sternway passed
+   half a knot. The line was taken again in her course's frame, but the end was kept from the
+   old frame. So the line swung 315 degrees the long way round her. Inside ten cables, where the
+   swing begins, going round that fast throttled the close to half a knot. In action the master
+   keeps three knots of way (T80), so he sheered off along her drift.
+2. Held by her course, the line went round with that course. Her course is the direction of her
+   drift, and it turned through 80 degrees as her head went round. The station, two kilometres
+   off her, turned with it.
+
+What a close means now, for a vessel making no headway (lying still, or going astern):
+
+- The line is held on the true bearing. It no longer turns with her head or her drift: far off,
+  he closes her straight.
+- The close's end is still her quarter, or her beam for a vessel not an armed enemy, reckoned
+  from her head as it is at each moment. The line goes to it the short way round.
+- The swing to the end is made over the last three cables, not ten. She is going nowhere, so
+  he need not lead her; and a quarter on a head going round is no place to aim at from far off.
+- When she gathers headway, the line is taken again in her course's frame, and so is the end.
+  The same happens whenever the frame changes.
+
+A vessel making headway is closed exactly as before. No golden hash moved. The test is in
+`test/crew/station.test.ts`, "closing an enemy that makes sternway".
+
+Found with it: `journal.ts replay` played every journal with the level's own damage, and with
+each escort fighting alone. So a first command played under real damage, with the escorts
+together, went another way from the first shot. The replay now reads both from the journal's
+start record, and says so in its first line.

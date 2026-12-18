@@ -14,6 +14,15 @@ settled questions.
   not know (no truth in the page). Where the page hides known information for realism of sight, that is a fault.
 - **Playing from the captain's view is how the game is tested from now on** (the user, the same evening): the deck
   and the chart, with the god view closed and kept for diagnosis afterwards (`--replay`).
+## 2026-12-18 (the user's UAT: closing a vessel with no headway)
+
+- **A close on a vessel making no headway holds the line on the true bearing.** This covers a vessel
+  lying still or going astern. Only the close's end, her quarter or beam, goes with her head, and
+  the line swings to it over the last three cables. A vessel making headway is closed as before.
+  The reason: the Vigilante, in irons with her head going round, carried a line held by her course
+  or heading round her two kilometres off, and the master steered away from her
+  (`keeping-station.md`, "Decided here"). This was taken as the recommended answer; it waits on the
+  user's word.
 
 ## 2026-12-17 (T84: mission 2's opening scenes)
 

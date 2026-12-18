@@ -593,6 +593,25 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Closing a vessel with no headway (2026-12-18, the user's UAT of the first command, agent worktree)
+
+The user, closing the Vigilante (seed 27205), saw the master steer away from her. She was in
+irons, drifting stern first with her head paying off. The cause and what a close now means for a
+vessel making no headway are in `keeping-station.md`, "Decided here". In short, the close's end
+was kept from her heading's frame after the line moved to her course's frame. Her sternway made
+the two point opposite ways, so the line swung 315 degrees the long way round her. Also, a line
+held by a drifting vessel's course went round with that course. In `src/crew/station.ts`, the
+line is now on the true bearing while she makes no headway; the end (`closeEnd`) goes with her
+head; and the swing is made over the last three cables (`SWING_OVER_STILL`). No golden hash
+moved.
+
+To reproduce a UAT game, replay its journal: `npx tsx src/cli/journal.ts replay <file>`. The
+replay now plays under the journal's own damage and escorts (`ReplayOptions.damage`,
+`.escorts`). Without them a first-command journal went another way from the start. Even then,
+the user's game only reproduced on the code he was playing: main at the time his journal began,
+found with `git reflog show --date=iso main`. A commit's own date is the time it was made, not
+when it reached main.
+
 ### T91: the master's answers from T90's questions (2026-12-17, agent worktree)
 
 Items 1 (the master's part), 4, 5, 6 and 8 of `docs/review/raid-anchorage-agent-uat-2026-12-17.md`, "Questions for
