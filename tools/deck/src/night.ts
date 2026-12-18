@@ -9,10 +9,44 @@ import { rangeWords } from "../../../src/core/distance.ts";
 /** Below this the sky is as dark as it is drawn (lux, starlight); at and above this it is full day (an overcast noon's light is far more). */
 const NIGHT_LUX = 0.001, DAY_LUX = 400;
 
+/**
+ * How fast the drawn light falls away through the twilight, as a power of the log of the light (the night playthrough,
+ * 2026-12-18): by the log alone the sun 7 degrees down drew half a day, and the deck looked like an afternoon.
+ */
+const TWILIGHT_POWER = 2.5;
+
 /** How much of the day's light the page draws (0 to 1), by the log of the sky's light: 0 under starlight, 1 by day. */
 export function daylight(lux: number): number {
   const f = (Math.log10(Math.max(lux, 1e-9)) - Math.log10(NIGHT_LUX)) / (Math.log10(DAY_LUX) - Math.log10(NIGHT_LUX));
-  return Math.max(0, Math.min(1, f));
+  return Math.max(0, Math.min(1, f)) ** TWILIGHT_POWER;
+}
+
+/** The share of their own pale glow the sails keep on a dark night: canvas shows faintly against the sky, no more. */
+export const SAIL_NIGHT = 0.15;
+
+/** The sails' own glow (0 to 1, of their day's), by how much of the day's light there is. */
+export function sailGlow(day: number): number {
+  return SAIL_NIGHT + (1 - SAIL_NIGHT) * Math.max(0, Math.min(1, day));
+}
+
+/**
+ * Whether a point of the moon's face is lit (1) or dark (0): the point at (x, y) on her disc, in her radii, x to the
+ * right of the picture and y up, looking toward her along `toMoon`; lit where her sphere there faces the sun. The sky's
+ * shader (sea.ts) draws her by the same rule, so her phase and the side it is on come from where the sun is.
+ */
+export function moonLit(x: number, y: number, toMoon: P3, toSun: P3): number {
+  const r2 = x * x + y * y;
+  if (r2 >= 1) return 0;
+  const [mx, my, mz] = toMoon;
+  // Right of the picture: toMoon crossed with up, laid level; up the picture: right crossed with toMoon.
+  let ex = -mz, ez = mx;
+  const el = Math.hypot(ex, ez) || 1;
+  ex /= el; ez /= el;
+  const ux = 0 * mz - ez * my, uy = ez * mx - ex * mz, uz = ex * my - 0 * mx;
+  const z = Math.sqrt(1 - r2);
+  // Her surface's outward normal there, toward the eye.
+  const n = [x * ex + y * ux - z * mx, y * uy - z * my, x * ez + y * uz - z * mz];
+  return n[0]! * toSun[0] + n[1]! * toSun[1] + n[2]! * toSun[2] > 0 ? 1 : 0;
 }
 
 /** Toward a body at this bearing (deg true) and altitude (deg), in the scene (x east, y up, z south), a unit vector. */

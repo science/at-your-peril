@@ -16,7 +16,7 @@ import { dialPoint, horizontalField, onDial, viewWedge, windArrow, windWords } f
 import { ribbonAt, ribbonTicks } from "./ribbon.ts";
 import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "./panel.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
-import { daylight, lightLabels, skyVector, sunStrength } from "./night.ts";
+import { daylight, lightLabels, sailGlow, skyVector, sunStrength } from "./night.ts";
 import { bandQuads, bandStrength, chartedOpacity, chartedSegments, chartedWords, lineSharpness } from "./charted.ts";
 import { centred, GlassHold, studyAlpha, studyLines } from "./study.ts";
 import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySize } from "./pace.ts";
@@ -137,6 +137,8 @@ const feed = createFeed();
 let shapes: Record<string, ShipShape> = {};
 let own: ShipModel | null = null;
 const vessels = new Map<string, { model: ShipModel; shape: string; scale: number; bow: BowMesh; crew?: Crew }>();
+/** The sails' glow as last drawn (night.ts, `sailGlow`), for a ship built after it; and whether the moon is drawn. */
+let glowNow = 1, moonUp = false;
 /** Within this range (m) another ship's people are drawn on her deck. */
 const PEOPLE_RANGE = 450;
 const marks = new Map<string, { model: Fadeable; shape: string }>();
@@ -395,6 +397,13 @@ function drawFrame(f: PovFrame, wall: number): void {
   sea.colour(fogColour, new THREE.Color(0x4f7fae).lerp(new THREE.Color(0xb9bfc2), fogginess).lerp(NIGHT_ZENITH, dark), new THREE.Color(0x1b4541).lerp(new THREE.Color(0x4b5a5c), fogginess).lerp(NIGHT_SEA, dark), fogginess);
   const toSun = f.sky ? new THREE.Vector3(...skyVector(f.sky.sun.bearing, f.sky.sun.altitude)) : SUN;
   sea.sun(toSun, day);
+  // The moon where the frame has her above the horizon; her phase drawn from the sun's place (night.ts, moonLit).
+  sea.moon(f.sky && f.sky.moon.altitude > 0 ? new THREE.Vector3(...skyVector(f.sky.moon.bearing, f.sky.moon.altitude)) : null);
+  moonUp = !!f.sky && f.sky.moon.altitude > 0;
+  // The sails' own pale glow, by the light: faint on a dark night (night.ts).
+  glowNow = sailGlow(day);
+  own?.glow(glowNow);
+  for (const v of vessels.values()) v.model.glow(glowNow);
   sun.position.copy(toSun).multiplyScalar(120);
   sun.intensity = 1.9 * (f.sky ? sunStrength(f.sky.sun.altitude) : 1);
   hemi.intensity = 1.6 * (0.03 + 0.97 * day);
@@ -547,6 +556,7 @@ function drawVessel(t: SeenThing, x: number, y: number, z: number, f: PovFrame, 
     // A sail not made out is drawn from the plain shape, as tall as what is seen of her.
     const scale = t.shape === "sail" ? t.height / Math.max(...shape.masts.map((m) => m.tops.at(-1)!)) : 1;
     v = { model: buildShip(shape), shape: t.shape, scale, bow: new BowMesh(wakeMat, shape.hull.outline, shape.hull.lwl) };
+    v.model.glow(glowNow);
     v.model.root.add(v.bow.mesh);
     v.model.root.scale.setScalar(scale);
     scene.add(v.model.root);
@@ -645,6 +655,8 @@ function drawShot(f: PovFrame): void {
 
 // --- The instruments and assists ---------------------------------------------------------------
 const labels = new Map<string, HTMLDivElement>();
+/** A shore light reported by its bearing alone is marked this far off along it (m): on the horizon, not at a range. */
+const SEEN_LIGHT_AT = 3000;
 /** How far below the top of the window the labels keep: clear of the compass ribbon (px). */
 const LABELS_TOP = 38;
 function drawLabels(f: PovFrame): void {
@@ -703,6 +715,13 @@ function drawLabels(f: PovFrame): void {
       const at = offsetToScene(l.light.dx, l.light.dy), d = Math.hypot(l.light.dx, l.light.dy);
       const edge = l.light.id ? { id: l.light.id, name: capital(l.name), words: l.words || "a light", dx: l.light.dx, dy: l.light.dy } : undefined;
       place(l.key, at[0], at[1] + l.light.height + 3, at[2], `${esc(capital(l.name))}${l.words ? ` <small>${l.words}</small>` : ""}`, "light", d, edge);
+    }
+    // A shore light between its flashes: on the horizon where the watch reported it (the coordinator, 2026-12-18).
+    for (const s of f.lightsSeen ?? []) {
+      const b = (s.bearing * Math.PI) / 180, dx = Math.sin(b) * SEEN_LIGHT_AT, dy = Math.cos(b) * SEEN_LIGHT_AT;
+      const at = offsetToScene(dx, dy), words = `${s.character}, ${minutes(s.ago)} ago`;
+      const edge = { id: `seen:${s.id}`, name: capital(s.name), words, dx, dy };
+      place(`seen:${s.id}`, at[0], at[1] + 12, at[2], `${esc(capital(s.name))} <small>${words}</small>`, "ghost", 1e9, edge);
     }
     for (const g of f.ghosts) {
       const at = offsetToScene(g.dx, g.dy), ago = `last seen ${minutes(g.ago)} ago`;
@@ -790,6 +809,13 @@ function turnToMarker(el: HTMLDivElement): void {
   // The charted shore's marker: the eye turns to where the chart and the reckoning put it; nothing to name.
   if (el.dataset.id === "charted") {
     if (chartedNearest) look.yaw = relativeBearing(chartedNearest.dx, chartedNearest.dy, f.own.heading);
+    if (!look.glass) look.pitch = -2;
+    return;
+  }
+  // A shore light between its flashes: the eye turns to the bearing it was reported on.
+  const seen = el.dataset.id?.startsWith("seen:") ? f.lightsSeen?.find((s) => `seen:${s.id}` === el.dataset.id) : undefined;
+  if (seen) {
+    look.yaw = ((seen.bearing - f.own.heading + 540) % 360) - 180;
     if (!look.glass) look.pitch = -2;
     return;
   }
@@ -1287,6 +1313,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   chartCoast: () => chartPage.coast,
   /** The land on a coast: how many rocks show and break now (the-coast.md, CS11). */
   get land() { return landView.shown; },
+  /** Whether the moon is drawn now, and the sails' glow (night.ts). */
+  get night() { return { moon: moonUp, glow: glowNow }; },
   get chartDraws() { return chartPage.draws; },
   chartTool: (t: "move" | "rule" | "eraser") => chartPage.setTool(t),
   chartScreen: (id: string) => chartPage.screenOf(id),

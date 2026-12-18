@@ -75,6 +75,8 @@ export interface Sea {
   fog(colour: THREE.Color, density: number): void;
   /** Toward the sun (a unit vector in the scene), and how much of the day's light there is (0 to 1). */
   sun(toward: THREE.Vector3, day?: number): void;
+  /** Toward the moon (a unit vector in the scene), or null for none: drawn lit from the sun (night.ts, `moonLit`). */
+  moon(toward: THREE.Vector3 | null): void;
   /** The sea's height (m, from her waterline's level) at a place in the scene, for things floating on it. */
   heightAt(x: number, z: number): number;
   /** The hulls to keep the water out of, nearest first; past `DRY_MAX` they are left out. */
@@ -268,6 +270,8 @@ const SKY_FRAGMENT = /* glsl */ `
   ${COMMON}
   uniform vec2 uCloudShift;
   uniform float uCloud;
+  uniform vec3 uMoon;
+  uniform float uMoonUp;
   varying vec3 vDir;
   float fbm(vec2 p) {
     float s = 0.0, a = 0.5;
@@ -284,7 +288,8 @@ const SKY_FRAGMENT = /* glsl */ `
     if (d.y > 0.0) {
       vec2 uv = d.xz / (d.y + 0.12) * 1.6 + uCloudShift;
       float c = fbm(uv);
-      float cover = smoothstep(0.62 - 0.22 * uCloud, 0.9 - 0.15 * uCloud, c);
+      // The weather keeps no cloud cover: by night no clouds are drawn, only the dark sky (the coordinator, 2026-12-18).
+      float cover = smoothstep(0.62 - 0.22 * uCloud, 0.9 - 0.15 * uCloud, c) * smoothstep(0.05, 0.35, uDay);
       float shade = smoothstep(0.4, 0.95, fbm(uv * 1.7 + 3.1));
       vec3 lit = vec3(1.0, 0.98, 0.95) * (0.9 + 0.3 * pow(toSun, 6.0));
       vec3 under = mix(uHorizon, vec3(0.55, 0.58, 0.62), 0.6);
@@ -295,6 +300,21 @@ const SKY_FRAGMENT = /* glsl */ `
       disc *= 1.0 - cover;
     }
     col += vec3(1.0, 0.96, 0.88) * disc * 6.0 * (1.0 - uFog);
+    // The moon: her face lit where her sphere faces the sun (night.ts, moonLit), pale by day, plain by night.
+    float toMoon = dot(d, uMoon);
+    if (uMoonUp > 0.5 && d.y > 0.0 && toMoon > 0.99997) {
+      vec3 right = normalize(vec3(-uMoon.z, 0.0, uMoon.x));
+      vec3 upw = cross(right, uMoon);
+      vec3 off = d - uMoon * toMoon;
+      float R = 0.0065;
+      float x = dot(off, right) / R, y = dot(off, upw) / R, r2 = x * x + y * y;
+      if (r2 < 1.0) {
+        vec3 n = x * right + y * upw - sqrt(1.0 - r2) * uMoon;
+        float lit = smoothstep(-0.04, 0.04, dot(n, uSun));
+        float edge = 1.0 - smoothstep(0.85, 1.0, r2);
+        col = mix(col, max(col, vec3(0.93, 0.92, 0.86)), lit * edge * (1.0 - uFog) * (0.35 + 0.65 * (1.0 - uDay)));
+      }
+    }
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -365,7 +385,7 @@ export function buildSea(): Sea {
   const skyMat = new THREE.ShaderMaterial({
     vertexShader: SKY_VERTEX,
     fragmentShader: SKY_FRAGMENT,
-    uniforms: { ...shared, uCloudShift: { value: new THREE.Vector2() }, uCloud: { value: 0.4 } },
+    uniforms: { ...shared, uCloudShift: { value: new THREE.Vector2() }, uCloud: { value: 0.4 }, uMoon: { value: new THREE.Vector3(0, 1, 0) }, uMoonUp: { value: 0 } },
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
@@ -418,6 +438,10 @@ export function buildSea(): Sea {
     fog(colour, density) {
       shared.uFogColour.value.copy(colour);
       shared.uFogDensity.value = density;
+    },
+    moon(toward) {
+      skyMat.uniforms.uMoonUp!.value = toward ? 1 : 0;
+      if (toward) (skyMat.uniforms.uMoon!.value as THREE.Vector3).copy(toward);
     },
     sun(toward, day = 1) {
       shared.uSun.value.copy(toward);

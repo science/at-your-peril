@@ -2836,6 +2836,16 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     The frame now sends a ghost for every mark in the ship's book that is out of sight, whatever hid it
     (`sightOf` in `src/present/captain-frame.ts`): before, only a mark lost to fog or dark had one, so a
     buoy run out of sight by distance vanished from the deck. Golden unchanged.
+  - **The night played through** (2026-12-18, the coordinator's decisions on the agent's playthrough of the landing
+    at seed 3): twilight falls away faster (`daylight` in `tools/deck/src/night.ts` takes the log of the light to the
+    power 2.5: the sun 6 degrees down draws about a quarter of the day, not 60 %); the sails keep only `sailGlow` of
+    their own pale glow by night (`ShipModel.glow`); no clouds by night, since the weather keeps no cloud cover and so
+    no stars are drawn (`sea.ts`); the moon drawn from the frame's sky, lit by the sun's side (`moonLit`, mirrored in
+    the sky's shader); the charted band no higher than `BAND_ANGLE` (1.5 degrees) either side where the shore is close
+    (`bandQuads`). The frame's `lightsSeen`: a shore light the watch reported and that is not showing, with the true
+    bearing it was reported on, how long ago, its flashes and its name, for half an hour (`nightOf` in
+    `src/present/captain-frame.ts`; the watch's `at` in `src/orders/lanterns.ts`); the page marks it on the horizon
+    along that bearing, and at the edge. Golden unchanged.
   - **The horizon over her rail** (finding 15, 2026-12-18, the agent's UAT of mission 2): the
     rail's height along her length (sheer, the hammocks in the nettings) now lives in
     `tools/deck/src/rail.ts`, which ship3d.ts draws from; `eyeOverRail` raises the captain's eye on

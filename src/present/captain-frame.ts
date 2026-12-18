@@ -30,6 +30,7 @@ import { compassName, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
 import { skyLight } from "../weather/light.ts";
+import { numberWords } from "./brief.ts";
 import { skyPlace } from "../core/sky.ts";
 import { lanternLit } from "../orders/lanterns.ts";
 import { knownByName, nameOf, type Known } from "../orders/known.ts";
@@ -101,6 +102,12 @@ export interface PovFrame {
    * with no id. `range`: as the deck judges it (nm, `judgedRange`), or null.
    */
   lights?: { kind: "ship" | "lantern"; dx: number; dy: number; height: number; clarity: number; name: string; id?: string; range?: number | null }[];
+  /**
+   * A shore light our watch has reported and that does not show now, between its groups of flashes or once it has
+   * stopped (the coordinator, 2026-12-18): the true bearing it was reported on (deg), how long since (s), its character
+   * as reported ("three flashes") and its name as the ship knows it. For half an hour after it was last seen.
+   */
+  lightsSeen?: { id: string; name: string; bearing: number; ago: number; character: string }[];
   /** On a coast (the-coast.md, CS11): where the land sheet (sent once, present/land.ts) lies from her, and the tide's height. */
   land?: LandPlace;
   /**
@@ -256,8 +263,11 @@ function reckonedLatLon(world: World): { lat: number; lon: number; doubt: number
   return { lat: g.lat, lon: g.lon, doubt: Math.round(doubtOf(world) / 10) * 10 };
 }
 
+/** How long a shore light no longer showing is remembered in the frame (s): the next group shows within ten minutes. */
+const REMEMBER_LIGHT = 30 * 60;
+
 /** The sky, and the lights the deck sees by night, in a level on a real date; nothing otherwise. */
-function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights"> {
+function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights" | "lightsSeen"> {
   if (world.epoch === undefined) return {};
   const ms = momentOf(world), s = skyLight(world.origin, ms), sun = skyPlace("sun", ms, world.origin);
   const sky = { lux: s.lux, sun: { bearing: sun.bearing, altitude: s.sun }, moon: { bearing: s.moon.bearing, altitude: s.moon.altitude, lit: s.moon.fraction } };
@@ -273,8 +283,17 @@ function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights"> {
     look("ship", v.ship.x, v.ship.y, heightsOf(v.cls).eye, k && named ? { id: v.id, name: nameOf(world, k) } : null, judgedRange(world, me, v.id));
   }
   // The friends' lantern is theirs once our watch has counted its signal: the flashes the orders said to look for.
-  for (const l of world.lanterns ?? []) if (lanternLit(l, world.t)) look("lantern", l.x, l.y, l.height, l.watch?.reported === l.flashes ? { id: l.id, name: l.name } : null);
-  return { sky, ...(lights.length ? { lights } : {}) };
+  const lightsSeen: NonNullable<PovFrame["lightsSeen"]> = [];
+  for (const l of world.lanterns ?? []) {
+    const known = l.watch?.reported === l.flashes ? { id: l.id, name: l.name } : null, before = lights.length;
+    if (lanternLit(l, world.t)) look("lantern", l.x, l.y, l.height, known);
+    // Not showing now: remembered where the watch reported it, for half an hour.
+    const w = l.watch;
+    if (lights.length === before && w?.reported !== undefined && w.bearing !== undefined && w.at !== undefined && world.t - w.at <= REMEMBER_LIGHT) {
+      lightsSeen.push({ id: l.id, name: known?.name ?? "a light", bearing: w.bearing, ago: world.t - w.at, character: `${numberWords(w.reported)} flash${w.reported === 1 ? "" : "es"}` });
+    }
+  }
+  return { sky, ...(lights.length ? { lights } : {}), ...(lightsSeen.length ? { lightsSeen } : {}) };
 }
 
 /**

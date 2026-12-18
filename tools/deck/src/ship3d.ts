@@ -56,6 +56,8 @@ export interface ShipModel {
   root: THREE.Group;
   shape: ShipShape;
   update(state: RigState): void;
+  /** The sails' own pale glow, as a share of the day's (night.ts, `sailGlow`). */
+  glow(share: number): void;
   /** Fade toward the colour of the air: 1 plain, 0 gone (the frame's `air`). */
   fade(air: number, toward: THREE.Color): void;
   /** Leave off the fine work (ratlines, running rigging, small fittings) beyond a few cables (m from the eye). */
@@ -401,6 +403,10 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
         }
       }
       flags.update(state.colours ?? null, state.pennant ?? null, state.windFrom, state.windSpeed ?? 6, state.time);
+    },
+    glow(share) {
+      sailMat.emissiveIntensity = share;
+      tornMat.emissiveIntensity = share;
     },
     fade(air, toward) {
       const a = Math.max(0, Math.min(1, air));

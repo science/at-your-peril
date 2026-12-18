@@ -28,10 +28,15 @@ You see only what you could see from the deck, and nothing more.
 - **The air.** Far things fade. In fog a thing fades out and is gone, and a fog bank you are not
   in stands as a grey wall on the sea.
 - **The night.** In a level set on a real date (the landing) the sun stands where it stands at
-  that hour, and as it sets the sky, the clouds, the sea and her deck darken with the light. In the
+  that hour, and as it sets the sky, the sea and her deck darken with the light: deep dusk by the
+  time the sun is six degrees down, nearly dark by nine. At night no clouds are drawn, only the dark
+  sky, and her sails are faint pale shapes against it. The moon is drawn where she stands, her
+  phase lit from the side the sun is on; she brightens the whole scene as she rises. In the
   dark a ship's lights and a lantern ashore are yellow points, drawn only while the deck can see
-  them: a darkened ship shows none, and the shore's lantern only while it flashes. A first pass:
-  her sails still keep a little of the day's colour. Each light is named as your ship knows it:
+  them: a darkened ship shows none, and the shore's lantern only while it flashes. Between its
+  flashes, once the watch has reported it, the shore's light is marked on the horizon where it was
+  reported, with its flashes and how long ago ("The light on the shore, three flashes, 4 min ago"),
+  for half an hour or until it shows again. Each light is named as your ship knows it:
   a ship known by name by hers, the friends' lantern once the watch has counted its signal, and
   any other "a light", with its distance when the deck can judge it. A stranger seen only by her
   light is "a light", not "a strange sail", until her hull can be made out. On a coast at night

@@ -36,9 +36,9 @@ export interface Lantern {
   met?: number;
   /**
    * Our watch: the group being counted, the flashes seen in it, whether the light showed last step, the last count
-   * reported and the true bearing it was seen on then (deg).
+   * reported, the true bearing it was seen on then (deg) and when (game time).
    */
-  watch?: { group: number; seen: number; lit: boolean; reported?: number; bearing?: number; told: boolean };
+  watch?: { group: number; seen: number; lit: boolean; reported?: number; bearing?: number; at?: number; told: boolean };
 }
 
 /** Seconds from one flash's start to the next's, how long each shows, and from one group's start to the next's. */
@@ -102,6 +102,7 @@ export function watchLanterns(world: World): GameEvent[] {
     const again = w.reported !== undefined;
     w.reported = w.seen;
     w.bearing = bearingFromUs(world, l);
+    w.at = world.t;
     const rel = norm180(w.bearing - ours(world).ship.heading);
     events.push({ t: world.t, type: "ShoreLight", significance: again ? 1 : 2, data: { id: l.id, flashes: w.seen, rel, again } });
   }

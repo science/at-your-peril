@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
+import { landingLevel } from "../../src/cli/landing-level.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
 import { addVessel, cloneWorld, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
@@ -142,6 +143,31 @@ describe("the captain's frame (the-captains-view.md, model 5)", () => {
     expect(g, JSON.stringify(f.ghosts.map((x) => x.id))).toBeDefined();
     expect(g!.kind).toBe("mark");
     expect(Math.hypot(g!.dx, g!.dy)).toBeGreaterThan(19 * NAUTICAL_MILE);
+  });
+
+  // The night playthrough (2026-12-18): the officer of the watch reported the friends' light and its three flashes,
+  // and a few seconds later the frame had nothing of it; the page could not show where it had been seen.
+  it("remembers the shore light between its flashes: the bearing reported, how long ago, its flashes and its name, for half an hour", () => {
+    const w = landingLevel(1), l = w.lanterns![0]!, me = ours(w).ship;
+    // A mile north of it, and its first group of flashes about to begin.
+    me.x = l.x; me.y = l.y + NAUTICAL_MILE; l.from = w.t + 5;
+    while (l.watch?.reported === undefined) stepWorld(w);
+    // The bearing the watch reported, from where she lay then.
+    const then = (Math.atan2(l.x - me.x, l.y - me.y) * 180) / Math.PI;
+    run(w, 60);
+    const f = captainFrame(w);
+    expect(f.lights ?? []).toEqual([]);
+    const seen = f.lightsSeen!;
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({ id: "friends", name: "the light on the shore", character: "three flashes" });
+    expect(Math.abs(((seen[0]!.bearing - then + 540) % 360) - 180)).toBeLessThan(0.01);
+    expect(Math.abs(((seen[0]!.bearing - 180 + 540) % 360) - 180)).toBeLessThan(20); // southward, toward the cove
+    expect(seen[0]!.ago).toBeGreaterThanOrEqual(60);
+    expect(seen[0]!.ago).toBeLessThan(90);
+    // Answered, it shows no more: half an hour on it is forgotten.
+    l.answered = w.t;
+    run(w, 31 * 60);
+    expect(captainFrame(w).lightsSeen).toBeUndefined();
   });
 
   it("changes nothing in the game: built every step, the god view's frames are the same", () => {

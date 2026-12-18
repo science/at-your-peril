@@ -2,7 +2,7 @@
  * The coast as the captain knows it, at night (tools/deck/src/charted.ts; the user's UAT, 2026-12-17).
  */
 import { describe, expect, it } from "vitest";
-import { BAND_RISE, bandQuads, bandStrength, chartedOpacity, chartedSegments, chartedWords, doubtWords, lineSharpness, CHARTED_LIFT } from "../../tools/deck/src/charted.ts";
+import { BAND_ANGLE, BAND_RISE, bandQuads, bandStrength, chartedOpacity, chartedSegments, chartedWords, doubtWords, lineSharpness, CHARTED_LIFT } from "../../tools/deck/src/charted.ts";
 import { toLatLon } from "../../src/core/geo.ts";
 
 const origin = { lat: 48.6, lon: -2.5 };
@@ -42,8 +42,8 @@ describe("the charted shore laid off from the reckoning", () => {
 });
 
 describe("the master's doubt drawn as a band (finding 14)", () => {
-  // One segment along the scene's x axis, 100 m long, on the sea.
-  const seg = [0, 1.5, 0, 100, 1.5, 0];
+  // One segment along the scene's x axis, 100 m long, on the sea four miles north (the scene's -z).
+  const seg = [0, 1.5, -7408, 100, 1.5, -7408];
 
   // Lying flat, two miles of doubt at four miles off is a few pixels from a deck under three metres up (the
   // browser check, 2026-12-18): so the band stands on the charted line, BAND_RISE of a metre for each metre of doubt.
@@ -57,7 +57,7 @@ describe("the master's doubt drawn as a band (finding 14)", () => {
     // Every vertex on the line is opaque, every one at an edge clear.
     for (let v = 0; v < alphas.length; v++) expect(alphas[v]).toBe(Math.abs(ys[v]! - 1.5) < 1e-9 ? 1 : 0);
     // It stands over the line itself: no point off it across the sea.
-    expect(new Set(positions.filter((_, i) => i % 3 === 2))).toEqual(new Set([0]));
+    expect(new Set(positions.filter((_, i) => i % 3 === 2))).toEqual(new Set([-7408]));
   });
 
   it("is narrower the tighter the fix, and none without his doubt", () => {
@@ -69,6 +69,17 @@ describe("the master's doubt drawn as a band (finding 14)", () => {
     // Two miles' doubt is about a degree either side at four miles: plain to see.
     expect(Math.atan2(height(3704) / 2, 4 * 1852) * 180 / Math.PI).toBeGreaterThan(0.6);
     expect(bandQuads(seg, 0).positions).toEqual([]);
+  });
+
+  // The night playthrough (2026-12-18): seventy metres off the charted shore, three miles of doubt stood a white
+  // wall 117 m high across the picture. Near the line it stands no higher than BAND_ANGLE either side.
+  it("stands no higher than a degree and a half either side where the charted line is close", () => {
+    const near = [0, 1.5, -70, 20, 1.5, -70];
+    const ys = bandQuads(near, 4670).positions.filter((_, i) => i % 3 === 1);
+    const most = Math.hypot(20, 70) * Math.tan((BAND_ANGLE * Math.PI) / 180);
+    expect(Math.max(...ys) - 1.5).toBeLessThanOrEqual(most + 1e-9);
+    expect(Math.max(...ys) - 1.5).toBeGreaterThan(0);
+    expect(BAND_ANGLE).toBeLessThanOrEqual(2);
   });
 
   it("keeps the line sharp after a fix and faint when he doubts by miles; the band paler spread wider", () => {

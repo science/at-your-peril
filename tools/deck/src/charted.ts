@@ -46,6 +46,9 @@ export function chartedOpacity(dark: number, max = 0.45): number {
  */
 export const BAND_RISE = 0.025;
 
+/** The most the band stands above and below the line, as seen from her (deg): near the charted shore it is no wall. */
+export const BAND_ANGLE = 1.5;
+
 /**
  * The master's doubt drawn (finding 14, 2026-12-17): the charted shore as a soft band standing on the line where his
  * reckoning lays it, `doubt * BAND_RISE` above and below, opaque along the line and clear at its edges. Each segment
@@ -54,12 +57,15 @@ export const BAND_RISE = 0.025;
 export function bandQuads(points: readonly number[], doubt: number): { positions: number[]; alphas: number[] } {
   const positions: number[] = [], alphas: number[] = [];
   if (!(doubt > 0)) return { positions, alphas };
-  const rise = doubt * BAND_RISE;
+  const full = doubt * BAND_RISE, slope = Math.tan((BAND_ANGLE * Math.PI) / 180);
+  // At each end, no higher than BAND_ANGLE as seen from her (the scene's origin).
+  const riseAt = (x: number, z: number) => Math.min(full, Math.hypot(x, z) * slope);
   for (let i = 0; i + 5 < points.length; i += 6) {
     const ax = points[i]!, ay = points[i + 1]!, az = points[i + 2]!, bx = points[i + 3]!, by = points[i + 4]!, bz = points[i + 5]!;
     if (ax === bx && az === bz) continue;
+    const ra = riseAt(ax, az), rb = riseAt(bx, bz);
     for (const s of [1, -1]) {
-      const a2 = [ax, ay + s * rise, az], b2 = [bx, by + s * rise, bz];
+      const a2 = [ax, ay + s * ra, az], b2 = [bx, by + s * rb, bz];
       // Two triangles: line a, line b, edge b; line a, edge b, edge a.
       positions.push(ax, ay, az, bx, by, bz, ...b2, ax, ay, az, ...b2, ...a2);
       alphas.push(1, 1, 0, 1, 0, 0);
