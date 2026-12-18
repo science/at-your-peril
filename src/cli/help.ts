@@ -236,6 +236,9 @@ ${more("sails.md")}`,
   next 30                     run on for 30 game minutes at most
   wait 10                     run on 10 game minutes (default 10), without stopping when the
                               order is done
+  call me at eight            run on to that hour (wait until 20:00 too), stopping only for
+                              trouble, a question or your night orders; not for reminders or
+                              the wind's reports
 
 While time runs on, the officers report every 15 game minutes (the time; the bell only at the
 half hour, when it is struck), and the game stops for anything that needs you.
@@ -253,7 +256,7 @@ When the game stops it calls for orders (⚑). Answer with resume or next to car
 a new order. When it stops for an officer's question, resume asks it again: answer yes or no,
 or give an order. While Jev or Claude is reading an order (help speech) the clock stands still.
 ${more("time.md")}`,
-    examples: { commands: ["pause", "resume", "go", "x5", "x7", "next 30", "wait 10", "autopause normal", "autopause aggressive", "autopause off", "autopause"] },
+    examples: { commands: ["pause", "resume", "go", "x5", "x7", "next 30", "wait 10", "call me at eight", "wait until 20:00", "autopause normal", "autopause aggressive", "autopause off", "autopause"] },
   },
   {
     id: "officers", title: "Officers and their questions", aliases: ["officer", "answer", "answers", "reply", "master", "lieutenant", "silence", "questions", "inquiry", "names", "name"],

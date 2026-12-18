@@ -107,7 +107,7 @@ export interface RunUntilResult {
  */
 export function runUntil(
   clock: Clock,
-  opts: { maxSeconds: number; stopOnCompletion?: boolean; until?: () => boolean },
+  opts: { maxSeconds: number; stopOnCompletion?: boolean; until?: () => boolean; quiet?: (e: GameEvent) => boolean },
 ): RunUntilResult {
   resume(clock);
   const events: GameEvent[] = [];
@@ -116,7 +116,7 @@ export function runUntil(
   for (let i = 0; i < steps; i++) {
     if (clock.waiting?.()) return { reason: "waiting", events, left: opts.maxSeconds - i * DT };
     const from = events.length;
-    const stop = stepAndCheck(clock, Infinity, events);
+    const stop = stepAndCheck(clock, Infinity, events, opts.quiet);
     if (stop) return { reason: "interrupt", events, event: clock.interrupt! };
     const done = events.slice(from).find((e) => e.type === "OrderCompleted");
     if (done && stopOnCompletion) return { reason: "completed", events, event: done };
@@ -136,15 +136,15 @@ export function runTo(clock: Clock, t: number): GameEvent[] {
   return events;
 }
 
-/** One step; true if an event interrupted (the clock is then paused). */
-function stepAndCheck(clock: Clock, rate: number, out: GameEvent[]): boolean {
+/** One step; true if an event interrupted (the clock is then paused). Events `quiet` names do not, short of trouble. */
+function stepAndCheck(clock: Clock, rate: number, out: GameEvent[], quiet?: (e: GameEvent) => boolean): boolean {
   const events = stepWorld(clock.world);
   clock.onStep?.(clock.world, events);
   let stop = false;
   for (const e of events) {
     out.push(e);
     clock.onEvent?.(e);
-    if (!stop && e.type !== "OrderCompleted" && interrupts(e, rate, clock.autoPause)) {
+    if (!stop && e.type !== "OrderCompleted" && interrupts(e, rate, clock.autoPause) && !(quiet?.(e) && e.significance < 3)) {
       clock.interrupt = e;
       clock.paused = true;
       stop = true;

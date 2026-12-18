@@ -148,3 +148,7 @@ costs anything. These are the defaults, for the coordinator to put to the user; 
    blow stays for the other half (the user's "a gale: she must beat off the lee shore"). Sent to the coordinator
    as a question, 2026-12-17.
 6. A wreck at the anchorage is not a day's end the week can go on from: the day is offered again.
+7. "Call me at eight" (J7 5) is a time control, typed beside `next` and `wait` (`call me at <time>`, `wait until
+   <time>`), not an order through the parser: the game's own controls stay typed commands. It runs on past the
+   first lieutenant's reminders and the wind's reports; trouble, an officer's question and the night orders' calls
+   still stop it (`QUIET_WHILE_CALLED` in `src/cli/session.ts`). A call at first light, by the sun, is not built.

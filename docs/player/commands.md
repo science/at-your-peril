@@ -262,6 +262,9 @@ TIME
   next 30                     run on for 30 game minutes at most
   wait 10                     run on 10 game minutes (default 10), without stopping when the
                               order is done
+  call me at eight            run on to that hour (wait until 20:00 too), stopping only for
+                              trouble, a question or your night orders; not for reminders or
+                              the wind's reports
 
 While time runs on, the officers report every 15 game minutes (the time; the bell only at the
 half hour, when it is struck), and the game stops for anything that needs you.

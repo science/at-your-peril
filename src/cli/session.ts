@@ -3,6 +3,7 @@
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
 import type { RaidDay } from "./raid-level.ts";
+import { aboutTimeWords, secondsUntil } from "../core/clock.ts";
 import { chartFrame } from "../present/chart-frame.ts";
 import { nightOrdersWords } from "../orders/night-orders.ts";
 import { NoWater } from "../orders/shoal-route.ts";
@@ -155,7 +156,7 @@ export interface Session {
   /** Whoever answers for the opposing captain, when a live provider is attached (captain-desk.ts); else the coded rules. */
   desk: Desk | null;
   /** A "next" stopped to wait for an answer: the game time still to run, taken up again once it comes. */
-  resume: { left: number; stopOnCompletion: boolean } | null;
+  resume: { left: number; stopOnCompletion: boolean; quiet?: true } | null;
   /** The officers' names in this game and who has spoken yet (T49); null in a level that names none. Every line handed out is named here. */
   naming: Naming | null;
 }
@@ -293,7 +294,7 @@ function ticked(s: Session, wallSeconds: number): string[] {
   if (s.inFlight > 0) return drain(s); // the captain's order is being understood: time stands still
   if (s.clock.world.council) return drain(s); // the raid's council sits: time stands still
   if (s.clock.waiting?.()) { const alert = waitingAlert(s.desk!, s.clock.world); return drain(s, alert ? [alert] : []); }
-  if (s.resume) { const r = s.resume; s.resume = null; return compress(s, r.left, r.stopOnCompletion); }
+  if (s.resume) { const r = s.resume; s.resume = null; return compress(s, r.left, r.stopOnCompletion, r.quiet); }
   const wasPaused = s.clock.paused;
   advance(s.clock, wallSeconds);
   const extra = !wasPaused && s.clock.paused && s.clock.interrupt && !s.dayEnded ? [interruptPrompt(s)] : [];
@@ -820,6 +821,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (endsTheDay(cmd, rest)) return true;
   if (/^x\d+$/.test(cmd) && alone) return true;
   if ((cmd === "next" || cmd === "wait") && count) return true;
+  if (callWords(cmd, rest) !== null) return true;
   if (cmd === "dev" && (alone || (rest.length === 1 && ["on", "off"].includes(rest[0]!)))) return true;
   if (cmd === "autopause" && (alone || (rest.length === 1 && ["on", "off", ...AUTO_PAUSE_MODES].includes(rest[0]!)))) return true;
   return s.dev && devHandles(s, cmd, arg);
@@ -879,6 +881,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
     s.askedNext = true;
     return [spoken("master", nextQuestion(world))];
   }
+  const call = callWords(cmd, rest);
+  if (call !== null) return callAt(s, call);
   if (cmd === "wait") return compress(s, Number(rest[0] ?? 10) * 60, false);
   const ask = readBelay([cmd, ...rest].join(" "));
   if (ask) return belayLine(s, ask);
@@ -1119,17 +1123,21 @@ function nextQuestion(world: World): string {
  * Run time compressed: "next" stops when an order completes, and when the order with a definite
  * end it was waiting for is done (a sequence reaching an open course); both stop on interrupts.
  */
-function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): string[] {
+/** What does not stop the clock while the captain has asked to be called at a time: reminders, and the wind's reports. */
+const QUIET_WHILE_CALLED = new Set(["LevelReminder", "WindShift", "WindRising", "WindFalling"]);
+
+function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean, quiet?: true): string[] {
   s.compressing = true;
   s.lastReport = perceive(s.clock.world);
   s.lastReportT = s.clock.world.t;
   const world = s.clock.world;
   const until = stopOnCompletion && objectiveInHand(world) ? () => !objectiveInHand(world) : undefined;
-  const r = runUntil(s.clock, until ? { maxSeconds, stopOnCompletion, until } : { maxSeconds, stopOnCompletion });
+  const hush = quiet ? { quiet: (e: GameEvent) => QUIET_WHILE_CALLED.has(e.type) } : {};
+  const r = runUntil(s.clock, until ? { maxSeconds, stopOnCompletion, until, ...hush } : { maxSeconds, stopOnCompletion, ...hush });
   s.compressing = false;
   if (r.reason === "waiting") {
     // Game time stands still for an answer; "next" goes on from here once it comes (tick).
-    s.resume = { left: r.left ?? 0, stopOnCompletion };
+    s.resume = { left: r.left ?? 0, stopOnCompletion, ...(quiet ? { quiet } : {}) };
     const alert = s.desk ? waitingAlert(s.desk, s.clock.world) : null;
     return drain(s, alert ? [alert] : []);
   }
@@ -1138,6 +1146,27 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): st
   if (r.reason === "interrupt") { if (!s.dayEnded) tail.push(interruptPrompt(s)); }
   else pause(s.clock);
   return drain(s, tail);
+}
+
+/** The time named by "call me at ..." or "wait until ..." (J7 5), or null if the line is neither. */
+function callWords(cmd: string, rest: string[]): string | null {
+  if (cmd === "wait" && (rest[0] === "until" || rest[0] === "till") && rest.length > 1) return rest.slice(1).join(" ");
+  if (cmd === "call" && rest[0] === "me" && rest[1] === "at" && rest.length > 2) return rest.slice(2).join(" ");
+  return null;
+}
+
+/**
+ * "Call me at eight" (J6's UAT, finding 19; mission-2-joined.md J7 5): time runs on to the hour named, past the first
+ * lieutenant's reminders and the wind's reports, stopping before it only for trouble, an officer's question or a call
+ * under the night orders. At the hour the officer of the watch says so.
+ */
+function callAt(s: Session, said: string): string[] {
+  const world = s.clock.world, secs = secondsUntil(world.t, said);
+  if (secs === null) return [spoken("officer-of-the-watch", "At what time, sir? (call me at eight, or wait until 20:00)")];
+  const target = world.t + secs, hour = aboutTimeWords(target).replace(/ in the \w+$/, "");
+  const out = [spoken("officer-of-the-watch", `Aye aye, sir: I'll call you at ${hour}, or sooner for anything in your night orders.`), ...compress(s, secs, false, true)];
+  if (world.t >= target - 1e-6) out.splice(s.dayEnded ? out.length : out.length - 1, 0, spoken("officer-of-the-watch", `${hour.charAt(0).toUpperCase()}${hour.slice(1)}, sir, as you asked.`));
+  return out;
 }
 
 /** `marks`: the buoys and boats in sight, nearest first. */
