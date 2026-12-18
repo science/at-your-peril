@@ -528,7 +528,8 @@ her course and speed from them; the master says the figure.
                               figure. "The hoy bears W by N, right ahead, 2 cables off, sir. I
                               make her four knots, steering W by N." Also "where is the hoy",
                               "how does the hoy bear", "how fast is she going", "what is her
-                              course and speed". A buoy may be asked of too (help sight).
+                              course and speed", "what's the range?" (of the vessel in hand).
+                              A buoy may be asked of too (help sight).
                               "What sail is she carrying?" adds what she is under
 
 How it goes:

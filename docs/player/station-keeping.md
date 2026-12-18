@@ -61,8 +61,9 @@ W by N.") and acts.
 answer says how she bears, how far off she is, and the figure: "The hoy bears W by N, right
 ahead, 2 cables off, sir. I make her four knots, steering W by N." Before there is a figure the
 last sentence gives the wait. Other ways to ask: `where is the hoy`, `how does the hoy bear`,
-`how fast is she going`, `what is her course and speed`, `what is the hoy doing`. "Her" and "she"
-mean the vessel when only one could be meant.
+`how fast is she going`, `what is her course and speed`, `what is the hoy doing`, `what range is
+the hoy at?`. "Her" and "she" mean the vessel when only one could be meant, and `what's the range?`
+asks of that vessel.
 
 **He does not repeat himself.** If he gave you a figure for her within the last two minutes and
 it has not changed, a new order about her is answered without it. A change of more than a quarter
