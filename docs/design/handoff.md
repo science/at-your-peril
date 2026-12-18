@@ -601,8 +601,9 @@ can see" three times. That was range: the Pelican's carronades do good work to 3
 do good work with the shot. The first lieutenant's `beyond-good-work` finding (`src/orders/lieutenant.ts`) is raised
 when she is fired at as they bear a tenth beyond it, with a minute's grace, as a new matter each ten minutes; nature
 harm, so the spare topsails give way to it. It offers a station on her beam at 0.95 of the good work, to the half
-cable. The other half of T96 item 4 is not built: range limits ("only within effective range") and free fire. Test:
-`test/orders/good-work.test.ts`.
+cable. Not said beyond every gun's reach (`withinWill`): the user's journal replayed had it at a mile and a half
+(docs/review/vigilante-fight-analysis.md). The other half of T96 item 4 is 75's: range limits ("only within effective
+range") and free fire. Test: `test/orders/good-work.test.ts`.
 
 ### Her, the vessel last named, and the cutter's question asked again (2026-12-18, batteries worktree)
 

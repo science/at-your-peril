@@ -62,4 +62,10 @@ describe("beyond our guns' good work", () => {
     run(w, 65); // past his minute's grace, the two drifting little
     expect(w.officers.inquiry?.kind).not.toBe("beyond-good-work");
   });
+
+  it("beyond the guns' reach, where none of them fires, nothing is said (the user's journal replayed: a mile and a half off)", () => {
+    const w = abeam(9);
+    run(w, 65);
+    expect(w.officers.inquiry?.kind).not.toBe("beyond-good-work");
+  });
 });

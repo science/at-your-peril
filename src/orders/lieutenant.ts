@@ -34,7 +34,7 @@ import { shortOfLayLine } from "../crew/pilot.ts";
 import { atQuarters, clearedForAction, enemyInSight, engaged } from "./quarters.ts";
 import { enemyOf } from "./gun-reports.ts";
 import { gunsOf } from "./guns.ts";
-import { shotAllowed } from "./firing.ts";
+import { shotAllowed, withinWill } from "./firing.ts";
 import { factsOf, heelAgainst, reachOf, sideBearing } from "./tactics.ts";
 import { sightOf } from "./sight.ts";
 import { presetSet } from "../ship/ship.ts";
@@ -383,6 +383,8 @@ function beyondGoodWork(world: World): Seen | null {
   const shot = (Object.entries(held) as [ShotKind, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "round";
   const good = goodWork(me, shot), range = rangeTo(me.ship, her.ship);
   if (!good.m || range <= good.m * (1 + BEYOND_GOOD_WORK)) return null;
+  // Beyond every gun's reach none fires, and there is nothing to warn of (the user's journal replayed: a mile and a half off).
+  if (!(me.cls.armament ?? []).some((g) => !st.state[g.id]?.dismounted && withinWill(g, range))) return null;
   const close = Math.max(0.5, Math.floor((good.m * CLOSE_WITHIN) / (CABLE / 2)) / 2) * CABLE;
   const beam = relativeBearing(her.ship, me.ship) < 0 ? -90 : 90;
   return noticed("beyond-good-work", {

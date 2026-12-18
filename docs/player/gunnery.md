@@ -634,7 +634,7 @@ Cleared for action against a ship, the officers tell you what they see without b
   the minute and then takes up the order again: "Aye aye, sir: I'll steer NW for the minute, and
   then close Vigilante again." With no such order in hand, the turn is your course.
 - The first lieutenant asks when you fire as they bear at a vessel beyond the range at which most of
-  your broadside does good work with the shot it holds, a minute after she lies a tenth beyond it, and
+  your broadside does good work with the shot it holds, but still within reach of some gun, a minute after she lies a tenth beyond it, and
   again each ten minutes it holds: "The Vigilante is four cables off, sir, beyond our carronades' good
   work: they'll do little past three and a half cables. Shall we close her to three cables?" A sloop of
   carronades does good work to the carronades' range, not her long guns'; an enemy with long guns
