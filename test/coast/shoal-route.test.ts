@@ -191,3 +191,23 @@ describe("the master's route among the shoals (CS8)", () => {
     expect(v.crew.route).toBeFalsy();
   });
 });
+
+describe("beating up a long leg that narrows at its end (found in play from the chart, seed 3)", () => {
+  // From the landing's offing to the cove the wind is foul, and the whole six kilometres were one leg with the cove
+  // mouth's channel, 140 m: he went about every few hundred metres, and in light air she would not stay, so wore
+  // each time and lost what she had gained. The open water is a leg of its own, with the channel it has.
+  it("gives the open water a wide channel and keeps the narrow one for the leg into the cove", async () => {
+    const { landingLevel } = await import("../../src/cli/landing-level.ts");
+    const w = landingLevel(3), v = ours(w);
+    const r = shoalRoute(w, v, { x: 3645, y: 5248 }, { x: 0, y: -600 })!;
+    expect(r.channels[0]).toBeGreaterThan(700);
+    const last = r.points.length - 1;
+    // The cove's head dries at low water: the route ends in the nearest water that floats her, off its mouth.
+    expect(Math.hypot(r.points[last]!.x, r.points[last]!.y + 600)).toBeLessThan(500);
+    for (let i = 1; i < r.points.length; i++) {
+      if (r.channels[i] === undefined || r.channels[i]! > 700) continue;
+      // A narrow channel only on a leg no longer than it need be: from the open water into the mouth.
+      expect(Math.hypot(r.points[i]!.x - r.points[i - 1]!.x, r.points[i]!.y - r.points[i - 1]!.y)).toBeLessThan(1500);
+    }
+  });
+});

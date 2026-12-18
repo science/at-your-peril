@@ -30,6 +30,8 @@ const TIDE_LOOK = 7200, TIDE_STEP = 600;
 const LEG_SAMPLE = 25;
 /** Beating up a leg, he keeps this much inside its clear water (m), and wants a channel at least this wide either side to tack in (m). */
 const CHANNEL_MARGIN = 60, NARROWEST = 100;
+/** A channel this wide (m) is open water to beat in: a narrower one on a long leg is kept to the part that needs it. */
+const WIDE = 4 * CABLE;
 
 export interface ShoalRoute {
   /** The points to steer for in turn, the last the place made for (or the nearest water to it that will float her). */
@@ -190,6 +192,14 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt): ShoalRout
     let b = path.length - 1;
     let got = leg(a, b);
     while (b > a + 1 && !got) got = leg(a, --b);
+    // A leg to beat up whose channel is narrow only near its end (a cove's mouth) is broken where the water narrows:
+    // the open water is a leg of its own with the wide channel it has, so he makes long boards there.
+    if (got?.channel !== undefined && got.channel < WIDE) {
+      for (let c = b - 1; c > a + 1; c--) {
+        const open = leg(a, c);
+        if (open && (open.channel === undefined || open.channel >= WIDE)) { b = c; got = open; break; }
+      }
+    }
     points.push(at(b));
     channels.push(got?.channel);
     a = b;
