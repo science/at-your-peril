@@ -622,6 +622,13 @@ Cleared for action against a ship, the officers tell you what they see without b
   or keeping station on her, `yes` to the turn is a step within that order. He steers the turn for
   the minute and then takes up the order again: "Aye aye, sir: I'll steer NW for the minute, and
   then close Vigilante again." With no such order in hand, the turn is your course.
+- The first lieutenant asks when you fire as they bear at a vessel beyond the range at which most of
+  your broadside does good work with the shot it holds, a minute after she lies a tenth beyond it, and
+  again each ten minutes it holds: "The Vigilante is four cables off, sir, beyond our carronades' good
+  work: they'll do little past three and a half cables. Shall we close her to three cables?" A sloop of
+  carronades does good work to the carronades' range, not her long guns'; an enemy with long guns
+  will lie off beyond it and hurt you while you hardly touch her. `yes` has the master keep station on
+  her beam, on the side she lies, at the range he named.
 
 "Guns run out, sir" is said once for each order, not again as the guns run out after each round.
 

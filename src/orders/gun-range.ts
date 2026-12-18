@@ -61,6 +61,22 @@ export function shotRange(kind: GunKind, shot: ShotKind, height: number): ShotRa
   return range;
 }
 
+/**
+ * How far her broadside does good work with `shot` (m), and the kind of gun that sets it (T96, item 4): the range within
+ * which at least half her guns not dismounted do good work with it, of those holding it, else of all. A sloop of
+ * sixteen carronades and two long sixes does good work to the carronades' range, not the sixes'.
+ */
+export function goodWork(v: Vessel, shot: ShotKind): { m: number; kind: GunKind | null } {
+  const st = v.guns?.state ?? {}, guns = (v.cls.armament ?? []).filter((g) => !st[g.id]?.dismounted);
+  const holding = guns.filter((g) => (st[g.id]?.busy?.load?.shot ?? st[g.id]?.loaded?.shot) === shot);
+  const ranged = (holding.length ? holding : guns).map((g) => ({ m: shotRange(GUN_KINDS[g.kind]!, shot, g.sill).effective, kind: GUN_KINDS[g.kind]! }))
+    .sort((a, b) => b.m - a.m);
+  return ranged[Math.floor((ranged.length - 1) / 2)] ?? { m: 0, kind: null };
+}
+
+/** How far her broadside does good work with `shot` (m): `goodWork`'s range. */
+export const goodWorkOf = (v: Vessel, shot: ShotKind): number => goodWork(v, shot).m;
+
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 /** A range as an officer says it: to the half cable, in miles past ten cables. */

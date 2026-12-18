@@ -107,6 +107,9 @@ export const FINDINGS = {
   // now; and her heel keeps the guns of the side engaged from reaching her.
   "rake-coming": { role: "master", nature: "danger", about: "quarters", closedBy: "cause", reask: RAKE_REASK },
   "heel-against": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
+  // The first lieutenant's (T96, item 4; the user's fight with the Vigilante): firing as they bear at a vessel beyond the
+  // range at which most of our broadside does good work; he says how close to go. Each ten minutes it holds is a matter.
+  "beyond-good-work": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
   // The signal midshipman's (midshipman.ts): a hoist he cannot read, lying where he could not read
   // one, and our recall unanswered. A change of sail or course does not answer them.
   "signal-unread": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },

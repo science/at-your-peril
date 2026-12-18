@@ -1,0 +1,65 @@
+/**
+ * Beyond our guns' good work (tickets.md T96, item 4; the user's fight with the Vigilante, seed 27205: firing as they
+ * bear from three and a half to four and a half cables, "she shows no harm that I can see" three times). The Pelican's
+ * carronades do good work to about three cables and a third, the gun-brig's long sixes to four and a half. Firing at her
+ * beyond the range at which most of our broadside does good work, the first lieutenant says so and how close to go.
+ */
+import { describe, expect, it } from "vitest";
+import { CABLE } from "../../src/core/units.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { captainOf } from "../../src/orders/captain.ts";
+import { fireAsTheyBear, setGunTarget } from "../../src/orders/firing.ts";
+import { runOut } from "../../src/orders/guns.ts";
+import { goodWorkOf } from "../../src/orders/gun-range.ts";
+import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { inquiryWords } from "../../src/present/text.ts";
+import { bodyToWorld } from "../../src/ship/outline.ts";
+
+const run = (w: World, s: number) => { for (const end = w.t + s; w.t < end;) stepWorld(w); };
+
+/** The Pelican at quarters, run out and firing as they bear at the Vigilante lying `cables` on her starboard beam, the gun-brig's captain idle. */
+function abeam(cables: number): World {
+  const w = createFirstCommand(1);
+  for (const v of w.ships.slice(1)) if (v.id !== "vigilante") v.ship.x += 100_000;
+  const us = ours(w), vig = w.ships.find((v) => v.id === "vigilante")!;
+  w.convoy!.vessels.find((x) => x.id === "vigilante")!.believes = "enemy";
+  captainOf(vig)!.fighting = false;
+  us.colours = "british";
+  beatToQuarters(w);
+  run(w, CLEAR_FOR_ACTION + 1);
+  // Placed once she is cleared for action, so that the range is what it is said to be.
+  const at = bodyToWorld(us.ship, 0, cables * CABLE);
+  Object.assign(vig.ship, { x: at.x, y: at.y, heading: us.ship.heading });
+  runOut(w, "starboard");
+  runOut(w, "larboard");
+  setGunTarget(w, "vigilante");
+  fireAsTheyBear(w);
+  return w;
+}
+
+describe("beyond our guns' good work", () => {
+  it("the Pelican's broadside does good work to the carronades' range, not the long sixes'", () => {
+    const us = ours(createFirstCommand(1));
+    expect(goodWorkOf(us, "round") / CABLE).toBeGreaterThan(3);
+    expect(goodWorkOf(us, "round") / CABLE).toBeLessThan(3.6);
+  });
+
+  it("firing at her four cables off, he says she is beyond the carronades' good work, and offers to close her to three", () => {
+    const w = abeam(4);
+    run(w, 65); // past his minute's grace, the two drifting little
+    const q = w.officers.inquiry;
+    expect(q?.kind).toBe("beyond-good-work");
+    const said = inquiryWords(q!, w);
+    expect(said).toMatch(/four cables/);
+    expect(said).toMatch(/carronades/);
+    expect(said).toMatch(/close her to three cables\?/);
+    expect(q!.proposal).toMatchObject({ kind: "keep-station", target: "vigilante", mode: "station", at: { range: 3 * CABLE } });
+  });
+
+  it("within it, nothing is said", () => {
+    const w = abeam(2.5);
+    run(w, 65); // past his minute's grace, the two drifting little
+    expect(w.officers.inquiry?.kind).not.toBe("beyond-good-work");
+  });
+});

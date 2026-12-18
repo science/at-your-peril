@@ -20,7 +20,8 @@ import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
 import { FOTHER_MEN, RIGGING_MEN, sailmakerQueue, sectionName, spareFor } from "./repairs.ts";
 import { menToSpare, partyOf } from "./parties.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
-import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { goodWork, reachWords } from "./gun-range.ts";
 import { byEye, rangeWords } from "../core/distance.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint } from "./objectives.ts";
@@ -39,7 +40,7 @@ import { sightOf } from "./sight.ts";
 import { presetSet } from "../ship/ship.ts";
 import { trialInHand } from "../exercise/board.ts";
 import { bearingFrom as bearingBetween, distanceWords, stationPoint } from "../exercise/orders.ts";
-import { GUN_KINDS } from "../ship/guns.ts";
+import { GUN_KINDS, type ShotKind } from "../ship/guns.ts";
 import { tideHeight } from "../coast/coast.ts";
 import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { pressing } from "./pressing.ts";
@@ -235,7 +236,7 @@ function quartersChecks(world: World): Seen[] {
     const o = world.objects.find((x) => x.id === id);
     return [noticed("to-quarters", { grace: TO_QUARTERS_GRACE, facts: { object: id, name: o?.name ?? id }, matter: ex.trial, proposal: { kind: "quarters", beat: "to" } })];
   }
-  const fight = clearedForAction(world) ? [rakeComing(world), heelAgainstGuns(world)].filter((x): x is Seen => x !== null) : [];
+  const fight = clearedForAction(world) ? [rakeComing(world), heelAgainstGuns(world), beyondGoodWork(world)].filter((x): x is Seen => x !== null) : [];
   const allowance = allowanceFired(world);
   if (allowance) fight.push(allowance);
   if (engaged(world) || world.grapple?.phase === "boarding" || enemyInSight(world) || batteryInReach(world)) return fight;
@@ -360,6 +361,36 @@ function rakeComing(world: World): Seen | null {
  * In a fight, the master: she heels so that the guns of the side bearing on her, run out, cannot be
  * raised enough to reach her (tactics.ts, heelAgainst). He proposes the next sail down the ladder.
  */
+/** Beyond our guns' good work by more than this share of it, he says so; and he offers to close to this share of it. ESTIMATES. */
+export const BEYOND_GOOD_WORK = 0.1, CLOSE_WITHIN = 0.95;
+/** He waits this long beyond it before he speaks (s), and asks again each ten minutes it holds. */
+const BEYOND_GRACE = 60, BEYOND_AGAIN = 600;
+
+/**
+ * Firing as they bear at a vessel beyond the range at which most of our broadside does good work (T96, item 4; the
+ * user's fight with the Vigilante from three and a half to four and a half cables, our carronades good to three and a
+ * third): the first lieutenant says so, and offers to close her to within it, on the beam she lies on.
+ */
+function beyondGoodWork(world: World): Seen | null {
+  const me = ours(world), st = gunsOf(me);
+  if (st.fire !== "as-they-bear" || !st.target) return null;
+  const her = world.ships.find((v) => v.id === st.target && v !== me);
+  if (!her) return null;
+  const held: Partial<Record<ShotKind, number>> = {};
+  for (const s of Object.values(st.state)) { const h = s.busy?.load?.shot ?? s.loaded?.shot; if (h) held[h] = (held[h] ?? 0) + 1; }
+  const shot = (Object.entries(held) as [ShotKind, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "round";
+  const good = goodWork(me, shot), range = rangeTo(me.ship, her.ship);
+  if (!good.m || range <= good.m * (1 + BEYOND_GOOD_WORK)) return null;
+  const close = Math.max(0.5, Math.floor((good.m * CLOSE_WITHIN) / (CABLE / 2)) / 2) * CABLE;
+  const beam = relativeBearing(her.ship, me.ship) < 0 ? -90 : 90;
+  return noticed("beyond-good-work", {
+    grace: BEYOND_GRACE,
+    facts: { name: her.ship.name, range: reachWords(range), good: reachWords(good.m), guns: good.kind?.carronade ? "carronades" : "guns", close: reachWords(close) },
+    matter: `${her.id}:${Math.floor(world.t / BEYOND_AGAIN)}`,
+    proposal: { kind: "keep-station", target: her.id, name: her.ship.name, mode: "station", at: { bearing: beam, range: close } },
+  });
+}
+
 function heelAgainstGuns(world: World): Seen | null {
   const her = enemyOf(world);
   if (!her) return null;

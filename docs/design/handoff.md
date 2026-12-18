@@ -593,6 +593,17 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Beyond our guns' good work (T96 item 4, 2026-12-18, batteries worktree)
+
+The user's fight with the Vigilante (seed 27205): firing as they bear from 3.5 to 4.5 cables, "she shows no harm that I
+can see" three times. That was range: the Pelican's carronades do good work to 3.3 cables, the gun-brig's long sixes to
+4.6. `goodWork(v, shot)` in `src/orders/gun-range.ts` is the range within which at least half her guns not dismounted
+do good work with the shot. The first lieutenant's `beyond-good-work` finding (`src/orders/lieutenant.ts`) is raised
+when she is fired at as they bear a tenth beyond it, with a minute's grace, as a new matter each ten minutes; nature
+harm, so the spare topsails give way to it. It offers a station on her beam at 0.95 of the good work, to the half
+cable. The other half of T96 item 4 is not built: range limits ("only within effective range") and free fire. Test:
+`test/orders/good-work.test.ts`.
+
 ### Her, the vessel last named, and the cutter's question asked again (2026-12-18, batteries worktree)
 
 Three faults from the deck worker's replay of the user's first command (seed 27205, `games/deck-27205.jsonl`):
