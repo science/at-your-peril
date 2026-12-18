@@ -1,7 +1,7 @@
 /**
  * The career between levels (the-career-frame.md, "The career flow"; src/cli/career-flow.ts): a new career's
  * background and name, the intro pages before the first command, the choice after an honest attempt that did
- * not pass, the skip, the scenes and their choices, a mission not yet built, and an ended career.
+ * not pass, the skip, the scenes and their choices, mission 2's landing night begun, and an ended career.
  */
 import { describe, expect, it } from "vitest";
 import { flowLine, openCareer, type CareerFlow, type FlowResult } from "../../src/cli/career-flow.ts";
@@ -127,8 +127,7 @@ describe("the interlude, played", () => {
     expect(store.now()!.service).toEqual({ berth: "cable-tier", nephew: "refused", told: "all", pilot: "master", night: "half-moon" });
     const end = toEnd(flow);
     expect(end.text).toMatch(/A PARTICULAR SERVICE/);
-    expect(end.text).toMatch(/not yet built/);
-    expect(end.last.then).toEqual({ menu: true });
+    expect(end.last.then).toEqual({ level: "landing", service: true });
     const c = store.now()!;
     expect(c.path).toEqual(["a-particular-service"]);
     expect(c.letters.at(-1)!.from).toBe("the Admiralty");
@@ -141,10 +140,10 @@ describe("the interlude, played", () => {
     expect(type(flow, "").text).toMatch(/1\. Leave the money/);
   });
 
-  it("a career waiting at mission 2 says so, and goes back to the levels", () => {
+  it("a career waiting at mission 2 begins its landing night (mission-2-joined.md)", () => {
     const { lines, then } = openCareer(memory({ ...newCareer("Thomas Hale"), path: ["a-particular-service"] }));
-    expect(lines.join("\n")).toMatch(/not yet built/);
-    expect(then).toEqual({ menu: true });
+    expect(lines.join("\n")).toMatch(/A PARTICULAR SERVICE/);
+    expect(then).toEqual({ level: "landing", service: true });
   });
 });
 

@@ -100,7 +100,7 @@ async function main(argv: string[]): Promise<void> {
     if (r.then) flow = null;
     if (r.then && "level" in r.then) {
       if (r.lines.length) print(r.lines);
-      return begin(r.then.level);
+      return begin(r.then.level, !!r.then.service);
     }
     if (r.then) { showMenu([...r.lines, ""]); return true; }
     rl.setPrompt("> ");
@@ -147,14 +147,14 @@ async function main(argv: string[]): Promise<void> {
   };
 
   /** Start the level `name`; false (with the reason printed) if it cannot be. */
-  const begin = async (name: string): Promise<boolean> => {
+  const begin = async (name: string, service = false): Promise<boolean> => {
     const replay = firstLevel ? log : null, station = firstLevel ? args.station : null;
     firstLevel = false;
     const journal = args.journal ? journalFile(name) : null;
     // A new seed for every new game (V1), unless --seed or a replay fixed it for the run.
     const { seed, drawn } = gameSeed(args.seed);
     // --damage overrides the level's (real-damage.md); a replay plays under the mode its log names, else under --damage.
-    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, damage: args.damage, escorts: args.escorts });
+    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, damage: args.damage, escorts: args.escorts, ...(service ? { service: true as const } : {}) });
     if ("error" in started) {
       print([started.error, ""]);
       return false;
@@ -234,6 +234,7 @@ async function main(argv: string[]): Promise<void> {
       // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
       const after = keeper?.quit();
       if (after === "written" || after === "counted") { if (!(await toCareer([""]))) showMenu(); }
+      else if (after === "not-counted" && keeper?.service) showMenu(["", "(The night was left unfinished: the career waits at it.)", ""]);
       else showMenu(after === "not-counted" ? ["", "(Not counted as an attempt on the career: the day was not done, and less than half an hour of it was played.)", ""] : [""]);
     } else if (out.length) print(out, true);
     else prompt();

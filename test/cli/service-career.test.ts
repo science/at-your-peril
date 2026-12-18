@@ -1,0 +1,96 @@
+/**
+ * Mission 2 joined into the career (mission-2-joined.md, J1 and J2; the user's direction, 2026-12-17): the landing
+ * played from the career, its end written, the week opened from it, each day kept, and the mission's end.
+ */
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { openCareer, flowLine } from "../../src/cli/career-flow.ts";
+import { startLevel } from "../../src/cli/game.ts";
+import { careerStore } from "../../src/cli/saves.ts";
+import { execute } from "../../src/cli/session.ts";
+import { newCareer, type Career } from "../../src/exercise/career.ts";
+
+/** A career standing at mission 2, its scenes at Jersey played. */
+function atService(dir: string): void {
+  const c: Career = { ...newCareer("Thomas Hale"), path: ["a-particular-service"], service: { night: "dark", pilot: "master", berth: "cabin", nephew: "put-off", told: "some" } };
+  careerStore("hale", dir).save(c);
+}
+
+function landing(dir: string) {
+  const r = startLevel("landing", { seed: 6, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
+  if ("error" in r) throw new Error(r.error);
+  return r;
+}
+
+describe("mission 2 in the career", () => {
+  it("begins with the landing night, played as a level of the mission", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atService(dir);
+    const r = openCareer(careerStore("hale", dir));
+    expect(r.lines.join(" ")).toMatch(/A PARTICULAR SERVICE/);
+    expect(r.then).toEqual({ level: "landing", service: true });
+  });
+
+  it("writes the landing's end into the career, and then opens the week at its first morning", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atService(dir);
+    const r = landing(dir);
+    expect(r.lines.join("\n")).toMatch(/Career: .* \(the night is written to it when it ends/);
+    r.session.clock.world.service!.ended = "landed";
+    execute(r.session, "wait 1");
+    expect(careerStore("hale", dir).load()!.service).toMatchObject({ part: "week", landed: "landed" });
+    expect(r.career!.quit()).toBe("written");
+    const next = openCareer(careerStore("hale", dir));
+    expect(next.then).toBeUndefined();
+    expect(next.lines.join(" ")).toMatch(/lies in the offing at first light/);
+    expect(next.lines.join(" ")).toMatch(/1\. Lie in the offing/);
+  });
+
+  it("keeps each day of the week in the career, so it is taken up again where it was left", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atService(dir);
+    const r = landing(dir);
+    r.session.clock.world.service!.ended = "landed";
+    execute(r.session, "wait 1");
+    r.career!.quit();
+    const { flow } = openCareer(careerStore("hale", dir));
+    flowLine(flow, "1");
+    expect(careerStore("hale", dir).load()!.service!.week!.day).toBe(2);
+    const again = openCareer(careerStore("hale", dir));
+    expect(again.lines.join(" ")).toMatch(/Second day|day 2|the second morning/i);
+  });
+
+  it("ends the mission with the week's report when the six days are done, and the career goes on", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atService(dir);
+    const r = landing(dir);
+    r.session.clock.world.service!.ended = "landed";
+    execute(r.session, "wait 1");
+    r.career!.quit();
+    const { flow } = openCareer(careerStore("hale", dir));
+    let out: string[] = [];
+    for (let i = 0; i < 12 && !careerStore("hale", dir).load()!.missions["a-particular-service"]?.outcome; i++) {
+      const res = flowLine(flow, "1");
+      out = [...out, ...res.lines];
+      if (res.lines.some((l) => /\(Choose 1 or 2/.test(l))) out = [...out, ...flowLine(flow, "1").lines];
+    }
+    const c = careerStore("hale", dir).load()!;
+    expect(c.missions["a-particular-service"]?.outcome).toBe("gazetted");
+    expect(c.path[0]).not.toBe("a-particular-service");
+    expect(out.join(" ")).toMatch(/the week/i);
+  });
+
+  it("a landing not done by daylight is tried again, from the career as it stood", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atService(dir);
+    const r = landing(dir);
+    r.session.clock.world.service!.ended = "not-landed";
+    execute(r.session, "wait 1");
+    const c = careerStore("hale", dir).load()!;
+    expect(c.path[0]).toBe("a-particular-service");
+    expect(c.service!.part ?? "landing").toBe("landing");
+    expect(c.missions["a-particular-service"]).toMatchObject({ attempts: 1 });
+  });
+});

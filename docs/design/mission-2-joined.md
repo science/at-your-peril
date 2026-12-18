@@ -54,3 +54,15 @@ The letter from Captain d'Auvergne names what was done.
 - J4: the anchorage when a blow comes (with 75).
 - J5: the pickup night, and the mission's outcome and letter.
 - J6: an agent's UAT through `play.ts career` (the career's harness): the coordinator told when ready.
+
+## As built
+
+- **J1 and J2** (2026-12-17): `MISSIONS["a-particular-service"].level` is `landing`. The career flow begins
+  mission 2 by handing the terminal `{ level: "landing", service: true }`; `startLevel`'s `service` option reads
+  the night chosen at Jersey from the career and keeps a watch (`keepService`, saves.ts) that writes the night's
+  end with `landingEnded` (`src/exercise/service.ts`): landed, `Career.service` gains `part: "week"`, `landed`
+  and a fresh `week` drawn from the night's seed; not landed by daylight, an honest attempt, and the career stays
+  at the night. The week is a stage of the career flow (`kind: "week"`, run by `weekLine`), saved after every
+  line, taken up at the same morning (`weekLines`). At the sixth evening `serviceDone` writes the outcome
+  `gazetted` (par) and the path moves on. The landing's night travels as `ScenarioOptions.night` and the command
+  log header's `night`, so a replay, and the career's harness (`play.ts career`), play the same night.

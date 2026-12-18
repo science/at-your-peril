@@ -59,7 +59,8 @@ export const MISSIONS: Record<MissionId, Mission> = {
   "a-particular-service": {
     id: "a-particular-service",
     title: "A particular service: four passengers for the Breton coast, 1796",
-    level: null,
+    // The landing night first; the week that follows is played in the career's own pages (mission-2-joined.md).
+    level: "landing",
     route: () => ({ passed: true, next: [] }),
   },
 };

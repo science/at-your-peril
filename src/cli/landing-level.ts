@@ -17,8 +17,8 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { FIXTURE_ORIGIN, fixtureBay } from "../coast/fixture-bay.ts";
-import { serviceNight } from "../exercise/career.ts";
-import type { Career } from "../exercise/career.ts";
+/** The nights chosen between at Jersey (T84). */
+type Night = "dark" | "half-moon";
 import { Rng } from "../core/rng.ts";
 import { seedFor } from "../orders/world.ts";
 import { FALL_TAU } from "../weather/sea-state.ts";
@@ -55,13 +55,13 @@ export function landingEpoch(night: "dark" | "half-moon"): number {
   return Date.UTC(1796, month, day, LOCAL_08.h, LOCAL_08.m);
 }
 
-/** The landing level: the night from the career if one is given (serviceNight), else the dark of the moon. */
-export function landingLevel(seed = 1, career?: Career | null): World {
+/** The landing level: the night chosen at Jersey if one is given (the career's serviceNight), else the dark of the moon. */
+export function landingLevel(seed = 1, night: Night = "dark"): World {
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
     wind: { from: 270, kn: WIND_KN }, seed, waveHeight: landingSwell(seed),
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
-    origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: LANDING_START, epoch: landingEpoch(serviceNight(career)),
+    origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: LANDING_START, epoch: landingEpoch(night),
   });
   // She lies hove to, three miles off: the master heaves her to before the level begins, as in the first demo.
   // Placed there first (T87): hove to at the world's origin, on the beach, she kept the master's lead going, his

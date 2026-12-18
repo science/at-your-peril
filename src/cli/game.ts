@@ -4,6 +4,7 @@
  * main.ts so it can be tested, and so a level can be started again from the menu: a problem is
  * returned as a message to show, never an exit.
  */
+import { serviceNight } from "../exercise/career.ts";
 import type { CaptainMind } from "./captain-desk.ts";
 import { trialOpening } from "../exercise/orders.ts";
 import type { AutoPause } from "../time/controller.ts";
@@ -12,7 +13,7 @@ import type { CommandLog } from "./record.ts";
 import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { setEscorts } from "../orders/consort.ts";
-import { careerStore, keepCareer, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
+import { careerStore, keepCareer, keepService, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
 import { createSession, execute, type Session } from "./session.ts";
 
 export interface LevelOptions {
@@ -37,6 +38,10 @@ export interface LevelOptions {
   damage?: "umpires" | "real" | null;
   /** How the first command's escorts fight (--escorts; T71): together unless "as-now" (T72). A replay plays under its own. Levels without two escorts ignore it. */
   escorts?: "as-now" | "coordinated";
+  /** Played as a part of mission 2 in the career (mission-2-joined.md): the career read, and the night's end written to it. */
+  service?: true;
+  /** The landing's night, as the career chose it, where no career is read (the career's harness, play-career.ts). */
+  night?: "dark" | "half-moon";
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -59,8 +64,13 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
 
   // --station: the board laid with the part of working up that holds it (the hoy is in the second).
   const part = o.station ? partOfStation(o.station) : null;
+  // A part of mission 2 is played from the career saved under --save (mission-2-joined.md).
+  const serviceStore = o.service && o.save !== null && o.save !== undefined && !replay ? careerStore(o.save, dir) : null;
+  // The night chosen at Jersey: from the career, or from the log of a night played from it (kept in its header).
+  const night = replay ? replay.header.night : serviceStore ? serviceNight(serviceStore.load()) : o.night;
   const world = scenario.create(o.seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
+    ...(night ? { night } : {}),
   });
   const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
   if (damage) world.damage = damage;
@@ -78,15 +88,15 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
 
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed: o.seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
-    ...(world.escorts ? { escorts: world.escorts } : {}),
+    ...(world.escorts ? { escorts: world.escorts } : {}), ...(night ? { night } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),
   });
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);
-  const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : null;
-  const keeper = career ? keepCareer(session, career) : null;
+  const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : serviceStore;
+  const keeper = serviceStore ? keepService(session, serviceStore, o.seed ?? 1) : career ? keepCareer(session, career) : null;
 
   const lines = [scenario.describe];
   if (world.exercise || world.board) lines.push("", ...execute(session, "orders"), "");
@@ -98,6 +108,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   else if (levels) lines.push(`Progress: ${levels.where} (the menu marks the trial done once accomplished; --no-save keeps none)`);
   else if (replay && world.board) lines.push("Progress: from the recording; a replay saves nothing.");
   if (career && keeper?.practice) lines.push(`Career: ${career.where} has gone past this day, so it is played for practice: nothing is written to the career.`);
+  else if (serviceStore) lines.push(`Career: ${serviceStore.where} (the night is written to it when it ends; --no-save keeps none)`);
   else if (career) lines.push(`Career: ${career.where} (the day is written to it when it ends; --no-save keeps none)`);
   return { session, lines, ...(keeper ? { career: keeper } : {}) };
 }

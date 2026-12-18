@@ -4,6 +4,7 @@
  * it after each result and at the end of the day, so quitting never loses an exercise finished.
  * A replay never writes: it starts from the progress kept in the command log's header.
  */
+import { landingEnded } from "../exercise/service.ts";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { migrateProgress, type Progress } from "../exercise/progress.ts";
@@ -112,6 +113,8 @@ export const HONEST_S = 30 * 60;
 /** The career's part in a career level: whether it is only practice, and what quitting the level writes. */
 export interface CareerKeeper {
   practice: boolean;
+  /** A night of mission 2, not the first command's day (mission-2-joined.md). */
+  service?: true;
   /**
    * The level quit: "written" if its day ended and was written; "counted" if it was played long enough to be an
    * honest attempt, which is written now; "not-counted" if not; "practice" if the career had gone past it.
@@ -142,6 +145,23 @@ export function keepCareer(s: Session, store: CareerStore): CareerKeeper {
       return countCareerAttempt(store, s.clock.world.t - t0);
     },
   };
+}
+
+/**
+ * A part of mission 2 played from the career (mission-2-joined.md, J1): the landing night's end written when it
+ * comes (landed, the week begins; not landed by daylight, an honest attempt). Quit before it ends, nothing is written
+ * and the career stays at the night.
+ */
+export function keepService(s: Session, store: CareerStore, seed: number): CareerKeeper {
+  let written = false;
+  s.observers.push((w) => {
+    const ended = w.service?.ended;
+    if (written || !ended) return;
+    written = true;
+    const c = store.load();
+    if (c) store.save(landingEnded(c, ended, seed));
+  });
+  return { practice: false, service: true, quit: () => (written ? "written" : "not-counted") };
 }
 
 /**

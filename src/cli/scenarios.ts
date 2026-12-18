@@ -52,7 +52,7 @@ export function sailDrill(seed = 1): World {
 }
 
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
-export interface ScenarioOptions { progress?: Progress; par?: boolean; part?: number }
+export interface ScenarioOptions { progress?: Progress; par?: boolean; part?: number; night?: "dark" | "half-moon" }
 
 /**
  * What kind of level a scenario is, for the level menu (cli/levels.ts): free sailing has no
@@ -94,7 +94,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Pelican, 18, brig-sloop, hove to three miles off a cove at four in the evening, the sun about to set. Four passengers "
       + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help night for "
       + "darkening ship and the lantern signal, help landing for the boat.",
-    create: (seed?: number) => landingLevel(seed ?? 1),
+    create: (seed?: number, o?: ScenarioOptions) => landingLevel(seed ?? 1, o?.night),
   },
   anchorage: {
     title: "The anchorage: to an anchor in a cove, and a gale",

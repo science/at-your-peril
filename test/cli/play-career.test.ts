@@ -43,9 +43,11 @@ describe("the career at the command line (T78)", () => {
     // Jersey, the passengers and the council (T84), as in the demo.
     expect(await run("say", "hale", "", "", "1", "1", "3", "1", "1", "1")).toMatch(/THE RUN IN/);
     let end = "";
-    for (let i = 0; i < 5 && !/not yet built/.test(end); i++) end = await run("say", "hale", "");
-    expect(end).toMatch(/not yet built/);
-    expect(end).toMatch(/career say hale/);
+    for (let i = 0; i < 5 && !/YOUR ORDERS/.test(end); i++) end = await run("say", "hale", "");
+    // Mission 2 begins with the landing night, played a move at a time (mission-2-joined.md).
+    expect(end).toMatch(/YOUR ORDERS \(from Captain Philippe d'Auvergne/);
+    expect(end).toMatch(/the night is written to it when it ends/);
+    expect(end).toMatch(/career move hale/);
 
     expect(await run("papers", "hale")).toMatch(/Your debts: £100/);
     const numbers = await run("inspect", "hale");

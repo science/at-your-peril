@@ -1430,7 +1430,8 @@ the passengers, a pilot or the chart, and the dark of the moon or the half moon.
 choices trade one good for another: the contractor's bad beef
 condemned pleases your people and makes the yard at Plymouth slow for you; let pass, the yard
 obliges you and your people, who eat it, are the sourer for it. The next mission, A particular
-service, is not yet built: the career waits there.
+service: the landing night (quit when it ends to go on), then the week's six mornings in the
+career's pages, each day kept as it is done. The pickup, raid and anchorage are still to come.
 
 Your papers (type papers at the menu or in a scene): your commission, your name in the service,
 the letters kept, your accounts, the people you know and how each stands with you, the yards

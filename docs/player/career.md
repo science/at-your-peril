@@ -80,8 +80,19 @@ enemies. After the first command:
   but spring tides, wide beaches and strong streams) or the half moon (gentler tides, and a little
   light, for you and for them). The landing will be on the night you choose.
 
-The next mission, *A particular service*, is not yet built. Your career waits there, with your
-orders in your papers.
+## A particular service (mission 2)
+
+The mission is played in parts, in order:
+
+1. **The landing night**: the landing level (see [Landing people on a beach](landing.md)), on the
+   night you chose at Jersey. When it ends, choose `quit` to go on with the career. If the
+   passengers are not landed by daylight, the night counts as an attempt and is played again (or
+   skipped, as any mission tried honestly). Left unfinished, the career waits at it.
+2. **The week**: six days off the coast before she goes back for the party, a choice each morning,
+   told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
+   `quit` leaves the week, and Your career takes it up again at the same morning.
+3. At the end of the six days the mission ends with the week's report, at par. The pickup night, and
+   the raid and the anchorage played from the week's mornings, are still to come.
 
 ## Your papers
 

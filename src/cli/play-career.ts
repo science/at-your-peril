@@ -27,7 +27,8 @@ import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career
 import { inspectCareer } from "./career.ts";
 import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "./play.ts";
 import { beginCareerDay, careerStore, countCareerAttempt, writeCareerDay, type CareerStore } from "./saves.ts";
-import type { Career } from "../exercise/career.ts";
+import { serviceNight, type Career } from "../exercise/career.ts";
+import { landingEnded } from "../exercise/service.ts";
 import { papers } from "../exercise/papers.ts";
 
 /** Where the career stands between calls. */
@@ -35,7 +36,8 @@ interface CareerState {
   /** The career flow open at the prompts: the career as it stood when it opened (null: none yet), and the lines typed since. */
   flow?: { open: Career | null; lines: string[] };
   /** A day at sea under way: its game file, its level, the game time it began at, and whether it is written to the career. */
-  game?: { file: string; level: string; t0: number; written?: true };
+  /** `service`: a night of mission 2 (mission-2-joined.md), its end written to the career as it comes. */
+  game?: { file: string; level: string; t0: number; written?: true; service?: true };
 }
 
 const USAGE = `Usage:
@@ -74,17 +76,19 @@ function rebuild(store: CareerStore, f: NonNullable<CareerState["flow"]>): { flo
 }
 
 /** A day at sea begun: the game kept beside the career, its first lines, and how to play it. */
-function beginDay(dir: string, name: string, store: CareerStore, level: string, seedFlag: number | null, draw: () => number, o: PlayOptions): { lines: string[]; game: NonNullable<CareerState["game"]> } {
-  const practice = !beginCareerDay(store);
+function beginDay(dir: string, name: string, store: CareerStore, level: string, seedFlag: number | null, draw: () => number, o: PlayOptions, service = false): { lines: string[]; game: NonNullable<CareerState["game"]> } {
+  // A night of mission 2 has no first command's checkpoint: the career stays at it until its end is written.
+  const practice = service ? false : !beginCareerDay(store);
   const { seed, drawn } = gameSeed(seedFlag, draw);
   const n = readdirSync(dir).filter((f) => f.startsWith(`${level}-`) && f.endsWith(".jsonl") && !f.endsWith(".frames.jsonl")).length + 1;
   const file = join(dir, `${level}-${n}.jsonl`);
-  const g = newGame(level, seed, o);
+  const g = newGame(level, seed, { ...o, ...(service ? { night: serviceNight(store.load()) } : {}) });
   save(file, g.log);
   return {
-    game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}) },
+    game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}), ...(service ? { service: true as const } : {}) },
     lines: ["", ...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []),
-      practice ? "Career: it has gone past this day, so it is played for practice: nothing is written to the career." : `Career: ${store.where} (the day is written to it when it ends, or when you quit after half an hour)`,
+      practice ? "Career: it has gone past this day, so it is played for practice: nothing is written to the career."
+        : service ? `Career: ${store.where} (the night is written to it when it ends)` : `Career: ${store.where} (the day is written to it when it ends, or when you quit after half an hour)`,
       `Game: ${file}. Next: ${cmd(name, "move")} "<order>" (quit to leave the day)`],
   };
 }
@@ -94,7 +98,7 @@ function follow(r: FlowResult, st: CareerState, dir: string, name: string, store
   if (!r.then) return r.lines;
   delete st.flow;
   if ("level" in r.then) {
-    const day = beginDay(dir, name, store, r.then.level, seedFlag, draw, o);
+    const day = beginDay(dir, name, store, r.then.level, seedFlag, draw, o, !!r.then.service);
     st.game = day.game;
     return [...r.lines, ...day.lines];
   }
@@ -180,15 +184,22 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     const m = await moveFile(g.file, args, { minutes: minutes === null ? null : Number(minutes), noPicture }, o);
     const out = [...m.lines];
     const w = m.session.clock.world;
-    if (!g.written && w.convoy?.ended) {
+    if (!g.written && g.service && w.service?.ended) {
+      const c = store.load();
+      if (c) store.save(landingEnded(c, w.service.ended, m.session.meta.seed ?? 1));
+      g.written = true;
+      out.push("", `(The night is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
+    }
+    if (!g.written && !g.service && w.convoy?.ended) {
       writeCareerDay(store, w);
       g.written = true;
       out.push("", `(The day is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
     }
     if (m.session.quit) {
-      const counted = g.written ? "written" : countCareerAttempt(store, w.t - g.t0);
+      const counted = g.written ? "written" : g.service ? "not-counted" : countCareerAttempt(store, w.t - g.t0);
       delete st.game;
-      if (counted === "not-counted") out.push("", "(Not counted as an attempt on the career: the day was not done, and less than half an hour of it was played.)", "", AT_LEVELS(name));
+      if (counted === "not-counted" && g.service) out.push("", "(The night was left unfinished: the career waits at it.)", "", AT_LEVELS(name));
+      else if (counted === "not-counted") out.push("", "(Not counted as an attempt on the career: the day was not done, and less than half an hour of it was played.)", "", AT_LEVELS(name));
       else {
         const op = open(st, store);
         out.push("", ...follow({ lines: op.lines, ...thenOf(op.flow) }, st, dir, name, store, seedFlag, draw, o));

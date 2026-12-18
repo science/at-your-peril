@@ -31,6 +31,8 @@ export interface CommandLogHeader {
   progress?: Progress;
   /** Whose damage, when the game was begun with it other than the level's own (--damage; real-damage.md). */
   damage?: "umpires" | "real";
+  /** The landing's night as the career chose it at Jersey, when it was not the dark of the moon (mission-2-joined.md). */
+  night?: "dark" | "half-moon";
   /** How the first command's escorts fight (--escorts; T71, T72). A log without it plays the default, together. */
   escorts?: "as-now" | "coordinated";
 }

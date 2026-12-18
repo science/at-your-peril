@@ -61,12 +61,12 @@ describe("the career frame's demo", () => {
     for (const line of ["", "", "1", "1", "3", "1", "1", "1"]) say(line);
     expect(said.join("\n")).toMatch(/THE RUN IN/);
 
-    // 6. The orders for Jersey were read before Jersey; the career now waits at mission 2.
+    // 6. The orders for Jersey were read before Jersey; mission 2 begins with its landing night (mission-2-joined.md).
     let end: FlowResult = { lines: [] };
     for (let i = 0; i < 5 && !end.then; i++) end = say("");
     expect(said.join("\n")).toMatch(/proceed without loss of time .* to Jersey/s);
-    expect(end.lines.join("\n")).toMatch(/not yet built/);
-    expect(end.then).toEqual({ menu: true });
+    expect(end.lines.join("\n")).toMatch(/A PARTICULAR SERVICE/);
+    expect(end.then).toEqual({ level: "landing", service: true });
     for (const l of [...open.lines, ...again.lines, ...said]) expect(l.length, l).toBeLessThanOrEqual(100);
 
     // 7. The papers: the letters, the debt, his patron and his enemies with their causes, the launch; no number of standing.

@@ -50,8 +50,13 @@ function morningLines(week: Week): string[] {
 /** A new week from its seed, on its first morning. */
 export function openWeek(seed: number): { flow: WeekFlow; lines: string[] } {
   const flow: WeekFlow = { week: createWeek(seed) };
+  return { flow, lines: weekLines(flow.week) };
+}
+
+/** The week's pages at its morning: on the first, the opening; on a later one, taken up again, the morning alone. */
+export function weekLines(week: Week): string[] {
   const opening = "The Pelican lies in the offing at first light, out of sight of the land. The passengers were landed at the cove last night; in six days she goes back for them.";
-  return { flow, lines: ["", ...wrap(opening), ...morningLines(flow.week)] };
+  return week.day === 1 && !week.log.length ? ["", ...wrap(opening), ...morningLines(week)] : morningLines(week);
 }
 
 /** The day done as chosen: the evening's report, then the next morning or the week's end. */

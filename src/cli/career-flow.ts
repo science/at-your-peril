@@ -15,11 +15,15 @@ import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
+import { SERVICE, serviceDone, servicePart, weekKept } from "../exercise/service.ts";
+import { WEEK_DAYS } from "../exercise/week.ts";
+import { weekLine, weekLines, type WeekFlow } from "./week-flow.ts";
 
 /** What the flow hands back: lines to print, and whether a level now begins or the menu comes back. */
 export interface FlowResult {
   lines: string[];
-  then?: { level: string } | { menu: true };
+  /** A level begun; `service`, as a part of mission 2, its end written into the career (mission-2-joined.md). */
+  then?: { level: string; service?: true } | { menu: true };
 }
 
 type Stage =
@@ -29,6 +33,7 @@ type Stage =
   | { kind: "decide"; mission: MissionId }
   | { kind: "ended" }
   | { kind: "scene"; beat: number; beats: Beat[]; place: string }
+  | { kind: "week"; flow: WeekFlow }
   | { kind: "done" };
 
 export interface CareerFlow {
@@ -74,9 +79,23 @@ function beatLines(st: Extract<Stage, { kind: "scene" }>): string[] {
 }
 
 /** A mission played again: straight to sea, the intro's pages being in his papers (T83, C2). */
-function again(f: CareerFlow, level: string): FlowResult {
+function again(f: CareerFlow, mission: MissionId): FlowResult {
   f.stage = { kind: "done" };
+  const level = MISSIONS[mission].level!;
+  if (mission === SERVICE) return { lines: ["", ...wrap("The night again, from the evening. (Your orders are in your papers.)")], then: { level, service: true } };
   return { lines: ["", ...wrap("The day again, from daybreak. (Your commission and orders are in your papers.)")], then: { level } };
+}
+
+/** Mission 2's part in hand (mission-2-joined.md): the landing night as a level, or the week's morning in these pages. */
+function service(f: CareerFlow): FlowResult {
+  const c = f.career!, title = ["", MISSIONS[SERVICE].title.toUpperCase(), ""];
+  if (servicePart(c) === "week" && c.service?.week) {
+    const flow: WeekFlow = { week: structuredClone(c.service.week) };
+    f.stage = { kind: "week", flow };
+    return { lines: [...title, ...weekLines(flow.week)] };
+  }
+  f.stage = { kind: "done" };
+  return { lines: [...title, ...wrap("The night of the landing: your orders are read to you as she lies off the coast.")], then: { level: MISSIONS[SERVICE].level!, service: true } };
 }
 
 /** "once", "twice", "three times" (T83, C3). */
@@ -111,6 +130,7 @@ function proceed(f: CareerFlow): FlowResult {
       return { lines: ["", ...wrap(`${m.title}: tried ${times(r.attempts)}, and not yet done.${why}`),
         ...choices("What now?", ["Play it again.", "Skip it: it will count as par (the par letter, and nothing better).", "Go back to the levels."])] };
     }
+    if (head === SERVICE) return service(f);
     return toPages(f, m.level);
   }
   const script = SCENES[head](c);
@@ -162,7 +182,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
     case "decide": {
       const k = pick(said, 3);
       if (k === null) return { lines: ["(Choose 1 to 3.)"] };
-      if (k === 0) return again(f, MISSIONS[st.mission].level!);
+      if (k === 0) return again(f, st.mission);
       if (k === 1) return skip(f, f.career!, st.mission);
       f.stage = { kind: "done" };
       return { lines: [], then: MENU };
@@ -174,7 +194,7 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       // Played again from the career as it stood when the day began (the user's reload, decided 8); its attempts kept.
       const from: Career = { ...structuredClone(c.checkpoint ?? newCareer(c.name, c.background)), missions: structuredClone(c.missions) };
       const mission = isMission(from.path[0] ?? "first-command") ? (from.path[0] as MissionId) : "first-command";
-      if (k === 0) { keep(f, from); return again(f, MISSIONS[mission].level!); }
+      if (k === 0) { keep(f, from); return again(f, mission); }
       if (k === 1) return skip(f, from, mission);
       if (k === 2) { f.career = null; f.stage = { kind: "background" }; return { lines: backgroundLines() }; }
       f.stage = { kind: "done" };
@@ -197,6 +217,16 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       keep(f, { ...f.career!, path: f.career!.path.slice(1) });
       const next = proceed(f);
       return { ...next, lines: [...reply, ...next.lines] };
+    }
+    case "week": {
+      const r = weekLine(st.flow, said);
+      keep(f, weekKept(f.career!, st.flow.week));
+      if (!r.then) return r;
+      if (st.flow.week.day <= WEEK_DAYS) { f.stage = { kind: "done" }; return r; }
+      // The six days done: the mission ends with the week's report, and the career goes on.
+      keep(f, serviceDone(f.career!));
+      const next = proceed(f);
+      return { ...next, lines: [...r.lines, ...next.lines] };
     }
     case "done":
       return { lines: [], then: MENU };

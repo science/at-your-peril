@@ -17,6 +17,7 @@
 
 import { BEFORE_SERVICE, MISSIONS, type MissionId, type Outcome, type StepId } from "./missions.ts";
 import type { Expended } from "../orders/expended.ts";
+import type { Week } from "./week.ts";
 
 export const CAREER_VERSION = 3;
 
@@ -323,6 +324,13 @@ export interface Service {
   nephew?: "promised" | "refused" | "put-off";
   /** How much the captain told his first lieutenant. */
   told?: "all" | "some" | "none";
+  /**
+   * The part of the mission in hand (mission-2-joined.md, J1): the landing night, then the week; absent, the landing.
+   * How the landing ended, and the week as it stands between days (plain data, kept in the save).
+   */
+  part?: "landing" | "week";
+  landed?: "landed" | "boat-out";
+  week?: Week;
 }
 
 /** The night the passengers are landed: as chosen at Jersey, else the dark of the moon (a career that skipped it, or none). */
