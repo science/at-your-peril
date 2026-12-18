@@ -6423,6 +6423,50 @@
       ]
     },
     {
+      "id": "man-guns-work",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send men back to the guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "man-guns",
+          "from": "work"
+        }
+      },
+      "lexicon": [
+        "send men back to the guns",
+        "shift work crews back to the guns",
+        "put men on the guns",
+        "send the work parties back to the guns",
+        "recall the work parties to the guns",
+        "bring the men back to the guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "man-guns-work-starboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "shift work crews back to the starboard guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "man-guns",
+          "from": "work",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "shift work crews back to the starboard guns",
+        "send men back to the starboard guns",
+        "send hands to the starboard guns"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "man-guns-marines",
       "section": "deck",
       "status": "active",

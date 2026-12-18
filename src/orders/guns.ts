@@ -554,8 +554,11 @@ export function loadWhenCleared(v: Vessel, shot: ShotKind, side?: GunSide, draw 
   ensureGuns(v).loadWhenCleared = { shot, ...(side ? { side } : {}), ...(draw ? { draw: true as const } : {}) };
 }
 
-/** Whom the captain sends to the guns (T82): the marines, the sail trimmers past the hands to spare, or both. */
-export type GunHandsFrom = "marines" | "trimmers" | "both";
+/**
+ * Whom the captain sends to the guns (T82): the marines, the sail trimmers past the hands to spare, or both; or the men
+ * at work about the ship (T96 item 4, recall.ts).
+ */
+export type GunHandsFrom = "marines" | "trimmers" | "both" | "work";
 
 /**
  * "Send the marines to man the guns" (T82): the captain's leave to make up the crews from the marines, the sail trimmers

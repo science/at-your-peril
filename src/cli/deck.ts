@@ -14,6 +14,8 @@ import { stormAnswer, withdrawAnswer } from "./raid-deck.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import { bearingTo, relativeBearing } from "../core/relative.ts";
 import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
+import { recallToGuns } from "../orders/recall.ts";
+import { sectionName } from "../ship/ship.ts";
 import { orderWreck } from "../orders/wreck.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
@@ -1017,7 +1019,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
   if (order.kind === "repel-boarders") return [repelAnswer(world)];
-  if (order.kind === "man-guns") return [manGunsAnswer(world, order.from)];
+  if (order.kind === "man-guns") return [order.from === "work" ? menBackAnswer(world, order.side) : manGunsAnswer(world, order.from)];
   if (order.kind === "storm") return stormAnswer(world, order);
   if (order.kind === "withdraw") return withdrawAnswer(world);
   return trimAnswer(world, order);
@@ -1061,6 +1063,35 @@ function repelAnswer(world: World): string {
  * "Send the marines to man the guns", "put the sail trimmers on the guns" (T82): his leave to make up the crews from them
  * as well as from the hands to spare; at quarters he does it at once and says how the guns stand.
  */
+/** The work a party recalled was at, as the first lieutenant names it. */
+function workNamed(id: string): string {
+  if (id.startsWith("fish:")) return `fishing the ${sectionName(id.slice(5))}`;
+  if (id === "fother") return "fothering the leak";
+  if (id === "rigging") return "lent the boatswain";
+  return "lent the sailmaker";
+}
+
+/**
+ * "Send men back to the guns", "shift work crews back to the starboard guns" (T96 item 4): the first lieutenant recalls
+ * the work parties till the crews have their men (recall.ts), and says what work now stands.
+ */
+function menBackAnswer(world: World, side?: GunSide): string {
+  const me = ours(world);
+  if (!me.cls.armament?.length) return "We have no guns, sir.";
+  const r = recallToGuns(world, me, side), crews = side ? `the ${side} guns' crews` : "the guns' crews";
+  if (!r.ok) {
+    if (r.why === "not at quarters") return "We're not at quarters, sir: every man goes to his gun when the drum beats.";
+    if (r.why === "manned") return `${capital(crews)} have their men, sir.`;
+    const pumps = partyOf(me, "pumps");
+    return pumps ? `There's nobody at work but the pumps, sir: secure the pumps and their men go back to the guns.` : `There's nobody at work to send back, sir: ${crews} are short of the men we've lost.`;
+  }
+  const what = r.parties.map(workNamed);
+  const list = what.length > 1 ? `${what.slice(0, -1).join(", ")} and ${what.at(-1)}` : what[0]!;
+  const stands = r.parties.some((p) => p.startsWith("fish:") || p === "fother") ? " That work stands till you order it again." : "";
+  const left = r.short ? ` ${capital(countWords(r.short))} ${r.short === 1 ? "crew is" : "crews are"} still short of the men we've lost.` : ` ${capital(crews)} have their men.`;
+  return `Aye aye, sir: the ${countWords(r.men)} men ${list} back to the guns.${stands}${left}`;
+}
+
 function manGunsAnswer(world: World, from: GunHandsFrom): string {
   const me = ours(world);
   if (!me.cls.armament?.length) return "We have no guns, sir.";

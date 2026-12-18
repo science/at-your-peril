@@ -1183,7 +1183,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (boarded && boarded !== "her" && !BOAT_IDS.has(boarded) && !ctx.ours?.boats.includes(boarded)) return { kind: "boarders", what: "away", target: boarded };
   if (MUSTER_WORDS.includes(said)) return { kind: "boarders", what: "muster" };
   if (REPEL_WORDS.includes(said)) return { kind: "repel-boarders" };
-  const manned = readManGuns(said);
+  const manned = readManGuns(said) ?? readMenBack(said);
   if (manned) return manned;
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
@@ -1515,6 +1515,29 @@ const MAN_GUNS = new Set(["guns", "gun", "crews", "crew", "great", "battery", "s
 const MAN_FILL = new Set(["up", "to", "on", "the", "with", "from", "into", "at", "and", "a", "of", "some", "spare", "all", "our", "help", "them", "short", "handed", "fight", "man", "men", "hands", "more"]);
 const MAN_FROM: Record<string, "marines" | "trimmers"> = { marines: "marines", marine: "marines", jollies: "marines", soldiers: "marines",
   trimmers: "trimmers", trimmer: "trimmers", sail: "trimmers", sails: "trimmers", topmen: "trimmers", afterguard: "trimmers", waisters: "trimmers" };
+/**
+ * "Send men back to the guns", "shift work crews back to the starboard guns", "put men on the guns", "recall the work
+ * parties to the guns" (T96 item 4: the user's line was read as the pumps): the men at work about the ship, to the side
+ * named or to both. Every word is one of these, and it names the guns.
+ */
+const BACK_VERBS = new Set(["send", "shift", "put", "bring", "get", "order", "call", "recall", "return", "man", "move", "take", "have"]);
+const BACK_WORDS = new Set(["back", "work", "working", "parties", "party", "crews", "crew", "men", "hands", "people", "the", "to", "on", "our", "all", "some", "enough",
+  "guns", "gun", "great", "battery", "from", "repairs", "with", "their", "them", "of", "more", "away", "gangs", "gang"]);
+function readMenBack(said: string): DeckIntent | null {
+  const words = said.split(" ").filter(Boolean);
+  if (!words.length || !BACK_VERBS.has(words[0]!)) return null;
+  if (!words.every((w) => BACK_VERBS.has(w) || BACK_WORDS.has(w) || GUN_SIDES[w])) return null;
+  if (!words.some((w) => w === "guns" || w === "gun" || w === "battery")) return null;
+  // Men named: "men", "hands", "work crews", "work parties"; "the crews back to the guns" are the gun crews' own men.
+  if (!words.some((w) => ["men", "hands", "people", "work", "working", "parties", "party", "repairs", "gangs", "gang"].includes(w)) && !words.includes("back")) return null;
+  // "Man the guns" alone is quarters' work, not this.
+  if (words[0] === "man" && !words.some((w) => ["men", "hands", "work", "parties", "back"].includes(w))) return null;
+  const sides = new Set(words.filter((w) => GUN_SIDES[w]).map((w) => GUN_SIDES[w]!));
+  if (sides.size > 1) return null;
+  const side = [...sides][0];
+  return side ? { kind: "man-guns", from: "work", side } : { kind: "man-guns", from: "work" };
+}
+
 function readManGuns(said: string): DeckIntent | null {
   const words = said.split(" ").filter(Boolean);
   if (!words.length || (!MAN_VERBS.has(words[0]!) && !MAN_FROM[words[0]!])) return null;

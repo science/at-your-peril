@@ -338,7 +338,8 @@ export interface Vessel {
   /** What happened aboard her in the last step (ours: the world step returns it instead). */
   events: GameEvent[];
   /** Repairs by order in hand, and the masts fished (repairs.ts, the-convoy-orders.md, 7): absent until the first. */
-  repairs?: { work: RepairWork[]; fished?: string[]; last?: RepairResult };
+  /** `stood`: work whose men the captain sent back to the guns (T96 item 4), not offered again while she is at quarters. */
+  repairs?: { work: RepairWork[]; fished?: string[]; last?: RepairResult; stood?: string[] };
   /** Spars got aboard from a wreck (wreck.ts, the-convoy-orders.md, 12): the sections, for a jury rig to come. */
   spars?: string[];
 }

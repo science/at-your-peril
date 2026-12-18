@@ -145,6 +145,8 @@ function jobSentence(v: Vessel, j: Job, sir: boolean): string {
   // The officers' own people at their work, with nobody lent them.
   if (!j.men && j.kind === "rigging") return `The boatswain's mates are knotting the rigging${left}${end}`;
   if (!j.men && j.kind === "sails") return `The sailmaker is mending the ${sailName(j.sail!)}${left}${end}`;
+  // Its men sent back to the guns (T96 item 4): it stands till it is ordered again.
+  if (!j.men && (j.kind === "fish" || j.kind === "fother")) return `${cap(doingWords(j))} stands${end}: its men are at the guns, ${aboutWords(j.left ?? 0)} of it still to do`;
   const with_ = j.kind === "fish" ? " with the carpenter's crew" : "";
   const doing = j.kind === "rigging" ? "helping the boatswain's mates at the rigging" : j.kind === "sails" ? `helping the sailmaker with the ${sailName(j.sail!)}` : doingWords(j);
   return `${cap(menWords(j.men))} ${j.men === 1 ? "is" : "are"} ${doing}${with_}, ${fromWords(v, j.from)}${left}${end}`;

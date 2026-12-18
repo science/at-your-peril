@@ -31,4 +31,17 @@ describe("the gunnery questions in the user's game (seed 27205)", () => {
     expect(out).toMatch(/\(1st Lieut\.\): Larboard .+; starboard .+, sir\.$/m);
     expect(execute(s, "when will the starboard guns be ready?").join("\n")).toMatch(/\(1st Lieut\.\): Starboard .+, sir\.$/m);
   });
+
+  it("shift work crews back to the starboard guns (read as the pumps in the user's journal): the party from the guns' crews goes back", () => {
+    const s = userGame();
+    execute(s, "beat to quarters");
+    execute(s, "wait 6");
+    s.clock.world.ships[0]!.ship.wounded = { "fore-lower": 0.6, "main-lower": 0.6 };
+    execute(s, "fish the foremast");
+    expect(execute(s, "fish the mainmast").join("\n")).toMatch(/from the after guns' crews/);
+    const out = execute(s, "shift work crews back to the starboard guns").join("\n");
+    expect(out).toMatch(/\(1st Lieut\.\): Aye aye, sir: the twelve men fishing the mainmast back to the guns\. That work stands till you order it again\. The starboard guns' crews have their men\./);
+    expect(execute(s, "send men back to the guns").join("\n")).toMatch(/The guns' crews have their men, sir\./);
+    expect(execute(s, "fish the mainmast").join("\n")).toMatch(/Twelve men to fish the mainmast, aye aye, sir/);
+  });
 });

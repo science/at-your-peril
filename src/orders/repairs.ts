@@ -85,11 +85,13 @@ function ordered(world: World, v: Vessel, o: RepairOrder): RepairResult {
   if (o.what === "leak") {
     if (!unfothered(v).length) return { ok: false, why: "nothing" };
     if (partyOf(v, "fother")) return inHand(world, v, "fother");
+    if (standing(v, "fother")) return resume(world, v, "fother", o.men ?? FOTHER_MEN, o.from);
     return begin(world, v, "fother", FOTHER_S, o.men ?? FOTHER_MEN, o.from);
   }
   if (o.what === "rigging") {
     if (!rigWork(v)) return { ok: false, why: "nothing" };
     if (partyOf(v, "rigging")) return { ok: false, why: "in hand" };
+    stoodDone(v, "rigging");
     const got = drawWork(world, v, "rigging", o.men ?? RIGGING_MEN, o.from);
     if (!got.men) { releaseParty(v, "rigging"); return { ok: false, why: "no men" }; }
     return { ok: true, work: "rigging", ...got, seconds: 0 };
@@ -97,6 +99,7 @@ function ordered(world: World, v: Vessel, o: RepairOrder): RepairResult {
   if (o.what === "sails") {
     if (!sailmakerQueue(v).length) return { ok: false, why: "nothing" };
     if (partyOf(v, "sails")) return { ok: false, why: "in hand" };
+    stoodDone(v, "sails");
     const got = drawWork(world, v, "sails", o.men ?? SAIL_MEN, o.from);
     if (!got.men) { releaseParty(v, "sails"); return { ok: false, why: "no men" }; }
     return { ok: true, work: "sails", ...got, seconds: 0 };
@@ -106,9 +109,32 @@ function ordered(world: World, v: Vessel, o: RepairOrder): RepairResult {
     if (v.repairs?.fished?.includes(o.section)) return { ok: false, why: "fished" };
     if (v.ship.wounded?.[o.section] === undefined) return { ok: false, why: "sound" };
     if (partyOf(v, `fish:${o.section}`)) return inHand(world, v, `fish:${o.section}`);
+    if (standing(v, `fish:${o.section}`)) return resume(world, v, `fish:${o.section}`, o.men ?? FISH_MEN, o.from);
     return begin(world, v, `fish:${o.section}`, fishSeconds(v, o.section), o.men ?? FISH_MEN, o.from, o.section);
   }
   return { ok: false, why: "nothing" };
+}
+
+/**
+ * Work begun whose men were sent back to the guns (T96 item 4): it stands, its time not running, till it is ordered
+ * again, when the men are drawn once more and it goes on from where it stood.
+ */
+const standing = (v: Vessel, id: string): RepairWork | undefined => (partyOf(v, id) ? undefined : v.repairs?.work.find((w) => w.id === id));
+
+/** The work no longer stood by the captain's order: the first lieutenant may offer it again. */
+function stoodDone(v: Vessel, id: string): void {
+  const r = v.repairs;
+  if (!r?.stood) return;
+  r.stood = r.stood.filter((x) => x !== id);
+  if (!r.stood.length) delete r.stood;
+}
+
+function resume(world: World, v: Vessel, id: string, men: number, from: "guns" | "trimmers" | undefined): RepairResult {
+  const w = standing(v, id)!;
+  const got = drawWork(world, v, id, men, from);
+  if (!got.men) { releaseParty(v, id); return { ok: false, why: "no men" }; }
+  stoodDone(v, id);
+  return { ok: true, work: id, ...got, seconds: Math.max(0, w.done - world.t) };
 }
 
 /** Work already in hand (T61): with the time it has still to go. */
@@ -140,7 +166,11 @@ export function stepRepairs(world: World, v: Vessel): GameEvent[] {
   const r = v.repairs;
   if (!r?.work.length) return [];
   const out: GameEvent[] = [];
+  // Not at quarters, nothing is stood by the captain's order any longer: the first lieutenant may offer it again.
+  if (r.stood && !atQuarters(world, v)) delete r.stood;
   for (const w of [...r.work]) {
+    // Its men sent back to the guns: the work stands, its time not running.
+    if (!partyOf(v, w.id)) { w.done += DT; continue; }
     if (world.t + 1e-9 < w.done) continue;
     r.work.splice(r.work.indexOf(w), 1);
     const quarters = atQuarters(world, v);

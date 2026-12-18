@@ -282,24 +282,26 @@ function handsChecks(world: World): Seen[] {
   // No hands left to give, he does not offer them (T83, item 6).
   if (menToSpare(world, me) <= 0) return [];
   const whom = !atQuarters(world) ? "of the watch" : spareFor(me, FOTHER_MEN) ? "of the hands to spare" : "from the after guns' crews";
+  // Work whose men the captain sent back to the guns (T96 item 4) is not offered again while she is at quarters.
+  const stood = (id: string) => !!me.repairs?.stood?.includes(id);
   const holes = (me.rulings?.holes ?? []).filter((h) => h.unreachable && h.fothered === undefined && h.plugged === undefined);
   // The pumps first: he asks to fother once the well has been sounded since the hole, and the pumps are
   // fully manned or the water is not rising.
   const s = me.rulings?.sounded;
   const sounded = !!s && holes.some((h) => s.t >= h.at) && (!s.rising || menAtPumps(me) >= fullPumpCrew(me.cls));
-  if (holes.length && sounded && !partyOf(me, "fother")) {
+  if (holes.length && sounded && !partyOf(me, "fother") && !stood("fother")) {
     return [noticed("hands-wanted", { due: world.t, facts: { work: "leak", holes: String(holes.length), whom }, matter: `leak:${holes.length}`, proposal: { kind: "repair", what: "leak" } })];
   }
   const rig = (me.rulings?.cut.length ?? 0) + (me.rulings?.stays?.length ?? 0);
-  if (rig >= 2 && !partyOf(me, "rigging")) {
+  if (rig >= 2 && !partyOf(me, "rigging") && !stood("rigging")) {
     const by = !atQuarters(world) ? "of the watch" : spareFor(me, RIGGING_MEN) ? "of the hands to spare" : "from the after guns' crews";
     return [noticed("hands-wanted", { due: world.t, facts: { work: "rigging", pieces: String(rig), whom: by }, matter: "rigging", level: Math.floor((rig - 2) / 3), proposal: { kind: "repair", what: "rigging" } })];
   }
   // The sailmaker (ticket T7): two or more sails sent down to him and waiting.
   const sails = sailmakerQueue(me).length;
-  if (sails >= 2 && !partyOf(me, "sails")) return [noticed("hands-wanted", { due: world.t, facts: { work: "sails", sails: String(sails), whom }, matter: "sails", level: sails - 2, proposal: { kind: "repair", what: "sails" } })];
+  if (sails >= 2 && !partyOf(me, "sails") && !stood("sails")) return [noticed("hands-wanted", { due: world.t, facts: { work: "sails", sails: String(sails), whom }, matter: "sails", level: sails - 2, proposal: { kind: "repair", what: "sails" } })];
   const reported = (sec: string) => !untold(me, (f) => f.what === "mast" && f.mast === me.cls.sections.find((x) => x.id === sec)?.mast);
-  const mast = Object.keys(me.ship.wounded ?? {}).find((sec) => !me.repairs?.fished?.includes(sec) && !partyOf(me, `fish:${sec}`) && reported(sec));
+  const mast = Object.keys(me.ship.wounded ?? {}).find((sec) => !me.repairs?.fished?.includes(sec) && !partyOf(me, `fish:${sec}`) && !stood(`fish:${sec}`) && reported(sec));
   if (mast) return [noticed("hands-wanted", { due: world.t, facts: { work: "mast", mast: sectionName(mast), whom }, matter: `mast:${mast}`, proposal: { kind: "repair", what: "mast", section: mast } })];
   return [];
 }

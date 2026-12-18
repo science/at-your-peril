@@ -351,6 +351,15 @@ officer whose matter it is, when he would know it:
   wants fishing, and twelve men would do it in forty minutes"). The boatswain's mates at the rigging
   and the sailmaker at his bench are told too. Ordered to "fish the mainmast" again while they are at
   it, he says "They're at it already, sir: about ten minutes more."
+- **Men back to the guns.** "Send men back to the guns" (or "shift work crews back to the starboard
+  guns", "put men on the guns") has the first lieutenant recall the repair parties until the gun
+  crews of that side, or of both, have their men. He takes first the parties that hold men from the
+  crews that are short, then the least pressing work: hands lent to the sailmaker or the boatswain,
+  then fishing a mast, then fothering. The pumps are left; "secure the pumps" sends their men back.
+  A sail being bent is the topmen's work and frees no one for the guns. "Aye aye, sir: the twelve men
+  fishing the mainmast back to the guns. That work stands till you order it again." Work that stands
+  waits, its time not running; while she stays at quarters he does not offer it again, and ordering
+  it ("fish the mainmast") sends men to it once more, to go on from where it stood.
 - **Water.** A shot below the water, or near it when she heels toward it, lets the sea in. The
   carpenter plugs each hole he finds, but about one in four lies where he cannot come at it. His mate
   sounds the well every ten minutes in action: "Two feet three inches in the well, sir, and gaining."

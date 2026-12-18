@@ -1475,7 +1475,7 @@ Guns hold fire for a friend in the line (ours: boats, prizes; theirs: any French
 report harm as they would know it; of the enemy, only what they see. Ask: damage report, how many
 men lost?, how many prizes?, what work is in hand?, where are our boats? Sound the well; man the
 pumps. Repairs: fother the leak, fish the mainmast, repair the sails, cut away the wreck, haul off.
-
+"Send men back to the guns" recalls repair parties till the crews are full; the work stands.
 Ordered to fire under French colours, the first lieutenant asks to hoist yours: "no" is perfidy.
 
 The day ends when all is struck or gone (a struck escort within two miles holds it an hour, or

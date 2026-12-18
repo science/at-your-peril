@@ -373,6 +373,19 @@ run). Listed in `WAITING_FOR_RERECORD`.
 - The model: a kind `man-guns` in `DECK_KEYS` and `DECK_MODEL_KINDS`, with detail_words naming whom, read the same;
   `man-guns` in `MODEL_INTENT_KINDS` and `VERB_KIND`; then take it out of `WAITING_FOR_RERECORD`.
 
+### Men back to the guns from the work in hand (T96 item 4, the user's UAT of the first command)
+
+The intent `man-guns` gains `from: "work"` and an optional `side`: `{ kind: "man-guns", from: "work", side?: "larboard" |
+"starboard" }` ("send men back to the guns", "shift work crews back to the starboard guns", "put men on the guns"),
+answered by the first lieutenant (`menBackAnswer` in `src/cli/deck.ts`; `recallToGuns` in `src/orders/recall.ts`). In
+the user's journal "send men back to the guns" was read by the model as securing the pumps, "shift work crews back to
+the guns" was asked back about the pumps, and "put men on the guns" was read by the lexicon as landing a party. The
+lexicon reads them now (`readMenBack` in `deck-lexicon.ts`; fixture groups `man-guns-work` and
+`man-guns-work-starboard`, lexicon lines only). Before the run, with `man_guns` above: let the Jev verb's description
+take men sent back from their work, read as `from: "work"` with the side named; the model's `man-guns` kind likewise
+(detail_words "work", "back"); a Jev and a model line in each group ("get the repair gangs back on the guns", "pull
+the work crews back to the larboard battery").
+
 ### Repelling boarders (T82, 2026-12-16)
 
 Intent `{ kind: "repel-boarders" }`, an order on deck answered by the first lieutenant (`repelAnswer` in

@@ -147,7 +147,7 @@ export type DeckIntent =
    * "Send the marines to man the guns", "put the sail trimmers on the guns" (T82): the first lieutenant may make up the gun
    * crews from the marines, or from the sail trimmers past the hands to spare, as well (rulings.ts, `enforce`).
    */
-  | { kind: "man-guns"; from: GunHandsFrom }
+  | { kind: "man-guns"; from: GunHandsFrom; side?: GunSide }
   /** Hoist a boat out or in, by her id in the ship's class. */
   /**
    * Hoisted out or in; or, in advance, cleared away ready to hoist out, and secured again (T37). `tow`: hoisted
