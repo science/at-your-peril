@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
 import { chartCoast } from "../../src/present/chart-coast.ts";
-import { BOTTOM_NOTATION, chartFrame } from "../../src/present/chart-frame.ts";
+import { chartFrame } from "../../src/present/chart-frame.ts";
+import { BOTTOM_LETTERS } from "../../src/coast/coast.ts";
 import { periodChart, type ChartSpec } from "../../src/coast/period-chart.ts";
 import { toLatLon } from "../../src/core/geo.ts";
 import { keepLead } from "../../src/orders/lead.ts";
@@ -94,7 +95,7 @@ describe("the casts pencilled on the chart (CS9)", () => {
     const found = v.casts!.filter((k) => k.fathoms !== null);
     expect(found.length).toBeGreaterThan(0);
     for (const [i, k] of v.casts!.entries()) {
-      expect(casts[i]!.bottom).toBe(k.fathoms === null || !k.bottom || k.bottom === "unknown" ? null : BOTTOM_NOTATION[k.bottom]);
+      expect(casts[i]!.bottom).toBe(k.fathoms === null || !k.bottom || k.bottom === "unknown" ? null : BOTTOM_LETTERS[k.bottom]);
     }
     expect(casts.some((c) => c.bottom !== null)).toBe(true);
   });

@@ -9,7 +9,7 @@
  * are charted, and the pencil where the ship believed things were. No world coordinates and no
  * origin are sent, so the page cannot place anything the chart does not hold.
  */
-import type { Bottom } from "../coast/coast.ts";
+import { BOTTOM_LETTERS, type Bottom } from "../coast/coast.ts";
 import { toLatLon, type LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
@@ -22,12 +22,6 @@ import { chartAnchors, type ChartAnchor } from "./chart-anchors.ts";
 
 const withAnchors = (world: World): { anchors?: ChartAnchor[] } => { const a = chartAnchors(world); return a ? { anchors: a } : {}; };
 
-/**
- * The bottom as a chart of the period notes it beside a sounding (agreed with 21, who prints it: "9 s"): s sand, m
- * mud, sh shell, g gravel, r rock. Not made out, nothing. The finer notations (fs, crs, oz, st, wd) wait on finer
- * kinds of bottom in the coast.
- */
-export const BOTTOM_NOTATION: Record<Bottom, string | null> = { sand: "s", mud: "m", shell: "sh", gravel: "g", rock: "r", unknown: null };
 
 export const CHART_VERSION = 1;
 
@@ -84,7 +78,7 @@ export function chartFrame(world: World): ChartFrame {
     if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn, range: Math.round(m.range) };
     return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
   });
-  const casts = (ours(world).casts ?? []).flatMap((k) => (k.reckoned ? [{ ...at(world, k.reckoned), fathoms: k.fathoms, when: clockTime(k.t), bottom: k.fathoms !== null && k.bottom ? BOTTOM_NOTATION[k.bottom] : null }] : []));
+  const casts = (ours(world).casts ?? []).flatMap((k) => (k.reckoned ? [{ ...at(world, k.reckoned), fathoms: k.fathoms, when: clockTime(k.t), bottom: k.fathoms !== null && k.bottom ? castBottom(k.bottom) : null }] : []));
   // The sheet is printed paper: cut to hold what is printed, her departure, and every place ever pencilled on it
   // (the chart's reach), so rubbing out the pencil never shrinks it or leaves it blank.
   // Before the master has begun his reckoning, his departure is where she lies (reckonedOf).
@@ -118,4 +112,12 @@ export function chartFrame(world: World): ChartFrame {
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
     ...withAnchors(world),
   };
+}
+
+/**
+ * A cast's bottom as the chart notes it beside a sounding, "9 s": the period's letters, from the one table the chart's
+ * own soundings use (`BOTTOM_LETTERS`, 21's), so the two cannot drift apart. Not made out, nothing.
+ */
+function castBottom(b: Bottom): string | null {
+  return BOTTOM_LETTERS[b] ?? null;
 }
