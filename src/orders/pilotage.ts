@@ -82,11 +82,11 @@ export function believedDepth(world: World, v: Vessel, pt: { x: number; y: numbe
  * The first point ahead on a heading where he believes the water too little, within his look ahead (or `reach`),
  * along her track or a line `beside` it (m to starboard).
  */
-function shoalAhead(world: World, v: Vessel, heading: number, speed: number, look: { reach?: number; beside?: number } = {}): { distance: number; depth: number; by: "chart" | "lead" } | null {
+function shoalAhead(world: World, v: Vessel, heading: number, speed: number, look: { reach?: number; beside?: number; from?: { x: number; y: number } } = {}): { distance: number; depth: number; by: "chart" | "lead" } | null {
   const need = draughtOf(v) + UNDER_KEEL;
   const reach = look.reach ?? Math.max(AHEAD_MIN, speed * AHEAD_S);
   const rad = (heading * Math.PI) / 180, ex = Math.sin(rad), ny = Math.cos(rad);
-  const ox = v.ship.x + (look.beside ?? 0) * ny, oy = v.ship.y - (look.beside ?? 0) * ex;
+  const from = look.from ?? v.ship, ox = from.x + (look.beside ?? 0) * ny, oy = from.y - (look.beside ?? 0) * ex;
   const start = v.cls.hull.lwl / 2;
   const when = (d: number) => world.t + d / Math.max(speed, UNDER_WAY);
   let found: { distance: number; depth: number; by: "chart" | "lead" } | null = null;
@@ -256,6 +256,28 @@ function settingDown(world: World, v: Vessel): Seen | null {
     facts: { seconds: String(Math.round(seconds)), ground: shoal.depth <= 0 ? "land" : "shoal", how: "stand-off" },
     matter: `${known.x},${known.y}`, level: seconds <= DRIFT_NEAR ? 1 : 0, proposal: { kind: "under-way", heading, ...(about ? { about } : {}) },
   });
+}
+
+/**
+ * The room he wants to leeward of a place he heaves her to at (m, ESTIMATE; agreed with ce, 2026-12-18): a hove-to drift
+ * of about a knot for twice DRIFT_WARN, and three cables at least. ce adds his doubt's margin to it (J7 4).
+ */
+export const LEE_ROOM = Math.max(3 * CABLE, KNOT * 2 * DRIFT_WARN);
+/** How far to windward of the place he will look for that room (m): two miles, a cable at a time. */
+const LEE_SEARCH = 2 * 1852;
+
+/**
+ * Where the master will heave her to for a place in the written orders (J6; the coordinator, 2026-12-18): the place
+ * itself if its lee is clear of shoal water for LEE_ROOM by his margin, else the nearest point to windward of it
+ * whose lee is, a cable at a time up to two miles; the place if none is.
+ */
+export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: number }): { x: number; y: number } {
+  const up = world.wind.meanDir, lee = norm360(up + 180), rad = (up * Math.PI) / 180;
+  for (let d = 0; d <= LEE_SEARCH; d += CABLE) {
+    const p = { x: place.x + Math.sin(rad) * d, y: place.y + Math.cos(rad) * d };
+    if (!shoalAhead(world, v, lee, 0, { reach: LEE_ROOM, from: p })) return p;
+  }
+  return { ...place };
 }
 
 /** How often he looks (s): what he saw is kept on the ship between, so a game kept and restored sees the same. */

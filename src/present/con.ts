@@ -122,7 +122,8 @@ function intend(world: World, con: Con): string {
 function captains(world: World, con: Con): { helm: string | null; sails: string | null } {
   const v = ours(world), sail = v.sailOrder?.spec, steered = v.crew.helm.order;
   // His order done (a course steadied on), the helm goes on as it left her.
-  const asLeft = v.crew.manoeuvre?.kind === "heave-to" ? "hove to" : steered.kind === "course" ? `steer ${compassName(steered.heading)}` : steered.kind === "wind" ? "full and by" : null;
+  // Riding to an anchor she is not hove to, whatever the helm was left at as she came to (the deck worker's play).
+  const asLeft = v.crew.manoeuvre?.kind === "heave-to" ? (v.crew.moored ? "riding to her anchor" : "hove to") : steered.kind === "course" ? `steer ${compassName(steered.heading)}` : steered.kind === "wind" ? "full and by" : null;
   return {
     helm: con.helm !== "captain" ? null : v.order ? describeOrder(v.order.spec) : asLeft,
     sails: con.sails === "captain" && sail ? (sail.kind === "make-sail" ? sail.preset : describeOrder(sail)) : null,

@@ -9,6 +9,7 @@ import { ANCHORAGE, anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { anchorageStep } from "../../src/orders/anchorage-aims.ts";
+import { leeRoomPoint } from "../../src/orders/pilotage.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { levelAim, REMIND_AFTER } from "../../src/orders/level-orders.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
@@ -137,5 +138,31 @@ describe("'make for the anchorage' brought to an end (J6, the mission 2 UAT, 202
     const me = ours(w).ship;
     expect(Math.hypot(me.x - ANCHORAGE.x, me.y - ANCHORAGE.y)).toBeLessThan(2 * CABLE);
     expect(me.u).toBeLessThan(knots(1.5));
+  });
+});
+
+describe("heaving to with room to leeward (the coordinator and ce, 2026-12-18)", () => {
+  it("a westerly along the coast: the anchorage itself", () => {
+    const w = anchorageLevel(1), v = ours(w);
+    expect(leeRoomPoint(w, v, ANCHORAGE)).toEqual({ x: ANCHORAGE.x, y: ANCHORAGE.y });
+  });
+
+  it("a northerly onto the cove's head: he stops short to windward of the anchorage, where the lee is clear", () => {
+    const w = anchorageLevel(1), v = ours(w);
+    w.wind.meanDir = 0;
+    const p = leeRoomPoint(w, v, ANCHORAGE);
+    expect(p.x).toBeCloseTo(ANCHORAGE.x, 6);
+    expect(p.y - ANCHORAGE.y).toBeGreaterThanOrEqual(2 * CABLE);
+  });
+
+  it("and says so, with the lead's depth: 'I'd not lie closer in this wind'", () => {
+    const w = anchorageLevel(1);
+    w.wind.meanDir = 0;
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "make for the anchorage");
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 40 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
+    const done = events.find((e) => e.type === "OrderCompleted")!;
+    expect(describeEvent(done, w)).toMatch(/^Master: I'll heave her to here, sir, [a-z-]+ cables short of the anchorage: I'd not lie closer in this wind\. [A-Z][a-z-]+ fathoms(, [a-z]+)?\.$/);
   });
 });

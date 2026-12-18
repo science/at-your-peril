@@ -4,6 +4,7 @@
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
 import { placeTarget } from "./level-orders.ts";
+import { leeRoomPoint } from "./pilotage.ts";
 import { CROSS_ASTERN, layAboard, type AlongsideTask } from "../crew/alongside.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SeaObject } from "../objects/objects.ts";
@@ -626,6 +627,12 @@ function objectAt(world: World, id: string): { x: number; y: number } {
 /** A turning point of his way among the shoals is reached within this (m): the next leg is laid from there. */
 const TURNING_POINT = 60;
 
+/** The point "make for" steers for: the place, or the point given from it by bearing and distance (place-offset). */
+export function madeForPoint(world: World, spec: { target: string; off?: { bearing: number; nm: number } }): { x: number; y: number } {
+  const at = objectAt(world, spec.target), rad = ((spec.off?.bearing ?? 0) * Math.PI) / 180, off = (spec.off?.nm ?? 0) * NAUTICAL_MILE;
+  return { x: at.x + Math.sin(rad) * off, y: at.y + Math.cos(rad) * off };
+}
+
 /** The master's route for a sea-trials order. */
 function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sail-course" | "round" | "make-for" | "bring-to" }>): RouteLeg[] {
   // The trial's course is laid for our ship; another sails only to marks and buoys.
@@ -640,8 +647,10 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
     case "make-for": {
       // On a coast the master lays her way among the shoals (shoal-route.ts, the-coast.md CS8): a reach to each
       // turning point, then to the place itself (or the nearest water that floats her, if it does not).
-      const at = objectAt(world, spec.target), rad = ((spec.off?.bearing ?? 0) * Math.PI) / 180, off = (spec.off?.nm ?? 0) * NAUTICAL_MILE;
-      const point = { x: at.x + Math.sin(rad) * off, y: at.y + Math.cos(rad) * off };
+      // A point given from the place ("a mile north of the cove"), or the place; and if it is a place in the written
+      // orders, where he will heave her to: short of it, to windward, if its lee is not clear (leeRoomPoint).
+      const at = madeForPoint(world, spec);
+      const point = isOurs(world, v) && world.coast && !world.objects.some((o) => o.id === spec.target) && placeTarget(world, spec.target) ? leeRoomPoint(world, v, at) : at;
       if (!world.coast) return [{ kind: "reach", point, arrival: CABLE }];
       const way = shoalRoute(world, v, v.ship, point);
       if (!way) throw new NoWater();

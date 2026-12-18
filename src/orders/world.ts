@@ -38,7 +38,7 @@ import { holdInTow, meantClose, type Said } from "./boat-officer.ts";
 import { command, type Commander } from "./commander.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
-import { sideToLay, stopStation, targetOf } from "./orders.ts";
+import { madeForPoint, sideToLay, stopStation, targetOf } from "./orders.ts";
 import { trackedVessel, vesselsInSight, type TrackedVessel } from "./tracked.ts";
 import { sightOf } from "./sight.ts";
 import type { Visibility } from "../weather/visibility.ts";
@@ -1101,7 +1101,13 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     if (o.spec.kind === "chase") { data.name = o.spec.name; if (o.spec.how === "rake") data.how = "rake"; }
     // Made for a place in the level's written orders (J6): the master says she is there, and heaves her to on it.
     const place = o.spec.kind === "make-for" && v === ours(world) && placeTarget(world, o.spec.target) ? o.spec : null;
-    if (place) { data.name = place.name; data.place = true; }
+    if (place) {
+      data.name = place.name;
+      data.place = true;
+      // Short of it for want of room to leeward (leeRoomPoint): how far, from where his reckoning puts the place (cables).
+      const p = madeForPoint(world, place), short = Math.hypot(v.ship.x - p.x, v.ship.y - p.y) / CABLE;
+      if (short >= 2) data.short = Math.round(short);
+    }
     if (o.spec.kind === "handle-sail") { data.work = o.spec.work; data.name = o.spec.name; data.sails = o.spec.sails; }
     // In a sequence, the next order follows at once: a step, not a call for orders.
     if (v.queue?.after === o.id) {

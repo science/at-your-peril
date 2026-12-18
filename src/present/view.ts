@@ -547,7 +547,8 @@ export function stationOrderWords(spec: Extract<OrderSpec, { kind: "keep-station
 }
 
 function activity(world: World): string | null {
-  const m = ours(world).crew.manoeuvre;
+  // Riding to an anchor she is not hove to: a heave-to left from coming to is not said (the deck worker's play, 2026-12-18).
+  const m = ours(world).crew.moored && ours(world).crew.manoeuvre?.kind === "heave-to" ? undefined : ours(world).crew.manoeuvre;
   const parts: string[] = [];
   if (m) parts.push(m.phase === "hove to" ? "hove to" : `${m.kind === "heave-to" ? "heaving to" : m.kind === "tack" ? "tacking" : "wearing"}: ${m.phase}`);
   // What the hands are at, by what they are doing: "clewing up the fore course, the main course".

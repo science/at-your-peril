@@ -10,6 +10,7 @@ import { orderBookOf } from "../../src/orders/order-book.ts";
 import { chartOf, eraseMark } from "../../src/orders/chart.ts";
 import { perceive } from "../../src/present/view.ts";
 import { statusLine } from "../../src/present/text.ts";
+import { conLine } from "../../src/present/con.ts";
 import { toLatLon } from "../../src/core/geo.ts";
 import { FATHOM } from "../../src/ship/ground-tackle.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
@@ -116,5 +117,16 @@ describe("found playing the anchorage (the coordinator, 2026-12-18)", () => {
     const { w } = riding({ scope: 7, windKn: 12 });
     rideFor(w, 10);
     expect(statusLine(perceive(w))).not.toMatch(/leeway/);
+  });
+});
+
+describe("at anchor she is not 'hove to' (the deck worker's play of the landing, 2026-12-18)", () => {
+  it("riding, a heave-to left over from coming to is not said: not on the slate, the status or the con", () => {
+    const { w, v } = riding({ scope: 7, windKn: 12 });
+    rideFor(w, 1);
+    v.crew.manoeuvre = { kind: "heave-to", phase: "hove to" } as typeof v.crew.manoeuvre;
+    const view = perceive(w);
+    expect(view.activity ?? "").not.toMatch(/hove to|heaving to/);
+    expect(conLine(w)).not.toMatch(/hove to/);
   });
 });

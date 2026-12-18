@@ -142,7 +142,9 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "make-for" && d.place && world.coast) {
     // At a place in the level's orders (J6): the lead's depth and the arming's ground, and he heaves her to there.
     const at = { x: v.x, y: v.y }, fm = Math.max(1, Math.round(depthAt(world, at) / FATHOM)), ground = bottomAt(world, at);
-    return `We're at ${String(d.name)}, sir: ${numberWords(fm)} fathom${fm === 1 ? "" : "s"}${ground === "unknown" ? "" : `, ${ground}`}. I'll heave her to here.`;
+    const lead = `${numberWords(fm)} fathom${fm === 1 ? "" : "s"}${ground === "unknown" ? "" : `, ${ground}`}`;
+    if (typeof d.short === "number") return `I'll heave her to here, sir, ${numberWords(d.short)} cables short of ${String(d.name)}: I'd not lie closer in this wind. ${capital(lead)}.`;
+    return `We're at ${String(d.name)}, sir: ${lead}. I'll heave her to here.`;
   }
   if (kind === "chase" && d.how === "rake") return `We've crossed ${possessive(String(d.name))} stern, sir. Steady on ${compassName(v.heading)}.`;
   if (kind === "chase") return `We're up with ${String(d.name)}, sir: a cable off.`;
