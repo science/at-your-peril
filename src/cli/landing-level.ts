@@ -17,6 +17,8 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { FIXTURE_ORIGIN, FIXTURE_POINTS, fixtureBay } from "../coast/fixture-bay.ts";
+import { periodChart, type ChartSpec } from "../coast/period-chart.ts";
+import type { Coast } from "../coast/coast.ts";
 /** The nights chosen between at Jersey (T84). */
 type Night = "dark" | "half-moon";
 import { Rng } from "../core/rng.ts";
@@ -119,13 +121,31 @@ export function pickupLevel(seed = 1, night: Night = "dark"): World {
   return world;
 }
 
+const CABLE_M = NAUTICAL_MILE / 10;
+
+/**
+ * The captain's chart of the bay for the landing and the pickup (the landing at the chart; 21's ChartSpec): a period
+ * survey in blocks of a hundred metres, laid down on the sheet some sixty metres out, sounded every four cables in
+ * the offing and every two over the cove's approaches, where ships went in. The anchorage and the raid keep the bay's
+ * own soundings (Decided here in night-and-boats.md).
+ */
+export const COVE_CHART: ChartSpec = {
+  block: 4,
+  sheet: { dx: 40, dy: -45, rot: 0 },
+  soundings: { every: 4 * CABLE_M, closer: [{ x: 0, y: 600, radius: 3000, every: 2 * CABLE_M }] },
+};
+
+function coveChart(bay: Coast): Coast {
+  return { ...bay, chart: periodChart(bay, COVE_CHART) };
+}
+
 /** The cove at four in the evening, `days` after the night named, she hove to three miles off with the swell given. */
 function coveNight(seed: number, night: Night, days: number, swell: number, level: string): World {
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
     wind: { from: 270, kn: WIND_KN }, seed, waveHeight: swell,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
-    origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: LANDING_START, epoch: landingEpoch(night) + days * 86_400_000,
+    origin: FIXTURE_ORIGIN, coast: coveChart(fixtureBay()), t: LANDING_START, epoch: landingEpoch(night) + days * 86_400_000,
   });
   // She lies hove to, three miles off: the master heaves her to before the level begins, as in the first demo.
   // Placed there first (T87): hove to at the world's origin, on the beach, she kept the master's lead going, his

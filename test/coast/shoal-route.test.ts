@@ -202,8 +202,9 @@ describe("beating up a long leg that narrows at its end (found in play from the 
     const r = shoalRoute(w, v, { x: 3645, y: 5248 }, { x: 0, y: -600 })!;
     expect(r.channels[0]).toBeGreaterThan(700);
     const last = r.points.length - 1;
-    // The cove's head dries at low water: the route ends in the nearest water that floats her, off its mouth.
-    expect(Math.hypot(r.points[last]!.x, r.points[last]!.y + 600)).toBeLessThan(500);
+    // The cove's head dries at low water: the route ends in the nearest water that floats her, off its mouth (by the
+    // landing's period chart, in blocks of a hundred metres).
+    expect(Math.hypot(r.points[last]!.x, r.points[last]!.y + 600)).toBeLessThan(600);
     for (let i = 1; i < r.points.length; i++) {
       if (r.channels[i] === undefined || r.channels[i]! > 700) continue;
       // A narrow channel only on a leg no longer than it need be: from the open water into the mouth.

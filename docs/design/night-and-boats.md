@@ -532,6 +532,10 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
    Recommended: yes, later, as one intent with the call-fors and the depth.
 3. **The landfall error** is one to two miles at any bearing, the same for the same seed.
 4. **The bay's bottom pattern** is as above: invented, not Erquy's real ground, which the Saint-Brieuc coast has.
+5. **The captain's chart of the bay** (`COVE_CHART` in `src/cli/landing-level.ts`, 21's `ChartSpec`), for the
+   landing and the pickup only: a period survey in blocks of 100 m, laid down 40 m east and 45 m south of true,
+   sounded every four cables in the offing and every two within three kilometres of the cove's approaches. The
+   anchorage and the raid keep the bay's own soundings, so their routes and tests are unchanged.
 
 ## Questions for the user (for the interview)
 

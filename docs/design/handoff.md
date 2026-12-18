@@ -1005,6 +1005,10 @@ The coordinator's overnight direction: the landing playable from the captain's v
   below", "make for the cove"; read `chart` for the casts, give "our position is ..." from the sheet's soundings,
   heave to within two miles at eight, then on deck "answer with one light", "hoist out the cutter", "send the
   passengers in to the cove in the cutter".
+- **The captain's chart of the bay** (bay-chart worktree, with 21's `ChartSpec.soundings`): the landing and the
+  pickup have a period chart (`COVE_CHART` in `src/cli/landing-level.ts`), sounded every two cables over the cove's
+  approaches and every four in the offing; the master's believed depths and routes read it. The casts' letters are
+  21's `BOTTOM_LETTERS`.
 
 ### T88: the week (2026-12-17, night-and-boats worktree)
 

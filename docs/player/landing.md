@@ -165,5 +165,9 @@ from there:
 - **A position off the chart:** `our position is 48 41.5 N 2 28.3 W` (with or without the
   degree and minute signs).
 
+Your chart of the bay is a survey of the period. It is sounded every two cables over the cove's
+approaches and every four in the offing, each sounding with its bottom ("11 s", eleven fathoms on
+sand), and like any chart of its day it is not perfect. Lay the casts the lead gives against it.
+
 He says how far it moves her from where he had her, or that it agrees with his reckoning. A bad
 fix is taken as given: he steers by it as wrongly. `take a departure` alone has him ask from what.
