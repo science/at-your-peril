@@ -2,6 +2,7 @@
  * Distances as a seaman gives them: in cables (a tenth of a nautical mile, about 185 m; see
  * docs/references/naval-glossary.md) or in nautical miles. Values are in nautical miles.
  */
+import { numberWords } from "./words.ts";
 /** How many of each unit make a nautical mile (divided, so 9.3 cables is exactly 0.93). */
 const PER_MILE: Record<string, number> = { cable: 10, cables: 10, mile: 1, miles: 1, nm: 1 };
 
@@ -57,9 +58,26 @@ export function byEye(nm: number): number {
   return nm < 5 ? Math.round(nm * 2) / 2 : Math.round(nm);
 }
 
-/** A range in words as the deck gives it: cables under two miles, miles from two up ("4.5 cables", "a cable", "2.5 miles"). */
+/**
+ * A range as an officer says it, in words and never a decimal (the deck worker's play, 2026-12-18: "1.25 cables",
+ * "0.38 cables"): under a quarter cable in yards to the ten; then half a cable, a cable; whole and half cables to five;
+ * whole cables to two miles; half miles to five; whole miles beyond. "forty yards", "a cable and a half", "seven
+ * cables", "two and a half miles".
+ */
 export function rangeWords(nm: number): string {
-  if (nm >= 2) return `${round(nm, 2)} miles`;
-  const c = round(nm * 10, 2);
-  return c === 0.5 ? "half a cable" : c === 1 ? "a cable" : `${c} cables`;
+  const c = nm * 10;
+  if (c < 0.35) return `${numberWords(Math.max(1, Math.round((nm * YARDS_PER_MILE) / 10)) * 10)} yards`;
+  if (c < 0.75) return "half a cable";
+  if (c < 1.25) return "a cable";
+  if (c < 5.25) {
+    const h = Math.round(c * 2) / 2, whole = Math.floor(h);
+    if (h === 1.5) return "a cable and a half";
+    return h > whole ? `${numberWords(whole)} and a half cables` : `${numberWords(whole)} cables`;
+  }
+  if (Math.round(c) < 20) return `${numberWords(Math.round(c))} cables`;
+  const m = nm < 5 ? Math.round(nm * 2) / 2 : Math.round(nm), whole = Math.floor(m);
+  return m > whole ? `${numberWords(whole)} and a half miles` : `${numberWords(whole)} miles`;
 }
+
+/** Yards in a nautical mile (1852 m at 0.9144 m to the yard). */
+const YARDS_PER_MILE = 1852 / 0.9144;

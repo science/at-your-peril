@@ -38,12 +38,21 @@ describe("a range judged by eye (the-captains-view.md, range by eye)", () => {
     expect(byEye(15.7)).toBe(16);
   });
 
-  it("is said as a seaman says it: cables under two miles, miles from two up", () => {
+  it("is said as an officer says it, in words and never a decimal: yards, half a cable, a cable; half cables to five, whole cables to two miles, then miles (the deck worker's play, 2026-12-18)", () => {
+    expect(rangeWords(0.002)).toBe("ten yards");
+    expect(rangeWords(0.02)).toBe("forty yards");
+    expect(rangeWords(0.038)).toBe("half a cable");
     expect(rangeWords(0.05)).toBe("half a cable");
     expect(rangeWords(0.1)).toBe("a cable");
-    expect(rangeWords(0.45)).toBe("4.5 cables");
-    expect(rangeWords(1.2)).toBe("12 cables");
-    expect(rangeWords(2.5)).toBe("2.5 miles");
-    expect(rangeWords(16)).toBe("16 miles");
+    expect(rangeWords(0.125)).toBe("a cable and a half");
+    expect(rangeWords(0.2)).toBe("two cables");
+    expect(rangeWords(0.45)).toBe("four and a half cables");
+    expect(rangeWords(0.74)).toBe("seven cables");
+    expect(rangeWords(1.2)).toBe("twelve cables");
+    expect(rangeWords(1.98)).toBe("two miles");
+    expect(rangeWords(2.3)).toBe("two and a half miles");
+    expect(rangeWords(2.5)).toBe("two and a half miles");
+    expect(rangeWords(16)).toBe("sixteen miles");
+    for (const nm of [0.0123, 0.038, 0.125, 0.4567, 1.234, 3.33, 7.77]) expect(rangeWords(nm)).not.toMatch(/\d/);
   });
 });

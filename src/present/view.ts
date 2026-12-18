@@ -7,7 +7,7 @@ import { NUMBER_WORDS, numberWords, possessive } from "../core/words.ts";
 import { colours, NATION_NAMES } from "../orders/colours.ts";
 import { sailWorkWords } from "../ship/groups.ts";
 import { SHOT_NAMES } from "../ship/guns.ts";
-import { byEye as eyeNm, distanceWords } from "../core/distance.ts";
+import { byEye as eyeNm, distanceWords, rangeWords } from "../core/distance.ts";
 import { compassName, describeRelative, norm180 } from "../core/angles.ts";
 import { CABLE, toKnots, NAUTICAL_MILE } from "../core/units.ts";
 import type { StationAt } from "../crew/station.ts";
@@ -481,11 +481,12 @@ export function describeOrder(spec: OrderSpec): string {
  * "2 cables" (`spoken`: "two cables", as an officer says it).
  */
 export function cablesWords(m: number, spoken = false): string {
+  // Spoken, as an officer says it: in words, never a decimal (rangeWords).
+  if (spoken) return rangeWords(m / NAUTICAL_MILE);
   const c = Math.round((m / CABLE) * 4) / 4;
   if (c <= 0.25) return "a quarter of a cable";
   if (c === 0.5) return "half a cable";
   if (c === 1) return "a cable";
-  if (spoken && Number.isInteger(c) && c <= 10) return `${NUMBER_WORDS[c]} cables`;
   return `${c} cables`;
 }
 
