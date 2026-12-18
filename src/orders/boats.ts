@@ -81,7 +81,10 @@ export function shoreBoat(world: World): string {
   const boats = ours(world).boats.boats;
   if (boats[FIRST_CUTTER]?.stage !== "stove") return FIRST_CUTTER;
   const sound = Object.entries(boats).filter(([, b]) => b && b.vessel && b.stage !== "stove").map(([id, b]) => ({ id, afloat: b!.stage === "afloat" }));
-  return (sound.find((b) => b.afloat) ?? sound[0])?.id ?? FIRST_CUTTER;
+  // The launch last: she is kept for laying out the anchors (anchoring.md, Decided here 23).
+  const cls = ours(world).cls, heavy = (id: string) => !!cls.boats?.find((b) => b.id === id)?.heavy;
+  const rank = (b: { id: string; afloat: boolean }) => (b.afloat ? 0 : 1) + (heavy(b.id) ? 2 : 0);
+  return sound.sort((a, b) => rank(a) - rank(b))[0]?.id ?? FIRST_CUTTER;
 }
 
 /** Whether a vessel afloat is one of our own boats (any of them, not only the cutter). */

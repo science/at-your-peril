@@ -18,7 +18,8 @@ describe("the cutter stove, another boat goes", () => {
       w.lanterns![0]!.answered = w.t;
       const s = step(w)!;
       expect(s.remind).not.toMatch(/the cutter/);
-      expect(s.remind).toMatch(/shall we hoist out the (jolly boat|second cutter|launch) .*\(hoist out the (jolly boat|second cutter|launch)\)/);
+      // Not the launch, kept for laying out the anchors, while a lighter boat is aboard.
+      expect(s.remind).toMatch(/shall we hoist out the (jolly boat|second cutter) .*\(hoist out the (jolly boat|second cutter)\)/);
       expect(s.aim).not.toMatch(/the cutter/);
     });
   }
