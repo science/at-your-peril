@@ -472,8 +472,10 @@ other.
   - One vessel to an order. The second is taken by the same order given again, which the first
     lieutenant carries out by signal (the cutter's pendant over 80, hoist kind `possess`) while she
     lies by her first prize; the plan's "of the Marie-Jeanne and the Deux Frères" in one order is not read.
-  - Lying by her prize the boat holds herself with her oars but drifts apart from the prize, about a
-    cable in ten minutes in force 3.
+  - Lying by her prize the boat is made fast astern of her by her painter (`holdInTow`), as the plan had
+    her, until a signal sends her on or the recall brings her back (2026-12-18). Before, she held herself
+    with her oars and drifted apart, about a cable in ten minutes in force 3: 18 cables off the
+    *Marie-Jeanne* in the user's game at seed 27205.
   - Men away: the boat's ten and her prize crews are not yet missed at the guns (a stand-in until S6,
     the crew by role).
   - The cutter beats up to a prize to windward of her by the pilot's `navigateTo`; she lets fly her
