@@ -7,7 +7,12 @@ import { describe, expect, it } from "vitest";
 import { createObject } from "../../src/objects/objects.ts";
 import { underWay } from "../../src/objects/motion.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
-import { closestApproaches, reckon, runAhead } from "../../src/orders/reckoning.ts";
+import { closestApproaches, forecastCopy, reckon, runAhead } from "../../src/orders/reckoning.ts";
+import { addVessel, cloneWorld, stepWorld } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { reckonedPlace } from "../../src/crew/watch.ts";
+import { bookOf, knownOf } from "../../src/orders/known.ts";
+import { KNOT } from "../../src/core/units.ts";
 import { frigateAtSea, sail } from "./support.ts";
 import { ours } from "../../src/orders/world.ts";
 import { SCENARIOS } from "../../src/cli/scenarios.ts";
@@ -172,4 +177,76 @@ describe("the officers' reckoning in action (decisions.md, 2026-12-17)", () => {
     expect(shots(runAhead(w, 180, { stream: "world" }).events)).toBeGreaterThan(0);
     expect(shots(reckon(w, 180).events)).toBe(0);
   }, 300_000);
+});
+
+describe("other vessels in his reckoning, by what our watch knows (first-lieutenant.md, \"By what the watch knows\")", () => {
+  /** Our frigate on east at 8 knots and a brig a mile to the north on west at about 3.5, sailed until the watch has her figure. */
+  function brigInSight() {
+    const w = frigateAtSea({ heading: 90 });
+    issueOrder(w, { kind: "steer", heading: 90 });
+    const me = ours(w);
+    const brig = addVessel(w, { id: "brig", cls: ALBATROSS, name: "Furet", preset: "all plain sail", heading: 270, speedKn: 3.5, x: me.ship.x + 400, y: me.ship.y + 1852, weatherliness: me.crew.weatherliness });
+    issueOrder(w, { kind: "steer", heading: 270 }, brig);
+    sail(w, 120);
+    return { w, brig };
+  }
+
+  it("a vessel the watch has a figure for stands on at it, from where he reckons she is, whatever her own orders", () => {
+    const { w, brig } = brigInSight();
+    const r = ours(w).crew.watch.on["brig"]!;
+    expect(r.est.ready).toBe(true);
+    const from = reckonedPlace(r, ours(w).crew.watch.t), east = r.est.east!, north = r.est.north!;
+    issueOrder(w, { kind: "steer", heading: 0 }, brig); // she hauls up: our watch cannot know it yet
+    const c = forecastCopy(w, { stream: "own" }), her = c.ships.find((v) => v.id === "brig")!;
+    for (let i = 0; i < 240; i++) stepWorld(c);
+    expect(Math.hypot(her.ship.x - (from.x + east * 120), her.ship.y - (from.y + north * 120))).toBeLessThan(1);
+    // The truth: she hauls up and stands to the north.
+    const truth = cloneWorld(w), real = truth.ships.find((v) => v.id === "brig")!;
+    for (let i = 0; i < 240; i++) stepWorld(truth);
+    expect(Math.hypot(real.ship.x - her.ship.x, real.ship.y - her.ship.y)).toBeGreaterThan(50);
+  });
+
+  it("a vessel lost to sight drifts on from where she was last seen by the watch's last figure for her", () => {
+    const { w } = brigInSight();
+    const k = knownOf(ours(w), "brig")!;
+    delete ours(w).crew.watch.on["brig"];
+    Object.assign(k, { deck: false, masthead: false, lostAt: w.t - 60, last: { ...k.last, t: w.t - 60, x: 1000, y: 2000 }, figure: { course: 90, speedKn: 4, t: w.t - 60 } });
+    const c = forecastCopy(w, { stream: "own" }), her = c.ships.find((v) => v.id === "brig")!;
+    expect(her.ship.x).toBeCloseTo(1000 + 4 * KNOT * 60, 0);
+    expect(her.ship.y).toBeCloseTo(2000, 0);
+    for (let i = 0; i < 20; i++) stepWorld(c);
+    expect(her.ship.x).toBeCloseTo(1000 + 4 * KNOT * 70, 0);
+  });
+
+  it("a vessel our people have never seen is not in it", () => {
+    const { w } = brigInSight();
+    delete ours(w).crew.watch.on["brig"];
+    delete bookOf(ours(w)).list["brig"];
+    const c = forecastCopy(w, { stream: "own" }), her = c.ships.find((v) => v.id === "brig")!;
+    expect(Math.hypot(her.ship.x - ours(c).ship.x, her.ship.y - ours(c).ship.y)).toBeGreaterThan(1e6);
+  });
+
+  it("the god view's ghost is the truth still: she sails under her own orders", () => {
+    const { w, brig } = brigInSight();
+    issueOrder(w, { kind: "steer", heading: 0 }, brig);
+    const truth = cloneWorld(w), real = truth.ships.find((v) => v.id === "brig")!;
+    const ghost = forecastCopy(w, { stream: "world" }), hers = ghost.ships.find((v) => v.id === "brig")!;
+    for (let i = 0; i < 240; i++) { stepWorld(truth); stepWorld(ghost); }
+    expect(hers.ship.x).toBe(real.ship.x);
+    expect(hers.ship.y).toBe(real.ship.y);
+  });
+
+  it("another ship's order does not make him reckon again; ours does", () => {
+    const { w, brig } = brigInSight();
+    w.objects.push(createObject("can", { id: "7", name: "the Mewstone buoy", x: ours(w).ship.x + 3000, y: ours(w).ship.y }));
+    sail(w, 1);
+    const first = w.officers.lieutenant.reckoning!;
+    expect(first).not.toBeNull();
+    issueOrder(w, { kind: "steer", heading: 0 }, brig);
+    sail(w, 1);
+    expect(w.officers.lieutenant.reckoning!.at).toBe(first.at);
+    issueOrder(w, { kind: "steer", heading: 95 });
+    sail(w, 1);
+    expect(w.officers.lieutenant.reckoning!.at).toBeGreaterThan(first.at);
+  });
 });

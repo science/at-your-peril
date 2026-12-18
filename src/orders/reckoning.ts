@@ -23,6 +23,8 @@ import { closestApproach } from "../core/relative.ts";
 import { KNOT } from "../core/units.ts";
 import type { ShipState } from "../ship/types.ts";
 import { velocityOf } from "../objects/motion.ts";
+import { reckonedPlace } from "../crew/watch.ts";
+import { knownOf } from "./known.ts";
 
 export interface TrackPoint { t: number; x: number; y: number; heading: number }
 
@@ -44,11 +46,55 @@ export interface Forecast {
 
 const EVERY = 4; // steps: a track point every 2 s
 
-export function runAhead(world: World, seconds: number, opts: { stream: "world" | "own" }): Forecast {
+/**
+ * The copy of the world a forecast sails ahead. The officer's (`own`) has his own random stream, works no guns, and
+ * holds the other vessels as our watch knows them (`byTheWatch`); the god view's (`world`) is the world itself.
+ */
+export function forecastCopy(world: World, opts: { stream: "world" | "own" }): World {
   const w = cloneWorld(world);
-  if (opts.stream === "own") { w.rng = new Rng(reckoningSeed(world)); w.sailedOnly = true; }
+  if (opts.stream === "own") { w.rng = new Rng(reckoningSeed(world)); w.sailedOnly = true; byTheWatch(world, w); }
   w.officers.enabled = false;
   w.forecast = true;
+  return w;
+}
+
+/** So far off that nothing he reckons comes near her (m): a vessel our people have never seen. */
+const UNSEEN_OFF = 1e7;
+
+/**
+ * The other vessels in the copy `w` as our watch knows them (first-lieutenant.md, "By what the watch knows"):
+ *
+ * - **With a figure:** where the watch reckons she is now, standing on at his figure for her course and speed.
+ * - **In sight, no figure yet:** where she is seen, standing on at the book's last figure for her if it has one,
+ *   else lying where she is.
+ * - **Lost to sight:** where she was last seen, carried on by the last figure for her (she is taken to have stood
+ *   on), or lying there with none.
+ * - **Never seen:** far off, out of his reckoning.
+ *
+ * Her heading and way are set to the motion so that what reads them (her aspect, her course over the ground)
+ * agrees; nothing aboard her is worked (`World.watched`).
+ */
+function byTheWatch(world: World, w: World): void {
+  const me = ours(world), watch = me.crew.watch;
+  w.watched = {};
+  for (const v of w.ships.slice(1)) {
+    const r = watch.on[v.id], k = knownOf(me, v.id);
+    const figure = k?.figure ? { east: Math.sin((k.figure.course * Math.PI) / 180) * k.figure.speedKn * KNOT, north: Math.cos((k.figure.course * Math.PI) / 180) * k.figure.speedKn * KNOT } : { east: 0, north: 0 };
+    let at: { x: number; y: number }, go: { east: number; north: number };
+    if (r?.est.ready) { at = reckonedPlace(r, watch.t); go = { east: r.est.east!, north: r.est.north! }; }
+    else if (k && (k.deck || k.masthead)) { at = { x: v.ship.x, y: v.ship.y }; go = figure; }
+    else if (k) { const dt = world.t - k.last.t; at = { x: k.last.x + figure.east * dt, y: k.last.y + figure.north * dt }; go = figure; }
+    else { at = { x: me.ship.x + UNSEEN_OFF, y: me.ship.y }; go = { east: 0, north: 0 }; }
+    w.watched[v.id] = go;
+    const through = { east: go.east - world.current.east, north: go.north - world.current.north };
+    const way = Math.hypot(through.east, through.north);
+    Object.assign(v.ship, { x: at.x, y: at.y, u: way, v: 0, r: 0 });
+    if (way > 0.2) v.ship.heading = (Math.atan2(through.east, through.north) * 180 / Math.PI + 360) % 360;
+  }
+}
+
+export function runAhead(world: World, seconds: number, opts: { stream: "world" | "own" }): Forecast {
+  const w = forecastCopy(world, opts);
   const track: TrackPoint[] = [];
   const events: GameEvent[] = [];
   // Where each object is at each track point: a vessel under way moves on in the copy, as the ship does.

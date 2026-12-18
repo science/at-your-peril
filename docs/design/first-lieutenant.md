@@ -298,6 +298,56 @@ two tiers:
 At ×100 that is about 13% of a core at worst. At ×20 it is under 3%. The time-allowed estimate
 (check 6) needs no run-ahead: it is arithmetic on the course's legs and the sail table.
 
+### By what the watch knows (built 2026-12-17: the rule above, carried out)
+
+The section above says that other ships enter his reckoning "from the captain's perceived contacts,
+not from the truth". Until now they did not. Two leaks of truth were found while the suite was being
+made quicker (decisions.md, 2026-12-17):
+
+- **Her true orders.** In the copy each other ship stood on under the orders she really had, from her
+  true position, course and speed, her crew and helm worked as in the world. Her commander gave no new
+  orders in the copy, so the reckoning did not know what she would decide. It did know what she had
+  just decided, the moment she decided it.
+- **Her orders as his signal to reckon again.** He reckoned again whenever the world's order counter
+  moved, and every ship's orders move it. So he re-reckoned the moment the enemy gave an order. In the
+  sham fight's demo the *Circe* gave 228 orders in 84 game minutes, and 77 of his 93 reckonings were
+  made for an order.
+
+Both are mended (decisions.md, 2026-12-17):
+
+- **Other vessels move as our watch knows them.** In the officer's copy (`reckon`, not the god view's
+  ghost) each other vessel stands on in a straight line at the watch's figure for her course and speed
+  over the ground, from where the watch reckons she is (`reckonedPlace`). Nothing aboard her is worked:
+  no helm, sails, commander or guns.
+  - In sight but with no figure yet (the watch needs 45 seconds or more of sightings): she starts where
+    she is seen, and stands on at the book's last figure for her if it has one, or lies still.
+  - Lost to sight: she starts where she was last seen and **drifts on by the last figure for her**: he
+    takes her to have stood on. With no figure, she lies where she was last seen.
+  - Never seen by our people: she is not in his reckoning.
+- **He reckons again on our own orders only:** each ship counts the orders given to her
+  (`Vessel.ordered`), and he watches ours. Her alterations reach him as the watch sees them: when her
+  track leaves his reckoning's by more than 50 m (checked after 60 s), or when the reckoning is 180 s
+  old.
+
+**What it changed, measured:**
+
+- The golden check moves in one scenario of 21: the sham fight. Only its frames change (the reckoning's
+  track, drawn by the god view). Every printed line is the same.
+- In the sham fight's demo he reckons 22 times instead of 93. Of those 22, one foresees something
+  different: 701 s into the game, the new reckoning foresees that the master cannot match her speed (`SpeedBeyond`).
+  The old reckoning, sailing her true helm, did not. Where our ship ends each reckoning differs by 62 m
+  at the median and 582 m at most.
+- The boat trial: 23 reckonings, none different. The first command: none at all, since he reckons only
+  with marks or a hoy in reach.
+- His warnings are about marks, the hoy and the course. Another ship changes them only through our own
+  track when our orders follow her (keep station, chase, intercept). So a warning comes later, or
+  differs, only when she alters course while we follow her near a mark. Then he sees it 45 seconds or
+  more later, when the watch's figure catches up, instead of at the moment of her order.
+- The lieutenant's tests, his corpus, the REPL fight and boat demos and the matches all pass unchanged.
+- The cost: the sham fight's profile case runs in about half the time of the gun-free reckoning
+  (13.5 s to 6.5 s, on a loaded machine), and about a third of the time it took before either change.
+  Trials with no other ship are unchanged.
+
 ## When he speaks
 
 He reuses everything the master's inquiries already have: findings with a nature, grace clocks

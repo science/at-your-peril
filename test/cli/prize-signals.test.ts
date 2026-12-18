@@ -2,32 +2,47 @@
  * Signalling the prizes, played through the REPL (docs/design/signalling-prizes.md): the Marie-Jeanne taken
  * by the ruse at seed 1, then told by flag signal what to do, in the words a captain uses.
  */
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
+import { keepSession, restoreSession } from "../../src/cli/keep.ts";
 import { legible } from "../../src/orders/signals.ts";
 import { ours } from "../../src/orders/world.ts";
 
-function takenMarieJeanne(): Session {
+function started(): Session {
   const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
   if ("error" in r) throw new Error(r.error);
-  const s = r.session;
+  return r.session;
+}
+
+/**
+ * The Marie-Jeanne taken by the ruse, played once and kept (src/cli/keep.ts): each test goes on from a copy. Every
+ * test played the same taking from the start before (decisions.md, 2026-12-17).
+ */
+let taken: Buffer;
+/** What was said as she was taken. */
+let takenSaid: string;
+beforeAll(() => {
+  const s = started();
   for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",
     "keep station on the Marie-Jeanne's larboard beam, half a cable off", "next 20", "yes", "send the cutter to take possession of the Marie-Jeanne"]) execute(s, line);
-  const out = execute(s, "next 20").join("\n");
-  if (!out.includes("Marie-Jeanne is ours")) throw new Error(`not taken:\n${out}`);
+  takenSaid = execute(s, "next 20").join("\n");
+  if (!takenSaid.includes("Marie-Jeanne is ours")) throw new Error(`not taken:\n${takenSaid}`);
+  const kept = keepSession(s);
+  if (!kept) throw new Error("the first command could not be kept");
+  taken = kept;
+}, 600_000);
+
+function takenMarieJeanne(): Session {
+  const s = started();
+  restoreSession(s, taken);
   return s;
 }
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
 describe("signalling the prizes, played", () => {
   it("taken, her prize master has his standing orders", () => {
-    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
-    if ("error" in r) throw new Error(r.error);
-    const s = r.session;
-    for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",
-      "keep station on the Marie-Jeanne's larboard beam, half a cable off", "next 20", "yes", "send the cutter to take possession of the Marie-Jeanne"]) execute(s, line);
-    expect(say(s, "next 20")).toContain("Her prize master has his orders: to keep two miles from the enemy.");
+    expect(takenSaid).toContain("Her prize master has his orders: to keep two miles from the enemy.");
   });
 
   it("'signal the Marie-Jeanne to steer west for three miles and heave to': her pendant, 87 and the west flag; she answers with the jack", () => {
@@ -61,8 +76,6 @@ describe("signalling the prizes, played", () => {
   it("refused: a vessel not ours, and no prizes yet", () => {
     const s = takenMarieJeanne();
     expect(say(s, "signal the Vigilante to heave to")).toContain("The Vigilante is not ours to order, sir.");
-    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
-    if ("error" in r) throw new Error(r.error);
-    expect(say(r.session, "signal the prizes to heave to")).toContain("We have no prizes to signal, sir.");
+    expect(say(started(), "signal the prizes to heave to")).toContain("We have no prizes to signal, sir.");
   });
 });

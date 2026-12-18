@@ -128,6 +128,24 @@ seeds are tests of how robust it is. These could run once per train, or nightly,
 every landing's suite. This is not done: a change that breaks seed 12 alone would then land, and be
 found later.
 
+## Measured at the landings (2026-12-17, late)
+
+- **The first landing** (the workers, the incremental check, the matches with the officers off): its
+  suite took 393 s of wall time and 2,646 s of test time on 7 workers. The whole tree peaked at 3.5 GB,
+  and the machine never had less than 2.3 GB available. The suites before it took 468 to 567 s and
+  about 2,100 s of test time on 4 workers.
+- **The second** (the reckoning works no guns, and the shared plays below): the sham fight's profile
+  case went from 17.4 s to 9.5 s. Files, each run alone on a loaded machine:
+  - start-line, 30 s to 3 s;
+  - the speakers' check, the frames no longer hashed (about 15 s less);
+  - the anchorage's stranger: one game to the anchoring, kept, instead of five;
+  - par worked out once for a trial and a seed.
+- **The third** (the reckoning by what our watch knows, first-lieutenant.md, "By what the watch
+  knows"): on top of the second, it halves the sham fight again (13.5 s to 6.5 s on a loaded
+  machine), and the REPL fight test went from about 16 s to 10 s. Golden moves in the sham fight's
+  frames alone. With it, prize signals (41 s to 14 s) and the captain's frame (9.6 s to 7.8 s) each
+  play their game once.
+
 ## Next: the slowest files (estimates from reading them, not yet measured)
 
 None of these touches a demo script. Each keeps what the test asserts.

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
-import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { addVessel, cloneWorld, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { estimateWeatherliness, issueOrder } from "../../src/orders/orders.ts";
@@ -43,9 +43,18 @@ describe("the captain's frame (the-captains-view.md, model 5)", () => {
     ["the sham fight under way", () => run(createTrial("sham-fight", 4, { par: false }), 600)],
   ];
 
+  // Each world made once, and each test given a copy of it (cloneWorld): sailing them is the cost, and both tests
+  // played the same hour (decisions.md, 2026-12-17).
+  const made = new Map<string, World>();
+  const copyOf = (name: string, make: () => World): World => {
+    let w = made.get(name);
+    if (!w) made.set(name, (w = make()));
+    return cloneWorld(w);
+  };
+
   for (const [name, make] of worlds) {
     it(`is unchanged by anything the ship neither sees nor has seen: ${name}`, () => {
-      const w = make();
+      const w = copyOf(name, make);
       const before = json(w);
       // Add a vessel far beyond sight, move her, take her away again.
       const far = farBrig(w);
@@ -63,7 +72,7 @@ describe("the captain's frame (the-captains-view.md, model 5)", () => {
     });
 
     it(`holds no position on the earth: the whole world moved, the frame is the same: ${name}`, () => {
-      const w = make();
+      const w = copyOf(name, make);
       const before = json(w);
       shift(w, 12345.5, -6789.25);
       expect(json(w)).toBe(before);

@@ -56,6 +56,7 @@ import { enforce } from "./rulings.ts";
  */
 export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world)): Order {
   const order: Order = { id: world.nextOrderId++, spec, issuedAt: world.t, status: "active" };
+  v.ordered = (v.ordered ?? 0) + 1;
   const { crew, ship, cls } = v;
   const mine = isOurs(world, v);
   const env = envOf(world);

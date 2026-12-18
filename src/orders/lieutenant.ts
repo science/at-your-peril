@@ -57,8 +57,8 @@ import { streamAt } from "../coast/streams.ts";
 export interface LieutenantState {
   /** His latest reckoning, or null if there is nothing to forecast against. */
   reckoning: Forecast | null;
-  /** The latest order he has seen given (its id), and when. */
-  orderId: number;
+  /** How many orders he has seen given to our ship (`Vessel.ordered`), and when the latest was: another ship's are not his to know. */
+  ordersSeen: number;
   orderAt: number;
   /** The proposal he worked out for the danger he sees, so he works it out once. */
   danger: { object: string; proposal: OrderSpec; facts: Record<string, string> } | null;
@@ -92,7 +92,7 @@ const DANGER_NEARER = 120;
 const LAST_CHANCE = 90;
 
 export function createLieutenant(world: World): LieutenantState {
-  return { reckoning: null, orderId: world.nextOrderId, orderAt: world.t, danger: null, progress: null, leg: null, helm: null };
+  return { reckoning: null, ordersSeen: world.ships[0]?.ordered ?? 0, orderAt: world.t, danger: null, progress: null, leg: null, helm: null };
 }
 
 /** The master is conning her: a route round marks or a beat to windward is his. */
@@ -120,8 +120,9 @@ export { BOARD_KINDS, COURSE_KINDS, QUARTERS_KINDS, ROLE_OF } from "./findings.t
 /** What the first lieutenant sees now. Keeps his reckoning up to date first. */
 export function lieutenantChecks(world: World, events: GameEvent[]): Seen[] {
   const l = world.officers.lieutenant, o = world.officers;
-  const ordered = world.nextOrderId !== l.orderId;
-  if (ordered) { l.orderId = world.nextOrderId; l.orderAt = world.t; }
+  const given = ours(world).ordered ?? 0;
+  const ordered = given !== l.ordersSeen;
+  if (ordered) { l.ordersSeen = given; l.orderAt = world.t; }
   const inForce = ours(world).order;
   if (inForce && inForce.id !== l.helm?.id) l.helm = { id: inForce.id, spec: inForce.spec, at: inForce.issuedAt };
   const leg = nextWaypoint(world)?.leg ?? null;

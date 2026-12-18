@@ -47,8 +47,14 @@ the details, the history of 48 hours of landings and a merge-train design for co
   scenarios without them. The god view's ghost (`predict.ts`, the true future) still fights. Left
   for the user: the reckoning plays other ships by their true present orders, and any ship's order
   (the enemy's too) makes him reckon again, through the world's order counter. That is truth, not
-  knowledge. A copy that moves them by what our watch knows, reckoned again on our own orders
-  only, is built on a branch of its own for the user's yes.
+  knowledge, and first-lieutenant.md already ruled that other ships enter his reckoning "from the
+  captain's perceived contacts, not from the truth". So the rule is now carried out (the coordinating
+  session's decision, to be told to the user): in his copy each other vessel stands on at the
+  watch's figure for her from where the watch puts her (one lost to sight drifts on from where she
+  was last seen by her last figure; one never seen is not in it), and he reckons again on our own
+  orders only (`Vessel.ordered`). The god view's ghost keeps the truth. Golden moves in the sham
+  fight's frames alone: no printed line changes anywhere. In the sham fight's demo he reckons 22
+  times instead of 93 (first-lieutenant.md, "By what the watch knows").
 - **Tests that played the same game several times play it once.** Par is worked out once for a
   trial and a seed (a `WeakMap` by the trial's entry). The master's runs at windward and leeward
   start with par off, which they never read (start-line 30 s to 3 s). The stranger's tests keep the

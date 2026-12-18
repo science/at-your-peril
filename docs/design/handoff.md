@@ -614,6 +614,26 @@ we are targeting... set targeting to hull, decks, or rigging/sails. Unwise or in
 - Jev and model lines wait for the re-record (`docs/review/rerecord-queue.md`).
 - Tests: `test/orders/aim-by-shot.test.ts`, `test/cli/aim-words.test.ts`, `test/orders/rulings.test.ts` (grape aloft,
   chain in the hull).
+### The officers' reckoning by what the watch knows, and the suite quicker (2026-12-17, agent worktree)
+
+From the work on the suite's memory and time (`docs/review/test-throughput.md`; decisions.md, 2026-12-17).
+- **The reckoning sails her, it does not fight** (`World.sailedOnly`, set in `forecastCopy` in
+  `src/orders/reckoning.ts` for `reckon` only): `stepWorld` works no quarters, guns, firing, shot or gun reports in it.
+  The god view's ghost (`predict.ts`, stream `world`) still does. Golden unchanged.
+- **Other vessels by what our watch knows** (`byTheWatch` in `reckoning.ts`, `World.watched`; first-lieutenant.md, "By
+  what the watch knows"): in his copy each other vessel moves in a straight line at the watch's figure, from where the
+  watch puts her (`reckonedPlace`). Nothing aboard her is worked. One in sight with no figure starts where she is seen,
+  one lost to sight drifts on from where she was last seen by the book's last figure (`Known.figure`), one never seen
+  is put far off. Tests: `test/orders/reckoning.test.ts` ("other vessels in his reckoning").
+- **He reckons again on our own orders only:** `Vessel.ordered` counts each ship's orders (`issueOrder`), and
+  `LieutenantState.ordersSeen` replaces `orderId` (which read the world's counter, moved by every ship). In the sham
+  fight's demo he reckons 22 times, not 93.
+- **Golden:** the sham fight's frames move (the reckoning's track drawn by the god view); no printed line anywhere.
+- **The tests:** par is worked out once per trial and seed (`parOf` in `src/exercise/trials.ts`, a `WeakMap`).
+  `goldenRun(..., { hash: false })` skips the frames' hash. The stranger's tests and prize signals keep their game
+  once played (`src/cli/keep.ts`) and go on from copies; the captain's frame copies its worlds (`cloneWorld`).
+- **Found:** his warnings read only `world.objects` (marks, the hoy, the cask), so another ship changes them only
+  through our own track when our order follows her. He never reckons in the first command (no objects there).
 
 ### Closing a vessel with no headway (2026-12-18, the user's UAT of the first command, agent worktree)
 

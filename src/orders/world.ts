@@ -146,6 +146,12 @@ export interface World {
    * cost of a reckoning in action, and no hash of the game moved without them). The god view's ghost fights on.
    */
   sailedOnly?: boolean;
+  /**
+   * In an officer's reckoning, the other vessels as our watch knows them (reckoning.ts, `byTheWatch`): each stands on
+   * at the course and speed over the ground given here, from where he puts her, and nothing aboard her is worked.
+   * Knowledge, not truth (first-lieutenant.md, "By what the watch knows").
+   */
+  watched?: Record<string, { east: number; north: number }>;
   /** Each ship's umpire's own chance, by her id (orders/rulings.ts): seeded the first time he rules. */
   umpires?: Record<string, Rng>;
   t: number;
@@ -245,6 +251,8 @@ export interface Vessel {
   lights?: "shown" | "darkened";
   ship: ShipState;
   crew: CrewState;
+  /** How many orders she has been given (orders.ts, `issueOrder`): our officers reckon again on ours alone. */
+  ordered?: number;
   /** The helm/manoeuvre order in force, and the sail order in force. */
   order: Order | null;
   sailOrder: Order | null;
@@ -567,6 +575,8 @@ export function stepWorld(world: World): GameEvent[] {
   // The other ships sail in the same wind, each on her own chance, over the same step.
   const hailed: Said[] = []; // what our boats' officers report to the ship
   const others = world.ships.slice(1).map((v) => {
+    const watched = world.watched?.[v.id];
+    if (watched) { v.ship.x += watched.east * DT; v.ship.y += watched.north * DT; return { v, crew: [], tel: null }; }
     const own = envOf(world, v.ship);
     followQuarry(world, v, own);
     followStation(world, v);
@@ -738,7 +748,10 @@ export function stepWorld(world: World): GameEvent[] {
   // What happened aboard the others is theirs, for whoever commands them: the captain hears none of it.
   // How the captain's orders stand: changed only by what he has just been told.
   if (!world.forecast) keepOrderBook(world, events);
-  for (const o of others) o.v.events = [...o.crew.map((e) => fromCrew(t, e)), ...aboard.get(o.v.id)!, ...wearAndTear(world, o.v, o.tel), ...updateOrders(world, o.v, o.crew, o.tel)];
+  for (const o of others) {
+    if (!o.tel) { o.v.events = []; continue; } // moved by our watch's knowledge, in a reckoning: nothing aboard her is worked
+    o.v.events = [...o.crew.map((e) => fromCrew(t, e)), ...aboard.get(o.v.id)!, ...wearAndTear(world, o.v, o.tel), ...updateOrders(world, o.v, o.crew, o.tel)];
+  }
   return events;
 }
 
