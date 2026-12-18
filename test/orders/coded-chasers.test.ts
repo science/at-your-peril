@@ -123,6 +123,9 @@ describe("the coded captains", () => {
     Object.assign(vig.ship, { x: at.x, y: at.y, heading: us.ship.heading });
     w.convoy!.vessels.find((x) => x.id === "vigilante")!.believes = "enemy";
     const c = captainOf(vig)!;
+    // Her captain judging the range exactly (the-imperfect-captain.md): placed at three cables, the least range for her
+    // chase guns, a captain who judges it by eye and makes it less sees no chase. The chase guns are what is tried.
+    if (c.character) { delete c.character.eye; delete c.character.react; }
     c.fighting = true;
     c.pressing = true;
     beatToQuarters(w, vig);

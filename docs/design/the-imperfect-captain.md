@@ -54,3 +54,5 @@ captain without a character, or with one made before these figures (par's Apollo
    imperfect captain does not foul the player more often.
 3. The test of our shots' being noted between the convoy's looks (`escorts-press.test.ts`) holds both escorts'
    captains exact: with their errors the Vigilante drifts out of our arc and rightly takes us for slack.
+4. So does the test of the gun-brig's chase gun (`coded-chasers.test.ts`): placed at three cables, the least range
+   for chase guns, a captain who judges it less sees no chase, and placed further off she never comes up with us.
