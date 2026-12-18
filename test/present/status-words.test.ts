@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { describeRelative } from "../../src/core/angles.ts";
 import { perceive, pointOfSail } from "../../src/present/view.ts";
+import { presetPlan } from "../../src/ship/ship.ts";
 import { frigateAtSea } from "../orders/support.ts";
 
 describe("the point of sail agrees with the wind's words (T28)", () => {
@@ -28,6 +29,15 @@ describe("the sails in the status with sails shot away (T28)", () => {
     w.ships[0]!.ship.sails["fore-topsail"]!.split = true;
     expect(perceive(w).sails).toBe("all plain sail but the fore topsail");
     for (const id of ["main-topsail", "jib"]) w.ships[0]!.ship.sails[id]!.split = true;
-    expect(perceive(w).sails).toBe("all plain sail but three sails");
+    // Named, not counted (the play of seed 27205: "all sail but three sails").
+    expect(perceive(w).sails).toBe("all plain sail but the fore topsail, the main topsail and the jib");
+  });
+
+  it("what is left drawing that is another plan in full is said by that plan's name", () => {
+    const w = frigateAtSea({ preset: "plain sail", heading: 90, windFrom: 0, speedKn: 6 });
+    const me = w.ships[0]!, plain = presetPlan(me.cls, "plain sail"), topsails = presetPlan(me.cls, "topsails");
+    // Plain sail less what topsails does not carry, split: what draws is topsails.
+    for (const s of me.cls.sails) if (plain[s.id]!.set && !topsails[s.id]!.set) me.ship.sails[s.id]!.split = true;
+    expect(perceive(w).sails).toBe("topsails");
   });
 });

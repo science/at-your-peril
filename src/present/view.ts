@@ -18,7 +18,7 @@ import { trackedVessel } from "../orders/tracked.ts";
 import { clarity, judgedRange, objectTarget, targetOf, vesselTarget, type Target } from "../orders/clarity.ts";
 import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
-import { isSet, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
+import { isSet, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type Vessel, type World, ours } from "../orders/world.ts";
@@ -392,7 +392,16 @@ export function sailsSet(world: World): string {
     const plan = presetPlan(cls, name);
     const gone = cls.sails.filter((s) => plan[s.id]?.set && (ship.sails[s.id]!.split || ship.sails[s.id]!.lost));
     if (!gone.length) return name;
-    return `${name} but ${gone.length > 2 ? `${countWords(gone.length)} sails` : gone.map((s) => `the ${s.name}`).join(" and ")}`;
+    // What still draws is another plan in full: that plan's name (the play of seed 27205).
+    const drawing = (id: string) => { const now = ship.sails[id]!; return isSet(now) && !now.split && !now.lost; };
+    const whole = presetNames(cls).find((p) => {
+      const pl = presetPlan(cls, p);
+      return cls.sails.every((s) => drawing(s.id) === !!pl[s.id]?.set && (!drawing(s.id) || ship.sails[s.id]!.reef === pl[s.id]!.reef));
+    });
+    if (whole) return whole;
+    // Named, every one ("all sail but the fore topsail, the main course and the boom mainsail"), not counted.
+    const names = gone.map((s) => `the ${s.name}`);
+    return `${name} but ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]}`;
   }
   const n = cls.sails.filter((s) => isSet(ship.sails[s.id]!)).length;
   return `${n} sails set`;
