@@ -398,9 +398,12 @@ export function runRoutine(l: Look): RoutineStatus {
       // Inside the half-cable limit's margin he opens the range the quickest way, straight away from her.
       // Further off he opens it on a slant, her held on his quarter where his guns still bear, and does
       // not show her his stern to be raked (captain-by-the-labels.md, L5: seed 3 of the coded matches).
-      steer(l, f.range < TOO_CLOSE ? bearingTo(l.her, l.me) : openingCourse(l), sailFor(l, plan));
-      if (f.range >= Math.max(3 * CABLE, plan.range0) && f.closingKn <= 0) return "succeeded";
-      return age(l) > 300 && f.range < plan.range0 ? "failed" : "going";
+      // Once a haul-off has failed under his fighting canvas, he crowds sail to open the range, as in a chase (the
+      // user's fight: the Vigilante hauled off half an hour with the sloop at her own speed on her quarter).
+      steer(l, f.range < TOO_CLOSE ? bearingTo(l.her, l.me) : openingCourse(l), sailFor(l, plan, l.c.crowdToOpen ? chaseSail(l) : fightingSail(l)));
+      if (f.range >= Math.max(3 * CABLE, plan.range0) && f.closingKn <= 0) { delete l.c.crowdToOpen; return "succeeded"; }
+      if (age(l) > 300 && f.range < plan.range0) { l.c.crowdToOpen = true; return "failed"; }
+      return "going";
     }
   }
 }

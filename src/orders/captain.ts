@@ -210,6 +210,11 @@ export interface Captain {
   /** He has gone in to finish her, winning the exchange (T67): held until he loses it or his own people are no longer in hand. */
   goingIn?: boolean;
   /**
+   * A haul-off of his has failed to open the range (docs/review/vigilante-fight-analysis.md, item 4): hauling off
+   * again he crowds sail to open it, as in a chase, until one succeeds.
+   */
+  crowdToOpen?: boolean;
+  /**
    * The commodore's orders before the action (T71, the-escorts-together.md; only under `--escorts coordinated`): his
    * part, to hold the enemy's broadside at long shot or to rake her from her quarter, and the consort he fights with.
    * Held in his own mind: what he knows of the consort in the fight is his own sight of her, and her signals.

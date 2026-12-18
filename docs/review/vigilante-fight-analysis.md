@@ -143,6 +143,9 @@ two too perfect and two too poor:
    fighting canvas (plain sail in force 2), so he cannot get away from a sloop of his own speed. *Recommendation:* when
    a haul-off has failed once, he should crowd sail as he does to chase (`chaseSail`: studding sails and the like) to
    open the range, as a captain who means to fight at long gun range would.
+   *Built 2026-12-18* (`Captain.crowdToOpen`, the haul-off routine in `routines.ts`): a haul-off that has not opened
+   the range in five minutes marks it, and hauling off again he sets his chase canvas until one succeeds. For every
+   French captain, the Circe's too; the demos, matches and strategies hold their seeds.
 
 His intended ranges and stations are still exact numbers drawn from rules, but now with an error from his eye laid on
 them. This analysis found nothing else that is unrealistically perfect. Whether a gun-brig's long sixes should strike

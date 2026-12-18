@@ -666,6 +666,10 @@ Step 4 (2026-12-18, the review of the user's fight, item 1): the range he means 
 `RANGE_SETTLE` in `routines.ts`; `Plan.rangeWanted`): a new figure only once the rules have given it for 20 s times
 his hold. The flicker was the escorts' draw (`consortRange`). Test: `test/orders/settled-range.test.ts`.
 
+Crowding sail to open the range (2026-12-18, the review's item 4): a haul-off that fails (five minutes and no further
+off) sets `Captain.crowdToOpen`; hauling off again he sets `chaseSail` instead of `fightingSail`, until a haul-off
+succeeds. Test: `test/orders/haul-crowd.test.ts`.
+
 ### The pickup from the career is the career's day (J6, 2026-12-18, batteries worktree)
 
 `pickupOptionsFor(c)` in `src/cli/career-day.ts` gives the pickup the week's last morning's wind (`CoveDay`); its sea
