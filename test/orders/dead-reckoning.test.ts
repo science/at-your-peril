@@ -130,3 +130,26 @@ describe("hove to or drifting (J7 4; J6's UAT: hove to two hours, she drifted ha
     expect(error(w).d).toBeLessThan(0.15 * drifted + 50);
   });
 });
+
+describe("the stream by the sailing directions (J7 4)", () => {
+  it("off Erquy (J6's raid: the stream set her miles west hove to), his reckoning allows it: in three hours within his doubt and about a third of what it was", async () => {
+    // Without the stream he was 3 km out after three hours at every seed tried; what is left is the stream's turn
+    // across the flood's line, which the sailing directions do not give him (Decided here).
+    const { raidLevel } = await import("../../src/cli/raid-level.ts");
+    const { doubtOf } = await import("../../src/orders/dead-reckoning.ts");
+    const w = raidLevel(3, { night: true }), s = ours(w).ship, from = { x: s.x, y: s.y };
+    run(w, 3 * 3600);
+    expect(Math.hypot(s.x - from.x, s.y - from.y)).toBeGreaterThan(NAUTICAL_MILE);
+    expect(error(w).d).toBeLessThan(1200);
+    expect(error(w).d).toBeLessThan(doubtOf(w));
+  });
+
+  it("is his estimate, not the truth: the flood's line to the point and the rate to the half knot, no lag and no turn", async () => {
+    const { raidLevel } = await import("../../src/cli/raid-level.ts");
+    const { streamAt, streamByDirections } = await import("../../src/coast/streams.ts");
+    const w = raidLevel(3, { night: true }), s = ours(w).ship;
+    const est = streamByDirections(w, s, w.t + 3 * 3600), truth = streamAt(w, s, w.t + 3 * 3600);
+    expect(Math.hypot(est.east, est.north)).toBeGreaterThan(0);
+    expect(Math.hypot(est.east - truth.east, est.north - truth.north)).toBeLessThan(0.75 * KNOT);
+  });
+});

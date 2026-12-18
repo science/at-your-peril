@@ -23,6 +23,7 @@
 import { norm180, POINT } from "../core/angles.ts";
 import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { clockWithSeconds } from "../core/clock.ts";
+import { streamByDirections } from "../coast/streams.ts";
 import { withinWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -176,6 +177,8 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     r.x += (u * Math.sin(h) + v * Math.cos(h)) * dt;
     r.y += (u * Math.cos(h) - v * Math.sin(h)) * dt;
     if (r.doubt) r.doubt.run += Math.hypot(u, v) * dt;
+    // The stream as the sailing directions give it, where he reckons her (J7 4): none on a coast without them.
+    if (world.coast) { const c = streamByDirections(world, r, world.t); r.x += c.east * dt; r.y += c.north * dt; }
   }
   const turned = events.some((e) => e.type === "ManoeuvreCompleted" && (e.data?.kind === "tack" || e.data?.kind === "wear"));
   const drifting = s.u < DRIFT_BELOW_KN * KNOT, every = drifting ? DRIFT_EVERY : LOG_EVERY;

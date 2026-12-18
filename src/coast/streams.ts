@@ -101,3 +101,27 @@ export function streamAt(world: Streamed, pt: Pt, t: number = world.t): Current 
   }
   return { east: shoal * east + world.current.east, north: shoal * north + world.current.north };
 }
+
+/**
+ * The stream as the master has it from the sailing directions (J7 4): in the zone he reckons her in (the nearest whose
+ * reach holds the point, else the open bay's), the flood's direction to the point and its spring rate to the half knot,
+ * scaled by the tide's rate of rise from his tables. He does not know a zone's lag, how far it turns, nor how it
+ * slackens in shoal water, nor any current of the open sea: that is his error. Nothing on a coast without streams.
+ */
+export function streamByDirections(world: Streamed, pt: Pt, t: number = world.t): Current {
+  const coast = world.coast, zones = coast?.streams, tide = coast?.tide;
+  if (!coast || !zones?.length || !tide) return { east: 0, north: 0 };
+  const p = coastPoint(world, pt);
+  let zone: StreamZone | undefined, best = Infinity;
+  for (const z of zones) {
+    if (z.x === undefined || z.y === undefined || !z.reach) continue;
+    const d = Math.hypot(p.x - z.x, p.y - z.y);
+    if (d < z.reach && d < best) { zone = z; best = d; }
+  }
+  zone ??= zones.find((z) => z.x === undefined || z.y === undefined || !z.reach);
+  if (!zone) return { east: 0, north: 0 };
+  const rise = (tideHeight(world, t + HALF, pt) - tideHeight(world, t - HALF, pt)) / (2 * HALF);
+  const flood = Math.round(zone.flood / 11.25) * 11.25 * RAD, kn = Math.round(zone.springsKn * 2) / 2;
+  const along = kn * KNOT * (rise / springsRise(tide.constants));
+  return { east: along * Math.sin(flood), north: along * Math.cos(flood) };
+}
