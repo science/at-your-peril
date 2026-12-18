@@ -56,7 +56,8 @@ export type OrderSpec =
   /** Round a buoy (by id), leaving it to the side given, or the side the course asks. */
   | { kind: "round"; mark: string; name: string; side?: Hand }
   /** Make for an object (by id): beating up to it if it lies to windward. */
-  | { kind: "make-for"; target: string; name: string }
+  /** `off`: a point that far (nm) on that true bearing from the target, its name "a mile north of the cove". */
+  | { kind: "make-for"; target: string; name: string; off?: { bearing: number; nm: number } }
   /** Go after a vessel under way (by id): steer for her ("pursue") or for where the two would meet ("intercept"), until up with her (make-for-and-intercept.md). */
   /** "rake": crossing her wake close under her stern, the guns firing as they bear (the-masters-close-orders.md). */
   | { kind: "chase"; target: string; name: string; how: "pursue" | "intercept" | "rake" }

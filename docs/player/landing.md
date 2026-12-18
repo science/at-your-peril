@@ -125,7 +125,8 @@ A way to play it:
    direction. Find the cove yourself, by the lead and the bottom it brings up, the land when it is
    made out, and the friends' light, and tell him where she is (see "Taking a departure" below).
    `make for the cove` (any place your orders name may be made for) has him steer for it, by the
-   same reckoning: he takes her where he believes the cove to be, and sounds as she goes in. He keeps
+   same reckoning; `stand in to a mile north of the cove` has him make for a point given from it, by a
+   distance and a point of the compass: he takes her where he believes the cove to be, and sounds as she goes in. He keeps
    her clear of the points' reefs and the drying sand at any tide, even when high water covers them,
    so she stops off the cove's mouth rather than over its drying head. When the
    lead gives five fathoms at low water (he works the tide off the cast) with no sight of the cove, he

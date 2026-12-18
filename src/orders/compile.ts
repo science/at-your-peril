@@ -4,6 +4,7 @@
  * resolved here, against the ship as she is when the order is given; marks are named as the
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
+import { offWords } from "./bearing-words.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { armedEnemy } from "./enemies.ts";
@@ -111,6 +112,8 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       // Making for a vessel under way is closing on her: steering for where she is now would never fetch her.
       const o = world.objects.find((x) => x.id === i.target);
       if (i.kind === "make-for" && o?.motion?.state === "under way") return { kind: "keep-station", target: i.target, name, mode: "close" };
+      // A point given from it: named by the distance and the point of the compass ("a mile north of the cove").
+      if (i.kind === "make-for" && i.off) return { kind: "make-for", target: i.target, name: `${offWords(i.off)} of ${name}`, off: i.off };
       return { kind: i.kind, target: i.target, name };
     }
     case "intercept": {

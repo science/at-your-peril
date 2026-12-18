@@ -6,7 +6,8 @@
  */
 import { canonicalSails, type SailWork } from "../ship/groups.ts";
 import { POINT } from "../core/angles.ts";
-import { findDistance as findRun } from "../core/distance.ts";
+import { findDistance as findRun, parseDistance } from "../core/distance.ts";
+import { parseCourse } from "./compass.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { findObject, nameKey } from "../objects/objects.ts";
@@ -367,4 +368,24 @@ export function readStationWords(text: string, ctx: ParseContext): StationWords 
   }
   out.rest = t.split(" ").filter(Boolean);
   return out;
+}
+
+/**
+ * "A mile north of the cove", "two cables east of No. 1", "a mile and a half to the northwest of the cove": a point a
+ * distance from a mark or place on a compass bearing from it (J6's UAT), the words before "of" all distance and
+ * direction. Null otherwise.
+ */
+export function findOffPlace(text: string, ctx: ParseContext): { target: string; off: { bearing: number; nm: number } } | null {
+  const said = normalise(text).text, of = said.lastIndexOf(" of ");
+  if (of < 0) return null;
+  const head = said.slice(0, of).split(" "), target = parseMark(said.slice(of + 4), ctx);
+  if (!target) return null;
+  // The distance may follow the verb's words ("take us to a mile north of ..."): each start, the longest first.
+  for (let from = 0; from < head.length - 1; from++) {
+    for (let k = from + 1; k < head.length; k++) {
+      const nm = parseDistance(head.slice(from, k).join(" ")), bearing = parseCourse(head.slice(k).join(" ").replace(/^to (?:the )?/, ""));
+      if (nm !== null && nm > 0 && bearing !== null) return { target, off: { bearing, nm } };
+    }
+  }
+  return null;
 }

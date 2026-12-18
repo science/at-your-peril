@@ -1,0 +1,35 @@
+/**
+ * A point given from a named place (J6's UAT: "stand in to a mile north of the cove" was not understood; the agent
+ * worked out a course and distance by hand). The coordinator's go-ahead, 2026-12-18.
+ */
+import { describe, expect, it } from "vitest";
+import { createSession, execute } from "../../src/cli/session.ts";
+import { landingLevel } from "../../src/cli/landing-level.ts";
+import { interpretOffline } from "../../src/command/interpret.ts";
+import { contextFor } from "../../src/command/context.ts";
+import { ours } from "../../src/orders/world.ts";
+import { placeTarget } from "../../src/orders/level-orders.ts";
+
+describe("a point given from a named place", () => {
+  it("is read by the lexicon: the place, the bearing from it and the distance", () => {
+    const w = landingLevel(3), ctx = contextFor(w);
+    for (const [line, bearing, nm] of [
+      ["stand in to a mile north of the cove", 0, 1],
+      ["make for two cables east of the cove", 90, 0.2],
+      ["steer for a mile and a half to the northwest of the cove", 315, 1.5],
+    ] as const) {
+      expect(interpretOffline(line, ctx).reply, line).toMatchObject({ kind: "directive", directive: { intent: { kind: "make-for", target: "cove", off: { bearing, nm } } } });
+    }
+  });
+
+  it("the master makes for that point, where his reckoning puts the place, and says so", () => {
+    const w = landingLevel(3), s = createSession(w, { autoPause: "off" });
+    const said = execute(s, "stand in to a mile north of the cove");
+    expect(said.join("\n")).toMatch(/a mile north of the cove/);
+    const o = ours(w).order!.spec;
+    expect(o).toMatchObject({ kind: "make-for", target: "cove", name: "a mile north of the cove", off: { bearing: 0, nm: 1 } });
+    // Its end: a mile north of where he reckons the cove.
+    const cove = placeTarget(w, "cove")!, end = ours(w).crew.route!.legs.at(-1)! as { point: { x: number; y: number } };
+    expect(Math.hypot(end.point.x - cove.x, end.point.y - (cove.y + 1852))).toBeLessThan(10);
+  });
+});

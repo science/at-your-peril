@@ -205,6 +205,11 @@ describe("keeping station and laying aboard, after Jev", () => {
     expect(r.reply).toEqual(directive({ kind: "keep-station", target: "hoy", mode: "close" }));
   });
 
+  it("making for a point given from a mark: the distance and direction read from the words (J6's UAT)", async () => {
+    const r = await interpret("take us up to two cables to the east of the pin", ctx, { jev: stub({ make_for: 0.9 }).c });
+    expect(r.reply).toEqual(directive({ kind: "make-for", target: "pin", off: { bearing: 90, nm: 0.2 } }));
+  });
+
   it("torn between making for her and keeping station, a vessel named settles it", async () => {
     const r = await interpret("get after the hoy", ctx, { jev: stub({ make_for: 0.5, keep_station: 0.4 }).c });
     expect(r.reply).toEqual(directive({ kind: "keep-station", target: "hoy", mode: "close" }));

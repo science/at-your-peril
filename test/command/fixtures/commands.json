@@ -1733,6 +1733,31 @@
       "model": []
     },
     {
+      "id": "make-for-off",
+      "section": "marks",
+      "status": "active",
+      "canonical": "make for two cables east of the pin",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "make-for",
+          "target": "pin",
+          "off": {
+            "bearing": 90,
+            "nm": 0.2
+          }
+        }
+      },
+      "lexicon": [
+        "make for two cables east of the pin",
+        "stand in to two cables east of the pin buoy",
+        "steer for 2 cables to the east of the pin",
+        "head for two cables to east of the pin"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "bring-to-boat",
       "section": "marks",
       "status": "active",

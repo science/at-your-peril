@@ -25,3 +25,13 @@ export function bearingWords(_world: World, from: Pt, to: Pt): string {
   const far = nm < 1 ? halves(Math.round(nm * 20) / 2, "cable") : halves(Math.round(nm * 2) / 2, "mile");
   return `${compassWords(deg)}, about ${far}`;
 }
+
+/** A distance as the captain ordered it: cables by the half under a mile, miles by the half from a mile ("a mile and a half"). */
+export function orderedDistanceWords(nm: number): string {
+  return nm < 1 ? halves(Math.round(nm * 20) / 2, "cable") : halves(Math.round(nm * 2) / 2, "mile");
+}
+
+/** A point given from a place, in words: "a mile north", "two cables east" (the place's name follows, "of the cove"). */
+export function offWords(off: { bearing: number; nm: number }): string {
+  return `${orderedDistanceWords(off.nm)} ${compassWords(off.bearing)}`;
+}

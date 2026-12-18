@@ -10,7 +10,7 @@ import type { Intent, IntentKind } from "../orders/directive.ts";
 import { parseCourse } from "./compass.ts";
 import { findDistance, parseDistance } from "../core/distance.ts";
 import { herVessel, whichVessel, type ParseContext } from "./context.ts";
-import { FOLLOW_ASTERN, findStationDistance, parseAmount, parseMark, parsePreset, parseRelative, parseSide, readGain, readOwnSpeed, readStationWords } from "./slots.ts";
+import { FOLLOW_ASTERN, findOffPlace, findStationDistance, parseAmount, parseMark, parsePreset, parseRelative, parseSide, readGain, readOwnSpeed, readStationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { POINT } from "../core/angles.ts";
 import { PLACES } from "../coast/places.ts";
@@ -245,7 +245,12 @@ const FRAMES: Frame[] = [
     phrases: ["make for", "steer for", "stand for", "head for", "lay a course for", "stand towards", "make towards", "beat up to",
       "return to", "go back to", "stand in for", "stand in to", "set course for", "set course to", "set a course for", "set a course to",
       "steer towards", "head towards"],
-    read: (rest, ctx) => target(rest, ctx, "Make for what, sir?", (t) => ({ kind: "make-for", target: t })),
+    read: (rest, ctx) => {
+      // A point given from a named place (J6's UAT): "stand in to a mile north of the cove".
+      const off = findOffPlace(rest, ctx);
+      if (off) return { kind: "make-for", ...off };
+      return target(rest, ctx, "Make for what, sir?", (t) => ({ kind: "make-for", target: t }));
+    },
   },
   {
     // Steer to meet a vessel under way where she will be (make-for-and-intercept.md).

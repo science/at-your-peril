@@ -13,6 +13,19 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### A point given from a place (J6's UAT, the coordinator's go-ahead 2026-12-18)
+
+No new intent or verb. `make-for` gains `off: { bearing, nm }`: "stand in to a mile north of the cove", "make for two
+cables east of the pin". The lexicon reads it, and after Jev's `make_for` the same reader (`findOffPlace` in
+`src/command/slots.ts`) reads it from the words in `decide.ts`, so Jev's requests are unchanged and need no new
+recording. Fixture group `make-for-off`, lexicon lines only. To add just before the run:
+- The model: in `SYSTEM_PROMPT`'s "make-for" line, "if the captain names a point a distance and direction from the mark
+  ('a mile north of the cove'), bearing is the true bearing from the mark to the point and distance_nm its distance,
+  else both null"; in the reading of "make-for", `off` from `bearing` and `distance_nm` when both are given.
+- Jev and model lines in `make-for-off` ("take us up to a mile north of the cove", "get us a couple of cables off the pin
+  to the east of it").
+- Tests: the kind's reading in `test/command/model.test.ts`.
+
 ### Our speed, and how far our guns reach (the user's UAT of the first command, 2026-12-18)
 
 Two new ask subjects, lexicon only. `{ kind: "ask", about: "speed" }` ("what's our speed?", "how fast are we going?",

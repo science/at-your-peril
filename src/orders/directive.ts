@@ -69,7 +69,8 @@ export type Intent =
   | { kind: "beat-to"; bearing: number; distanceNm: number }
   | { kind: "sail-course" }
   | { kind: "round"; mark: string; side?: Hand }
-  | { kind: "make-for"; target: string }
+  /** `off`: a point that far (nm) on that true bearing from the target ("a mile north of the cove", J6's UAT). */
+  | { kind: "make-for"; target: string; off?: { bearing: number; nm: number } }
   /** Steer to meet a vessel under way where she will be (make-for-and-intercept.md). */
   | { kind: "intercept"; target: string }
   /** Take the weather gauge of a vessel: station directly to windward of her, `range` m off (the-masters-close-orders.md). */

@@ -640,7 +640,8 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
     case "make-for": {
       // On a coast the master lays her way among the shoals (shoal-route.ts, the-coast.md CS8): a reach to each
       // turning point, then to the place itself (or the nearest water that floats her, if it does not).
-      const point = objectAt(world, spec.target);
+      const at = objectAt(world, spec.target), rad = ((spec.off?.bearing ?? 0) * Math.PI) / 180, off = (spec.off?.nm ?? 0) * NAUTICAL_MILE;
+      const point = { x: at.x + Math.sin(rad) * off, y: at.y + Math.cos(rad) * off };
       if (!world.coast) return [{ kind: "reach", point, arrival: CABLE }];
       const way = shoalRoute(world, v, v.ship, point);
       if (!way) throw new NoWater();

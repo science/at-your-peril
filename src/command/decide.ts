@@ -13,7 +13,7 @@ import { findDistance as findRun } from "../core/distance.ts";
 import { herVessel, VESSEL_KINDS, whichVessel, type ParseContext } from "./context.ts";
 import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
-import { findAmount, findDistance, findKnots, findMark, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
+import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
@@ -315,6 +315,9 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
       if (/\b(?:stop|bring to|heave to|lie to|brought to)\b/.test(clause) && !(id && ctx.vessels?.includes(id))) return values("bring_to", clause, a, ctx);
       // Making for a vessel is closing on her: steering for where she is now would never fetch her.
       if (id && ctx.vessels?.includes(id)) return values("keep_station", clause, a, ctx, "close");
+      // A point given from it ("a mile north of the cove", J6's UAT): read from the words, as the lexicon reads it.
+      const off = findOffPlace(clause, ctx);
+      if (off) return ok({ kind: "make-for", ...off });
       return id ? ok({ kind: "make-for", target: id }) : ask("Make for what, sir?");
     }
     case "keep_station": {
@@ -599,6 +602,11 @@ function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): 
   // A signal to a prize holds its steps' distances (rerecord-queue.md).
   if (outcome.status === "exact" && outcome.intent.kind === "signal-vessel" && outcome.intent.steps.some((s) => "miles" in s && s.miles !== undefined)) {
     const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !/^(?:miles?|nm|cables?|leagues?)$/.test(x));
+    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+  }
+  // A point given from a mark holds one distance (J6's UAT): any other measure is unused.
+  if (outcome.status === "exact" && outcome.intent.kind === "make-for" && outcome.intent.off) {
+    const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !/^(?:miles?|nm|cables?)$/.test(x));
     return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
   }
   // A weather gauge at a distance holds the distance's words.
