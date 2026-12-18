@@ -343,6 +343,16 @@ control, like the working-up board's stations; the orders inside an episode go t
     (ESTIMATES); the battery destroyed or beaten off, and the noise of it.
   The first lieutenant's evening report in words. The scene and its numbered choices are WK9's (`week-flow.ts`).
   Tests: `test/exercise/week-day.test.ts`.
+- **WK6, the patrols and the warship in the week (2026-12-17):** `src/exercise/week-patrols.ts`: `patrolsFor(attention)`
+  (a chasse-marée from 0.3, a lugger from 0.5, a gun-brig from 0.7; ESTIMATES), set for every district each morning
+  (`Week.patrols`); `rousedAbove(attention)`, the attention above the ordinary watch summed over the districts, which
+  the thresholds are read against (the raw sum is 1.2 at rest, so 1.5 would send the corvette out at the first
+  sighting); `stepWarship` at each day's end: the corvette (`Week.corvette`) sails the next morning past 1.5 and
+  searches where the noise was last, the frigate (`Week.frigate`) comes two days after 2.5. On a day left to the
+  officers: each armed craft under a battery takes a quarter off a raid's chance and is named in the report; craft
+  come out to look at her when she shows herself; the corvette, if she is searching that district, is kept away
+  from as the orders say (`avoided`) and nothing is done there. Placing the patrols as vessels in an episode, and
+  their commanders, are WK7's. Tests: `test/exercise/week-patrols.test.ts`.
 
 ## Decided here (for the user to overrule)
 

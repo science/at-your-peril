@@ -10,6 +10,7 @@ import { place } from "../coast/places.ts";
 import { DISTRICTS, districtOf, reachable, type DistrictId } from "./week-bay.ts";
 import { NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
 import { isLeeShore, type Choice, type Outcome, type Week } from "./week.ts";
+import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 
 export type { Choice } from "./week.ts";
 
@@ -46,6 +47,9 @@ const roused = (week: Week, d: DistrictId) => Math.max(0, (week.attention[d] - R
 /** A raid left to the officers carries the battery this often at the ordinary watch, and this much less when roused (ESTIMATES). */
 const RAID_CARRIES = 0.6, RAID_ROUSED = 0.75;
 
+/** Each armed craft lying under the battery takes this share off a raid's chance of carrying it (ESTIMATE). */
+const PATROL_GUARDS = 0.25;
+
 /** What a raid costs: so many chances of a man wounded and of a man killed, each likelier where the coast is roused (ESTIMATES). */
 const WOUND_ROLLS = 4, KILL_ROLLS = 2;
 
@@ -75,8 +79,14 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
     outcome = "quiet";
     said = `A quiet day in the offing, sir: nothing seen, and nothing saw us.${mended ? ` ${capital(men(mended))} back to duty from the surgeon's list.` : ""}`;
   } else {
-    const d = districtOf(choice.district), post = place(d.post).name;
-    if (choice.kind === "show") {
+    const d = districtOf(choice.district), post = place(d.post).name, patrols = week.patrols[d.id] ?? [];
+    const corvette = week.corvette && week.corvette.from <= week.day && week.corvette.searching === d.id;
+    if (corvette) {
+      // Met by the officers, the corvette is kept away from: an even fight, and the orders forbid it (model 5).
+      raise(att, d.id, "seen-by-day");
+      outcome = "avoided";
+      said = `A French corvette was off ${d.name}, sir, sixteen guns or so, out of Saint-Malo by her look: we kept away from her, as the orders say, and did nothing there.`;
+    } else if (choice.kind === "show") {
       raise(att, d.id, "seen-by-day");
       alarmAlong(att);
       outcome = "seen";
@@ -88,7 +98,8 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       said = `We looked into ${place(choice.harbour).name} at noon, sir: fishing boats and a coaster or two, nothing armed. They saw us, and the smoke went up on ${post}.`;
     } else {
       const r = roused(week, d.id), name = BATTERY_NAMES[choice.battery] ?? choice.battery;
-      const carried = rng.chance(RAID_CARRIES * (1 - RAID_ROUSED * r), "week: the raid carries the battery");
+      const armed = patrols.filter((p) => p !== "chasse-maree").length;
+      const carried = rng.chance(RAID_CARRIES * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed), "week: the raid carries the battery");
       let wounded = 0, killed = 0;
       for (let i = 0; i < WOUND_ROLLS; i++) if (rng.chance(0.15 + 0.3 * r, "week: a man wounded")) wounded++;
       for (let i = 0; i < KILL_ROLLS; i++) if (rng.chance(0.05 + 0.15 * r, "week: a man killed")) killed++;
@@ -101,13 +112,17 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       said = carried
         ? `We landed the party under ${name} at dawn, sir, and carried it: the guns spiked and the magazine blown. ${costWords(wounded, killed)}`
         : `We tried ${name} at dawn, sir, and were beaten off: they were awake and ready for us. ${costWords(wounded, killed)}`;
+      if (patrols.length) said += ` ${capital(patrolWords(patrols))} lay under the battery and gave the alarm.`;
     }
+    if (patrols.length && outcome !== "avoided" && choice.kind !== "raid") said += ` ${capital(patrolWords(patrols))} came out to look at us, and ran back in under the guns.`;
   }
   quietDay(att, choice.kind === "offing" ? [] : [choice.district]);
   week.station = choice.kind === "offing" ? "offing" : choice.district;
   const words = `First lieutenant: ${said}`;
   week.log.push({ day: week.day, choice, how: "reported", outcome, words });
+  stepWarship(week, choice.kind === "offing" ? undefined : choice.district);
   week.day++;
+  setPatrols(week);
   return { outcome, words };
 }
 

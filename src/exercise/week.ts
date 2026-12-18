@@ -7,6 +7,7 @@
 import { Rng } from "../core/rng.ts";
 import { DISTRICTS, type DistrictId, type Station } from "./week-bay.ts";
 import { restingAttention, type Attention } from "./week-attention.ts";
+import type { PatrolKind } from "./week-patrols.ts";
 
 /** The days of the week, from the morning after the landing to the morning before the pickup's night. */
 export const WEEK_DAYS = 6;
@@ -34,7 +35,7 @@ export type Choice =
   | { kind: "raid"; district: DistrictId; battery: string };
 
 /** How a day went, in a word: for the log and the week's report. */
-export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "beaten-off";
+export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "beaten-off" | "avoided";
 
 /** A day done: the choice, how it was done (left to the officers, or taken in hand), and what came of it. */
 export interface DayLog {
@@ -61,6 +62,12 @@ export interface Week {
   wounded: number;
   killed: number;
   log: DayLog[];
+  /** The craft keeping each district this morning (model 5). */
+  patrols: Record<DistrictId, PatrolKind[]>;
+  /** The corvette out of Saint-Malo: the morning she is first at sea, and the district she searches. */
+  corvette?: { from: number; searching: DistrictId };
+  /** The frigate ordered round from Brest: the morning she is on the coast. */
+  frigate?: { from: number };
 }
 
 /** The season's wind in the mouth of the Channel in late November: from the west-south-west. */
@@ -107,5 +114,6 @@ function drawWeather(rng: Rng): DayWeather[] {
 export function createWeek(seed: number): Week {
   const rng = new Rng(seed * 7919 + 88);
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
-  return { seed, day: 1, weather: drawWeather(rng), station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [] };
+  return { seed, day: 1, weather: drawWeather(rng), station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [],
+    patrols: Object.fromEntries(DISTRICTS.map((d) => [d.id, []])) as unknown as Record<DistrictId, PatrolKind[]> };
 }
