@@ -325,12 +325,18 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number;
   const first = casts[0]?.reckoned, last = casts.at(-1)?.reckoned;
   const isLine = casts.length >= LINE_CASTS && casts.at(-1)!.t - casts[0]!.t <= LINE_WITHIN && Math.hypot(last!.x - first!.x, last!.y - first!.y) >= LINE_SPAN;
   // No line: the last few casts, however close, can still tell him she is not where he has her, but cannot fix her.
+  // A cast that found bottom in the last half hour, a cast of the deep-sea lead hove to among them, is kept beside the
+  // last few, however many of no bottom came after it (21's pickup at seed 3: the deep cast fell out of the last three).
   if (!isLine) {
+    const spot = all.slice(-SPOT_CASTS);
+    if (spot.length < SPOT_CASTS || spot.at(-1)!.t - spot[0]!.t > LINE_WITHIN) return null;
+    const sounded = all.filter((c) => c.fathoms !== null && spot.at(-1)!.t - c.t <= LINE_WITHIN).slice(-SPOT_CASTS);
     casts.length = 0;
-    casts.push(...all.slice(-SPOT_CASTS));
-    if (casts.length < SPOT_CASTS || casts.at(-1)!.t - casts[0]!.t > LINE_WITHIN) return null;
+    casts.push(...new Set([...sounded, ...spot]));
   }
   const line = casts.map((c) => ({ at: c.reckoned!, depth: (c.fathoms ?? LINE_FATHOMS) * FATHOM - tideHeight(world, c.t, c), deeper: c.fathoms === null, bottom: c.bottom }));
+  // Without a line, casts of no bottom that agree say little: the mean is over those that found bottom, if any did.
+  const weigh = isLine ? line.length : line.filter((c) => !c.deeper).length || line.length;
   const score = (dx: number, dy: number) => {
     let sum = 0;
     for (const c of line) {
@@ -342,7 +348,7 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number;
       if (c.bottom && c.bottom !== "unknown" && b !== "unknown" && b !== c.bottom) miss += BOTTOM_ODDS;
       sum += miss;
     }
-    return sum / line.length;
+    return sum / weigh;
   };
   // His reckoning agreeing with the casts, only a line that fixes her closer than he has her moves her.
   const out = score(0, 0) > LINE_OUT;

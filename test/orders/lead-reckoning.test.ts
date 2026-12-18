@@ -9,8 +9,8 @@ import { describe, expect, it } from "vitest";
 import { pickupLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { beginReckoning, doubtOf, reckonedOf } from "../../src/orders/dead-reckoning.ts";
-import { chartSays, depthAt, tideHeight } from "../../src/coast/coast.ts";
-import { FATHOM, LINE_FATHOMS } from "../../src/orders/lead.ts";
+import { chartBottom, chartSays, depthAt, tideHeight } from "../../src/coast/coast.ts";
+import { FATHOM, keepCast, LINE_FATHOMS } from "../../src/orders/lead.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
 const error = (w: World) => { const s = ours(w).ship, r = reckonedOf(w); return Math.hypot(s.x - r.x, s.y - r.y); };
@@ -66,5 +66,36 @@ describe("the reckoning set right by the lead: no bottom where he has her ((c), 
     expect(chartSays(w, r) + tideHeight(w, w.t, r)).toBeGreaterThan(15 * FATHOM);
     expect(doubtOf(w)).toBeGreaterThanOrEqual(doubt);
     expect(said.join("\n")).toMatch(/Master: The lead finds no bottom where I have her, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
+  });
+});
+
+describe("the reckoning set right by one deep-sea cast, the hand lead finding no bottom after it (21's pickup at seed 3)", () => {
+  // 21 played it: hove to, a cast of the deep-sea lead at 16:30 gave twenty-four fathoms and mud, and the hand lead went
+  // on finding no bottom. The last three casts soon held only no-bottom, which agrees with any water deep enough, and
+  // the deep cast, the one that said something, fell out of them, so he never moved her.
+  it("a deep-sea cast that cannot be where he has her moves her to the nearest water it allows, though the hand lead finds no bottom after it", () => {
+    const w = pickupLevel(3), s = createSession(w, { autoPause: "off" }), v = ours(w), me = v.ship;
+    execute(s, "heave to");
+    execute(s, "keep the lead going");
+    execute(s, "wait 6");
+    beginReckoning(w);
+    const tide = tideHeight(w, w.t, me), fathoms = Math.round((depthAt(w, me)) / FATHOM);
+    expect(fathoms).toBeGreaterThan(LINE_FATHOMS);
+    // He has her in water deep enough that no bottom at twenty fathoms agrees, but far shoaler than the deep-sea lead's.
+    let at: { x: number; y: number } | undefined;
+    for (let k = 1; k <= 30 && !at; k++) for (let b = 0; b < 16 && !at; b++) {
+      const p = { x: me.x + Math.sin((b * Math.PI) / 8) * k * 100, y: me.y + Math.cos((b * Math.PI) / 8) * k * 100 };
+      const fm = (chartSays(w, p) + tide) / FATHOM;
+      if (fm > LINE_FATHOMS + 1 && fm < fathoms - 6) at = p;
+    }
+    expect(at).toBeDefined();
+    w.reckoned!.x = at!.x; w.reckoned!.y = at!.y;
+    keepCast(v, { t: w.t, x: me.x, y: me.y, fathoms, reckoned: { ...at! }, bottom: chartBottom(w, me) });
+    const said: string[] = [];
+    for (let i = 0; i < 10; i++) said.push(...execute(s, "wait 1"));
+    expect((v.casts ?? []).slice(-3).every((c) => c.fathoms === null)).toBe(true);
+    expect(said.join("\n")).toMatch(/Master: The lead finds no bottom where I have her, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
+    const r = reckonedOf(w);
+    expect(Math.abs((chartSays(w, r) + tideHeight(w, w.t, r)) / FATHOM - fathoms)).toBeLessThan(4);
   });
 });
