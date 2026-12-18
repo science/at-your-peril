@@ -36,7 +36,9 @@ const REEF = { length: 150, dries: 2 };
 
 /** The seabed's depth below datum (m) at `s` metres north of the shore line (negative: land or drying). */
 export function shoreProfile(s: number): number {
-  if (s >= 800) return Math.min(30, 20 + (s - 800) / 100);
+  // Seaward of 1800 m it goes on deepening, past the lead's twenty fathoms at about 2900 m (the landing at the chart).
+  if (s >= 1800) return Math.min(OFFING_DEPTH, 30 + (s - 1800) / 170);
+  if (s >= 800) return 20 + (s - 800) / 100;
   if (s >= 0) return s / 40;
   if (s >= -650) return s / 50;
   return Math.max(-20, -13 - ((-650 - s) * 7) / 150);
@@ -50,6 +52,21 @@ function shoreLine(x: number): number {
   return (OUTER_SHORE * (a - COVE_HALF)) / 400;
 }
 
+/** The deepest water in the bay's grid (m), seaward. */
+const OFFING_DEPTH = 55;
+
+/**
+ * The bottom off the bay (the landing at the chart, E2 item 1), such that the arming tells the captain where he is:
+ * mud in the offing, past about 3000 m; gravel within 450 m of either point's end, seaward of it; shell to the east
+ * of the cove's line, outside its mouth; sand elsewhere, and in the cove.
+ */
+function seaBottom(x: number, y: number, s: number): Bottom {
+  if (s >= 3000) return "mud";
+  for (const p of [FIXTURE_POINTS.west, FIXTURE_POINTS.east]) if (y > p.to && Math.hypot(x - p.x, y - p.to) < 450) return "gravel";
+  if (x > 400 && s >= 600) return "shell";
+  return "sand";
+}
+
 /** A point's height above datum (m) at (x, y), or -Infinity off it; its reef's past its end. */
 function pointHeight(p: { x: number; to: number; height: number; half: number }, x: number, y: number): number {
   if (Math.abs(x - p.x) > p.half || y > p.to + REEF.length) return -Infinity;
@@ -59,15 +76,16 @@ function pointHeight(p: { x: number; to: number; height: number; half: number },
 }
 
 export function fixtureBay(origin: LatLon = FIXTURE_ORIGIN): Coast {
-  const cell = 25, x0 = -2500, y0 = -1000, cols = 200, rows = 160;
+  // From a kilometre inland to seven out, three and a half either side: the landing begins three miles out.
+  const cell = 25, x0 = -3500, y0 = -1000, cols = 280, rows = 320;
   const depth = new Int16Array(cols * rows);
   const bottom = new Uint8Array(cols * rows);
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
       const x = x0 + (i + 0.5) * cell, y = y0 + (j + 0.5) * cell;
-      const inCove = Math.abs(x) <= COVE_HALF;
-      let d = shoreProfile(y - shoreLine(x));
-      let kind: Bottom = inCove || d > 0 ? "sand" : "rock";
+      const inCove = Math.abs(x) <= COVE_HALF, s = y - shoreLine(x);
+      let d = shoreProfile(s);
+      let kind: Bottom = inCove || d > 0 ? seaBottom(x, y, s) : "rock";
       if (inCove && d < -13) kind = "rock";
       for (const p of [FIXTURE_POINTS.west, FIXTURE_POINTS.east]) {
         const h = pointHeight(p, x, y);

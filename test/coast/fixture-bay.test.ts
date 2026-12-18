@@ -86,3 +86,31 @@ describe("the fixture bay", () => {
     expect(bottomAt(w, { x: 2000, y: 0 })).toBe("rock");
   });
 });
+
+// The landing at the chart (night-and-boats.md, E2, item 1): a bottom to find the cove by. The lead and the arming
+// tell the captain how far out she is and which side of the cove she lies.
+describe("the bay's soundings and bottom (the landing at the chart)", () => {
+  const w = atDusk(), at = (x: number, y: number) => ({ depth: chartedDepth(w, { x, y }), bottom: bottomAt(w, { x, y }) });
+  const FATHOM = 1.8288;
+
+  it("has no bottom at twenty fathoms where the landing begins, three miles out, and soundings from about a mile and a half", () => {
+    expect(at(0, 5556).depth).toBeGreaterThan(20 * FATHOM);
+    expect(at(0, 2800).depth).toBeLessThan(20 * FATHOM);
+  });
+
+  it("deepens steadily seaward of the cove, so the lead tells how far out she is", () => {
+    const ys = [800, 1400, 2000, 2600, 3200, 4000];
+    const ds = ys.map((y) => at(0, y).depth);
+    for (let i = 1; i < ds.length; i++) expect(ds[i]!).toBeGreaterThan(ds[i - 1]!);
+  });
+
+  it("is mud in the offing, sand on the line of the cove, shell to the east of it and gravel off the points", () => {
+    expect(at(0, 3500).bottom).toBe("mud");
+    expect(at(0, 1500).bottom).toBe("sand");
+    expect(at(1500, 1500).bottom).toBe("shell");
+    expect(at(-1500, 1500).bottom).toBe("sand");
+    expect(at(FIXTURE_POINTS.east.x, FIXTURE_POINTS.east.to + 300).bottom).toBe("gravel");
+    expect(at(FIXTURE_POINTS.west.x, FIXTURE_POINTS.west.to + 300).bottom).toBe("gravel");
+    expect(at(0, -200).bottom).toBe("sand");
+  });
+});

@@ -515,6 +515,15 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   them. Choosing them by order ("call me if we shoal to fifteen fathoms") is not built: it would be a new intent
   for the re-record (question below).
 
+- **The bay's soundings and bottom** (`src/coast/fixture-bay.ts`): the grid now reaches seven kilometres out and three
+  and a half either side, so the landing's start is on it. Seaward of 1800 m the bottom goes on falling, past the
+  lead's twenty fathoms at about 2900 m, to 55 m: she comes into soundings about a mile and a half off. The bottom:
+  mud in the offing (past about 3000 m), gravel within 450 m of either point's end, shell east of the cove's line
+  outside its mouth, sand elsewhere and in the cove. The arming and the depth together tell how far out she is and
+  on which side of the cove. The period chart of it waits on 21's `ChartSpec.soundings`.
+- **The casts' bottom** in the chart frame (`casts[].bottom`, `BOTTOM_NOTATION` in `src/present/chart-frame.ts`): s,
+  m, sh, g, r, or null; `chart` below lists the last eight casts at the terminal.
+
 ### Decided here, overnight 2026-12-17 (the coordinator's defaults, for the user to overrule)
 
 1. **The captain's fix** is given three ways: a place's bearing and distance, two bearings crossed, or a latitude
@@ -522,6 +531,7 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
 2. **The night orders' defaults** are those above. Q: should the captain set them by order ("call me if ...")?
    Recommended: yes, later, as one intent with the call-fors and the depth.
 3. **The landfall error** is one to two miles at any bearing, the same for the same seed.
+4. **The bay's bottom pattern** is as above: invented, not Erquy's real ground, which the Saint-Brieuc coast has.
 
 ## Questions for the user (for the interview)
 
