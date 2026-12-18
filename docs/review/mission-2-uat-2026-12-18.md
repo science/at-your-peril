@@ -1,5 +1,43 @@
 # Mission 2 played through: the UAT plan, 2026-12-18
 
+## What changed since this plan was written (ce, J7 4, landed the afternoon of 2026-12-18)
+
+I played the landing at seed 3 on main after J7 4, from the chart, to check the plan against the game. What differs:
+
+- **The master stops short.** "Make for the cove" now ends with him heaving to well out: "I'll heave her to here,
+  sir, twenty-three cables short of the cove: I'd not lie closer in this wind." He wants room to leeward before he
+  heaves to (75's rule), widened by half his doubt of her place, up to a mile. Two miles unsure at the start, he
+  will not close a lee shore at night on his reckoning. So step 3 below (ten fathoms at 17:30, then putting her
+  about) no longer happens unless you stand in yourself.
+- **The lead finds her for him.** Stand in by the lead ("steer south by west" from where he stopped). At seed 3,
+  in sixteen to eleven fathoms, he says: "The soundings put her fifteen cables west by south of where I reckoned
+  her, sir: I've moved her on the chart, and would put her within a mile now." That is a line of soundings: his
+  last five casts matched against the chart. It does most of what step 4's departure did; giving him a position or
+  a bearing still works and is still better.
+- **He puts a man in the chains sooner,** when shallow water lies anywhere within his doubt of where he reckons
+  her, not where she truly is.
+- **New and changed words of the master's:**
+  - "The lead's shoaling fast, sir: nine fathoms and a half, from a quarter less thirteen fathoms in two minutes.
+    Shall we put her about and stand back the way we came?" Told no, he asks again only under five fathoms.
+  - "The lead gives less water than the chart" now comes once for his reckoning, and again only after he has
+    fixed her or moved her by the lead. In my first run it came four times in ten minutes, and twice more after
+    the landing; that was trimmed.
+  - Distances are spoken in words: "twenty-three cables", "about two miles", "fifty yards", "a cable and a
+    half". No more "4.5 cables".
+  - Drifting toward shoal water he offers to fill and stand off. If she has not the way to tack within three
+    minutes, he box-hauls her round (every yard aback, a sternboard, then worn round) rather than sail on toward
+    the shore.
+- **How my run went:** the master stopped short at 18:04. I stood in at 19:55, the light showed at 20:00, his
+  reckoning was moved at 20:16, I declined his "stand back" at nine and a half fathoms, and hove to in seven at
+  20:20, too close. He stood off at my word with a box-haul; the least water was two and a half fathoms. I stood
+  out to fifteen fathoms, hove to, and sent the cutter in. She was lost to sight at 21:09; the passengers were
+  landed unseen by 22:48.
+- **Still there, not trimmed (not J7 4's):**
+  - Hove to short, the first lieutenant says where the cove bears every twenty minutes.
+  - With "keep the lead going", the leadsman sings "No bottom with this line!" every five minutes in deep water.
+  - Heading out from three and a half fathoms, the master asked to heave to because "the lead gives no more than
+    three fathoms and a half ten yards ahead": his fathom under the keel, read from the cast just taken.
+
 For the user's afternoon, and for the agent's run first (J6). Since the 17th, mission 2 is one mission in the career
 (`mission-2-joined.md`, J1 to J5). It runs: the landing night, the week's six mornings, the raid and the anchorage
 played as levels from the week, then the pickup night. The landing can be played mostly at the chart, as the
