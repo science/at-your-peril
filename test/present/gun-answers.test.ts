@@ -3,9 +3,11 @@
  * and "when will the guns be ready?", answered by the first lieutenant from the guns as they stand.
  */
 import { describe, expect, it } from "vitest";
-import { gunReadyTimes, runOut } from "../../src/orders/guns.ts";
+import { gunReadyTimes, manSide, runOut } from "../../src/orders/guns.ts";
 import { ours } from "../../src/orders/world.ts";
-import { gunsBearAnswer, gunsReadyAnswer } from "../../src/present/gun-answers.ts";
+import { gunOrdersWords, gunsBearAnswer, gunsReadyAnswer } from "../../src/present/gun-answers.ts";
+import { gunsInHand } from "../../src/present/guns-state.ts";
+import { fireAsTheyBear } from "../../src/orders/firing.ts";
 
 import { beatToQuarters, clearingLeft } from "../../src/orders/quarters.ts";
 import { engaged, frigateAtSea, hold, sail } from "../orders/support.ts";
@@ -29,6 +31,15 @@ describe("will the guns bear on her?", () => {
   it("right ahead, the wind at north: no, where she lies, and the head that brings a broadside to bear", () => {
     const w = engaged({ south: 0, east: 900 });
     expect(gunsBearAnswer(w)).toBe("No, sir: she's right ahead. Bring her head to S and the larboard guns bear.");
+  });
+
+  // The play of seed 27205: asked with the Vigilante three and a half miles off, he gave the head to bring a broadside
+  // to bear, as if she were in reach.
+  it("beyond the reach of every gun: so, and how far she is, before any head to steer", () => {
+    const w = engaged({ south: 0, east: 6000 });
+    expect(gunsBearAnswer(w)).toBe("No, sir: she's right ahead, three miles off, beyond the reach of our guns.");
+    const abeam = engaged({ south: 6000 });
+    expect(gunsBearAnswer(abeam)).toBe("The starboard guns bear on Target, sir, but she's three miles off, beyond their reach.");
   });
 
   it("with no vessel named and none at the guns: which one", () => {
@@ -83,3 +94,31 @@ describe("when will the guns be ready?", () => {
     expect(gunsReadyAnswer(w, "starboard")).toMatch(/^Starboard: [a-z-]+ ready now, the rest (?:in about|in under|between) [a-z ]+, sir\.$/);
   });
 });
+
+describe("what the guns are laid on, and their standing orders", () => {
+  it("laid on her, firing as they bear on any enemy within effective range, every crew to starboard", () => {
+    const w = engaged();
+    expect(gunOrdersWords(w)).toBe("Laid on Target.");
+    runOut(w, "starboard");
+    hold(w, 60);
+    fireAsTheyBear(w, ours(w), { any: true, within: "effective" });
+    manSide(w, "starboard");
+    expect(gunOrdersWords(w)).toBe("Laid on Target, firing as they bear on any enemy, only within effective range. Every crew is at the starboard guns.");
+  });
+
+  it("the status says the standing orders and where the crews are", async () => {
+    const { quartersWords } = await import("../../src/present/view.ts");
+    const w = engaged();
+    runOut(w, "starboard");
+    hold(w, 60);
+    fireAsTheyBear(w, ours(w), { any: true, within: "effective" });
+    manSide(w, "starboard");
+    expect(quartersWords(w)).toMatch(/; firing as they bear at the Target or any enemy that bears, only within effective range; every crew at the starboard guns/);
+  });
+
+  it("asked what we are aiming at, he says it after the shot and the aim", () => {
+    const w = engaged();
+    expect(gunsInHand(w)).toMatch(/laid for her hull\. Laid on Target\./);
+  });
+});
+

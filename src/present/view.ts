@@ -248,7 +248,8 @@ export function agoWords(s: number): string {
 }
 export const minutesWords = (seconds: number) => { const m = Math.round(seconds / 60); return `${NUMBER_WORDS[m] ?? m} ${m === 1 ? "minute" : "minutes"}`; };
 
-function quartersWords(world: World): string | null {
+/** The status's line of quarters: clearing, cleared, the guns and their standing orders. */
+export function quartersWords(world: World): string | null {
   if (!atQuarters(world)) return null;
   if (clearedForAction(world)) return `At quarters, cleared for action${gunsWords(world)}`;
   return `At quarters, clearing for action: ${minutesWords(Math.max(1, Math.ceil(clearingLeft(world) / 60)) * 60)} more`;
@@ -290,7 +291,11 @@ function gunsWords(world: World): string {
   if (s && l && !(s.startsWith("secured") && l.startsWith("secured"))) out =s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
   const target = gunTarget(world);
   if (guns.fire === "chasers" && target) out += `; firing the ${guns.chasePort ?? "chase"} ${guns.chasePort ? "chasers" : "guns"} at ${targetName(target.name)}`;
-  else if (guns.fire && target) out += `; firing as they bear at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}`;
+  else if (guns.fire && target) out += `; firing as they bear at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}${guns.free?.any ? " or any enemy that bears" : ""}`;
+  else if (guns.fire && guns.free?.any) out += "; firing as they bear at any enemy";
+  // The standing range and the crews at one side (T96 item 4).
+  if (guns.fire === "as-they-bear" && guns.free?.within === "effective") out += ", only within effective range";
+  if (guns.manned) out += `; every crew at the ${guns.manned} guns`;
   const fell = guns.fell?.decks[0];
   if (fell && world.t - guns.fell!.t < 600) {
     const verdict = fallVerdict(fell);

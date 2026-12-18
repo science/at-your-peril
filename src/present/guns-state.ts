@@ -10,6 +10,7 @@ import { gunsOf } from "../orders/guns.ts";
 import { ours, type World } from "../orders/world.ts";
 import { countWords } from "./view.ts";
 import { layingWords } from "./aim-words.ts";
+import { gunOrdersWords } from "./gun-answers.ts";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -40,6 +41,9 @@ export function gunsInHand(world: World, asked?: GunSide | "lee" | "weather"): s
   // Each side's shot and aim (the user's UAT, 2026-12-18: "what are we aiming at?").
   const laid = layingWords(world, first, v);
   if (laid) parts.push(laid);
+  // On what, and the standing orders (T96 item 4).
+  const orders = gunOrdersWords(world, v);
+  if (orders) parts.push(orders);
 
   const p = st.powder, more: string[] = [];
   if (p) more.push(p.left > 0 ? `the gunner has ${countWords(p.left)} rounds${p.blank ? " of blank" : ""} ${p.magazine ? "in the magazine" : "of the allowance left to serve"}` : "the gunner has no more powder to serve");

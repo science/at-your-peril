@@ -20,7 +20,7 @@ describe("the gunnery questions in the user's game (seed 27205)", () => {
     execute(s, "wait 5");
     const out = execute(s, "will the guns bear on vigilante?").join("\n");
     expect(out).not.toMatch(/officer who keeps that reckoning|don't understand/);
-    expect(out).toMatch(/\(1st Lieut\.\): (?:Yes, sir: the (?:larboard|starboard) guns bear on Vigilante|No, sir: she's .+\. Bring her head to [NESW]+(?: by [NESW]+)? and the (?:larboard|starboard) guns bear\.)/m);
+    expect(out).toMatch(/\(1st Lieut\.\): (?:Yes, sir: the (?:larboard|starboard) guns bear on Vigilante|No, sir: she's .+\. Bring her head to [NESW]+(?: by [NESW]+)? and the (?:larboard|starboard) guns bear\.|No, sir: she's [a-z ]+, [a-z ]+ off, beyond the reach of our guns\.)/m);
   });
 
   it("when will the guns be ready: a span for each side", () => {
