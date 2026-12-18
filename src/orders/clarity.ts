@@ -48,6 +48,8 @@ export interface Seeing {
   hidden: number;
   /** How clearly its light is seen in the dark, 0 if it shows none or none is seen (night-and-boats.md, model 3). */
   light: number;
+  /** How clearly the thing itself is seen, its light apart: 0 when only its light shows (the deck's "a light"). */
+  hull: number;
 }
 
 /** A thing lower than this (m) is small, and is lost sooner. */
@@ -130,7 +132,7 @@ export function seeingFrom(world: World, at: { x: number; y: number; eye: number
   const hidden = Math.min(target.height, horizon);
   const above = target.height > 0 ? Math.min(1, (target.height - hidden) / (target.height * PLAIN_ABOVE)) : 0;
   const lit = target.light && v.dark > 0 ? lightClarity(world, at, { x: target.x, y: target.y, ...target.light }) : 0;
-  return { clarity: Math.max(0, Math.min(air, above), lit), air, hidden, light: lit };
+  return { clarity: Math.max(0, Math.min(air, above), lit), air, hidden, light: lit, hull: Math.max(0, Math.min(air, above)) };
 }
 
 /**

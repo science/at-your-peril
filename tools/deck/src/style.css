@@ -15,6 +15,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fa5b5; }
 .label.ghost { color: #e2fbe6; background: rgba(12, 32, 22, 0.8); font-style: italic; }
 .label small { color: #dfe3de; font-size: 12px; }
 .label.ghost small { color: #cdeed3; }
+/* A light in the dark, named as the ship knows it, or "a light" (night.ts). */
+.label.light { color: #ffe7a8; background: rgba(30, 24, 8, 0.75); }
 /* Markers of vessels out of the picture, pinned to its edges (edges.ts): placed by their top left corner, clickable; a lost one fainter. */
 .label.edge { transform: none; pointer-events: auto; cursor: pointer; border: 1px solid rgba(233, 225, 204, 0.35); }
 .label.edge.ghost { opacity: 0.65; }

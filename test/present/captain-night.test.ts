@@ -9,6 +9,8 @@ import { demo } from "../../src/cli/scenarios.ts";
 import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { lanternLit } from "../../src/orders/lanterns.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { toLatLon } from "../../src/core/geo.ts";
+import { reckonedOf } from "../../src/orders/dead-reckoning.ts";
 
 const runTo = (w: World, hour: number) => { while (w.t < (hour - 8) * 3600) stepWorld(w); };
 
@@ -41,6 +43,59 @@ describe("the captain's frame at night", () => {
     expect(l.clarity).toBeGreaterThan(0);
     her.lights = "darkened";
     expect(captainFrame(w).lights?.some((x) => x.kind === "ship") ?? false).toBe(false);
+  });
+
+  it("names a ship's light by what the ship knows of her: by name when known, else 'a light' (the user's UAT, 2026-12-17)", () => {
+    const w = landingLevel(1);
+    runTo(w, 21);
+    const me = ours(w).ship;
+    const her = addVessel(w, { id: "brig", cls: ALBATROSS, name: "Brig", preset: "topsails", heading: 90, speedKn: 0, x: me.x + 4000, y: me.y, weatherliness: 0.5 } as never);
+    stepWorld(w);
+    her.ship.x = ours(w).ship.x + 4000; her.ship.y = ours(w).ship.y;
+    // A stranger, met in the dark: her light is all the deck has, and it is "a light".
+    let l = captainFrame(w).lights!.find((x) => x.kind === "ship")!;
+    expect(l.name).toBe("a light");
+    expect(l).not.toHaveProperty("id");
+    // Once the ship's book has her by name, her light is hers.
+    const k = ours(w).known!.list.brig ?? (ours(w).known!.list.brig = { id: "brig", kind: "vessel", first: { t: w.t, by: "deck" }, last: { t: w.t, by: "deck", x: her.ship.x, y: her.ship.y, bearing: 90, range: 4000 }, deck: false, masthead: false, named: true });
+    k.named = true;
+    l = captainFrame(w).lights!.find((x) => x.kind === "ship")!;
+    expect(l).toMatchObject({ id: "brig", name: "Brig" });
+  });
+
+  it("calls a stranger seen only by her light 'a light' on the picture, with her range as judged; by her hull, 'a strange sail'", () => {
+    const w = landingLevel(1);
+    runTo(w, 21);
+    const me = ours(w).ship;
+    const her = addVessel(w, { id: "brig", cls: ALBATROSS, name: "Brig", preset: "topsails", heading: 90, speedKn: 0, x: me.x + 4000, y: me.y, weatherliness: 0.5 } as never);
+    const t = captainFrame(w).things.find((x) => x.id === "brig")!;
+    expect(t.name).toBe("a light");
+    expect(t.range).not.toBeUndefined();
+    her.ship.x = ours(w).ship.x + 150;
+    expect(captainFrame(w).things.find((x) => x.id === "brig")!.name).toBe("a strange sail");
+  });
+
+  it("names the friends' light once our watch has counted its flashes, and not before", () => {
+    const w = landingLevel(1);
+    runTo(w, 20);
+    ours(w).ship.y = 1852;
+    while (!lanternLit(w.lanterns![0]!, w.t)) stepWorld(w);
+    ours(w).ship.y = 1852;
+    const lantern = w.lanterns![0]!;
+    delete lantern.watch;
+    expect(captainFrame(w).lights!.find((x) => x.kind === "lantern")!.name).toBe("a light");
+    lantern.watch = { group: 0, seen: 3, lit: true, reported: lantern.flashes, told: true };
+    expect(captainFrame(w).lights!.find((x) => x.kind === "lantern")).toMatchObject({ id: "friends", name: "the light on the shore" });
+  });
+
+  it("gives, on a coast, where the master reckons she is, for the charted shore to be laid off from; none on the open sea", () => {
+    expect(captainFrame(demo(1))).not.toHaveProperty("reckoned");
+    const w = landingLevel(1);
+    stepWorld(w);
+    w.reckoned!.x += 500; // his reckoning out by a quarter mile east: the charted shore moves with it
+    const r = captainFrame(w).reckoned!, at = toLatLon(w.coast!.origin, reckonedOf(w));
+    expect(r.lat).toBeCloseTo(at.lat, 4);
+    expect(r.lon).toBeCloseTo(at.lon, 4);
   });
 
   it("shows the lantern ashore while it flashes, within its range", () => {

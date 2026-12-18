@@ -2572,6 +2572,15 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
     line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
   - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`.
+  - **The night drawn by what the ship knows** (2026-12-17, the user's principle, knowledge not sight):
+    `PovFrame.lights[]` gain `name` ("a light" unless the ship's book has her by name, or the friends'
+    lantern once `watch.reported === flashes`), `id` only when attributed, and `range` (judged). A
+    stranger seen only by her light (`Seeing.hull` 0, new in `clarity.ts`) is named "a light" in
+    `things`. `lightLabels` in `tools/deck/src/night.ts` labels lights not already on the picture (by
+    place, within 30 m). `PovFrame.reckoned` (lat, lon, coast levels only) and
+    `tools/deck/src/charted.ts` draw the `chart-coast` message's shore and drying edge (the period
+    chart where the level has one: `chartCoast` reads `coast.chart`) faint on the sea at night, laid
+    off from the reckoning, labelled "The shore, as charted". Golden unchanged.
   - **Quick to the chart out of action, and F6** (2026-12-17, the user's direction for the night levels):
     `ladderSeconds` and `QUICK_LADDER_S` (2 s) in `src/orders/cabin.ts`, the guns' state the test
     (the-chart-table.md, decision 11); `ladderOrder` in `tools/deck/src/words.ts`, F6 in `main.ts`.

@@ -31,7 +31,13 @@ You see only what you could see from the deck, and nothing more.
   that hour, and as it sets the sky, the clouds, the sea and her deck darken with the light. In the
   dark a ship's lights and a lantern ashore are yellow points, drawn only while the deck can see
   them: a darkened ship shows none, and the shore's lantern only while it flashes. A first pass:
-  her sails still keep a little of the day's colour.
+  her sails still keep a little of the day's colour. Each light is named as your ship knows it:
+  a ship known by name by hers, the friends' lantern once the watch has counted its signal, and
+  any other "a light", with its distance when the deck can judge it. A stranger seen only by her
+  light is "a light", not "a strange sail", until her hull can be made out. On a coast at night
+  the shore **as your chart has it** is drawn as a thin pale line on the sea (the drying edge
+  dashed), labelled "The shore, as charted": it is laid off from where the master reckons she is,
+  so if his reckoning is out, so is the line. The real land may stay black.
 - **The land.** On a coast (the landing, the raid) the land stands where it is: the foreshore
   sand-coloured, the land above it green and darker on the heights, its edge where the tide
   stands now, so the shore moves out as the tide falls. A far headland sinks below the horizon as

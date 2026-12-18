@@ -1702,9 +1702,9 @@ THE CAPTAIN'S VIEW
 Start any level with --viz (npm start -- thick-weather --viz) and open the address it prints,
 with /deck/ on the end. You stand on your own quarterdeck. You see what you could see from there
 and nothing more: the sea curves away and hides a far ship's hull, fog fades things and walls
-them off, a sail nobody has made out is a plain grey shape with no name, and at night (the landing)
-the sky darkens and lights seen in the dark are yellow points. On a coast the land stands where it
-is, its shore at the tide, and the sea breaks over rocks near the surface.
+them off, a sail nobody has made out is a grey shape with no name; at night the sky darkens, lights
+are yellow points named as the ship knows them (or "a light"), and the shore as charted is a pale
+line. On a coast the land stands where it is, its shore at the tide, the sea breaking on shoal rock.
 
   drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)
   Home                        look ahead again

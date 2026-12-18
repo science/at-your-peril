@@ -641,3 +641,42 @@ describe.skipIf(!RUN)("quit from the deck page, in the game as the terminal runs
     expect(await exited).toBe(0);
   }, 120_000);
 });
+
+describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the user's UAT, 2026-12-17)", () => {
+  let browser: Browser, page: Page, server: VizServer;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    const { landingLevel } = await import("../../src/cli/landing-level.ts");
+    const { addVessel, stepWorld } = await import("../../src/orders/world.ts");
+    const { ALBATROSS } = await import("../../src/ship/classes/albatross.ts");
+    const w = landingLevel(1);
+    while (w.t < 13 * 3600) stepWorld(w); // nine at night, the moon dark
+    const me = ours(w).ship;
+    addVessel(w, { id: "brig", cls: ALBATROSS, name: "Brig", preset: "topsails", heading: 90, speedKn: 0, x: me.x + 4000, y: me.y, weatherliness: 0.5 } as never);
+    const session = createSession(w, { scenario: "landing", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("names the stranger seen only by her light \"a light\", and draws the shore as charted, laid off from the reckoning", async () => {
+    await page.evaluate(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 90; });
+    await page.waitForFunction(() => [...document.querySelectorAll("#labels .label")].some((l) => /^A light/.test(l.textContent ?? "")), undefined, { timeout: 10_000 });
+    await page.waitForFunction(() => (window as unknown as { __deck: { charted(): { shown: boolean; points: number } } }).__deck.charted().shown, undefined, { timeout: 10_000 });
+    const charted = await page.evaluate(() => (window as unknown as { __deck: { charted(): { shown: boolean; points: number } } }).__deck.charted());
+    expect(charted.points).toBeGreaterThan(10);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "14-night.png") }); }
+    expect(errors).toEqual([]);
+  });
+});

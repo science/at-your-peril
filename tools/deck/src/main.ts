@@ -16,7 +16,8 @@ import { dialPoint, horizontalField, onDial, viewWedge, windArrow, windWords } f
 import { ribbonAt, ribbonTicks } from "./ribbon.ts";
 import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "./panel.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
-import { daylight, skyVector, sunStrength } from "./night.ts";
+import { daylight, lightLabels, skyVector, sunStrength } from "./night.ts";
+import { chartedOpacity, chartedSegments } from "./charted.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, WORDS_FILTERS, type WordsFilter } from "./words.ts";
@@ -71,6 +72,32 @@ scene.add(hemi, sun, sun.target);
 const nightLights = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xffd36a, size: 4, sizeAttenuation: false, fog: false, transparent: true }));
 nightLights.frustumCulled = false;
 scene.add(nightLights);
+/**
+ * The coast as the captain knows it, faint on the sea at night (charted.ts): the chart's shore and drying edge, laid
+ * off from where the master reckons she is. Worked again when the reckoning has moved or a second has passed.
+ */
+let chartedCoast: ChartCoast | null = null, chartedKey = "", chartedNearest: { dx: number; dy: number } | null = null, chartedShown = false;
+const chartedMat = new THREE.LineBasicMaterial({ color: 0xd9e2e6, transparent: true, opacity: 0, fog: false, depthWrite: false });
+const chartedDryMat = new THREE.LineDashedMaterial({ color: 0xd9e2e6, transparent: true, opacity: 0, fog: false, depthWrite: false, dashSize: 14, gapSize: 10 });
+const chartedShore = new THREE.LineSegments(new THREE.BufferGeometry(), chartedMat);
+const chartedDry = new THREE.LineSegments(new THREE.BufferGeometry(), chartedDryMat);
+for (const l of [chartedShore, chartedDry]) { l.frustumCulled = false; l.visible = false; scene.add(l); }
+function drawCharted(f: PovFrame, dark: number): void {
+  const opacity = chartedOpacity(dark), below = !!f.captain && (f.captain.at === "below" || f.captain.to !== null);
+  chartedShown = !!chartedCoast && !!f.reckoned && opacity > 0 && !below;
+  chartedShore.visible = chartedDry.visible = chartedShown;
+  if (!chartedShown) { chartedNearest = null; return; }
+  chartedMat.opacity = opacity;
+  chartedDryMat.opacity = opacity * 0.7;
+  const key = `${Math.round(f.reckoned!.lat * 1e4)},${Math.round(f.reckoned!.lon * 1e4)},${Math.floor(performance.now() / 1000)}`;
+  if (key === chartedKey) return;
+  chartedKey = key;
+  const shore = chartedSegments(chartedCoast!.shore, f.reckoned!), dry = chartedSegments(chartedCoast!.drying, f.reckoned!);
+  chartedShore.geometry.setAttribute("position", new THREE.Float32BufferAttribute(shore.points, 3));
+  chartedDry.geometry.setAttribute("position", new THREE.Float32BufferAttribute(dry.points, 3));
+  chartedDry.computeLineDistances();
+  chartedNearest = shore.nearest;
+}
 /** The night's colours: the haze at the horizon, the sky overhead and the sea. */
 const NIGHT_HAZE = new THREE.Color(0x0b1018), NIGHT_ZENITH = new THREE.Color(0x03060c), NIGHT_SEA = new THREE.Color(0x020507);
 const sea = buildSea();
@@ -185,9 +212,9 @@ function connect(): void {
       addWords(msg.lines as string[], msg.kinds as string[] | undefined);
     }
     else if (msg.type === "chart") chartPage.set(msg.chart as ChartFrame);
-    else if (msg.type === "chart-coast") chartPage.setCoast(msg.coast as ChartCoast);
+    else if (msg.type === "chart-coast") { chartPage.setCoast(msg.coast as ChartCoast); chartedCoast = msg.coast as ChartCoast; chartedKey = ""; }
     else if (msg.type === "land") landView.set(msg.land as LandSheet);
-    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); chartPage.setCoast(null); landView.set(null); }
+    else if (msg.type === "hello") { scenario = msg.scenario as string | undefined; clearWorld(); chartPage.setCoast(null); landView.set(null); chartedCoast = null; chartedKey = ""; }
   };
 }
 
@@ -339,6 +366,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   const lit = f.lights ?? [];
   nightLights.geometry.setAttribute("position", new THREE.Float32BufferAttribute(lit.flatMap((l) => { const p = offsetToScene(l.dx, l.dy); return [p[0], p[1] + l.height, p[2]]; }), 3));
   nightLights.visible = lit.length > 0;
+  drawCharted(f, dark);
   sea.fog(fogColour, fogDensity(seen));
   wakeMat.uniforms.uFogColour!.value.copy(fogColour);
   wakeMat.uniforms.uFogDensity!.value = fogDensity(seen);
@@ -603,6 +631,17 @@ function drawLabels(f: PovFrame): void {
       const top = Math.max(t.height, 3) + 2;
       const edge = t.kind === "vessel" ? { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy } : undefined;
       place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>`, "", Math.hypot(t.dx, t.dy), edge);
+    }
+    // The charted shore at night, where it is nearest her by the chart and the reckoning (charted.ts).
+    if (chartedShown && chartedNearest) {
+      const at = offsetToScene(chartedNearest.dx, chartedNearest.dy);
+      place("charted", at[0], at[1] + 6, at[2], "The shore, as charted <small>by the reckoning</small>", "ghost", 2e9);
+    }
+    // Lights in the dark, named as the ship knows them, or "a light" (night.ts; knowledge, not sight).
+    for (const l of lightLabels(f.lights ?? [], f.things)) {
+      const at = offsetToScene(l.light.dx, l.light.dy), d = Math.hypot(l.light.dx, l.light.dy);
+      const edge = l.light.id ? { id: l.light.id, name: capital(l.name), words: l.words || "a light", dx: l.light.dx, dy: l.light.dy } : undefined;
+      place(l.key, at[0], at[1] + l.light.height + 3, at[2], `${esc(capital(l.name))}${l.words ? ` <small>${l.words}</small>` : ""}`, "light", d, edge);
     }
     for (const g of f.ghosts) {
       const at = offsetToScene(g.dx, g.dy), ago = `last seen ${minutes(g.ago)} ago`;
@@ -1155,6 +1194,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
     const p = new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * 0.6, at[2]).project(camera);
     return p.z > 1 ? null : { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
   },
+  /** The charted shore at night: whether drawn, and how many points (charted.ts). */
+  charted: () => ({ shown: chartedShown, points: chartedShore.geometry.getAttribute("position")?.count ?? 0, dry: chartedDry.geometry.getAttribute("position")?.count ?? 0, nearest: chartedNearest }),
   /** The words panel's size and fold, as the page keeps them. */
   panel: () => ({ ...panel }),
   /** The wind dial as last drawn: angles clockwise from her bow (wind.ts) and its words. */

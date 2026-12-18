@@ -46,6 +46,7 @@ import type { SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { perceive, type CaptainView } from "./view.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { toLatLon } from "../core/geo.ts";
 import { spread } from "../core/regions.ts";
 import { streamAt } from "../coast/streams.ts";
 
@@ -90,10 +91,20 @@ export interface PovFrame {
    * (deg true, deg above the horizon) and how much of the moon is lit. Only in a level on a real date.
    */
   sky?: { lux: number; sun: { bearing: number; altitude: number }; moon: { bearing: number; altitude: number; lit: number } };
-  /** Lights the deck sees in the dark: a vessel's or a lantern's ashore, its offset (m east, m north), its height (m) and how plainly. */
-  lights?: { kind: "ship" | "lantern"; dx: number; dy: number; height: number; clarity: number }[];
+  /**
+   * Lights the deck sees in the dark: a vessel's or a lantern's ashore, its offset (m east, m north), its height (m) and
+   * how plainly. Named as the ship knows it (the user's UAT, 2026-12-17: knowledge, not sight): a vessel's by her name
+   * once the ship's book has her by name, the friends' lantern once our watch has counted its signal; else "a light",
+   * with no id. `range`: as the deck judges it (nm, `judgedRange`), or null.
+   */
+  lights?: { kind: "ship" | "lantern"; dx: number; dy: number; height: number; clarity: number; name: string; id?: string; range?: number | null }[];
   /** On a coast (the-coast.md, CS11): where the land sheet (sent once, present/land.ts) lies from her, and the tide's height. */
   land?: LandPlace;
+  /**
+   * On a coast: where the master reckons she is (lat, lon), for the page to lay off the charted shore from it (the
+   * user's UAT, 2026-12-17: at night the coast is drawn as the captain knows it, from the chart and his reckoning).
+   */
+  reckoned?: { lat: number; lon: number };
 }
 
 export interface OwnShip {
@@ -213,8 +224,14 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     told: perceive(world),
     captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null },
     ...nightOf(world, me),
-    ...(world.coast ? { land: landPlace(world)! } : {}),
+    ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
   });
+}
+
+/** Where the master reckons she is, as a latitude and longitude on the coast's sheet (the frame keeps four places: about ten metres). */
+function reckonedLatLon(world: World): { lat: number; lon: number } {
+  const g = toLatLon(world.coast!.origin, reckonedOf(world));
+  return { lat: g.lat, lon: g.lon };
 }
 
 /** The sky, and the lights the deck sees by night, in a level on a real date; nothing otherwise. */
@@ -224,12 +241,17 @@ function nightOf(world: World, me: Vessel): Pick<PovFrame, "sky" | "lights"> {
   const sky = { lux: s.lux, sun: { bearing: sun.bearing, altitude: s.sun }, moon: { bearing: s.moon.bearing, altitude: s.moon.altitude, lit: s.moon.fraction } };
   const at = { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, "deck") };
   const lights: NonNullable<PovFrame["lights"]> = [];
-  const look = (kind: "ship" | "lantern", x: number, y: number, height: number) => {
+  const look = (kind: "ship" | "lantern", x: number, y: number, height: number, known: { id: string; name: string } | null, range?: number | null) => {
     const c = lightClarity(world, at, { x, y, range: LANTERN_RANGE, height });
-    if (c > 0) lights.push({ kind, dx: x - me.ship.x, dy: y - me.ship.y, height, clarity: c });
+    if (c > 0) lights.push({ kind, dx: x - me.ship.x, dy: y - me.ship.y, height, clarity: c, ...(known ?? { name: "a light" }), ...(range !== undefined ? { range } : {}) });
   };
-  for (const v of world.ships) if (v !== me && showsLights(v)) look("ship", v.ship.x, v.ship.y, heightsOf(v.cls).eye);
-  for (const l of world.lanterns ?? []) if (lanternLit(l, world.t)) look("lantern", l.x, l.y, l.height);
+  for (const v of world.ships) {
+    if (v === me || !showsLights(v)) continue;
+    const k = me.known?.list[v.id], named = k ? knownByName(world, me, v.id) : false;
+    look("ship", v.ship.x, v.ship.y, heightsOf(v.cls).eye, k && named ? { id: v.id, name: nameOf(world, k) } : null, judgedRange(world, me, v.id));
+  }
+  // The friends' lantern is theirs once our watch has counted its signal: the flashes the orders said to look for.
+  for (const l of world.lanterns ?? []) if (lanternLit(l, world.t)) look("lantern", l.x, l.y, l.height, l.watch?.reported === l.flashes ? { id: l.id, name: l.name } : null);
   return { sky, ...(lights.length ? { lights } : {}) };
 }
 
@@ -300,7 +322,8 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
     // A strange sail is drawn as far as she is made out (model 4): a plain sail, then her rig.
     const rig = named || k?.made?.rig !== undefined;
     const base: SeenThing = {
-      id: v.id, kind: "vessel", name: named ? (k ? nameOf(world, k) : v.cls.boat ? `the ${v.ship.name}` : v.ship.name) : k ? nameOf(world, k) : "a strange sail",
+      // A stranger whose light alone shows in the dark is "a light" (the user's UAT, 2026-12-17): nothing says she is a sail.
+      id: v.id, kind: "vessel", name: named ? (k ? nameOf(world, k) : v.cls.boat ? `the ${v.ship.name}` : v.ship.name) : s.hull <= 0 && s.light > 0 ? "a light" : k ? nameOf(world, k) : "a strange sail",
       shape: rig ? v.shape ?? v.cls.id : "sail", dx: v.ship.x - at.x, dy: v.ship.y - at.y, heading: v.ship.heading, height: target.height,
       clarity: s.clarity, air: s.air, hidden: s.hidden, range: judgedRange(world, me, v.id),
     };
