@@ -2854,6 +2854,9 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     `src/present/captain-frame.ts`; the watch's `at` in `src/orders/lanterns.ts`); the page marks it on the horizon
     along that bearing, and at the edge. Golden unchanged. The charted label says his doubt in his own words
     (`doubtWords` is ce's `withinWords`, `src/core/words.ts`): "(± three miles)".
+    On the chart, her positions' times fold where they bunch, as at anchor (`foldTimes` in `tools/deck/src/chart.ts`:
+    within `FOLD_PX` of the first there, "18:00–20:15" written at the first), and are placed by 21's `placeLabel`, below
+    right of the cross first (`TIME_DROP` in `chart-view.ts`), clear of the printed names and the pencil's other words.
   - **The horizon over her rail** (finding 15, 2026-12-18, the agent's UAT of mission 2): the
     rail's height along her length (sheer, the hammocks in the nettings) now lives in
     `tools/deck/src/rail.ts`, which ship3d.ts draws from; `eyeOverRail` raises the captain's eye on

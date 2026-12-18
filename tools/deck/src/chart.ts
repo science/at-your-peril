@@ -151,6 +151,28 @@ export function placeLabel(dot: { px: number; py: number }, width: number, heigh
   return tries.map(at).find((c) => clear(c.box)) ?? at(tries[0]!);
 }
 
+/** Positions whose dots lie within this of one another (px) share one time label. */
+export const FOLD_PX = 14;
+
+/**
+ * Her positions' times as the pencil writes them (the night playthrough, 2026-12-18: at anchor 18:00 and 20:00 were
+ * written over one another): positions on one spot, within `FOLD_PX` of the first there, fold into one label from the
+ * first time to the last ("18:00–20:00"), written at the first; each position apart keeps its own. In time order; the
+ * latest of a fold carries its words for the eraser. Where folded labels still meet, `placeLabel` keeps them apart.
+ */
+export function foldTimes<P extends { id: string; t: number; when: string; px: number; py: number }>(positions: readonly P[], near = FOLD_PX): { ids: string[]; latest: string; text: string; px: number; py: number }[] {
+  const groups: { members: P[]; px: number; py: number }[] = [];
+  for (const p of [...positions].sort((a, b) => a.t - b.t)) {
+    const g = groups.find((x) => Math.hypot(p.px - x.px, p.py - x.py) <= near);
+    if (g) g.members.push(p);
+    else groups.push({ members: [p], px: p.px, py: p.py });
+  }
+  return groups.map((g) => {
+    const first = g.members[0]!, last = g.members.at(-1)!;
+    return { ids: g.members.map((m) => m.id), latest: last.id, text: first === last ? first.when : `${first.when}–${last.when}`, px: g.px, py: g.py };
+  });
+}
+
 export function castFigure(fathoms: number | null): string {
   if (fathoms === null) return "no bottom";
   const quarters = Math.round(fathoms * 4), whole = Math.floor(quarters / 4), part = ["", "¼", "½", "¾"][quarters % 4]!;

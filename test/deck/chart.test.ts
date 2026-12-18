@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, carryView, placeLabel, castFigure, castLabels, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, carryView, foldTimes, placeLabel, castFigure, castLabels, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -206,3 +206,24 @@ describe("printed names kept apart (J6's UAT: the raid's places at the cape writ
   });
 });
 
+
+// The night playthrough (2026-12-18): riding to her anchor, the reckoning's 18:00 and 20:00 were written over one
+// another as "18:2000:00". Times whose positions fall on one spot fold into one label, from the first to the last.
+describe("the pencil's times folded where her positions bunch", () => {
+  const at = (id: string, t: number, when: string, px: number, py: number) => ({ id, t, when, px, py });
+
+  it("keeps one time to each position that stands apart", () => {
+    const groups = foldTimes([at("a", 0, "16:30", 100, 100), at("b", 1800, "17:00", 200, 160)]);
+    expect(groups.map((g) => g.text)).toEqual(["16:30", "17:00"]);
+    expect(groups.map((g) => g.ids)).toEqual([["a"], ["b"]]);
+  });
+
+  it("folds the positions on one spot into one label, the first time to the last, written at the first", () => {
+    const groups = foldTimes([at("c", 3600, "18:00", 300, 300), at("b", 1800, "17:30", 100, 100), at("d", 7200, "20:00", 305, 296), at("e", 5400, "19:00", 302, 303)]);
+    expect(groups.map((g) => g.text)).toEqual(["17:30", "18:00–20:00"]);
+    expect(groups[1]!.ids).toEqual(["c", "e", "d"]);
+    expect([groups[1]!.px, groups[1]!.py]).toEqual([300, 300]);
+    // The eraser takes the words with the latest of them.
+    expect(groups[1]!.latest).toBe("d");
+  });
+});

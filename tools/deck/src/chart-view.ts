@@ -13,13 +13,15 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, carryView, placeLabel, type LabelBox, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, carryView, foldTimes, placeLabel, type LabelBox, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
  * charts, so they stand apart from the vessels and bearings pencilled in grey (the user's UAT, 2026-12-18).
  */
 const TRACK = "#b02a1e";
+/** How far below her cross a position's time is written (px): its baseline 14 px down, as before the times were folded. */
+const TIME_DROP = 20;
 const PAPER = "#efe4c4", INK = "#2b2118", PENCIL = "#4f4c47", GRID = "rgba(60, 85, 110, 0.32)", WARN = "#8a2b1a";
 const SERIF = "Georgia, 'Times New Roman', serif";
 /** The orders panel's width and margin (style.css): the sheet is fitted clear of it. */
@@ -241,7 +243,7 @@ export class ChartPage {
     for (const m of chart.printed) names.push(drawPrinted(g, m, at(m), names));
     drawCasts(g, chart.casts ?? [], at);
     drawAnchors(g, chart.anchors ?? [], at, v.pxPerMile);
-    const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now);
+    const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now, names);
     const legs = this.ruling ? [...this.legs, this.ruling] : this.legs;
     legs.forEach((l) => drawLeg(g, at(l.a), at(l.b), readout(this.legOf(l.a, l.b))));
     g.restore();
@@ -392,13 +394,17 @@ function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][numbe
  * The pencil: her track and positions, vessels and bearings. Returns where each mark's lines and words were drawn, for
  * the eraser: a track's segment belongs to the later of its two positions, a vessel's course line to the vessel.
  */
-function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: LatLon) => { px: number; py: number }, ppm: number, now: number): Drawn {
+function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: LatLon) => { px: number; py: number }, ppm: number, now: number, names: readonly LabelBox[] = []): Drawn {
   const drawn: Drawn = new Map();
   const of = (id: string) => { let d = drawn.get(id); if (!d) drawn.set(id, (d = { segs: [] })); return d; };
   /** Write words with their baseline's left end at (x, y), and keep where they lie (12 px type). */
+  const placed: LabelBox[] = [...names];
   const write = (id: string, text: string, x: number, y: number) => {
     g.fillText(text, x, y);
-    of(id).box = { x0: x - 2, y0: y - 13, x1: x + g.measureText(text).width + 2, y1: y + 4 };
+    const box = { x0: x - 2, y0: y - 13, x1: x + g.measureText(text).width + 2, y1: y + 4 };
+    of(id).box = box;
+    placed.push(box);
+    return box;
   };
   const line = (id: string, a: { px: number; py: number }, b: { px: number; py: number }) => of(id).segs.push([a.px, a.py, b.px, b.py]);
   g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.lineWidth = 1.2; g.font = `12px ${SERIF}`;
@@ -424,7 +430,6 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
       g.beginPath();
       if (m.fixed) { g.arc(s.px, s.py, 5.5, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(s.px, s.py, 1.8, 0, 2 * Math.PI); g.fill(); }
       else { g.moveTo(s.px - 5, s.py - 5); g.lineTo(s.px + 5, s.py + 5); g.moveTo(s.px - 5, s.py + 5); g.lineTo(s.px + 5, s.py - 5); g.stroke(); }
-      write(m.id, m.when, s.px + 8, s.py + 14);
       g.restore();
     } else if (m.kind === "vessel") {
       const s = at(m), ago = now - m.seen;
@@ -450,6 +455,17 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
       write(m.id, `${m.name}, ${String(Math.round(m.bearing) % 360).padStart(3, "0")}°, ${m.when}`, t.px + 6, t.py - 6);
     }
   }
+  // Her positions' times, last: folded where they bunch (foldTimes), each placed clear of the words already written.
+  // A time goes below right of its cross, as it always has (a vessel's words go above right): placeLabel's first
+  // place, above right, is taken from a point TIME_DROP below the cross.
+  g.save(); g.fillStyle = TRACK; g.textAlign = "left";
+  for (const f of foldTimes(own.map((m) => ({ id: m.id, t: m.t, when: m.when, ...at(m) })))) {
+    const l = placeLabel({ px: f.px, py: f.py + TIME_DROP }, g.measureText(f.text).width, 11, placed);
+    const box = write(f.latest, f.text, l.x, l.y);
+    // A folded position with no leg of its own is erased by the words too.
+    for (const id of f.ids) if (id !== f.latest && !drawn.get(id)?.segs.length) of(id).box = box;
+  }
+  g.restore();
   return drawn;
 }
 
