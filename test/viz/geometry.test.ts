@@ -245,6 +245,16 @@ describe("fitting the view to a course", () => {
     expect(fitPoints({ x: 0, y: 0 }, [near, far, anchor])).toEqual([near, anchor]);
     expect(fitPoints({ x: 0, y: 0 }, [{ x: FIT_REACH + 1, y: 0 }])).toEqual([]);
   });
+
+  it("fits the level's places at the start however far, and a margin of land beyond them (T93)", async () => {
+    const { FIT_REACH, openingPoints, PLACE_MARGIN } = await import("../../tools/viz/src/geometry.ts");
+    const cove = { x: 0, y: -(FIT_REACH + 1000) }, far = { x: 0, y: 74_000 };
+    const pts = openingPoints({ x: 0, y: 0 }, [far], [cove]);
+    expect(pts).not.toContainEqual(far);
+    // The cove, and beyond it, away from her, enough of the shore to see it is land.
+    expect(pts).toContainEqual(cove);
+    expect(pts).toContainEqual({ x: 0, y: cove.y - PLACE_MARGIN });
+  });
 });
 
 describe("other vessels beside ours (the-boat-ahead.md, C4b)", () => {

@@ -6,7 +6,9 @@ import type { Frame, FrameEvent } from "../../../src/inspect/frame.ts";
 import type { ChartError, CoastGrid } from "../../../src/inspect/coast-grid.ts";
 
 /** What the game is: its level and seed, and the coast's grid when it has one (NB13), from the hello or a recording's first line. */
-export interface Meta { scenario: string | null; seed: number | null; coastGrid?: CoastGrid | null; chartErrors?: ChartError[] | null }
+/** A level's place named in its written orders (T93): framed when the page opens, and labelled. */
+export interface Place { id: string; name: string; x: number; y: number }
+export interface Meta { scenario: string | null; seed: number | null; coastGrid?: CoastGrid | null; chartErrors?: ChartError[] | null; places?: Place[] | null }
 export interface TrackPoint { t: number; x: number; y: number; speedKn: number }
 export type PlacedEvent = FrameEvent & { x: number; y: number };
 
@@ -112,7 +114,7 @@ export function createStore(): Store {
       const lines = text.split("\n").filter((l) => l.trim());
       const header = JSON.parse(lines[0]!) as { type?: string } & Partial<Meta>;
       if (header.type !== "recording") throw new Error("Not a god-view recording");
-      st.reset({ scenario: header.scenario ?? null, seed: header.seed ?? null, ...(header.coastGrid ? { coastGrid: header.coastGrid } : {}), ...(header.chartErrors ? { chartErrors: header.chartErrors } : {}) });
+      st.reset({ scenario: header.scenario ?? null, seed: header.seed ?? null, ...(header.places ? { places: header.places } : {}), ...(header.coastGrid ? { coastGrid: header.coastGrid } : {}), ...(header.chartErrors ? { chartErrors: header.chartErrors } : {}) });
       st.addFrames(lines.slice(1).map((l) => JSON.parse(l) as Frame));
       st.seek(st.history[0]?.t ?? 0);
     },

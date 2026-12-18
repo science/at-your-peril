@@ -274,6 +274,21 @@ export const CLOSE_SCALE = 1.4;
 /** How far from her the view's fit looks (m): three sea miles, about her horizon from the deck (T90). */
 export const FIT_REACH = 3 * 1852;
 
+/** How far beyond a level's place, away from her, the opening view reaches: enough to see the shore round it (m). */
+export const PLACE_MARGIN = 800;
+
+/**
+ * What the opening view fits (T93: the landing opened at the 100-yard scale with the cove 3.5 miles off): what lies
+ * within reach of her, and the level's places however far, each with a point beyond it away from her.
+ */
+export function openingPoints(center: Pt, near: Pt[], places: Pt[]): Pt[] {
+  const beyond = places.map((p) => {
+    const d = Math.hypot(p.x - center.x, p.y - center.y) || 1;
+    return { x: p.x + ((p.x - center.x) / d) * PLACE_MARGIN, y: p.y + ((p.y - center.y) / d) * PLACE_MARGIN };
+  });
+  return [...fitPoints(center, near), ...places, ...beyond];
+}
+
 /** The points within FIT_REACH of `center`: a sail far off is not fitted, so what lies about her stays in view. */
 export function fitPoints(center: Pt, points: Pt[], reach = FIT_REACH): Pt[] {
   return points.filter((p) => Math.hypot(p.x - center.x, p.y - center.y) <= reach);

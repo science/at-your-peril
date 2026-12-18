@@ -186,7 +186,9 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   const godHello = () => {
     const grid = coastGrid(session.clock.world), errors = chartErrors(session.clock.world);
     const built = opts.staticDir ? pageBuilt(opts.staticDir) : undefined;
-    return { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(built ? { pageBuilt: built } : {}), ...(grid ? { coastGrid: grid } : {}), ...(errors ? { chartErrors: errors } : {}) };
+    // The level's places, framed with the ship when the page opens and labelled (T93).
+    const places = session.clock.world.levelOrders?.places;
+    return { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(built ? { pageBuilt: built } : {}), ...(places ? { places } : {}), ...(grid ? { coastGrid: grid } : {}), ...(errors ? { chartErrors: errors } : {}) };
   };
   /** A line typed in either page: run as if typed at the terminal. */
   const command = (line: string) => {

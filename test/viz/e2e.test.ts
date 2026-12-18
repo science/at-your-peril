@@ -682,6 +682,20 @@ describe.skipIf(!RUN)("the land in a live session on a coast level (the user's U
     await server?.close();
   });
 
+  it("opens framed on the ship and the cove the orders name, three and a half miles off (T93)", async () => {
+    type V = { __viz: { cam: { scale: number }; store: { meta: { places?: { name: string; x: number; y: number }[] | null }; current(): { ships: { pose: { x: number; y: number } }[] } | null } } };
+    const got = await page.evaluate(() => {
+      const v = (window as unknown as V).__viz, ship = v.store.current()!.ships[0]!.pose, cove = v.store.meta.places?.[0];
+      const c = document.querySelector("canvas")!;
+      return { cove: cove?.name, px: cove ? Math.hypot(cove.x - ship.x, cove.y - ship.y) * v.cam.scale : Infinity, half: Math.min(c.clientWidth, c.clientHeight) / 2 };
+    });
+    expect(got.cove).toBe("the cove");
+    // The cove lies on screen, inside the margin, the ship being at the centre.
+    expect(got.px).toBeLessThan(got.half);
+    expect(got.px).toBeGreaterThan(got.half / 4);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); writeFileSync(join(SHOTS, "landing-opening.png"), await page.screenshot({})); }
+  });
+
   it("draws the shore's colour on the screen when zoomed out to see the coast, three miles off", async () => {
     await page.evaluate(() => { (window as unknown as { __viz: { cam: { scale: number } } }).__viz.cam.scale = 0.04; });
     await page.waitForTimeout(800);

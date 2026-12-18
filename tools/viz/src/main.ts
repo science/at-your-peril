@@ -11,9 +11,9 @@ import { Application } from "pixi.js";
 import { formatLat, formatLon, toLatLon } from "../../../src/core/geo.ts";
 import type { Frame, ShipFrame } from "../../../src/inspect/frame.ts";
 import { createCharts, clock } from "./charts.ts";
-import { fitPoints, fitScale, rangeBearing, screenToWorld, shipDrawScale, spillLine, worldToScreen, type Camera, type Pt } from "./geometry.ts";
+import { fitScale, openingPoints, rangeBearing, screenToWorld, shipDrawScale, spillLine, worldToScreen, type Camera, type Pt } from "./geometry.ts";
 import { COLORS, createScene, draw, type Layers, type View } from "./render.ts";
-import { createStore, type PlacedEvent } from "./store.ts";
+import { createStore, type PlacedEvent, type Place } from "./store.ts";
 import { armLeg, clearMarks, clickMark, createMarks, deleteMark, markAt, undoLeg } from "./bearings.ts";
 import { pageStale } from "./stale.ts";
 
@@ -84,7 +84,7 @@ async function boot(): Promise<void> {
     const frame = store.current();
     if (!frame) return;
     const ship = frame.ships[0]!;
-    if (!fitted && (frame.objects?.length || frame.ships.length > 1)) { fitted = true; fitView(app, frame); }
+    if (!fitted && (frame.objects?.length || frame.ships.length > 1 || store.meta.places?.length)) { fitted = true; fitView(app, frame); }
     const camera = cameraFor(app, ship);
     draw(scene, {
       frame, camera, layers: shownLayers(layers, !!view.captainsEye), view,
@@ -94,6 +94,7 @@ async function boot(): Promise<void> {
       ruler,
       bearings,
       coastGrid: store.meta.coastGrid ?? null,
+      places: store.meta.places ?? null,
       chartErrors: store.meta.chartErrors ?? null,
     });
     renders++;
@@ -129,7 +130,12 @@ function fitView(app: Application, frame: Frame): void {
   const center = view.follow ? ship.pose : { x: cam.cx, y: cam.cy };
   const anchors = (ship.anchors ?? []).flatMap((a) => (a.at ? [a.at] : []));
   const points = [...(frame.objects ?? []).map((o) => o.pose), ...frame.ships.slice(1).map((v) => v.pose), ...anchors];
-  cam.scale = fitScale(center, fitPoints(center, points), app.screen.width, app.screen.height, view.headingUp);
+  // A level's place lies far off at the start, often south toward the shore: fitted above the legend over the map's
+  // foot, as clear of it at the top, the ship being at the centre (T93).
+  const places = store.meta.places ?? [];
+  const legend = $("legend").getBoundingClientRect(), map = $("map").getBoundingClientRect();
+  const under = places.length && legend.height > 0 ? Math.max(0, map.bottom - legend.top) : 0;
+  cam.scale = fitScale(center, openingPoints(center, points, places), app.screen.width, app.screen.height - 2 * under, view.headingUp);
 }
 
 function cameraFor(app: Application, ship: ShipFrame): Camera {
@@ -171,7 +177,8 @@ function connect(): void {
   ws.onmessage = (ev) => {
     const msg = JSON.parse(String(ev.data)) as { type: string; [k: string]: unknown };
     if (msg.type === "hello") {
-      store.reset({ scenario: (msg.scenario as string) ?? null, seed: (msg.seed as number) ?? null, ...(msg.coastGrid ? { coastGrid: msg.coastGrid as CoastGrid } : {}), ...(msg.chartErrors ? { chartErrors: msg.chartErrors as ChartError[] } : {}) });
+      fitted = false;
+      store.reset({ scenario: (msg.scenario as string) ?? null, seed: (msg.seed as number) ?? null, ...(msg.places ? { places: msg.places as Place[] } : {}), ...(msg.coastGrid ? { coastGrid: msg.coastGrid as CoastGrid } : {}), ...(msg.chartErrors ? { chartErrors: msg.chartErrors as ChartError[] } : {}) });
       $("log").textContent = "";
       $("meta").textContent = `${msg.scenario ?? "?"} · seed ${msg.seed ?? "?"}`;
       // An old copy of the page held by the browser draws an old game (the user's UAT, 2026-12-18: no coast).

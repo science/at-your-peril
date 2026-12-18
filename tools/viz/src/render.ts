@@ -11,7 +11,7 @@ import {
   chartGrid, compassToScreen, objectRadiusPx, roundingArc, deadAngle, forceLength, foreAftSail, hullOutline, hullHalf, laneEdges, layLines, leewayArc, rangeBearing, rudderBlade,
   scaleBar, shipDrawScale, shipToScreen, windBarbs, worldToScreen, yardEnds, studdingSailEnds, type Camera, type ForceScale, type Pt, type ScaleMode,
   vesselDrawScale, alongsidePose, stationSpan } from "./geometry.ts";
-import type { PlacedEvent, TrackPoint } from "./store.ts";
+import type { Place, PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
 import { anchorShare, anchorText, coloursText, lowWaterText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
 import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.ts";
@@ -68,7 +68,7 @@ export interface View {
 const COAST_COLORS = { truth: 0x8ce99a, chart: 0xffa8a8, aground: 0xffa94d, bilged: 0xff3b3b };
 
 export const COLORS = {
-  boardRemaining: 0x9fb8c8, boardInHand: 0xffd166, boardDone: 0x7ae582, boatCourse: 0xf7a8d8,
+  place: 0xffe08a, boardRemaining: 0x9fb8c8, boardInHand: 0xffd166, boardDone: 0x7ae582, boatCourse: 0xf7a8d8,
   sea: 0x0b2233, grid: 0x2a5370, chart: 0x4f86a8, chartLabel: 0x8fb3c9, hull: 0xb98b52, hullEdge: 0xf1d3a4, lee: 0x3b2410,
   yard: { auto: 0xffffff, hold: 0x6ee7ff, amidships: 0x6ee7ff, luff: 0xffd166, aback: 0xff6b6b } as Record<string, number>,
   furled: 0x6f7f8a, reefed: 0x9ecbff, lost: 0xa33c3c, gear: 0xc9b37e, flying: 0xff9f43, split: 0xe8590c,
@@ -211,6 +211,8 @@ export interface DrawInput {
   coastGrid?: CoastGrid | null;
   /** The chart's errors over the truth, sent once with the hello (absent: no period chart; CS10). */
   chartErrors?: ChartError[] | null;
+  /** The level's places named in its written orders, sent with the hello (absent: none; T93). */
+  places?: Place[] | null;
 }
 
 export function draw(s: Scene, d: DrawInput): void {
@@ -258,6 +260,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.night !== false) drawBeaches(s, c, frame);
   if (L.night !== false) drawLanterns(s, c, frame);
   if (L.batteries !== false) drawBatteries(s, c, frame);
+  if (L.course) drawPlaces(s, c, d.places ?? []);
   if (L.night !== false) for (const v of frame.ships) if (v.lit) { const p = worldToScreen(c, v.pose); s.overlay.circle(p.x, p.y, 3).fill(0xffd36a); }
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
@@ -436,6 +439,15 @@ function polyline(g: Graphics, c: Camera, pts: Pt[], color: number, width: numbe
   g.moveTo(a.x, a.y);
   for (const p of pts.slice(1)) { const q = worldToScreen(c, p); g.lineTo(q.x, q.y); }
   g.stroke({ width, color, alpha: 0.9 });
+}
+
+/** The level's places (T93): a diamond and the place's name, as the written orders call it. */
+function drawPlaces(s: Scene, c: Camera, places: Place[]): void {
+  for (const pl of places) {
+    const p = worldToScreen(c, pl), r = 7;
+    s.overlay.moveTo(p.x, p.y - r).lineTo(p.x + r, p.y).lineTo(p.x, p.y + r).lineTo(p.x - r, p.y).closePath().stroke({ width: 2, color: COLORS.place });
+    label(s, pl.name, p.x + r + 4, p.y + 4, COLORS.place, 12);
+  }
 }
 
 /** The lanterns ashore: a filled point while one shows, a ring between its flashes; green once answered (NB9). */
