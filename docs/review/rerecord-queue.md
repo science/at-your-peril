@@ -191,15 +191,17 @@ left out (the guns spiked). Intent `{ kind: "withdraw" }` recalls the raiding pa
 the guns", "send a party to blow up the battery", "recall the party", "call the party back" (`readRaid` in
 `src/command/deck-lexicon.ts`, before the landing's frames). Both are orders on deck, answered by the first
 lieutenant (`src/cli/raid-deck.ts`). Fixture groups `storm-battery`, `storm-destroy`, `storm-named` and
-`withdraw-party`, with Jev and model lines unrecorded until the run. Listed in `WAITING_FOR_RERECORD`.
+`withdraw-party`, with Jev and model lines unrecorded until the run. `storm-at-place` (2026-12-18, 21's play of the
+raid by night): the landing place named in the order, `place` on the intent, read by the lexicon and matched on deck
+(`openCouncil`'s `place`); its Jev and model lines wait with the rest. Listed in `WAITING_FOR_RERECORD`.
 To add just before the run:
 - Jev: verbs `storm_battery` ("land a party to take a battery ashore from the land side: 'storm the battery', 'send
-  the boats to spike the guns', 'land the party to destroy the battery'"), with `battery` as said and `work` (spike
-  or destroy) as values; and `withdraw_party` ("recall the party ashore to the boats: 'recall the party'"), no
+  the boats to spike the guns', 'land the party to destroy the battery', 'land the party at the cove to take the
+  battery'"), with `battery` as said, `work` (spike or destroy) and `place` (the landing place as said) as values; and `withdraw_party` ("recall the party ashore to the boats: 'recall the party'"), no
   values. In `src/command/decide.ts`: `storm_battery: "storm"`, `withdraw_party: "withdraw"` in `VERB_KIND`, read in
   `deckValues`.
-- The model: kinds `storm` and `withdraw` in `DECK_KEYS`, `storm` with `battery` and `work`, described in the
-  prompt beside `land`; put both into `MODEL_INTENT_KINDS`.
+- The model: kinds `storm` and `withdraw` in `DECK_KEYS`, `storm` with `battery`, `work` and `place` (the landing place
+  as said, or null), described in the prompt beside `land`; put both into `MODEL_INTENT_KINDS`.
 - Tests: `["storm_battery", "storm"]`, `["withdraw_party", "withdraw"]` in `test/command/deck-jev.test.ts`, and
   `["storm", "storm"]`, `["withdraw", "withdraw"]` in `test/command/model.test.ts`. Then remove both from
   `WAITING_FOR_RERECORD`.

@@ -124,9 +124,13 @@ export function placeOf(world: World, id: string): ShorePlace | null {
   return world.shorePlaces?.find((p) => p.id === id) ?? null;
 }
 
-/** Words as said, matched against a name: "passengers" is "the passengers", "party" is "the shore party". */
+/**
+ * Words as said, matched against a name: "passengers" is "the passengers", "party" is "the shore party", and "cove
+ * under cape" (the normaliser drops every "the") is "the cove under the cape".
+ */
 function answersTo(name: string, words: string): boolean {
-  const n = name.toLowerCase().replace(/^the /, ""), w = words.toLowerCase().replace(/^the /, "");
+  const bare = (s: string) => s.toLowerCase().replace(/\bthe /g, "").trim();
+  const n = bare(name), w = bare(words);
   return n === w || n.endsWith(` ${w}`) || w.endsWith(` ${n}`) || n.split(" ").includes(w);
 }
 

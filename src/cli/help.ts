@@ -1244,8 +1244,8 @@ its smoke. A hot ball lodged in her may set her on fire. At quarters the firemen
 unfought it spreads in about ten minutes and reaches the magazine in about fifteen.
 
 Taking it from the land side (hoist out a boat first):
-  storm the battery          (or land the party to take the battery, send the boats to spike the
-                             guns): the first lieutenant lays the plan before you, the game paused
+  storm the battery          (or land the party at the cove to take the battery, send the boats to
+                             spike the guns): the first lieutenant lays the plan before you, paused
   land the party to destroy the battery    the same, the guns destroyed and not only spiked
 The plan's items, each changed by its number and then the number of your choice:
   1 who leads   2 how many   3 where   4 the work (spike or destroy)   5 when (now or after dark)

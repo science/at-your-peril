@@ -19,7 +19,8 @@ describe("the raid's written orders (T93)", () => {
     expect(text).toMatch(/under the batteries on the Cap d'Erquy, which bears south(?: by \w+)?, about four miles/);
     expect(text).toMatch(/spike its guns, or destroy them/);
     expect(text).toMatch(/two 24-pounders behind an earth bank, and a furnace/);
-    expect(text).toMatch(/The cove under the cape lies out of their arcs, a twelve-minute climb/);
+    expect(text).toMatch(/The cove under the cape is a twelve-minute climb to the battery, out of its arc, but the gun above the town bears on it/);
+    expect(text).toMatch(/The strand below the town lies out of every gun's arc, but it is a longer climb/);
     expect(text).toMatch(/troops is quartered/);
     expect(text).toMatch(/fire a rocket when the battery is carried/);
     expect(text).toMatch(/The level ends when the party is back aboard, or lost/);

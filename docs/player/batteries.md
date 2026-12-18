@@ -48,6 +48,8 @@ Hoist out a boat first. It must be alongside on the boat rope for the party to g
 - `storm the battery` (or `land the party to take the battery`, `send the boats to spike the guns`,
   `take the battery on the point by storm`): the first lieutenant lays the plan before you. The game stands still
   while you settle it.
+- `land the party at the cove under the cape to take the battery`: the same, with the plan landing them at the place
+  you name.
 - `land the party to destroy the battery`: the same, with the guns to be destroyed instead of spiked.
 
 The plan as it stands is laid out in numbered items:
@@ -55,7 +57,8 @@ The plan as it stands is laid out in numbered items:
 1. **Who leads:** the first lieutenant, the second lieutenant, or the sergeant of marines if marines were lent. The
    first lieutenant is the best in an assault, but the ship is short at the guns while he is away.
 2. **How many:** twenty, thirty or forty men. Fewer climb more quietly; more carry the assault.
-3. **Where:** the landing places, each with the length of its climb. One out of the battery's arc is offered first.
+3. **Where:** the landing places, each with the length of its climb. Unless you named one, a place out of every
+   battery's arc is offered first, and the shortest climb of those.
 4. **The work:** spike the guns (five minutes; the French will have them served again in hours), or destroy them
    (spiked first, then burst, the carriages burned and the magazine blown: over half an hour more).
 5. **When:** now, or after dark.

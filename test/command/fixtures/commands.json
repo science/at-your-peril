@@ -5174,6 +5174,32 @@
       ]
     },
     {
+      "id": "storm-at-place",
+      "section": "deck",
+      "status": "active",
+      "canonical": "land the party at the cove under the cape to take the battery",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "storm",
+          "place": "cove under cape"
+        }
+      },
+      "lexicon": [
+        "land the party at the cove under the cape to take the battery",
+        "land a party at the cove under the cape and storm the battery",
+        "put the party ashore at the cove under the cape to carry the battery",
+        "send the boats in at the cove under the cape to spike the guns",
+        "land the landing party at the cove under the cape to take the battery from the land side"
+      ],
+      "jev": [
+        "get the men ashore in the cove under the cape and have them take that battery"
+      ],
+      "model": [
+        "put a party in at the cove under the cape and send them up to carry the battery from behind"
+      ]
+    },
+    {
       "id": "withdraw-party",
       "section": "deck",
       "status": "active",

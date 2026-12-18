@@ -849,16 +849,21 @@ function readLanding(said: string): DeckIntent | null {
  * Taking a battery from the land side (batteries.md, model 8): "storm the battery", "take the battery by storm",
  * "land the party to take the battery", "send the boats to spike the guns", "send a party to blow up the battery".
  * A battery named by where it stands ("the battery on the point") is kept as said; destroying is said by destroy,
- * blow up, burst or wreck, else the guns are to be spiked. And recalling the party: "recall the party".
+ * blow up, burst or wreck, else the guns are to be spiked. The landing place as said, matched on deck: "land the party
+ * at the cove under the cape to take the battery" (21's play of the raid by night, 2026-12-18: read as landing
+ * passengers until then). And recalling the party: "recall the party".
  */
 const RAID_TARGET = "(?:battery|fort)(?: (?:on|at) ([a-z]+(?: [a-z]+)?))?";
 const RAID_GUNS = `(?:${RAID_TARGET}|(?:their |its )?guns|(?:battery'?s?|fort'?s?) guns|guns of (?:battery|fort))`;
 const RAID_WORK = "(take|carry|storm|capture|seize|spike|silence|destroy|blow up|burst|wreck)";
 const RAID_PARTY = "(?:a |our |some )?(?:party|raiding party|landing party|men|boats|marines|seamen|hands)";
+/** "From the land side", "from behind": the raid's way, said or not. */
+const RAID_FROM = "(?: from (?:land side|landward|landward side|behind|rear))?";
+const RAID_AT = "(?: (?:at|on|into|in at|in to) (?<place>(?:(?! and | to ).)+?))?";
 const STORM = [
-  new RegExp(`^(?:storm|carry|capture|assault|rush) ${RAID_TARGET}$`),
+  new RegExp(`^(?:storm|carry|capture|assault|rush) ${RAID_TARGET}${RAID_FROM}$`),
   new RegExp(`^take ${RAID_TARGET} by storm$`),
-  new RegExp(`^(?:land|send|put) ${RAID_PARTY}(?: ashore| in)? (?:to|and) ${RAID_WORK} ${RAID_GUNS}$`),
+  new RegExp(`^(?:land|send|put) ${RAID_PARTY}(?: ashore| in)?${RAID_AT}(?: ashore)? (?:to|and) ${RAID_WORK} ${RAID_GUNS}${RAID_FROM}$`),
 ];
 const WITHDRAW = [
   /^(?:recall|withdraw|call back) (?:raiding |landing |shore )?party$/,
@@ -870,12 +875,13 @@ function readRaid(said: string): DeckIntent | null {
   for (const f of STORM) {
     const m = f.exec(said);
     if (!m) continue;
-    const groups = m.slice(1).filter((x) => x !== undefined);
+    const place = m.groups?.place;
+    const groups = m.slice(1).filter((x) => x !== undefined && x !== place);
     const verb = groups.find((x) => /^(?:take|carry|storm|capture|seize|spike|silence|destroy|blow up|burst|wreck)$/.test(x));
     const where = groups.find((x) => x !== verb);
     const battery = where ? `battery on ${where}` : undefined;
     const destroy = !!verb && /^(?:destroy|blow up|burst|wreck)$/.test(verb);
-    return { kind: "storm", ...(battery ? { battery } : {}), ...(destroy ? { work: "destroy" as const } : {}) };
+    return { kind: "storm", ...(battery ? { battery } : {}), ...(destroy ? { work: "destroy" as const } : {}), ...(place ? { place } : {}) };
   }
   return null;
 }

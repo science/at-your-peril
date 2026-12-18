@@ -13,8 +13,8 @@ import { spoken } from "../present/speaker.ts";
 import { clockTime } from "../present/text.ts";
 
 /** "Storm the battery": the council opened, or why it cannot be. */
-export function stormAnswer(world: World, order: { battery?: string; work?: "spike" | "destroy" }): string[] {
-  const r = openCouncil(world, { ...(order.battery ? { battery: order.battery } : {}), ...(order.work ? { work: order.work } : {}) });
+export function stormAnswer(world: World, order: { battery?: string; work?: "spike" | "destroy"; place?: string }): string[] {
+  const r = openCouncil(world, { ...(order.battery ? { battery: order.battery } : {}), ...(order.work ? { work: order.work } : {}), ...(order.place ? { place: order.place } : {}) });
   if (r.ok) return councilLines(world);
   if (r.why === "no battery") return ["There's no battery here to take, sir."];
   if (r.why === "raid on") return ["We've a party on that errand already, sir."];

@@ -10,7 +10,7 @@
 import { REACH } from "./battery-commander.ts";
 import { DAYLIGHT_LUX, luxAt, skyLight } from "../weather/light.ts";
 import { batteryBears, type Battery } from "./battery.ts";
-import { placeOf } from "./landing.ts";
+import { placeFor, placeOf } from "./landing.ts";
 import { beginRaid, boatCarries, marchFor, RAID_BOAT } from "./raid-ashore.ts";
 import { flawsIn, type FlawId, type RaidLeader, type RaidPlan, type RaidSituation, type RaidWork } from "./raid.ts";
 import { ours, type World } from "./world.ts";
@@ -68,12 +68,16 @@ function menFor(world: World, boat: string): number[] {
   return sizes.length ? sizes : [most];
 }
 
-/** Open the council on the battery named (or the nearest), with the work asked for (spike, unless "destroy"). */
-export function openCouncil(world: World, opts: { battery?: string; work?: RaidWork } = {}): { ok: true } | { ok: false; why: "no battery" | "no ground" | "raid on" } {
+/**
+ * Open the council on the battery named (or the nearest), with the work asked for (spike, unless "destroy"), and the
+ * landing place named if the level has it (by its words as said, "cove under cape"), else the first of `placesFor`.
+ */
+export function openCouncil(world: World, opts: { battery?: string; work?: RaidWork; place?: string } = {}): { ok: true } | { ok: false; why: "no battery" | "no ground" | "raid on" } {
   const b = batteryFor(world, opts.battery);
   if (!b) return { ok: false, why: "no battery" };
   if ((world.raid && world.raid.stage !== "over") || world.raidDue) return { ok: false, why: "raid on" };
-  const place = placesFor(world, b)[0];
+  const places = placesFor(world, b), named = opts.place ? placeFor(world, opts.place)?.id : undefined;
+  const place = named && places.includes(named) ? named : places[0];
   if (!place) return { ok: false, why: "no ground" };
   const boat = raidBoat(world), sizes = menFor(world, boat);
   world.council = {

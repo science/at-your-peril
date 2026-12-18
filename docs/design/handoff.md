@@ -1007,6 +1007,12 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
 - **For other sessions:** the shot effect has a fourth kind, `earth`, in the god view's and the captain's frames,
   and the strike parts `parapet`, `gun` and `men`. `seeingFrom(world, {x, y, eye}, target)` in `clarity.ts` is the
   rule of sight from any eye; `seeing` (a ship's post) calls it.
+- **The landing place named, and the orders made true (2026-12-18, 21's play of the raid by night):** "land the party
+  at the cove under the cape to take the battery" is the storm with `place` (`RAID_AT` in `readRaid`, deck-lexicon.ts;
+  fixture group `storm-at-place`); `openCouncil`'s `place`, matched by `placeFor`, whose `answersTo` now drops every
+  "the" ("cove under cape"). The default stays the strand, out of every arc (`placesFor`; the level's design, tested in
+  raid-level.test.ts): the orders said the cove "lies out of their arcs", false on this ground (the town battery's gun
+  bears on it, 236 m), and now say the cove is under that gun and the strand out of every arc but the longer climb.
 
 ### T84: mission 2's opening scenes (2026-12-17, jersey)
 

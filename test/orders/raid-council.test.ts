@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { carryOn, councilOptions, councilPick, councilFlaws, openCouncil, planSituation } from "../../src/orders/raid-council.ts";
 import { ours } from "../../src/orders/world.ts";
 import { offErquyPoint, RAID_COVE } from "./battery-support.ts";
+import { raidLevel } from "../../src/cli/raid-level.ts";
 
 describe("the raid's council (BA8b)", () => {
   it("opens on the battery with the plan's defaults: the first lieutenant, thirty men, the place out of its arc, spike, now", () => {
@@ -18,6 +19,19 @@ describe("the raid's council (BA8b)", () => {
     const d = offErquyPoint();
     openCouncil(d, { work: "destroy" });
     expect(d.council!.plan.work).toBe("destroy");
+  });
+
+  it("opens at the landing place named, by its words as said ('cove under cape'), else the default", () => {
+    const w = raidLevel(1);
+    expect(openCouncil(w, { place: "cove under cape" })).toEqual({ ok: true });
+    expect(w.council!.plan.place).toBe("cove");
+    const s = raidLevel(1);
+    openCouncil(s, { place: "strand" });
+    expect(s.council!.plan.place).toBe("strand");
+    // A place the level has not: the default, as if none were named.
+    const n = raidLevel(1);
+    openCouncil(n, { place: "harbour mouth" });
+    expect(n.council!.plan.place).toBe("strand");
   });
 
   it("will not open with no battery in the level, or with a raid already ashore", () => {

@@ -209,7 +209,7 @@ export type DeckIntent =
    * Take a battery from the land side (batteries.md, model 8): the council opened on the battery named (as said;
    * left out, the nearest), the guns to be spiked unless "destroy" was said.
    */
-  | { kind: "storm"; battery?: string; work?: "spike" | "destroy" }
+  | { kind: "storm"; battery?: string; work?: "spike" | "destroy"; place?: string }
   /** Recall the raiding party: they give up what they are about and fall back to the boats (model 8). */
   | { kind: "withdraw" }
   | { kind: "take-off"; boat: string; party?: string; place?: string }
