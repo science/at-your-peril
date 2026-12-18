@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, castFigure, castLabels, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, carryView, placeLabel, castFigure, castLabels, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -180,3 +180,29 @@ describe("her track begun again at a fix (J6's UAT, 2026-12-18)", () => {
     expect(ends).toEqual([{ x: 2 }]);
   });
 });
+
+describe("the view kept when the sheet grows (75's play of the anchorage, 2026-12-18)", () => {
+  it("every point stays where it was on the screen, at the same scale", () => {
+    const small = { south: 48.6, north: 48.7, west: -2.6, east: -2.4 }, grown = { south: 48.5, north: 48.75, west: -2.7, east: -2.3 };
+    const v = { e: 1.5, n: -0.8, pxPerMile: 140 }, kept = carryView(small, grown, v);
+    expect(kept.pxPerMile).toBe(140);
+    for (const p of [{ lat: 48.65, lon: -2.5 }, { lat: 48.61, lon: -2.45 }]) {
+      const a = toScreen(v, 800, 600, local(small, p)), b = toScreen(kept, 800, 600, local(grown, p));
+      // Within half a pixel: the sheet's projection takes the cosine of its own middle latitude, a hair different.
+      expect(b.px).toBeCloseTo(a.px, 0);
+      expect(b.py).toBeCloseTo(a.py, 0);
+    }
+  });
+});
+
+describe("printed names kept apart (J6's UAT: the raid's places at the cape written over one another)", () => {
+  it("writes above right of the dot, else the first of below right, above left and below left that is clear", () => {
+    const first = placeLabel({ px: 100, py: 100 }, 80, 11, []);
+    expect([first.x, first.y]).toEqual([109, 94]);
+    const second = placeLabel({ px: 104, py: 102 }, 80, 11, [first.box]);
+    expect(second.y).toBeGreaterThan(first.y);
+    const third = placeLabel({ px: 102, py: 101 }, 80, 11, [first.box, second.box]);
+    expect(third.x).toBeLessThan(102);
+  });
+});
+

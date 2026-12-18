@@ -13,7 +13,7 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, carryView, placeLabel, type LabelBox, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -57,6 +57,10 @@ export class ChartPage {
   legs: { a: LatLon; b: LatLon }[] = [];
   private view: ChartView | null = null;
   private moved = false;
+  /** Fit the whole sheet in view again (the Fit button). */
+  fitSheet(): void {
+    this.view = null; this.moved = false; this.dirty = true;
+  }
   private now = 0;
   private dirty = true;
   private sheetKey = "";
@@ -100,7 +104,9 @@ export class ChartPage {
       this.moved = true; this.dirty = true;
     }, { passive: false });
     tools.addEventListener("click", (e) => {
-      const t = (e.target as HTMLElement).closest("button")?.dataset.tool as ChartTool | undefined;
+      const b = (e.target as HTMLElement).closest("button");
+      if (b?.dataset.action === "fit") { this.fitSheet(); return; }
+      const t = b?.dataset.tool as ChartTool | undefined;
       if (t) this.setTool(t);
     });
     tools.querySelector("select")?.addEventListener("change", (e) => {
@@ -177,11 +183,19 @@ export class ChartPage {
     else { this.legs.splice(Number(t.id), 1); this.dirty = true; }
   }
 
-  /** A new chart from the server. The view is fitted to the sheet again when the sheet changes, unless the captain has moved it. */
+  /**
+   * A new chart from the server. The view is fitted to the first sheet; when the sheet grows it is carried across
+   * unchanged, every mark where it was on the screen (75's play of the anchorage), until the captain asks for a fit.
+   */
   set(chart: ChartFrame): void {
+    const was = this.chart?.sheet;
     this.chart = chart;
     const key = JSON.stringify(chart.sheet);
-    if (key !== this.sheetKey) { this.sheetKey = key; if (!this.moved) this.view = null; }
+    if (key !== this.sheetKey) {
+      this.sheetKey = key;
+      if (this.view && was && chart.sheet) this.view = carryView(was, chart.sheet, this.view);
+      else this.view = null;
+    }
     this.panel.replaceChildren(...ordersList(chart));
     this.dirty = true;
   }
@@ -223,7 +237,8 @@ export class ChartPage {
     g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip();
     if (this.coast) drawCoast(g, this.coast, at);
     drawCourse(g, chart, at);
-    for (const m of chart.printed) drawPrinted(g, m, at(m));
+    const names: LabelBox[] = [];
+    for (const m of chart.printed) names.push(drawPrinted(g, m, at(m), names));
     drawCasts(g, chart.casts ?? [], at);
     drawAnchors(g, chart.anchors ?? [], at, v.pxPerMile);
     const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now);
@@ -360,7 +375,7 @@ function drawCourse(g: CanvasRenderingContext2D, chart: ChartFrame, at: (p: LatL
   }
 }
 
-function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][number], s: { px: number; py: number }): void {
+function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][number], s: { px: number; py: number }, placed: readonly LabelBox[]): LabelBox {
   g.fillStyle = INK; g.strokeStyle = INK; g.lineWidth = 1.5;
   g.beginPath();
   if (m.kind === "can") g.rect(s.px - 4, s.py - 4, 8, 8);
@@ -368,7 +383,9 @@ function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][numbe
   else g.arc(s.px, s.py, 4, 0, 2 * Math.PI);
   g.fill();
   g.font = `italic 13px ${SERIF}`; g.textAlign = "left";
-  g.fillText(m.name, s.px + 9, s.py - 6);
+  const l = placeLabel(s, g.measureText(m.name).width, 11, placed);
+  g.fillText(m.name, l.x, l.y);
+  return l.box;
 }
 
 /**

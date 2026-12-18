@@ -12,6 +12,7 @@
 import { BOTTOM_LETTERS, type Bottom } from "../coast/coast.ts";
 import { toLatLon, type LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
+import { BAY_OF_SAINT_BRIEUC, PLACES } from "../coast/places.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
 import { chartOf, type PencilBy } from "../orders/chart.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
@@ -59,20 +60,42 @@ export interface ChartFrame {
 const deg = (x: number) => Math.round(x * 1e6) / 1e6;
 const at = (world: World, p: { x: number; y: number }): LatLon => { const g = toLatLon(world.origin, p); return { lat: deg(g.lat), lon: deg(g.lon) }; };
 
-function sheetOf(points: LatLon[]): ChartSheet | null {
+/** The coast's own named places printed within this (m) of what the level names (J6's UAT, 2026-12-18). */
+const COAST_PLACES_WITHIN = 3 * NAUTICAL_MILE;
+
+/** A coast place this near (m) one the level names is that one, named more exactly by the level: not printed twice. */
+const SAME_PLACE = 300;
+
+/** The sheet's margin beyond what is on it: a mile on the open sea, two on a coast, for the water off it and the names. */
+const MARGIN = NAUTICAL_MILE, COAST_MARGIN = 2 * NAUTICAL_MILE;
+
+function sheetOf(points: LatLon[], marginM = MARGIN): ChartSheet | null {
   if (!points.length) return null;
-  const margin = NAUTICAL_MILE / 1852 / 60; // a mile of latitude, in degrees
+  const margin = marginM / 1852 / 60; // in degrees of latitude
   const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
   const midLat = (Math.min(...lats) + Math.max(...lats)) / 2, lonMargin = margin / Math.cos((midLat * Math.PI) / 180);
   const down = (x: number) => Math.floor(x * 60) / 60, up = (x: number) => Math.ceil(x * 60) / 60;
   return { south: down(Math.min(...lats) - margin), north: up(Math.max(...lats) + margin), west: down(Math.min(...lons) - lonMargin), east: up(Math.max(...lons) + lonMargin) };
 }
 
+/** Her departure: where the master's reckoning began, or where she lies before he has begun it. */
+const departureOf = (world: World) => world.reckoned?.departure ?? reckonedOf(world);
+
+/** Metres between two latitudes and longitudes, near enough for a sheet. */
+const distance = (a: LatLon, b: LatLon) => Math.hypot((a.lat - b.lat) * 60 * NAUTICAL_MILE, (a.lon - b.lon) * 60 * NAUTICAL_MILE * Math.cos((a.lat * Math.PI) / 180));
+
 export function chartFrame(world: World): ChartFrame {
   // The places the level's orders name are on the chart in ink, as a chart names its coves and points (the landing at
   // the chart, found in play: the sheet held only where she had been, and the cove lay off it).
   const places = (world.levelOrders?.places ?? []).map((p) => ({ id: p.id, name: p.name, kind: "place", ...at(world, p) }));
-  const printed = [...world.objects.filter((o) => !o.motion).map((o) => ({ id: o.id, name: o.name, kind: o.kind, ...at(world, o) })), ...places];
+  const named = [...world.objects.filter((o) => !o.motion).map((o) => ({ id: o.id, name: o.name, kind: o.kind, ...at(world, o) })), ...places];
+  // On a real coast, the coast's own towns, harbours and capes near what the level names are printed too, as a chart of
+  // the bay names them (J6's UAT: the raid's sheet held the cape's batteries alone, and Erquy and its bay were off it).
+  const near = (p: LatLon) => [...named, at(world, departureOf(world))].some((q) => distance(p, q) < COAST_PLACES_WITHIN);
+  const coastPlaces = world.coast?.name === BAY_OF_SAINT_BRIEUC
+    ? PLACES.filter((p) => !named.some((n) => n.name === p.name || distance(n, p) < SAME_PLACE) && near(p)).map((p) => ({ id: `coast:${p.id}`, name: p.name, kind: p.kind, lat: p.lat, lon: p.lon }))
+    : [];
+  const printed = [...named, ...coastPlaces];
   const pencil = chartOf(world).marks.map((m): ChartPencil => {
     const base = { id: m.id, of: m.of, name: m.name, t: m.t, when: clockTime(m.t), seen: m.seen, by: m.by };
     if (m.kind === "position") return { ...base, kind: "position", ...at(world, m), fixed: m.fixed, ...(m.from ? { from: at(world, m.from) } : {}) };
@@ -83,7 +106,7 @@ export function chartFrame(world: World): ChartFrame {
   // The sheet is printed paper: cut to hold what is printed, her departure, and every place ever pencilled on it
   // (the chart's reach), so rubbing out the pencil never shrinks it or leaves it blank.
   // Before the master has begun his reckoning, his departure is where she lies (reckonedOf).
-  const reach = chartOf(world).reach, departure = world.reckoned?.departure ?? reckonedOf(world);
+  const reach = chartOf(world).reach, departure = departureOf(world);
   const points = [
     ...printed, ...pencil.map((p) => (p.kind === "bearing" ? p.from : p)), ...casts,
     ...(reach ? [at(world, { x: reach.minX, y: reach.minY }), at(world, { x: reach.maxX, y: reach.maxY })] : []),
@@ -108,7 +131,7 @@ export function chartFrame(world: World): ChartFrame {
   }));
   const c = stationOf(world);
   return {
-    v: CHART_VERSION, sheet: sheetOf(points), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
+    v: CHART_VERSION, sheet: sheetOf(points, world.coast ? COAST_MARGIN : MARGIN), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
     ...(casts.length ? { casts } : {}),
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
     ...withAnchors(world),

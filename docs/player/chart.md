@@ -78,7 +78,9 @@ she knew it.
   master's reckoning is out. Where casts fall on one another, as at anchor, only the newest is
   written. Below, `chart` lists the last eight casts at the terminal.
 
-On a coast the sheet also prints the coast, in ink, as the chart you were given shows it. That
+On a coast the sheet also prints the coast, in ink, as the chart you were given shows it, with the
+towns, harbours and capes near the places your orders name. The sheet reaches two miles beyond
+them, for the water off the coast. That
 is an old chart, not the truth (see [the lead](lead.md#the-chart-is-old)):
 - the shore at half tide as a line, and the edge of the ground that dries at low water dotted;
 - soundings about a mile apart (closer where the chart's surveyor sounded thickly, off a cove or
@@ -118,6 +120,8 @@ Above the chart is a small bar of tools:
   the eraser would take is drawn over in blue, and a click rubs it out. A vessel's course line goes
   with the vessel, and a piece of her track with the later of the two positions it joins. One of
   your legs is rubbed out the same way. The printed chart is never rubbed out.
+- **Fit:** the whole sheet in view again. The sheet grows as things are pencilled farther off, but
+  the view stays where you left it until you press Fit.
 - **Rub out…:** every pencil mark older than 15 minutes, half an hour, an hour, 4 hours or a
   day; all the pencil; or only your own legs.
 

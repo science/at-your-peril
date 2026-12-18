@@ -41,6 +41,17 @@ export function fit(sheet: ChartSheet, w: number, h: number, pad = 24, left = 0)
   return { e: -left / 2 / pxPerMile, n: 0, pxPerMile };
 }
 
+/**
+ * The same view on a sheet that has grown (75's play of the anchorage, 2026-12-18: a strange sail pencilled widened the
+ * sheet, and the page refitted, shrinking the anchorage to a corner). A view is kept in miles from the sheet's middle,
+ * which moves as the sheet grows: carried by its centre's latitude and longitude, at the same scale, every point stays
+ * where it was on the screen.
+ */
+export function carryView(from: ChartSheet, to: ChartSheet, v: ChartView): ChartView {
+  const centre = fromLocal(from, { e: v.e, n: v.n }), c = local(to, centre);
+  return { e: c.e, n: c.n, pxPerMile: v.pxPerMile };
+}
+
 export function toScreen(v: ChartView, w: number, h: number, p: En): { px: number; py: number } {
   return { px: w / 2 + (p.e - v.e) * v.pxPerMile, py: h / 2 - (p.n - v.n) * v.pxPerMile };
 }
@@ -120,6 +131,24 @@ export function trackLegs<P extends { id: string; t: number; from?: unknown }>(p
     else legs.push({ id: p.id, a: prev, b: p });
   }
   return { legs, ends };
+}
+
+/** A name's box on the screen (px). */
+export interface LabelBox { x0: number; y0: number; x1: number; y1: number }
+
+/**
+ * Where a printed name goes beside its dot (J6's UAT: the raid's four places at the cape were written over one another):
+ * above right, below right, above left, below left, the first clear of the names already placed; above right if none is.
+ * Returns the text's left end, its baseline, and its box.
+ */
+export function placeLabel(dot: { px: number; py: number }, width: number, height: number, placed: readonly LabelBox[]): { x: number; y: number; box: LabelBox } {
+  const tries = [{ dx: 9, dy: -6 }, { dx: 9, dy: 6 + height }, { dx: -9 - width, dy: -6 }, { dx: -9 - width, dy: 6 + height }];
+  const at = (t: { dx: number; dy: number }) => {
+    const x = dot.px + t.dx, y = dot.py + t.dy;
+    return { x, y, box: { x0: x, y0: y - height, x1: x + width, y1: y + 2 } };
+  };
+  const clear = (b: LabelBox) => !placed.some((p) => b.x0 < p.x1 && p.x0 < b.x1 && b.y0 < p.y1 && p.y0 < b.y1);
+  return tries.map(at).find((c) => clear(c.box)) ?? at(tries[0]!);
 }
 
 export function castFigure(fathoms: number | null): string {

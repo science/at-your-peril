@@ -4,6 +4,8 @@
  * the ship has not been told.
  */
 import { describe, expect, it } from "vitest";
+import { raidLevel } from "../../src/cli/raid-level.ts";
+import { place } from "../../src/coast/places.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
 import { createTrial } from "../../src/exercise/trials.ts";
@@ -128,5 +130,20 @@ describe("the wind below (the user's UAT, 2026-12-17)", () => {
     w.wind.meanDir = (w.wind.meanDir + 90) % 360;
     run(w, 60);
     expect(chartFrame(w).wind).toEqual(before);
+  });
+});
+
+describe("the raid's sheet (J6's UAT, 2026-12-18: it ended at 2°28'W, Erquy and its bay off it)", () => {
+  it("prints the coast's own towns and capes near the level's places, and takes them in with two miles to spare", () => {
+    const f = chartFrame(raidLevel(1)), s = f.sheet!;
+    expect(f.printed.map((p) => p.name)).toContain("Erquy");
+    const erquy = place("erquy"), cape = place("cap-erquy");
+    // The cape is the battery's: printed once, by the level's name for it.
+    expect(f.printed.map((p) => p.name)).not.toContain("the Cap d'Erquy");
+    expect(s.east).toBeGreaterThanOrEqual(erquy.lon + 2 / 60 / Math.cos((erquy.lat * Math.PI) / 180) - 1 / 60);
+    expect(s.west).toBeLessThanOrEqual(cape.lon - 2 / 60);
+    // Nothing far off: Saint-Brieuc and Bréhat are not on the raid's sheet.
+    expect(f.printed.map((p) => p.name)).not.toContain("Bréhat");
+    expect(f.printed.map((p) => p.name)).not.toContain("Saint-Brieuc");
   });
 });

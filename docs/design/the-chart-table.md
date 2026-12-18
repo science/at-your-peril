@@ -469,6 +469,17 @@ captain's view; CR5 stands as charted positions equal to laid ones; CR6 waits fo
     (`pencilFix`, by "departure"). A latitude and longitude he gives are read as off the chart's
     printed lines, so the sheet's error is taken back off them (`chartToTrue`): figures read off the
     margin, or a click on the paper, put her where he read them.
+16. **The view stays where the captain left it as the sheet grows** (75's play of the anchorage,
+    2026-12-18: a strange sail pencilled widened the sheet, and the page refitted it, shrinking the
+    anchorage to a corner). The page fits the first sheet; afterwards a grown sheet carries the
+    view across by its centre's latitude and longitude at the same scale (`carryView`), and only
+    the Fit button fits it again.
+17. **On a coast the sheet takes in the coast's own places, with two miles beyond** (J6's agent
+    UAT: the raid's sheet ended at 2°28'W, with Erquy and its bay off it). The real bay's towns,
+    harbours and capes (`PLACES`) within three miles of what the level names are printed, unless
+    one lies within 300 m of a place the level names, which names it more exactly. The margin is
+    two miles on a coast, one at sea. Printed names are placed clear of one another, above or
+    below and right or left of the dot (`placeLabel`).
 
 ## Open questions
 
