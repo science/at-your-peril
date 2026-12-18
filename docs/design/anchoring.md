@@ -618,9 +618,12 @@ Each step lands green; the game is unchanged by A0 and A1.
       `anchorageResult` at `ConvoyEnded` as before.
 28. **Room to leeward, and "hove to" at anchor** (2026-12-18, the coordinating session; the rule agreed with ce):
     - Before heaving her to at a place in the written orders the master looks from it to leeward for `LEE_ROOM` (a
-      hove-to drift of a knot for 40 minutes, three cables at least) by `shoalAhead` with `look.from`. If the lee is
-      foul he stops short, at the nearest point to windward with clear room, a cable at a time up to two miles
-      (`leeRoomPoint`, pilotage.ts): "I'll heave her to here, sir, three cables short of the anchorage: I'd not lie
+      hove-to drift of a knot for 40 minutes, three cables at least) by `shoalAhead` with `look.from`, along the lee
+      and every 15 degrees out to four points either side (`LEE_FAN`: hove to she forereaches; in the anchorage's play
+      at seed 3 she lay heading S by W and drifted SE onto the cove's head in sixteen minutes). If it is foul he stops
+      short, at the nearest point with clear room, a cable at a time out to two miles, the bearings nearest to windward
+      first (`leeRoomPoint`, pilotage.ts). In the anchorage's westerly that is about four cables NW, toward the cove's
+      mouth; in a southerly, the anchorage itself: "I'll heave her to here, sir, three cables short of the anchorage: I'd not lie
       closer in this wind." The distance is from where his reckoning puts the place. ce adds his doubt's margin
       (`doubtMargin`, J7 4) to `LEE_ROOM`.
     - At anchor a heave-to left over from coming to is not said: the progress line, the status's "crew:" and the

@@ -176,9 +176,9 @@ lieutenant reminds you of the next step, and every twenty minutes after: "The an
 south, about a mile and a half, sir, and the cables are not bent." Asked "what would you advise?",
 the master says where to bring her to. "Make for the anchorage" steers for it, where the master's
 reckoning puts it; there he says so, with the lead's depth and the ground, and heaves her to, ready for
-you to anchor: "We're at the anchorage, sir: nine fathoms, sand. I'll heave her to here." If the
-wind would set her onto the shore or a shoal from there, he heaves to short of it to windward, and
-says so: "I'll heave her to here, sir, three cables short of the anchorage: I'd not lie closer in
+you to anchor: "We're at the anchorage, sir: nine fathoms, sand. I'll heave her to here." If, hove
+to there, she would drift onto the shore or a shoal within the hour, he heaves to short of it in the
+nearest open water, and says so: "I'll heave her to here, sir, three cables short of the anchorage: I'd not lie closer in
 this wind."
 In the god view each anchor is drawn at its point with its cable, coloured by the strain on it,
 and the circle she may swing in.

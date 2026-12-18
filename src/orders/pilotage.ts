@@ -265,19 +265,34 @@ function settingDown(world: World, v: Vessel): Seen | null {
 export const LEE_ROOM = Math.max(3 * CABLE, KNOT * 2 * DRIFT_WARN);
 /** How far to windward of the place he will look for that room (m): two miles, a cable at a time. */
 const LEE_SEARCH = 2 * 1852;
+/**
+ * Hove to she forereaches as she drifts, on whichever tack: her drift lies from dead to leeward to this far either side
+ * of it (degrees, ESTIMATE: found in the anchorage's play, where she lay hove to heading S by W and drifted SE onto the
+ * cove's head). He looks along the lee and every 15 degrees out to this.
+ */
+const LEE_FAN = 60;
 
 /**
  * Where the master will heave her to for a place in the written orders (J6; the coordinator, 2026-12-18): the place
- * itself if its lee is clear of shoal water for LEE_ROOM by his margin, else the nearest point to windward of it
- * whose lee is, a cable at a time up to two miles; the place if none is.
+ * itself if its lee, and her drift either side of it (LEE_FAN), is clear of shoal water for LEE_ROOM by his margin,
+ * else the nearest point that is, a cable at a time out to two miles, the bearings nearest to windward first (in a cove
+ * closed to windward, toward its mouth); the place if none is.
  */
 export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: number }): { x: number; y: number } {
-  const up = world.wind.meanDir, lee = norm360(up + 180), rad = (up * Math.PI) / 180;
+  const up = world.wind.meanDir, lee = norm360(up + 180);
+  const clear = (p: { x: number; y: number }) => {
+    for (let off = -LEE_FAN; off <= LEE_FAN; off += 15) if (shoalAhead(world, v, norm360(lee + off), 0, { reach: LEE_ROOM, from: p })) return false;
+    return true;
+  };
+  // Nearest first, a cable at a time, and within each ring the bearings nearest to windward first.
+  const bearings = Array.from({ length: 16 }, (_, k) => norm360(up + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 22.5));
   for (let d = 0; d <= LEE_SEARCH; d += CABLE) {
-    const p = { x: place.x + Math.sin(rad) * d, y: place.y + Math.cos(rad) * d };
-    if (!shoalAhead(world, v, lee, 0, { reach: LEE_ROOM, from: p })) return p;
+    for (const b of d ? bearings : [up]) {
+      const rad = (b * Math.PI) / 180, p = { x: place.x + Math.sin(rad) * d, y: place.y + Math.cos(rad) * d };
+      if (clear(p)) return p;
+    }
   }
-  return { ...place };
+  return { x: place.x, y: place.y };
 }
 
 /** How often he looks (s): what he saw is kept on the ship between, so a game kept and restored sees the same. */

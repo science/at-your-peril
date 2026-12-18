@@ -127,11 +127,13 @@ describe("the anchorage's written orders at the terminal", () => {
 
 describe("'make for the anchorage' brought to an end (J6, the mission 2 UAT, 2026-12-18)", () => {
   it("the master says she is at the anchorage, with the lead's depth and ground, and heaves her to there", () => {
+    // A southerly, blowing out of the cove: room to leeward of the anchorage itself (leeRoomPoint).
     const w = anchorageLevel(1);
+    w.wind.meanDir = 180;
     const s = createSession(w, { autoPause: "off" });
     execute(s, "make for the anchorage");
     const events: GameEvent[] = [];
-    for (let i = 0; i < 40 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
+    for (let i = 0; i < 120 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
     const done = events.find((e) => e.type === "OrderCompleted")!;
     expect(describeEvent(done, w)).toMatch(/^Master: We're at the anchorage, sir: [a-z-]+ fathoms(, sand)?\. I'll heave her to here\.$/);
     for (let i = 0; i < 5 * 120; i++) stepWorld(w);
@@ -142,9 +144,18 @@ describe("'make for the anchorage' brought to an end (J6, the mission 2 UAT, 202
 });
 
 describe("heaving to with room to leeward (the coordinator and ce, 2026-12-18)", () => {
-  it("a westerly along the coast: the anchorage itself", () => {
+  it("a southerly, blowing out of the cove: the anchorage itself", () => {
     const w = anchorageLevel(1), v = ours(w);
+    w.wind.meanDir = 180;
     expect(leeRoomPoint(w, v, ANCHORAGE)).toEqual({ x: ANCHORAGE.x, y: ANCHORAGE.y });
+  });
+
+  it("the level's westerly: hove to there she forereaches onto the cove's head, so he lies out toward its mouth", () => {
+    const w = anchorageLevel(1), v = ours(w);
+    const p = leeRoomPoint(w, v, ANCHORAGE), off = Math.hypot(p.x - ANCHORAGE.x, p.y - ANCHORAGE.y);
+    expect(off).toBeGreaterThan(2 * CABLE);
+    expect(off).toBeLessThan(10 * CABLE);
+    expect(p.y).toBeGreaterThan(ANCHORAGE.y);
   });
 
   it("a northerly onto the cove's head: he stops short to windward of the anchorage, where the lee is clear", () => {
@@ -164,5 +175,17 @@ describe("heaving to with room to leeward (the coordinator and ce, 2026-12-18)",
     for (let i = 0; i < 40 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
     const done = events.find((e) => e.type === "OrderCompleted")!;
     expect(describeEvent(done, w)).toMatch(/^Master: I'll heave her to here, sir, [a-z-]+ cables short of the anchorage: I'd not lie closer in this wind\. [A-Z][a-z-]+ fathoms(, [a-z]+)?\.$/);
+  });
+
+  it("hove to where he stops, she is not setting down on shoal water (the anchorage's play at seed 3, 2026-12-18)", () => {
+    const w = anchorageLevel(3);
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "make for the anchorage");
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 40 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
+    expect(events.some((e) => e.type === "OrderCompleted")).toBe(true);
+    const after: string[] = [];
+    for (let i = 0; i < 10 * 120; i++) after.push(...stepWorld(w).map((e) => describeEvent(e, w) ?? ""));
+    expect(after.filter((l) => /setting down/.test(l))).toEqual([]);
   });
 });
