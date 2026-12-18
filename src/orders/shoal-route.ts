@@ -40,6 +40,14 @@ export interface ShoalRoute {
   need: number;
 }
 
+/**
+ * No way that keeps the water he wants under her (her draught and a fathom) at the tide's lowest over the next two
+ * hours: he will not take her in, and says so (found laying CS12, where he laid a straight line onto the rocks).
+ */
+export class NoWater extends Error {
+  constructor() { super("no way with a fathom under her keel on this tide"); this.name = "NoWater"; }
+}
+
 /** When the tide will be lowest over the look, from now (s). */
 function lowestTide(world: World, at: Pt): number {
   let best = world.t, low = Infinity;

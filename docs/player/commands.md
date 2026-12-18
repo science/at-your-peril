@@ -1092,7 +1092,7 @@ He proposes the whole alteration that clears a shoal; told no, he asks again onl
 With no way on her the leadsman sings out when the water changes a mark, or every five minutes.
 
 Told to make for a place on a coast, the master lays her way among the shoals himself (at the
-tide's lowest in the next two hours, a cable off), and does not ask about the shoals on it.
+tide's lowest in the next two hours, a cable off), not asking about it; with no such way he says so.
 
 On the Breton coast the chart is an old French one, the same in every game: few soundings, the
 banks smoothed, some rocks a cable or two out, doubled or left off, and the sheet half a mile out

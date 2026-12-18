@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { NoWater } from "../orders/shoal-route.ts";
 import { firstLieutenantAway } from "../orders/raid-ashore.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer } from "./raid-deck.ts";
@@ -599,6 +600,8 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     const laid = specs[0]!.kind === "lay-aboard" && struckVessel(world, specs[0]!.target) ? herBoatOfferLines(world, specs[0]!.target) : [];
     return [...deckSaid, ...drain(s, [spoken(orderSpeaker(specs[0]!), said + (then ? ` Then ${then}.` : "")), ...(doubt ? [doubt] : []), ...laid])];
   } catch (err) {
+    // The master can find no way in with water enough on this tide (the-coast.md, CS12): he says so, and she goes on as she was.
+    if (err instanceof NoWater) return [spoken("master", "I can find no way there with a fathom under her keel on this tide, sir.")];
     note(s, { kind: "error" });
     return [spoken("officer-of-the-watch", `I don't understand, sir: ${(err as Error).message}`)];
   }

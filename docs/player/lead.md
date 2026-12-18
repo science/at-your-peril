@@ -111,7 +111,10 @@ takes it by what he believes of the water at the lowest the tide will fall in th
 keeps a cable off shoal water where there is room, and steers from one turning point to the next.
 Where she must beat up a passage, he tacks at the edge of its clear water. He does not ask you about
 the shoals on his own way: he is steering clear of them. If the place itself lies in water too
-shallow for her, he takes her to the nearest water that will float her.
+shallow for her, he takes her to the nearest water that will float her. If no way there keeps a
+fathom under her keel at that lowest, as on a falling tide among drying rocks, he says so ("I can
+find no way there with a fathom under her keel on this tide, sir") and she goes on as she was: wait
+for the flood, or take her in yourself by the lead.
 
 He knows only what the chart and the lead tell him. A rock the chart leaves off, he cannot warn of
 until the lead finds the water shoaling.

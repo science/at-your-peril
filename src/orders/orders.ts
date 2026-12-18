@@ -19,7 +19,7 @@ import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel, weatherSide } from "./tracked.ts";
 import { stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
-import { shoalRoute } from "./shoal-route.ts";
+import { NoWater, shoalRoute } from "./shoal-route.ts";
 import { chaseLeg, fromHer, quarryOf } from "./chase.ts";
 import { orderRepair } from "./repairs.ts";
 import { boardingQuarry, hailToSteady, struckVessel } from "./board-prize.ts";
@@ -631,8 +631,9 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
       // On a coast the master lays her way among the shoals (shoal-route.ts, the-coast.md CS8): a reach to each
       // turning point, then to the place itself (or the nearest water that floats her, if it does not).
       const point = objectAt(world, spec.target);
-      const way = world.coast ? shoalRoute(world, v, v.ship, point) : null;
-      if (!way) return [{ kind: "reach", point, arrival: CABLE }];
+      if (!world.coast) return [{ kind: "reach", point, arrival: CABLE }];
+      const way = shoalRoute(world, v, v.ship, point);
+      if (!way) throw new NoWater();
       return way.points.map((p, i): RouteLeg => {
         const last = i === way.points.length - 1, channel = way.channels[i];
         return { kind: "reach", point: p, arrival: last ? CABLE : TURNING_POINT, from: i ? way.points[i - 1]! : { x: v.ship.x, y: v.ship.y }, ...(last ? {} : { turning: true as const }), ...(channel !== undefined ? { channel } : {}) };

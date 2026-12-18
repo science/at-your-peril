@@ -531,7 +531,11 @@ Taken as recommended so that the work goes on; the user may overrule any.
     ask about shoal water ahead. Not done here: laying the way again when the lead or a falling tide finds less
     water on it than he reckoned (he keeps the way he laid; the warnings of less water than the chart still
     come). Tests: round the test bank to a buoy at seeds 1 to 8; into the fixture bay past the east point's reef
-    and anchored without touching at seeds 1 to 8.
+    and anchored without touching at seeds 1 to 8. Found laying CS12 (2026-12-17): on the real bay the search ran
+    out of memory on a long passage (its costs in 32-bit floats re-queued squares without end; now 64-bit, each
+    square expanded once), and where no way kept a fathom under her at the tide's lowest he laid a straight line onto
+    the rocks. Now he says "I can find no way there with a fathom under her keel on this tide, sir" (`NoWater`), and
+    she goes on as she was.
 14. **The period chart (CS9), estimates until a source is found:** in `src/coast/period-chart.ts`. The chart is
     itself a coast on the survey's origin (`Coast.chart`), so the lookups read it as they read the survey:
     `chartSays` is what the chart gives, `chartedDepth` stays the truth. Its errors are the same in every game

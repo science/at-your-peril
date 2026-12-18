@@ -16,6 +16,11 @@ import { comeTo, tackleOf } from "../../src/orders/anchors.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import { placeAt } from "../../src/coast/places.ts";
 import { ours } from "../../src/orders/world.ts";
+import { NoWater } from "../../src/orders/shoal-route.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
+import { loadCoast } from "../../src/cli/coast-file.ts";
+import { LOCAL_08 } from "../../src/cli/landing-level.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
 
 /** The test bay with the tide standing `h` m above datum, or rising and falling `range` m about it twice a day. */
 function tided(h: number, range = 0): Coast {
@@ -164,5 +169,25 @@ describe("the master's route among the shoals (CS8)", () => {
     expect(performance.now() - started).toBeLessThan(20_000);
     const end = r.points.at(-1)!;
     expect(Math.hypot(end.x - to.x, end.y - to.y)).toBeLessThan(400);
+  });
+
+  it("finds no way in with water enough on a falling tide, says so, and does not steer her onto the rocks", () => {
+    // Found laying CS12: five and a half kilometres north of the Cap d'Erquy at ten in the morning of 7 May 1796, two hours before
+    // low water at springs, no way into Erquy's bay keeps a fathom under her at the lowest over the next two hours. He
+    // laid a straight line to it instead, and put her on the plateau without a word.
+    const coast = loadCoast();
+    const w = createWorld({
+      cls: ALBATROSS, name: "Albatross", preset: "topsails", heading: 180, speedKn: 4, wind: { from: 90, kn: 12 }, seed: 1,
+      weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 12), origin: coast.origin, coast, t: 2 * 3600,
+      epoch: Date.UTC(1796, 4, 7, LOCAL_08.h, LOCAL_08.m),
+    });
+    const cape = placeAt(w, "cap-erquy"), v = ours(w);
+    Object.assign(v.ship, { x: cape.x, y: cape.y + 5500 });
+    w.objects.push(createObject("hoy", { id: "b", name: "the hoy", x: cape.x - 450, y: cape.y - 1000 }));
+    expect(() => issueOrder(w, { kind: "make-for", target: "b", name: "the hoy" })).toThrow(NoWater);
+    expect(v.crew.route).toBeFalsy();
+    const s = createSession(w, { scenario: "test", seed: 1, autoPause: false });
+    expect(execute(s, "make for the hoy").join("\n")).toContain("Master: I can find no way there with a fathom under her keel on this tide, sir.");
+    expect(v.crew.route).toBeFalsy();
   });
 });
