@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codedMatch, liveMatch, matchLines, onlyFor } from "../../src/cli/match.ts";
+import { codedMatch, liveMatch, matchLines, matchWorld, onlyFor } from "../../src/cli/match.ts";
 import type { CaptainMind } from "../../src/cli/captain-desk.ts";
 
 describe("matches between the captains (the-opposing-captain.md, P8)", () => {
@@ -13,6 +13,13 @@ describe("matches between the captains (the-opposing-captain.md, P8)", () => {
     expect(a.sides.every((s) => s.decisions > 0)).toBe(true);
     const b = codedMatch({ seed: 1 });
     expect(b).toEqual(a);
+  }, 600_000);
+
+  // Nobody hears the officers in a match, and the first lieutenant's reckoning, a copy of the world sailed six minutes
+  // ahead, was four fifths of its time (decisions.md, 2026-12-17). Par switches them off for the same reason.
+  it("is fought with the officers off, and comes out as it would with them on", () => {
+    expect(matchWorld({ seed: 1 }).officers.enabled).toBe(false);
+    expect(codedMatch({ seed: 1, seconds: 900 })).toEqual(codedMatch({ seed: 1, seconds: 900, officers: true }));
   }, 600_000);
 
   it("reports each captain's plans, how long each ran, and how often he changed his mind", () => {

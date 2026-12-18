@@ -35,6 +35,11 @@ export interface MatchSetup {
   swapped?: boolean;
   /** Stop after this much game time, finished or not (default: the exercise's own end). */
   seconds?: number;
+  /**
+   * The officers on, noticing and reckoning (default off: nobody hears them in a match, and the first
+   * lieutenant's reckoning was four fifths of a match's time; the fight comes out the same either way).
+   */
+  officers?: boolean;
 }
 
 export interface SideReport {
@@ -80,8 +85,10 @@ export function onlyFor(mind: CaptainMind, ids: string[]): CaptainMind {
 
 const pairingOf = (s: MatchSetup) => `${s.apollo ?? "coded"} Apollo v ${s.circe ?? "coded"} Circe${s.swapped ? ", crews swapped" : ""}`;
 
-function setUp(s: MatchSetup): World {
+/** The sham fight a match is fought in, before the first step. */
+export function matchWorld(s: MatchSetup): World {
   const w = createTrial("sham-fight", s.seed, { par: false });
+  w.officers.enabled = s.officers ?? false;
   if (s.swapped) {
     const apollo = ours(w), circe = w.ships.find((v) => v.id === "circe")!;
     [apollo.ship.crew, circe.ship.crew] = [{ ...circe.ship.crew }, { ...apollo.ship.crew }];
@@ -134,7 +141,7 @@ const MATCH_LIMIT = 3 * 3600;
 
 /** A match with both ships coded: the world stepped as par steps it. */
 export function codedMatch(s: MatchSetup): MatchReport {
-  const w = setUp(s), t0 = w.t;
+  const w = matchWorld(s), t0 = w.t;
   let touches = 0;
   engageOrders(w);
   while (!done(w, s, t0) && w.t - t0 < MATCH_LIMIT) {
@@ -146,7 +153,7 @@ export function codedMatch(s: MatchSetup): MatchReport {
 
 /** A match with a live mind for the ships it answers for (wrap it in `onlyFor`); the clock waits for its answers. */
 export async function liveMatch(s: MatchSetup, mind: CaptainMind, now: () => number = Date.now): Promise<MatchReport> {
-  const w = setUp(s), t0 = w.t;
+  const w = matchWorld(s), t0 = w.t;
   const latency: number[] = [];
   const timed: CaptainMind = { decide: async (req, n) => { const a = await mind.decide(req, n); if (a?.ms !== undefined) latency.push(a.ms); return a; } };
   const session = createSession(w, { autoPause: "off", captainMind: timed });
