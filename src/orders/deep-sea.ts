@@ -61,6 +61,7 @@ export function stepDeepSea(world: World, v: Vessel): GameEvent[] {
   }
   if (world.t < d.due) return [];
   delete v.deepSea;
+  v.deepSounded = world.t;
   const at = { x: v.ship.x, y: v.ship.y };
   // His own dice for the cast, drawn from the world's state without moving it, as the hand lead's are.
   const read = depthAt(world, at) / FATHOM + DEEP_ERROR_FM * new Rng(seedFor(world.rng, `${v.id}:deep-sea:${world.t}`)).normal();

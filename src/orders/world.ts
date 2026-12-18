@@ -324,6 +324,8 @@ export interface Vessel {
   sounded?: Sounded;
   /** A cast of the deep-sea lead asked for (deep-sea.ts). */
   deepSea?: DeepSea;
+  /** When the deep-sea lead was last cast (s, deep-sea.ts). */
+  deepSounded?: number;
   /** Every cast heard this game, the latest last (lead.ts), for the master's belief of the depth (pilotage.ts). */
   casts?: Cast[];
   /** What the master last saw of the pilotage, and when (pilotage.ts): kept so that he looks every few seconds. */

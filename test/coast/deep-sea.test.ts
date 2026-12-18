@@ -57,5 +57,10 @@ describe("the deep-sea lead", () => {
     expect(describeEvent(asked, w)).toMatch(/she's not where I reckon her\. Shall I heave her to for a cast of the deep-sea lead\?$/);
     expect(say(s, "yes")).toBe("Master: Aye aye, sir. I'll heave her to for the deep-sea lead.");
     expect(ours(w).deepSea).toBeDefined();
+    // Said once for his reckoning: not again while the lead is got along, nor after it (the pickup, played: said again
+    // a minute after the yes).
+    const after = sail(w, 600);
+    expect(after.some((e) => e.type === "DeepSounding")).toBe(true);
+    expect(after.filter((e) => (e.type === "Inquiry" || e.type === "Remark") && e.data!.kind === "no-bottom-where-chart")).toEqual([]);
   });
 });
