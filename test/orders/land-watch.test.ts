@@ -26,9 +26,10 @@ function exact(w: ReturnType<typeof landingLevel>): ReturnType<typeof landingLev
 describe("where a place lies, by the master's reckoning", () => {
   it("the cove, the beach and the land bear south of her, three and a half miles off; the light is not yet seen", () => {
     const w = exact(landingLevel(1));
-    expect(whereAnswer(w, "cove")).toBe("The cove bears south, 3.5 miles, by account, sir.");
-    expect(whereAnswer(w, "beach")).toBe("The cove bears south, 3.5 miles, by account, sir.");
-    expect(whereAnswer(w, "land")).toMatch(/^The nearest land bears (south|south by (east|west)), 3(\.5)? miles, by account, sir\.$/);
+    // Each with how far he would trust his reckoning (reckoning-doubt.test.ts).
+    expect(whereAnswer(w, "cove")).toBe("The cove bears south, 3.5 miles, by account, sir. No fix since we lost Jersey: I'd not swear to her within two miles.");
+    expect(whereAnswer(w, "beach")).toBe("The cove bears south, 3.5 miles, by account, sir. No fix since we lost Jersey: I'd not swear to her within two miles.");
+    expect(whereAnswer(w, "land")).toMatch(/^The nearest land bears (south|south by (east|west)), 3(\.5)? miles, by account, sir\. No fix since we lost Jersey/);
     expect(whereAnswer(w, "light")).toBe("We've seen no light yet, sir.");
     expect(whereAnswer(w, "harbour")).toBe("I have no harbour on the chart, sir.");
   });

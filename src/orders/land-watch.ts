@@ -15,7 +15,7 @@ import { depthAt } from "../coast/coast.ts";
 import { BAY_OF_SAINT_BRIEUC, PLACES, placeAt } from "../coast/places.ts";
 import type { Battery } from "./battery.ts";
 import { eyeOf, lightNow, POSTS, seeingFrom, type Post } from "./clarity.ts";
-import { reckonedOf } from "./dead-reckoning.ts";
+import { reckonedOf, doubtWords } from "./dead-reckoning.ts";
 import { lastSeenLantern } from "./lanterns.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { lightsShow } from "../weather/light.ts";
@@ -135,7 +135,7 @@ export function whereAnswer(world: World, of: string): string {
   if (LAND_WORDS.has(of)) {
     if (!world.coast) return "There's no land within reach of us, sir.";
     const n = nearestLand(world, at);
-    return n ? `The nearest land bears ${compassWords(n.deg)}, ${away(n.m)}, by account, sir.` : "There's no land within fifteen miles of us by account, sir.";
+    return n ? `The nearest land bears ${compassWords(n.deg)}, ${away(n.m)}, by account, sir. ${doubtWords(world, false)}` : "There's no land within fifteen miles of us by account, sir.";
   }
   const places = [...(world.shorePlaces ?? []), ...(world.levelOrders?.places ?? []).filter((q) => !world.shorePlaces?.some((s) => s.id === q.id))];
   const p = places.find((q) => q.id === of || q.name.toLowerCase().replace(/^the /, "") === of) ?? (PLACE_WORDS.has(of) && world.shorePlaces?.length === 1 ? world.shorePlaces[0] : undefined)
@@ -143,7 +143,9 @@ export function whereAnswer(world: World, of: string): string {
   if (!p) return `I have no ${of.split(" ").find((w) => BATTERY_WORDS.has(w)) ?? of} on the chart, sir.`;
   // "Where are the batteries?": each of them.
   const all = /^(?:batteries|guns)$/.test(of) ? batteriesAsked(world, of, at)! : [p];
-  return `${all.map((q, i) => `${i ? q.name : cap(q.name)} bears ${compassWords(bearingTo(at, q))}, ${away(Math.hypot(q.x - at.x, q.y - at.y))}`).join("; ")}, by account, sir.`;
+  const said = `${all.map((q, i) => `${i ? q.name : cap(q.name)} bears ${compassWords(bearingTo(at, q))}, ${away(Math.hypot(q.x - at.x, q.y - at.y))}`).join("; ")}, by account, sir.`;
+  // How far he would trust it, on a coast (the coordinator's follow-up, 2026-12-17).
+  return world.coast ? `${said} ${doubtWords(world, false)}` : said;
 }
 
 /** Words that ask after a battery, and those that name none in particular. */

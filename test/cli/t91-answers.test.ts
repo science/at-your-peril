@@ -100,17 +100,17 @@ describe("where things lie, from the master's chart (fault 1)", () => {
     const s = createSession(raidLevel(1), { autoPause: "off" }), w = s.clock.world;
     const b = w.batteries!.find((x) => x.id === w.raidLevel!.battery)!;
     for (const line of ["how does the battery bear?", "where is the battery?", "what's the bearing of the battery?", "how far off is the battery?"]) {
-      expect(say(s, line), line).toMatch(new RegExp(`^Master: The battery on the cape bears ${bearingFrom(w, b)}, [\\w ,-]+, by account, sir\\.$`));
+      expect(say(s, line), line).toMatch(new RegExp(`^Master: The battery on the cape bears ${bearingFrom(w, b)}, [\\w ,-]+, by account, sir\\. [^.]*within [\\w ]+\\.$`));
     }
   });
 
   it("a battery named by its place, and the coast's named places", () => {
     const s = createSession(raidLevel(1), { autoPause: "off" });
-    expect(say(s, "how does the gun on the point bear?")).toMatch(/^Master: The gun on the point bears [a-z -]+, [\w ,-]+, by account, sir\.$/);
+    expect(say(s, "how does the gun on the point bear?")).toMatch(/^Master: The gun on the point bears [a-z -]+, [\w ,-]+, by account, sir\. [^.]*within [\w ]+\.$/);
     expect(say(s, "where is the town battery?")).toMatch(/^Master: The battery above the town bears /);
-    expect(say(s, "where are the batteries?")).toMatch(/^Master: The [a-z ]+ bears [\w ,-]+; the [a-z ]+ bears [\w ,-]+; the [a-z ]+ bears [\w ,-]+, by account, sir\.$/);
-    expect(say(s, "how far is the cape?")).toMatch(/^Master: The Cap d'Erquy bears [a-z -]+, [\w ,-]+, by account, sir\.$/);
-    expect(say(s, "where is Saint-Quay?")).toMatch(/^Master: Saint-Quay bears [a-z -]+, [\w ,-]+, by account, sir\.$/);
+    expect(say(s, "where are the batteries?")).toMatch(/^Master: The [a-z ]+ bears [\w ,-]+; the [a-z ]+ bears [\w ,-]+; the [a-z ]+ bears [\w ,-]+, by account, sir\. [^.]*within [\w ]+\.$/);
+    expect(say(s, "how far is the cape?")).toMatch(/^Master: The Cap d'Erquy bears [a-z -]+, [\w ,-]+, by account, sir\. [^.]*within [\w ]+\.$/);
+    expect(say(s, "where is Saint-Quay?")).toMatch(/^Master: Saint-Quay bears [a-z -]+, [\w ,-]+, by account, sir\. [^.]*within [\w ]+\.$/);
   });
 
   it("off the bay's chart, he has no such place", () => {

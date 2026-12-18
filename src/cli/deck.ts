@@ -25,7 +25,7 @@ import { COURSE_MILES, DEFAULT_PORT, KEEP_MILES, signalPrizes, type PrizeStep } 
 import { enforce } from "../orders/rulings.ts";
 import { GUN_CREWS, partyOf } from "../orders/parties.ts";
 import { manPumps, pumpsWords, stopPumps, stopPumpsWords } from "../orders/water.ts";
-import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { reckonedOf, doubtWords } from "../orders/dead-reckoning.ts";
 import { colours, NATION_NAMES, nationOf, showColours, type ColoursOrder, type Nation } from "../orders/colours.ts";
 import { abackNeeds, back, fillAll, SHIVER_GROUPS, shiver, spill, stop, type BackGroup, type ShiverGroup } from "../orders/deck.ts";
 import { noTimeToShorten } from "../orders/reckoning.ts";
@@ -196,6 +196,12 @@ export function sightAnswer(world: World): string {
  * fix by cross bearings, named by its marks, or her departure where the reckoning began.
  */
 export function positionAnswer(world: World): string {
+  const said = positionFigures(world);
+  // On a coast, where it matters, how far he would trust it (the coordinator's follow-up, 2026-12-17).
+  return world.coast ? `${said} ${doubtWords(world)}` : said;
+}
+
+function positionFigures(world: World): string {
   const at = reckonedOf(world), r = world.reckoned;
   const g = toLatLon(world.origin, at);
   const head = `By account, sir, ${formatLat(g.lat)}, ${formatLon(g.lon)}`;

@@ -978,6 +978,19 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   points drawn in `main.ts`. A deck picture at an exact moment: `captureDeck(createSession(world, ...), png)` from a
   scratch script (the play harness's moves end on its own seconds, which miss a lantern's 1.5 s flash).
 
+### The master's doubt of his reckoning (2026-12-17, reckoning-doubt worktree)
+
+The coordinator's follow-up to the landing's playthrough: the charted shore on deck misleads by the whole of the
+reckoning's error, and nothing said how far out that might be.
+- `Reckoned.doubt` (`src/orders/dead-reckoning.ts`): when the last known point was had, what he allowed at it, the run
+  by the log since, and what it was (his fix, the captain's departure, the land by name, or where he began).
+  `doubtOf(world)` is the bound now; `withinWords` and `doubtWords` say it. `knownPoint` sets it: the landfall (two
+  miles, "since we lost Jersey"), `takeDeparture` (a cable, or a cable and a tenth of the distance), his own fix.
+- Said at a level's opening after a landfall (`src/cli/game.ts`), after "what's our position?" (`positionAnswer`) and
+  "where is ...?" (`whereAnswer`) on a coast, and after a departure ("Within a cable or two, by that.").
+- `PovFrame.reckoned.doubt`: metres to the nearest ten, the same bound, for the deck worker's band and label.
+- Tests: `test/orders/reckoning-doubt.test.ts`. The rates are ESTIMATES in night-and-boats.md's Decided here 6.
+
 ### The landing at the chart (2026-12-17 overnight, landing-chart and landing-chart-2 worktrees)
 
 The coordinator's overnight direction: the landing playable from the captain's view, mostly at the chart.

@@ -169,5 +169,7 @@ Your chart of the bay is a survey of the period. It is sounded every two cables 
 approaches and every four in the offing, each sounding with its bottom ("11 s", eleven fathoms on
 sand), and like any chart of its day it is not perfect. Lay the casts the lead gives against it.
 
-He says how far it moves her from where he had her, or that it agrees with his reckoning. A bad
+He says how far it moves her from where he had her, or that it agrees with his reckoning, and how
+far he would now trust it. At the start he tells you he would not swear to her within two miles:
+the chart and the lead are how you find where she is. A bad
 fix is taken as given: he steers by it as wrongly. `take a departure` alone has him ask from what.

@@ -153,3 +153,12 @@ longitude by account, then how far she has run and how that bears from the last 
 of: his last fix, named by the two buoys it was taken on, or her departure, where his reckoning
 began. "By account, sir, 50°02′N, 4°19′W: 2.3 miles SSE of our departure at 08:00." It is his
 reckoning, not the truth, and as wrong as his reckoning is.
+
+On a coast he also says how far he would trust it, and he says the same when you ask where a place
+lies: "No fix since we lost Jersey, sir: I'd not swear to her within two miles." That is his own
+estimate, not the truth. It starts from what he allowed at the last point he was sure of: a cable
+at a fix or at a position you give him off the chart, and a tenth of the distance more for a
+bearing and a distance judged by eye. It grows by a mile in twenty of the distance run, and by
+a fifth of a knot of a tide or current he cannot know, for every hour since. A departure you give
+him brings it down again ("Within a cable or two, by that."). Making a landfall, he tells you it
+at the start. On deck, the shore drawn from his reckoning can be that far out.

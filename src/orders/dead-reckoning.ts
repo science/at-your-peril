@@ -21,7 +21,9 @@
  * Only our ship keeps a reckoning. Every other ship's belief still stands on the truth.
  */
 import { norm180, POINT } from "../core/angles.ts";
-import { KNOT, toKnots } from "../core/units.ts";
+import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { clockWithSeconds } from "../core/clock.ts";
+import { numberWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
 
@@ -52,7 +54,71 @@ export interface Reckoned {
   fix: Fix | null;
   /** Where the reckoning began, and when: her departure, the known point before any fix. */
   departure?: { t: number; x: number; y: number };
+  /** His own estimate of how far out he may be, from the last known point (absent: from where he began, with none). */
+  doubt?: Doubt;
 }
+
+/**
+ * The master's doubt of his reckoning (the coordinator's follow-up, 2026-12-17): the bound he would say aloud, "I'd not
+ * swear to her within two miles". It is his own estimate, never worked from the truth: what he allowed at the last
+ * known point, and more for every mile run by the log and every hour of a set he cannot know.
+ */
+export interface Doubt {
+  /** When the last known point was had, and what he allowed at it (m). */
+  t: number;
+  base: number;
+  /** The distance run by the log since then (m). */
+  run: number;
+  /** The point: his own fix by cross bearings, the captain's departure, the land last seen by name, or where he began. */
+  by: { kind: "fix" } | { kind: "departure" } | { kind: "land"; name: string } | { kind: "start" };
+}
+
+/** Of the distance run, what a good reckoning may be out (a mile in twenty, Moore and Hutchinson's allowance): an ESTIMATE. */
+const DOUBT_OF_RUN = 1 / 20;
+/** The set of a tide or current he does not know, allowed for every hour (kn): an ESTIMATE for the Channel's coasts. */
+const DOUBT_SET_KN = 0.2;
+/** What he allows at a fix by cross bearings, or a position given him from the chart (m): a cable. */
+export const FIX_DOUBT = NAUTICAL_MILE / 10;
+
+/** His doubt of his reckoning now (m), the bound he would say aloud. */
+export function doubtOf(world: World): number {
+  const d = world.reckoned?.doubt;
+  if (!d) return 0;
+  return d.base + DOUBT_OF_RUN * d.run + DOUBT_SET_KN * KNOT * Math.max(0, world.t - d.t);
+}
+
+/** The last known point is had: he allows `base` (m) from now. */
+export function knownPoint(world: World, base: number, by: Doubt["by"]): void {
+  beginReckoning(world);
+  world.reckoned!.doubt = { t: world.t, base, run: 0, by };
+}
+
+/** A doubt in the master's words: "a cable or two", "half a mile", "a mile and a half", "two miles". */
+export function withinWords(m: number): string {
+  if (m <= 2 * FIX_DOUBT) return "a cable or two";
+  const nm = m / NAUTICAL_MILE;
+  if (nm <= 0.6) return "half a mile";
+  if (nm <= 1.2) return "a mile";
+  const h = Math.round(nm * 2) / 2, whole = Math.floor(h);
+  if (h === 1.5) return "a mile and a half";
+  return h > whole ? `${numberWords(whole)} and a half miles` : `${numberWords(whole)} miles`;
+}
+
+/**
+ * His doubt as he says it, with what it stands on: "No fix since we lost Jersey, sir: I'd not swear to her within two
+ * miles." or "By the fix at 17:42, within a cable or two, sir." Without `sir`, the same without it (after another answer).
+ */
+export function doubtWords(world: World, sir = true): string {
+  const d = world.reckoned?.doubt, within = withinWords(doubtOf(world)), s = sir ? ", sir" : "";
+  if (d?.by.kind === "land") return `No fix since we lost ${d.by.name}${s}: I'd not swear to her within ${within}.`;
+  const at = clockTime(d?.t ?? 0);
+  if (d?.by.kind === "fix") return `By the fix at ${at}, within ${within}${s}.`;
+  if (d?.by.kind === "departure") return `By your departure at ${at}, within ${within}${s}.`;
+  return `From our departure at ${at}, within ${within}${s}.`;
+}
+
+/** "17:42": the game's clock, hours and minutes. */
+const clockTime = (t: number) => clockWithSeconds(t).slice(0, 5);
 
 /** Where the master reckons she is: before he has begun, where she is (he knows his departure). */
 export function reckonedOf(world: World): { x: number; y: number } {
@@ -66,7 +132,7 @@ export function reckonedOf(world: World): { x: number; y: number } {
 export function beginReckoning(world: World): void {
   if (world.reckoned) return;
   const s = ours(world).ship;
-  world.reckoned = { x: s.x, y: s.y, log: heave(world), fix: null, departure: { t: world.t, x: s.x, y: s.y } };
+  world.reckoned = { x: s.x, y: s.y, log: heave(world), fix: null, departure: { t: world.t, x: s.x, y: s.y }, doubt: { t: world.t, base: 0, run: 0, by: { kind: "start" } } };
 }
 
 /** Heave the log: her speed through the water to a tenth of a knot, and the wake's angle to a quarter point. */
@@ -90,12 +156,13 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     const h = (s.heading * Math.PI) / 180;
     r.x += (u * Math.sin(h) + v * Math.cos(h)) * dt;
     r.y += (u * Math.cos(h) - v * Math.sin(h)) * dt;
+    if (r.doubt) r.doubt.run += Math.abs(u) * dt;
   }
   const turned = events.some((e) => e.type === "ManoeuvreCompleted" && (e.data?.kind === "tack" || e.data?.kind === "wear"));
   if (turned || world.t - r.log.t >= LOG_EVERY - 1e-9 || Math.abs(toKnots(s.u) - r.log.kn) > SPEED_CHANGED_KN) r.log = heave(world);
   if (dt > 0 && Math.floor(world.t / GLASS) !== Math.floor((world.t - dt) / GLASS)) {
     const fix = takeFix(world);
-    if (fix) { r.x = fix.x; r.y = fix.y; r.fix = fix; }
+    if (fix) { r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
   }
 }
 

@@ -18,7 +18,7 @@ describe("taking a departure", () => {
     const said = takeDeparture(w, { kind: "bearing", place: "cove", bearing: 180, nm: 2 });
     expect(near(reckonedOf(w), { x: COVE.x, y: COVE.y + 2 * NAUTICAL_MILE })).toBeLessThan(1);
     expect(w.reckoned!.departure).toMatchObject({ t: w.t });
-    expect(said).toMatch(/^Very good, sir: I take my departure from the cove south\. That puts her .* of where I had her\.$/);
+    expect(said).toMatch(/^Very good, sir: I take my departure from the cove south\. That puts her .* of where I had her\. Within half a mile, by that\.$/);
   });
 
   it("from two bearings crossed, where the lines drawn back from the two places meet", () => {

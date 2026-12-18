@@ -536,6 +536,12 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
    landing and the pickup only: a period survey in blocks of 100 m, laid down 40 m east and 45 m south of true,
    sounded every four cables in the offing and every two within three kilometres of the cove's approaches. The
    anchorage and the raid keep the bay's own soundings, so their routes and tests are unchanged.
+6. **The master's doubt of his reckoning** (the coordinator's follow-up, 2026-12-17; `doubtOf` in
+   `src/orders/dead-reckoning.ts`): the bound he says aloud, never worked from the truth. He allows two miles at the
+   landfall from Jersey (the most it can be out), a cable at a fix or a position off the chart, a cable and a tenth of
+   the distance at a bearing and distance; then a twentieth of the distance run by the log and 0.2 knots of an unknown
+   set for every hour (both ESTIMATES). Said at the opening, with "what's our position?" and with "where is ...?" on a
+   coast, and sent as `PovFrame.reckoned.doubt` (m) for the deck's band round the charted shore.
 
 ## Questions for the user (for the interview)
 

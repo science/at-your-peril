@@ -10,7 +10,7 @@
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { fromLatLon } from "../core/geo.ts";
-import { beginReckoning, reckonedOf } from "./dead-reckoning.ts";
+import { beginReckoning, doubtOf, FIX_DOUBT, knownPoint, reckonedOf, withinWords } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
 import type { World } from "./world.ts";
 
@@ -75,7 +75,16 @@ export function takeDeparture(world: World, by: DepartureBy | null): string {
   const moved = Math.hypot(at.x - was.x, at.y - was.y);
   const shift = moved < 185.2 ? "That agrees with my reckoning within a cable."
     : `That puts her ${distanceWords(moved)} ${compassWords((Math.atan2(at.x - was.x, at.y - was.y) * 180) / Math.PI)} of where I had her.`;
-  return `Very good, sir: I take my departure from ${from}. ${shift}`;
+  knownPoint(world, departureDoubt(by), { kind: "departure" });
+  return `Very good, sir: I take my departure from ${from}. ${shift} Within ${withinWords(doubtOf(world))}, by that.`;
+}
+
+/**
+ * What the master allows at a departure the captain gives (m): a cable for a position off the chart or two bearings
+ * crossed, and a tenth of the distance more for a bearing and a distance judged by eye.
+ */
+function departureDoubt(by: DepartureBy): number {
+  return by.kind === "bearing" ? FIX_DOUBT + (by.nm * NAUTICAL_MILE) / 10 : FIX_DOUBT;
 }
 
 function distanceWords(m: number): string {

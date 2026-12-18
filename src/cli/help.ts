@@ -1669,7 +1669,8 @@ and rocks ("*" dries, "+" covered, "?" doubtful), its grid off the true by the s
 
 what's our position?         the master's reckoning: latitude and longitude by account, and how
                               far she has run, and on what bearing, from his last fix or her
-                              departure (also: where are we?, where do you make us?)
+                              departure (also: where are we?, where do you make us?); on a
+                              coast, how far he'd trust it: "within two miles", "a cable or two"
 
 orders, on deck or below, ends with how your orders stand: each part (the start, each mark,
 the finish, the time allowed; or each exercise on the board), not begun, in hand, done or

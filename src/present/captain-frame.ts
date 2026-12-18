@@ -46,7 +46,7 @@ import type { ObjectKind } from "../objects/objects.ts";
 import type { SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { perceive, type CaptainView } from "./view.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
-import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
 import type { Study } from "../orders/study.ts";
 import { harmWords } from "./text.ts";
 import { toLatLon } from "../core/geo.ts";
@@ -106,8 +106,10 @@ export interface PovFrame {
   /**
    * On a coast: where the master reckons she is (lat, lon), for the page to lay off the charted shore from it (the
    * user's UAT, 2026-12-17: at night the coast is drawn as the captain knows it, from the chart and his reckoning).
+   * `doubt` is the master's own estimate of how far out he may be (m, to the nearest ten): the bound he says aloud,
+   * "within two miles", never worked from the truth (dead-reckoning.ts, `doubtOf`).
    */
-  reckoned?: { lat: number; lon: number };
+  reckoned?: { lat: number; lon: number; doubt?: number };
   /** Her anchors in use as the captain knows them: the slate's lines, and the cables and buoys the deck draws (A11). */
   anchors?: AnchorsSeen;
 }
@@ -240,7 +242,6 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
   });
 }
 
-/** Where the master reckons she is, as a latitude and longitude on the coast's sheet (the frame keeps four places: about ten metres). */
 /** A study through the glass as the frame carries it: course to the point, speed to the half knot, harm in words. */
 function studySeen(s: Study): NonNullable<SeenThing["study"]> {
   return {
@@ -249,9 +250,10 @@ function studySeen(s: Study): NonNullable<SeenThing["study"]> {
   };
 }
 
-function reckonedLatLon(world: World): { lat: number; lon: number } {
+/** Where the master reckons she is, as a latitude and longitude on the coast's sheet (the frame keeps four places: about ten metres). */
+function reckonedLatLon(world: World): { lat: number; lon: number; doubt: number } {
   const g = toLatLon(world.coast!.origin, reckonedOf(world));
-  return { lat: g.lat, lon: g.lon };
+  return { lat: g.lat, lon: g.lon, doubt: Math.round(doubtOf(world) / 10) * 10 };
 }
 
 /** The sky, and the lights the deck sees by night, in a level on a real date; nothing otherwise. */

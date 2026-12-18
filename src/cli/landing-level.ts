@@ -26,7 +26,7 @@ import { seedFor } from "../orders/world.ts";
 import { FALL_TAU } from "../weather/sea-state.ts";
 import { probableWaveHeight } from "../weather/beaufort.ts";
 import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
-import { beginReckoning, reckonedOf } from "../orders/dead-reckoning.ts";
+import { beginReckoning, knownPoint, reckonedOf } from "../orders/dead-reckoning.ts";
 
 const WIND_KN = 7;
 /** The ship's clock at the start: 16:00 (s after 08:00), before sunset, so the light is seen to go. */
@@ -84,6 +84,8 @@ function landfall(world: World, seed: number, level: string): void {
   r.x = s.x + nm * NAUTICAL_MILE * Math.sin(dir);
   r.y = s.y + nm * NAUTICAL_MILE * Math.cos(dir);
   r.departure = { t: world.t, x: r.x, y: r.y };
+  // What he would say of it: two miles, the most a landfall from Jersey is out (his estimate, not the error drawn).
+  knownPoint(world, LANDFALL_NM.most * NAUTICAL_MILE, { kind: "land", name: "Jersey" });
 }
 
 /** The landing level: the night chosen at Jersey if one is given (the career's serviceNight), else the dark of the moon. */
