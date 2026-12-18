@@ -5,7 +5,7 @@
  * A1: the state of each anchor, kept on the vessel from the first time it is asked for. At sea every anchor
  * is stowed and every cable unbent (Lever: the bower cables are bent "when Land is expected to be made").
  */
-import { bottomAt, chartedDepth, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
+import { rocky, bottomAt, chartedDepth, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
 import type { Pt } from "../core/relative.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import { currentWind } from "../weather/wind.ts";
@@ -156,9 +156,13 @@ export function tackleOf(v: Vessel): AnchorState[] {
 // ---------------------------------------------------------------------------------------------------------
 
 /** An anchor's hold on each bottom, as a multiple of its weight with the pull along the ground. */
-export const BOTTOM_HOLD: Record<Bottom, number> = { sand: 5, mud: 5, unknown: 5, shell: 3.5, gravel: 3, rock: 1 };
+export const BOTTOM_HOLD: Record<Bottom, number> = {
+  sand: 5, mud: 5, unknown: 5, shell: 3.5, gravel: 3, rock: 1, "fine sand": 5, "coarse sand": 4.5, stones: 2.5, weed: 1.2,
+};
 /** How readily it bites, a chance each second while dragging (biting faster with the pull along the ground). */
-export const BOTTOM_BITE: Record<Bottom, number> = { sand: 0.04, mud: 0.04, unknown: 0.04, shell: 0.02, gravel: 0.015, rock: 0.003 };
+export const BOTTOM_BITE: Record<Bottom, number> = {
+  sand: 0.04, mud: 0.04, unknown: 0.04, shell: 0.02, gravel: 0.015, rock: 0.003, "fine sand": 0.04, "coarse sand": 0.03, stones: 0.01, weed: 0.004,
+};
 /** The cable's angle at the anchor (deg) at which its hold is gone: the hold falls as (angle / this)^1.5. */
 export const LIFT_ANGLE = 25;
 /** Dragging, it holds this share of its hold, sliding through the ground. */
@@ -348,7 +352,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
   const ours = v === world.ships[0];
   const swung = watchSwing(world, v, a, (Math.atan2(dx, dy) * 180) / Math.PI);
   // Chafe, while strained, at the hawse; and on rock.
-  const rock = bottomAt(world, a.at!) === "rock";
+  const rock = rocky(bottomAt(world, a.at!));
   a.wear = Math.min(0.9, (a.wear ?? 0) + (DT / 3600) * (CHAFE_PER_HOUR * (tension / cableStrength(spec.cable.circ)) + (rock && tension > 0 ? ROCK_CHAFE_PER_HOUR : 0)));
   if (tension > strength) {
     noteLoss(world, v, a, "parted");

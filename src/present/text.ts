@@ -45,7 +45,7 @@ import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, wellDepth, wellTrend, wellWords } from "../orders/water.ts";
 import { armingWords, fathomWords, leadCall } from "../orders/lead.ts";
-import { bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
+import { rocky, bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
 import { anchorName, FATHOM, type AnchorId } from "../ship/ground-tackle.ts";
 
 /** The water at low water, in whole fathoms, as the master says it after working the tide off the cast. */
@@ -439,7 +439,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       // The officer of the watch feels her take the ground (the-coast.md, CS5): where, and on what if he can tell.
       const where = d.at === "forefoot" ? "forward" : d.at === "heel" ? "aft" : "amidships";
       const on = d.bottom === "unknown" ? "" : ` on ${d.bottom}`;
-      return d.bottom === "rock" ? `She's struck, sir! On rock, ${where}!` : `She's taken the ground, sir, ${where}${on}.`;
+      return rocky(d.bottom as Bottom) ? `She's struck, sir! On rock, ${where}!` : `She's taken the ground, sir, ${where}${on}.`;
     }
     case "Floated": return "She floats, sir.";
     case "WaterStarted": return `The water's started and pumped over the side, sir: some ${numberWords(d.tons as number)} tons of it.`;

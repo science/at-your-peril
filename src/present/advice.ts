@@ -8,7 +8,7 @@
  */
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { aboutTimeWords } from "../core/clock.ts";
-import { bottomAt, chartedDepth } from "../coast/coast.ts";
+import { rocky, bottomAt, chartedDepth } from "../coast/coast.ts";
 import { tackleOf } from "../orders/anchors.ts";
 import { FATHOM } from "../orders/lead.ts";
 import { bearingWords } from "../orders/bearing-words.ts";
@@ -42,7 +42,7 @@ function berthBottom(world: World): string | null {
       const pt = { x: me.x + dx, y: me.y + dy }, fm = chartedDepth(world, pt) / FATHOM;
       if (fm < BERTH_FM.from || fm > BERTH_FM.to) continue;
       const b = bottomAt(world, pt);
-      if (b === "rock") continue;
+      if (rocky(b)) continue;
       best = { d, bottom: groundWords(b) };
     }
   }

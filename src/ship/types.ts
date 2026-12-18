@@ -360,7 +360,7 @@ export interface ShipState {
    * compass bearing; T89 read it as one), what it is, and when
    * she bilged on rock, if she has. Absent while she floats.
    */
-  aground?: { since: number; at: "forefoot" | "midships" | "heel"; lacking: number; borne: number; bottom: "mud" | "sand" | "shell" | "gravel" | "rock" | "unknown"; bilged?: number };
+  aground?: { since: number; at: "forefoot" | "midships" | "heel"; lacking: number; borne: number; bottom: "mud" | "sand" | "shell" | "gravel" | "rock" | "unknown" | "fine sand" | "coarse sand" | "stones" | "weed"; bilged?: number };
   /** Her pitch's phase (rad) at `t` (s), and the frequency she meets the waves at (rad/s): kept so it never jumps (sailing/pitch.ts). */
   pitchClock?: { t: number; phase: number; w: number };
   /** Trim groups whose braces or sheets are cut: the yards and sails hold as they are until knotted (D8). */

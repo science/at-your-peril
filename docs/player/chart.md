@@ -72,7 +72,7 @@ she knew it.
   marks show where she has been. A mark you rub out is not put back unless she is seen again.
 - **Every cast of the lead** is pencilled where the master reckoned she was when it was cast, with
   the depth found and the bottom the tallow in the lead's arming brought up, as a chart of the
-  period notes it: "9 s" is nine fathoms, sand (s sand, m mud, sh shell, g gravel, r rock). Where
+  period notes it: "9 s" is nine fathoms, sand (the letters are in [the lead](lead.md#the-arming)). Where
   the lead found no bottom, the first such cast says "no bottom" and the rest are bare dots, until
   bottom is found again. Match them against the chart's own soundings to find where she is when the
   master's reckoning is out. Where casts fall on one another, as at anchor, only the newest is
@@ -85,7 +85,7 @@ is an old chart, not the truth (see [the lead](lead.md#the-chart-is-old)):
 - the shore at half tide as a line, and the edge of the ground that dries at low water dotted;
 - soundings about a mile apart (closer where the chart's surveyor sounded thickly, off a cove or
   an anchorage), in whole fathoms at low water, with the bottom's letter beside
-  each: s sand, m mud, sh shell, g gravel, r rock;
+  each, as in [the lead](lead.md#the-arming);
 - rocks: "*" for one that dries, "+" for one always covered, and "?" beside a doubtful one;
 - the lines of latitude and longitude where the old sheet prints them. On the Breton coast they
   lie about half a mile from the true ones, so a position taken off the grid is wrong by as much,

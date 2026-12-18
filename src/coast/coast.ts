@@ -18,14 +18,22 @@ import type { StreamZone } from "./streams.ts";
 import type { PeriodChart } from "./period-chart.ts";
 
 /** The kinds of bottom (agreed with T75, which treats unknown as sand). */
-export const BOTTOMS = ["mud", "sand", "shell", "gravel", "rock", "unknown"] as const;
+export const BOTTOMS = ["mud", "sand", "shell", "gravel", "rock", "unknown", "fine sand", "coarse sand", "stones", "weed"] as const;
 export type Bottom = (typeof BOTTOMS)[number];
 
 /**
  * The period's letters for the bottom, as a chart prints them at a sounding and the captain pencils them beside a
  * cast ("11 s": eleven fathoms, sand). One table for the chart's soundings and the casts alike; unknown has none.
  */
-export const BOTTOM_LETTERS: Partial<Record<Bottom, string>> = { sand: "s", mud: "m", shell: "sh", gravel: "g", rock: "r" };
+export const BOTTOM_LETTERS: Partial<Record<Bottom, string>> = {
+  sand: "s", mud: "m", shell: "sh", gravel: "g", rock: "r", "fine sand": "fs", "coarse sand": "crs", stones: "st", weed: "wd",
+};
+
+/**
+ * Rock, or weed over rock (the-coast.md, the bottom on the chart, decision 1): what holes a hull struck on it, bilges
+ * one borne on it, chafes a cable and gives an anchor next to no hold.
+ */
+export const rocky = (b: Bottom): boolean => b === "rock" || b === "weed";
 
 /** A danger smaller than a cell: its place in the coast's plane (m), least depth below datum (m), and size. */
 export interface Danger { x: number; y: number; least: number; radius: number; bottom: Bottom }

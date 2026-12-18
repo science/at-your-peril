@@ -1087,8 +1087,8 @@ sings out the depth, to the quarter fathom (a fathom is six feet):
   A quarter less five!       four and three quarters
   No bottom with this line!  deeper than the line's twenty fathoms
 The tallow in the lead's foot brings up the bottom, said when it changes: "Sand on the arming,
-sir." A clean lead is rock. Above six knots the line cannot be got up and down in time: "Can't
-get bottom at this speed, sir."
+sir." Clean, it is rock; weedy, weed over rock. Letters: s sand, fs fine, crs coarse, m mud,
+sh shell, g gravel, st stones, r rock, wd weed. Over six knots: "Can't get bottom at this speed."
 
 The master puts a man in the chains inside ten fathoms on the chart and when she rides to an
 anchor, and takes him out past twenty; a leadsman you ordered keeps calling until you stop him.
@@ -1669,7 +1669,7 @@ master pencils her position at each turn of the half-hour glass, and a sail repo
 are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
 comes back only if she is seen again. The chart is read and rubbed out only below.
 Each cast of the lead is pencilled where the master reckoned she was, with its depth and the bottom
-the arming brought up ("9 s": s sand, m mud, sh shell, g gravel, r rock); chart lists the last.
+the arming brought up ("9 s"; help lead for the letters); chart lists the last.
 On a coast the sheet prints the coast as your old chart has it: shore, drying edge, soundings
 and rocks ("*" dries, "+" covered, "?" doubtful), its grid off the true by the sheet's error.
 

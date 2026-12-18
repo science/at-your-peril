@@ -4,7 +4,7 @@
  * veering, the spring's broadside); the first lieutenant has the hands (bending, the capstan, slipping, cutting, the
  * boats). The work itself is `src/orders/anchors.ts`.
  */
-import { bottomAt, depthAt } from "../coast/coast.ts";
+import { rocky, bottomAt, depthAt } from "../coast/coast.ts";
 import { norm360 } from "../core/angles.ts";
 import { CABLE } from "../core/units.ts";
 import { numberWords } from "../core/words.ts";
@@ -115,7 +115,7 @@ function letGoAnswer(world: World, v: Vessel, o: AnchorOrder): string {
 
 /** The master's warning of foul ground where she lets go (A9b): rock holds poorly and chafes the cable. */
 function badGround(world: World, v: Vessel): string {
-  return bottomAt(world, hawseOf(v)) === "rock" ? " The bottom's rock here, sir: she'll hold poorly, and it will chafe the cable." : "";
+  return rocky(bottomAt(world, hawseOf(v))) ? " The bottom's rock here, sir: she'll hold poorly, and it will chafe the cable." : "";
 }
 
 const notAnchored = `${MASTER}We're not at anchor, sir.`;

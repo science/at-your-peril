@@ -15,7 +15,7 @@
 import { norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
 import { breakerHeight, type ShorePlace } from "../coast/beach.ts";
-import { depthAt, tideHeight } from "../coast/coast.ts";
+import { rocky, depthAt, tideHeight } from "../coast/coast.ts";
 import { boatName, boatOfficerName, boatVessel } from "./boats.ts";
 import { boatOfficerOf, obeyRecall, planFor, pull, pullOff, waterBetween, SIDE_CLEAR, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
@@ -559,7 +559,7 @@ const FLOOD_LOOK = 13 * 3600, FLOOD_STEP = 300;
 export function strandedAt(world: World): { rock: boolean; floats: boolean; seen: boolean } | null {
   const s = ours(world).ship, a = s.aground;
   if (!a) return null;
-  const rock = a.bottom === "rock", now = tideHeight(world, world.t, s);
+  const rock = rocky(a.bottom), now = tideHeight(world, world.t, s);
   if (a.bilged !== undefined) return { rock, floats: false, seen: true };
   for (let t = world.t; t <= world.t + FLOOD_LOOK; t += FLOOD_STEP) {
     if (tideHeight(world, t, s) - now >= a.lacking) return { rock, floats: true, seen: t > FIRST_LIGHT };

@@ -701,6 +701,11 @@ bring up the same kinds.
   `docs/references/` (the bottom and its words).
 - **CB1:** the kinds: `BOTTOMS` appended; the build's finer mapping and its rule for the unknown; the grid rebuilt;
   the arming's words; `Cast.bottom`. Golden will move where a cast names a bottom.
+- **CB1, step A** (built 2026-12-18): "fine sand", "coarse sand", "stones" and "weed" appended to `BOTTOMS`, with
+  their letters (fs, crs, st, wd), the arming's words, an anchor's hold and bite and a grounded hull's friction
+  (ESTIMATES: fine sand as sand, coarse sand a little less, stones under gravel, weed next to rock). Weed is weed over
+  rock: `rocky(b)` in `src/coast/coast.ts` is rock or weed, and the holing, bilging, cable chafe and advice read it.
+  No grid holds the new kinds yet: step B, the build's remapping and the rule for the unknown, rebuilds the bay.
 - **CB2:** `ChartSpec.soundings` (`src/coast/period-chart.ts`), read by `chartCoast`; `BOTTOM_LETTERS`. Built
   2026-12-18.
 - **CB3:** the deck's chart page prints the casts' letters ("9 s"), and a cast with no bottom as a bare dot, its

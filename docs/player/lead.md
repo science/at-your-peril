@@ -32,9 +32,15 @@ arming brings up a new bottom, or every five minutes.
 
 The hollow foot of the lead is filled with tallow, the arming, which brings up a little of the
 bottom. He says what it shows on his first cast and whenever the bottom changes: "Sand on the
-arming, sir", "Soft mud", "Sand and shell", "Gravel". A lead that comes up clean has struck rock,
-and he says so. The bottom matters to anchoring and to running aground: mud and sand hold an
-anchor well and let a ship off lightly; rock does neither.
+arming, sir", "Fine sand", "Coarse sand", "Soft mud", "Sand and shell", "Gravel", "Small stones".
+A lead that comes up clean has struck rock, and he says so; one that comes up with weed on it has
+found weed growing over rock. The bottom matters to anchoring and to running aground: mud and
+sand hold an anchor well and let a ship off lightly; stones hold poorly; rock and weed over rock
+hold next to nothing, and hole a hull that strikes them.
+
+The chart writes the bottom beside each sounding in letters, as the charts of the period did, and
+your pencilled casts carry the same: s sand, fs fine sand, crs coarse sand, m mud, sh shell,
+g gravel, st stones, r rock, wd weed.
 
 ## Speed
 

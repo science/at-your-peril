@@ -96,6 +96,10 @@ export function armingWords(bottom: Bottom): string {
     case "shell": return "Sand and shell on the arming, sir.";
     case "gravel": return "Gravel on the arming, sir.";
     case "sand": case "unknown": return "Sand on the arming, sir.";
+    case "fine sand": return "Fine sand on the arming, sir.";
+    case "coarse sand": return "Coarse sand on the arming, sir.";
+    case "stones": return "Small stones on the arming, sir.";
+    case "weed": return "The lead comes up with weed on it, sir: rock under it.";
   }
 }
 

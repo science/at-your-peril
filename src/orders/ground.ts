@@ -14,7 +14,7 @@
  */
 import { keelOnGround, type KeelPoint } from "../sailing/ground.ts";
 import type { Telemetry } from "../sailing/step.ts";
-import type { Bottom } from "../coast/coast.ts";
+import { rocky, type Bottom } from "../coast/coast.ts";
 import { RHO_SEA } from "../core/units.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import { pullSum } from "./pulls.ts";
@@ -33,7 +33,9 @@ const G = 9.81;
 const END_SHARE = 1 / (1 + 0.45 ** 2 * 16);
 const SHARE: Record<KeelPoint, number> = { forefoot: END_SHARE, midships: 1, heel: END_SHARE };
 /** Friction of a hull's bottom on each kind of ground (ESTIMATES). */
-export const GROUND_FRICTION: Record<Bottom, number> = { mud: 0.2, sand: 0.4, shell: 0.4, gravel: 0.5, rock: 0.6, unknown: 0.4 };
+export const GROUND_FRICTION: Record<Bottom, number> = {
+  mud: 0.2, sand: 0.4, shell: 0.4, gravel: 0.5, rock: 0.6, unknown: 0.4, "fine sand": 0.35, "coarse sand": 0.45, stones: 0.55, weed: 0.55,
+};
 /** Rock struck faster than this (m/s, about half a knot) starts a plank. */
 const HOLING_SPEED = 0.25;
 /** The hole's diameter (m) for each m/s she struck at, and the most (ESTIMATES: a shot hole is about 0.15 m). */
@@ -85,7 +87,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
     // On again before she was told afloat: the same grounding, nothing new to tell.
     if (v.clearSince !== undefined) delete v.clearSince;
     else events.push({ t: world.t, type: "Grounded", significance: 3, data: { at: g.at, bottom: g.bottom, speedKn: speed / 0.514444 } });
-    if (g.bottom === "rock" && speed > HOLING_SPEED) hole(world, v, Math.min(HOLE_MOST, HOLE_PER_MS * speed), "struck");
+    if (rocky(g.bottom) && speed > HOLING_SPEED) hole(world, v, Math.min(HOLE_MOST, HOLE_PER_MS * speed), "struck");
   }
   // Rewritten each step: what stays with her (when she took the ground, and when she bilged) is carried over.
   const bilged = ship.aground?.bilged;
@@ -106,7 +108,7 @@ export function stepGround(world: World, v: Vessel, prev: { x: number; y: number
   }
 
   // Held on rock with the tide leaving her, the rock takes her weight through her bottom: she bilges.
-  if (g.bottom === "rock" && borne > BILGE_SHARE * cls.hull.displacement * G && ship.aground.bilged === undefined && !easedByHand(v, g.lacking)) {
+  if (rocky(g.bottom) && borne > BILGE_SHARE * cls.hull.displacement * G && ship.aground.bilged === undefined && !easedByHand(v, g.lacking)) {
     ship.aground.bilged = world.t;
     hole(world, v, BILGE_HOLE, "bilged");
     events.push({ t: world.t, type: "Bilged", significance: 3, data: {} });

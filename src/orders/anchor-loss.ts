@@ -15,7 +15,7 @@
  */
 import { beaufortForce } from "../weather/beaufort.ts";
 import { toKnots } from "../core/units.ts";
-import { bottomAt } from "../coast/coast.ts";
+import { rocky, bottomAt } from "../coast/coast.ts";
 import { expend, expendedOf, type Expended, type ExpendedWhy } from "./expended.ts";
 import { enemyInSight } from "./quarters.ts";
 import type { AnchorState } from "./anchors.ts";
@@ -50,7 +50,7 @@ export function judgeLoss(world: World, v: Vessel, a: AnchorState, how: LossHow)
   if (how === "parted") {
     const where = gale ? " in a gale" : "";
     if (adviceRefused(world, a)) return { why: "neglect", what: `${verb}${where}, the master's advice not taken` };
-    if (a.at && bottomAt(world, a.at) === "rock") return { why: "neglect", what: `${verb}${where}, let go on rock against the master's word` };
+    if (a.at && rocky(bottomAt(world, a.at))) return { why: "neglect", what: `${verb}${where}, let go on rock against the master's word` };
     return gale ? { why: "necessity", what: `${verb}${where}` } : { why: "accident", what: verb };
   }
   if (gale) return { why: "necessity", what: `${verb} in a gale` };
