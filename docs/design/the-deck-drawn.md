@@ -346,3 +346,14 @@ harness waiting for the people, and `START_HOUR` moved to `src/core/clock.ts`:
   vessel's words (name, colours, what she takes us for, what she is doing) and the watch's figures,
   and draws a faint line back to a ship whose words were moved.
 - **A prize of ours** flying British colours is no longer said to fly them falsely.
+
+## The user's UAT of the first command (2026-12-17)
+
+- **A sound held back:** the canvas flogging (`sound.ts`, a beat of band-passed noise switched fully
+  on and off four and a half times a second) sounded to the user like a periodic chugging. It is off
+  by default and comes back with `/deck/?sounds=all` (`soundsWanted`) until it is made better: a
+  flogging sail is an irregular crack and rattle with the gusts, not a steady beat. The creak of the
+  wood working (a sawtooth groan every few seconds) is crude too, but was not the complaint and is
+  left on.
+- **The wind dial, the ribbon with the glass, her head and course on the ribbon, the edge markers:**
+  see `docs/player/deck.md` and the handoff log's entry for the deck drawn.

@@ -1666,7 +1666,8 @@ THE CHART
   erase mark <n>              rub out one mark
   erase older than <time>     every mark older than that ("erase older than 30 minutes")
   erase all                   all the pencil; the printed buoys are ink
-As you leave the deck, everything the ship knows is pencilled in with the time: her position,
+As you leave the deck, everything the ship knows is pencilled in with the time (and the wind, by
+the rose, "as last seen on deck"): her position,
 and every vessel where she was last seen (one hailed from the masthead, as a bearing). The
 master pencils her position at each turn of the half-hour glass, and a sail reported while you
 are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
@@ -1720,13 +1721,16 @@ is, its shore at the tide, and the sea breaks over rocks near the surface.
 Every order and command is typed in the order line, as at the terminal; everything the terminal
 says appears on the right, from the level's opening on, and a page opened late is told it all.
 The slate on the left is what you are told: her head, the log, the wind, the sail, your orders.
-The ribbon across the top gives bearings, her head, and marks a sail the masthead reports
-that the deck cannot see. A thing lost in fog is a faint outline where it was last seen, with
+The ribbon across the top gives bearings (by the degree with the glass up), her head (a gold
+bow), the course she steers (a hollow caret), and marks a sail the masthead reports that the
+deck cannot see. The wind dial left of the binnacle shows her from above, bow up, the true wind's
+arrow against her, a pale wedge where you look and a tick for north, with the wind's knots and
+force and where it is from her. A thing lost in fog is a faint outline where it was last seen, with
 how long ago, and the water it may now be on shaded.
 
 Her people stand at their posts; rest your eye on one bearing a moment and anyone in your way
 steps aside. The masthead pennant streams with the wind over the deck. The deck's sounds (wind,
-sea, canvas, guns heard late across the water, the bell each half hour) begin at your first key or
+sea, the wood working, guns heard late, the bell each half hour) begin at your first key or
 click.
 
 The god view (the same address without /deck/) shows the truth beside it.

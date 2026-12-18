@@ -5,8 +5,9 @@ import { createTrial } from "../../src/exercise/trials.ts";
 import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
-import { estimateWeatherliness } from "../../src/orders/orders.ts";
-import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { estimateWeatherliness, issueOrder } from "../../src/orders/orders.ts";
+import { NAUTICAL_MILE, toKnots } from "../../src/core/units.ts";
+import { beaufortForce } from "../../src/weather/beaufort.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { goTo } from "../../src/orders/cabin.ts";
 import { chasersFor, shiftChasers } from "../../src/orders/chasers.ts";
@@ -162,5 +163,30 @@ describe("where the captain is, in his frame (the-chart-table.md, model 1)", () 
       expect(f.z).toBeGreaterThanOrEqual(0);
     }
     expect(strikes.some((f) => f.part === "hull")).toBe(true);
+  });
+});
+
+describe("the course she steers, for the ribbon of bearings (the user's UAT, 2026-12-17)", () => {
+  it("is the course the helm is given, in whole degrees, when a course is ordered", () => {
+    const w = run(thickWeather(1), 10);
+    issueOrder(w, { kind: "steer", heading: 200 });
+    run(w, 5);
+    expect(captainFrame(w).own.course).toBe(200);
+  });
+
+  it("is none hove to, when the helm keeps no course", () => {
+    const w = run(thickWeather(1), 10);
+    issueOrder(w, { kind: "heave-to" });
+    run(w, 60);
+    expect(captainFrame(w).own.course).toBeUndefined();
+  });
+});
+
+describe("the wind for the deck's dial (the user's UAT, 2026-12-17)", () => {
+  it("gives the wind's mean speed in whole knots, the speed the slate's force is reckoned from", () => {
+    const w = run(thickWeather(1), 60);
+    const f = captainFrame(w);
+    expect(f.wind.kn).toBe(Math.round(toKnots(w.wind.meanSpeed)));
+    expect(f.told.wind.force).toBe(beaufortForce(toKnots(w.wind.meanSpeed)));
   });
 });

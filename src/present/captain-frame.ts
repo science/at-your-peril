@@ -26,7 +26,7 @@
 import { landPlace, type LandPlace } from "./land.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
 import { compassName } from "../core/angles.ts";
-import { KNOT } from "../core/units.ts";
+import { KNOT, toKnots } from "../core/units.ts";
 import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
 import { skyLight } from "../weather/light.ts";
 import { skyPlace } from "../core/sky.ts";
@@ -62,8 +62,11 @@ export interface PovFrame {
   /** Game time (s). */
   t: number;
   own: OwnShip;
-  /** The wind as felt on deck: from (deg true, by the compass), speed (m/s) and force; and over the deck as she moves (deg off the bow, + starboard; m/s). */
-  wind: { from: number; speed: number; force: number; apparentAngle: number; apparentSpeed: number };
+  /**
+   * The wind as felt on deck: from (deg true, by the compass), speed (m/s) and force; and over the deck as she moves (deg off the bow, + starboard; m/s);
+   * and its mean speed in whole knots, the speed the slate's force is reckoned from (the deck's wind dial).
+   */
+  wind: { from: number; speed: number; force: number; apparentAngle: number; apparentSpeed: number; kn: number };
   /** The sea: wave height (m), period (s), running from (deg true). */
   sea: { waveHeight: number; period: number; from: number };
   /** How far one can see in each of 16 directions from north, clockwise (m): the day's clear distance, or less through fog. */
@@ -125,6 +128,11 @@ export interface OwnShip {
    * captain sees of his own deck. A gun being hauled to or from a chase port is in neither list until it is there.
    */
   chase: { gun: string; port: "bow" | "stern"; out: boolean }[];
+  /**
+   * The course the helm is given (deg, whole), for the ribbon of bearings (the user's UAT, 2026-12-17): absent
+   * full and by, hove to, keeping station or laying a vessel aboard, where no compass course is steered.
+   */
+  course?: number;
 }
 
 export interface OwnSail {
@@ -198,7 +206,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     v: POV_VERSION,
     t: world.t,
     own: ownShip(world, me),
-    wind: { from: env.wind.dir, speed: env.wind.speed, force: perceive(world).wind.force, apparentAngle: app.awa, apparentSpeed: app.aws },
+    wind: { from: env.wind.dir, speed: env.wind.speed, force: perceive(world).wind.force, apparentAngle: app.awa, apparentSpeed: app.aws, kn: Math.round(toKnots(world.wind.meanSpeed)) },
     sea: { waveHeight: world.sea.waveHeight, period: wavePeriod(world.sea.waveHeight), from: world.wind.meanDir },
     seeTo: Array.from({ length: RAYS }, (_, i) => seeTo(world, me, (i * 360) / RAYS)),
     ...sightOf(world, me),
@@ -255,7 +263,18 @@ function ownShip(world: World, me: Vessel): OwnShip {
     nation: me.nation ?? "british",
     colours: colours(me),
     chase: chaseGuns(me),
+    ...courseOf(me),
   };
+}
+
+/** Orders under which the master steers by eye, not a course, though the helm be given one from moment to moment. */
+const BY_EYE = new Set(["keep-station", "lay-aboard", "heave-to"]);
+
+/** The course the helm is given (whole degrees), as the quartermaster has it; none when he keeps the wind, holds a helm, or the master steers by eye. */
+function courseOf(me: Vessel): { course?: number } {
+  const helm = me.crew.helm.order;
+  if (helm.kind !== "course" || (me.order && BY_EYE.has(me.order.spec.kind))) return {};
+  return { course: Math.round(((helm.heading % 360) + 360) % 360) % 360 };
 }
 
 function hoistsOf(world: World, v: Vessel): HoistSeen[] {

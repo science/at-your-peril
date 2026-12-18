@@ -87,10 +87,12 @@ the hands stand and work.
   for a moment and anyone in your way steps aside**, so you can see the sea past them; they drift
   back to their posts when you look elsewhere. The helmsmen never leave the wheel.
 - **The sounds**: the wind in the rigging, rising and whistling as it freshens; the sea along her
-  side; canvas flogging when a sail shakes; the ship working as she rolls; guns, heard as late as
-  sound takes to cross the water (a gun two miles off is heard eleven seconds after its flash);
-  and the bell at each turn of the half-hour glass. They begin when you first press a key or click
-  (browsers allow nothing before), and **F9** silences them.
+  side; the ship working as she rolls; guns, heard as late as sound takes to cross the water (a gun
+  two miles off is heard eleven seconds after its flash); and the bell at each turn of the
+  half-hour glass. They begin when you first press a key or click (browsers allow nothing before),
+  and **F9** silences them. Canvas flogging when a sail shakes is held back until it is made
+  better, because it sounded like a periodic chugging. Open the page as `/deck/?sounds=all` to
+  hear it.
 
 ## The keys
 
@@ -136,7 +138,21 @@ the hands stand and work.
   **Ship**, the rest (the ship's state, the clock, the briefing).
 - **The slate**, on the left: what you are told. Her head by the compass, the speed by the log,
   the wind, her point of sailing and heel, the sail she carries, and the orders in force.
-- **The binnacle**, above the order line: the compass card round her head.
+- **The binnacle**, above the order line: the compass card round her head, as the compass gives it.
+- **The wind dial**, just left of the binnacle: her outline seen from above, bow always up, with
+  the true wind as an arrow flying in from where it comes, so you read it against her as for
+  trimming sail. A pale wedge from the centre is where you are looking, as wide as the picture
+  (narrow with the glass up), and a gold tick on the rim is north. Under it are the wind's knots
+  and force ("14 kn, force 4") and where it is from her ("two points abaft the beam"), the slate's
+  figures and words. It stays up with the glass. The arrow follows the wind as it is felt on deck,
+  gusts and all; the slate's words are the officer of the watch's last report of it.
+- **The ribbon of bearings**, across the top: the points of the compass where you look. With the
+  glass up it stays, scaled to the glass's narrow field, with a tick for every degree, the figure
+  every five degrees ("275°") and the points named where they fall. Two marks stand along its
+  foot: her **head** now, a solid gold bow, and the **course** she is steering, a hollow coral
+  caret. The course is shown only while a compass course is steered, so not full and by, hove to,
+  keeping station or laying a vessel aboard, where the master steers by the wind or by eye. A mark
+  out of the ribbon's span is pinned to the nearer end with an arrow ("◀ head", "course 200° ▶").
 - **The clock**, at the top right: the ship's time (the game opens at 08:00), and the rate, or
   "stopped".
 

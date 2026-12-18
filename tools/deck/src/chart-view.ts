@@ -11,6 +11,8 @@
  */
 import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
+import { windArrow } from "./wind.ts";
+import { compassPoint } from "./words.ts";
 import { alongBearing, castFigure, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 const PAPER = "#efe4c4", INK = "#2b2118", PENCIL = "#4f4c47", GRID = "rgba(60, 85, 110, 0.32)", WARN = "#8a2b1a";
@@ -204,6 +206,7 @@ export class ChartPage {
     legs.forEach((l) => drawLeg(g, at(l.a), at(l.b), readout(this.legOf(l.a, l.b))));
     g.restore();
     drawRose(g, w - 80, 150, 48);
+    drawRoseWind(g, w - 80, 150, 48, chart.wind ?? null);
     drawScale(g, v.pxPerMile, 20, h - 74);
     // Where things were drawn, for the pointer.
     this.targets = [
@@ -390,6 +393,29 @@ function drawRose(g: CanvasRenderingContext2D, x: number, y: number, r: number):
   g.beginPath(); g.moveTo(x, y - r * 0.95); g.lineTo(x + 6, y); g.lineTo(x - 6, y); g.closePath(); g.fill();
   g.font = `bold 12px ${SERIF}`; g.textAlign = "center";
   g.fillText("N", x, y - r - 5);
+  g.restore();
+}
+
+/**
+ * The wind by the rose (the user's UAT, 2026-12-17), as the cabin knows it: as last seen on deck, in
+ * pencil, an arrow flying in from the point it blew from, and under the rose its point, knots and
+ * force, and the time. Below, he cannot see it.
+ */
+function drawRoseWind(g: CanvasRenderingContext2D, x: number, y: number, r: number, wind: ChartFrame["wind"] | null): void {
+  if (!wind) return;
+  const a = windArrow(wind.from, 0, r - 2), tx = x + a.tail.x, ty = y + a.tail.y, hx = x + a.head.x, hy = y + a.head.y;
+  const ang = Math.atan2(hy - ty, hx - tx);
+  g.save();
+  g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.lineWidth = 2;
+  g.setLineDash([5, 3]);
+  g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+  g.setLineDash([]);
+  g.beginPath(); g.moveTo(hx + 8 * Math.cos(ang), hy + 8 * Math.sin(ang));
+  g.lineTo(hx + 8 * Math.cos(ang + 2.6), hy + 8 * Math.sin(ang + 2.6)); g.lineTo(hx + 8 * Math.cos(ang - 2.6), hy + 8 * Math.sin(ang - 2.6));
+  g.closePath(); g.fill();
+  g.font = `italic 12px ${SERIF}`; g.textAlign = "center";
+  g.fillText(`Wind ${compassPoint(wind.from)}, ${wind.kn} kn, force ${wind.force}`, x, y + r + 18);
+  g.fillText(`as last seen on deck, ${wind.when}`, x, y + r + 33);
   g.restore();
 }
 

@@ -55,6 +55,9 @@ body.at-chart #words { max-height: 24vh; }
 #binnacle { position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; }
 #card { background: rgba(240, 232, 210, 0.92); border: 2px solid var(--brass); border-radius: 6px; }
 #heading { font: 15px ui-monospace, Menlo, Consolas, monospace; color: var(--chalk); text-shadow: 0 0 3px #000; }
+/* The wind dial, to the left of the binnacle (wind.ts): low-contrast, bow up, the wind against her. */
+#wind { position: absolute; right: calc(100% + 10px); bottom: 0; width: 150px; text-align: center; font: 11px/1.3 Georgia, serif; color: var(--chalk); text-shadow: 0 0 3px #000; }
+#wind-dial { width: 76px; height: 76px; display: block; margin: 0 auto 2px; }
 
 #cmd { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(720px, 90vw); z-index: 2; }
 #cmd-input { width: 100%; padding: 7px 11px; font: 15px Georgia, serif; color: var(--ink); background: var(--paper); border: 1px solid var(--brass); border-radius: 4px; }

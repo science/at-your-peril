@@ -42,6 +42,8 @@ export interface ChartFrame {
   captain: { at: Where; to: Where | null };
   /** The casts of the lead, pencilled where the master reckoned she was, with the depth found (null: no bottom). */
   casts?: { lat: number; lon: number; fathoms: number | null; when: string }[];
+  /** The wind as last had on deck (the user's UAT, 2026-12-17): from (deg true), mean speed (kn), force, and when; none before he has been below. */
+  wind?: { from: number; kn: number; force: number; when: string };
 }
 
 /** Six places of a degree: about ten centimetres, and steady from one build to the next. */
@@ -88,5 +90,6 @@ export function chartFrame(world: World): ChartFrame {
   return {
     v: CHART_VERSION, sheet: sheetOf(points), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
     ...(casts.length ? { casts } : {}),
+    ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
   };
 }

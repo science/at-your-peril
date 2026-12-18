@@ -2,7 +2,7 @@
  * The deck's sounds (first-person-view.md, P10): how loud and when. The noise itself is the browser's.
  */
 import { describe, expect, it } from "vitest";
-import { bellsAt, seaLevel, soundDelay, windLevel } from "../../tools/deck/src/sound.ts";
+import { bellsAt, seaLevel, soundDelay, soundsWanted, windLevel } from "../../tools/deck/src/sound.ts";
 
 describe("the deck's sounds", () => {
   it("hears a gun a cable off a fifth of a second late, and one two miles off eleven seconds late", () => {
@@ -35,5 +35,12 @@ describe("the deck's sounds", () => {
     expect(seaLevel(0, 1).hiss).toBe(0);
     expect(seaLevel(5, 1).wash).toBeGreaterThan(seaLevel(1, 1).wash);
     expect(seaLevel(5, 1).hiss).toBeGreaterThan(0.3);
+  });
+
+  it("holds back the flogging canvas, a chugging beat, unless the address asks for every sound (the user's UAT, 2026-12-17)", () => {
+    expect(soundsWanted("")).toEqual({ flogging: false });
+    expect(soundsWanted("?bench")).toEqual({ flogging: false });
+    expect(soundsWanted("?sounds=all")).toEqual({ flogging: true });
+    expect(soundsWanted("?bench&sounds=all")).toEqual({ flogging: true });
   });
 });

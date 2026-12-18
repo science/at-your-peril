@@ -12,6 +12,8 @@ import { fogDensity, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pi
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 import { edgeOf, edgeText, inPicture, offView, placeMarkers, type Edge } from "./edges.ts";
+import { dialPoint, horizontalField, onDial, viewWedge, windArrow, windWords } from "./wind.ts";
+import { ribbonAt, ribbonTicks } from "./ribbon.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
 import { daylight, skyVector, sunStrength } from "./night.ts";
 import { buildFogWall } from "./fog.ts";
@@ -27,7 +29,7 @@ import { STATIONS, nextStation, stationAt, stationForKey, weatherSide } from "./
 import { buildCrew, type Crew } from "./figures.ts";
 import { asideOf, dwellStep } from "./crew.ts";
 import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
-import { DeckSound } from "./sound.ts";
+import { DeckSound, soundsWanted } from "./sound.ts";
 import { WHEEL, wheelChoice } from "./wheel.ts";
 import { muzzleOf, Puffs } from "./puffs.ts";
 import { HoleBook } from "./holes.ts";
@@ -105,7 +107,7 @@ const wakeMat = wakeMaterial();
 let ownWake: { track: Track; mesh: WakeMesh } | null = null;
 let ownBow: BowMesh | null = null;
 const wakes = new Map<string, { track: Track; mesh: WakeMesh }>();
-const sound = new DeckSound();
+const sound = new DeckSound(soundsWanted(location.search));
 let lastShot: PovFrame["shot"] = [];
 /** Sails drawn split though the game has them whole: set only by the browser test's `tear`, to judge the look. */
 const torn = new Set<string>();
@@ -569,7 +571,7 @@ function drawLabels(f: PovFrame): void {
 }
 
 /** The panels over the picture that the edge markers keep clear of. */
-const PANELS = ["slate", "log", "clock", "binnacle", "cmd"];
+const PANELS = ["slate", "log", "clock", "binnacle", "wind", "cmd"];
 /**
  * The markers of vessels out of the picture, on its edges (edges.ts): the left and right ones at the
  * horizon, stacked nearest first, all clear of the panels and of each other.
@@ -603,6 +605,8 @@ function turnToMarker(el: HTMLDivElement): void {
   input.focus();
 }
 
+/** Her head and the course she steers as last marked on the ribbon, for the browser test. */
+let ribbonDrawn: { head: { x: number; pinned: number }; course: { x: number; pinned: number } | null } | null = null;
 function drawRibbon(f: PovFrame): void {
   const c = $<HTMLCanvasElement>("ribbon-canvas");
   c.parentElement!.hidden = !look.ribbon;
@@ -614,21 +618,34 @@ function drawRibbon(f: PovFrame): void {
   g.fillStyle = "rgba(20, 26, 30, 0.55)";
   g.fillRect(0, 0, w, h);
   const centre = f.own.heading + look.yaw;
-  const hfov = 2 * Math.atan(Math.tan((camera.fov * RAD) / 2) * camera.aspect) / RAD;
+  const hfov = horizontalField(camera.fov, camera.aspect);
   const xOf = (bearing: number) => w / 2 + ((((bearing - centre) % 360) + 540) % 360 - 180) * (w / hfov);
-  const step = hfov > 30 ? 11.25 : 2.8125;
   g.font = "12px Georgia, serif";
   g.textAlign = "center";
-  for (let b = Math.floor((centre - hfov / 2) / step) * step; b <= centre + hfov / 2; b += step) {
-    const x = xOf(b), major = Math.abs(b / 45 - Math.round(b / 45)) < 1e-6;
+  // The points, and with the glass up the degrees too (ribbon.ts), so bearings are not lost in the glass.
+  for (const t of ribbonTicks(centre, hfov)) {
+    const x = xOf(t.bearing), major = t.size === "major";
     g.strokeStyle = "#e9e6dc";
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, major ? 12 : 6); g.stroke();
-    if (step === 11.25 || major) { g.fillStyle = major ? "#ffd98a" : "#e9e6dc"; g.fillText(compassPoint(b), x, 25); }
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, major ? 12 : t.size === "degree" ? 4 : t.size === "five" ? 8 : 6); g.stroke();
+    if (t.label) { g.fillStyle = major ? "#ffd98a" : t.size === "five" ? "#c9cdc6" : "#e9e6dc"; g.fillText(t.label, x, 25); }
   }
-  // Her head, and what the masthead reports.
-  g.fillStyle = "#ffd98a";
-  const hx = xOf(f.own.heading);
-  g.beginPath(); g.moveTo(hx - 6, h); g.lineTo(hx + 6, h); g.lineTo(hx, h - 8); g.fill();
+  // Her head (a solid bow, gold) and the course she steers (a hollow caret), each pinned to the nearer end with an arrow when out of the span.
+  const mark = (bearing: number, colour: string, solid: boolean, name: string) => {
+    const at = ribbonAt(bearing, centre, hfov, w);
+    g.fillStyle = colour; g.strokeStyle = colour; g.lineWidth = 2;
+    if (at.pinned) {
+      g.textAlign = at.pinned < 0 ? "left" : "right";
+      g.fillText(at.pinned < 0 ? `◀ ${name}` : `${name} ▶`, at.pinned < 0 ? 4 : w - 4, h - 2);
+      g.textAlign = "center";
+      return at;
+    }
+    g.beginPath(); g.moveTo(at.x - 7, h); g.lineTo(at.x, h - 11); g.lineTo(at.x + 7, h); g.closePath();
+    if (solid) g.fill(); else g.stroke();
+    return at;
+  };
+  ribbonDrawn = { head: mark(f.own.heading, "#ffd98a", true, "head"), course: f.own.course === undefined ? null : mark(f.own.course, "#ff9f7a", false, `course ${String(f.own.course).padStart(3, "0")}°`) };
+  g.lineWidth = 1;
+  // What the masthead reports.
   g.fillStyle = "#9fe8b0";
   for (const r of f.reported) {
     const x = xOf(r.bearing);
@@ -653,6 +670,63 @@ function drawInstruments(f: PovFrame): void {
   g.beginPath(); g.moveTo(c.width / 2, 0); g.lineTo(c.width / 2, c.height); g.stroke();
   g.lineWidth = 1;
   $("heading").textContent = `${compassPoint(f.own.heading)}  ${String(Math.round(f.own.heading) % 360).padStart(3, "0")}°`;
+  drawWindDial(f);
+}
+
+/** The wind dial as last drawn, for the browser test; and the key of what it shows, so it is drawn again only when that changes. */
+let windDrawn: { wind: number; wedge: { from: number; to: number }; north: number; words: string; relative: string } | null = null;
+let windKey = "";
+/**
+ * The wind dial by the binnacle (wind.ts; the user's UAT, 2026-12-17): her outline seen from above,
+ * bow up; a pale wedge where the captain looks, as wide as the picture or the glass; a tick for north;
+ * the true wind's arrow from where it comes, against her; under it its knots and force, and where it
+ * is from her, as the slate words them.
+ */
+function drawWindDial(f: PovFrame): void {
+  const field = horizontalField(camera.fov, camera.aspect), view = f.own.heading + look.yaw;
+  const drawn = {
+    wind: onDial(f.wind.from, f.own.heading), wedge: viewWedge(view, f.own.heading, field), north: onDial(0, f.own.heading),
+    words: windWords(f.wind.kn, f.told.wind.force), relative: f.told.wind.relative,
+  };
+  windDrawn = drawn;
+  const key = [drawn.wind, drawn.wedge.from, drawn.wedge.to, drawn.north].map((a) => Math.round(a * 2)).join(":") + drawn.words + drawn.relative;
+  if (key === windKey) return;
+  windKey = key;
+  $("wind-words").textContent = drawn.words;
+  $("wind-rel").textContent = drawn.relative;
+  const c = $<HTMLCanvasElement>("wind-dial"), g = c.getContext("2d")!, r = c.width / 2 - 3, cx = c.width / 2, cy = c.height / 2;
+  g.clearRect(0, 0, c.width, c.height);
+  // The dial's face: dark and faint, so it sits quietly on sea or sky.
+  g.fillStyle = "rgba(20, 26, 30, 0.45)"; g.strokeStyle = "rgba(233, 230, 220, 0.45)"; g.lineWidth = 1;
+  g.beginPath(); g.arc(cx, cy, r, 0, 2 * Math.PI); g.fill(); g.stroke();
+  // Where he looks: a pale wedge from the centre (angles clockwise from the top; the canvas's from the right).
+  const toCanvas = (a: number) => ((a - 90) * Math.PI) / 180;
+  g.fillStyle = "rgba(233, 230, 220, 0.16)";
+  g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, toCanvas(drawn.wedge.from), toCanvas(drawn.wedge.to)); g.closePath(); g.fill();
+  // North: a tick on the rim.
+  const n0 = dialPoint(drawn.north, r), n1 = dialPoint(drawn.north, r - 7);
+  g.strokeStyle = "#ffd98a"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(cx + n0.x, cy + n0.y); g.lineTo(cx + n1.x, cy + n1.y); g.stroke();
+  g.fillStyle = "#ffd98a"; g.font = "9px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  const nl = dialPoint(drawn.north, r - 13);
+  g.fillText("N", cx + nl.x, cy + nl.y);
+  // Her outline from above, bow up.
+  const L = r * 0.62, B = r * 0.2;
+  g.fillStyle = "rgba(233, 230, 220, 0.5)";
+  g.beginPath();
+  g.moveTo(cx, cy - L);
+  g.quadraticCurveTo(cx + B * 1.1, cy - L * 0.35, cx + B, cy + L * 0.25);
+  g.lineTo(cx + B * 0.75, cy + L * 0.8); g.lineTo(cx - B * 0.75, cy + L * 0.8); g.lineTo(cx - B, cy + L * 0.25);
+  g.quadraticCurveTo(cx - B * 1.1, cy - L * 0.35, cx, cy - L);
+  g.fill();
+  // The true wind: an arrow flying in from the rim where it comes from.
+  const a = windArrow(f.wind.from, f.own.heading, r - 1);
+  const tx = cx + a.tail.x, ty = cy + a.tail.y, hx = cx + a.head.x, hy = cy + a.head.y, ang = Math.atan2(hy - ty, hx - tx);
+  g.strokeStyle = "#9fd3ff"; g.fillStyle = "#9fd3ff"; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+  g.beginPath(); g.moveTo(hx + 7 * Math.cos(ang), hy + 7 * Math.sin(ang));
+  g.lineTo(hx + 7 * Math.cos(ang + 2.5), hy + 7 * Math.sin(ang + 2.5)); g.lineTo(hx + 7 * Math.cos(ang - 2.5), hy + 7 * Math.sin(ang - 2.5));
+  g.closePath(); g.fill();
 }
 
 // --- Input -------------------------------------------------------------------------------------
@@ -1022,6 +1096,10 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
     const p = new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * 0.6, at[2]).project(camera);
     return p.z > 1 ? null : { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
   },
+  /** The wind dial as last drawn: angles clockwise from her bow (wind.ts) and its words. */
+  windDial: () => windDrawn,
+  /** Her head and the course she steers as last marked on the ribbon (x in px; pinned −1, 0 or 1), and whether the ribbon is shown. */
+  ribbon: () => ({ shown: !$("ribbon").hidden, ...ribbonDrawn }),
   /** The name a click at a point of the picture would put in the order line. */
   pick: (x: number, y: number) => pick(x, y),
   /** Draw one of our sails split (the page only; the game is not told), to judge the look. */

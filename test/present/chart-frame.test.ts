@@ -11,8 +11,10 @@ import { goTo } from "../../src/orders/cabin.ts";
 import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { estimateWeatherliness } from "../../src/orders/orders.ts";
-import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { NAUTICAL_MILE, toKnots } from "../../src/core/units.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
+import { beaufortForce } from "../../src/weather/beaufort.ts";
+import { clockTime } from "../../src/present/text.ts";
 
 const json = (w: World) => JSON.stringify(chartFrame(w));
 const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end - 1e-9;) stepWorld(w); return w; };
@@ -83,5 +85,28 @@ describe("it changes nothing in the game", () => {
     for (let i = 0; i < 600; i++) { stepWorld(a); stepWorld(b); chartFrame(b); }
     expect(JSON.stringify(snapshot(b))).toBe(JSON.stringify(snapshot(a)));
     expect(b.rng.getState()).toEqual(a.rng.getState());
+  });
+});
+
+describe("the wind below (the user's UAT, 2026-12-17)", () => {
+  it("is none before he has been below, and the wind as last had on deck once he goes, with the time", () => {
+    const w = run(thickWeather(1), 1000);
+    expect(chartFrame(w).wind).toBeUndefined();
+    const left = w.t, kn = toKnots(w.wind.meanSpeed);
+    below(w);
+    const wind = chartFrame(w).wind!;
+    expect(wind.force).toBe(beaufortForce(kn));
+    expect(wind.kn).toBe(Math.round(kn));
+    expect(wind.when).toBe(clockTime(left));
+    expect(wind.from).toBeGreaterThanOrEqual(0);
+    expect(wind.from).toBeLessThan(360);
+  });
+
+  it("does not follow the wind while he is below: the cabin cannot see it", () => {
+    const w = below(run(thickWeather(1), 1000));
+    const before = chartFrame(w).wind;
+    w.wind.meanDir = (w.wind.meanDir + 90) % 360;
+    run(w, 60);
+    expect(chartFrame(w).wind).toEqual(before);
   });
 });

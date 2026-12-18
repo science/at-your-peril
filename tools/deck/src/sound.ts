@@ -44,8 +44,18 @@ export function bellsAt(before: number, now: number): number {
   return ((k - 1) % 8) + 1;
 }
 
+/**
+ * The sounds held back until they are made better, and the address that brings them all back
+ * (`?sounds=all`). The flogging canvas, a beat of noise switched on and off four and a half times a
+ * second, sounded to the user like a periodic chugging (UAT of the first command, 2026-12-17).
+ */
+export function soundsWanted(search: string): { flogging: boolean } {
+  return { flogging: new URLSearchParams(search).get("sounds") === "all" };
+}
+
 /** The deck's sounds, played in the page's browser. */
 export class DeckSound {
+  constructor(private readonly wanted: { flogging: boolean } = { flogging: true }) {}
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private nodes: { roar: GainNode; whistle: GainNode; wash: GainNode; hiss: GainNode; flog: GainNode; roarF: BiquadFilterNode; whistleF: BiquadFilterNode } | null = null;
@@ -117,7 +127,7 @@ export class DeckSound {
     n.wash.gain.setTargetAtTime(0.55 * s.wash * swell * k, now, tc);
     n.hiss.gain.setTargetAtTime(0.1 * s.hiss * swell * k, now, tc);
     // Canvas flogging: a beating at a few times a second.
-    const beat = o.flogging ? 0.5 + 0.5 * Math.sign(Math.sin(o.wall * 2 * Math.PI * 4.5)) : 0;
+    const beat = o.flogging && this.wanted.flogging ? 0.5 + 0.5 * Math.sign(Math.sin(o.wall * 2 * Math.PI * 4.5)) : 0;
     n.flog.gain.setTargetAtTime(0.35 * beat * k, now, 0.02);
     // The wood working as she rolls.
     if (o.wall >= this.nextCreak && Math.abs(o.roll) > 1.5) {

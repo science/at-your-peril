@@ -2498,6 +2498,24 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     binnacle and order line, measured each frame in `drawMarkers`). A click (`turnToMarker`) names her
     in the order line and turns the eye to her bearing (pitch level when the glass is down). F3 hides
     them. Buoys get no marker. Browser check in `test/deck/e2e.test.ts` (the brig astern).
+  - **The wind dial** (2026-12-17, the user's UAT): `tools/deck/src/wind.ts` (`onDial`, `dialPoint`,
+    `windArrow`, `viewWedge`, `horizontalField`, `windWords`; tested in `test/deck/wind.test.ts`), drawn
+    by `drawWindDial` in `main.ts` into `#wind` left of the binnacle (redrawn only when what it shows
+    changes; hook `__deck.windDial()`). Bow up; the arrow is the frame's `wind.from` (the wind felt on
+    deck, with its gusts); the words are `wind.kn` (new: the mean speed in whole knots, the slate's
+    force's speed) and the slate's force and relation. No apparent-wind mark: the pennant shows that.
+    Below, the chart frame's new `wind` (from `CabinState.wind`, kept by `goTo` as he leaves the deck,
+    like the log) is pencilled by the rose, "as last seen on deck, 09:40" (`drawRoseWind` in
+    `chart-view.ts`). Golden unchanged: the snapshot carries only the cabin's `at` and `to`.
+  - **The ribbon with the glass up, her head and the course on it** (2026-12-17):
+    `tools/deck/src/ribbon.ts` (`ribbonTicks`: the points wide, and in a field of 30 degrees or less
+    each degree, each five figured, the points named; `ribbonAt`: a bearing's place or the end it is
+    pinned to; tested in `test/deck/ribbon.test.ts`). The glass's ribbon had ticks but named only the
+    45-degree points, which seldom fall in its 12 degrees, so it showed no words. `OwnShip.course`
+    (new, `courseOf` in `captain-frame.ts`): the helm's course in whole degrees, absent unless the
+    helm order is a course, and absent keeping station, laying aboard or hove to. Hook
+    `__deck.ribbon()`.
+  - **The flogging canvas held back** (2026-12-17): `soundsWanted` in `sound.ts`; `?sounds=all`.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

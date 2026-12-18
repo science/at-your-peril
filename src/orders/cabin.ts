@@ -12,6 +12,7 @@
  *   class whose cabin is within hail (all of them, so far).
  */
 import { toKnots } from "../core/units.ts";
+import { beaufortForce } from "../weather/beaufort.ts";
 import type { CabinSpec, ShipClass } from "../ship/types.ts";
 import type { GameEvent } from "./types.ts";
 import { plotBrief } from "./chart.ts";
@@ -26,6 +27,8 @@ export interface CabinState {
   moving: { to: Where; from: number; arrives: number } | null;
   /** The log as he last saw it on deck: her speed through the water (kn, to the half knot) and when. */
   log?: { t: number; kn: number };
+  /** The wind as he last had it on deck (the user's UAT, 2026-12-17): from (deg true, whole), its mean speed (kn, whole), its force and when. */
+  wind?: { t: number; from: number; kn: number; force: number };
 }
 
 /** A class with no cabin given (none, since every decked class has one): this many seconds. */
@@ -57,8 +60,10 @@ export function goTo(world: World, to: Where): { ok: true; seconds: number } | {
   // Leaving the deck, he has the log as it was last read to him, and the brief: everything the ship knows goes on the chart.
   const leaving = to === "below" && onDeck(world);
   const log = leaving ? { t: world.t, kn: Math.round(toKnots(ours(world).ship.u) * 2) / 2 } : c.log;
+  // And the wind as it was on deck: below, the cabin cannot see it.
+  const wind = leaving ? { t: world.t, from: Math.round(world.wind.meanDir) % 360, kn: Math.round(toKnots(world.wind.meanSpeed)), force: beaufortForce(toKnots(world.wind.meanSpeed)) } : c.wind;
   if (leaving && !world.forecast) plotBrief(world);
-  world.cabin = { at: c.at, moving: { to, from: world.t, arrives: world.t + seconds }, ...(log ? { log } : {}) };
+  world.cabin = { at: c.at, moving: { to, from: world.t, arrives: world.t + seconds }, ...(log ? { log } : {}), ...(wind ? { wind } : {}) };
   return { ok: true, seconds };
 }
 

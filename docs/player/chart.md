@@ -42,6 +42,10 @@ she knew it.
   position, and every vessel where she was last seen, with her course and speed if the watch had
   them. A sail hailed from the masthead, or seen from the deck hull down, is pencilled as a
   bearing line from where the ship was, since neither gives her distance.
+- **The wind** as you last had it on deck is written by the compass rose in pencil: a dashed arrow
+  flying in from the point it blew from, and under the rose "Wind NE, 14 kn, force 4" and "as last
+  seen on deck, 09:40". The cabin cannot see the wind, so it does not change until you have been
+  on deck and come down again.
 - **Her positions** are a small circle where she was fixed by cross bearings, and a cross where
   she was only reckoned; her track joins them.
 - **A vessel not seen for a while** has a dashed ring round her mark: how far she may have gone

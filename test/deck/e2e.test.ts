@@ -126,6 +126,40 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(errors).toEqual([]);
   });
 
+  it("shows the wind dial by the binnacle, turning its wedge as the eye looks round; keeps the ribbon with the glass up; marks her head and her course on it (the user's UAT, 2026-12-17)", async () => {
+    type R = { shown: boolean; head?: { x: number; pinned: number }; course?: { x: number; pinned: number } | null };
+    type Dial = { wind: number; wedge: { from: number; to: number }; north: number; words: string; relative: string };
+    // A function of the page's hooks, run in the page.
+    const d = <T,>(fn: (h: DeckHandle & { windDial(): Dial | null; ribbon(): R }) => T) =>
+      (page.evaluate as unknown as (expr: string) => Promise<T>)(`(${fn.toString()})(window.__deck)`);
+    await deck(() => { const h = (window as unknown as { __deck: DeckHandle }).__deck; h.look.yaw = 0; h.look.pitch = -2; });
+    await page.waitForTimeout(400);
+    const ahead = (await d((h) => h.windDial()))!;
+    const f = await deck(() => (window as unknown as { __deck: { latest(): { own: { heading: number }; wind: { from: number } } } }).__deck.latest()!);
+    // The dial is drawn from the frame between the last two; the newest may differ by a gust's shift.
+    expect(Math.abs(((ahead.wind - (f.wind.from - f.own.heading)) % 360 + 540) % 360 - 180)).toBeLessThan(4);
+    expect((ahead.wedge.from + ahead.wedge.to) / 2).toBeCloseTo(0, 0);
+    expect(ahead.words).toMatch(/^\d+ kn, force \d+$/);
+    expect(ahead.relative.length).toBeGreaterThan(3);
+    await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 90; });
+    await page.waitForFunction(() => { const w = (window as unknown as { __deck: { windDial(): Dial | null } }).__deck.windDial(); return !!w && Math.abs((w.wedge.from + w.wedge.to) / 2 - 90) < 1; }, undefined, { timeout: 5000 });
+    // Her head is off the ribbon's span looking abeam: pinned to its left end. The course ordered (make for No. 1) is marked.
+    expect((await d((h) => h.ribbon())).head!.pinned).toBe(-1);
+    expect((await d((h) => h.ribbon())).course).not.toBeNull();
+    await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 0; });
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(400);
+    const glass = await d((h) => ({ ribbon: h.ribbon(), dial: h.windDial() }));
+    expect(glass.ribbon.shown).toBe(true);
+    expect(glass.ribbon.head!.pinned).toBe(0);
+    expect(glass.dial!.wedge.to - glass.dial!.wedge.from).toBeLessThan(15);
+    const wind = await page.evaluate(() => { const r = document.getElementById("wind")!.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+    expect(wind.w).toBeGreaterThan(40);
+    await shot("4b-the-wind-dial-and-ribbon-in-the-glass");
+    await page.keyboard.press("Tab");
+    expect(errors).toEqual([]);
+  });
+
   it("puts her people at their posts, and when the captain's eye rests on them they step out of his line of sight (the-deck-drawn.md, model 8)", async () => {
     type W = { __deck: DeckHandle };
     expect(Object.keys(await deck(() => (window as unknown as W).__deck.crew())).length).toBeGreaterThan(10);
