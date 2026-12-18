@@ -174,7 +174,9 @@ case "$mode" in
     together
     ;;
   check)
-    together "${@:2}"
+    # No more workers than files named (at most 4): vitest starts every worker it may use at once.
+    files=$(( $# - 1 )); [ "$files" -le 4 ] || files=4
+    together --maxWorkers="$files" "${@:2}"
     ;;
   unit)
     vitest
