@@ -135,7 +135,10 @@ A way to play it:
    reports the land when it is made out ("Land in sight, sir, ..."): by day at once, three miles off;
    on a dark night only close in, about a kilometre off, "a dark shore against the sky".
 3. Toward eight the officer of the watch reports the light on the shore and counts its flashes. If
-   it shows three, `answer with one light`.
+   it shows three, `answer with one light`. A lantern over the side carries about two and a half miles
+   on a clear night, less than their light does, and only toward where their light last bore. If
+   the signal midshipman doubts it was seen he says why, and their light goes on showing: close them,
+   or wait for it to show again, and answer once more.
 4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove` (or
    `send the passengers in to the cove in the cutter`).
 5. When she is back alongside, her officer's report is passed on deck. With the passengers ashore

@@ -6,7 +6,9 @@
  * The signal of the period: Biville, 1803 (docs/references/particular-service.md, section 3).
  */
 import { norm180 } from "../core/angles.ts";
-import { LANTERN_RANGE, lightClarity, POSTS, eyeOf } from "./clarity.ts";
+import { LANTERN_RANGE, lightClarity, lightNow, POSTS, eyeOf } from "./clarity.ts";
+import { lightsShow } from "../weather/light.ts";
+import { hiddenHeight } from "../core/horizon.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 
 /** A lantern ashore and its signal, with what our watch has made of it. */
@@ -22,6 +24,12 @@ export interface Lantern {
   flashes: number;
   /** When it saw our answer (game time), and the lights it counted in it; until then it goes on flashing. */
   answered?: number;
+  /**
+   * Our last answer that its party did not see (J6's UAT, finding 9): when, and why, so the midshipman and the first
+   * lieutenant can say so. `far`: beyond its carry or the horizon; `aim`: shown on a bearing she has moved off; `air`:
+   * thick weather between; `light`: not dark enough for a lantern to show.
+   */
+  unseen?: { t: number; why: Unseen };
   answer?: number;
   /** Whose friends show it (a ShoreParty's id), and when that party came ashore to them: then it is shown no more (T87). */
   party?: string;
@@ -37,6 +45,9 @@ export interface Lantern {
 export const FLASH_GAP = 5;
 export const FLASH_LIT = 1.5;
 export const GROUP_EVERY = 600;
+/** Why an answer shown was not seen ashore. */
+export type Unseen = "far" | "aim" | "air" | "light";
+
 /** How far either side of its aim a lantern shown over the side is seen (deg). */
 export const AIM_ARC = 45;
 /** The party ashore: a man on the beach, his eye this high (m). */
@@ -112,17 +123,52 @@ export function shoreAwaitsAnswer(world: World): boolean {
  * whose party sees it, within range and the arc of the aim, in the dark, takes it as its answer. Returns whether a
  * light had been seen to answer.
  */
-export function showLight(world: World, count: number): boolean {
-  const aim = lastSeenLantern(world)?.watch?.bearing;
-  if (aim === undefined) return false;
-  const me = ours(world).ship;
+export function showLight(world: World, count: number): { shown: false } | { shown: true; unseen?: Unseen } {
+  const last = lastSeenLantern(world), aim = last?.watch?.bearing;
+  if (!last || aim === undefined) return { shown: false };
+  const me = ours(world).ship, eye = eyeOf(ours(world), "deck");
+  let answered = false;
   for (const l of world.lanterns ?? []) {
     if (l.answered !== undefined) continue;
     if (Math.abs(norm180(bearingFromUs(world, l) - aim)) > AIM_ARC) continue;
-    const seen = lightClarity(world, { x: l.x, y: l.y, eye: SHORE_EYE }, { x: me.x, y: me.y, range: LANTERN_RANGE, height: eyeOf(ours(world), "deck") });
+    const seen = lightClarity(world, { x: l.x, y: l.y, eye: SHORE_EYE }, { x: me.x, y: me.y, range: LANTERN_RANGE, height: eye });
     if (seen <= 0) continue;
     l.answered = world.t;
     l.answer = count;
+    answered = true;
   }
-  return true;
+  if (answered || last.answered !== undefined) return { shown: true };
+  const why = unseenWhy(world, last, aim, eye);
+  last.unseen = { t: world.t, why };
+  return { shown: true, unseen: why };
+}
+
+/** Why the lantern last seen did not see our answer, the first cause that holds (the truth: the words are his guess). */
+function unseenWhy(world: World, l: Lantern, aim: number, eye: number): Unseen {
+  if (Math.abs(norm180(bearingFromUs(world, l) - aim)) > AIM_ARC) return "aim";
+  if (!lightsShow(lightNow(world))) return "light";
+  const me = ours(world).ship, d = Math.hypot(l.x - me.x, l.y - me.y);
+  if (d >= LANTERN_RANGE || hiddenHeight(d, SHORE_EYE) >= eye) return "far";
+  return "air";
+}
+
+/** The signal midshipman's word on an answer he fears was not seen: what he can judge from the deck. */
+export function unseenWords(why: Unseen): string {
+  switch (why) {
+    case "far": return "I doubt it will carry so far: theirs is a bigger light than a lantern over the side, and we may need to close them before they see ours.";
+    case "aim": return "We've moved since it showed: I've aimed it where their light last bore, and they may not see it till it shows again.";
+    case "air": return "It's thick toward the shore, sir: I doubt they'll make it out.";
+    case "light": return "It's not full dark yet, sir: I doubt they'll make out a lantern against the sky.";
+  }
+}
+
+/**
+ * The first lieutenant's reminder while their light waits for our answer: answered and not seen, he says so
+ * (J6's UAT, finding 9).
+ */
+export function answerReminder(world: World): string {
+  const l = lastSeenLantern(world);
+  return l?.unseen
+    ? "Their light's still showing, sir: they've not seen our answer. We might close them and show it again. (answer with one light)"
+    : "There's their light from the shore, sir, and we've not answered it. (answer with one light)";
 }

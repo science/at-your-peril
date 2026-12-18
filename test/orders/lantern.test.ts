@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { frigateAtSea, sail } from "./support.ts";
-import { lanternLit, type Lantern } from "../../src/orders/lanterns.ts";
+import { answerReminder, lanternLit, type Lantern } from "../../src/orders/lanterns.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { carryOutDeck } from "../../src/cli/deck.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -124,13 +124,27 @@ describe("answering the signal", () => {
     expect(carryOutDeck(w, { kind: "show-light", count: 1 })).toEqual(["Signal midshipman: We've seen no light to answer, sir."]);
   });
 
-  it("an answer shown from beyond the lantern's range is not seen ashore", () => {
+  it("an answer shown from beyond the lantern's range is not seen ashore, and the midshipman doubts it will carry", () => {
     const w = darkNight();
     const l = lanternNorth(w, 1.5);
     reports(w, 0.1 * HOUR);
     l.y = ours(w).ship.y + miles(3);
-    carryOutDeck(w, { kind: "show-light", count: 1 });
+    // J6's UAT, finding 9: the answer was not seen, and nothing said why.
+    expect(carryOutDeck(w, { kind: "show-light", count: 1 })).toEqual([
+      "Signal midshipman: One light toward the shore, aye aye, sir. I doubt it will carry so far: theirs is a bigger light than a lantern over the side, and we may need to close them before they see ours.",
+    ]);
     expect(l.answered).toBeUndefined();
+    expect(l.unseen).toEqual({ t: w.t, why: "far" });
+  });
+
+  it("not seen, the first lieutenant's reminder says they have not seen our answer", () => {
+    const w = darkNight();
+    const l = lanternNorth(w, 1.5);
+    reports(w, 0.1 * HOUR);
+    expect(answerReminder(w)).toBe("There's their light from the shore, sir, and we've not answered it. (answer with one light)");
+    l.y = ours(w).ship.y + miles(3);
+    carryOutDeck(w, { kind: "show-light", count: 1 });
+    expect(answerReminder(w)).toBe("Their light's still showing, sir: they've not seen our answer. We might close them and show it again. (answer with one light)");
   });
 
   it("an answer aimed at a bearing far from the lantern is not seen there", () => {
@@ -139,7 +153,7 @@ describe("answering the signal", () => {
     reports(w, 0.1 * HOUR);
     l.x = ours(w).ship.x + miles(1.5);
     l.y = ours(w).ship.y;
-    carryOutDeck(w, { kind: "show-light", count: 1 });
+    expect(carryOutDeck(w, { kind: "show-light", count: 1 })[0]).toMatch(/aye aye, sir\. We've moved since it showed: I've aimed it where their light last bore, and they may not see it till it shows again\.$/);
     expect(l.answered).toBeUndefined();
   });
 });

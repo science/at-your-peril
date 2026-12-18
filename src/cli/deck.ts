@@ -17,7 +17,7 @@ import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
 import { orderWreck } from "../orders/wreck.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
-import { shoreAwaitsAnswer, showLight } from "../orders/lanterns.ts";
+import { shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN } from "../orders/landing.ts";
 import { POINT, norm360 } from "../core/angles.ts";
 import { formatLat, formatLon, toLatLon } from "../core/geo.ts";
@@ -1377,9 +1377,10 @@ function landAnswer(world: World, how: "land" | "take-off", boatId: string, part
 
 /** Answer the shore's lantern (night-and-boats.md, model 5): the signal midshipman shows lights toward where it was seen. */
 function showLightAnswer(world: World, count: number): string {
-  if (!showLight(world, count)) return "We've seen no light to answer, sir.";
+  const r = showLight(world, count);
+  if (!r.shown) return "We've seen no light to answer, sir.";
   const n = numberWords(count);
-  return `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir.`;
+  return `${n.charAt(0).toUpperCase()}${n.slice(1)} light${count === 1 ? "" : "s"} toward the shore, aye aye, sir.${r.unseen ? ` ${unseenWords(r.unseen)}` : ""}`;
 }
 
 function chasersAnswer(world: World, port: "bow" | "stern" | "back"): string {

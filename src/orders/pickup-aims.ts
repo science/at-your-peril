@@ -5,7 +5,7 @@
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatVessel } from "./boats.ts";
-import { lastSeenLantern } from "./lanterns.ts";
+import { answerReminder, lastSeenLantern } from "./lanterns.ts";
 import { lyingOff } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { ours, type World } from "./world.ts";
@@ -21,7 +21,7 @@ export function pickupStep(world: World): LevelStep | null {
     if (!boatVessel(world)) return { aim: "Hoist out the cutter and take the passengers off at the cove.", remind: "Their light's answered, sir: shall we hoist out the cutter and send in for them? (hoist out the cutter)" };
     return { aim: "Send the cutter in to take the passengers off.", remind: "The cutter's in the water, sir: shall Mr Lisle go in for them? (take off the shore party)" };
   }
-  if (lastSeenLantern(world)) return { aim: "Answer their light, then send in for them.", remind: "There's their light from the shore, sir, and we've not answered it. (answer with one light)" };
+  if (lastSeenLantern(world)) return { aim: "Answer their light, then send in for them.", remind: answerReminder(world) };
   const where = bearingWords(world, reckonedOf(world), cove);
   if (lantern && world.t >= lantern.from) {
     return { aim: "Lie off the cove, darkened, and watch for their light.", remind: `No light yet from the shore, sir. The cove bears ${where}: we should lie within a mile or two of it, darkened, and keep a sharp lookout.` };
