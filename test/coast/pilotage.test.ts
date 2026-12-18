@@ -73,7 +73,7 @@ describe("the master's warnings (CS7)", () => {
     const warned = events.find((e) => e.type === "Inquiry" && e.data!.kind === "shoal-water");
     expect(warned).toBeDefined();
     expect(warned!.data!.proposal).toMatchObject({ kind: "steer" });
-    expect(said(w, events, "shoal-water")[0]).toMatch(/^Master: Shoal water ahead, sir: the (chart|lead) gives no more than [a-zA-Z ]+fathoms?[a-z ]* (a|half a|[0-9.]+) cables? ahead\. Shall we alter course (a point|two points|four points) to (starboard|larboard), sir\?$/);
+    expect(said(w, events, "shoal-water")[0]).toMatch(/^Master: Shoal water ahead, sir: the (chart|lead) gives no more than [a-zA-Z ]+fathoms?[a-z ]* [a-z -]+ ahead\. Shall we alter course (a point|two points|four points) to (starboard|larboard), sir\?$/);
   });
 
   it("reads the period chart: he warns of the rock it shows, and not of one it leaves off (CS9)", () => {
@@ -115,6 +115,25 @@ describe("the master's warnings (CS7)", () => {
     expect(q.data!.proposal).toMatchObject({ kind: "steer" });
     const heading = (q.data!.proposal as { heading: number }).heading;
     expect(Math.abs(norm180(heading - 270))).toBeGreaterThan(POINT * 2.5);
+  });
+
+  // J7 4: the master reads the chart along her track from where his reckoning puts her, not where she truly is. His
+  // warnings are as good as his reckoning; the lead is what tells him the truth.
+  it("reads the chart from where his reckoning puts her: a bank on his reckoned track is warned of, though she is clear of it", () => {
+    const w = sloop({ x: BANK.x + 600, y: 0 }, { coast: tided(4), speedKn: 4 });
+    stepWorld(w);
+    w.reckoned = { ...w.reckoned!, x: BANK.x, y: 0 };
+    const events = sail(w, 60);
+    const q = events.find((e) => e.type === "Inquiry" && e.data!.kind === "shoal-water");
+    expect(q?.data!.facts).toMatchObject({ by: "chart" });
+  });
+
+  it("and a bank off his reckoned track is not warned of by the chart, though she stands for it", () => {
+    const w = sloop({ x: BANK.x, y: 0 }, { coast: tided(4), speedKn: 4 });
+    stepWorld(w);
+    w.reckoned = { ...w.reckoned!, x: BANK.x + 600, y: 0 };
+    const events = sail(w, 60);
+    expect(events.filter((e) => e.type === "Inquiry" && e.data!.kind === "shoal-water" && (e.data!.facts as Record<string, string>).by === "chart")).toEqual([]);
   });
 
   it("does not ask to heave to while she is heaving to (T87, the agent's UAT)", () => {

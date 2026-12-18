@@ -16,6 +16,7 @@
  * ESTIMATES: the margin of a fathom under her keel; the look ahead of five minutes (at least three cables);
  * the hour's look at the tide; the hour's look along her drift, and the twenty minutes' warning of it.
  */
+import { reckonedOf } from "./dead-reckoning.ts";
 import { CABLE, KNOT } from "../core/units.ts";
 import { POINT, norm180, norm360 } from "../core/angles.ts";
 import { chartDangers, chartSays, coastPoint, DEFAULT_EPOCH, tideHeight, tideTurns } from "../coast/coast.ts";
@@ -53,11 +54,12 @@ export function chartDepth(world: World, pt: { x: number; y: number }): number {
   return chartSays(world, pt);
 }
 
-/** The nearest cast within a cable of a point, if any. */
-function castNear(v: Vessel, pt: { x: number; y: number }): Cast | undefined {
+/** The nearest cast within a cable of a point, if any: in his reckoned frame, by where he reckoned each cast taken. */
+function castNear(v: Vessel, pt: { x: number; y: number }, reckoned = false): Cast | undefined {
   let best: Cast | undefined, bd = CABLE;
   for (const c of v.casts ?? []) {
-    const d = Math.hypot(c.x - pt.x, c.y - pt.y);
+    const at = reckoned ? (c.reckoned ?? c) : c;
+    const d = Math.hypot(at.x - pt.x, at.y - pt.y);
     if (d <= bd) { bd = d; best = c; }
   }
   return best;
@@ -68,10 +70,10 @@ function castNear(v: Vessel, pt: { x: number; y: number }): Cast | undefined {
  * within a cable corrected for the tide since it was taken. A cast that found no bottom says at least the
  * line's length.
  */
-export function believedDepth(world: World, v: Vessel, pt: { x: number; y: number }, t: number = world.t): { depth: number; by: "chart" | "lead" } {
+export function believedDepth(world: World, v: Vessel, pt: { x: number; y: number }, t: number = world.t, reckoned = false): { depth: number; by: "chart" | "lead" } {
   const tide = tideHeight(world, t, pt);
   const charted = chartDepth(world, pt) + tide;
-  const cast = castNear(v, pt);
+  const cast = castNear(v, pt, reckoned);
   if (!cast) return { depth: charted, by: "chart" };
   const since = tide - tideHeight(world, cast.t, pt);
   if (cast.fathoms === null) return { depth: Math.max(charted, LINE_FATHOMS * FATHOM + since), by: "lead" };
@@ -86,7 +88,10 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
   const need = draughtOf(v) + UNDER_KEEL;
   const reach = look.reach ?? Math.max(AHEAD_MIN, speed * AHEAD_S);
   const rad = (heading * Math.PI) / 180, ex = Math.sin(rad), ny = Math.cos(rad);
-  const from = look.from ?? v.ship, ox = from.x + (look.beside ?? 0) * ny, oy = from.y - (look.beside ?? 0) * ex;
+  // Our own ship's master reads the chart from where his reckoning puts her (J7 4): his warnings are as good as it is.
+  // A point given (`from`, 75's lee room) is a point on the chart already.
+  const mine = !look.from && v === world.ships[0] && !!world.reckoned, from = look.from ?? (mine ? reckonedOf(world) : v.ship);
+  const ox = from.x + (look.beside ?? 0) * ny, oy = from.y - (look.beside ?? 0) * ex;
   const start = v.cls.hull.lwl / 2;
   const when = (d: number) => world.t + d / Math.max(speed, UNDER_WAY);
   let found: { distance: number; depth: number; by: "chart" | "lead" } | null = null;
@@ -95,7 +100,7 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
   const shoal = (b: { depth: number }, pt: { x: number; y: number }, t: number) => b.depth < need || b.depth - tideHeight(world, t, pt) < 0;
   for (let d = start; d <= reach; d += SAMPLE) {
     const pt = { x: ox + ex * d, y: oy + ny * d };
-    const b = believedDepth(world, v, pt, when(d));
+    const b = believedDepth(world, v, pt, when(d), mine);
     if (shoal(b, pt, when(d))) { found = { distance: d, ...b }; break; }
   }
   // A charted rock smaller than the step between samples: tested where it lies, if her track passes over it.
@@ -104,7 +109,7 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
     const rx = r.x - here.x, ry = r.y - here.y, along = rx * ex + ry * ny;
     if (along < start || along > reach || (found && along >= found.distance)) continue;
     if (Math.abs(rx * ny - ry * ex) > r.radius + half) continue;
-    const at = { x: ox + rx, y: oy + ry }, b = believedDepth(world, v, at, when(along));
+    const at = { x: ox + rx, y: oy + ry }, b = believedDepth(world, v, at, when(along), mine);
     if (shoal(b, at, when(along))) found = { distance: along, ...b };
   }
   return found;
@@ -161,7 +166,8 @@ function shoalWater(world: World, v: Vessel): Seen | null {
   if (!shoal) return null;
   const windDir = world.wind.meanDir + world.wind.veer;
   // The deeper side first, by what he believes two cables off on either bow.
-  const side = (s: number) => believedDepth(world, v, { x: v.ship.x + Math.sin(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE, y: v.ship.y + Math.cos(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE }).depth;
+  const mine = v === world.ships[0] && !!world.reckoned, from = mine ? reckonedOf(world) : v.ship;
+  const side = (s: number) => believedDepth(world, v, { x: from.x + Math.sin(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE, y: from.y + Math.cos(((v.ship.heading + s * 45) * Math.PI) / 180) * 2 * CABLE }, world.t, mine).depth;
   const first = side(1) >= side(-1) ? 1 : -1;
   let proposal: OrderSpec = { kind: "heave-to" };
   const facts: Record<string, string> = { metres: String(Math.round(shoal.distance)), fathoms: String(Math.round((shoal.depth / FATHOM) * 4) / 4), by: shoal.by };
