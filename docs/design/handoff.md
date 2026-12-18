@@ -1076,8 +1076,7 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   the aim and the reminder: bend and stand in, anchor, veer and a second anchor once the mean wind is 28 kn with one
   anchor short of the long service, ride it out, the stranger struck, taken or got away. The master's "what would you
   advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
-  Found: a place named in written orders is not a mark, so "make for the anchorage" (or the landing's "the cove") is
-  not understood; steer by its bearing.
+  A place named in written orders was not a mark; ce made it one ("make for the anchorage", `placeTarget`).
 - **A8b step 1, the launch a boat in the world** (Decided here 23; `test/anchoring/launch.test.ts`). The Albatross's
   and the Apollo's launch have `vessel: "cutter"`, `LAUNCH_DRAG` (cutter.ts, 0.08 against the jolly boat's 0.05),
   `drawn` at her length over the cutter's 25 ft, the boatswain as her officer, and `BoatSpec.heavy`: `boatToSend`

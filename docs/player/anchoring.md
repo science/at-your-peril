@@ -153,7 +153,7 @@ stand in; bring her to an anchor; veer to the long service and let go a second a
 rises; ride it out. If the same aim has stood twenty minutes with no order from you, the first
 lieutenant reminds you of the next step, and every twenty minutes after: "The anchorage bears
 south, about a mile and a half, sir, and the cables are not bent." Asked "what would you advise?",
-the master says where to bring her to. Steer for the anchorage by its bearing: it is not a mark
-you can name in an order.
+the master says where to bring her to. "Make for the anchorage" steers for it, where the master's
+reckoning puts it.
 In the god view each anchor is drawn at its point with its cable, coloured by the strain on it,
 and the circle she may swing in.
