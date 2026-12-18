@@ -64,7 +64,8 @@ You see only what you could see from the deck, and nothing more.
   judges it, rounded the coarser the further off (sight.md, "Ranges by eye"). A ship whose hull
   is below the horizon is labelled "hull down": her range cannot be judged. Only what is in the
   picture is named; names that would lie over each other are set one above the other, the
-  nearest keeping its place, and none runs off the edge.
+  nearest keeping its place, and none runs off the edge or lies over a marker at the edge or a
+  panel (the slate, the officers' words, the clock, the binnacle and the wind dial).
 - **Ships and marks out of the picture.** A vessel or a buoy the ship knows that is out of the picture (astern of
   where you look, beside you, or below the picture while you look aloft) has a marker pinned to
   the edge of the picture nearest her: an arrow pointing toward her, her name as known, and her
@@ -133,6 +134,7 @@ the hands stand and work.
   the names, the markers and the charted shore are drawn over them. The keys do nothing while you are below.
 - **Tab**: raise or lower the glass. It comes up level on the horizon, on the bearing you were
   looking, magnifies eight times and sways with the ship. Lowered, your eye looks where it did.
+  Your own ship's ensign and pennant are left out of the glass, as you would step round them.
   With the glass down, a thin cross marks where it will centre when raised: on the horizon, on the
   bearing you are looking along. It goes with the ribbon (F2), and is not drawn below.
 - **Hold the left button** with the glass up to steady it. It settles over a couple of seconds and

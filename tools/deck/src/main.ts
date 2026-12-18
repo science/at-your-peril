@@ -441,6 +441,9 @@ function drawFrame(f: PovFrame, wall: number): void {
   own.root.rotation.set((f.own.heel + roll) * RAD, yawOf(f.own.heading), pitchShown(pitch, look.steadied) * RAD);
   own.root.position.set(0, 0, 0);
   own.update(ownRig(f, wall));
+  // Her own ensign is not in her captain's glass (the user's seed replayed, 2026-12-18): looking aft, it streamed across
+  // half the glass's field and hid the Furet. He would step round it; the picture leaves it out while the glass is up.
+  own.flagsRoot.visible = !look.glass;
   own.holes(holes.of("own"));
   own.root.updateMatrixWorld(true);
 
@@ -730,12 +733,15 @@ function drawLabels(f: PovFrame): void {
     }
   }
   for (const [k, el] of labels) if (!used.has(k)) { el.remove(); labels.delete(k); }
-  drawMarkers(f, pinned, w, h);
+  // The markers pinned to the edges first; the names in the picture are then kept off them (the user's seed, replayed
+  // 2026-12-18: the Furet's name lay over the Vigilante's marker at the right edge).
+  const markerBoxes = drawMarkers(f, pinned, w, h);
+  // And off the panels: the slate, the words, the clock, the binnacle (the Sainte-Anne's name lay over the slate's foot).
   // Each kept whole in the window and clear of the others (src/core/labels.ts). The boxes are measured
   // as drawn: the style centres a label over its mark and stands it on it.
   wanted.sort((a, b) => a.order - b.order);
   const sizes = wanted.map((l) => ({ w: l.el.offsetWidth, h: l.el.offsetHeight }));
-  const at = layoutLabels(wanted.map((l, i) => ({ key: l.key, x: l.x - sizes[i]!.w / 2, y: l.y - sizes[i]!.h, ...sizes[i]! })), { left: 4, top: LABELS_TOP, right: w - 4, bottom: h - 4 }, 3);
+  const at = layoutLabels(wanted.map((l, i) => ({ key: l.key, x: l.x - sizes[i]!.w / 2, y: l.y - sizes[i]!.h, ...sizes[i]! })), { left: 4, top: LABELS_TOP, right: w - 4, bottom: h - 4 }, 3, [...panelBoxes(), ...markerBoxes]);
   wanted.forEach((l, i) => {
     const p = at.get(l.key)!;
     l.el.style.left = `${p.x + sizes[i]!.w / 2}px`;
@@ -781,25 +787,30 @@ function studyHtml(t: SeenThing): string {
 
 /** The panels over the picture that the edge markers keep clear of. */
 const PANELS = ["slate", "log", "clock", "binnacle", "wind", "cmd"];
+/** The panels' boxes on the screen as drawn (px), for the names and the markers to keep off. */
+function panelBoxes(): { x: number; y: number; w: number; h: number }[] {
+  return PANELS.map((id) => $(id).getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
+    .map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
+}
 /**
  * The markers of vessels out of the picture, on its edges (edges.ts): the left and right ones at the
  * horizon, stacked nearest first, all clear of the panels and of each other.
  */
-function drawMarkers(f: PovFrame, pinned: { key: string; el: HTMLDivElement; edge: Edge; x: number; order: number }[], w: number, h: number): void {
-  if (!pinned.length) return;
+function drawMarkers(f: PovFrame, pinned: { key: string; el: HTMLDivElement; edge: Edge; x: number; order: number }[], w: number, h: number): { x: number; y: number; w: number; h: number }[] {
+  if (!pinned.length) return [];
   pinned.sort((a, b) => a.order - b.order);
-  const panels = PANELS.map((id) => $(id).getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
-    .map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
+  const panels = panelBoxes();
   // The horizon on the bearing the eye looks along: where the left and right markers stand.
   const b = (f.own.heading + look.yaw) * RAD, far = offsetToScene(4000 * Math.sin(b), 4000 * Math.cos(b));
   const horizonY = ((1 - new THREE.Vector3(...far).project(camera).y) / 2) * h;
   const markers = pinned.map((m) => ({ key: m.key, edge: m.edge, x: m.x, w: m.el.offsetWidth, h: m.el.offsetHeight }));
   const at = placeMarkers(markers, { left: 4, top: LABELS_TOP, right: w - 4, bottom: h - 4 }, panels, horizonY);
-  for (const m of pinned) {
+  return pinned.map((m, i) => {
     const p = at.get(m.key)!;
     m.el.style.left = `${p.x}px`;
     m.el.style.top = `${p.y}px`;
-  }
+    return { x: p.x, y: p.y, w: markers[i]!.w, h: markers[i]!.h };
+  });
 }
 
 /** A marker clicked: her name goes into the order line, as a click on her would put it, and the eye turns to her. */
@@ -865,10 +876,15 @@ function drawRibbon(f: PovFrame): void {
     if (t.label) { g.fillStyle = major ? "#ffd98a" : t.size === "five" ? "#c9cdc6" : "#e9e6dc"; g.fillText(t.label, x, 25); }
   }
   // Her head (a solid bow, gold) and the course she steers (a hollow caret), each pinned to the nearer end with an arrow when out of the span.
-  const mark = (bearing: number, colour: string, solid: boolean, name: string) => {
+  // Both pinned to one end are written as one, "head, course 045° ▶", or they overprint (the user's seed replayed, 2026-12-18).
+  const headAt = ribbonAt(f.own.heading, centre, hfov, w);
+  const courseAt = f.own.course === undefined ? null : ribbonAt(f.own.course, centre, hfov, w);
+  const together = courseAt !== null && headAt.pinned !== 0 && courseAt.pinned === headAt.pinned;
+  const mark = (bearing: number, colour: string, solid: boolean, name: string | null) => {
     const at = ribbonAt(bearing, centre, hfov, w);
     g.fillStyle = colour; g.strokeStyle = colour; g.lineWidth = 2;
     if (at.pinned) {
+      if (name === null) return at;
       g.textAlign = at.pinned < 0 ? "left" : "right";
       g.fillText(at.pinned < 0 ? `◀ ${name}` : `${name} ▶`, at.pinned < 0 ? 4 : w - 4, h - 2);
       g.textAlign = "center";
@@ -878,7 +894,11 @@ function drawRibbon(f: PovFrame): void {
     if (solid) g.fill(); else g.stroke();
     return at;
   };
-  ribbonDrawn = { head: mark(f.own.heading, "#ffd98a", true, "head"), course: f.own.course === undefined ? null : mark(f.own.course, "#ff9f7a", false, `course ${String(f.own.course).padStart(3, "0")}°`) };
+  const courseName = f.own.course === undefined ? "" : `course ${String(f.own.course).padStart(3, "0")}°`;
+  ribbonDrawn = {
+    head: mark(f.own.heading, "#ffd98a", true, together ? `head, ${courseName}` : "head"),
+    course: f.own.course === undefined ? null : mark(f.own.course, "#ff9f7a", false, together ? null : courseName),
+  };
   g.lineWidth = 1;
   // What the masthead reports.
   g.fillStyle = "#9fe8b0";

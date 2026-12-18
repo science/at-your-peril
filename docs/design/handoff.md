@@ -2857,6 +2857,13 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     On the chart, her positions' times fold where they bunch, as at anchor (`foldTimes` in `tools/deck/src/chart.ts`:
     within `FOLD_PX` of the first there, "18:00–20:15" written at the first), and are placed by 21's `placeLabel`, below
     right of the cross first (`TIME_DROP` in `chart-view.ts`), clear of the printed names and the pencil's other words.
+  - **The user's seed played again from the deck** (2026-12-18, the first command at seed 27205, the coordinator's
+    request): page faults found and mended in `tools/deck/src/main.ts` and `style.css`. Names in the picture keep off
+    the edge markers and the panels (`layoutLabels` is given `drawMarkers`' boxes and `panelBoxes()` as blocked; the
+    Furet's name lay over the Vigilante's marker, the Sainte-Anne's over the slate). Our own ensign and pennant are
+    hidden while the glass is up (`ShipModel.flagsRoot`): looking aft at the Furet, the ensign filled half the glass.
+    The wind dial's words sit on a faint slate of their own (`#wind-words`, `#wind-rel`), so they read over the pale
+    deck. Head and course pinned to one end of the ribbon are written as one, "head, course 045° ▶" (they overprinted).
   - **The horizon over her rail** (finding 15, 2026-12-18, the agent's UAT of mission 2): the
     rail's height along her length (sheer, the hammocks in the nettings) now lives in
     `tools/deck/src/rail.ts`, which ship3d.ts draws from; `eyeOverRail` raises the captain's eye on

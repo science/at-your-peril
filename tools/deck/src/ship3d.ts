@@ -56,6 +56,8 @@ export interface ShipModel {
   root: THREE.Group;
   shape: ShipShape;
   update(state: RigState): void;
+  /** Her ensign and pennant, to be hidden from her own captain's glass (main.ts). */
+  flagsRoot: THREE.Group;
   /** The sails' own pale glow, as a share of the day's (night.ts, `sailGlow`). */
   glow(share: number): void;
   /** Fade toward the colour of the air: 1 plain, 0 gone (the frame's `air`). */
@@ -329,6 +331,7 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     root,
     chaseDrawn,
     holes,
+    flagsRoot: flags.root,
     shape,
     update(state) {
       const lost = new Set(state.lost);

@@ -79,6 +79,8 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 /* The wind dial, to the left of the binnacle (wind.ts): low-contrast, bow up, the wind against her. */
 #wind { position: absolute; right: calc(100% + 10px); bottom: 0; width: 150px; text-align: center; font: 11px/1.3 Georgia, serif; color: var(--chalk); text-shadow: 0 0 3px #000; }
 #wind-dial { width: 76px; height: 76px; display: block; margin: 0 auto 2px; }
+/* Its words on a faint slate of their own, so they read over a pale deck or sky (the user's seed replayed, 2026-12-18). */
+#wind-words, #wind-rel { display: inline-block; padding: 0 5px; border-radius: 3px; background: rgba(28, 34, 38, 0.45); }
 
 #cmd { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(720px, 90vw); z-index: 2; }
 #cmd-input { width: 100%; padding: 7px 11px; font: 15px Georgia, serif; color: var(--ink); background: var(--paper); border: 1px solid var(--brass); border-radius: 4px; }
