@@ -1218,7 +1218,7 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (boarded && boarded !== "her" && !BOAT_IDS.has(boarded) && !ctx.ours?.boats.includes(boarded)) return { kind: "boarders", what: "away", target: boarded };
   if (MUSTER_WORDS.includes(said)) return { kind: "boarders", what: "muster" };
   if (REPEL_WORDS.includes(said)) return { kind: "repel-boarders" };
-  const manned = readManGuns(said) ?? readMenBack(said);
+  const manned = readManGuns(said) ?? readMenBack(said) ?? readAllCrews(said);
   if (manned) return manned;
   if (CAST_OFF_WORDS.includes(said)) return { kind: "cast-off" };
   if (QUARTERS_WORDS.includes(said)) return { kind: "quarters", beat: "to" };
@@ -1571,6 +1571,32 @@ function readMenBack(said: string): DeckIntent | null {
   if (sides.size > 1) return null;
   const side = [...sides][0];
   return side ? { kind: "man-guns", from: "work", side } : { kind: "man-guns", from: "work" };
+}
+
+/**
+ * "Man the larboard guns with every crew", "all crews to the larboard guns", "shift them to the starboard guns" (T96 item
+ * 4): every crew to the guns of one side; "man both sides", "every crew to its own guns": to their pairs again.
+ */
+const CREW_VERBS = new Set(["man", "shift", "move", "send", "put", "take", "bring", "fight", "work", "serve", "get"]);
+const CREW_WORDS = new Set(["the", "every", "all", "crew", "crews", "them", "guns", "gun", "battery", "broadside", "broadsides", "side", "sides", "to", "with", "our",
+  "of", "on", "over", "across", "both", "its", "their", "own", "pairs", "pair", "gun's", "guns'", "great", "back", "each"]);
+function readAllCrews(said: string): DeckIntent | null {
+  const words = said.split(" ").filter(Boolean);
+  if (!words.length || !(CREW_VERBS.has(words[0]!) || words[0] === "all" || words[0] === "every")) return null;
+  if (!words.every((w) => CREW_VERBS.has(w) || CREW_WORDS.has(w) || GUN_SIDES[w])) return null;
+  const sides = new Set(words.filter((w) => GUN_SIDES[w]).map((w) => GUN_SIDES[w]!));
+  if (sides.size > 1) return null;
+  const side = [...sides][0];
+  const crews = words.some((w) => w === "crew" || w === "crews" || w === "them");
+  // Both sides again: "man both sides", "every crew to its own guns".
+  if (!side) {
+    const both = words.includes("both") && words.some((w) => w === "sides" || w === "broadsides" || w === "batteries");
+    const own = crews && (words.includes("own") || words.includes("pairs"));
+    return both || own ? { kind: "man-guns", from: "crews" } : null;
+  }
+  // One side: every crew, or "them" (the crews just sent), named; "man the larboard guns" alone is the guns' own crews.
+  if (!crews || !(words.some((w) => w === "every" || w === "all" || w === "them"))) return null;
+  return { kind: "man-guns", from: "crews", side };
 }
 
 function readManGuns(said: string): DeckIntent | null {

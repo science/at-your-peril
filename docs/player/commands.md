@@ -944,6 +944,9 @@ from when she is cleared for action.
                                     bear, each gun holds till she is within its good work
   fire as they bear on any enemy    (or free fire): each side at the nearest armed enemy it bears on
 Both stand till you cease fire; together: fire as they bear on any enemy within effective range.
+
+  man the larboard guns with every crew   (or all crews to the larboard guns; shift them to the
+                                          starboard guns; man both sides): one side worked faster
 More: docs/player/gunnery.md
 ```
 

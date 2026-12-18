@@ -173,6 +173,11 @@ export interface GunsState {
    * `within`, a gun firing as they bear holds till she is within its good work with the shot it holds. Kept till fire ceases.
    */
   free?: { any?: true; within?: "effective" };
+  /**
+   * Every crew at the guns of one side (T96 item 4: "man the larboard guns with every crew"): each crew serves a pair, one
+   * each side, and works that side's gun alone; the other side's guns are left as they stand. Ended at the retreat.
+   */
+  manned?: GunSide;
   /** The captain has ceased fire and not ordered it again: once the powder is gone, the rounds left in the guns are given up. */
   ceased?: boolean;
   /** A broadside ordered, to be fired at the next moment in the roll. */
@@ -274,6 +279,16 @@ export function ensureGuns(v: Vessel): GunsState {
 
 const onSide = (g: GunSpec, side?: GunSide) => !side || g.side === side;
 
+/** A broadside gun whose crew is at the other side's guns (`GunsState.manned`): nobody works it. */
+export const unmanned = (st: GunsState, g: GunSpec): boolean => !!st.manned && g.side !== st.manned && !st.state[g.id]?.chase;
+
+/** Every crew to the guns of `side` ("man the larboard guns with every crew"), or to their own pairs again (none). */
+export function manSide(world: World, side: GunSide | undefined, v: Vessel = ours(world)): void {
+  const st = ensureGuns(v);
+  if (side) st.manned = side;
+  else delete st.manned;
+}
+
 const billOf = (cls: ShipClass): QuarterBill => billFor(cls);
 
 /** The crew that serves a gun and its fellow across the deck. */
@@ -368,7 +383,7 @@ function estimate(world: World, v: Vessel, st: GunsState, guns: readonly GunSpec
   let most = 0;
   for (const g of guns) {
     const s = st.state[g.id]!, pace = gunPace(v, st, g);
-    if (pace === null) continue;
+    if (pace === null || unmanned(st, g)) continue;
     let seconds = s.busy ? Math.max(0, s.busy.until - world.t) / pace : 0;
     const stage = s.busy && !s.busy.load ? s.busy.to : s.stage;
     if (ORDER[s.want] < ORDER[stage]) seconds += SECURE_S;
@@ -423,7 +438,7 @@ export function gunReadyTimes(world: World, side?: GunSide, v: Vessel = ours(wor
   const clearing = clearingLeft(world, v);
   for (const g of (v.cls.armament ?? []).filter((x) => onSide(x, side))) {
     const s = st.state[g.id];
-    if (!s || s.dismounted || s.overboard || s.chase || s.shifting) continue;
+    if (!s || s.dismounted || s.overboard || s.chase || s.shifting || unmanned(st, g)) continue;
     const pace = gunPace(v, st, g);
     if (pace === null) continue;
     if (s.stage === "run-out" && s.loaded && !s.busy) {
@@ -561,9 +576,9 @@ export function loadWhenCleared(v: Vessel, shot: ShotKind, side?: GunSide, draw 
 
 /**
  * Whom the captain sends to the guns (T82): the marines, the sail trimmers past the hands to spare, or both; or the men
- * at work about the ship (T96 item 4, recall.ts).
+ * at work about the ship (T96 item 4, recall.ts); or every crew to one side, or to both again ("crews", `manSide`).
  */
-export type GunHandsFrom = "marines" | "trimmers" | "both" | "work";
+export type GunHandsFrom = "marines" | "trimmers" | "both" | "work" | "crews";
 
 /**
  * "Send the marines to man the guns" (T82): the captain's leave to make up the crews from the marines, the sail trimmers
@@ -648,7 +663,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   const st = v.guns;
   if (!st) return [];
   const t = world.t;
-  if (!atQuarters(world, v)) for (const s of Object.values(st.state)) { s.want = "secured"; s.load = false; }
+  if (!atQuarters(world, v)) { for (const s of Object.values(st.state)) { s.want = "secured"; s.load = false; } delete st.manned; }
   const shifted = stepChasers(world, v);
   const arm = v.cls.armament ?? [];
   const reached = new Set<GunStage>();
@@ -685,7 +700,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
     const s = st.state[g.id]!;
     if (s.busy || s.shifting) continue;
     const p = pace(g);
-    if (p === null) { idle.add(g.id); continue; }
+    if (p === null || unmanned(st, g)) { idle.add(g.id); continue; }
     const job = nextJob(s, hasPowder(st));
     if (!job) continue;
     if (job === "run-out" && !s.chase && awash(g)) { held[g.side]++; idle.add(g.id); continue; }

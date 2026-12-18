@@ -56,5 +56,16 @@ describe("the gunnery questions in the user's game (seed 27205)", () => {
     execute(s, "cease fire");
     expect(s.clock.world.ships[0]!.guns!.free).toBeUndefined();
   });
+
+  it("man the larboard guns with every crew, then shift them to the starboard guns, then both sides again", () => {
+    const s = userGame();
+    for (const l of ["beat to quarters", "wait 6"]) execute(s, l);
+    expect(execute(s, "man the larboard guns with every crew").join("\n")).toMatch(/\(1st Lieut\.\): Every crew to the larboard guns, aye aye, sir\. The starboard guns are left as they stand\./);
+    expect(execute(s, "when will the guns be ready?").join("\n")).toMatch(/; starboard: every crew is at the larboard guns, sir\./);
+    expect(execute(s, "shift them to the starboard guns").join("\n")).toMatch(/Shift every crew to the starboard guns, aye aye, sir\./);
+    expect(s.clock.world.ships[0]!.guns!.manned).toBe("starboard");
+    expect(execute(s, "man both sides").join("\n")).toMatch(/Every crew to its own pair of guns, aye aye, sir/);
+    expect(s.clock.world.ships[0]!.guns!.manned).toBeUndefined();
+  });
 });
 

@@ -44,7 +44,7 @@ import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
-import { castLoose, chasersReadyIn, drawAndLoad, ensureGuns, gunsOf, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { castLoose, chasersReadyIn, drawAndLoad, ensureGuns, gunsOf, manSide, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -1024,7 +1024,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "hail-boat") return hailBoatAnswer(world, order.vessel);
   if (order.kind === "repel-boarders") return [repelAnswer(world)];
-  if (order.kind === "man-guns") return [order.from === "work" ? menBackAnswer(world, order.side) : manGunsAnswer(world, order.from)];
+  if (order.kind === "man-guns") return [order.from === "work" ? menBackAnswer(world, order.side) : order.from === "crews" ? crewsAnswer(world, order.side) : manGunsAnswer(world, order.from)];
   if (order.kind === "storm") return stormAnswer(world, order);
   if (order.kind === "withdraw") return withdrawAnswer(world);
   return trimAnswer(world, order);
@@ -1068,6 +1068,26 @@ function repelAnswer(world: World): string {
  * "Send the marines to man the guns", "put the sail trimmers on the guns" (T82): his leave to make up the crews from them
  * as well as from the hands to spare; at quarters he does it at once and says how the guns stand.
  */
+/**
+ * "Man the larboard guns with every crew", "shift them to the starboard guns", "man both sides" (T96 item 4): every crew to
+ * one side's guns, the other side's left as they stand; or to their own pairs again.
+ */
+function crewsAnswer(world: World, side?: GunSide): string {
+  const me = ours(world);
+  if (!me.cls.armament?.length) return "We have no guns, sir.";
+  if (!atQuarters(world, me)) return "We're not at quarters, sir: the crews go to their guns when the drum beats.";
+  const was = gunsOf(me).manned;
+  if (!side) {
+    if (!was) return "Every crew is at its own pair of guns, sir: both sides are worked.";
+    manSide(world, undefined);
+    return "Every crew to its own pair of guns, aye aye, sir: both sides are worked.";
+  }
+  if (was === side) return `Every crew is at the ${side} guns already, sir.`;
+  manSide(world, side);
+  const other = side === "larboard" ? "starboard" : "larboard";
+  return `${was ? "Shift every crew" : "Every crew"} to the ${side} guns, aye aye, sir. The ${other} guns are left as they stand.`;
+}
+
 /** The work a party recalled was at, as the first lieutenant names it. */
 function workNamed(id: string): string {
   if (id.startsWith("fish:")) return `fishing the ${sectionName(id.slice(5))}`;

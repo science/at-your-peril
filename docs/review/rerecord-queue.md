@@ -379,6 +379,16 @@ run). Listed in `WAITING_FOR_RERECORD`.
 - The model: a kind `man-guns` in `DECK_KEYS` and `DECK_MODEL_KINDS`, with detail_words naming whom, read the same;
   `man-guns` in `MODEL_INTENT_KINDS` and `VERB_KIND`; then take it out of `WAITING_FOR_RERECORD`.
 
+### Every crew to one side (T96 item 4, the user's UAT of the first command)
+
+The intent `man-guns` gains `from: "crews"`: `{ kind: "man-guns", from: "crews", side?: "larboard" | "starboard" }`
+("man the larboard guns with every crew", "shift them to the starboard guns"; no side: "man both sides"), answered by
+the first lieutenant (`crewsAnswer` in `src/cli/deck.ts`; `manSide` and `GunsState.manned` in `src/orders/guns.ts`).
+The lexicon reads it (`readAllCrews` in `deck-lexicon.ts`; fixture groups `man-guns-crews-larboard`,
+`man-guns-crews-starboard`, `man-guns-crews-both`, lexicon lines only). Before the run, with `man_guns`: let the Jev
+verb's description take every crew sent to one side, read as `from: "crews"` with the side, and the model's kind
+likewise; a Jev and a model line in each group ("put every gun crew on the larboard battery", "fight both sides again").
+
 ### Free fire and range limits (T96 item 4, the user's UAT of the first command)
 
 The fire intent's as-they-bear gains two optional fields: `{ kind: "fire", how: "as-they-bear", any?: true, within?:

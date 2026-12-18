@@ -911,8 +911,11 @@ from when she is cleared for action.
                                     bear, each gun holds till she is within its good work
   fire as they bear on any enemy    (or free fire): each side at the nearest armed enemy it bears on
 Both stand till you cease fire; together: fire as they bear on any enemy within effective range.
+
+  man the larboard guns with every crew   (or all crews to the larboard guns; shift them to the
+                                          starboard guns; man both sides): one side worked faster
 ${more("gunnery.md")}`,
-    examples: { commands: ["what is the range of our guns?", "how far do the carronades reach?", "how far will grape carry?", "will the guns bear on her?", "when will the guns be ready?", "when will the larboard guns be ready?", "fire only within effective range", "fire as they bear on any enemy"] },
+    examples: { commands: ["what is the range of our guns?", "how far do the carronades reach?", "how far will grape carry?", "will the guns bear on her?", "when will the guns be ready?", "when will the larboard guns be ready?", "fire only within effective range", "fire as they bear on any enemy", "man the larboard guns with every crew", "shift them to the starboard guns", "man both sides"] },
   },
   {
     id: "firing", title: "Firing the guns", aliases: ["fire", "broadside", "bear", "aim", "cease", "heel", "roll", "elevation", "range", "engage", "rake", "gauge"],

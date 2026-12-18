@@ -6515,6 +6515,69 @@
       ]
     },
     {
+      "id": "man-guns-crews-larboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "man the larboard guns with every crew",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "man-guns",
+          "from": "crews",
+          "side": "larboard"
+        }
+      },
+      "lexicon": [
+        "man the larboard guns with every crew",
+        "all crews to the larboard guns",
+        "every crew to the larboard side",
+        "man the port battery with all the crews"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "man-guns-crews-starboard",
+      "section": "deck",
+      "status": "active",
+      "canonical": "shift them to the starboard guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "man-guns",
+          "from": "crews",
+          "side": "starboard"
+        }
+      },
+      "lexicon": [
+        "shift them to the starboard guns",
+        "shift all the crews to the starboard guns",
+        "move every crew over to starboard"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "man-guns-crews-both",
+      "section": "deck",
+      "status": "active",
+      "canonical": "man both sides",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "man-guns",
+          "from": "crews"
+        }
+      },
+      "lexicon": [
+        "man both sides",
+        "every crew to its own guns",
+        "fight both broadsides"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "man-guns-work",
       "section": "deck",
       "status": "active",

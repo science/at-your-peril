@@ -46,7 +46,7 @@ import { chaseBears, chaseHindered, chasePortAt, pitchRaised, type ChasePort } f
 import { gunnersGraze } from "../ballistics/table.ts";
 import { CANVAS } from "../ballistics/strike.ts";
 import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
-import { ensureGuns, gunSkill, gunsOf, raised, runOut, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
+import { ensureGuns, gunSkill, gunsOf, raised, runOut, unmanned, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
 import { overGround } from "./reckoning.ts";
 import { loose, type Fall } from "./shot.ts";
 import { atQuarters, clearedForAction, clearingLeft, enemiesInSight } from "./quarters.ts";
@@ -183,6 +183,8 @@ export function bears(v: Vessel, g: GunSpec, target: Pt): boolean {
 /** Run out, loaded and pointed. */
 function ready(st: GunsState, g: GunSpec, t: number): boolean {
   const s = st.state[g.id]!;
+  // Every crew at the other side's guns (T96 item 4): nobody to fire it.
+  if (unmanned(st, g)) return false;
   return s.stage === "run-out" && !!s.loaded && !s.busy && !s.shifting && (s.readyAt ?? 0) <= t + 1e-9;
 }
 

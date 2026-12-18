@@ -27,6 +27,7 @@ function broadside(v: Vessel, side: GunSide): GunSpec[] {
 /** How the guns of a side stand, for "they bear": ready, being got ready, or not run out. */
 function standing(world: World, v: Vessel, side: GunSide): string {
   const st = gunsOf(v), guns = broadside(v, side);
+  if (st.manned && st.manned !== side) return `but every crew is at the ${st.manned} guns`;
   const out = guns.filter((g) => st.state[g.id]?.stage === "run-out" || st.state[g.id]?.want === "run-out");
   if (!out.length) return "once they're run out";
   const ready = guns.every((g) => { const s = st.state[g.id]!; return s.stage === "run-out" && !!s.loaded && !s.busy && (s.readyAt ?? 0) <= world.t; });
@@ -86,7 +87,9 @@ const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 /** "When will the guns be ready?": each side, or the side asked about. */
 export function gunsReadyAnswer(world: World, side?: GunSide): string {
   const v = ours(world);
+  const manned = gunsOf(v).manned;
   const parts = (side ? [side] : SIDES).map((s) => {
+    if (manned && manned !== s) return `${s}: every crew is at the ${manned} guns`;
     const r = sideReady(world, v, s);
     return r === null ? `${s}: no gun fit to fight` : r === "ready now" ? `${s} ready now` : `${s}${r}`;
   });

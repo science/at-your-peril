@@ -92,6 +92,12 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   Men taken from the sails make her slower to handle: "Aye aye, sir: the sail trimmers to the guns. Four
   men from the sails: she'll be slower handled." Given before quarters, he says he will do it at quarters.
   The leave ends when the retreat is beaten.
+- **Every crew to one side.** Each crew serves a pair of guns, one on either side, and loads one at a
+  time. "Man the larboard guns with every crew" (or "all crews to the larboard guns") has every crew
+  work its larboard gun alone: that side is loaded and run out without waiting on the other, and the
+  starboard guns are left as they stand, neither loaded, run out nor fired. "Shift them to the
+  starboard guns" turns them all across; "man both sides" (or "every crew to its own guns") sends each
+  crew back to its pair. "When will the guns be ready?" says where the crews are; the retreat ends it.
 - **Housed loaded.** Securing the guns does not draw their charges: a ship kept her guns loaded.
 - **Fresh and stale powder.** A charge left in a gun at sea goes damp in the sea air and is stale.
   Clearing for action, the officers of the quarters draw every stale charge and load fresh from the
