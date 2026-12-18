@@ -295,7 +295,21 @@ export function runOutAndFire(world: World, side: GunSide, then: "as-they-bear" 
   st.ceased = false;
 }
 
-/** "Aim at her hull" or "aim at her rigging". */
+/** The aim each shot is laid for when the captain has given none (the user's UAT, 2026-12-18). */
+export const SHOT_AIM: Readonly<Record<ShotKind, Aim>> = { round: "hull", double: "hull", bar: "rigging", chain: "rigging", grape: "decks", canister: "decks" };
+
+/** Where a gun loaded with `shot` is laid: the captain's aim if he gave one, else the shot's own. */
+export function aimFor(st: Pick<GunsState, "aim">, shot: ShotKind): Aim {
+  return st.aim ?? SHOT_AIM[shot];
+}
+
+/** The shot a side's (or a chase port's) guns hold: the first loaded gun's; round if none is loaded. */
+function shotIn(st: GunsState, guns: readonly GunSpec[]): ShotKind {
+  for (const g of guns) { const c = st.state[g.id]?.loaded; if (c) return c.shot; }
+  return "round";
+}
+
+/** "Aim at her hull", "aim at her rigging" or "sweep her decks". */
 export function aimAt(world: World, aim: Aim, v: Vessel = ours(world)): { ok: true } {
   ensureGuns(v).aim = aim;
   return { ok: true };
@@ -438,7 +452,7 @@ function aimedAt(world: World, id: string, aim: Aim, shot: ShotKind): number {
 /** Fire one gun at the moment `window`, `lag` seconds early or late: lay it, record the shot, and let it recoil. */
 function fire(world: World, v: Vessel, st: GunsState, g: GunSpec, target: Pt & { id: string }, window: number, lag: number, salvo?: number): Shot {
   const s = st.state[g.id]!, kind = GUN_KINDS[g.kind]!, charge = s.loaded!, skill = gunSkill(v, g), rng = rngOf(world, v);
-  const env = envOf(world), port = portAt(v, g), aim = st.aim ?? "hull";
+  const env = envOf(world), port = portAt(v, g), aim = aimFor(st, s.loaded!.shot);
   const range = rangeTo(port, target);
   // A chase gun points along her: its sill is its deck's, the heel cants it sideways, and the pitch raises it (chasers.md).
   const chase = s.chase;
@@ -650,7 +664,7 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   if (!atQuarters(world, v)) { st.fire = null; st.broadside = null; st.broadsideWhenOut = null; }
   if (st.broadsideWhenOut && allOut(st, v, st.broadsideWhenOut, t)) { st.broadside = st.broadsideWhenOut; st.broadsideWhenOut = null; }
   if (!st.fire && !st.broadside && !st.warning) return events;
-  const aim = st.aim ?? "hull", arm = v.cls.armament ?? [];
+  const arm = v.cls.armament ?? [];
   const record = (side: GunSide, shots: Shot[], broadside: boolean) => {
     if (!shots.length) return;
     st.shots = [...(st.shots ?? []), ...shots];
@@ -666,7 +680,7 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   if (!target) return events;
   for (const side of ["starboard", "larboard"] as const) {
     if (st.broadside !== side && st.fire !== "as-they-bear") continue;
-    const window = windowIn(world, v, side, aim);
+    const window = windowIn(world, v, side, aimFor(st, shotIn(st, arm.filter((g) => g.side === side && !st.state[g.id]!.chase))));
     if (window === null) continue;
     const range = rangeTo(v.ship, target);
     const able = arm.filter((g) => g.side === side && !st.state[g.id]!.chase && ready(st, g, t) && bears(v, g, target) && (st.broadside === side || withinWill(g, range)));
@@ -702,7 +716,7 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
       if (st.fire === "chasers" && st.chasePort && st.chasePort !== port) continue;
       const able = arm.filter((g) => st.state[g.id]!.chase === port && ready(st, g, t) && bears(v, g, target) && withinWill(g, range) && !chaseHindered(world, v, g, port));
       if (!able.length) continue;
-      const window = pitchWindowIn(world, v, port, aim);
+      const window = pitchWindowIn(world, v, port, aimFor(st, shotIn(st, able)));
       if (window === null) continue;
       const guns = able.filter((g) => !fouledBy(world, v, g, target, skill));
       for (const g of guns) {

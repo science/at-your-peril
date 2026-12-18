@@ -20,7 +20,8 @@ import { gunnersElevation, gunnersGraze } from "../ballistics/table.ts";
 import type { GunKind, ShotKind } from "../ship/guns.ts";
 import { drillPace } from "./gun-drill.ts";
 
-export type Aim = "hull" | "rigging";
+/** Her hull at the waterline, her rigging, or her decks: laid level at her bulwarks, where her people are. */
+export type Aim = "hull" | "rigging" | "decks";
 
 /** The height above the water aimed at for her rigging (m, ESTIMATE). */
 export const RIG_AIM_M = 12;
@@ -45,9 +46,9 @@ export interface Lay {
  * Lay a gun for a range: `tilt` is how far its side of the deck is raised by the heel (deg; minus for
  * the low side), `height` the gun's height above the water (m).
  */
-/** How high above the water the point aimed at is (m): her rigging, her upper works for grape and canister, else her waterline. */
+/** How high above the water the point aimed at is (m): her rigging; her decks, or grape and canister at her hull, her upper works; else her waterline. */
 export function aimHeight(aim: Aim, shot: ShotKind): number {
-  return aim === "rigging" ? RIG_AIM_M : shot === "grape" || shot === "canister" ? DECK_AIM_M : 0;
+  return aim === "rigging" ? RIG_AIM_M : aim === "decks" || shot === "grape" || shot === "canister" ? DECK_AIM_M : 0;
 }
 
 /** The spread of a shot about its line and elevation (deg): the gun's own and his pointing, which drill narrows. */

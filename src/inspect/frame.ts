@@ -574,7 +574,7 @@ export interface ShotFrame {
   reach: number;
   /** The true range to the target (m). */
   range: number;
-  aim: "hull" | "rigging";
+  aim: "hull" | "rigging" | "decks";
   laid: "short" | "over" | null;
   blank: boolean;
   /** Seconds since it was fired. */
