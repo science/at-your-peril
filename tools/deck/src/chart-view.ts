@@ -13,7 +13,7 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, carryView, foldTimes, placeLabel, type LabelBox, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, type LabelBox, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -32,7 +32,7 @@ const REGION_AFTER = 120;
 const STATE_MARK: Record<string, string> = { "not begun": "○", "in hand": "◐", done: "✓", failed: "✗", standing: "•" };
 const SECTION_TITLE: Record<string, string> = { board: "The Port Admiral's exercises", convoy: "The convoy", aims: "Your aims" };
 
-export type ChartTool = "move" | "rule" | "eraser";
+export type ChartTool = "move" | "rule" | "eraser" | "fix";
 
 /** What the page needs from the deck page: to send a command, and to put a line in the order line. */
 export interface ChartHooks { send(line: string): void; fill(line: string): void }
@@ -81,6 +81,8 @@ export class ChartPage {
     canvas.addEventListener("pointerdown", (e) => {
       const p = local(e);
       if (this.tool === "eraser") { this.eraseAt(p); return; }
+      // The order line keeps the focus it is given: the press's own default would take it back to the page.
+      if (this.tool === "fix") { e.preventDefault(); this.fixAt(p); return; }
       canvas.setPointerCapture(e.pointerId);
       if (this.tool === "rule" || e.shiftKey) { this.startRule(p); return; }
       drag = { x: e.clientX, y: e.clientY };
@@ -123,13 +125,19 @@ export class ChartPage {
     this.tool = t;
     if (this.hover) { this.hover = null; this.dirty = true; }
     for (const b of this.tools.querySelectorAll("button")) b.classList.toggle("on", b.dataset.tool === t);
-    this.canvas.style.cursor = t === "rule" ? "crosshair" : t === "eraser" ? "cell" : "grab";
+    this.canvas.style.cursor = t === "rule" || t === "fix" ? "crosshair" : t === "eraser" ? "cell" : "grab";
   }
 
   /** Where a pencil mark or printed mark was last drawn (the browser test). */
   screenOf(id: string): { px: number; py: number } | null {
     const t = this.targets.find((x) => x.kind === "pencil" && x.id === id) ?? this.printedAt.find((x) => x.name === id);
     return t ? { px: t.px, py: t.py } : null;
+  }
+
+  /** The Fix tool: her position where the captain clicks, read off the printed lines, put in the order line to send. */
+  private fixAt(p: { px: number; py: number }): void {
+    const at = this.sheetPoint(p);
+    if (at) this.hooks.fill(positionOrder(at, this.coast?.graticule ?? { dLat: 0, dLon: 0 }));
   }
 
   private sheetPoint(p: { px: number; py: number }): LatLon | null {

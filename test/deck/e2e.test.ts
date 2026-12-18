@@ -926,3 +926,46 @@ describe.skipIf(!RUN)("the glass held on a ship studies her (the user's UAT of t
     expect(errors).toEqual([]);
   });
 });
+
+describe.skipIf(!RUN)("the Fix tool on the chart in the browser (the coordinator's item 5)", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+  type D = { __deck: { chart: () => { pencil: { id: string; kind: string; t: number; by: string; fixed?: boolean }[] } | null; chartScreen(id: string): { px: number; py: number } | null; chartDraws: number } };
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
+    session = createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1, autoPause: false });
+    execute(session, "go below");
+    execute(session, "wait 100");
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => {
+      const d = (window as unknown as D).__deck;
+      return !!d && !(document.querySelector("#chart") as HTMLElement).hidden && (d.chart()?.pencil.length ?? 0) > 1 && d.chartDraws > 0;
+    }, undefined, { timeout: 30_000 });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("a click puts her position in the order line, and Enter gives it the master, who pencils it as a fix", async () => {
+    const last = await page.evaluate(() => (window as unknown as D).__deck.chart()!.pencil.filter((m) => m.kind === "position").sort((a, b) => b.t - a.t)[0]!.id);
+    const at = await page.evaluate((id) => (window as unknown as D).__deck.chartScreen(id), last);
+    await page.click('#chart-tools button[data-tool="fix"]');
+    // A little off her last plotted position, as a captain who judges her elsewhere would click.
+    await page.mouse.click(at!.px + 30, at!.py + 20);
+    const line = await page.evaluate(() => (document.getElementById("cmd-input") as HTMLInputElement).value);
+    expect(line).toMatch(/^our position is \d+°\d+\.\d'N \d+°\d+\.\d'W$/);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "10d-fix-tool.png") }); }
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => (window as unknown as D).__deck.chart()!.pencil.some((m) => m.kind === "position" && m.by === "departure"), undefined, { timeout: 15_000 });
+    expect(errors).toEqual([]);
+  }, 30_000);
+});

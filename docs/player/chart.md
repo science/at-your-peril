@@ -120,6 +120,10 @@ Above the chart is a small bar of tools:
   the eraser would take is drawn over in blue, and a click rubs it out. A vessel's course line goes
   with the vessel, and a piece of her track with the later of the two positions it joins. One of
   your legs is rubbed out the same way. The printed chart is never rubbed out.
+- **Fix:** click where you judge her to be, by the coast, the soundings or a light. Her position, read
+  off the chart's printed lines, goes in the order line ("our position is 48°41.5'N 2°28.3'W");
+  press Enter and the master takes his departure from it, pencils it as a fix, and says how far
+  it moves her from his reckoning. Nothing is sent until you press Enter.
 - **Fit:** the whole sheet in view again. The sheet grows as things are pencilled farther off, but
   the view stays where you left it until you press Fit.
 - **Rub out…:** every pencil mark older than 15 minutes, half an hour, an hour, 4 hours or a

@@ -480,6 +480,11 @@ captain's view; CR5 stands as charted positions equal to laid ones; CR6 waits fo
     one lies within 300 m of a place the level names, which names it more exactly. The margin is
     two miles on a coast, one at sea. Printed names are placed clear of one another, above or
     below and right or left of the dot (`placeLabel`).
+18. **The Fix tool** (the coordinator's item 5, the words agreed with ce). A click puts "our position is
+    48°41.5'N 2°28.3'W" in the order line: the point clicked, read off the printed lines (the truth plus the sheet's
+    graticule error), to the tenth of a minute (`positionOrder`). It is filled, not sent, as a ruled leg's order is,
+    so the captain may change it; sent, it is the departure by position (decision 15), and the master plots it back
+    by the same lines.
 
 ## Open questions
 

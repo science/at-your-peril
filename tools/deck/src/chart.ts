@@ -173,6 +173,20 @@ export function foldTimes<P extends { id: string; t: number; when: string; px: n
   });
 }
 
+/**
+ * The order a click with the Fix tool puts in the order line (the coordinator's item 5, words agreed with ce): her
+ * position as read off the sheet's printed lines, in degrees and minutes to the tenth, "our position is
+ * 48°41.5'N 2°28.3'W". The page draws at the truth and the printed lines are the sheet's error (`graticule`) off it,
+ * so the figures read are the truth plus that; the master plots them back by the same lines (chartToTrue).
+ */
+export function positionOrder(at: LatLon, graticule: { dLat: number; dLon: number }): string {
+  const dm = (deg: number, pos: string, neg: string) => {
+    const tenths = Math.round(Math.abs(deg) * 600), d = Math.floor(tenths / 600), m = (tenths % 600) / 10;
+    return `${d}°${m.toFixed(1)}'${deg < 0 ? neg : pos}`;
+  };
+  return `our position is ${dm(at.lat + graticule.dLat, "N", "S")} ${dm(at.lon + graticule.dLon, "E", "W")}`;
+}
+
 export function castFigure(fathoms: number | null): string {
   if (fathoms === null) return "no bottom";
   const quarters = Math.round(fathoms * 4), whole = Math.floor(quarters / 4), part = ["", "¼", "½", "¾"][quarters % 4]!;
