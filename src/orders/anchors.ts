@@ -20,7 +20,10 @@ import { toKnots } from "../core/units.ts";
 import { norm180 } from "../core/angles.ts";
 import { endOf } from "./tow.ts";
 import { noteLoss, type AnchorLoss } from "./anchor-loss.ts";
-import { seaRisk } from "./boat-officer.ts";
+import { boatOfficerOf, seaRisk } from "./boat-officer.ts";
+import { boatVessel, hoistOut, hoistOutNext } from "./boats.ts";
+import { boatWorkInHand } from "../crew/boats.ts";
+import { startLayingOut } from "./laying-out.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
 import { DT, rngOf, type Vessel, type World } from "./world.ts";
 
@@ -103,8 +106,25 @@ export type AnchorWork =
   | { kind: "heave"; to: number; men: number; weigh: boolean; upAndDown?: boolean; up?: number; foul?: boolean; standSince?: number; standTold?: boolean }
   | { kind: "cat"; until: number }
   | { kind: "slip"; until: number }
-  | { kind: "lay-out"; until: number; to: Pt; lead: Lead }
+  | LayOutWork
   | { kind: "recover"; until: number };
+
+/**
+ * Laying out by boat (A8a timed; A8b by the launch on the water). With `boat`, `until` is only the estimate: the
+ * launch's errand ends it, by setting `dropAt` where she lets the anchor go; `last` is where she was last seen,
+ * for an anchor lost with her; `from` is where the anchor lay before, if she never gets away with it.
+ */
+export interface LayOutWork {
+  kind: "lay-out";
+  until: number;
+  to: Pt;
+  lead: Lead;
+  boat?: string;
+  started?: true;
+  dropAt?: Pt;
+  last?: Pt;
+  from?: AnchorWhere;
+}
 
 /** Her anchors as they stand, made when first asked for (all stowed, unbent); none if her class has no ground tackle. */
 export function tackleOf(v: Vessel): AnchorState[] {
@@ -512,12 +532,19 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     return say("AnchorCatted");
   }
   if (w.kind === "lay-out") {
-    if (world.t < w.until - 1e-9) return [];
+    // By the launch on the water (Decided here 23): her errand says where it went down, or that it never left.
+    const at = w.boat ? launchLayOut(world, v, a, w) : world.t < w.until - 1e-9 ? null : w.to;
+    if (!at) return [];
+    if (at === "aboard") {
+      delete a.work;
+      a.where = w.from ?? "cock-billed";
+      return say("AnchorNotLaidOut", { boat: w.boat }, 2);
+    }
     delete a.work;
-    const from = endOf(v, w.lead), vertical = Math.max(0, depthAt(world, w.to)) + HAWSE_HEIGHT;
-    const flat = Math.hypot(w.to.x - from.x, w.to.y - from.y);
+    const from = endOf(v, w.lead), vertical = Math.max(0, depthAt(world, at)) + HAWSE_HEIGHT;
+    const flat = Math.hypot(at.x - from.x, at.y - from.y);
     a.where = "down";
-    a.at = { ...w.to };
+    a.at = { ...at };
     a.lead = w.lead;
     a.out = Math.hypot(flat, vertical) + LAID_SLACK;
     a.bitten = false;
@@ -1065,8 +1092,60 @@ export function bendAndLayOut(world: World, v: Vessel, id: AnchorId, where: { be
   return r;
 }
 
+/** Why the launch cannot take an anchor out (A8b): away on other work, or lost. */
+export type LaunchWhy = "boat away" | "no boat";
+
+/** The boat of ours that lays anchors out as a boat on the water: the launch (Decided here 23), if she is one. */
+function layingBoat(world: World, v: Vessel): string | null {
+  if (v !== world.ships[0]) return null;
+  return v.cls.boats?.find((b) => b.heavy && b.vessel)?.id ?? null;
+}
+
+/** The launch made ready to take the anchor: hoisted out (or next), or alongside already; else why not. */
+function launchReady(world: World, v: Vessel, boat: string): { ok: true; seconds: number } | { ok: false; why: LaunchWhy | "too much sea" } {
+  const st = v.boats.boats[boat];
+  if (!st || st.stage === "stove") return { ok: false, why: "no boat" };
+  const afloat = boatVessel(world, boat);
+  if (afloat) return boatOfficerOf(afloat) || v.boatRope?.vessel !== boat ? { ok: false, why: "boat away" } : { ok: true, seconds: 0 };
+  if (v.boats.work?.boat === boat || v.boats.next?.boat === boat) return { ok: true, seconds: boatWorkInHand(v.boats)?.left ?? 0 };
+  const r = v.boats.work ? hoistOutNext(world, boat) : hoistOut(world, boat);
+  if (r.ok) return { ok: true, seconds: r.seconds ?? 0 };
+  return { ok: false, why: r.why === "blowing too hard" ? "too much sea" : r.why === "stove" || r.why === "no such boat" || r.why === "not in use" ? "no boat" : "boat away" };
+}
+
+/** Clearing the ship's side, before the launch pulls out (s; ESTIMATE). */
+const CLEARING_S = 60;
+
+/**
+ * The launch's part in a lay-out, each step (A8b): she takes the anchor once she lies alongside; where it went down
+ * (where she let it go, or was last seen if she was lost with it); "aboard" if she never got away with it; else null.
+ */
+function launchLayOut(world: World, v: Vessel, a: AnchorState, w: LayOutWork): Pt | "aboard" | null {
+  if (w.dropAt) return w.dropAt;
+  const id = w.boat!, boat = boatVessel(world, id), o = boatOfficerOf(boat);
+  if (!boat) {
+    if (w.started) return w.last ?? "aboard";
+    const st = v.boats.boats[id];
+    const inHand = v.boats.work?.boat === id || v.boats.next?.boat === id;
+    return !st || st.stage === "stove" || (!inHand && st.stage === "stowed") ? "aboard" : null;
+  }
+  const here = { x: boat.ship.x, y: boat.ship.y };
+  if (w.started) {
+    // Wrecked, or called back by the captain: her people let it go where she is.
+    if (o?.wrecked !== undefined || o?.duty !== "laying-out") return here;
+    w.last = here;
+    return null;
+  }
+  if (o) return "aboard"; // sent away on other work before she took it
+  if (v.boatRope?.vessel !== id || v.boatRope.to) return null;
+  startLayingOut(world, v, boat, a.id, w.to, BOWERS.includes(a.id) ? LAY_OUT.slung.pull : LAY_OUT.launch.pull);
+  w.started = true;
+  w.last = here;
+  return null;
+}
+
 /** Lay an anchor out by boat, on a true bearing and at a distance (m) from her. */
-export function layOut(world: World, v: Vessel, id: AnchorId, where: { bearing: number; distance: number }): WorkAnswer<"no such anchor" | "not bent" | "not ready" | "too far" | "too much sea"> {
+export function layOut(world: World, v: Vessel, id: AnchorId, where: { bearing: number; distance: number }): WorkAnswer<"no such anchor" | "not bent" | "not ready" | "too far" | "too much sea" | LaunchWhy> {
   const a = anchorOf(v, id), spec = specOf(v, id);
   if (!a || !spec) return { ok: false, why: "no such anchor" };
   if (!a.bent) return { ok: false, why: "not bent" };
@@ -1076,6 +1155,16 @@ export function layOut(world: World, v: Vessel, id: AnchorId, where: { bearing: 
   const lead: Lead = Math.abs(norm180(where.bearing - v.ship.heading)) > 90 ? "stern" : "bow";
   const from = endOf(v, lead), b = (where.bearing * Math.PI) / 180;
   const to = { x: from.x + where.distance * Math.sin(b), y: from.y + where.distance * Math.cos(b) };
+  // The launch on the water (Decided here 23): hoisted out, then her pull at the laden pace.
+  const launch = layingBoat(world, v);
+  if (launch) {
+    const ready = launchReady(world, v, launch);
+    if (!ready.ok) return ready;
+    const seconds = Math.round(ready.seconds + CLEARING_S + where.distance / (bower ? LAY_OUT.slung.pull : LAY_OUT.launch.pull));
+    a.work = { kind: "lay-out", until: world.t + seconds, to, lead, boat: launch, from: a.where };
+    a.where = "laying-out";
+    return { ok: true, seconds };
+  }
   const boat = id === "kedge" ? LAY_OUT.cutter : LAY_OUT.launch;
   const seconds = Math.round(boat.hoistS + where.distance / (bower ? LAY_OUT.slung.pull : boat.pull));
   a.where = "laying-out";

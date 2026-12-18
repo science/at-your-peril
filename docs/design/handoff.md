@@ -1077,6 +1077,15 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   anchor short of the long service, ride it out, the stranger struck, taken or got away. The master's "what would you
   advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
   A place named in written orders was not a mark; ce made it one ("make for the anchorage", `placeTarget`).
+- **A8b step 2, laying out by the launch** (Decided here 23 and 24; `test/anchoring/laying-out.test.ts`). `layOut`
+  (anchors.ts) for ours with a heavy sailing boat: `launchReady` hoists her out (or next) or takes her alongside,
+  refusing "boat away" / "no boat"; the work is a `LayOutWork` with `boat`, its `until` only the estimate.
+  `launchLayOut`, each step of the work, starts her errand once she lies on the rope (`startLayingOut`, new
+  `src/orders/laying-out.ts`, duty "laying-out" dispatched in `commandBoat`), keeps `last`, and lays the anchor at
+  `dropAt` (set by `stepLayingOut` when she arrives within 5 m or is swamped), or where she was last seen if she is
+  wrecked, recalled or gone; "aboard" with `AnchorNotLaidOut` if she never got away with it. `stepLayingOut` clears
+  the side (`pullOff`), pulls (`pull`) capped at the laden pace, and comes back as the landing's `comeBack` does.
+  The aground helper moved to `test/anchoring/support.ts`. Golden unchanged.
 - **A8b step 1, the launch a boat in the world** (Decided here 23; `test/anchoring/launch.test.ts`). The Albatross's
   and the Apollo's launch have `vessel: "cutter"`, `LAUNCH_DRAG` (cutter.ts, 0.08 against the jolly boat's 0.05),
   `drawn` at her length over the cutter's 25 ft, the boatswain as her officer, and `BoatSpec.heavy`: `boatToSend`

@@ -86,11 +86,14 @@ describe("the anchoring orders on deck (anchoring.md, A10)", () => {
     expect(bower().spring).toBeDefined();
   });
 
-  it("'carry out the kedge astern': the cutter, and the time it will take", () => {
+  it("'carry out the kedge astern': the launch (Decided here 23), and the time it will take; asked again, she is away", () => {
     const { w, say, v } = onDeck({ kn: 0, preset: "bare poles" });
     tackleOf(v).find((a) => a.id === "kedge")!.bent = true;
-    expect(say("carry out the kedge astern")).toMatch(/^First lieutenant: .*[a-z-]+ minutes?\./);
-    rideFor(w, 25);
+    tackleOf(v).find((a) => a.id === "stream")!.bent = true;
+    expect(say("carry out the kedge astern")).toMatch(/^First lieutenant: Aye aye, sir: the launch will have the kedge laid out a cable's length astern in about [a-z-]+ minutes?\./);
+    rideFor(w, 12);
+    expect(say("carry out the stream anchor ahead")).toMatch(/^First lieutenant: The launch is away, sir: /);
+    rideFor(w, 15);
     expect(tackleOf(v).find((a) => a.id === "kedge")!.where).toBe("down");
   });
 

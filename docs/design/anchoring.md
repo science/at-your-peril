@@ -348,7 +348,7 @@ Each step lands green; the game is unchanged by A0 and A1.
   wind shifts. Built (`rigSpring`, `heaveSpring`, `bearOn`).
 - **A8. Kedging and getting off** (M7): the launch as a boat, `laying-out`, heaving up to a kedge;
   aground, through T74's grounding. A8a built (`layOut`, `leadOf`, the cable led in at a stern port); A8b,
-  the launch as a boat vessel (Decided here 23): she is a boat in the world (step 1); laying out by her, not yet.
+  the launch as a boat vessel (Decided here 23 and 24): built, a boat in the world that rows the anchors out.
 - **A9. The officers** (the master's advice on the ground, his warnings and anchor watch; the first
   lieutenant's offers). Split in two (Decided here, 12). A9a built (`src/orders/anchor-watch.ts`): the anchor
   watch, riding hard and driving, each with his advice (veer to the long service, else let go another anchor
@@ -571,6 +571,20 @@ Each step lands green; the game is unchanged by A0 and A1.
     the god view and the deck, and she can be seen, shot at or swamped. It applies in the first command and the
     raid too, not only the anchorage: the launch becomes a boat that can be hoisted out and sent like the cutters.
     Replaces Decided here 10's timed laying out once built.
+24. **How the launch serves** (A8b, built 2026-12-17 overnight; taken here under the coordinator's overnight rule and
+    sent to it as questions, the user may overrule each):
+    - She is kept for the heavy work: the first lieutenant never chooses her for a prize or a landing
+      (`BoatSpec.heavy`, `boatToSend`); she goes there only when named. So T62's offer to hail a struck vessel for
+      her own boat, with every cutter away, stands as it was.
+    - She carries every anchor laid out, the kedge too (A8a had the kedge in the cutter). A class with no launch
+      that sails keeps A8a's timed laying out (Decided here 10).
+    - Her pace laden is A8a's (0.6 m/s, a bower slung 0.35), held under the oars' own; her hoisting out from the
+      booms is the boats' own (about eight minutes in a light breeze), not A8a's fifteen.
+    - Swamped on the way, recalled, wrecked or lost, the anchor goes down where she is (or was last seen), its cable
+      fast to the ship as laid; if she never got away with it (stove hoisting out, or sent on other work first), it is
+      still aboard, and the first lieutenant says so.
+    - A spring passed along a cable already down (A7) is not laying out an anchor: it stays timed work.
+    All ESTIMATES.
 
 ## The user's answers (2026-12-16)
 

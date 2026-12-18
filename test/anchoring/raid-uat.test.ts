@@ -35,11 +35,11 @@ describe("the anchoring faults from the raid and anchorage UAT (T90)", () => {
     const s = createSession(w, { autoPause: "off" });
     const said = execute(s, "carry out the kedge astern").join("\n");
     expect(said).toMatch(/hawser bent first/);
-    expect(said).toMatch(/cutter/);
+    expect(said).toMatch(/the launch will carry/); // every anchor by the launch (anchoring.md, Decided here 24)
     const kedge = tackleOf(v).find((a) => a.id === "kedge")!;
     expect(kedge.work?.kind).toBe("bend");
     const bent = rideFor(w, 40).find((e) => e.type === "CableBent")!;
-    expect(describeEvent(bent, w)).toMatch(/^First lieutenant: The kedge's hawser is bent, sir, and the cutter is carrying it out astern: about [a-z -]+ minutes\.$/);
+    expect(describeEvent(bent, w)).toMatch(/^First lieutenant: The kedge's hawser is bent, sir, and the launch is carrying it out astern: about [a-z -]+ minutes\.$/);
     expect(kedge.where).toBe("down");
     expect(kedge.lead).toBe("stern");
   });

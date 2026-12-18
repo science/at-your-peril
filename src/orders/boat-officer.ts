@@ -53,6 +53,7 @@ import { prizesInHand, stepFlags, type PrizeStep } from "./prizes.ts";
 import { DT, ours, removeVessel, rngOf, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
 import { MUFFLED, stepLanding, type Landing } from "./landing.ts";
+import { stepLayingOut, type LayingOut } from "./laying-out.ts";
 import { clearTo } from "./clear-water.ts";
 import { SHOVE_MOST } from "./ground.ts";
 import { depthAt } from "../coast/coast.ts";
@@ -69,7 +70,7 @@ export function boatOfficerOf(v: Vessel | undefined | null): BoatOfficer | null 
  * waiting for the ship's signal (the-convoy-and-the-summons.md, 5).
  */
 /** "in-tow": her last prize crew gone aboard a prize, the empty boat towed astern of her (UAT, 2026-12-11; a stand-in for towing.md). */
-export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow" | "weathering" | "landing";
+export type BoatDuty = "making-sail" | "leading" | "lying-to" | "returning" | "possessing" | "lying-by" | "in-tow" | "weathering" | "landing" | "laying-out";
 
 export interface BoatOfficer extends Clearing {
   /** His kind of commander (orders/commander.ts). */
@@ -178,6 +179,8 @@ export interface BoatOfficer extends Clearing {
   answered?: number[];
   /** What he has to report at the next step. */
   say: Said[];
+  /** Laying out one of the ship's anchors (laying-out.ts, duty "laying-out"; anchoring.md, Decided here 23). */
+  layingOut?: LayingOut;
   /** Landing people on a beach or taking them off (landing.ts, duty "landing"). */
   landing?: Landing;
   /** Her oars muffled: pulling a tenth slower, and quietly (landing.ts). */
@@ -1158,6 +1161,8 @@ export function commandBoat(world: World, boat: Vessel, env: Env): Said[] {
   const me = ours(world);
   // Landing people on a beach or taking them off (night-and-boats.md, model 7): the errand is hers alone.
   if (o.duty === "landing") { said.push(...stepLanding(world, boat, o)); return said; }
+  // Laying out an anchor (Decided here 23): her errand alone, swamped or not (laying-out.ts).
+  if (o.duty === "laying-out") { said.push(...stepLayingOut(world, boat, o)); return said; }
   // Touched and held, a little short of water (NB20; 4b: the raid's cutter sat on drying rock two hours, 8 cm short
   // when she took it): her people go over the side and shove her off toward the deeper water. More than that short,
   // she lies where she is until the water rises to her (NB21; 4b: held, her way home was searched for every step,

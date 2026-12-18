@@ -108,10 +108,14 @@ Recovering it by its buoy before the day ends takes the loss off the books.
 ## Kedging and getting off the ground
 
 - `carry out the kedge` (or `lay out the stream anchor astern`, `warp her ahead`, `kedge her off`): a
-  boat takes the anchor out a cable's length, paying out its hawser, and lets it go. The cutter
-  carries the kedge; the launch carries the stream, or a bower slung under her stern in smooth water
-  only. Then `heave in to thirty fathoms` hauls her toward it at the capstan. If its hawser is not
-  bent, it is bent first, five minutes or so, and the boat carries it out as soon as it is.
+  the launch takes the anchor out a cable's length, paying out its hawser, and lets it go. She is a
+  boat on the water like the cutter: hoisted out from the booms (heave to first, or she may be
+  stove), she pulls out slowly, laden, a bower slung under her stern more slowly still and in smooth
+  water only, and you can watch her go in the god view. Swamped on the way, her people let the
+  anchor go where she is; recalled, the same. Then she comes back alongside. Then `heave in to
+  thirty fathoms` hauls her toward it at the capstan. If its hawser is not bent, it is bent first,
+  five minutes or so, and the launch carries it out as soon as it is. With the launch away on other
+  work, the anchor waits for her.
 - An anchor laid out is spoken of as one to heave on, not one she rides to: "The stream anchor has
   bitten, sir: ready to heave", or "The stream anchor has come home, sir: it will not hold her". Hove
   taut with her hard and fast, the capstan comes to a stand and the first lieutenant says she won't

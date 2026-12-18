@@ -984,7 +984,7 @@ ${more("towing.md")}`,
   bring her broadside to bear on the battery
                               the master works the spring until a broadside bears, and holds it
   carry out the kedge         (or lay out the stream anchor astern, warp her ahead, kedge her off):
-                              a boat lays it out a cable's length; then heave in on it.
+                              the launch rows it out a cable's length; then heave in on it.
                               Its hawser not bent, it is bent first, then carried out
   how is she riding?          (or is she holding? how much cable have we out?): the master answers
 

@@ -82,3 +82,24 @@ export function rideFor(w: World, minutes: number): GameEvent[] {
 
 /** How far an anchor has moved from where it was let go (m). */
 export const moved = (a: AnchorState, from: { x: number; y: number }): number => (a.at ? Math.hypot(a.at.x - from.x, a.at.y - from.y) : Infinity);
+
+/**
+ * The sloop aground by the head on the test anchorage's sand, heading south into shoaler water, a light
+ * northerly holding her on: the tide set so her forefoot lacks `lack` m. Her bowers, stream and kedge bent.
+ */
+export function aground(lack: number, o: { sea?: number } = {}) {
+  const w = sloopOnTheAnchorage({ heading: 180, speedKn: 0, windKn: 6, windFrom: 0, preset: "bare poles" });
+  const v = w.ships[0]!;
+  if (o.sea !== undefined) w.sea.waveHeight = o.sea;
+  setHelmOrder(v.crew.helm, { kind: "rudder", angle: 0 });
+  setTide(w, v.cls.hull.draught - lack - floorDepth(v.ship.y - v.cls.hull.lwl / 2));
+  for (const a of tackleOf(v)) a.bent = true;
+  rideFor(w, 1);
+  if (!v.ship.aground) throw new Error("not aground");
+  return { w, v };
+}
+
+export function setTide(w: World, z0: number): void {
+  w.coast = { ...w.coast!, tide: { port: "test", constants: { z0: 0, terms: {} }, minutes: 0, ratio: 1, z0 } };
+}
+

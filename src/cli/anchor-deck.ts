@@ -197,12 +197,14 @@ function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
   const astern = o.astern || (!o.ahead && !!v.ship.aground);
   const bearing = norm360(v.ship.heading + (astern ? 180 : 0));
   const r = layOut(world, v, id, { bearing, distance: CABLE });
-  if (r.ok) return `${LIEUTENANT}Aye aye, sir: ${id === "kedge" ? "the cutter" : "the launch"} will have ${anchorWords(id)} laid out a cable's length ${astern ? "astern" : "ahead"} in about ${minutesWords(r.seconds ?? 0)}.`;
+  // The launch carries every anchor out (anchoring.md, Decided here 23); without one, the kedge goes in the cutter.
+  const boat = id === "kedge" && !v.cls.boats?.some((b) => b.heavy && b.vessel) ? "the cutter" : "the launch";
+  if (r.ok) return `${LIEUTENANT}Aye aye, sir: ${boat} will have ${anchorWords(id)} laid out a cable's length ${astern ? "astern" : "ahead"} in about ${minutesWords(r.seconds ?? 0)}.`;
   switch (r.why) {
     case "not bent": {
       const b = bendAndLayOut(world, v, id, { bearing, distance: CABLE });
       const rope = id === "stream" || id === "kedge" ? "hawser" : "cable";
-      if (b.ok) return `${LIEUTENANT}Aye aye, sir: its ${rope} bent first, ${minutesWords(b.seconds ?? 0)}; then ${id === "kedge" ? "the cutter" : "the launch"} will carry ${anchorWords(id)} out a cable's length ${astern ? "astern" : "ahead"}.`;
+      if (b.ok) return `${LIEUTENANT}Aye aye, sir: its ${rope} bent first, ${minutesWords(b.seconds ?? 0)}; then ${boat} will carry ${anchorWords(id)} out a cable's length ${astern ? "astern" : "ahead"}.`;
       return kedgeRefused(id, b.why);
     }
     default: return kedgeRefused(id, r.why);
@@ -211,7 +213,9 @@ function kedgeAnswer(world: World, v: Vessel, o: AnchorOrder): string {
 
 function kedgeRefused(id: AnchorId, why: string): string {
   switch (why) {
-    case "too much sea": return `${LIEUTENANT}Not in this sea, sir: the launch cannot carry a bower out in it.`;
+    case "too much sea": return `${LIEUTENANT}Not in this sea, sir: the launch cannot carry ${anchorWords(id)} out in it.`;
+    case "boat away": return `${LIEUTENANT}The launch is away, sir: ${anchorWords(id)} must wait for her.`;
+    case "no boat": return `${LIEUTENANT}We've no launch to carry it out, sir.`;
     case "too far": return `${LIEUTENANT}Its hawser will not reach so far, sir.`;
     case "not ready": return `${LIEUTENANT}${capital(anchorWords(id))} is in use, sir.`;
     default: return `${LIEUTENANT}She has no such anchor, sir.`;

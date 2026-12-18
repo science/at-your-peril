@@ -441,11 +441,12 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SpringRigged": return `The spring is on the cable, sir, from the ${d.side} quarter.`;
     case "SpringBears": return `The ${d.broadside} broadside bears, sir.`;
     case "SpringParted": return `The spring has parted, sir!`;
+    case "AnchorNotLaidOut": return `The ${String(d.boat ?? "launch")} never got away with it, sir: the anchor is still aboard.`;
     case "AnchorLaidOut": return `The ${d.anchor === "stream" ? "stream anchor" : String(d.anchor).replace("-", " ")} is laid out ${d.side}, sir, ${d.yards} yards off. Ready to heave.`;
     case "CableSlipped": return `Cable slipped and buoyed, sir.`;
     case "CableRecovered": return `We have the cable's end aboard, sir: heaving in.`;
     // The work at the anchors (anchoring.md, A4).
-    case "CableBent": if (typeof d.layingOut === "number") return `The ${String(d.anchor).replace("-", " ")}'s ${["stream", "kedge"].includes(String(d.anchor)) ? "hawser" : "cable"} is bent, sir, and ${d.anchor === "kedge" ? "the cutter" : "the launch"} is carrying it out ${d.astern ? "astern" : "ahead"}: about ${minutesWords(d.layingOut)}.`;
+    case "CableBent": if (typeof d.layingOut === "number") return `The ${String(d.anchor).replace("-", " ")}'s ${["stream", "kedge"].includes(String(d.anchor)) ? "hawser" : "cable"} is bent, sir, and ${d.anchor === "kedge" && !ours(world).cls.boats?.some((b) => b.heavy && b.vessel) ? "the cutter" : "the launch"} is carrying it out ${d.astern ? "astern" : "ahead"}: about ${minutesWords(d.layingOut)}.`;
       return ["stream", "kedge"].includes(String(d.anchor)) ? `The ${d.anchor}'s hawser is bent, sir.` : `The ${String(d.anchor).replace("-", " ")}'s cable is bent and the anchor cock-billed, sir.`;
     case "CableVeered": return `Veered to ${fathomsSaid(Number(d.fathoms))}, sir.`;
     case "CableHoveIn": return `Hove in to ${fathomsSaid(Number(d.fathoms))}, sir.`;

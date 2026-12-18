@@ -1,29 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { setHelmOrder } from "../../src/crew/helmsman.ts";
 import { LAY_OUT, heaveTo, layOut, tackleOf } from "../../src/orders/anchors.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import type { World } from "../../src/orders/world.ts";
-import { floorDepth, rideFor, sloopOnTheAnchorage } from "./support.ts";
-
-/**
- * The sloop aground by the head on the test anchorage's sand, heading south into shoaler water, a light
- * northerly holding her on: the tide set so her forefoot lacks `lack` m. Her bowers, stream and kedge bent.
- */
-function aground(lack: number, o: { sea?: number } = {}) {
-  const w = sloopOnTheAnchorage({ heading: 180, speedKn: 0, windKn: 6, windFrom: 0, preset: "bare poles" });
-  const v = w.ships[0]!;
-  if (o.sea !== undefined) w.sea.waveHeight = o.sea;
-  setHelmOrder(v.crew.helm, { kind: "rudder", angle: 0 });
-  setTide(w, v.cls.hull.draught - lack - floorDepth(v.ship.y - v.cls.hull.lwl / 2));
-  for (const a of tackleOf(v)) a.bent = true;
-  rideFor(w, 1);
-  if (!v.ship.aground) throw new Error("not aground");
-  return { w, v };
-}
-
-function setTide(w: World, z0: number): void {
-  w.coast = { ...w.coast!, tide: { port: "test", constants: { z0: 0, terms: {} }, minutes: 0, ratio: 1, z0 } };
-}
+import { aground, rideFor, setTide } from "./support.ts";
 
 /** Lay an anchor out astern (north) and wait until it is down, then heave in on it to a short stay (40 m), never up and down. */
 function layOutAndHeave(w: World, id: "kedge" | "stream" | "best-bower", minutes = 60) {
@@ -42,8 +21,8 @@ describe("laying out an anchor by boat (anchoring.md, M7 and A8)", () => {
     const { w, v } = aground(0.1);
     const answer = layOut(w, v, "stream", { bearing: 0, distance: 150 });
     expect(answer.ok).toBe(true);
-    // A quarter of an hour to hoist the launch out, then the pull with the anchor slung.
-    expect(answer.ok && answer.seconds).toBeGreaterThan(LAY_OUT.launch.hoistS + 150 / LAY_OUT.launch.pull - 1);
+    // The launch hoisted out from the booms (about eight minutes), then her pull laden (laying-out.test.ts).
+    expect(answer.ok && answer.seconds).toBeGreaterThan(5 * 60 + 150 / LAY_OUT.launch.pull);
     const a = tackleOf(v).find((x) => x.id === "stream")!;
     expect(a.where).toBe("laying-out");
     const events = rideFor(w, answer.ok ? answer.seconds! / 60 + 0.5 : 0);
