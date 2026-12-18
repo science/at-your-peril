@@ -433,7 +433,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     }
     case "aim_guns": {
       const aim = findAim(clause);
-      return aim ? ok({ kind: "aim", aim }) : ask("Her hull, sir, or her rigging?");
+      return aim ? ok({ kind: "aim", aim }) : ask("Her hull, her decks, or her rigging, sir?");
     }
     case "cease_fire": return ok({ kind: "cease-fire" });
     case "grapple": return ok({ kind: "grapple" });

@@ -134,8 +134,27 @@ Vigilante" is answered "Vigilante has struck, sir."
   run out the starboard guns?" He names the side the target bears on, or the lee side when it lies
   ahead or astern. `yes` runs them out and keeps your order: they fire as they bear, or the
   broadside goes once they are all out. Not at quarters, he offers to beat to quarters instead.
-- `aim at her rigging` (or `aim high`, `aim at her masts`) and `aim at her hull` (or `aim low`, the
-  default).
+- `aim at her rigging` (or `aim high`, `aim at her masts`), `aim at her hull` (or `aim low`), and
+  `sweep her decks` (or `aim at her people`, `fire into her waist`), laid level at her bulwarks, where
+  her people are.
+- **The aim follows the shot unless you give one.** With no aim given, chain and bar are laid for
+  her rigging, grape and canister for her decks, round and double shot for her hull, and the first
+  lieutenant says so when you order the shot: "Load with chain shot, aye aye, sir. We'll lay for her
+  rigging." An aim you give stands for every shot until you give another.
+- **His advice on a poor match,** said once with the order, which is still obeyed:
+  - chain or bar at her hull: "Chain will do little to her hull, sir: round shot would serve." They
+    are two half-balls joined, and go through a side only very close;
+  - grape or canister at her rigging: "Grape won't hurt her masts, sir, but close in it'll clear her
+    tops." Grape cuts rigging, and within a cable and a half it puts out the men aloft, a few to each
+    mast; once her tops are cleared it finds no one there. Her topmen are among her sail trimmers,
+    so her sails are worked slower. Her grape does the same to yours;
+  - round shot at her rigging: "That's the French way, sir." It wounds a mast more than any other
+    shot but double;
+  - grape beyond four cables, or canister beyond two: "Too far for grape, sir.";
+  - double shot beyond a cable: "Double shot won't carry true beyond a cable, sir."
+- `what are we aiming at?` (or `how are the guns laid?`, `what shot are the guns loaded with?`):
+  the first lieutenant says what each side's guns hold, and then their shot and aim: "Starboard
+  guns: chain shot, laid for her rigging. Larboard: round shot, for her hull."
 - `cease firing` (or `cease fire`, `hold your fire`, `stop firing`).
 - **The target.** The guns fire at what they are laid on: the cask at the mark, or the ship
   engaged. Naming it is fine ("fire on the cask"); naming another is answered "We're laid on the
@@ -459,8 +478,9 @@ and how fast it was going, so that what you do decides the result.
     left alongside pounds her side and stoves a plank by the waterline every four minutes, which the
     carpenter plugs as he plugs a shot hole.
   - Each shot has its work. Round shot is the hull's. Chain and bar do a quarter as much to a mast
-    and four times as much to rigging and sails. Grape and canister barely scratch a mast, cut
-    rigging less often than chain, and hardly hole a sail; through her stern they sweep her deck.
+    and four times as much to rigging and sails, and in the hull they seldom go through a side.
+    Grape and canister barely scratch a mast, cut rigging less often than chain, and hardly hole a
+    sail; close in they put out the men in her tops; through her stern they sweep her deck.
   - The *Circe*'s captain loads grape inside a cable and a half, round shot to rake you at any
     range, and, if he is careful, chain at your rigging within four cables.
   - Winning the exchange, he goes in to a cable and a quarter to finish you with grape, whatever

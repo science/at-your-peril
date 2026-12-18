@@ -2922,7 +2922,10 @@
         "Mr Pullings, which guns have a round in them?",
         "why are the guns not firing?",
         "how many guns can we work?",
-        "how many guns can we fight?"
+        "how many guns can we fight?",
+        "what are we aiming at?",
+        "what shot are the guns loaded with?",
+        "how are the guns laid?"
       ],
       "jev": [
         "is there a charge in any of our guns still",
@@ -6001,6 +6004,28 @@
       "jev": [
         "go for her spars"
       ],
+      "model": []
+    },
+    {
+      "id": "aim-decks",
+      "section": "deck",
+      "status": "active",
+      "canonical": "sweep her decks",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "aim",
+          "aim": "decks"
+        }
+      },
+      "lexicon": [
+        "sweep her decks",
+        "aim at her decks",
+        "aim at her people",
+        "fire into her waist",
+        "fire at her people"
+      ],
+      "jev": [],
       "model": []
     },
     {

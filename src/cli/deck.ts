@@ -9,6 +9,7 @@ import { takeDeparture } from "../orders/departure.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { forceWords } from "../orders/force.ts";
+import { shotAimWords } from "../present/aim-words.ts";
 import { stormAnswer, withdrawAnswer } from "./raid-deck.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import { bearingTo, relativeBearing } from "../core/relative.ts";
@@ -626,6 +627,14 @@ function gunsAnswer(world: World, what: GunWork, side?: GunSide): string[] {
   }
 }
 
+/** The shot the most of our guns hold or are loading (null if none is loaded): what an aim given now is laid with. */
+function heldShot(world: World): ShotKind | null {
+  const st = gunsOf(ours(world)), n: Partial<Record<ShotKind, number>> = {};
+  for (const s of Object.values(st.state)) { const h = s.busy?.load?.shot ?? s.loaded?.shot; if (h) n[h] = (n[h] ?? 0) + 1; }
+  const best = (Object.entries(n) as [ShotKind, number][]).sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : null;
+}
+
 /** The answer to "load with grape", "load the starboard guns" or "double shot your guns". */
 function loadAnswer(world: World, shot?: ShotKind, side?: GunSide): string[] {
   const r = loadWith(world, shot, side);
@@ -641,7 +650,8 @@ function loadAnswer(world: World, shot?: ShotKind, side?: GunSide): string[] {
       return [r.kept === r.of ? ask : `${order}, aye aye, sir.${when} ${ask}`];
     }
     const kept = r.kept ? ` ${capital(countWords(r.kept))} guns hold ${r.held ? SHOT_NAMES[r.held] : "another shot"} already: they'll take it when next loaded.` : "";
-    return [`${order}, aye aye, sir.${when}${kept}`];
+    const word = shot ? shotAimWords(world, shot) : "";
+    return [`${order}, aye aye, sir.${when}${kept}${word ? ` ${word}` : ""}`];
   }
   // A shot named before she is cleared (T82): kept, and loaded as she clears for action.
   if (shot && (r.why === "not at quarters" || r.why === "clearing")) {
@@ -912,7 +922,12 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "load") return order.fresh ? freshAnswer(world, order.side, order.shot) : loadAnswer(world, order.shot, order.side);
   if (order.kind === "fire" && order.how === "chasers") return fireChasersAnswer(world, order.port, order.target);
   if (order.kind === "fire") return order.how === "engage" ? engageAnswer(world, order.target) : fireAnswer(world, order.how, order.side, order.target);
-  if (order.kind === "aim") { aimAt(world, order.aim); return [`Aim at her ${order.aim}, aye aye, sir.`]; }
+  if (order.kind === "aim") {
+    aimAt(world, order.aim);
+    // His word on the shot in the guns, laid so (the user's UAT, 2026-12-18): once, with the order.
+    const word = heldShot(world) ? shotAimWords(world, heldShot(world)!) : "";
+    return [`Aim at her ${order.aim}, aye aye, sir.${word ? ` ${word}` : ""}`];
+  }
   if (order.kind === "cease-fire") return [ceaseFiring(world).ok ? "Cease firing, aye aye, sir." : "We're not firing, sir."];
   if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world), order.quietly);
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);

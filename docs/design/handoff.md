@@ -593,6 +593,28 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The shot and the aim (the user's gunnery UAT, 2026-12-18, batteries worktree)
+
+Passed on by define-captain-chart-design: "Loading chainshot should automatically target sails and rigging... ask what
+we are targeting... set targeting to hull, decks, or rigging/sails. Unwise or ineffective combos... should be noted."
+- **The aim follows the shot** (`aimFor` and `SHOT_AIM` in `src/orders/firing.ts`): with no aim given, chain and bar
+  are laid for her rigging, grape and canister for her decks, and round and double for her hull. An aim the captain
+  gives stands. Each side's roll window follows its own guns' shot. The coded captains always set an aim, so they
+  are unchanged.
+- **"Decks"** is a third `Aim` (`src/crew/laying.ts`), laid at her bulwarks (`DECK_AIM_M`). Grape and canister at her
+  hull were already laid there. The lexicon reads "sweep her decks", "aim at her people", "fire into her waist"
+  (`DECK_AIM_WORDS` in `deck-lexicon.ts`).
+- **The officers' words** are in `src/present/aim-words.ts`. `shotAimWords` is said with a load order (`loadAnswer`)
+  and with an aim order (`deck.ts`, for the shot most guns hold). It covers the shot's own mark, advice on a poor
+  match, and a shot beyond its reach (`REACH`: grape 4 cables, canister 2, double 1). `layingWords` gives each
+  side's shot and aim, added to the `ask_guns` answer (`gunsInHand`), which also reads "what are we aiming at?" and
+  "how are the guns laid?".
+- **The strike model's decisions** (chain and bar half-balls in the hull; grape aloft and the men in the tops, at most
+  five a mast) are in raking-fire.md, "Decided here".
+- Jev and model lines wait for the re-record (`docs/review/rerecord-queue.md`).
+- Tests: `test/orders/aim-by-shot.test.ts`, `test/cli/aim-words.test.ts`, `test/orders/rulings.test.ts` (grape aloft,
+  chain in the hull).
+
 ### Closing a vessel with no headway (2026-12-18, the user's UAT of the first command, agent worktree)
 
 The user, closing the Vigilante (seed 27205), saw the master steer away from her. She was in

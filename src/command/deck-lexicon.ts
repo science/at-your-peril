@@ -705,7 +705,11 @@ function readColours(said: string): DeckIntent | null {
   // "hoist the ensign": ours. A bare "colours" or "hoist the colours" names no nation, and is ours too when a verb is said.
   return flag === "ensign" || said !== flag ? { kind: "colours", show: "own" } : null;
 }
-const AIM_WORDS: Record<string, Aim> = { hull: "hull", low: "hull", rigging: "rigging", rig: "rigging", masts: "rigging", spars: "rigging", sails: "rigging", high: "rigging" };
+const AIM_WORDS: Record<string, Aim> = { hull: "hull", low: "hull", rigging: "rigging", rig: "rigging", masts: "rigging", spars: "rigging", sails: "rigging", high: "rigging",
+  // Her decks (the user's UAT, 2026-12-18): "sweep her decks", "aim at her people", "fire into her waist".
+  decks: "decks", deck: "decks", people: "decks", men: "decks", crew: "decks", waist: "decks", bulwarks: "decks" };
+/** Her decks' words, that a fire order may name as its aim ("fire into her waist") where another word would be a vessel. */
+const DECK_AIM_WORDS = new Set(["decks", "deck", "people", "men", "crew", "waist", "bulwarks"]);
 const HER = new Set(["her", "she", "it", "them", "target"]);
 
 /** The target named ("on the cask", "at her"): its id, "her" for the guns' target, or null if the words name nothing in sight. */
@@ -925,6 +929,12 @@ function readWarning(words: string[], ctx: ParseContext): DeckIntent | null {
 function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   const said = words.join(" ");
   if (CEASE_WORDS.includes(said)) return { kind: "cease-fire" };
+  // "Sweep her decks", "fire into her waist", "fire at her people": laid for her decks.
+  if (words[0] === "sweep" || words[0] === "fire") {
+    const rest = words.slice(1).filter((w) => w !== "at" && w !== "into" && w !== "her" && w !== "the" && w !== "on" && w !== "with" && w !== "guns");
+    if (rest.length === 1 && DECK_AIM_WORDS.has(rest[0]!)) return { kind: "aim", aim: "decks" };
+    if (words[0] === "sweep") return null;
+  }
   if (words[0] === "aim" || words[0] === "point") {
     const rest = words.slice(1).filter((w) => w !== "at" && w !== "for" && w !== "her" && w !== "your" && w !== "guns");
     return rest.length === 1 && AIM_WORDS[rest[0]!] ? { kind: "aim", aim: AIM_WORDS[rest[0]!]! } : null;
@@ -1518,11 +1528,15 @@ const ASK_HOLD = new Set(["loaded", "load", "round", "rounds", "charge", "charge
   // Whether they can be worked (T19: "why are the guns not firing?", "how many guns can we work?").
   "firing", "silent", "work", "worked", "working", "manned",
   // "How many guns can we fight?" (T82).
-  "fight", "fought", "fighting", "fit", "serviceable"]);
-const ASK_GUNS = new Set(["guns", "gun", "battery", "broadside", "side", "powder", "cartridge", "cartridges", "rounds", "ammunition", "charges"]);
+  "fight", "fought", "fighting", "fit", "serviceable",
+  // How they are laid (the user's UAT, 2026-12-18: "what are we aiming at?", "how are the guns laid?").
+  "aiming", "aimed", "laid", "pointed", "pointing", "targeting"]);
+const ASK_GUNS = new Set(["guns", "gun", "battery", "broadside", "side", "powder", "cartridge", "cartridges", "rounds", "ammunition", "charges",
+  // "What are we aiming at?" names no gun: the aiming is the guns'.
+  "aiming", "targeting"]);
 const ASK_FILL = new Set(["the", "any", "still", "with", "and", "on", "in", "them", "it", "there", "a", "an", "many", "much", "remaining", "of", "our", "we", "us", "me",
   "sir", "all", "yet", "gone", "have", "has", "got", "holding", "hold", "are", "is", "do", "does", "which", "what", "how", "great", "to", "serve", "served", "be", "been",
-  "fire", "out", "can", "not", "cannot"]);
+  "fire", "out", "can", "not", "cannot", "at", "for"]);
 const ASK_SIDES: Record<string, GunSide | "lee" | "weather"> = { ...GUN_SIDES, lee: "lee", weather: "weather" };
 
 export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; side?: GunSide | "lee" | "weather" } | null {

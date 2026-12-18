@@ -13,6 +13,20 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Her decks as an aim, and "what are we aiming at?" (the user's gunnery UAT, 2026-12-18)
+
+No new intent, verb or kind. The aim's value gains "decks" (`Aim` in `src/crew/laying.ts`): "sweep her decks", "aim at
+her decks", "aim at her people", "fire into her waist" are read by the lexicon as `{ kind: "aim", aim: "decks" }`
+(fixture group `aim-decks`, lexicon lines only). `findAim` reads the decks words for Jev and the model already, and
+`reply.ts` accepts "decks". "What are we aiming at?", "what shot are the guns loaded with?", "how are the guns laid?"
+are the existing `ask_guns` question (lexicon lines in `ask-guns`), whose answer now gives each side's shot and aim.
+To add just before the run:
+- Jev: `aim_guns`'s description gains "or her decks, where her people are: 'sweep her decks', 'fire into her waist'";
+  `ask_guns`'s gains "and what shot and aim they have: 'what are we aiming at?'".
+- The model: "aim-guns" in `src/command/model.ts` line 151, "hull", "rigging" or "decks" (her people, her waist).
+- Jev and model lines for `aim-decks` ("rake her decks with grape", "clear her deck of men") and for `ask-guns`
+  ("what are the guns laid for?").
+
 ### Close her and run parallel to her, so far off (the user's UAT, 2026-12-18)
 
 Lexicon only so far, and no new intent, verb or kind, so nothing in `WAITING_FOR_RERECORD`. "close with vigilante to 1.5

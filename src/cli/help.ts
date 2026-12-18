@@ -845,8 +845,8 @@ and 14 32-pounder carronades on the quarterdeck and forecastle. help firing for 
   draw the charges and reload (or reload with fresh powder) draw any stale charge and load fresh.
                               Clearing for action does it already
   status                      names the guns once they are worked
-  which guns are loaded?      (or how much powder have we left? how many guns can we fight?) what
-                              each side's guns hold, the powder, any silent; name a side to ask
+  which guns are loaded?      (or what are we aiming at? how much powder have we left?) what each
+                              side's guns hold, their shot and aim, the powder, any silent
 
 Name a side (starboard, larboard, or port) to work only that side; without one, both.
 
@@ -885,7 +885,7 @@ ${more("gunnery.md")}`,
                               With none run out, the first lieutenant offers to run them out.
                               Also: fire on the cask as they bear, open fire, fire at her
   fire a broadside            (or give her a broadside): every ready gun of that side, together
-  aim at her rigging          (or aim high); aim at her hull (or aim low), the default
+  aim at her rigging          (or aim high), her hull (aim low), her decks; none given, by the shot
   cease firing                (or cease fire, hold your fire)
   engage her                  as they bear, closing on her quarter first; engaging another ends it.
                               Also: take the weather gauge, keep her on our starboard beam, rake her
