@@ -77,6 +77,9 @@ explosion if the magazine goes up, musketry by the beach if the troops come up.
   halfway through. So a party unseen in the dark often has time to destroy them, and one that only spikes them may
   come off with no troops after it. Standing in under French colours
   draws the battery's eyes without that.
+- The batteries of one stretch of coast share a signal post. When one of them is alarmed, by your ship closing it
+  under your own colours or by your fire, the post passes the alarm, and every battery there mans its guns and
+  watches for a party. By day, French colours or the dark are the way to keep them quiet.
 - Driving the gunners from their guns with your fire, while the party climbs, makes the assault easier.
 - The boat goes back in to wait for them on the beach. Your guns run out on the side bearing on the beach, within
   about 600 m, cover them with grape and cut the troops' fire by three quarters.

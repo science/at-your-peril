@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ERQUY, MARINES_LENT, raidLevel, raidOptionsFor } from "../../src/cli/raid-level.ts";
 import { newCareer } from "../../src/exercise/career.ts";
 import { LENT_MARINES } from "../../src/exercise/interlude.ts";
-import { createAlarm, giveAlarm } from "../../src/orders/alarm.ts";
+import { giveAlarm } from "../../src/orders/alarm.ts";
 import { batteryBears, batteryOf } from "../../src/orders/battery.ts";
 import { isBeach } from "../../src/coast/beach.ts";
 import { chartedDepth } from "../../src/coast/coast.ts";
@@ -152,9 +152,7 @@ describe("the marines lent from the flagship (the career's fitting)", () => {
 describe("the coast's alarm at Erquy (T88's signal posts)", () => {
   it("the post on the cape alarmed, every battery of Erquy's district takes it from the coast and mans its guns", () => {
     const w = raidLevel(1);
-    // Not set in the level itself (Decided here 13): set here, as the week will set it.
-    expect(w.alarm).toBeUndefined();
-    w.alarm = createAlarm(w);
+    expect(w.alarm).toBeDefined();
     expect(w.batteries!.every((b) => !b.alarm)).toBe(true);
     giveAlarm(w, "cap-erquy");
     stepWorld(w);

@@ -562,13 +562,20 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     on average 5.4 men killed and wounded when destroying, against 2.6 when spiking. From the strand, eight minutes from
     the village, the troops are still always up first.
 
-13. **The coast's alarm is wired, and left off in the raid's levels** (for the user). A battery's commander takes the
+13. **The coast's signal posts are on in the raid's levels** (the user's decision, 2026-12-17, 18:50: realism first,
+    no tuning toward even odds; by day close under French colours, or go by night). A battery's commander takes the
     alarm when it has come along the coast to his district's signal post (`alarmReached`, T88's `alarm.ts`), as
-    "coast", and mans his guns. But `raid` and `raid-night` do not set `World.alarm`. Set there, the post on the cape
-    sees her close in under English colours (at seed 1, at 13:24, two and a half miles off) and alarms every battery
-    of Erquy at once. The cape's guard is then ready for the party: the day demo's assault at seed 1 is beaten back.
-    Whether the raid's levels should have the posts, and so whether the day raid wants French colours to succeed, is
-    the user's call; the week (T88) sets them.
+    "coast", and mans his guns; one battery of Erquy alarmed by what it sees alarms them all. Measured by day over
+    seeds 1 to 8 (`test/cli/raid-demo.test.ts`'s plays):
+    - the old par, English colours, hove to two miles off and the gun on the point engaged to draw their fire while
+      the party climbs: spiked 4 of 8, 87 men killed and wounded; the cape's guard took the alarm from the coast
+      every time, and four assaults were beaten back;
+    - par now, French colours, hove to outside two miles, no gun fired: spiked 5 of 8, 45 lost;
+    - the smart way, French colours, hove to a mile off the cove: spiked 7 of 8, 26 lost, as before.
+    So by day without the ruse the raid fails half the time and costs twice the men. The orders say so in Smith's
+    voice: "The enemy keeps a good lookout from the heights, and the signal post on the cape will pass the alarm to
+    every battery of Erquy." The day demo is now par under French colours, at seed 2 (seed 1's party is seen on the
+    climb and beaten back).
 - **The launch, the user's decision of 2026-12-17:** a real boat everywhere (T75 A8b, the anchoring session builds
   it); laying out an anchor becomes a boat's trip. The raid's own boat, the first cutter standing for the cutter and
   the launch (Decided here 10), is to be met to that change when it lands.
