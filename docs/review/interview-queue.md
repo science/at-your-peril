@@ -5,6 +5,10 @@ the user is away. Not a questions file for the user to read: the consultant asks
 time, with the recommended answer first, and moves each answer to `tickets.md` or the plan it belongs to. Each
 question names the session and the plan's "Decided here" item that took the recommended answer meanwhile.
 
+## Answered (2026-12-17, 18:00)
+
+A to G were asked and answered: `tickets.md` T95. Items 1 to 32 below are settled by it (G: the defaults as built), except item 10, reversed (T95.9), and item 3, settled by T95.7.
+
 ## The interview's order (2026-12-17, 17:30)
 
 Directional first, the rest as one "keep the defaults as built?" with exceptions. The UAT plan is

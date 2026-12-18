@@ -1079,6 +1079,60 @@ nearest order they know (soundings as the pump well). Two halves:
    given first.
 Owner: at-your-peril-48 (worktree rerecord-1215, which holds T58, T61 and T62's half already), or a new session.
 
+#### T95. The interview of 2026-12-17, evening: mission 2's direction (the user, 18:00)
+
+The interview's order was `docs/review/interview-queue.md`, "The interview's order". The answers, each sent to its
+session the same hour:
+1. **The paid re-record (A):** approved, to run once T94's code half is green and landed. The user confirms with one
+   "yes" in 48's own window, given the estimated cost (about a dollar or two; more than $5 to be said plainly).
+   Owner: at-your-peril-48.
+2. **The raid (B):** the captain stays aboard, and the first lieutenant leads the party (`batteries.md` "Decided
+   here" 4, now the user's). Spiking is par by night; destroying scores better and stops the battery for good, and the
+   odds stay as tuned (0.44 of unseen night raids). Owner: at-your-peril-4b, to record.
+3. **The launch (C):** a real boat everywhere (T75 A8b). Laying out an anchor, for kedging or a spring, is the launch
+   rowing it out, seen, shot at or swamped, in the first command and the raid as well as the anchorage. Owner:
+   at-your-peril-75 (`anchoring.md` "Decided here" 23), after T93 item 1, telling 4b where the raid's boats meet it.
+4. **The week (D):** the user: "I'd say we have six days but random events that might come up: sail on the horizon
+   (closing it might lead to capturing a merchant but getting in trouble for going off station), a gale that
+   requires beating away from shore and returning, other challenges if you think of them. An eventful period of time
+   is passed automatically, with information about how much time is left before returning to the pickup site." Read
+   (and confirmed with ce) as: quiet stretches pass by themselves, each with how long is left before the pickup, and
+   the events are played. More events proposed in period (news from a fisherman, a British cruiser, a deserter's
+   boat, a calm with a strong tide, fog). A day left to the officers is told in a paragraph, the first lieutenant's
+   own report. The French attention: signs only, never a gauge or a summary in words (the week's report loses
+   "Erquy is uneasy"). The corvette: the officers may avoid her on a day left to them, at the cost of the day's aim,
+   and she then knows of the sloop. Owner: at-your-peril-ce (`the-week.md`).
+5. **The first command's difficulty (E):** the user: "Fighting fair without using false colours should be about
+   50/50 - but the captain should get a suggestion of using false colours. While using false colours, I'd say par is
+   75% win rate, so the 13 of 20 isn't so far off." Targets: the honest fight about half in both damage modes (the
+   umpires' 5 of 20 eased), the ruse about 15 of 20, measured over 20 seeds or more and tuned by the fighting, not the
+   dice. An officer suggests closing under French colours once, early, as an offer ("yes" hoists them). Owner:
+   at-your-peril-48, after T94.
+6. **The anchorage's stranger (E):** as built (a French coaster running for shelter, anchoring three cables off under
+   French or no colours, weighing at dusk; perfidy as in the first command). Owner: at-your-peril-75, nothing to
+   change.
+7. **The landing (E2):** a night too heavy to land: the captain chooses to wait a night (a day's cost to the week)
+   or risk the surf at a seeded cost in men, boat and passengers. Finding the cove, the user: "The master should
+   have some idea, but it's really navigation and the chart in captain pov mode, which we aren't even really testing
+   yet. That's truly difficult as it's dead reckoning. The chart should have data on the sea floor (as was common at
+   the time) -- 'pale sand 3 cables from shore at a depth of N, rocky sand with shells beyond that to 1 mile and depth
+   of N', and rocks and seaweed beyond' or whatever is period/accurate for this area." So the master's answer is an
+   estimate with its drift, and the cove is found at the chart by reckoning, the lead and the bottom. Owners:
+   at-your-peril-ce (the landing), at-your-peril-21 (the chart's bottom notations at its soundings in the period's
+   abbreviations, the lead's arming bringing up the same bottom, the open bay's "unknown" drawn by hand from period
+   sources; shown on the deck's chart and the god view's coast). This settles interview item 3. A UAT of the chart
+   in the captain's view follows.
+8. **What next (F):** join mission 2's pieces into one mission in the career now (Jersey, a simple day-by-day frame
+   from the week on main, the landing, the raid as a day's choice, the anchorage when a blow comes, the pickup), and
+   grow the week's events inside it. The levels stay in the menu for practice. Owner: at-your-peril-ce, after T93,
+   with 4b and 75; an agent UAT of the career's mission 2 when it is ready.
+9. **`resume` at an officer's question:** reversed. It asks the question again; only "no", or an order that
+   answers or overrides it, declines (replaces T25's rule of 2026-12-12; interview item 10). Owner:
+   at-your-peril-75, before A8b.
+10. **Everything else (G):** the defaults as built, interview items 2 to 31, are now the user's decisions.
+11. **The god view's missing coast:** a stale page in the user's browser. Guarded since: the page says "page out of
+    date: reload", and `npm start --viz` says when a page is older than its source (ce, on main).
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
