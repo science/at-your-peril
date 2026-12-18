@@ -1246,11 +1246,11 @@ The coordinator's overnight direction: the landing playable from the captain's v
   before his reckoning began gives the departure as now, not 08:00. Casts' words that would crowd keep a depth over
   "no bottom" (`castsWritten` in `chart.ts`; the deep-sea cast's "24 m" was lost under the hand lead's "no bottom"),
   rimmed in paper over the printed soundings.
-- **Found and not mended:** the route can still pass a cable off a reef covered at high water (seed 11).
-  In the pickup at seed 3 the deep-sea cast hove to does not yet move the reckoning: the last five casts a cable
-  apart (four of no bottom from the run in) count as a line and leave the deep cast out (sent to ce, 2026-12-18).
-  "land the party at the cove under the cape to take the battery" is read as landing passengers (sent to the
-  coordinator).
+- **Mended** (ce, reckoning-doubt): the route passing close off a reef covered at high water (seed 11, 29 m): ground
+  that dries is shoal at every tide, and the route keeps at least 150 m off it, and half the master's doubt (J7 4).
+- **Mended since:** the deep-sea cast hove to left out of a line made only of no-bottom casts (ce, d62c976f: such a
+  line is no line), so at seed 3 it moves her ten cables north two minutes after the cast; "land the party at the cove
+  under the cape to take the battery" read as landing passengers (4b, afeff94).
   (Below, a light seen said twice at once: not seen in the pickup at seed 3 on 2026-12-18, the call alone at 20:00.)
 - **Play it:** `npx tsx src/cli/play.ts new landing --seed 3`, then "darken ship", "keep the lead going", "go
   below", "make for the cove"; read `chart` for the casts, give "our position is ..." from the sheet's soundings,
