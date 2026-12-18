@@ -24,6 +24,8 @@ import { norm180, POINT } from "../core/angles.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { chartBottom, chartSays, tideHeight } from "../coast/coast.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
+/** The hand line's length (fathoms): as lead.ts's LINE_FATHOMS, which imports this module. */
+const LINE_FATHOMS = 20;
 import { clockWithSeconds } from "../core/clock.ts";
 import { streamByDirections } from "../coast/streams.ts";
 import { withinWords } from "../core/words.ts";
@@ -215,8 +217,8 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     if (off) {
       r.x += off.dx; r.y += off.dy;
       for (const c of ours(world).casts ?? []) if (c.reckoned) c.reckoned = { x: c.reckoned.x + off.dx, y: c.reckoned.y + off.dy };
-      r.doubt = { t: world.t, base: off.doubt, run: 0, by: { kind: "lead" } };
-      events.push({ t: world.t, type: "ReckonedByLead", significance: 2, data: { dx: off.dx, dy: off.dy, doubt: off.doubt } });
+      if (!off.nearest) r.doubt = { t: world.t, base: off.doubt, run: 0, by: { kind: "lead" } };
+      events.push({ t: world.t, type: "ReckonedByLead", significance: 2, data: { dx: off.dx, dy: off.dy, doubt: off.doubt, ...(off.nearest ? { nearest: true } : {}) } });
     }
   }
   if (dt > 0 && Math.floor(world.t / GLASS) !== Math.floor((world.t - dt) / GLASS)) {
@@ -267,6 +269,8 @@ function crossing(m1: { x: number; y: number }, b1: number, m2: { x: number; y: 
 /** The casts a line of soundings is made of, the newest, sounded, LINE_APART apart, all within LINE_WITHIN of the last. */
 const LINE_CASTS = 5;
 const LINE_APART = CABLE;
+/** Without a line, the casts that may still move her to the nearest water they allow (never fix her). */
+const SPOT_CASTS = 3;
 const LINE_WITHIN = 30 * 60;
 /** The line must run this far by his reckoning from its first cast to its last (m): a line, not a spot. */
 const LINE_SPAN = 3 * CABLE;
@@ -291,9 +295,10 @@ const CAST_CAP = 10 * FATHOM;
  * reckoning by, or null. The period's way of finding a coast by night (Moore, "Practical Navigator": "by the soundings
  * and the nature of the ground"); it reads only the chart and the lead, never the truth.
  */
-function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number } | null {
+function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number; nearest?: true } | null {
   // Back from the newest, a cast at least LINE_APART from the last kept by his reckoning, within LINE_WITHIN.
-  const all = (ours(world).casts ?? []).filter((c) => c.fathoms !== null && c.reckoned);
+  // No bottom counts too, as "the line's depth at least, here" ((c), 21's pickup at seed 3).
+  const all = (ours(world).casts ?? []).filter((c) => c.reckoned);
   const casts: typeof all = [];
   for (let k = all.length - 1; k >= 0 && casts.length < LINE_CASTS; k--) {
     const c = all[k]!, kept = casts.at(-1);
@@ -301,22 +306,31 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number 
     if (!kept || Math.hypot(c.reckoned!.x - kept.reckoned!.x, c.reckoned!.y - kept.reckoned!.y) >= LINE_APART) casts.push(c);
   }
   casts.reverse();
-  if (casts.length < LINE_CASTS || casts.at(-1)!.t - casts[0]!.t > LINE_WITHIN) return null;
-  const first = casts[0]!.reckoned!, last = casts.at(-1)!.reckoned!;
-  if (Math.hypot(last.x - first.x, last.y - first.y) < LINE_SPAN) return null;
-  const line = casts.map((c) => ({ at: c.reckoned!, depth: c.fathoms! * FATHOM - tideHeight(world, c.t, c), bottom: c.bottom }));
+  const first = casts[0]?.reckoned, last = casts.at(-1)?.reckoned;
+  const isLine = casts.length >= LINE_CASTS && casts.at(-1)!.t - casts[0]!.t <= LINE_WITHIN && Math.hypot(last!.x - first!.x, last!.y - first!.y) >= LINE_SPAN;
+  // No line: the last few casts, however close, can still tell him she is not where he has her, but cannot fix her.
+  if (!isLine) {
+    casts.length = 0;
+    casts.push(...all.slice(-SPOT_CASTS));
+    if (casts.length < SPOT_CASTS || casts.at(-1)!.t - casts[0]!.t > LINE_WITHIN) return null;
+  }
+  const line = casts.map((c) => ({ at: c.reckoned!, depth: (c.fathoms ?? LINE_FATHOMS) * FATHOM - tideHeight(world, c.t, c), deeper: c.fathoms === null, bottom: c.bottom }));
   const score = (dx: number, dy: number) => {
     let sum = 0;
     for (const c of line) {
       const p = { x: c.at.x + dx, y: c.at.y + dy }, charted = chartSays(world, p);
-      let miss = Math.min(Math.abs(charted - c.depth), CAST_CAP);
+      // No bottom: only a chart shoaler than the line disagrees.
+      let miss = Math.min(c.deeper ? Math.max(0, c.depth - charted) : Math.abs(charted - c.depth), CAST_CAP);
+      if (c.deeper) { sum += miss; continue; }
       const b = chartBottom(world, p);
       if (c.bottom && c.bottom !== "unknown" && b !== "unknown" && b !== c.bottom) miss += BOTTOM_ODDS;
       sum += miss;
     }
     return sum / line.length;
   };
-  if (score(0, 0) <= LINE_OUT) return null;
+  // His reckoning agreeing with the casts, only a line that fixes her closer than he has her moves her.
+  const out = score(0, 0) > LINE_OUT;
+  if (!out && !isLine) return null;
   const reach = Math.min(doubtOf(world), 2 * NAUTICAL_MILE), n = Math.ceil(reach / LINE_STEP);
   const agree: { dx: number; dy: number; s: number }[] = [];
   for (let i = -n; i <= n; i++) {
@@ -334,6 +348,11 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number 
   const mid = { dx: agree.reduce((a, o) => a + o.dx, 0) / agree.length, dy: agree.reduce((a, o) => a + o.dy, 0) / agree.length };
   const spread = Math.max(...agree.map((o) => Math.hypot(o.dx - mid.dx, o.dy - mid.dy)));
   const doubt = spread + LINE_DOUBT;
-  if (doubt >= doubtOf(world) / 2) return null;
-  return { dx: mid.dx, dy: mid.dy, doubt };
+  // A fix within three cables of his reckoning agrees with it: he leaves her where she is, the surer.
+  if (isLine && doubt < doubtOf(world) / 2) return Math.hypot(mid.dx, mid.dy) < LINE_DOUBT ? { dx: 0, dy: 0, doubt } : { dx: mid.dx, dy: mid.dy, doubt };
+  if (!out) return null;
+  // Too many places agree to fix her by, and none is where he reckons her: he moves her to the nearest of them, and is
+  // no surer of her place than he was ((c): no bottom where he had her at the cove's drying line).
+  const near = agree.reduce((a, o) => (Math.hypot(o.dx, o.dy) < Math.hypot(a.dx, a.dy) ? o : a));
+  return { dx: near.dx, dy: near.dy, doubt: doubtOf(world), nearest: true };
 }

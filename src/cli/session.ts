@@ -1082,11 +1082,14 @@ function belowLine(world: World): string {
   return `${clockTime(world.t)} | ${compassName(ours(world).ship.heading)} by the tell-tale compass | ${where}`;
 }
 
-/** Below, `status` gives only what the cabin knows: the tell-tale compass, the log as he left the deck, the orders he gave. */
+/** Below, `status` gives only what the cabin knows: the tell-tale compass, the master's last heave of the log, the orders he gave. */
 function statusBelow(s: Session): string[] {
   const world = s.clock.world, c = stationOf(world), v = perceive(world);
   const where = c.moving ? `On the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}.` : "Below, at the chart table.";
-  const log = c.log ? ` The log gave ${c.log.kn} knots at ${clockTime(c.log.t)}.` : "";
+  // The master's last heave of the log, each hour and at each change, kept on the slate he works his reckoning from
+  // (21's pickup, 2026-12-18); before he has hove it, the log as the captain left the deck.
+  const hove = world.reckoned?.log, last = hove && (!c.log || hove.t >= c.log.t) ? hove : c.log;
+  const log = last ? ` The log gave ${last.kn} knots${"drift" in last && last.drift ? ", her drift," : ""} at ${clockTime(last.t)}.` : "";
   const lines = [`${where} ${clockTime(world.t)}. Heading ${compassName(ours(world).ship.heading)} by the tell-tale compass.${log}`];
   const orders = [v.order, v.sailOrder].filter(Boolean).join("; ");
   lines.push(`Orders: ${orders || "none"}`);

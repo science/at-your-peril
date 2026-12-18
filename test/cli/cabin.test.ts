@@ -7,6 +7,7 @@ import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
 import { onDeck, stationOf } from "../../src/orders/cabin.ts";
 import { runTo } from "../../src/time/controller.ts";
+import { clockWithSeconds } from "../../src/core/clock.ts";
 
 const run = (s: Session, seconds: number) => {
   const said: string[] = [];
@@ -55,7 +56,7 @@ describe("going below and coming on deck", () => {
     expect(execute(s, "go")).toEqual([`Carry on (×${s.clock.rate}).`]);
   });
 
-  it("status below gives only what the cabin knows: the tell-tale compass, the log as he left the deck, the orders he gave", () => {
+  it("status below gives only what the cabin knows: the tell-tale compass, the log, the orders he gave", () => {
     const s = fresh();
     execute(s, "steer south");
     run(s, 60);
@@ -65,6 +66,19 @@ describe("going below and coming on deck", () => {
     expect(lines[0]).toMatch(/^Below, at the chart table\. \d\d:\d\d\. Heading [A-Z][A-Za-z ]* by the tell-tale compass\. The log gave [\d.]+ knots at \d\d:\d\d\.$/);
     expect(lines.join("\n")).toMatch(/^Orders: steer S/m);
     expect(lines.join("\n")).not.toMatch(/leeway|heel|wind .* force/);
+  });
+
+  // 21's pickup at seed 3, played (2026-12-18): at 19:55 the status still said "The log gave 1.5 knots at 16:00". The
+  // master heaves the log each hour, after a tack or wear, and on a change of speed; below, the cabin has his last.
+  it("status below gives the log as the master last hove it, not as the captain left the deck", () => {
+    const s = fresh();
+    execute(s, "steer south");
+    run(s, 60);
+    execute(s, "go below");
+    run(s, 2 * 3600);
+    const heaved = s.clock.world.reckoned!.log;
+    expect(heaved.t).toBeGreaterThan(3600);
+    expect(execute(s, "status")[0]).toContain(`The log gave ${heaved.kn} knots at ${clockWithSeconds(heaved.t).slice(0, 5)}.`);
   });
 
   it("an order given below is shouted up and answered at once", () => {

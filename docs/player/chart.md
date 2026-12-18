@@ -35,7 +35,8 @@ already spent on it. In the captain's view, **F6** goes below or comes on deck.
   sheet and use the wheel to zoom. While you are on the ladder the page says where you are going.
 - **`status` gives only what the cabin knows:** the ship's heading by the tell-tale compass (a
   compass hung face down from the deckhead, so it can be read from below), her speed by the log
-  as you last had it on deck, and the orders you have given.
+  as the master last hove it (each hour, after a tack or wear, on a change of speed, and every
+  quarter hour while she drifts, when it is her drift), and the orders you have given.
 
 The time is not stopped below. The auto-pause stops the clock for the same things as on deck.
 

@@ -8,7 +8,9 @@
 import { describe, expect, it } from "vitest";
 import { pickupLevel } from "../../src/cli/landing-level.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
-import { reckonedOf } from "../../src/orders/dead-reckoning.ts";
+import { beginReckoning, doubtOf, reckonedOf } from "../../src/orders/dead-reckoning.ts";
+import { chartSays, depthAt, tideHeight } from "../../src/coast/coast.ts";
+import { FATHOM, LINE_FATHOMS } from "../../src/orders/lead.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
 const error = (w: World) => { const s = ours(w).ship, r = reckonedOf(w); return Math.hypot(s.x - r.x, s.y - r.y); };
@@ -41,5 +43,28 @@ describe("the reckoning set right by the lead", () => {
     const said = standIn(w);
     expect(error(w)).toBeLessThan(600);
     expect(said.join("\n")).not.toMatch(/The soundings put her/);
+    // A line agreeing with it, he is surer of it, and says so.
+    expect(said.join("\n")).toMatch(/Master: The soundings agree with my reckoning, sir: I'd put her within .+ now\./);
+  });
+});
+
+describe("the reckoning set right by the lead: no bottom where he has her ((c), the pickup at seed 3 played by 21)", () => {
+  // At 19:47 he had her at the cove's drying line while she was 1.2 miles out in 36 m; every cast since 16:02 had
+  // found no bottom at twenty fathoms. A cast of no bottom says "twenty fathoms at least, here".
+  it("a run of no-bottom casts where he reckons shoal water moves her to the nearest water the lead allows, his doubt not lessened", () => {
+    const w = pickupLevel(3), s = createSession(w, { autoPause: "off" }), me = ours(w).ship;
+    const cove = w.shorePlaces!.find((p) => p.id === "cove")!;
+    execute(s, "keep the lead going");
+    execute(s, "steer east");
+    beginReckoning(w);
+    w.reckoned!.x = cove.x; w.reckoned!.y = cove.y;
+    const doubt = doubtOf(w), said: string[] = [];
+    expect(depthAt(w, me)).toBeGreaterThan(LINE_FATHOMS * FATHOM + 5);
+    for (let i = 0; i < 15; i++) said.push(...execute(s, "wait 1"));
+    const r = reckonedOf(w);
+    // Out of the cove, in water the lead allows: not where he had her, at its drying line.
+    expect(chartSays(w, r) + tideHeight(w, w.t, r)).toBeGreaterThan(15 * FATHOM);
+    expect(doubtOf(w)).toBeGreaterThanOrEqual(doubt);
+    expect(said.join("\n")).toMatch(/Master: The lead finds no bottom where I have her, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
   });
 });

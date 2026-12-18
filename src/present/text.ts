@@ -446,6 +446,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "WaterStarted": return `The water's started and pumped over the side, sir: some ${numberWords(d.tons as number)} tons of it.`;
     case "ReckonedByLead": {
       const dx = d.dx as number, dy = d.dy as number;
+      if (!dx && !dy) return `The soundings agree with my reckoning, sir: I'd put her within ${withinWords(d.doubt as number)} now.`;
+      if (d.nearest) return `The lead finds no bottom where I have her, sir: I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
       return `The soundings put her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I reckoned her, sir: I've moved her on the chart, and would put her within ${withinWords(d.doubt as number)} now.`;
     }
     case "Sounding": return [leadCall(d.fathoms as number | null), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");
