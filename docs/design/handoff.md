@@ -990,6 +990,12 @@ reckoning's error, and nothing said how far out that might be.
   "where is ...?" (`whereAnswer`) on a coast, and after a departure ("Within a cable or two, by that.").
 - `PovFrame.reckoned.doubt`: metres to the nearest ten, the same bound, for the deck worker's band and label.
 - Tests: `test/orders/reckoning-doubt.test.ts`. The rates are ESTIMATES in night-and-boats.md's Decided here 6.
+- Tests: `test/orders/reckoning-doubt.test.ts`. The rates are ESTIMATES in night-and-boats.md's Decided here 5.
+- With it, two more of the coordinator's follow-ups. (1) The route keeps clear of ground that dries at low water at any
+  tide (`shoalAt` in `src/orders/shoal-route.ts`; a charted rock likewise if it dries): at high water it had passed 29 m
+  off the west point's reef. The route into the cove now ends off the drying line, about 650 m from its head. (2) Below,
+  a light seen ashore is told once: the call carries the flashes, and the watch's report is not told as well
+  (`ShoreLight.inCall`, set by `callTheCaptain`).
 
 ### The landing at the chart (2026-12-17 overnight, landing-chart and landing-chart-2 worktrees)
 

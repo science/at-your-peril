@@ -2,7 +2,7 @@
  * The master's route among the shoals (docs/design/the-coast.md, section 5; CS8). Told to make for a place on a
  * coast, he lays her course on what he believes of the water (`believedDepth`: the chart, the tide, the casts) at
  * the lowest the tide will fall while she is on her way. He keeps her out of water less than her draught and a
- * fathom, and a cable off it where there is room. The way is a search over a grid of squares, straightened into
+ * fathom, and off ground that dries at low water at any tide; and a cable off either where there is room. The way is a search over a grid of squares, straightened into
  * as few legs as clear the shoals.
  *
  * ESTIMATES: the square of 50 m; a cable's room kept where there is room, and never less than one square; the
@@ -80,7 +80,13 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt): ShoalRout
     const j = Math.min(rows - 1, Math.max(0, Math.floor((p.y - y0) / sq)));
     return j * cols + i;
   };
-  const shoalAt = (p: Pt): boolean => believedDepth(world, v, p, tLow).depth < need;
+  // Shoal: too little water at the tide's lowest he reckons with, or ground that dries at low water, which is a danger at
+  // every state of the tide and is given its room even when the tide covers it (the coordinator's follow-up: at high
+  // water the route passed 29 m off the west point's reef).
+  const shoalAt = (p: Pt): boolean => {
+    const depth = believedDepth(world, v, p, tLow).depth;
+    return depth < need || depth - tideHeight(world, tLow, p) < 0;
+  };
 
   // The shoal squares: the water at the square's middle and its corners' halfway points, and every danger in it.
   const shoal = new Uint8Array(n);
@@ -91,7 +97,8 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt): ShoalRout
   }
   const tide = tideHeight(world, tLow, from);
   for (const d of chartDangers(world)) {
-    if (d.least + tide >= need) continue;
+    // A rock: by the tide he reckons with, or at any tide if it dries.
+    if (d.least + tide >= need && d.least >= 0) continue;
     const r = d.radius + sq / 2;
     for (let x = d.x - r; x <= d.x + r; x += sq / 2) for (let y = d.y - r; y <= d.y + r; y += sq / 2) {
       if (x < x0 || y < y0 || x >= x0 + cols * sq || y >= y0 + rows * sq) continue;

@@ -202,13 +202,41 @@ describe("beating up a long leg that narrows at its end (found in play from the 
     const r = shoalRoute(w, v, { x: 3645, y: 5248 }, { x: 0, y: -600 })!;
     expect(r.channels[0]).toBeGreaterThan(700);
     const last = r.points.length - 1;
-    // The cove's head dries at low water: the route ends in the nearest water that floats her, off its mouth (by the
-    // landing's period chart, in blocks of a hundred metres).
-    expect(Math.hypot(r.points[last]!.x, r.points[last]!.y + 600)).toBeLessThan(600);
+    // The cove's head dries at low water: the route ends in the nearest water that floats her, off its mouth: off the
+    // drying line (y = 0), which is kept clear of at any tide, by the landing's period chart in blocks of 100 m.
+    expect(Math.hypot(r.points[last]!.x, r.points[last]!.y + 600)).toBeLessThan(700);
     for (let i = 1; i < r.points.length; i++) {
       if (r.channels[i] === undefined || r.channels[i]! > 700) continue;
-      // A narrow channel only on a leg no longer than it need be: from the open water into the mouth.
-      expect(Math.hypot(r.points[i]!.x - r.points[i - 1]!.x, r.points[i]!.y - r.points[i - 1]!.y)).toBeLessThan(1500);
+      // A narrow channel only on a leg no longer than it need be: from the open water into the mouth, past the points'
+      // reefs, which are kept clear of at any tide.
+      expect(Math.hypot(r.points[i]!.x - r.points[i - 1]!.x, r.points[i]!.y - r.points[i - 1]!.y)).toBeLessThan(1700);
+    }
+  });
+});
+
+// The coordinator's follow-up from the landing's playthrough (seed 11): at high water the west point's reef, which
+// dries two metres at low water, was covered deep enough to float her, and the route passed 29 m off it. A danger under
+// water at any state of the tide is kept clear of, by a margin, whatever the tide now.
+describe("a reef covered at high water", () => {
+  const segDistance = (p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
+    const u = l ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0;
+    return Math.hypot(a.x + u * dx - p.x, a.y + u * dy - p.y);
+  };
+  it("is given a margin by the route at high water, as at low", async () => {
+    const { landingLevel } = await import("../../src/cli/landing-level.ts");
+    const w = landingLevel(11);
+    // High water, within the day.
+    let high = w.t;
+    for (let t = w.t; t < w.t + 13 * 3600; t += 600) if (tideHeight(w, t, { x: 0, y: 500 }) > tideHeight(w, high, { x: 0, y: 500 })) high = t;
+    w.t = high;
+    expect(tideHeight(w, w.t, { x: 0, y: 500 })).toBeGreaterThan(9);
+    const reef = { x: FIXTURE_POINTS.west.x, from: FIXTURE_POINTS.west.to, to: FIXTURE_POINTS.west.to + 150 };
+    for (const [from, to] of [[{ x: -2000, y: 700 }, { x: 0, y: 300 }], [{ x: -1500, y: 500 }, { x: 0, y: 600 }]] as const) {
+      const r = shoalRoute(w, ours(w), from, to)!, legs = [from, ...r.points];
+      let least = Infinity;
+      for (let y = reef.from; y <= reef.to; y += 10) for (let i = 1; i < legs.length; i++) least = Math.min(least, segDistance({ x: reef.x, y }, legs[i - 1]!, legs[i]!));
+      expect(least, `from (${from.x}, ${from.y})`).toBeGreaterThanOrEqual(150);
     }
   });
 });
