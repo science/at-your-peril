@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { snapshot } from "../../src/inspect/frame.ts";
-import { chartErrors } from "../../src/inspect/coast-grid.ts";
+import { bottomErrors, chartErrors } from "../../src/inspect/coast-grid.ts";
+import { BOTTOM_LETTERS, bottomAt, bottomsAt, bottomNotation } from "../../src/coast/coast.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
 import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
@@ -48,6 +49,29 @@ describe("the coast in the god view's frame (CS10)", () => {
 
   it("has no coast part on the open sea", () => {
     expect(snapshot(frigateAtSea()).coast).toBeUndefined();
+  });
+});
+
+describe("the chart's wrong bottoms at its soundings, sent once (the bottom on the chart, CB4)", () => {
+  it("is none on the open sea, and none where the coast has no period chart", () => {
+    expect(bottomErrors(frigateAtSea())).toBeNull();
+    expect(bottomErrors(anchorageLevel(1))).toBeNull();
+  });
+
+  it("gives each sounding on the raid's chart whose true bottom is none of the kinds it writes, in the world's plane", () => {
+    const w = raidLevel(1), errors = bottomErrors(w)!, coast = w.coast!;
+    expect(errors.length).toBeGreaterThan(5);
+    const shift = fromLatLon(w.origin, coast.origin);
+    // Carried back to the coast's plane (to a metre or so), nearly every one reads the same off the truth and the chart.
+    let agree = 0;
+    for (const e of errors) {
+      const p = { x: e.x - shift.x, y: e.y - shift.y };
+      expect(e.chart.split(".")).not.toContain(e.truth);
+      const real = BOTTOM_LETTERS[bottomAt({ origin: coast.origin, coast, t: 0 }, p)];
+      const chart = bottomNotation(bottomsAt({ origin: coast.origin, coast: coast.chart!, t: 0 }, p));
+      if (real === e.truth && chart === e.chart) agree++;
+    }
+    expect(agree / errors.length).toBeGreaterThan(0.9);
   });
 });
 

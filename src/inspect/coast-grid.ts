@@ -6,7 +6,8 @@
  * so that no rock is lost; the small dangers kept apart from the grid are folded into their blocks the same way.
  */
 import { fromLatLon, toLatLon } from "../core/geo.ts";
-import type { Coast } from "../coast/coast.ts";
+import { BOTTOM_LETTERS, bottomAt, bottomNotation, bottomsAt, chartedDepth, type Coast } from "../coast/coast.ts";
+import { soundingPoints } from "../present/chart-coast.ts";
 import type { RockFate } from "../coast/period-chart.ts";
 import type { World } from "../orders/world.ts";
 
@@ -59,6 +60,29 @@ function corner(world: World, coast: Coast): { x: number; y: number } {
  * plane, its fate, and for one moved or doubled where the chart puts it.
  */
 export interface ChartError { x: number; y: number; fate: Exclude<RockFate, "kept">; to?: { x: number; y: number } }
+
+/**
+ * A printed sounding whose bottom is wrong (the-coast.md, the bottom on the chart, CB4): where it is in the world's
+ * plane, the chart's letters ("fs.sh") and the truth's ("crs"). Wrong means the true kind is none of those written.
+ */
+export interface BottomError { x: number; y: number; chart: string; truth: string }
+
+/** The chart's wrong bottoms at its printed soundings, sent once with the god view's hello; null with no period chart. */
+export function bottomErrors(world: World): BottomError[] | null {
+  const coast = world.coast, period = coast?.chart;
+  if (!coast || !period) return null;
+  const truth = { origin: coast.origin, coast, t: 0 }, paper = { origin: coast.origin, coast: period, t: 0 };
+  const a = world.origin, b = coast.origin, same = a.lat === b.lat && a.lon === b.lon;
+  const out: BottomError[] = [];
+  for (const p of soundingPoints(coast)) {
+    if (!(chartedDepth(paper, p) > 0)) continue;
+    const chart = bottomNotation(bottomsAt(paper, p)), real = BOTTOM_LETTERS[bottomAt(truth, p)];
+    if (!chart || !real || chart.split(".").includes(real)) continue;
+    const q = same ? p : fromLatLon(a, toLatLon(b, p));
+    out.push({ x: Math.round(q.x), y: Math.round(q.y), chart, truth: real });
+  }
+  return out;
+}
 
 /** The chart's errors over the truth, sent once with the god view's hello; null where the coast has no period chart. */
 export function chartErrors(world: World): ChartError[] | null {

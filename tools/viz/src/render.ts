@@ -15,9 +15,9 @@ import type { Place, PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
 import { anchorShare, anchorText, coloursText, lowWaterText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
 import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.ts";
-import { agroundText, coastText, errorLook } from "./coast.ts";
+import { agroundText, bottomErrorText, coastText, errorLook } from "./coast.ts";
 import { arcPoints, batteryText, raidText, BATTERY_COLOR } from "./batteries.ts";
-import type { ChartError } from "../../../src/inspect/coast-grid.ts";
+import type { BottomError, ChartError } from "../../../src/inspect/coast-grid.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 
 export interface Layers {
@@ -65,6 +65,9 @@ export interface View {
 }
 
 /** The coast layer's own colours (CS10): the truth, the chart's word, a ship held on the ground, and one bilged. */
+/** The scale (px a metre) above which the chart's wrong bottoms are drawn: about 15 px a cable. */
+const BOTTOMS_FROM_SCALE = 0.08;
+
 const COAST_COLORS = { truth: 0x8ce99a, chart: 0xffa8a8, aground: 0xffa94d, bilged: 0xff3b3b };
 
 export const COLORS = {
@@ -211,6 +214,7 @@ export interface DrawInput {
   coastGrid?: CoastGrid | null;
   /** The chart's errors over the truth, sent once with the hello (absent: no period chart; CS10). */
   chartErrors?: ChartError[] | null;
+  bottomErrors?: BottomError[] | null;
   /** The level's places named in its written orders, sent with the hello (absent: none; T93). */
   places?: Place[] | null;
 }
@@ -226,7 +230,7 @@ export function draw(s: Scene, d: DrawInput): void {
   // Recordings made before the chart origin was added have no grid.
   if (L.grid && frame.chart?.origin) drawChartGrid(s, c, frame.chart.origin);
   drawLand(s, c, L.land !== false ? d.coastGrid ?? null : null, frame.coast?.tide.height ?? 0);
-  if (L.coast !== false && frame.coast) drawCoast(s, c, frame, d.chartErrors ?? null);
+  if (L.coast !== false && frame.coast) drawCoast(s, c, frame, d.chartErrors ?? null, d.bottomErrors ?? null);
   if (L.wind) windGrid(s.bg, c, frame.wind.dir, frame.wind.speed);
   if (L.wind && frame.current && Math.hypot(frame.current.east, frame.current.north) > 0.05) currentGrid(s.bg, c, frame.current);
   if (L.fog !== false && frame.visibility) drawVisibility(s, c, frame.visibility, ship.pose);
@@ -362,8 +366,16 @@ function drawSky(s: Scene, c: Camera, frame: Frame, coastWords = true): void {
  * shoals the master has spoken of, as dashed rings a cable across; the stream at our ship as an arrow; and each ship
  * on the ground ringed and named, red if she has bilged.
  */
-function drawCoast(s: Scene, c: Camera, frame: Frame, errors: ChartError[] | null): void {
+function drawCoast(s: Scene, c: Camera, frame: Frame, errors: ChartError[] | null, bottoms: BottomError[] | null): void {
   const near = (p: Pt) => p.x > -40 && p.y > -40 && p.x < c.width + 40 && p.y < c.height + 40;
+  // The chart's wrong bottoms at its soundings, close in only: a dot where the sounding is, the chart's letters and the
+  // truth's (the bottom on the chart, CB4). Coarser, the bay's thousands of soundings would cover the sea.
+  if (c.scale > BOTTOMS_FROM_SCALE) for (const e of bottoms ?? []) {
+    const p = worldToScreen(c, e);
+    if (!near(p)) continue;
+    s.world.circle(p.x, p.y, 1.5).fill({ color: COAST_COLORS.chart, alpha: 0.9 });
+    label(s, bottomErrorText(e), p.x + 4, p.y - 5, COAST_COLORS.chart, 9);
+  }
   const words = c.scale > 0.05; // a few pixels a cable before the errors are named
   for (const e of errors ?? []) {
     const p = worldToScreen(c, e), look = errorLook(e.fate);

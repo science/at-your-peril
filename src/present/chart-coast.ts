@@ -59,19 +59,14 @@ function contour(c: Coast, level: number, ll: (x: number, y: number) => [number,
   return out;
 }
 
-/** The chart's coast for a world on a coast; null on the open sea. */
-export function chartCoast(world: World): ChartCoast | null {
-  const coast = world.coast;
-  if (!coast) return null;
+/**
+ * Where the chart prints its soundings, in the coast's plane: on a lattice at the chart's spacing, closer in the areas
+ * its spec names (ChartSpec.soundings), each point moved a little by a fixed draw so the soundings do not stand in rows.
+ */
+export function soundingPoints(coast: Coast): { x: number; y: number }[] {
   const chart: Coast = coast.chart ?? coast;
-  const ll = (x: number, y: number): [number, number] => { const g = toLatLon(coast.origin, { x, y }); return [deg(g.lat), deg(g.lon)]; };
-  const paper: Coastal = { origin: coast.origin, coast: chart, t: 0 };
-  const halfTide = Math.round(-(coast.tide?.z0 ?? 0) * 10);
-
-  const soundings: ChartCoast["soundings"] = [];
   const x1 = chart.x0 + chart.cols * chart.cell, y1 = chart.y0 + chart.rows * chart.cell;
-  // The chart's own spacing, and closer in the areas its spec names (ChartSpec.soundings); the lattice's points inside
-  // a closer area give way to the closer one's, so the area is not crowded twice.
+  // The lattice's points inside a closer area give way to the closer one's, so the area is not crowded twice.
   const spec = (coast.chart as PeriodChart | undefined)?.soundings;
   const areas = spec?.closer ?? [];
   const inArea = (x: number, y: number) => areas.some((a) => Math.hypot(x - a.x, y - a.y) < a.radius);
@@ -87,7 +82,20 @@ export function chartCoast(world: World): ChartCoast | null {
       if (l.keep(p.x, p.y)) points.push(p);
     }
   }
-  for (const p of points) {
+  return points;
+}
+
+/** The chart's coast for a world on a coast; null on the open sea. */
+export function chartCoast(world: World): ChartCoast | null {
+  const coast = world.coast;
+  if (!coast) return null;
+  const chart: Coast = coast.chart ?? coast;
+  const ll = (x: number, y: number): [number, number] => { const g = toLatLon(coast.origin, { x, y }); return [deg(g.lat), deg(g.lon)]; };
+  const paper: Coastal = { origin: coast.origin, coast: chart, t: 0 };
+  const halfTide = Math.round(-(coast.tide?.z0 ?? 0) * 10);
+
+  const soundings: ChartCoast["soundings"] = [];
+  for (const p of soundingPoints(coast)) {
     const d = chartedDepth(paper, p);
     if (!(d > 0)) continue;
     const letter = bottomNotation(bottomsAt(paper, p));

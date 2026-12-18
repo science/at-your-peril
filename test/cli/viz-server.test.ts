@@ -277,6 +277,7 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     const page = await connect(server.wsUrl);
     const hello = await page.waitFor((m) => m.type === "hello");
     expect((hello.chartErrors as unknown[]).length).toBeGreaterThan(100);
+    expect((hello.bottomErrors as unknown[]).length).toBeGreaterThan(5);
     page.ws.close();
     await server.close();
     // The anchorage's fixture bay keeps its own soundings; the landing's has a period chart (COVE_CHART).

@@ -29,3 +29,8 @@ export function agroundText(a: NonNullable<ShipFrame["aground"]>): string {
 export function errorLook(fate: ChartError["fate"]): { join: boolean; label: string } {
   return { join: fate === "moved" || fate === "doubled", label: fate === "left-off" ? "left off" : fate };
 }
+
+/** A wrong bottom at a sounding in the god view's words: "chart: fs.sh, truly crs". */
+export function bottomErrorText(e: { chart: string; truth: string }): string {
+  return `chart: ${e.chart}, truly ${e.truth}`;
+}

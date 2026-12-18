@@ -4,7 +4,7 @@
  * the simulation; the page only draws.
  *
  * Messages to the page:
- *   hello   { v, scenario, seed, coastGrid?, chartErrors? } on connect, on a new day, and when the server
+ *   hello   { v, scenario, seed, coastGrid?, chartErrors?, bottomErrors? } on connect, on a new day, and when the server
  *                                                  moves on to the next level (use); coastGrid, the
  *                                                  coast's depths once (src/inspect/coast-grid.ts)
  *   frames  { frames: Frame[] }                    kept frames (every KEEP_EVERY steps and every
@@ -38,7 +38,7 @@ import type { AddressInfo } from "node:net";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
-import { chartErrors, coastGrid } from "../inspect/coast-grid.ts";
+import { bottomErrors, chartErrors, coastGrid } from "../inspect/coast-grid.ts";
 import { pageBuilt } from "./page-age.ts";
 import { predict } from "../inspect/predict.ts";
 import { execute, submit, type Session } from "./session.ts";
@@ -195,11 +195,11 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   };
   /** The god view's hello: with the coast's grid once, when the world has a coast (NB13). */
   const godHello = () => {
-    const grid = coastGrid(session.clock.world), errors = chartErrors(session.clock.world);
+    const grid = coastGrid(session.clock.world), errors = chartErrors(session.clock.world), bottoms = bottomErrors(session.clock.world);
     const built = opts.staticDir ? pageBuilt(opts.staticDir) : undefined;
     // The level's places, framed with the ship when the page opens and labelled (T93).
     const places = session.clock.world.levelOrders?.places;
-    return { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(built ? { pageBuilt: built } : {}), ...(places ? { places } : {}), ...(grid ? { coastGrid: grid } : {}), ...(errors ? { chartErrors: errors } : {}) };
+    return { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(built ? { pageBuilt: built } : {}), ...(places ? { places } : {}), ...(grid ? { coastGrid: grid } : {}), ...(errors ? { chartErrors: errors } : {}), ...(bottoms ? { bottomErrors: bottoms } : {}) };
   };
   /** A line typed in either page: run as if typed at the terminal. */
   const command = (line: string) => {

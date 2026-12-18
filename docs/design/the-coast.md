@@ -720,7 +720,11 @@ bring up the same kinds.
   2026-12-18: the casts by ce's finding; the mixed bottoms by `Coast.also`, the period chart's second kind where it
   covers a quarter of a block (`bottomsAt`, `bottomNotation`, `chartBottoms` in `src/coast/coast.ts`), printed on the
   soundings and said by the master ("Fine sand and shell, by the chart, sir", `chartWords`).
-- **CB4:** the god view's coast layer: the chart's notation, and the truth beside it where the chart is wrong.
+- **CB4:** the god view's coast layer: the chart's notation, and the truth beside it where the chart is wrong. Built
+  2026-12-18: each printed sounding whose true bottom is none of the kinds the chart writes there is sent once with
+  the god view's hello (`bottomErrors` in `src/inspect/coast-grid.ts`, from the chart's own `soundingPoints`) and
+  drawn close in (over about 15 px a cable) as "chart: g, truly s". The period chart takes each block's bottom from
+  the survey, so there are few: 12 on the raid's sheet of the bay, where a sounding falls on a cell unlike its block.
 - **CB5:** the help (`lead`, `chart`) and the player guide (`lead.md`, `chart.md`): reading the bottom.
 
 ## Questions for the user (for the interview)

@@ -3,7 +3,7 @@
  * frames, and draws the selected one. See docs/design/dev-visualizer.md.
  */
 import type { CoastGrid } from "./land.ts";
-import type { ChartError } from "../../../src/inspect/coast-grid.ts";
+import type { BottomError, ChartError } from "../../../src/inspect/coast-grid.ts";
 import { mindPanelShown, pageParams, shownLayers, shownShip } from "./eye.ts";
 import { tackleLines } from "./words.ts";
 import GUI from "lil-gui";
@@ -96,6 +96,7 @@ async function boot(): Promise<void> {
       coastGrid: store.meta.coastGrid ?? null,
       places: store.meta.places ?? null,
       chartErrors: store.meta.chartErrors ?? null,
+      bottomErrors: store.meta.bottomErrors ?? null,
     });
     renders++;
     if (now - lastPanels > 200) { lastPanels = now; panels(frame); timeline(frame); }
@@ -178,7 +179,7 @@ function connect(): void {
     const msg = JSON.parse(String(ev.data)) as { type: string; [k: string]: unknown };
     if (msg.type === "hello") {
       fitted = false;
-      store.reset({ scenario: (msg.scenario as string) ?? null, seed: (msg.seed as number) ?? null, ...(msg.places ? { places: msg.places as Place[] } : {}), ...(msg.coastGrid ? { coastGrid: msg.coastGrid as CoastGrid } : {}), ...(msg.chartErrors ? { chartErrors: msg.chartErrors as ChartError[] } : {}) });
+      store.reset({ scenario: (msg.scenario as string) ?? null, seed: (msg.seed as number) ?? null, ...(msg.places ? { places: msg.places as Place[] } : {}), ...(msg.coastGrid ? { coastGrid: msg.coastGrid as CoastGrid } : {}), ...(msg.chartErrors ? { chartErrors: msg.chartErrors as ChartError[] } : {}), ...(msg.bottomErrors ? { bottomErrors: msg.bottomErrors as BottomError[] } : {}) });
       $("log").textContent = "";
       $("meta").textContent = `${msg.scenario ?? "?"} · seed ${msg.seed ?? "?"}`;
       // An old copy of the page held by the browser draws an old game (the user's UAT, 2026-12-18: no coast).
