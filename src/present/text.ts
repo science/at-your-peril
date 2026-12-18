@@ -48,6 +48,12 @@ import { armingWords, fathomWords, leadCall } from "../orders/lead.ts";
 import type { Bottom } from "../coast/coast.ts";
 import { anchorName, type AnchorId } from "../ship/ground-tackle.ts";
 
+/** The water at low water, in whole fathoms, as the master says it after working the tide off the cast. */
+function lowWords(n: number): string {
+  const w = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n];
+  return n <= 0 ? "next to nothing" : `about ${w ?? String(n)}`;
+}
+
 /** Whole fathoms as the officers say them (T89, 24): "one fathom", "thirty-seven fathoms". */
 const fathomsSaid = (n: number): string => `${countWords(n)} fathom${n === 1 ? "" : "s"}`;
 
@@ -617,7 +623,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       ? `The ${d.name} has struck, sir, ${describeRelative(Number(d.rel))}: she's on the rocks, and bilged.`
       : `Breakers and cries from the ${d.name}, sir, ${describeRelative(Number(d.rel))}: I fear she has struck.`;
     // Making for a place by the lead (shoal-stop.ts).
-    case "MasterStandsOff": return `${fathomWords(Number(d.fathoms))}, sir: five at low water, and I'll stand in no closer by the lead without a sight of ${d.place}: my reckoning may be out. I'm putting her about to stand back the way we came.`;
+    case "MasterStandsOff": return `${fathomWords(Number(d.fathoms))}, sir: ${d.low === undefined ? "five" : lowWords(Number(d.low))} at low water, and I'll stand in no closer by the lead without a sight of ${d.place}: my reckoning may be out. I'm putting her about to stand back the way we came.`;
     // The night orders (night-orders.ts): the officer of the watch sends down for the captain.
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${d.officer} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;

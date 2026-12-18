@@ -29,5 +29,5 @@ export function shoalStop(world: World, events: GameEvent[]): GameEvent[] {
   if (!cast) return [];
   const place = orderedPlace(world, spec.target)!;
   issueOrder(world, { kind: "steer", heading: Math.round((me.ship.heading + 180) % 360) });
-  return [{ t: world.t, type: "MasterStandsOff", significance: 3, data: { fathoms: cast.data!.fathoms, place: place.name } }];
+  return [{ t: world.t, type: "MasterStandsOff", significance: 3, data: { fathoms: cast.data!.fathoms, low: Math.max(0, Math.round((cast.data!.fathoms as number) - tide)), place: place.name } }];
 }

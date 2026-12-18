@@ -27,7 +27,7 @@ describe("the master making for a place by the lead", () => {
     const spec = ours(w).order?.spec;
     expect(spec?.kind).toBe("steer");
     expect(Math.abs(((spec as { heading: number }).heading - heading + 540) % 360 - 180)).toBeGreaterThan(150);
-    expect(describeEvent(said!, w)).toMatch(/^Master: [A-Z][a-z -]+ fathoms[a-z ]*, sir: five at low water, and I'll stand in no closer by the lead without a sight of the cove: my reckoning may be out\. I'm putting her about to stand back the way we came\.$/);
+    expect(describeEvent(said!, w)).toMatch(/^Master: [A-Z][a-z -]+ fathoms[a-z ]*, sir: (about )?(four|five) at low water, and I'll stand in no closer by the lead without a sight of the cove: my reckoning may be out\. I'm putting her about to stand back the way we came\.$/);
   });
 
   it("leaves any other order to the captain", () => {
