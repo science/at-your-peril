@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { chartFrame } from "../present/chart-frame.ts";
 import { nightOrdersWords } from "../orders/night-orders.ts";
 import { NoWater } from "../orders/shoal-route.ts";
 import { firstLieutenantAway } from "../orders/raid-ashore.ts";
@@ -971,9 +972,19 @@ function chartWords(s: Session): string[] {
   const world = s.clock.world, c = stationOf(world);
   if (c.at !== "below" || c.moving) return ["(The chart is below. Go below to work on it.)"];
   const marks = chartOf(world).marks, head = `The chart, ${clockTime(world.t)}.`;
-  if (!marks.length) return [`${head} Nothing in pencil: only the printed buoys.`];
+  const lead = castsWords(world);
+  if (!marks.length) return [`${head} Nothing in pencil: only the printed buoys.`, ...lead];
   const own = [...marks].reverse().find((m) => m.kind === "position");
-  return [`${head} In pencil:`, ...marks.map((m) => `  ${m.id}. ${markWords(m, own)}, ${clockTime(m.t)}.`)];
+  return [`${head} In pencil:`, ...marks.map((m) => `  ${m.id}. ${markWords(m, own)}, ${clockTime(m.t)}.`), ...lead];
+}
+
+/** The casts last pencilled, newest last: the time, the depth and the bottom, as the sheet has them ("18:40 9 s"). */
+const CASTS_LISTED = 8;
+function castsWords(world: World): string[] {
+  const casts = chartFrame(world).casts ?? [];
+  if (!casts.length) return [];
+  const shown = casts.slice(-CASTS_LISTED).map((c) => `${c.when} ${c.fathoms === null ? "no bottom" : `${Math.floor(c.fathoms)}${c.bottom ? ` ${c.bottom}` : ""}`}`);
+  return [`  The lead, the last casts pencilled: ${shown.join("; ")}.`];
 }
 
 function markWords(m: PencilMark, own: PencilMark | undefined): string {

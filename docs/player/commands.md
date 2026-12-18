@@ -1686,9 +1686,10 @@ and every vessel where she was last seen (one hailed from the masthead, as a bea
 master pencils her position at each turn of the half-hour glass, and a sail reported while you
 are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
 comes back only if she is seen again. The chart is read and rubbed out only below.
-Each cast of the lead is pencilled where the master reckoned she was, with its depth. On a coast
-the sheet prints the coast as your old chart has it: shore, drying edge, soundings and rocks
-("*" dries, "+" covered, "?" doubtful), its grid off the true by the sheet's error.
+Each cast of the lead is pencilled where the master reckoned she was, with its depth and the bottom
+the arming brought up ("9 s": s sand, m mud, sh shell, g gravel, r rock); chart lists the last.
+On a coast the sheet prints the coast as your old chart has it: shore, drying edge, soundings
+and rocks ("*" dries, "+" covered, "?" doubtful), its grid off the true by the sheet's error.
 
 what's our position?         the master's reckoning: latitude and longitude by account, and how
                               far she has run, and on what bearing, from his last fix or her

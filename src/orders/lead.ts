@@ -63,7 +63,7 @@ const NO_WAY_KN = 0.5;
 
 /** A cast of the lead as the master keeps it: when and where, and the depth called (null, no bottom). */
 /** A cast: where she truly was (x, y), and for our own ship where the master reckoned she was, as he pencils it. */
-export interface Cast { t: number; x: number; y: number; fathoms: number | null; reckoned?: { x: number; y: number } }
+export interface Cast { t: number; x: number; y: number; fathoms: number | null; reckoned?: { x: number; y: number }; bottom?: Bottom }
 
 /** Casts kept, the oldest dropped past this. */
 const CASTS_KEPT = 400;
@@ -157,7 +157,7 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   }
   v.sounded = { t: world.t, fathoms, ...(fathoms !== null ? { bottom: lead.bottom! } : {}) };
   const reckoned = v === ours(world) ? reckonedOf(world) : null;
-  keepCast(v, { t: world.t, x: at.x, y: at.y, fathoms, ...(reckoned ? { reckoned } : {}) });
+  keepCast(v, { t: world.t, x: at.x, y: at.y, fathoms, ...(fathoms !== null ? { bottom: lead.bottom! } : {}), ...(reckoned ? { reckoned } : {}) });
   if (reckoned) reachTo(world, reckoned);
   return events;
 }

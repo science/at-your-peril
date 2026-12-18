@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
 import { chartCoast } from "../../src/present/chart-coast.ts";
-import { chartFrame } from "../../src/present/chart-frame.ts";
+import { BOTTOM_NOTATION, chartFrame } from "../../src/present/chart-frame.ts";
 import { periodChart, type ChartSpec } from "../../src/coast/period-chart.ts";
 import { toLatLon } from "../../src/core/geo.ts";
 import { keepLead } from "../../src/orders/lead.ts";
@@ -83,9 +83,39 @@ describe("the casts pencilled on the chart (CS9)", () => {
     const last = v.casts![v.casts!.length - 1]!;
     expect(casts[casts.length - 1]).toMatchObject({ fathoms: last.fathoms, ...toLatLonRounded(w, last.reckoned!) });
   });
+
+  // The landing at the chart (item 3): the arming's bottom beside the depth, in the period chart's notation (agreed
+  // with 21): s sand, m mud, sh shell, g gravel, r rock; none for no bottom or a bottom not made out.
+  it("pencils with each cast the bottom the arming brought up, in the chart's notation", () => {
+    const w = bayWith({}), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    sail(w, 200);
+    const casts = chartFrame(w).casts!;
+    const found = v.casts!.filter((k) => k.fathoms !== null);
+    expect(found.length).toBeGreaterThan(0);
+    for (const [i, k] of v.casts!.entries()) {
+      expect(casts[i]!.bottom).toBe(k.fathoms === null || !k.bottom || k.bottom === "unknown" ? null : BOTTOM_NOTATION[k.bottom]);
+    }
+    expect(casts.some((c) => c.bottom !== null)).toBe(true);
+  });
 });
 
 function toLatLonRounded(w: World, p: { x: number; y: number }) {
   const g = toLatLon(w.origin, p);
   return { lat: Math.round(g.lat * 1e6) / 1e6, lon: Math.round(g.lon * 1e6) / 1e6 };
 }
+
+describe("the casts at the terminal (the landing at the chart)", () => {
+  it("are listed by the chart command below, with the depth and the bottom", async () => {
+    const { startLevel } = await import("../../src/cli/game.ts");
+    const { execute } = await import("../../src/cli/session.ts");
+    const r = startLevel("landing", { seed: 6, autoPause: "off", station: null, save: null, replay: null });
+    if ("error" in r) throw new Error(r.error);
+    const w = r.session.clock.world;
+    w.ships[0]!.ship.y = 2000; // in soundings
+    execute(r.session, "keep the lead going");
+    execute(r.session, "below");
+    execute(r.session, "wait 5");
+    expect(execute(r.session, "chart").join("\n")).toMatch(/The lead, the last casts pencilled: (?:\d\d:\d\d (?:\d+ (?:s|m|sh|g|r)|no bottom)(?:; |\.))+$/m);
+  });
+});

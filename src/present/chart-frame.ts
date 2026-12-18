@@ -9,6 +9,7 @@
  * are charted, and the pencil where the ship believed things were. No world coordinates and no
  * origin are sent, so the page cannot place anything the chart does not hold.
  */
+import type { Bottom } from "../coast/coast.ts";
 import { toLatLon, type LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
@@ -17,6 +18,13 @@ import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { orderBookOf, type PartState } from "../orders/order-book.ts";
 import { ours, type World } from "../orders/world.ts";
 import { clockTime, describeEvent } from "./text.ts";
+
+/**
+ * The bottom as a chart of the period notes it beside a sounding (agreed with 21, who prints it: "9 s"): s sand, m
+ * mud, sh shell, g gravel, r rock. Not made out, nothing. The finer notations (fs, crs, oz, st, wd) wait on finer
+ * kinds of bottom in the coast.
+ */
+export const BOTTOM_NOTATION: Record<Bottom, string | null> = { sand: "s", mud: "m", shell: "sh", gravel: "g", rock: "r", unknown: null };
 
 export const CHART_VERSION = 1;
 
@@ -42,7 +50,7 @@ export interface ChartFrame {
   orders: { key: string; parts: { id: string; words: string; state: PartState; t: number | null; when: string | null; line: string | null; warnings: { t: number; when: string; line: string }[] }[] }[];
   captain: { at: Where; to: Where | null };
   /** The casts of the lead, pencilled where the master reckoned she was, with the depth found (null: no bottom). */
-  casts?: { lat: number; lon: number; fathoms: number | null; when: string }[];
+  casts?: { lat: number; lon: number; fathoms: number | null; when: string; bottom: string | null }[];
   /** The wind as last had on deck (the user's UAT, 2026-12-17): from (deg true), mean speed (kn), force, and when; none before he has been below. */
   wind?: { from: number; kn: number; force: number; when: string };
 }
@@ -68,7 +76,7 @@ export function chartFrame(world: World): ChartFrame {
     if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn, range: Math.round(m.range) };
     return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
   });
-  const casts = (ours(world).casts ?? []).flatMap((k) => (k.reckoned ? [{ ...at(world, k.reckoned), fathoms: k.fathoms, when: clockTime(k.t) }] : []));
+  const casts = (ours(world).casts ?? []).flatMap((k) => (k.reckoned ? [{ ...at(world, k.reckoned), fathoms: k.fathoms, when: clockTime(k.t), bottom: k.fathoms !== null && k.bottom ? BOTTOM_NOTATION[k.bottom] : null }] : []));
   // The sheet is printed paper: cut to hold what is printed, her departure, and every place ever pencilled on it
   // (the chart's reach), so rubbing out the pencil never shrinks it or leaves it blank.
   // Before the master has begun his reckoning, his departure is where she lies (reckonedOf).

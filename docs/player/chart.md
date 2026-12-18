@@ -68,8 +68,10 @@ she knew it.
 - **Nothing is rubbed out but by you.** A vessel pencilled again keeps her earlier marks, so her
   marks show where she has been. A mark you rub out is not put back unless she is seen again.
 - **Every cast of the lead** is pencilled where the master reckoned she was when it was cast, with
-  the depth found: "4¾", or "no bottom". Where casts fall on one another, as at anchor, only the
-  newest is written.
+  the depth found: "4¾", or "no bottom", and the bottom the tallow in the lead's arming brought
+  up, as a chart of the period notes it: "9 s" (s sand, m mud, sh shell, g gravel, r rock). Match
+  them against the chart's own soundings to find where she is. Where casts fall on one another, as
+  at anchor, only the newest is written. Below, `chart` lists the last eight casts at the terminal.
 
 On a coast the sheet also prints the coast, in ink, as the chart you were given shows it. That
 is an old chart, not the truth (see [the lead](lead.md#the-chart-is-old)):
