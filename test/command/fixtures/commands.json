@@ -7734,6 +7734,73 @@
       ]
     },
     {
+      "id": "anchor-veer-named",
+      "section": "deck",
+      "status": "active",
+      "canonical": "veer the small bower to sixty fathoms",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "veer",
+          "fathoms": 60,
+          "anchor": "small-bower"
+        }
+      },
+      "lexicon": [
+        "veer the small bower to sixty fathoms",
+        "veer away the small bower's cable to 60 fathoms",
+        "veer to sixty fathoms on the small bower",
+        "give her sixty fathoms on the small bower"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "anchor-veer-more-named",
+      "section": "deck",
+      "status": "active",
+      "canonical": "give her more cable on the best bower",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "veer",
+          "scope": "more",
+          "anchor": "best-bower"
+        }
+      },
+      "lexicon": [
+        "give her more cable on the best bower",
+        "veer more cable on the best bower",
+        "veer the best bower more",
+        "pay out more of the best bower's cable"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "anchor-veer-long-named",
+      "section": "deck",
+      "status": "active",
+      "canonical": "veer the best bower to the long service",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "anchor",
+          "what": "veer",
+          "scope": "long",
+          "anchor": "best-bower"
+        }
+      },
+      "lexicon": [
+        "veer the best bower to the long service",
+        "give her the long service on the best bower"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "anchor-veer-long",
       "section": "deck",
       "status": "active",

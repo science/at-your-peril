@@ -26,6 +26,15 @@ recording. Fixture group `make-for-off`, lexicon lines only. To add just before 
   to the east of it").
 - Tests: the kind's reading in `test/command/model.test.ts`.
 
+### Veering a named anchor (J6's UAT of mission 2, 2026-12-18)
+
+No new intent, verb or kind. The anchor intent's veer (`{ kind: "anchor", what: "veer", fathoms | scope, anchor? }`) is
+read with the anchor named by the lexicon: "veer the small bower to sixty fathoms", "give her more cable on the best
+bower", "veer the best bower to the long service" (fixture groups `anchor-veer-named`, `anchor-veer-more-named`,
+`anchor-veer-long-named`, lexicon lines only). Before the run: let the Jev verb for veering and the model's veer kind
+carry the anchor named, as `let-go` does, and add a Jev and a model line to each group ("pay out the small bower to
+sixty fathoms", "ease the best bower some more").
+
 ### Our speed, and how far our guns reach (the user's UAT of the first command, 2026-12-18)
 
 Two new ask subjects, lexicon only. `{ kind: "ask", about: "speed" }` ("what's our speed?", "how fast are we going?",

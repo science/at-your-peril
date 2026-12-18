@@ -315,6 +315,8 @@ function readTow(said: string, ctx: ParseContext): DeckIntent | null {
 const AN = "(best bower|small bower|sheet anchor|sheet|stream anchor|stream|kedge anchor|kedge|bower)";
 const FATHOMS = "(\\d+(?:\\.\\d+)?) fathoms?";
 const ON_CABLE = "(?: on (?:cable|our cable|her cable))?";
+/** An anchor named, or its cable: "the small bower", "the best bower's cable" (the name captured). */
+const CABLE_OF = `${AN}(?: anchor)?(?:(?:'s)? (?:cable|hawser))?`;
 
 /** An anchor's words to its id: "the best bower", "the stream anchor", "the kedge"; "the bower" is the best. */
 function anchorNamed(w: string | undefined): AnchorId | undefined {
@@ -343,9 +345,18 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
     return anchorOrder("come-to", { ...(r[3] ? { fathoms: Number(r[3]) } : {}), ...(r[4] ? { spring: true } : {}) });
   }
   if ((r = m(`(?:let go|drop|let fall) (?:our )?(?:${AN}|anchor)(?: anchor)?(?: here| now)?`))) return anchorOrder("let-go", named(r[1]));
-  if ((r = m(`(?:veer|veer away|pay out)(?: cable)? to ${FATHOMS}|give her ${FATHOMS}(?: of cable)?`))) return anchorOrder("veer", { fathoms: Number(r[1] ?? r[2]) });
-  if (m("(?:veer|veer away)(?: cable)? to long service|give her long service")) return anchorOrder("veer", { scope: "long" });
-  if (m("(?:give her|veer|veer away|pay out) more cable")) return anchorOrder("veer", { scope: "more" });
+  // Veering, with or without the anchor named (J6: "veer the small bower to sixty fathoms", "give her more cable on
+  // the best bower"): the name before the scope, or after it with "on".
+  if ((r = m(`(?:veer|veer away|pay out)(?: cable)? to ${FATHOMS}(?: on ${CABLE_OF})?|give her ${FATHOMS}(?: of cable)?(?: on ${CABLE_OF})?`))) {
+    return anchorOrder("veer", { fathoms: Number(r[1] ?? r[3]), ...named(r[2] ?? r[4]) });
+  }
+  if ((r = m(`(?:veer|veer away|pay out) ${CABLE_OF} to ${FATHOMS}`))) return anchorOrder("veer", { fathoms: Number(r[2]), ...named(r[1]) });
+  if ((r = m(`(?:veer|veer away)(?: cable| ${CABLE_OF})? to long service(?: on ${CABLE_OF})?|give her long service(?: on ${CABLE_OF})?`))) {
+    return anchorOrder("veer", { scope: "long", ...named(r[1] ?? r[2] ?? r[3]) });
+  }
+  if ((r = m(`(?:give her|veer|veer away|pay out) more cable(?: on ${CABLE_OF})?|(?:veer|veer away|pay out) ${CABLE_OF} more|(?:veer|pay out) more of ${CABLE_OF}`))) {
+    return anchorOrder("veer", { scope: "more", ...named(r[1] ?? r[2] ?? r[3]) });
+  }
   if (m("heave (?:in )?(?:to )?(?:a )?short(?: stay)?")) return anchorOrder("heave-in", { scope: "short" });
   // At the capstan with no scope said, as when kedging off (T90): "heave in", "heave her off", "man the capstan and heave away".
   if (m("(?:man capstan and )?heave (?:in|away)|heave (?:her |us )?off")) return anchorOrder("heave-in", { scope: "short" });

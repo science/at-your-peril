@@ -45,6 +45,8 @@ She lies down-wind and down-tide of her anchor and swings with them. The cable l
 ground; the longer the scope, the better it holds and the softer it rides in a sea.
 
 - `veer to sixty fathoms`, `veer to the long service` (seven times the depth), `give her more cable`.
+  With two anchors down, name the one: `veer the small bower to sixty fathoms`, `give her more cable on
+  the best bower`; with none named, the master veers the one she rides to.
 - `how is she riding?` (or `is she holding?`, `how much cable have we out?`): the master names the
   anchor, the depth and the ground, the cable veered, and whether she holds, rides hard or drives.
 - `heave in to a short stay` (or `heave in to thirty fathoms`): at the capstan, about two fathoms a
