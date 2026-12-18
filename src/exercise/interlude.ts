@@ -23,6 +23,9 @@ const warm = (o: Outcome) => o === "distinguished" || o === "gazetted";
 const PRATT: Acquaintance = { id: "pratt", name: "Mr Daniel Pratt", short: "Mr Pratt", who: "a prize agent of Plymouth", regard: 0 };
 const BROCKWELL: Acquaintance = { id: "brockwell", name: "Mr Elias Brockwell", short: "Mr Brockwell", who: "a contractor to the Victualling Board", regard: 0, friendsAt: ["plymouth"] };
 
+/** The fitting the admiral's loan writes in the career: the raid's level reads it (raidOptionsFor, raid-level.ts). */
+export const LENT_MARINES = "a sergeant's party of marines and a boat's crew, lent from the flagship";
+
 /** The advance a prize agent will make against money not yet condemned (ESTIMATE). */
 export const ADVANCE = 100;
 /** What advancing his people their share costs him (ESTIMATE). */
@@ -131,7 +134,7 @@ function flagship(c: Career): SceneScript {
   const kept: Effect = { letter: { date: "November 1796", from: "the Admiralty", to: c.name, lines: orders.filter(Boolean) } };
   const ask: Choice = warm(o) || regard > 0
     ? { label: "Ask him to lend you marines and a boat's crew.", reply: paragraphs(`"You shall have a sergeant's party from the flagship, and a boat's crew of my own people. Bring them back to me, ${surname}." He writes the order himself.`),
-        effects: [{ fitting: "a sergeant's party of marines and a boat's crew, lent from the flagship" }, { ledger: { who: "carrow", kind: "he-owes", cause: "he lent you marines and a boat's crew for the particular service" } }, kept] }
+        effects: [{ fitting: LENT_MARINES }, { ledger: { who: "carrow", kind: "he-owes", cause: "he lent you marines and a boat's crew for the particular service" } }, kept] }
     : { label: "Ask him to lend you marines and a boat's crew.", reply: paragraphs(`"No." He lets the word stand a moment. "You will have what the ${ship} has. Make it serve."`),
         effects: [{ regard: "carrow", by: -1 }, kept] };
   return {

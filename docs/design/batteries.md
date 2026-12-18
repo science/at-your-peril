@@ -494,6 +494,15 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     it lasts, not as a figure. Fire aboard is not in this layer (the ship's own panel has it).
   - Under the captain's eye the whole layer is left out (`ENEMY_LAYERS`): a battery's alarm and the raid ashore are
     what the captain learns only by his officers' reports.
+- **The marines lent from the flagship (the career's fitting):** `RaidLevelOptions.marines` puts them in the raid's
+  ground, where the council already reads them: they go with the party, and the sergeant may lead it.
+  `raidOptionsFor(career)` (`src/cli/raid-level.ts`) gives a sergeant's party, twelve (`MARINES_LENT`, ESTIMATE:
+  a sergeant, a corporal and ten privates), when the career holds the admiral's loan (`LENT_MARINES`,
+  `src/exercise/interlude.ts`, the flagship scene). Nothing starts the raid from the career yet: T88's chain of the
+  mission will call it. The boat's crew lent with them changes nothing yet.
+- **Owed, the spike drawn:** a spiked gun is served again after `SPIKE_HOLDS_S` (six hours, ESTIMATE), which
+  `raidResult` reports as `spikedUntil` for T88's week; within the level it never comes, as the level ends when the
+  party is back aboard.
 
 ## Decided here (for the user to overrule)
 

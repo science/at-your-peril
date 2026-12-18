@@ -15,6 +15,8 @@
  * - the strand below the town: the sand flat of Erquy's anchorage, out of every arc, drying 750 m out, a longer climb,
  *   and the village and its troops 600 m off.
  */
+import type { Career } from "../exercise/career.ts";
+import { LENT_MARINES } from "../exercise/interlude.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -32,7 +34,16 @@ const DAYS = { day: { month: 2, day: 17, start: 5 * 3600 }, night: { month: 10, 
 const WIND_KN = 13; // a moderate breeze, west-north-west
 const WIND_FROM = 292.5;
 
-export interface RaidLevelOptions { night?: boolean }
+/** The level by night, and the marines lent to it (the career's fitting; none by default). */
+export interface RaidLevelOptions { night?: boolean; marines?: number }
+
+/** A sergeant's party: a sergeant, a corporal and ten privates (ESTIMATE). */
+export const MARINES_LENT = 12;
+
+/** The level's options for a career: the marines the admiral lent, if he lent them (the flagship scene). */
+export function raidOptionsFor(c: Pick<Career, "fittings">, opts: RaidLevelOptions = {}): RaidLevelOptions {
+  return c.fittings.includes(LENT_MARINES) ? { ...opts, marines: MARINES_LENT } : { ...opts };
+}
 
 /** The battery the raid is for: T88's id for Erquy's district. */
 export const ERQUY = "erquy";
@@ -75,6 +86,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   world.raidGround = {
     climbS: Object.fromEntries(RAID_PLACES.map((p) => [p.id, p.climbS])), marchS: 20 * 60, troops: 60,
     marchFrom: Object.fromEntries(RAID_PLACES.flatMap((p) => ('marchS' in p ? [[p.id, p.marchS]] : []))),
+    ...(opts.marines ? { marines: opts.marines } : {}),
   };
   world.raidLevel = { battery: ERQUY };
   world.damage = "real"; // no umpires aboard: a King's ship against the enemy, as in the first command (the T90 UAT)

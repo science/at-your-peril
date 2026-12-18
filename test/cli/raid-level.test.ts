@@ -3,7 +3,9 @@
  * d'Erquy, the landing places, the ship four miles off, by day and by night; and what T88 reads of it, raidResult.
  */
 import { describe, expect, it } from "vitest";
-import { ERQUY, raidLevel } from "../../src/cli/raid-level.ts";
+import { ERQUY, MARINES_LENT, raidLevel, raidOptionsFor } from "../../src/cli/raid-level.ts";
+import { newCareer } from "../../src/exercise/career.ts";
+import { LENT_MARINES } from "../../src/exercise/interlude.ts";
 import { batteryBears, batteryOf } from "../../src/orders/battery.ts";
 import { isBeach } from "../../src/coast/beach.ts";
 import { chartedDepth } from "../../src/coast/coast.ts";
@@ -121,5 +123,27 @@ describe("the raid's level (BA9b)", () => {
     if (r.state === "spiked") expect(r.spikedUntil).toBeGreaterThan(w.t);
     const letter = raidLetter(w).join(" ");
     expect(letter).toMatch(/the battery on the cape commanded the anchorage(?: of Erquy)?, I sent my first lieutenant with thirty seamen to land at the cove under the cape and take it from the land side\./);
+  });
+});
+
+describe("the marines lent from the flagship (the career's fitting)", () => {
+  it("are in the raid's ground when the level is given them, and none otherwise", () => {
+    expect(raidLevel(1).raidGround!.marines).toBeUndefined();
+    expect(raidLevel(1, { marines: MARINES_LENT }).raidGround!.marines).toBe(MARINES_LENT);
+    // A sergeant's party: a sergeant, a corporal and ten privates (ESTIMATE).
+    expect(MARINES_LENT).toBe(12);
+  });
+
+  it("come from the career's fittings: the admiral's sergeant's party if he lent it", () => {
+    const c = newCareer("Test");
+    expect(raidOptionsFor(c, { night: true })).toEqual({ night: true });
+    c.fittings.push(LENT_MARINES);
+    expect(raidOptionsFor(c, { night: true })).toEqual({ night: true, marines: MARINES_LENT });
+  });
+
+  it("go with the party at the council, and the sergeant may lead it", () => {
+    const w = raidLevel(1, { marines: MARINES_LENT });
+    expect(openCouncil(w)).toEqual({ ok: true });
+    expect(w.council!.plan.marines).toBe(MARINES_LENT);
   });
 });
