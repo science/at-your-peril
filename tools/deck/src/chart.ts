@@ -117,6 +117,25 @@ export function castLabels(casts: readonly { fathoms: number | null; bottom?: st
   });
 }
 
+/** Casts' words closer than this on the screen (px) crowd one another: one is written. */
+export const CAST_CROWD = 14;
+
+/**
+ * The words written beside each cast on the screen, `castLabels` thinned where they would crowd (within `CAST_CROWD`):
+ * a depth found is kept over "no bottom", and among either the later (the pickup at the chart: hove to for the
+ * deep-sea lead, its "24 m" lay under the hand lead's "no bottom" after it and was lost). Null, a bare dot.
+ */
+export function castsWritten(casts: readonly { fathoms: number | null; bottom?: string | null }[], at: readonly { px: number; py: number }[], near = CAST_CROWD): (string | null)[] {
+  const labels = castLabels(casts), out: (string | null)[] = casts.map(() => null), kept: { px: number; py: number }[] = [];
+  const order = casts.map((_, k) => k).reverse();
+  for (const k of [...order.filter((k) => casts[k]!.fathoms !== null), ...order.filter((k) => casts[k]!.fathoms === null)]) {
+    const words = labels[k], p = at[k]!;
+    if (!words || kept.some((d) => Math.hypot(d.px - p.px, d.py - p.py) < near)) continue;
+    kept.push(p); out[k] = words;
+  }
+  return out;
+}
+
 /**
  * Her track as the page inks it (J6's UAT, 2026-12-18): legs through her positions in the order plotted, each segment
  * belonging to its later position. A fix that moved her (`from`, where the reckoning had her) ends the leg before at

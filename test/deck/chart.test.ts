@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -164,6 +164,17 @@ describe("the casts pencilled with their bottom (CB3; ce's finding, 2026-12-18)"
   it("writes 'no bottom' once, on the first cast after one with bottom, and leaves the rest bare dots", () => {
     expect(castLabels([{ fathoms: null }, { fathoms: null }, { fathoms: 12, bottom: "s" }, { fathoms: null }, { fathoms: null }]))
       .toEqual(["no bottom", null, "12 s", "no bottom", null]);
+  });
+
+  // The pickup at the chart (2026-12-18): hove to for the deep-sea lead, its "24 m" lay under the "no bottom" of the
+  // hand lead's casts after it, and the later words won: the one depth found was not on the chart.
+  it("where words would crowd, keeps a depth over 'no bottom', and among either the later", () => {
+    const casts = [{ fathoms: null }, { fathoms: 24, bottom: "m" }, { fathoms: null }, { fathoms: null }];
+    const at = [{ px: 0, py: 0 }, { px: 100, py: 100 }, { px: 104, py: 102 }, { px: 105, py: 103 }];
+    expect(castsWritten(casts, at)).toEqual(["no bottom", "24 m", null, null]);
+    const two = [{ fathoms: 9, bottom: "s" }, { fathoms: 8, bottom: "s" }];
+    expect(castsWritten(two, [{ px: 0, py: 0 }, { px: 3, py: 3 }])).toEqual([null, "8 s"]);
+    expect(castsWritten(two, [{ px: 0, py: 0 }, { px: 40, py: 3 }])).toEqual(["9 s", "8 s"]);
   });
 });
 

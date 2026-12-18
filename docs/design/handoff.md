@@ -1243,7 +1243,9 @@ The coordinator's overnight direction: the landing playable from the captain's v
   `chartWithTide` in `text.ts`): "the chart has eleven" counted the tide where the sheet printed six. The chart page
   keeps printed names off other places' dots, sets them further out ring by ring when crowded, with a leader line
   (`placeLabel`'s `leader` in `tools/deck/src/chart.ts`), and the pencil's times likewise. The master's doubt asked
-  before his reckoning began gives the departure as now, not 08:00.
+  before his reckoning began gives the departure as now, not 08:00. Casts' words that would crowd keep a depth over
+  "no bottom" (`castsWritten` in `chart.ts`; the deep-sea cast's "24 m" was lost under the hand lead's "no bottom"),
+  rimmed in paper over the printed soundings.
 - **Found and not mended:** the route can still pass a cable off a reef covered at high water (seed 11).
   In the pickup at seed 3 the deep-sea cast hove to does not yet move the reckoning: the last five casts a cable
   apart (four of no bottom from the run in) count as a line and leave the deep cast out (sent to ce, 2026-12-18).

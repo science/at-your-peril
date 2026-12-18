@@ -13,7 +13,7 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -347,17 +347,12 @@ function drawCoast(g: CanvasRenderingContext2D, c: ChartCoast, at: (p: LatLon) =
 function drawCasts(g: CanvasRenderingContext2D, casts: NonNullable<ChartFrame["casts"]>, at: (p: LatLon) => { px: number; py: number }): void {
   g.save();
   g.fillStyle = PENCIL; g.font = `italic 10px ${SERIF}`; g.textAlign = "left"; g.textBaseline = "middle";
-  const drawn: { px: number; py: number }[] = [];
-  const labels = castLabels(casts);
-  for (let k = casts.length - 1; k >= 0; k--) {
-    const c = casts[k]!, p = at(c), words = labels[k];
-    // A bare dot is never crowded out; a cast with words gives way to a later one drawn close by.
-    if (words && drawn.some((d) => Math.hypot(d.px - p.px, d.py - p.py) < 14)) continue;
-    g.beginPath(); g.arc(p.px, p.py, 1.2, 0, 2 * Math.PI); g.fill();
-    if (!words) continue;
-    drawn.push(p);
-    g.fillText(words, p.px + 4, p.py);
-  }
+  // Every cast a dot; words where they do not crowd, a depth before "no bottom" (castsWritten), rimmed in paper so
+  // that they read over the printed soundings, as the pencil's words are.
+  const points = casts.map((c) => at(c)), words = castsWritten(casts, points);
+  for (const p of points) { g.beginPath(); g.arc(p.px, p.py, 1.2, 0, 2 * Math.PI); g.fill(); }
+  g.strokeStyle = PAPER; g.lineWidth = 3; g.lineJoin = "round";
+  words.forEach((w, k) => { if (w) { g.strokeText(w, points[k]!.px + 4, points[k]!.py); g.fillText(w, points[k]!.px + 4, points[k]!.py); } });
   g.restore();
 }
 
