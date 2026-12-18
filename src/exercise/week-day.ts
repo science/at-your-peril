@@ -154,7 +154,7 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
         said = `The convoy lies in ${harbour} under the corvette's guns, sir. The orders forbid us to take on a ship of her force, and I'd not try for the coasters with her lying there.`;
       } else {
         const r = roused(week, d.id), armed = patrols.filter((p) => p !== "chasse-maree").length, what = t.kind === "privateer" ? "the privateer" : "the gun-boat";
-        const carried = rng.chance(CUT_OUT[t.kind] * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed), "week: the boats cut her out");
+        const carried = rng.chance(CUT_OUT[t.kind] * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week), "week: the boats cut her out");
         let wounded = 0, killed = 0;
         for (let i = 0; i < WOUND_ROLLS + 1; i++) if (rng.chance(0.2 + 0.3 * r, "week: a man wounded")) wounded++;
         for (let i = 0; i < KILL_ROLLS; i++) if (rng.chance(0.08 + 0.15 * r, "week: a man killed")) killed++;
@@ -171,7 +171,7 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
     } else {
       const r = roused(week, d.id), name = BATTERY_NAMES[choice.battery] ?? choice.battery;
       const armed = patrols.filter((p) => p !== "chasse-maree").length;
-      const carried = rng.chance(RAID_CARRIES * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed), "week: the raid carries the battery");
+      const carried = rng.chance(RAID_CARRIES * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed) * partyStrength(week), "week: the raid carries the battery");
       let wounded = 0, killed = 0;
       for (let i = 0; i < WOUND_ROLLS; i++) if (rng.chance(0.15 + 0.3 * r, "week: a man wounded")) wounded++;
       for (let i = 0; i < KILL_ROLLS; i++) if (rng.chance(0.05 + 0.15 * r, "week: a man killed")) killed++;
@@ -195,7 +195,7 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
 export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string): { outcome: Outcome; words: string } {
   quietDay(week.attention, "district" in choice ? [choice.district] : []);
   week.station = "district" in choice ? choice.district : "offing";
-  const words = `First lieutenant: ${said}`;
+  const words = `${reporter(week)}: ${said}`;
   week.log.push({ day: week.day, choice, how, outcome, words });
   stepWarship(week, "district" in choice ? choice.district : undefined);
   week.day++;
@@ -236,6 +236,34 @@ export interface RaidPlayed {
   wounded: number;
   missing: number;
   seen?: boolean;
+  /** Who was lost (4b's raid result, agreed 2026-12-18): officers by role, and the marines and seamen; taken is left ashore. */
+  lost?: {
+    officers: { role: string; name?: string; fate: "killed" | "wounded" | "taken" }[];
+    marines: { killed: number; wounded: number; taken: number };
+    seamen: { killed: number; wounded: number; taken: number };
+  };
+}
+
+/** Her company (the Albatross class's complement): what is gone of it weakens the officers' parties (J7 2). */
+const COMPANY = 121;
+/** A party the officers lead without the first lieutenant, led by the master's mate (ESTIMATE). */
+const WITHOUT_HIM = 0.8;
+/** Days a wounded officer is on the surgeon's list (ESTIMATE). */
+const OFFICER_MENDS = 3;
+
+/** Whether the first lieutenant is away from his duty this morning: killed, taken, or on the surgeon's list. */
+function firstLieutenantAway(week: Week): boolean {
+  return (week.officers ?? []).some((o) => o.role === "first-lieutenant" && (o.fate !== "wounded" || week.day < (o.until ?? 0)));
+}
+
+/** Who gives the ship's reports: the first lieutenant, or with him away the master. */
+function reporter(week: Week): string {
+  return firstLieutenantAway(week) ? "Master" : "First lieutenant";
+}
+
+/** What the officers' parties are worth this morning, as a share of their full strength (J7 2). */
+export function partyStrength(week: Week): number {
+  return Math.max(0, 1 - week.killed / COMPANY) * (firstLieutenantAway(week) ? WITHOUT_HIM : 1);
 }
 
 /**
@@ -251,6 +279,8 @@ export function raidPlayed(week: Week, choice: Extract<Choice, { kind: "raid" }>
   const lost = r.killed + r.missing;
   week.killed += lost;
   week.wounded += r.wounded;
+  // The officers lost or hurt (J7 2): the wounded back on duty after the surgeon's days.
+  for (const o of r.lost?.officers ?? []) (week.officers ??= []).push({ ...o, ...(o.fate === "wounded" ? { until: week.day + 1 + OFFICER_MENDS } : {}) });
   raise(att, choice.district, r.state === "destroyed" ? "destroyed" : "raid");
   if (r.seen !== false) alarmAlong(att);
   if (r.state === "destroyed") week.targets[choice.battery] = "destroyed";
@@ -259,6 +289,18 @@ export function raidPlayed(week: Week, choice: Extract<Choice, { kind: "raid" }>
   if (r.state === "spiked") return endDay(week, choice, "in-hand", "spiked", `We spiked the guns of ${name}, sir, but left the magazine: they'll have them drilled out and served again by tonight. ${cost}`);
   if (r.ended === "left" && !lost && !r.wounded) return endDay(week, choice, "in-hand", "withdrawn", `We went in for ${name}, sir, and brought the party off again without carrying it. ${cost}`);
   return endDay(week, choice, "in-hand", "beaten-off", `We tried ${name}, sir, and were beaten off. ${cost}`);
+}
+
+/** The ship's state at eight: never all well while any are lost or hurt (J7 2; J6: "All well aboard" after 22 lost). */
+function shipWords(week: Week): string {
+  const parts: string[] = [];
+  const gone = (week.officers ?? []).filter((o) => o.fate !== "wounded").map((o) => `the ${o.role.replace(/-/g, " ")} ${o.fate === "killed" ? "killed" : "taken ashore"}`);
+  const hurt = (week.officers ?? []).filter((o) => o.fate === "wounded" && week.day < (o.until ?? 0)).map((o) => `the ${o.role.replace(/-/g, " ")}`);
+  if (week.killed) parts.push(`${capital(numberWords(week.killed))} ${week.killed === 1 ? "man" : "men"} short of her company, killed or taken${gone.length ? `, and ${gone.join(" and ")}` : ""}.`);
+  else if (gone.length) parts.push(`${capital(gone.join(" and "))}.`);
+  if (week.wounded) parts.push(`${capital(men(week.wounded))} on the surgeon's list${hurt.length ? `, ${hurt.join(" and ")} among them` : ""}.`);
+  else if (hurt.length) parts.push(`${capital(hurt.join(" and "))} on the surgeon's list.`);
+  return parts.length ? `${parts.join(" ").slice(0, -1)}, sir.` : "All well aboard, sir.";
 }
 
 /** The news at eight: the temptations known and still there, or nothing yet. */
@@ -276,10 +318,9 @@ export function morningReport(week: Week): string[] {
   const w = week.weather[week.day - 1]!;
   const lee = isLeeShore(w.from) ? " It's blowing onto the land: I'd keep the sea today, sir."
     : shelters(w) ? " It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land." : "";
-  const ship = week.wounded ? `${capital(men(week.wounded))} on the surgeon's list, sir.` : "All well aboard, sir.";
   return [
     `Master: The wind's ${compassWords(w.from)} this morning, sir, a ${beaufortName(w.force)}.${lee}`,
-    `First lieutenant: ${ship} ${news(week)}`,
+    `${reporter(week)}: ${shipWords(week)} ${news(week)}`,
   ];
 }
 

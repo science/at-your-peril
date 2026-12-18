@@ -84,7 +84,12 @@ export interface Week {
   attention: Attention;
   /** The batteries the week knows (T85's ids) and their state. */
   targets: Record<string, "standing" | "destroyed">;
-  /** Her people hurt in the week: the wounded on the surgeon's list now, and the killed. */
+  /**
+   * Her officers lost or hurt in the week (J7 2): killed or taken, gone; wounded, on the surgeon's list until the
+   * morning of the day `until`.
+   */
+  officers?: { role: string; name?: string; fate: "killed" | "taken" | "wounded"; until?: number }[];
+  /** Her people hurt in the week: the wounded on the surgeon's list now, and the killed (and taken). */
   wounded: number;
   killed: number;
   log: DayLog[];

@@ -39,6 +39,8 @@ export interface Person {
   follows?: true;
   /** How he stands with the captain (hidden): a small whole number, 0 ordinary, about -3 to +3. */
   regard: number;
+  /** Lost in the service (J7 2): killed, or taken by the French. Gone from her people; kept for the letters. */
+  fate?: "killed" | "taken";
 }
 
 /** A dockyard he may refit at, whose favour the career keeps (yards.ts). */
@@ -253,7 +255,7 @@ export function acquaintance(c: Career, id: string): Acquaintance | undefined {
 
 /** The person in a role, if the career keeps one. */
 export function personIn(c: Career, role: Role): Person | undefined {
-  return c.people.find((p) => p.role === role);
+  return c.people.find((p) => p.role === role && !p.fate);
 }
 
 /** Version 2 brought up to 3: the spirits ordinary and no yard's favour, its checkpoint likewise. */

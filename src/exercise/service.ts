@@ -8,6 +8,7 @@ import { recordAttempt, recordOutcome } from "./standing.ts";
 import { createWeek, type Choice, type Week } from "./week.ts";
 import { anchoragePlayed, endDay, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
 import { raise } from "./week-attention.ts";
+import { LENT_MARINES } from "./interlude.ts";
 
 export const SERVICE = "a-particular-service" as const;
 
@@ -113,10 +114,33 @@ export function anchorageEnded(c: Career, r: AnchoragePlayed): Career {
 export function raidEnded(c: Career, r: RaidPlayed | null): Career {
   const sv = c.service;
   if (!sv?.week || sv.pending?.choice.kind !== "raid") return c;
-  const week = structuredClone(sv.week);
+  const week = structuredClone(sv.week), before = week.killed;
   const { words } = raidPlayed(week, sv.pending.choice, r);
   const { pending: _done, ...rest } = sv;
-  return { ...structuredClone(c), service: { ...rest, week, evening: words } };
+  const out: Career = { ...structuredClone(c), service: { ...rest, week, evening: words } };
+  lostAshore(out, r, before, week.killed);
+  return out;
+}
+
+/** Lent marines lost cost the admiral who lent them one of his regard for this many (ESTIMATE), at most two. */
+const MARINES_PER_REGARD = 6;
+/** Killed and taken in the week that lower the company's spirits (ESTIMATE). */
+const SPIRITS_BREAK = 10;
+
+/**
+ * Men lost ashore in the career (mission-2-joined.md, J7 2): an officer killed or taken gone from her people; the lent
+ * marines lost costing the admiral's regard; the company's spirits lowered once the week's losses pass ten.
+ */
+function lostAshore(c: Career, r: RaidPlayed | null, before: number, after: number): void {
+  for (const o of r?.lost?.officers ?? []) {
+    if (o.fate === "wounded") continue;
+    const p = c.people.find((x) => x.role === o.role && !x.fate);
+    if (p) p.fate = o.fate;
+  }
+  const marines = (r?.lost?.marines.killed ?? 0) + (r?.lost?.marines.taken ?? 0);
+  const lender = c.ashore.find((a) => a.id === "carrow");
+  if (marines && lender && c.fittings.includes(LENT_MARINES)) lender.regard -= Math.min(2, Math.floor(marines / MARINES_PER_REGARD));
+  if (before < SPIRITS_BREAK && after >= SPIRITS_BREAK) c.spirits -= 1;
 }
 
 /** The week as it stands after a day, kept in the career. */

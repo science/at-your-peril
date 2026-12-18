@@ -48,6 +48,13 @@ are the week's own, weighted by what the French know of you. In your career two 
 instead, as levels: the raid on the battery at Erquy, and riding out a westerly blow at anchor in the
 cove. Their evening reports say what you did.
 
+What a day costs stays with the ship for the rest of the week. Men killed, or left ashore when a
+party could not be brought off, leave her short of her company, and every party your officers lead
+afterwards is weaker by that share. If the first lieutenant is killed or taken, the master gives the
+reports from then on, and the officers' parties are led by the master's mate, a fifth weaker again.
+Wounded, he is on the surgeon's list for three days. In your career an officer lost is gone from
+your people, and marines lent by the admiral and lost cost you his good opinion.
+
 ## What the French know
 
 The coast has a watch in every district. Every time she is seen, every raid and every vessel taken

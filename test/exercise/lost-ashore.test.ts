@@ -1,0 +1,71 @@
+/**
+ * Men lost ashore (mission-2-joined.md, J7 2; J6's UAT: the raid party was lost, the first lieutenant leading with the
+ * admiral's twelve lent marines, 22 killed; yet he gave every evening's report, "All well aboard", and led the next
+ * raid, and no one's regard moved).
+ */
+import { describe, expect, it } from "vitest";
+import { acquaintance, newCareer, personIn, type Career } from "../../src/exercise/career.ts";
+import { raidEnded } from "../../src/exercise/service.ts";
+import { createWeek, type Week } from "../../src/exercise/week.ts";
+import { morningReport, partyStrength, raidPlayed, reportDay, morningChoices, type RaidPlayed } from "../../src/exercise/week-day.ts";
+import { LENT_MARINES } from "../../src/exercise/interlude.ts";
+
+const LOST: RaidPlayed = {
+  ended: "lost", state: "standing", killed: 18, wounded: 0, missing: 4, seen: true,
+  lost: { officers: [{ role: "first-lieutenant", fate: "taken" }], marines: { killed: 10, wounded: 0, taken: 2 }, seamen: { killed: 8, wounded: 0, taken: 2 } },
+};
+const choice = { kind: "raid" as const, district: "erquy" as const, battery: "erquy" };
+
+function raided(): Week {
+  const week = createWeek(3);
+  raidPlayed(week, choice, LOST);
+  return week;
+}
+
+describe("men lost ashore, in the week", () => {
+  it("the first lieutenant taken: the master gives the morning report, and it is never all well", () => {
+    const [, ship] = morningReport(raided());
+    expect(ship).toMatch(/^Master: /);
+    expect(ship).not.toMatch(/All well aboard/);
+    expect(ship).toMatch(/twenty-two/i);
+  });
+
+  it("the next day left to the officers is reported by the master, and its parties are weaker", () => {
+    const week = raided();
+    expect(partyStrength(week)).toBeLessThan(0.75);
+    expect(partyStrength(createWeek(3))).toBe(1);
+    const said = reportDay(week, morningChoices(week)[0]!).words;
+    expect(said).toMatch(/^Master: /);
+  });
+
+  it("a wounded officer is on the surgeon's list for three days, then reports again", () => {
+    const week = createWeek(3);
+    raidPlayed(week, choice, { ...LOST, ended: "back", killed: 0, missing: 0, wounded: 1, lost: { officers: [{ role: "first-lieutenant", fate: "wounded" }], marines: { killed: 0, wounded: 0, taken: 0 }, seamen: { killed: 0, wounded: 1, taken: 0 } } });
+    expect(morningReport(week)[1]).toMatch(/^Master: /);
+    for (let i = 0; i < 3; i++) reportDay(week, { kind: "offing" });
+    expect(morningReport(week)[1]).toMatch(/^First lieutenant: /);
+  });
+});
+
+describe("men lost ashore, in the career", () => {
+  function inRaid(lent: boolean): Career {
+    const c = newCareer("Thomas Hale");
+    return { ...c, fittings: lent ? [LENT_MARINES] : [], path: ["a-particular-service"],
+      service: { part: "week", landed: "landed", week: createWeek(3), pending: { choice, night: true } } };
+  }
+
+  it("an officer taken is gone from her people", () => {
+    const c = raidEnded(inRaid(true), LOST);
+    expect(personIn(c, "first-lieutenant")).toBeUndefined();
+    expect(c.people.find((p) => p.role === "first-lieutenant")?.fate).toBe("taken");
+  });
+
+  it("the lent marines lost cost the admiral's regard, and the company's spirits fall", () => {
+    const before = inRaid(true), c = raidEnded(before, LOST);
+    expect(acquaintance(c, "carrow")!.regard).toBe(acquaintance(before, "carrow")!.regard - 2);
+    expect(c.spirits).toBe(before.spirits - 1);
+    // Not lent, the admiral has nothing to say to it.
+    const own = inRaid(false);
+    expect(acquaintance(raidEnded(own, LOST), "carrow")!.regard).toBe(acquaintance(own, "carrow")!.regard);
+  });
+});
