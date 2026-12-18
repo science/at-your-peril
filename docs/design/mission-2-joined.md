@@ -55,6 +55,43 @@ The letter from Captain d'Auvergne names what was done.
 - J5: the pickup night, and the mission's outcome and letter.
 - J6: an agent's UAT through `play.ts career` (the career's harness): the coordinator told when ready.
 
+## J7: what the mission costs, and how it ends (J6's UAT, 2026-12-18)
+
+The agent's UAT (`docs/review/mission-2-agent-uat-2026-12-18.md`) found every part playable, mostly because nothing
+costs anything. These are the defaults, for the coordinator to put to the user; every figure is an ESTIMATE.
+
+1. **Stranded at the night's end** (the landing or the pickup). The level's result says how she lies when the boat
+   is back: afloat, or aground with the bottom she lies on, and whether the next high water floats her.
+   - On sand, mud or gravel, and the flood will float her: she comes off on it. If that is after first light she
+     is seen from the shore: the cove's district is raised as by a day seen. The service's admiral (Captain
+     d'Auvergne) thinks one less of him, and his seamanship standing goes down by one.
+   - On rock, and the flood will float her: the same, and she is holed: the week's first day is spent with the
+     carpenter in the offing (no choice offered), and d'Auvergne thinks two less of him rather than one.
+   - The flood will not float her, or she has bilged: the night is offered again, as a wreck at the anchorage is.
+   - The next morning's report says what happened; the closing letter names it.
+2. **Men lost ashore** (the raid; 4b's `RaidPlayed.lost` gives who: officers by role and fate, marines and seamen
+   killed, wounded and taken).
+   - An officer killed or taken is gone: from the week, whose reports the next officer gives (the master for the
+     first lieutenant), and from the career's people (`Person.fate`). Wounded, he is on the surgeon's list for
+     three days and leads no party.
+   - A party the officers lead later in the week, without the first lieutenant, is led by the master's mate: its
+     chance is the officers' less a fifth.
+   - The men killed and taken leave her short for the rest of the week: the morning report says so ("Twenty-two
+     short since Erquy, sir"), never "All well aboard" while any are lost or on the list; and the officers' parties
+     are weaker by the share of her company that is gone.
+   - Lent marines lost: the admiral who lent them thinks one less of him for every six lost, at most two. Ten or
+     more killed or taken in the week lower the company's spirits by one.
+3. **The mission's close.** After the pickup, a closing scene, never the Gazette ("nothing of this goes in the
+   Gazette"): Captain d'Auvergne's private letter, warm, plain or cold by the outcome and by his regard, naming the
+   batteries, the prizes, a stranding and the men lost by name; then "There is no more of the career yet." The
+   outcomes are distinguished, approved (par) and empty; "gazetted" is not used for this mission.
+4. **The master's reckoning hove to.** Hove to, the log is hove for her drift through the water (the wake's angle,
+   the slick to windward), and his reckoning drifts her by it; the stream he cannot know grows his doubt. His
+   warnings of setting down and of shoal water come from his reckoning and the lead, not from where she truly is.
+5. **Waiting for eight.** "Call me at eight" (or "wait until eight") is a night order: the clock runs to it, below
+   or on deck, and the reminders are quiet until then. The anchorage after its blow is 75's: the day closes once
+   the gale has blown out (agreed with 75, 2026-12-18).
+
 ## As built
 
 - **J1 and J2** (2026-12-17): `MISSIONS["a-particular-service"].level` is `landing`. The career flow begins
