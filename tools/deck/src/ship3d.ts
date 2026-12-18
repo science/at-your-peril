@@ -17,6 +17,7 @@ import { Kit, STUFF, binnacle, boatHull, box, capstan, gun, hatch, lantern, post
 import { levelsOf, mastAt, standingRigging, yardRigging } from "./rigging.ts";
 import { CLOTH_TILE, PLANK_TILE, grating, planks, sailcloth, sidePlanks } from "./textures.ts";
 import { buildFlags, type Flags } from "./flags.ts";
+import { HAMMOCKS, nettingAt, sheerAt } from "./rail.ts";
 
 /** How each sail stands, as the page knows it. */
 export interface SailLook {
@@ -435,7 +436,7 @@ function wheelPlace(shape: ShipShape): { x: number; z: number } {
 /** Her hull's form above the waterline's plan: the sheer of her rail, her tumblehome and the rake of her stem and counter. */
 function hullForm(h: ShipShape["hull"]) {
   const L = h.lwl;
-  const sheer = (x: number) => 0.35 * (2 * x / L) ** 2; // kept below the eye on the quarterdeck
+  const sheer = (x: number) => sheerAt(L, x); // rail.ts: the captain's eye is kept above it (eyeOverRail)
   // Tumblehome: widest a little above the water, drawn in toward the rail.
   const top = h.raised?.rail ?? h.rail;
   const tumble = (z: number) => (z < 0 ? 1 - 0.25 * Math.min(1, -z / Math.max(0.5, h.draught)) ** 1.5 : 1.02 - 0.07 * Math.min(1, z / top));
@@ -583,11 +584,11 @@ function buildHull(shape: ShipShape, outline: [number, number][], root: THREE.Gr
     // forecastle to the fore part of the quarterdeck. Beyond them, where the captain stands and her
     // sheer lifts the rail toward his eye, the rail is left bare so he sees the sea over it.
     const mid = (a[0] + b[0]) / 2;
-    if (mid < 0.28 * L && mid > -0.3 * L) {
+    if (nettingAt(L, mid)) {
       const ha = pa.slice() as P3, hb = pb.slice() as P3;
-      ha[2] += 0.3; hb[2] += 0.3;
+      ha[2] += HAMMOCKS.rise; hb[2] += HAMMOCKS.rise;
       ha[1] -= Math.sign(ha[1]) * 0.05; hb[1] -= Math.sign(hb[1]) * 0.05;
-      rod(fit, "canvas", 0.24, ha, hb, 6);
+      rod(fit, "canvas", 2 * HAMMOCKS.radius, ha, hb, 6);
     }
   }
   // The stern lantern and the ensign staff.

@@ -121,7 +121,10 @@ the hands stand and work.
   taffrail), while the order line is empty; once something is typed they are digits.
 - **Page Up** and **Page Down**: go round the same four places in turn.
 - You come on deck on the weather side of the quarterdeck, the side the wind is on, as a captain
-  does. The keys do nothing while you are below.
+  does. From either side of the quarterdeck you see the horizon ahead and on the beam over her
+  rail and the hammocks in their nettings: where they would stand at your eye, you stand up a
+  little (on the step by the rail, at most half a metre). Her sails may still hide the sea ahead;
+  the names, the markers and the charted shore are drawn over them. The keys do nothing while you are below.
 - **Tab**: raise or lower the glass. It comes up level on the horizon, on the bearing you were
   looking, magnifies eight times and sways with the ship. Lowered, your eye looks where it did.
   With the glass down, a thin cross marks where it will centre when raised: on the horizon, on the

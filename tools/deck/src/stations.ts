@@ -16,6 +16,7 @@ export const STATIONS = [
 
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../../src/core/shapes.ts";
+import { eyeOverRail } from "./rail.ts";
 
 /** How far inboard of her side the captain stands, at least (m): clear of the rail and the nettings, so the sea shows over them; in a narrow vessel, three fifths of her half-breadth there. */
 const INBOARD = 1.8;
@@ -35,10 +36,10 @@ export function stationAt(shape: ShipShape, station: number, eye: number): { x: 
     return Math.max(0, Math.min(want, half - Math.min(INBOARD, 0.6 * half)));
   };
   switch (station) {
-    case 0: return { x: quarterdeck, y: -out(quarterdeck, 0.3 * B), z: eye };
+    case 0: { const y = -out(quarterdeck, 0.3 * B); return { x: quarterdeck, y, z: eyeOverRail(shape, { x: quarterdeck, y }, eye) }; }
     case 2: return { x: -0.47 * L, y: 0, z: eye };
     case 3: return { x: 0.37 * L, y: out(0.37 * L, 0.15 * B), z: (shape.hull.raised?.deck ?? shape.hull.deck) + 1.7 };
-    default: return { x: quarterdeck, y: out(quarterdeck, 0.3 * B), z: eye };
+    default: { const y = out(quarterdeck, 0.3 * B); return { x: quarterdeck, y, z: eyeOverRail(shape, { x: quarterdeck, y }, eye) }; }
   }
 }
 

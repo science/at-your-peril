@@ -2728,6 +2728,13 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
     line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
   - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`.
+  - **The horizon over her rail** (finding 15, 2026-12-18, the agent's UAT of mission 2): the
+    rail's height along her length (sheer, the hammocks in the nettings) now lives in
+    `tools/deck/src/rail.ts`, which ship3d.ts draws from; `eyeOverRail` raises the captain's eye on
+    either side of the quarterdeck (`stationAt`, stations 0 and 1) by as little as puts every part
+    of her rail ahead and abeam a degree below his eye's level (0.43 m in the Apollo, 0.34 m in the
+    Thames, 5 cm in the brig-sloop, none in the small craft). The frame's `own.eye` is unchanged; only
+    the page's camera stands up. The charted line, band and label draw over her hull and sails.
   - **The master's doubt on the charted shore** (finding 14, 2026-12-18): `bandQuads` in
     `tools/deck/src/charted.ts` stands a soft band on the charted line, `BAND_RISE` (0.025) of a metre
     above and below for each metre of `reckoned.doubt` (ce's field: metres, the master's spoken
