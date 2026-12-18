@@ -3,7 +3,7 @@
  * ship we fight, without being asked.
  */
 import { describe, expect, it } from "vitest";
-import { LAID_OFF_AGAIN, SLACK_WINDOW, stepGunReports } from "../../src/orders/gun-reports.ts";
+import { LAID_OFF_AGAIN, REBEAR, SLACK_WINDOW, stepGunReports } from "../../src/orders/gun-reports.ts";
 import { runOut } from "../../src/orders/guns.ts";
 import { closeInquiry } from "../../src/orders/officers.ts";
 import { beatRetreat } from "../../src/orders/quarters.ts";
@@ -85,13 +85,50 @@ describe("the first lieutenant: she will bear", () => {
 
   // Ticket T30, the playtest: "She'll bear on our starboard side in two minutes, sir" every three minutes, naming no
   // vessel; and said as we swung hove to, with "Larboard guns bear" in the same minute.
-  it("says it once for her coming: not again while she has not borne, unless ten minutes have passed", () => {
+  // She does not come as he reckoned (here she keeps her way and does not move): he says it once more, and no more.
+  it("says it once for her coming, and once more if she is later than he said; not again while she has not borne", () => {
     const w = engaged({ east: 460, south: 655 });
     const her = target(w).ship;
     her.heading = 270;
     her.u = 3;
     expect(of(wait(w, 1), "WillBear")).toHaveLength(1);
-    expect(of(wait(w, 9 * 60), "WillBear")).toEqual([]);
+    expect(of(wait(w, 9 * 60), "WillBear")).toHaveLength(1);
+  });
+
+  // The play of seed 27205: "The Vigilante will bear on our starboard side in two minutes" three times in ten minutes,
+  // she bearing on our larboard side between. Once for each coming to that side; again only when the time it will be
+  // changes by more than half, or she is lost and found. `wait` moves the clock alone: she is moved by hand.
+  const coming = (w: World) => {
+    const her = target(w).ship;
+    her.heading = 270;
+    her.u = 3;
+    for (let i = 0; i < 300; i++) { her.x -= 3; if (of(wait(w, 1), "WillBear").length) return i; }
+    throw new Error("never told");
+  };
+
+  it("not again when she bears on the other side meanwhile, while the time she will bear holds", () => {
+    const w = engaged({ east: 1200, south: 655 });
+    const her = target(w).ship, me = ours(w).ship;
+    coming(w);
+    const at = { x: her.x, y: her.y };
+    // A moment on our larboard beam, then away out of reach past the minute that silences him after she ceases to
+    // bear, then back on her track where she would be by now, coming on as before.
+    her.x = me.x; her.y = me.y + 500;
+    expect(of(wait(w, 5), "GunsBear").map((e) => e.data!.side)).toEqual(["larboard"]);
+    her.x = me.x - 20000;
+    wait(w, REBEAR + 5);
+    her.x = at.x - 3 * (REBEAR + 10); her.y = at.y;
+    expect(of(wait(w, 3), "WillBear")).toEqual([]);
+  });
+
+  it("again when the time she will bear changes by more than half", () => {
+    const w = engaged({ east: 1200, south: 655 });
+    const her = target(w).ship;
+    coming(w);
+    expect(of(wait(w, 5), "WillBear")).toEqual([]);
+    // She makes sail: she will be there in a third of the time.
+    her.u = 9;
+    expect(of(wait(w, 1), "WillBear")).toHaveLength(1);
   });
 
   it("says nothing of it while we are turning: the reckoning holds our head where it is", () => {

@@ -29,6 +29,7 @@ import { fireToldLately } from "./seen.ts";
 import { clearedForAction, engaged } from "./quarters.ts";
 import { DT, ours, type GameEvent, type Vessel, type World } from "./world.ts";
 import { streamAt } from "../coast/streams.ts";
+import { knownOf } from "./known.ts";
 
 /** What has been told, so each thing is told once. Kept with our guns, so it is cloned with the world. */
 export interface GunReports {
@@ -38,8 +39,12 @@ export interface GunReports {
   gone: Partial<Record<GunSide, number>>;
   /** When the first lieutenant last said she would bear. */
   willBear?: number;
-  /** She has borne on a side since he last said it (ticket T30: he says it once for each time she comes). */
-  boreSince?: boolean;
+  /**
+   * His last forecast that she will bear: the side, when he said she would (s), and how far ahead that was. Told once
+   * for each time she comes to that side (ticket T30); again only when she has borne on it since, when the time she
+   * will bear moves by more than half the lead, or when she was lost and found (the play of seed 27205).
+   */
+  forecast?: { side: GunSide; at: number; lead: number; slipped?: true };
   /** When each side's firing over or short was last told, by "side how". */
   laidOff?: Record<string, number>;
   /** Her sails seen flying loose. */
@@ -54,8 +59,6 @@ export const REBEAR = 60;
 export const WILL_BEAR_LOOK = 180;
 const WILL_BEAR_STEP = 10;
 export const WILL_BEAR_TELL = 120;
-/** Said, he says it again only once she has borne since, or after this long (s) (ticket T30). */
-export const WILL_BEAR_AGAIN = 600;
 /** Under this tilt of the deck (deg) a gun laid to its limit is at the edge of its reach, and the heel goes unnamed: ESTIMATE (ticket T30). */
 export const SMALL_HEEL = 4;
 /** Turning faster than this (rad/s), we are mid-turn: the reckoning holds our head fixed, and he says nothing. */
@@ -166,6 +169,8 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
   const range = rangeTo(me.ship, her.ship);
   const bearing = range <= reach ? sideIn(me.ship, her.ship, arc) : null;
   const out = runOut(me);
+  // Lost from sight, his forecast goes with her: found, she is a new coming (the play of seed 27205).
+  if (knownOf(me, her.id)?.lostAt !== undefined) delete r.forecast;
 
   // The lieutenant of the main deck: she bears.
   for (const side of SIDES) {
@@ -173,7 +178,8 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
       if (r.bore[side] !== undefined) continue;
       const lately = r.gone[side] !== undefined && t - r.gone[side]! < REBEAR;
       r.bore[side] = t;
-      r.boreSince = true;
+      // Her coming to this side is over: the next is another.
+      if (r.forecast?.side === side) delete r.forecast;
       delete r.gone[side];
       // Firing as they bear on a side run out, the guns themselves say it.
       if (lately || (st.fire === "as-they-bear" && out.has(side))) continue;
@@ -190,12 +196,14 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
   // and not again until his last forecast is long past.
   const lately = SIDES.some((s) => r.gone[s] !== undefined && t - r.gone[s]! < REBEAR);
   // Not again for the same coming (ticket T30), nor while we are turning, when the reckoning says nothing true.
-  const again = r.willBear === undefined || r.boreSince || t - r.willBear > WILL_BEAR_AGAIN;
-  if (!bearing && !lately && again && Math.abs(me.ship.r) < TURNING) {
-    const soon = willBear(world, me, her, arc, reach);
-    if (soon && soon.inSeconds <= WILL_BEAR_TELL) {
+  if (!bearing && !lately && Math.abs(me.ship.r) < TURNING) {
+    const soon = willBear(world, me, her, arc, reach), f = r.forecast;
+    const at = soon ? t + soon.inSeconds : 0;
+    // Sooner by more than half his lead, he says it again; later (she is not coming as he reckoned), once for her coming.
+    const sooner = !!f && f.at - at > f.lead / 2, later = !!f && at - f.at > f.lead / 2 && !f.slipped;
+    if (soon && soon.inSeconds <= WILL_BEAR_TELL && (!f || f.side !== soon.side || sooner || later)) {
       r.willBear = t;
-      r.boreSince = false;
+      r.forecast = { side: soon.side, at, lead: soon.inSeconds, ...(later || f?.slipped && f.side === soon.side ? { slipped: true as const } : {}) };
       events.push({ t, type: "WillBear", significance: 1, data: { side: soon.side, name, minutes: Math.max(1, Math.round(soon.inSeconds / 60)), ready: out.has(soon.side) } });
     }
   }
