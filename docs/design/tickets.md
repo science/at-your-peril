@@ -1033,6 +1033,52 @@ panel open over the chart, and the chart-drag test then fails behind it. Make ea
 `finally` or an `afterEach`), and give the timing-bound tests a wait for the condition rather than a fixed time, or a
 longer allowance, so that the deck suite is green on a loaded machine.
 
+#### T93. Mission 2's levels made playable: written orders, framing, and the orders the user's UAT missed (2026-12-17, the user's direction)
+
+The user played `landing` and `anchorage` (journals `journal/2026-12-18T01-28-38-landing.jsonl` and
+`2026-12-18T01-39-10-anchorage.jsonl` in the main checkout): "Goals unclear, no coast visible in god mode, no
+objectives with clarity at all." The user decided (2026-12-17):
+1. **Written orders.** Every mission 2 level opens with the captain's orders in period form, from whoever gives them
+   (d'Auvergne for the landing; the commodore or the admiral for the others): the aim, the place with its bearing and
+   distance, the times expected (the friends' light from about eight o'clock), the signals (three flashes, answer with
+   one light), what ends it (be off the coast before first light). A typed command `orders` (a game control, not an
+   order through the parser) prints them again; the status line keeps the aims. When nothing has happened for a while
+   the first lieutenant reminds the captain of the next step ("The light's to be looked for from eight, sir").
+   Example the user approved:
+   > YOUR ORDERS (from Captain d'Auvergne, Jersey). Land the four gentlemen at the cove, which bears S 3½ miles.
+   > After dark, from about eight o'clock, their friends will show three flashes from the beach, repeated every ten
+   > minutes. Answer with one light. Land them by boat, unseen, and be off the coast before first light.
+2. **The god view opens framed** on the ship and the level's place (the cove, the anchorage, the batteries), with the
+   place drawn and labelled as a mark, and the land in view. (Seen: the landing opened at the 100-yard scale on the
+   ship, the coast 3.5 miles off and out of frame.)
+3. **The orders the user typed that failed**, to the lexicon (offline) as well as the live tiers:
+   - depth: "take soundings of our depth", "what's the depth of water here?", "take soundings of the water" (all three
+     went to the carpenter's well), "what's our draught" (not understood);
+   - anchors: "bend our anchors" (read as bending a sail), "prepare our anchors", "drop our best bower" (asked back);
+   - the boat: "load the landing party in the cutter", "load the cutter" (asked back as guns);
+   - a typo, "where is the cover", went to the model and got "Nothing in sight".
+4. **Sailing at anchor.** In the anchorage the user let go, then set topsails and steered E and NE with the anchor down,
+   and nobody said a word. A sail or helm order while she rides to an anchor: the master says she is riding to her
+   anchor and offers to weigh first (as "get her under way" does, `weighThen`), or to veer and let her drop back if
+   the captain wants more cable out.
+- **Owners:** at-your-peril-ce the landing (1, 2, and the `orders` command and framing for all levels, agreed with
+  the others); at-your-peril-75 the anchorage (1) and 4, and the anchor phrasings in 3; at-your-peril-21 the depth
+  phrasings in 3; at-your-peril-4b the raid and raid-night (1). The boat phrasings to ce.
+
+#### T94. The live tiers taught every order since 2026-12-12, then the paid re-record (the user, 2026-12-17)
+
+The user: "these levels will never be playable without a claude command interpreter during UAT". In the user's play
+the live tiers were running, but Jev and the model have no verb or kind yet for any order queued since the last
+re-record (`test/command/coverage.test.ts` WAITING_FOR_RERECORD: hail-boat, repel-boarders, lights, show-light,
+anchor, lead, land, take-off, man-guns, storm, withdraw, and the new ask subjects), so they read such a line as the
+nearest order they know (soundings as the pump well). Two halves:
+1. **The code half (free, now):** add every queued Jev verb, model kind, ask subject and prompt example from
+   `docs/review/rerecord-queue.md` to `src/command/jev.ts`, `model.ts` and `decide.ts`, so that the live tiers can
+   understand them in play at once. The recorded answers for the offline tests stay as they are until the paid run.
+2. **The paid run** (`./scripts/test.sh live`), only on the user's own approval in a window, with the expected cost
+   given first.
+Owner: at-your-peril-48 (worktree rerecord-1215, which holds T58, T61 and T62's half already), or a new session.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
