@@ -325,7 +325,9 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect((await h()).setting).toBe("eased");
     await page.keyboard.press("F8");
     expect((await h()).setting).toBe("steady");
-    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.shownPitch() === 0, undefined, { timeout: 2000 });
+    // A guard against a hang, not a measure: the next drawn frame sets it, and under load a frame in software can take
+    // seconds (the deck worker saw this time out at 2 s on a busy machine, 2026-12-18).
+    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.shownPitch() === 0, undefined, { timeout: 8000 });
     expect((await deck(() => (window as unknown as { __deck: DeckHandle }).__deck.words())).some((l) => l.startsWith("(Her pitch steadied"))).toBe(true);
     await page.keyboard.press("F8");
     expect((await h()).setting).toBe("full");
@@ -340,7 +342,7 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     await page.mouse.down();
     await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.steadiness() < 0.2, undefined, { timeout: 8000 });
     await page.mouse.up();
-    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.steadiness() === 1, undefined, { timeout: 2000 });
+    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.steadiness() === 1, undefined, { timeout: 8000 });
     await page.keyboard.press("Tab");
     expect(errors).toEqual([]);
   });
