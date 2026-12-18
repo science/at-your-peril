@@ -658,6 +658,11 @@ From the work on the suite's memory and time (`docs/review/test-throughput.md`; 
   once played (`src/cli/keep.ts`) and go on from copies; the captain's frame copies its worlds (`cloneWorld`).
 - **Found:** his warnings read only `world.objects` (marks, the hoy, the cask), so another ship changes them only
   through our own track when our order follows her. He never reckons in the first command (no objects there).
+- **The raid's slow half hour (mission 2's agent UAT, 2026-12-18):** a boat coming home on a coast that found no way
+  round (`wayRound` in `src/orders/boat-officer.ts`) searched again (`shoalRoute`) every step. She now keeps the
+  empty search as `round` with no points and looks again after `ROUND_EVERY`. The tide's height is memoised by
+  constants and moment (`harmonicHeight` in `src/coast/tide.ts`). That half hour went from over six minutes to 10 s;
+  golden unchanged. Test: `test/orders/way-home.test.ts` ("no way round to be found").
 
 ### Closing a vessel with no headway (2026-12-18, the user's UAT of the first command, agent worktree)
 

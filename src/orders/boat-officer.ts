@@ -99,6 +99,7 @@ export interface BoatOfficer extends Clearing {
    * search among the shoals, the point of it he makes for, where he was making for when it was laid, and when he
    * last looked at the water ahead.
    */
+  /** His way round the ground to what he makes for, and when he last looked; no points when he looked and found none. */
   round?: { points: Pt[]; leg: number; for: Pt; looked: number };
   /** Beating home on a coast with ground near her tacks, she is pulling up the clear water (NB20). */
   homeOars?: true;
@@ -1535,21 +1536,24 @@ export function returnMarks(world: World, boat: Vessel): { place: Pt; gate: Pt; 
  * ship): the point he steers for to go round the ground between him and `to`, or null when the water between is
  * clear and he goes straight. His way round is laid by the master's search (`shoalRoute`, a fathom under her), and
  * laid again when what he makes for has moved or the water to his next point is no longer clear; he makes for the
- * furthest point of it he can reach in clear water. No way round to be found, he goes straight as before.
+ * furthest point of it he can reach in clear water. No way round to be found, he goes straight as before, and looks
+ * again after ROUND_EVERY as he does with a way laid: he searched every step before, at a quarter of a second each
+ * (mission 2's agent UAT, 2026-12-18: six minutes for half an hour of the raid).
  */
 function wayRound(world: World, boat: Vessel, o: BoatOfficer, to: Pt): Pt | null {
   const s = boat.ship, draught = boat.cls.hull.draught;
   if (Math.hypot(to.x - s.x, to.y - s.y) < ROUND_NEAR) { delete o.round; return null; }
   const was = o.round;
   if (was && world.t - was.looked < ROUND_EVERY) {
+    if (!was.points.length) return null;
     const p = was.points[was.leg]!;
     if (Math.hypot(p.x - s.x, p.y - s.y) < ROUND_MADE && was.leg < was.points.length - 1) was.leg++;
     return was.points[was.leg]!;
   }
   if (clearTo(world, s, to, draught)) { delete o.round; return null; }
-  if (!was || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearTo(world, s, was.points[was.leg]!, draught)) {
+  if (!was || !was.points.length || Math.hypot(was.for.x - to.x, was.for.y - to.y) > ROUND_STALE || !clearTo(world, s, was.points[was.leg]!, draught)) {
     const laid = shoalRoute(world, boat, s, to);
-    if (!laid || laid.points.length < 2) { delete o.round; return null; }
+    if (!laid || laid.points.length < 2) { o.round = { points: [], leg: 0, for: { x: to.x, y: to.y }, looked: world.t }; return null; }
     o.round = { points: laid.points, leg: 0, for: { x: to.x, y: to.y }, looked: world.t };
   } else was.looked = world.t;
   const r = o.round!;

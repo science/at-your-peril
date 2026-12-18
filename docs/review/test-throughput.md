@@ -4,6 +4,61 @@ Measured on dev-1 on the evening of 2026-12-17. dev-1 has 11.9 GB of memory and,
 2026-12-18, 18 cores. Two things are written here. The first is what was measured and changed. The
 second is what needs the user, because it changes `coord`, which lives outside this repository.
 
+## Summary for the user (the night of 2026-12-17 to 18)
+
+**Where the memory went.** A test worker holds 45 to 85 MB of live data after a collection, and its process
+peaks at 350 to 450 MB. Nothing leaks. The 2 GB workers were two demo tests letting V8's heap grow to its
+default limit, 2.2 GB on this machine, before it collected. Each worker's heap is now capped at 1 GB. The real
+waste was elsewhere. Over the 48 hours before, 77% of suite time went to suite runs that landed nothing, because
+main moved while they ran and coord ran them again.
+
+**What changed, before and after:**
+
+- **The check step** (`./scripts/test.sh check <file>`): 28 s and 1.2 GB before, 7 to 8 s and 0.7 GB after.
+  The type check is incremental (kept in `.tsbuildinfo/`), and check starts no more workers than files named.
+- **The full suite:**
+  - Before: 470 to 570 s on 4 workers, peaking at 2.2 to 2.8 GB.
+  - Now it takes its workers from the memory free when it starts: 10 on dev-1. Measured alone: 298 s, peak
+    4.3 GB, never less than 3.3 GB left free. On a busy machine its own landing took 416 s.
+  - Every full suite and landing runs under `flock /tmp/ayp-suite.lock`. Two suites never share the memory,
+    and a landing is not overtaken while its suite runs.
+- **Fights:**
+  - The first lieutenant's reckoning works no guns. It now moves other ships by what our watch knows, as
+    first-lieutenant.md always ruled, and he reckons again on our own orders only.
+  - The sham fight's profile case went from 17.4 s to 6.5 s, and the REPL fight test from 16 s to 10 s.
+  - Coded matches are fought with the officers off: the match sweeps went from 244 s to 34 s.
+- **The coast:**
+  - The tide's height is worked out once for each moment, not once for each square of a search.
+  - A boat that finds no way round the rocks looks again every 15 s, not every half second.
+  - The raid's slow half hour from mission 2's agent UAT went from over six minutes to 10 s. raid-demo, the
+    longest test file, went from 125 s to 67 s run alone.
+- **Tests that played the same game several times play it once:**
+  - the anchorage's stranger, prize signals and the captain's frame;
+  - par for each trial and seed;
+  - the master's runs, now without par;
+  - the speakers' check, now without the frames' hash;
+  - test-sh.test.ts, 76 s to 7 s.
+- **Golden** was unchanged by all of it but the reckoning by the watch, which moved the sham fight's frames and
+  no printed line.
+- **The same fault elsewhere:** checked and not found.
+  - The master's way among the shoals and the pilot's routes are laid once for each order. With no water, the
+    order is refused.
+  - A boat's sea route is chosen once, when she hoists her distress signal.
+  - The chase's intercept is a closed form.
+  - The first lieutenant's search for an alteration is kept for the danger it was made for, even when it
+    finds none.
+  - A boat held aground stopped looking each step in NB21.
+
+**Waiting on you:**
+
+- **The merge train in coord** ("For the user: changes to coord", below). When several landings are queued,
+  coord would test them stacked in one suite run, land them all if it passes, and if it fails split the train
+  by halves to find the one at fault. Tonight the queue was up to nine deep. With one suite of about five
+  minutes at a time, that is what limits how much lands in an hour.
+- **The sweep tier** (same section): seed sweeps run once per train or nightly, not in every landing's suite.
+- **A coarser step for the reckoning** (1 s instead of 0.5 s): it would halve the first lieutenant's cost
+  everywhere, with slightly different tracks. Not done.
+
 ## What holds the memory
 
 - **A test worker holds little live data.** After a full garbage collection, a vitest worker holds
@@ -148,7 +203,10 @@ found later.
 
 ## Next: the slowest files (estimates from reading them, not yet measured)
 
-None of these touches a demo script. Each keeps what the test asserts.
+None of these touches a demo script. Each keeps what the test asserts. Done the same night: the reckoning, lay
+lines and start line, the captain's character (with the officers off rather than stopping early), the stranger,
+the par memo, prize signals, the captain's frame and the speakers. Left: the career's level, the landing and the
+play harness, each worth ten to twenty seconds and harder to share without weakening what it proves.
 
 - **The reckoning made cheaper** (`runAhead`, `src/orders/reckoning.ts`): sail ahead only what the
   reckoning reads. This speeds every fight played with the officers on. The golden hashes must not

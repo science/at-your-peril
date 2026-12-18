@@ -180,3 +180,27 @@ describe("held aground, and coming back to a ship at anchor (NB21, 4b's raid-nig
     expect(said).not.toContain("way-on-for-boat");
   });
 });
+
+describe("no way round to be found (mission 2's agent UAT, 2026-12-18)", () => {
+  /** The cape made a wall of rock right across the bay: there is no way round it. */
+  function walledOff(): World {
+    const w = cutterBehindTheCape(), c = w.coast!;
+    for (let j = 0; j < c.rows; j++) for (let i = 0; i < c.cols; i++) {
+      const x = c.x0 + (i + 0.5) * c.cell;
+      if (Math.abs(x) < 100) c.depth[j * c.cols + i] = -20;
+    }
+    return w;
+  }
+
+  it("she goes straight, and looks again for a way round only as often as with one laid, not every step", () => {
+    const w = walledOff(), boat = boatVessel(w)!, o = officerOf(w)!;
+    obeyRecall(w, boat, o, null);
+    for (let i = 0; i < 2 * 120 && !o.round; i++) stepWorld(w);
+    expect(o.round?.points).toEqual([]);
+    const looked = o.round!.looked;
+    for (let i = 0; i < 2 * 10; i++) stepWorld(w);
+    expect(o.round!.looked).toBe(looked);
+    for (let i = 0; i < 2 * 10; i++) stepWorld(w);
+    expect(o.round!.looked).toBeGreaterThan(looked);
+  });
+});

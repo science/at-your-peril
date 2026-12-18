@@ -88,8 +88,28 @@ export function argument(c: Constituent, a: Astro): { arg: number; f: number } {
 /** A port's harmonic constants: the mean level above datum and each constituent's amplitude (m) and phase lag (degrees). */
 export interface TideConstants { z0: number; terms: Record<string, { H: number; g: number }> }
 
+/**
+ * Heights already worked out, by a port's constants and the moment: the master's search for a way among the shoals
+ * asks the tide at the same moment for every square (one height over the whole bay), thousands of times a search,
+ * and a boat finding her way home searched each step (mission 2's agent UAT, 2026-12-18: six minutes for half an
+ * hour's game). Kept by the constants object, as a memo of a pure function must be; a few hundred moments at most.
+ */
+const HEIGHTS = new WeakMap<TideConstants, Map<number, number>>();
+const HEIGHTS_KEPT = 256;
+
 /** The height above datum (m) at a moment given as Unix milliseconds. */
 export function harmonicHeight(k: TideConstants, ms: number): number {
+  let kept = HEIGHTS.get(k);
+  if (!kept) HEIGHTS.set(k, (kept = new Map()));
+  const known = kept.get(ms);
+  if (known !== undefined) return known;
+  const z = heightNow(k, ms);
+  if (kept.size >= HEIGHTS_KEPT) kept.clear();
+  kept.set(ms, z);
+  return z;
+}
+
+function heightNow(k: TideConstants, ms: number): number {
   const a = astro(ms);
   let z = k.z0;
   for (const c of CONSTITUENTS) {
