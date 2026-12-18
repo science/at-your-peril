@@ -236,6 +236,9 @@ A danger on the course reads like this:
   silenced, and so does the god view's officers panel.
 - **Lift every silence**: `speak freely` (or `you may speak freely`).
 - **An order of your own** answers the question too: he takes it that you have decided.
+- **Too late:** with the clock running on (auto-pause off, or a long wait), a matter can pass before
+  you answer, as when she runs over the shoal he warned of. A yes or no within five minutes is then
+  answered by him: "No need now, sir: she's clear of it."
 
 Answers can be combined: "No, I know it" counts as noted, and "No. Say no more." as silence.
 

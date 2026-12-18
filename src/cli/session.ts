@@ -40,7 +40,7 @@ import { boatsAnswer, herBoatOfferLines } from "./deck.ts";
 import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
-import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming } from "../present/speaker.ts";
+import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
 import { clockTime, damageReport, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
@@ -100,6 +100,11 @@ export interface Session {
   pending: string[];
   /** The officer's question standing when lines were last handed to the captain (inquiryKey), for the call for orders (T34). */
   heard?: string | null;
+  /**
+   * The last question an officer put, and when: a yes or no that comes after it lapsed (the matter gone before the
+   * captain answered, with the clock running on) is answered by him, not read as an order (T85's raid-night run).
+   */
+  lastAsked?: { role: Speaker; nature: string; t: number } | null;
   /** The order the officer last asked back about (T27): a bare name given next completes it. */
   clarified?: string;
   lastReport: CaptainView | null;
@@ -205,6 +210,7 @@ function attach(s: Session, clock: Clock): void {
 }
 
 function onEvent(s: Session, e: GameEvent): void {
+  if (e.type === "Inquiry") s.lastAsked = { role: e.data!.role as Speaker, nature: String(e.data!.nature), t: e.t };
   const text = describeEvent(e, s.clock.world);
   if (text) s.pending.push(`[${shipsTime(e.t).slice(0, 5)}] ${text}`);
   if (e.type === "ConvoyEnded") {
@@ -400,6 +406,8 @@ function writeJournal(s: Session, line: string, t: number, out: string[]): void 
 
 const ESCALATE = Symbol("escalate");
 const YES_NO = ["yes", "y", "no", "n"];
+/** A yes or no this long after a question that lapsed (s) is taken for its answer. */
+const LAPSED_S = 300;
 
 /**
  * Does the game place this line as it stands, offline: a command, a deck order, an answer to the
@@ -499,6 +507,16 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
       note(s, { kind: "answer", answer, ...(answered ? {} : { tier: "lexicon" as const }) });
       return answerOfficer(s, answer);
+    }
+    // A question that lapsed before it was answered: the officer who asked says there is no need now.
+    const lapsed = s.lastAsked && !world.officers.inquiry && !asked && world.t - s.lastAsked.t <= LAPSED_S ? s.lastAsked : null;
+    if (lapsed && replyOffline(text)) {
+      const entry: CommandEntry = { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      note(s, { kind: "answer", answer: replyOffline(text)!, tier: "lexicon" });
+      s.lastAsked = null;
+      return drain(s, [spoken(lapsed.role, lapsed.nature === "danger" ? "No need now, sir: she's clear of it." : "No need now, sir: that's past.")]);
     }
     if (isSpeakFreely(text)) {
       const entry: CommandEntry = { t: world.t, line: text };
@@ -638,6 +656,7 @@ const ANSWERED: Record<Exclude<ReplyKind, "yes">, string> = {
 /** The captain answers an officer's question: yes issues the officer's proposal as the captain's order. */
 function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const world = s.clock.world;
+  s.lastAsked = null;
   const asked = world.officers.inquiry;
   const specs = answerQuestion(world, answer);
   resume(s.clock);
