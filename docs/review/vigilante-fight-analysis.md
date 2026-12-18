@@ -158,3 +158,77 @@ His intended ranges and stations are still exact numbers drawn from rules, but n
 them. This analysis found nothing else that is unrealistically perfect. Whether a gun-brig's long sixes should strike
 the Pelican as often as they do at 3 to 4 cables in force 2 is a matter for the gunnery, and is left to the user's next
 play.
+
+## What changed the fair fight (2026-12-18)
+
+The four changes above were measured together over the first command's seeds 1 to 20. Our ship is the coded Pelican,
+and the escorts fight together. Fighting fair (our colours, the gun-brig first and then the lugger) fell to half its
+wins. Under false colours (the ruse) it changed little. Your targets are about 50% fighting fair and about 75% under
+false colours. Nothing in the game has been changed for this section: the retune is yours to decide.
+
+**Wins out of 20, before and after the four changes:**
+- Fighting fair, umpires' damage: 9 before, 5 after.
+- Fighting fair, real damage: 14 before, 7 after, with one fight unfinished.
+- False colours, umpires' damage: 10 before, 9 after.
+- False colours, real damage: 14 before, 13 after, with one fight unfinished.
+
+With 20 seeds, one standard deviation of a count of wins is about 2. The fair fight's drops of 4 and 7 are beyond
+chance. False colours now beats fighting fair clearly (13 against 7 in real damage), where before the two were level.
+
+**Leave-one-out, fighting fair only.** Each change was switched off in turn, the others left on, in a scratch copy of
+the code that was not committed. Same seeds and plans. Wins, umpires' damage then real damage:
+- All four on (as main is): 5 and 7.
+- Item 1 off (his range changes at once again): 8 and 11. A gain of 3 and 4, at the edge of chance. If it is real,
+  a captain whose range wavers fights worse, which is what you would expect.
+- Item 2 off: not run. It changes only what our first lieutenant says. No decision reads it, so it cannot change a
+  fight.
+- Item 3 off (light airs): 10 and 14. The fair fight comes back in full.
+- Item 4 off (crowding sail to open the range): 5 and 7, the same fight for fight. In these 40 fights a French
+  haul-off never went five minutes without opening the range, so the rule never acted.
+
+**Item 3 has two parts. Each was switched off alone:**
+- No turn for a rake in light airs, switched off: 6 and 4. No better than with all four on.
+- Standing on for way before a tack, switched off: 12 and 13. At or above where the fair fight was before.
+
+So the cause is one rule: a French captain with under two knots of way, more than a cable and a half from us, stands on
+close-hauled for up to five minutes before he tacks.
+
+**Why, as I read it.** This is a reading, not yet measured.
+- Before the change, every tack in light airs cost him his way. One tack in seven was mishandled (missed stays, from
+  earlier today), and a gun-brig in force 2 lay for minutes with little way after each. Those were the times the
+  Pelican could close him and bring her carronades to bear.
+- Standing on takes most of those tacks away. On your journal his tacks and wears fell from 11 to 6, and he came to
+  the fight sooner.
+- He keeps his way, and he keeps his distance. The Pelican's broadside is 32-pounder carronades. They reach far less
+  than the brig's long sixes, which keep hitting her at 3 to 4 cables.
+- The sign of it: in the fair fight the brig ended with no men out in 6 fights after the change, and in none before.
+  With standing on switched off, that falls to 2. In those fights we never reached him.
+- We lose about 11 more men on average in real damage (58.5 against 47.3), and the fights we win take longer (median
+  86 minutes against 73).
+
+**The long fights with the lugger on our quarter.** The fair-fight plan fights the gun-brig first and turns to the
+lugger only after. Meanwhile the escorts fighting together put the lugger on our quarter. The longer the brig holds
+out, the longer the lugger sits there, raking when she can. These are the fights where she was on our quarter for 15
+minutes or more:
+- After the four changes, umpires' damage: seed 2 (17 min, lost), seed 12 (32 min, lost, a fight of 157 min), seed
+  16 (20 min, lost).
+- After the four changes, real damage: seed 2 (19 min, lost), seed 9 (23 min, lost, the brig with no men out), seed
+  12 (33 min, raking 34 min, lost, a fight of 208 min), seed 16 (57 min, raking 31 min, lost), seed 18 (20 min,
+  lost).
+- Before, umpires' damage: seeds 2, 13 and 15 (15 to 24 min, all lost).
+- Before, real damage: seeds 2, 3, 9, 11, 13, 14 and 15 (15 to 30 min; 9 and 14 won).
+
+The lugger's long spells on our quarter were there before the change. On average they are a little longer now (11.4
+minutes against 9.6 in real damage), because the brig fight lasts longer. With standing on switched off the average is
+11.8, so standing on does not change them. They come from the plan and the escorts' tactic, not from item 3.
+
+**What you might decide.** None of these is built. Each would be measured over the same 20 seeds, in both plans.
+- Keep it as it is. The French captain keeps his way, as a period captain in light airs would. The fair fight is
+  harder, at about 25% to 35%, and false colours is worth more, at about 45% to 65%.
+- Take standing on out, and keep "no turn for a rake in light airs". On the leave-one-out the fair fight is back at
+  about 60% to 65%. False colours with this was not measured.
+- Something between. Stand on for less than five minutes, or stand on only when we are beyond our carronades' reach
+  of him, so that standing on is not also a way to keep out of our guns.
+
+Figures: the runs' full output is in the session's scratch folder (after.txt, baseline.txt, loo-*.txt), not in the
+repo. `npx tsx scripts/escorts.ts straight --seeds 1-20 --damage umpires,real --escorts coordinated` makes them again.
