@@ -1251,7 +1251,7 @@ The coordinator's overnight direction: the landing playable from the captain's v
   apart (four of no bottom from the run in) count as a line and leave the deep cast out (sent to ce, 2026-12-18).
   "land the party at the cove under the cape to take the battery" is read as landing passengers (sent to the
   coordinator).
-  Below, a light seen is said twice at once (the watch's report, then the call).
+  (Below, a light seen said twice at once: not seen in the pickup at seed 3 on 2026-12-18, the call alone at 20:00.)
 - **Play it:** `npx tsx src/cli/play.ts new landing --seed 3`, then "darken ship", "keep the lead going", "go
   below", "make for the cove"; read `chart` for the casts, give "our position is ..." from the sheet's soundings,
   heave to within two miles at eight, then on deck "answer with one light", "hoist out the cutter", "send the
