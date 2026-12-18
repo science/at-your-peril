@@ -171,11 +171,11 @@ describe("the master's warnings (CS7)", () => {
     expect(said(w, sail(w, 10), "less-than-chart")).toEqual([]);
   });
 
-  it("says the lead is shoaling fast when three casts each find a fathom or more less than the one before, and asks to heave to", () => {
+  it("says the lead is shoaling fast when three casts each find a fathom or more less than the one before, and asks to stand back the way she came", () => {
     const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4 }), v = w.ships[0]!;
     for (const [i, fm] of [[0, 12], [1, 10.5], [2, 9], [3, 7.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
     const events = sail(w, 10);
-    expect(said(w, events, "shoaling-fast")).toEqual(["Master: The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we heave to, sir?"]);
+    expect(said(w, events, "shoaling-fast")).toEqual(["Master: The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we put her about and stand back the way we came, sir?"]);
   });
 
   it("does not call a slow shoaling fast", () => {

@@ -975,7 +975,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
   const master = role === "first-lieutenant" ? "Shall the master" : null;
   switch (p.kind) {
     case "round": return master ? q(`${master} take her round ${p.name}, leaving it to ${p.side}`, `${master} round ${p.name} to ${p.side}`) : q(`Shall we take her round it, leaving it to ${p.side}`, `Shall we round ${p.name} to ${p.side}`);
-    case "steer": return f.alter ? q(`Shall we alter course ${f.alter}`) : q(`Shall we steer ${compassName(p.heading)}`);
+    case "steer": return f.back ? q("Shall we put her about and stand back the way we came") : f.alter ? q(`Shall we alter course ${f.alter}`) : q(`Shall we steer ${compassName(p.heading)}`);
     case "sail-course": return q(`${master ?? "Shall we"} sail the rest of the course`);
     case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);

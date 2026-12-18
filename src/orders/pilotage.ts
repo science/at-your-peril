@@ -206,7 +206,9 @@ const SHOALING_STEP = FATHOM;
 
 /**
  * The lead shoaling fast (J7 4): the last three casts each a fathom or more less than the one before, with way on her.
- * Whatever the chart and his reckoning say, the lead is the truth: he asks to heave her to.
+ * Whatever the chart and his reckoning say, the lead is the truth: he asks to put her about, her way still on her, and
+ * stand back the way she came, over water the lead has just found (as shoal-stop.ts does making for a place). Hove to
+ * instead, found in the measure (the landing, seed 1), she lost the way to go about and set onto the rocks.
  */
 function shoalingFast(world: World, v: Vessel): Seen | null {
   if (Math.hypot(v.ship.u, v.ship.v) < UNDER_WAY) return null;
@@ -218,8 +220,8 @@ function shoalingFast(world: World, v: Vessel): Seen | null {
   }
   const last = run[3]!;
   return noticed("shoaling-fast", {
-    grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)) },
-    matter: `${Math.round(last.x / (5 * CABLE))},${Math.round(last.y / (5 * CABLE))}`, proposal: { kind: "heave-to" },
+    grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)), back: "1" },
+    matter: `${Math.round(last.x / (5 * CABLE))},${Math.round(last.y / (5 * CABLE))}`, proposal: { kind: "steer", heading: Math.round(norm360(v.ship.heading + 180)) },
   });
 }
 
