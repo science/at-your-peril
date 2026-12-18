@@ -23,6 +23,9 @@ function firing(): World {
   const w = createTrial("great-guns", 1, { par: false });
   w.officers.enabled = false;
   const me = ours(w);
+  // Every round at the drill's mean, so that a round fired is loaded again before the cask is drawn aft (ragged fire,
+  // test/orders/ragged-fire.test.ts, has each gun in its own time).
+  gunsOf(me).steady = true;
   beatToQuarters(w);
   sail(w, CLEAR_FOR_ACTION + 1);
   runOut(w, "starboard");

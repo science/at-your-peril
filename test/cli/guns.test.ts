@@ -46,7 +46,9 @@ describe("the great guns, through the REPL", () => {
     expect(say(s, "load with double shot")).toMatch(/Load with double shot, aye aye, sir\. They'll be loaded in \w+ minutes\. Twenty-two guns are loaded with grape already, sir\. Shall I draw it and load them with double shot\?$/);
     const later = say(s, "wait 4");
     expect(later).toMatch(/The gunner reports a quarter of the powder left, sir: eleven rounds of blank\./);
-    say(s, "wait 2"); // the report comes as the last cartridges are drawn, before they are rammed home
+    // The report comes as the last cartridges are drawn, before they are rammed home; the slowest gun a minute after
+    // the mean, since each gun loads in its own time (ragged fire, ragged-fire.test.ts).
+    say(s, "wait 3");
     expect(say(s, "status")).toMatch(/starboard guns run out, loaded with grape; larboard cast loose, loaded with double shot; blank powder for 11 rounds of 55/);
     expect(say(s, "load the larboard guns with double shot")).toMatch(/The larboard guns are loaded with double shot already, sir\./);
   });
