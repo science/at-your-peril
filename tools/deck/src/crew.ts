@@ -22,6 +22,15 @@ export interface Post {
   fixed: boolean;
 }
 
+/**
+ * Whether he steps out of the captain's gaze when it rests on him: not the helmsmen and lookouts, who keep their
+ * places, and not the guns' crews at quarters, who stay at their guns (the user's UAT, 2026-12-17). The labels and
+ * the edge markers tell what such a man hides. The guns' crews still keep clear of the captain's own room.
+ */
+export function stepsAside(p: Post): boolean {
+  return !p.fixed && p.role !== "gunner";
+}
+
 /** How long the captain's eye must rest on one bearing before the people in his way step aside (s). */
 export const DWELL = 1.5;
 /** The half-angle of his gaze that people keep out of (deg): about what the eye takes in at a glance. */

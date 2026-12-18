@@ -7,7 +7,7 @@ import { shapeOf } from "../../src/ship/shape.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { CUTTER } from "../../src/ship/classes/cutter.ts";
-import { asideOf, clearOfCaptain, crewPosts, deckAt, dwellStep, offGaze, roomAt, walk, CAPTAIN_ROOM, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
+import { asideOf, clearOfCaptain, crewPosts, deckAt, dwellStep, offGaze, roomAt, stepsAside, walk, CAPTAIN_ROOM, DWELL, GAZE_HALF, STEP_SPEED } from "../../tools/deck/src/crew.ts";
 import { stationAt } from "../../tools/deck/src/stations.ts";
 
 describe("the people on deck", () => {
@@ -65,6 +65,15 @@ describe("the people on deck", () => {
     expect(crewPosts(frigate, 1, true).filter((p) => p.role === "gunner")).toHaveLength(2 * frigate.guns.length);
     expect(crewPosts(frigate, 1, false).filter((p) => p.role === "gunner")).toHaveLength(0);
     expect(crewPosts(shapeOf(CUTTER), 1, false)).toHaveLength(0);
+  });
+
+  it("keeps the guns' crews at their guns when the captain's eye rests on them; the waist, the marines and the officer still step aside (the user's UAT, 2026-12-17)", () => {
+    const posts = crewPosts(frigate, 1, true);
+    expect(posts.filter((p) => p.role === "gunner").every((p) => !stepsAside(p))).toBe(true);
+    expect(posts.filter((p) => p.role === "helmsman").every((p) => !stepsAside(p))).toBe(true);
+    for (const role of ["hand", "marine", "officer"] as const) expect(posts.filter((p) => p.role === role).some(stepsAside), role).toBe(true);
+    // They still keep the captain's room (T29): that is not the same as stepping out of his gaze.
+    expect(posts.filter((p) => p.role === "gunner").every((p) => !p.fixed)).toBe(true);
   });
 
   it("measures a man's angle off the gaze", () => {
