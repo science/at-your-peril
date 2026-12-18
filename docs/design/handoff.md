@@ -725,7 +725,7 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   heights (`RaidPartyLost.where`, `Raid.lostAt`, `lostToTroops`); `RaidLanded` by day; our own boats never strike
   (strike.ts); the raid ends when its boat is lost (`boatLost`). The demo, `test/cli/raid-demo.test.ts`: down the west
   side clear of the rocks, the party sent first, the ship drawing the fire; the smart way, French colours (Decided
-  here 11). The night run waits for NB21.
+  here 11). The night run, anchored off the cove at seed 3, destroys the battery unheard.
 - **The night's alarm (Decided here 12):** by night an assault on a surprised guard is heard in the village
   half the time (`assaultHeardChance`, `raid.ts`; the die `raid.heard`, drawn only then, so day raids roll as
   before); unheard, destroying is heard halfway (`RAID.workHeard`), and `Raid.alarmAt` may then lie in the future.

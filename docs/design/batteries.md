@@ -477,6 +477,11 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     (destroying takes 35 minutes, the troops' march 20 from the assault: BA7's measure, cut short 0.88), so "the guns
     burst and the magazine blown" was not what the raid gave at Erquy. Mended by Decided here 12: by night the assault
     on a surprised guard is heard only half the time, and unheard the work is heard halfway through.
+  - The night run, now in the demo test (NB21 on main): darkened, the cables bent, anchored about a mile off the
+    cove, the cutter hoisted out and the party sent to destroy the battery. At seed 3 it is carried unheard, the
+    guns burst and the magazine blown at 21:04, the party back at 22:01; some twenty seconds of play. Over seeds 1 to
+    6 the guns were destroyed at 3, 5 and 6; at 1 and 2 the assault was heard and the troops came up first; at 4
+    the party was seen and beaten back.
 
 
 ## Decided here (for the user to overrule)

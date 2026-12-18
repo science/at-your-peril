@@ -134,6 +134,39 @@ describe("the raid on Erquy, the demo script", () => {
     expect(batteryOf(w, ERQUY)!.guns.every((g) => g.state === "spiked")).toBe(true);
   });
 
+  it("by night: darkened and anchored off the cove, the battery surprised unheard, its guns burst and the magazine blown (seed 3)", () => {
+    // Measured 2026-12-17 over seeds 1 to 6 with this play: the guns destroyed at seeds 3, 5 and 6; at 1 and 2 the
+    // assault was heard and the troops came up before they could be burst; at 4 the party was seen and beaten back.
+    const w = raidLevel(3, { night: true });
+    const s = createSession(w, { scenario: "raid-night", seed: 3, autoPause: "off" });
+    const { say, waitUntil, heard, log } = player(s);
+    say("go");
+    expect(say("darken ship")).toMatch(/Darken ship, aye aye, sir/);
+    say("have the cables bent");
+    say("steer southwest by south");
+    waitUntil(() => offThePoint(w).dx < -1500, 60);
+    say("steer south");
+    waitUntil(() => offThePoint(w).dy < 2000, 40);
+    say("come to an anchor");
+    waitUntil(heard(/Brought up in/), 30);
+    say("hoist out the cutter");
+    waitUntil(heard(/The cutter's in the water, sir/), 20);
+    expect(say("land the party to destroy the battery")).toMatch(/4\. The work: destroy them/);
+    say("3");
+    say("2");
+    say("carry on");
+    waitUntil(() => s.dayEnded, 240);
+    const all = log.join("\n");
+    // Unseen: no gun fired from the shore, the furnace never lit, and the landing not seen from the deck in the dark.
+    expect(all).not.toMatch(/has opened on us|Smoke over the battery/);
+    expect(all).not.toMatch(/The party's ashore at/);
+    expect(all).toMatch(/An explosion at the battery on the cape, sir! That's the magazine gone\./);
+    expect(all).toMatch(/before they knew we were there and burst its guns, burned the carriages and blew up the magazine, sir/);
+    expect(all).toMatch(/29 November 1796/);
+    expect(all).toMatch(/The level is over: the battery destroyed and the party back aboard/);
+    expect(batteryOf(w, ERQUY)!.guns.every((g) => g.state === "burst")).toBe(true);
+  });
+
   it("the smart way: under French colours, hove to a mile off the cove, the party sent unseen: as many spiked, under half the loss (seeds 5 to 8)", () => {
     // Measured 2026-12-17 over seeds 1 to 8: par spiked 7 of 8 for 64 men killed and wounded, the smart way 7 of 8 for
     // 26. Seed by seed it is not always better (seed 4 lost more, seed 3 was beaten back), so the proof is over a run
