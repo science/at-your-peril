@@ -1,0 +1,150 @@
+# Test throughput: where the memory and the time go, and what would land work faster
+
+Measured on dev-1 on the evening of 2026-12-17. dev-1 has 11.9 GB of memory and, until 09:00 on
+2026-12-18, 18 cores. Two things are written here. The first is what was measured and changed. The
+second is what needs the user, because it changes `coord`, which lives outside this repository.
+
+## What holds the memory
+
+- **A test worker holds little live data.** After a full garbage collection, a vitest worker holds
+  about 60 to 150 MB of live heap. It is 330 to 500 MB resident. The rest is spare heap that V8 has
+  not handed back, compiled code, and vitest itself.
+- **A worker can grow to 2.2 GB, because V8 lets it.** V8 sets each process's heap ceiling from the
+  machine's memory, and on dev-1 that ceiling is 2,240 MB. A worker that reached 2 GB was either a
+  runaway test (the demo `until` loop, fixed on 2026-12-17) or slack heap: V8 grows the heap rather
+  than collect hard while it has room to grow. A cap (`--max-old-space-size`) bounds both.
+- **The type check is the largest single process.** One `tsc --noEmit` of the game is 1.1 GB and
+  15 to 23 s. A suite runs it once. Before this change, every `./scripts/test.sh check` step also ran
+  it in full (28 s and 1.2 GB for a one-file check), and so did a test inside the suite
+  (`test/scripts/test-sh.test.ts`).
+- **The rest of the machine is busy too.** About 3 GB is held by eleven Claude Code processes, plus
+  0.5 GB by a tmux server, with 3.4 GB already in swap. A suite at 2.2 to 2.8 GB fits beside them.
+  What ran the machine out of memory was a suite, plus a second suite in coord's other slot, plus
+  several sessions' check steps and a golden run at the same moment.
+
+## What holds the time
+
+- **The suite is CPU-bound and has grown.** It now has 583 files. Their test time adds up to about
+  2,100 s on 4 workers, against CLAUDE.md's old "about half a minute" (which held for 160 files on
+  2026-12-06). On 4 workers, vitest took 468 to 567 s a suite on the evening of 2026-12-17.
+- **More workers help less than their number.** At 7 workers each test runs about 45% slower than at
+  4 (3,048 s of test time against about 2,100). Each worker uses a little over one core, and the
+  rest of the machine (Claude Code, other sessions' checks) keeps 3 to 5 cores busy. So 7 workers
+  took the suite from about 545 s to 452 s, not to 312 s. Workers past 7 would gain less still.
+- **The first lieutenant's reckoning is most of a fight's cost.** It copies the world and sails it
+  six minutes ahead, every time an order is given and at least every three minutes. In a coded sham
+  fight (`codedMatch`) that was 79% of the CPU. With the officers off, the same fight takes 2 s
+  instead of 17 to 45 s, and comes out identical. Every game played with the officers on pays
+  this, the player's included.
+- **The 25 slowest files** are 45% of the test time: the raid demo, the captain's character, the
+  coded match sweeps, the first lieutenant, the play harness, the anchorage's stranger, the speakers,
+  the lay lines and start line sweeps, the career's level, the landing. A file-by-file plan for them
+  is below.
+
+## What changed (landed 2026-12-17)
+
+- **The type check is incremental.** `scripts/test.sh` keeps tsc's record in `.tsbuildinfo/` in
+  each checkout (gitignored). A `check` step on one file went from 28 s and 1.2 GB to 7 to 8 s and
+  0.7 GB. `test.sh` calls vitest and tsc directly, not through npx, which held a second node process
+  of about 90 MB for each call.
+- **`check` starts no more workers than files named** (at most 4). Vitest starts every worker it may
+  use at once, about 60 MB each even when idle.
+- **Workers come from the machine.** `vitest.config.ts` uses half the cores, no more than the memory
+  allows at 500 MB a worker in a third of it: 7 on dev-1 now, 4 on an 8-core machine. Each worker's
+  heap is capped at 1 GB, so a runaway test fails at about a gigabyte, not at V8's 2.2 GB.
+- **No whole runs inside the suite.** `test/scripts/test-sh.test.ts` ran a whole type check and two
+  runs of the command parser's tests inside every suite: 76 s and about 1.5 GB at its peak. It now
+  uses a stand-in compiler and a one-line test (7 s).
+- **Matches are fought with the officers off** (`codedMatch`, `MatchSetup.officers`). The match
+  sweeps went from 244 s to 34 s of test time.
+- **The first command's two full-day tests are one** (11 s less).
+- **Measured, one suite under the flock:**
+  - Before: 468 to 567 s of vitest, peak 2.2 to 2.8 GB.
+  - After the worker change: 452 s, peak 3.2 GB.
+  - After the match change: see the landing's record in `decisions.md`.
+- **Tools to measure with:**
+  - `scripts/memsample.sh` logs the memory of every node, vitest, tsc and Chromium process, with
+    its worktree, every 5 s. `python3 scripts/memreport.py <log>` reports the peaks.
+  - `python3 scripts/suite-mem.py -- <command>` gives one command's wall time and peak memory.
+  - `./scripts/test.sh heap` gives each test file's heap and time, and whether live heap climbs
+    from file to file. With no pattern it is a full suite: run it under the flock.
+
+## The heap, file by file (one full run, 2026-12-17)
+
+- Each worker's live heap after a full collection climbs from 45 to 68 MB at its first file to 81 to
+  85 MB at its last. That is modules loading, not a leak. It levels off.
+- No file ends with more than 144 MB of heap in use. The most any heap grew to was 239 MB.
+- Workers' resident memory peaked at 347 to 408 MB.
+- So the 2.1 GB workers seen at 20:05 on 2026-12-17 were not a correct run. They fit the demo
+  runaway fixed that evening (first-command-demo and first-command-real looping on a lost game).
+
+## For the user: changes to coord
+
+### 1. A merge train: one suite run for several landings
+
+**Why.** Over 48 hours (2026-12-16 to 18), coord ran 398 suite rounds for 152 landings. 77% of
+the suite time, 40.5 of 52.8 hours, went to rounds that landed nothing. The usual cause: main moved
+while the suite ran, so coord rebased and ran the whole suite again (`land.js`, step 4). The
+machine-wide flock stops that by letting one landing run at a time. But then the project can land
+at most 60 divided by the suite's minutes each hour, about 5 to 7, and at 21:05 six landings were
+waiting.
+
+**The design.** It replaces the flock and coord's two test slots with one queue, kept in coord's
+folder in the shared `.git`.
+
+1. `coord land -m "..."` puts the branch in the queue and waits. It does not test anything yet.
+2. When no train is running, coord takes every branch in the queue, oldest first. It builds a
+   temporary branch: main, then each queued branch rebased on top of the one before. A branch whose
+   rebase conflicts is left out and told to `coord sync`, as now.
+3. coord runs the suite once, on the top of that temporary branch.
+4. If it passes, main fast-forwards to the top. Every branch in the train has landed, each with its
+   own summary in `landed.log`, in order, and each waiting `coord land` returns success.
+5. If it fails, coord splits the train in half and tests the first half. A half that passes lands.
+   The failing half is split again, until the failing branch is found. Only that branch's
+   `coord land` fails, with the suite's output. With 12 test failures in 213 landings, most trains
+   pass whole.
+6. A branch that was already green on its own tree, and whose rebase changed only untested paths,
+   still counts as tested, as now.
+
+**What it buys.** With trains of 3, the same suite lands three times as much work per hour. A rebase
+conflict costs only that branch, not a suite run. Since only one suite runs at a time, two suites
+can never run out the machine's memory again.
+
+**What it costs.** A landing waits for the train in front of it to finish. A failing branch makes
+the others in its train wait for one more suite run, the split.
+
+### 2. Until then: the flock and coord's slots
+
+- coord's two test slots are now moot. The flock already lets only one suite run at a time.
+- `coord test` outside the flock is still possible, and so is running it beside a landing. Sessions
+  should run it under the flock too, or not at all, since `coord land` runs the suite anyway.
+
+### 3. A sweep tier (needs the user's decision)
+
+About 20% of the suite's test time goes to seed sweeps: the same behaviour checked at 8 to 16 seeds
+(`match-seeds-a/b/c`, `lay-lines`, `lay-lines-b`, `start-line`, `start-line-b`, `escorts-together`,
+`first-command-strategies`, `raid-ashore`). One seed of each is a test of the behaviour. The other
+seeds are tests of how robust it is. These could run once per train, or nightly, instead of in
+every landing's suite. This is not done: a change that breaks seed 12 alone would then land, and be
+found later.
+
+## Next: the slowest files (estimates from reading them, not yet measured)
+
+None of these touches a demo script. Each keeps what the test asserts.
+
+- **The reckoning made cheaper** (`runAhead`, `src/orders/reckoning.ts`): sail ahead only what the
+  reckoning reads. This speeds every fight played with the officers on. The golden hashes must not
+  move, since the god view's frames carry the reckoning's track.
+- **Lay lines and start line** (183 s): `mastersRun` and `startWarnings` compute par, which nothing
+  there asserts (about 72 s). The start-line runs repeat the start of the lay-lines runs (about 20 s).
+- **The captain's character** (106 s): four 30-minute sham fights. The two characters already differ
+  at the first plan, so the fights can stop at the third plan (about 85 s).
+- **The anchorage's stranger** (127 s): ten tests bring the brig to anchor from the start, and five
+  of them play the same game with no orders. One play, and a kept session for the rest (about 70 s).
+- **A par memo** by trial and seed, kept in a WeakMap by the trial's entry: the first lieutenant's
+  tests compute windward-leeward par ten times (about 15 to 30 s across the suite).
+- **Shared plays:** prize signals (5 tests replay the same hour, about 20 s); the career's level (two
+  370-minute days, about 12 s); the landing (one play twice, 11 seeds played past the point that
+  settles them, about 12 s); the captain's frame (each world built twice, about 10 s).
+- **The speakers' check** (56 s) builds the golden hash's frames, which it never reads (about 15 s).
+- **The play harness** (72 s): shorter moves for two of its three seeds (about 20 s).
