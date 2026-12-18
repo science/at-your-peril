@@ -159,6 +159,9 @@ tideway his reckoning still drifts from the truth until he can fix her. He fixes
 the half-hour glass, when two charted buoys are in sight from the deck at a good angle, by their
 compass bearings.
 
+Off a coast at night he finds her by the lead: a line of soundings that agrees with the chart in
+one stretch of it moves her there, and his doubt shrinks to that stretch (see the lead's page).
+
 At anchor or aground the anchor is his fix: the reckoning holds still and his doubt does not grow.
 As she comes to an anchor with charted marks in sight, he fixes her by them.
 

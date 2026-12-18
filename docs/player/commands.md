@@ -1128,8 +1128,8 @@ The tallow in the lead's foot brings up the bottom, said when it changes: "Sand 
 sir." Clean, it is rock; weedy, weed over rock. Letters: s sand, fs fine, crs coarse, m mud,
 sh shell, g gravel, st stones, r rock, wd weed. Over six knots: "Can't get bottom at this speed."
 
-The master puts a man in the chains inside ten fathoms on the chart and when she rides to an
-anchor, and takes him out past twenty; a leadsman you ordered keeps calling until you stop him.
+The master puts a man in the chains when the chart gives under ten fathoms anywhere within his
+doubt of where he reckons her, and takes him out past twenty; yours keeps calling till stopped.
   keep the lead going        (or a man in the chains): a cast every 45 seconds
   a man in each chains       a cast every 22 seconds or so
   get a cast of the lead     (or heave the lead): one cast
@@ -1146,12 +1146,12 @@ Read by the plain phrasings above; Jev and Claude learn them at the next re-reco
 
 The master wants a fathom under her keel, by every cast and the chart where he reckons her:
   "Shoal water ahead, sir"                             he proposes the alteration that clears it
-  "The lead's shoaling fast, sir"                      three casts falling a fathom each: stand back
+  "The lead's shoaling fast, sir"                      three fathoms lost in three casts: stand back
+  "The soundings put her a mile north of where I reckoned her, sir"   his reckoning set by the lead
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
   "We'll lose the water here before long, sir"         lying still on a falling tide
   "She's setting down on the land, sir"                hove to or drifting: he offers to stand off
-Told no about a shoal, he asks again only within a cable. With no way on her the leadsman sings
-out when the water changes a mark, or every five minutes.
+Told no of a shoal, he asks again only within a cable. Lying still, the lead sings out on a change.
 
 Told to make for a place on a coast, he lays her way among the shoals himself (at the tide's
 lowest in the next two hours, a cable off and, where there is room, half his doubt of her place

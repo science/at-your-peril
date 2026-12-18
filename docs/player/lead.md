@@ -50,8 +50,10 @@ need the soundings.
 
 ## The master and the lead
 
-In pilot water, inside ten fathoms on the chart, the master puts a man in the chains himself and
-tells you: "I've a man in the chains, sir." He takes him out again past twenty fathoms, and
+In pilot water the master puts a man in the chains himself and tells you: "I've a man in the
+chains, sir." Pilot water is where the chart gives under ten fathoms anywhere within his doubt of
+where he reckons her: two miles unsure of her place, he has the lead going two miles out from the
+nearest shoal. He takes the man out again past twenty fathoms, and
 when she rides to an anchor: the anchor watch keeps a hand at a lead over the side to feel for her
 dragging, and he calls nothing. A leadsman you ordered yourself keeps calling at anchor until you
 stop him. You may order the lead at any time:
@@ -98,12 +100,22 @@ her keel, and says so when he sees less:
   point or two toward the deeper side, or heaving to if no small alteration clears it. While he is
   getting her under way himself to stand off, or turning her, he does not ask.
 - **"The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we
-  put her about and stand back the way we came, sir?"**: each of the last three casts found a
-  fathom or more less than the one before, with way on her. Whatever the chart says, the bottom is
-  coming up. He asks to turn her while she still has way, back over water the lead has just found.
+  put her about and stand back the way we came, sir?"**: inside ten fathoms, the last three casts
+  each no deeper than the one before and three fathoms less in all, with way on her. Whatever the
+  chart says, the bottom is coming up. He asks to turn her while she still has way, back the way the
+  casts came, on the nearest course to it she can lie. Already standing that way, he says nothing.
 - **"The lead gives less water than the chart, sir"**: two casts close together each found a
   fathom or more less than the chart where he reckons her. Either the chart is wrong or his
   reckoning is. Trust the lead.
+- **"The soundings put her eighteen cables south of where I reckoned her, sir: I've moved her on the
+  chart, and would put her within half a mile now."**: a line of soundings. Every two minutes or so,
+  while he is unsure of her place by more than about half a mile, he lays his last five casts, a
+  cable apart, on the chart where he reckoned each taken. If they disagree with it there, he tries
+  them shifted every way within his doubt, by their depth (less the tide's height) and the bottom
+  the arming brought up. Where they agree he moves her. A line run straight in toward the shore
+  tells her distance off well and her place along it poorly, so he puts her in the middle of the
+  places that agree and allows their spread. If that would not halve his doubt, he keeps his
+  reckoning: the same soundings either side of a cove tell him nothing.
 - **"We'll lose the water here before long, sir"**: she is lying still, at anchor or nearly so, and
   the falling tide will leave her aground where she lies within the hour.
 - **"She's setting down on the land, sir: she'll be on it in about a quarter of an hour as she
