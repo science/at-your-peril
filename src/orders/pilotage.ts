@@ -191,10 +191,36 @@ function lessThanChart(world: World, v: Vessel): Seen | null {
   const sounded = (v.casts ?? []).filter((c) => c.fathoms !== null);
   const [a, b] = sounded.slice(-2);
   if (!a || !b || b.t - a.t > CASTS_WITHIN || world.t - b.t > CASTS_WITHIN) return null;
-  const charted = (c: Cast) => chartDepth(world, c) + tideHeight(world, c.t, c);
+  // Against the chart where he reckoned each cast taken (J7 4): a reckoning out shows as the lead disagreeing with it.
+  const mine = v === world.ships[0] && !!world.reckoned;
+  const charted = (c: Cast) => chartDepth(world, mine ? (c.reckoned ?? c) : c) + tideHeight(world, c.t, c);
   if ([a, b].some((c) => charted(c) - c.fathoms! * FATHOM < SHORT_OF_CHART)) return null;
   const chart = Math.round((charted(b) / FATHOM) * 4) / 4;
   return noticed("less-than-chart", { grace: 0, facts: { fathoms: String(b.fathoms), chart: String(chart) }, matter: `${Math.round(b.x / (5 * CABLE))},${Math.round(b.y / (5 * CABLE))}`, proposal: null });
+}
+
+/** Casts this close together (s), the last this recent, make a run he reads as one. */
+const SHOALING_GAP = 120;
+/** Each of the last three casts this much less than the one before (m) is the lead shoaling fast. */
+const SHOALING_STEP = FATHOM;
+
+/**
+ * The lead shoaling fast (J7 4): the last three casts each a fathom or more less than the one before, with way on her.
+ * Whatever the chart and his reckoning say, the lead is the truth: he asks to heave her to.
+ */
+function shoalingFast(world: World, v: Vessel): Seen | null {
+  if (Math.hypot(v.ship.u, v.ship.v) < UNDER_WAY) return null;
+  if (v.order?.spec.kind === "heave-to" || v.crew.manoeuvre?.kind === "heave-to" || v.comingTo || v.crew.underWay) return null;
+  const run = (v.casts ?? []).filter((c) => c.fathoms !== null).slice(-4);
+  if (run.length < 4 || world.t - run[3]!.t > SHOALING_GAP) return null;
+  for (let i = 1; i < 4; i++) {
+    if (run[i]!.t - run[i - 1]!.t > SHOALING_GAP || (run[i - 1]!.fathoms! - run[i]!.fathoms!) * FATHOM < SHOALING_STEP) return null;
+  }
+  const last = run[3]!;
+  return noticed("shoaling-fast", {
+    grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)) },
+    matter: `${Math.round(last.x / (5 * CABLE))},${Math.round(last.y / (5 * CABLE))}`, proposal: { kind: "heave-to" },
+  });
 }
 
 /** Lying slow or at anchor, the tide will leave her short where she lies within the hour. */
@@ -321,7 +347,7 @@ export function pilotageChecks(world: World): Seen[] {
   if (!world.coast || v.ship.aground) return [];
   const kept = v.pilotSeen;
   if (kept && world.t - kept.at < LOOK_EVERY) return kept.seen;
-  const seen = [shoalWater(world, v), lessThanChart(world, v), losingWater(world, v), settingDown(world, v)].filter((s): s is Seen => s !== null);
+  const seen = [shoalWater(world, v), shoalingFast(world, v), lessThanChart(world, v), losingWater(world, v), settingDown(world, v)].filter((s): s is Seen => s !== null);
   v.pilotSeen = { at: world.t, seen };
   return seen;
 }

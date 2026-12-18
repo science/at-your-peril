@@ -14,6 +14,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { answerInquiry } from "../../src/orders/officers.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { startUnderWay } from "../../src/crew/under-way.ts";
+import { beginReckoning } from "../../src/orders/dead-reckoning.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { POINT, norm180 } from "../../src/core/angles.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
@@ -157,6 +158,30 @@ describe("the master's warnings (CS7)", () => {
     keepCast(v, { t: w.t, x: 0, y: 910, fathoms: Math.floor(charted(910)) - 1 });
     const events = sail(w, 10);
     expect(said(w, events, "less-than-chart")).toEqual([expect.stringMatching(/^Master: The lead gives less water than the chart, sir: [a-zA-Z ]+ where the chart has [a-zA-Z ]+\.$/)]);
+  });
+
+  it("compares the casts with the chart where he reckoned them taken (J7 4): short of it where she truly is, not where he reckons her, he says nothing", () => {
+    const w = sloop({ x: 0, y: 900 }, { coast: tided(2), wind: { from: 90, kn: 3 } }), v = w.ships[0]!;
+    const charted = (y: number) => (shoreDepth(y) + 2) / FATHOM;
+    beginReckoning(w);
+    // A fathom short of the chart where she is (the test above warns of it); he reckons her six cables inshore, where
+    // the chart has less than the lead finds.
+    keepCast(v, { t: w.t, x: 0, y: 900, fathoms: Math.floor(charted(900)) - 1, reckoned: { x: 0, y: 300 } });
+    keepCast(v, { t: w.t, x: 0, y: 910, fathoms: Math.floor(charted(910)) - 1, reckoned: { x: 0, y: 310 } });
+    expect(said(w, sail(w, 10), "less-than-chart")).toEqual([]);
+  });
+
+  it("says the lead is shoaling fast when three casts each find a fathom or more less than the one before, and asks to heave to", () => {
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4 }), v = w.ships[0]!;
+    for (const [i, fm] of [[0, 12], [1, 10.5], [2, 9], [3, 7.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
+    const events = sail(w, 10);
+    expect(said(w, events, "shoaling-fast")).toEqual(["Master: The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we heave to, sir?"]);
+  });
+
+  it("does not call a slow shoaling fast", () => {
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4 }), v = w.ships[0]!;
+    for (const [i, fm] of [[0, 12], [1, 11.5], [2, 11], [3, 10.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
+    expect(said(w, sail(w, 10), "shoaling-fast")).toEqual([]);
   });
 
   it("warns that the falling tide will leave her short where she lies", () => {

@@ -900,7 +900,7 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "wrong-side": "a mark on the wrong hand",
+  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "board-done": "every exercise performed", "next-station": "the next station",
@@ -1148,6 +1148,11 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       const fm = Number(f.fathoms);
       const depth = fm <= 0 ? "it dry" : `no more than ${fathomWords(fm).toLowerCase()}`;
       return end(`Shoal water ahead, sir: the ${f.by === "lead" ? "lead" : "chart"} gives ${depth} ${cablesWords(Number(f.metres), true)} ahead.`);
+    }
+    case "shoaling-fast": {
+      const fm = (n: number) => (Number.isInteger(n) ? numberWords(n) : fathomWords(n).toLowerCase());
+      const min = Math.max(1, Math.round(Number(f.seconds) / 60));
+      return end(`The lead's shoaling fast, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()}, from ${fm(Number(f.from))} in ${min === 1 ? "a minute" : `${numberWords(min)} minutes`}.`);
     }
     case "less-than-chart":
       return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart has ${fathomWords(Number(f.chart)).toLowerCase()}.`;
