@@ -926,6 +926,41 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   points drawn in `main.ts`. A deck picture at an exact moment: `captureDeck(createSession(world, ...), png)` from a
   scratch script (the play harness's moves end on its own seconds, which miss a lantern's 1.5 s flash).
 
+### The landing at the chart (2026-12-17 overnight, landing-chart and landing-chart-2 worktrees)
+
+The coordinator's overnight direction: the landing playable from the captain's view, mostly at the chart.
+- **The landfall error:** `landfall(world, seed, level)` in `src/cli/landing-level.ts` puts the master's reckoning
+  1 to 2 nm out at a seeded bearing; the orders, the reminders and "where is" all speak by his reckoning.
+- **The departure:** a new intent (`DepartureBy` in `directive.ts`, `takeDeparture` in `src/orders/departure.ts`): a
+  place's bearing and distance, two places' bearings crossed (`crossBearings`), or "our position is 48 41.5 N 2 28.3
+  W". Its Jev verb and model kind wait for the paid re-record (`rerecord-queue.md`). Places in the parse context
+  carry `MarkRef.place`; a fixture group may carry its own places (`Group.places`, `contextOf` in the corpus) so
+  the shared context, and the recorded Jev questions, do not change.
+- **The night orders:** `src/orders/night-orders.ts`. Below, the officer of the watch sends for the captain
+  (`CaptainCalled`, significance 3, which stops the clock) for a light seen (a vessel's lights among them), a sail,
+  the land made out, ten fathoms or less, the wind shifting two points or freshening a force, a boat back or
+  overdue; `night orders` reads them. The "call me if..." order to change them is queued as a question.
+- **The casts on the chart:** each cast pencilled with the arming's bottom (`BOTTOM_NOTATION`: 9 s, 12 g); `chart`
+  lists the last eight. The fixture bay has soundings and bottoms out to the landing's start (`fixture-bay.ts`).
+- **The master standing back** (`src/orders/shoal-stop.ts`): making for a place in the orders, at five fathoms at
+  low water by the lead (the cast less the tide above datum) he puts her about and steers back the way she came,
+  saying the low-water depth he worked out. It was a heave-to at seven fathoms called: found in play at seed 3,
+  hove to on the lee shore she could neither tack nor wear clear, and struck; and the tide here runs nine metres,
+  so seven called at high water was a cable and a half off the drying sand.
+- **The shoal route's long beats** (`shoal-route.ts`, `WIDE`): a leg to beat up whose channel is narrow only at its
+  end (the cove's mouth) is broken where the water narrows. Before, six kilometres were one leg with a 140 m channel;
+  he went about every few hundred metres, and in 7 knots the sloop would not stay, so wore each time and gained
+  nothing in three hours.
+- **The reminder** waits while the helm steers within two points of a place in the orders, by his reckoning.
+- **Found and not mended:** hove to and given "yes" to stand off a lee danger, the master may wear toward it
+  (`chooseCourse` in `src/crew/under-way.ts` does not look at the water on the wearing side); the shoal stop now
+  keeps her moving, so this is met less. The route can still pass a cable off a reef covered at high water (seed 11).
+  Below, a light seen is said twice at once (the watch's report, then the call).
+- **Play it:** `npx tsx src/cli/play.ts new landing --seed 3`, then "darken ship", "keep the lead going", "go
+  below", "make for the cove"; read `chart` for the casts, give "our position is ..." from the sheet's soundings,
+  heave to within two miles at eight, then on deck "answer with one light", "hoist out the cutter", "send the
+  passengers in to the cove in the cutter".
+
 ### T88: the week (2026-12-17, night-and-boats worktree)
 
 Phase 4 of mission 2, `the-week.md` (its "As built" says how each step came out).
