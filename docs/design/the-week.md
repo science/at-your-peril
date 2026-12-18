@@ -309,6 +309,12 @@ control, like the working-up board's stations; the orders inside an episode go t
   said the offing to Bréhat takes a forenoon in a westerly; Bréhat lies west-south-west of the offing, so that is a
   beat of about seven and a half hours at force 4, and the forenoon is with an easterly (about three). Tests:
   `test/exercise/week-bay.test.ts`.
+- **WK3 (2026-12-17):** `src/exercise/week-attention.ts`: `Attention` (a number for each district), `REST` 0.2,
+  `NOISE` (the plan's figures by kind, and 0.05 for the alarm given at a district's post), `raise(att, where, noise)`
+  (whole where it is made, a third beside it, a ninth two districts off; made two or more districts from Erquy's, the
+  cove's district loses a tenth of it, so a noise exactly two off raises Erquy by a ninth and lowers it by a tenth, a
+  little net), `quietDay(att, busy)` (half way back to rest where nothing was done) and `roused(att)` (the sum, for the
+  warship, model 5). Nothing reads it yet. Tests: `test/exercise/week-attention.test.ts`.
 
 ## Decided here (for the user to overrule)
 
