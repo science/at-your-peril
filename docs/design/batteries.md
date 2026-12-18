@@ -598,6 +598,20 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
 
     The options are kept in the command log's header (`raid`), so a replay is the same day. Away from the career
     the level keeps its own day, on which par and the demos are measured.
+16. **Who was lost** (J6, finding 3: "a party lost ashore changes nothing"; the shape agreed with ce, who makes the
+    week and the career act on it). The raid's result carries `lost`: the officers by role, and by name where the
+    level has its people, each killed, wounded or taken; the marines and the seamen each killed, wounded and taken.
+    Taken is kept apart from killed: prisoners may be exchanged.
+    - Each man who falls (in the assault, under the troops' fire, in the magazine's blast) is drawn as he falls,
+      the leader, a marine or a seaman, by share of those still standing. An officer leading is twice as likely to
+      be hit as a man beside him (`OFFICER_EXPOSURE`, an ESTIMATE: officers fell out of all proportion to their
+      numbers, in front and in plain sight).
+    - The sergeant leading is one of the marines; a lieutenant, one of the seamen.
+    - The killed are those of the fallen with the lowest of a second draw each, as many as the raid's killed share
+      makes them, so the parts add up to the totals as before; the rest are wounded, or taken if the party was lost.
+    - Those still ashore when the party is lost, or the level left, are taken, the leader among them.
+    - The draws come from the raid's own dice for its losses (`world.umpires["raid:losses"]`), so no beat's draw
+      moves.
 
 ## Questions for the user (for the interview)
 

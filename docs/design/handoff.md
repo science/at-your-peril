@@ -593,6 +593,13 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Who was lost in the raid (J6 finding 3, 2026-12-18, batteries worktree)
+
+`RaidResult.lost` (`RaidLoss` in `src/orders/raid-ashore.ts`): the officers by role and name, and the marines and
+seamen killed, wounded and taken, adding up to `killed`, `wounded` and `missing`. Each man who falls is drawn by
+`fall()` as he falls and kept in `Raid.fallen`; `lossOf()` sorts them into fates at the result. For ce:
+`raidPlayedOf` in `src/cli/saves.ts` passes it on as `RaidPlayed.lost`. Test: `test/orders/raid-losses.test.ts`.
+
 ### The raid from the career is the career's day (J6 finding 4, 2026-12-18, batteries worktree)
 
 `raidOptionsFor(c)` in `src/cli/raid-level.ts` gives the raid level the career's ship, the week's day (`dayEpoch`),

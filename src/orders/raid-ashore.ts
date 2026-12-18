@@ -76,6 +76,11 @@ export interface Raid {
   done?: boolean;
   destroyed?: boolean;
   lost: number;
+  /**
+   * Each man who fell, in order (J6, finding 3): who he was, and his place in the killed (the lowest `u` of all who
+   * fell are the killed, as many as the raid's killed share makes them). Absent in a raid begun before it was kept.
+   */
+  fallen?: { who: "officer" | "marine" | "seaman"; u: number }[];
   beats: RaidBeat[];
   recalled?: boolean;
   troopsTold?: boolean;
@@ -89,6 +94,13 @@ export interface Raid {
   lostToTroops?: boolean;
 }
 
+/** The fates of a raid's people (J6, finding 3): the officers by role, and the marines and seamen by number. */
+export interface RaidLoss {
+  officers: { role: string; name?: string; fate: "killed" | "wounded" | "taken" }[];
+  marines: { killed: number; wounded: number; taken: number };
+  seamen: { killed: number; wounded: number; taken: number };
+}
+
 /** What the raid did and what it cost (T88's week reads it): its battery, the battery's state, and the losses. */
 export interface RaidResult {
   battery: string;
@@ -99,8 +111,74 @@ export interface RaidResult {
   wounded: number;
   missing: number;
   boatsLost: number;
+  /** Who was lost, by kind (J6, finding 3): adding up to `killed`, `wounded` and `missing` (taken). */
+  lost: RaidLoss;
   /** The raid was seen (T88's attention): the party discovered, the troops alarmed, or a battery alarmed by it. */
   seen: boolean;
+}
+
+/**
+ * An officer leading is this much likelier to be hit than a man beside him (ESTIMATE: the period's officers fell out of
+ * all proportion to their numbers, being in front and in plain sight).
+ */
+const OFFICER_EXPOSURE = 2;
+
+/** The party at the start, by kind: the leader (an officer, or the sergeant among the marines), marines, seamen. */
+function partyKinds(r: Raid): { officer: number; marine: number; seaman: number } {
+  const led = r.plan.leader === "sergeant" ? "marine" : "seaman";
+  const officer = (led === "marine" ? r.plan.marines : r.plan.men) > 0 ? 1 : 0;
+  return { officer, marine: r.plan.marines - (led === "marine" ? officer : 0), seaman: r.plan.men - (led === "seaman" ? officer : 0) };
+}
+
+/** The raid's own dice for who falls (J6, finding 3), apart from its beats', so that no beat's draw is moved. */
+function lossDice(world: World): Rng {
+  world.umpires ??= {};
+  return (world.umpires["raid:losses"] ??= new Rng(seedFor(world.rng, "raid:losses")));
+}
+
+/** `n` more of the party fall: each drawn, by share of those standing, the officer weighted by his exposure. */
+function fall(world: World, r: Raid, n: number): void {
+  if (n <= 0) return;
+  const dice = lossDice(world), fallen = (r.fallen ??= []);
+  for (let i = 0; i < n; i++) {
+    const start = partyKinds(r), down = (k: "officer" | "marine" | "seaman") => fallen.filter((f) => f.who === k).length;
+    const standing = { officer: start.officer - down("officer"), marine: start.marine - down("marine"), seaman: start.seaman - down("seaman") };
+    const weights = [standing.officer * OFFICER_EXPOSURE, standing.marine, standing.seaman], total = weights[0]! + weights[1]! + weights[2]!;
+    if (total <= 0) break;
+    let x = dice.next() * total;
+    const who = (["officer", "marine", "seaman"] as const).find((_, k) => (x -= weights[k]!) < 0) ?? "seaman";
+    fallen.push({ who, u: dice.next() });
+  }
+  r.lost += n;
+}
+
+/**
+ * Who was lost, by kind: of those who fell, the `killed` lowest by their draw are the killed, the rest wounded, or,
+ * the party left ashore, taken; and those still standing ashore when it was left are taken.
+ */
+function lossOf(world: World, r: Raid, killed: number, leftAshore: boolean): RaidLoss {
+  const start = partyKinds(r), fallen = r.fallen ?? [];
+  const order = fallen.map((f, i) => ({ ...f, i })).sort((a, b) => a.u - b.u || a.i - b.i);
+  const dead = new Set(order.slice(0, killed).map((f) => f.i));
+  const out: RaidLoss = { officers: [], marines: { killed: 0, wounded: 0, taken: 0 }, seamen: { killed: 0, wounded: 0, taken: 0 } };
+  const role = r.plan.leader, name = world.people?.find((p) => p.role === role)?.name;
+  const officer = (fate: "killed" | "wounded" | "taken") => out.officers.push({ role, ...(name ? { name } : {}), fate });
+  fallen.forEach((f, i) => {
+    const fate = dead.has(i) ? "killed" : r.lostAll ? "taken" : "wounded";
+    if (f.who === "officer") officer(fate);
+    else out[f.who === "marine" ? "marines" : "seamen"][fate]++;
+  });
+  // The fallen beyond the drawn (a raid begun before they were kept): counted among the seamen.
+  const extra = Math.max(0, r.lost - fallen.length), extraKilled = Math.max(0, killed - dead.size);
+  out.seamen.killed += Math.min(extra, extraKilled);
+  out.seamen[r.lostAll ? "taken" : "wounded"] += extra - Math.min(extra, extraKilled);
+  if (leftAshore) {
+    const down = (k: "officer" | "marine" | "seaman") => fallen.filter((f) => f.who === k).length;
+    if (start.officer - down("officer") > 0) officer("taken");
+    out.marines.taken += Math.max(0, start.marine - down("marine"));
+    out.seamen.taken += Math.max(0, start.seaman - down("seaman") - extra);
+  }
+  return out;
 }
 
 /** A spike is drawn in this (s): ESTIMATE, "the French will have them served again in hours". */
@@ -116,9 +194,9 @@ export function raidResult(world: World): RaidResult | null {
   const killed = Math.round(r.lost * KILLED_SHARE);
   // An alarm the week raised before the day ("roused") is not the raid seen.
   const seen = !!r.discovered || (r.alarmAt !== undefined && r.alarmAt <= world.t) || (world.batteries ?? []).some((b) => b.alarm && b.alarm.why !== "roused");
-  if (r.lostAll) return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: 0, missing: (party?.count ?? r.lost) - killed, boatsLost: 0, seen };
+  if (r.lostAll) return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: 0, missing: (party?.count ?? r.lost) - killed, boatsLost: 0, lost: lossOf(world, r, killed, true), seen };
   const missing = r.stage !== "over" && party && party.where !== "ship" ? Math.max(0, party.count - r.lost) : 0;
-  return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: r.lost - killed, missing, boatsLost: 0, seen };
+  return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: r.lost - killed, missing, boatsLost: 0, lost: lossOf(world, r, killed, missing > 0), seen };
 }
 
 /** A level that ends with the raid (the raid level): its battery, and how it ended once it has. */
@@ -330,7 +408,7 @@ export function stepRaid(world: World): GameEvent[] {
     const ready = !!r.discovered || sit.alarmed;
     r.taken = dice.chance(assaultChance(r.plan, sit, ready), "raid.assault");
     const fell = Math.min(party.count - (r.taken ? 1 : 0) - r.lost, poisson(dice, guardStrength(sit, ready) * (r.taken ? RAID.assaultLoss.won : RAID.assaultLoss.lost)));
-    r.lost += Math.max(0, fell);
+    fall(world, r, Math.max(0, fell));
     // Heard, the troops march from the assault: by day or against a ready guard always, and no die is drawn; by
     // night, a guard surprised, by half (batteries.md Decided here 12). Repulsed, they are heard going down.
     const heardP = assaultHeardChance(sit, ready);
@@ -370,7 +448,7 @@ export function stepRaid(world: World): GameEvent[] {
     } else if (r.done && t >= r.until) {
       r.destroyed = true;
       for (const gun of b.guns) if (gun.state !== "dismounted") gun.state = "burst";
-      if (dice.chance(RAID.destroyDeath, "raid.blast")) r.lost += 1;
+      if (dice.chance(RAID.destroyDeath, "raid.blast")) fall(world, r, 1);
       beat(world, r, "destroyed");
       say("RaidExplosion", 2);
       goDown(world, r, 1);
@@ -392,7 +470,7 @@ export function stepRaid(world: World): GameEvent[] {
     const place = placeOf(world, r.plan.place)!;
     r.covered = coversBeach(world, place);
     const hit = poisson(dice, (RAID.troopFire / 60) * DT * (r.covered ? RAID.covered : 1));
-    r.lost = Math.min(party.count, r.lost + hit);
+    fall(world, r, Math.min(party.count, r.lost + hit) - r.lost);
     if (r.lost >= party.count) {
       // None left to come off (the T90 UAT: 191 lost of 40): the party is taken, and the boat waits for nobody.
       partyLost(world, r, party, "beach", true, say);
