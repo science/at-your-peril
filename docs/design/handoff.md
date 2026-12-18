@@ -1004,6 +1004,26 @@ pass lowering the company's spirits (`src/exercise/interlude.ts`).
   points drawn in `main.ts`. A deck picture at an exact moment: `captureDeck(createSession(world, ...), png)` from a
   scratch script (the play harness's moves end on its own seconds, which miss a lantern's 1.5 s flash).
 
+### J6's smaller findings (2026-12-18, j6-more worktree)
+
+From the agent's UAT of mission 2 (`docs/review/mission-2-agent-uat-2026-12-18.md`), the coordinator's list.
+- **One reckoning for both officers** (finding 8): every place's bearing the officers give is measured from the master's
+  reckoning (`reckonedOf`), in the raid's and the anchorage's reminders, their opening orders and his advice too;
+  `bearingWords` (`src/orders/bearing-words.ts`) rounds as he does (`byEye`: cables under two miles).
+- **The answer not seen** (finding 9): `showLight` returns why (`Unseen`: far, aim, air, light); the signal midshipman
+  says his doubt (`unseenWords`); the first lieutenant's reminder says they have not seen it (`answerReminder`).
+- **The cutter away** (findings 10, 12): `onErrand` (`src/orders/landing.ts`); while she is away the aim is to wait,
+  with no offer and no "Done" before she reports.
+- **The career's seed**: `Career.seed` and `days`; `careerDaySeed` derives each level's seed, `careerLevelSeed`
+  (`src/cli/saves.ts`) gives it to the game and to `play.ts career`.
+- **Lines not understood**: the lead "with the lead"; the raid's orders name the strand, and a place is asked after
+  by its head ("where is the strand?"); a plain yes or no with words that only enlarge on it (`enlarged` in
+  `src/command/replies.ts`). Sent to the coordinator: "stand in to a mile north of the cove" and veering a named
+  anchor (75's).
+- **Call me at eight** (J7 5, finding 19): `call me at <time>`, `wait until <time>`; `secondsUntil`
+  (`src/core/clock.ts`); `runUntil`'s `quiet`; mission-2-joined.md, Decided here 7.
+- `withinWords` moved to `src/core/words.ts` for the deck page.
+
 ### The master's doubt of his reckoning (2026-12-17, reckoning-doubt worktree)
 
 The coordinator's follow-up to the landing's playthrough: the charted shore on deck misleads by the whole of the
