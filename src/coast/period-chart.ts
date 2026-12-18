@@ -95,7 +95,7 @@ function offFrom(d: { x: number; y: number }, salt: number): { x: number; y: num
 export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
   const b = spec.block, cols = Math.ceil(coast.cols / b), rows = Math.ceil(coast.rows / b);
   const depth = new Int16Array(cols * rows), bottom = new Uint8Array(cols * rows);
-  const rock = BOTTOMS.indexOf("rock"), counts = new Uint16Array(BOTTOMS.length);
+  const rock = BOTTOMS.indexOf("rock"), weed = BOTTOMS.indexOf("weed"), counts = new Uint16Array(BOTTOMS.length);
   for (let J = 0; J < rows; J++) for (let I = 0; I < cols; I++) {
     let sum = 0, n = 0, least = Infinity;
     counts.fill(0);
@@ -114,7 +114,8 @@ export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
     depth[K] = Math.round(dm);
     let most = 0;
     for (let x = 1; x < counts.length; x++) if (counts[x]! > counts[most]!) most = x;
-    bottom[K] = counts[rock]! * 4 >= n ? rock : most;
+    // Rocky ground (rock, or weed over rock) over a quarter of the block is printed as such: the more of the two.
+    bottom[K] = (counts[rock]! + counts[weed]!) * 4 >= n ? (counts[weed]! > counts[rock]! ? weed : rock) : most;
   }
 
   const chosen = new Map<Danger, { fate: RockFate; to?: { x: number; y: number } }>();

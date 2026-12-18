@@ -119,7 +119,7 @@ function gridDepth(coast: Coast, p: Pt): number {
   const blended = ((1 - u) * (1 - v) * at(i, j) + u * (1 - v) * at(i + 1, j)
     + (1 - u) * v * at(i, j + 1) + u * v * at(i + 1, j + 1)) / 10;
   const k = cellAt(coast, p);
-  return BOTTOMS[coast.bottom[k]!] === "rock" ? Math.min(blended, depth[k]! / 10) : blended;
+  return rocky(BOTTOMS[coast.bottom[k]!]!) ? Math.min(blended, depth[k]! / 10) : blended;
 }
 
 const BUCKET = 200;
