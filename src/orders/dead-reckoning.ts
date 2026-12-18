@@ -92,6 +92,16 @@ export function doubtOf(world: World): number {
   return d.base + DOUBT_OF_RUN * d.run + DOUBT_SET_KN * KNOT * Math.max(0, world.t - d.t - (d.held ?? 0));
 }
 
+/**
+ * The room a prudent master adds to his margins off a danger for his doubt of where she is (J7 4, the coordinator's
+ * addition, 2026-12-18): half his doubt, at most a mile (m); none with no reckoning kept. Decided here: half, because
+ * his doubt is a bound he would swear to, not his likeliest error; a mile at most, so that a reckoning long without a
+ * fix does not keep her from every landing. The lead's own stop is not widened: the lead is not in doubt.
+ */
+export function doubtMargin(world: World): number {
+  return Math.min(doubtOf(world) / 2, NAUTICAL_MILE);
+}
+
 /** The last known point is had: he allows `base` (m) from now. */
 export function knownPoint(world: World, base: number, by: Doubt["by"]): void {
   beginReckoning(world);

@@ -13,6 +13,7 @@ import { norm180 } from "../core/angles.ts";
 import type { Pt } from "../core/shapes.ts";
 import { chartDangers, tideHeight } from "../coast/coast.ts";
 import { believedDepth, UNDER_KEEL } from "./pilotage.ts";
+import { doubtMargin } from "./dead-reckoning.ts";
 import { draughtOf } from "./lighten.ts";
 import { envOf, type Vessel, type World } from "./world.ts";
 
@@ -124,7 +125,8 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt): ShoalRout
   pass(forward);
   pass(forward.reverse());
 
-  const room = ROOM / sq;
+  // Our own ship's master widens the room he keeps by half his doubt of her place (doubtMargin, J7 4): where there is room.
+  const room = (ROOM + (v === world.ships[0] ? doubtMargin(world) : 0)) / sq;
   const open = (k: number) => !shoal[k] && far[k]! >= 1;
   const start = index(from);
   // The end: the place itself if it floats her, else the nearest square that does.
@@ -176,16 +178,20 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt): ShoalRout
   const at = (q: number): Pt => (q === 0 ? from : q === path.length - 1 ? end : centre(path[q]!));
   const roomOf = (q: number) => Math.min(room, far[path[q]!]!);
   const wind = envOf(world, v.ship).wind.dir, made = v.crew.weatherliness.madeGoodTwa;
-  // A leg is clear if it keeps as much room as the squares it stands in for kept; one she must beat up (in the dead
+  // A leg is clear if it keeps, at each point, as much room as the squares it stands in for kept there; one she must beat up (in the dead
   // angle) also wants a channel wide enough to tack in, and she keeps within its clear water less a margin.
   const leg = (a: number, b: number): { channel?: number } | null => {
     const p = at(a), r = at(b), d = Math.hypot(r.x - p.x, r.y - p.y);
-    let least = Infinity, room = Infinity;
-    for (let q = a; q <= b; q++) least = Math.min(least, roomOf(q));
+    let room = Infinity;
     for (let s = 0; s <= d; s += LEG_SAMPLE) {
       const k = index({ x: p.x + ((r.x - p.x) * s) / d, y: p.y + ((r.y - p.y) * s) / d });
       if (k === start) continue;
-      if (shoal[k] || far[k]! < Math.min(1, least) || far[k]! < least - 0.5) return null;
+      // The room the path kept about this point of the leg, not the least anywhere along it: else a squeeze at one end
+      // lets the leg graze a shoal at the other (J7 4: with his doubt's room, a leg into a cove cut a bank's edge).
+      const q = a + Math.round(((b - a) * s) / Math.max(d, 1));
+      let here = Infinity;
+      for (let u = Math.max(a, q - 2); u <= Math.min(b, q + 2); u++) here = Math.min(here, roomOf(u));
+      if (shoal[k] || far[k]! < Math.min(1, here) || far[k]! < here - 0.5) return null;
       room = Math.min(room, far[k]! * sq);
     }
     const upwind = d > 0 && Math.abs(norm180(wind - (Math.atan2(r.x - p.x, r.y - p.y) * 180) / Math.PI)) < made;

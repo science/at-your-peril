@@ -3,6 +3,7 @@
  * tide's lowest while she is on her way, a cable off shoal water where there is room, straightened into legs.
  */
 import { describe, expect, it } from "vitest";
+import { beginReckoning, doubtMargin } from "../../src/orders/dead-reckoning.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
 import { believedDepth } from "../../src/orders/pilotage.ts";
@@ -69,6 +70,30 @@ describe("the master's route among the shoals (CS8)", () => {
     expect(leastAlong(w, from, r.points, w.t)).toBeGreaterThanOrEqual(r.need);
     // and keeps some room off the bank's edge
     for (const p of r.points) expect(Math.hypot(p.x - BANK.x, p.y - BANK.y)).toBeGreaterThan(BANK.r + 40);
+  });
+
+  // J7 4, the coordinator's addition: "A prudent master widens his margins by his doubt." Half his doubt, at most a mile,
+  // more room off the bank where there is room (doubtMargin).
+  it("gives the bank more room by half his doubt of his reckoning", () => {
+    // Open water, the straight way passing about 240 m off the bank's edge: room enough without his doubt.
+    const from = { x: 1100, y: 400 }, to = { x: 200, y: 1000 };
+    const nearest = (w: World) => {
+      const r = shoalRoute(w, w.ships[0]!, from, to)!;
+      let least = Infinity, p = from;
+      for (const q of r.points) {
+        const d = Math.hypot(q.x - p.x, q.y - p.y);
+        for (let s = 0; s <= d; s += 10) least = Math.min(least, Math.hypot(p.x + ((q.x - p.x) * s) / d - BANK.x, p.y + ((q.y - p.y) * s) / d - BANK.y));
+        p = q;
+      }
+      return least;
+    };
+    const sure = sloop(from, tided(3)), doubting = sloop(from, tided(3));
+    beginReckoning(doubting);
+    doubting.reckoned!.doubt = { t: doubting.t, base: 600, run: 0, by: { kind: "start" } };
+    expect(doubtMargin(doubting)).toBe(300);
+    const ROOM_M = 185;
+    expect(nearest(sure)).toBeLessThan(BANK.r + 300);
+    expect(nearest(doubting)).toBeGreaterThan(BANK.r + ROOM_M + 250);
   });
 
   it("keeps clear of a pinnacle smaller than a square", () => {
