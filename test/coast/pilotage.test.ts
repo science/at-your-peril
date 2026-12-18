@@ -14,7 +14,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { answerInquiry } from "../../src/orders/officers.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { startUnderWay } from "../../src/crew/under-way.ts";
-import { beginReckoning } from "../../src/orders/dead-reckoning.ts";
+import { beginReckoning, doubtOf } from "../../src/orders/dead-reckoning.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { POINT, norm180 } from "../../src/core/angles.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
@@ -181,6 +181,51 @@ describe("the master's warnings (CS7)", () => {
     keepCast(v, { t: w.t, x: 0, y: 900, fathoms: Math.floor(charted(900)) - 1, reckoned: { x: 0, y: 300 } });
     keepCast(v, { t: w.t, x: 0, y: 910, fathoms: Math.floor(charted(910)) - 1, reckoned: { x: 0, y: 310 } });
     expect(said(w, sail(w, 10), "less-than-chart")).toEqual([]);
+  });
+
+  // The pickup at the chart, seed 3: his reckoning 1.2 miles out, at the cove's drying line; truly in twenty fathoms and
+  // more, the lead finding no bottom every cast; and he warned of setting down on shoal water by the chart.
+  describe("no bottom with the hand line where the chart gives soundings (the pickup at the chart, 2026-12-18)", () => {
+    const deepBay = (): Coast => fixtureBay();
+    const atSea = (heading = 0, speedKn = 0) => {
+      const w = sloop({ x: 0, y: 4000 }, { coast: deepBay(), origin: FIXTURE_ORIGIN, heading, speedKn, wind: { from: 270, kn: 10 } });
+      stepWorld(w);
+      return w;
+    };
+    const noBottom = (w: World, at: { x: number; y: number }) => {
+      const v = w.ships[0]!;
+      keepCast(v, { t: w.t, x: v.ship.x, y: v.ship.y, fathoms: null, reckoned: at });
+      keepCast(v, { t: w.t, x: v.ship.x, y: v.ship.y - 10, fathoms: null, reckoned: { x: at.x, y: at.y - 10 } });
+    };
+
+    it("says she is not where he reckons her, once, and his doubt grows to reach water the line would not sound", () => {
+      const w = atSea();
+      w.reckoned = { ...w.reckoned!, x: 0, y: 900 };
+      noBottom(w, { x: 0, y: 900 });
+      const remarks = said(w, sail(w, 60), "no-bottom-where-chart");
+      expect(remarks).toEqual([expect.stringMatching(/^Master: No bottom with the hand line, sir, where the chart gives [a-z ]+ fathoms?[a-z ]*: she's not where I reckon her\.$/)]);
+      // With the tide, the chart gives more than twenty fathoms about three quarters of a mile north of where he has her.
+      expect(doubtOf(w)).toBeGreaterThan(1300);
+    });
+
+    it("holds back his warnings by the chart while the lead says so; without the casts, he warns", () => {
+      const warned = (casts: boolean) => {
+        const w = atSea(180, 4);
+        // He has her a quarter mile off the cove's beach, standing for it: due to warn at once.
+        w.reckoned = { ...w.reckoned!, x: 0, y: 250 };
+        if (casts) noBottom(w, { x: 0, y: 270 });
+        return sail(w, 20).some((e) => e.type === "Inquiry" && e.data!.kind === "shoal-water" && (e.data!.facts as Record<string, string>).by === "chart");
+      };
+      expect(warned(false)).toBe(true);
+      expect(warned(true)).toBe(false);
+    });
+
+    it("says nothing where the chart too gives more water than the line reaches", () => {
+      const w = atSea();
+      w.reckoned = { ...w.reckoned!, x: 0, y: 3800 };
+      noBottom(w, { x: 0, y: 3800 });
+      expect(said(w, sail(w, 30), "no-bottom-where-chart")).toEqual([]);
+    });
   });
 
   it("says the lead is shoaling fast when three casts each find a fathom or more less than the one before, and asks to stand back the way she came", () => {

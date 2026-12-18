@@ -114,6 +114,15 @@ export function knownPoint(world: World, base: number, by: Doubt["by"]): void {
 
 
 /**
+ * His doubt raised to at least `atLeast` (m), standing on the same point: the lead has told him she is not where he
+ * reckons her (no bottom where the chart gives soundings, `pilotage.ts`). Agreed with ce, 2026-12-18.
+ */
+export function widenDoubt(world: World, atLeast: number): void {
+  const d = world.reckoned?.doubt;
+  if (d) d.base += Math.max(0, atLeast - doubtOf(world));
+}
+
+/**
  * His doubt as he says it, with what it stands on: "No fix since we lost Jersey, sir: I'd not swear to her within two
  * miles." or "By the fix at 17:42, within a cable or two, sir." Without `sir`, the same without it (after another answer).
  */

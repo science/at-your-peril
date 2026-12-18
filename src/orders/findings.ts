@@ -198,6 +198,7 @@ export const FINDINGS = {
   // Told no, he asks again about that shoal only once she is within a cable of it (T91; level 1 there).
   "shoal-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
+  "no-bottom-where-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE, forget: Infinity },
   "shoaling-fast": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE }, // again only when sooner (T89)
   // Hove to or with little way, her drift setting her onto the land: once for each shoal, again within ten minutes of it.

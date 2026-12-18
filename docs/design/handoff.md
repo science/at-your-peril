@@ -1168,6 +1168,15 @@ The coordinator's overnight direction: the landing playable from the captain's v
   taken at her or behind her (`aheadDepth` in `src/orders/pilotage.ts`): heading out from three and a half fathoms he
   asked to heave to for "no more than three fathoms and a half ten yards ahead", the cast just taken under her.
   Standing out is judged by the chart a cable ahead against the chart where she is.
+- **No bottom where the chart gives soundings** (the pickup at the chart, seed 3, 2026-12-18; agreed with ce): his
+  reckoning 1.2 miles out, the hand line finding no bottom every cast where the chart at his reckoned places gave 3 to 7
+  fathoms, and he warned of setting down on the drying line. Now, when the last two casts (recent, within ten minutes)
+  find no bottom where the chart and tide at their reckoned places give two fathoms or more less than the line, he
+  says "No bottom with the hand line, sir, where the chart gives seventeen fathoms and a quarter: she's not where I
+  reckon her." once for his reckoning (`no-bottom-where-chart`, `notWhereReckoned` in `src/orders/pilotage.ts`); his
+  doubt grows to reach the nearest water the line would not sound (`widenDoubt` in `dead-reckoning.ts`, searched to
+  two miles); and while that holds his warnings by the chart wait for the lead (`shoalAhead`'s `leadOnly`). ce's line
+  of soundings then moves her to the nearest water the no-bottoms allow, and the two agree again.
 - **Found and not mended:** the route can still pass a cable off a reef covered at high water (seed 11).
   Below, a light seen is said twice at once (the watch's report, then the call).
 - **Play it:** `npx tsx src/cli/play.ts new landing --seed 3`, then "darken ship", "keep the lead going", "go
