@@ -263,6 +263,13 @@ function settingDown(world: World, v: Vessel): Seen | null {
  * of about a knot for twice DRIFT_WARN, and three cables at least. ce adds his doubt's margin to it (J7 4).
  */
 export const LEE_ROOM = Math.max(3 * CABLE, KNOT * 2 * DRIFT_WARN);
+/**
+ * At a place where she is to come to an anchor he will let go on coming there, and can the moment she sets toward
+ * danger: he wants only ten minutes' drift (m, ESTIMATE; the anchorage's play at seed 3, 2026-12-18: lying four to six cables out for want of the full room
+ * she took an hour and more to find her depth, came on to the rock in the gale and bilged; on the anchorage itself she
+ * brought up in nine fathoms in eleven minutes and rode it out).
+ */
+export const LEE_ROOM_READY = Math.max(2 * CABLE, KNOT * 600);
 /** How far to windward of the place he will look for that room (m): two miles, a cable at a time. */
 const LEE_SEARCH = 2 * 1852;
 /**
@@ -278,10 +285,11 @@ const LEE_FAN = 60;
  * else the nearest point that is, a cable at a time out to two miles, the bearings nearest to windward first (in a cove
  * closed to windward, toward its mouth); the place if none is.
  */
-export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: number }): { x: number; y: number } {
+export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: number }, anchor = false): { x: number; y: number } {
   const up = world.wind.meanDir, lee = norm360(up + 180);
+  const reach = anchor ? LEE_ROOM_READY : LEE_ROOM;
   const clear = (p: { x: number; y: number }) => {
-    for (let off = -LEE_FAN; off <= LEE_FAN; off += 15) if (shoalAhead(world, v, norm360(lee + off), 0, { reach: LEE_ROOM, from: p })) return false;
+    for (let off = -LEE_FAN; off <= LEE_FAN; off += 15) if (shoalAhead(world, v, norm360(lee + off), 0, { reach, from: p })) return false;
     return true;
   };
   // Nearest first, a cable at a time, and within each ring the bearings nearest to windward first.

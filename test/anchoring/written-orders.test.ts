@@ -127,9 +127,8 @@ describe("the anchorage's written orders at the terminal", () => {
 
 describe("'make for the anchorage' brought to an end (J6, the mission 2 UAT, 2026-12-18)", () => {
   it("the master says she is at the anchorage, with the lead's depth and ground, and heaves her to there", () => {
-    // A southerly, blowing out of the cove: room to leeward of the anchorage itself (leeRoomPoint).
+    // The level's westerly: where she is to anchor he wants only ten minutes' room, and has it (LEE_ROOM_READY).
     const w = anchorageLevel(1);
-    w.wind.meanDir = 180;
     const s = createSession(w, { autoPause: "off" });
     execute(s, "make for the anchorage");
     const events: GameEvent[] = [];
@@ -150,7 +149,7 @@ describe("heaving to with room to leeward (the coordinator and ce, 2026-12-18)",
     expect(leeRoomPoint(w, v, ANCHORAGE)).toEqual({ x: ANCHORAGE.x, y: ANCHORAGE.y });
   });
 
-  it("the level's westerly: hove to there she forereaches onto the cove's head, so he lies out toward its mouth", () => {
+  it("the level's westerly, at a place she is not to anchor at: hove to she would forereach onto the cove's head, so he lies out toward its mouth", () => {
     const w = anchorageLevel(1), v = ours(w);
     const p = leeRoomPoint(w, v, ANCHORAGE), off = Math.hypot(p.x - ANCHORAGE.x, p.y - ANCHORAGE.y);
     expect(off).toBeGreaterThan(2 * CABLE);
@@ -169,6 +168,7 @@ describe("heaving to with room to leeward (the coordinator and ce, 2026-12-18)",
   it("and says so, with the lead's depth: 'I'd not lie closer in this wind'", () => {
     const w = anchorageLevel(1);
     w.wind.meanDir = 0;
+    w.levelOrders!.places![0]!.anchor = false;
     const s = createSession(w, { autoPause: "off" });
     execute(s, "make for the anchorage");
     const events: GameEvent[] = [];
@@ -177,8 +177,30 @@ describe("heaving to with room to leeward (the coordinator and ce, 2026-12-18)",
     expect(describeEvent(done, w)).toMatch(/^Master: I'll heave her to here, sir, [a-z-]+ cables short of the anchorage: I'd not lie closer in this wind\. [A-Z][a-z-]+ fathoms(, [a-z]+)?\.$/);
   });
 
-  it("hove to where he stops, she is not setting down on shoal water (the anchorage's play at seed 3, 2026-12-18)", () => {
+  it("at the level's westerly, where she is to anchor: the anchorage itself", () => {
+    const w = anchorageLevel(1), v = ours(w);
+    expect(leeRoomPoint(w, v, ANCHORAGE, true)).toEqual({ x: ANCHORAGE.x, y: ANCHORAGE.y });
+  });
+
+  it("made for and anchored at once, she is brought up in nine fathoms within twenty minutes and does not strike (the seed 3 play)", () => {
     const w = anchorageLevel(3);
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "make for the anchorage");
+    execute(s, "have the cables bent");
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 40 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
+    expect(describeEvent(events.find((e) => e.type === "OrderCompleted")!, w)).toMatch(/We're at the anchorage/);
+    const t0 = w.t;
+    execute(s, "anchor in nine fathoms");
+    const after: GameEvent[] = [];
+    for (let i = 0; i < 20 * 120 && !after.some((e) => e.type === "BroughtUp"); i++) after.push(...stepWorld(w));
+    expect(after.some((e) => e.type === "BroughtUp"), `${(w.t - t0) / 60} min`).toBe(true);
+    expect(after.filter((e) => e.type === "Grounded" || /struck/i.test(describeEvent(e, w) ?? ""))).toEqual([]);
+  });
+
+  it("at a place she is not to anchor at, hove to where he stops she is not setting down on shoal water (the seed 3 play)", () => {
+    const w = anchorageLevel(3);
+    w.levelOrders!.places![0]!.anchor = false;
     const s = createSession(w, { autoPause: "off" });
     execute(s, "make for the anchorage");
     const events: GameEvent[] = [];

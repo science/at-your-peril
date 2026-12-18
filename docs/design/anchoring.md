@@ -622,8 +622,12 @@ Each step lands green; the game is unchanged by A0 and A1.
       and every 15 degrees out to four points either side (`LEE_FAN`: hove to she forereaches; in the anchorage's play
       at seed 3 she lay heading S by W and drifted SE onto the cove's head in sixteen minutes). If it is foul he stops
       short, at the nearest point with clear room, a cable at a time out to two miles, the bearings nearest to windward
-      first (`leeRoomPoint`, pilotage.ts). In the anchorage's westerly that is about four cables NW, toward the cove's
-      mouth; in a southerly, the anchorage itself: "I'll heave her to here, sir, three cables short of the anchorage: I'd not lie
+      first (`leeRoomPoint`, pilotage.ts). A place the orders mark `anchor` (the anchorage) wants only ten minutes'
+      drift, `LEE_ROOM_READY`: she is to let go there, and can the moment she sets toward danger. Played at seed 3 with
+      the full room, she lay six cables out, took an hour and forty minutes to find nine fathoms, came onto the rock in
+      the gale and bilged; with the shorter room she lies a cable or two short, brings up in nine fathoms in eleven
+      minutes and rides it out. The words say "short" only when his route's end was moved (`Order.end`), not for the
+      slack of coming up to the place: "I'll heave her to here, sir, three cables short of the anchorage: I'd not lie
       closer in this wind." The distance is from where his reckoning puts the place. ce adds his doubt's margin
       (`doubtMargin`, J7 4) to `LEE_ROOM`.
     - At anchor a heave-to left over from coming to is not said: the progress line, the status's "crew:" and the

@@ -153,6 +153,6 @@ function anchorageOrders(world: World): LevelOrders {
       "The enemy's coasters run into these coves for shelter. Any such that comes in you may take, or let be, as you judge best, without hazarding the ship.",
       "The day's work ends at midnight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],
-    places: [{ ...ANCHORAGE }],
+    places: [{ ...ANCHORAGE, anchor: true }],
   };
 }

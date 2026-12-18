@@ -1104,9 +1104,10 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     if (place) {
       data.name = place.name;
       data.place = true;
-      // Short of it for want of room to leeward (leeRoomPoint): how far, from where his reckoning puts the place (cables).
-      const p = madeForPoint(world, place), short = Math.hypot(v.ship.x - p.x, v.ship.y - p.y) / CABLE;
-      if (short >= 2) data.short = Math.round(short);
+      // Short of it for want of room to leeward: the route's end moved off the place by leeRoomPoint (cables), not her
+      // slack in coming up to it.
+      const p = madeForPoint(world, place), stop = o.end, short = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) / CABLE : 0;
+      if (short >= 1) data.short = Math.max(1, Math.round(Math.hypot(v.ship.x - p.x, v.ship.y - p.y) / CABLE));
     }
     if (o.spec.kind === "handle-sail") { data.work = o.spec.work; data.name = o.spec.name; data.sails = o.spec.sails; }
     // In a sequence, the next order follows at once: a step, not a call for orders.

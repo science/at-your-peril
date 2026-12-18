@@ -3,7 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
-import { placeTarget } from "./level-orders.ts";
+import { orderedPlace, placeTarget } from "./level-orders.ts";
 import { leeRoomPoint } from "./pilotage.ts";
 import { CROSS_ASTERN, layAboard, type AlongsideTask } from "../crew/alongside.ts";
 import type { Hand } from "../core/marks.ts";
@@ -258,6 +258,8 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
     case "bring-to":
       crew.manoeuvre = null;
       followRoute(crew, routeLegs(world, v, spec));
+      // Where he means to end: kept for the arrival's words, if it is not the place itself (leeRoomPoint).
+      if (spec.kind === "make-for") { const end = crew.route?.legs.at(-1); if (end && "point" in end) order.end = { x: end.point.x, y: end.point.y }; }
       break;
     case "refit":
       beginRefit(world, v);
@@ -650,7 +652,8 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
       // A point given from the place ("a mile north of the cove"), or the place; and if it is a place in the written
       // orders, where he will heave her to: short of it, to windward, if its lee is not clear (leeRoomPoint).
       const at = madeForPoint(world, spec);
-      const point = isOurs(world, v) && world.coast && !world.objects.some((o) => o.id === spec.target) && placeTarget(world, spec.target) ? leeRoomPoint(world, v, at) : at;
+      const point = isOurs(world, v) && world.coast && !world.objects.some((o) => o.id === spec.target) && placeTarget(world, spec.target)
+        ? leeRoomPoint(world, v, at, !spec.off && !!orderedPlace(world, spec.target)?.anchor) : at;
       if (!world.coast) return [{ kind: "reach", point, arrival: CABLE }];
       const way = shoalRoute(world, v, v.ship, point);
       if (!way) throw new NoWater();

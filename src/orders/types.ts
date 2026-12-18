@@ -169,6 +169,8 @@ export interface Order {
   status: OrderStatus;
   /** Why an order was done as soon as given, with nothing to do: "under-command", "calm", "fast", "about-it" (get her under way). */
   why?: string;
+  /** Make for: the point the route ends at, which may be short of the place for room to leeward (leeRoomPoint). */
+  end?: { x: number; y: number };
   /** A chase: the master has said she is out of sight (make-for-and-intercept.md). */
   lostTold?: boolean;
   /** Hauling off to refit (refit.ts): opening the range, or lying to while the rig is put right. */

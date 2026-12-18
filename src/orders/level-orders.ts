@@ -23,8 +23,11 @@ export interface LevelOrders {
   from: string;
   /** The orders' paragraphs, in the period's words; the printer wraps them. */
   lines: string[];
-  /** The places they name, in the world's plane: framed with the ship in the god view at the start, and labelled. */
-  places?: (Pt & { id: string; name: string })[];
+  /**
+   * The places they name, in the world's plane: framed with the ship in the god view at the start, and labelled. `anchor`:
+   * she is to come to an anchor there, so the master, made for it, heaves to on it with less room to leeward (leeRoomPoint).
+   */
+  places?: (Pt & { id: string; name: string; anchor?: boolean })[];
   /** Kept by `stepLevelOrders`: the aim of the moment, since when it has stood unchanged with no order, the last reminder. */
   aim?: string;
   quietSince?: number;
