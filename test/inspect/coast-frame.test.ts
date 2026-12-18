@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { chartErrors } from "../../src/inspect/coast-grid.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
+import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import { depthAt } from "../../src/coast/coast.ts";
 import { streamAt } from "../../src/coast/streams.ts";
@@ -53,7 +54,8 @@ describe("the coast in the god view's frame (CS10)", () => {
 describe("the chart's errors over the truth, sent once (CS10)", () => {
   it("is none on the open sea, and none where the coast has no period chart (the fixture bay)", () => {
     expect(chartErrors(frigateAtSea())).toBeNull();
-    expect(chartErrors(landingLevel(1))).toBeNull();
+    // The anchorage's fixture bay keeps its own soundings; the landing's has a period chart (COVE_CHART).
+    expect(chartErrors(anchorageLevel(1))).toBeNull();
   });
 
   it("gives every rock the old chart does not keep: its true place, its fate, and where the chart puts a moved or doubled one", () => {

@@ -11,6 +11,7 @@ import type { ChartFrame } from "../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../src/present/chart-coast.ts";
 import type { LandSheet } from "../../src/present/land.ts";
 import { landingLevel } from "../../src/cli/landing-level.ts";
+import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import type { ShipShape } from "../../src/ship/shape.ts";
 import { frigateAtSea } from "../orders/support.ts";
@@ -278,7 +279,8 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     expect((hello.chartErrors as unknown[]).length).toBeGreaterThan(100);
     page.ws.close();
     await server.close();
-    server = await startVizServer(createSession(landingLevel(1), { scenario: "landing", seed: 1 }), { port: 0 });
+    // The anchorage's fixture bay keeps its own soundings; the landing's has a period chart (COVE_CHART).
+    server = await startVizServer(createSession(anchorageLevel(1), { scenario: "anchorage", seed: 1 }), { port: 0 });
     const bay = await connect(server.wsUrl);
     expect((await bay.waitFor((m) => m.type === "hello")).chartErrors).toBeUndefined();
     bay.ws.close();
