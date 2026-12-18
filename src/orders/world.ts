@@ -315,6 +315,8 @@ export interface Vessel {
   lightened?: Lightening;
   /** The hand lead: a man in the chains, or one in each (lead.ts); absent until one is put there. */
   lead?: Leadsmen;
+  /** The least water the chart gives within the master's doubt of where he reckons her (m), and when he last looked (lead.ts). */
+  leadLook?: { t: number; least: number };
   /** When her keel came clear of the ground, while her floating is not yet told (ground.ts, FLOAT_TOLD). */
   clearSince?: number;
   /** The last cast of the lead, as the master has it (lead.ts). */

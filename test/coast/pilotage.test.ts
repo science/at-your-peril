@@ -172,7 +172,7 @@ describe("the master's warnings (CS7)", () => {
   });
 
   it("says the lead is shoaling fast when three casts each find a fathom or more less than the one before, and asks to stand back the way she came", () => {
-    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4 }), v = w.ships[0]!;
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 180 }), v = w.ships[0]!;
     for (const [i, fm] of [[0, 12], [1, 10.5], [2, 9], [3, 7.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
     const events = sail(w, 10);
     expect(said(w, events, "shoaling-fast")).toEqual(["Master: The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we put her about and stand back the way we came, sir?"]);
@@ -180,7 +180,7 @@ describe("the master's warnings (CS7)", () => {
 
   // J7 4's measure (the landing, seed 2): 9½, 8½, 7¼, 6½ in four casts, not a fathom each time, and nothing said.
   it("calls a steady shoaling fast: three fathoms lost in three casts, none deeper than the last", () => {
-    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4 }), v = w.ships[0]!;
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 180 }), v = w.ships[0]!;
     for (const [i, fm] of [[0, 9.5], [1, 8.5], [2, 7.25], [3, 6.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
     expect(said(w, sail(w, 10), "shoaling-fast")).toHaveLength(1);
   });
@@ -194,6 +194,21 @@ describe("the master's warnings (CS7)", () => {
     const heading = (q.data!.proposal as { heading: number }).heading;
     expect(Math.abs(norm180(270 - heading))).toBeGreaterThanOrEqual(v.crew.weatherliness.closeHauledTwa);
     expect(Math.abs(norm180(heading - 330))).toBeLessThan(45);
+  });
+
+  // J7 4's measure (the pickup, seed 1): asked again halfway through the wear, "the way we came" was worked from her
+  // heading then, and sent her back toward the shoal. It is the way the casts came, from the last back to the first.
+  it("stands back the way the casts came, whatever her heading now", () => {
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 90, wind: { from: 90, kn: 10 } }), v = w.ships[0]!;
+    for (const [i, fm] of [[0, 12], [1, 10.5], [2, 9], [3, 7.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
+    const q = sail(w, 10).find((e) => e.type === "Inquiry" && e.data!.kind === "shoaling-fast")!;
+    expect(Math.abs(norm180((q.data!.proposal as { heading: number }).heading))).toBeLessThan(12);
+  });
+
+  it("says nothing of the lead shoaling when she already stands back the way the casts came", () => {
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 10, wind: { from: 90, kn: 10 } }), v = w.ships[0]!;
+    for (const [i, fm] of [[0, 12], [1, 10.5], [2, 9], [3, 7.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
+    expect(said(w, sail(w, 10), "shoaling-fast")).toEqual([]);
   });
 
   // J7 4 (the raid by day, seed 2): from sixteen fathoms to twelve and a half in two minutes, she was turned back out

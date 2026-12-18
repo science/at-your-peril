@@ -211,8 +211,8 @@ const SHOALING_WITHIN = 10 * FATHOM;
  * nearest course she can lie to it, close-hauled on the tack that takes her back (found in the measure: running before
  * a westerly, the way back lay in the wind's eye, and she was taken aback and fell into irons).
  */
-export function standBackHeading(world: World, v: Vessel): number {
-  const back = norm360(v.ship.heading + 180), wind = world.wind.meanDir + world.wind.veer;
+export function standBackHeading(world: World, v: Vessel, way = v.ship.heading + 180): number {
+  const back = norm360(way), wind = world.wind.meanDir + world.wind.veer;
   const close = v.crew.weatherliness.closeHauledTwa, off = norm180(back - wind);
   if (Math.abs(off) >= close) return Math.round(back);
   return Math.round(norm360(wind + (off >= 0 ? close : -close)));
@@ -235,9 +235,14 @@ function shoalingFast(world: World, v: Vessel): Seen | null {
   }
   if ((run[0]!.fathoms! - run[3]!.fathoms!) * FATHOM < SHOALING_FALL - 1e-9 || run[3]!.fathoms! * FATHOM > SHOALING_WITHIN) return null;
   const last = run[3]!;
+  // The way the casts came, from the last back to the first where he reckoned them taken: standing that way already
+  // (within two points), she is answering it, and he says nothing.
+  const from = last.reckoned ?? last, to = run[0]!.reckoned ?? run[0]!;
+  const way = (Math.atan2(to.x - from.x, to.y - from.y) * 180) / Math.PI;
+  if (Math.abs(norm180(v.ship.heading - way)) < 2 * POINT) return null;
   return noticed("shoaling-fast", {
     grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)), back: "1" },
-    matter: `${Math.round(last.x / (5 * CABLE))},${Math.round(last.y / (5 * CABLE))}`, proposal: { kind: "steer", heading: standBackHeading(world, v) },
+    matter: `${Math.round(last.x / (5 * CABLE))},${Math.round(last.y / (5 * CABLE))}`, proposal: { kind: "steer", heading: standBackHeading(world, v, way) },
   });
 }
 

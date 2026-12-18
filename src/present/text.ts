@@ -5,7 +5,7 @@
  * presentation cannot change what happens.
  */
 import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
-import { aboutWords, numberWords, possessive } from "../core/words.ts";
+import { aboutWords, numberWords, possessive, withinWords } from "../core/words.ts";
 import { partyMen, partyOf } from "../orders/parties.ts";
 import { mastWork } from "../orders/work.ts";
 import { SMALL_HEEL } from "../orders/gun-reports.ts";
@@ -18,6 +18,7 @@ import { aboutTimeWords, START_HOUR } from "../core/clock.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
 import { exerciseObjects, type Exercise } from "../exercise/exercise.ts";
+import { rangeWords } from "../core/distance.ts";
 import { compassName, compassWords, describeRelative, norm180, POINT } from "../core/angles.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
@@ -443,6 +444,10 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "Floated": return "She floats, sir.";
     case "WaterStarted": return `The water's started and pumped over the side, sir: some ${numberWords(d.tons as number)} tons of it.`;
+    case "ReckonedByLead": {
+      const dx = d.dx as number, dy = d.dy as number;
+      return `The soundings put her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I reckoned her, sir: I've moved her on the chart, and would put her within ${withinWords(d.doubt as number)} now.`;
+    }
     case "Sounding": return [leadCall(d.fathoms as number | null), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");
     case "LeadTooFast": return "Can't get bottom at this speed, sir.";
     case "LeadGoing": return "I've a man in the chains, sir.";

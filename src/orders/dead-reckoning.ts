@@ -21,7 +21,9 @@
  * Only our ship keeps a reckoning. Every other ship's belief still stands on the truth.
  */
 import { norm180, POINT } from "../core/angles.ts";
-import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { chartBottom, chartSays, tideHeight } from "../coast/coast.ts";
+import { FATHOM } from "../ship/ground-tackle.ts";
 import { clockWithSeconds } from "../core/clock.ts";
 import { streamByDirections } from "../coast/streams.ts";
 import { withinWords } from "../core/words.ts";
@@ -59,6 +61,8 @@ export interface Reckoned {
   doubt?: Doubt;
   /** Whether she lay fast (at anchor or aground) at the last step: the reckoning holds while she does. */
   fast?: boolean;
+  /** When he last matched a line of soundings against the chart (s). */
+  lineAt?: number;
 }
 
 /**
@@ -75,7 +79,7 @@ export interface Doubt {
   /** The seconds since then that she lay at anchor or aground, when no set carries her (the anchor is the fix). */
   held?: number;
   /** The point: his own fix by cross bearings, the captain's departure, the land last seen by name, or where he began. */
-  by: { kind: "fix" } | { kind: "departure" } | { kind: "land"; name: string } | { kind: "start" };
+  by: { kind: "fix" } | { kind: "departure" } | { kind: "land"; name: string } | { kind: "start" } | { kind: "lead" };
 }
 
 /** Of the distance run, what a good reckoning may be out (a mile in twenty, Moore and Hutchinson's allowance): an ESTIMATE. */
@@ -118,6 +122,7 @@ export function doubtWords(world: World, sir = true): string {
   if (d?.by.kind === "land") return `No fix since we lost ${d.by.name}${s}: I'd not swear to her within ${within}.`;
   const at = clockTime(d?.t ?? 0);
   if (d?.by.kind === "fix") return `By the fix at ${at}, within ${within}${s}.`;
+  if (d?.by.kind === "lead") return `By the soundings at ${at}, within ${within}${s}.`;
   if (d?.by.kind === "departure") return `By your departure at ${at}, within ${within}${s}.`;
   return `From our departure at ${at}, within ${within}${s}.`;
 }
@@ -195,6 +200,16 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   if (turned || world.t - r.log.t >= every - 1e-9 || drifting !== !!r.log.drift || Math.abs(toKnots(drifting ? Math.hypot(s.u, s.v) : s.u) - r.log.kn) > SPEED_CHANGED_KN
     // Drifting, the line's angle is watched: a point's change and it is read again.
     || (drifting && Math.abs(norm180((Math.atan2(s.v, s.u) * 180) / Math.PI - r.log.leeway)) > POINT)) r.log = heave(world);
+  if (world.coast && r.doubt && doubtOf(world) > LINE_DOUBT * 3 && world.t - (r.lineAt ?? -Infinity) >= LINE_EVERY) {
+    r.lineAt = world.t;
+    const off = lineOfSoundings(world);
+    if (off) {
+      r.x += off.dx; r.y += off.dy;
+      for (const c of ours(world).casts ?? []) if (c.reckoned) c.reckoned = { x: c.reckoned.x + off.dx, y: c.reckoned.y + off.dy };
+      r.doubt = { t: world.t, base: off.doubt, run: 0, by: { kind: "lead" } };
+      events.push({ t: world.t, type: "ReckonedByLead", significance: 2, data: { dx: off.dx, dy: off.dy, doubt: off.doubt } });
+    }
+  }
   if (dt > 0 && Math.floor(world.t / GLASS) !== Math.floor((world.t - dt) / GLASS)) {
     const fix = takeFix(world);
     if (fix) { r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
@@ -238,4 +253,78 @@ function crossing(m1: { x: number; y: number }, b1: number, m2: { x: number; y: 
   const det = -d1.x * d2.y + d2.x * d1.y;
   const r1 = (-ex * d2.y + d2.x * ey) / det;
   return { x: m1.x - r1 * d1.x, y: m1.y - r1 * d1.y };
+}
+
+/** The casts a line of soundings is made of, the newest, sounded, LINE_APART apart, all within LINE_WITHIN of the last. */
+const LINE_CASTS = 5;
+const LINE_APART = CABLE;
+const LINE_WITHIN = 30 * 60;
+/** The line must run this far by his reckoning from its first cast to its last (m): a line, not a spot. */
+const LINE_SPAN = 3 * CABLE;
+/** He tries a line no more often than this (s). */
+const LINE_EVERY = 120;
+/** The grid he tries it on (m). */
+const LINE_STEP = 2 * CABLE;
+/** Casts and chart agree where they differ by less than this on average (m); the reckoning is out by more than LINE_OUT. */
+const LINE_AGREE = 1.5 * FATHOM;
+const LINE_OUT = 3 * FATHOM;
+/** What he allows after a line of soundings beyond the spread of the places that agree (m): the chart's own error. */
+export const LINE_DOUBT = 3 * CABLE;
+/** A bottom the chart marks otherwise counts as this much disagreement (m). */
+const BOTTOM_ODDS = 2 * FATHOM;
+/** No one cast counts for more than this (m): one bad sounding does not sink a line. */
+const CAST_CAP = 10 * FATHOM;
+
+/**
+ * A line of soundings (J7 4, the measure's finding, 2026-12-18): the last LINE_CASTS casts, each where he reckoned it
+ * taken, laid on the chart shifted by every offset within his doubt; where the depths reduced to the chart's datum and
+ * the bottoms agree, and agree nowhere else far off, she is, if his reckoning itself disagrees. The offset to move his
+ * reckoning by, or null. The period's way of finding a coast by night (Moore, "Practical Navigator": "by the soundings
+ * and the nature of the ground"); it reads only the chart and the lead, never the truth.
+ */
+function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number } | null {
+  // Back from the newest, a cast at least LINE_APART from the last kept by his reckoning, within LINE_WITHIN.
+  const all = (ours(world).casts ?? []).filter((c) => c.fathoms !== null && c.reckoned);
+  const casts: typeof all = [];
+  for (let k = all.length - 1; k >= 0 && casts.length < LINE_CASTS; k--) {
+    const c = all[k]!, kept = casts.at(-1);
+    if (kept && kept.t - c.t > LINE_WITHIN) break;
+    if (!kept || Math.hypot(c.reckoned!.x - kept.reckoned!.x, c.reckoned!.y - kept.reckoned!.y) >= LINE_APART) casts.push(c);
+  }
+  casts.reverse();
+  if (casts.length < LINE_CASTS || casts.at(-1)!.t - casts[0]!.t > LINE_WITHIN) return null;
+  const first = casts[0]!.reckoned!, last = casts.at(-1)!.reckoned!;
+  if (Math.hypot(last.x - first.x, last.y - first.y) < LINE_SPAN) return null;
+  const line = casts.map((c) => ({ at: c.reckoned!, depth: c.fathoms! * FATHOM - tideHeight(world, c.t, c), bottom: c.bottom }));
+  const score = (dx: number, dy: number) => {
+    let sum = 0;
+    for (const c of line) {
+      const p = { x: c.at.x + dx, y: c.at.y + dy }, charted = chartSays(world, p);
+      let miss = Math.min(Math.abs(charted - c.depth), CAST_CAP);
+      const b = chartBottom(world, p);
+      if (c.bottom && c.bottom !== "unknown" && b !== "unknown" && b !== c.bottom) miss += BOTTOM_ODDS;
+      sum += miss;
+    }
+    return sum / line.length;
+  };
+  if (score(0, 0) <= LINE_OUT) return null;
+  const reach = Math.min(doubtOf(world), 2 * NAUTICAL_MILE), n = Math.ceil(reach / LINE_STEP);
+  const agree: { dx: number; dy: number; s: number }[] = [];
+  for (let i = -n; i <= n; i++) {
+    for (let j = -n; j <= n; j++) {
+      const dx = i * LINE_STEP, dy = j * LINE_STEP;
+      if (Math.hypot(dx, dy) > reach) continue;
+      const sc = score(dx, dy);
+      if (sc < LINE_AGREE) agree.push({ dx, dy, s: sc });
+    }
+  }
+  // Where they agree: a line run straight in fixes her distance off well and her place along the shore poorly, so he
+  // puts her in the middle of the places that agree, and allows their spread. If that would not halve his doubt (two
+  // places either side of a cove, or a line along a contour), he keeps his reckoning.
+  if (!agree.length) return null;
+  const mid = { dx: agree.reduce((a, o) => a + o.dx, 0) / agree.length, dy: agree.reduce((a, o) => a + o.dy, 0) / agree.length };
+  const spread = Math.max(...agree.map((o) => Math.hypot(o.dx - mid.dx, o.dy - mid.dy)));
+  const doubt = spread + LINE_DOUBT;
+  if (doubt >= doubtOf(world) / 2) return null;
+  return { dx: mid.dx, dy: mid.dy, doubt };
 }

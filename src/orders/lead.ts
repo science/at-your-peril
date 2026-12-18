@@ -17,7 +17,7 @@ import { numberWords } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
 import { bottomAt, chartSays, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
 import { Rng } from "../core/rng.ts";
-import { reckonedOf } from "./dead-reckoning.ts";
+import { doubtOf, reckonedOf } from "./dead-reckoning.ts";
 import { reachTo } from "./chart.ts";
 import { ours, seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -170,7 +170,7 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
 
 /** The master's own lead: a man in the chains in pilot water, out of them past the line's reach. */
 function masterLead(world: World, v: Vessel): GameEvent[] {
-  const charted = chartSays(world, v.ship) / FATHOM;
+  const charted = leastWithinDoubt(world, v) / FATHOM;
   const lead = v.lead;
   // Riding to an anchor his man comes out of the chains: the hand at the lead over the side is the anchor watch's,
   // feeling for her dragging (T75's riding answer), and calls nothing. The captain's own leadsman stays till stopped.
@@ -186,6 +186,30 @@ function masterLead(world: World, v: Vessel): GameEvent[] {
   if (charted >= PILOT_FM || lead) return [];
   keepLead(world, v, { by: "master" });
   return [{ t: world.t, type: "LeadGoing", significance: 1, data: {} }];
+}
+
+/** How often the master looks at the chart about where he reckons her for the lead (s). */
+const LEAD_LOOK_S = 30;
+
+/**
+ * The least water the chart gives where she may be (J7 4): for our ship, at where he reckons her and on rings at half
+ * his doubt and at his doubt, sixteen bearings each, looked at every LEAD_LOOK_S; for any other, where she is. A master
+ * two miles unsure of her place puts a man in the chains when pilot water lies anywhere within those two miles.
+ */
+function leastWithinDoubt(world: World, v: Vessel): number {
+  if (v !== world.ships[0] || !world.reckoned) return chartSays(world, v.ship);
+  const look = v.leadLook;
+  if (look && world.t - look.t < LEAD_LOOK_S) return look.least;
+  const at = reckonedOf(world), doubt = doubtOf(world);
+  let least = chartSays(world, at);
+  for (const r of doubt > 0 ? [doubt / 2, doubt] : []) {
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8;
+      least = Math.min(least, chartSays(world, { x: at.x + Math.sin(a) * r, y: at.y + Math.cos(a) * r }));
+    }
+  }
+  v.leadLook = { t: world.t, least };
+  return least;
 }
 
 /** A depth in fathoms as the master says it, to the quarter: "Four fathoms and a half", "A quarter less five fathoms". */
