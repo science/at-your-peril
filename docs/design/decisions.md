@@ -12,6 +12,15 @@ settled questions.
   up on one spot. Rubbed out, the next glass pencils her afresh. The brief and fixes pencil as before.
 - **The anchorage's lone stranger has no "convoy" section in the order book** (anchoring.md, Decided here 26): the
   level's own aims speak of her.
+## 2026-12-18 (the suite's workers from the memory free)
+
+- **Workers from the memory free when the suite starts** (`vitest.config.ts`): as many as it holds at 450 MB each,
+  leaving 2 GB, at least 4 and at most 60% of the cores. Full suites run one at a time under the machine-wide lock,
+  so a suite may use what is free; a fixed third of the total memory left 3 to 4 GB unused. Measured one suite each
+  on dev-1 (18 cores, 5.7 to 6.9 GB free as each began): 7 workers 374 s, 10 workers 298 s, 12 workers 438 s with
+  under 1 GB left free at its worst. So 10 there. No long tail: the last files to finish were small ones, since vitest
+  starts the longest files first. A two-slot lock was not tried: two suites at once brought back the reruns when
+  main moved.
 
 ## 2026-12-17 (T95: `resume` at an officer's question asks it again)
 

@@ -520,7 +520,7 @@ directly when it covers the case):
 2. **A change that must not alter the game** (a refactor, a speed-up): `./scripts/test.sh golden
    save` before and `golden check` after.
 3. **Once, when the work is ready to land:** the whole suite, by `coord land` (it runs
-   `./scripts/test.sh`, about 7 to 8 minutes on dev-1 in December 2026, and remembers a pass on an
+   `./scripts/test.sh`, about 5 to 6 minutes on dev-1 in December 2026, and remembers a pass on an
    unchanged tree; `coord
    test` runs the same beforehand if you want the result before writing the landing summary). Not
    after every step, and not again when nothing has changed since it last passed.
@@ -538,8 +538,8 @@ it loses the failure or the verdict and the run has to be made again: in past se
 run in five was the same tests run again with nothing changed. `TEST_VERBOSE=1` prints every line.
 
 **Several suites share the machine,** and `coord land` gates on the full suite (`.coord.json`).
-So vitest uses half the cores, no more than a third of the memory allows at 500 MB a worker, each
-worker's heap capped at 1 GB (`vitest.config.ts`; decisions.md, 2026-12-17), and a test may take five
+So vitest takes as many workers as the memory free when it starts holds at 450 MB each, leaving 2 GB,
+at least 4 and at most 60% of the cores (10 on dev-1), each worker's heap capped at 1 GB (`vitest.config.ts`; decisions.md, 2026-12-17 and 18), and a test may take five
 minutes before it times out: a guard against a hang, not a measure. A full suite or a landing runs
 under the machine-wide lock: `flock /tmp/ayp-suite.lock coord land -m "..."`. Where the memory and
 time go, and the tools to measure them (`scripts/memsample.sh`, `scripts/suite-mem.py`,

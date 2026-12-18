@@ -1,16 +1,20 @@
-import { availableParallelism, totalmem } from "node:os";
+import { availableParallelism, freemem } from "node:os";
 import { defineConfig } from "vitest/config";
 
 /**
- * How many test workers, from the machine (decisions.md, 2026-12-17). Half the cores, so the sessions'
- * own work keeps the rest, and no more than the memory allows at WORKER_MB each in a third of it: the
- * sessions themselves, their single-file checks and a type check share the rest. Full suites run one at
- * a time under the machine-wide lock (`flock /tmp/ayp-suite.lock`), so the suite may use the machine.
- * On dev-1 (18 cores, 11.9 GB) that is 8 workers; on 8 cores, 4.
+ * How many test workers, from the machine as the run begins (decisions.md, 2026-12-17 and 18): as many as the memory
+ * free now holds at WORKER_MB each, leaving MARGIN_MB for the sessions, their checks and the type check that runs
+ * beside the suite; and no more than 60% of the cores. Full suites run one at a time under the machine-wide lock
+ * (`flock /tmp/ayp-suite.lock`), so the suite may use what is free. Measured on dev-1 (18 cores, 11.9 GB, 5.7 to 6.9 GB
+ * free) one suite each: 7 workers 374 s, 10 workers 298 s, 12 workers 438 s with under 1 GB left free. So 10 there;
+ * 4 on 8 cores.
  */
-const WORKER_MB = 500;
+const WORKER_MB = 450;
+const MARGIN_MB = 2048;
 const WORKER_HEAP_MB = 1024;
-const workers = Math.max(2, Math.min(Math.floor(availableParallelism() / 2), Math.floor(totalmem() / 2 ** 20 / 3 / WORKER_MB)));
+const cores = availableParallelism();
+// At least four (two on a small machine): a suite started while memory is short is slow, not stopped.
+const workers = Math.max(Math.min(4, Math.floor(cores / 2)), Math.min(Math.floor(cores * 0.6), Math.floor((freemem() / 2 ** 20 - MARGIN_MB) / WORKER_MB)));
 
 export default defineConfig({
   test: {
