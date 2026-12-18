@@ -86,12 +86,28 @@ The letter from Captain d'Auvergne names what was done.
   (`weekDone`), and `pickupEnded` ends the mission: one battery destroyed is `gazetted` (par), two or one with a
   prize `distinguished`, none `empty` (it passes; for the user to judge); left ashore, an honest attempt, and the
   night stays ahead. No letter yet: the reckoning (act 4) is to come.
+- **J4** (2026-12-17 overnight, with 75's `anchorageResult` and options): in about half the weeks with a blow it
+  is a westerly gale along the coast (`WESTERLY_DICE` in `src/exercise/week.ts`, its own dice, so the rest of the
+  week is unchanged; chosen so the demo seed 132 keeps its lee shore). That morning the master foresees it, and
+  `morningChoices` offers `{ kind: "anchorage" }` (`shelters` in `week-day.ts`). Left to the officers it is the
+  day's dice (held, dragged, or an anchor lost). In the career it is played in hand (`InHand` and
+  `anchorageOptionsFor` in `src/exercise/service.ts`): the `anchorage` level with the day's wind at the level's
+  own gale strength, and `stranger: false`, carried in the command log's header (`blow`, `stranger`) for replays.
+  Its end, at midnight by the convoy's clock, is `anchorageResult`, written by `keepService` and by the career's
+  harness; `anchoragePlayed` puts it into the week. Wrecked, the day is offered again, with the master's words of
+  it as the evening.
 
 ## Decided here (for the user to overrule)
 
-1. The raid on Erquy is the only day played as a level; the week's other choices stay with the officers' dice.
+1. The raid on Erquy and the blow ridden out at anchor (J4) are the days played as levels; the week's other
+   choices stay with the officers' dice.
 2. A spiked battery stands for the week: its guns are drilled out and served again within the day.
 3. The pickup is the same cove and the same four, on the seventh night; the wrong signal, a fifth person and
    troops waiting (act 3) are not built.
 4. Mission 2's outcome: one battery destroyed is par; two, or one with a prize, distinguished; none passes as
    empty.
+5. The week's blow is a westerly gale along the coast in about half the weeks that have one, and the anchorage is
+   offered only then: the cove faces north, so in a northerly it is a trap, not a shelter. The northerly lee-shore
+   blow stays for the other half (the user's "a gale: she must beat off the lee shore"). Sent to the coordinator
+   as a question, 2026-12-17.
+6. A wreck at the anchorage is not a day's end the week can go on from: the day is offered again.

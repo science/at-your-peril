@@ -34,11 +34,19 @@ On a day when the wind blows onto the land, the master questions any order to st
 wind where it is, sir, I'd keep her off the land today." Type 1 to stand in all the same, or 2 to keep
 the sea.
 
+On some weeks one day brings a westerly gale along the coast instead. That morning the master says so:
+"It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land." The
+morning's list then offers **Ride out the blow at anchor in the cove**. Left to the officers, she
+mostly holds; now and then she drags in the worst of it, or parts a cable and loses an anchor. In your
+career you sail that day yourself, as the anchorage level, with the day's wind (see
+[anchoring.md](anchoring.md)). If she is wrecked there, the day is offered to you again.
+
 ## Each evening
 
-Every day is left to your officers for now, and the first lieutenant reports what came of it that
-evening. The dice that decide it are the week's own, weighted by what the French know of you.
-(Taking a day in hand, and sailing it yourself, comes later.)
+A day left to your officers is reported that evening by the first lieutenant. The dice that decide it
+are the week's own, weighted by what the French know of you. In your career two days are sailed by you
+instead, as levels: the raid on the battery at Erquy, and riding out a westerly blow at anchor in the
+cove. Their evening reports say what you did.
 
 ## What the French know
 

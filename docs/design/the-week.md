@@ -185,7 +185,9 @@ season's mean from the west-south-west (late November in the Channel's mouth). O
 may bring a blow from the north-west to the north-east: a lee shore on this coast. That day the master advises
 the offing, and a choice to stand in is questioned ("With the wind where it is, sir, I'd keep her off the land
 today"). A westerly of force 6 blows her off station: a station east of the head of the bay cannot be reached
-from the west that day. Decided here (6).
+from the west that day. Decided here (6). In about half the weeks with a blow it is a westerly gale along the coast instead,
+when the cove under the land is shelter and the morning offers riding it out at anchor there
+(`mission-2-joined.md`, J4).
 
 ### 7. Temptations
 

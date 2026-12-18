@@ -1151,11 +1151,13 @@ Then type the number of the day's choice:
   Look into a harbour       seen; learn what lies there, and some days what a fisherman says
   Raid a battery            a landing party at dawn: the battery blown up, or beaten off
   Cut out a vessel          once found by looking in: a privateer lugger or a gun-boat
+  Ride out the blow         on a westerly gale's morning: at anchor in the cove, under the land
 Only what she can reach by the evening is offered. On a day blowing onto the land the master
 questions standing in: 1 to stand in all the same, 2 to keep the sea.
 
-Every day is left to the officers for now, and reported that evening. What the French know of
-you is never given as a number: it shows in fishermen's news, smoke and patrol craft. A corvette
+Each day is left to the officers and reported that evening; in a career the raid on Erquy and the
+blow at anchor are sailed by you, as levels. What the French know of you is never given as a
+number: it shows in fishermen's news, smoke and patrol craft. A corvette
 from Saint-Malo comes out when the coast is roused; the orders forbid engaging her.
 
 The seventh morning: the week's report, and the word on the coast about Erquy. quit leaves it.
