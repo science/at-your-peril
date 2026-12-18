@@ -731,7 +731,9 @@ bring up the same kinds.
   the god view's hello (`bottomErrors` in `src/inspect/coast-grid.ts`, from the chart's own `soundingPoints`) and
   drawn close in (over about 15 px a cable) as "chart: g, truly s". The period chart takes each block's bottom from
   the survey, so there are few: 12 on the raid's sheet of the bay, where a sounding falls on a cell unlike its block.
-- **CB5:** the help (`lead`, `chart`) and the player guide (`lead.md`, `chart.md`): reading the bottom.
+- **CB5:** the help (`lead`, `chart`) and the player guide (`lead.md`, `chart.md`): reading the bottom. Built
+  2026-12-18: `lead.md` gives the letters and the mixed bottoms ("fs.sh"), `chart.md` the casts pencilled with their
+  letter and matched against the chart's, and `help lead` the letters in brief.
 
 ## Questions for the user (for the interview)
 
