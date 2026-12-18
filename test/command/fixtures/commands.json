@@ -4681,7 +4681,9 @@
         "land the passengers at the cove in the cutter",
         "Mr Lisle, take the passengers ashore at the cove",
         "take the passengers in to the cove",
-        "row the passengers ashore at the cove"
+        "row the passengers ashore at the cove",
+        "send the passengers in to the cove in the cutter",
+        "send the passengers ashore at the cove"
       ],
       "jev": [
         "take our four guests in to the cove and set them on the sand"

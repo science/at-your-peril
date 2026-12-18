@@ -784,9 +784,10 @@ const LAND = [
   new RegExp(`^land (${LANDING_PARTIES})(?: (?:at|on|in) (.+))?$`),
   new RegExp(`^(?:put|set) (${LANDING_PARTIES}) (?:ashore|on shore|on beach)(?: (?:at|on|in) (.+))?$`),
   new RegExp(`^(?:put|set) (${LANDING_PARTIES}) on (.+)$`),
-  // "Take the passengers ashore", "row them in to the cove" (T87, the agent's UAT).
-  new RegExp(`^(?:take|carry|row|pull) (${LANDING_PARTIES}) (?:ashore|on shore)(?: (?:at|on|in|to) (.+))?$`),
-  new RegExp(`^(?:take|carry|row|pull) (${LANDING_PARTIES}) (?:in to|into|in) (.+)$`),
+  // "Take the passengers ashore", "row them in to the cove" (T87, the agent's UAT); "send the passengers in to the
+  // cove in the cutter", the landing's aim in its own words (found in play from the chart).
+  new RegExp(`^(?:take|carry|row|pull|send) (${LANDING_PARTIES}) (?:ashore|on shore)(?: (?:at|on|in|to) (.+))?$`),
+  new RegExp(`^(?:take|carry|row|pull|send) (${LANDING_PARTIES}) (?:in to|into|in) (.+)$`),
 ];
 const TAKE_OFF = [
   new RegExp(`^(?:take|bring|fetch|get) off (${LANDING_PARTIES})(?: (?:from|at|on|off) (.+))?$`),
