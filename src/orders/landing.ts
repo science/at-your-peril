@@ -131,6 +131,8 @@ function answersTo(name: string, words: string): boolean {
 }
 
 const PRONOUNS = new Set(["them", "they", "people", "everyone"]);
+/** A party in general words: the only one that can go, when none is named so (T93: "load the landing party"). */
+const ANY_PARTY = new Set(["party", "landing party", "shore party", "boat party", "boarding party"]);
 
 /**
  * The party an order to land (or take off) means: the one named, else the only one that could be meant, in the ship
@@ -139,7 +141,9 @@ const PRONOUNS = new Set(["them", "they", "people", "everyone"]);
 export function partyFor(world: World, how: Landing["how"], words?: string): ShoreParty | null {
   const can = (world.shoreParties ?? []).filter((p) => (how === "land" ? p.where === "ship" : p.where === "ashore"));
   if (!words || PRONOUNS.has(words)) return can.length === 1 ? can[0]! : null;
-  return can.find((p) => p.id === words || answersTo(p.name, words)) ?? null;
+  const named = can.find((p) => p.id === words || answersTo(p.name, words));
+  if (named) return named;
+  return ANY_PARTY.has(words) && can.length === 1 ? can[0]! : null;
 }
 
 /** The place an order means: the one named, else the party's own (taking off), else the only one. */

@@ -4504,6 +4504,48 @@
       ]
     },
     {
+      "id": "load-party-in-boat",
+      "section": "deck",
+      "status": "active",
+      "canonical": "load the landing party in the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "land",
+          "boat": "first-cutter",
+          "party": "landing party"
+        }
+      },
+      "lexicon": [
+        "load the landing party in the cutter",
+        "load the landing party into the cutter",
+        "put the landing party into the cutter",
+        "put the landing party in the cutter"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "load-boat",
+      "section": "deck",
+      "status": "active",
+      "canonical": "load the cutter",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "land",
+          "boat": "first-cutter"
+        }
+      },
+      "lexicon": [
+        "load the cutter",
+        "load up the cutter",
+        "load the boat"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "take-off-party",
       "section": "deck",
       "status": "active",

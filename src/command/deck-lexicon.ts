@@ -698,7 +698,10 @@ export function possessedVessel(clause: string, ctx: ParseContext, find: (c: str
  */
 const LANDING_PARTIES = "(?:(?:our )?passengers|(?:shore |landing |raiding |boarding )?party|them|agents|guests|friends|our friends|marines|men|people|seamen)";
 const LANDING_BOAT = new RegExp(`^send (${Object.keys(BOAT_WORDS).join("|")}|boat) (?:in )?to `);
-const LANDING_IN = new RegExp(` in (${Object.keys(BOAT_WORDS).join("|")})$`);
+const LANDING_IN = new RegExp(` (?:in|into) (${Object.keys(BOAT_WORDS).join("|")})$`);
+/** "Load the landing party in the cutter", "load the cutter" (T93, the user's UAT): the party into a boat named is landing them. */
+const LOAD_PARTY = new RegExp(`^(?:load|put|set) (${LANDING_PARTIES})$`);
+const LOAD_BOAT = new RegExp(`^load (?:up )?(${Object.keys(BOAT_WORDS).join("|")}|boat)$`);
 const LAND = [
   new RegExp(`^land (${LANDING_PARTIES})(?: (?:at|on|in) (.+))?$`),
   new RegExp(`^(?:put|set) (${LANDING_PARTIES}) (?:ashore|on shore|on beach)(?: (?:at|on|in) (.+))?$`),
@@ -717,8 +720,12 @@ function readLanding(said: string): DeckIntent | null {
   let boat = "first-cutter";
   const sent = LANDING_BOAT.exec(said);
   if (sent) { boat = BOAT_WORDS[sent[1]!] ?? "first-cutter"; said = said.slice(sent[0].length); }
+  const load = LOAD_BOAT.exec(said);
+  if (load) return { kind: "land", boat: BOAT_WORDS[load[1]!] ?? "first-cutter" };
   const inBoat = LANDING_IN.exec(said);
   if (inBoat) { boat = BOAT_WORDS[inBoat[1]!]!; said = said.slice(0, inBoat.index); }
+  const loaded = inBoat ? LOAD_PARTY.exec(said) : null;
+  if (loaded) return { kind: "land", boat, ...(loaded[1] === "them" ? {} : { party: loaded[1]!.replace(/^our /, "") }) };
   for (const [kind, frames] of [["land", LAND], ["take-off", TAKE_OFF]] as const) {
     for (const f of frames) {
       const m = f.exec(said);

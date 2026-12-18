@@ -1171,7 +1171,8 @@ LANDING PEOPLE ON A BEACH
 
 Hoist out a boat first. She must be alongside to take the party in.
   land the passengers at the cove   (or put the party ashore, take the passengers ashore,
-                                    send the cutter to land them): her officer pulls in with
+                                    send the cutter to land them, load the cutter, load the
+                                    landing party in the cutter): her officer pulls in with
                                     muffled oars by the cove's own line in from the sea, lands
                                     them, and comes back to the ship by clear water, round any
                                     headland or shoal between them, under oars if the ship lies

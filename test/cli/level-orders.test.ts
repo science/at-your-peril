@@ -32,3 +32,14 @@ describe("the landing's written orders at the terminal", () => {
     expect(execute(session, "status").join("\n")).toMatch(/Aim: Close the cove, darkened, by eight in the evening/);
   });
 });
+
+describe("the boat phrasings the user typed in the landing (T93)", () => {
+  it("read as the order to land the passengers", () => {
+    for (const line of ["load the landing party in the cutter", "load the cutter"]) {
+      const { session } = landing();
+      const said = execute(session, line).join("\n");
+      expect(said, line).not.toMatch(/don't understand|no party/i);
+      expect(said, line).toMatch(/cutter|boat/i);
+    }
+  });
+});
