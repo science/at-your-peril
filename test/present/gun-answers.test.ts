@@ -98,12 +98,12 @@ describe("when will the guns be ready?", () => {
 describe("what the guns are laid on, and their standing orders", () => {
   it("laid on her, firing as they bear on any enemy within effective range, every crew to starboard", () => {
     const w = engaged();
-    expect(gunOrdersWords(w)).toBe("Laid on Target.");
+    expect(gunOrdersWords(w)).toBe("Laid on the Target.");
     runOut(w, "starboard");
     hold(w, 60);
     fireAsTheyBear(w, ours(w), { any: true, within: "effective" });
     manSide(w, "starboard");
-    expect(gunOrdersWords(w)).toBe("Laid on Target, firing as they bear on any enemy, only within effective range. Every crew is at the starboard guns.");
+    expect(gunOrdersWords(w)).toBe("Laid on the Target, firing as they bear on any enemy, only within effective range. Every crew is at the starboard guns.");
   });
 
   it("the status says the standing orders and where the crews are", async () => {
@@ -118,7 +118,7 @@ describe("what the guns are laid on, and their standing orders", () => {
 
   it("asked what we are aiming at, he says it after the shot and the aim", () => {
     const w = engaged();
-    expect(gunsInHand(w)).toMatch(/laid for her hull\. Laid on Target\./);
+    expect(gunsInHand(w)).toMatch(/laid for her hull\. Laid on the Target\./);
   });
 });
 

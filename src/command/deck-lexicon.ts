@@ -1066,7 +1066,9 @@ const MAKE_OF_FRAMES = ["what do you make of *", "what do you make *", "what mak
   // Playtest 2026-12-11: her range and bearing, and how she does.
   "how far is *", "how far off is *", "how far away is *", "how far is * off", "how far is * from us", "range to *", "range of *", "what is range to *",
   "what is range of *", "bearing of *", "what is bearing of *", "bearing and range of *", "range and bearing of *", "how is *", "what of *", "is * damaged",
-  "how does * look", "what ship is *", "what is *", "what vessel is *", "who is *"];
+  "how does * look", "what ship is *", "what is *", "what vessel is *", "who is *",
+  // The play of seed 27205 (T96 item 4): her range asked in the fight; with no name, the vessel in hand.
+  "what range is * at", "what range is *", "what is *'s range", "*'s range", "what is range", "what is distance", "range", "distance"];
 /** What sail she carries (T27): the master's answer with what she is under. */
 const SAIL_OF_FRAMES = ["what sail is * carrying", "what sails is * carrying", "what sail is * under", "what sail has * set", "what sails has * set",
   "what sail has * got set", "what canvas is * carrying", "what canvas has * set", "what sail does * carry", "what sail is * showing"];
@@ -1102,7 +1104,8 @@ function readMakeOf(text: string, ctx: ParseContext, frames: readonly string[] =
   const names = { ...markNames({ ...ctx, marks: ctx.marks.filter((m) => !m.place) }), ...watchNames(ctx) };
   const her = (ctx.watch ? ctx.watch.her : herVessel(ctx)) ?? (sighted ? ctx.sighted : undefined);
   for (const f of frames) {
-    for (const [name, id] of Object.entries(names)) if (f.replace("*", normalise(name).text.replace(/^the /, "")) === said) return id;
+    // A frame with no name in it ("what is the range?") is asked of the vessel in hand alone.
+    if (f.includes("*")) for (const [name, id] of Object.entries(names)) if (f.replace("*", normalise(name).text.replace(/^the /, "")) === said) return id;
     if (her) for (const w of HER_WORDS) if (f.replace("*'s", w === "her" ? "her" : `${w}'s`).replace("*", w) === said) return her;
   }
   return null;

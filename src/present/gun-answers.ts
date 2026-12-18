@@ -8,7 +8,7 @@
  */
 import { POINT, compassName, describeRelative, norm180, norm360 } from "../core/angles.ts";
 import { rangeTo, relativeBearing } from "../core/relative.ts";
-import { bears, targetOf, withinWill } from "../orders/firing.ts";
+import { bears, targetName, targetOf, withinWill } from "../orders/firing.ts";
 import { reachWords } from "../orders/gun-range.ts";
 import { gunReadyTimes, gunsOf } from "../orders/guns.ts";
 import { spokenName } from "../orders/known.ts";
@@ -99,7 +99,8 @@ const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
  * is at the starboard guns." Null with nothing to say.
  */
 export function gunOrdersWords(world: World, v: Vessel = ours(world)): string | null {
-  const st = gunsOf(v), id = st.target, name = id ? spokenName(world, id) ?? targetOf(world, id)?.name : undefined;
+  const st = gunsOf(v), id = st.target, known = id ? spokenName(world, id) ?? targetOf(world, id)?.name : undefined;
+  const name = known ? targetName(known) : undefined;
   const firing = st.fire === "as-they-bear"
     ? `firing as they bear${st.free?.any ? " on any enemy" : ""}${st.free?.within === "effective" ? ", only within effective range" : ""}` : null;
   const laid = name ? `Laid on ${name}${firing ? `, ${firing}` : ""}.` : firing ? `${capital(firing)}.` : null;
