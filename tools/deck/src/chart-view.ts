@@ -13,8 +13,13 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, castFigure, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, castFigure, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
+/**
+ * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
+ * charts, so they stand apart from the vessels and bearings pencilled in grey (the user's UAT, 2026-12-18).
+ */
+const TRACK = "#b02a1e";
 const PAPER = "#efe4c4", INK = "#2b2118", PENCIL = "#4f4c47", GRID = "rgba(60, 85, 110, 0.32)", WARN = "#8a2b1a";
 const SERIF = "Georgia, 'Times New Roman', serif";
 /** The orders panel's width and margin (style.css): the sheet is fitted clear of it. */
@@ -30,7 +35,16 @@ export type ChartTool = "move" | "rule" | "eraser";
 /** What the page needs from the deck page: to send a command, and to put a line in the order line. */
 export interface ChartHooks { send(line: string): void; fill(line: string): void }
 
-interface Target { kind: "pencil" | "leg"; id: string; px: number; py: number }
+/** A box on the canvas (px): the words written beside a mark. */
+interface Box { x0: number; y0: number; x1: number; y1: number }
+/** Something the eraser can take: near its point, any line drawn from it (`segs`), or the words beside it (`box`). */
+interface Target { kind: "pencil" | "leg"; id: string; px: number; py: number; box?: Box; segs?: [number, number, number, number][] }
+/** Where a mark's lines and words were drawn, by its id. */
+type Drawn = Map<string, { box?: Box; segs: [number, number, number, number][] }>;
+/** The eraser takes the nearest pencil within this of the pointer, in screen pixels at any zoom (the user's UAT). */
+const ERASER_MARGIN = 12;
+/** The item the eraser would take, drawn over in blue chalk. */
+const HOVER = "rgba(30, 110, 210, 0.85)";
 
 export class ChartPage {
   chart: ChartFrame | null = null;
@@ -49,6 +63,8 @@ export class ChartPage {
   private ruling: { a: LatLon; b: LatLon; fromOwn: boolean; toMark: string | null } | null = null;
   /** Where things were drawn last, for the pointer: pencil marks and legs, her latest position, the printed marks. */
   private targets: Target[] = [];
+  /** The eraser's item under the pointer ("pencil:3", "leg:0"), highlighted; null when none is within its reach. */
+  private hover: string | null = null;
   private ownAt: { px: number; py: number; at: LatLon } | null = null;
   private printedAt: { px: number; py: number; name: string; at: LatLon }[] = [];
 
@@ -65,6 +81,11 @@ export class ChartPage {
     });
     canvas.addEventListener("pointermove", (e) => {
       if (this.ruling) { this.moveRule(local(e)); return; }
+      if (this.tool === "eraser") {
+        const t = nearest(this.targets, local(e), ERASER_MARGIN), key = t ? `${t.kind}:${t.id}` : null;
+        if (key !== this.hover) { this.hover = key; this.dirty = true; canvas.style.cursor = t ? "pointer" : "cell"; }
+        return;
+      }
       if (!drag || !this.view) return;
       this.view = panBy(this.view, e.clientX - drag.x, e.clientY - drag.y);
       drag = { x: e.clientX, y: e.clientY };
@@ -92,6 +113,7 @@ export class ChartPage {
 
   setTool(t: ChartTool): void {
     this.tool = t;
+    if (this.hover) { this.hover = null; this.dirty = true; }
     for (const b of this.tools.querySelectorAll("button")) b.classList.toggle("on", b.dataset.tool === t);
     this.canvas.style.cursor = t === "rule" ? "crosshair" : t === "eraser" ? "cell" : "grab";
   }
@@ -147,7 +169,9 @@ export class ChartPage {
 
   /** The eraser: a pencil mark is rubbed out in the world (a command, kept in the log); a leg of the page's own, here. */
   private eraseAt(p: { px: number; py: number }): void {
-    const t = this.targets[hit(this.targets, p, 10)];
+    // The mark, any line drawn from it, or its words (the user's UAT, 2026-12-18): what the hover showed.
+    const t = nearest(this.targets, p, ERASER_MARGIN);
+    this.hover = null;
     if (!t) return;
     if (t.kind === "pencil") this.hooks.send(`erase mark ${t.id}`);
     else { this.legs.splice(Number(t.id), 1); this.dirty = true; }
@@ -201,7 +225,7 @@ export class ChartPage {
     drawCourse(g, chart, at);
     for (const m of chart.printed) drawPrinted(g, m, at(m));
     drawCasts(g, chart.casts ?? [], at);
-    drawPencil(g, chart.pencil, at, v.pxPerMile, this.now);
+    const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now);
     const legs = this.ruling ? [...this.legs, this.ruling] : this.legs;
     legs.forEach((l) => drawLeg(g, at(l.a), at(l.b), readout(this.legOf(l.a, l.b))));
     g.restore();
@@ -210,9 +234,12 @@ export class ChartPage {
     drawScale(g, v.pxPerMile, 20, h - 74);
     // Where things were drawn, for the pointer.
     this.targets = [
-      ...chart.pencil.map((m): Target => ({ kind: "pencil", id: m.id, ...at(m.kind === "bearing" ? m.from : m) })),
-      ...this.legs.map((l, i): Target => { const a = at(l.a), b = at(l.b); return { kind: "leg", id: String(i), px: (a.px + b.px) / 2, py: (a.py + b.py) / 2 }; }),
+      ...chart.pencil.map((m): Target => ({ kind: "pencil", id: m.id, ...at(m.kind === "bearing" ? m.from : m), ...drawn.get(m.id) })),
+      ...this.legs.map((l, i): Target => { const a = at(l.a), b = at(l.b); return { kind: "leg", id: String(i), px: (a.px + b.px) / 2, py: (a.py + b.py) / 2, segs: [[a.px, a.py, b.px, b.py]] }; }),
     ];
+    // The eraser's item under the pointer, drawn over in blue chalk: its lines, a ring at its point, and its words.
+    const lit = this.hover ? this.targets.find((t) => `${t.kind}:${t.id}` === this.hover) : undefined;
+    if (lit) drawHover(g, lit);
     const own = chart.pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => b.t - a.t)[0];
     this.ownAt = own ? { ...at(own), at: { lat: own.lat, lon: own.lon } } : null;
     this.printedAt = chart.printed.map((m) => ({ ...at(m), name: m.name, at: { lat: m.lat, lon: m.lon } }));
@@ -340,23 +367,40 @@ function drawPrinted(g: CanvasRenderingContext2D, m: ChartFrame["printed"][numbe
   g.fillText(m.name, s.px + 9, s.py - 6);
 }
 
-function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: LatLon) => { px: number; py: number }, ppm: number, now: number): void {
+/**
+ * The pencil: her track and positions, vessels and bearings. Returns where each mark's lines and words were drawn, for
+ * the eraser: a track's segment belongs to the later of its two positions, a vessel's course line to the vessel.
+ */
+function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: LatLon) => { px: number; py: number }, ppm: number, now: number): Drawn {
+  const drawn: Drawn = new Map();
+  const of = (id: string) => { let d = drawn.get(id); if (!d) drawn.set(id, (d = { segs: [] })); return d; };
+  /** Write words with their baseline's left end at (x, y), and keep where they lie (12 px type). */
+  const write = (id: string, text: string, x: number, y: number) => {
+    g.fillText(text, x, y);
+    of(id).box = { x0: x - 2, y0: y - 13, x1: x + g.measureText(text).width + 2, y1: y + 4 };
+  };
+  const line = (id: string, a: { px: number; py: number }, b: { px: number; py: number }) => of(id).segs.push([a.px, a.py, b.px, b.py]);
   g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.lineWidth = 1.2; g.font = `12px ${SERIF}`;
   // Her track, through her plotted positions in the order they were plotted.
   const own = pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => a.t - b.t);
   if (own.length > 1) {
+    g.save(); g.strokeStyle = TRACK; g.lineWidth = 2.2;
     g.beginPath();
-    own.forEach((m, i) => { const s = at(m); if (i) g.lineTo(s.px, s.py); else g.moveTo(s.px, s.py); });
+    own.forEach((m, i) => { const s = at(m); if (i) { g.lineTo(s.px, s.py); line(m.id, at(own[i - 1]!), s); } else g.moveTo(s.px, s.py); });
     g.stroke();
+    g.restore();
   }
   for (const m of pencil) {
     g.textAlign = "left";
     if (m.kind === "position") {
+      // A fix by bearings, a circle with a dot; a position by reckoning, a cross: both in her track's red ink.
       const s = at(m);
+      g.save(); g.strokeStyle = TRACK; g.fillStyle = TRACK; g.lineWidth = 2;
       g.beginPath();
-      if (m.fixed) { g.arc(s.px, s.py, 5, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(s.px, s.py, 1.5, 0, 2 * Math.PI); g.fill(); }
-      else { g.moveTo(s.px - 4, s.py - 4); g.lineTo(s.px + 4, s.py + 4); g.moveTo(s.px - 4, s.py + 4); g.lineTo(s.px + 4, s.py - 4); g.stroke(); }
-      g.fillText(m.when, s.px + 8, s.py + 14);
+      if (m.fixed) { g.arc(s.px, s.py, 5.5, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(s.px, s.py, 1.8, 0, 2 * Math.PI); g.fill(); }
+      else { g.moveTo(s.px - 5, s.py - 5); g.lineTo(s.px + 5, s.py + 5); g.moveTo(s.px - 5, s.py + 5); g.lineTo(s.px + 5, s.py - 5); g.stroke(); }
+      write(m.id, m.when, s.px + 8, s.py + 14);
+      g.restore();
     } else if (m.kind === "vessel") {
       const s = at(m), ago = now - m.seen;
       if (ago > REGION_AFTER) {
@@ -366,19 +410,33 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
       }
       g.beginPath(); g.arc(s.px, s.py, 3.5, 0, 2 * Math.PI); g.fill();
       if (m.course !== null) {
-        const b = (m.course * Math.PI) / 180, len = 26;
-        g.beginPath(); g.moveTo(s.px, s.py); g.lineTo(s.px + Math.sin(b) * len, s.py - Math.cos(b) * len); g.stroke();
+        const b = (m.course * Math.PI) / 180, len = 26, end = { px: s.px + Math.sin(b) * len, py: s.py - Math.cos(b) * len };
+        g.beginPath(); g.moveTo(s.px, s.py); g.lineTo(end.px, end.py); g.stroke();
+        line(m.id, s, end);
       }
-      g.fillText(`${m.name}, ${m.when}`, s.px + 8, s.py - 6);
+      write(m.id, `${m.name}, ${m.when}`, s.px + 8, s.py - 6);
     } else {
       const a = at(m.from), b = at(alongBearing(m.from, m.bearing, 12));
       g.save(); g.setLineDash([8, 4]);
       g.beginPath(); g.moveTo(a.px, a.py); g.lineTo(b.px, b.py); g.stroke();
       g.restore();
+      line(m.id, a, b);
       const t = at(alongBearing(m.from, m.bearing, Math.min(12, 160 / ppm)));
-      g.fillText(`${m.name}, ${String(Math.round(m.bearing) % 360).padStart(3, "0")}°, ${m.when}`, t.px + 6, t.py - 6);
+      write(m.id, `${m.name}, ${String(Math.round(m.bearing) % 360).padStart(3, "0")}°, ${m.when}`, t.px + 6, t.py - 6);
     }
   }
+  return drawn;
+}
+
+/** The eraser's item, drawn over in blue chalk: its lines, a ring at its point, a box round its words. Never the ink. */
+function drawHover(g: CanvasRenderingContext2D, t: Target): void {
+  g.save();
+  g.strokeStyle = HOVER; g.lineWidth = 3.5; g.lineCap = "round";
+  for (const [ax, ay, bx, by] of t.segs ?? []) { g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); }
+  g.lineWidth = 2;
+  g.beginPath(); g.arc(t.px, t.py, 8, 0, 2 * Math.PI); g.stroke();
+  if (t.box) g.strokeRect(t.box.x0, t.box.y0, t.box.x1 - t.box.x0, t.box.y1 - t.box.y0);
+  g.restore();
 }
 
 /** A plain compass rose of 32 points, north marked. */

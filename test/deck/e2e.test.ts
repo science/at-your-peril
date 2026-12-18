@@ -13,6 +13,7 @@ import { thickWeather } from "../../src/cli/thick-weather.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
 import { startVizServer, type VizServer } from "../../src/cli/viz-server.ts";
+import { SCENARIOS } from "../../src/cli/scenarios.ts";
 import { ours } from "../../src/orders/world.ts";
 
 const RUN = process.env.DECK_E2E === "1";
@@ -32,7 +33,7 @@ interface Page {
   screenshot(opts: { path: string }): Promise<unknown>;
   keyboard: { press(key: string): Promise<void>; type(text: string): Promise<void> };
   inputValue(sel: string): Promise<string>;
-  mouse: { move(x: number, y: number): Promise<void>; down(opts?: { button?: "left" | "right" }): Promise<void>; up(opts?: { button?: "left" | "right" }): Promise<void> };
+  mouse: { move(x: number, y: number): Promise<void>; down(opts?: { button?: "left" | "right" }): Promise<void>; up(opts?: { button?: "left" | "right" }): Promise<void>; click(x: number, y: number): Promise<void>; wheel(dx: number, dy: number): Promise<void> };
   click(sel: string): Promise<void>;
 }
 interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
@@ -491,6 +492,93 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     // Back as it was for anything after.
     await page.keyboard.press("Alt+O");
     await page.evaluate(() => localStorage.removeItem("deck.words"));
+    expect(errors).toEqual([]);
+  });
+});
+
+describe.skipIf(!RUN)("the eraser on the first command's chart in the browser (the user's UAT, 2026-12-18)", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+  type D = { __deck: { chart: () => { pencil: { id: string; kind: string; t: number }[]; sheet: unknown } | null; chartScreen(id: string): { px: number; py: number } | null; chartDraws: number } };
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
+    // The first command prints nothing on the chart: what is on it is the master's pencil.
+    session = createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1, autoPause: false });
+    execute(session, "go below");
+    execute(session, "wait 100");
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => {
+      const d = (window as unknown as D).__deck;
+      return !!d && !(document.querySelector("#chart") as HTMLElement).hidden && (d.chart()?.pencil.length ?? 0) > 1 && d.chartDraws > 0;
+    }, undefined, { timeout: 30_000 });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("her own track and positions in red ink, heavier than the pencil (the user's UAT, 2026-12-18)", async () => {
+    const red = await page.evaluate(() => {
+      const c = document.querySelector("#chart") as HTMLCanvasElement, g = c.getContext("2d")!;
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i]! > 120 && d[i]! - d[i + 1]! > 60 && d[i]! - d[i + 2]! > 60) n++;
+      return n;
+    });
+    expect(red).toBeGreaterThan(40);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "10c-own-track.png") }); }
+  });
+
+  it("the eraser lights the line under the pointer, and a click on a track's middle rubs out its later position, at two zooms (the user's direction, 2026-12-18)", async () => {
+    type P = { id: string; t: number };
+    const positions = async () => page.evaluate(() => (window as unknown as D).__deck.chart()!.pencil.filter((m) => m.kind === "position").sort((a, b) => a.t - b.t).map((m) => ({ id: m.id, t: m.t })));
+    const middle = async (a: P, b: P) => page.evaluate(([x, y]) => { const d = (window as unknown as D).__deck, p = d.chartScreen(x)!, q = d.chartScreen(y)!; return { px: (p.px + q.px) / 2, py: (p.py + q.py) / 2 }; }, [a.id, b.id] as [string, string]);
+    const blue = () => page.evaluate(() => {
+      const c = document.querySelector("#chart") as HTMLCanvasElement, d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 2]! > 150 && d[i + 2]! - d[i]! > 80) n++;
+      return n;
+    });
+    await page.click('#chart-tools button[data-tool="eraser"]');
+    for (const zoom of [0, -600]) {
+      if (zoom) { await page.mouse.move(700, 430); await page.mouse.wheel(0, zoom); await page.waitForTimeout(300); }
+      const ps = await positions();
+      expect(ps.length, "positions plotted").toBeGreaterThan(1);
+      const [a, b] = [ps.at(-2)!, ps.at(-1)!], mid = await middle(a, b);
+      await page.mouse.move(mid.px, mid.py + 3);
+      await page.waitForTimeout(200);
+      expect(await blue(), "the line under the pointer lit").toBeGreaterThan(20);
+      await page.mouse.click(mid.px, mid.py + 3);
+      await page.waitForFunction((id) => !(window as unknown as D).__deck.chart()!.pencil.some((m) => m.id === id), b.id, { timeout: 15_000 });
+      expect((await positions()).some((p) => p.id === a.id), "the earlier position stays").toBe(true);
+    }
+  });
+
+  it("the Eraser button chosen with the mouse, a click on a mark or on its words rubs it out", async () => {
+    await page.click('#chart-tools button[data-tool="eraser"]');
+    // Back out to the whole sheet (the check before zoomed in), then marks on the screen, well clear of its edges.
+    await page.mouse.move(700, 430); await page.mouse.wheel(0, 600); await page.waitForTimeout(300);
+    const marks = await page.evaluate(() => {
+      const d = (window as unknown as D).__deck;
+      return d.chart()!.pencil.map((m) => m.id).filter((id) => { const p = d.chartScreen(id); return !!p && p.px > 60 && p.px < 1200 && p.py > 60 && p.py < 760; });
+    });
+    expect(marks.length, "two marks on the screen").toBeGreaterThan(1);
+    // On the mark itself.
+    const first = await page.evaluate((id) => (window as unknown as D).__deck.chartScreen(id)!, marks[0]!);
+    await page.mouse.click(first.px, first.py);
+    await page.waitForFunction((id) => !(window as unknown as D).__deck.chart()!.pencil.some((m) => m.id === id), marks[0]!, { timeout: 15_000 });
+    // On the time written beside it, as a captain points at a mark.
+    const second = await page.evaluate((id) => (window as unknown as D).__deck.chartScreen(id)!, marks[1]!);
+    await page.mouse.click(second.px + 24, second.py + 12);
+    await page.waitForFunction((id) => !(window as unknown as D).__deck.chart()!.pencil.some((m) => m.id === id), marks[1]!, { timeout: 15_000 });
     expect(errors).toEqual([]);
   });
 });

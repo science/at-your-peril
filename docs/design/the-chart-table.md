@@ -438,6 +438,28 @@ captain's view; CR5 stands as charted positions equal to laid ones; CR6 waits fo
     order line, so it is in the command log. The golden hashes did not move (no golden scenario goes
     below); the chart demo's step 2 and the brig-sloop's test, and `test/cli/cabin.test.ts`'s log
     test, were changed to the quick time.
+12. **The sheet is printed paper** (the user's UAT of the first command, 2026-12-18): it holds what
+    is printed, her departure, and every place ever pencilled or cast (`ChartRecord.reach`), and
+    never shrinks when pencil is rubbed out. Before, "erase all" in the first command, which prints
+    nothing, left "The chart is blank." with no grid, rose or scale.
+13. **Her own track and positions in red ink** (the user's UAT, 2026-12-18: "the ship's plot should
+    be a different line thickness and color from the pencil markings"): the line through her
+    positions and the positions themselves in red (`TRACK`, `tools/deck/src/chart-view.ts`),
+    heavier than the pencil, as ships' tracks were laid down on the period's charts. A fix is a
+    circle with a dot, a reckoned position a cross, as before. Vessels and bearings stay in grey
+    pencil.
+14. **The eraser takes lines as well as marks, lights what it would take, and a click rubs it out**
+    (the user's direction, 2026-12-18: "I zoomed way in with the eraser and precisely clicked on a
+    line with no effect. I think the easy way is to build a margin as you describe and highlight the
+    line to be deleted, and then a click erases: similar to how you can delete vectors in god
+    mode"). With the eraser, the pencil nearest the pointer within 12 screen pixels at any zoom
+    (`nearest` in `tools/deck/src/chart.ts`) is drawn over in blue chalk: its lines, a ring at its
+    point and a box round its words. A click rubs it out. A line belongs to the mark it was drawn
+    from: a vessel's course line to the vessel, a bearing line to the bearing, and a segment of her
+    track to the later of its two positions. A mark's own point is taken before a line drawn from
+    another that begins on it. Ink (the grid, the rose, the scale, the coast and what is printed) is
+    never lit and never rubbed out. The casts of the lead are not taken: they are the leadsman's,
+    not the pencil, and have no erase command.
 
 ## Open questions
 

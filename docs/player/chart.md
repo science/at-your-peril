@@ -50,7 +50,8 @@ she knew it.
   seen on deck, 09:40". The cabin cannot see the wind, so it does not change until you have been
   on deck and come down again.
 - **Her positions** are a small circle where she was fixed by cross bearings, and a cross where
-  she was only reckoned; her track joins them.
+  she was only reckoned; her track joins them. Her track and positions are in red ink, so they
+  stand apart from the vessels and bearings in grey pencil.
 - **A vessel not seen for a while** has a dashed ring round her mark: how far she may have gone
   since, by the same rule as the deck's ghosts. Going up and straight back down gives you a
   fresh chart.
@@ -99,7 +100,10 @@ Above the chart is a small bar of tools:
   order in the order line: "set a course ENE 1.1 miles", or "make for No. 2 buoy" when it ends on
   a buoy. Nothing is sent until you press Enter, so you can change it first. Your legs are your
   own scratch work: nobody aboard sees them, and they go when you rub them out or leave the page.
-- **Eraser:** click a pencil mark to rub it out, or one of your legs.
+- **Eraser:** point at a pencil mark, any line drawn from it, or the words written beside it. What
+  the eraser would take is drawn over in blue, and a click rubs it out. A vessel's course line goes
+  with the vessel, and a piece of her track with the later of the two positions it joins. One of
+  your legs is rubbed out the same way. The printed chart is never rubbed out.
 - **Rub out…:** every pencil mark older than 15 minutes, half an hour, an hour, 4 hours or a
   day; all the pencil; or only your own legs.
 

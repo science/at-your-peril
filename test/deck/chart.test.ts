@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, castFigure, distanceWords, fromLocal, printedLines, hit, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, castFigure, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -133,3 +133,27 @@ describe("the coast on the chart (the-coast.md, section 6; CS9)", () => {
     expect(castFigure(null)).toBe("no bottom");
   });
 });
+
+describe("the eraser's reach (the user's UAT, 2026-12-18): marks, their lines and their words", () => {
+  const targets = [
+    { id: "a", px: 100, py: 100, segs: [[100, 100, 300, 100]] as [number, number, number, number][] },
+    { id: "b", px: 400, py: 400, box: { x0: 410, y0: 380, x1: 480, y1: 396 } },
+  ];
+  it("takes a line by its middle, within the margin", () => {
+    expect(nearest(targets, { px: 200, py: 108 }, 12)?.id).toBe("a");
+    expect(nearest(targets, { px: 200, py: 115 }, 12)).toBeNull();
+  });
+  it("takes the words written beside a mark", () => {
+    expect(nearest(targets, { px: 450, py: 390 }, 12)?.id).toBe("b");
+  });
+  it("takes a mark by its own point before a line that starts there (a track's segment begins at the earlier position)", () => {
+    const track = [{ id: "1", px: 100, py: 100 }, { id: "2", px: 300, py: 100, segs: [[100, 100, 300, 100]] as [number, number, number, number][] }];
+    expect(nearest(track, { px: 100, py: 100 }, 12)?.id).toBe("1");
+    expect(nearest(track, { px: 200, py: 100 }, 12)?.id).toBe("2");
+  });
+  it("takes the nearest when two are within the margin", () => {
+    const two = [...targets, { id: "c", px: 200, py: 104 }];
+    expect(nearest(two, { px: 200, py: 103 }, 12)?.id).toBe("c");
+  });
+});
+

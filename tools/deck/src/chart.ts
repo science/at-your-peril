@@ -156,6 +156,35 @@ export function legOrder(leg: Leg, toMark: string | null): string {
 }
 
 /** The nearest of `points` within `radius` pixels of `p`, or −1. */
+/** Something on the sheet the pointer can take (px): its point, the lines drawn from it, and the words written beside it. */
+export interface Reachable { id: string; px: number; py: number; segs?: readonly (readonly [number, number, number, number])[]; box?: { x0: number; y0: number; x1: number; y1: number } }
+
+/** A line or words count this much farther than a mark's own point, so a mark wins where a line drawn from another begins on it (px). */
+const BEFORE_LINES = 1;
+
+/** How far `p` is from a thing: its point, the nearest of its lines, or its words (px; lines and words a pixel farther). */
+function reachOf(t: Reachable, p: { px: number; py: number }): number {
+  let d = Math.hypot(t.px - p.px, t.py - p.py);
+  for (const [ax, ay, bx, by] of t.segs ?? []) {
+    const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    const k = len2 ? Math.max(0, Math.min(1, ((p.px - ax) * dx + (p.py - ay) * dy) / len2)) : 0;
+    d = Math.min(d, Math.hypot(ax + k * dx - p.px, ay + k * dy - p.py) + BEFORE_LINES);
+  }
+  const b = t.box;
+  if (b) d = Math.min(d, Math.hypot(Math.max(b.x0 - p.px, 0, p.px - b.x1), Math.max(b.y0 - p.py, 0, p.py - b.y1)) + BEFORE_LINES);
+  return d;
+}
+
+/**
+ * The eraser's reach (the user's UAT, 2026-12-18): the thing nearest `p`, its point, any of its lines or its words,
+ * within `margin` screen pixels at any zoom; null if none is.
+ */
+export function nearest<T extends Reachable>(things: readonly T[], p: { px: number; py: number }, margin = 12): T | null {
+  let best: T | null = null, bestD = margin;
+  for (const t of things) { const d = reachOf(t, p); if (d <= bestD) { best = t; bestD = d; } }
+  return best;
+}
+
 export function hit(points: readonly { px: number; py: number }[], p: { px: number; py: number }, radius = 10): number {
   let best = -1, bestD = radius;
   points.forEach((q, i) => { const d = Math.hypot(q.px - p.px, q.py - p.py); if (d <= bestD) { best = i; bestD = d; } });
