@@ -616,6 +616,17 @@ Each step lands green; the game is unchanged by A0 and A1.
       (her weighing in the evening and going ends the day as before). `ConvoyEnded` with how "blown-over"; the
       master's and the first lieutenant's words (`blownOverWords`) before the level-over line. ce's week reads
       `anchorageResult` at `ConvoyEnded` as before.
+28. **Room to leeward, and "hove to" at anchor** (2026-12-18, the coordinating session; the rule agreed with ce):
+    - Before heaving her to at a place in the written orders the master looks from it to leeward for `LEE_ROOM` (a
+      hove-to drift of a knot for 40 minutes, three cables at least) by `shoalAhead` with `look.from`. If the lee is
+      foul he stops short, at the nearest point to windward with clear room, a cable at a time up to two miles
+      (`leeRoomPoint`, pilotage.ts): "I'll heave her to here, sir, three cables short of the anchorage: I'd not lie
+      closer in this wind." The distance is from where his reckoning puts the place. ce adds his doubt's margin
+      (`doubtMargin`, J7 4) to `LEE_ROOM`.
+    - At anchor a heave-to left over from coming to is not said: the progress line, the status's "crew:" and the
+      slate's "Doing" leave it out, and the con says "riding to her anchor" (the deck worker's play of the landing).
+    - "Veer the small bower to sixty fathoms" and "give her more cable on the best bower" are read by the lexicon with
+      the anchor named; the Jev verb and the model kind wait for the re-record (`rerecord-queue.md`).
 
 ## The user's answers (2026-12-16)
 
