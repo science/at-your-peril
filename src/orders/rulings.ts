@@ -96,14 +96,31 @@ function ballLb(gunLb: number, shot: ShotKind): number {
  * not sweep the tops.
  */
 const TOPMEN_ROUND = 0.8, TOPMEN_FULL_M = 1.5 * 185.2, TOPMEN_NONE_M = 4 * 185.2;
+/**
+ * The men stationed aloft at quarters, to each mast (ESTIMATE): topmen to repair the rigging and work the sails above
+ * the courses. Only they can be put out aloft; once the tops are cleared, grape there finds no one (the first
+ * command's demo at seed 1 had 32 of 73 men lost "aloft" before this, as if every sail trimmer were in the tops).
+ */
+const ALOFT_PER_MAST = 5;
+
+/** The men she has aloft at quarters: a few to each mast, never more than her sail trimmers; none in a boat. */
+export function menAloft(cls: ShipClass): number {
+  if (cls.boat) return 0;
+  const masts = new Set(cls.sails.filter((x) => x.mast !== "bowsprit").map((x) => x.mast)).size;
+  const trimmers = billFor(cls).groups.find((g) => g.id === "sail-trimmers")?.men ?? 0;
+  return Math.min(trimmers, ALOFT_PER_MAST * masts);
+}
 
 /** The men aloft a strike puts out, by its shot, its share of the round, and the range it was fired from. */
 function topmenOut(rng: Rng, v: Vessel, r: Rulings, s: { shot: ShotKind; from: { x: number; y: number } }, gunLb: number, pellets: number): number {
   if (s.shot !== "grape" && s.shot !== "canister") return 0;
   const range = Math.hypot(v.ship.x - s.from.x, v.ship.y - s.from.y);
   const reach = range <= TOPMEN_FULL_M ? 1 : Math.max(0, (TOPMEN_NONE_M - range) / (TOPMEN_NONE_M - TOPMEN_FULL_M));
-  if (reach <= 0) return 0;
-  return putOut(rng, v, r, { "sail-trimmers": 1 }, poisson(rng, TOPMEN_ROUND * roundShare(s.shot, gunLb, pellets) * reach));
+  const left = menAloft(v.cls) - (r.aloft ?? 0);
+  if (reach <= 0 || left <= 0) return 0;
+  const done = putOut(rng, v, r, { "sail-trimmers": 1 }, Math.min(left, poisson(rng, TOPMEN_ROUND * roundShare(s.shot, gunLb, pellets) * reach)));
+  r.aloft = (r.aloft ?? 0) + done;
+  return done;
 }
 
 /**
@@ -213,6 +230,8 @@ export interface Rulings {
   /** The wheel shot away: when the relieving tackles are rigged, and when the wheel is repaired. */
   wheel?: { tackles: number; repaired: number };
   leaks: number;
+  /** The men aloft put out by grape or canister (`menAloft` at most). */
+  aloft?: number;
   log: Ruling[];
   beaten?: { t: number; why: "men" | "guns" | "unmanageable" | "water" };
   /** The sails and spars a ruling has touched, as they were, for the retreat. */

@@ -369,7 +369,10 @@ two of the warnings, and the user decided each, passed on by define-captain-char
    round of grape or canister through her rigging, sails or masts puts out 0.8 men aloft on average within a
    cable and a half, falling to none at four cables. They are counted among her sail trimmers, as the quarter
    bill has them, so her sails are worked slower and they are among her killed and wounded. A single ball aloft
-   cuts and puts out no one. The share of men aloft and their exposure are ESTIMATES: no figure was found. The
+   cuts and puts out no one. Only the men stationed aloft can be put out there, five to each mast (`menAloft`),
+   so once her tops are cleared grape aloft finds no one. Without that cap the first command's demo at seed 1 lost
+   the sloop, 32 of her 73 men lost "aloft", as if every sail trimmer stood in the tops. With it the demo wins, 10
+   of 39 aloft. The share of men aloft and their exposure are ESTIMATES: no figure was found. The
    rule is the same for every ship, so the *Circe*'s grape and the escorts' reach our tops too. In the sham fight
    both sides lay grape at the decks, so few pellets go aloft. Over seeds 1 to 8 only seed 5 had men put out
    aloft (5 of ours, 3 of the *Circe*'s), and its par moved from 67.4 to 70.7 minutes. The mean par is 50.9

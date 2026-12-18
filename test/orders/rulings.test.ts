@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toKnots } from "../../src/core/units.ts";
 import { rigWorkSeconds } from "../../src/orders/rig-work.ts";
-import { ballDiameter, liftRulings, meanMen, menOut, penetration, rule, scantlingsOf, stepRulings, sweepOf, TACKLES_S, WHEEL_S } from "../../src/orders/rulings.ts";
+import { ballDiameter, liftRulings, meanMen, menAloft, menOut, penetration, rule, scantlingsOf, stepRulings, sweepOf, TACKLES_S, WHEEL_S } from "../../src/orders/rulings.ts";
 import { fireAsTheyBear } from "../../src/orders/firing.ts";
 import { issuePowder, runOut } from "../../src/orders/guns.ts";
 import { beatRetreat, beatToQuarters } from "../../src/orders/quarters.ts";
@@ -300,6 +300,17 @@ describe("grape aloft and the men in the tops (the user's decision)", () => {
     expect(v.rulings!.out["sail-trimmers"]).toBe(men);
     stepRulings(w, []);
     expect(v.ship.crew.hands).toBeLessThan(1);
+  });
+
+  // The first command's demo at seed 1 (2026-12-18): 32 of the sloop's 73 men lost were taken "aloft", as if every
+  // sail trimmer stood in the tops. Only the men stationed aloft can be put out there: once the tops are cleared, none.
+  it("only the men stationed aloft: a few to each mast, and no more once the tops are cleared", () => {
+    const w = engaged({ south: 250 }), v = target(w);
+    let men = 0;
+    for (let i = 0; i < 400; i++) for (const p of parts) men += rule(w, v, { ...aloft(w, "grape", p), pellets: 9 } as never)?.men ?? 0;
+    expect(men).toBe(menAloft(v.cls));
+    expect(menAloft(v.cls)).toBeLessThan(25);
+    expect(menAloft(v.cls)).toBeGreaterThan(9);
   });
 
   it("fewer at range: none beyond grape's reach", () => {
