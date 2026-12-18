@@ -19,14 +19,16 @@ import { closeQuarter } from "./enemies.ts";
 import { askAnew, release, type SpeedKeeper } from "../crew/speed-keeper.ts";
 import { matchCourse } from "../crew/match-course.ts";
 import { trackedVessel, weatherSide } from "./tracked.ts";
-import { stationLimits } from "./judgement.ts";
+import { recommendSail, stationLimits } from "./judgement.ts";
 import { followRoute, type RouteLeg } from "../crew/pilot.ts";
 import { NoWater, shoalRoute } from "./shoal-route.ts";
 import { chaseLeg, fromHer, quarryOf } from "./chase.ts";
 import { orderRepair } from "./repairs.ts";
 import { boardingQuarry, hailToSteady, struckVessel } from "./board-prize.ts";
 import { COURSES, makingSail, type ManoeuvreState } from "../crew/manoeuvres.ts";
-import { isSet } from "../ship/ship.ts";
+import { effectiveSailArea, isSet } from "../ship/ship.ts";
+/** Standing off a danger, he makes sail when the plan she will bear spreads this much more than she has. */
+const STAND_OFF_MORE = 1.1;
 import { leaveSails, orderSailWork, sailsInHand } from "../crew/sail-handling.ts";
 import { roundingRay } from "../core/marks.ts";
 import { legRay } from "../exercise/course.ts";
@@ -354,7 +356,17 @@ function underWayOrder(world: World, v: Vessel, order: Order, spec: Extract<Orde
   // No square sail drawing to drive her: the topsails are set first (under-way.md, U2).
   if (!v.cls.sails.some((s) => (s.id.endsWith("-topsail") || s.id.endsWith("-course")) && isSet(ship.sails[s.id]!))) {
     makeSail(crew, ship, v.cls, "topsails", toKnots(env.wind.speed));
-    crew.underWay.madeSail = true;
+    crew.underWay.madeSail = "topsails";
+  }
+  // Standing off a danger, he makes the sail she will bear to claw off, darkened or not: under the night's topsails she
+  // would not come round (the landing at seeds 1, 2 and 7, after the officers stopped offering sail while darkened).
+  if (spec.standOff && v === ours(world)) {
+    const j = recommendSail(world), rec = j.plans.find((p) => p.preset === j.preset);
+    const spread = v.cls.sails.reduce((a, s) => a + effectiveSailArea(s, ship.sails[s.id]!), 0);
+    if (rec && rec.area > spread * STAND_OFF_MORE) {
+      makeSail(crew, ship, v.cls, rec.preset, toKnots(env.wind.speed));
+      crew.underWay.madeSail = rec.preset;
+    }
   }
   return order;
 }

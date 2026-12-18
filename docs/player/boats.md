@@ -307,8 +307,8 @@ away to leeward and comes round again.
 
 **The first lieutenant asks you to heave to.** A minute after you recall her, if the ship is
 not hove to (nor heaving to, laid aback, every sail spilled, all but stopped, riding to an anchor or
-aground), he says which
-side she will come to: "The cutter's coming back to us, sir, and we're not hove to. Hove to on
+aground), and the master is not
+standing her off a danger at your word, he says which side she will come to: "The cutter's coming back to us, sir, and we're not hove to. Hove to on
 the larboard tack she'll come to our starboard side, and I'll have the boat rope ready there.
 Shall we heave to, sir?" The side is the lee side if the ship heaves to as she heads now. The
 cutter picks it herself; he must know it to have the boat rope and the tackles ready there.

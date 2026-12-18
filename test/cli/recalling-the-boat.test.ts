@@ -12,6 +12,7 @@ import { hoistsOf } from "../../src/orders/signals.ts";
 import { ours } from "../../src/orders/world.ts";
 import { toKnots } from "../../src/core/units.ts";
 import { cutterLyingBy } from "../orders/support.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 const recallFlying = (s: Session) => hoistsOf(ours(s.clock.world)).some((h) => h.kind === "recall" && h.down === undefined);
@@ -184,5 +185,32 @@ describe("R7: the orders a captain reaches for", () => {
       expect(said, line).toBe("First lieutenant: We don't lay our own boat aboard, sir: she comes to us. Shall I hail her alongside?");
       expect(said).not.toMatch(/first-cutter/);
     }
+  });
+});
+
+describe("standing off a danger, the boat coming back (the landing at seed 7, measured, 2026-12-18)", () => {
+  // The master filling to stand off a shoal she was setting down on, and the first lieutenant asking to heave to for the
+  // cutter coming back: the captain said yes to each in turn, every minute, and she drifted onto the shoal.
+  const hoveToThenFilled = (standOff: boolean) => {
+    const s = createSession(cutterLyingBy(566, -566));
+    say(s, "set topsails");
+    say(s, "heave to");
+    say(s, "wait 3");
+    issueOrder(s.clock.world, { kind: "under-way", heading: 90, ...(standOff ? { standOff } : {}) });
+    say(s, "recall the cutter");
+    let said = "";
+    for (let i = 0; i < 4 && ours(s.clock.world).crew.underWay; i++) said += `${say(s, "wait 1")}\n`;
+    return said;
+  };
+
+  it("the first lieutenant does not ask to heave to for her while the master stands her off", () => {
+    // Once she is under command and the master gives her back, he may ask.
+    const said = hoveToThenFilled(true);
+    expect(said).toMatch(/Master: She's under command/);
+    expect(said.split(/Master: She's under command/)[0]).not.toMatch(/coming back to us/);
+  });
+
+  it("he asks it, as before, when she is filled for no danger", () => {
+    expect(hoveToThenFilled(false).split(/Master: She's under command/)[0]).toMatch(/First lieutenant: The cutter's coming back to us, sir, and we're not hove to/);
   });
 });

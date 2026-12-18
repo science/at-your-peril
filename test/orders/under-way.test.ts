@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { norm180 } from "../../src/core/angles.ts";
 import { toKnots } from "../../src/core/units.ts";
 import { conOf } from "../../src/orders/con.ts";
+import { isSet } from "../../src/ship/ship.ts";
 import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { frigateAtSea, sail } from "./support.ts";
@@ -134,7 +135,7 @@ describe("get her under way: the other cases", () => {
   it("with no canvas to drive her, he sets the topsails first", () => {
     const w = frigateAtSea({ preset: "bare poles", heading: 30, windKn: 13, speedKn: 0 });
     issueOrder(w, { kind: "under-way" });
-    expect(ours(w).crew.underWay?.madeSail).toBe(true);
+    expect(ours(w).crew.underWay?.madeSail).toBe("topsails");
     sail(w, 600, done);
     expect(ours(w).ship.sails["main-topsail"]!.stage).toBe("set");
     expect(kn(w)).toBeGreaterThan(1.4);
@@ -183,5 +184,28 @@ describe("get her under way: to go about, with no way to tack (J7 4's measure, t
     const ran = (me.ship.x - x0) * Math.sin((290 * Math.PI) / 180) + (me.ship.y - y0) * Math.cos((290 * Math.PI) / 180);
     expect(ran).toBeLessThan(400);
     expect(norm180(w.wind.meanDir - me.ship.heading)).toBeLessThan(0);
+  });
+});
+
+describe("get her under way: standing off a danger, darkened, under the night's topsails (the landing at seeds 1, 2 and 7)", () => {
+  // Darkened, the master no longer offers more sail (the night's officers, 2026-12-18), so she came in under topsails.
+  // Told to fill and stand off a shoal she was setting down on, she would not come round under them: "She'll not come
+  // round under the canvas she has", and he gave her back heading for the shoal. Clawing off, he makes the sail she
+  // will bear, darkened or not.
+  it("makes the sail she will bear to claw off, though she is darkened", () => {
+    const w = frigateAtSea({ preset: "topsails", heading: 290, windKn: 9, speedKn: 0.8, seed: 1 });
+    const me = ours(w);
+    me.lights = "darkened";
+    issueOrder(w, { kind: "under-way", heading: 70, about: true, standOff: true });
+    sail(w, 300);
+    expect(isSet(me.ship.sails["main-course"]!) || isSet(me.ship.sails["fore-course"]!)).toBe(true);
+  });
+
+  it("gets her under way under the sail she has, when not standing off a danger", () => {
+    const w = frigateAtSea({ preset: "topsails", heading: 290, windKn: 9, speedKn: 0.8, seed: 1 });
+    const me = ours(w);
+    issueOrder(w, { kind: "under-way", heading: 70, about: true });
+    sail(w, 300);
+    expect(isSet(me.ship.sails["main-course"]!) || isSet(me.ship.sails["fore-course"]!)).toBe(false);
   });
 });

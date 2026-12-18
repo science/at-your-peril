@@ -154,7 +154,9 @@ her keel, and says so when he sees less:
   hove to a sloop changes tack by wearing, which carries her a cable and more to leeward first. So if
   the water to leeward is foul, he fills on the tack she lies on; and if that course is not clear
   either, he fills on it and goes about once she has way on her, since a tack takes her through the
-  wind rather than down to leeward. His answer says which. Ground that dries at low water, such as a
+  wind rather than down to leeward. His answer says which. To claw her off he makes the sail she
+  will bear, darkened or not, if she has much less set: under a night's topsails alone she may not
+  come round. Ground that dries at low water, such as a
   point's reef, is a danger to him at every tide, even when the tide covers it. Told no, he says it
   again within ten minutes of it.
 

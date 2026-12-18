@@ -90,7 +90,7 @@ export function underWayAim(world: World): string | null {
   const env = envOf(world);
   const m = v.crew.manoeuvre;
   const plan = planOf(task, v.ship, env, v.crew.weatherliness.closeHauledTwa);
-  const first = task.madeSail && task.t === 0 ? "set the topsails, " : "";
+  const first = !task.madeSail || task.t !== 0 ? "" : task.madeSail === "topsails" ? "set the topsails, " : `make ${task.madeSail}, `;
   const working = !!m && !m.done && m.kind !== "heave-to";
   // The tack a manoeuvre in hand puts her on, or the one his plan does.
   const onto: 1 | -1 = working ? (m.targetTwa >= 0 ? 1 : -1) : plan.onto;

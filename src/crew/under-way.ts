@@ -38,7 +38,8 @@ export interface UnderWayTask {
    */
   about?: boolean;
   /** She had no canvas to drive her, and he set the topsails first. */
-  madeSail?: boolean;
+  /** The plan he made as he began, if he made one: "topsails" with no square sail drawing, or the sail she will bear to claw off a danger. */
+  madeSail?: string;
   /** Easing her by the helm she carries (U5): how long she has carried much weather helm, and how long little (s). */
   muchFor?: number;
   easyFor?: number;

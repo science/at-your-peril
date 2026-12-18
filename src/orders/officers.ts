@@ -809,6 +809,11 @@ function heaveToSide(world: World): { tack: "starboard" | "larboard"; lee: "star
  * - the first lieutenant's: a boat recalled, coming back, and the ship not lying to for her (R8). He says
  *   the side she will come to if we heave to as we head, and offers it. Not once she stands by: that is R3.
  */
+/** The master filling and standing her off a danger at the captain's yes: her heaving to must wait until she is clear. */
+function standingOffDanger(v: Vessel): boolean {
+  return !!v.crew.underWay && v.order?.spec.kind === "under-way" && v.order.spec.standOff === true;
+}
+
 function boatChecks(world: World): Seen[] {
   const me = ours(world), out: Seen[] = [];
   for (const boat of world.ships.slice(1)) {
@@ -823,7 +828,8 @@ function boatChecks(world: World): Seen[] {
     // 2026-12-11: four miles off, he asked six times).
     const reads = bo.recalled !== undefined && inSight(world, me, boat) && legible(world, me, boat, GLASS).ok;
     // Neither officer asks while she lies to or stands away by our signal (T45): we stopped her to pass ahead of her.
-    if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world)) {
+    // Nor while the master stands her off a danger (the landing at seed 7: yes to each in turn, and she drifted ashore).
+    if ((bo.duty === "returning" || reads) && !bo.standingOff && !bo.signalled && !lyingToForHer(world) && !standingOffDanger(me)) {
       out.push(noticed("boat-coming-back", { matter: `coming ${boat.id}`, due: (bo.recalled ?? bo.since) + COMING_BACK, facts: { name, ...heaveToSide(world) }, proposal: { kind: "heave-to" } }));
     }
     if (bo.duty === "returning" && bo.standingOff && !bo.signalled && bo.standingSince !== undefined && !wayNoMatter(world)) {

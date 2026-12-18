@@ -402,7 +402,7 @@ function settingDown(world: World, v: Vessel): Seen | null {
   return noticed("setting-down", {
     due: Math.max(world.t, world.t + seconds - DRIFT_WARN),
     facts: { seconds: String(Math.round(seconds)), ground: shoal.depth <= 0 ? "land" : "shoal", how: "stand-off" },
-    matter: `${known.x},${known.y}`, level: seconds <= DRIFT_NEAR ? 1 : 0, proposal: { kind: "under-way", heading, ...(about ? { about } : {}) },
+    matter: `${known.x},${known.y}`, level: seconds <= DRIFT_NEAR ? 1 : 0, proposal: { kind: "under-way", heading, standOff: true, ...(about ? { about } : {}) },
   });
 }
 
