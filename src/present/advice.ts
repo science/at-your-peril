@@ -6,7 +6,10 @@
  * - The anchorage, not yet brought up, by its written orders (T93): "Bring her to in about nine fathoms on the sand, sir:
  *   the anchorage bears south, about a mile." Without them, the nearest ground of five or six fathoms by the chart.
  */
-import { reckonedOf } from "../orders/dead-reckoning.ts";
+import { doubtOf, reckonedOf } from "../orders/dead-reckoning.ts";
+import { withinWords } from "../core/words.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
+import { masterTides } from "../orders/pilotage.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { rocky, bottomAt, chartedDepth } from "../coast/coast.ts";
 import { tackleOf } from "../orders/anchors.ts";
@@ -49,9 +52,44 @@ function berthBottom(world: World): string | null {
   return best?.bottom ?? null;
 }
 
+const HOURS = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
+/** Within this of the cove by his reckoning (m), she is lying off it. */
+const LYING_OFF_NEAR = 1.5 * NAUTICAL_MILE;
+
+/** Whether the tide will be making at `t`, by his reckoning of the next high and low water; null with no tide. */
+function makingAt(world: World, t: number): boolean | null {
+  const his = masterTides(world);
+  if (!his) return null;
+  const now = his.high < his.low, first = Math.min(his.high, his.low), second = Math.max(his.high, his.low);
+  return t < first || t >= second ? now : !now;
+}
+
+/**
+ * The landing and the pickup, their light not yet answered (21's pickup at seed 3, played, 2026-12-18): by day, keep
+ * the offing until dark, for they would see her topsails from the heights; after dark, stand in darkened with the
+ * lead going and lie off in about ten fathoms; lying off already, watch for the light; with the tide at its hour.
+ */
+function coveAdvice(world: World): string | null {
+  const cove = world.shorePlaces?.find((p) => p.id === "cove"), lantern = world.lanterns?.[0];
+  if (!cove || !lantern || lantern.answered !== undefined || world.service?.ended) return null;
+  const v = ours(world), r = reckonedOf(world), off = Math.hypot(cove.x - r.x, cove.y - r.y);
+  const where = `the cove bears ${bearingWords(world, r, cove)} by my reckoning`;
+  const hour = HOURS[(Math.floor(lantern.from / 3600) + 8) % 12]!, making = makingAt(world, lantern.from);
+  const tide = making === null ? "" : ` At ${hour} the tide will be ${making ? "making" : "ebbing"}.`;
+  const darken = v.lights === "darkened" ? "" : " We should darken ship before dusk.";
+  const dark = nextDark(world);
+  if (dark !== null && dark > world.t) {
+    return `I'd keep the offing until dark, about ${aboutTimeWords(dark)}, sir, and then stand in: ${where}, and from the heights they'd see our topsails by daylight.${tide}${darken}`;
+  }
+  if (off <= LYING_OFF_NEAR) return `We're near enough, sir: lie off in about ten fathoms and keep a sharp lookout for their light; ${where}.${tide}${darken}`;
+  return `I'd stand in for the cove now, sir, darkened, with the lead going, and lie off in about ten fathoms until we have their light: ${where}, and I'd not swear to her within ${withinWords(doubtOf(world))}.${tide}${darken}`;
+}
+
 /** With the level's aim in hand: the raid not yet sent, or the anchorage not yet reached. Null with none. */
 function aimAdvice(world: World): string | null {
   const v = ours(world);
+  const cove = coveAdvice(world);
+  if (cove) return cove;
   const raid = world.raidLevel;
   if (raid && !raid.ended && !world.council && !world.raid) {
     if (world.raidDue) return `Stand off out of their reach until the party goes, sir: about ${aboutTimeWords(world.raidDue.at)}.`;

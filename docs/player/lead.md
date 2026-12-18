@@ -119,7 +119,13 @@ her keel, and says so when he sees less:
   the arming brought up. Where they agree he moves her. A line run straight in toward the shore
   tells her distance off well and her place along it poorly, so he puts her in the middle of the
   places that agree and allows their spread. If that would not halve his doubt, he keeps his
-  reckoning: the same soundings either side of a cove tell him nothing.
+  reckoning: the same soundings either side of a cove tell him nothing. Within three cables of his
+  reckoning, he leaves her there, the surer: "The soundings agree with my reckoning, sir: I'd put
+  her within half a mile now."
+- **"The lead finds no bottom where I have her, sir: I've moved her four cables north on the chart,
+  to the nearest water it allows."**: a cast of no bottom says "twenty fathoms at least, here". When
+  his last casts, a line or only a few on one spot, cannot be where he reckons her, and too many
+  places would fit them to fix her, he moves her to the nearest that would, and is no surer.
 - **"We'll lose the water here before long, sir"**: she is lying still, at anchor or nearly so, and
   the falling tide will leave her aground where she lies within the hour.
 - **"She's setting down on the land, sir: she'll be on it in about a quarter of an hour as she
