@@ -15,7 +15,7 @@ export function raidPlayedOf(w: World, ended: RaidPlayed["ended"]): RaidPlayed |
   const r = raidResult(w);
   if (!r) return null;
   const seen = (r as { seen?: boolean }).seen;
-  return { ended, state: r.state, killed: r.killed, wounded: r.wounded, missing: r.missing, ...(seen === undefined ? {} : { seen }) };
+  return { ended, state: r.state, killed: r.killed, wounded: r.wounded, missing: r.missing, ...(seen === undefined ? {} : { seen }), lost: r.lost };
 }
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
