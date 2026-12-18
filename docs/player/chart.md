@@ -57,7 +57,10 @@ she knew it.
   on deck and come down again.
 - **Her positions** are a small circle where she was fixed by cross bearings, and a cross where
   she was only reckoned; her track joins them. Her track and positions are in red ink, so they
-  stand apart from the vessels and bearings in grey pencil.
+  stand apart from the vessels and bearings in grey pencil. A fix that puts her more than a cable
+  from where the master reckoned her, his cross bearings or your departure, begins her track
+  again: the old track ends where he had her, in a small cross, and no line joins it to the fix.
+  A latitude and longitude you give for a departure are read by the sheet's printed lines.
 - **A vessel not seen for a while** has a dashed ring round her mark: how far she may have gone
   since, by the same rule as the deck's ghosts. Going up and straight back down gives you a
   fresh chart.

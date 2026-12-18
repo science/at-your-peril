@@ -13,7 +13,7 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, castFigure, castLabels, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, castFigure, castLabels, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -386,11 +386,15 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
   const line = (id: string, a: { px: number; py: number }, b: { px: number; py: number }) => of(id).segs.push([a.px, a.py, b.px, b.py]);
   g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.lineWidth = 1.2; g.font = `12px ${SERIF}`;
   // Her track, through her plotted positions in the order they were plotted.
-  const own = pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position").sort((a, b) => a.t - b.t);
-  if (own.length > 1) {
+  const own = pencil.filter((m): m is Extract<ChartPencil, { kind: "position" }> => m.kind === "position");
+  const track = trackLegs(own);
+  if (track.legs.length) {
     g.save(); g.strokeStyle = TRACK; g.lineWidth = 2.2;
     g.beginPath();
-    own.forEach((m, i) => { const s = at(m); if (i) { g.lineTo(s.px, s.py); line(m.id, at(own[i - 1]!), s); } else g.moveTo(s.px, s.py); });
+    for (const l of track.legs) { const a = at(l.a), b = at(l.b); g.moveTo(a.px, a.py); g.lineTo(b.px, b.py); line(l.id, a, b); }
+    // Where the reckoning had her when a fix moved her: a small cross, the old track's end.
+    g.lineWidth = 1.4;
+    for (const e of track.ends) { const s = at(e); g.moveTo(s.px - 3, s.py - 3); g.lineTo(s.px + 3, s.py + 3); g.moveTo(s.px - 3, s.py + 3); g.lineTo(s.px + 3, s.py - 3); }
     g.stroke();
     g.restore();
   }

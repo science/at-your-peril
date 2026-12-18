@@ -460,6 +460,15 @@ captain's view; CR5 stands as charted positions equal to laid ones; CR6 waits fo
     another that begins on it. Ink (the grid, the rose, the scale, the coast and what is printed) is
     never lit and never rubbed out. The casts of the lead are not taken: they are the leadsman's,
     not the pencil, and have no erase command.
+15. **A fix begins her track again** (J6's agent UAT of mission 2, 2026-12-18: the jump from the old
+    reckoning to a departure was inked as a leg she had sailed). A fix that moves her more than a
+    cable from the master's reckoning, by his own cross bearings or by the captain's departure,
+    keeps where the reckoning had her (`from` on the position mark, `src/orders/chart.ts`). Her
+    track runs on to that point, ends there in a small cross, and begins again at the fix
+    (`trackLegs` in `tools/deck/src/chart.ts`). The captain's departure is pencilled as a fix
+    (`pencilFix`, by "departure"). A latitude and longitude he gives are read as off the chart's
+    printed lines, so the sheet's error is taken back off them (`chartToTrue`): figures read off the
+    margin, or a click on the paper, put her where he read them.
 
 ## Open questions
 

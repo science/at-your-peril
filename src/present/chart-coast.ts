@@ -12,7 +12,7 @@
 import { toLatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { BOTTOM_LETTERS, bottomAt, chartedDepth, type Coast, type Coastal } from "../coast/coast.ts";
-import { fixedDraw, type PeriodChart } from "../coast/period-chart.ts";
+import { fixedDraw, graticuleOf, type PeriodChart } from "../coast/period-chart.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import type { World } from "../orders/world.ts";
 
@@ -106,10 +106,10 @@ export function chartCoast(world: World): ChartCoast | null {
     }
   } else for (const d of coast.dangers) put(d.x, d.y, d.least);
 
-  const o = coast.origin, off = period ? toLatLon(o, { x: period.sheet.dx, y: period.sheet.dy }) : o;
+  const g = graticuleOf(coast);
   return {
     v: CHART_COAST_VERSION, name: chart.name,
-    graticule: { dLat: deg(off.lat - o.lat), dLon: deg(off.lon - o.lon) },
+    graticule: { dLat: deg(g.dLat), dLon: deg(g.dLon) },
     shore: contour(chart, halfTide, ll), drying: contour(chart, 0, ll), soundings, rocks,
   };
 }

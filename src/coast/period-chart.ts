@@ -19,6 +19,7 @@
 import { BOTTOMS, type Bottom, type Coast, type Danger } from "./coast.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { CABLE } from "../core/units.ts";
+import { toLatLon, type LatLon } from "../core/geo.ts";
 
 export type RockFate = "kept" | "moved" | "left-off" | "doubled" | "doubtful";
 
@@ -27,6 +28,17 @@ export interface ChartedRock { x: number; y: number; least: number; fate: RockFa
 
 /** The sheet's error: east and north (m) and a turn (degrees, clockwise) about the coast's origin. */
 export interface SheetError { dx: number; dy: number; rot: number }
+
+/**
+ * What the sheet's printed graticule adds to a true latitude and longitude (deg): its lines are drawn `dx`, `dy` metres
+ * out (Decided here 14). Nothing without a period chart. A latitude read off the printed lines is true plus this.
+ */
+export function graticuleOf(coast: { origin: LatLon; chart?: unknown }): { dLat: number; dLon: number } {
+  const sheet = (coast.chart as { sheet?: SheetError } | undefined)?.sheet;
+  if (!sheet) return { dLat: 0, dLon: 0 };
+  const off = toLatLon(coast.origin, { x: sheet.dx, y: sheet.dy });
+  return { dLat: off.lat - coast.origin.lat, dLon: off.lon - coast.origin.lon };
+}
 
 export interface ChartSpec {
   /** The survey's cells along each side of the chart's block. */

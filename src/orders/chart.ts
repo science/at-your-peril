@@ -24,12 +24,14 @@
 import { onDeck } from "./cabin.ts";
 import { CABLE } from "../core/units.ts";
 import { GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
+import type { LatLon } from "../core/geo.ts";
+import { graticuleOf } from "../coast/period-chart.ts";
 import { nameOf, type Known } from "./known.ts";
 import { judgedRange } from "./clarity.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
 
-export type PencilBy = "brief" | "glass" | "report";
+export type PencilBy = "brief" | "glass" | "report" | "departure";
 
 /** One pencil mark on the chart. */
 export type PencilMark = {
@@ -44,7 +46,12 @@ export type PencilMark = {
   seen: number;
   by: PencilBy;
 } & (
-  | { kind: "position"; x: number; y: number; fixed: boolean }
+  /**
+   * `from`, on a fix that moved her more than a cable from the reckoning: where the reckoning had her. Her track runs
+   * to it and ends there with a small cross, and begins again at the fix; the jump between is not a leg she sailed
+   * (J6's UAT, 2026-12-18).
+   */
+  | { kind: "position"; x: number; y: number; fixed: boolean; from?: { x: number; y: number } }
   | { kind: "vessel"; x: number; y: number; course: number | null; speedKn: number | null; /** The range she was seen at (m). */ range: number }
   | { kind: "bearing"; from: { x: number; y: number }; bearing: number }
 );
@@ -87,12 +94,36 @@ function add(world: World, mark: Unmarked): void {
   c.marks.push({ ...mark, id: String(++c.count) } as PencilMark);
   c.held[mark.of] = Math.max(c.held[mark.of] ?? -Infinity, mark.seen);
   reachTo(world, mark.kind === "bearing" ? mark.from : mark);
+  if (mark.kind === "position" && mark.from) reachTo(world, mark.from);
+}
+
+/** A fix moved her more than this (m) from the reckoning: her track begins again at it. */
+const NEW_TRACK = 185.2;
+
+/** Where the reckoning had her, if a fix at `at` moved her more than a cable from it. */
+const movedFrom = (was: { x: number; y: number }, at: { x: number; y: number }) =>
+  Math.hypot(at.x - was.x, at.y - was.y) > NEW_TRACK ? { from: { x: was.x, y: was.y } } : {};
+
+/** The captain's departure pencilled as a fix (`was`, the reckoning it replaced). */
+export function pencilFix(world: World, at: { x: number; y: number }, was: { x: number; y: number }): void {
+  const me = ours(world);
+  add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "departure", kind: "position", x: at.x, y: at.y, fixed: true, ...movedFrom(was, at) });
+}
+
+/**
+ * A latitude and longitude read off the chart's printed lines, as the true one the master plots it at: the sheet's
+ * graticule taken back off (Decided here 14). A click on the paper, or figures read off its margin, fall where read.
+ */
+export function chartToTrue(world: World, ll: LatLon): LatLon {
+  const g = world.coast ? graticuleOf(world.coast) : { dLat: 0, dLon: 0 };
+  return { lat: ll.lat - g.dLat, lon: ll.lon - g.dLon };
 }
 
 /** Her position, by the master: fixed if two charted marks serve (and his reckoning starts again from it), else reckoned. */
 function plotPosition(world: World, by: PencilBy): void {
   const me = ours(world), r = world.reckoned;
   const fix = by === "glass" ? (r?.fix && r.fix.t === world.t ? r.fix : null) : takeFix(world);
+  const was = reckonedOf(world);
   if (fix && r && by !== "glass") { r.x = fix.x; r.y = fix.y; r.fix = fix; }
   const at = fix ?? reckonedOf(world);
   // At the glass he pencils nothing if she lies within a cable of her last position still on the chart (at anchor,
@@ -101,7 +132,7 @@ function plotPosition(world: World, by: PencilBy): void {
     const last = chartOf(world).marks.filter((m) => m.of === me.id && m.kind === "position").at(-1);
     if (last?.kind === "position" && Math.hypot(last.x - at.x, last.y - at.y) < CABLE && (last.fixed || !fix)) return;
   }
-  add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by, kind: "position", x: at.x, y: at.y, fixed: !!fix });
+  add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by, kind: "position", x: at.x, y: at.y, fixed: !!fix, ...(fix && by !== "glass" ? movedFrom(was, at) : {}) });
 }
 
 /** A vessel from the ship's book, if the book has her newer than the chart does. */

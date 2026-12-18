@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, castFigure, castLabels, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, castFigure, castLabels, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -167,3 +167,16 @@ describe("the casts pencilled with their bottom (CB3; ce's finding, 2026-12-18)"
   });
 });
 
+describe("her track begun again at a fix (J6's UAT, 2026-12-18)", () => {
+  const p = (id: string, t: number, x: number, from?: { x: number }) => ({ id, t, x, ...(from ? { from } : {}) });
+  it("runs through her positions in the order plotted, each segment the later position's", () => {
+    const { legs, ends } = trackLegs([p("2", 20, 2), p("1", 10, 1), p("3", 30, 3)]);
+    expect(legs.map((l) => [l.id, (l.a as { x: number }).x, (l.b as { x: number }).x])).toEqual([["2", 1, 2], ["3", 2, 3]]);
+    expect(ends).toEqual([]);
+  });
+  it("ends the leg before a fix that moved her at the reckoning's end, crossed, and draws no leg to the fix", () => {
+    const { legs, ends } = trackLegs([p("1", 10, 1), p("2", 20, 9, { x: 2 }), p("3", 30, 10)]);
+    expect(legs.map((l) => [l.id, l.a.x, l.b.x])).toEqual([["2", 1, 2], ["3", 9, 10]]);
+    expect(ends).toEqual([{ x: 2 }]);
+  });
+});

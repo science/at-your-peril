@@ -106,6 +106,22 @@ export function castLabels(casts: readonly { fathoms: number | null; bottom?: st
   });
 }
 
+/**
+ * Her track as the page inks it (J6's UAT, 2026-12-18): legs through her positions in the order plotted, each segment
+ * belonging to its later position. A fix that moved her (`from`, where the reckoning had her) ends the leg before at
+ * the reckoning's end, marked with a small cross, and begins a new one at the fix: the jump is not a leg she sailed.
+ */
+export function trackLegs<P extends { id: string; t: number; from?: unknown }>(positions: readonly P[]): { legs: { id: string; a: P | NonNullable<P["from"]>; b: P | NonNullable<P["from"]> }[]; ends: NonNullable<P["from"]>[] } {
+  const own = [...positions].sort((a, b) => a.t - b.t);
+  const legs: { id: string; a: P | NonNullable<P["from"]>; b: P | NonNullable<P["from"]> }[] = [], ends: NonNullable<P["from"]>[] = [];
+  for (let i = 1; i < own.length; i++) {
+    const p = own[i]!, prev = own[i - 1]!;
+    if (p.from) { legs.push({ id: p.id, a: prev, b: p.from as NonNullable<P["from"]> }); ends.push(p.from as NonNullable<P["from"]>); }
+    else legs.push({ id: p.id, a: prev, b: p });
+  }
+  return { legs, ends };
+}
+
 export function castFigure(fathoms: number | null): string {
   if (fathoms === null) return "no bottom";
   const quarters = Math.round(fathoms * 4), whole = Math.floor(quarters / 4), part = ["", "¼", "½", "¾"][quarters % 4]!;

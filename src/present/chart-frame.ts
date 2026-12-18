@@ -29,7 +29,8 @@ export interface ChartSheet { south: number; north: number; west: number; east: 
 
 /** Each mark carries the time written beside it ("08:16"), as a master wrote it. */
 export type ChartPencil = { id: string; of: string; name: string; t: number; when: string; seen: number; by: PencilBy } & (
-  | { kind: "position"; lat: number; lon: number; fixed: boolean }
+  /** `from`: where the reckoning had her when this fix moved her; the track before ends there (a small cross). */
+  | { kind: "position"; lat: number; lon: number; fixed: boolean; from?: LatLon }
   | { kind: "vessel"; lat: number; lon: number; course: number | null; speedKn: number | null; range: number }
   | { kind: "bearing"; from: LatLon; bearing: number }
 );
@@ -74,7 +75,7 @@ export function chartFrame(world: World): ChartFrame {
   const printed = [...world.objects.filter((o) => !o.motion).map((o) => ({ id: o.id, name: o.name, kind: o.kind, ...at(world, o) })), ...places];
   const pencil = chartOf(world).marks.map((m): ChartPencil => {
     const base = { id: m.id, of: m.of, name: m.name, t: m.t, when: clockTime(m.t), seen: m.seen, by: m.by };
-    if (m.kind === "position") return { ...base, kind: "position", ...at(world, m), fixed: m.fixed };
+    if (m.kind === "position") return { ...base, kind: "position", ...at(world, m), fixed: m.fixed, ...(m.from ? { from: at(world, m.from) } : {}) };
     if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn, range: Math.round(m.range) };
     return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
   });

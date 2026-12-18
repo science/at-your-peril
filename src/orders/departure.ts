@@ -12,6 +12,7 @@ import { compassWords, norm180 } from "../core/angles.ts";
 import { fromLatLon } from "../core/geo.ts";
 import { beginReckoning, doubtOf, FIX_DOUBT, knownPoint, reckonedOf, withinWords } from "./dead-reckoning.ts";
 import { orderedPlace } from "./level-orders.ts";
+import { chartToTrue, pencilFix } from "./chart.ts";
 import type { World } from "./world.ts";
 
 import type { DepartureBy } from "./directive.ts";
@@ -52,7 +53,8 @@ export function takeDeparture(world: World, by: DepartureBy | null): string {
   let at: Pt | null;
   let from: string;
   if (by.kind === "position") {
-    at = fromLatLon(world.origin, { lat: by.lat, lon: by.lon });
+    // Read off the chart's printed lines, so plotted by them (Decided here 14).
+    at = fromLatLon(world.origin, chartToTrue(world, { lat: by.lat, lon: by.lon }));
     from = "the position you give";
   } else if (by.kind === "bearing") {
     const p = placeNamed(world, by.place);
@@ -72,6 +74,7 @@ export function takeDeparture(world: World, by: DepartureBy | null): string {
   r.x = at.x;
   r.y = at.y;
   r.departure = { t: world.t, x: at.x, y: at.y };
+  pencilFix(world, at, was);
   const moved = Math.hypot(at.x - was.x, at.y - was.y);
   const shift = moved < 185.2 ? "That agrees with my reckoning within a cable."
     : `That puts her ${distanceWords(moved)} ${compassWords((Math.atan2(at.x - was.x, at.y - was.y) * 180) / Math.PI)} of where I had her.`;
