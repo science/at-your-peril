@@ -7,6 +7,7 @@
  */
 import type { Pt } from "../core/relative.ts";
 import { landingStep } from "./landing-aims.ts";
+import { pickupStep } from "./pickup-aims.ts";
 import { raidStep } from "./raid-aims.ts";
 import { ours, type GameEvent, type World } from "./world.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
@@ -36,6 +37,7 @@ export interface LevelStep {
 
 /** Each level's step function, by its id: one line each. */
 const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> = {
+  pickup: pickupStep,
   landing: landingStep,
   raid: raidStep, "raid-night": raidStep,
 };

@@ -11,7 +11,7 @@ import { raidPlayed, type RaidPlayed } from "./week-day.ts";
 export const SERVICE = "a-particular-service" as const;
 
 /** The part of mission 2 the career stands at. */
-export function servicePart(c: Career): "landing" | "week" {
+export function servicePart(c: Career): "landing" | "week" | "pickup" {
   return c.service?.part ?? "landing";
 }
 
@@ -19,8 +19,8 @@ export function servicePart(c: Career): "landing" | "week" {
  * The landing night ended (the landing level's `world.service.ended`): landed, the week begins, its seed drawn from
  * the night's; not landed by daylight, the night counts as an honest attempt and the career stays at it.
  */
-export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed", seed: number): Career {
-  if (ended === "not-landed") return recordAttempt(c, SERVICE);
+export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore", seed: number): Career {
+  if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore") return recordAttempt(c, SERVICE);
   return { ...structuredClone(c), service: { ...c.service, part: "week", landed: ended, week: createWeek(seed) } };
 }
 
@@ -54,10 +54,20 @@ export function weekKept(c: Career, week: Week): Career {
   return { ...structuredClone(c), service: { ...c.service, week: structuredClone(week) } };
 }
 
+/** The six days done: the pickup night is next (J5). */
+export function weekDone(c: Career): Career {
+  return { ...structuredClone(c), service: { ...c.service, part: "pickup" } };
+}
+
 /**
- * The six days done: until the pickup is built (mission-2-joined.md, J5), the week's end ends the mission, at par
- * ("gazetted"), and the career goes on.
+ * The pickup night ended (J5): the passengers taken off end the mission, its outcome by what the week did
+ * (a-particular-service.md, "Outcomes"): one battery destroyed is par, a second or a prize as well is better, none
+ * is empty. Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
  */
-export function serviceDone(c: Career): Career {
-  return recordOutcome(c, SERVICE, "gazetted", {});
+export function pickupEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore"): Career {
+  if (ended !== "taken-off") return recordAttempt(c, SERVICE);
+  const week = c.service?.week;
+  const destroyed = week ? Object.values(week.targets).filter((s) => s === "destroyed").length : 0;
+  const prizes = week?.prizes.length ?? 0;
+  return recordOutcome(c, SERVICE, destroyed >= 2 || (destroyed >= 1 && prizes > 0) ? "distinguished" : destroyed >= 1 ? "gazetted" : "empty", {});
 }

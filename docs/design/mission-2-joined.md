@@ -77,3 +77,21 @@ The letter from Captain d'Auvergne names what was done.
   is taken up again. A raid quit unfinished is offered again. Still to pass when 4b lands them: `roused`, `wind`
   and `waveHeight`, and RaidResult's `seen` (until then the coast is alarmed after every raid). The raid level's
   ship is the Albatross, not the Pelican of the landing and the week: for 4b.
+- **J5** (2026-12-17): the pickup level (`pickupLevel` in `src/cli/landing-level.ts`, sharing `coveNight` with
+  the landing): the cove on the seventh night after the landing (`PICKUP_AFTER_DAYS`), the passengers ashore
+  showing their light from eight, the service `how: "take-off"` ending `taken-off` (aboard, no boat out) or
+  `left-ashore` at daybreak; its own swell (seed + 7919), its orders from d'Auvergne and its aims
+  (`src/orders/pickup-aims.ts`). The scenario `pickup` is `hidden`: left out of the level menu so that no level's
+  number moves, started from the career. In the career the week's sixth evening leads to `part: "pickup"`
+  (`weekDone`), and `pickupEnded` ends the mission: one battery destroyed is `gazetted` (par), two or one with a
+  prize `distinguished`, none `empty` (it passes; for the user to judge); left ashore, an honest attempt, and the
+  night stays ahead. No letter yet: the reckoning (act 4) is to come.
+
+## Decided here (for the user to overrule)
+
+1. The raid on Erquy is the only day played as a level; the week's other choices stay with the officers' dice.
+2. A spiked battery stands for the week: its guns are drilled out and served again within the day.
+3. The pickup is the same cove and the same four, on the seventh night; the wrong signal, a fifth person and
+   troops waiting (act 3) are not built.
+4. Mission 2's outcome: one battery destroyed is par; two, or one with a prize, distinguished; none passes as
+   empty.

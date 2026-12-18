@@ -596,6 +596,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ServiceEnded": return d.how === "landed"
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: landed unseen${d.met === false ? ", but no one met them on the beach" : ""}.`
       : d.how === "boat-out" ? `Day's breaking, sir. ${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, but the boat is not back.`
+      // The pickup (mission-2-joined.md, J5).
+      : d.how === "taken-off" ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are aboard, sir, and the boat is hoisted in: taken off.`
+      : d.how === "left-ashore" ? `Day's breaking, sir, and ${d.party} are still ashore. We must stand off before we're seen.`
       : `Day's breaking, sir, and ${d.party} are still aboard. We must stand off before we're seen.`;
     // The lantern signal from the shore (night-and-boats.md, model 5): the count of flashes the watch saw.
     // A battery ashore (batteries.md): its alarm and each gun are learned by its fire, and not told.

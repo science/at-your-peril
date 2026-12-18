@@ -500,8 +500,10 @@ export function landingReport(world: World, boatId: string, l: Landing): Said {
 export interface Service {
   party: string;
   place: string;
+  /** Landing the party (the landing), or taking it off (the pickup, mission-2-joined.md J5); absent, landing. */
+  how?: "land" | "take-off";
   dark?: true;
-  ended?: "landed" | "boat-out" | "not-landed";
+  ended?: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore";
 }
 
 /**
@@ -514,6 +516,18 @@ export function watchService(world: World): Said[] {
   if (world.sky?.dark) sv.dark = true;
   const party = partyOf(world, sv.party);
   const out = world.ships.some((v) => boatOfficerOf(v)?.duty === "landing") || (world.landingsDue?.length ?? 0) > 0;
+  // The pickup: it ends when they are aboard and no boat is still out, or at daybreak with them not taken off.
+  if (sv.how === "take-off") {
+    if (party?.where === "ship" && !out) {
+      sv.ended = "taken-off";
+      return [{ type: "ServiceEnded", significance: 2, data: { how: "taken-off", party: party.name } }];
+    }
+    if (sv.dark && world.sky && !world.sky.dark) {
+      sv.ended = "left-ashore";
+      return [{ type: "ServiceEnded", significance: 2, data: { how: "left-ashore", party: party?.name ?? "" } }];
+    }
+    return [];
+  }
   if (party?.where === "ashore" && party.place === sv.place && !out) {
     sv.ended = "landed";
     return [{ type: "ServiceEnded", significance: 2, data: { how: "landed", party: party.name, ...(party.met !== undefined ? { met: party.met } : {}) } }];

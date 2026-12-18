@@ -62,7 +62,7 @@ describe("mission 2 in the career", () => {
     expect(again.lines.join(" ")).toMatch(/Second day|day 2|the second morning/i);
   });
 
-  it("ends the mission with the week's report when the six days are done, and the career goes on", () => {
+  it("after the six days, the week's report, then the pickup night is played (J5)", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
     atService(dir);
     const r = landing(dir);
@@ -71,15 +71,37 @@ describe("mission 2 in the career", () => {
     r.career!.quit();
     const { flow } = openCareer(careerStore("hale", dir));
     let out: string[] = [];
-    for (let i = 0; i < 12 && !careerStore("hale", dir).load()!.missions["a-particular-service"]?.outcome; i++) {
+    for (let i = 0; i < 12 && careerStore("hale", dir).load()!.service!.part !== "pickup"; i++) {
       const res = flowLine(flow, "1");
       out = [...out, ...res.lines];
       if (res.lines.some((l) => /\(Choose 1 or 2/.test(l))) out = [...out, ...flowLine(flow, "1").lines];
     }
     const c = careerStore("hale", dir).load()!;
-    expect(c.missions["a-particular-service"]?.outcome).toBe("gazetted");
+    expect(c.service!.part).toBe("pickup");
+    expect(c.path[0]).toBe("a-particular-service");
+    expect(out.join(" ")).toMatch(/THE WEEK'S END/);
+    expect(openCareer(careerStore("hale", dir)).then).toEqual({ level: "pickup", service: true });
+  });
+
+  it("the passengers taken off end the mission, and the career goes on; left ashore, the night is tried again", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atService(dir);
+    const store = careerStore("hale", dir), c0 = store.load()!;
+    store.save({ ...c0, service: { ...c0.service, part: "pickup" } });
+    const left = startLevel("pickup", { seed: 6, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
+    if ("error" in left) throw new Error(left.error);
+    left.session.clock.world.service!.ended = "left-ashore";
+    execute(left.session, "wait 1");
+    expect(store.load()!.service!.part).toBe("pickup");
+    expect(store.load()!.missions["a-particular-service"]).toMatchObject({ attempts: 1 });
+    const r = startLevel("pickup", { seed: 6, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
+    if ("error" in r) throw new Error(r.error);
+    r.session.clock.world.service!.ended = "taken-off";
+    execute(r.session, "wait 1");
+    const c = store.load()!;
+    expect(c.missions["a-particular-service"]?.outcome).toBeDefined();
     expect(c.path[0]).not.toBe("a-particular-service");
-    expect(out.join(" ")).toMatch(/the week/i);
+    expect(r.career!.quit()).toBe("written");
   });
 
   it("a landing not done by daylight is tried again, from the career as it stood", () => {

@@ -27,7 +27,7 @@ export const CAREER_ENTRY = "career";
  */
 export const LEVELS: readonly Level[] = [
   ...KIND_ORDER.flatMap((kind) =>
-    Object.entries(SCENARIOS).filter(([, s]) => s.kind === kind).map(([name, s]) => ({ name, title: s.title, kind }))),
+    Object.entries(SCENARIOS).filter(([, s]) => s.kind === kind && !s.hidden).map(([name, s]) => ({ name, title: s.title, kind }))),
   { name: CAREER_ENTRY, title: "Your career: where it stands, and what comes next", kind: "career" },
 ];
 

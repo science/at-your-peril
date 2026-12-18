@@ -1,0 +1,52 @@
+/**
+ * The pickup (mission-2-joined.md, J5; a-particular-service.md, act 3): the seventh night after the landing, the
+ * passengers ashore at the cove showing their light, to be taken off by boat before first light. Played from the
+ * career only: not in the level menu.
+ */
+import { describe, expect, it } from "vitest";
+import { landingEpoch, pickupLevel } from "../../src/cli/landing-level.ts";
+import { LEVELS } from "../../src/cli/levels.ts";
+import { startLevel } from "../../src/cli/game.ts";
+import { levelAim } from "../../src/orders/level-orders.ts";
+import { stepWorld } from "../../src/orders/world.ts";
+
+describe("the pickup night", () => {
+  it("is the seventh night after the landing, the passengers ashore at the cove, their light to show", () => {
+    const w = pickupLevel(6);
+    expect(w.epoch).toBe(landingEpoch("dark") + 7 * 86_400_000);
+    expect(w.shoreParties![0]).toMatchObject({ id: "passengers", where: "ashore", place: "cove" });
+    expect(w.service).toMatchObject({ party: "passengers", place: "cove", how: "take-off" });
+    expect(w.lanterns![0]).toMatchObject({ party: "passengers" });
+    expect(w.levelOrders).toMatchObject({ id: "pickup" });
+    expect(w.levelOrders!.lines.join(" ")).toMatch(/take off/i);
+  });
+
+  it("gives the aim of the moment from its orders", () => {
+    const w = pickupLevel(6);
+    stepWorld(w);
+    expect(levelAim(w)).toMatch(/cove/);
+  });
+
+  it("ends when the passengers are aboard and no boat is out", () => {
+    const w = pickupLevel(6);
+    w.shoreParties![0]!.where = "ship";
+    delete w.shoreParties![0]!.place;
+    stepWorld(w);
+    expect(w.service!.ended).toBe("taken-off");
+  });
+
+  it("ends at daybreak with them left ashore if they were not taken off", () => {
+    const w = pickupLevel(6);
+    w.service!.dark = true;
+    w.t = 26 * 3600; // ten the next morning, after sunrise
+    stepWorld(w);
+    stepWorld(w); // the sky is noted after the first step
+    expect(w.service!.ended).toBe("left-ashore");
+  });
+
+  it("is not in the level menu, and starts by its name", () => {
+    expect(LEVELS.map((l) => l.name)).not.toContain("pickup");
+    const r = startLevel("pickup", { seed: 6, autoPause: "off", station: null, save: null, replay: null });
+    expect("error" in r).toBe(false);
+  });
+});

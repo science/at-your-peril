@@ -4,7 +4,7 @@
  * it after each result and at the end of the day, so quitting never loses an exercise finished.
  * A replay never writes: it starts from the progress kept in the command log's header.
  */
-import { landingEnded, raidEnded } from "../exercise/service.ts";
+import { landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { raidResult } from "../orders/raid-ashore.ts";
 import type { RaidPlayed } from "../exercise/week-day.ts";
 
@@ -179,7 +179,7 @@ export function keepService(s: Session, store: CareerStore, seed: number, level 
     if (!ended) return;
     written = true;
     const c = store.load();
-    if (c) store.save(landingEnded(c, ended, seed));
+    if (c) store.save(level === "pickup" ? pickupEnded(c, ended) : landingEnded(c, ended, seed));
   });
   return { practice: false, service: true, quit: () => (written ? "written" : "not-counted") };
 }

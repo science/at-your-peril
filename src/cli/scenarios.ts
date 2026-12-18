@@ -12,7 +12,7 @@ import type { Progress } from "../exercise/progress.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
 import { thickWeather } from "./thick-weather.ts";
-import { landingLevel } from "./landing-level.ts";
+import { landingLevel, pickupLevel } from "./landing-level.ts";
 import { anchorageLevel } from "./anchorage-level.ts";
 
 /**
@@ -64,6 +64,8 @@ export interface Scenario {
   /** Its name in the level menu. */
   title: string;
   kind: ScenarioKind;
+  /** Played only from the career, and left out of the level menu (the pickup), so that no level's number moves. */
+  hidden?: true;
   describe: string;
   create: (seed?: number, opts?: ScenarioOptions) => World;
 }
@@ -95,6 +97,16 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "are aboard, to be landed unseen before first light; their friends will show a light on the shore. help night for "
       + "darkening ship and the lantern signal, help landing for the boat.",
     create: (seed?: number, o?: ScenarioOptions) => landingLevel(seed ?? 1, o?.night),
+  },
+  // The pickup (mission-2-joined.md, J5): played from the career's mission 2, and not in the level menu.
+  pickup: {
+    title: "The pickup: the passengers taken off by night, 1796",
+    kind: "sailing",
+    hidden: true,
+    describe: "The pickup.\n"
+      + "HMS Pelican, 18, brig-sloop, hove to three miles off the cove at four in the evening, the seventh night after the landing. "
+      + "The passengers are ashore, to be taken off before first light; they will show a light. help night, help landing.",
+    create: (seed?: number, o?: ScenarioOptions) => pickupLevel(seed ?? 1, o?.night),
   },
   anchorage: {
     title: "The anchorage: to an anchor in a cove, and a gale",

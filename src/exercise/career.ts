@@ -328,7 +328,7 @@ export interface Service {
    * The part of the mission in hand (mission-2-joined.md, J1): the landing night, then the week; absent, the landing.
    * How the landing ended, and the week as it stands between days (plain data, kept in the save).
    */
-  part?: "landing" | "week";
+  part?: "landing" | "week" | "pickup";
   landed?: "landed" | "boat-out";
   week?: Week;
   /** A day of the week taken in hand and played as a level, until its end is written (J3: the raid, by day or night). */

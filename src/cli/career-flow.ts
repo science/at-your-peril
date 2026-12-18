@@ -15,7 +15,7 @@ import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
-import { dayInHand, inHandLevel, playedInHand, SERVICE, serviceDone, servicePart, weekKept } from "../exercise/service.ts";
+import { dayInHand, inHandLevel, playedInHand, SERVICE, servicePart, weekDone, weekKept } from "../exercise/service.ts";
 import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { WEEK_DAYS } from "../exercise/week.ts";
 import { weekLine, weekLines, type WeekFlow } from "./week-flow.ts";
@@ -82,7 +82,7 @@ function beatLines(st: Extract<Stage, { kind: "scene" }>): string[] {
 /** A mission played again: straight to sea, the intro's pages being in his papers (T83, C2). */
 function again(f: CareerFlow, mission: MissionId): FlowResult {
   f.stage = { kind: "done" };
-  const level = MISSIONS[mission].level!;
+  const level = mission === SERVICE && f.career && servicePart(f.career) === "pickup" ? "pickup" : MISSIONS[mission].level!;
   if (mission === SERVICE) return { lines: ["", ...wrap("The night again, from the evening. (Your orders are in your papers.)")], then: { level, service: true } };
   return { lines: ["", ...wrap("The day again, from daybreak. (Your commission and orders are in your papers.)")], then: { level } };
 }
@@ -106,6 +106,8 @@ function service(f: CareerFlow): FlowResult {
     return { lines: [...title, ...evening, ...weekLines(flow.week)] };
   }
   f.stage = { kind: "done" };
+  // The seventh night: the pickup (J5).
+  if (servicePart(c) === "pickup") return { lines: [...title, ...wrap("The seventh night: she goes back to the cove for the passengers.")], then: { level: "pickup", service: true } };
   return { lines: [...title, ...wrap("The night of the landing: your orders are read to you as she lies off the coast.")], then: { level: MISSIONS[SERVICE].level!, service: true } };
 }
 
@@ -150,11 +152,11 @@ function proceed(f: CareerFlow): FlowResult {
   return { lines: beatLines(st) };
 }
 
-/** The six days done: the mission ends with the week's report, and the career goes on. */
+/** The six days done: the week's report, then the pickup night (J5). */
 function weekEnded(f: CareerFlow, before: string[]): FlowResult {
   const week = f.career!.service!.week!;
   const report = before.some((l) => l === "THE WEEK'S END") ? [] : ["", "THE WEEK'S END", "", ...weekReport(week).flatMap((p) => [...wrap(p), ""])];
-  keep(f, serviceDone(f.career!));
+  keep(f, weekDone(f.career!));
   const next = proceed(f);
   return { ...next, lines: [...before, ...report, ...next.lines] };
 }

@@ -57,28 +57,7 @@ export function landingEpoch(night: "dark" | "half-moon"): number {
 
 /** The landing level: the night chosen at Jersey if one is given (the career's serviceNight), else the dark of the moon. */
 export function landingLevel(seed = 1, night: Night = "dark"): World {
-  const world = createWorld({
-    cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
-    wind: { from: 270, kn: WIND_KN }, seed, waveHeight: landingSwell(seed),
-    weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
-    origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: LANDING_START, epoch: landingEpoch(night),
-  });
-  // She lies hove to, three miles off: the master heaves her to before the level begins, as in the first demo.
-  // Placed there first (T87): hove to at the world's origin, on the beach, she kept the master's lead going, his
-  // casts of four fathoms, and a reckoning begun three miles from where she lay.
-  ours(world).ship.x = 0;
-  ours(world).ship.y = 3 * NAUTICAL_MILE;
-  issueOrder(world, { kind: "heave-to" });
-  for (let i = 0; i < 1200 && ours(world).order; i++) stepWorld(world);
-  world.t = LANDING_START;
-  world.sea.waveHeight = landingSwell(seed);
-  world.sky = undefined;
-  ours(world).ship.x = 0;
-  ours(world).ship.y = 3 * NAUTICAL_MILE;
-  delete world.reckoned;
-  delete world.landWatch;
-  world.officers = createOfficers(world);
-  world.shorePlaces = [{ ...COVE }];
+  const world = coveNight(seed, night, 0, landingSwell(seed));
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship",
     names: ["the count", "his nephew", "the priest", "the young woman"],
@@ -88,6 +67,53 @@ export function landingLevel(seed = 1, night: Night = "dark"): World {
   world.service = { party: "passengers", place: "cove" };
   world.aims = ["Land the passengers at the cove before first light", "Keep the ship unseen"];
   world.levelOrders = landingOrders(world);
+  return world;
+}
+
+/** The pickup comes on the seventh night after the landing (a-particular-service.md, act 3). */
+export const PICKUP_AFTER_DAYS = 7;
+
+/**
+ * The pickup (mission-2-joined.md, J5): the same cove on the seventh night after the landing, the passengers ashore
+ * and showing their own light from eight, to be taken off by the boat before first light. Its night's swell is its own.
+ */
+export function pickupLevel(seed = 1, night: Night = "dark"): World {
+  const world = coveNight(seed, night, PICKUP_AFTER_DAYS, landingSwell(seed + 7919));
+  world.shoreParties = [{
+    id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ashore", place: "cove",
+    names: ["the count", "his nephew", "the priest", "the young woman"],
+  }];
+  world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANTERN_FROM, flashes: 3, party: "passengers" }];
+  world.service = { party: "passengers", place: "cove", how: "take-off" };
+  world.aims = ["Take the passengers off at the cove before first light", "Keep the ship unseen"];
+  world.levelOrders = pickupOrders(world);
+  return world;
+}
+
+/** The cove at four in the evening, `days` after the night named, she hove to three miles off with the swell given. */
+function coveNight(seed: number, night: Night, days: number, swell: number): World {
+  const world = createWorld({
+    cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
+    wind: { from: 270, kn: WIND_KN }, seed, waveHeight: swell,
+    weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
+    origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: LANDING_START, epoch: landingEpoch(night) + days * 86_400_000,
+  });
+  // She lies hove to, three miles off: the master heaves her to before the level begins, as in the first demo.
+  // Placed there first (T87): hove to at the world's origin, on the beach, she kept the master's lead going, his
+  // casts of four fathoms, and a reckoning begun three miles from where she lay.
+  ours(world).ship.x = 0;
+  ours(world).ship.y = 3 * NAUTICAL_MILE;
+  issueOrder(world, { kind: "heave-to" });
+  for (let i = 0; i < 1200 && ours(world).order; i++) stepWorld(world);
+  world.t = LANDING_START;
+  world.sea.waveHeight = swell;
+  world.sky = undefined;
+  ours(world).ship.x = 0;
+  ours(world).ship.y = 3 * NAUTICAL_MILE;
+  delete world.reckoned;
+  delete world.landWatch;
+  world.officers = createOfficers(world);
+  world.shorePlaces = [{ ...COVE }];
   return world;
 }
 
@@ -104,6 +130,21 @@ function landingOrders(world: World): LevelOrders {
       `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, unseen, before first light.`,
       "Their friends will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat. Until then you will keep your ship darkened.",
       "When they are landed you will stand off, so as to be out of sight of the land by daylight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
+    ],
+    places: [{ id: COVE.id, name: COVE.name, x: COVE.x, y: COVE.y }],
+  };
+}
+
+/** The pickup's written orders (J5): Captain d'Auvergne's again, for the seventh night. */
+function pickupOrders(world: World): LevelOrders {
+  const cove = bearingWords(world, ours(world).ship, COVE);
+  return {
+    id: "pickup",
+    from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    lines: [
+      `On the seventh night after landing them you are to return to the same cove, which now bears ${cove} of you, and take off the persons you landed, with whatever they bring.`,
+      "They will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light, and not before, and then send your boat. If no light is shown, or the wrong one, you are not to send in.",
+      "When they are aboard you will stand off, so as to be out of sight of the land by daylight, and make the best of your way to Jersey. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],
     places: [{ id: COVE.id, name: COVE.name, x: COVE.x, y: COVE.y }],
   };

@@ -96,8 +96,12 @@ The mission is played in parts, in order:
      raids](batteries.md)), with the marines if the admiral lent them. When it ends (the party back
      aboard, or she stands off), `quit` goes on with the career: the evening's report tells what it
      did to the battery and what it cost, and the next morning follows.
-3. At the end of the six days the mission ends with the week's report, at par. The pickup night, and
-   the anchorage when a blow comes, are still to come.
+3. **The pickup**: after the week's report, the seventh night after the landing, at the same cove.
+   The passengers show their light from about eight; answer it, hoist out the cutter and `take off
+   the shore party`. With them aboard and the boat back, the mission ends. Its outcome is by what the
+   week did: one battery destroyed is what was hoped for; a second, or a prize as well, is better;
+   none at all is a poor return. Left ashore at daybreak, the night is played again (or skipped, as
+   any mission tried honestly). The anchorage when a blow comes is still to come.
 
 ## Your papers
 

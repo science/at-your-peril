@@ -14,7 +14,7 @@ const failed = (trial: string) => result(trial, { accomplished: false, grade: nu
 
 describe("the levels", () => {
   it("lists every scenario once: free sailing first, then the sea trials, then working up", () => {
-    expect(LEVELS.map((l) => l.name).filter((n) => n !== CAREER_ENTRY).sort()).toEqual(Object.keys(SCENARIOS).sort());
+    expect(LEVELS.map((l) => l.name).filter((n) => n !== CAREER_ENTRY).sort()).toEqual(Object.keys(SCENARIOS).filter((n) => !SCENARIOS[n]!.hidden).sort());
     const kinds = LEVELS.map((l) => l.kind);
     expect(kinds.indexOf("trial")).toBeGreaterThan(kinds.lastIndexOf("sailing"));
     expect(kinds.indexOf("working-up")).toBeGreaterThan(kinds.lastIndexOf("trial"));
