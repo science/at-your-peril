@@ -101,7 +101,11 @@ The mission is played in parts, in order:
    the shore party`. With them aboard and the boat back, the mission ends. Its outcome is by what the
    week did: one battery destroyed is what was hoped for; a second, or a prize as well, is better;
    none at all is a poor return. Left ashore at daybreak, the night is played again (or skipped, as
-   any mission tried honestly). The anchorage when a blow comes is still to come.
+   any mission tried honestly).
+4. **Captain d'Auvergne's letter**: the mission closes with his private letter from Jersey, warm,
+   plain or cold by what the week did and by how he stands with you, naming what was destroyed and
+   taken and the men lost. Nothing of this service goes in the Gazette. After it there is no more of
+   the career yet.
 
 ## Your papers
 

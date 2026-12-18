@@ -8,7 +8,7 @@
 export type MissionId = "first-command" | "a-particular-service";
 
 /** The scenes between missions (interlude.ts). */
-export type SceneId = "letters" | "dockyard" | "flagship" | "jersey" | "passengers" | "council";
+export type SceneId = "letters" | "dockyard" | "flagship" | "jersey" | "passengers" | "council" | "service-close";
 
 /** A step of the career: a mission or a scene. */
 export type StepId = MissionId | SceneId;
@@ -18,7 +18,7 @@ export type StepId = MissionId | SceneId;
  * gazetted (par), driven off, the prize-hunter's stain, empty (nothing struck, nothing taken), the sloop
  * lost and he acquitted, dismissed, superseded (fired under false colours), and skipped (counted as par).
  */
-export type Outcome = "distinguished" | "gazetted" | "driven-off" | "prize-hunter" | "empty" | "lost" | "dismissed" | "superseded" | "skipped";
+export type Outcome = "distinguished" | "gazetted" | "approved" | "driven-off" | "prize-hunter" | "empty" | "lost" | "dismissed" | "superseded" | "skipped";
 
 /** Where an outcome leads: the steps that follow, whether it passed the mission, and why the career ended if it did. */
 export interface Route {
@@ -61,7 +61,8 @@ export const MISSIONS: Record<MissionId, Mission> = {
     title: "A particular service: four passengers for the Breton coast, 1796",
     // The landing night first; the week that follows is played in the career's own pages (mission-2-joined.md).
     level: "landing",
-    route: () => ({ passed: true, next: [] }),
+    // Closed by Captain d'Auvergne's private letter (mission-2-joined.md, J7 3), then nothing more yet.
+    route: () => ({ passed: true, next: ["service-close"] }),
   },
 };
 

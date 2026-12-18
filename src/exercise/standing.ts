@@ -28,11 +28,16 @@ export const FIRST_COMMAND_STANDING: Partial<Record<Outcome, OutcomeStanding>> =
 };
 
 /** The admiral whose regard a mission's outcome moves. */
-const ADMIRAL: Record<MissionId, string> = { "first-command": "carrow", "a-particular-service": "carrow" };
+const ADMIRAL: Record<MissionId, string> = { "first-command": "carrow", "a-particular-service": "dauvergne" };
 
 const STANDING: Record<MissionId, Partial<Record<Outcome, OutcomeStanding>>> = {
   "first-command": FIRST_COMMAND_STANDING,
-  "a-particular-service": {},
+  // Captain d'Auvergne's opinion of the service, and the seamanship the service saw (J7 3; ESTIMATE).
+  "a-particular-service": {
+    distinguished: { admiral: 2, seamanship: 1, spirits: 1 },
+    approved: { admiral: 1 },
+    empty: { admiral: -1 },
+  },
 };
 
 /** One honest attempt counted (the-career-frame.md, "The skip"), with nothing else moved: a game quit after 30 minutes. */

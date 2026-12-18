@@ -187,3 +187,21 @@ describe("an ended career", () => {
     expect(type(flow, "3").text).toContain("How were you born, sir?");
   });
 });
+
+// J6's UAT: after the pickup the career said only "There is no more of the career yet." (mission-2-joined.md, J7 3).
+describe("mission 2 closed", () => {
+  it("opens on Captain d'Auvergne's letter, and then there is no more yet", async () => {
+    const { pickupEnded } = await import("../../src/exercise/service.ts");
+    const { createWeek } = await import("../../src/exercise/week.ts");
+    const week = createWeek(3);
+    week.targets.erquy = "destroyed";
+    const before: Career = { ...newCareer("Thomas Hale"), path: ["a-particular-service"], service: { part: "pickup", landed: "landed", week } };
+    const store = memory(pickupEnded(before, "taken-off"));
+    const { flow, lines } = openCareer(store);
+    const { text } = toEnd(flow);
+    const all = [...lines, text].join("\n");
+    expect(all).toMatch(/CAPTAIN D'AUVERGNE'S LETTER/);
+    expect(all).toMatch(/nothing of it go in the Gazette/);
+    expect(all).toMatch(/There is no more of the career yet\./);
+  });
+});

@@ -88,13 +88,13 @@ export function weekDone(c: Career): Career {
 
 /**
  * The pickup night ended (J5): the passengers taken off end the mission, its outcome by what the week did
- * (a-particular-service.md, "Outcomes"): one battery destroyed is par, a second or a prize as well is better, none
- * is empty. Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
+ * (a-particular-service.md, "Outcomes"): one battery destroyed is par ("approved": nothing of this service goes in
+ * the Gazette, J7), a second or a prize as well is better, none is empty. Its close is the scene "service-close". Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
  */
 export function pickupEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore"): Career {
   if (ended !== "taken-off") return recordAttempt(c, SERVICE);
   const week = c.service?.week;
   const destroyed = week ? Object.values(week.targets).filter((s) => s === "destroyed").length : 0;
   const prizes = week?.prizes.length ?? 0;
-  return recordOutcome(c, SERVICE, destroyed >= 2 || (destroyed >= 1 && prizes > 0) ? "distinguished" : destroyed >= 1 ? "gazetted" : "empty", {});
+  return recordOutcome(c, SERVICE, destroyed >= 2 || (destroyed >= 1 && prizes > 0) ? "distinguished" : destroyed >= 1 ? "approved" : "empty", {});
 }
