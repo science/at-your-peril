@@ -514,13 +514,14 @@ directly when it covers the case):
 
 1. **Each red and each green step:** `./scripts/test.sh check <test file>...`, naming the test
    file being worked on and any beside it that the change plainly touches. It runs the type check
-   and those tests at once, in one call and a few seconds; type errors do not stop the tests, so a
-   red step shows both. Other narrow runs: `./scripts/test.sh <pattern>...` (tests only),
+   (incremental, kept in `.tsbuildinfo/`) and those tests at once, in one call and a few seconds;
+   type errors do not stop the tests, so a red step shows both. Other narrow runs: `./scripts/test.sh <pattern>...` (tests only),
    `typecheck`, `trials`, `command`, `viz`.
 2. **A change that must not alter the game** (a refactor, a speed-up): `./scripts/test.sh golden
    save` before and `golden check` after.
 3. **Once, when the work is ready to land:** the whole suite, by `coord land` (it runs
-   `./scripts/test.sh`, about half a minute, and remembers a pass on an unchanged tree; `coord
+   `./scripts/test.sh`, about 7 to 8 minutes on dev-1 in December 2026, and remembers a pass on an
+   unchanged tree; `coord
    test` runs the same beforehand if you want the result before writing the landing summary). Not
    after every step, and not again when nothing has changed since it last passed.
 
@@ -537,8 +538,12 @@ it loses the failure or the verdict and the run has to be made again: in past se
 run in five was the same tests run again with nothing changed. `TEST_VERBOSE=1` prints every line.
 
 **Several suites share the machine,** and `coord land` gates on the full suite (`.coord.json`).
-So vitest uses half the cores (`maxWorkers` in `vitest.config.ts`), and a test may take five
-minutes before it times out: a guard against a hang, not a measure. Give a new test its own
+So vitest uses half the cores, no more than a third of the memory allows at 500 MB a worker, each
+worker's heap capped at 1 GB (`vitest.config.ts`; decisions.md, 2026-12-17), and a test may take five
+minutes before it times out: a guard against a hang, not a measure. A full suite or a landing runs
+under the machine-wide lock: `flock /tmp/ayp-suite.lock coord land -m "..."`. Where the memory and
+time go, and the tools to measure them (`scripts/memsample.sh`, `scripts/suite-mem.py`,
+`./scripts/test.sh heap`): `docs/review/test-throughput.md`. Give a new test its own
 timeout only to allow it more than that. A run whose only fault is vitest's own `Timeout calling
 "onTaskUpdate"` (a single test computing for over a minute on a loaded machine) counts as a pass
 in `./scripts/test.sh`, provided every test passed; any other unhandled error still fails it.

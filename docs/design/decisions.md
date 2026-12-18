@@ -13,6 +13,34 @@ settled questions.
   still names what is declined (T25's second half stands). `resume` after a question has lapsed is no longer an
   answer, so it carries on; a yes or no then is still answered "No need now, sir". Built in `src/cli/session.ts`
   (the line before an answer is read); "resume" is gone from the noes in `src/command/replies.ts`.
+## 2026-12-17 (the suite's memory and time: measured, and the first changes)
+
+The user asked why the sessions are memory-bound and wait so long on tests. Measured that evening;
+the details, the history of 48 hours of landings and a merge-train design for coord are in
+`docs/review/test-throughput.md`.
+
+- **The memory was never the tests' data.** A worker's live heap after a collection is 45 to 85 MB,
+  no file ends with more than 144 MB in use, and workers peak at 350 to 410 MB. A worker reached
+  2 GB only by a runaway test growing to V8's ceiling (2,240 MB on dev-1). The largest single process
+  was the type check, 1.1 GB, run in full on every `check` step and once more inside the suite.
+- **The time is the throttle.** One suite at a time lands, under the machine-wide flock, so the
+  project lands at most 60 divided by the suite's minutes each hour. Before the flock, 77% of 48
+  hours' suite time went to rounds that landed nothing, mostly because main moved during the suite.
+- **The type check is incremental** (`.tsbuildinfo/` in each checkout, gitignored): a one-file
+  `check` went from 28 s and 1.2 GB to 7 to 8 s and 0.7 GB. `check` starts no more vitest workers
+  than files named. `test-sh.test.ts` no longer runs a whole type check and two vitest runs inside
+  the suite (76 s to 7 s): a stand-in compiler (`TSC`) and a one-line logging test.
+- **Workers come from the machine:** half the cores, but no more than a third of the memory at
+  500 MB each (7 on dev-1 tonight, 4 on 8 cores), each heap capped at 1 GB. More would gain little:
+  at 7 each test runs about 45% slower than at 4, as the cores are shared. `minWorkers: 1` was tried
+  and dropped: the pool then stops idle workers at once, and a run ended with "Terminating worker
+  thread" and two files unreported.
+- **Matches are fought with the officers off** (`MatchSetup.officers`, default off): the first
+  lieutenant's reckoning, a copy of the world sailed six minutes ahead, was 79% of a coded match's
+  CPU, and nobody hears him in a match. The fight comes out identical (a test holds it); the match
+  sweeps went from 244 s to 34 s.
+- **The gate stays the whole suite.** Nothing was moved out of it. A sweep tier (seed sweeps run
+  once per batch or nightly) and a merge train in coord are written up for the user.
 
 ## 2026-12-17 (the user's UAT of the captain's view)
 
