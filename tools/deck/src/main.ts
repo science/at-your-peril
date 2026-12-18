@@ -19,7 +19,7 @@ import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./
 import { daylight, skyVector, sunStrength } from "./night.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
-import { compassPoint, slateLines, clockLine, shownIn, gunsOut, WORDS_FILTERS, type WordsFilter } from "./words.ts";
+import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, WORDS_FILTERS, type WordsFilter } from "./words.ts";
 import { rangeWords } from "../../../src/core/distance.ts";
 import type { ChartFrame } from "../../../src/present/chart-frame.ts";
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
@@ -850,6 +850,8 @@ function wireInput(): void {
     if (e.key === "Escape" && bench?.running) { e.preventDefault(); bench.stop(); return; }
     sound.start();
     const typing = document.activeElement === input && input.value.length > 0;
+    // F6, the ladder: below to the chart or up on deck, sent as typed so it is in the log (the user, 2026-12-17).
+    if (e.key === "F6") { e.preventDefault(); send(ladderOrder(feed.latest()?.captain)); return; }
     if (e.key === "F9") { e.preventDefault(); sound.setMuted(!sound.muted); addWords([sound.muted ? "(The deck's sounds silenced: F9 for them again.)" : "(The deck's sounds again.)"]); return; }
     if (e.key === "F8") {
       e.preventDefault();

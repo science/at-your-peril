@@ -2546,6 +2546,9 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
     line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
   - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`.
+  - **Quick to the chart out of action, and F6** (2026-12-17, the user's direction for the night levels):
+    `ladderSeconds` and `QUICK_LADDER_S` (2 s) in `src/orders/cabin.ts`, the guns' state the test
+    (the-chart-table.md, decision 11); `ladderOrder` in `tools/deck/src/words.ts`, F6 in `main.ts`.
   - **Quit from the page** (2026-12-17, the user: "quitting from the command view interface doesn't do
     anything"): it set `session.quit`, said "Very good, sir." and nothing else; the terminal's loop
     never knew, so the level's timer ran on and every later line from the page was refused with "That

@@ -426,6 +426,18 @@ captain's view; CR5 stands as charted positions equal to laid ones; CR6 waits fo
 10. **Every order goes up at once** in every class the game has (the user's direction, settled item
     4), not only urgent ones. A cabin out of hail is a figure on the class, ready for a ship that
     needs it.
+11. **Quick to the chart out of action** (the user's direction, 2026-12-17: "outside of quarters
+    it's possible to switch to chart mode very quickly, and it's only when guns are loaded or firing
+    that going below is expensive in time ... play from the chart for strategic/navigation games,
+    where standing on deck in the dark is weird"). `ladderSeconds` in `src/orders/cabin.ts`: with no
+    gun of ours being worked, either way takes `QUICK_LADDER_S`, 2 s (an ESTIMATE: a few steps); with
+    any gun cast loose, run out, or busy (loading, firing, running in or out), the class's cabin time
+    as before. The guns' state is the test, not quarters alone: at quarters in the first command the
+    guns stay housed until cast loose, and the captain may still go below quickly. Guns loaded but
+    housed do not hurry him. The deck page's **F6** sends `go below` or `go on deck` through the
+    order line, so it is in the command log. The golden hashes did not move (no golden scenario goes
+    below); the chart demo's step 2 and the brig-sloop's test, and `test/cli/cabin.test.ts`'s log
+    test, were changed to the quick time.
 
 ## Open questions
 

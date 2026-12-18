@@ -410,7 +410,10 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
 
   it("goes below to the chart: the sheet drawn with its buoys and pencil, the orders beside it; and comes back on deck (the-chart-table.md, CT2, CT7)", async () => {
     const below = () => page.evaluate(() => !(document.querySelector("#below") as HTMLElement).hidden);
-    execute(session, "go below");
+    // F6 sends "go below" through the order line, so it is in the command log (the user, 2026-12-17).
+    await page.keyboard.press("F6");
+    for (let i = 0; i < 50 && !session.history.some((h) => h.line === "go below"); i++) await page.waitForTimeout(100);
+    expect(session.history.map((h) => h.line)).toContain("go below");
     execute(session, "wait 1");
     await page.waitForFunction(() => {
       const d = (window as unknown as { __deck: { chart: () => { printed: unknown[]; pencil: unknown[] } | null; chartDraws: number } }).__deck;
@@ -453,7 +456,8 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     // Rub out all the pencil, from the list.
     await page.evaluate(() => { const sel = document.querySelector("#chart-rubout") as HTMLSelectElement; sel.value = "erase all"; sel.dispatchEvent(new Event("change")); });
     await page.waitForFunction(() => (window as unknown as D).__deck.chart().pencil.length === 0, undefined, { timeout: 5000 });
-    execute(session, "go on deck");
+    await page.keyboard.press("F6");
+    for (let i = 0; i < 50 && !session.history.some((h) => h.line === "go on deck"); i++) await page.waitForTimeout(100);
     execute(session, "wait 1");
     await page.waitForFunction(() => (document.querySelector("#below") as HTMLElement).hidden, undefined, { timeout: 5000 });
     expect(await below()).toBe(false);

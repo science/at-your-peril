@@ -10,10 +10,13 @@ table. Going below costs you your eyes: you see nothing of the sea while you are
 - `go below` (or `below`) takes you down to the chart table.
 - `go on deck` (or `on deck`) brings you back up.
 
-The way takes your ship's time between the quarterdeck and the cabin, each way: about 9 seconds
-in a brig-sloop, whose cabin is a few steps from the wheel, and 15 to 18 seconds in a frigate, down
-the companion ladder. You leave the deck the moment you start down, and are on deck again only when
-you get there. If you turn back on the ladder, you take the time you had already spent on it.
+With no gun being worked, the way takes about 2 seconds each way: a few steps for a captain not
+hurried by action, so a night's navigation can be played from the chart. While any of your guns is
+cast loose, run out, loading or firing, it takes your ship's time between the quarterdeck and the
+cabin: about 9 seconds in a brig-sloop, whose cabin is a few steps from the wheel, and 15 to 18
+seconds in a frigate, down the companion ladder. You leave the deck the moment you start down, and
+are on deck again only when you get there. If you turn back on the ladder, you take the time you had
+already spent on it. In the captain's view, **F6** goes below or comes on deck.
 
 ## While you are below
 

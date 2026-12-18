@@ -80,7 +80,7 @@ describe("going below and coming on deck", () => {
     execute(s, "go below");
     run(s, 30);
     execute(s, "go on deck");
-    run(s, 5);
+    run(s, 1); // on the ladder: no gun is worked, so up in a couple of seconds
     expect(s.history.map((h) => h.line)).toEqual(["go below", "go on deck"]);
     expect(stationOf(s.clock.world).moving?.to).toBe("deck");
   });

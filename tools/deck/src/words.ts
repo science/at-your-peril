@@ -11,6 +11,15 @@ export function compassPoint(deg: number): string {
   return compassName(deg).replace(" by ", "b");
 }
 
+/**
+ * F6, the ladder (the user, 2026-12-17): the order that takes him the other way from where he is, or is going. It is
+ * sent through the order line, so it is in the command log.
+ */
+export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | null } | undefined): "go below" | "go on deck" {
+  const bound = c ? c.to ?? c.at : "deck";
+  return bound === "below" ? "go on deck" : "go below";
+}
+
 /** The slate: what the captain is told of his own ship and his orders, line by line. */
 export function slateLines(v: CaptainView): string[] {
   const lines = [

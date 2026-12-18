@@ -9,6 +9,7 @@ import { createSession, execute, tick, type Session } from "../../src/cli/sessio
 import { chartFrame } from "../../src/present/chart-frame.ts";
 import { GLASS } from "../../src/orders/dead-reckoning.ts";
 import { ours } from "../../src/orders/world.ts";
+import { ladderSeconds, QUICK_LADDER_S } from "../../src/orders/cabin.ts";
 import { runTo } from "../../src/time/controller.ts";
 import { legOf, legOrder, local } from "../../tools/deck/src/chart.ts";
 
@@ -26,9 +27,10 @@ describe("the chart table's demo script", () => {
   it("out-and-back-tide: below to the chart, the course sailed from below, the reckoning set off by the tide, the fresh chart", () => {
     const s = start("out-and-back-tide"), w = s.clock.world;
     run(s, 1);
-    // 2. Below in the frigate's 18 s: the course's marks, her position fixed at the start, the orders.
+    // 2. Below in a couple of seconds, no gun being worked (the user, 2026-12-17): the course's marks, her position
+    // fixed at the start, the orders.
     expect(execute(s, "go below")).toEqual(["Officer of the watch: Aye aye, sir. I have the deck."]);
-    run(s, 17);
+    run(s, QUICK_LADDER_S - 1);
     expect(chart(s).captain).toEqual({ at: "deck", to: "below" });
     run(s, 2);
     expect(chart(s).captain).toEqual({ at: "below", to: null });
@@ -95,8 +97,15 @@ describe("the chart table's demo script", () => {
     expect(left.map((m) => m.id)).toContain(marks[marks.length - 1]!.id);
   });
 
-  it("first-command: the brig-sloop's cabin is 9 s from her deck", () => {
+  it("first-command: the brig-sloop's cabin is 9 s from her deck with her guns cast loose, a couple of seconds with them housed", () => {
     const s = start("first-command");
+    execute(s, "go below");
+    run(s, QUICK_LADDER_S + 0.5);
+    expect(chart(s).captain).toEqual({ at: "below", to: null });
+    execute(s, "go on deck");
+    run(s, QUICK_LADDER_S + 0.5);
+    const said = [...execute(s, "beat to quarters"), ...run(s, 400), ...execute(s, "cast loose the guns"), ...run(s, 1)];
+    expect(ladderSeconds(s.clock.world), said.join("\n")).toBe(9);
     execute(s, "go below");
     run(s, 8);
     expect(chart(s).captain).toEqual({ at: "deck", to: "below" });

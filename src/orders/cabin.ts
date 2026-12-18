@@ -50,11 +50,30 @@ export function onDeck(world: World): boolean {
   return c.at === "deck" && !c.moving;
 }
 
+/**
+ * Down to the cabin or up to the deck when no gun of ours is being worked (s; ESTIMATE): a few steps for a captain
+ * not hurried by action (the user, 2026-12-17: "outside of quarters it's possible to switch to chart mode very
+ * quickly", so that a night's navigation can be played from the chart).
+ */
+export const QUICK_LADDER_S = 2;
+
+/**
+ * The time to go below or come on deck now: the class's cabin time while any gun of ours is cast loose, run out, or
+ * being worked (loaded, fired, run in or out); otherwise `QUICK_LADDER_S`. The guns' state is the test, not quarters
+ * alone: the drum beaten and the guns still housed, he may still go below quickly.
+ */
+export function ladderSeconds(world: World): number {
+  const us = ours(world), full = cabinOf(us.cls).seconds;
+  if (!us.guns) return Math.min(full, QUICK_LADDER_S);
+  const working = Object.values(us.guns.state).some((g) => g.stage !== "secured" || g.busy !== null);
+  return working ? full : Math.min(full, QUICK_LADDER_S);
+}
+
 /** Set off for the deck or the cabin. */
 export function goTo(world: World, to: Where): { ok: true; seconds: number } | { ok: false; already: true } {
   const c = stationOf(world);
   if (c.moving ? c.moving.to === to : c.at === to) return { ok: false, already: true };
-  const full = cabinOf(ours(world).cls).seconds;
+  const full = ladderSeconds(world);
   // Turned back on the ladder, he climbs back the way he came: the time he has spent on it.
   const seconds = c.moving ? Math.min(full, world.t - c.moving.from) : full;
   // Leaving the deck, he has the log as it was last read to him, and the brief: everything the ship knows goes on the chart.

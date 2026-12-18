@@ -122,6 +122,9 @@ the hands stand and work.
   your intentions?"). Move onto one and let go to give it; let go in the middle for none. The
   order is sent in its words, exactly as if you had typed it.
 - **F4**: the next filter on the officers' words (or click the bar above them).
+- **F6**: go below to the chart, or come up on deck again: the same as typing `go below` or `go on
+  deck`, and kept in the game's log. A couple of seconds when no gun is being worked; with the guns
+  cast loose, loading or firing, your ship's full time on the ladder ([the chart](chart.md)).
 - **Alt+O**: fold the officers' words to the newest lines, or open them again (or click the ▾ at
   the left of their bar). It works with an order half typed.
 - **F8**: her pitch as the game has it, eased to a third, or steadied (the deck level fore and aft).

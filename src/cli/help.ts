@@ -1603,9 +1603,10 @@ ${more("sight.md")}`,
 
   go below                    go down to the chart table in your cabin (also: below)
   go on deck                  come back up (also: on deck)
-The way takes your ship's time between the quarterdeck and the cabin, each way: about 9
-seconds in the brig-sloop, 18 in the Apollo. You leave the deck as you start down, and are on
-deck again only when you get there. Turned back on the ladder, you take the time you had spent.
+With no gun being worked the way takes about 2 seconds. With any gun cast loose, run out, loading
+or firing it takes your ship's time each way: about 9 seconds in the brig-sloop, 18 in the
+Apollo. You leave the deck as you start down, and are on deck again only when you get there.
+Turned back on the ladder, you take the time you had spent. F6 in the captain's view: the ladder.
 
 While you are below, the officer of the watch has the deck. He cons her under the orders in
 force and calls you as he does now. Your cabin lies under the deck, so an order given below is
@@ -1670,7 +1671,7 @@ is, its shore at the tide, and the sea breaks over rocks near the surface.
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   hold the right button       the wheel of common orders: let go over one to give it
   F8                          her pitch as it is, eased to a third, or steadied (the picture only)
-  F9                          the deck's sounds off and on
+  F6, F9                      go below to the chart or up on deck; the deck's sounds off and on
   F1                          the keys
 
 Every order and command is typed in the order line, as at the terminal; everything the terminal

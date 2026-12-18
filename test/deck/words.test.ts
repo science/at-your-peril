@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockLine, compassPoint, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
+import { clockLine, compassPoint, ladderOrder, shownIn, slateLines, WORDS_FILTERS } from "../../tools/deck/src/words.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { thickWeather } from "../../src/cli/thick-weather.ts";
 
@@ -57,5 +57,15 @@ describe("the guns run out, as the quarters line says", () => {
     expect(gunsOut("At quarters, cleared for action; starboard guns run out, larboard cast loose")).toEqual({ larboard: false, starboard: true });
     expect(gunsOut("At quarters, cleared for action; starboard guns cast loose, larboard run out")).toEqual({ larboard: true, starboard: false });
     expect(gunsOut("At quarters, cleared for action; guns partly run out")).toEqual({ larboard: true, starboard: true });
+  });
+});
+
+describe("F6, the ladder (the user, 2026-12-17)", () => {
+  it("sends him below from the deck, on deck from below, and back the way he came while on the ladder", () => {
+    expect(ladderOrder({ at: "deck", to: null })).toBe("go below");
+    expect(ladderOrder({ at: "below", to: null })).toBe("go on deck");
+    expect(ladderOrder({ at: "deck", to: "below" })).toBe("go on deck");
+    expect(ladderOrder({ at: "below", to: "deck" })).toBe("go below");
+    expect(ladderOrder(undefined)).toBe("go below");
   });
 });
