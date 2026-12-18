@@ -50,10 +50,29 @@ describe("the first lieutenant's reminder", () => {
     expect(reminders(run(w, REMIND_AFTER - 60))).toEqual([]);
   });
 
+  it("waits while she makes for a place by the captain's order", async () => {
+    const { issueOrder } = await import("../../src/orders/orders.ts");
+    const w = landingLevel(6);
+    issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+    expect(reminders(run(w, 2 * REMIND_AFTER - 60))).toEqual([]);
+  });
+
   it("says the cove's bearing and distance from where she is", () => {
     const w = landingLevel(6), me = ours(w).ship;
     expect(bearingWords(w, me, { x: me.x, y: me.y - 3 * 1852 })).toBe("south, about three miles");
     expect(bearingWords(w, me, { x: me.x + 1852 * 1.5, y: me.y })).toBe("east, about a mile and a half");
     expect(bearingWords(w, me, { x: me.x, y: me.y + 500 })).toBe("north, about two and a half cables");
+  });
+});
+
+describe("a place named in the written orders (75's find; the user's E2)", () => {
+  it("is where the master steers for by his reckoning: shifted by however far his reckoning is out", async () => {
+    const { placeTarget } = await import("../../src/orders/level-orders.ts");
+    const w = landingLevel(6), me = ours(w).ship;
+    expect(placeTarget(w, "cove")).toEqual({ x: 0, y: -600 });
+    // He reckons her 500 m east of where she is: he steers 500 m west of the cove.
+    w.reckoned = { ...(w.reckoned ?? { log: { t: 0, kn: 0, leeway: 0 }, fix: null }), x: me.x + 500, y: me.y } as never;
+    expect(placeTarget(w, "cove")).toEqual({ x: -500, y: -600 });
+    expect(placeTarget(w, "nowhere")).toBeNull();
   });
 });

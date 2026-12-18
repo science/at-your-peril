@@ -120,7 +120,9 @@ A way to play it:
 2. Toward seven, stand in toward the cove to about a mile off, and `heave to`. Hove to, she
    drifts east, about half a mile in three hours, so ask the master `where is the cove?` and steer
    as he answers ("The cove bears south by west, 1.5 miles, by account, sir."), or the rocks east of
-   the cove are under your lee. He answers from his reckoning, which can be out a little. The watch
+   the cove are under your lee. He answers from his reckoning, which can be out a little.
+   `make for the cove` (any place your orders name may be made for) has him steer for it, by the
+   same reckoning: he takes her where he believes the cove to be, and sounds as she goes in. The watch
    reports the land when it is made out ("Land in sight, sir, ..."): by day at once, three miles off;
    on a dark night only close in, about a kilometre off, "a dark shore against the sky".
 3. Toward eight the officer of the watch reports the light on the shore and counts its flashes. If

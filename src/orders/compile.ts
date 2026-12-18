@@ -4,6 +4,7 @@
  * resolved here, against the ship as she is when the order is given; marks are named as the
  * captain knows them. A sequence ("wear, then steer south") becomes its orders in turn.
  */
+import { orderedPlace } from "./level-orders.ts";
 import { compassName, norm180, norm360 } from "../core/angles.ts";
 import { armedEnemy } from "./enemies.ts";
 import { enemyOf } from "./gun-reports.ts";
@@ -59,7 +60,7 @@ export const CANNOT_INTERCEPT = "She's the faster ship on that course, sir: we'l
 function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | string | { offered: true } {
   // The pilotage trial's berth is a place in the captain's orders, named as they name it (the-coast.md, CS12).
   const berth = world.exercise?.kind === "pilotage" ? world.exercise.pilotage.berth : null;
-  const named = (id: string) => world.objects.find((o) => o.id === id)?.name ?? trackedVessel(world, id)?.name ?? (berth?.id === id ? berth.name : null);
+  const named = (id: string) => world.objects.find((o) => o.id === id)?.name ?? trackedVessel(world, id)?.name ?? (berth?.id === id ? berth.name : null) ?? orderedPlace(world, id)?.name ?? null;
   // A ship is named as her book has her ("the brig"), never by a name her people have not learned (the-captains-view.md, CV12).
   const called = (id: string) => { const k = ours(world).known ? knownOf(ours(world), id) : null; return k ? nameOf(world, k) : named(id); };
   const unseen = (id: string) => `I see no ${id.replace(/-/g, " ")} hereabouts, sir.`; // an id in words: "first-cutter" is the first cutter

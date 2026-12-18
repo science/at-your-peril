@@ -8,7 +8,8 @@
 import type { Pt } from "../core/relative.ts";
 import { landingStep } from "./landing-aims.ts";
 import { raidStep } from "./raid-aims.ts";
-import type { GameEvent, World } from "./world.ts";
+import { ours, type GameEvent, type World } from "./world.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
 
 export { bearingWords } from "./bearing-words.ts";
 
@@ -42,6 +43,22 @@ const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> 
 /** The first lieutenant reminds the captain after this long (s) with the same aim and no order, and again after as long. */
 export const REMIND_AFTER = 20 * 60;
 
+/** A place named in the level's written orders, by its id; null if the orders name none so. */
+export function orderedPlace(world: World, id: string): NonNullable<LevelOrders["places"]>[number] | null {
+  return world.levelOrders?.places?.find((p) => p.id === id) ?? null;
+}
+
+/**
+ * Where the master steers to make for a place in the orders (75's find; the user's E2): where it lies from where
+ * he reckons she is, so his reckoning's error carries her as far wrong. Null if the orders name no such place.
+ */
+export function placeTarget(world: World, id: string): Pt | null {
+  const p = orderedPlace(world, id);
+  if (!p) return null;
+  const me = ours(world).ship, r = reckonedOf(world);
+  return { x: p.x + (me.x - r.x), y: p.y + (me.y - r.y) };
+}
+
 /** The aim of the moment, for the status line; null in a level without written orders. */
 export function levelAim(world: World): string | null {
   return world.levelOrders?.aim ?? null;
@@ -58,6 +75,9 @@ export function stepLevelOrders(world: World): GameEvent[] {
   const step = lo ? LEVEL_STEPS[lo.id]?.(world) : null;
   if (!lo || !step) return [];
   if (step.aim !== lo.aim) { lo.aim = step.aim; lo.quietSince = world.t; delete lo.remindedAt; }
+  // Making for a place by the captain's order is not standing idle: the reminder waits until she is there.
+  const making = ours(world).order;
+  if (making?.spec.kind === "make-for" && making.status === "active") lo.quietSince = world.t;
   if (!step.remind) return [];
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
   if (world.t - since < REMIND_AFTER) return [];

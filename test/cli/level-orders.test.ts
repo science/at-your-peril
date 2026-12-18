@@ -43,3 +43,12 @@ describe("the boat phrasings the user typed in the landing (T93)", () => {
     }
   });
 });
+
+describe("making for a place in the orders (75's find)", () => {
+  it("is understood: 'make for the cove' is not 'I see no cove'", () => {
+    const { session } = landing();
+    const said = execute(session, "make for the cove").join("\n");
+    expect(said).not.toMatch(/I see no cove|Which mark/);
+    expect(said).toMatch(/cove/i);
+  });
+});

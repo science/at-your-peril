@@ -92,6 +92,12 @@ export function contextFor(world: World): ParseContext {
     for (const n of names) claimed.add(nameKey(n));
     if (names.length) marks.push({ id: berth.id, name: names[0]!, aliases: names.slice(1) });
   }
+  // The places a level's written orders name (T93; 75's find): "make for the cove".
+  for (const p of world.levelOrders?.places ?? []) {
+    if (marks.some((m) => m.id === p.id) || claimed.has(nameKey(p.name))) continue;
+    claimed.add(nameKey(p.name));
+    marks.push({ id: p.id, name: p.name, aliases: [] });
+  }
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
   if (quarry) ctx.quarry = quarry;

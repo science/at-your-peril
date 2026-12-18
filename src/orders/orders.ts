@@ -3,6 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
+import { placeTarget } from "./level-orders.ts";
 import { CROSS_ASTERN, layAboard, type AlongsideTask } from "../crew/alongside.ts";
 import type { Hand } from "../core/marks.ts";
 import type { SeaObject } from "../objects/objects.ts";
@@ -614,6 +615,9 @@ function objectAt(world: World, id: string): { x: number; y: number } {
   // The pilotage trial's berth is a place in the captain's orders, not an object (the-coast.md, CS12).
   const berth = world.exercise?.kind === "pilotage" && world.exercise.pilotage.berth.id === id ? world.exercise.pilotage.berth : null;
   if (berth) return { x: berth.x, y: berth.y };
+  // A place in the level's written orders: where his reckoning puts it (T93; the user's E2).
+  const place = o ? null : placeTarget(world, id);
+  if (place) return place;
   if (!o) throw new Error(`there is no ${id} in sight`);
   return { x: o.x, y: o.y };
 }
