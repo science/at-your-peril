@@ -192,7 +192,7 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
 }
 
 /** The day's end, however it was done: the quiet elsewhere, where she lies, the log, the warships, the next morning. */
-function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string): { outcome: Outcome; words: string } {
+export function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string): { outcome: Outcome; words: string } {
   quietDay(week.attention, "district" in choice ? [choice.district] : []);
   week.station = "district" in choice ? choice.district : "offing";
   const words = `First lieutenant: ${said}`;
@@ -295,7 +295,7 @@ export function dayName(day: number, year = false): string {
 /** A day done, in a few words for the week's end: "showed her off Bréhat", "destroyed Fort-la-Latte". */
 function dayDone(log: DayLog, week: Week): string {
   const c = log.choice;
-  if (c.kind === "offing") return "lay in the offing";
+  if (c.kind === "offing") return log.outcome === "repaired" ? "lay in the offing while the carpenter stopped the hole the rock had made" : "lay in the offing";
   if (c.kind === "anchorage") {
     if (log.outcome === "dragged") return "rode out the blow in the cove, dragging once";
     if (log.outcome === "lost-anchor") return "rode out the blow in the cove, and lost an anchor";

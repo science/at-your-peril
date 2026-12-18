@@ -25,6 +25,9 @@ export function serviceClose(c: Career): SceneScript {
   const opening = o === "distinguished" ? `"Sir, my friends are safely returned to me, and I send you my warmest thanks, and those of persons who cannot sign their names to a letter.`
     : o === "empty" ? `"Sir, my friends are returned to me, and for that I thank you. I had hoped for more of the week.`
     : `"Sir, my friends are safely returned to me, and you have my thanks.`;
+  // A night that ended with her aground (J7 1): he heard of it.
+  const st = c.service?.stranded, nights = (["landing", "pickup"] as const).filter((n) => st?.[n]);
+  const ashore = nights.length ? ` I am told the ${ship} was aground at the cove ${nights.length > 1 ? "on both nights" : nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${nights.some((n) => st![n] === "rock") ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and I would rather they did not.` : "";
   const cost = lost ? ` I am sorry for the ${numberWords(lost)} men you lost; they will be in my mind when I write to London.` : "";
   const close = regard >= 2 ? " I shall ask for the " + ship + " again, if I may have her."
     : regard <= -2 ? " I shall not trouble the Admiral for you again this year."
@@ -34,7 +37,7 @@ export function serviceClose(c: Career): SceneScript {
     beats: [
       { title: "Captain d'Auvergne's letter", lines: paragraphs(
         `A letter comes off to the ${ship} at Gorey in Captain d'Auvergne's own hand, sealed with the arms of the Duc de Bouillon.`,
-        `${opening} ${deeds}${cost}${close}`,
+        `${opening} ${deeds}${ashore}${cost}${close}`,
         `"You will understand that nothing of it will be printed, and nothing of it go in the Gazette. Those who need to know, know. I am, sir, your most obedient servant, d'Auvergne."`,
       ) },
     ],

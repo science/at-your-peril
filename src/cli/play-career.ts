@@ -28,6 +28,7 @@ import { inspectCareer } from "./career.ts";
 import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "./play.ts";
 import { beginCareerDay, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
 import { serviceNight, type Career } from "../exercise/career.ts";
+import { strandedAt } from "../orders/landing.ts";
 import { anchorageEnded, anchorageOptionsFor, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { anchorageResult, GALE } from "./anchorage-level.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor } from "./raid-level.ts";
@@ -204,7 +205,8 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     }
     if (!g.written && g.service && !raid && !anchorage && w.service?.ended) {
       const c = store.load();
-      if (c) store.save(g.level === "pickup" ? pickupEnded(c, w.service.ended) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1));
+      const stranded = strandedAt(w);
+      if (c) store.save(g.level === "pickup" ? pickupEnded(c, w.service.ended, stranded) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1, stranded));
       g.written = true;
       out.push("", `(The night is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
     }

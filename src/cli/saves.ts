@@ -4,6 +4,7 @@
  * it after each result and at the end of the day, so quitting never loses an exercise finished.
  * A replay never writes: it starts from the progress kept in the command log's header.
  */
+import { strandedAt } from "../orders/landing.ts";
 import { anchorageEnded, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { anchorageResult } from "./anchorage-level.ts";
 import { raidResult } from "../orders/raid-ashore.ts";
@@ -188,7 +189,9 @@ export function keepService(s: Session, store: CareerStore, seed: number, level 
     if (!ended) return;
     written = true;
     const c = store.load();
-    if (c) store.save(level === "pickup" ? pickupEnded(c, ended) : landingEnded(c, ended, seed));
+    // How she lies as the night ends (J7 1): aground, it costs the career, or the night is played again.
+    const stranded = strandedAt(w);
+    if (c) store.save(level === "pickup" ? pickupEnded(c, ended, stranded) : landingEnded(c, ended, seed, stranded));
   });
   return { practice: false, service: true, quit: () => (written ? "written" : "not-counted") };
 }

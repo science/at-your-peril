@@ -6,7 +6,8 @@
 import type { Career } from "./career.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
 import { createWeek, type Choice, type Week } from "./week.ts";
-import { anchoragePlayed, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
+import { anchoragePlayed, endDay, raidPlayed, type AnchoragePlayed, type RaidPlayed } from "./week-day.ts";
+import { raise } from "./week-attention.ts";
 
 export const SERVICE = "a-particular-service" as const;
 
@@ -19,9 +20,51 @@ export function servicePart(c: Career): "landing" | "week" | "pickup" {
  * The landing night ended (the landing level's `world.service.ended`): landed, the week begins, its seed drawn from
  * the night's; not landed by daylight, the night counts as an honest attempt and the career stays at it.
  */
-export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore", seed: number): Career {
+export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore", seed: number, stranded: Stranded | null = null): Career {
   if (ended === "not-landed" || ended === "taken-off" || ended === "left-ashore") return recordAttempt(c, SERVICE);
-  return { ...structuredClone(c), service: { ...c.service, part: "week", landed: ended, week: createWeek(seed) } };
+  if (stranded && !stranded.floats) return wrecked(c);
+  const week = createWeek(seed);
+  const out: Career = { ...structuredClone(c), service: { ...c.service, part: "week", landed: ended, week } };
+  if (!stranded) return out;
+  hazarded(out, stranded, "landing");
+  if (stranded.seen) raise(week.attention, COVE_DISTRICT, "seen-by-day");
+  const off = `Master: She came off on the morning flood, sir, ${stranded.seen ? "in plain sight of the shore" : "before first light"}.`;
+  if (stranded.rock) {
+    endDay(week, { kind: "offing" }, "reported", "repaired", "She was holed forward on the rock, sir. We lay in the offing while the carpenter got a sheet of lead over it, and the pumps kept her.");
+    out.service!.evening = `${off} She was holed forward on the rock: the carpenter will want the day.`;
+  } else out.service!.evening = off;
+  return out;
+}
+
+/**
+ * How she lay when a night ended (strandedAt in orders/landing.ts): on rock or other ground, whether the next high
+ * water floats her, and whether that is after first light, when the shore sees her (mission-2-joined.md, J7 1).
+ */
+export interface Stranded {
+  rock: boolean;
+  floats: boolean;
+  seen: boolean;
+}
+
+/** The cove's district: a stranding there is seen from Erquy's posts. */
+const COVE_DISTRICT = "erquy" as const;
+
+/** Captain d'Auvergne's opinion of a ship hazarded (ESTIMATE): one less for the ground, two for a rock. */
+const HAZARDED = { ground: -1, rock: -2 };
+
+/** A ship put ashore at the night's end and got off: his regard, her seamanship standing, and the night named. */
+function hazarded(c: Career, s: Stranded, night: "landing" | "pickup"): void {
+  const d = c.ashore.find((p) => p.id === "dauvergne");
+  if (d) d.regard += s.rock ? HAZARDED.rock : HAZARDED.ground;
+  c.standing.seamanship -= 1;
+  c.service = { ...c.service, stranded: { ...c.service?.stranded, [night]: s.rock ? "rock" : "ground" } };
+}
+
+/** Not floated by the flood, or bilged: the night is an attempt, and is played again. */
+function wrecked(c: Career): Career {
+  const out = recordAttempt(c, SERVICE);
+  out.service = { ...out.service, evening: "Master: She's fast, sir, and the flood won't lift her: she must be lightened and hove off, and the coast is roused. (The night is to be played again.)" };
+  return out;
 }
 
 /** A morning's choice played as a level from the career: the raid on Erquy (J3), or the blow ridden out at anchor (J4). */
@@ -91,8 +134,10 @@ export function weekDone(c: Career): Career {
  * (a-particular-service.md, "Outcomes"): one battery destroyed is par ("approved": nothing of this service goes in
  * the Gazette, J7), a second or a prize as well is better, none is empty. Its close is the scene "service-close". Left ashore at daybreak, the night counts as an honest attempt and stays ahead.
  */
-export function pickupEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore"): Career {
+export function pickupEnded(c: Career, ended: "landed" | "boat-out" | "not-landed" | "taken-off" | "left-ashore", stranded: Stranded | null = null): Career {
   if (ended !== "taken-off") return recordAttempt(c, SERVICE);
+  if (stranded && !stranded.floats) return wrecked(c);
+  if (stranded) { c = structuredClone(c); hazarded(c, stranded, "pickup"); }
   const week = c.service?.week;
   const destroyed = week ? Object.values(week.targets).filter((s) => s === "destroyed").length : 0;
   const prizes = week?.prizes.length ?? 0;

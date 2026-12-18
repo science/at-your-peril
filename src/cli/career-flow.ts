@@ -108,9 +108,12 @@ function service(f: CareerFlow): FlowResult {
     return { lines: [...title, ...evening, ...weekLines(flow.week)] };
   }
   f.stage = { kind: "done" };
+  // A night to be played again, and why (J7 1: not floated by the flood), shown once.
+  const said = c.service?.evening ? ["", ...wrap(c.service.evening)] : [];
+  if (c.service?.evening) { const { evening: _shown, ...rest } = c.service; keep(f, { ...c, service: rest }); }
   // The seventh night: the pickup (J5).
-  if (servicePart(c) === "pickup") return { lines: [...title, ...wrap("The seventh night: she goes back to the cove for the passengers.")], then: { level: "pickup", service: true } };
-  return { lines: [...title, ...wrap("The night of the landing: your orders are read to you as she lies off the coast.")], then: { level: MISSIONS[SERVICE].level!, service: true } };
+  if (servicePart(c) === "pickup") return { lines: [...title, ...said, ...wrap("The seventh night: she goes back to the cove for the passengers.")], then: { level: "pickup", service: true } };
+  return { lines: [...title, ...said, ...wrap("The night of the landing: your orders are read to you as she lies off the coast.")], then: { level: MISSIONS[SERVICE].level!, service: true } };
 }
 
 /** "once", "twice", "three times" (T83, C3). */

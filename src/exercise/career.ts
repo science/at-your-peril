@@ -335,6 +335,8 @@ export interface Service {
   pending?: { choice: Extract<Choice, { kind: "raid" }> | Extract<Choice, { kind: "anchorage" }>; night: boolean };
   /** The evening's report of a day played as a level, shown once when the week is taken up again. */
   evening?: string;
+  /** A night that ended with her aground, and on what (J7 1): told in d'Auvergne's letter. */
+  stranded?: { landing?: "rock" | "ground"; pickup?: "rock" | "ground" };
 }
 
 /** The night the passengers are landed: as chosen at Jersey, else the dark of the moon (a career that skipped it, or none). */

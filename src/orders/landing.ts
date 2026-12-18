@@ -545,3 +545,24 @@ export function watchService(world: World): Said[] {
 export function onLandingErrand(v: Vessel): boolean {
   return boatOfficerOf(v)?.duty === "landing";
 }
+
+/** First light the morning after a night's level began (game s): seven in the morning (ESTIMATE for late November). */
+const FIRST_LIGHT = (24 + 7 - START_HOUR) * 3600;
+/** How far ahead the flood is looked for (s): a tide and a little. */
+const FLOOD_LOOK = 13 * 3600, FLOOD_STEP = 300;
+
+/**
+ * How she lies when a night ends (mission-2-joined.md, J7 1), for the career: null afloat; aground, on rock or not,
+ * whether the tide's rise floats her within a tide (she wants `lacking` metres more; bilged, never), and whether that
+ * comes only after first light, when the shore sees her.
+ */
+export function strandedAt(world: World): { rock: boolean; floats: boolean; seen: boolean } | null {
+  const s = ours(world).ship, a = s.aground;
+  if (!a) return null;
+  const rock = a.bottom === "rock", now = tideHeight(world, world.t, s);
+  if (a.bilged !== undefined) return { rock, floats: false, seen: true };
+  for (let t = world.t; t <= world.t + FLOOD_LOOK; t += FLOOD_STEP) {
+    if (tideHeight(world, t, s) - now >= a.lacking) return { rock, floats: true, seen: t > FIRST_LIGHT };
+  }
+  return { rock, floats: false, seen: true };
+}

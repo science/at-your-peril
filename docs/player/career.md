@@ -102,6 +102,10 @@ The mission is played in parts, in order:
    week did: one battery destroyed is what was hoped for; a second, or a prize as well, is better;
    none at all is a poor return. Left ashore at daybreak, the night is played again (or skipped, as
    any mission tried honestly).
+   If either night ends with her aground, it costs you: on sand she comes off on the next flood, and
+   if that is after first light the shore sees her; on rock she is holed as well, and the week's first
+   day goes to the carpenter. Either way Captain d'Auvergne thinks the less of it, and his letter
+   says so. If the flood will not float her, the night is played again.
 4. **Captain d'Auvergne's letter**: the mission closes with his private letter from Jersey, warm,
    plain or cold by what the week did and by how he stands with you, naming what was destroyed and
    taken and the men lost. Nothing of this service goes in the Gazette. After it there is no more of

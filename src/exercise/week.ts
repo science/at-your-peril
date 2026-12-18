@@ -59,7 +59,9 @@ export interface Known {
 
 /** How a day went, in a word: for the log and the week's report. */
 export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "spiked" | "beaten-off" | "withdrawn" | "avoided" | "taken" | "failed"
-  | "rode-it-out" | "dragged" | "lost-anchor" | "put-to-sea";
+  | "rode-it-out" | "dragged" | "lost-anchor" | "put-to-sea"
+  /** The day spent with the carpenter after she was holed on a rock at the landing (J7 1). */
+  | "repaired";
 
 /** A day done: the choice, how it was done (left to the officers, or taken in hand), and what came of it. */
 export interface DayLog {
