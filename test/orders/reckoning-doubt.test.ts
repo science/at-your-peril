@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { landingLevel } from "../../src/cli/landing-level.ts";
+import { raidLevel } from "../../src/cli/raid-level.ts";
 import { positionAnswer } from "../../src/cli/deck.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
@@ -60,5 +61,13 @@ describe("the master's doubt of his reckoning", () => {
     const r = startLevel("landing", { seed: 3, autoPause: "normal", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
     expect(r.lines.join("\n")).toMatch(/Master: No fix since we lost Jersey, sir: I'd not swear to her within two miles\./);
+  });
+
+  // The raid by night, played from the chart (2026-12-18): asked at once, before the first step began his reckoning,
+  // he said "From our departure at 08:00", the game's time 0, with the game at 18:00.
+  it("asked before his reckoning has begun, gives his departure as now", () => {
+    const w = raidLevel(5, { night: true });
+    expect(w.reckoned).toBeUndefined();
+    expect(doubtWords(w)).toBe("From our departure at 18:00, within a cable or two, sir.");
   });
 });

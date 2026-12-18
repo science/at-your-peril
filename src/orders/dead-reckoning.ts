@@ -131,7 +131,7 @@ export function widenDoubt(world: World, atLeast: number): void {
 export function doubtWords(world: World, sir = true): string {
   const d = world.reckoned?.doubt, within = withinWords(doubtOf(world)), s = sir ? ", sir" : "";
   if (d?.by.kind === "land") return `No fix since we lost ${d.by.name}${s}: I'd not swear to her within ${within}.`;
-  const at = clockTime(d?.t ?? 0);
+  const at = clockTime(d?.t ?? world.t); // no reckoning begun yet (a level just set up): her departure is now
   if (d?.by.kind === "fix") return `By the fix at ${at}, within ${within}${s}.`;
   if (d?.by.kind === "lead") return `By the soundings at ${at}, within ${within}${s}.`;
   if (d?.by.kind === "departure") return `By your departure at ${at}, within ${within}${s}.`;
