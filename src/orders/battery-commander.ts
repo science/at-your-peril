@@ -37,7 +37,8 @@ const LOOKOUT = 1.7;
 /** What alarmed him, and when. */
 export interface Alarm {
   t: number;
-  why: "ship" | "fired-on" | "boats" | "party" | "coast";
+  /** "roused": up before the day began, Erquy expecting us (T88's week passes it to the raid level). */
+  why: "ship" | "fired-on" | "boats" | "party" | "coast" | "roused";
   /** The vessel that alarmed him, if one did. */
   by?: string;
 }

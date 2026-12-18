@@ -118,12 +118,37 @@ describe("the raid's level (BA9b)", () => {
     expect(types).toContain("RaidEnded");
     const r = raidResult(w)!;
     expect(r.battery).toBe(ERQUY);
+    // Seen (T88's attention): by day the assault is always heard. Nothing heard, nothing alarmed: not seen.
+    expect(r.seen).toBe(true);
+    delete w.raid!.discovered;
+    delete w.raid!.alarmAt;
+    for (const b of w.batteries!) delete b.alarm;
+    expect(raidResult(w)!.seen).toBe(false);
+    w.batteries![0]!.alarm = { t: 0, why: "roused" };
+    expect(raidResult(w)!.seen).toBe(false);
     expect(r.killed + r.wounded).toBe(w.raid!.lost);
     expect(r.missing).toBe(0);
     expect(r.state === "standing").toBe(!w.raid!.done);
     if (r.state === "spiked") expect(r.spikedUntil).toBeGreaterThan(w.t);
     const letter = raidLetter(w).join(" ");
     expect(letter).toMatch(/the battery on the cape commanded the anchorage(?: of Erquy)?, I sent my first lieutenant with thirty seamen to land at the cove under the cape and take it from the land side\./);
+  });
+});
+
+describe("the week's day passed in (T88: the raid from the week's mornings)", () => {
+  it("roused: every battery starts alarmed, why roused; not roused, none", () => {
+    const w = raidLevel(1, { roused: true });
+    expect(w.batteries!.every((b) => b.alarm?.why === "roused")).toBe(true);
+    expect(day.batteries!.some((b) => b.alarm)).toBe(false);
+  });
+
+  it("the day's wind and sea, else the level's own", () => {
+    const w = raidLevel(1, { wind: { from: 200, kn: 20 }, waveHeight: 1.8 });
+    expect(w.wind.meanDir).toBe(200);
+    expect(w.wind.meanSpeed).toBeCloseTo(20 * 0.514444, 2);
+    expect(w.sea.waveHeight).toBeCloseTo(1.8, 1);
+    expect(day.wind.meanDir).toBe(292.5);
+    expect(day.sea.waveHeight).toBeCloseTo(0.6, 1);
   });
 });
 

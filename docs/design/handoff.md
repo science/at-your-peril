@@ -744,6 +744,12 @@ From the agent's UAT (`docs/review/landing-agent-uat-2026-12-17.md`, games in `d
 ### T85: batteries (2026-12-17, batteries; being built)
 
 Plan: `docs/design/batteries.md` (its "As built" says what each step came out as).
+- **The raid from the week's mornings (agreed with at-your-peril-ce, 2026-12-18):** `RaidLevelOptions` takes
+  `roused` (every battery alarmed from the start, why "roused"), `wind` ({ from, kn }) and `waveHeight`, passed by
+  T88's week through `ScenarioOptions` and the command log's header under those names. Unset, the level's fixed
+  weather stands, so par and the demos are unchanged. The week reads `world.raidLevel.ended` and `raidResult(world)`,
+  which gains `seen`: the party discovered, the troops alarmed, or a battery alarmed by the raid ("roused" does not
+  count).
 - **BA1, the battery and the land:** `src/orders/battery.ts` holds batteries in `World.batteries` (not vessels).
   A battery's gun is laid by `elevationTo` (`src/ballistics/table.ts`), which flies the ball to a point above or
   below the muzzle; the gunner's table (`gunnersElevation`) knows muzzles only to 8 m up. `stepShot` stops a ball

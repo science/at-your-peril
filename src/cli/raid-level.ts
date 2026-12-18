@@ -15,6 +15,7 @@
  * - the strand below the town: the sand flat of Erquy's anchorage, out of every arc, drying 750 m out, a longer climb,
  *   and the village and its troops 600 m off.
  */
+import { raiseAlarm } from "../orders/battery-commander.ts";
 import { createAlarm } from "../orders/alarm.ts";
 import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 import type { Career } from "../exercise/career.ts";
@@ -37,7 +38,12 @@ const WIND_KN = 13; // a moderate breeze, west-north-west
 const WIND_FROM = 292.5;
 
 /** The level by night, and the marines lent to it (the career's fitting; none by default). */
-export interface RaidLevelOptions { night?: boolean; marines?: number }
+/**
+ * The level's options. `marines` from the career (raidOptionsFor); `roused`, `wind` and `waveHeight` the week's day
+ * (T88, the raid from the week's mornings): Erquy expecting us, its batteries alarmed from the start; the day's wind
+ * (from, deg; kn) and sea (m). Unset, the level's own fixed weather, on which par and the demos are measured.
+ */
+export interface RaidLevelOptions { night?: boolean; marines?: number; roused?: boolean; wind?: { from: number; kn: number }; waveHeight?: number }
 
 /** A sergeant's party: a sergeant, a corporal and ten privates (ESTIMATE). */
 export const MARINES_LENT = 12;
@@ -62,8 +68,8 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   const post = placeAt({ origin }, "cap-erquy");
   const world = createWorld({
     cls: ALBATROSS, name: "Albatross", preset: "topsails", heading: 180, speedKn: 3,
-    wind: { from: WIND_FROM, kn: WIND_KN }, seed, waveHeight: 0.6,
-    weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
+    wind: opts.wind ?? { from: WIND_FROM, kn: WIND_KN }, seed, waveHeight: opts.waveHeight ?? 0.6,
+    weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", opts.wind?.kn ?? WIND_KN),
     origin, coast, t: when.start, epoch: Date.UTC(1796, when.month, when.day, LOCAL_08.h, LOCAL_08.m),
   });
   // Four miles north of the cape, hove to, as the landing level places her (T87).
@@ -95,6 +101,9 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   // The coast's signal posts (T88's alarm.ts): a battery alarmed gives it at Erquy's post, and every battery of the
   // district takes it (batteries.md, Decided here 13, the user's decision: realism first).
   world.alarm = createAlarm(world);
+  // Erquy roused by the week (T88): every battery alarmed from the start, its guard ready and its furnace to be lit.
+  // Nothing is given at the post: the coast is up already.
+  if (opts.roused) for (const b of world.batteries!) raiseAlarm(world, b, "roused");
   world.damage = "real"; // no umpires aboard: a King's ship against the enemy, as in the first command (the T90 UAT)
   world.aims = ["Take the battery on the cape: spike its guns, or destroy them", "Bring the party off"];
   return world;

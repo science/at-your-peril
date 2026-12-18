@@ -99,6 +99,8 @@ export interface RaidResult {
   wounded: number;
   missing: number;
   boatsLost: number;
+  /** The raid was seen (T88's attention): the party discovered, the troops alarmed, or a battery alarmed by it. */
+  seen: boolean;
 }
 
 /** A spike is drawn in this (s): ESTIMATE, "the French will have them served again in hours". */
@@ -112,9 +114,11 @@ export function raidResult(world: World): RaidResult | null {
   const spiked = r.beats.find((x) => x.beat === "spiked")?.t;
   const party = world.shoreParties?.find((x) => x.id === r.party);
   const killed = Math.round(r.lost * KILLED_SHARE);
-  if (r.lostAll) return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: 0, missing: (party?.count ?? r.lost) - killed, boatsLost: 0 };
+  // An alarm the week raised before the day ("roused") is not the raid seen.
+  const seen = !!r.discovered || (r.alarmAt !== undefined && r.alarmAt <= world.t) || (world.batteries ?? []).some((b) => b.alarm && b.alarm.why !== "roused");
+  if (r.lostAll) return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: 0, missing: (party?.count ?? r.lost) - killed, boatsLost: 0, seen };
   const missing = r.stage !== "over" && party && party.where !== "ship" ? Math.max(0, party.count - r.lost) : 0;
-  return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: r.lost - killed, missing, boatsLost: 0 };
+  return { battery: r.plan.battery, state, ...(state === "spiked" && spiked !== undefined ? { spikedUntil: spiked + SPIKE_HOLDS_S } : {}), killed, wounded: r.lost - killed, missing, boatsLost: 0, seen };
 }
 
 /** A level that ends with the raid (the raid level): its battery, and how it ended once it has. */
