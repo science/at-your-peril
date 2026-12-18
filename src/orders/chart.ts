@@ -54,6 +54,19 @@ export interface ChartRecord {
   held: Record<string, number>;
   /** How many marks have been pencilled: the next mark's number less one. */
   count: number;
+  /**
+   * Every place pencilled on it, rubbed out or not, in the plane (m): the sheet is cut to hold them, so it grows to
+   * take in a new mark and never shrinks when one is rubbed out (the user's UAT of the first command, 2026-12-18).
+   */
+  reach?: { minX: number; maxX: number; minY: number; maxY: number };
+}
+
+/** The chart's reach grown to take in a place pencilled on it: a mark, or a cast of the lead where she was reckoned. */
+export function reachTo(world: World, p: { x: number; y: number }): void {
+  const c = record(world), r = c.reach;
+  c.reach = r
+    ? { minX: Math.min(r.minX, p.x), maxX: Math.max(r.maxX, p.x), minY: Math.min(r.minY, p.y), maxY: Math.max(r.maxY, p.y) }
+    : { minX: p.x, maxX: p.x, minY: p.y, maxY: p.y };
 }
 
 /** The chart's record: empty until the first thing is pencilled. */
@@ -72,6 +85,7 @@ function add(world: World, mark: Unmarked): void {
   const c = record(world);
   c.marks.push({ ...mark, id: String(++c.count) } as PencilMark);
   c.held[mark.of] = Math.max(c.held[mark.of] ?? -Infinity, mark.seen);
+  reachTo(world, mark.kind === "bearing" ? mark.from : mark);
 }
 
 /** Her position, by the master: fixed if two charted marks serve (and his reckoning starts again from it), else reckoned. */

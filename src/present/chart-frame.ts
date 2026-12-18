@@ -13,6 +13,7 @@ import { toLatLon, type LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
 import { chartOf, type PencilBy } from "../orders/chart.ts";
+import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { orderBookOf, type PartState } from "../orders/order-book.ts";
 import { ours, type World } from "../orders/world.ts";
 import { clockTime, describeEvent } from "./text.ts";
@@ -68,7 +69,15 @@ export function chartFrame(world: World): ChartFrame {
     return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
   });
   const casts = (ours(world).casts ?? []).flatMap((k) => (k.reckoned ? [{ ...at(world, k.reckoned), fathoms: k.fathoms, when: clockTime(k.t) }] : []));
-  const points = [...printed, ...pencil.map((p) => (p.kind === "bearing" ? p.from : p)), ...casts];
+  // The sheet is printed paper: cut to hold what is printed, her departure, and every place ever pencilled on it
+  // (the chart's reach), so rubbing out the pencil never shrinks it or leaves it blank.
+  // Before the master has begun his reckoning, his departure is where she lies (reckonedOf).
+  const reach = chartOf(world).reach, departure = world.reckoned?.departure ?? reckonedOf(world);
+  const points = [
+    ...printed, ...pencil.map((p) => (p.kind === "bearing" ? p.from : p)), ...casts,
+    ...(reach ? [at(world, { x: reach.minX, y: reach.minY }), at(world, { x: reach.maxX, y: reach.maxY })] : []),
+    at(world, departure),
+  ];
   const book = orderBookOf(world);
   const trial = book.find((s) => s.key.startsWith("trial:"))?.parts ?? [];
   const ex = world.exercise;

@@ -15,6 +15,8 @@ import { NAUTICAL_MILE, toKnots } from "../../src/core/units.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { beaufortForce } from "../../src/weather/beaufort.ts";
 import { clockTime } from "../../src/present/text.ts";
+import { SCENARIOS } from "../../src/cli/scenarios.ts";
+import { eraseAll } from "../../src/orders/chart.ts";
 
 const json = (w: World) => JSON.stringify(chartFrame(w));
 const run = (w: World, seconds: number) => { for (const end = w.t + seconds; w.t < end - 1e-9;) stepWorld(w); return w; };
@@ -58,6 +60,24 @@ describe("what is on it", () => {
     }
     // Whole minutes of arc, so the sheet does not creep as marks are added.
     for (const edge of [s.south, s.north, s.west, s.east]) expect(Math.abs(edge * 60 - Math.round(edge * 60))).toBeLessThan(1e-9);
+  });
+
+  it("the sheet is printed paper: rubbing out the pencil leaves it as it was (the user's UAT of the first command)", () => {
+    // The first command prints nothing on the chart, so the sheet was cut to the pencil alone: blank at the start, and
+    // blank again after "erase all", with no grid, rose or scale.
+    const w = SCENARIOS["first-command"]!.create(1);
+    const start = chartFrame(w).sheet;
+    expect(start, "a sheet before anything is pencilled: round her departure").not.toBeNull();
+    below(w);
+    run(w, 1200);
+    const f = chartFrame(w);
+    expect(f.pencil.length).toBeGreaterThan(0);
+    const sheet = f.sheet!;
+    expect(eraseAll(w)).toBeGreaterThan(0);
+    expect(chartFrame(w).sheet).toEqual(sheet);
+    // It grows to take in what is pencilled, and never shrinks.
+    for (const edge of ["south", "west"] as const) expect(sheet[edge]).toBeLessThanOrEqual(start![edge]);
+    for (const edge of ["north", "east"] as const) expect(sheet[edge]).toBeGreaterThanOrEqual(start![edge]);
   });
 
   it("a trial's course, each mark with its side and whether it is reported passed; the orders as they stand", () => {
