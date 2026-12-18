@@ -444,7 +444,10 @@ and how fast it was going, so that what you do decides the result.
   She keeps clear of the marks.
 - **She is not the same captain twice.** Each game draws a new seed (shown as the game opens), and
   with it her captain's character: the range he likes, how soon he sees you standing to cross his
-  bow or stern, how long he thinks, how firmly he keeps to a plan. He fights by the doctrine above
+  bow or stern, how long he thinks, how firmly he keeps to a plan, how well he judges the range by eye,
+  and how quick he is to act on a change. He judges the range as a captain does, by her look, and holds
+  where he believes his range is, so it wanders, and he may stand too close or lie too far off for a
+  while; he is slow to put his helm over when she has moved. He fights by the doctrine above
   about three times in four, and otherwise by another sound plan, keeping to it a while. Within the
   fight he learns: each time you stand to cross him he watches for it sooner, and raked once at an
   end he will not offer it you again for a while. His reflexes never vary: too close, he hauls off;

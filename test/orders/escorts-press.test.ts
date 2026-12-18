@@ -108,6 +108,10 @@ describe("an escort presses her", () => {
   // noted only on the convoy's look steps, one step in twenty.
   it("not slack while our guns fire on her, though no shot falls on the convoy's look", () => {
     const w = scene(4);
+    // The escorts' captains judging the range exactly and acting at once (the-imperfect-captain.md): with their errors
+    // the Vigilante drifts out of our broadside's arc at 605 s, our guns fall silent, and she rightly takes us for
+    // slack five minutes on. What is tried here is our shots' being noted between the convoy's looks.
+    for (const v of w.ships) { const ch = captainOf(v)?.character; if (ch) { delete ch.eye; delete ch.react; } }
     showColours(ours(w), "own");
     beatToQuarters(w);
     run(w, CLEAR_FOR_ACTION + 1);

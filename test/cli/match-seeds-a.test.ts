@@ -9,6 +9,9 @@ import { codedMatch } from "../../src/cli/match.ts";
  * average against 51 just before; she is ruled unmanageable at seed 6, her fore and main braces cut at 23 minutes,
  * the loss the user keeps as luck; at seeds 5 and 19 she wins after two hours, and at 14 with one foul. Seeds 5 and
  * 6 here were moved to 9 and 10. T57: seed 6 is won again, in match-seeds-c.test.ts.)
+ * (The imperfect captain, 2026-12-18: the Circe judging the range by eye and slow to act on a change, over seeds 1
+ * to 20 she is beaten at nineteen and the Apollo at none; at seed 18 the powder is spent at 10:37. Just before, the
+ * Apollo was ruled beaten at seed 15.)
  */
 describe("the coded Apollo never loses (seeds 2 to 4 and 9)", () => {
   let reviews = 0, changed = 0;

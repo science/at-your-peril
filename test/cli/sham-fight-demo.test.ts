@@ -26,7 +26,9 @@ const has = (log: string[], re: RegExp, from = 0) => log.slice(from).some((l) =>
 describe("the sham fight, played through the REPL", () => {
   it("the orders and the rumour, quarters, the start, the fight with the umpires' reports, her colours, and the retreat", () => {
     // Seed 1: of seeds 1 to 12, four played every step below before the spanker boom was hauled amidships in
-    // stays (1, 4, 7, 9) and three after (1, 7, 9); seed 4 lost the Circe trying to rake us.
+    // stays (1, 4, 7, 9) and three after (1, 7, 9); seed 4 lost the Circe trying to rake us. With the imperfect
+    // captain (2026-12-18), the Circe judging the range by eye and slow to act, the fight is accomplished at eight
+    // seeds of the twelve, against seven just before.
     const s = createSession(SCENARIOS["sham-fight"]!.create(1));
     const w = s.clock.world, ex = w.exercise!, circe = w.ships[1]!;
     if (ex.kind !== "engage") throw new Error("a sham fight");

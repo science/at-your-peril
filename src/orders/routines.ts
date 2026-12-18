@@ -19,6 +19,8 @@ import { closestApproaches } from "./reckoning.ts";
 import { atQuarters, beatToQuarters, clearedForAction } from "./quarters.ts";
 import { CLOSE, reachOf, TOO_CLOSE } from "./tactics.ts";
 import type { OrderSpec } from "./types.ts";
+import { Rng } from "../core/rng.ts";
+import { seedFor, type Vessel, type World } from "./world.ts";
 import { chasePortInUse, chaseWanted, shiftChasers, type ChasePort } from "./chasers.ts";
 
 export type RoutineStatus = "going" | "succeeded" | "failed";
@@ -28,10 +30,32 @@ const GIVEN = 240;
 /** The steering wanted is given again only when it moves this far (deg). */
 const STEER_STEP = 5;
 
-/** Give the orders for a key, unless they are the ones given last for this plan. */
-function issue(l: Look, key: string, specs: OrderSpec[]): void {
+/** His own dice (the-imperfect-captain.md): his judgement and his delays, apart from every other draw. */
+export function captainDice(world: World, v: Vessel): Rng {
+  world.umpires ??= {};
+  return (world.umpires[`captain:${v.id}`] ??= new Rng(seedFor(world.rng, `captain:${v.id}`)));
+}
+
+/** The spread of his delay about his figure (lognormal sigma). ESTIMATE. */
+const REACT_SPREAD = 0.5;
+
+/**
+ * Give the orders for a key, unless they are the ones given last for this plan. A captain slow to act
+ * (the-imperfect-captain.md) gives a change within his plan only when his delay is up, as things then stand; the
+ * first orders of a plan (thought over already), and anything `urgent`, at once.
+ */
+function issue(l: Look, key: string, specs: OrderSpec[], urgent = false): void {
   const plan = l.c.plan!;
-  if (plan.issued === key) return;
+  if (plan.issued === key) { delete plan.wanting; return; }
+  const react = l.c.character?.react;
+  if (react && plan.issued !== undefined && !urgent) {
+    if (plan.wanting === undefined) {
+      const z = Math.max(-2.5, Math.min(2.5, captainDice(l.world, l.v).normal()));
+      plan.wanting = l.world.t + react * Math.exp(REACT_SPREAD * z - REACT_SPREAD ** 2 / 2);
+    }
+    if (l.world.t + 1e-9 < plan.wanting) return;
+  }
+  delete plan.wanting;
   plan.issued = key;
   l.c.orders += specs.length;
   if (specs.length === 1) issueOrder(l.world, specs[0]!, l.v);
@@ -78,10 +102,17 @@ export function clearHeading(l: Look): number | null {
   return norm360(to + (relativeBearing(v.ship, o) >= 0 ? -off : off));
 }
 
+/** A captain who judges the range by eye gives the station again only when it moves by this share of the range. ESTIMATE. */
+const STATION_STEP = 0.1;
+
 function station(l: Look, bearing: number, range: number): void {
   const clear = clearHeading(l);
   if (clear !== null) { steer(l, clear); return; }
-  const r = Math.round(range / 10) * 10;
+  // He holds her where he judges the range is his: the truth he gives the keeper is his range over his judgement.
+  let r = Math.round(range / (l.judge ?? 1) / 10) * 10;
+  // Nor does he give the station again for a change in his range of less than a tenth: he keeps the one he gave.
+  const [kind, b, given] = (l.c.plan?.issued ?? "").split(":");
+  if (kind === "station" && Number(b) === bearing && Math.abs(Number(given) - r) < STATION_STEP * r) r = Number(given);
   issue(l, `station:${bearing}:${r}`, [{ kind: "keep-station", target: l.enemy.id, name: l.enemy.ship.name, mode: "station", at: { bearing, range: r } }]);
 }
 
@@ -96,12 +127,14 @@ export function sailable(l: Look, want: number): number {
 /** Steer for a heading she can sail; tacking first if the shorter way round is through the wind. */
 function steer(l: Look, want: number, extra: OrderSpec[] = []): void {
   if (l.v.crew.manoeuvre && !l.v.crew.manoeuvre.done) return;
-  if (l.c.plan?.kind !== "haul-off" || l.f.range >= TOO_CLOSE) want = clearHeading(l) ?? want;
+  const clear = l.c.plan?.kind !== "haul-off" || l.f.range >= TOO_CLOSE ? clearHeading(l) : null;
+  if (clear !== null) want = clear;
+  const urgent = clear !== null || l.c.plan?.kind === "haul-off";
   const h = Math.round(sailable(l, want) / STEER_STEP) * STEER_STEP % 360;
   const now = l.v.ship.heading, turn = norm180(h - now), eye = norm180(l.f.wind.from - now);
   const throughWind = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
   const specs: OrderSpec[] = throughWind ? [{ kind: "tack" }, { kind: "steer", heading: h }] : [{ kind: "steer", heading: h }];
-  issue(l, `steer:${h}`, specs);
+  issue(l, `steer:${h}`, specs, urgent);
   for (const s of extra) issueOrder(l.world, s, l.v);
 }
 

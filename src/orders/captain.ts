@@ -38,7 +38,7 @@ import { pressing } from "./pressing.ts";
 import { hasStruck } from "./strike.ts";
 import { refitWanted } from "./refit.ts";
 import { BRACED, menOut } from "./rulings.ts";
-import { chaseSail, fightingSail, runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
+import { captainDice, chaseSail, fightingSail, runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
 import { GATHER_ON } from "./convoy.ts";
 import { factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
@@ -94,6 +94,8 @@ export interface Plan {
   windward0: number;
   /** The orders he gave for it last, by a key, so they are not given again each look. */
   issued?: string;
+  /** A slow captain's change wanted within the plan (the-imperfect-captain.md): when his delay is up (s). */
+  wanting?: number;
   /** Since when its success has held (s), for those that must hold a while. */
   holding?: number;
   /** Since when his broadside has not borne on her, within reach, while he engages (s): he turns it to her (routines.ts). */
@@ -211,6 +213,8 @@ export interface Captain {
    * Held in his own mind: what he knows of the consort in the fight is his own sight of her, and her signals.
    */
   consort?: Consort;
+  /** His judgement of the range (the-imperfect-captain.md): his error, a share of the range, and when he made it. */
+  judged?: { e: number; t: number };
   /** How many orders he has given, and how often he has been inside the half-cable limit (looks). */
   orders: number;
   fouls: number;
@@ -241,6 +245,8 @@ export interface Look {
   her: ShipSeen;
   f: Facts;
   skill: CrewSkill;
+  /** The range in `f` as he judges it, a share of the truth (the-imperfect-captain.md); unset, the truth. */
+  judge?: number;
 }
 
 export function lookOf(world: World, v: Vessel, c: Captain): Look | null {
@@ -316,15 +322,52 @@ export interface Character {
   think: number;
   /** How strongly the plan in hand holds him on a routine review (V3): its extra weight. */
   hold: number;
+  /**
+   * How well he judges the range by eye (the-imperfect-captain.md): the spread of his error, a share of the range.
+   * Unset, he judges it exactly (captains made before it, and par's).
+   */
+  eye?: number;
+  /** How slow he is to act on a change he wants within the plan he has: the mean of his delay (s). Unset, at once. */
+  react?: number;
 }
 
 /** The bounds his figures are drawn within (the plan: a quarter either way; 40 to 90 s; half as long to half as long again). */
-export const CHARACTER_BOUNDS = { range: [0.75, 1.25], alarm: [40, 90], think: [0.5, 1.5], hold: [2, 4] } as const;
+export const CHARACTER_BOUNDS = { range: [0.75, 1.25], alarm: [40, 90], think: [0.5, 1.5], hold: [2, 4], eye: [0.05, 0.2], react: [5, 30] } as const;
 
 /** His character, drawn evenly within its bounds. */
 export function drawCharacter(rng: Rng): Character {
   const between = ([a, b]: readonly [number, number]) => a + (b - a) * rng.next();
-  return { doctrine: DOCTRINE, range: between(CHARACTER_BOUNDS.range), alarm: Math.round(between(CHARACTER_BOUNDS.alarm)), think: between(CHARACTER_BOUNDS.think), hold: between(CHARACTER_BOUNDS.hold) };
+  const ch: Character = { doctrine: DOCTRINE, range: between(CHARACTER_BOUNDS.range), alarm: Math.round(between(CHARACTER_BOUNDS.alarm)), think: between(CHARACTER_BOUNDS.think), hold: between(CHARACTER_BOUNDS.hold) };
+  // Drawn after the others, so that each captain's earlier figures are as they were.
+  return { ...ch, eye: between(CHARACTER_BOUNDS.eye), react: between(CHARACTER_BOUNDS.react) };
+}
+
+/**
+ * He judges the range again this often (s), his error drifting with this time constant (s): a captain looks at his
+ * enemy, takes her masthead's angle or her look by eye, and holds to what he made of it. ESTIMATES.
+ */
+export const JUDGE_EVERY = 30, JUDGE_TAU = 180;
+
+/**
+ * The range as he judges it, as a share of the truth (the-imperfect-captain.md): 1 for a captain who judges exactly;
+ * for one with an eye, an error about his figure that drifts as he looks again, from his own dice.
+ */
+export function rangeJudgement(world: World, v: Vessel, c: Captain): number {
+  const eye = c.character?.eye;
+  if (!eye) return 1;
+  const z = () => Math.max(-2.5, Math.min(2.5, captainDice(world, v).normal()));
+  if (!c.judged) c.judged = { e: eye * z(), t: world.t };
+  else if (world.t - c.judged.t >= JUDGE_EVERY - 1e-9) {
+    const rho = Math.exp(-(world.t - c.judged.t) / JUDGE_TAU);
+    c.judged = { e: rho * c.judged.e + eye * Math.sqrt(1 - rho * rho) * z(), t: world.t };
+  }
+  return Math.max(0.5, 1 + c.judged.e);
+}
+
+/** His look with the range as he judges it, and the judgement kept for the station he gives (routines.ts). */
+function judgedLook(l: Look): Look {
+  const k = rangeJudgement(l.world, l.v, l.c);
+  return k === 1 ? l : { ...l, f: { ...l.f, range: l.f.range * k }, judge: k };
 }
 
 /** What he has learned of the player this fight (V5). */
@@ -509,8 +552,10 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   }
   weighExchange(l);
   if (chasing(l)) return [];
-  if (c.plan) c.status = runRoutine(l);
-  workGuns(l);
+  // His routine and his guns go by the range as he judges it; his reflexes above by what is before his eyes.
+  const seen = judgedLook(l);
+  if (c.plan) c.status = runRoutine(seen);
+  workGuns(seen);
   return [];
 }
 

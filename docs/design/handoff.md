@@ -593,6 +593,14 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The imperfect captain (2026-12-18, batteries worktree; the-imperfect-captain.md)
+
+The coded French captain judges the range by eye and is slow to act on a change: `Character.eye` and `react`
+(drawn last in `drawCharacter`), `rangeJudgement` and the judged look in `commandShip` (`src/orders/captain.ts`);
+the delay in `issue`, the station given by his judgement and kept within a tenth, and `captainDice` in
+`src/orders/routines.ts`. Reflexes exact. Missed stays not built. Seeds moved: the straight fight to 8, the lugger's
+checks to 1 and 7; the measures are in the plan. Test: `test/orders/imperfect-captain.test.ts`.
+
 ### The pickup from the career is the career's day (J6, 2026-12-18, batteries worktree)
 
 `pickupOptionsFor(c)` in `src/cli/career-day.ts` gives the pickup the week's last morning's wind (`CoveDay`); its sea
