@@ -58,7 +58,7 @@ describe("asking what is in the guns", () => {
     holding(w, true, false);
     gunsOf(ours(w)).powder!.left = 0;
     expect(execute(s, "are any guns still with shot and powder on the larboard side?")).toEqual([
-      "First lieutenant: None of the larboard guns has a round in it, sir; all twenty-two starboard guns have. Round shot, laid for her hull. The gunner has no more powder to serve.",
+      "First lieutenant: None of the larboard guns has a round in it, sir; all twenty-two starboard guns have. Round shot, laid for her hull. Laid on the cask. The gunner has no more powder to serve.",
     ]);
   });
 
