@@ -77,6 +77,18 @@ describe("the master's warnings (CS7)", () => {
     expect(said(w, events, "shoal-water")[0]).toMatch(/^Master: Shoal water ahead, sir: the (chart|lead) gives no more than [a-zA-Z ]+fathoms?[a-z ]* [a-z -]+ ahead\. Shall we alter course (a point|two points|four points) to (starboard|larboard), sir\?$/);
   });
 
+  it("standing out, does not take the shoal cast just behind her for water ahead (ce's play of the landing, 2026-12-18)", () => {
+    // Standing north into deeper water, the lead under her a fathom short of what she wants: the chart deepens ahead.
+    const w = sloop({ x: -600, y: 200 }, { coast: tided(0), speedKn: 4 }), v = w.ships[0]!;
+    keepCast(v, { t: w.t, x: -600, y: 200, fathoms: 2.5 });
+    const events = sail(w, 60);
+    expect(said(w, events, "shoal-water")).toEqual([]);
+    // Standing south, toward the shore, the same cast is shoal water ahead.
+    const inward = sloop({ x: -600, y: 200 }, { coast: tided(0), speedKn: 4, heading: 180 });
+    keepCast(inward.ships[0]!, { t: inward.t, x: -600, y: 200, fathoms: 2.5 });
+    expect(said(inward, sail(inward, 60), "shoal-water").length).toBeGreaterThan(0);
+  });
+
   it("reads the period chart: he warns of the rock it shows, and not of one it leaves off (CS9)", () => {
     const withChart = (fate: RockFate): Coast => {
       const coast = tided(2);

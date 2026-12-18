@@ -1158,6 +1158,12 @@ The coordinator's overnight direction: the landing playable from the captain's v
   he would wear her, and a wear from hove to bears away a cable and more to leeward first, onto what she is setting
   toward. Now, if the water to leeward is not clear for the wear's sweep and her own tack's course is clear, she
   fills on her own tack (found at seed 11, stand-off-turn worktree).
+- **From ce's play of the landing, 2026-12-18** (the coordinator's word): the leadsman calls no bottom once, then again
+  only after bottom has been found and lost, or after half an hour (`NO_BOTTOM_AGAIN_S` in `src/orders/lead.ts`;
+  every five minutes was a dozen calls in an hour's wait). Standing out, the master's look ahead sets aside the casts
+  taken at her or behind her (`aheadDepth` in `src/orders/pilotage.ts`): heading out from three and a half fathoms he
+  asked to heave to for "no more than three fathoms and a half ten yards ahead", the cast just taken under her.
+  Standing out is judged by the chart a cable ahead against the chart where she is.
 - **Found and not mended:** the route can still pass a cable off a reef covered at high water (seed 11).
   Below, a light seen is said twice at once (the watch's report, then the call).
 - **Play it:** `npx tsx src/cli/play.ts new landing --seed 3`, then "darken ship", "keep the lead going", "go

@@ -58,6 +58,8 @@ export interface Leadsmen {
 
 /** With no way on her, he calls again after this long (s) though the water is the same (T91, fault 21). */
 const STILL_CALL_S = 300;
+/** No bottom again, the leadsman calls it no oftener than this (s). */
+const NO_BOTTOM_AGAIN_S = 1800;
 /** Under this through the water (knots) she has no way on her, for his calls. */
 const NO_WAY_KN = 0.5;
 
@@ -155,8 +157,9 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   const still = !!v.crew.moored || !!v.ship.aground || v.crew.manoeuvre?.kind === "heave-to" || kn < NO_WAY_KN;
   const last = lead.called, whole = (f: number | null) => (f === null ? null : Math.floor(f));
   const same = !!last && whole(last.fathoms) === whole(fathoms) && !newBottom && world.t - last.t < STILL_CALL_S;
-  // No bottom again, under way in deep water, he calls every five minutes (the landing at the chart, found in play).
-  const deepAgain = fathoms === null && !!last && last.fathoms === null && world.t - last.t < STILL_CALL_S;
+  // No bottom again he calls only after half an hour: once bottom is found and lost, he calls it afresh (the landing at
+  // the chart, found in play; every five minutes was still a dozen calls an hour, ce's play of 2026-12-18).
+  const deepAgain = fathoms === null && !!last && last.fathoms === null && world.t - last.t < NO_BOTTOM_AGAIN_S;
   if (!(still && same) && !deepAgain) {
     events.push({ t: world.t, type: "Sounding", significance: 1, data });
     lead.called = { t: world.t, fathoms };

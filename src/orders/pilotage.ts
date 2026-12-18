@@ -81,6 +81,23 @@ export function believedDepth(world: World, v: Vessel, pt: { x: number; y: numbe
 }
 
 /**
+ * The water he believes at a point ahead of her: as `believedDepth`, but standing out (`outward`: the chart a cable
+ * ahead deeper than where she is) a cast taken at her or behind her does not speak for it: that is water she is
+ * leaving, not water she will meet (ce's play of the landing, 2026-12-18: "no more than three fathoms and a half ten
+ * yards ahead", heading out from three and a half). Standing in, or along the ground, every cast counts as before.
+ */
+function aheadDepth(world: World, v: Vessel, pt: { x: number; y: number }, t: number, reckoned: boolean, behind: ((c: { x: number; y: number }) => boolean) | null): { depth: number; by: "chart" | "lead" } {
+  const b = believedDepth(world, v, pt, t, reckoned);
+  if (b.by !== "lead" || !behind) return b;
+  const cast = castNear(v, pt, reckoned)!;
+  if (!behind(reckoned ? (cast.reckoned ?? cast) : cast)) return b;
+  return { depth: chartDepth(world, pt) + tideHeight(world, t, pt), by: "chart" };
+}
+
+/** The chart a cable ahead deeper than where she is by more than this (m): she is standing out (ESTIMATE). */
+const DEEPER_AHEAD = FATHOM / 4;
+
+/**
  * The first point ahead on a heading where he believes the water too little, within his look ahead (or `reach`),
  * along her track or a line `beside` it (m to starboard).
  */
@@ -95,12 +112,15 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
   const start = v.cls.hull.lwl / 2;
   const when = (d: number) => world.t + d / Math.max(speed, UNDER_WAY);
   let found: { distance: number; depth: number; by: "chart" | "lead" } | null = null;
+  // Standing out, the casts at her or behind her are set aside for the water ahead (aheadDepth).
+  const outward = chartDepth(world, { x: ox + ex * CABLE, y: oy + ny * CABLE }) > chartDepth(world, { x: ox, y: oy }) + DEEPER_AHEAD;
+  const behind = outward ? (c: { x: number; y: number }) => (c.x - ox) * ex + (c.y - oy) * ny < start : null;
   // Too little water, or ground that dries at low water: a reef or a bank the tide covers is a danger at every tide (J6:
   // hove to beside the east point's reef, covered on that tide, the master wore her onto it).
   const shoal = (b: { depth: number }, pt: { x: number; y: number }, t: number) => b.depth < need || b.depth - tideHeight(world, t, pt) < 0;
   for (let d = start; d <= reach; d += SAMPLE) {
     const pt = { x: ox + ex * d, y: oy + ny * d };
-    const b = believedDepth(world, v, pt, when(d), mine);
+    const b = aheadDepth(world, v, pt, when(d), mine, behind);
     if (shoal(b, pt, when(d))) { found = { distance: d, ...b }; break; }
   }
   // A charted rock smaller than the step between samples: tested where it lies, if her track passes over it.
@@ -109,7 +129,7 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
     const rx = r.x - here.x, ry = r.y - here.y, along = rx * ex + ry * ny;
     if (along < start || along > reach || (found && along >= found.distance)) continue;
     if (Math.abs(rx * ny - ry * ex) > r.radius + half) continue;
-    const at = { x: ox + rx, y: oy + ry }, b = believedDepth(world, v, at, when(along), mine);
+    const at = { x: ox + rx, y: oy + ry }, b = aheadDepth(world, v, at, when(along), mine, behind);
     if (shoal(b, at, when(along))) found = { distance: along, ...b };
   }
   return found;

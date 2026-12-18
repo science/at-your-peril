@@ -71,14 +71,14 @@ describe("the lead kept going (CS6)", () => {
   });
 
   // The landing at the chart (found in play): with way on her in deep water he sang out every cast, and the officers'
-  // words were lost among them. No bottom again is called every five minutes; each cast is still kept.
-  it("calls no bottom again only every five minutes, while each cast is kept", () => {
+  // words were lost among them. Every five minutes was still a dozen calls in an hour's wait (ce's play, 2026-12-18):
+  // no bottom is called once, then again only after bottom has been found and lost, or after half an hour.
+  it("calls no bottom once, and again only after half an hour, while each cast is kept", () => {
     const w = sloopAt(0, 200, 40, { speedKn: 4, kn: 10 }), v = w.ships[0]!;
     keepLead(w, v, { by: "captain" });
-    const calls = said(w, sail(w, 600), "Sounding");
-    expect(calls.length).toBeGreaterThanOrEqual(2);
-    expect(calls.length).toBeLessThanOrEqual(3);
-    expect(v.casts!.length).toBeGreaterThan(5);
+    expect(said(w, sail(w, 1700), "Sounding")).toEqual(["Leadsman: No bottom with this line!"]);
+    expect(v.casts!.length).toBeGreaterThan(15);
+    expect(said(w, sail(w, 200), "Sounding")).toEqual(["Leadsman: No bottom with this line!"]);
   });
 
   it("brings up a clean lead over rock", () => {
