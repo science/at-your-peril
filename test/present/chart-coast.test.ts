@@ -119,3 +119,14 @@ describe("the casts at the terminal (the landing at the chart)", () => {
     expect(execute(r.session, "chart").join("\n")).toMatch(/The lead, the last casts pencilled: (?:\d\d:\d\d (?:\d+ (?:s|m|sh|g|r)|no bottom)(?:; |\.))+$/m);
   });
 });
+
+describe("the places the orders name, printed on the sheet (the landing at the chart, found in play)", () => {
+  it("prints the cove and the two points in ink, and the sheet reaches them", async () => {
+    const { landingLevel, COVE } = await import("../../src/cli/landing-level.ts");
+    const w = landingLevel(11), f = chartFrame(w);
+    expect(f.printed.filter((p) => p.kind === "place").map((p) => p.name)).toEqual(["the cove", "the west point", "the east point"]);
+    const cove = toLatLon(w.origin, COVE);
+    expect(cove.lat).toBeGreaterThan(f.sheet!.south);
+    expect(cove.lat).toBeLessThan(f.sheet!.north);
+  });
+});

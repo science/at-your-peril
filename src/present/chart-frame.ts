@@ -41,7 +41,7 @@ export interface ChartFrame {
   v: typeof CHART_VERSION;
   /** The sheet's edges (deg), whole minutes of arc a mile beyond everything on it; null while it is blank. */
   sheet: ChartSheet | null;
-  /** The buoys and boats laid for the level, printed in ink. */
+  /** The buoys and boats laid for the level, and the places its orders name (kind "place"), printed in ink. */
   printed: { id: string; name: string; kind: string; lat: number; lon: number }[];
   pencil: ChartPencil[];
   /** A trial's course: each mark with its side, and whether it has been reported passed. */
@@ -69,7 +69,10 @@ function sheetOf(points: LatLon[]): ChartSheet | null {
 }
 
 export function chartFrame(world: World): ChartFrame {
-  const printed = world.objects.filter((o) => !o.motion).map((o) => ({ id: o.id, name: o.name, kind: o.kind, ...at(world, o) }));
+  // The places the level's orders name are on the chart in ink, as a chart names its coves and points (the landing at
+  // the chart, found in play: the sheet held only where she had been, and the cove lay off it).
+  const places = (world.levelOrders?.places ?? []).map((p) => ({ id: p.id, name: p.name, kind: "place", ...at(world, p) }));
+  const printed = [...world.objects.filter((o) => !o.motion).map((o) => ({ id: o.id, name: o.name, kind: o.kind, ...at(world, o) })), ...places];
   const pencil = chartOf(world).marks.map((m): ChartPencil => {
     const base = { id: m.id, of: m.of, name: m.name, t: m.t, when: clockTime(m.t), seen: m.seen, by: m.by };
     if (m.kind === "position") return { ...base, kind: "position", ...at(world, m), fixed: m.fixed };
