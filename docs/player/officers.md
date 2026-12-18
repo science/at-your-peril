@@ -222,7 +222,9 @@ A danger on the course reads like this:
 - **Yes** (`yes`, `aye`, `make it so`, `very well`): he carries out his proposal as your order,
   and gives it a minute to take effect before he will speak of the matter again (a turn takes
   time to show). If it still holds after that, he raises it as a new matter.
-- **No** (`no`, `not now`, `leave her as she is`): he says what he will not do ("We'll
+  A yes may name the matter: `yes, bend them`.
+- **No** (`no`, `not now`, `leave her as she is`, or a no with your reason, `no, she'll do as
+  she is`): he says what he will not do ("We'll
   not set all plain sail.") and lets it be. He may raise it again after a
   while, if it still holds. How long depends on what kind of matter it is, and the wait doubles
   each time you say no (details below). He raises it sooner if it grows worse: the buoy is

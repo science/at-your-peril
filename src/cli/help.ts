@@ -305,7 +305,8 @@ stern and rake you ("Shall we alter course four points to starboard, sir?"), and
 the lee guns from reaching her ("Shall I shorten sail to double-reefed topsails?").
 ${more("officers.md")}`,
     examples: {
-      replies: [["yes", "yes"], ["aye", "yes"], ["make it so", "yes"], ["no", "no"], ["not now", "no"], ["I know it", "noted"], ["I mean to", "noted"],
+      replies: [["yes", "yes"], ["aye", "yes"], ["make it so", "yes"], ["yes, bend them", "yes"], ["no", "no"], ["not now", "no"], ["no, she'll do as she is", "no"],
+        ["I know it", "noted"], ["I mean to", "noted"],
         ["say no more of it", "silence"], ["don't trouble me with such things", "silence-kind"]],
       commands: ["speak freely"],
     },

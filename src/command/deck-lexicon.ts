@@ -395,14 +395,15 @@ function readChasers(said: string): DeckIntent | null {
 /** The hand lead (the-coast.md, section 4): kept going, a man in each chains, one cast, or stopped. */
 const LEAD_KEEP = [
   /^(?:keep|get|set) (?:the )?lead going$/,
-  /^(?:keep|get) (?:a )?(?:man|leadsman|hand) (?:in|into) (?:the )?chains$/,
-  /^(?:a )?(?:man|leadsman|hand) (?:in|into) (?:the )?chains$/,
+  // "get a man in the chains with the lead" (J6's UAT: not understood).
+  /^(?:keep|get|put) (?:a )?(?:man|leadsman|hand) (?:in|into) (?:the )?chains(?: with (?:the |a )?(?:hand )?lead)?$/,
+  /^(?:a )?(?:man|leadsman|hand) (?:in|into) (?:the )?chains(?: with (?:the |a )?(?:hand )?lead)?$/,
   /^keep (?:(?:the )?lead|sounding|soundings)(?: going)?$/,
   /^(?:sound|keep sounding) as (?:we go|she goes)$/,
   /^(?:start|commence) sounding$/,
 ];
 const LEAD_BOTH = [
-  /^(?:a )?(?:man|leadsman|hand) in (?:each|both) chains$/,
+  /^(?:(?:put|get) )?(?:a )?(?:man|leadsman|hand) in (?:each|both) chains(?: with (?:the |a )?(?:hand )?lead)?$/,
   /^(?:2|two) leadsmen$/,
   /^(?:(?:put|get) )?(?:leadsmen|men|hands) in (?:each |both )?chains$/,
   /^(?:a )?lead (?:going )?(?:on|from) (?:each|both) sides?$/,

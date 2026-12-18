@@ -198,7 +198,8 @@ function raidOrders(world: World, night: boolean, service = false): LevelOrders 
     ],
     places: [
       ...world.batteries!.map((b) => ({ id: b.id, name: b.name, x: b.x, y: b.y })),
-      { id: cove.id, name: cove.name, x: cove.x, y: cove.y },
+      // Both landing places, the cove and the strand (J6's UAT: "where is the strand below the town?").
+      ...world.shorePlaces!.map((p) => ({ id: p.id, name: p.name, x: p.x, y: p.y })),
     ],
   };
 }

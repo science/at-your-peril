@@ -49,6 +49,17 @@ describe("the captain's reply, offline", () => {
     expect(replyOffline("I've seen the buoy and I mean to shave it close")).toBeNull();
   });
 
+  it("a yes or no with words that only enlarge on it (J6's UAT: 'yes, bend them', 'no, she'll do as she is')", () => {
+    expect(replyOffline("yes, bend them")).toBe("yes");
+    expect(replyOffline("Aye, set it, Mr Hale")).toBe("yes");
+    expect(replyOffline("no, she'll do as she is")).toBe("no");
+    expect(replyOffline("No, it can wait")).toBe("no");
+    expect(replyOffline("no, we'll stand on a while")).toBe("no");
+    // An order after a no is still an order, read as one.
+    expect(replyOffline("no, steer south")).toBeNull();
+    expect(replyOffline("yes, and steer south by west a little after")).toBeNull();
+  });
+
   it("knows when the captain lifts a silence", () => {
     expect(isSpeakFreely("You may speak freely, gentlemen")).toBe(true);
     expect(isSpeakFreely("speak freely")).toBe(true);

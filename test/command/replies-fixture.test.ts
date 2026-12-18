@@ -34,8 +34,9 @@ afterAll(() => {
 });
 
 describe("the captain's replies in his own words", () => {
-  it("are none of them exact phrases (they are for Jev)", () => {
-    for (const l of fixture.lines) expect(replyOffline(l.said), l.said).toBeNull();
+  it("are none of them exact phrases (they are for Jev), or read offline as Jev should read them", () => {
+    // A plain no with its reason is read offline since J6's UAT ("no, she'll do as she is").
+    for (const l of fixture.lines) expect([null, l.expect], l.said).toContain(replyOffline(l.said));
   });
 
   for (const l of fixture.lines) {

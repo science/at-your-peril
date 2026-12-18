@@ -195,3 +195,12 @@ describe("the coast's alarm at Erquy (T88's signal posts)", () => {
     for (const b of w.batteries!) expect(b.alarm?.why, b.id).toBe("coast");
   });
 });
+
+describe("the strand among the orders' places (J6's UAT: 'where is the strand below the town?' was not understood)", () => {
+  it("is asked after and answered by the master from his reckoning, as the cove is", async () => {
+    const { createSession, execute } = await import("../../src/cli/session.ts");
+    const s = createSession(raidLevel(3), { autoPause: "off" });
+    expect(execute(s, "where is the strand below the town?")).toEqual([expect.stringMatching(/^Master: The strand below the town bears [a-z -]+, [0-9.]+ miles, by account, sir\./)]);
+    expect(execute(s, "where is the strand?")[0]).toMatch(/^Master: The strand below the town bears/);
+  });
+});

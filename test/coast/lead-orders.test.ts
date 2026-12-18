@@ -37,6 +37,17 @@ describe("the lead's orders (CS6)", () => {
     expect(say(s, "keep the lead going")).toMatch(/^Master: The lead's going, sir\.$/);
   });
 
+  it("'get a man in the chains with the lead' is the same (J6's UAT: not understood)", () => {
+    for (const line of ["get a man in the chains with the lead", "put a leadsman in the chains", "a man in the chains with the lead"]) {
+      const { s, w } = game();
+      expect(say(s, line)).toBe("Master: Aye aye, sir: a man in the chains.");
+      expect(ours(w).lead).toMatchObject({ on: true, chains: 1 });
+    }
+    const { s, w } = game();
+    expect(say(s, "a man in each chains with the lead")).toBe("Master: Aye aye, sir: a man in each chains.");
+    expect(ours(w).lead).toMatchObject({ chains: 2 });
+  });
+
   it("'a man in each chains' puts two there", () => {
     const { s, w } = game();
     expect(say(s, "a man in each chains")).toBe("Master: Aye aye, sir: a man in each chains.");

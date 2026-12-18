@@ -42,6 +42,20 @@ const PHRASES: Record<ReplyKind, string[]> = {
     "do not trouble me with that again"],
 };
 
+/**
+ * A plain yes or no with words that only enlarge on it (J6's UAT): "yes, bend them" (a short yes naming the matter by
+ * a pronoun), "no, she'll do as she is" (a no with its reason). Words that could be an order of their own are not
+ * taken: "no, steer south" is read as the order.
+ */
+function enlarged(ps: string[]): ReplyKind | null {
+  const [first, ...rest] = ps;
+  const lead = REPLY_KINDS.find((k) => PHRASES[k].includes(first!));
+  if ((lead !== "yes" && lead !== "no") || !rest.length) return null;
+  const words = (p: string) => p.split(/\s+/).length;
+  if (lead === "yes") return rest.every((p) => words(p) <= 4 && /\b(?:them|it|her|that|those|so)$/.test(p)) ? "yes" : null;
+  return rest.every((p) => words(p) <= 8 && /^(?:she|she'll|she's|it|it'll|it's|we|we'll|we're|they|they'll|i|i'll|i'd|that|that'll|there's|not)\b/.test(p)) ? "no" : null;
+}
+
 /** The captain lifts every silence: "you may speak freely". */
 const SPEAK_FREELY = ["speak freely", "you may speak freely", "speak your minds", "you may speak your minds", "report as you see fit", "you may report as you see fit"];
 
@@ -60,7 +74,7 @@ export function replyOffline(text: string): ReplyKind | null {
   const ps = parts(text);
   if (!ps.length) return null;
   const kinds = ps.map((p) => REPLY_KINDS.find((k) => PHRASES[k].includes(p)) ?? null);
-  if (kinds.some((k) => k === null)) return null;
+  if (kinds.some((k) => k === null)) return enlarged(ps);
   const ks = kinds as ReplyKind[];
   if (ks.includes("yes") && ks.some((k) => k !== "yes")) return null; // yes and no together
   return ks.reduce((a, b) => (STRENGTH[b] > STRENGTH[a] ? b : a));

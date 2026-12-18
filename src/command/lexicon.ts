@@ -653,9 +653,13 @@ const FRAMES: Frame[] = [
       const m = WHERE_IS.exec(rest);
       if (m) return { kind: "ask", about: "bearing", of: m[1] ?? m[2]! };
       // Any place the level's orders name: "where is the west point?" (the landing at the chart).
-      for (const p of ctx.marks.filter((k) => k.place)) {
-        const name = normalise(p.name).text.replace(/^the /, "");
-        if (new RegExp(WHERE_IS.source.replaceAll(`(${WHERE_WHAT})`, `(${name})`)).test(rest)) return { kind: "ask", about: "bearing", of: p.id };
+      // By its head alone too, "where is the strand?" for the strand below the town, where no other place shares it.
+      const places = ctx.marks.filter((k) => k.place);
+      const headOf = (n: string) => normalise(n).text.replace(/^the /, "").split(/ (?:below|under|above|on|at|by|of|in|off|near) /)[0]!;
+      for (const p of places) {
+        const name = normalise(p.name).text.replace(/^the /, ""), head = headOf(p.name);
+        const names = head !== name && places.filter((q) => headOf(q.name) === head).length === 1 ? [name, head] : [name];
+        if (names.some((n) => new RegExp(WHERE_IS.source.replaceAll(`(${WHERE_WHAT})`, `(${n})`)).test(rest))) return { kind: "ask", about: "bearing", of: p.id };
       }
       return null;
     },
