@@ -145,3 +145,25 @@ describe("one reckoning for both officers (J6's UAT, finding 8: the master and t
     expect(bearingWords(w, me, { x: me.x, y: me.y + 1852 * 7.4 })).toBe("north, about seven miles");
   });
 });
+
+describe("the cutter away on her errand (J6's UAT, finding 10: the offer to send her repeated every twenty minutes)", () => {
+  it("at the pickup, the aim is to wait for her, and the first lieutenant offers nothing", async () => {
+    const { pickupLevel } = await import("../../src/cli/landing-level.ts");
+    const { pickupStep } = await import("../../src/orders/pickup-aims.ts");
+    const w = pickupLevel(6);
+    w.lanterns![0]!.answered = w.t;
+    w.landingsDue = [{ boat: "cutter", landing: { how: "take-off", place: "cove", party: "passengers", stage: "pulling" } }];
+    expect(pickupStep(w)).toEqual({ aim: "Wait for the cutter to come back with the passengers." });
+  });
+
+  it("at the landing likewise", async () => {
+    const { landingStep } = await import("../../src/orders/landing-aims.ts");
+    const w = landingLevel(6);
+    w.lanterns![0]!.answered = w.t;
+    w.landingsDue = [{ boat: "cutter", landing: { how: "land", place: "cove", party: "passengers", stage: "pulling" } }];
+    expect(landingStep(w)).toEqual({ aim: "Wait for the cutter to come back from the cove." });
+    // Finding 12: the passengers landed, but the boat not back, the ship does not know it.
+    w.shoreParties!.find((p) => p.kind === "passengers")!.where = "ashore";
+    expect(landingStep(w)).toEqual({ aim: "Wait for the cutter to come back from the cove." });
+  });
+});

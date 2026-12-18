@@ -2,6 +2,7 @@
  * The landing's aims (tickets.md T93): what its orders ask at each moment, and the first lieutenant's reminder of
  * the next step. The user's UAT found no one said to wait for the friends' light from about eight.
  */
+import { onErrand } from "./landing.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatVessel } from "./boats.ts";
@@ -28,6 +29,8 @@ export function landingStep(world: World): LevelStep | null {
   const cove = world.shorePlaces?.find((p) => p.id === "cove");
   if (!cove) return null;
   const me = ours(world), party = world.shoreParties?.find((p) => p.kind === "passengers");
+  // Nothing of the boat's work is seen from the ship at night: until she is back alongside, she is away (finding 12).
+  if (onErrand(world, "land")) return { aim: "Wait for the cutter to come back from the cove." };
   if (party?.where === "ashore") return { aim: "Done: the passengers are ashore. Stand off the land before daylight." };
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back from the cove." };
   const lantern = world.lanterns?.[0];

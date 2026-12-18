@@ -2,6 +2,7 @@
  * The pickup's aims (mission-2-joined.md, J5): what its orders ask at each moment, and the first lieutenant's reminder
  * of the next step, as the landing's (landing-aims.ts) with the party ashore to be taken off.
  */
+import { onErrand } from "./landing.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatVessel } from "./boats.ts";
@@ -14,6 +15,7 @@ export function pickupStep(world: World): LevelStep | null {
   const cove = world.shorePlaces?.find((p) => p.id === "cove");
   if (!cove) return null;
   const me = ours(world), party = world.shoreParties?.find((p) => p.kind === "passengers");
+  if (onErrand(world, "take-off")) return { aim: "Wait for the cutter to come back with the passengers." };
   if (party?.where === "ship") return { aim: "Done: the passengers are aboard. Stand off the land before daylight." };
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back with the passengers." };
   const lantern = world.lanterns?.[0];

@@ -566,3 +566,11 @@ export function strandedAt(world: World): { rock: boolean; floats: boolean; seen
   }
   return { rock, floats: false, seen: true };
 }
+
+/**
+ * Whether a boat of ours is away on a landing of this kind: sent, on the beach, or coming back and not yet reported
+ * alongside (J6's UAT, finding 10: the first lieutenant offered to send her every twenty minutes while she was away).
+ */
+export function onErrand(world: World, how: Landing["how"]): boolean {
+  return world.ships.some((v) => boatOfficerOf(v)?.landing?.how === how) || (world.landingsDue ?? []).some((d) => d.landing.how === how);
+}
