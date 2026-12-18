@@ -12,7 +12,7 @@ import type { Progress } from "../exercise/progress.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
 import { thickWeather } from "./thick-weather.ts";
-import { landingLevel, pickupLevel } from "./landing-level.ts";
+import { landingLevel, pickupLevel, type CoveDay } from "./landing-level.ts";
 import { anchorageLevel, type AnchorageOptions } from "./anchorage-level.ts";
 
 /**
@@ -58,6 +58,8 @@ export interface ScenarioOptions {
   blow?: AnchorageOptions["blow"]; stranger?: boolean;
   /** The raid as the career's day (J6, finding 4). */
   raid?: RaidDay;
+  /** The pickup as the career's day (J6). */
+  pickup?: CoveDay;
 }
 
 /**
@@ -114,7 +116,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     describe: "The pickup.\n"
       + "HMS Pelican, 18, brig-sloop, hove to three miles off the cove at four in the evening, the seventh night after the landing. "
       + "The passengers are ashore, to be taken off before first light; they will show a light. help night, help landing.",
-    create: (seed?: number, o?: ScenarioOptions) => pickupLevel(seed ?? 1, o?.night),
+    create: (seed?: number, o?: ScenarioOptions) => pickupLevel(seed ?? 1, o?.night, o?.pickup),
   },
   anchorage: {
     title: "The anchorage: to an anchor in a cove, and a gale",

@@ -106,12 +106,17 @@ export function landingLevel(seed = 1, night: Night = "dark"): World {
 /** The pickup comes on the seventh night after the landing (a-particular-service.md, act 3). */
 export const PICKUP_AFTER_DAYS = 7;
 
+/** The cove's day from the career (J6; career-day.ts): the wind (from, deg; kn). Unset, the level's light westerly. */
+export interface CoveDay { wind?: { from: number; kn: number } }
+
 /**
  * The pickup (mission-2-joined.md, J5): the same cove on the seventh night after the landing, the passengers ashore
  * and showing their own light from eight, to be taken off by the boat before first light. Its night's swell is its own.
  */
-export function pickupLevel(seed = 1, night: Night = "dark"): World {
-  const world = coveNight(seed, night, PICKUP_AFTER_DAYS, landingSwell(seed + 7919), "pickup");
+export function pickupLevel(seed = 1, night: Night = "dark", day: CoveDay = {}): World {
+  // From the career (J6) the week's last morning's wind, and the sea at least what it raises over the night's swell.
+  const wind = day.wind, swell = landingSwell(seed + 7919);
+  const world = coveNight(seed, night, PICKUP_AFTER_DAYS, wind ? Math.max(swell, probableWaveHeight(wind.kn)) : swell, "pickup", wind);
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ashore", place: "cove",
     names: ["the count", "his nephew", "the priest", "the young woman"],
@@ -142,11 +147,11 @@ function coveChart(bay: Coast): Coast {
 }
 
 /** The cove at four in the evening, `days` after the night named, she hove to three miles off with the swell given. */
-function coveNight(seed: number, night: Night, days: number, swell: number, level: string): World {
+function coveNight(seed: number, night: Night, days: number, swell: number, level: string, wind: { from: number; kn: number } = { from: 270, kn: WIND_KN }): World {
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
-    wind: { from: 270, kn: WIND_KN }, seed, waveHeight: swell,
-    weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
+    wind, seed, waveHeight: swell,
+    weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", wind.kn),
     origin: FIXTURE_ORIGIN, coast: coveChart(fixtureBay()), t: LANDING_START, epoch: landingEpoch(night) + days * 86_400_000,
   });
   // She lies hove to, three miles off: the master heaves her to before the level begins, as in the first demo.

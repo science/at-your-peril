@@ -152,3 +152,9 @@ costs anything. These are the defaults, for the coordinator to put to the user; 
    <time>`), not an order through the parser: the game's own controls stay typed commands. It runs on past the
    first lieutenant's reminders and the wind's reports; trouble, an officer's question and the night orders' calls
    still stop it (`QUIET_WHILE_CALLED` in `src/cli/session.ts`). A call at first light, by the sun, is not built.
+8. The pickup from the career is the career's day (J6; batteries worktree, 2026-12-18, agreed with ce): the
+   seventh night is the evening after the week's last morning, and the week draws no weather for a seventh day, so
+   its wind is that morning's (`pickupOptionsFor` in `src/cli/career-day.ts`). The sea is the night's own swell, or
+   what that wind raises if it is more. Its seed is the career's for the level (`careerLevelSeed`, j6-more's rule for every level the career
+   hands over; only a raid taken from the week's morning keeps the week's, `careerDaySeed`). The wind is kept in the
+   command log's header (`pickup`). Away from the career it keeps its light westerly.

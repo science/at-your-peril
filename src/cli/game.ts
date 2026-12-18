@@ -5,6 +5,8 @@
  * returned as a message to show, never an exit.
  */
 import { careerDaySeed, raidDayOf, raidOptionsFor, type RaidDay } from "./raid-level.ts";
+import { pickupOptionsFor } from "./career-day.ts";
+import type { CoveDay } from "./landing-level.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
 import { newCareer, serviceNight } from "../exercise/career.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
@@ -53,6 +55,8 @@ export interface LevelOptions {
   stranger?: false;
   /** The raid as the career's day, likewise (J6, finding 4). */
   raid?: RaidDay;
+  /** The pickup as the career's day, likewise (J6). */
+  pickup?: CoveDay;
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -83,8 +87,11 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const lent = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }).marines : undefined;
   // The raid as the career's day (J6, finding 4): her name, the week's day, its wind and sea, and a seed of the
   // week's, so the day played again is the same night. A replay's from its header; the harness's as it passes them.
-  const isRaid = name === "raid" || name === "raid-night", at = serviceStore && isRaid ? serviceStore.load() : null;
-  const raidDay = replay ? replay.header.raid : at ? raidDayOf(raidOptionsFor(at)) : o.raid;
+  const isRaid = name === "raid" || name === "raid-night", isPickup = name === "pickup";
+  const at = serviceStore && (isRaid || isPickup) ? serviceStore.load() : null;
+  const raidDay = replay ? replay.header.raid : at && isRaid ? raidDayOf(raidOptionsFor(at)) : o.raid;
+  // The pickup likewise (J6): the week's last morning's wind, and the week's seed for the night.
+  const pickupDay = replay ? replay.header.pickup : at && isPickup ? pickupOptionsFor(at) ?? undefined : o.pickup;
   const seed = (!replay && at ? careerDaySeed(at, name) : null) ?? o.seed;
   const marines = replay ? replay.header.marines : lent ?? o.marines;
   // The anchorage from the week (J4): the day's blow at the anchorage's own strength, and no stranger.
@@ -94,7 +101,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const world = scenario.create(seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
     ...(night ? { night } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
-    ...(raidDay ? { raid: raidDay } : {}),
+    ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}),
   });
   const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
   if (damage) world.damage = damage;
@@ -114,6 +121,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
     ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
+    ...(pickupDay ? { pickup: pickupDay } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),
