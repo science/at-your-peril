@@ -147,13 +147,14 @@ export const RAID_BOAT = "first-cutter";
 
 /**
  * The armed men a boat carries besides her crew. The raid's own boat, the cutter with the launch in company, forty
- * (batteries.md, "Which boats": the launch is not yet a boat that sails, so the cutter carries for both). Any other
- * boat by her length (ESTIMATE: two for each foot over eleven, the design's twenty for a 21-ft cutter alone): the
- * brig-sloop's 18-ft second cutter 14, her 16-ft jolly boat 10.
+ * (batteries.md, "Which boats"). The launch is a real boat now (T75 A8b), but the party still goes in one: the cutter
+ * or the launch, whichever is sent, carries for both (Decided here 14) until the landing in two boats is built. Any
+ * other boat by her length (ESTIMATE: two for each foot over eleven, the design's twenty for a 21-ft cutter alone):
+ * the brig-sloop's 18-ft second cutter 14, her 16-ft jolly boat 10.
  */
 export function boatCarries(world: World, boatId: string): number {
-  if (boatId === RAID_BOAT) return 40;
   const spec = ours(world).cls.boats?.find((x) => x.id === boatId);
+  if (boatId === RAID_BOAT || spec?.heavy) return 40;
   return spec ? Math.max(0, Math.round(2 * (spec.lengthFt - 11))) : 40;
 }
 

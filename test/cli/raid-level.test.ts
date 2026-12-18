@@ -16,7 +16,7 @@ import { carryOn } from "../../src/orders/raid-council.ts";
 import { hoistOut } from "../../src/orders/boats.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { councilFlaws, openCouncil } from "../../src/orders/raid-council.ts";
-import { raidResult } from "../../src/orders/raid-ashore.ts";
+import { boatCarries, raidResult } from "../../src/orders/raid-ashore.ts";
 import { placeOf } from "../../src/orders/landing.ts";
 import { clockTime } from "../../src/present/text.ts";
 import { raidLetter } from "../../src/present/raid-words.ts";
@@ -132,6 +132,17 @@ describe("the raid's level (BA9b)", () => {
     if (r.state === "spiked") expect(r.spikedUntil).toBeGreaterThan(w.t);
     const letter = raidLetter(w).join(" ");
     expect(letter).toMatch(/the battery on the cape commanded the anchorage(?: of Erquy)?, I sent my first lieutenant with thirty seamen to land at the cove under the cape and take it from the land side\./);
+  });
+});
+
+// The launch is a real boat now (T75 A8b). Until the party goes in two boats, the raid's own boat stands for the
+// cutter and the launch together: naming the launch must not leave the party the launch's own 22 places.
+describe("the raid's boats, with the launch a real boat", () => {
+  it("the first cutter or the launch: forty places, the two boats together; a smaller boat by her length", () => {
+    const w = raidLevel(1);
+    expect(boatCarries(w, "first-cutter")).toBe(40);
+    expect(boatCarries(w, "launch")).toBe(40);
+    expect(boatCarries(w, "jolly-boat")).toBeLessThan(20);
   });
 });
 

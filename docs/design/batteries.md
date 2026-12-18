@@ -576,9 +576,13 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     voice: "The enemy keeps a good lookout from the heights, and the signal post on the cape will pass the alarm to
     every battery of Erquy." The day demo is now par under French colours, at seed 2 (seed 1's party is seen on the
     climb and beaten back).
-- **The launch, the user's decision of 2026-12-17:** a real boat everywhere (T75 A8b, the anchoring session builds
-  it); laying out an anchor becomes a boat's trip. The raid's own boat, the first cutter standing for the cutter and
-  the launch (Decided here 10), is to be met to that change when it lands.
+14. **The party still goes in one boat, which carries for two** (2026-12-18, under the overnight rule: the
+    recommendation taken, the question sent to define-captain-chart-design). The launch is a real boat now (the
+    user's decision of 2026-12-17, T75 A8b, landed by the anchoring session). The raid's own boat still stands for
+    the cutter and the launch together: whichever of the two is sent carries forty (`boatCarries`). Before this,
+    naming the launch gave the party only her own 22 places. The landing in two boats, the first cutter with twenty
+    and the launch with twenty to twenty-five, each on its own errand, is the better design and a later piece. It
+    changes the boats' landing duties and the raid's timing, and par would be measured again.
 
 ## Questions for the user (for the interview)
 
