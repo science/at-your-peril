@@ -6,6 +6,7 @@
  * lieutenant reminds the captain of when that aim has stood a while with no order from him.
  */
 import type { Pt } from "../core/relative.ts";
+import { anchorageStep } from "./anchorage-aims.ts";
 import { landingStep } from "./landing-aims.ts";
 import { pickupStep } from "./pickup-aims.ts";
 import { raidStep } from "./raid-aims.ts";
@@ -39,6 +40,7 @@ export interface LevelStep {
 const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> = {
   pickup: pickupStep,
   landing: landingStep,
+  anchorage: anchorageStep,
   raid: raidStep, "raid-night": raidStep,
 };
 

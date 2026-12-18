@@ -3,12 +3,14 @@
  * when the officers' findings have nothing to offer and he is not getting her under way.
  * - Aground: "She's fast on the sand, sir: we'll lay out the kedge and heave her off on the flood, at about two."
  * - The raid, nothing sent yet: by day, "Stand off out of their reach and wait for dark, sir."
- * - The anchorage, not yet brought up: "Bring her to in five or six fathoms on the sand, sir."
+ * - The anchorage, not yet brought up, by its written orders (T93): "Bring her to in about nine fathoms on the sand, sir:
+ *   the anchorage bears south, about a mile." Without them, the nearest ground of five or six fathoms by the chart.
  */
 import { aboutTimeWords } from "../core/clock.ts";
 import { bottomAt, chartedDepth } from "../coast/coast.ts";
 import { tackleOf } from "../orders/anchors.ts";
 import { FATHOM } from "../orders/lead.ts";
+import { bearingWords } from "../orders/bearing-words.ts";
 import { floatsAt, groundWords } from "../orders/master-asks.ts";
 import { nextDark } from "../orders/raid-council.ts";
 import { ours, type World } from "../orders/world.ts";
@@ -55,6 +57,8 @@ function aimAdvice(world: World): string | null {
     return nextDark(world) === world.t ? "It's dark enough now, sir: we can send the party in." : "Stand off out of their reach and wait for dark, sir.";
   }
   if (world.aims?.some((a) => /\ban anchor\b/i.test(a)) && !v.crew.moored) {
+    const place = world.levelOrders?.id === "anchorage" ? world.levelOrders.places?.[0] : undefined;
+    if (place && world.coast) return `Bring her to in about nine fathoms on the ${groundWords(bottomAt(world, place))}, sir: the anchorage bears ${bearingWords(world, v.ship, place)}.`;
     const bottom = berthBottom(world);
     if (bottom) return `Bring her to in five or six fathoms on the ${bottom}, sir.`;
   }

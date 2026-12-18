@@ -1070,6 +1070,14 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings
   her up after `BRING_UP_S` lying still, marking `upTold` so the first bite is quiet and the riding answer says she
   lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
+- **T93 item 1, the anchorage's written orders** (tickets.md T93; `test/anchoring/written-orders.test.ts`).
+  `anchorageOrders` in `src/cli/anchorage-level.ts` sets `world.levelOrders` (from d'Auvergne; `ANCHORAGE` at (0, 550),
+  about nine fathoms by the lead at the start); `anchorageStep` (`src/orders/anchorage-aims.ts`, in `LEVEL_STEPS`) gives
+  the aim and the reminder: bend and stand in, anchor, veer and a second anchor once the mean wind is 28 kn with one
+  anchor short of the long service, ride it out, the stranger struck, taken or got away. The master's "what would you
+  advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
+  Found: a place named in written orders is not a mark, so "make for the anchorage" (or the landing's "the cove") is
+  not understood; steer by its bearing.
 - **T93 item 4, sail or helm at anchor** (anchoring.md, Decided here 22; `test/anchoring/sail-at-anchor.test.ts`).
   `questionOrders` (officers.ts) asks `questionAtAnchor` first; "riding-sail" in findings.ts and text.ts; yes is
   answered in `answerOfficer` (session.ts) by `weighThen` with the inquiry's orders. Golden unchanged.

@@ -144,5 +144,16 @@ merchants of your first command, she runs at the first gun unless your guns are 
 her within two cables, and a shot about her may make her master strike; hoist your own colours before
 you fire. Struck, send a boat to take possession of her. The level ends when she is taken, when she has
 got away to seaward, or at midnight.
+
+Your written orders, from Captain d'Auvergne at Jersey, are printed when the level opens: where the
+anchorage bears, the depth to anchor in (about nine fathoms, on the sand between the points), the
+gale to ride out, the coasters you may take or let be, and the day's end at midnight. `orders`
+reads them again. The status line `Aim:` says what they ask of you now: have the cables bent and
+stand in; bring her to an anchor; veer to the long service and let go a second anchor as the gale
+rises; ride it out. If the same aim has stood twenty minutes with no order from you, the first
+lieutenant reminds you of the next step, and every twenty minutes after: "The anchorage bears
+south, about a mile and a half, sir, and the cables are not bent." Asked "what would you advise?",
+the master says where to bring her to. Steer for the anchorage by its bearing: it is not a mark
+you can name in an order.
 In the god view each anchor is drawn at its point with its cable, coloured by the strain on it,
 and the circle she may swing in.

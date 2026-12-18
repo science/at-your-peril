@@ -1,0 +1,125 @@
+/**
+ * The anchorage's written orders (tickets.md T93, item 1; the user's UAT of the anchorage, 2026-12-18: "the goals
+ * unclear", they let go and then made sail with the anchor down). In period form, as the landing's: the aim, the place
+ * with its bearing and distance, what is expected, and what ends the day; the aim of the moment in the status, and the
+ * first lieutenant's reminder of the next step (src/orders/level-orders.ts).
+ */
+import { describe, expect, it } from "vitest";
+import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute } from "../../src/cli/session.ts";
+import { anchorageStep } from "../../src/orders/anchorage-aims.ts";
+import { tackleOf } from "../../src/orders/anchors.ts";
+import { levelAim, REMIND_AFTER } from "../../src/orders/level-orders.ts";
+import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { depthAt } from "../../src/coast/coast.ts";
+import { knots } from "../../src/core/units.ts";
+
+function run(w: World, seconds: number): GameEvent[] {
+  const all: GameEvent[] = [];
+  for (let i = 0; i < seconds * 2; i++) all.push(...stepWorld(w));
+  return all;
+}
+
+/** Her best bower down at the anchorage, with this many times the depth veered. */
+function riding(w: World, scope: number): void {
+  const a = tackleOf(ours(w)).find((x) => x.id === "best-bower")!, place = w.levelOrders!.places![0]!;
+  for (const x of tackleOf(ours(w))) x.bent = true;
+  a.where = "down";
+  a.at = { x: place.x, y: place.y };
+  a.out = scope * depthAt(w, a.at);
+}
+
+describe("the anchorage's written orders", () => {
+  it("are on the world, from Captain d'Auvergne, with the anchorage among their places", () => {
+    const w = anchorageLevel(1);
+    expect(w.levelOrders).toMatchObject({ id: "anchorage", from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey" });
+    expect(w.levelOrders!.places!.map((p) => p.id)).toEqual(["anchorage"]);
+  });
+
+  it("say where, what is expected, the coasters, and what ends the day", () => {
+    const text = anchorageLevel(1).levelOrders!.lines.join(" ");
+    expect(text).toMatch(/now bears south, about a mile and a [a-z]+ of you/);
+    expect(text).toMatch(/nine fathoms/);
+    expect(text).toMatch(/gale/);
+    expect(text).toMatch(/second anchor/);
+    expect(text).toMatch(/coaster/);
+    expect(text).toMatch(/midnight/);
+    expect(text).toMatch(/at your peril\.$/);
+  });
+
+  it("put the anchorage where the lead gives about nine fathoms in the cove", () => {
+    const w = anchorageLevel(1), place = w.levelOrders!.places![0]!;
+    expect(depthAt(w, place) / 1.8288).toBeGreaterThan(8);
+    expect(depthAt(w, place) / 1.8288).toBeLessThan(11);
+  });
+});
+
+describe("the anchorage's aim of the moment", () => {
+  it("at the start: have the cables bent and stand in", () => {
+    const w = anchorageLevel(1);
+    stepWorld(w);
+    expect(levelAim(w)).toBe("Have the cables bent, and stand in to the anchorage in the cove.");
+  });
+
+  it("the cables bent: bring her to an anchor in about nine fathoms", () => {
+    const w = anchorageLevel(1);
+    for (const a of tackleOf(ours(w))) a.bent = true;
+    expect(anchorageStep(w)?.aim).toBe("Bring her to an anchor in the cove, in about nine fathoms.");
+  });
+
+  it("riding to one anchor at a short scope as it comes on to blow: veer, and let go a second anchor", () => {
+    const w = anchorageLevel(1);
+    riding(w, 5);
+    w.wind.meanSpeed = knots(32);
+    expect(anchorageStep(w)?.aim).toMatch(/^Ride out the gale: veer to the long service, and let go a second anchor/);
+    expect(anchorageStep(w)?.remind).toMatch(/\(veer to the long service\)$/);
+  });
+
+  it("at the long service, or in a moderate wind: ride it out, and keep her off the rocks", () => {
+    const w = anchorageLevel(1);
+    riding(w, 7);
+    w.wind.meanSpeed = knots(32);
+    expect(anchorageStep(w)?.aim).toBe("Ride out the gale at your anchors, and keep her off the rocks.");
+    riding(w, 5);
+    w.wind.meanSpeed = knots(12);
+    expect(anchorageStep(w)?.aim).toBe("Ride out the gale at your anchors, and keep her off the rocks.");
+  });
+
+  it("the stranger taken: done", () => {
+    const w = anchorageLevel(1);
+    riding(w, 7);
+    w.convoy!.vessels[0]!.state = "taken";
+    expect(anchorageStep(w)?.aim).toMatch(/^Done: .* is taken\./);
+  });
+});
+
+describe("the first lieutenant's reminder at the anchorage", () => {
+  it("after twenty minutes with no order, the anchorage's bearing and the cables not bent", () => {
+    const w = anchorageLevel(1);
+    const said = run(w, REMIND_AFTER + 30).filter((e) => e.type === "LevelReminder");
+    expect(said.length).toBe(1);
+    expect(describeEvent(said[0]!, w)).toMatch(/^First lieutenant: The anchorage bears [a-z ,-]+, sir, and the cables are not bent\. \(have the cables bent\)$/);
+  });
+});
+
+describe("the anchorage's written orders at the terminal", () => {
+  function anchorage() {
+    const r = startLevel("anchorage", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
+    if ("error" in r) throw new Error(r.error);
+    return r;
+  }
+
+  it("are printed when the level opens and read again by 'orders'", () => {
+    const r = anchorage();
+    expect(r.lines.join("\n")).toMatch(/YOUR ORDERS \(from Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey\)/);
+    expect(execute(r.session, "orders").join("\n")).toMatch(/YOUR ORDERS [\s\S]*nine fathoms/);
+  });
+
+  it("put the aim of the moment in the status", () => {
+    const { session } = anchorage();
+    execute(session, "wait 1");
+    expect(execute(session, "status").join("\n")).toMatch(/Aim: Have the cables bent, and stand in to the anchorage/);
+  });
+});

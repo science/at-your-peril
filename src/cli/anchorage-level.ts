@@ -14,7 +14,8 @@
  */
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
-import { addVessel, createWorld, seedFor, type World } from "../orders/world.ts";
+import { addVessel, createWorld, ours, seedFor, type World } from "../orders/world.ts";
+import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 import { createConvoy } from "../orders/convoy.ts";
 import { spokenName } from "../orders/known.ts";
 import { drawMaster } from "../orders/merchant-master.ts";
@@ -70,5 +71,29 @@ export function anchorageLevel(seed = 1): World {
   const master = drawMaster(new Rng(seedFor(world.rng, "stranger:master")));
   world.convoy = { ...createConvoy([{ id: stranger.id, role: "merchant", believes: "friend", state: "sheltering", master }], STRANGER.offing, ANCHORAGE_ENDS), stranger: true };
   world.aims = ["Bring the ship to an anchor in the cove", "Keep her safe at her anchors"];
+  world.levelOrders = anchorageOrders(world);
   return world;
+}
+
+/** The anchorage: on the sand between the cove's points, where the lead gives about nine fathoms at the start (m). */
+export const ANCHORAGE = { id: "anchorage", name: "the anchorage", x: 0, y: 550 };
+
+/**
+ * The anchorage's written orders (tickets.md T93, item 1; the user's UAT found the goals unclear): from Captain
+ * d'Auvergne at Jersey, as the landing's, the anchorage's bearing worked out from where she starts. The aim, the place,
+ * what is expected and what ends the day; the aims of the moment are src/orders/anchorage-aims.ts.
+ */
+function anchorageOrders(world: World): LevelOrders {
+  const where = bearingWords(world, ours(world).ship, ANCHORAGE);
+  return {
+    id: "anchorage",
+    from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    lines: [
+      `You are to stand in with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${where} of you, and there come to an anchor in about nine fathoms, on the sand between the two rocky points. Your cables are to be bent before you come into soundings.`,
+      "The glass is falling, and a westerly gale is looked for before noon. You will ride it out at your anchors, veering to the long service and letting go a second anchor as need be, and keep your ship off the rocks. You are not to put to sea while it blows.",
+      "The enemy's coasters run into these coves for shelter. Any such that comes in you may take, or let be, as you judge best, without hazarding the ship.",
+      "The day's work ends at midnight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
+    ],
+    places: [{ ...ANCHORAGE }],
+  };
 }
