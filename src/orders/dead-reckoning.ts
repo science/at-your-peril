@@ -323,7 +323,10 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number;
   }
   casts.reverse();
   const first = casts[0]?.reckoned, last = casts.at(-1)?.reckoned;
-  const isLine = casts.length >= LINE_CASTS && casts.at(-1)!.t - casts[0]!.t <= LINE_WITHIN && Math.hypot(last!.x - first!.x, last!.y - first!.y) >= LINE_SPAN;
+  // A line of nothing but no bottom has no depths to fix her by: it is no line (21's pickup at seed 3, hove to for the
+  // deep-sea lead after a run in that never found bottom).
+  const isLine = casts.length >= LINE_CASTS && casts.at(-1)!.t - casts[0]!.t <= LINE_WITHIN && Math.hypot(last!.x - first!.x, last!.y - first!.y) >= LINE_SPAN
+    && casts.some((c) => c.fathoms !== null);
   // No line: the last few casts, however close, can still tell him she is not where he has her, but cannot fix her.
   // A cast that found bottom in the last half hour, a cast of the deep-sea lead hove to among them, is kept beside the
   // last few, however many of no bottom came after it (21's pickup at seed 3: the deep cast fell out of the last three).

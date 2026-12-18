@@ -99,3 +99,31 @@ describe("the reckoning set right by one deep-sea cast, the hand lead finding no
     expect(Math.abs((chartSays(w, r) + tideHeight(w, w.t, r)) / FATHOM - fathoms)).toBeLessThan(4);
   });
 });
+
+describe("a line of no-bottom casts is no line (21's pickup at seed 3, played on main 61dbece)", () => {
+  // Stood in with no bottom found, a cable apart, and hove to for the deep-sea lead: those five casts made a "line" that
+  // agreed with his reckoning, and the deep cast, less than a cable from the last of them, was left out of it.
+  it("the deep-sea cast hove to moves her, after a run in that never found bottom", () => {
+    const w = pickupLevel(3), s = createSession(w, { autoPause: "off" }), v = ours(w), me = v.ship;
+    execute(s, "heave to");
+    execute(s, "keep the lead going");
+    execute(s, "wait 6");
+    beginReckoning(w);
+    const tide = tideHeight(w, w.t, me), fathoms = Math.round(depthAt(w, me) / FATHOM);
+    let at: { x: number; y: number } | undefined;
+    for (let k = 1; k <= 30 && !at; k++) for (let b = 0; b < 16 && !at; b++) {
+      const p = { x: me.x + Math.sin((b * Math.PI) / 8) * k * 100, y: me.y + Math.cos((b * Math.PI) / 8) * k * 100 };
+      const fm = (chartSays(w, p) + tide) / FATHOM;
+      if (fm > LINE_FATHOMS + 1 && fm < fathoms - 6) at = p;
+    }
+    w.reckoned!.x = at!.x; w.reckoned!.y = at!.y;
+    // The run in: five casts of no bottom, a cable and a half apart in his reckoning, over the last twenty minutes.
+    v.casts = [];
+    for (let k = 5; k >= 1; k--) keepCast(v, { t: w.t - k * 240, x: me.x, y: me.y - k * 280, fathoms: null, reckoned: { x: at!.x, y: at!.y - k * 280 } });
+    keepCast(v, { t: w.t, x: me.x, y: me.y, fathoms, reckoned: { ...at! }, bottom: chartBottom(w, me) });
+    const said: string[] = [];
+    for (let i = 0; i < 10; i++) said.push(...execute(s, "wait 1"));
+    expect(said.join("\n")).toMatch(/Master: The lead finds no bottom where I have her, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
+  });
+});
+
