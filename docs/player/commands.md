@@ -1074,8 +1074,8 @@ anchor, and takes him out past twenty; a leadsman you ordered keeps calling unti
   get a cast of the lead     (or heave the lead): one cast
   lay in the leadsman        (or stop the lead): no more casts; the master leaves it so until
                              she has been in deep water
-  what water have we?        the master gives the last cast, or has one got; at anchor, the
-                             depth where she lies, at once
+  what water have we?        (or how deep is it here?): the last cast, or one got; at anchor at once
+  what does she draw?        (or her draught): the master gives it, fore and aft
   when is high water?        (or how is the tide?): the tide making or ebbing, and his
                              reckoning of the next high and low water, within half an hour
   what is the bottom here?   the arming of the last cast, or the chart's word and a cast got

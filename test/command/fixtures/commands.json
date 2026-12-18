@@ -2967,11 +2967,37 @@
         "what was the last cast?",
         "how deep is it?",
         "what does the lead give?",
-        "how much water have we?"
+        "how much water have we?",
+        "what's the depth of water here?",
+        "how deep is it here?",
+        "what's the sounding?",
+        "what is the depth here?"
       ],
       "jev": [
         "how much water is under us right now"
       ],
+      "model": []
+    },
+    {
+      "id": "ask-draught",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what does she draw?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "draught"
+        }
+      },
+      "lexicon": [
+        "what does she draw?",
+        "what's our draught?",
+        "her draught",
+        "what is her draught?",
+        "how much water does she draw?"
+      ],
+      "jev": [],
       "model": []
     },
     {
@@ -4328,7 +4354,9 @@
         "heave the lead",
         "cast the lead",
         "take a sounding",
-        "get a sounding"
+        "get a sounding",
+        "take soundings of our depth",
+        "take soundings of the water"
       ],
       "jev": [
         "let's find out how deep it is here with one heave"

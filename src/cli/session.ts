@@ -14,7 +14,7 @@ import { CAT_S, weighThen } from "../orders/anchors.ts";
 import { numberWords } from "../core/words.ts";
 import { tideAnswer } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
-import { agroundAnswer, bottomAnswer, floatAnswer, moonAnswer } from "../orders/master-asks.ts";
+import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } from "../orders/master-asks.ts";
 import { nextStepAdvice } from "../present/advice.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
@@ -593,6 +593,7 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "aground") return [...deckSaid, spoken("master", agroundAnswer(world, ours(world)))];
       if (compiled.ask === "float") return [...deckSaid, spoken("master", floatAnswer(world, ours(world)))];
       if (compiled.ask === "bottom") return [...deckSaid, spoken("master", bottomAnswer(world, ours(world)))];
+      if (compiled.ask === "draught") return [...deckSaid, spoken("master", draughtAnswer(ours(world)))];
       if (compiled.ask === "moon") return [...deckSaid, spoken("master", moonAnswer(world))];
       if (compiled.ask === "position") return [...deckSaid, spoken("master", positionAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];

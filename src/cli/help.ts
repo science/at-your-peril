@@ -1039,8 +1039,8 @@ anchor, and takes him out past twenty; a leadsman you ordered keeps calling unti
   get a cast of the lead     (or heave the lead): one cast
   lay in the leadsman        (or stop the lead): no more casts; the master leaves it so until
                              she has been in deep water
-  what water have we?        the master gives the last cast, or has one got; at anchor, the
-                             depth where she lies, at once
+  what water have we?        (or how deep is it here?): the last cast, or one got; at anchor at once
+  what does she draw?        (or her draught): the master gives it, fore and aft
   when is high water?        (or how is the tide?): the tide making or ebbing, and his
                              reckoning of the next high and low water, within half an hour
   what is the bottom here?   the arming of the last cast, or the chart's word and a cast got
@@ -1064,7 +1064,7 @@ On the Breton coast the chart is an old French one, the same in every game: few 
 banks smoothed, some rocks a cable or two out, doubled or left off, and the sheet half a mile out
 in latitude and longitude. He warns only of what it shows; the lead tells the truth.
 ${more("lead.md")}`,
-    examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "what water have we?", "when is high water?", "what is the bottom here?", "are we aground?", "when will she float?"] },
+    examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "what water have we?", "when is high water?", "what is the bottom here?", "are we aground?", "when will she float?", "what does she draw?", "take soundings of the water"] },
   },
   {
     id: "week", title: "The week before the pickup", aliases: ["the-week", "morning", "offing", "temptations"],

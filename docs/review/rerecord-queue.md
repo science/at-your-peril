@@ -13,6 +13,21 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Her draught, and the user's words for the depth and a cast (T93, 2026-12-18)
+
+A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "draught" }` ("what does
+she draw?", "what's our draught?", "her draught"), answered by the master fore and aft (`draughtAnswer` in
+`src/orders/master-asks.ts`). Fixture group `ask-draught`, with no Jev line yet: add one ("how much water does the ship
+need under her") when the verb is added. The user's words from the UAT of the landing ("what's the depth of water
+here?", "how deep is it here?", "take soundings of our depth", "take soundings of the water") are lexicon lines of
+`ask-depth` and `lead-cast`, whose verbs exist. To add just before the run:
+- Jev: verb `ask_draught` ("ask how much water the ship draws: 'what does she draw?', 'what's our draught?'"). In
+  `src/command/decide.ts`: to `"ask"` in `VERB_KIND`, in `QUESTION_VERBS` and `SAY`; in `deckValues` `case
+  "ask_draught": return ok({ kind: "ask", about: "draught" });`.
+- The model: kind `ask-draught` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), described beside `ask-depth`, read in
+  `deckIntent` as `{ kind: "ask", about: "draught" }`.
+- Tests: the verb in `test/command/deck-jev.test.ts`, the kind in `test/command/model.test.ts`.
+
 ### The master's ground and sky, and where batteries lie (T91, 2026-12-17)
 
 Four new ask subjects, lexicon only, so nothing in `WAITING_FOR_RERECORD`, each answered by the master

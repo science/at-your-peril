@@ -84,4 +84,27 @@ describe("the lead's orders (CS6)", () => {
     sail(w, 60);
     expect(say(s, "what water have we?")).toBe("Master: No bottom with the hand line at the last cast, sir.");
   });
+
+  it("reads the user's words for the depth and a cast (T93): none goes to the carpenter's well", () => {
+    // From the user's UAT of the landing (2026-12-18): these went to the well's report, or were not understood.
+    for (const line of ["what's the depth of water here?", "how deep is it here?", "what's the sounding?", "what is the depth here?"]) {
+      const { s } = game();
+      expect(say(s, line), line).toBe("Master: We've had no cast this while, sir: I'll have one got.");
+    }
+    for (const line of ["take soundings of our depth", "take soundings of the water", "take a sounding"]) {
+      const { s, w } = game();
+      const said = say(s, line);
+      expect(said, line).not.toMatch(/carpenter|well/i);
+      sail(w, 60);
+      expect(ours(w).casts?.length ?? 0, line).toBeGreaterThan(0);
+    }
+  });
+
+  it("gives her draught fore and aft when asked (T93)", () => {
+    for (const line of ["what's our draught?", "her draught", "what does she draw?", "what is her draught?"]) {
+      const { s } = game();
+      expect(say(s, line), line).toBe("Master: She draws ten feet ten inches fore and aft, sir: she's on an even keel.");
+    }
+  });
 });
+

@@ -411,6 +411,8 @@ const LEAD_CAST = [
   /^(?:heave|cast) (?:the )?lead$/,
   /^(?:get|take) (?:a )?sounding$/,
   /^(?:a )?cast of (?:the )?lead$/,
+  // The user's words in the UAT of the landing (T93): "take soundings of our depth", "take soundings of the water".
+  /^(?:take|get|make) (?:a )?soundings?(?: of (?:our |the )?(?:depth|water))?(?: here)?$/,
 ];
 const LEAD_STOP = [
   /^(?:stop|belay|avast) (?:(?:the )?lead|sounding)$/,

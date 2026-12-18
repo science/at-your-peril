@@ -52,12 +52,16 @@ stop him. You may order the lead at any time:
 
 - **"keep the lead going"** (or "a man in the chains"): a cast every 45 seconds.
 - **"a man in each chains"**: two leadsmen, a cast every 22 seconds or so.
-- **"get a cast of the lead"** (or "heave the lead"): a single cast.
+- **"get a cast of the lead"** (or "heave the lead", "take soundings of the water"): a single cast.
 - **"lay in the leadsman"** (or "stop the lead"): no more casts. The master leaves the lead
   stopped until she has been in deep water.
-- **"what water have we?"** (or "how much water have we?"): the master gives the last cast if it is
+- **"what water have we?"** (or "how much water have we?", "how deep is it here?", "what's the
+  sounding?"): the master gives the last cast if it is
   fresh, or has one got, and says whether the tide is rising or falling. At anchor he gives at once
   the depth where she lies, by the hand lead at the hawse, with the ground.
+- **"what does she draw?"** (or "what's our draught?", "her draught"): her draught fore and aft, in feet
+  and inches: "She draws ten feet ten inches fore and aft, sir: she's on an even keel." Less once she
+  has been lightened.
 - **"when is high water?"** (or "how is the tide?"): whether the tide is making (rising) or ebbing
   (falling), and when he reckons the next high and low water, by the clock. He works it out as
   masters did, from the port's establishment and the age of the moon, so he may be out by up to

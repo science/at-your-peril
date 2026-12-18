@@ -12,6 +12,7 @@ import { numberWords } from "../core/words.ts";
 import { chartBottom, tideHeight, type Bottom } from "../coast/coast.ts";
 import { momentOf } from "./clarity.ts";
 import { armingWords, castLead, FATHOM } from "./lead.ts";
+import { draughtOf } from "./lighten.ts";
 import type { Vessel, World } from "./world.ts";
 
 /** How far ahead he looks for the tide to float her (s): a tide and a little more. */
@@ -64,6 +65,16 @@ export function floatAnswer(world: World, v: Vessel): string {
 }
 
 /** "What is the bottom here?": the arming of a fresh cast, else the chart, and a cast got to make sure. */
+/**
+ * Her draught (T93): fore and aft, in feet and inches, as the master keeps it. The hull is modelled on an even keel
+ * (one mean draught, less what she has been lightened), so he gives the same figure at both ends.
+ */
+export function draughtAnswer(v: Vessel): string {
+  const inches = Math.round(draughtOf(v) / 0.0254), ft = Math.floor(inches / 12), inch = inches % 12;
+  const say = numberWords;
+  return `She draws ${say(ft)} feet${inch ? ` ${say(inch)} inch${inch === 1 ? "" : "es"}` : ""} fore and aft, sir: she's on an even keel.`;
+}
+
 export function bottomAnswer(world: World, v: Vessel): string {
   if (!world.coast) return "There's no bottom to be had here, sir: we're off soundings.";
   const last = v.sounded;

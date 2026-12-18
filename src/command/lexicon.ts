@@ -537,8 +537,21 @@ const FRAMES: Frame[] = [
       "what water under her", "what water is there", "what water", "what depth have we", "what depth is there", "what depth", "what is the depth", "what's the depth",
       "how much water under us", "how much water under her", "how much water under the keel", "how much water have we under us", "how deep is it", "how deep is the water",
       "what is the sounding", "what's the sounding", "what was the last cast", "what did the lead give", "what does the lead give", "what is the lead giving",
-      "how much water have we", "how much water have we got", "how much water are we in"],
+      "how much water have we", "how much water have we got", "how much water are we in",
+      // The user's words in the UAT of the landing (T93), and the like: "here" and "of water" said too.
+      "what's the depth of water here", "what is the depth of water here", "what's the depth of water", "what is the depth of water",
+      "what's the depth here", "what is the depth here", "how deep is it here", "how deep is the water here", "what's the sounding here",
+      "what is the sounding here", "what's the water here", "what is the water here", "how much water is there here"],
     read: nothing({ kind: "ask", about: "depth" }),
+  },
+  {
+    // Her draught (T93): the master gives it fore and aft.
+    verb: "ask",
+    phrases: ["what's our draught", "what is our draught", "what's her draught", "what is her draught", "what's the draught", "what is the draught",
+      "her draught", "our draught", "the draught", "what does she draw", "what do we draw", "how much does she draw", "how much do we draw",
+      "what water does she draw", "what water do we draw", "how much water does she draw", "how much water do we draw",
+      "what's our draft", "what is our draft", "what's her draft", "what is her draft", "her draft", "our draft"],
+    read: nothing({ kind: "ask", about: "draught" }),
   },
   {
     // How she rides at anchor (anchoring.md, A10b): the master names the anchor, the depth, the ground, the cable
