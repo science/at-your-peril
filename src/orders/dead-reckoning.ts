@@ -49,7 +49,7 @@ export interface Reckoned {
   x: number;
   y: number;
   /** The log as last hove: when, her speed (kn, to a tenth) and her leeway measured from the wake (deg, + to starboard, to a quarter point). */
-  log: { t: number; kn: number; leeway: number };
+  log: { t: number; kn: number; leeway: number; drift?: true };
   /** The last fix, if any. */
   fix: Fix | null;
   /** Where the reckoning began, and when: her departure, the known point before any fix. */
@@ -131,11 +131,21 @@ export function beginReckoning(world: World): void {
 
 /** Heave the log: her speed through the water to a tenth of a knot, and the wake's angle to a quarter point. */
 function heave(world: World): Reckoned["log"] {
-  const s = ours(world).ship;
+  const s = ours(world).ship, quarter = POINT / 4;
+  // Hove to or with little way, the line streams out on the weather beam: he reads her drift from it, its rate and its
+  // angle off the keel, to a tenth of a knot and a quarter point (J7 4). Under way, the log and the wake as before.
+  if (s.u < DRIFT_BELOW_KN * KNOT) {
+    const kn = Math.round(toKnots(Math.hypot(s.u, s.v)) * 10) / 10, angle = (Math.atan2(s.v, s.u) * 180) / Math.PI;
+    return { t: world.t, kn, leeway: Math.round(angle / quarter) * quarter, drift: true };
+  }
   const leeway = s.u > 0.2 ? (Math.atan2(s.v, s.u) * 180) / Math.PI : 0;
-  const quarter = POINT / 4;
   return { t: world.t, kn: Math.round(toKnots(s.u) * 10) / 10, leeway: Math.round(leeway / quarter) * quarter };
 }
+
+/** Below this speed ahead (kn) the log line reads her drift, not her way. */
+const DRIFT_BELOW_KN = 1;
+/** Drifting, the line is read again this often (s): her drift changes with the wind and the sea. */
+const DRIFT_EVERY = 15 * 60;
 
 /**
  * One step of the master's reckoning, after the world has stepped (`events` are the step's): the
@@ -159,14 +169,19 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     return;
   }
   if (dt > 0) {
-    const u = r.log.kn * KNOT, v = u * Math.tan((r.log.leeway * Math.PI) / 180);
+    // Drifting, she goes at the line's rate along its angle; under way, by the log ahead and the leeway across.
+    const lw = (r.log.leeway * Math.PI) / 180;
+    const u = r.log.drift ? r.log.kn * KNOT * Math.cos(lw) : r.log.kn * KNOT, v = r.log.drift ? r.log.kn * KNOT * Math.sin(lw) : u * Math.tan(lw);
     const h = (s.heading * Math.PI) / 180;
     r.x += (u * Math.sin(h) + v * Math.cos(h)) * dt;
     r.y += (u * Math.cos(h) - v * Math.sin(h)) * dt;
-    if (r.doubt) r.doubt.run += Math.abs(u) * dt;
+    if (r.doubt) r.doubt.run += Math.hypot(u, v) * dt;
   }
   const turned = events.some((e) => e.type === "ManoeuvreCompleted" && (e.data?.kind === "tack" || e.data?.kind === "wear"));
-  if (turned || world.t - r.log.t >= LOG_EVERY - 1e-9 || Math.abs(toKnots(s.u) - r.log.kn) > SPEED_CHANGED_KN) r.log = heave(world);
+  const drifting = s.u < DRIFT_BELOW_KN * KNOT, every = drifting ? DRIFT_EVERY : LOG_EVERY;
+  if (turned || world.t - r.log.t >= every - 1e-9 || drifting !== !!r.log.drift || Math.abs(toKnots(drifting ? Math.hypot(s.u, s.v) : s.u) - r.log.kn) > SPEED_CHANGED_KN
+    // Drifting, the line's angle is watched: a point's change and it is read again.
+    || (drifting && Math.abs(norm180((Math.atan2(s.v, s.u) * 180) / Math.PI - r.log.leeway)) > POINT)) r.log = heave(world);
   if (dt > 0 && Math.floor(world.t / GLASS) !== Math.floor((world.t - dt) / GLASS)) {
     const fix = takeFix(world);
     if (fix) { r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }

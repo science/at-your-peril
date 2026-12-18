@@ -119,3 +119,14 @@ describe("one belief: the ship's book reads the reckoning (the-chart-table.md, d
     expect({ x: k.last.x, y: k.last.y }).toEqual({ x: o.x, y: o.y });
   });
 });
+
+describe("hove to or drifting (J7 4; J6's UAT: hove to two hours, she drifted half a mile and his reckoning stayed put)", () => {
+  it("reads her drift from the log line, its rate and its angle off the keel, and reckons it", () => {
+    const w = frigateAtSea({ seed: 1, heading: 0, windKn: 20, speedKn: 0, preset: "bare poles" });
+    const start = { ...ours(w).ship };
+    run(w, 3600);
+    const s = ours(w).ship, drifted = Math.hypot(s.x - start.x, s.y - start.y);
+    expect(drifted).toBeGreaterThan(0.4 * NAUTICAL_MILE);
+    expect(error(w).d).toBeLessThan(0.15 * drifted + 50);
+  });
+});
