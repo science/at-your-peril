@@ -1,6 +1,7 @@
 # The imperfect captain
 
-**Status:** steps 1 to 3 built (2026-12-18, batteries worktree, T85). Direction: the user,
+**Status:** steps 1 to 4 built (2026-12-18, batteries worktree, T85); steps 5 to 7 from the review of the user's
+fight (`docs/review/vigilante-fight-analysis.md`) to come. Direction: the user,
 passed on by the coordinator (define-captain-chart-design), item (a) of 48's queue: "the captain never makes
 mistakes... the seeming perfection to which this ship maintains that range seems unrealistic for the period". Wanted:
 errors in his range-keeping and timing by his character, slow reactions, misjudged distances, the occasional missed
@@ -38,6 +39,11 @@ range was the rules' range, held exactly, and changed only when the rules' range
    only some seconds slower. Hauling the main yard too soon was tried first and changes nothing in this model: at
    "mainsail haul" the after yards are only trimmed to the wind, which they already were.
 
+4. **The range he means, settled** (the review's item 1). Weighed each look, it flickered: in the user's fight the
+   escorts' draw switched it between four cables and two six times in two minutes. `settledRange` in `routines.ts`
+   takes a plan's first figure at once and a new one only when the rules have given it for `RANGE_SETTLE` (20 s)
+   times his hold figure. Captains without the imperfect figures are exact as before.
+
 His dice are his own (`world.umpires["captain:<id>"]`, `captainDice` in `routines.ts`), so no other draw moves. The
 two figures are drawn after the others in `drawCharacter`, so each captain's earlier figures are as they were. A
 captain without a character, or with one made before these figures (par's Apollo, most tests), is exact as before.
@@ -68,3 +74,6 @@ captain without a character, or with one made before these figures (par's Apollo
    for chase guns, a captain who judges it less sees no chase, and placed further off she never comes up with us.
 5. One tack in seven mishandled, the same for every French captain and not by his character: ESTIMATE. Our own
    master never mishandles a tack; the player's ship misses stays only by the physics.
+6. The settling time of his range, 20 s times his hold figure (40 to 80 s): ESTIMATE. The lugger's checks in
+   `escorts-together.test.ts` moved to seed 5 (seeds 1 to 8: never on the wrong side; on the quarter longer than alone
+   at 3 and 5).

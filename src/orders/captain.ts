@@ -96,6 +96,8 @@ export interface Plan {
   issued?: string;
   /** A slow captain's change wanted within the plan (the-imperfect-captain.md): when his delay is up (s). */
   wanting?: number;
+  /** A range the rules have given him other than the plan's, and since when, until it has held long enough (`settledRange`). */
+  rangeWanted?: { m: number; since: number };
   /** Since when its success has held (s), for those that must hold a while. */
   holding?: number;
   /** Since when his broadside has not borne on her, within reach, while he engages (s): he turns it to her (routines.ts). */

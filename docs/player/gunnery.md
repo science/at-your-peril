@@ -468,7 +468,7 @@ and how fast it was going, so that what you do decides the result.
   bow or stern, how long he thinks, how firmly he keeps to a plan, how well he judges the range by eye,
   and how quick he is to act on a change. He judges the range as a captain does, by her look, and holds
   where he believes his range is, so it wanders, and he may stand too close or lie too far off for a
-  while; he is slow to put his helm over when she has moved. Now and then his hands bungle a tack,
+  while; he is slow to put his helm over when she has moved, and slow to change the range he means. Now and then his hands bungle a tack,
   and a brig or a lugger hangs in stays and falls back on her old tack: minutes lost. He fights by the doctrine above
   about three times in four, and otherwise by another sound plan, keeping to it a while. Within the
   fight he learns: each time you stand to cross him he watches for it sooner, and raked once at an

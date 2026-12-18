@@ -48,10 +48,12 @@ the coded rules'. No live model was asked.
   closed from 4.8 to 3 cables. The Pelican was firing at the Furet in this time. From 73 to 76 minutes the Pelican's
   log took 24 strikes at 3 to 4.4 cables, from the two escorts, and the Vigilante took none in return.
 - **His intended range flipped six times in two minutes,** between 2.4 and 4.8 cables (4230 s to 4340 s), with no new
-  decision. The cause is "going in to finish her" (`weighExchange` in `captain.ts`). It is weighed afresh at every look,
-  every two seconds, and halves the range he wants while it holds. It has no hold and no margin, so as the exchange's
-  tally ticks it switches on and off. The same flicker shows on main (4170 s to 4230 s, 4740 s to 4780 s). It is the
-  most mechanical thing in his conduct.
+  decision. The range he means is weighed afresh at every look, every two seconds. The cause here is the escorts'
+  draw (`consortRange` in `captain-rules.ts`): while the sloop's broadside threatens his consort he closes from four
+  cables to two to draw her fire, and as the sloop yaws her broadside comes on and off the Furet. (This review first
+  named "going in to finish her" as the cause. That too is weighed each look, but it gives 1.25 cables, not 2.)
+  The same flicker shows on main (4170 s to 4230 s, 4740 s to 4780 s). It was the most mechanical thing in his conduct.
+  *Mended (item 1 below):* the replay now has no change of his range within a minute of the last.
 
 **"She shows no harm that I can see", 85 minutes.**
 - This was said once in the game, of the **Furet**, not of the Vigilante. The Pelican had been firing at the Furet
@@ -119,10 +121,11 @@ on his quarter. The 1.1 to 2 cables held for half an hour were two ships of one 
 misjudges the range by eye, is slow to put his helm over, and now and then misses stays. Four things still read wrong,
 two too perfect and two too poor:
 
-1. **Too mechanical: his mind about the range flickers.** "Going in to finish her" is weighed every two seconds with
-   nothing to hold it, so the range he wants jumps between 2.4 and 4.8 cables several times a minute.
-   *Recommendation:* hold the decision for his `hold` figure (some minutes), and change it only when the exchange has
-   clearly moved, as his plans already are.
+1. **Too mechanical: his mind about the range flickers.** The range he means is weighed every two seconds with
+   nothing to hold it, so the escorts' draw made it jump between 2.4 and 4.8 cables several times a minute.
+   *Recommendation:* change it only when the rules have given the new figure for a while, by his `hold` figure.
+   *Built 2026-12-18* (`settledRange` in `routines.ts`): 20 s times his hold, 40 to 80 s. On the user's journal the
+   range changes within a minute of the last six times on the code as played, three on main before, none after.
 2. **Too poor: our first lieutenant cannot see hits.** Fifteen strikes on the Furet, four through her hull, were "no
    harm that I can see". *Recommendation:* let him say what a glass shows at two or three cables: "We're hulling her,
    sir", "her topsails are full of holes", "her foremast is wounded", from the umpire's log, within a closer range than

@@ -297,6 +297,32 @@ export function coverGuard(l: Look): { x: number; y: number } | null {
   return { x: m.x + (l.her.x - m.x) * k, y: m.y + (l.her.y - m.y) * k };
 }
 
+/**
+ * He changes the range he means to fight at only once the rules have given the new figure for this long, times his
+ * hold figure (s): 40 to 80 s (the user's fight, docs/review/vigilante-fight-analysis.md: weighed each look, the
+ * escorts' draw switched his range between four cables and two six times in two minutes as the sloop's broadside
+ * came to bear on his consort and went off it). ESTIMATE.
+ */
+export const RANGE_SETTLE = 20;
+/** Figures within this of each other are one range to him (m). */
+const SAME_RANGE = 1;
+
+/**
+ * The range he means within the plan in hand: its first figure at once, and a new one only when it has held
+ * RANGE_SETTLE times his hold figure. A captain without the imperfect figures (`react` unset: par's and most tests')
+ * takes the rules' figure each look, as before.
+ */
+export function settledRange(l: Pick<Look, "world" | "c">, R: number): number {
+  const plan = l.c.plan!, ch = l.c.character, t = l.world.t;
+  if (plan.range === undefined || ch?.react === undefined) return R;
+  if (Math.abs(R - plan.range) < SAME_RANGE) { delete plan.rangeWanted; return plan.range; }
+  const w = plan.rangeWanted;
+  if (!w || Math.abs(w.m - R) >= SAME_RANGE) { plan.rangeWanted = { m: R, since: t }; return plan.range; }
+  if (t - w.since < RANGE_SETTLE * ch.hold - 1e-9) return plan.range;
+  delete plan.rangeWanted;
+  return R;
+}
+
 export function runRoutine(l: Look): RoutineStatus {
   const plan = l.c.plan!, f = l.f;
   // Covering his convoy comes first: he gives up the range his guns favour rather than leave it.
@@ -310,7 +336,7 @@ export function runRoutine(l: Look): RoutineStatus {
     case "engage-abeam":
     case "stand-off": {
       // Closing or engaging, the range he means is weighed each look: winning, he goes in within the plan he has (T67).
-      const R = plan.kind === "stand-off" ? (plan.range ??= Math.min(5 * CABLE, 0.85 * reachOf(l.v.cls).long)) : (plan.range = bestRange(l));
+      const R = plan.kind === "stand-off" ? (plan.range ??= Math.min(5 * CABLE, 0.85 * reachOf(l.v.cls).long)) : (plan.range = settledRange(l, bestRange(l)));
       // Closing, she comes on bows-on and her broadside is not meant to bear until she is nearly there.
       const engaging = (plan.kind === "engage-abeam" || (plan.kind === "close" && f.range <= 1.4 * R)) && f.range <= reachOf(l.v.cls).long;
       if (engaging && !f.mySide) plan.unborne ??= l.world.t;
