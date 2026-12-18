@@ -611,6 +611,27 @@ replay now plays under the journal's own damage and escorts (`ReplayOptions.dama
 the user's game only reproduced on the code he was playing: main at the time his journal began,
 found with `git reflog show --date=iso main`. A commit's own date is the time it was made, not
 when it reached main.
+### "What do you make of her?" gives her force (2026-12-17, batteries worktree)
+
+The user's UAT of the first command, passed on by define-captain-chart-design: the master's answer about a
+vessel now ends with one sentence of her force, growing as she closes. The code is `forceWords` in
+`src/orders/force.ts`, called by `makeOf` in `src/cli/deck.ts` after the bearing, range, course and speed.
+
+- **Stages.** Nothing while her rig is not made out (the stages' rule, `canMakeOut`, or her book's `made.rig`).
+  Then her rig. Within two miles, her force made out by the stages' rule (her side toward us): her ports a side,
+  and what she looks to be. Within a mile: her long guns' weight. Within four cables: carronades by weight.
+- **The air.** Each distance holds in the usual four-mile air and shrinks in haze, fog or the dusk. The air's
+  clarity at her range (`seeing(...).air`) must be at least `airClarity(d, USUAL_VISIBILITY)` at that distance.
+- **The guess** is a fixed rule, not a die: her heaviest long gun's nominal weight and the next heavier of her
+  nation's sizes ("sixes or eights" for the French long 6). It is never lighter than the truth, and it draws
+  nothing from the Rng.
+- **What she looks to be:** a merchant of the convoy (by `world.convoy`'s role) "a merchantman, armed for her
+  own defence"; a frigate, brig-sloop or gun-brig "a man-of-war"; any other armed vessel (the lugger) "a
+  privateer or a national vessel". A vessel with no guns: "shows no guns: a merchantman, by her look".
+- **Painted ports:** no class has them, and the French have no such ruse in the game. A vessel that did would
+  be counted by what she shows, which would need a field on her class.
+- **No new intent or phrasing.** Golden is unchanged: its fixed orders never ask make-of.
+- Tests: `test/orders/force.test.ts` and `test/cli/make-of-force.test.ts`. Guide: `docs/player/sight.md`.
 
 ### T91: the master's answers from T90's questions (2026-12-17, agent worktree)
 

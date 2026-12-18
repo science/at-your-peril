@@ -135,6 +135,21 @@ with the best bearing and range he has:
 - A vessel out of sight: where she was last seen and how long ago, and, if the watch had her course
   and speed, where she would be now if she held them.
 
+For a vessel in sight he then says what he can make of her force, and it grows as she closes:
+
+- Hull down, or her rig not yet made out: nothing of it.
+- Her rig made out: "She's brig-rigged." (or ship-rigged, a lugger, cutter-rigged).
+- Within about two miles, with her side toward you: her ports a side, and what she looks to be,
+  a man-of-war, a privateer or a merchantman. "She's brig-rigged, with six ports a side: a
+  man-of-war, by her look: her ports painted, and a crowd on deck."
+- Within about a mile: a guess at the weight of her long guns, given as her true size and the
+  next heavier ("I'd guess sixes or eights, long guns"), so the guess is never lighter than the
+  truth. If she carries carronades he says there are short guns among them, and inside about four
+  cables he names their weight ("carronades, thirty-twos by the look of them").
+
+In haze, fog or the dusk he needs to be nearer for each: the air must be as plain at her range as
+it is at two miles (or one) on an ordinary day.
+
 The god view draws what your ship knows and her deck cannot see over the truth: a thing lost in
 the fog as a dashed ring where it was last seen, with how long ago, and a thing the masthead
 reports with a faint line of bearing from the ship (the "fog banks and horizons" layer).

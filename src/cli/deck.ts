@@ -7,6 +7,7 @@
  */
 import { orderedPlace } from "../orders/level-orders.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
+import { forceWords } from "../orders/force.ts";
 import { stormAnswer, withdrawAnswer } from "./raid-deck.ts";
 import { numberWords, possessive } from "../core/words.ts";
 import { bearingTo, relativeBearing } from "../core/relative.ts";
@@ -137,7 +138,11 @@ function makeOf(world: World, id: string): string {
     const range = seen.rangeCables === null ? `hull down, sir: too far off to judge ${fixed ? "its" : "her"} distance.` : `${rangeWords(seen.rangeCables / 10)} off, sir.`;
     const said = `${name} bears ${seen.bearingName}, ${seen.relative}, ${range}`;
     const figure = fixed ? null : watchFigure(world, id);
-    return figure ? `${said} ${figureWords(figure)}` : said;
+    const told = figure ? `${said} ${figureWords(figure)}` : said;
+    // Then what he can make out of her force as she closes (the first command's UAT, 2026-12-17).
+    const v = fixed ? undefined : world.ships.find((x) => x.id === id && x !== me);
+    const force = v ? forceWords(world, me, v) : null;
+    return force ? `${told} ${force}` : told;
   }
   // A place the written orders name: where his reckoning puts it, as "where is the cove?" was answered before it was a mark.
   const place = seen ? null : orderedPlace(world, id);

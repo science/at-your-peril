@@ -1593,7 +1593,9 @@ whose hull is below the horizon is "hull down": her bearing is known, her range 
   what do you make of number one?
                               the best bearing and range the master has: in sight, as judged;
                               a buoy out of sight, where he reckons it; a vessel, where she was
-                              last seen and where she would be now on her course
+                              last seen and where she would be now on her course; then of a
+                              vessel her force as she closes: her rig, within two miles her
+                              ports a side and what she looks, within a mile her guns' weight
 ${more("sight.md")}`,
     examples: { commands: ["status", "marks"] },
   },
