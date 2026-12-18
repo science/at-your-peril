@@ -200,6 +200,25 @@ describe("setting down on the land, hove to or with little way (the coordinator'
     expect(v.ship.y).toBeGreaterThan(y0 + 400);
   });
 
+  // Found in the landing's play from the chart (seed 11): close to the shoal, "fill and stand off" was done by wearing
+  // her, which bears away to leeward a cable and more before she comes round: toward what she was setting onto.
+  it("close to the shoal, fills on the tack she lies on rather than wear her down onto it", () => {
+    const w = bowersBent(sloop({ x: -600, y: -30 }, { coast: tided(4), heading: 60, speedKn: 0, wind: { from: 0, kn: 20 } })), v = w.ships[0]!;
+    issueOrder(w, { kind: "heave-to" });
+    const events = sail(w, 1800, (types) => types.includes("Inquiry"));
+    const q = events.find((e) => e.type === "Inquiry" && e.data!.kind === "setting-down")!;
+    expect(q).toBeDefined();
+    // Her own tack: the wind on her larboard side, as she lies hove to heading north-east.
+    const heading = (q.data!.proposal as { heading: number }).heading;
+    expect(Math.sin((heading * Math.PI) / 180)).toBeGreaterThan(0);
+    const y0 = v.ship.y;
+    issueOrder(w, answerInquiry(w, "yes")!);
+    let least = Infinity;
+    sail(w, 600, () => { least = Math.min(least, v.ship.y); return false; });
+    expect(v.ship.aground).toBeFalsy();
+    expect(least).toBeGreaterThan(y0 - 80);
+  });
+
   it("says nothing while her drift takes her into open water", () => {
     const w = hoveTo(180);
     const events = sail(w, 1800);

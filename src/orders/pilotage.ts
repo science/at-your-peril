@@ -208,6 +208,8 @@ const DRIFT_WARN = 1200;
 const DRIFT_NEAR = 600;
 /** A drift slower than this sets her nowhere (m/s): a tenth of a knot. */
 const DRIFT_LEAST = 0.1 * KNOT;
+/** How far to leeward a wear from hove to carries her before she comes round (m): about a cable, and a margin. */
+const WEAR_SWEEP = 1.5 * CABLE;
 /** The speed he reckons she will make standing off, for how far ahead he looks on her new course (m/s). */
 const STAND_OFF = 3 * KNOT;
 
@@ -231,7 +233,14 @@ function settingDown(world: World, v: Vessel): Seen | null {
   const windDir = world.wind.meanDir + world.wind.veer, close = v.crew.weatherliness.closeHauledTwa;
   const away = (h: number) => Math.cos(((h - towards) * Math.PI) / 180);
   const tacks = [norm360(windDir + close), norm360(windDir - close)].sort((a, b) => away(a) - away(b));
-  const heading = tacks.find((h) => clears(world, v, h, STAND_OFF, 0)) ?? tacks[0]!;
+  let heading = tacks.find((h) => clears(world, v, h, STAND_OFF, 0)) ?? tacks[0]!;
+  // A course on her other tack is reached by wearing her, which bears away to leeward a cable and more before she
+  // comes round: toward what she is setting onto. If that water is not clear and her own tack's course is, she fills
+  // on her own tack (found in the landing's play: close to the shoal, the wear took her down onto it).
+  const lies = norm180(windDir - v.ship.heading) >= 0;
+  const own = tacks.find((h) => (norm180(windDir - h) >= 0) === lies)!;
+  if (heading !== own && shoalAhead(world, v, norm360(windDir + 180), 0, { reach: WEAR_SWEEP })
+    && !shoalAhead(world, v, own, STAND_OFF, { reach: Math.max(AHEAD_MIN, STAND_OFF * AHEAD_S) })) heading = own;
   const rad = (towards * Math.PI) / 180;
   const known = shoalKnown(v, { x: v.ship.x + Math.sin(rad) * shoal.distance, y: v.ship.y + Math.cos(rad) * shoal.distance });
   return noticed("setting-down", {
