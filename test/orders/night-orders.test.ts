@@ -73,3 +73,18 @@ describe("night orders, at the terminal", () => {
     expect(out).toMatch(/Officer of the watch: My compliments, sir, and .*Will you come on deck\?/);
   });
 });
+
+describe("below, what is printed as the clock runs (the landing at the chart, found in play)", () => {
+  it("is only what the cabin knows: no wind, speed, leeway or heel in the stop's line, and no running report", async () => {
+    const { startLevel } = await import("../../src/cli/game.ts");
+    const { execute } = await import("../../src/cli/session.ts");
+    const r = startLevel("landing", { seed: 6, autoPause: "normal", station: null, save: null, replay: null });
+    if ("error" in r) throw new Error(r.error);
+    execute(r.session, "make sail plain sail");
+    execute(r.session, "go below");
+    let out = "";
+    for (let i = 0; i < 6; i++) out += execute(r.session, i % 2 ? "no" : "wait 40").join("\n") + "\n";
+    expect(out).not.toMatch(/\| wind|leeway|heel|knots, (?:close-hauled|running|reaching|before)/);
+    expect(out).toMatch(/\d\d:\d\d \| [A-Z][A-Za-z ]+ by the tell-tale compass \| below at the chart/);
+  });
+});

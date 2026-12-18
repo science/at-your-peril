@@ -151,7 +151,9 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   const still = !!v.crew.moored || !!v.ship.aground || v.crew.manoeuvre?.kind === "heave-to" || kn < NO_WAY_KN;
   const last = lead.called, whole = (f: number | null) => (f === null ? null : Math.floor(f));
   const same = !!last && whole(last.fathoms) === whole(fathoms) && !newBottom && world.t - last.t < STILL_CALL_S;
-  if (!(still && same)) {
+  // No bottom again, under way in deep water, he calls every five minutes (the landing at the chart, found in play).
+  const deepAgain = fathoms === null && !!last && last.fathoms === null && world.t - last.t < STILL_CALL_S;
+  if (!(still && same) && !deepAgain) {
     events.push({ t: world.t, type: "Sounding", significance: 1, data });
     lead.called = { t: world.t, fathoms };
   }

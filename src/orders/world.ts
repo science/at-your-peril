@@ -61,6 +61,7 @@ import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
 import { callTheCaptain, type NightOrders } from "./night-orders.ts";
+import { shoalStop } from "./shoal-stop.ts";
 import { beginReckoning, keepReckoning, type Reckoned } from "./dead-reckoning.ts";
 import { keepChart, type ChartRecord } from "./chart.ts";
 import { keepOrderBook, type OrderSection } from "./order-book.ts";
@@ -722,6 +723,8 @@ export function stepWorld(world: World): GameEvent[] {
   const changed = handsChanged(t, hands, conOf(world, me), events);
   if (changed) events.push(changed);
   events.push(...stepOfficers(world, events, tel, DT));
+  // Making for a place in the orders, the master stands in no closer than the lead allows (shoal-stop.ts).
+  if (!world.forecast && world.levelOrders) events.push(...shoalStop(world, events));
   // Below, the officer of the watch calls the captain for what his night orders name (night-orders.ts).
   if (world.cabin && !world.forecast) events.push(...callTheCaptain(world, events));
   // What happened aboard the others is theirs, for whoever commands them: the captain hears none of it.

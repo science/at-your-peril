@@ -616,6 +616,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatWrecked": return d.seen
       ? `The ${d.name} has struck, sir, ${describeRelative(Number(d.rel))}: she's on the rocks, and bilged.`
       : `Breakers and cries from the ${d.name}, sir, ${describeRelative(Number(d.rel))}: I fear she has struck.`;
+    // Making for a place by the lead (shoal-stop.ts).
+    case "MasterStandsOff": return `${fathomWords(Number(d.fathoms))}, sir, and I'll stand in no closer by the lead without a sight of ${d.place}: my reckoning may be out. I've hove her to.`;
     // The night orders (night-orders.ts): the officer of the watch sends down for the captain.
     case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${d.officer} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;

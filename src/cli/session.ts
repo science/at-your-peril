@@ -248,7 +248,8 @@ function onStep(s: Session, w: World, events: GameEvent[]): void {
   }
   if (s.compressing && w.t - s.lastReportT >= PROGRESS_EVERY) {
     const v = perceive(w);
-    s.pending.push(progressReport(v, s.lastReport));
+    // Below, the cabin sees nothing of her way: no running report (the landing at the chart).
+    if (onDeck(w)) s.pending.push(progressReport(v, s.lastReport));
     s.lastReport = v;
     s.lastReportT = w.t;
   }
@@ -1005,6 +1006,12 @@ function goToStation(s: Session, to: Where): string[] {
   return to === "below" ? [spoken("officer-of-the-watch", "Aye aye, sir. I have the deck.")] : ["(Going on deck.)"];
 }
 
+/** The line at a stop while he is below: the time, and her head by the tell-tale compass; nothing the cabin cannot see. */
+function belowLine(world: World): string {
+  const c = stationOf(world), where = c.moving ? `on the ladder, going ${c.moving.to === "below" ? "below" : "on deck"}` : "below at the chart";
+  return `${clockTime(world.t)} | ${compassName(ours(world).ship.heading)} by the tell-tale compass | ${where}`;
+}
+
 /** Below, `status` gives only what the cabin knows: the tell-tale compass, the log as he left the deck, the orders he gave. */
 function statusBelow(s: Session): string[] {
   const world = s.clock.world, c = stationOf(world), v = perceive(world);
@@ -1078,7 +1085,7 @@ function compress(s: Session, maxSeconds: number, stopOnCompletion: boolean): st
     return drain(s, alert ? [alert] : []);
   }
   // At the close of the day the question about tomorrow is the last word.
-  const tail = s.dayEnded ? [] : [statusLine(perceive(s.clock.world))];
+  const tail = s.dayEnded ? [] : [onDeck(s.clock.world) ? statusLine(perceive(s.clock.world)) : belowLine(s.clock.world)];
   if (r.reason === "interrupt") { if (!s.dayEnded) tail.push(interruptPrompt(s)); }
   else pause(s.clock);
   return drain(s, tail);

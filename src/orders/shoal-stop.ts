@@ -1,0 +1,24 @@
+/**
+ * Making for a place by the lead (the landing at the chart, overnight 2026-12-17): the master steers for a place in
+ * the orders where his reckoning puts it, which may be a mile or two wrong. He stands in only while the lead gives
+ * water: at `STAND_OFF_FATHOMS` or less he heaves her to and says so, and the captain finds the place himself.
+ * Found in play: by his reckoning alone he stood on past the cove and onto the shore two kilometres west of it.
+ */
+import { issueOrder } from "./orders.ts";
+import { orderedPlace } from "./level-orders.ts";
+import type { GameEvent } from "./types.ts";
+import { ours, type World } from "./world.ts";
+
+/** The depth (fathoms) at which he will stand in no closer by the lead alone: about 500 m off the cove's head. */
+export const STAND_OFF_FATHOMS = 7;
+
+/** After a step: if he is making for a place in the orders and the lead gives this or less, he heaves her to. */
+export function shoalStop(world: World, events: GameEvent[]): GameEvent[] {
+  const me = ours(world), spec = me.order?.spec;
+  if (spec?.kind !== "make-for" || !orderedPlace(world, spec.target)) return [];
+  const cast = events.find((e) => e.type === "Sounding" && typeof e.data?.fathoms === "number" && (e.data.fathoms as number) <= STAND_OFF_FATHOMS);
+  if (!cast) return [];
+  const place = orderedPlace(world, spec.target)!;
+  issueOrder(world, { kind: "heave-to" });
+  return [{ t: world.t, type: "MasterStandsOff", significance: 3, data: { fathoms: cast.data!.fathoms, place: place.name } }];
+}
