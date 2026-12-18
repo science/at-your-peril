@@ -217,7 +217,16 @@ function lessThanChart(world: World, v: Vessel): Seen | null {
   const charted = (c: Cast) => chartDepth(world, mine ? (c.reckoned ?? c) : c) + tideHeight(world, c.t, c);
   if ([a, b].some((c) => charted(c) - c.fathoms! * FATHOM < SHORT_OF_CHART)) return null;
   const chart = Math.round((charted(b) / FATHOM) * 4) / 4;
-  return noticed("less-than-chart", { grace: 0, facts: { fathoms: String(b.fathoms), chart: String(chart) }, matter: lessMatter(world, v, b), proposal: null });
+  const paper = printedFathoms(world, mine ? (b.reckoned ?? b) : b);
+  return noticed("less-than-chart", { grace: 0, facts: { fathoms: String(b.fathoms), chart: String(chart), paper: String(paper) }, matter: lessMatter(world, v, b), proposal: null });
+}
+
+/**
+ * The chart's own figure at a place, in whole fathoms as the sheet prints them (at low water): said beside the water with
+ * the tide, so that the captain can find it on his chart (the raid by night: "the chart has eleven" where it printed six).
+ */
+function printedFathoms(world: World, p: { x: number; y: number }): number {
+  return Math.max(0, Math.round(chartDepth(world, p) / FATHOM));
 }
 
 /** No bottom with the hand line where the chart gives at least this much less than its reach (m): he is not where he reckons. */
@@ -270,7 +279,7 @@ function notWhereReckoned(world: World, v: Vessel): Seen | null {
   // again a minute after the yes, and offered again after the cast, a yes letting a matter be raised again).
   if (v.deepSea || (v.deepSounded !== undefined && v.deepSounded >= (world.reckoned?.doubt?.t ?? 0))) return null;
   // He offers the deep-sea lead, which finds bottom where the hand line cannot.
-  return noticed("no-bottom-where-chart", { grace: 0, facts: { chart: String(Math.round((chart / FATHOM) * 4) / 4) }, matter: lessMatter(world, v, v.casts!.at(-1)!), proposal: { kind: "deep-sea-lead" } });
+  return noticed("no-bottom-where-chart", { grace: 0, facts: { chart: String(Math.round((chart / FATHOM) * 4) / 4), paper: String(printedFathoms(world, v.casts!.at(-1)!.reckoned ?? v.casts!.at(-1)!)) }, matter: lessMatter(world, v, v.casts!.at(-1)!), proposal: { kind: "deep-sea-lead" } });
 }
 
 /**

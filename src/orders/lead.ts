@@ -80,6 +80,11 @@ export function keepCast(v: Vessel, cast: Cast): void {
 /** The last cast as the master has it: when, the depth called (null, no bottom), and the bottom brought up. */
 export interface Sounded { t: number; fathoms: number | null; bottom?: Bottom }
 
+/** Two soundings less than a whole fathom apart (fathoms; null, no bottom): no change worth calling, still or deep. */
+export function withinAFathom(a: number | null, b: number | null): boolean {
+  return a === null || b === null ? a === b : Math.abs(a - b) < 1;
+}
+
 /** A sounding as the leadsman calls it: the depth to the nearest quarter, null for no bottom. */
 export function leadCall(fathoms: number | null): string {
   if (fathoms === null) return "No bottom with this line!";
@@ -158,8 +163,10 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
   // Under way outside pilot water the same: every cast in seventeen fathoms buried the officers' words at the chart
   // (the raid by night, 2026-12-18). Inside ten fathoms every cast is called.
   const quiet = still || (fathoms !== null && fathoms >= PILOT_FM);
-  const last = lead.called, whole = (f: number | null) => (f === null ? null : Math.floor(f));
-  const same = !!last && whole(last.fathoms) === whole(fathoms) && !newBottom && world.t - last.t < STILL_CALL_S;
+  // A change is a whole fathom from the depth last called, not a new whole number: hove to in eight fathoms the lead
+  // swung between "the dip eight" and "a quarter less eight", and each crossing of the line was called (the raid by night).
+  const last = lead.called;
+  const same = !!last && withinAFathom(last.fathoms, fathoms) && !newBottom && world.t - last.t < STILL_CALL_S;
   // No bottom again he calls only after half an hour: once bottom is found and lost, he calls it afresh (the landing at
   // the chart, found in play; every five minutes was still a dozen calls an hour, ce's play of 2026-12-18).
   const deepAgain = fathoms === null && !!last && last.fathoms === null && world.t - last.t < NO_BOTTOM_AGAIN_S;

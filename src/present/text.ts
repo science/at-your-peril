@@ -907,6 +907,15 @@ export function progressReport(v: CaptainView, prev: CaptainView | null): string
 }
 
 /** A kind of finding in words, for the status line and the like. */
+/** "six fathoms, eleven with the tide": the chart's figure as printed, then the water it gives now (the raid by night). */
+function chartWithTide(f: Readonly<Record<string, string>>): string {
+  const now = fathomWords(Number(f.chart)).toLowerCase();
+  if (f.paper === undefined) return now;
+  // With the tide, to the whole fathom: "a quarter less fourteen with the tide" was more than the chart can say.
+  const paper = fathomWords(Number(f.paper)).toLowerCase(), tide = Math.round(Number(f.chart));
+  return tide === Number(f.paper) ? paper : `${paper}, ${numberWords(tide)} with the tide`;
+}
+
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
@@ -1166,9 +1175,9 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`The lead's shoaling fast, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()}, from ${fm(Number(f.from))} in ${min === 1 ? "a minute" : `${numberWords(min)} minutes`}.`);
     }
     case "no-bottom-where-chart":
-      return end(`No bottom with the hand line, sir, where the chart gives ${fathomWords(Number(f.chart)).toLowerCase()}: she's not where I reckon her.`);
+      return end(`No bottom with the hand line, sir, where the chart gives ${chartWithTide(f)}: she's not where I reckon her.`);
     case "less-than-chart":
-      return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart has ${fathomWords(Number(f.chart)).toLowerCase()}.`;
+      return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart gives ${chartWithTide(f)}.`;
     case "setting-down":
       return end(`She's setting down on ${f.ground === "land" ? "the land" : "shoal water"}, sir: she'll be on it in ${aboutWords(Number(f.seconds))} as she drifts.`);
     case "losing-water":

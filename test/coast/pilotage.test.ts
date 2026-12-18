@@ -169,7 +169,7 @@ describe("the master's warnings (CS7)", () => {
     keepCast(v, { t: w.t, x: 0, y: 900, fathoms: Math.floor(charted(900)) - 1 });
     keepCast(v, { t: w.t, x: 0, y: 910, fathoms: Math.floor(charted(910)) - 1 });
     const events = sail(w, 10);
-    expect(said(w, events, "less-than-chart")).toEqual([expect.stringMatching(/^Master: The lead gives less water than the chart, sir: [a-zA-Z ]+ where the chart has [a-zA-Z ]+\.$/)]);
+    expect(said(w, events, "less-than-chart")).toEqual([expect.stringMatching(/^Master: The lead gives less water than the chart, sir: [a-zA-Z ]+ where the chart gives [a-z ]+, [a-z ]+ with the tide\.$/)]);
   });
 
   it("compares the casts with the chart where he reckoned them taken (J7 4): short of it where she truly is, not where he reckons her, he says nothing", () => {
@@ -203,7 +203,7 @@ describe("the master's warnings (CS7)", () => {
       w.reckoned = { ...w.reckoned!, x: 0, y: 900 };
       noBottom(w, { x: 0, y: 900 });
       const remarks = said(w, sail(w, 60), "no-bottom-where-chart");
-      expect(remarks).toEqual([expect.stringMatching(/^Master: No bottom with the hand line, sir, where the chart gives [a-z ]+ fathoms?[a-z ]*: she's not where I reckon her\. Shall I heave her to for a cast of the deep-sea lead\?$/)]);
+      expect(remarks).toEqual([expect.stringMatching(/^Master: No bottom with the hand line, sir, where the chart gives [a-z]+ fathoms?, [a-z-]+ with the tide: she's not where I reckon her\. Shall I heave her to for a cast of the deep-sea lead\?$/)]);
       // With the tide, the chart gives more than twenty fathoms about three quarters of a mile north of where he has her.
       expect(doubtOf(w)).toBeGreaterThan(1300);
     });

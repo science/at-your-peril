@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
-import { armingWords, castLead, FATHOM, keepLead, leadCall, stopLead } from "../../src/orders/lead.ts";
+import { armingWords, castLead, FATHOM, keepLead, leadCall, stopLead, withinAFathom } from "../../src/orders/lead.ts";
 import { depthAt, type Coast } from "../../src/coast/coast.ts";
 import { letGo, tackleOf } from "../../src/orders/anchors.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -176,6 +176,17 @@ describe("the master and the lead (the-coast.md, Decided here; question 7)", () 
     expect(v.lead?.on).toBe(true);
     expect(v.casts!.filter((c) => c.t > 0).length).toBeGreaterThan(3);
   });
+  // The raid by night at the chart (2026-12-18): hove to in eight fathoms, "By the dip eight!" and "A quarter less
+  // eight!" called by turns every minute or two, each crossing of the whole fathom counted a change.
+  it("counts a change only a whole fathom from the depth last called, not a new whole number", () => {
+    expect(withinAFathom(8, 7.75)).toBe(true);
+    expect(withinAFathom(7.75, 8)).toBe(true);
+    expect(withinAFathom(8, 7.25)).toBe(true);
+    expect(withinAFathom(8, 7)).toBe(false);
+    expect(withinAFathom(null, null)).toBe(true);
+    expect(withinAFathom(null, 19)).toBe(false);
+  });
+
   it("with no way on her, calls only when the water changes by a mark or a deep, or every five minutes, and keeps every cast (T91, fault 21)", () => {
     // Riding to her anchor in steady water, the captain's own leadsman in the chains.
     const w = sloopAt(0, 200, 2), v = w.ships[0]!;

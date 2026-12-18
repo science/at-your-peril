@@ -119,8 +119,9 @@ her keel, and says so when he sees less:
 - **"The lead gives less water than the chart, sir"**: two casts close together each found a
   fathom or more less than the chart where he reckons her. Either the chart is wrong or his
   reckoning is. Trust the lead. He says it once for his reckoning, and again only after he has fixed
-  her or moved her by the lead.
-- **"No bottom with the hand line, sir, where the chart gives seven fathoms: she's not where I
+  her or moved her by the lead. He gives the chart's figure as your sheet prints it, at low water,
+  then with the tide: "ten fathoms where the chart gives six fathoms, eleven with the tide".
+- **"No bottom with the hand line, sir, where the chart gives seven fathoms, eleven with the tide: she's not where I
   reckon her. Shall I heave her to for a cast of the deep-sea lead?"**: two casts close together
   found no bottom where the chart, where he reckons her, gives two fathoms or more less than the
   line's twenty. She is in deeper water than he thought, so somewhere else. He widens his doubt of

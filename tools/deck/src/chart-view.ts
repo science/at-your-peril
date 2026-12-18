@@ -479,6 +479,10 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
   g.save(); g.fillStyle = TRACK; g.textAlign = "left";
   for (const f of foldTimes(own.map((m) => ({ id: m.id, t: m.t, when: m.when, ...at(m) })))) {
     const l = placeLabel({ px: f.px, py: f.py + TIME_DROP }, g.measureText(f.text).width, 11, placed);
+    if (l.leader) {
+      const e = leaderEnd(f, l.box);
+      g.save(); g.strokeStyle = TRACK; g.lineWidth = 0.7; g.beginPath(); g.moveTo(f.px, f.py); g.lineTo(e.px, e.py); g.stroke(); g.restore();
+    }
     const box = write(f.latest, f.text, l.x, l.y);
     // A folded position with no leg of its own is erased by the words too.
     for (const id of f.ids) if (id !== f.latest && !drawn.get(id)?.segs.length) of(id).box = box;
