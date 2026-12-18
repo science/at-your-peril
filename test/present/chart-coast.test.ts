@@ -46,6 +46,19 @@ describe("the chart's coast, as the page is sent it (the-coast.md, section 6; CS
     expect(c.shore.length).toBeGreaterThan(0); // the test bay's land to the south
   });
 
+  it("gives soundings as close as the chart's spec asks, and closer in the areas it names (ChartSpec.soundings)", () => {
+    const centre = toLatLon(TEST_ORIGIN, { x: 0, y: 300 }), mile = 1 / 60;
+    const inArea = (c: { soundings: { lat: number; lon: number }[] }) => c.soundings.filter((s) => Math.hypot((s.lat - centre.lat) / mile, (s.lon - centre.lon) * Math.cos((centre.lat * Math.PI) / 180) / mile) < 0.25).length;
+    const plain = chartCoast(bayWith({}))!;
+    const every = chartCoast(bayWith({ soundings: { every: 400 } }))!;
+    const closer = chartCoast(bayWith({ soundings: { every: 1852, closer: [{ x: 0, y: 300, radius: 450, every: 150 }] } }))!;
+    expect(every.soundings.length).toBeGreaterThan(plain.soundings.length * 4);
+    expect(inArea(closer)).toBeGreaterThan(6);
+    expect(inArea(plain)).toBeLessThan(2);
+    // Outside the closer area the lattice is the chart's own: the closer area adds, it does not crowd the rest.
+    expect(closer.soundings.length - inArea(closer)).toBeLessThanOrEqual(plain.soundings.length);
+  });
+
   it("says how far the sheet's graticule lies from the truth", () => {
     const w = bayWith({ sheet: { dx: -800, dy: 450, rot: 0 } });
     const g = chartCoast(w)!.graticule;

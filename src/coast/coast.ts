@@ -21,6 +21,12 @@ import type { PeriodChart } from "./period-chart.ts";
 export const BOTTOMS = ["mud", "sand", "shell", "gravel", "rock", "unknown"] as const;
 export type Bottom = (typeof BOTTOMS)[number];
 
+/**
+ * The period's letters for the bottom, as a chart prints them at a sounding and the captain pencils them beside a
+ * cast ("11 s": eleven fathoms, sand). One table for the chart's soundings and the casts alike; unknown has none.
+ */
+export const BOTTOM_LETTERS: Partial<Record<Bottom, string>> = { sand: "s", mud: "m", shell: "sh", gravel: "g", rock: "r" };
+
 /** A danger smaller than a cell: its place in the coast's plane (m), least depth below datum (m), and size. */
 export interface Danger { x: number; y: number; least: number; radius: number; bottom: Bottom }
 

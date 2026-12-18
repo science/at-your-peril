@@ -617,6 +617,81 @@ Taken as recommended so that the work goes on; the user may overrule any.
       which every grid does (Decided here 14). The 46 dangers charted near the cape are islets that never cover.
     - **Leading marks (question 8):** not in this step; the trial is played by the chart, the lead and the eye.
 
+## The bottom on the chart (CB, the user's direction 2026-12-18)
+
+Its plan follows; its builds are marked as they land.
+
+The user, at the 18:00 interview of 2026-12-18 (tickets.md T95), in their words: "The chart should have data on
+the sea floor (as was common at the time): 'pale sand 3 cables from shore at a depth of N, rocky sand with shells
+beyond that to 1 mile and depth of N', and rocks and seaweed beyond', or whatever is period/accurate for this area."
+It settles question 3 below (the "unknown" bottom).
+
+**What it is for.** On the landing, the captain finds the cove at night by his dead reckoning, the lead, and the
+bottom the arming brings up, matched against the chart. The master gives only an estimate of where she is. So the
+chart must say, at each sounding, both the depth and the bottom, as the charts of the time did, and the lead must
+bring up the same kinds.
+
+### What is there now
+
+- The coast's true bottom, a kind per 50 m cell (`BOTTOMS`: mud, sand, shell, gravel, rock, unknown), built by
+  `scripts/coast/build.ts` from SHOM's natures de fond at 1:50 000 and Ifremer's map of Paimpol to Saint-Malo
+  (Augris 2006). Of the sea in the grid, 47% is "unknown": neither survey covers it. The game reads unknown as sand.
+- The build folds the surveys' finer classes into those six: SHOM's fine sand (NFSF) is "sand", its coarse sand
+  (NFSG) and stones (NFC, cailloutis) are "gravel".
+- The period chart (`periodChart`, CS9) has its own bottom, which may name it wrongly; the master reads it.
+- The lead's arming names the true bottom ("Sand and shell on the arming, sir").
+- The chart's coast (`chartCoast`, CS9) already prints soundings about a mile apart, in whole fathoms, each with the
+  bottom's letter (s, m, sh, g, r), and the deck's chart page draws them in ink. The casts carry the arming's letter
+  too (ce, T93, `ChartFrame.casts[].bottom`).
+
+### The sources
+
+- **What the period wrote.** Faden's *Le Petit Neptune Français* (1793; 3rd edition 1805, revised by Dessiou), the
+  English pilot of the French coast that a commander of 1796 would carry, gives depths and "the quality of the
+  bottoms" in words: "brown sand", "grey sand", "gravel", "bits of shells". To be read in the digitised copy
+  (HathiTrust 007702213; Google Books 6C8BAAAAQAAJ) for its Saint-Brieuc and Saint-Malo sheets: what it says of this
+  bay's bottom, and how it abbreviates at a sounding.
+- **The order of a mixed bottom:** the main constituent first ("fine sand with shells"), as charts still write it
+  (Admiralty Chart 5011); the abbreviations the game prints follow that order.
+- **The truth where the surveys are silent:** the bay of Saint-Brieuc is known for its fine sands and its scallop
+  grounds (sand and shell), its rocky plateaux and the weed on them. The hand-drawn areas are ESTIMATES from the
+  period sources and the depths: a rule by depth and the distance from rock, written where it is used.
+
+### Decisions to take as recommended (the user away)
+
+1. **The kinds grow by four, appended so the grid's bytes keep their meaning:** "fine sand", "coarse sand",
+   "stones" and "weed". The build maps SHOM's NFSF to fine sand, NFSG to coarse sand, NFC to stones; rock in
+   less than 10 m at datum near the shore is weed over rock (the arming comes up clean; the lead "comes up with weed
+   on it"). "sand" stays plain sand.
+2. **The notation:** lower case, the main kind first, joined by a full stop: s, fs, crs, sh, m, oz, g, st, r, wd
+   ("fs.sh": fine sand and shells). A colour from Faden's words where the source gives one ("gy.s", grey sand), as
+   the user's "pale sand". The kind codes are agreed with ce (2026-12-18); the colours are added only if Faden
+   gives them for this bay.
+3. **The unknown drawn by hand:** a rule, not a painting: beyond the surveys, by depth and by distance from charted
+   rock (fine sand in the bay's shallows, sand and shell over the scallop grounds, coarse sand and gravel in the
+   deeper channels and near the plateaux, rock and weed on them), each threshold an ESTIMATE written in the build.
+   The game no longer has "unknown" anywhere in the bay.
+4. **The chart's soundings** (`ChartSpec.soundings: { every, closer? }`, agreed with ce): the chart's own spacing
+   in metres, and closer in the areas named (a cove, an anchorage), where a surveyor sounded thickly. They are
+   `chartCoast`'s soundings, not a new field of the chart frame: the chart's coast is sent once and holds the print.
+   The letters are one table, `BOTTOM_LETTERS` in `src/coast/coast.ts`, for the soundings and the casts alike.
+5. **The arming:** the new kinds have their words ("Fine sand on the arming, sir", "Coarse sand and stones", "The
+   lead comes up with weed on it, sir"). Each cast keeps its bottom (`Cast.bottom`), and the frame's casts carry its
+   code, pencilled "9 fs" (ce).
+
+### Work breakdown (test-first)
+
+- **CB0:** the research: Faden's sheets for the bay, read; the notation fixed; the note in
+  `docs/references/` (the bottom and its words).
+- **CB1:** the kinds: `BOTTOMS` appended; the build's finer mapping and its rule for the unknown; the grid rebuilt;
+  the arming's words; `Cast.bottom`. Golden will move where a cast names a bottom.
+- **CB2:** `ChartSpec.soundings` (`src/coast/period-chart.ts`), read by `chartCoast`; `BOTTOM_LETTERS`. Built
+  2026-12-18.
+- **CB3:** the deck's chart page prints the casts' letters ("9 s"), and a cast with no bottom as a bare dot, its
+  words only on the first after one with bottom (ce's finding, 2026-12-18); mixed bottoms ("fs.sh").
+- **CB4:** the god view's coast layer: the chart's notation, and the truth beside it where the chart is wrong.
+- **CB5:** the help (`lead`, `chart`) and the player guide (`lead.md`, `chart.md`): reading the bottom.
+
 ## Questions for the user (for the interview)
 
 Each has a recommended answer.

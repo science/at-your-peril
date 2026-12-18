@@ -11,7 +11,7 @@
  */
 import { toLatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
-import { bottomAt, chartedDepth, type Bottom, type Coast, type Coastal } from "../coast/coast.ts";
+import { BOTTOM_LETTERS, bottomAt, chartedDepth, type Coast, type Coastal } from "../coast/coast.ts";
 import { fixedDraw, type PeriodChart } from "../coast/period-chart.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import type { World } from "../orders/world.ts";
@@ -31,10 +31,8 @@ export interface ChartCoast {
   rocks: { lat: number; lon: number; dries: boolean; doubtful?: true }[];
 }
 
-/** The period's letters for the bottom on a chart. */
-const LETTERS: Partial<Record<Bottom, string>> = { sand: "s", mud: "m", shell: "sh", gravel: "g", rock: "r" };
-/** Soundings about a mile apart, each moved up to a third of a mile from the lattice (by place, the same every game). */
-const SOUNDING_EVERY = NAUTICAL_MILE, SOUNDING_JITTER = NAUTICAL_MILE / 3;
+/** Soundings about a mile apart unless the chart says otherwise, each moved up to a third of the spacing from the lattice (by place, the same every game). */
+const SOUNDING_EVERY = NAUTICAL_MILE, SOUNDING_JITTER = 1 / 3;
 /** Six places of a degree: about ten centimetres. */
 const deg = (x: number) => Math.round(x * 1e6) / 1e6;
 
@@ -72,11 +70,27 @@ export function chartCoast(world: World): ChartCoast | null {
 
   const soundings: ChartCoast["soundings"] = [];
   const x1 = chart.x0 + chart.cols * chart.cell, y1 = chart.y0 + chart.rows * chart.cell;
-  for (let y = chart.y0 + SOUNDING_EVERY / 2; y < y1; y += SOUNDING_EVERY) for (let x = chart.x0 + SOUNDING_EVERY / 2; x < x1; x += SOUNDING_EVERY) {
-    const p = { x: x + (fixedDraw(x, y, 11) - 0.5) * 2 * SOUNDING_JITTER, y: y + (fixedDraw(x, y, 12) - 0.5) * 2 * SOUNDING_JITTER };
+  // The chart's own spacing, and closer in the areas its spec names (ChartSpec.soundings); the lattice's points inside
+  // a closer area give way to the closer one's, so the area is not crowded twice.
+  const spec = (coast.chart as PeriodChart | undefined)?.soundings;
+  const areas = spec?.closer ?? [];
+  const inArea = (x: number, y: number) => areas.some((a) => Math.hypot(x - a.x, y - a.y) < a.radius);
+  const lattices: { every: number; x0: number; y0: number; x1: number; y1: number; keep: (x: number, y: number) => boolean }[] = [
+    { every: spec?.every ?? SOUNDING_EVERY, x0: chart.x0, y0: chart.y0, x1, y1, keep: (x, y) => !inArea(x, y) },
+    ...areas.map((a) => ({ every: a.every, x0: a.x - a.radius, y0: a.y - a.radius, x1: a.x + a.radius, y1: a.y + a.radius, keep: (x: number, y: number) => Math.hypot(x - a.x, y - a.y) < a.radius })),
+  ];
+  const points: { x: number; y: number }[] = [];
+  for (const l of lattices) {
+    const jitter = l.every * SOUNDING_JITTER;
+    for (let y = l.y0 + l.every / 2; y < l.y1; y += l.every) for (let x = l.x0 + l.every / 2; x < l.x1; x += l.every) {
+      const p = { x: x + (fixedDraw(x, y, 11) - 0.5) * 2 * jitter, y: y + (fixedDraw(x, y, 12) - 0.5) * 2 * jitter };
+      if (l.keep(p.x, p.y)) points.push(p);
+    }
+  }
+  for (const p of points) {
     const d = chartedDepth(paper, p);
     if (!(d > 0)) continue;
-    const letter = LETTERS[bottomAt(paper, p)];
+    const letter = BOTTOM_LETTERS[bottomAt(paper, p)];
     const [lat, lon] = ll(p.x, p.y);
     soundings.push({ lat, lon, fathoms: Math.floor(d / FATHOM + 1e-6), ...(letter ? { bottom: letter } : {}) });
   }

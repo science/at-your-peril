@@ -34,10 +34,20 @@ export interface ChartSpec {
   sheet: SheetError;
   /** Hand-chosen rocks: the survey's danger nearest each point (within 30 m) takes this fate. */
   fates?: { x: number; y: number; fate: RockFate; to?: { x: number; y: number } }[];
+  /**
+   * How close the chart's soundings lie (m), and closer in the areas named: a surveyor sounded thickly where ships
+   * went in (an anchorage, a cove), thinly in the offing. Without it, about a mile apart.
+   */
+  soundings?: ChartSoundings;
 }
+
+/** The spacing of a chart's soundings (m), and areas sounded closer: within `radius` of (x, y), `every` apart. */
+export interface ChartSoundings { every: number; closer?: { x: number; y: number; radius: number; every: number }[] }
 
 export interface PeriodChart extends Coast {
   sheet: SheetError;
+  /** How close its soundings lie, as the spec gave it. */
+  soundings?: ChartSoundings;
   /** Every survey danger and its fate, for the god view's errors and the tests. */
   rocks: ChartedRock[];
 }
@@ -112,5 +122,5 @@ export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
     if (to) dangers.push({ ...d, x: to.x, y: to.y });
   }
   const { chart: _survey, ...rest } = coast;
-  return { ...rest, name: `${coast.name}, the period chart`, cell: coast.cell * b, cols, rows, depth, bottom, dangers, sheet: spec.sheet, rocks };
+  return { ...rest, name: `${coast.name}, the period chart`, cell: coast.cell * b, cols, rows, depth, bottom, dangers, sheet: spec.sheet, rocks, ...(spec.soundings ? { soundings: spec.soundings } : {}) };
 }
