@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createWeek, type Week } from "../../src/exercise/week.ts";
-import { morningChoices, morningReport, reportDay, type Choice } from "../../src/exercise/week-day.ts";
+import { morningChoices, morningReport, reportDay, weekReport, type Choice } from "../../src/exercise/week-day.ts";
 import { REST } from "../../src/exercise/week-attention.ts";
 
 const has = (cs: Choice[], c: Choice) => cs.some((x) => JSON.stringify(x) === JSON.stringify(c));
@@ -120,5 +120,37 @@ describe("the morning report at eight", () => {
     const r = morningReport(w).join(" ");
     expect(r).toMatch(/north-northwest this morning, sir, a strong breeze\. It's blowing onto the land: I'd keep the sea today, sir\./);
     expect(r).toMatch(/Three men on the surgeon's list, sir\./);
+  });
+});
+
+describe("the week's end", () => {
+  it("is each day in a line, what it cost, the prizes, and the word on the coast about Erquy, in words alone", () => {
+    const w = westerly(2);
+    reportDay(w, { kind: "show", district: "brehat" });
+    reportDay(w, { kind: "look", district: "saint-quay", harbour: "saint-quay" });
+    reportDay(w, { kind: "offing" });
+    reportDay(w, { kind: "offing" });
+    reportDay(w, { kind: "offing" });
+    reportDay(w, { kind: "offing" });
+    expect(w.day).toBe(7);
+    const r = weekReport(w);
+    expect(r[0]).toBe("The morning of Tuesday 6 December 1796: the week is done.");
+    expect(r).toContain("Wednesday 30 November: showed her off Bréhat.");
+    expect(r).toContain("Thursday 1 December: looked into Saint-Quay.");
+    expect(r).toContain("Friday 2 December: lay in the offing.");
+    expect(r).toContain("No one lost, and no one on the surgeon's list.");
+    expect(r.at(-1)).toMatch(/^First lieutenant: .*quiet/);
+    expect(r.join(" ")).not.toMatch(/\d\.\d/);
+  });
+
+  it("says when Erquy is roused, and what the pickup will meet", () => {
+    const w = westerly();
+    w.day = 7;
+    w.attention.erquy = 0.7;
+    w.killed = 1;
+    w.wounded = 2;
+    const r = weekReport(w);
+    expect(r).toContain("One man killed; two men on the surgeon's list.");
+    expect(r.at(-1)).toMatch(/Erquy is roused/);
   });
 });

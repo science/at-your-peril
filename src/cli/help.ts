@@ -1067,6 +1067,32 @@ ${more("lead.md")}`,
     examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "what water have we?", "when is high water?", "what is the bottom here?", "are we aground?", "when will she float?"] },
   },
   {
+    id: "week", title: "The week before the pickup", aliases: ["the-week", "morning", "offing", "temptations"],
+    summary: "six days on the coast between the landing and the pickup: a choice each morning",
+    guide: "the-week.md",
+    body: `THE WEEK BEFORE THE PICKUP
+
+npm start the-week   six days after the passengers are landed, a choice each morning.
+
+Each morning at eight the master gives the wind and the first lieutenant the ship and the news.
+Then type the number of the day's choice:
+  Lie in the offing         unseen; the wounded mend and the coast settles
+  Show her off a district   seen at noon; the smoke goes up and the alarm runs along the coast
+  Look into a harbour       seen; learn what lies there, and some days what a fisherman says
+  Raid a battery            a landing party at dawn: the battery blown up, or beaten off
+  Cut out a vessel          once found by looking in: a privateer lugger or a gun-boat
+Only what she can reach by the evening is offered. On a day blowing onto the land the master
+questions standing in: 1 to stand in all the same, 2 to keep the sea.
+
+Every day is left to the officers for now, and reported that evening. What the French know of
+you is never given as a number: it shows in fishermen's news, smoke and patrol craft. A corvette
+from Saint-Malo comes out when the coast is roused; the orders forbid engaging her.
+
+The seventh morning: the week's report, and the word on the coast about Erquy. quit leaves it.
+See docs/player/the-week.md`,
+    examples: {},
+  },
+  {
     id: "landing", title: "Landing people on a beach", aliases: ["land", "beach", "surf", "take-off", "ashore", "passengers"],
     summary: "a boat sent to land people on a beach or take them off; the surf and the tide",
     guide: "landing.md",

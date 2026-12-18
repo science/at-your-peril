@@ -65,9 +65,11 @@ and `help <topic>` (for example `help officers`) for one subject. Each topic nam
    she is in.
 28. [Coastal batteries and raids](batteries.md): a battery's guns, heated shot and fire aboard, and
    taking a battery from the land side.
-29. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
-30. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
-31. [Command reference](commands.md): the in-game help, every topic, word for word.
+29. [The week before the pickup](the-week.md): six days on the coast, a choice each morning, and
+   what the French come to know.
+30. [Dev mode](dev-mode.md): direct control of rudder, sails and wind, for testing.
+31. [Sea terms](glossary.md): larboard, points, cables, close-hauled and the rest.
+32. [Command reference](commands.md): the in-game help, every topic, word for word.
 
 ## The shortest possible start
 

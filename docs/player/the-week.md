@@ -1,0 +1,56 @@
+[Player guide](README.md) › The week before the pickup
+
+# The week before the pickup
+
+After the passengers are landed at the cove, the ship has six days before she goes back to take them
+off. The week is those six days. It is played as a choice each morning, not sailed hour by hour.
+
+Start it with `npm start the-week` (it is not in the level menu yet). Each week is drawn from its seed:
+its weather, and what lies in the harbours. Without `--seed` a new one is drawn and printed.
+
+## Each morning
+
+At eight o'clock the master gives you the wind, and the first lieutenant gives you the ship and the
+news. Then he asks for your orders for the day, as a numbered list. Type the number. The choices are:
+
+- **Lie in the offing**, out of sight of the land. No one sees her. The wounded mend, one man in two
+  a day, and the coast settles.
+- **Show her off a district.** She stands in at noon and is seen. The signal post on the headland
+  makes smoke, and the alarm runs along the coast.
+- **Look into a harbour.** She is seen too, but you learn what lies there. On some days the boats stop
+  a fisherman, who tells what he has seen of the soldiers.
+- **Raid a battery.** A landing party goes in at dawn. It may carry the battery and blow it up, or be
+  beaten off. Either way it costs men.
+- **Cut out a vessel** you have found by looking into her harbour: a privateer lugger at anchor, or a
+  gun-boat at her moorings. A convoy guarded by a corvette is offered too, but your orders forbid you
+  to engage a ship of the corvette's force, and the officers will not try it.
+
+Only the districts she can reach by the time the light goes are offered. The master reckons each
+passage by the day's wind. Running free she goes at her speed. Against the wind she must tack, and
+makes good less than half of it. A strong westerly can keep her from the western end of the bay all
+day.
+
+On a day when the wind blows onto the land, the master questions any order to stand in: "With the
+wind where it is, sir, I'd keep her off the land today." Type 1 to stand in all the same, or 2 to keep
+the sea.
+
+## Each evening
+
+Every day is left to your officers for now, and the first lieutenant reports what came of it that
+evening. The dice that decide it are the week's own, weighted by what the French know of you.
+(Taking a day in hand, and sailing it yourself, comes later.)
+
+## What the French know
+
+The coast has a watch in every district. Every time she is seen, every raid and every vessel taken
+makes them more watchful there, and a little less so far away: the troops go to the noise. Quiet days
+let it settle again. You are never told how watchful they are as a number. You learn it as a captain
+would: from fishermen, from the smoke on the headlands, and from more patrol craft where they are
+roused. Armed craft lying under a battery make a raid on it harder. When the whole coast is roused, a
+French corvette comes out of Saint-Malo to look for you, and your officers keep away from her.
+
+## The week's end
+
+On the seventh morning the first lieutenant sums up the week: each day, what it cost, the prizes, and
+the word on the coast about Erquy, where the pickup will be. The quieter Erquy is, the easier the
+pickup will be. Type `quit` at any morning to leave the week.

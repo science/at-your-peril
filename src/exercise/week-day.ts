@@ -9,7 +9,7 @@ import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
 import { DISTRICTS, districtOf, reachable, type DistrictId } from "./week-bay.ts";
 import { NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
-import { isLeeShore, type Choice, type Outcome, type Temptation, type Week } from "./week.ts";
+import { dayEpoch, isLeeShore, type Choice, type DayLog, type Outcome, type Temptation, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 
 export type { Choice } from "./week.ts";
@@ -197,5 +197,57 @@ export function morningReport(week: Week): string[] {
   return [
     `Master: The wind's ${compassWords(w.from)} this morning, sir, a ${beaufortName(w.force)}.${lee}`,
     `First lieutenant: ${ship} ${news(week)}`,
+  ];
+}
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** A day of the week by its date: "Wednesday 30 November"; with the year, "Wednesday 30 November 1796". */
+export function dayName(day: number, year = false): string {
+  const d = new Date(dayEpoch(day));
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year ? ` ${d.getUTCFullYear()}` : ""}`;
+}
+
+/** A day done, in a few words for the week's end: "showed her off Bréhat", "destroyed Fort-la-Latte". */
+function dayDone(log: DayLog, week: Week): string {
+  const c = log.choice;
+  if (c.kind === "offing") return "lay in the offing";
+  const d = districtOf(c.district);
+  if (log.outcome === "avoided") return c.kind === "take" && week.temptations.find((t) => t.id === c.temptation)?.kind === "convoy"
+    ? `left the convoy in ${place(week.temptations.find((t) => t.id === c.temptation)!.harbour).name} alone, under the corvette's guns`
+    : `kept away from the corvette off ${d.name}`;
+  if (c.kind === "show") return `showed her off ${d.name}`;
+  if (c.kind === "look") return `looked into ${place(c.harbour).name}`;
+  if (c.kind === "raid") {
+    const name = BATTERY_NAMES[c.battery] ?? c.battery;
+    return log.outcome === "destroyed" ? `destroyed ${name}` : `tried ${name}, and was beaten off`;
+  }
+  const t = week.temptations.find((x) => x.id === c.temptation)!, what = t.kind === "privateer" ? "the privateer" : "the gun-boat";
+  return log.outcome === "taken" ? `cut out ${what} in ${place(t.harbour).name}` : `tried for ${what} in ${place(t.harbour).name}, and came off without her`;
+}
+
+/** The attention about the cove at which the first lieutenant calls it roused, and quiet below (ESTIMATES). */
+const ERQUY_UNEASY = 0.3, ERQUY_ROUSED = 0.5;
+
+/**
+ * The morning the week ends (model 1, "log"): each day in a line, what it cost, the prizes, and the word on the
+ * coast about Erquy, where the pickup will be, in the first lieutenant's words and never the numbers.
+ */
+export function weekReport(week: Week): string[] {
+  const days = week.log.map((l) => `${dayName(l.day)}: ${dayDone(l, week)}.`);
+  const lost = week.killed ? `${capital(men(week.killed))} killed` : "No one lost";
+  const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and no one on the surgeon's list.`;
+  const prizes = week.prizes.map((id) => week.temptations.find((t) => t.id === id)!).map((t) => (t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"));
+  const erquy = week.attention.erquy;
+  const word = erquy < ERQUY_UNEASY ? "The coast about Erquy is quiet, sir, as far as we can tell: the pickup should find the cove as we left it."
+    : erquy < ERQUY_ROUSED ? "There are more soldiers about Erquy than there were, sir, by all we hear: the pickup will want care."
+    : "Erquy is roused, sir: soldiers on the cliffs, and the post on the cape keeping a sharp watch. The pickup will be a dangerous business.";
+  return [
+    `The morning of ${dayName(week.day, true)}: the week is done.`,
+    ...days,
+    cost,
+    ...(prizes.length ? [`Prizes: ${prizes.join(" and ")}.`] : []),
+    `First lieutenant: ${word}`,
   ];
 }

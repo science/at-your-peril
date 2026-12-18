@@ -42,6 +42,7 @@ Type help <topic> for any of these:
   anchor     come to an anchor, veer and heave in, weigh, slip or cut, a spring, kedging off
   night      how far things are seen at night; ships' lights; darken ship; lantern signals
   lead       the leadsman in the chains, his calls, and what water she is in
+  week       six days on the coast between the landing and the pickup: a choice each morning
   landing    a boat sent to land people on a beach or take them off; the surf and the tide
   batteries  a battery's guns, heated shot and fire aboard, and taking a battery from the land side
   chasers    shift guns to the bow or stern ports to fire ahead or astern
@@ -1098,6 +1099,33 @@ On the Breton coast the chart is an old French one, the same in every game: few 
 banks smoothed, some rocks a cable or two out, doubled or left off, and the sheet half a mile out
 in latitude and longitude. He warns only of what it shows; the lead tells the truth.
 More: docs/player/lead.md
+```
+
+## help week: The week before the pickup
+
+Also found by: the-week, morning, offing, temptations. The guide's page: [The week before the pickup](the-week.md).
+
+```text
+THE WEEK BEFORE THE PICKUP
+
+npm start the-week   six days after the passengers are landed, a choice each morning.
+
+Each morning at eight the master gives the wind and the first lieutenant the ship and the news.
+Then type the number of the day's choice:
+  Lie in the offing         unseen; the wounded mend and the coast settles
+  Show her off a district   seen at noon; the smoke goes up and the alarm runs along the coast
+  Look into a harbour       seen; learn what lies there, and some days what a fisherman says
+  Raid a battery            a landing party at dawn: the battery blown up, or beaten off
+  Cut out a vessel          once found by looking in: a privateer lugger or a gun-boat
+Only what she can reach by the evening is offered. On a day blowing onto the land the master
+questions standing in: 1 to stand in all the same, 2 to keep the sea.
+
+Every day is left to the officers for now, and reported that evening. What the French know of
+you is never given as a number: it shows in fishermen's news, smoke and patrol craft. A corvette
+from Saint-Malo comes out when the coast is roused; the orders forbid engaging her.
+
+The seventh morning: the week's report, and the word on the coast about Erquy. quit leaves it.
+See docs/player/the-week.md
 ```
 
 ## help landing: Landing people on a beach

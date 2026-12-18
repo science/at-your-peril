@@ -364,6 +364,16 @@ control, like the working-up board's stations; the orders inside an episode go t
   have gone, by the most roused district ("soldiers marched out of Saint-Brieuc yesterday, going west toward
   Bréhat"), or none seen; kept in `Week.known`. Prize papers and the coaster's master taken come with the episodes.
   Tests: `test/exercise/week-temptations.test.ts`.
+- **WK9, the level at the terminal (2026-12-17), every day reported:** `src/cli/week-flow.ts` (`openWeek`,
+  `weekLine`, `WEEK_LEVEL`), opened by `npm start the-week` in `main.ts` beside the career flow: the opening line, each
+  morning's date and day, the master's and the first lieutenant's report and the numbered choices; on a day blowing
+  onto the land the master's question (1 stand in, 2 keep the sea); the evening's report; the seventh morning's
+  report (`weekReport` in `week-day.ts`: each day in a line, the cost, the prizes and the word on the coast about
+  Erquy) and back to the menu. Not in the level menu: the menu's rules keep "Your career" last and no level's
+  number moving, so its place there is the user's to choose (Decided here, 9). Not yet: taking a day in hand (WK7),
+  the career's mission 2 going on from the landing to the week, the god view and the chart (WK10). The help topic
+  `week` and `docs/player/the-week.md`. Demo: `test/cli/week-demo.test.ts` at seed 132 (the privateer cut out on day
+  3, where she lies off Saint-Quay, as the offing on day 5 has Saint-Quay to windward out of reach).
 
 ## Decided here (for the user to overrule)
 
@@ -375,6 +385,9 @@ control, like the working-up board's stations; the orders inside an episode go t
 6. The week's weather drawn at its start, with one lee-shore day at most.
 7. The day's choice is a scene's numbered choice, not an order through the parser.
 8. Until the pickup is built, the week ends the mission with its report.
+9. The week is not in the level menu yet, but started by name (`npm start the-week`): a place in the menu would move
+   "Your career" from last or move a level's number. For the user: where it belongs (under the career, or only
+   through mission 2).
 
 ## Questions for the user (for the interview)
 

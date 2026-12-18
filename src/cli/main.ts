@@ -19,6 +19,7 @@ import { readCommandLog, replayCommands, type CommandLog } from "./record.ts";
 import { JOURNAL_DIR } from "./journal.ts";
 import { careerStore, readMenu, type CareerKeeper } from "./saves.ts";
 import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
+import { openWeek, weekLine, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
 import { papers } from "../exercise/papers.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
@@ -61,6 +62,8 @@ async function main(argv: string[]): Promise<void> {
   let level: { session: Session; timer: ReturnType<typeof setInterval>; career: CareerKeeper | null } | null = null;
   // The career between levels (career-flow.ts): a new career's birth and name, the intro's pages, the scenes, the skip.
   let flow: CareerFlow | null = null;
+  // The week between the landing and the pickup (week-flow.ts): its mornings' choices and evenings' reports.
+  let week: WeekFlow | null = null;
   // The replay and --station belong to the level named on the command line, not to later ones.
   let firstLevel = true;
   // Every line is taken in turn, after the one before it is done, so a line typed after "quit"
@@ -130,6 +133,14 @@ async function main(argv: string[]): Promise<void> {
    */
   const go = async (name: string): Promise<boolean> => {
     if (name === CAREER_ENTRY) return toCareer();
+    if (name === WEEK_LEVEL) {
+      const { seed, drawn } = gameSeed(args.seed);
+      const opened = openWeek(seed);
+      week = opened.flow;
+      rl.setPrompt("> ");
+      print([...opened.lines, ...(drawn ? [seedLine(name, seed)] : [])]);
+      return true;
+    }
     if (SCENARIOS[name]?.kind === "career" && !(firstLevel && log) && !practice(name)) return toCareer();
     return begin(name);
   };
@@ -187,6 +198,12 @@ async function main(argv: string[]): Promise<void> {
     }
     if (flow) {
       if (!(await follow(flowLine(flow, line)))) showMenu();
+      return;
+    }
+    if (week) {
+      const r = weekLine(week, line);
+      if (r.then) { week = null; showMenu([...r.lines, ""]); }
+      else print(r.lines);
       return;
     }
     if (!level) {
