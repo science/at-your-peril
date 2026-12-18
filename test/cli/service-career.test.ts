@@ -94,3 +94,53 @@ describe("mission 2 in the career", () => {
     expect(c.missions["a-particular-service"]).toMatchObject({ attempts: 1 });
   });
 });
+
+/** The career at the week's first morning, after the landing. */
+function atWeek(dir: string): void {
+  atService(dir);
+  const r = landing(dir);
+  r.session.clock.world.service!.ended = "landed";
+  execute(r.session, "wait 1");
+  r.career!.quit();
+}
+
+/** The number of the morning's choice whose words match, from the lines shown. */
+function choiceNumber(lines: string[], words: RegExp): string | null {
+  const m = lines.join("\n").match(new RegExp(`(\\d)\\. ${words.source}`));
+  return m ? m[1]! : null;
+}
+
+describe("the raid on Erquy from the week's morning (J3)", () => {
+  it("chosen, asks by day or by night, then hands the terminal the raid level as a part of the mission", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atWeek(dir);
+    const o = openCareer(careerStore("hale", dir));
+    const k = choiceNumber(o.lines, /Raid the battery on the Cap d'Erquy/);
+    expect(k).not.toBeNull();
+    const asked = flowLine(o.flow, k!);
+    expect(asked.lines.join(" ")).toMatch(/by day or by night/i);
+    const r = flowLine(o.flow, "2");
+    expect(r.then).toEqual({ level: "raid-night", service: true });
+    expect(careerStore("hale", dir).load()!.service!.pending).toMatchObject({ choice: { kind: "raid", battery: "erquy" }, night: true });
+  });
+
+  it("its end comes back into the week: the evening's report, then the next morning", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atWeek(dir);
+    const o = openCareer(careerStore("hale", dir));
+    flowLine(o.flow, choiceNumber(o.lines, /Raid the battery on the Cap d'Erquy/)!);
+    flowLine(o.flow, "1");
+    const r = startLevel("raid", { seed: 2, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
+    if ("error" in r) throw new Error(r.error);
+    r.session.clock.world.raidLevel!.ended = "left";
+    execute(r.session, "wait 1");
+    const c = careerStore("hale", dir).load()!;
+    expect(c.service!.pending).toBeUndefined();
+    expect(c.service!.week!.day).toBe(2);
+    expect(c.service!.week!.log.at(-1)).toMatchObject({ how: "in-hand", outcome: "withdrawn" });
+    expect(r.career!.quit()).toBe("written");
+    const next = openCareer(careerStore("hale", dir)).lines.join(" ");
+    expect(next).toMatch(/THE EVENING .*came away again/);
+    expect(next).toMatch(/day 2 of 6/);
+  });
+});

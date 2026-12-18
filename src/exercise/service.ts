@@ -5,7 +5,8 @@
  */
 import type { Career } from "./career.ts";
 import { recordAttempt, recordOutcome } from "./standing.ts";
-import { createWeek, type Week } from "./week.ts";
+import { createWeek, type Choice, type Week } from "./week.ts";
+import { raidPlayed, type RaidPlayed } from "./week-day.ts";
 
 export const SERVICE = "a-particular-service" as const;
 
@@ -21,6 +22,31 @@ export function servicePart(c: Career): "landing" | "week" {
 export function landingEnded(c: Career, ended: "landed" | "boat-out" | "not-landed", seed: number): Career {
   if (ended === "not-landed") return recordAttempt(c, SERVICE);
   return { ...structuredClone(c), service: { ...c.service, part: "week", landed: ended, week: createWeek(seed) } };
+}
+
+/** Whether a morning's choice is played as a level from the career, not left to the officers (J3: the raid on Erquy). */
+export function playedInHand(c: Choice): c is Extract<Choice, { kind: "raid" }> {
+  return c.kind === "raid" && c.battery === "erquy";
+}
+
+/** A day taken in hand: the level to play it, waiting on its end. */
+export function dayInHand(c: Career, choice: Extract<Choice, { kind: "raid" }>, night: boolean): Career {
+  return { ...structuredClone(c), service: { ...c.service, pending: { choice, night } } };
+}
+
+/** The level of a day in hand: the raid by day or by night. */
+export function inHandLevel(p: NonNullable<NonNullable<Career["service"]>["pending"]>): string {
+  return p.night ? "raid-night" : "raid";
+}
+
+/** The raid played (J3): its result put into the week, the day ended, and the evening's report kept to be shown. */
+export function raidEnded(c: Career, r: RaidPlayed | null): Career {
+  const sv = c.service;
+  if (!sv?.week || !sv.pending) return c;
+  const week = structuredClone(sv.week);
+  const { words } = raidPlayed(week, sv.pending.choice, r);
+  const { pending: _done, ...rest } = sv;
+  return { ...structuredClone(c), service: { ...rest, week, evening: words } };
 }
 
 /** The week as it stands after a day, kept in the career. */

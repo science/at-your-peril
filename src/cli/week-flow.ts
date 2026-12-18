@@ -19,6 +19,13 @@ export interface WeekFlow {
   week: Week;
   /** A choice the master has questioned, waiting on the captain's word. */
   questioned?: Choice;
+  /**
+   * In the career (mission-2-joined.md, J3): which choices are played as a level, not left to the officers. Such a
+   * choice asks by day or by night (`asking`), and the answer is kept in `play` for the career to begin the level.
+   */
+  inHand?: (c: Choice) => c is Extract<Choice, { kind: "raid" }>;
+  asking?: Extract<Choice, { kind: "raid" }>;
+  play?: { choice: Extract<Choice, { kind: "raid" }>; night: boolean };
 }
 
 /** A choice as it is offered in the morning. */
@@ -72,8 +79,15 @@ function doDay(flow: WeekFlow, c: Choice): FlowResult {
 export function weekLine(flow: WeekFlow, said: string): FlowResult {
   const line = said.trim().toLowerCase();
   if (line === "quit") return { lines: ["", "(The week is left where it stands.)"], then: MENU };
+  if (flow.asking) {
+    const c = flow.asking;
+    if (line !== "1" && line !== "2") return { lines: ["(1 to go in by day, 2 to go in tonight.)"] };
+    delete flow.asking;
+    flow.play = { choice: c, night: line === "2" };
+    return { lines: [], then: { level: line === "2" ? "raid-night" : "raid", service: true } };
+  }
   if (flow.questioned) {
-    if (line === "1") return doDay(flow, flow.questioned);
+    if (line === "1") return choose(flow, flow.questioned);
     if (line === "2") return doDay(flow, { kind: "offing" });
     return { lines: ["(1 to stand in all the same, 2 to keep the sea.)"] };
   }
@@ -84,5 +98,18 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
     flow.questioned = c;
     return { lines: ["", ...wrap("Master: With the wind where it is, sir, I'd keep her off the land today."), "  1. Stand in all the same.", "  2. Keep the sea.", ""] };
   }
-  return doDay(flow, c);
+  return choose(flow, c);
 }
+
+/** A choice made: taken in hand and played as a level (asked by day or by night first), or left to the officers. */
+function choose(flow: WeekFlow, c: Choice): FlowResult {
+  if (!flow.inHand?.(c)) return doDay(flow, c);
+  delete flow.questioned;
+  flow.asking = c;
+  const name = BATTERY_NAMES[c.battery] ?? c.battery;
+  return { lines: ["", ...wrap(`First lieutenant: ${capital(name)}, sir: by day or by night?`),
+    ...wrap("1. By day: the party lands in daylight under the guns, and sees what it is about.", "     ", "  "),
+    ...wrap("2. By night: the party lands in the dark, unseen if all goes well, and finds its way as it can.", "     ", "  "), ""] };
+}
+
+const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;

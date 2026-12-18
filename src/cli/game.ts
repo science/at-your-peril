@@ -4,6 +4,7 @@
  * main.ts so it can be tested, and so a level can be started again from the menu: a problem is
  * returned as a message to show, never an exit.
  */
+import { raidOptionsFor } from "./raid-level.ts";
 import { serviceNight } from "../exercise/career.ts";
 import type { CaptainMind } from "./captain-desk.ts";
 import { trialOpening } from "../exercise/orders.ts";
@@ -42,6 +43,8 @@ export interface LevelOptions {
   service?: true;
   /** The landing's night, as the career chose it, where no career is read (the career's harness, play-career.ts). */
   night?: "dark" | "half-moon";
+  /** The marines lent for a raid, likewise. */
+  marines?: number;
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -68,9 +71,12 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const serviceStore = o.service && o.save !== null && o.save !== undefined && !replay ? careerStore(o.save, dir) : null;
   // The night chosen at Jersey: from the career, or from the log of a night played from it (kept in its header).
   const night = replay ? replay.header.night : serviceStore ? serviceNight(serviceStore.load()) : o.night;
+  // The marines the admiral lent, for a raid from the career (J3), or from the log of one.
+  const lent = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }).marines : undefined;
+  const marines = replay ? replay.header.marines : lent ?? o.marines;
   const world = scenario.create(o.seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
-    ...(night ? { night } : {}),
+    ...(night ? { night } : {}), ...(marines ? { marines } : {}),
   });
   const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
   if (damage) world.damage = damage;
@@ -88,7 +94,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
 
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed: o.seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
-    ...(world.escorts ? { escorts: world.escorts } : {}), ...(night ? { night } : {}),
+    ...(world.escorts ? { escorts: world.escorts } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),
@@ -96,7 +102,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);
   const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : serviceStore;
-  const keeper = serviceStore ? keepService(session, serviceStore, o.seed ?? 1) : career ? keepCareer(session, career) : null;
+  const keeper = serviceStore ? keepService(session, serviceStore, o.seed ?? 1, name) : career ? keepCareer(session, career) : null;
 
   const lines = [scenario.describe];
   if (world.exercise || world.board) lines.push("", ...execute(session, "orders"), "");

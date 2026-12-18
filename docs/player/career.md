@@ -91,8 +91,13 @@ The mission is played in parts, in order:
 2. **The week**: six days off the coast before she goes back for the party, a choice each morning,
    told in the career's own pages (see [The week](the-week.md)). Each day is kept as it is done:
    `quit` leaves the week, and Your career takes it up again at the same morning.
+   - **The raid on Erquy's battery**, chosen at a morning, is yours to command: the first lieutenant
+     asks "by day or by night?", and the raid level is played (see [Coastal batteries and
+     raids](batteries.md)), with the marines if the admiral lent them. When it ends (the party back
+     aboard, or she stands off), `quit` goes on with the career: the evening's report tells what it
+     did to the battery and what it cost, and the next morning follows.
 3. At the end of the six days the mission ends with the week's report, at par. The pickup night, and
-   the raid and the anchorage played from the week's mornings, are still to come.
+   the anchorage when a blow comes, are still to come.
 
 ## Your papers
 

@@ -4,7 +4,17 @@
  * it after each result and at the end of the day, so quitting never loses an exercise finished.
  * A replay never writes: it starts from the progress kept in the command log's header.
  */
-import { landingEnded } from "../exercise/service.ts";
+import { landingEnded, raidEnded } from "../exercise/service.ts";
+import { raidResult } from "../orders/raid-ashore.ts";
+import type { RaidPlayed } from "../exercise/week-day.ts";
+
+/** The raid level's end as the week reads it (J3): null if no party was ever sent. */
+export function raidPlayedOf(w: World, ended: RaidPlayed["ended"]): RaidPlayed | null {
+  const r = raidResult(w);
+  if (!r) return null;
+  const seen = (r as { seen?: boolean }).seen;
+  return { ended, state: r.state, killed: r.killed, wounded: r.wounded, missing: r.missing, ...(seen === undefined ? {} : { seen }) };
+}
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { migrateProgress, type Progress } from "../exercise/progress.ts";
@@ -152,11 +162,21 @@ export function keepCareer(s: Session, store: CareerStore): CareerKeeper {
  * comes (landed, the week begins; not landed by daylight, an honest attempt). Quit before it ends, nothing is written
  * and the career stays at the night.
  */
-export function keepService(s: Session, store: CareerStore, seed: number): CareerKeeper {
+export function keepService(s: Session, store: CareerStore, seed: number, level = "landing"): CareerKeeper {
   let written = false;
   s.observers.push((w) => {
+    if (written) return;
+    // The raid from the week (J3): its end, and what the party did.
+    if (level === "raid" || level === "raid-night") {
+      const ended = w.raidLevel?.ended;
+      if (!ended) return;
+      written = true;
+      const c = store.load();
+      if (c) store.save(raidEnded(c, raidPlayedOf(w, ended)));
+      return;
+    }
     const ended = w.service?.ended;
-    if (written || !ended) return;
+    if (!ended) return;
     written = true;
     const c = store.load();
     if (c) store.save(landingEnded(c, ended, seed));

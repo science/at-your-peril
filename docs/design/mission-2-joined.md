@@ -66,3 +66,14 @@ The letter from Captain d'Auvergne names what was done.
   line, taken up at the same morning (`weekLines`). At the sixth evening `serviceDone` writes the outcome
   `gazetted` (par) and the path moves on. The landing's night travels as `ScenarioOptions.night` and the command
   log header's `night`, so a replay, and the career's harness (`play.ts career`), play the same night.
+- **J3** (2026-12-17, agreed with 4b): in the career the week's flow is given `inHand` (`playedInHand` in
+  `src/exercise/service.ts`): the raid on Erquy's battery is not left to the officers' dice. Chosen, the first
+  lieutenant asks by day or by night, the career keeps the choice as `Career.service.pending`, and the terminal is
+  handed `{ level: "raid" | "raid-night", service: true }`, with the marines the admiral lent (`raidOptionsFor`;
+  `ScenarioOptions.marines` and the log header's `marines`). `keepService` watches `world.raidLevel.ended` and
+  writes `raidEnded`: `raidResult` (killed and missing counted as lost) put into the week by `raidPlayed`
+  (`week-day.ts`): destroyed, spiked (the guns served again within the day, the battery standing), beaten off or
+  withdrawn, the day ended as taken in hand (`endDay`), and the evening's words kept to be shown once when the week
+  is taken up again. A raid quit unfinished is offered again. Still to pass when 4b lands them: `roused`, `wind`
+  and `waveHeight`, and RaidResult's `seen` (until then the coast is alarmed after every raid). The raid level's
+  ship is the Albatross, not the Pelican of the landing and the week: for 4b.

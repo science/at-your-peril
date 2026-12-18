@@ -52,7 +52,7 @@ export function sailDrill(seed = 1): World {
 }
 
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
-export interface ScenarioOptions { progress?: Progress; par?: boolean; part?: number; night?: "dark" | "half-moon" }
+export interface ScenarioOptions { progress?: Progress; par?: boolean; part?: number; night?: "dark" | "half-moon"; marines?: number }
 
 /**
  * What kind of level a scenario is, for the level menu (cli/levels.ts): free sailing has no
@@ -112,7 +112,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "The first lieutenant has the intelligence: two batteries on the heights of the cape, three 24-pounders between them "
       + "and a furnace for heating shot; a gun on the point at the entrance with no works round it; troops in the village. "
       + "Take the battery on the cape: help batteries for its guns and for storming it.",
-    create: (seed?: number) => raidLevel(seed ?? 1),
+    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, o?.marines ? { marines: o.marines } : {}),
   },
   "raid-night": {
     title: "The raid by night: Erquy's battery in the dark of the moon, 1796",
@@ -121,7 +121,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Albatross, 18, brig-sloop, hove to four miles north of the Cap d'Erquy at six in the evening, 29 November 1796, "
       + "the dark of the moon. The batteries on the heights, the gun on the point and the troops are as by day. Take the "
       + "battery on the cape: help batteries for storming it, help night for darkening ship.",
-    create: (seed?: number) => raidLevel(seed ?? 1, { night: true }),
+    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, { night: true, ...(o?.marines ? { marines: o.marines } : {}) }),
   },
   // The pilotage trial (the-coast.md, CS12): on the Breton coast, not off Plymouth.
   pilotage: {

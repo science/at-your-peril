@@ -15,7 +15,8 @@ import { skipMission } from "../exercise/standing.ts";
 import { papers } from "../exercise/papers.ts";
 import { numberWords } from "../present/brief.ts";
 import type { CareerStore } from "./saves.ts";
-import { SERVICE, serviceDone, servicePart, weekKept } from "../exercise/service.ts";
+import { dayInHand, inHandLevel, playedInHand, SERVICE, serviceDone, servicePart, weekKept } from "../exercise/service.ts";
+import { BATTERY_NAMES, weekReport } from "../exercise/week-day.ts";
 import { WEEK_DAYS } from "../exercise/week.ts";
 import { weekLine, weekLines, type WeekFlow } from "./week-flow.ts";
 
@@ -89,10 +90,20 @@ function again(f: CareerFlow, mission: MissionId): FlowResult {
 /** Mission 2's part in hand (mission-2-joined.md): the landing night as a level, or the week's morning in these pages. */
 function service(f: CareerFlow): FlowResult {
   const c = f.career!, title = ["", MISSIONS[SERVICE].title.toUpperCase(), ""];
+  // A day taken in hand and not yet played to its end: its level again (J3).
+  const pending = c.service?.pending;
+  if (pending) {
+    f.stage = { kind: "done" };
+    return { lines: [...title, ...wrap(`${capital(BATTERY_NAMES[pending.choice.battery] ?? pending.choice.battery)}, ${pending.night ? "by night" : "by day"}: the day is still to be played.`)], then: { level: inHandLevel(pending), service: true } };
+  }
   if (servicePart(c) === "week" && c.service?.week) {
-    const flow: WeekFlow = { week: structuredClone(c.service.week) };
+    const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand };
     f.stage = { kind: "week", flow };
-    return { lines: [...title, ...weekLines(flow.week)] };
+    // The evening's report of a day played as a level, shown once.
+    const evening = c.service.evening ? ["", "THE EVENING", "", ...wrap(c.service.evening)] : [];
+    if (c.service.evening) { const { evening: _shown, ...rest } = c.service; keep(f, { ...c, service: rest }); }
+    if (flow.week.day > WEEK_DAYS) return weekEnded(f, evening);
+    return { lines: [...title, ...evening, ...weekLines(flow.week)] };
   }
   f.stage = { kind: "done" };
   return { lines: [...title, ...wrap("The night of the landing: your orders are read to you as she lies off the coast.")], then: { level: MISSIONS[SERVICE].level!, service: true } };
@@ -138,6 +149,17 @@ function proceed(f: CareerFlow): FlowResult {
   f.stage = st;
   return { lines: beatLines(st) };
 }
+
+/** The six days done: the mission ends with the week's report, and the career goes on. */
+function weekEnded(f: CareerFlow, before: string[]): FlowResult {
+  const week = f.career!.service!.week!;
+  const report = before.some((l) => l === "THE WEEK'S END") ? [] : ["", "THE WEEK'S END", "", ...weekReport(week).flatMap((p) => [...wrap(p), ""])];
+  keep(f, serviceDone(f.career!));
+  const next = proceed(f);
+  return { ...next, lines: [...before, ...report, ...next.lines] };
+}
+
+const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
 
 /** The mission skipped, the par letter shown, and the next step begun. */
 function skip(f: CareerFlow, c: Career, mission: MissionId): FlowResult {
@@ -222,11 +244,14 @@ export function flowLine(f: CareerFlow, line: string): FlowResult {
       const r = weekLine(st.flow, said);
       keep(f, weekKept(f.career!, st.flow.week));
       if (!r.then) return r;
+      // A day taken in hand: its level begun, the choice kept until its end is written (J3).
+      if ("level" in r.then && st.flow.play) {
+        keep(f, dayInHand(f.career!, st.flow.play.choice, st.flow.play.night));
+        f.stage = { kind: "done" };
+        return r;
+      }
       if (st.flow.week.day <= WEEK_DAYS) { f.stage = { kind: "done" }; return r; }
-      // The six days done: the mission ends with the week's report, and the career goes on.
-      keep(f, serviceDone(f.career!));
-      const next = proceed(f);
-      return { ...next, lines: [...r.lines, ...next.lines] };
+      return weekEnded(f, r.lines);
     }
     case "done":
       return { lines: [], then: MENU };

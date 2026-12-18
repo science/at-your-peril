@@ -17,7 +17,7 @@
 
 import { BEFORE_SERVICE, MISSIONS, type MissionId, type Outcome, type StepId } from "./missions.ts";
 import type { Expended } from "../orders/expended.ts";
-import type { Week } from "./week.ts";
+import type { Choice, Week } from "./week.ts";
 
 export const CAREER_VERSION = 3;
 
@@ -331,6 +331,10 @@ export interface Service {
   part?: "landing" | "week";
   landed?: "landed" | "boat-out";
   week?: Week;
+  /** A day of the week taken in hand and played as a level, until its end is written (J3: the raid, by day or night). */
+  pending?: { choice: Extract<Choice, { kind: "raid" }>; night: boolean };
+  /** The evening's report of a day played as a level, shown once when the week is taken up again. */
+  evening?: string;
 }
 
 /** The night the passengers are landed: as chosen at Jersey, else the dark of the moon (a career that skipped it, or none). */

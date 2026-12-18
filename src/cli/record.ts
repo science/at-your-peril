@@ -33,6 +33,8 @@ export interface CommandLogHeader {
   damage?: "umpires" | "real";
   /** The landing's night as the career chose it at Jersey, when it was not the dark of the moon (mission-2-joined.md). */
   night?: "dark" | "half-moon";
+  /** The marines lent for a raid played from the career (mission-2-joined.md, J3). */
+  marines?: number;
   /** How the first command's escorts fight (--escorts; T71, T72). A log without it plays the default, together. */
   escorts?: "as-now" | "coordinated";
 }
