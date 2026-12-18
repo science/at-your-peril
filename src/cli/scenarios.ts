@@ -13,7 +13,7 @@ import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
 import { thickWeather } from "./thick-weather.ts";
 import { landingLevel, pickupLevel } from "./landing-level.ts";
-import { anchorageLevel } from "./anchorage-level.ts";
+import { anchorageLevel, type AnchorageOptions } from "./anchorage-level.ts";
 
 /**
  * The milestone 1 demo: HMS Apollo hove to under topsails in a moderate breeze (force 4) from
@@ -52,7 +52,11 @@ export function sailDrill(seed = 1): World {
 }
 
 /** What a scenario may start from: working up reads the saved progress (and tests may skip par). */
-export interface ScenarioOptions { progress?: Progress; par?: boolean; part?: number; night?: "dark" | "half-moon"; marines?: number }
+export interface ScenarioOptions {
+  progress?: Progress; par?: boolean; part?: number; night?: "dark" | "half-moon"; marines?: number;
+  /** The anchorage as a day of the week: the blow from the week's draw, and whether the stranger comes in. */
+  blow?: AnchorageOptions["blow"]; stranger?: boolean;
+}
 
 /**
  * What kind of level a scenario is, for the level menu (cli/levels.ts): free sailing has no
@@ -114,7 +118,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     describe: "The anchorage.\n"
       + "HMS Pelican, 18, brig-sloop, standing in under topsails toward a sandy cove between rocky points, a moderate westerly, "
       + "her cables not bent. Bring her to an anchor and keep her there: help anchor for the orders.",
-    create: (seed?: number) => anchorageLevel(seed ?? 1),
+    create: (seed?: number, opts: ScenarioOptions = {}) => anchorageLevel(seed ?? 1, { ...(opts.blow ? { blow: opts.blow } : {}), ...(opts.stranger === false ? { stranger: false } : {}) }),
   },
   raid: {
     title: "The raid: Erquy's battery, by day, 1796",

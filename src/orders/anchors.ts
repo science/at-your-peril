@@ -52,6 +52,8 @@ export interface AnchorState {
   dragFrom?: { x: number; y: number };
   /** Its driving told the captain (past DRAG_TOLD): then, and only then, its biting again is told. */
   toldDrag?: boolean;
+  /** How many times she has been told this anchor drags (kept through letting go again: the day's record). */
+  drags?: number;
   /** Reported brought up on it before it bit (a light air, T89): its first bite is not told again. */
   upTold?: boolean;
   /** Down: it has bitten since it was let go; it is dragging now. */
@@ -345,6 +347,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
       if (counted) a.slid = (a.slid ?? 0) + step;
       if (!a.toldDrag && (a.slid ?? 0) > DRAG_TOLD && !(v.comingTo?.anchor === a.id && !a.bitten)) {
         a.toldDrag = true;
+        a.drags = (a.drags ?? 0) + 1;
         if (ours) events.push({ t: world.t, type: "AnchorDragging", significance: 3, data: { anchor: a.id, ...laidOf(a) } });
       }
     }

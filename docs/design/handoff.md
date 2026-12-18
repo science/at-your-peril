@@ -1078,6 +1078,14 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
   Found: a place named in written orders is not a mark, so "make for the anchorage" (or the landing's "the cove") is
   not understood; steer by its bearing.
+- **The anchorage as a day of the week** (for ce's joined mission 2, the user's item F;
+  `test/anchoring/anchorage-service.test.ts`). `anchorageLevel(seed, { blow?: { from, kn }, stranger? })`, passed on
+  by `ScenarioOptions.blow` and `.stranger`: the blow sets the gale's direction and height, its times GALE's; without
+  the stranger a convoy with no vessels ends the day at midnight (convoy.ts: an empty convoy is never "all-done").
+  `anchorageResult(world)` gives `{ outcome, killed, cablesLost }`, worst first: wrecked (bilged, or aground at the
+  end), put-to-sea (no anchor down, over a mile from the anchorage), lost-anchor (slipped or lost), dragged
+  (`AnchorState.drags`, counted each time she is told an anchor drags), rode-it-out. ce reads it at ConvoyEnded.
+  The cove opens to the north: ce offers the anchorage only on a day whose blow is not northerly.
 - **T95 item 9, `resume` at a question asks it again** (decisions.md 2026-12-17, replacing T25; built here, though
   not anchoring). In `run` (session.ts), before the answer is read: `resume` or `go` alone with an inquiry open, and
   no reply already read, returns the officer's `inquiryWords` and leaves the inquiry and the clock as they were;

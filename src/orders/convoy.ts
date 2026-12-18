@@ -868,7 +868,8 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");
   if (c.ended === "taken") { /* the sloop boarded and taken (press.ts) */ }
-  else if (n.escortsBeaten === n.escorts && merchantsDone && !awaitsPossession(w, c)) c.ended = "all-done";
+  // A convoy with no vessels (the anchorage without its stranger) ends only by the clock.
+  else if (c.vessels.length && n.escortsBeaten === n.escorts && merchantsDone && !awaitsPossession(w, c)) c.ended = "all-done";
   else if (w.t >= c.endsAt) {
     c.ended = "fog";
     // Whatever was not taken or struck is lost in the fog; the anchorage's stranger is where she is (no fog there).

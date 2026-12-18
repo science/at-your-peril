@@ -55,6 +55,15 @@ describe("letting go and riding (anchoring.md, A2)", () => {
     expect(moved(long.a, long.from)).toBeLessThan(10);
   });
 
+  it("each time she is told an anchor drags, it is counted for the day's record (the week reads it)", () => {
+    const short = riding({ windKn: 20, scope: 3 }), long = riding({ windKn: 20, scope: 7 });
+    const told = rideFor(short.w, 20).filter((e) => e.type === "AnchorDragging").length;
+    rideFor(long.w, 20);
+    expect(told).toBeGreaterThan(0);
+    expect(short.a.drags).toBe(told);
+    expect(long.a.drags).toBeUndefined();
+  });
+
   it("in a gale one bower on sand will not hold her, even at seven times the depth", () => {
     const { w, a, from } = riding({ windKn: 40, scope: 7 });
     rideFor(w, 20);

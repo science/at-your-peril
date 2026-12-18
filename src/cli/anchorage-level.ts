@@ -24,7 +24,8 @@ import { estimateWeatherliness } from "../orders/orders.ts";
 import { makeCoaster } from "../orders/coaster.ts";
 import { FIXTURE_ORIGIN, fixtureBay } from "../coast/fixture-bay.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
-import { knots } from "../core/units.ts";
+import { NAUTICAL_MILE, knots } from "../core/units.ts";
+import { tackleOf } from "../orders/anchors.ts";
 
 const WIND_KN = 10;
 /** The ship's clock at the start: 08:00. */
@@ -48,18 +49,35 @@ export function strangerEndWords(w: World): string {
   return cv?.state === "taken" ? `${name} is taken` : cv?.state === "escaped" ? `${name} has got away` : "the day is done";
 }
 
-export function anchorageLevel(seed = 1): World {
+/**
+ * The level played as a day of mission 2's week (ce's joined mission 2): the blow's direction and its height (kn) from
+ * the week's draw, its times as GALE's; and the stranger left out (the week's own sails are its chance meetings).
+ */
+export interface AnchorageOptions {
+  blow?: { from: number; kn: number };
+  stranger?: boolean;
+}
+
+export function anchorageLevel(seed = 1, opts: AnchorageOptions = {}): World {
+  const from = opts.blow?.from ?? 270, galeKn = opts.blow?.kn ?? GALE.kn;
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 180, speedKn: 4,
-    wind: { from: 270, kn: WIND_KN }, seed, waveHeight: 0.5,
+    wind: { from, kn: WIND_KN }, seed, waveHeight: 0.5,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
     origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: ANCHORAGE_START,
   });
   const me = world.ships[0]!;
   me.ship.x = 0;
   me.ship.y = 3000;
-  scheduleWindChange(world.wind, { at: GALE.from, over: GALE.over, toSpeed: knots(GALE.kn) });
+  scheduleWindChange(world.wind, { at: GALE.from, over: GALE.over, toSpeed: knots(galeKn) });
   scheduleWindChange(world.wind, { at: GALE.easesAt, over: GALE.easesOver, toSpeed: knots(GALE.after) });
+  world.aims = ["Bring the ship to an anchor in the cove", "Keep her safe at her anchors"];
+  world.levelOrders = anchorageOrders(world);
+  if (opts.stranger === false) {
+    // No stranger: the day ends at midnight all the same, by the convoy's clock with no vessel in it.
+    world.convoy = { ...createConvoy([], STRANGER.offing, ANCHORAGE_ENDS), stranger: true };
+    return world;
+  }
   const stranger = addVessel(world, {
     id: "stranger", cls: CHASSE_MAREE, name: "Espérance", preset: "double-reefed lugs", heading: 180, speedKn: STRANGER.kn,
     x: STRANGER.x, y: STRANGER.y, weatherliness: estimateWeatherliness(CHASSE_MAREE, "plain sail", WIND_KN),
@@ -70,9 +88,33 @@ export function anchorageLevel(seed = 1): World {
   // The convoy's one merchant (Decided here 20): fired on she weighs striking as its merchants do, and is taken by boat.
   const master = drawMaster(new Rng(seedFor(world.rng, "stranger:master")));
   world.convoy = { ...createConvoy([{ id: stranger.id, role: "merchant", believes: "friend", state: "sheltering", master }], STRANGER.offing, ANCHORAGE_ENDS), stranger: true };
-  world.aims = ["Bring the ship to an anchor in the cove", "Keep her safe at her anchors"];
-  world.levelOrders = anchorageOrders(world);
   return world;
+}
+
+/** How the day went, for the week (ce's joined mission 2), read when the level ends (ConvoyEnded). */
+export interface AnchorageResult {
+  outcome: "rode-it-out" | "dragged" | "lost-anchor" | "wrecked" | "put-to-sea";
+  killed: number;
+  /** Anchors gone with their cables, or what is left of them: slipped and not recovered, cut, or parted. */
+  cablesLost: number;
+}
+
+/** Further than this from the anchorage (m), with no anchor down, she has put to sea. */
+const OUT_OF_THE_COVE = NAUTICAL_MILE;
+
+/**
+ * The day's result, worst first: wrecked (bilged on the rock, or on the ground at the end), put to sea (no anchor
+ * down and out of the cove), an anchor lost, dragged (told she drove), else rode it out. Pure.
+ */
+export function anchorageResult(world: World): AnchorageResult {
+  const me = ours(world), tackle = tackleOf(me);
+  const cablesLost = tackle.filter((a) => a.where === "lost" || a.where === "slipped").length;
+  const killed = me.rulings?.killed ?? 0;
+  const bilged = !!me.rulings?.holes?.some((h) => h.unreachable);
+  const out = !tackle.some((a) => a.where === "down") && Math.hypot(me.ship.x - ANCHORAGE.x, me.ship.y - ANCHORAGE.y) > OUT_OF_THE_COVE;
+  const outcome: AnchorageResult["outcome"] = bilged || me.ship.aground ? "wrecked" : out ? "put-to-sea" : cablesLost ? "lost-anchor"
+    : tackle.some((a) => (a.drags ?? 0) > 0) ? "dragged" : "rode-it-out";
+  return { outcome, killed, cablesLost };
 }
 
 /** The anchorage: on the sand between the cove's points, where the lead gives about nine fathoms at the start (m). */
