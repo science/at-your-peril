@@ -18,6 +18,9 @@ import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { orderBookOf, type PartState } from "../orders/order-book.ts";
 import { ours, type World } from "../orders/world.ts";
 import { clockTime, describeEvent } from "./text.ts";
+import { chartAnchors, type ChartAnchor } from "./chart-anchors.ts";
+
+const withAnchors = (world: World): { anchors?: ChartAnchor[] } => { const a = chartAnchors(world); return a ? { anchors: a } : {}; };
 
 /**
  * The bottom as a chart of the period notes it beside a sounding (agreed with 21, who prints it: "9 s"): s sand, m
@@ -53,6 +56,8 @@ export interface ChartFrame {
   casts?: { lat: number; lon: number; fathoms: number | null; when: string; bottom: string | null }[];
   /** The wind as last had on deck (the user's UAT, 2026-12-17): from (deg true), mean speed (kn), force, and when; none before he has been below. */
   wind?: { from: number; kn: number; force: number; when: string };
+  /** Her anchors in use, pencilled by the master's reckoning, with the swinging circle and its least water (A11). */
+  anchors?: ChartAnchor[];
 }
 
 /** Six places of a degree: about ten centimetres, and steady from one build to the next. */
@@ -111,5 +116,6 @@ export function chartFrame(world: World): ChartFrame {
     v: CHART_VERSION, sheet: sheetOf(points), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
     ...(casts.length ? { casts } : {}),
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
+    ...withAnchors(world),
   };
 }

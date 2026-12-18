@@ -105,6 +105,18 @@ Recovering it by its buoy before the day ends takes the loss off the books.
   broadside bears, says so, and keeps it bearing as the wind shifts. A spring on the starboard
   quarter turns her head to larboard: a bearing it cannot reach, he says so.
 
+## What you see of your anchors
+
+On deck, the slate says which anchors she rides to, how much cable is veered and the scope as so
+many times the depth, and, once the master has said so, that she is riding hard or driving. You can
+see each cable leading from the hawse into the water, a slipped cable's buoy afloat, and the launch
+laying an anchor out with its hawser paid out astern of her and a pale ring where she was sent.
+
+Below, the chart shows each anchor where the master pencilled it as it went down, by his reckoning
+of her place: it stays where he put it if she drags, as his pencil would. Round an anchor she rides
+to, the swinging circle is dashed, and the least water within it at the coming low water is
+written beside it, from the chart's soundings and the tide tables.
+
 ## Kedging and getting off the ground
 
 - `carry out the kedge` (or `lay out the stream anchor astern`, `warp her ahead`, `kedge her off`): a

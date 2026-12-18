@@ -23,6 +23,7 @@
  * nor has seen leaves the frame the same, byte for byte (test/present/captain-frame.test.ts).
  */
 // The world first: its modules load in the order the game itself loads them (signals before the officers who read them).
+import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
 import { landPlace, type LandPlace } from "./land.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
 import { compassName } from "../core/angles.ts";
@@ -105,6 +106,8 @@ export interface PovFrame {
    * user's UAT, 2026-12-17: at night the coast is drawn as the captain knows it, from the chart and his reckoning).
    */
   reckoned?: { lat: number; lon: number };
+  /** Her anchors in use as the captain knows them: the slate's lines, and the cables and buoys the deck draws (A11). */
+  anchors?: AnchorsSeen;
 }
 
 export interface OwnShip {
@@ -225,6 +228,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     captain: { at: stationOf(world).at, to: stationOf(world).moving?.to ?? null },
     ...nightOf(world, me),
     ...(world.coast ? { land: landPlace(world)!, reckoned: reckonedLatLon(world) } : {}),
+    anchors: anchorsSeen(world, me),
   });
 }
 

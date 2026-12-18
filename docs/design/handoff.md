@@ -1162,6 +1162,14 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   anchor short of the long service, ride it out, the stranger struck, taken or got away. The master's "what would you
   advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
   A place named in written orders was not a mark; ce made it one ("make for the anchorage", `placeTarget`).
+- **A11, the captain's view of the anchors** (2026-12-17 overnight, the coordinator's order; anchoring.md A11 says
+  what each part shows). Slate and deck from `PovFrame.anchors` (`src/present/anchors-seen.ts`; `slateLines` takes
+  its lines as a second argument, so `CaptainView` and golden are untouched), drawn by `AnchorGear`
+  (`tools/deck/src/anchors3d.ts`, `cablePoints` and `hawserPoints` tested in `test/deck/anchors3d.test.ts`). The
+  chart from `ChartFrame.anchors` (`src/present/chart-anchors.ts`), each at `AnchorState.pencilled`, set as it goes
+  down by `pencil` in anchors.ts (ours only); `swingRoom` takes an optional centre. Tests:
+  `test/anchoring/captain-view.test.ts`. Golden unchanged. From the quarterdeck the cable is mostly hidden by the
+  bow; on the sheet fitted to the whole cove the circle is small, and the user zooms.
 - **A8b step 2, laying out by the launch** (Decided here 23 and 24; `test/anchoring/laying-out.test.ts`). `layOut`
   (anchors.ts) for ours with a heavy sailing boat: `launchReady` hoists her out (or next) or takes her alongside,
   refusing "boat away" / "no boat"; the work is a `LayOutWork` with `boat`, its `until` only the estimate.

@@ -1032,7 +1032,7 @@ or to let go another anchor if one is ready. In soundings he asks to bend the ca
 warns she will hold poorly; told to make sail or steer while she rides, he offers to weigh first.
 At anchor the first lieutenant offers to slip once a sail is made out an enemy (colours or name),
 and a spring when a battery bears on her or an enemy at anchor in gun-shot has no gun bearing on it.
-Answer yes, or give your own order. The status line says "at anchor" while she rides to one.
+Answer yes, or give your own order. The slate names her anchors; the chart shows where they lie.
 
 Aground, the stream anchor or the kedge laid out and hove on is the first answer, but in sand they
 often come home before she moves; a bower carried out by the launch (in smooth water only) holds

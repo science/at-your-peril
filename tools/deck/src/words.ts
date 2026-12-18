@@ -20,8 +20,8 @@ export function ladderOrder(c: { at: "deck" | "below"; to: "deck" | "below" | nu
   return bound === "below" ? "go on deck" : "go below";
 }
 
-/** The slate: what the captain is told of his own ship and his orders, line by line. */
-export function slateLines(v: CaptainView): string[] {
+/** The slate: what the captain is told of his own ship and his orders, line by line; his anchors' lines (A11) after. */
+export function slateLines(v: CaptainView, anchors: readonly string[] = []): string[] {
   const lines = [
     `Head ${v.headingName}`,
     `Log ${fmt(v.speedKn)} kn`,
@@ -36,6 +36,7 @@ export function slateLines(v: CaptainView): string[] {
   if (v.colours) lines.push(`Colours: ${v.colours}`);
   if (v.boats) lines.push(v.boats);
   if (v.alongside) lines.push(`${v.alongside.name}: ${v.alongside.words}`);
+  lines.push(...anchors);
   if (v.trial) {
     const n = v.trial.next;
     lines.push(`${v.trial.title}${v.trial.elapsed !== null ? `, ${duration(v.trial.elapsed)}` : ""}${v.trial.penalties ? `, ${v.trial.penalties} penalty` : ""}`);

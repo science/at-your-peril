@@ -37,6 +37,7 @@ import { muzzleOf, Puffs } from "./puffs.ts";
 import { HoleBook } from "./holes.ts";
 import { bodyToScene, sailLook } from "./geometry.ts";
 import { buildMarkModel, floatOn } from "./marks3d.ts";
+import { AnchorGear } from "./anchors3d.ts";
 import { reportLines, type BenchReport, type Layer } from "./bench.ts";
 import { BenchRun, type BenchOptions } from "./bench-run.ts";
 
@@ -102,6 +103,8 @@ function drawCharted(f: PovFrame, dark: number): void {
 const NIGHT_HAZE = new THREE.Color(0x0b1018), NIGHT_ZENITH = new THREE.Color(0x03060c), NIGHT_SEA = new THREE.Color(0x020507);
 const sea = buildSea();
 scene.add(sea.sky, sea.mesh);
+/** Her anchor gear: cables, buoys, the launch's hawser (anchoring.md, A11). */
+const anchorGear = new AnchorGear(scene);
 const fogWall = buildFogWall();
 scene.add(fogWall.root);
 scene.fog = new THREE.FogExp2(0xbac8d1, fogDensity(7400));
@@ -422,6 +425,7 @@ function drawFrame(f: PovFrame, wall: number): void {
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
   drawThings(f, wall);
+  anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, sea.heightAt);
   landView.place(f.land);
   const dry = dryPlaces(eye, shape);
   dryNow = dry.length;
@@ -1022,7 +1026,7 @@ function boot(): void {
         const latest = feed.latest()!;
         showStation(latest.captain);
         chartPage.setTime(latest.t);
-        $("slate").textContent = slateLines(latest.told).join("\n");
+        $("slate").textContent = slateLines(latest.told, latest.anchors?.slate).join("\n");
         $("time").textContent = clockLine(latest.t, latestRate, latestPaused);
       }
     }

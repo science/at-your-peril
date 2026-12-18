@@ -225,6 +225,7 @@ export class ChartPage {
     drawCourse(g, chart, at);
     for (const m of chart.printed) drawPrinted(g, m, at(m));
     drawCasts(g, chart.casts ?? [], at);
+    drawAnchors(g, chart.anchors ?? [], at, v.pxPerMile);
     const drawn = drawPencil(g, chart.pencil, at, v.pxPerMile, this.now);
     const legs = this.ruling ? [...this.legs, this.ruling] : this.legs;
     legs.forEach((l) => drawLeg(g, at(l.a), at(l.b), readout(this.legOf(l.a, l.b))));
@@ -513,4 +514,43 @@ function ordersList(chart: ChartFrame): HTMLElement[] {
     box.append(head, list);
     return box;
   });
+}
+
+/**
+ * Her anchors as the master pencilled them (anchoring.md, A11): an anchor drawn at each, the swinging circle dashed
+ * round one she rides to, and the least water in it at low water written at the shoalest spot. In pencil, never red
+ * (her own track is red), and not the eraser's: they are the master's marks, not the captain's.
+ */
+function drawAnchors(g: CanvasRenderingContext2D, anchors: NonNullable<ChartFrame["anchors"]>, at: (p: LatLon) => { px: number; py: number }, pxPerMile: number): void {
+  if (!anchors.length) return;
+  const perMetre = pxPerMile / 1852;
+  g.save();
+  g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.lineWidth = 1.2; g.font = `italic 11px ${SERIF}`; g.textBaseline = "middle";
+  for (const a of anchors) {
+    const p = at(a);
+    if (a.radius !== undefined) {
+      g.save(); g.setLineDash([4, 4]); g.lineWidth = 1;
+      g.beginPath(); g.arc(p.px, p.py, a.radius * perMetre, 0, 2 * Math.PI); g.stroke();
+      g.restore();
+    }
+    g.save(); g.globalAlpha = a.state === "laying-out" || a.state === "slipped" ? 0.55 : 1; anchorGlyph(g, p.px, p.py, 7); g.restore();
+    // Its words to the left: her own position's time is written to the right of her mark, which lies near.
+    g.textAlign = "right";
+    const label = a.state === "slipped" ? `${a.name}, slipped` : a.state === "laying-out" ? `${a.name}, to be laid out` : a.name;
+    g.fillText(label, p.px - 10, p.py - 8);
+    if (a.least !== undefined && a.shoal) {
+      const s = at(a.shoal);
+      g.beginPath(); g.arc(s.px, s.py, 1.4, 0, 2 * Math.PI); g.fill();
+      g.fillText(`least ${castFigure(a.least)} at low water, ${a.lowWhen}`, Math.min(s.px, p.px) - 10, p.py + 8);
+    }
+  }
+  g.restore();
+}
+
+/** An anchor drawn small: ring, shank, stock, and the arms with their flukes. */
+function anchorGlyph(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  g.beginPath(); g.arc(x, y - r, r * 0.22, 0, 2 * Math.PI); g.stroke();
+  g.beginPath(); g.moveTo(x, y - r * 0.78); g.lineTo(x, y + r); g.stroke();
+  g.beginPath(); g.moveTo(x - r * 0.55, y - r * 0.55); g.lineTo(x + r * 0.55, y - r * 0.55); g.stroke();
+  g.beginPath(); g.arc(x, y + r * 0.2, r * 0.8, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
 }

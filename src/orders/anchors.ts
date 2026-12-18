@@ -25,7 +25,8 @@ import { boatVessel, hoistOut, hoistOutNext } from "./boats.ts";
 import { boatWorkInHand } from "../crew/boats.ts";
 import { startLayingOut } from "./laying-out.ts";
 import type { GameEvent, OrderSpec } from "./types.ts";
-import { DT, rngOf, type Vessel, type World } from "./world.ts";
+import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
+import { reckonedOf } from "./dead-reckoning.ts";
 
 /** Gravity (m/s²). */
 const G = 9.80665;
@@ -92,6 +93,9 @@ export interface AnchorState {
   spring?: Spring;
   /** A8: where its cable comes in, when not at her hawse: a stern port, for an anchor laid out astern. */
   lead?: Lead;
+  /** A11: where the master pencilled it on the chart as it went down, ours only: his reckoning of her, and the anchor's
+   * bearing and distance from her as seen (the chart's anchor; it stays put if she drags, as his pencil would). */
+  pencilled?: Pt;
   /** T90: being bent to be laid out by boat (bendAndLayOut): where, as ordered; carried out when bent. */
   layAfter?: { bearing: number; distance: number };
 }
@@ -204,6 +208,13 @@ export function driftShare(lwl: number): number {
   return DRIFT_SHARE * Math.min(1, (lwl / DRIFT_FULL_LWL) ** 3);
 }
 
+/** The master pencils our anchor on the chart where he reckons it went down (A11): her reckoned place, and the offset seen. */
+function pencil(world: World, v: Vessel, a: AnchorState): void {
+  if (v !== ours(world) || !a.at) return;
+  const r = reckonedOf(world);
+  a.pencilled = { x: r.x + a.at.x - v.ship.x, y: r.y + a.at.y - v.ship.y };
+}
+
 /** Her hawse (the bow, at the waterline), in the world's frame. */
 export function hawseOf(v: Vessel): Pt {
   return endOf(v, "bow");
@@ -262,6 +273,7 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   if (depthAt(world, at) <= 0) return { ok: false, why: "aground" };
   a.where = "down";
   a.at = at;
+  pencil(world, v, a);
   delete a.lead;
   a.out = Math.min(out, spec.cable.length);
   a.bitten = false;
@@ -545,6 +557,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     const flat = Math.hypot(at.x - from.x, at.y - from.y);
     a.where = "down";
     a.at = { ...at };
+    pencil(world, v, a);
     a.lead = w.lead;
     a.out = Math.hypot(flat, vertical) + LAID_SLACK;
     a.bitten = false;
@@ -685,8 +698,8 @@ const LOW_WATER_AHEAD = 13 * 3600, LOW_WATER_STEP = 600;
  * The master's swinging circle (anchoring.md, M5): its radius (the cable's reach along the ground and her length),
  * and the least water anywhere within it at the lowest of the coming tide (m), where that is, and when.
  */
-export function swingRoom(world: World, v: Vessel, a: AnchorState): { radius: number; least: number; at: Pt; lowAt: number } {
-  const at = a.at ?? hawseOf(v);
+export function swingRoom(world: World, v: Vessel, a: AnchorState, centre?: Pt): { radius: number; least: number; at: Pt; lowAt: number } {
+  const at = centre ?? a.at ?? hawseOf(v);
   let low = Infinity, lowAt = world.t;
   for (let t = world.t; t <= world.t + LOW_WATER_AHEAD; t += LOW_WATER_STEP) {
     const h = tideHeight(world, t, at);

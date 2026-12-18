@@ -372,8 +372,17 @@ Each step lands green; the game is unchanged by A0 and A1.
   began to slide (`AnchorState.dragFrom`, `AnchorFrame.dragFrom`), and the panel "Ground tackle" listing each anchor
   in use with its spring and the work at it (`tackleLines`, `tools/viz/src/words.ts`); and the least water in the
   swinging circle at the next low water, marked where it is and red where she would touch (`AnchorFrame.low`, the
-  master's `swingRoom` worked out once a game minute or when the anchor or its scope moves, `lowWaterText`). Not
-  yet: the captain's view (`/pov`: the buoys, the cable at the bow, the boat).
+  master's `swingRoom` worked out once a game minute or when the anchor or its scope moves, `lowWaterText`). The
+  captain's view built 2026-12-17 (the coordinator's order; the user plays from the deck and the chart), from what
+  he knows, never the truth: `PovFrame.anchors` (`anchorsSeen`, `src/present/anchors-seen.ts`) gives the slate's
+  lines (riding to which anchors, the cable veered and the scope as times the depth, "riding hard" once the master's
+  finding is due and "driving" once told; slipped and buoyed; laid out or being laid out) and the deck's gear (each
+  cable's bearing from the hawse or stern port, the cable out and the depth; a slipped cable's buoy; the spot ordered
+  and the launch's id), drawn by `AnchorGear` (`tools/deck/src/anchors3d.ts`). On the chart, `ChartFrame.anchors`
+  (`chartAnchors`, `src/present/chart-anchors.ts`): each anchor where the master pencilled it as it went down
+  (`AnchorState.pencilled`: his reckoning of her and the anchor's offset as seen; it stays put if she drags), the
+  swinging circle and the least water in it at the coming low water by the chart and the tables (`swingRoom` about
+  the pencilled point), drawn in pencil by `drawAnchors` in `tools/deck/src/chart-view.ts`, not the eraser's.
 - **A12. The demo**: the level `anchorage` and `test/cli/anchoring-demo.test.ts`. Built on the fixture bay
   (`src/cli/anchorage-level.ts`, Decided here 14): the master asks to bend the cables, she anchors in nine fathoms,
   rides hard in the gale and veers to the long service, lets go the small bower, and slips both cables, buoyed,
