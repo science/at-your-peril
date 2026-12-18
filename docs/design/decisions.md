@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-17 (the user's UAT of the captain's view)
+
+- **The captain's view is situational awareness, not a simulation of sight** (the user, 2026-12-17, playing the
+  first command from the deck): "We're building situational awareness UX to give the same information that a
+  captain would have, not a visual simulation of what a captain can see." So the page shows everything the
+  captain would carry in his head or be told (bearings, ranges, the wind, names, what the glass has studied),
+  even where a real eye could not take it in at once, such as the ribbon of bearings kept with the glass up, and
+  ships out of the picture marked at its edge. The limit stays knowledge, not sight: nothing the captain could
+  not know (no truth in the page). Where the page hides known information for realism of sight, that is a fault.
+- **Playing from the captain's view is how the game is tested from now on** (the user, the same evening): the deck
+  and the chart, with the god view closed and kept for diagnosis afterwards (`--replay`).
+
 ## 2026-12-17 (T84: mission 2's opening scenes)
 
 - **The night is the career's, read through one function.** `Career.service.night` ("dark" or "half-moon") is
