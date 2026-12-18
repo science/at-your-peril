@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { createWorld, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { alarmReached, createAlarm, giveAlarm, postOf, POST_DISTRICT, stepAlarm } from "../../src/orders/alarm.ts";
+import { ours } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
 import { raiseAlarm } from "../../src/orders/battery-commander.ts";
 import { placeBattery, type Battery } from "../../src/orders/battery.ts";
 import { F5_WEATHERLINESS } from "./support.ts";
@@ -115,5 +117,43 @@ describe("the alarm passed along the coast", () => {
     const w = bay(DAY);
     delete w.alarm;
     expect(stepAlarm(w, [])).toEqual([]);
+  });
+});
+
+describe("the alarm seen from our deck (WK4, second part)", () => {
+  /** The ship three miles off the Cap d'Erquy, the post alarmed. */
+  function offTheCape(epoch: number): World {
+    const w = bay(epoch), cape = postOf(w, "cap-erquy")!;
+    Object.assign(ours(w).ship, { x: cape.x, y: cape.y + 3 * 1852 });
+    giveAlarm(w, "cap-erquy");
+    return w;
+  }
+  const seen = (es: GameEvent[]) => es.filter((e) => e.type === "AlarmSeen");
+
+  it("by day is smoke on the headland, reported once by the officer of the watch", () => {
+    const w = offTheCape(DAY);
+    const es = seen(run(w, 120));
+    expect(es).toHaveLength(1);
+    expect(es[0]!.data).toMatchObject({ post: "cap-erquy", by: "smoke" });
+    expect(describeEvent(es[0]!, w)).toMatch(/^Officer of the watch: Smoke on the Cap d'Erquy, sir\. They've seen us\./);
+  });
+
+  it("by night is a fire on it", () => {
+    const w = offTheCape(NIGHT);
+    const es = seen(run(w, 120));
+    expect(es).toHaveLength(1);
+    expect(describeEvent(es[0]!, w)).toMatch(/A fire on the Cap d'Erquy, sir: their signal post\. They've seen us\./);
+  });
+
+  it("is not seen from far out to sea, nor when the word goes by bells in thick weather", () => {
+    const far = bay(DAY);
+    giveAlarm(far, "cap-erquy");
+    expect(seen(run(far, 120))).toEqual([]);
+    const thick = bay(DAY);
+    thick.visibility = { clear: 500 };
+    const cape = postOf(thick, "cap-erquy")!;
+    Object.assign(ours(thick).ship, { x: cape.x, y: cape.y + 3 * 1852 });
+    giveAlarm(thick, "cap-erquy");
+    expect(seen(run(thick, 120))).toEqual([]);
   });
 });

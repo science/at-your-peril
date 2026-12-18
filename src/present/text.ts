@@ -601,6 +601,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     // A battery ashore (batteries.md): its alarm and each gun are learned by its fire, and not told.
     case "BatteryAlarmed": case "BatteryFired": return null;
     case "BatteryOpened": return `${cap(String(d.name))} has opened on us, sir!`;
+    case "AlarmSeen": return d.by === "fire" ? `A fire on ${d.name}, sir: their signal post. They've seen us.` : `Smoke on ${d.name}, sir. They've seen us.`;
     case "FurnaceSmoke": return `Smoke over ${d.name}, sir, thick and steady. That's a furnace: they're heating shot.`;
     case "BatterySlackened": return "Their fire's slackening, sir. I think we've driven them from their guns.";
     case "BatterySilenced": return `${cap(String(d.name))} is silent, sir.`;

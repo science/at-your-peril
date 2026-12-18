@@ -162,7 +162,7 @@ const EVENT_SPEAKERS: Record<string, Speaker> = {
   SparesStruck: "first-lieutenant",
   // A battery ashore (batteries.md): the officer of the watch sees it open and its furnace's smoke; the first
   // lieutenant has its fire slackening or silenced, as he has the guns, and the fire aboard.
-  BatteryOpened: "officer-of-the-watch", FurnaceSmoke: "officer-of-the-watch", BatterySlackened: "first-lieutenant", BatterySilenced: "first-lieutenant",
+  BatteryOpened: "officer-of-the-watch", FurnaceSmoke: "officer-of-the-watch", AlarmSeen: "officer-of-the-watch", BatterySlackened: "first-lieutenant", BatterySilenced: "first-lieutenant",
   FireFound: "first-lieutenant", FireSpreading: "first-lieutenant", FireOut: "first-lieutenant", FireLost: "first-lieutenant",
   // The raid ashore (model 8): the officer of the watch hears and sees it from the deck; the leader reports on his return.
   RaidDiscovered: "officer-of-the-watch", RaidAssault: "officer-of-the-watch", RaidTaken: "officer-of-the-watch", RaidRepulsed: "officer-of-the-watch",

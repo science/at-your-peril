@@ -15,9 +15,9 @@ import { chartedDepth } from "../coast/coast.ts";
 import { place, placeAt } from "../coast/places.ts";
 import { lightsShow } from "../weather/light.ts";
 import { visibleDistance } from "../weather/visibility.ts";
-import { lightNow } from "./clarity.ts";
+import { eyeOf, lightClarity, lightNow, POSTS, seeing } from "./clarity.ts";
 import type { Battery } from "./battery.ts";
-import { seedFor, type GameEvent, type World } from "./world.ts";
+import { ours, seedFor, type GameEvent, type World } from "./world.ts";
 
 /** How the alarm reached a post: smoke and flags by day, fire by night, bells and a messenger in thick weather. */
 export type AlarmBy = "smoke" | "fire" | "bells";
@@ -37,6 +37,8 @@ export interface Post {
   /** When it had the alarm (s, game time), and how. */
   alarmedAt?: number;
   by?: AlarmBy;
+  /** Our deck has reported its smoke or its fire. */
+  seenTold?: true;
 }
 
 export interface AlarmState {
@@ -61,6 +63,9 @@ const MEAN_SEA_LEVEL = 6.49;
 
 /** A hop's time by day and by night (minutes, drawn evenly between), and the messenger's pace in thick weather (m/s). */
 const BY_DAY = [10, 25], BY_NIGHT = [20, 45], MESSENGER = 10_000 / 3600;
+
+/** A signal post's smoke stands this far above it (m), and its fire is seen this far on a dark clear night (m). ESTIMATES. */
+const SMOKE_RISE = 40, FIRE_RANGE = 8 * NAUTICAL_MILE;
 
 /** The coast's posts in a world, none alarmed. */
 export function createAlarm(world: World): AlarmState {
@@ -136,6 +141,26 @@ export function stepAlarm(world: World, events: readonly GameEvent[]): GameEvent
   for (const d of now) {
     const given = giveAlarm(world, d.post, d.by);
     if (given) out.push(given);
+  }
+  return out;
+}
+
+/**
+ * What our deck sees of the alarm (model 4, "Seen"): an alarmed post's smoke by day, its fire by night, each reported
+ * once by the officer of the watch when it is first made out. A post alarmed by bells shows nothing.
+ */
+export function watchPosts(world: World): GameEvent[] {
+  if (!world.alarm || world.forecast) return [];
+  const me = ours(world), out: GameEvent[] = [];
+  for (const p of world.alarm.posts) {
+    if (p.alarmedAt === undefined || p.seenTold || p.by === "bells") continue;
+    const by = lightsShow(lightNow(world)) ? "fire" : "smoke";
+    const made = by === "smoke"
+      ? POSTS.some((post) => seeing(world, me, post, { id: `${p.id}:smoke`, x: p.x, y: p.y, height: p.height + SMOKE_RISE }).clarity > 0)
+      : POSTS.some((post) => lightClarity(world, { x: me.ship.x, y: me.ship.y, eye: eyeOf(me, post) }, { x: p.x, y: p.y, range: FIRE_RANGE, height: p.height + 5 }) > 0);
+    if (!made) continue;
+    p.seenTold = true;
+    out.push({ t: world.t, type: "AlarmSeen", significance: 1, data: { post: p.id, name: p.name, by } });
   }
   return out;
 }

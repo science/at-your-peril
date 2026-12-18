@@ -323,7 +323,12 @@ control, like the working-up board's stations; the orders inside an episode go t
   dice are untouched), `alarmReached(world, battery)` for T85's commander, and `stepAlarm` in `stepWorld`, which
   also gives the alarm at a battery's district post when its commander is alarmed by anything but the coast's word
   (Saint-Quay's district, with two posts, gives it at Saint-Quay). `PostAlarmed` is a log event; nothing places posts
-  in a level yet, and the smoke and fire seen are WK4's second part. Tests: `test/orders/alarm.test.ts`.
+  in a level yet. Tests: `test/orders/alarm.test.ts`.
+- **WK4, the alarm seen (2026-12-17):** `watchPosts` in `alarm.ts`, after `stepAlarm`: an alarmed post's smoke by
+  day (a column 40 m above it, by `seeing` from the deck or the masthead) or its fire by night (a light seen 8 miles
+  on a clear dark night, by `lightClarity`; ESTIMATES) is reported once, `AlarmSeen`, by the officer of the watch:
+  "Smoke on the Cap d'Erquy, sir. They've seen us." or "A fire on the Cap d'Erquy, sir: their signal post. They've
+  seen us." A post alarmed by bells in thick weather shows nothing. No help or guide yet: no level has posts (WK9).
 
 ## Decided here (for the user to overrule)
 

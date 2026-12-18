@@ -103,7 +103,7 @@ import { keepBalance } from "./balance.ts";
 import { keepSpares } from "./spares.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
-import { stepAlarm, type AlarmState } from "./alarm.ts";
+import { stepAlarm, watchPosts, type AlarmState } from "./alarm.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -654,7 +654,7 @@ export function stepWorld(world: World): GameEvent[] {
     events.push(...watchFurnaces(world));
   }
   // The alarm along the coast: its hops come due, and a battery alarmed by what it saw gives it (the-week.md, model 4).
-  if (world.alarm) events.push(...stepAlarm(world, events));
+  if (world.alarm) events.push(...stepAlarm(world, events), ...watchPosts(world));
   // A raid on a battery: its beats ashore on game time (batteries.md, model 8).
   if (world.raid || world.raidDue) events.push(...stepRaid(world));
   if (world.raidLevel) events.push(...watchRaidLevel(world));
