@@ -1012,7 +1012,10 @@ function spareChecks(world: World): Seen[] {
   const { name, plural } = nameOfSails(v.cls, ids);
   const facts: Record<string, string> = { sails: name, plural: plural ? "yes" : "no", seconds: String(Math.round(seconds)) };
   if (quarters) facts.men = String(men);
-  return [noticed("spare-wanted", { grace: SPARE_GRACE, matter: ids.join(","), facts, proposal: { kind: "bend", sails: ids, name } })];
+  // At quarters the matter is the spell at quarters, not the sails (the play of seed 27205: asked again after a no as each
+  // sail split, four times in six minutes): one offer covers every sail split since, and a no stands till the retreat.
+  const matter = quarters ? `quarters ${v.quarters!.since}` : ids.join(",");
+  return [noticed("spare-wanted", { grace: SPARE_GRACE, matter, facts, proposal: { kind: "bend", sails: ids, name } })];
 }
 
 /** The master offers the storm canvas in a whole gale and over (force 10), and the ordinary again at a strong breeze and under (force 6). */

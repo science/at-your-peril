@@ -178,3 +178,27 @@ describe("the spare topsails got up before action (C5, the user's answer to Q13)
     expect(asked(sail(w, 180), "spares-below")).toHaveLength(0);
   });
 });
+
+describe("at quarters, a no stands (the play of seed 27205)", () => {
+  // The master asked again after each no as each new sail split: four times in six minutes.
+  it("is not asked again when another sail splits, while she is at quarters", () => {
+    const w = splitTopsail("carry-sail");
+    beatToQuarters(w);
+    const first = sail(w, 300, (types) => types.includes("Inquiry"));
+    expect(asked(first, "spare-wanted")).toHaveLength(1);
+    answerInquiry(w, false);
+    outOfAction(ours(w).ship, ["fore-topsail"]);
+    const after = sail(w, 600);
+    expect(asked(after, "spare-wanted")).toHaveLength(0);
+  });
+
+  it("one offer covers every sail split since: the one asked names them all", () => {
+    const w = splitTopsail("carry-sail");
+    beatToQuarters(w);
+    outOfAction(ours(w).ship, ["fore-topsail"]);
+    const events = sail(w, 300, (types) => types.includes("Inquiry"));
+    const q = asked(events, "spare-wanted");
+    expect(q).toHaveLength(1);
+    expect(describeEvent(q[0]!, w)).toMatch(/fore topsail and the main topsail|main topsail and the fore topsail/);
+  });
+});
