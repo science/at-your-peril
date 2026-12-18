@@ -20,3 +20,4 @@
 | `people-aboard.md` | The people aboard (approved; M1 and M2 built): a refactor with no change to the game, so that a new duty, role or ship is added in one way; other ships have hands and a commander and no officers who notice |
 | `the-first-command.md` | The career's first level (proposed 2026-12-09): a newly made commander in a Cruizer-class brig-sloop against a Breton coastal convoy, 1807; the narrative intro, the fight and its rewards (head money, prize shares, the Gazette), and the shipyard for new vessel classes |
 | `shipyard.md` | The shipyard (being built, S1 and S3): how a new class of vessel is added, the class sheet of fields and where each comes from, the checks, targets, calibration, sail tables and sea trials |
+| `mission-2-joined.md` | Mission 2 joined into the career (the user's direction 2026-12-17): the landing night, the week day by day with the raid and the anchorage played when chosen, the pickup, and the mission's outcome |

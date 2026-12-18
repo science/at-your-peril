@@ -1,0 +1,56 @@
+# Mission 2 joined: the particular service in the career
+
+The user's direction (2026-12-17, interview item F, through the coordinator): join mission 2's pieces
+into one mission in the career now, then grow the week inside it. The levels stay in the menu for
+practice.
+
+## What the career plays, in order
+
+1. **Jersey's scenes** (T84, built): Jersey, the passengers, the council. Already on the path before
+   the mission.
+2. **The landing night** (`landing`, built): played as a level, with the career (its night drawn by
+   `serviceNight`). Its end is written to the career: landed unseen, landed and seen, or not landed
+   by daylight.
+3. **The week** (`the-week`, built as WK2 to WK9): six days, a choice each morning, reported day by
+   day. Mission 2 carries the week's state in the career save between days, so the week can be left
+   and taken up again.
+   - **The raid** is one of the morning's choices (by day, or by night): chosen, the `raid` or
+     `raid-night` level is played, and its result goes back into the week (the battery destroyed or
+     not, the men lost, the coast roused).
+   - **The anchorage**: when the master foresees a blow for the next day, the morning offers riding it
+     out at anchor in a cove: chosen, the `anchorage` level is played, and its result goes back into
+     the week. Left to the officers, the week's own dice report it.
+4. **The pickup** (to build): the last night, the party taken off the beach at the cove. A variant of
+   the landing level: the party ashore, their light shown, the boat sent with `take off the party`. Its
+   end ends the mission.
+
+## The mission's outcome
+
+From the landing, the week and the pickup together: the passengers landed and the party taken off
+unseen is par; a battery destroyed or a prize taken on the way, with the passengers safe, is
+distinguished; the party left ashore is a failure, played again or skipped as the first command is.
+The letter from Captain d'Auvergne names what was done.
+
+## How it is built
+
+- `MISSIONS["a-particular-service"]` gets a level-like entry handled by the career flow: a stage
+  `service` that knows which part is next (landing, a day of the week, a level chosen in the week, the
+  pickup) and hands the terminal the level to play, or the week's next morning.
+- `Career.service` keeps the mission's own state between parts: the part, the week (as `Week` is
+  plain data), the results of the levels played.
+- Each part's end is written by an observer on the session, as `keepCareer` does for the first
+  command: the landing's `world.service` result, the raid's and the anchorage's own ends.
+- The raid's and the anchorage's places: agreed with their sessions (4b, 75): a level built with a
+  `Career` reads the week's state (the coast roused, the day's weather) and writes its end in one
+  shape: `{ outcome, killed, wounded, seen }`.
+
+## Steps
+
+- J1: `Career.service` and the flow's `service` stage; the landing played from the career, its end
+  written; the week opened from it. Test: a career played through the landing's demo script to the
+  week's first morning.
+- J2: the week's days in the career: each morning from the flow, saved between days.
+- J3: the raid from the week's morning: the level played, its end back in the week (with 4b).
+- J4: the anchorage when a blow comes (with 75).
+- J5: the pickup night, and the mission's outcome and letter.
+- J6: an agent's UAT through `play.ts career` (the career's harness): the coordinator told when ready.

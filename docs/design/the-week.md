@@ -389,11 +389,22 @@ control, like the working-up board's stations; the orders inside an episode go t
    "Your career" from last or move a level's number. For the user: where it belongs (under the career, or only
    through mission 2).
 
-## Questions for the user (for the interview)
+## The user's decisions (interview, 2026-12-17, 17:55 and 18:05; through the coordinator)
 
-1. How long should a day left to the officers take to read: a paragraph each evening, or a line?
-2. Should the player ever see the attention, even in words ("the coast is roused in the west"), or only through
-   fishermen, prizes and smoke?
-3. When the corvette comes out, should the officers be able to avoid her without an episode (reported), or
-   should meeting her always be played?
-4. Is a week of six days right for play, or should it be shortened to three (the mission plan's first cut)?
+These answer the questions this plan asked, and overrule "Decided here" where they differ.
+
+1. **Six days, with random events.** Quiet stretches pass by themselves, each with a line of how long is
+   left before the return to the pickup. The events are what the captain plays. The user named two:
+   - a sail on the horizon: chasing her may take a merchant, but leaving the station brings trouble;
+   - a gale: she must beat off the lee shore, then come back.
+   More to propose, in period: a fisherman with news, a British cruiser wanting her business, a deserter's
+   boat, a calm with a strong tide, fog.
+2. **A day left to the officers** is told in a paragraph: the first lieutenant's report, in his own voice.
+3. **The French attention is shown by signs only.** It is never a gauge, and never summed in words ("Erquy
+   is uneasy" goes from the week's report).
+4. **The corvette:** on a day left to the officers, they may avoid her and report it. The cost is the day's
+   aim, and she now knows of the sloop. She is played only if the captain takes the day.
+5. **Mission 2 joined into the career now** (item F), before the random events: Jersey's scenes, the day
+   by day frame, the landing night, the raid by day or night as the captain's choice of a day, the
+   anchorage when a blow comes, and the return to the pickup. The levels stay in the menu for practice.
+   The plan is `mission-2-joined.md`. The random events then grow inside the joined mission.

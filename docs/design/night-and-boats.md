@@ -476,6 +476,23 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
     shoved off by hand at 0.15 m/s while she lacks half a metre or less (ESTIMATE), and not bilged meanwhile. A boat
     pulling makes sail again within 300 m of the ship, where the final approach is under sail as before.
 
+## The user's decisions on the landing (interview E2, 2026-12-17, 18:00; through the coordinator)
+
+1. **A heavy night, surf over a metre and a half:** the captain chooses. He waits for the next night, at a
+   day's cost to the week, or sends the boat into the surf at a seeded risk to the men, the boat and the
+   passengers.
+2. **Finding the cove is the captain's work at the chart:** dead reckoning, the lead, and the bottom's
+   nature matched against the period chart's soundings. The master's answer to "where is the cove?" is an
+   estimate from his reckoning, with its drift, and is not good enough to steer straight in. To build, after
+   mission 2 is joined into the career (`mission-2-joined.md`): a period chart of the landing's bay with
+   soundings and bottoms (21's `ChartSpec.soundings`, denser near the cove); the lead's casts pencilled with
+   the arming's bottom; a seeded landfall error of a mile or two in the master's reckoning at the start, with
+   the drift on top; and a new order, "take a departure from here", moving his reckoning to the captain's
+   fix. A fair test is played from the deck and the chart with the god view closed.
+3. **The level opens with written orders** (T93, built): the orders from Captain d'Auvergne, `orders` to
+   read them again, the aim of the moment in the status, and the first lieutenant's reminder of the next
+   step after twenty quiet minutes (`src/orders/level-orders.ts`, `landing-aims.ts`).
+
 ## Questions for the user (for the interview)
 
 These are the choices above that most change the game:
