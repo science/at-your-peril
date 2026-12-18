@@ -4,9 +4,10 @@
  * away from one under English colours; anchored, he weighs as the gale falls away, and cuts and runs if English
  * colours go up.
  */
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { STRANGER } from "../../src/cli/anchorage-level.ts";
 import { execute } from "../../src/cli/session.ts";
+import { atRest, fromKept, keptAt } from "./stranger-support.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { bearingTo } from "../../src/core/relative.ts";
 import { norm180 } from "../../src/core/angles.ts";
@@ -16,9 +17,19 @@ import { anchored, apart, down, her, HOUR, me, until } from "./stranger-support.
 import type { GameEvent } from "../../src/orders/types.ts";
 
 describe("the anchorage's stranger (Decided here 19)", () => {
-  it("taking the brig for French, she stands in and comes to an anchor near her berth in the cove", { timeout: 600_000 }, () => {
+  // The game played once to the moment she lies at anchor in the cove, kept, and each test that goes on from there
+  // starts from a copy (src/cli/keep.ts): three tests played that same game from 08:00 (decisions.md, 2026-12-17).
+  let anchoredAtRest: Buffer;
+  let toAnchor: string[];
+  beforeAll(() => {
     const { s, log } = anchored();
-    until(s, log, 7 * HOUR, () => down(her(s)).length > 0 && Math.hypot(her(s).ship.u, her(s).ship.v) < 0.5);
+    until(s, log, 7 * HOUR, () => atRest(s));
+    toAnchor = log;
+    anchoredAtRest = keptAt(s);
+  }, 600_000);
+
+  it("taking the brig for French, she stands in and comes to an anchor near her berth in the cove", { timeout: 600_000 }, () => {
+    const s = fromKept(anchoredAtRest), log = [...toAnchor];
     expect(down(her(s)), log.slice(-20).join("\n")).toEqual(["best-bower"]);
     const at = tackleOf(her(s)).find((a) => a.id === "best-bower")!.at!;
     expect(Math.hypot(at.x - STRANGER.berth.x, at.y - STRANGER.berth.y)).toBeLessThan(2 * CABLE);
@@ -47,8 +58,7 @@ describe("the anchorage's stranger (Decided here 19)", () => {
   });
 
   it("anchored, she weighs when the wind and the sea are down, in the evening, and stands out to sea", { timeout: 600_000 }, () => {
-    const { s, log } = anchored();
-    until(s, log, 7 * HOUR, () => down(her(s)).length > 0);
+    const s = fromKept(anchoredAtRest), log: string[] = [];
     until(s, log, 16 * HOUR, () => down(her(s)).length === 0 && !tackleOf(her(s)).some((a) => a.work));
     expect(down(her(s))).toEqual([]);
     const weighed = s.clock.world.t;
@@ -60,8 +70,7 @@ describe("the anchorage's stranger (Decided here 19)", () => {
   });
 
   it("anchored, she cuts and runs once she has read our own colours", { timeout: 600_000 }, () => {
-    const { s, log } = anchored();
-    until(s, log, 7 * HOUR, () => down(her(s)).length > 0 && Math.hypot(her(s).ship.u, her(s).ship.v) < 0.5);
+    const s = fromKept(anchoredAtRest), log: string[] = [];
     const at = apart(me(s), her(s));
     log.push(...execute(s, "hoist our colours"));
     until(s, log, s.clock.world.t + 0.5 * HOUR, () => down(her(s)).length === 0);

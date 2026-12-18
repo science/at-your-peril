@@ -25,7 +25,7 @@ import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { beatToQuarters } from "../orders/quarters.ts";
 import { issuePowder } from "../orders/guns.ts";
 import { setGunTarget } from "../orders/firing.ts";
-import { computePar } from "./par.ts";
+import { computePar, type Sailed } from "./par.ts";
 
 export const WIND_FROM = 45; // north-east
 export const WIND_KN = 13; // force 4, a moderate breeze
@@ -373,13 +373,28 @@ export function startPose(layout: Layout): { x: number; y: number; heading: numb
   return { ...windFrame(layout.start.across, layout.start.up), heading: layout.start.heading };
 }
 
+/**
+ * Par by trial and seed, worked out once: the master's run is the same for the same trial at the same seed, and it
+ * is sailed whole each time a trial is begun (a second and a half for windward and leeward). Kept by the trial's own
+ * entry in TRIALS, as a memo of a pure function must be (test/support/shared.ts).
+ */
+const PARS = new WeakMap<TrialSpec, Map<number, Sailed>>();
+
+function parOf(spec: TrialSpec, seed: number, w: World): Sailed {
+  let bySeed = PARS.get(spec);
+  if (!bySeed) PARS.set(spec, (bySeed = new Map()));
+  let par = bySeed.get(seed);
+  if (!par) bySeed.set(seed, (par = computePar(w)));
+  return structuredClone(par);
+}
+
 /** A trial's world, with its par worked out unless `par: false`. */
 export function createTrial(name: string, seed = 1, opts: { par?: boolean } = {}): World {
   const spec = TRIALS[name];
   if (!spec) throw new Error(`no trial "${name}"`);
   const w = world(spec.layout(seed), seed);
   if (opts.par !== false) {
-    const par = computePar(w);
+    const par = parOf(spec, seed, w);
     w.exercise!.par = par.time;
     // The sham fight: if the master and first lieutenant's own fight is lost, the Port Admiral allows two hours.
     w.exercise!.limit = limitFor(w.exercise!, par.time) ?? (w.exercise!.kind === "engage" ? SHAM_ALLOWED : null);

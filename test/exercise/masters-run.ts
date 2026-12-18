@@ -18,7 +18,7 @@ export interface MastersRun {
 }
 
 export function mastersRun(seed: number): MastersRun {
-  const s = createSession(SCENARIOS["windward-leeward"]!.create(seed));
+  const s = createSession(SCENARIOS["windward-leeward"]!.create(seed, { par: false }));
   const w = s.clock.world, ex = w.exercise!;
   if (ex.kind !== "course") throw new Error("a course trial");
   const log: string[] = [];
@@ -58,7 +58,7 @@ export function cleanAtTheGate(seeds: number[]): { seed: number; touches: string
  * of the mark boat or the pin buoy at its ends, or says she touched one.
  */
 export function startWarnings(seed: number): { seed: number; lines: string[] } {
-  const s = createSession(SCENARIOS["windward-leeward"]!.create(seed));
+  const s = createSession(SCENARIOS["windward-leeward"]!.create(seed, { par: false }));
   const w = s.clock.world, ex = w.exercise!;
   if (ex.kind !== "course") throw new Error("a course trial");
   const log: string[] = [];

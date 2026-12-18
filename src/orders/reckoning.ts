@@ -9,7 +9,8 @@
  *   state and the game time without drawing from it. He knows his own ship exactly, the marks and
  *   the mean wind, but not the real gusts, so his forecast can be wrong; yet the same moment of the
  *   same game always gives the same reckoning, so replays stay exact. The officers are off in the
- *   copy: no forecasts inside forecasts, no questions asked of nobody.
+ *   copy: no forecasts inside forecasts, no questions asked of nobody. Nor is any gun worked in it
+ *   (`World.sailedOnly`): he reckons where she will go, not how the fight will go.
  * - `closestApproaches` is dead reckoning: her present course and speed over the ground projected
  *   in a straight line against each object, and a vessel's own course and speed against hers.
  *   Nearly free, so it can run every few seconds.
@@ -45,7 +46,7 @@ const EVERY = 4; // steps: a track point every 2 s
 
 export function runAhead(world: World, seconds: number, opts: { stream: "world" | "own" }): Forecast {
   const w = cloneWorld(world);
-  if (opts.stream === "own") w.rng = new Rng(reckoningSeed(world));
+  if (opts.stream === "own") { w.rng = new Rng(reckoningSeed(world)); w.sailedOnly = true; }
   w.officers.enabled = false;
   w.forecast = true;
   const track: TrackPoint[] = [];

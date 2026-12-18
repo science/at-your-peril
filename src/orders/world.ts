@@ -140,6 +140,12 @@ export interface World {
   people?: { role: string; name: string; short: string }[];
   /** A copy of the world sailed ahead for a forecast (reckoning.ts): other ships' commanders give no new orders in it. */
   forecast?: boolean;
+  /**
+   * A forecast for an officer's reckoning (reckoning.ts, `reckon`): she is sailed ahead, not fought. No gun is worked
+   * in it, ours or another's, no shot flies and no gun is reported (decisions.md, 2026-12-17: the guns were half the
+   * cost of a reckoning in action, and no hash of the game moved without them). The god view's ghost fights on.
+   */
+  sailedOnly?: boolean;
   /** Each ship's umpire's own chance, by her id (orders/rulings.ts): seeded the first time he rules. */
   umpires?: Record<string, Rng>;
   t: number;
@@ -633,16 +639,18 @@ export function stepWorld(world: World): GameEvent[] {
   // Made fast: the master's work on her (her speed, her course) ends now, in the step that says "Fast", so
   // that what he gives back is told with it and the game stops once, not again a step later (the-con.md, C1).
   if (events.some((e) => e.type === "Fast")) { followStation(world, me); followCourse(world, me); }
-  events.push(...stepQuarters(world, me));
-  events.push(...stepGuns(world, me));
-  events.push(...stepFiring(world, me));
+  if (!world.sailedOnly) {
+    events.push(...stepQuarters(world, me));
+    events.push(...stepGuns(world, me));
+    events.push(...stepFiring(world, me));
+  }
   events.push(...stepSignalGun(world));
   if (events.some((e) => e.type === "ShotsFired" || e.type === "SignalGunFired")) world.lastGun = { t, x: me.ship.x, y: me.ship.y };
   events.push(...stepRepairs(world, me));
   // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
-  const aboard = new Map(others.map(({ v }) => [v.id, [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
+  const aboard = new Map(others.map(({ v }) => [v.id, world.sailedOnly ? [] : [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
   // Each shot's fall and strikes are told to the ship that fired it.
-  const shot = stepShot(world, DT);
+  const shot = world.sailedOnly ? [] : stepShot(world, DT);
   for (const e of shot) {
     const by = String(e.data?.by ?? me.id);
     if (by === me.id) events.push(e);
@@ -670,7 +678,7 @@ export function stepWorld(world: World): GameEvent[] {
   // Fires aboard: found, fought, spreading or out (batteries.md, model 6). Ours are told; another ship's burn unseen.
   events.push(...stepFires(world, DT).filter((e) => e.data?.ship === world.ships[0]!.id));
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).
-  events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
+  if (!world.sailedOnly) events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
   events.push(...stepMarkBearing(world));
   events.push(...stepBoatWork(world));
   events.push(...stepBacking(world));

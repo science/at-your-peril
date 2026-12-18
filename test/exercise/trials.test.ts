@@ -237,3 +237,19 @@ describe("judging a trial in the world", () => {
     expect(events.find((e) => e.type === "Finished")!.data).toMatchObject({ withinLimit: false });
   });
 });
+
+describe("par, worked out once for a trial and a seed (decisions.md, 2026-12-17)", () => {
+  it("is the same each time the trial is begun, and no world shares another's", () => {
+    const fight = (seed: number) => {
+      const ex = createTrial("sham-fight", seed).exercise!;
+      if (ex.kind !== "engage") throw new Error("the sham fight is an engagement");
+      return ex;
+    };
+    const a = fight(2), b = fight(2);
+    expect(b.par).toBe(a.par);
+    expect(b.limit).toBe(a.limit);
+    expect(b.parEngage).toEqual(a.parEngage);
+    if (a.parEngage) expect(b.parEngage).not.toBe(a.parEngage);
+    expect(fight(3).par).not.toBe(undefined);
+  });
+});

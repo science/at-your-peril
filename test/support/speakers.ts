@@ -8,7 +8,7 @@ import { attributed } from "../../src/present/speaker.ts";
 
 /** The lines a scenario printed that speak to the captain without saying who speaks. */
 export function unattributed(name: string): string[] {
-  return goldenRun(name).lines
+  return goldenRun(name, 1, { hash: false }).lines
     .filter((l) => !l.startsWith("> ") && /\bsir\b/.test(l))
     .map((l) => l.replace(/^⚑ /, ""))
     .filter((l) => !attributed(l));

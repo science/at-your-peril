@@ -3,6 +3,7 @@
  * and the game run on.
  */
 import { createSession, execute, type Session } from "../../src/cli/session.ts";
+import { keepSession, restoreSession } from "../../src/cli/keep.ts";
 import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import type { Vessel } from "../../src/orders/world.ts";
@@ -35,3 +36,20 @@ export function until(s: Session, log: string[], t: number, done: () => boolean 
   }
 }
 
+
+/** She lies at anchor and has stopped. */
+export const atRest = (s: Session): boolean => down(her(s)).length > 0 && Math.hypot(her(s).ship.u, her(s).ship.v) < 0.5;
+
+/** The game as it stands, kept to be gone on from by several tests (src/cli/keep.ts). */
+export function keptAt(s: Session): Buffer {
+  const kept = keepSession(s);
+  if (!kept) throw new Error("the anchorage could not be kept");
+  return kept;
+}
+
+/** A fresh session of the anchorage, set to a kept game. */
+export function fromKept(kept: Buffer): Session {
+  const s = createSession(anchorageLevel(1), { scenario: "anchorage", seed: 1, autoPause: "off" });
+  restoreSession(s, kept);
+  return s;
+}

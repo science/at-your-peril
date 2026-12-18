@@ -50,13 +50,14 @@ const STEP_S = 0.5;
 const MAX_WAITS = 12;
 
 /** Play one scenario through its list of orders. Par is not measured: it is not part of play. */
-export function goldenRun(name: string, seed = 1, o: { names?: boolean } = {}): GoldenRun {
+export function goldenRun(name: string, seed = 1, o: { names?: boolean; hash?: boolean } = {}): GoldenRun {
   const scenario = SCENARIOS[name];
   if (!scenario) throw new Error(`No scenario "${name}". There are: ${Object.keys(SCENARIOS).join(", ")}.`);
   const session = createSession(scenario.create(seed, { par: false }), { scenario: name, seed });
   if (o.names === false) session.naming = null;
   const hash = createHash("sha1");
-  session.observers.push((world, events) => {
+  // The frames hashed: what the golden check compares, and the costliest part of a run; a test of the printed lines alone leaves it out.
+  if (o.hash !== false) session.observers.push((world, events) => {
     if (Math.round(world.t / STEP_S) % HASH_EVERY_STEPS === 0 || events.length) {
       hash.update(`${world.t} ${JSON.stringify(snapshot(world, events))} ${JSON.stringify(perceive(world))}\n`);
     }

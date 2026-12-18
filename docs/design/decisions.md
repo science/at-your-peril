@@ -41,6 +41,20 @@ the details, the history of 48 hours of landings and a merge-train design for co
   sweeps went from 244 s to 34 s.
 - **The gate stays the whole suite.** Nothing was moved out of it. A sweep tier (seed sweeps run
   once per batch or nightly) and a merge train in coord are written up for the user.
+- **The officers' reckoning sails her ahead and does not fight** (`World.sailedOnly`, set by
+  `reckon` only): in its copy no gun is worked, no shot flies and no gun is reported. The guns were
+  about a third of a reckoning's cost in action, and the golden check is unchanged in all 21
+  scenarios without them. The god view's ghost (`predict.ts`, the true future) still fights. Left
+  for the user: the reckoning plays other ships by their true present orders, and any ship's order
+  (the enemy's too) makes him reckon again, through the world's order counter. That is truth, not
+  knowledge. A copy that moves them by what our watch knows, reckoned again on our own orders
+  only, is built on a branch of its own for the user's yes.
+- **Tests that played the same game several times play it once.** Par is worked out once for a
+  trial and a seed (a `WeakMap` by the trial's entry). The master's runs at windward and leeward
+  start with par off, which they never read (start-line 30 s to 3 s). The stranger's tests keep the
+  game at the moment she lies anchored (`src/cli/keep.ts`) and go on from a copy. The officers are
+  off in the opposing captain's character fights. `goldenRun(..., { hash: false })` skips hashing
+  the frames for the speakers test, which reads only the printed lines.
 
 ## 2026-12-17 (the user's UAT of the captain's view)
 

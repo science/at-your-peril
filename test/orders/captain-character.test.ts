@@ -124,6 +124,7 @@ describe("the same day, another man (captain-by-the-labels.md, V2 and V4)", () =
   /** The Circe's plans over the first half hour of the coded match at seed 1, with her character as given. */
   function plans(character: Character | undefined): string[] {
     const w = createTrial("sham-fight", 1, { par: false });
+    w.officers.enabled = false; // nobody hears them, and the fight goes the same (a match, src/cli/match.ts)
     const c = captainOf(w.ships.find((v) => v.id === "circe"))!;
     if (character) c.character = character; else delete c.character;
     engageOrders(w);

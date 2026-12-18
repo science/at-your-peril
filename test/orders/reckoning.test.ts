@@ -10,6 +10,8 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { closestApproaches, reckon, runAhead } from "../../src/orders/reckoning.ts";
 import { frigateAtSea, sail } from "./support.ts";
 import { ours } from "../../src/orders/world.ts";
+import { SCENARIOS } from "../../src/cli/scenarios.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
 
 /** A buoy `ahead` metres along her heading and `abeam` to starboard of it. */
 function buoyOff(w: ReturnType<typeof frigateAtSea>, ahead: number, abeam = 0) {
@@ -142,4 +144,32 @@ describe("dead reckoning", () => {
     expect(a.touches).toBe(true);
     expect(a.inSeconds).toBeGreaterThan(130); // 300 m at a closing speed of about 2 m/s; about 75 s were she anchored
   });
+});
+
+describe("the officers' reckoning in action (decisions.md, 2026-12-17)", () => {
+  /** The sham fight at seed 1, played as its demo plays it until her guns have fired a broadside. */
+  function firing() {
+    const s = createSession(SCENARIOS["sham-fight"]!.create(1, { par: false }), { autoPause: "off" });
+    const w = s.clock.world, ex = w.exercise!;
+    execute(s, "beat to quarters");
+    for (let i = 0; i < 20 && !ex.progress.started; i++) execute(s, "next 1");
+    execute(s, "keep station on her beam, two cables off");
+    execute(s, "wait 6");
+    execute(s, "run out your guns");
+    execute(s, "fire as they bear");
+    let fired = false;
+    s.observers.push((_w, events) => { if (events.some((e) => e.type === "ShotsFired")) fired = true; });
+    for (let i = 0; i < 60 && !fired; i++) execute(s, "wait 1");
+    expect(fired).toBe(true);
+    return s.clock.world;
+  }
+
+  // He reckons where she will go, not how the fight will go: the guns are not worked in his copy. The god view's
+  // ghost, the true future, still fights it.
+  it("sails her ahead with no gun worked; the god view's ghost still fights", () => {
+    const w = firing();
+    const shots = (events: { type: string }[]) => events.filter((e) => e.type === "ShotsFired").length;
+    expect(shots(runAhead(w, 180, { stream: "world" }).events)).toBeGreaterThan(0);
+    expect(shots(reckon(w, 180).events)).toBe(0);
+  }, 300_000);
 });
