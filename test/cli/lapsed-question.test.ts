@@ -18,7 +18,14 @@ describe("a question that lapsed before it was answered", () => {
       const asked = out.find((l) => /Shall I|Shall we|Your orders/.test(l));
       if (!asked) continue;
       if (/shoal/i.test(asked)) {
-        expect(s.clock.world.officers.inquiry, "the question lapsed within the minute").toBeNull();
+        // In that run she went over the shoal within the minute. Ground that dries at low water is a danger at every
+        // tide since J6, so she stands into it still: she is set back in the deep water she came from (by her
+        // reckoning too), and his finding goes as it went then.
+        const w = s.clock.world, me = w.ships[0]!.ship;
+        me.y += 3 * 1852;
+        if (w.reckoned) w.reckoned.y += 3 * 1852;
+        execute(s, "wait 1");
+        expect(w.officers.inquiry, "the question lapsed within the minute").toBeNull();
         reply = execute(s, "yes");
       } else execute(s, /Your orders/.test(asked) ? "resume" : "no");
     }
