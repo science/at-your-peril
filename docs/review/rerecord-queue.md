@@ -55,6 +55,24 @@ before the run:
   described beside `ask-draught`, read in `deckIntent`.
 - Tests: the verbs in `test/command/deck-jev.test.ts`, the kinds in `test/command/model.test.ts`.
 
+### Will the guns bear, and when will they be ready (T96 item 4, the user's UAT of the first command)
+
+Two new ask subjects, lexicon only. `{ kind: "ask", about: "guns-bear", of?: <vessel id> }` ("will the guns bear on
+her?", "can we bring our broadside to bear on the Vigilante?") and `{ kind: "ask", about: "guns-ready", side?:
+"larboard" | "starboard" }` ("when will the guns be ready?", "how long till the port guns are loaded?", "when can we
+fire?"), answered by the first lieutenant (`gunsBearAnswer`, `gunsReadyAnswer` in `src/present/gun-answers.ts`).
+Fixture groups `ask-guns-bear`, `ask-guns-bear-named`, `ask-guns-ready` and `ask-guns-ready-larboard`, with no Jev or
+model line yet. In the user's journal the model answered "will the guns bear on vigilante?" with its refusal of a
+question ("the officer who keeps that reckoning"). To add just before the run:
+- Jev: verbs `ask_guns_bear` ("ask whether our guns bear on a vessel, with the vessel optional") and `ask_guns_ready`
+  ("ask when the guns will be loaded and ready to fire, with an optional side"). In `src/command/decide.ts`: each to
+  `"ask"` in `VERB_KIND`, in `QUESTION_VERBS` and `SAY`; in `deckValues` read the vessel into `of` and the side into
+  `side`. Jev lines in the four groups ("are we in a position to give her a broadside?", "how long before the
+  larboard battery can fire?").
+- The model: kinds `ask-guns-bear` (with `of`) and `ask-guns-ready` (with `side`) in `DECK_KEYS` and
+  `DECK_MODEL_KINDS` (`"ask"`), described beside `ask-gun-range`, read in `deckIntent`.
+- Tests: the verbs in `test/command/deck-jev.test.ts`, the kinds in `test/command/model.test.ts`.
+
 ### Her decks as an aim, and "what are we aiming at?" (the user's gunnery UAT, 2026-12-18)
 
 No new intent, verb or kind. The aim's value gains "decks" (`Aim` in `src/crew/laying.ts`): "sweep her decks", "aim at

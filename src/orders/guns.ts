@@ -406,6 +406,33 @@ export function gunsReadyIn(world: World, side?: GunSide, v: Vessel = ours(world
   return estimate(world, v, gunsOf(v), (v.cls.armament ?? []).filter((g) => onSide(g, side)));
 }
 
+/**
+ * Seconds until each working gun of a side (or both) is loaded, run out and pointed, ready to fire, at its own crew's
+ * pace (T96 item 4, "when will the guns be ready?": a span by side, the reload ragged gun by gun). A gun ready now: 0.
+ * Dismounted, hove overboard, at a chase port or with no crew to work it: left out. Still clearing for action: from
+ * when she is cleared.
+ */
+export function gunReadyTimes(world: World, side?: GunSide, v: Vessel = ours(world)): { gun: GunSpec; seconds: number }[] {
+  const st = gunsOf(v), out: { gun: GunSpec; seconds: number }[] = [];
+  // No gun is cast loose or run out till she is cleared for action.
+  const clearing = clearingLeft(world, v);
+  for (const g of (v.cls.armament ?? []).filter((x) => onSide(x, side))) {
+    const s = st.state[g.id];
+    if (!s || s.dismounted || s.overboard || s.chase || s.shifting) continue;
+    const pace = gunPace(v, st, g);
+    if (pace === null) continue;
+    if (s.stage === "run-out" && s.loaded && !s.busy) {
+      out.push({ gun: g, seconds: Math.max(0, (s.readyAt ?? world.t) - world.t) });
+      continue;
+    }
+    // As if wanted loaded and run out: the jobs left, its fellow's loading, then the pointing.
+    const wanted: GunState = { ...s, want: "run-out", load: true };
+    const seconds = clearing + estimate(world, v, { ...st, state: { ...st.state, [g.id]: wanted } }, [g]) + POINT_S * GUN_KINDS[g.kind]!.drill * pace;
+    out.push({ gun: g, seconds });
+  }
+  return out;
+}
+
 /** The guns on a side (or both), or why they cannot be cast loose now. */
 function ready(world: World, v: Vessel, side?: GunSide): GunSpec[] | { ok: false; why: "no guns" | "not at quarters" } | { ok: false; why: "clearing"; seconds: number } {
   const guns = (v.cls.armament ?? []).filter((g) => onSide(g, side));

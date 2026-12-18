@@ -879,8 +879,8 @@ ${more("gunnery.md")}`,
     examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "reload with fresh powder", "which guns are loaded?", "send the marines to man the guns", "put the sail trimmers on the guns", "status"] },
   },
   {
-    id: "reach", title: "How far the guns reach", aliases: ["ranges", "point-blank", "carry"],
-    summary: "ask the first lieutenant how far each gun and shot will carry",
+    id: "reach", title: "How far the guns reach, whether they bear, when they are ready", aliases: ["ranges", "point-blank", "carry", "ready"],
+    summary: "ask how far the guns carry, whether they bear and when they are ready",
     guide: "gunnery.md",
     body: `HOW FAR THE GUNS REACH
 
@@ -896,8 +896,18 @@ the guns fire by:
 - then double, chain, grape and canister, each by the range of its good work.
 
 A carronade's good work is short of a long gun's; grape and canister spread, and are shorter still.
+
+  will the guns bear on her?       (or on the Vigilante; can we bring the guns to bear?)
+  when will the guns be ready?     (or when will the larboard guns be ready? when can we fire?)
+
+Whether they bear: the first lieutenant names the side that bears, and whether its guns are ready,
+being got ready, or not yet run out. If neither side bears he says where she lies and the head
+that brings a broadside to bear, one she will lie: "Bring her head to NW and the starboard guns
+bear, sir." When they will be ready: a time for each side from every gun's own crew, so a span
+once the reload runs ragged ("three ready now, the rest between one and two minutes"), counted
+from when she is cleared for action.
 ${more("gunnery.md")}`,
-    examples: { commands: ["what is the range of our guns?", "how far do the carronades reach?", "how far will grape carry?"] },
+    examples: { commands: ["what is the range of our guns?", "how far do the carronades reach?", "how far will grape carry?", "will the guns bear on her?", "when will the guns be ready?", "when will the larboard guns be ready?"] },
   },
   {
     id: "firing", title: "Firing the guns", aliases: ["fire", "broadside", "bear", "aim", "cease", "heel", "roll", "elevation", "range", "engage", "rake", "gauge"],

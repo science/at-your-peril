@@ -1567,6 +1567,53 @@ export function readGunsQuestion(text: string): { kind: "ask"; about: "guns"; si
 }
 
 /**
+ * "Will the guns bear on her?", "can we bring the guns to bear on the Vigilante?" (T96 item 4, the user's UAT of the
+ * first command): the first lieutenant says which side bears, or the head that brings one to bear. The vessel named,
+ * if one is; "her" or none, the guns' target (or the vessel just named).
+ */
+const GUNS_WORD = "(?:great )?(?:guns|gun|broadside|broadsides|battery|batteries)";
+const BEAR_QUESTIONS = [
+  new RegExp(`^(?:will|would|do|does|can|could|shall) (?:the |our |all |all our |all the )?(?:(?:larboard|starboard|port) )?${GUNS_WORD} (?:bear|be bearing|be brought to bear|come to bear)(?: (?:on|upon|at) (.+?))?(?: now| yet)?$`),
+  new RegExp(`^(?:can|could|shall|will) (?:we|i|you) bring (?:the |our |a |either )?${GUNS_WORD} to bear(?: (?:on|upon) (.+?))?(?: now| yet)?$`),
+  new RegExp(`^(?:are|is) (?:the |our )?${GUNS_WORD} bearing(?: (?:on|upon) (.+?))?(?: now| yet)?$`),
+  /^(?:do|will|can|could) (?:we|our guns) bear(?: (?:on|upon) (.+?))?(?: now| yet)?$/,
+];
+
+export function readGunsBearQuestion(text: string, ctx: ParseContext): { kind: "ask"; about: "guns-bear"; of?: string } | null {
+  for (const re of BEAR_QUESTIONS) {
+    const m = re.exec(text);
+    if (!m) continue;
+    if (!m[1]) return { kind: "ask", about: "guns-bear" };
+    const id = readTarget(m[1], ctx);
+    if (!id) return null;
+    return id === "her" ? { kind: "ask", about: "guns-bear" } : { kind: "ask", about: "guns-bear", of: id };
+  }
+  return null;
+}
+
+/**
+ * "When will the guns be ready?", "how long till the larboard guns are loaded?", "when can we fire?" (T96 item 4): the
+ * first lieutenant gives a span of times for each side, or the side asked about.
+ */
+const READY_QUESTIONS = [
+  new RegExp(`^(?:when will|how soon will|how long (?:till|til|until|before|for)) (?:the |our |all the |all our )?(?:(larboard|starboard|port) )?(?:${GUNS_WORD}|gun crews|guns crews|crews)(?: on (?:the )?(larboard|starboard|port)(?: side)?)?(?: be| are| is| get)? (?:ready|loaded|reloaded|ready to fire)(?: to fire| again| now| yet)?$`),
+  // "Are the guns ready?" ("are the guns loaded?" is what they hold: readGunsQuestion).
+  new RegExp(`^(?:are|is) (?:the |our |all the |all our )?(?:(larboard|starboard|port) )?(?:${GUNS_WORD}|gun crews|guns crews|crews)(?: on (?:the )?(larboard|starboard|port)(?: side)?)? (?:ready|ready to fire)(?: now| yet)?$`),
+  /^(?:when (?:will|can) we|how soon (?:will|can) we|how long (?:till|til|until|before) we(?: can)?) (?:be ready to fire|be able to fire|fire|fire again|open fire)$/,
+];
+
+export function readGunsReadyQuestion(text: string): { kind: "ask"; about: "guns-ready"; side?: GunSide } | null {
+  for (const re of READY_QUESTIONS) {
+    const m = re.exec(text);
+    if (!m) continue;
+    const word = m[1] ?? m[2];
+    const side = word ? GUN_SIDES[word] : undefined;
+    return side ? { kind: "ask", about: "guns-ready", side } : { kind: "ask", about: "guns-ready" };
+  }
+  return null;
+}
+
+/**
  * "What work is in hand?", "is a crew fishing the mainmast now?", "how long until the mainmast is fished?" (ticket
  * T61): the question to the first lieutenant of the work in hand. Read whole: it opens as a question, every word
  * is one of these, and it speaks of the work (or names a job). The job named, if one is: a mast, the leak, the

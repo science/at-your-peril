@@ -38,7 +38,7 @@ Type help <topic> for any of these:
   warning-shot one gun fired a cable ahead of a vessel, to bring her to
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
-  reach      ask the first lieutenant how far each gun and shot will carry
+  reach      ask how far the guns carry, whether they bear and when they are ready
   firing     fire as they bear, a broadside, aim; engage her, the weather gauge, raking her
   towing     take a ship in tow, cast it off; when the tow line parts
   anchor     come to an anchor, veer and heave in, weigh, slip or cut, a spring, kedging off
@@ -910,9 +910,9 @@ in a fresh breeze with a sea running, shorten sail to bring her upright.
 More: docs/player/gunnery.md
 ```
 
-## help reach: How far the guns reach
+## help reach: How far the guns reach, whether they bear, when they are ready
 
-Also found by: ranges, point-blank, carry. The guide's page: [How far the guns reach](gunnery.md).
+Also found by: ranges, point-blank, carry, ready. The guide's page: [How far the guns reach, whether they bear, when they are ready](gunnery.md).
 
 ```text
 HOW FAR THE GUNS REACH
@@ -929,6 +929,16 @@ the guns fire by:
 - then double, chain, grape and canister, each by the range of its good work.
 
 A carronade's good work is short of a long gun's; grape and canister spread, and are shorter still.
+
+  will the guns bear on her?       (or on the Vigilante; can we bring the guns to bear?)
+  when will the guns be ready?     (or when will the larboard guns be ready? when can we fire?)
+
+Whether they bear: the first lieutenant names the side that bears, and whether its guns are ready,
+being got ready, or not yet run out. If neither side bears he says where she lies and the head
+that brings a broadside to bear, one she will lie: "Bring her head to NW and the starboard guns
+bear, sir." When they will be ready: a time for each side from every gun's own crew, so a span
+once the reload runs ragged ("three ready now, the rest between one and two minutes"), counted
+from when she is cleared for action.
 More: docs/player/gunnery.md
 ```
 

@@ -239,6 +239,16 @@ from the same flight of the shot the guns fire by:
 - *the most elevation*: where it first grazes when laid as high as the carriage allows;
 - then double, chain, grape and canister, each by the range of its good work.
 
+**Whether the guns bear, and when they will be ready.** Ask "will the guns bear on her?" (or on a
+vessel by name, or "can we bring the guns to bear?") and the first lieutenant names the side that
+bears, with how its guns stand: "and they're ready", "as they're ready" while they are loading, or
+"once they're run out". If neither broadside bears, he says where she lies and the head that brings
+one to bear, choosing the smaller turn to a head she will lie: "No, sir: she's on the starboard bow.
+Bring her head to NW and the starboard guns bear." Ask "when will the guns be ready?" (or of one side)
+and he gives a time for each side, from every gun's own crew: once they have fired and the reload
+runs ragged, a span ("Starboard: three ready now, the rest between one and two minutes, sir"). The
+times count from when she is cleared for action; not at quarters, he says how long clearing takes.
+
 Name carronades, long guns or the chasers, and he gives that kind only.
 
 **Watching the fall of shot.** The gun captains watch where their shot falls and lay the next round

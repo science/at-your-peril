@@ -24,6 +24,7 @@ import { tideAnswer } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } from "../orders/master-asks.ts";
 import { gunRangeAnswer, type GunsAsked } from "../orders/gun-range.ts";
+import { gunsBearAnswer, gunsReadyAnswer } from "../present/gun-answers.ts";
 import { nextStepAdvice } from "../present/advice.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
@@ -625,6 +626,9 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "draught") return [...deckSaid, spoken("master", draughtAnswer(ours(world)))];
       if (compiled.ask === "speed") return [...deckSaid, spoken("officer-of-the-watch", speedAnswer(world))];
       if (compiled.ask === "gun-range") return [...deckSaid, spoken("first-lieutenant", gunRangeAnswer(ours(world), compiled.of as GunsAsked | undefined))];
+      // The guns (T96 item 4): whether they bear on her, and when they will be ready.
+      if (compiled.ask === "guns-bear") return [...deckSaid, spoken("first-lieutenant", gunsBearAnswer(world, compiled.of))];
+      if (compiled.ask === "guns-ready") return [...deckSaid, spoken("first-lieutenant", gunsReadyAnswer(world, compiled.side === "larboard" || compiled.side === "starboard" ? compiled.side : undefined))];
       if (compiled.ask === "moon") return [...deckSaid, spoken("master", moonAnswer(world))];
       if (compiled.ask === "position") return [...deckSaid, spoken("master", positionAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];

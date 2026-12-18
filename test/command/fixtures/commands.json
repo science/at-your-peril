@@ -3084,6 +3084,93 @@
       "model": []
     },
     {
+      "id": "ask-guns-bear",
+      "section": "questions",
+      "status": "active",
+      "canonical": "will the guns bear on her?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "guns-bear"
+        }
+      },
+      "lexicon": [
+        "will the guns bear on her?",
+        "do our guns bear?",
+        "can we bring the guns to bear?",
+        "are the guns bearing?",
+        "will the starboard guns bear on her?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-guns-bear-named",
+      "section": "questions",
+      "status": "active",
+      "canonical": "will the guns bear on the hoy?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "guns-bear",
+          "of": "hoy"
+        }
+      },
+      "lexicon": [
+        "will the guns bear on the hoy?",
+        "can we bring our broadside to bear on the hoy?",
+        "do the guns bear on the hoy yet?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-guns-ready",
+      "section": "questions",
+      "status": "active",
+      "canonical": "when will the guns be ready?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "guns-ready"
+        }
+      },
+      "lexicon": [
+        "when will the guns be ready?",
+        "how long till the guns are ready?",
+        "are the guns ready?",
+        "when can we fire?",
+        "how long until the guns are loaded again?",
+        "how soon will the guns be ready to fire?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-guns-ready-larboard",
+      "section": "questions",
+      "status": "active",
+      "canonical": "when will the larboard guns be ready?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "guns-ready",
+          "side": "larboard"
+        }
+      },
+      "lexicon": [
+        "when will the larboard guns be ready?",
+        "how long till the port guns are loaded?",
+        "are the guns on the larboard side ready?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-gun-range",
       "section": "questions",
       "status": "active",
