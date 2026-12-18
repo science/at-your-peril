@@ -9,6 +9,7 @@ import { interpretOffline } from "../../src/command/interpret.ts";
 import { contextFor } from "../../src/command/context.ts";
 import { ours } from "../../src/orders/world.ts";
 import { placeTarget } from "../../src/orders/level-orders.ts";
+import { FIX_DOUBT } from "../../src/orders/dead-reckoning.ts";
 
 describe("a point given from a named place", () => {
   it("is read by the lexicon: the place, the bearing from it and the distance", () => {
@@ -24,6 +25,8 @@ describe("a point given from a named place", () => {
 
   it("the master makes for that point, where his reckoning puts the place, and says so", () => {
     const w = landingLevel(3), s = createSession(w, { autoPause: "off" });
+    // Just fixed, so the lee room he wants is not widened by his doubt (doubtMargin, J7 4) and the end is the point.
+    w.reckoned!.doubt = { t: w.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } };
     const said = execute(s, "stand in to a mile north of the cove");
     expect(said.join("\n")).toMatch(/a mile north of the cove/);
     const o = ours(w).order!.spec;
