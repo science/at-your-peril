@@ -19,10 +19,17 @@ const say = (s: Session, line: string, log: string[]) => {
   return out.join("\n");
 };
 
-/** "wait 1" until `done`, up to `limit` minutes; what was printed meanwhile. */
+/**
+ * "wait 1" until `done`, up to `limit` minutes; what was printed meanwhile. It stops when the clock does (the level
+ * over, the sloop taken): waiting on, the log grew without end and the test ran out of memory, not into a failure.
+ */
 const until = (s: Session, done: (w: World) => boolean, log: string[], limit: number) => {
   const from = log.length, end = s.clock.world.t + limit * 60;
-  while (!done(s.clock.world) && s.clock.world.t < end) say(s, "wait 1", log);
+  while (!done(s.clock.world) && s.clock.world.t < end) {
+    const t = s.clock.world.t;
+    say(s, "wait 1", log);
+    if (s.clock.world.t === t) break;
+  }
   return log.slice(from).join("\n");
 };
 
@@ -59,8 +66,10 @@ describe("the first command's demo script", () => {
     // (with T47 alone, 1 to 5 won and 0 did not). Any change to the timeline before it may move this again: with the
     // rudder's drag (T50) as well, 0, 1, 4, 5 or 6 minutes wins and 2 or 3 does not, so five, between two that win. With
     // T67 (a captain winning the exchange goes in: the Furet joins the gun-brig once the sloop is hurt), 0, 1, 2, 3 and 6
-    // win both escorts and 4 and 5 do not, so two, between two that win.
-    say(s, "wait 2", log);
+    // win both escorts and 4 and 5 do not, so two, between two that win. With the close on a vessel making no headway
+    // held on the true bearing (2026-12-18, the Marie-Jeanne nearly still when she is closed), 0, 1, 3, 5 and 6 win and
+    // 2 and 4 do not, so one, beside 0.
+    say(s, "wait 1", log);
     // The alarm is given: the escorts know us. Down on the gun-brig.
     say(s, "close the Vigilante", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
