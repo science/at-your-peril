@@ -7,6 +7,7 @@
  */
 import type { Pt } from "../core/relative.ts";
 import { landingStep } from "./landing-aims.ts";
+import { raidStep } from "./raid-aims.ts";
 import type { GameEvent, World } from "./world.ts";
 
 export { bearingWords } from "./bearing-words.ts";
@@ -35,6 +36,7 @@ export interface LevelStep {
 /** Each level's step function, by its id: one line each. */
 const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> = {
   landing: landingStep,
+  raid: raidStep, "raid-night": raidStep,
 };
 
 /** The first lieutenant reminds the captain after this long (s) with the same aim and no order, and again after as long. */

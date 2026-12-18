@@ -729,6 +729,8 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
 - **BA9j, the god view's layer:** `Frame.batteries` (`BatteryFrame`) and `Frame.raid` (`RaidFrame`) in
   `src/inspect/frame.ts`; drawn by `drawBatteries` in `tools/viz/src/render.ts` from `tools/viz/src/batteries.ts`;
   the layer `batteries`, left out under the captain's eye.
+- **T93, the raid's written orders and aims:** `raidOrders` (raid-level.ts) and `raidStep` (`src/orders/raid-aims.ts`,
+  keyed "raid" and "raid-night" in `LEVEL_STEPS`).
 - **For T88 (the mission's chain):** start the raid with `raidLevel(seed, raidOptionsFor(career, { night }))`: the
   marines the admiral lent (`LENT_MARINES` in the career's fittings) go with the party.
 - **The night's alarm (Decided here 12):** by night an assault on a surprised guard is heard in the village

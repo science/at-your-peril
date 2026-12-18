@@ -500,6 +500,15 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
   a sergeant, a corporal and ten privates), when the career holds the admiral's loan (`LENT_MARINES`,
   `src/exercise/interlude.ts`, the flagship scene). Nothing starts the raid from the career yet: T88's chain of the
   mission will call it. The boat's crew lent with them changes nothing yet.
+- **The written orders and the aims (tickets.md T93, the user's UAT of 2026-12-17):** `raid` and `raid-night` open
+  with the commodore's orders, after Smith's raid of 17 March 1796 (`raidOrders` in `src/cli/raid-level.ts`, on
+  `World.levelOrders`): the convoy under the batteries, the cape's bearing and distance from her start, the three
+  batteries and their reach, the rocks north of the cape, the two landing places and the troops, by night "go in
+  after dark", any colours she judges proper, the rocket when the battery is carried, and the end. The places framed
+  are the three batteries and the cove. `raidStep` (`src/orders/raid-aims.ts`, in `LEVEL_STEPS`) gives the aim of
+  the moment and the first lieutenant's reminder: by night, darken ship; then close the cape outside their guns and
+  hoist out the cutter, with the cove's bearing; the boat alongside, land the party; at the council, settle the
+  plan; once the party is away, no reminder (events tell the rest).
 - **Owed, the spike drawn:** a spiked gun is served again after `SPIKE_HOLDS_S` (six hours, ESTIMATE), which
   `raidResult` reports as `spikedUntil` for T88's week; within the level it never comes, as the level ends when the
   party is back aboard.

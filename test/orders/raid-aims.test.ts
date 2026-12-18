@@ -1,0 +1,69 @@
+/**
+ * The raid's written orders and its aims (T93): the commodore's orders at the level's start, with the places the god
+ * view frames, and the step the captain is at, with the first lieutenant's reminder of what comes next.
+ */
+import { describe, expect, it } from "vitest";
+import { raidLevel } from "../../src/cli/raid-level.ts";
+import { raidStep } from "../../src/orders/raid-aims.ts";
+import { hoistOut } from "../../src/orders/boats.ts";
+import { carryOn, openCouncil } from "../../src/orders/raid-council.ts";
+import { ours, stepWorld } from "../../src/orders/world.ts";
+import { stepLevelOrders } from "../../src/orders/level-orders.ts";
+
+describe("the raid's written orders (T93)", () => {
+  it("are the commodore's: the aim, the cape's bearing and distance, the batteries, the landing places, the rocket, the end", () => {
+    const o = raidLevel(1).levelOrders!;
+    expect(o.id).toBe("raid");
+    expect(o.from).toMatch(/Sir Sidney Smith, in the Diamond/);
+    const text = o.lines.join(" ");
+    expect(text).toMatch(/under the batteries on the Cap d'Erquy, which bears south(?: by \w+)?, about four miles/);
+    expect(text).toMatch(/spike its guns, or destroy them/);
+    expect(text).toMatch(/two 24-pounders behind an earth bank, and a furnace/);
+    expect(text).toMatch(/The cove under the cape lies out of their arcs, a twelve-minute climb/);
+    expect(text).toMatch(/troops is quartered/);
+    expect(text).toMatch(/fire a rocket when the battery is carried/);
+    expect(text).toMatch(/The level ends when the party is back aboard, or lost/);
+    expect(o.places!.map((p) => p.id)).toEqual(["erquy", "erquy-town", "erquy-point", "cove"]);
+  });
+
+  it("by night say to go in after dark", () => {
+    const o = raidLevel(1, { night: true }).levelOrders!;
+    expect(o.id).toBe("raid-night");
+    expect(o.lines.join(" ")).toMatch(/Go in after dark: the moon is down/);
+  });
+});
+
+describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
+  it("at the start: close the cape and hoist out the cutter, with the cove's bearing", () => {
+    const s = raidStep(raidLevel(1))!;
+    expect(s.aim).toBe("Close the cape, outside their guns, and hoist out the cutter.");
+    expect(s.remind).toMatch(/^The cove under the cape bears south(?: by \w+)?, about (?:four|three|five)(?: and a half)? miles, sir\. We might stand in, heave to outside the reach of their guns, and hoist out the cutter\. \(heave to; hoist out the cutter\)$/);
+  });
+
+  it("is the raid's step in the level's orders: the aim kept for the status line, by day and by night", () => {
+    for (const night of [false, true]) {
+      const w = raidLevel(1, { night });
+      stepLevelOrders(w);
+      expect(w.levelOrders!.aim).toBe(raidStep(w)!.aim);
+    }
+  });
+
+  it("by night, darken ship first", () => {
+    const w = raidLevel(1, { night: true });
+    expect(raidStep(w)!.aim).toBe("Darken ship, then close the cape.");
+    ours(w).lights = "darkened";
+    expect(raidStep(w)!.aim).toBe("Close the cape, outside their guns, and hoist out the cutter.");
+  });
+
+  it("with the cutter alongside: land the party; at the council: settle the plan; sent: bring them off", () => {
+    const w = raidLevel(1);
+    expect(hoistOut(w).ok).toBe(true);
+    for (let i = 0; i < 1200 && ours(w).boats.boats["first-cutter"]?.stage !== "afloat"; i++) stepWorld(w);
+    expect(raidStep(w)).toMatchObject({ aim: "Send the party: \"land the party\".", remind: expect.stringMatching(/The boat's alongside, sir/) });
+    openCouncil(w);
+    expect(raidStep(w)).toMatchObject({ aim: "Settle the plan with the first lieutenant.", remind: expect.stringMatching(/"carry on" to send them/) });
+    carryOn(w);
+    expect(raidStep(w)!.aim).toMatch(/The party is away|The party waits/);
+    expect(raidStep(w)!.remind).toBeUndefined();
+  });
+});
