@@ -14,3 +14,17 @@ describe("words", () => {
     expect(possessive("Deux Frères")).toBe("Deux Frères'");
   });
 });
+
+describe("the master's doubt in words (withinWords, shared with the deck page)", () => {
+  it("says a cable or two, half a mile, a mile, then to the half mile", async () => {
+    const { withinWords } = await import("../../src/core/words.ts");
+    const NM = 1852;
+    expect(withinWords(185)).toBe("a cable or two");
+    expect(withinWords(370)).toBe("a cable or two");
+    expect(withinWords(0.5 * NM)).toBe("half a mile");
+    expect(withinWords(1.1 * NM)).toBe("a mile");
+    expect(withinWords(1.6 * NM)).toBe("a mile and a half");
+    expect(withinWords(2 * NM)).toBe("two miles");
+    expect(withinWords(2.6 * NM)).toBe("two and a half miles");
+  });
+});

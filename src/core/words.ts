@@ -1,3 +1,4 @@
+import { NAUTICAL_MILE } from "./units.ts";
 /** Numbers in words, for the officers' speech: one place for every layer (ticket T30: "Three killed, sir, and 13 wounded"). */
 export const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
@@ -18,4 +19,18 @@ export function aboutWords(seconds: number): string {
   if (m < 60) return `about ${numberWords(m)} minutes`;
   const q = Math.round(m / 15), h = Math.floor(q / 4), part = ["", " and a quarter", " and a half", " and three quarters"][q % 4];
   return `about ${h === 1 ? "an hour" : `${numberWords(h)} hours`}${part}`;
+}
+
+/**
+ * The master's doubt of his reckoning in his words (m): "a cable or two", "half a mile", "a mile and a half", "two
+ * miles". In core so that the deck page can say the same of the charted shore's band (PovFrame.reckoned.doubt).
+ */
+export function withinWords(m: number): string {
+  if (m <= 2 * (NAUTICAL_MILE / 10)) return "a cable or two";
+  const nm = m / NAUTICAL_MILE;
+  if (nm <= 0.6) return "half a mile";
+  if (nm <= 1.2) return "a mile";
+  const h = Math.round(nm * 2) / 2, whole = Math.floor(h);
+  if (h === 1.5) return "a mile and a half";
+  return h > whole ? `${numberWords(whole)} and a half miles` : `${numberWords(whole)} miles`;
 }

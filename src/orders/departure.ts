@@ -10,7 +10,8 @@
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { compassWords, norm180 } from "../core/angles.ts";
 import { fromLatLon } from "../core/geo.ts";
-import { beginReckoning, doubtOf, FIX_DOUBT, knownPoint, reckonedOf, withinWords } from "./dead-reckoning.ts";
+import { beginReckoning, doubtOf, FIX_DOUBT, knownPoint, reckonedOf } from "./dead-reckoning.ts";
+import { withinWords } from "../core/words.ts";
 import { orderedPlace } from "./level-orders.ts";
 import { chartToTrue, pencilFix } from "./chart.ts";
 import type { World } from "./world.ts";

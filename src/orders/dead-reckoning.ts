@@ -23,7 +23,7 @@
 import { norm180, POINT } from "../core/angles.ts";
 import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { clockWithSeconds } from "../core/clock.ts";
-import { numberWords } from "../core/words.ts";
+import { withinWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
 
@@ -93,16 +93,6 @@ export function knownPoint(world: World, base: number, by: Doubt["by"]): void {
   world.reckoned!.doubt = { t: world.t, base, run: 0, by };
 }
 
-/** A doubt in the master's words: "a cable or two", "half a mile", "a mile and a half", "two miles". */
-export function withinWords(m: number): string {
-  if (m <= 2 * FIX_DOUBT) return "a cable or two";
-  const nm = m / NAUTICAL_MILE;
-  if (nm <= 0.6) return "half a mile";
-  if (nm <= 1.2) return "a mile";
-  const h = Math.round(nm * 2) / 2, whole = Math.floor(h);
-  if (h === 1.5) return "a mile and a half";
-  return h > whole ? `${numberWords(whole)} and a half miles` : `${numberWords(whole)} miles`;
-}
 
 /**
  * His doubt as he says it, with what it stands on: "No fix since we lost Jersey, sir: I'd not swear to her within two
