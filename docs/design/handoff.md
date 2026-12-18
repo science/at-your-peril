@@ -1231,7 +1231,24 @@ The coordinator's overnight direction: the landing playable from the captain's v
   doubt grows to reach the nearest water the line would not sound (`widenDoubt` in `dead-reckoning.ts`, searched to
   two miles); and while that holds his warnings by the chart wait for the lead (`shoalAhead`'s `leadOnly`). ce's line
   of soundings then moves her to the nearest water the no-bottoms allow, and the two agree again.
+- **The deep-sea lead** (the coordinator's (b), 2026-12-18; `src/orders/deep-sea.ts`): "get a cast of the deep-sea
+  lead" (intent `lead`, what `deep`) heaves her to if she has way on; four minutes after her way is off, "By the
+  deep-sea lead, twenty-four fathoms, sir. Soft mud on the arming, sir." (a hundred fathoms of line; `DeepSounding`).
+  The cast is kept for the line of soundings. "She's not where I reckon her" offers it (`proposal: deep-sea-lead`),
+  not again while it is got along or after it is cast for that reckoning. Its Jev verb and model kind are queued.
+- **From the raid by night at the chart** (seed 5, 2026-12-18): the leadsman, still or in ten fathoms and more, calls
+  when the water is a whole fathom from his last call (`withinAFathom` in `lead.ts`); before, "and a quarter
+  seventeen" came five times in four minutes, and hove to "the dip eight" and "a quarter less eight" by turns. The
+  lead's warnings name the chart's figure as printed and with the tide ("six fathoms, eleven with the tide";
+  `chartWithTide` in `text.ts`): "the chart has eleven" counted the tide where the sheet printed six. The chart page
+  keeps printed names off other places' dots, sets them further out ring by ring when crowded, with a leader line
+  (`placeLabel`'s `leader` in `tools/deck/src/chart.ts`), and the pencil's times likewise. The master's doubt asked
+  before his reckoning began gives the departure as now, not 08:00.
 - **Found and not mended:** the route can still pass a cable off a reef covered at high water (seed 11).
+  In the pickup at seed 3 the deep-sea cast hove to does not yet move the reckoning: the last five casts a cable
+  apart (four of no bottom from the run in) count as a line and leave the deep cast out (sent to ce, 2026-12-18).
+  "land the party at the cove under the cape to take the battery" is read as landing passengers (sent to the
+  coordinator).
   Below, a light seen is said twice at once (the watch's report, then the call).
 - **Play it:** `npx tsx src/cli/play.ts new landing --seed 3`, then "darken ship", "keep the lead going", "go
   below", "make for the cove"; read `chart` for the casts, give "our position is ..." from the sheet's soundings,
