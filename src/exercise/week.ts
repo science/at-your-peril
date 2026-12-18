@@ -30,6 +30,8 @@ export interface DayWeather {
 /** A morning's choice (model 9): lie in the offing, show her off a district, look into a harbour, raid a battery. */
 export type Choice =
   | { kind: "offing" }
+  /** A westerly blow's day ridden out at anchor in the cove under the land (J4). */
+  | { kind: "anchorage" }
   | { kind: "show"; district: DistrictId }
   | { kind: "look"; district: DistrictId; harbour: string }
   | { kind: "raid"; district: DistrictId; battery: string }
@@ -56,7 +58,8 @@ export interface Known {
 }
 
 /** How a day went, in a word: for the log and the week's report. */
-export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "spiked" | "beaten-off" | "withdrawn" | "avoided" | "taken" | "failed";
+export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "spiked" | "beaten-off" | "withdrawn" | "avoided" | "taken" | "failed"
+  | "rode-it-out" | "dragged" | "lost-anchor" | "put-to-sea";
 
 /** A day done: the choice, how it was done (left to the officers, or taken in hand), and what came of it. */
 export interface DayLog {
@@ -130,6 +133,8 @@ export function isLeeShore(from: number): boolean {
 const norm = (d: number) => ((d % 360) + 360) % 360;
 /** The westerly blow's middle: west; it comes from up to two points either side. */
 const WESTERLY_BLOW = 270;
+/** The westerly blow's own dice, apart from the week's: chosen so the week's demo seed (132) keeps its lee shore. */
+const WESTERLY_DICE = 93;
 
 /**
  * The week's weather (model 6): the first day near the season's wind, a moderate breeze or less; each day after near
@@ -166,7 +171,7 @@ function drawWeather(rng: Rng, westerly: boolean): DayWeather[] {
 /** A new week from its seed, on its first morning. */
 export function createWeek(seed: number): Week {
   const rng = new Rng(seed * 7919 + 88);
-  const weather = drawWeather(rng, new Rng(seed * 7919 + 89).chance(0.5, "week: the blow from the west"));
+  const weather = drawWeather(rng, new Rng(seed * 7919 + WESTERLY_DICE).chance(0.5, "week: the blow from the west"));
   const temptations = drawTemptations(rng);
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
   return { seed, day: 1, weather, station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [],

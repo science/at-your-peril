@@ -31,6 +31,7 @@ export interface WeekFlow {
 /** A choice as it is offered in the morning. */
 export function choiceLabel(week: Week, c: Choice): string {
   if (c.kind === "offing") return "Lie in the offing, out of sight of the land.";
+  if (c.kind === "anchorage") return "Ride out the blow at anchor in the cove, under the land.";
   if (c.kind === "show") return `Show her off ${districtOf(c.district).name}.`;
   if (c.kind === "look") return `Look into ${place(c.harbour).name}.`;
   if (c.kind === "raid") return `Raid ${BATTERY_NAMES[c.battery] ?? c.battery}.`;

@@ -9,7 +9,7 @@ import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
 import { DISTRICTS, districtOf, reachable, type DistrictId } from "./week-bay.ts";
 import { NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
-import { dayEpoch, isLeeShore, type Choice, type DayLog, type Outcome, type Temptation, type Week } from "./week.ts";
+import { dayEpoch, isLeeShore, type Choice, type DayLog, type DayWeather, type Outcome, type Temptation, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 
 export type { Choice } from "./week.ts";
@@ -23,7 +23,9 @@ export const BATTERY_NAMES: Readonly<Record<string, string>> = {
 /** The morning's choices: the offing always; and for each district she can reach by the evening, the rest. */
 export function morningChoices(week: Week): Choice[] {
   const out: Choice[] = [{ kind: "offing" }];
-  const reach = reachable(week.station, week.weather[week.day - 1]!);
+  const today = week.weather[week.day - 1]!;
+  if (shelters(today)) out.push({ kind: "anchorage" });
+  const reach = reachable(week.station, today);
   for (const d of DISTRICTS) {
     if (!reach.includes(d.id)) continue;
     out.push({ kind: "show", district: d.id });
@@ -33,6 +35,12 @@ export function morningChoices(week: Week): Choice[] {
   }
   return out;
 }
+
+/** A blow the cove under the land shelters her from: a westerly, not one onto the land (J4). */
+export const shelters = (d: DayWeather): boolean => !!d.blow && !isLeeShore(d.from);
+
+/** Riding out a blow at anchor, left to the officers, she drags and anchors again this often, and loses an anchor this often (ESTIMATES). */
+const DRAGS = 0.15, LOSES_ANCHOR = 0.05;
 
 /** A temptation in words, as the first lieutenant names her: "a privateer lugger at anchor". */
 export function temptationWords(t: Temptation): string {
@@ -96,6 +104,16 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
   if (!morningChoices(week).some((c) => JSON.stringify(c) === JSON.stringify(choice))) throw new Error(`not offered this morning: ${JSON.stringify(choice)}`);
   const rng = diceOf(week), att = week.attention;
   let outcome: Outcome, said: string;
+  if (choice.kind === "anchorage") {
+    const roll = rng.next();
+    outcome = roll < LOSES_ANCHOR ? "lost-anchor" : roll < LOSES_ANCHOR + DRAGS ? "dragged" : "rode-it-out";
+    said = outcome === "rode-it-out"
+      ? "We rode out the blow at anchor in the cove, sir, with a long scope veered: she held, and we weighed when it took off."
+      : outcome === "dragged"
+        ? "We rode out the blow at anchor in the cove, sir, but she dragged in the worst of it: we let go the second bower and she brought up, and we weighed when it took off."
+        : "We rode out the blow at anchor in the cove, sir, but the best bower's cable parted in the worst of it: the anchor's lost, and she rode to the small bower.";
+    return endDay(week, choice, "reported", outcome, said);
+  }
   if (choice.kind === "offing") {
     let mended = 0;
     for (let i = 0; i < week.wounded; i++) if (rng.chance(0.5, "week: a wounded man mends")) mended++;
@@ -174,11 +192,11 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
 
 /** The day's end, however it was done: the quiet elsewhere, where she lies, the log, the warships, the next morning. */
 function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string): { outcome: Outcome; words: string } {
-  quietDay(week.attention, choice.kind === "offing" ? [] : [choice.district]);
-  week.station = choice.kind === "offing" ? "offing" : choice.district;
+  quietDay(week.attention, "district" in choice ? [choice.district] : []);
+  week.station = "district" in choice ? choice.district : "offing";
   const words = `First lieutenant: ${said}`;
   week.log.push({ day: week.day, choice, how, outcome, words });
-  stepWarship(week, choice.kind === "offing" ? undefined : choice.district);
+  stepWarship(week, "district" in choice ? choice.district : undefined);
   week.day++;
   setPatrols(week);
   return { outcome, words };
@@ -233,7 +251,8 @@ function news(week: Week): string {
  */
 export function morningReport(week: Week): string[] {
   const w = week.weather[week.day - 1]!;
-  const lee = isLeeShore(w.from) ? " It's blowing onto the land: I'd keep the sea today, sir." : "";
+  const lee = isLeeShore(w.from) ? " It's blowing onto the land: I'd keep the sea today, sir."
+    : shelters(w) ? " It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land." : "";
   const ship = week.wounded ? `${capital(men(week.wounded))} on the surgeon's list, sir.` : "All well aboard, sir.";
   return [
     `Master: The wind's ${compassWords(w.from)} this morning, sir, a ${beaufortName(w.force)}.${lee}`,
@@ -254,6 +273,12 @@ export function dayName(day: number, year = false): string {
 function dayDone(log: DayLog, week: Week): string {
   const c = log.choice;
   if (c.kind === "offing") return "lay in the offing";
+  if (c.kind === "anchorage") {
+    if (log.outcome === "dragged") return "rode out the blow in the cove, dragging once";
+    if (log.outcome === "lost-anchor") return "rode out the blow in the cove, and lost an anchor";
+    if (log.outcome === "put-to-sea") return "anchored in the cove from the blow, and put to sea from it";
+    return "rode out the blow at anchor in the cove";
+  }
   const d = districtOf(c.district);
   if (log.outcome === "avoided") return c.kind === "take" && week.temptations.find((t) => t.id === c.temptation)?.kind === "convoy"
     ? `left the convoy in ${place(week.temptations.find((t) => t.id === c.temptation)!.harbour).name} alone, under the corvette's guns`

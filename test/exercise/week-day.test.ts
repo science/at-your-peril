@@ -32,7 +32,7 @@ describe("the morning's choices", () => {
     w.targets.brehat = "destroyed";
     w.targets.roselier = "destroyed";
     const cs = morningChoices(w);
-    expect(cs.some((c) => c.kind !== "offing" && c.district === "brehat")).toBe(false);
+    expect(cs.some((c) => "district" in c && c.district === "brehat")).toBe(false);
     expect(has(cs, { kind: "raid", district: "saint-brieuc", battery: "roselier" })).toBe(false);
     expect(has(cs, { kind: "show", district: "saint-brieuc" })).toBe(true);
   });
@@ -157,5 +157,32 @@ describe("the week's end", () => {
       w.attention.erquy = a;
       expect(weekReport(w).at(-1)).not.toMatch(/roused|uneasy|quiet|alarmed|dangerous|care/i);
     }
+  });
+});
+
+describe("the anchorage on a westerly blow's morning (J4)", () => {
+  const blowing = (from: number): Week => {
+    const w = westerly();
+    w.weather[0] = { from, force: 6, blow: true };
+    return w;
+  };
+
+  it("is offered only when the blow is westerly: the cove under the land is no shelter from a northerly", () => {
+    expect(has(morningChoices(blowing(270)), { kind: "anchorage" })).toBe(true);
+    expect(has(morningChoices(blowing(337.5)), { kind: "anchorage" })).toBe(false);
+    expect(has(morningChoices(westerly()), { kind: "anchorage" })).toBe(false);
+  });
+
+  it("the master foresees the blow and names the cove", () => {
+    expect(morningReport(blowing(270))[0]).toMatch(/west this morning, sir, a strong breeze\. It'll blow harder by the afternoon: she'd ride it out at anchor in the cove, under the land\.$/);
+  });
+
+  it("left to the officers, she rides it out at anchor and lies in the offing again after", () => {
+    const w = blowing(270);
+    const r = reportDay(w, { kind: "anchorage" });
+    expect(r.words).toMatch(/^First lieutenant: We rode out the blow at anchor in the cove, sir/);
+    expect(w.station).toBe("offing");
+    expect(w.day).toBe(2);
+    expect(w.log[0]).toMatchObject({ how: "reported", choice: { kind: "anchorage" } });
   });
 });
