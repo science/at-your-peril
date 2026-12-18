@@ -134,6 +134,61 @@ costs anything. These are the defaults, for the coordinator to put to the user; 
   harness; `anchoragePlayed` puts it into the week. Wrecked, the day is offered again, with the master's words of
   it as the evening.
 
+- **J7 4, the master's reckoning hove to** (2026-12-18, ce, `reckoning-adrift`; approved by the coordinator with
+  "the first option in each choice, the drift table, the stream at every speed on a coast with sailing directions,
+  and the warnings from the reckoning and the lead", and two additions: margins widened by his doubt, and the
+  effect measured). In `src/orders/dead-reckoning.ts` unless named:
+  - *Drift.* Under a knot of way the log line streams abeam and `heave()` reads her drift through the water (rate
+    to a tenth of a knot, angle to a quarter point); it is read again each quarter hour, on a point's swing, or a
+    knot's change. `keepReckoning` moves her by it.
+  - *The stream.* On a coast with sailing directions, `streamByDirections` (`src/coast/streams.ts`): the nearest
+    zone's flood direction to a point and its spring rate to the half knot, scaled by the tide's rise; no turn,
+    no lag, no slackening in shoal water.
+  - *At anchor or aground* the reckoning holds still and his doubt does not grow (`Doubt.held`); coming to lie
+    fast with charted marks in sight he fixes her by them (the deck worker's point 1).
+  - *His warnings from his reckoning.* `shoalAhead`, `believedDepth`, the deeper side and less-than-chart read the
+    chart where he reckons her and each cast where he reckoned it taken (`Cast.reckoned`); a point given
+    (`look.from`, 75's lee room) is a chart point already.
+  - *The lead shoaling fast* (`shoalingFast` in `pilotage.ts`, finding `shoaling-fast`): inside ten fathoms,
+    four casts no deeper than the one before and three fathoms less in all, with way on her. He asks to stand
+    back the way the casts came, on the nearest course to it she can lie (`standBackHeading`), and says nothing
+    while she already stands that way. `shoalWater` holds its tongue while he is getting her under way or she is
+    tacking or wearing (the ping-pong that stranded the pickup at seed 1).
+  - *Margins widened by his doubt* (`doubtMargin`: half his doubt, at most a mile). Added to the room his routes
+    keep off a shoal (`shoal-route.ts`, whose leg check is now local), to 75's lee room before heaving to at a
+    place in the orders (`leeRoomPoint`), and to the sweeps of the setting-down stand-off. Not to the lead's own
+    stop: the lead is not in doubt.
+  - *A line of soundings* (`lineOfSoundings`, found by the measure: the landing and the pickup open with his
+    reckoning 1.9 to 3.7 km out, by design, and with the chart read where he reckons her he could not find the
+    cove). Every two minutes while his doubt is over nine cables, five casts a cable apart within half an hour are
+    laid on the chart shifted every way within his doubt (two-cable grid), by depth at datum and bottom; if they
+    disagree at his reckoning (mean over three fathoms) he moves her to the middle of the places that agree (mean
+    under a fathom and a half) and allows their spread and three cables, if that halves his doubt. Said: "The
+    soundings put her eighteen cables south of where I reckoned her, sir: I've moved her on the chart, and would
+    put her within half a mile now." (`ReckonedByLead`). The master puts a man in the chains when the chart gives
+    under ten fathoms anywhere within his doubt of where he reckons her (`leastWithinDoubt` in `lead.ts`; it was
+    the chart at her true place).
+  - *Under way to go about with no way* (`src/crew/under-way.ts`): filled on her own tack to gather way for a tack
+    that does not come in three minutes (`ABOUT_WAIT`), he box-hauls her round rather than sail on toward what she
+    stands off from (the landing at seed 7).
+  - *Distances in words* (the deck worker's point 2, `rangeWords` in `src/core/distance.ts`): yards under a third
+    of a cable, half a cable, a cable, half cables to five, whole cables below two miles, then half miles to five
+    and whole miles, all in words.
+  - *Measured* (the coordinator's addition; `measure.mts` in the session's scratchpad: seeds 1 to 8, the landing and
+    the pickup, by hand, where the captain steers by the master's bearing of the cove and heaves to a mile off by
+    his reckoning, and by the master's own pilotage, "make for the cove", his offers all taken; a near miss is water
+    shoaler than her draught within a cable). Main at cbfcef7, then this branch at its landing:
+    - *The landing by the master:* main 2 stranded (seeds 1, 2), 2 near misses, 5 of 8 landed (median 21:13); this
+      branch none stranded, no near miss, 8 of 8 landed (median about 21:30, the latest 00:23).
+    - *The pickup by the master:* main 2 stranded (seeds 2, 3), 3 near misses, 6 of 8 taken off (median about
+      21:20); this branch none stranded, no near miss, 7 of 8 taken off (median 22:40; seed 6 not by the measure's
+      end, afloat). Slower by an hour: he finds the cove by the lead, not by knowing where she is.
+    - *The landing by hand:* main 3 stranded (2, 3, 5), 5 near misses, 4 landed; this branch none stranded, 2 near
+      misses, 4 landed (later: the captain's mile off is by a reckoning the lead has moved).
+    - *The pickup by hand:* main 3 stranded (2, 6, 8), 4 near misses, 6 taken off; this branch 1 stranded (seed 2),
+      2 near misses, 4 taken off. The hand plan is the crudest captain: one course by the master's bearing and a
+      heave-to a mile off by his reckoning, every offer taken.
+
 ## Decided here (for the user to overrule)
 
 1. The raid on Erquy and the blow ridden out at anchor (J4) are the days played as levels; the week's other
@@ -158,3 +213,21 @@ costs anything. These are the defaults, for the coordinator to put to the user; 
    what that wind raises if it is more. Its seed is the career's for the level (`careerLevelSeed`, j6-more's rule for every level the career
    hands over; only a raid taken from the week's morning keeps the week's, `careerDaySeed`). The wind is kept in the
    command log's header (`pickup`). Away from the career it keeps its light westerly.
+9. The prudent margin (J7 4, the coordinator: "say half of it, capped at a mile; your call") is half his doubt, at
+   most a mile: his doubt is a bound he would swear to, not his likeliest error, and with a mile's cap a reckoning
+   long without a fix does not keep her from every landing. It widens his routes, the lee room before heaving to and
+   the stand-off's sweeps; the lead's own stop is not widened.
+10. The stream by the sailing directions (J7 4) has no turn across the flood, no lag and no slackening in shoal
+   water: what printed directions gave. Off Erquy his reckoning is still about a kilometre out after a tide.
+11. The lead shoaling fast is four casts none deeper than the last, three fathoms less in all, inside ten fathoms
+   (the raid by day was turned back out of the bay at twelve and a half). It is answered by standing back the way
+   the casts came on a course she can lie, not by heaving to: hove to she lost the way to turn and set ashore.
+12. The line of soundings (J7 4, found by the measure and not asked for): five casts a cable apart, matched by depth
+   and bottom within his doubt, moving her to the middle of the places that agree only when that halves his doubt.
+   Without it the landing and the pickup, which open two miles out by design, cannot be found by the chart read from
+   his reckoning, and the master's own pilotage stranded at three seeds of eight. The pilot water in which he puts a
+   man in the chains is judged within his doubt of where he reckons her.
+13. The demo captains of the raid decline the chart's warnings (ahead or as she drifts) unless the lead has found
+   under ten fathoms, and heave to for the cutter: the reckoning after a run in is a cable or two out, and the
+   chart's warnings come as false alarms over deep water.
+14. Filled to go about with no tacking way, he box-hauls her round after three minutes (an ESTIMATE).

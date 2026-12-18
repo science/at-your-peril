@@ -629,6 +629,22 @@ The coded French captain judges the range by eye and is slow to act on a change:
 the delay in `issue`, the station given by his judgement and kept within a tenth, and `captainDice` in
 `src/orders/routines.ts`. Reflexes exact. Missed stays not built. Seeds moved: the straight fight to 8, the lugger's
 checks to 1 and 7; the measures are in the plan. Test: `test/orders/imperfect-captain.test.ts`.
+### J7 4: the master's reckoning adrift, his warnings from it and the lead (2026-12-18, reckoning-adrift worktree)
+
+What was built is in mission-2-joined.md's "As built" (J7 4) with the measure's figures, and Decided here 9 to 14. Where
+it lives: `src/orders/dead-reckoning.ts` (drift, the stream by `streamByDirections` in `src/coast/streams.ts`, the
+reckoning held at anchor, `doubtMargin`, `lineOfSoundings`), `src/orders/pilotage.ts` (the chart read where he
+reckons her, `shoalingFast`, `standBackHeading`, the margins), `src/orders/lead.ts` (`leastWithinDoubt`),
+`src/crew/under-way.ts` (`ABOUT_WAIT`, the box-haul), `src/core/distance.ts` (`rangeWords`). Tests:
+`test/orders/reckoning-anchor.test.ts`, `test/orders/lead-reckoning.test.ts`, `test/anchoring/lee-doubt.test.ts`,
+`test/cli/master-pilotage.test.ts`, the J7 4 cases in `test/coast/pilotage.test.ts` and `test/orders/under-way.test.ts`.
+
+Found: the landing and the pickup open with his reckoning 1.9 to 3.7 km out, by design. Once his warnings come from
+his reckoning, nothing but the lead can find the cove, hence the line of soundings. A line run straight in fixes her
+distance off and not her place along the shore, so the fix is the middle of the places that agree. The reckoning
+after a run in under way is still a cable or two out (the log's lag), so the chart's warnings can come over deep
+water: the raid demo's captain declines them unless the lead has found under ten fathoms. Not done: an anchor let go
+as the answer to setting down on a lee shore; the deep-sea lead (the hand line is twenty fathoms).
 
 ### The pickup from the career is the career's day (J6, 2026-12-18, batteries worktree)
 
