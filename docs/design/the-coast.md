@@ -616,6 +616,22 @@ Taken as recommended so that the work goes on; the user may overrule any.
     - **No rock's chart fate is chosen by hand:** the plateau's error is the chart's rounding to the shallow side,
       which every grid does (Decided here 14). The 46 dangers charted near the cape are islets that never cover.
     - **Leading marks (question 8):** not in this step; the trial is played by the chart, the lead and the eye.
+17. **The fixture bay gives the lead something to find along the shore** (J6's agent UAT of mission 2, 2026-12-18; the
+    coordinator's choice, agreed with ce: keep the landing's coast and give it what a period chart gave a master,
+    rather than move the cove to the real bay). Its depths still run parallel to the shore, so the side is told by:
+    - the bottom, a different letter on each side at each distance off (`seaBottom` in `src/coast/fixture-bay.ts`):
+      west of the west point shell inshore and sand in the offing; the cove's line sand inshore and mud in the
+      offing (the anchorage keeps its mud); east of the east point gravel inshore and rocky ground in the offing;
+      inshore is within 1500 m of the shore; gravel off the points' ends as before;
+    - a rocky ledge running half a mile north from the west point's reef, two fathoms over it at low water
+      (`LEDGE`), a sharp mark for the lead;
+    - a rock 300 m off the cliffs east of the east point, drying six metres, so it shows from half tide down
+      (`EAST_ROCK`), in the chart's dangers. Set there, out of the approaches: 300 m off the east point it narrowed
+      the open water, and the master's route into the cove beat up a 140 m channel for 2.2 km instead of 1.6.
+
+    `test/cli/lead-fix.test.ts`: a run of five casts a cable apart, standing in, agrees with COVE_CHART's printed
+    soundings (within two fathoms, the old survey's error, and by the letter) on its own side of the cove only, at
+    the landing and the pickup. On the old bay the casts west of the west point agreed with the cove's too.
 
 ## The bottom on the chart (CB, the user's direction 2026-12-18)
 

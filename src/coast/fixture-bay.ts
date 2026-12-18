@@ -15,6 +15,13 @@
  *   about ten metres at springs (ESTIMATE: the shape of the bay's tide, not a place's).
  * Its origin is Erquy's (about 48.636 N, 2.47 W), so the sun and the moon stand as they do there.
  * A battery's cells (T85) are added as new cells; the beach, the cove and the points stay as they are.
+ *
+ * What a period chart gave a master to find himself along a straight shore (J6's agent UAT of mission 2, 2026-12-18:
+ * a fix by the lead alone came out 2.5 miles along the coast, the same casts matching either side of the cove):
+ * - each side its own bottom at each distance out (seaBottom), so a run of casts names the side;
+ * - a rocky ledge running half a mile north from the west point's reef, two fathoms over it at low water (LEDGE);
+ * - a rock 300 m off the cliffs east of the east point, drying six metres, so it shows from half tide down (EAST_ROCK),
+ *   a danger in the chart; under the cliffs, out of the approaches to the cove.
  */
 import type { LatLon } from "../core/geo.ts";
 import { type Bottom, type Coast, BOTTOMS } from "./coast.ts";
@@ -33,6 +40,17 @@ export const FIXTURE_POINTS = {
 } as const;
 /** How far past each point's end its reef runs (m), and how much it dries (m above datum). */
 const REEF = { length: 150, dries: 2 };
+/**
+ * The ledge off the west point: from its reef's end northward `length` m, along x, its least water at low water (m,
+ * two fathoms) along its spine, `spine` m either side of its line, deepening 1 in 10 beyond; rock.
+ */
+export const LEDGE = { x: -900, from: 450, length: 926, least: 3.7, spine: 15 } as const;
+/** The rock under the cliffs east of the east point: dries six metres, so it shows from about half tide (6.5 m) down. */
+export const EAST_ROCK = { x: 2200, y: 600, dries: 6, radius: 20 } as const;
+/** Where the cove's line gives way to either side's ground (m from the middle). */
+const SIDE = 1100;
+/** How far off the shore (m) each side's inshore bottom gives way to its offing's. */
+const INSHORE = 1500;
 
 /** The seabed's depth below datum (m) at `s` metres north of the shore line (negative: land or drying). */
 export function shoreProfile(s: number): number {
@@ -56,15 +74,25 @@ function shoreLine(x: number): number {
 const OFFING_DEPTH = 55;
 
 /**
- * The bottom off the bay (the landing at the chart, E2 item 1), such that the arming tells the captain where he is:
- * mud in the offing, past about 3000 m; gravel within 450 m of either point's end, seaward of it; shell to the east
- * of the cove's line, outside its mouth; sand elsewhere, and in the cove.
+ * The bottom off the bay (the landing at the chart, E2 item 1; J6's UAT), such that the arming tells the captain where
+ * he is, along the shore as well as how far off: gravel within 450 m of either point's end, seaward of it; then by
+ * side and by distance off, a different letter for each, inshore (within INSHORE of the shore) and in the offing:
+ * - west of the west point: shell inshore, sand in the offing;
+ * - the cove's line, and in the cove: sand inshore, mud in the offing;
+ * - east of the east point: gravel inshore, rocky ground in the offing.
  */
 function seaBottom(x: number, y: number, s: number): Bottom {
-  if (s >= 3000) return "mud";
   for (const p of [FIXTURE_POINTS.west, FIXTURE_POINTS.east]) if (y > p.to && Math.hypot(x - p.x, y - p.to) < 450) return "gravel";
-  if (x > 400 && s >= 600) return "shell";
-  return "sand";
+  const off = s >= INSHORE;
+  if (x < -SIDE) return off ? "sand" : "shell";
+  if (x > SIDE) return off ? "rock" : "gravel";
+  return off ? "mud" : "sand";
+}
+
+/** The ledge's least water at (x, y) at low water (m), or Infinity off it. */
+function ledgeDepth(x: number, y: number): number {
+  if (y < LEDGE.from || y > LEDGE.from + LEDGE.length) return Infinity;
+  return LEDGE.least + Math.max(0, Math.abs(x - LEDGE.x) - LEDGE.spine) / 10;
 }
 
 /** A point's height above datum (m) at (x, y), or -Infinity off it; its reef's past its end. */
@@ -91,12 +119,16 @@ export function fixtureBay(origin: LatLon = FIXTURE_ORIGIN): Coast {
         const h = pointHeight(p, x, y);
         if (-h < d) { d = -h; kind = "rock"; }
       }
+      const ledge = ledgeDepth(x, y);
+      if (ledge < d) { d = ledge; kind = "rock"; }
+      if (Math.hypot(x - EAST_ROCK.x, y - EAST_ROCK.y) <= EAST_ROCK.radius) { d = Math.min(d, -EAST_ROCK.dries); kind = "rock"; }
       depth[j * cols + i] = Math.round(d * 10);
       bottom[j * cols + i] = BOTTOMS.indexOf(kind);
     }
   }
   return {
-    name: "the fixture bay", origin, cell, cols, rows, x0, y0, depth, bottom, dangers: [],
+    name: "the fixture bay", origin, cell, cols, rows, x0, y0, depth, bottom,
+    dangers: [{ x: EAST_ROCK.x, y: EAST_ROCK.y, least: -EAST_ROCK.dries, radius: EAST_ROCK.radius, bottom: "rock" }],
     tide: {
       port: "Saint-Quay-Portrieux (four constituents)", minutes: 0, ratio: 1, z0: 6.491,
       constants: {

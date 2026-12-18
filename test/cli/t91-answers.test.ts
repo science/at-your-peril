@@ -168,9 +168,9 @@ describe("the master's new questions: aground, floating, the moon, the bottom (f
   });
 });
 
-/** The anchorage with her moved in to seventeen fathoms on the sand. */
+/** The anchorage with her moved in to thirteen fathoms on the sand (inside the mud of the cove's offing, J6's UAT). */
 function inSand(w: ReturnType<typeof anchorageLevel>): ReturnType<typeof anchorageLevel> {
-  ours(w).ship.y = 1500;
+  ours(w).ship.y = 1200;
   return w;
 }
 

@@ -8,7 +8,7 @@ import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { F5_WEATHERLINESS } from "../orders/support.ts";
 import { clockTime } from "../../src/present/text.ts";
 import { bottomAt, chartedDepth, tideHeight } from "../../src/coast/coast.ts";
-import { FIXTURE_BEACH, FIXTURE_ORIGIN, FIXTURE_POINTS, fixtureBay } from "../../src/coast/fixture-bay.ts";
+import { EAST_ROCK, FIXTURE_BEACH, FIXTURE_ORIGIN, FIXTURE_POINTS, LEDGE, fixtureBay } from "../../src/coast/fixture-bay.ts";
 
 const DUSK = 9 * 3600; // 17:00 on the ship's clock
 const EPOCH = Date.UTC(1796, 10, 29, 8, 10); // 08:00 local mean time at Erquy, 29 November 1796
@@ -104,13 +104,30 @@ describe("the bay's soundings and bottom (the landing at the chart)", () => {
     for (let i = 1; i < ds.length; i++) expect(ds[i]!).toBeGreaterThan(ds[i - 1]!);
   });
 
-  it("is mud in the offing, sand on the line of the cove, shell to the east of it and gravel off the points", () => {
+  it("names the side as well as the distance off: each side's bottom differs inshore and in the offing, and gravel off the points (J6's UAT)", () => {
     expect(at(0, 3500).bottom).toBe("mud");
-    expect(at(0, 1500).bottom).toBe("sand");
-    expect(at(1500, 1500).bottom).toBe("shell");
-    expect(at(-1500, 1500).bottom).toBe("sand");
+    expect(at(0, 1000).bottom).toBe("sand");
+    expect(at(-2500, 1500).bottom).toBe("shell");
+    expect(at(-2500, 2500).bottom).toBe("sand");
+    expect(at(2500, 1500).bottom).toBe("gravel");
+    expect(at(2500, 2500).bottom).toBe("rock");
+    // At every distance off the lead reaches, the three sides give three different bottoms.
+    for (const y of [1200, 1600, 2200, 2800, 3400]) expect(new Set([-2500, 0, 2500].map((x) => at(x, y).bottom)).size, `${y} m north`).toBe(3);
     expect(at(FIXTURE_POINTS.east.x, FIXTURE_POINTS.east.to + 300).bottom).toBe("gravel");
-    expect(at(FIXTURE_POINTS.west.x, FIXTURE_POINTS.west.to + 300).bottom).toBe("gravel");
+    // Off the west point's end the ledge runs out, rock; the gravel lies beside it.
+    expect(at(FIXTURE_POINTS.west.x + 200, FIXTURE_POINTS.west.to + 300).bottom).toBe("gravel");
     expect(at(0, -200).bottom).toBe("sand");
+  });
+
+  it("has a rocky ledge half a mile out from the west point, two fathoms over it at low water and deeper to either side", () => {
+    expect(at(LEDGE.x, LEDGE.from + 400).depth).toBeCloseTo(LEDGE.least, 1);
+    expect(at(LEDGE.x, LEDGE.from + 400).bottom).toBe("rock");
+    expect(at(LEDGE.x + 150, LEDGE.from + 400).depth).toBeGreaterThan(at(LEDGE.x, LEDGE.from + 400).depth + 10);
+    expect(at(LEDGE.x, LEDGE.from + LEDGE.length + 200).depth).toBeGreaterThan(20);
+  });
+
+  it("has a rock under the cliffs east of the east point that dries six metres, a danger on the chart", () => {
+    expect(at(EAST_ROCK.x, EAST_ROCK.y).depth).toBeCloseTo(-6, 1);
+    expect(w.coast!.dangers).toContainEqual(expect.objectContaining({ x: EAST_ROCK.x, y: EAST_ROCK.y, least: -6 }));
   });
 });
