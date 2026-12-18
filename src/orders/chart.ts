@@ -31,7 +31,7 @@ import { judgedRange } from "./clarity.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type World } from "./world.ts";
 
-export type PencilBy = "brief" | "glass" | "report" | "departure";
+export type PencilBy = "brief" | "glass" | "report" | "departure" | "lead";
 
 /** One pencil mark on the chart. */
 export type PencilMark = {
@@ -164,6 +164,13 @@ const SENT_BELOW = new Set(["Sighted", "SightedAgain", "LostToSight", "MadeOut"]
 /** Each step, after the master's reckoning: his glass, and the reports sent below while the captain is off the deck. */
 export function keepChart(world: World, events: GameEvent[], dt: number): void {
   if (Math.floor(world.t / GLASS) !== Math.floor((world.t - dt) / GLASS)) plotPosition(world, "glass");
+  // Moved by the lead (21's pickup at seed 3: the casts moved, the track and her place did not): pencilled where he now
+  // has her, a fix if a line fixed her, the track begun again from where he had her.
+  for (const e of events) {
+    if (e.type !== "ReckonedByLead" || (!e.data?.dx && !e.data?.dy)) continue;
+    const me = ours(world), at = reckonedOf(world), was = { x: at.x - Number(e.data.dx), y: at.y - Number(e.data.dy) };
+    add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by: "lead", kind: "position", x: at.x, y: at.y, fixed: !e.data.nearest, ...movedFrom(was, at) });
+  }
   if (onDeck(world)) return;
   const book = ours(world).known?.list ?? {};
   for (const e of events) {

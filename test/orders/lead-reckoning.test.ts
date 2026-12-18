@@ -12,6 +12,7 @@ import { beginReckoning, doubtOf, reckonedOf } from "../../src/orders/dead-recko
 import { chartBottom, chartSays, depthAt, tideHeight } from "../../src/coast/coast.ts";
 import { FATHOM, keepCast, LINE_FATHOMS } from "../../src/orders/lead.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { chartOf } from "../../src/orders/chart.ts";
 
 const error = (w: World) => { const s = ours(w).ship, r = reckonedOf(w); return Math.hypot(s.x - r.x, s.y - r.y); };
 
@@ -94,6 +95,12 @@ describe("the reckoning set right by one deep-sea cast, the hand lead finding no
     const said: string[] = [];
     for (let i = 0; i < 10; i++) said.push(...execute(s, "wait 1"));
     expect((v.casts ?? []).slice(-3).every((c) => c.fathoms === null)).toBe(true);
+    // Pencilled where he now has her, her track begun again from where he had her (21: the casts moved, the track did not).
+    const mark = chartOf(w).marks.filter((m) => m.of === v.id && m.kind === "position").at(-1);
+    expect(mark).toMatchObject({ by: "lead", fixed: false });
+    const r0 = reckonedOf(w);
+    expect(Math.hypot((mark as { x: number }).x - r0.x, (mark as { y: number }).y - r0.y)).toBeLessThan(150);
+    expect((mark as { from?: { x: number; y: number } }).from).toBeDefined();
     expect(said.join("\n")).toMatch(/Master: The lead finds no bottom where I have her, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
     const r = reckonedOf(w);
     expect(Math.abs((chartSays(w, r) + tideHeight(w, w.t, r)) / FATHOM - fathoms)).toBeLessThan(4);

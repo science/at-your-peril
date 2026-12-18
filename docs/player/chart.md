@@ -61,6 +61,9 @@ she knew it.
   stand apart from the vessels and bearings in grey pencil. A fix that puts her more than a cable
   from where the master reckoned her, his cross bearings or your departure, begins her track
   again: the old track ends where he had her, in a small cross, and no line joins it to the fix.
+  When the lead moves her (the soundings put her elsewhere, or no bottom where he had her), he
+  pencils where he now has her in the same way, its track begun again from there; it is a fix only
+  if a line of soundings fixed her. The casts' dots move with his reckoning.
   A latitude and longitude you give for a departure are read by the sheet's printed lines.
 - **A vessel not seen for a while** has a dashed ring round her mark: how far she may have gone
   since, by the same rule as the deck's ghosts. Going up and straight back down gives you a
