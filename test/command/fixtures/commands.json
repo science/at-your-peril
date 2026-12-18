@@ -4681,6 +4681,32 @@
       "model": []
     },
     {
+      "id": "lead-deep",
+      "section": "deck",
+      "status": "active",
+      "canonical": "get a cast of the deep-sea lead",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "lead",
+          "what": "deep"
+        }
+      },
+      "lexicon": [
+        "get a cast of the deep-sea lead",
+        "take a cast of the deep sea lead",
+        "heave the deep-sea lead",
+        "cast the deep-sea lead",
+        "try the deep-sea lead",
+        "sound with the deep-sea lead",
+        "heave to and get a cast of the deep-sea lead"
+      ],
+      "jev": [
+        "the hand line can't reach, get the long line over the side and find the bottom"
+      ],
+      "model": []
+    },
+    {
       "id": "lead-stop",
       "section": "deck",
       "status": "active",

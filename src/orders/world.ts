@@ -29,6 +29,7 @@ import { clearPulls } from "./pulls.ts";
 import { stepGround } from "./ground.ts";
 import { draughtOf, stepLightening, type Lightening } from "./lighten.ts";
 import { stepLead, type Cast, type Leadsmen, type Sounded } from "./lead.ts";
+import { stepDeepSea, type DeepSea } from "./deep-sea.ts";
 import type { Seen } from "./officers.ts";
 import { stepAnchors, swingRoom, type AnchorState, type ComingTo } from "./anchors.ts";
 import type { Expended } from "./expended.ts";
@@ -321,6 +322,8 @@ export interface Vessel {
   clearSince?: number;
   /** The last cast of the lead, as the master has it (lead.ts). */
   sounded?: Sounded;
+  /** A cast of the deep-sea lead asked for (deep-sea.ts). */
+  deepSea?: DeepSea;
   /** Every cast heard this game, the latest last (lead.ts), for the master's belief of the depth (pilotage.ts). */
   casts?: Cast[];
   /** What the master last saw of the pilotage, and when (pilotage.ts): kept so that he looks every few seconds. */
@@ -577,6 +580,7 @@ export function stepWorld(world: World): GameEvent[] {
   me.tel = tel;
   const grounded = [...stepLightening(world, me, DT), ...stepGround(world, me, prev, tel)]; // her keel against the bottom (the-coast.md, CS5)
   grounded.push(...stepLead(world, me, true)); // the leadsman's casts, and the master putting him in the chains (CS6)
+  grounded.push(...stepDeepSea(world, me)); // a cast of the deep-sea lead, once her way is off
   // The other ships sail in the same wind, each on her own chance, over the same step.
   const hailed: Said[] = []; // what our boats' officers report to the ship
   const others = world.ships.slice(1).map((v) => {

@@ -203,7 +203,7 @@ describe("the master's warnings (CS7)", () => {
       w.reckoned = { ...w.reckoned!, x: 0, y: 900 };
       noBottom(w, { x: 0, y: 900 });
       const remarks = said(w, sail(w, 60), "no-bottom-where-chart");
-      expect(remarks).toEqual([expect.stringMatching(/^Master: No bottom with the hand line, sir, where the chart gives [a-z ]+ fathoms?[a-z ]*: she's not where I reckon her\.$/)]);
+      expect(remarks).toEqual([expect.stringMatching(/^Master: No bottom with the hand line, sir, where the chart gives [a-z ]+ fathoms?[a-z ]*: she's not where I reckon her\. Shall I heave her to for a cast of the deep-sea lead\?$/)]);
       // With the tide, the chart gives more than twenty fathoms about three quarters of a mile north of where he has her.
       expect(doubtOf(w)).toBeGreaterThan(1300);
     });

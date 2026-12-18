@@ -435,7 +435,17 @@ const LEAD_STOP = [
   /^(?:no more|enough) (?:sounding|of (?:the )?lead)$/,
 ];
 
+/** The deep-sea lead (deep-sea.ts): "get a cast of the deep-sea lead", "sound with the deep-sea lead". */
+const LEAD_DEEP = [
+  /^(?:get|take|give me|let me have) (?:a )?cast of (?:the )?deep[- ]?sea lead$/,
+  /^(?:heave|cast|try) (?:the )?deep[- ]?sea lead$/,
+  /^(?:a )?cast of (?:the )?deep[- ]?sea lead$/,
+  /^(?:sound|get (?:a )?sounding|take (?:a )?sounding) with (?:the )?deep[- ]?sea lead$/,
+  /^heave (?:her )?to (?:and|for) (?:get )?(?:a )?cast (?:of|with) (?:the )?deep[- ]?sea lead$/,
+];
+
 function readLead(said: string): DeckIntent | null {
+  if (LEAD_DEEP.some((f) => f.test(said))) return { kind: "lead", what: "deep" };
   if (LEAD_BOTH.some((f) => f.test(said))) return { kind: "lead", what: "both" };
   if (LEAD_KEEP.some((f) => f.test(said))) return { kind: "lead", what: "keep" };
   if (LEAD_CAST.some((f) => f.test(said))) return { kind: "lead", what: "cast" };

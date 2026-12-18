@@ -242,7 +242,7 @@ To add just before the run:
 
 ### The lead, and "what water have we?" (T74 CS6, 2026-12-17)
 
-Intent `{ kind: "lead"; what: "keep" | "both" | "cast" | "stop" }`, an order on deck answered by the master
+Intent `{ kind: "lead"; what: "keep" | "both" | "cast" | "stop" | "deep" }`, an order on deck answered by the master
 (`leadOrder` in `src/orders/lead.ts`, called from `src/cli/deck.ts`): "keep the lead going" (a man in the chains),
 "a man in each chains" (two, casting twice as often), "get a cast of the lead" (one cast), "lay in the leadsman"
 (stopped; the master does not put a man back until she has been past 20 fathoms). The lexicon reads the plain
@@ -261,6 +261,12 @@ To add just before the run:
   `VERB_KIND`; `ask_depth` in `QUESTION_VERBS` and `SAY`; in `deckValues` `case "keep_lead": return ok({ kind:
   "lead", what: "keep" });` and likewise `both`, `cast`, `stop`; `case "ask_depth": return ok({ kind: "ask",
   about: "depth" });`.
+- The deep-sea lead (2026-12-18, `what: "deep"`, `deepSeaLead` in `src/orders/deep-sea.ts`; fixture group
+  `lead-deep`): Jev verb `deep_sea_lead` ("heave her to and get a cast of the deep-sea lead, where the hand line finds
+  no bottom: 'get a cast of the deep-sea lead'"), to `"lead"` in `VERB_KIND`, `case "deep_sea_lead": return ok({ kind:
+  "lead", what: "deep" });` in `deckValues`; the model's kind `deep-sea-lead`, mapped to `lead` in `DECK_MODEL_KINDS`,
+  described beside `cast-lead` ('"deep-sea-lead": hove to for a cast of the deep-sea lead'), read as `{ kind: "lead",
+  what: "deep" }`.
 - The model: kinds `keep-lead`, `lead-both`, `cast-lead`, `stop-lead` in `DECK_KEYS`, mapped to `lead` in
   `DECK_MODEL_KINDS`, and `ask-depth` mapped to `"ask"`; described in the prompt beside `darken-ship` ('"keep-lead":
   a leadsman kept heaving in the chains; "lead-both": one in each chains; "cast-lead": a single cast; "stop-lead":

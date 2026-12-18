@@ -193,7 +193,7 @@ export type DeckIntent =
   /** Shift the chase guns to the bow or stern ports, or back to their broadside ports (chasers.md). */
   | { kind: "chasers"; port: "bow" | "stern" | "back" }
   /** The hand lead (the-coast.md, section 4): kept going with a man in the chains or one in each, a single cast, or stopped. */
-  | { kind: "lead"; what: "keep" | "both" | "cast" | "stop" }
+  | { kind: "lead"; what: "keep" | "both" | "cast" | "stop" | "deep" }
   /** Darken ship (every light out) or show lights again (night-and-boats.md, model 4). */
   | { kind: "lights"; on: boolean }
   /** Take a departure (night-and-boats.md, E2): the master's reckoning set from the captain's fix; null, none given. */

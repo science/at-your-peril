@@ -1109,7 +1109,7 @@ The master puts a man in the chains when the chart gives under ten fathoms anywh
 doubt of where he reckons her, and takes him out past twenty; yours keeps calling till stopped.
   keep the lead going        (or a man in the chains): a cast every 45 seconds
   a man in each chains       a cast every 22 seconds or so
-  get a cast of the lead     (or heave the lead): one cast
+  get a cast of the lead     (or heave the lead): one cast; "of the deep-sea lead": hove to, 100 fm
   lay in the leadsman        (or stop the lead): no more casts; the master leaves it so until
                              she has been in deep water
   what water have we?        (or how deep is it here?): the last cast, or one got; at anchor at once
@@ -1126,18 +1126,18 @@ The master wants a fathom under her keel, by every cast and the chart where he r
   "The lead's shoaling fast, sir"                      three fathoms lost in three casts: stand back
   "The soundings put her a mile north of where I reckoned her, sir"   his reckoning set by the lead
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
+  "No bottom with the hand line, sir, where..."       not where he reckons her: the deep-sea lead?
   "We'll lose the water here before long, sir"         lying still on a falling tide
   "She's setting down on the land, sir"                hove to or drifting: he offers to stand off
 Told no of a shoal, he asks again only within a cable. Lying still, the lead sings out on a change.
 
-Told to make for a place on a coast, he lays her way among the shoals himself (at the tide's
-lowest in the next two hours, a cable off and, where there is room, half his doubt of her place
-more, up to a mile); with no such way he says so.
+Told to make for a place on a coast, he lays her way among the shoals himself, a cable off at the
+tide's lowest in two hours, more for his doubt of her place; with no such way he says so.
 
-The Breton coast's chart is an old French one, the same in every game: few soundings, rocks out,
-doubled or left off, the sheet half a mile out. He warns of what it shows; the lead tells the truth.
+The Breton coast's chart is old French, the same every game: rocks out, doubled or left off, the
+sheet half a mile out. He warns of what it shows; the lead tells the truth.
 ${more("lead.md")}`,
-    examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "what water have we?", "when is high water?", "what is the bottom here?", "are we aground?", "when will she float?", "what does she draw?", "take soundings of the water"] },
+    examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "get a cast of the deep-sea lead", "what water have we?", "when is high water?", "what is the bottom here?", "are we aground?", "when will she float?", "what does she draw?", "take soundings of the water"] },
   },
   {
     id: "week", title: "The week before the pickup", aliases: ["the-week", "morning", "offing", "temptations"],

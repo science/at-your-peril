@@ -722,6 +722,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // Yes to his offer to draw the shot in the guns and load with the shot ordered (T91): the order on deck.
   const draw = specs.length === 1 && specs[0]!.kind === "draw" ? specs[0]! : null;
   if (draw?.kind === "draw") return drain(s, carryOutDeck(world, { kind: "load", shot: draw.shot, fresh: true, ...(draw.side ? { side: draw.side } : {}) }));
+  // Yes to the master's offer of the deep-sea lead (the pickup at the chart, 2026-12-18): the order on deck.
+  if (specs.length === 1 && specs[0]!.kind === "deep-sea-lead") return drain(s, carryOutDeck(world, { kind: "lead", what: "deep" }));
   // Yes to his offer to hail a struck vessel for her boat (T62): the order on deck.
   const hail = specs.length === 1 && specs[0]!.kind === "hail-boat" ? specs[0]! : null;
   if (hail?.kind === "hail-boat") return drain(s, carryOutDeck(world, { kind: "hail-boat", vessel: hail.vessel }));
@@ -1373,6 +1375,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "tow": return "Aye aye, sir.";
     case "anchor": return "Aye aye, sir.";
     case "hail-boat": return "Aye aye, sir.";
+    case "deep-sea-lead": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
     case "steer": return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;

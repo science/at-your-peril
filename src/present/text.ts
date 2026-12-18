@@ -46,6 +46,7 @@ import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, wellDepth, wellTrend, wellWords } from "../orders/water.ts";
 import { armingWords, fathomWords, leadCall } from "../orders/lead.ts";
+import { deepSoundingWords } from "../orders/deep-sea.ts";
 import { rocky, bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
 import { anchorName, FATHOM, type AnchorId } from "../ship/ground-tackle.ts";
 
@@ -453,6 +454,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "Sounding": return [leadCall(d.fathoms as number | null), d.bottom ? armingWords(d.bottom as Bottom) : ""].filter(Boolean).join(" ");
     case "LeadTooFast": return "Can't get bottom at this speed, sir.";
     case "LeadGoing": return "I've a man in the chains, sir.";
+    case "DeepSounding": return deepSoundingWords(d.fathoms as number | null, d.bottom as Bottom | undefined);
+    case "DeepSeaGivenUp": return "She's too much way on her for the deep-sea lead, sir: I've given it up.";
     case "GunsOverboard": { const n = d.count as number; return n === 1 ? "The gun's over the side, sir." : `${cap(numberWords(n))} guns over the side, sir.`; }
     case "Bilged": return "She's bilged on the rock, sir: her bottom's stove in, and the water coming in faster than the pumps will clear it.";
     case "StartCrossed": return "We're across the line, sir, and I've noted the time.";
@@ -1018,6 +1021,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     }
     case "repel-boarders": { const ask = "Shall I call away the boarders and pikemen to repel them?"; return [ask, ask]; }
     case "draw": { const ask = `Shall I draw it and load ${f.all === "no" ? "them " : ""}with ${SHOT_NAMES[p.shot]}${f.clearing === "yes" ? " as she clears for action" : ""}?`; return [ask, ask]; }
+    case "deep-sea-lead": { const ask = "Shall I heave her to for a cast of the deep-sea lead?"; return [ask, ask]; }
     case "hail-boat": { const ask = `Shall we hail ${f.name ? `the ${f.name}` : "her"} to send her boat across, with her ${f.his ?? "master"} and his papers?`; return [ask, ask]; }
     case "repair": { const ask = p.what === "rigging" ? `Shall I give him six ${f.whom ?? "of the hands to spare"}?` : p.what === "sails" ? `Shall I give him four ${f.whom ?? "of the hands to spare"}?` : `Shall I give him twelve ${f.whom ?? "of the hands to spare"} to ${p.what === "leak" ? "fother it" : "fish it"}?`; return [ask, ask]; }
     case "pumps": { const ask = f.whom === "the watch" ? "Shall I turn the watch to the pumps?" : `Shall I send him ${f.whom ?? "the after guns' crews"}?`; return [ask, ask]; }
@@ -1162,7 +1166,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`The lead's shoaling fast, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()}, from ${fm(Number(f.from))} in ${min === 1 ? "a minute" : `${numberWords(min)} minutes`}.`);
     }
     case "no-bottom-where-chart":
-      return `No bottom with the hand line, sir, where the chart gives ${fathomWords(Number(f.chart)).toLowerCase()}: she's not where I reckon her.`;
+      return end(`No bottom with the hand line, sir, where the chart gives ${fathomWords(Number(f.chart)).toLowerCase()}: she's not where I reckon her.`);
     case "less-than-chart":
       return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart has ${fathomWords(Number(f.chart)).toLowerCase()}.`;
     case "setting-down":

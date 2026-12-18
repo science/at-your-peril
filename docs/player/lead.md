@@ -26,7 +26,8 @@ with the tide, not the depth printed on the chart.
 
 With no way on her (at anchor, aground, hove to, or lying still) he goes on casting, and the master
 keeps every cast, but he sings out only when the water has changed by a mark or a deep, when the
-arming brings up a new bottom, or every five minutes.
+arming brings up a new bottom, or every five minutes. "No bottom" he calls once, and again only
+after he has found bottom and lost it, or after half an hour.
 
 ## The arming
 
@@ -65,6 +66,13 @@ stop him. You may order the lead at any time:
 - **"get a cast of the lead"** (or "heave the lead", "take soundings of the water"): a single cast.
 - **"lay in the leadsman"** (or "stop the lead"): no more casts. The master leaves the lead
   stopped until she has been in deep water.
+- **"get a cast of the deep-sea lead"** (or "heave the deep-sea lead", "sound with the deep-sea
+  lead"): a heavier lead on a hundred fathoms of line, passed aft along the side and let go from
+  forward with her way off. If she has way on, the master heaves her to for it first. About four
+  minutes after her way is off he gives the depth and the bottom: "By the deep-sea lead, twenty-two
+  fathoms, sir. Fine sand on the arming, sir." The cast is kept with the others, so it helps a line
+  of soundings find her. She stays hove to until you order otherwise. If her way never comes off,
+  he gives it up after twenty minutes.
 - **"what water have we?"** (or "how much water have we?", "how deep is it here?", "what's the
   sounding?"): the master gives the last cast if it is
   fresh, or has one got, and says whether the tide is rising or falling. At anchor he gives at once
@@ -111,6 +119,14 @@ her keel, and says so when he sees less:
   fathom or more less than the chart where he reckons her. Either the chart is wrong or his
   reckoning is. Trust the lead. He says it once for his reckoning, and again only after he has fixed
   her or moved her by the lead.
+- **"No bottom with the hand line, sir, where the chart gives seven fathoms: she's not where I
+  reckon her. Shall I heave her to for a cast of the deep-sea lead?"**: two casts close together
+  found no bottom where the chart, where he reckons her, gives two fathoms or more less than the
+  line's twenty. She is in deeper water than he thought, so somewhere else. He widens his doubt of
+  her place to reach the nearest water the chart gives too deep for the hand line, and until the
+  lead finds bottom or he has moved her, his warnings by the chart wait: the lead is going, and will
+  find the bottom as she shoals. The deep-sea lead gives a depth and a bottom to match against the
+  chart. He says it once for his reckoning.
 - **"The soundings put her eighteen cables south of where I reckoned her, sir: I've moved her on the
   chart, and would put her within half a mile now."**: a line of soundings. Every two minutes or so,
   while he is unsure of her place by more than about half a mile, he lays his last five casts, a

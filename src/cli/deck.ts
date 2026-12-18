@@ -19,6 +19,7 @@ import { sectionName } from "../ship/ship.ts";
 import { orderWreck } from "../orders/wreck.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
+import { deepSeaLead } from "../orders/deep-sea.ts";
 import { shoreAwaitsAnswer, showLight, unseenWords } from "../orders/lanterns.ts";
 import { partyFor, placeFor, sendToLand, SURF_MOST, SURF_RUN } from "../orders/landing.ts";
 import { POINT, norm360 } from "../core/angles.ts";
@@ -1005,7 +1006,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   }
   if (order.kind === "chasers") return [chasersAnswer(world, order.port)];
   if (order.kind === "lights") return [lightsAnswer(world, order.on)];
-  if (order.kind === "lead") return [leadOrder(world, ours(world), order.what)];
+  if (order.kind === "lead") return [order.what === "deep" ? deepSeaLead(world, ours(world)) : leadOrder(world, ours(world), order.what)];
   if (order.kind === "departure") return [takeDeparture(world, order.by)];
   if (order.kind === "show-light") return [showLightAnswer(world, order.count)];
   if (order.kind === "land" || order.kind === "take-off") return [landAnswer(world, order.kind, order.boat, order.party, order.place)];

@@ -696,6 +696,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
   switch (spec.kind) {
     case "tow":
     case "anchor":
+    case "deep-sea-lead":
     case "hail-boat":
     case "draw":
     case "repel-boarders":

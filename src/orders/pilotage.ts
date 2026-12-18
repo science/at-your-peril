@@ -266,7 +266,8 @@ function notWhereReckoned(world: World, v: Vessel): Seen | null {
   const chart = noBottomWhereChart(world, v);
   if (chart === null) return null;
   widenDoubt(world, nearestTooDeep(world));
-  return noticed("no-bottom-where-chart", { grace: 0, facts: { chart: String(Math.round((chart / FATHOM) * 4) / 4) }, matter: lessMatter(world, v, v.casts!.at(-1)!), proposal: null });
+  // He offers the deep-sea lead, which finds bottom where the hand line cannot, unless one is asked for already.
+  return noticed("no-bottom-where-chart", { grace: 0, facts: { chart: String(Math.round((chart / FATHOM) * 4) / 4) }, matter: lessMatter(world, v, v.casts!.at(-1)!), proposal: v.deepSea ? null : { kind: "deep-sea-lead" } });
 }
 
 /**

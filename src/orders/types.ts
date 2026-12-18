@@ -118,6 +118,8 @@ export type OrderSpec =
   | { kind: "tow"; what: "take"; vessel: string }
   /** An order at the anchors (anchors.ts, anchor-watch.ts): an officer's offer, carried out as the order on deck. */
   | { kind: "anchor"; deck: Extract<DeckIntent, { kind: "anchor" }> }
+  /** A cast of the deep-sea lead (deep-sea.ts): the master's offer, carried out as the order on deck. */
+  | { kind: "deep-sea-lead" }
   /** Hail a struck vessel to send her own boat (her-boat.ts, T62): the first lieutenant's offer, carried out as the order on deck. */
   | { kind: "hail-boat"; vessel: string }
   /** Draw the charges in the guns and load with this shot (guns.ts, drawAndLoad): the first lieutenant's offer (T91). */
