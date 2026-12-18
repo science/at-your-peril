@@ -117,6 +117,8 @@ the hands stand and work.
   does. The keys do nothing while you are below.
 - **Tab**: raise or lower the glass. It comes up level on the horizon, on the bearing you were
   looking, magnifies eight times and sways with the ship. Lowered, your eye looks where it did.
+  With the glass down, a thin cross marks where it will centre when raised: on the horizon, on the
+  bearing you are looking along. It goes with the ribbon (F2), and is not drawn below.
 - **Hold the left button** with the glass up to steady it. It settles over a couple of seconds and
   stays steady until about ten seconds after you pressed; then your arms tire and it sways again,
   though you still hold it. Let go and rest about half as long as you held it before it will
@@ -146,7 +148,7 @@ the hands stand and work.
 - **F8**: her pitch as the game has it, eased to a third, or steadied (the deck level fore and aft).
   Only the picture changes; the page remembers the setting.
 - **F9**: the deck's sounds off and on.
-- **F2**: the ribbon of bearings on or off. **F3**: names on what the ship knows, and the markers of ships out of the picture, on or off. Both
+- **F2**: the ribbon of bearings, and the glass's aim mark, on or off. **F3**: names on what the ship knows, and the markers of ships out of the picture, on or off. Both
   start on, because orders are typed with bearings.
 - **F1**: the keys.
 
@@ -188,6 +190,12 @@ the hands stand and work.
   out of the ribbon's span is pinned to the nearer end with an arrow ("◀ head", "course 200° ▶").
 - **The clock**, at the top right: the ship's time (the game opens at 08:00), and the rate, or
   "stopped".
+- **Time running fast.** At ×2 and above, the waves and her roll and pitch do not speed up with
+  the clock: they run at most half as fast again as real time, and her roll and pitch become a
+  steady sway of the size she is rolling, so the deck does not shake. What matters still moves
+  at the clock's rate: her heading and run through the water, the other ships, the sun and the
+  wakes. The edges of the picture darken a little, more the faster the clock runs, as a steady
+  sign that time is running fast. Back at ×1, all of it returns to normal within a second.
 
 ## Thick weather
 

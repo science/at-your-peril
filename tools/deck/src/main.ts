@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { PovFrame, SeenThing, Ghost } from "../../../src/present/captain-frame.ts";
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { createFeed } from "./feed.ts";
-import { fogDensity, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
+import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 import { edgeOf, edgeText, inPicture, offView, placeMarkers, type Edge } from "./edges.ts";
@@ -19,6 +19,7 @@ import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./
 import { daylight, lightLabels, skyVector, sunStrength } from "./night.ts";
 import { chartedOpacity, chartedSegments } from "./charted.ts";
 import { centred, GlassHold, studyAlpha, studyLines } from "./study.ts";
+import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySize } from "./pace.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, WORDS_FILTERS, type WordsFilter } from "./words.ts";
@@ -170,6 +171,12 @@ let relevel = false;
 const glassHold = new GlassHold();
 let holdAt = 0;
 const studySeen = new Map<string, { key: string; since: number }>();
+/**
+ * The deck's pace (pace.ts): the motion clock the waves and her sway run on, quickened at most a little
+ * however fast the game runs; how far her roll and pitch are the steady sway (`calm`); the remembered size of
+ * her roll and pitch; the dusk at the picture's edges; and the wall time and game time they were last stepped.
+ */
+const pace = { motion: 0, calm: 0, dusk: 0, roll: 0, pitch: 0, wall: -1, t: -1 };
 /** Set when the first frame puts him on the weather side of the quarterdeck, or he has moved before it came. */
 let stationChosen = false;
 
@@ -388,7 +395,8 @@ function drawFrame(f: PovFrame, wall: number): void {
     run.north += f.own.speed * dt * Math.cos(f.own.heading * RAD);
   }
   run.t = f.t;
-  sea.update(f.t, f.sea.waveHeight, f.sea.period, f.sea.from, run.east, run.north, f.wind.force);
+  stepPace(f, wall);
+  sea.update(pace.motion, f.sea.waveHeight, f.sea.period, f.sea.from, run.east, run.north, f.wind.force);
   // Her wake, laid in the water from her stern.
   if (!ownWake) { ownWake = { track: new Track(), mesh: new WakeMesh(wakeMat) }; scene.add(ownWake.mesh.mesh); }
   const water = { x: run.east, z: -run.north };
@@ -398,7 +406,10 @@ function drawFrame(f: PovFrame, wall: number): void {
   ownWake.mesh.update(ownWake.track, { x: stern[0] + water.x, z: stern[2] + water.z }, shape.hull.beam, f.t, water, waterLine);
 
   // Her own ship, from her heading, heel and roll, and her pitch (bow up turns her body's forward x toward y).
-  own.root.rotation.set((f.own.heel + f.own.roll) * RAD, yawOf(f.own.heading), pitchShown(f.own.pitch ?? 0, look.steadied) * RAD);
+  // Her roll and pitch: the game's own at x1; at speed a steady sway of the same size, so the deck does not shake (pace.ts).
+  const roll = calmed(f.own.roll, steadySway(pace.roll, f.sea.period, pace.motion), pace.calm);
+  const pitch = calmed(f.own.pitch ?? 0, steadySway(pace.pitch, f.sea.period, pace.motion, Math.PI / 2), pace.calm);
+  own.root.rotation.set((f.own.heel + roll) * RAD, yawOf(f.own.heading), pitchShown(pitch, look.steadied) * RAD);
   own.root.position.set(0, 0, 0);
   own.update(ownRig(f, wall));
   own.holes(holes.of("own"));
@@ -439,6 +450,24 @@ function drawFrame(f: PovFrame, wall: number): void {
   drawShot(f);
   const toward = (f.wind.from + 180) * RAD, density = fogDensity(seen);
   puffs.update(f.t, f.wind.speed, { x: Math.sin(toward), z: -Math.cos(toward) }, (dx, dy) => offsetToScene(dx - run.east, dy - run.north), (d) => Math.exp(-((density * d) ** 2)));
+}
+
+/**
+ * Step the deck's pace (pace.ts) by the wall time since the last picture: the motion clock, `calm` and the dusk
+ * eased toward the rate's, and the size of her roll and pitch from the game's samples.
+ */
+function stepPace(f: PovFrame, wall: number): void {
+  const dt = pace.wall < 0 ? 0 : Math.max(0, Math.min(1, wall - pace.wall));
+  const gameDt = pace.t < 0 ? 0 : Math.max(0, f.t - pace.t);
+  pace.wall = wall;
+  pace.t = f.t;
+  pace.motion += motionStep(dt, latestRate, latestPaused);
+  pace.calm = easeToward(pace.calm, latestPaused ? pace.calm : calmTarget(latestRate), dt);
+  pace.dusk = easeToward(pace.dusk, duskOf(latestRate, latestPaused), dt);
+  pace.roll = swaySize(pace.roll, f.own.roll, gameDt);
+  pace.pitch = swaySize(pace.pitch, f.own.pitch ?? 0, gameDt);
+  const el = $("dusk"), o = pace.dusk.toFixed(3);
+  if (el.style.opacity !== o) el.style.opacity = o;
 }
 
 function ownRig(f: PovFrame, wall: number): RigState {
@@ -745,6 +774,19 @@ function turnToMarker(el: HTMLDivElement): void {
 
 /** Her head and the course she steers as last marked on the ribbon, for the browser test. */
 let ribbonDrawn: { head: { x: number; pinned: number }; course: { x: number; pinned: number } | null } | null = null;
+/**
+ * The glass's aim mark (the user's UAT, 2026-12-17): a thin cross where the glass will centre when raised, on the
+ * horizon on the bearing the eye looks along (geometry.ts, `glassAim`). Shown with the ribbon (F2); not with the
+ * glass up, nor below.
+ */
+function drawAim(f: PovFrame): void {
+  const el = $("aim");
+  const below = !!f.captain && (f.captain.at === "below" || f.captain.to !== null);
+  const at = look.ribbon && !look.glass && !below ? glassAim(look, camera.position.y, camera.fov, window.innerWidth, window.innerHeight) : null;
+  el.hidden = !at;
+  if (at) { el.style.left = `${at.x}px`; el.style.top = `${at.y}px`; }
+}
+
 function drawRibbon(f: PovFrame): void {
   const c = $<HTMLCanvasElement>("ribbon-canvas");
   c.parentElement!.hidden = !look.ribbon;
@@ -1062,6 +1104,7 @@ function boot(): void {
       stepHold(f, now);
       drawLabels(f);
       drawRibbon(f);
+      drawAim(f);
       drawInstruments(f);
       if (wall - lastSlate > 0.25) {
         lastSlate = wall;
@@ -1244,6 +1287,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   charted: () => ({ shown: chartedShown, points: chartedShore.geometry.getAttribute("position")?.count ?? 0, dry: chartedDry.geometry.getAttribute("position")?.count ?? 0, nearest: chartedNearest }),
   /** The glass held on a vessel: how far toward her study, 0 to 1, or null when nothing is in its middle (study.ts). */
   hold: () => glassHold.progress(),
+  /** The deck's pace (pace.ts): the motion clock, how calmed her roll and pitch are, and the dusk at the edges. */
+  pace: () => ({ ...pace }),
   /** The words panel's size and fold, as the page keeps them. */
   panel: () => ({ ...panel }),
   /** The wind dial as last drawn: angles clockwise from her bow (wind.ts) and its words. */

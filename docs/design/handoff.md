@@ -2719,6 +2719,14 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
     line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
   - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`.
+  - **Calm motion under time compression, and the glass's aim mark** (2026-12-17, the user's UAT):
+    `tools/deck/src/pace.ts` runs the waves and her sway on a motion clock quickened at most 1.5
+    times; above that her drawn roll and pitch ease (`calm`, a quarter-second time constant) into a
+    steady sway of the size the game's samples show, at the sea's period, and back at x1 within a
+    second; a vignette (`#dusk`) deepens with the rate. Heading, run, other ships, the sun and wakes
+    keep the game's time. `glassAim` in `geometry.ts` puts a thin cross (`#aim`) where `raiseGlass`
+    will centre, shown with the ribbon (F2), not with the glass up or below. Page only; browser checks
+    in the glass study's describe of `test/deck/e2e.test.ts`.
   - **Studying a ship through the glass** (2026-12-17, the user's UAT of the first command): a vessel
     held in the middle half of the raised glass 2 s is studied (`study <id>`, sent by the page as a
     `study` message and run by `execute`, so it is in the command log), her harm at 5 s. The engine

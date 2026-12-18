@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sailLook } from "../../tools/deck/src/geometry.ts";
-import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene, horizonDip, raiseGlass, lowerGlass, steadyStep, swayFactor, STEADY, pitchShown, nextPitchSetting, type Steadying } from "../../tools/deck/src/geometry.ts";
+import { clipOutline, wallRadius, fogDensity, lerpAngle, offsetToScene, reefSail, relativeBearing, swingForeAft, swingSquare, yawOf, bodyToScene, horizonDip, raiseGlass, lowerGlass, glassAim, steadyStep, swayFactor, STEADY, pitchShown, nextPitchSetting, type Steadying } from "../../tools/deck/src/geometry.ts";
 import { curvatureDrop, horizonDistance } from "../../src/core/horizon.ts";
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
@@ -162,5 +162,38 @@ describe("the pitch steadied (T4, the user 2026-12-11)", () => {
     expect(nextPitchSetting("full")).toBe("eased");
     expect(nextPitchSetting("eased")).toBe("steady");
     expect(nextPitchSetting("steady")).toBe("full");
+  });
+});
+
+describe("the glass's aim mark (the user's UAT, 2026-12-17)", () => {
+  const eye = 6, W = 1400, H = 860, FOV = 60;
+  const gaze = (pitch: number) => ({ yaw: 30, pitch, glass: false, eyePitch: pitch });
+
+  it("sits at the picture's centre when the eye already looks level on the horizon", () => {
+    const at = glassAim(gaze(-horizonDip(eye)), eye, FOV, W, H)!;
+    expect(at.x).toBeCloseTo(W / 2);
+    expect(at.y).toBeCloseTo(H / 2);
+  });
+
+  it("sits on the horizon below the centre when the eye looks up, above it when the eye looks down", () => {
+    expect(glassAim(gaze(10), eye, FOV, W, H)!.y).toBeGreaterThan(H / 2);
+    expect(glassAim(gaze(-10), eye, FOV, W, H)!.y).toBeLessThan(H / 2);
+    // Ten degrees above level: the horizon lies tan(10°+dip)/tan(30°) of the half height below the centre.
+    const off = (10 + horizonDip(eye)) * Math.PI / 180;
+    expect(glassAim(gaze(10), eye, FOV, W, H)!.y).toBeCloseTo(H / 2 + (H / 2) * Math.tan(off) / Math.tan(Math.PI / 6), 6);
+  });
+
+  it("is none when the horizon is out of the picture (the eye looking aloft)", () => {
+    expect(glassAim(gaze(45), eye, FOV, W, H)).toBeNull();
+  });
+
+  it("agrees with the glass: raised, the glass looks where the mark was, so the mark comes to the centre of the glass's picture", () => {
+    for (const pitch of [-20, -2, 0, 12]) {
+      const raised = raiseGlass(gaze(pitch), eye);
+      expect(raised.yaw).toBe(30);
+      const at = glassAim(raised, eye, FOV / 8, W, H)!;
+      expect(at.x).toBeCloseTo(W / 2);
+      expect(at.y).toBeCloseTo(H / 2);
+    }
   });
 });

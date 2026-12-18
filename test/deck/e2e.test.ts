@@ -817,4 +817,49 @@ describe.skipIf(!RUN)("the glass held on a ship studies her (the user's UAT of t
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "16-study.png") }); }
     expect(errors).toEqual([]);
   });
+
+  it("at x20 calms her roll and pitch, keeps the waves near their own pace and darkens the edges; at x1 back within a second (pace.ts)", async () => {
+    type Pace = { motion: number; calm: number; dusk: number };
+    const pace = () => page.evaluate(() => (window as unknown as { __deck: { pace(): Pace } }).__deck.pace());
+    const order = async (line: string) => { await page.fill("#cmd-input", line); await page.press("#cmd-input", "Enter"); };
+    await page.keyboard.press("Tab"); // the glass down again
+    await order("x20");
+    await order("resume");
+    await page.waitForTimeout(1500);
+    const a = await pace(), t0 = Date.now();
+    await page.waitForTimeout(1000);
+    const b = await pace(), wall = (Date.now() - t0) / 1000;
+    expect(b.calm).toBeGreaterThan(0.95);
+    expect(b.dusk).toBeGreaterThan(0.3);
+    expect((b.motion - a.motion) / wall).toBeLessThan(2.2);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "17-x20.png") });
+    await order("x1");
+    await page.waitForTimeout(1300);
+    const c = await pace();
+    expect(c.calm).toBeLessThan(0.05);
+    expect(c.dusk).toBeLessThan(0.05);
+    await order("pause");
+    expect(errors).toEqual([]);
+  });
+
+  it("marks where the glass will centre with a thin cross on the horizon; none with the glass up or the ribbon folded (F2)", async () => {
+    const aim = () => page.evaluate(() => { const el = document.getElementById("aim")!; return el.hidden ? null : { x: parseFloat(el.style.left), y: parseFloat(el.style.top) }; });
+    await page.evaluate(() => { const d = (window as unknown as { __deck: DeckHandle }).__deck; d.look.yaw = 0; d.look.pitch = 5; });
+    await page.waitForTimeout(300);
+    const at = (await aim())!;
+    expect(at.x).toBeCloseTo(700, 0);
+    expect(at.y).toBeGreaterThan(430); // the eye looks up: the horizon is below the centre
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "18-aim.png") });
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(200);
+    expect(await aim()).toBeNull();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("F2");
+    await page.waitForTimeout(200);
+    expect(await aim()).toBeNull();
+    await page.keyboard.press("F2");
+    await page.waitForTimeout(200);
+    expect(await aim()).not.toBeNull();
+    expect(errors).toEqual([]);
+  });
 });

@@ -1675,7 +1675,7 @@ line. On a coast the land stands where it is, its shore at the tide, the sea bre
   Page Up / Page Down         go round the four places in turn
   Tab                         raise the glass, level on the horizon (eight times); lower it
   hold the left button        with the glass up: steady it for some seconds, until your arms tire
-  F2, F3                      the ribbon of bearings; names on what the ship knows, and the
+  F2, F3                      the ribbon of bearings and the glass's aim mark; names, and the
                               markers at the edges for ships out of the picture
   click a marker at the edge  her name goes into the order line, and the eye turns to her
   F4, or the bar over words   filter the words: all, orders, captain, officers and crew, ship

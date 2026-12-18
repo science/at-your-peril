@@ -116,6 +116,20 @@ export function raiseGlass<G extends Gaze>(g: G, eye: number): G {
   return { ...g, glass: true, eyePitch: g.pitch, pitch: -horizonDip(eye) };
 }
 
+
+/**
+ * Where the glass will centre when raised (Tab), on the picture now (px from the top left), or null
+ * when that is out of the picture: the bearing the eye looks along, level on the horizon, as
+ * `raiseGlass` raises it. The picture has no roll, so it lies on the picture's middle line, above or
+ * below the centre by the eye's pitch. `fov` is the picture's height in degrees.
+ */
+export function glassAim<G extends Gaze>(g: G, eye: number, fov: number, w: number, h: number): { x: number; y: number } | null {
+  const off = (raiseGlass(g, eye).pitch - g.pitch) * RAD;
+  if (Math.abs(off) >= Math.PI / 2) return null;
+  const y = h / 2 - (h / 2) * (Math.tan(off) / Math.tan((fov * RAD) / 2));
+  return y < 0 || y > h ? null : { x: w / 2, y };
+}
+
 /** The glass lowered: the eye back where it was looking above or below level, on the bearing the glass was last turned to. */
 export function lowerGlass<G extends Gaze>(g: G): G {
   return { ...g, glass: false, pitch: g.eyePitch };

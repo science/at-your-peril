@@ -83,6 +83,11 @@ body.at-chart #log-grip-w, body.at-chart #log-grip-h, body.at-chart #log-grip { 
 #cmd { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(720px, 90vw); z-index: 2; }
 #cmd-input { width: 100%; padding: 7px 11px; font: 15px Georgia, serif; color: var(--ink); background: var(--paper); border: 1px solid var(--brass); border-radius: 4px; }
 
+/* The dusk at the picture's edges while time runs fast (pace.ts): steady, deeper the faster the clock. */
+#dusk { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(8, 10, 14, 0.95) 100%); }
+/* The glass's aim mark: a thin cross where the glass will centre when raised (geometry.ts, glassAim). */
+#aim { position: fixed; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; opacity: 0.7;
+  background: linear-gradient(#f6f4ee, #f6f4ee) center / 1px 100% no-repeat, linear-gradient(#f6f4ee, #f6f4ee) center / 100% 1px no-repeat; }
 #glass-ring { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0, transparent 38vh, rgba(0, 0, 0, 0.96) 40vh); }
 
 #wheel { position: fixed; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, transparent 0, transparent 26px, rgba(233, 225, 204, 0.9) 28px, rgba(233, 225, 204, 0.9) 148px, transparent 150px); border: 2px solid var(--brass); box-sizing: border-box; }
