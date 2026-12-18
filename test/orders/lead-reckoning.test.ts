@@ -101,7 +101,7 @@ describe("the reckoning set right by one deep-sea cast, the hand lead finding no
     const r0 = reckonedOf(w);
     expect(Math.hypot((mark as { x: number }).x - r0.x, (mark as { y: number }).y - r0.y)).toBeLessThan(150);
     expect((mark as { from?: { x: number; y: number } }).from).toBeDefined();
-    expect(said.join("\n")).toMatch(/Master: The lead finds no bottom where I have her, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
+    expect(said.join("\n")).toMatch(/Master: The deep-sea lead gives [a-z -]+ fathoms where I have her in [a-z -]+, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
     const r = reckonedOf(w);
     expect(Math.abs((chartSays(w, r) + tideHeight(w, w.t, r)) / FATHOM - fathoms)).toBeLessThan(4);
   });
@@ -130,7 +130,7 @@ describe("a line of no-bottom casts is no line (21's pickup at seed 3, played on
     keepCast(v, { t: w.t, x: me.x, y: me.y, fathoms, reckoned: { ...at! }, bottom: chartBottom(w, me) });
     const said: string[] = [];
     for (let i = 0; i < 10; i++) said.push(...execute(s, "wait 1"));
-    expect(said.join("\n")).toMatch(/Master: The lead finds no bottom where I have her, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
+    expect(said.join("\n")).toMatch(/Master: The deep-sea lead gives [a-z -]+ fathoms where I have her in [a-z -]+, sir: I've moved her .+ on the chart, to the nearest water it allows\./);
   });
 });
 

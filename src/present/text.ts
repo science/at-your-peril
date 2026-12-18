@@ -451,6 +451,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ReckonedByLead": {
       const dx = d.dx as number, dy = d.dy as number;
       if (!dx && !dy) return `The soundings agree with my reckoning, sir: I'd put her within ${withinWords(d.doubt as number)} now.`;
+      // Which cast disagreed: one with a depth, the hand line's or the deep-sea lead's past the hand line's twenty fathoms.
+      if (d.nearest && d.castFm !== undefined) return `${Number(d.castFm) > 20 ? "The deep-sea lead" : "The lead"} gives ${fathomWords(Number(d.castFm)).toLowerCase()} where I have her in ${fathomWords(Number(d.chartFm)).toLowerCase()}, sir: I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
       if (d.nearest) return `The lead finds no bottom where I have her, sir: I've moved her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} on the chart, to the nearest water it allows.`;
       return `The soundings put her ${rangeWords(Math.hypot(dx, dy) / NAUTICAL_MILE)} ${compassWords((Math.atan2(dx, dy) * 180) / Math.PI)} of where I reckoned her, sir: I've moved her on the chart, and would put her within ${withinWords(d.doubt as number)} now.`;
     }

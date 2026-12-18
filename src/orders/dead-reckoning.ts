@@ -234,7 +234,7 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     if (off) {
       shiftReckoned(world, off.dx, off.dy);
       if (!off.nearest) r.doubt = { t: world.t, base: off.doubt, run: 0, by: { kind: "lead" } };
-      events.push({ t: world.t, type: "ReckonedByLead", significance: 2, data: { dx: off.dx, dy: off.dy, doubt: off.doubt, ...(off.nearest ? { nearest: true } : {}) } });
+      events.push({ t: world.t, type: "ReckonedByLead", significance: 2, data: { dx: off.dx, dy: off.dy, doubt: off.doubt, ...(off.nearest ? { nearest: true } : {}), ...(off.cast?.fathoms != null ? { castFm: off.cast.fathoms, chartFm: off.cast.chart } : {}) } });
     }
   }
   if (dt > 0 && Math.floor(world.t / GLASS) !== Math.floor((world.t - dt) / GLASS)) {
@@ -311,7 +311,7 @@ const CAST_CAP = 10 * FATHOM;
  * reckoning by, or null. The period's way of finding a coast by night (Moore, "Practical Navigator": "by the soundings
  * and the nature of the ground"); it reads only the chart and the lead, never the truth.
  */
-function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number; nearest?: true } | null {
+function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number; nearest?: true; cast?: { fathoms: number | null; chart: number } } | null {
   // Back from the newest, a cast at least LINE_APART from the last kept by his reckoning, within LINE_WITHIN.
   // No bottom counts too, as "the line's depth at least, here" ((c), 21's pickup at seed 3).
   const all = (ours(world).casts ?? []).filter((c) => c.reckoned);
@@ -337,7 +337,7 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number;
     casts.length = 0;
     casts.push(...new Set([...sounded, ...spot]));
   }
-  const line = casts.map((c) => ({ at: c.reckoned!, depth: (c.fathoms ?? LINE_FATHOMS) * FATHOM - tideHeight(world, c.t, c), deeper: c.fathoms === null, bottom: c.bottom }));
+  const line = casts.map((c) => ({ at: c.reckoned!, depth: (c.fathoms ?? LINE_FATHOMS) * FATHOM - tideHeight(world, c.t, c), deeper: c.fathoms === null, bottom: c.bottom, fathoms: c.fathoms, tide: tideHeight(world, c.t, c) }));
   // Without a line, casts of no bottom that agree say little: the mean is over those that found bottom, if any did.
   const weigh = isLine ? line.length : line.filter((c) => !c.deeper).length || line.length;
   const score = (dx: number, dy: number) => {
@@ -379,5 +379,10 @@ function lineOfSoundings(world: World): { dx: number; dy: number; doubt: number;
   // Too many places agree to fix her by, and none is where he reckons her: he moves her to the nearest of them, and is
   // no surer of her place than he was ((c): no bottom where he had her at the cove's drying line).
   const near = agree.reduce((a, o) => (Math.hypot(o.dx, o.dy) < Math.hypot(a.dx, a.dy) ? o : a));
-  return { dx: near.dx, dy: near.dy, doubt: doubtOf(world), nearest: true };
+  // The cast that disagreed most where he had her, for his words (21: the deep-sea lead's twenty-four fathoms where he
+  // had her in fifteen was told as "no bottom"): its depth, or none for no bottom, and the chart's there with the tide.
+  const missOf = (c: (typeof line)[number]) => { const ch = chartSays(world, c.at); return c.deeper ? Math.max(0, c.depth - ch) : Math.abs(ch - c.depth); };
+  const worst = line.reduce((a, c) => (missOf(c) > missOf(a) ? c : a));
+  const cast = { fathoms: worst.fathoms, chart: Math.round(((chartSays(world, worst.at) + worst.tide) / FATHOM) * 4) / 4 };
+  return { dx: near.dx, dy: near.dy, doubt: doubtOf(world), nearest: true, cast };
 }

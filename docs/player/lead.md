@@ -143,7 +143,10 @@ her keel, and says so when he sees less:
 - **"The lead finds no bottom where I have her, sir: I've moved her four cables north on the chart,
   to the nearest water it allows."**: a cast of no bottom says "twenty fathoms at least, here". When
   his last casts, a line or only a few on one spot, cannot be where he reckons her, and too many
-  places would fit them to fix her, he moves her to the nearest that would, and is no surer.
+  places would fit them to fix her, he moves her to the nearest that would, and is no surer. When
+  it was a cast with a depth that disagreed, he says so: "The deep-sea lead gives twenty-four
+  fathoms where I have her in fifteen fathoms, sir: I've moved her ten cables north on the chart,
+  to the nearest water it allows."
 - **"We'll lose the water here before long, sir"**: she is lying still, at anchor or nearly so, and
   the falling tide will leave her aground where she lies within the hour.
 - **"She's setting down on the land, sir: she'll be on it in about a quarter of an hour as she

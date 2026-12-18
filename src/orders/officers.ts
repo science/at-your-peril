@@ -787,7 +787,8 @@ export function wayAtRecall(world: World, boat: string, name: string, haul?: "ha
 export function wayAtLowering(world: World, boat: string, name: string): boolean {
   const me = ours(world), o = world.officers;
   const way = Math.abs(toKnots(me.ship.u));
-  if (!o.enabled || way <= SAFE_WAY || me.crew.manoeuvre?.kind === "heave-to" || o.silenced.includes("way-on-for-boat")) return false;
+  // Standing her off a danger, he does not offer to heave to: the boat waits for the way to come off (ce, after 75's note).
+  if (!o.enabled || way <= SAFE_WAY || me.crew.manoeuvre?.kind === "heave-to" || o.silenced.includes("way-on-for-boat") || standingOffDanger(me)) return false;
   o.inquiry = {
     ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name, lower: "yes" }, proposal: { kind: "heave-to" },
     at: world.t, matter: `lower ${boat}`, offered: true,

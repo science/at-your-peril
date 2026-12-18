@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { norm180 } from "../../src/core/angles.ts";
 import { toKnots } from "../../src/core/units.ts";
 import { conOf } from "../../src/orders/con.ts";
+import { wayAtLowering } from "../../src/orders/officers.ts";
 import { isSet } from "../../src/ship/ship.ts";
 import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
 import { ours, type World } from "../../src/orders/world.ts";
@@ -209,3 +210,17 @@ describe("get her under way: standing off a danger, darkened, under the night's 
     expect(isSet(me.ship.sails["main-course"]!) || isSet(me.ship.sails["fore-course"]!)).toBe(false);
   });
 });
+
+describe("standing off a danger, a boat to be lowered (75's wayAtLowering)", () => {
+  it("the master does not ask to heave to for the boat while he stands her off; with no danger he asks", () => {
+    for (const standOff of [true, false]) {
+      const w = frigateAtSea({ preset: "topsails", heading: 290, windKn: 9, speedKn: 0.8, seed: 1 });
+      w.officers.enabled = true;
+      issueOrder(w, { kind: "under-way", heading: 70, about: true, ...(standOff ? { standOff } : {}) });
+      expect(ours(w).crew.underWay).not.toBeNull();
+      ours(w).ship.u = 2 * 0.5144;
+      expect(wayAtLowering(w, "first-cutter", "cutter")).toBe(!standOff);
+    }
+  });
+});
+
