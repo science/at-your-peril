@@ -604,6 +604,9 @@ Each step lands green; the game is unchanged by A0 and A1.
       "anchoring"): he has the ship ("I have the ship now, sir") until she is brought up, and says what he means to
       do; before, the con gave the helm back as the order he had been working ended, while he went on sounding,
       heaving to and letting go.
+26. **The order book in the anchorage** (2026-12-18, the coordinating session): the lone stranger (`Convoy.stranger`)
+    has no "convoy" section ("Take the convoy's merchantmen", "Beat off her escorts"); the level's aims, from its
+    written orders, speak of her.
 
 ## The user's answers (2026-12-16)
 

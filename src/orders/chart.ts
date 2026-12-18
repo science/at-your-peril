@@ -22,6 +22,7 @@
  * Every mark is the ship's belief: positions by the master's reckoning, never the truth.
  */
 import { onDeck } from "./cabin.ts";
+import { CABLE } from "../core/units.ts";
 import { GLASS, reckonedOf, takeFix } from "./dead-reckoning.ts";
 import { nameOf, type Known } from "./known.ts";
 import { judgedRange } from "./clarity.ts";
@@ -94,6 +95,12 @@ function plotPosition(world: World, by: PencilBy): void {
   const fix = by === "glass" ? (r?.fix && r.fix.t === world.t ? r.fix : null) : takeFix(world);
   if (fix && r && by !== "glass") { r.x = fix.x; r.y = fix.y; r.fix = fix; }
   const at = fix ?? reckonedOf(world);
+  // At the glass he pencils nothing if she lies within a cable of her last position still on the chart (at anchor,
+  // hove to): the marks would only pile up on one spot. A fix where that was reckoned is pencilled all the same.
+  if (by === "glass") {
+    const last = chartOf(world).marks.filter((m) => m.of === me.id && m.kind === "position").at(-1);
+    if (last?.kind === "position" && Math.hypot(last.x - at.x, last.y - at.y) < CABLE && (last.fixed || !fix)) return;
+  }
   add(world, { of: me.id, name: me.ship.name ?? me.id, t: world.t, seen: world.t, by, kind: "position", x: at.x, y: at.y, fixed: !!fix });
 }
 

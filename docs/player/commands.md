@@ -1586,7 +1586,8 @@ STATUS
   08:00                       ship's time
   NNW (343°)                  her heading, by compass point and in degrees
   4.0 kn                      speed through the water, in knots (nautical miles an hour)
-  leeway 0°                   how far she slides sideways off her heading, pushed by the wind
+  leeway 0°                   how far she slides sideways off her heading, pushed by the wind;
+                              not shown below half a knot, where it means nothing
   wind NE force 4, ...        where the wind blows from, its strength on the Beaufort scale
                               (force 4 is a moderate breeze), and where it is relative to her
   close-hauled on the ...     her point of sail and tack (help terms)

@@ -95,7 +95,7 @@ export function statusLine(v: CaptainView): string {
     shipsTime(v.t).split(",")[0]!,
     `${v.headingName} (${String(v.heading).padStart(3, "0")}°)`,
     `${v.speedKn.toFixed(1)} kn`,
-    `leeway ${v.leewayDeg}°`,
+    ...(Math.abs(v.speedKn) >= 0.5 ? [`leeway ${v.leewayDeg}°`] : []),
     `wind ${v.wind.dirName} force ${v.wind.force}, ${v.wind.relative}`,
     v.pointOfSail,
     v.sails,

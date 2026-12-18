@@ -87,7 +87,8 @@ function sync(world: World): OrderSection[] {
   const has = (key: string) => book.some((s) => s.key === key);
   if (world.aims && !has("aims")) book.push({ key: "aims", parts: world.aims.map((a, i) => part(`aim${i}`, a, "standing")) });
   if (world.board && !has("board")) book.push({ key: "board", parts: world.board.stations.map((s) => part(s.id, s.title)) });
-  if (world.convoy && !has("convoy")) book.push({ key: "convoy", parts: [part("prizes", "Take the convoy's merchantmen", "in hand"), part("escorts", "Beat off her escorts", "in hand")] });
+  // The anchorage's lone stranger is no convoy (anchoring.md, Decided here 26): the level's own aims speak of her.
+  if (world.convoy && !world.convoy.stranger && !has("convoy")) book.push({ key: "convoy", parts: [part("prizes", "Take the convoy's merchantmen", "in hand"), part("escorts", "Beat off her escorts", "in hand")] });
   const ex = world.exercise;
   if (ex && !has(`trial:${ex.trial}`)) {
     const i = book.findIndex((s) => s.key.startsWith("trial:"));

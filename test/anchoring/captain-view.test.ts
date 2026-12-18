@@ -6,12 +6,16 @@
 import { describe, expect, it } from "vitest";
 import { letGo, swingRoom, tackleOf } from "../../src/orders/anchors.ts";
 import { chartFrame } from "../../src/present/chart-frame.ts";
+import { orderBookOf } from "../../src/orders/order-book.ts";
+import { chartOf, eraseMark } from "../../src/orders/chart.ts";
+import { perceive } from "../../src/present/view.ts";
+import { statusLine } from "../../src/present/text.ts";
 import { toLatLon } from "../../src/core/geo.ts";
 import { FATHOM } from "../../src/ship/ground-tackle.ts";
 import { captainFrame } from "../../src/present/captain-frame.ts";
 import { slateLines } from "../../tools/deck/src/words.ts";
 import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
-import { riding } from "./support.ts";
+import { rideFor, riding } from "./support.ts";
 
 describe("the anchors on the slate (A11)", () => {
   it("none down: nothing said of them", () => {
@@ -88,5 +92,29 @@ describe("the anchors on the chart (A11)", () => {
 
   it("none in use: no anchors on the chart", () => {
     expect(chartFrame(anchorageLevel(1)).anchors).toBeUndefined();
+  });
+});
+
+describe("found playing the anchorage (the coordinator, 2026-12-18)", () => {
+  it("(a) the order book has no convoy section for the lone stranger", () => {
+    const w = anchorageLevel(1);
+    rideFor(w, 1);
+    expect(orderBookOf(w).map((s) => s.key)).not.toContain("convoy");
+  });
+
+  it("(b) at anchor the master's glass pencils her once, not at every glass; rubbed out, he pencils her afresh", () => {
+    const { w, v } = riding({ scope: 7, windKn: 12 });
+    const own = () => chartOf(w).marks.filter((m) => m.of === v.id && m.kind === "position");
+    rideFor(w, 100);
+    expect(own()).toHaveLength(1);
+    eraseMark(w, own()[0]!.id);
+    rideFor(w, 31);
+    expect(own()).toHaveLength(1);
+  });
+
+  it("(d) no leeway in the status line below half a knot", () => {
+    const { w } = riding({ scope: 7, windKn: 12 });
+    rideFor(w, 10);
+    expect(statusLine(perceive(w))).not.toMatch(/leeway/);
   });
 });

@@ -1240,6 +1240,10 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   anchor short of the long service, ride it out, the stranger struck, taken or got away. The master's "what would you
   advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
   A place named in written orders was not a mark; ce made it one ("make for the anchorage", `placeTarget`).
+- **2026-12-18, the coordinator's (a), (b), (d)** (decisions.md 2026-12-18): `orderBookOf` skips the convoy section
+  for `convoy.stranger`; `plotPosition` (chart.ts) at the glass returns within `CABLE` of the last own position on
+  the chart unless a fix replaces a reckoning; `statusLine` (present/text.ts) drops leeway below 0.5 kn. Golden:
+  eight scenarios change, by the leeway at 0.0 kn only (checked line by line). Tests in captain-view.test.ts.
 - **Decided here 25, found playing the anchorage** (2026-12-17). The slip offer (`threatChecks`, anchor-watch.ts)
   is gated at `SLIP_WIND_KN` (28) and keyed to the enemy's id. `ConWork` "anchoring" (con.ts) while `v.comingTo`,
   worded in `aims` (present/con.ts). The deck's cable straightens with `AnchorSeen.taut` (the master's `watch` over

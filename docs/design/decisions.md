@@ -3,6 +3,16 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-18 (found playing the anchorage from the captain's view)
+
+- **No leeway in the status line below half a knot through the water** (the coordinating session's direction,
+  2026-12-18): at that speed the figure is noise (20 to 80 degrees at anchor or hove to). The slate never showed it.
+- **At the glass the master pencils nothing within a cable of her last position still on the chart**, unless this
+  one is a fix and that one was not (agreed with the chart's session, 21): at anchor or hove to the marks only piled
+  up on one spot. Rubbed out, the next glass pencils her afresh. The brief and fixes pencil as before.
+- **The anchorage's lone stranger has no "convoy" section in the order book** (anchoring.md, Decided here 26): the
+  level's own aims speak of her.
+
 ## 2026-12-17 (T95: `resume` at an officer's question asks it again)
 
 - **`resume` typed while an officer's question is open asks the question again; it no longer declines it** (the
