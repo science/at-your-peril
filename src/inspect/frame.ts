@@ -8,7 +8,7 @@
  */
 import { consortWords } from "../orders/consort.ts";
 import { endOf } from "../orders/tow.ts";
-import { HAWSE_HEIGHT, cableStrengthNow, leadOf, quarterOf, tackleOf } from "../orders/anchors.ts";
+import { HAWSE_HEIGHT, cableStrengthNow, leadOf, quarterOf, swingRoom, tackleOf, type AnchorState } from "../orders/anchors.ts";
 import { anchorName } from "../ship/ground-tackle.ts";
 import { prizeWords } from "../orders/prizes.ts";
 import type { Nation } from "../orders/colours.ts";
@@ -459,6 +459,8 @@ export interface AnchorFrame {
   dragging?: boolean;
   /** Dragging: how far it has slid since it last held (m). */
   slid?: number;
+  /** Down: the least water in her swinging circle at the next low water (m, `swingRoom`), where, and when (game s). */
+  low?: { least: number; at: { x: number; y: number }; lowAt: number; touches?: true };
   /** Dragging: where it lay when it began to slide (m), the start of its track along the ground. */
   dragFrom?: { x: number; y: number };
   foul?: true;
@@ -1478,6 +1480,21 @@ function runSoFar(v: Vessel): string {
   return run === 0 ? " (0 run)" : ` (${distanceWords(run < 1 ? Math.round(run * 100) / 100 : run)} run)`;
 }
 
+/**
+ * The master's reckoning of the least water in the circle (`swingRoom`), worked out again once a game minute or when
+ * the anchor moves or the cable is veered or hove a metre: it reads the chart some two hundred times.
+ */
+const LOW_WATER = new WeakMap<AnchorState, { key: string; low: NonNullable<AnchorFrame["low"]> }>();
+
+function lowWater(world: World, v: Vessel, a: AnchorState): NonNullable<AnchorFrame["low"]> {
+  const key = `${Math.floor(world.t / 60)}|${Math.round(a.at!.x)}|${Math.round(a.at!.y)}|${Math.round(a.out)}`, kept = LOW_WATER.get(a);
+  if (kept && kept.key === key) return kept.low;
+  const r = swingRoom(world, v, a);
+  const low = { least: r.least, at: { ...r.at }, lowAt: r.lowAt, ...(r.least < draughtOf(v) ? { touches: true as const } : {}) };
+  LOW_WATER.set(a, { key, low });
+  return low;
+}
+
 /** Her anchors in use (anchoring.md, A11): any down, weighing, laid out, or slipped with its buoy. */
 function anchorFrames(world: World, v: Vessel): Pick<ShipFrame, "anchors"> {
   const used = tackleOf(v).filter((a) => a.where === "down" || a.where === "weighing" || a.where === "laying-out" || a.buoy);
@@ -1491,6 +1508,7 @@ function anchorFrames(world: World, v: Vessel): Pick<ShipFrame, "anchors"> {
       ...(a.at ? { at: { ...a.at } } : {}),
       ...(down || a.where === "weighing" ? { from: leadOf(v, a), out: a.out ?? 0, tension: a.mean ?? 0, strength: cableStrengthNow(v, a) } : {}),
       ...(down ? { bitten: !!a.bitten, dragging: !!a.dragging, radius: Math.sqrt(Math.max(0, (a.out ?? 0) ** 2 - vertical ** 2)) + v.cls.hull.lwl / 2 } : {}),
+      ...(down && world.coast ? { low: lowWater(world, v, a) } : {}),
       ...(a.dragging && a.slid ? { slid: a.slid, ...(a.dragFrom ? { dragFrom: { ...a.dragFrom } } : {}) } : {}),
       ...(a.foul ? { foul: true as const } : {}),
       ...(a.buoy ? { buoy: { ...a.buoy } } : {}),

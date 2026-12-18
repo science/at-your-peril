@@ -92,6 +92,13 @@ describe("the god view's words for an anchor (anchoring.md, A11)", () => {
     expect(anchorText({ id: "best-bower", name: "best bower", where: "lost", buoy: { x: 0, y: 0 } })).toBe("best bower: cut, buoyed");
   });
 
+  it("the least water in her swinging circle at low water, and whether she would touch there", async () => {
+    const { lowWaterText } = await import("../../tools/viz/src/words.ts");
+    expect(lowWaterText({ least: 8.3, at: { x: 0, y: 0 }, lowAt: 0 })).toBe("least 4½ fm at low water");
+    expect(lowWaterText({ least: 3.1, at: { x: 0, y: 0 }, lowAt: 0, touches: true })).toBe("least 1½ fm at low water: she would touch");
+    expect(lowWaterText({ least: -0.5, at: { x: 0, y: 0 }, lowAt: 0, touches: true })).toBe("dries at low water: she would touch");
+  });
+
   it("the panel's list of her ground tackle in use: each anchor, its spring, and the work at it", async () => {
     const { tackleLines } = await import("../../tools/viz/src/words.ts");
     const down = { id: "best-bower", name: "best bower", where: "down", out: 73.2, tension: 12_400, strength: 301_000, bitten: true, dragging: false };

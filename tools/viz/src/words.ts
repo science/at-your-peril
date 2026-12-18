@@ -86,6 +86,15 @@ export function anchorShare(a: Pick<AnchorFrame, "tension" | "strength">): numbe
  * what it will bear (kN), and whether it holds, drags (and how far), or has not bitten yet; foul if so. Weighing,
  * being laid out, or slipped or cut with its buoy.
  */
+/** Fathoms to the nearest half, as a leadsman would give them: "4½", "½". */
+const halfFathoms = (m: number): string => { const h = Math.round((m / FATHOM_M) * 2) / 2, whole = Math.floor(h); return `${whole || h % 1 === 0 ? whole : ""}${h % 1 ? "½" : ""}`; };
+
+/** The least water in her swinging circle at the next low water (anchoring.md, A11), and whether she would touch there. */
+export function lowWaterText(low: NonNullable<AnchorFrame["low"]>): string {
+  const said = low.least <= 0 ? "dries at low water" : `least ${halfFathoms(low.least)} fm at low water`;
+  return low.touches ? `${said}: she would touch` : said;
+}
+
 /** The work at an anchor that is down, as the panel says it. */
 const ANCHOR_WORK: Record<string, string> = { veer: "veering", heave: "heaving in", bend: "bending the cable", slip: "slipping", cat: "catting", recover: "recovering" };
 

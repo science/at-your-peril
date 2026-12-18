@@ -3,7 +3,7 @@
  * cable's end aboard, the strain, the swinging circle, a slipped anchor's buoy, a spring, and one being laid out.
  */
 import { describe, expect, it } from "vitest";
-import { layOut, slip, tackleOf } from "../../src/orders/anchors.ts";
+import { layOut, slip, swingRoom, tackleOf } from "../../src/orders/anchors.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { rideFor, riding, sloopOnTheAnchorage } from "./support.ts";
@@ -26,6 +26,15 @@ describe("the anchors in the frame (anchoring.md, A11)", () => {
     expect(x.strength).toBeGreaterThan(x.tension!);
     expect(x.radius).toBeGreaterThan(0.8 * a.out!);
     expect(x.radius).toBeLessThan(a.out! + ALBATROSS.hull.lwl);
+  });
+
+  it("riding: the least water in her swinging circle at the next low water, and where, as the master reckons it", () => {
+    const { w, v, a } = riding({ windKn: 20, scope: 5 });
+    rideFor(w, 10);
+    const x = snapshot(w).ships[0]!.anchors![0]!;
+    const room = swingRoom(w, v, a);
+    expect(x.low).toEqual({ least: room.least, at: room.at, lowAt: room.lowAt });
+    expect(room.least).toBeGreaterThan(ALBATROSS.hull.draught); // deep water: she does not touch
   });
 
   it("slipped: its buoy; a spring rigged: the spring's end at her quarter", () => {

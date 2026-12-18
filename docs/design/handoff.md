@@ -1044,8 +1044,10 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
 - **T75 A11, more of the god view** (anchoring.md, A11). `AnchorState.dragFrom` is set when a dragging anchor first
   counts as sliding and cleared with `slid`; the frame sends it, and `drawAnchors` (tools/viz/src/render.ts) draws the
-  track. The "Ground tackle" panel (tools/viz/index.html, main.ts) reads `tackleLines`. Golden: frames only, in the
-  four levels where an anchor drags.
+  track. The "Ground tackle" panel (tools/viz/index.html, main.ts) reads `tackleLines`. `AnchorFrame.low` is
+  `swingRoom`'s least water at low water, kept in a WeakMap by anchor (`LOW_WATER` in frame.ts) and worked out again
+  each game minute or when the anchor or its scope moves a metre; drawn as a cross, red with `touches`. Golden:
+  frames only, in the four levels with anchors.
 - **T91 Q75 step 3, a spring against an enemy at anchor** (anchoring.md, Decided here 21; two tests in
   `test/anchoring/officers.test.ts`). `threatChecks` in anchor-watch.ts raises "spring-offered" with `vessel: "yes"`
   for an enemy made out and moored within `VESSEL_REACH` that no gun `bears` on; `enemiesInSight` split out of

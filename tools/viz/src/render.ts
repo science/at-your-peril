@@ -13,7 +13,7 @@ import {
   vesselDrawScale, alongsidePose, stationSpan } from "./geometry.ts";
 import type { PlacedEvent, TrackPoint } from "./store.ts";
 import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearings.ts";
-import { anchorShare, anchorText, coloursText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
+import { anchorShare, anchorText, coloursText, lowWaterText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
 import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.ts";
 import { agroundText, coastText, errorLook } from "./coast.ts";
 import type { ChartError } from "../../../src/inspect/coast-grid.ts";
@@ -949,6 +949,12 @@ function drawAnchors(s: Scene, c: Camera, frame: Frame): void {
     if (a.at) {
       const p = worldToScreen(c, a.at);
       if (a.radius) s.world.circle(p.x, p.y, a.radius * c.scale).stroke({ width: 1, color: 0x5c7c8a, alpha: 0.45 });
+      // The least water in the circle at low water: a small cross where it is, red where she would touch.
+      if (a.low) {
+        const q = worldToScreen(c, a.low.at), lc = a.low.touches ? 0xff6b6b : 0x74c0fc;
+        s.world.moveTo(q.x - 3, q.y - 3).lineTo(q.x + 3, q.y + 3).moveTo(q.x + 3, q.y - 3).lineTo(q.x - 3, q.y + 3).stroke({ width: 1.5, color: lc, alpha: 0.9 });
+        label(s, lowWaterText(a.low), q.x + 6, q.y - 12, lc, 9);
+      }
       // Dragging: the track it has ploughed along the ground since it last held, from where it lay.
       if (a.dragFrom) { const d = worldToScreen(c, a.dragFrom); dashed(s.world, d, p, 0xffa94d, 1.5, 0.8); s.world.circle(d.x, d.y, 2).fill({ color: 0xffa94d, alpha: 0.8 }); }
       if (a.from) { const f = worldToScreen(c, a.from); s.world.moveTo(f.x, f.y).lineTo(p.x, p.y).stroke({ width: 2, color, alpha: 0.9 }); }
