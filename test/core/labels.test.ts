@@ -45,4 +45,13 @@ describe("labels laid out (T29)", () => {
     }
     for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) expect(overlap(placed[i]!, placed[j]!)).toBe(false);
   });
+
+  it("keeps clear of boxes already on the picture (the deck's panels), moving up or down past them", () => {
+    const panel = { x: 0, y: 100, w: 320, h: 300 };
+    const at = layoutLabels([{ key: "a", x: 4, y: 300, w: 180, h: 22 }], VIEW, 2, [panel]);
+    const a = { ...at.get("a")!, w: 180, h: 22 };
+    expect(overlap(a, panel)).toBe(false);
+    expect(a.y).toBe(402);
+    expect(at.size).toBe(1);
+  });
 });

@@ -2481,6 +2481,16 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     of sight. The cut is the user's: 17 characters, mid-word if need be, then "…" (`SHORT` = 17,
     "takes us for a fr…"). Not changed: the short block of a ship under a panel is still laid out beside
     her, so it may sit partly under the panel too.
+  - **Markers at the deck's edges** (2026-12-17, the user's UAT of the first command): a vessel the
+    ship knows (a thing of kind "vessel", or a vessel's ghost) whose mark is out of the picture gets a
+    marker on the nearest edge: "◀ Name 15 cables", "Name hull down ▶", a ghost's fainter with "last
+    seen N ago". `tools/deck/src/edges.ts` (tested in `test/deck/edges.test.ts`): `inPicture` (with the
+    glass up, the round field, `GLASS_CLEAR`), `edgeOf` (behind the eye by bearing, else the edge her
+    projection lies toward, in pixels), `edgeText`, `placeMarkers` (left and right at the horizon,
+    nearest first, by `layoutLabels`, which now takes `blocked` boxes: the slate, words, clock,
+    binnacle and order line, measured each frame in `drawMarkers`). A click (`turnToMarker`) names her
+    in the order line and turns the eye to her bearing (pitch level when the glass is down). F3 hides
+    them. Buoys get no marker. Browser check in `test/deck/e2e.test.ts` (the brig astern).
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

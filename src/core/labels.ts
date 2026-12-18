@@ -14,10 +14,11 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 /**
  * Where each label goes (its left and top): first moved inside the view, then, if it lies over one
  * already placed, up or down to the nearest place clear of them all, `gap` pixels apart. A label that
- * finds no clear place in the view stays where it was wanted.
+ * finds no clear place in the view stays where it was wanted. `blocked` are boxes already on the
+ * picture that no label may lie over (the deck page's panels); they are not laid out themselves.
  */
-export function layoutLabels(boxes: readonly LabelBox[], view: LabelView, gap = 2): Map<string, { x: number; y: number }> {
-  const placed: { x: number; y: number; w: number; h: number }[] = [];
+export function layoutLabels(boxes: readonly LabelBox[], view: LabelView, gap = 2, blocked: readonly { x: number; y: number; w: number; h: number }[] = []): Map<string, { x: number; y: number }> {
+  const placed: { x: number; y: number; w: number; h: number }[] = [...blocked];
   const out = new Map<string, { x: number; y: number }>();
   const hits = (x: number, y: number, w: number, h: number) =>
     placed.some((p) => x < p.x + p.w + gap && p.x < x + w + gap && y < p.y + p.h + gap && p.y < y + h + gap);

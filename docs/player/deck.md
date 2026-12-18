@@ -47,6 +47,16 @@ You see only what you could see from the deck, and nothing more.
   is below the horizon is labelled "hull down": her range cannot be judged. Only what is in the
   picture is named; names that would lie over each other are set one above the other, the
   nearest keeping its place, and none runs off the edge.
+- **Ships out of the picture.** A vessel the ship knows that is out of the picture (astern of
+  where you look, beside you, or below the picture while you look aloft) has a marker pinned to
+  the edge of the picture nearest her: an arrow pointing toward her, her name as known, and her
+  range as the deck judges it, "◀ Marie-Jeanne 15 cables". Vessels behind you go to the left or
+  right edge, whichever side is nearer by bearing. Several on one edge are stacked, the nearest
+  at the height of the horizon, and none lies over the slate, the officers' words, the binnacle
+  or the order line. A ship lost in fog has a fainter marker, "last seen 4 min ago". With the
+  glass up, the markers are for what is outside the glass's round field. **Click a marker** and
+  her name goes into the order line, as a click on her would put it, and your eye turns to her.
+  F3 hides the markers with the names.
 - **Things lost.** A buoy or a ship lost in fog is a faint outline where she was last seen,
   labelled with how long ago, and the water she may be on by now is shaded green. The longer she
   is lost, the wider the shading.
@@ -111,7 +121,7 @@ the hands stand and work.
 - **F8**: her pitch as the game has it, eased to a third, or steadied (the deck level fore and aft).
   Only the picture changes; the page remembers the setting.
 - **F9**: the deck's sounds off and on.
-- **F2**: the ribbon of bearings on or off. **F3**: names on what the ship knows on or off. Both
+- **F2**: the ribbon of bearings on or off. **F3**: names on what the ship knows, and the markers of ships out of the picture, on or off. Both
   start on, because orders are typed with bearings.
 - **F1**: the keys.
 

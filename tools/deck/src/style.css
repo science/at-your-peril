@@ -15,6 +15,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fa5b5; }
 .label.ghost { color: #e2fbe6; background: rgba(12, 32, 22, 0.8); font-style: italic; }
 .label small { color: #dfe3de; font-size: 12px; }
 .label.ghost small { color: #cdeed3; }
+/* Markers of vessels out of the picture, pinned to its edges (edges.ts): placed by their top left corner, clickable; a lost one fainter. */
+.label.edge { transform: none; pointer-events: auto; cursor: pointer; border: 1px solid rgba(233, 225, 204, 0.35); }
+.label.edge.ghost { opacity: 0.65; }
 
 #slate { position: fixed; top: 44px; left: 10px; width: 300px; padding: 8px 11px; background: var(--slate); border: 1px solid #44504f; border-radius: 4px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; pointer-events: none; }
 #clock { position: fixed; top: 44px; right: 10px; z-index: 2; padding: 4px 10px; background: var(--slate); border-radius: 4px; font: 13px ui-monospace, Menlo, Consolas, monospace; }

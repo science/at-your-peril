@@ -1656,7 +1656,9 @@ is, its shore at the tide, and the sea breaks over rocks near the surface.
   Page Up / Page Down         go round the four places in turn
   Tab                         raise the glass, level on the horizon (eight times); lower it
   hold the left button        with the glass up: steady it for some seconds, until your arms tire
-  F2, F3                      the ribbon of bearings; names on what the ship knows
+  F2, F3                      the ribbon of bearings; names on what the ship knows, and the
+                              markers at the edges for ships out of the picture
+  click a marker at the edge  her name goes into the order line, and the eye turns to her
   F4, or the bar over words   filter the words: all, orders, captain, officers and crew, ship
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   hold the right button       the wheel of common orders: let go over one to give it

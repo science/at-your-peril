@@ -11,6 +11,7 @@ import { createFeed } from "./feed.ts";
 import { fogDensity, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
+import { edgeOf, edgeText, inPicture, offView, placeMarkers, type Edge } from "./edges.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
 import { daylight, skyVector, sunStrength } from "./night.ts";
 import { buildFogWall } from "./fog.ts";
@@ -507,31 +508,54 @@ const LABELS_TOP = 38;
 function drawLabels(f: PovFrame): void {
   const box = $("labels"), w = window.innerWidth, h = window.innerHeight, used = new Set<string>();
   const wanted: { key: string; el: HTMLDivElement; x: number; y: number; order: number }[] = [];
-  // Only a thing whose mark (above her) is in the picture is named (T29: one hidden under the bow was
-  // named at the top edge). Nearest first, so that the nearest keeps her place.
-  const place = (key: string, x: number, y: number, z: number, html: string, cls: string, order: number) => {
-    const p = new THREE.Vector3(x, y, z).project(camera);
-    if (p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) return;
+  const pinned: { key: string; el: HTMLDivElement; edge: Edge; x: number; order: number }[] = [];
+  const labelOf = (key: string, cls: string) => {
     let el = labels.get(key);
-    if (!el) { el = document.createElement("div"); box.appendChild(el); labels.set(key, el); }
+    if (!el) {
+      el = document.createElement("div"); box.appendChild(el); labels.set(key, el);
+      if (key.startsWith("edge:")) el.addEventListener("click", () => turnToMarker(el!));
+    }
     el.className = `label ${cls}`;
+    used.add(key);
+    return el;
+  };
+  const centre = f.own.heading + look.yaw;
+  // Only a thing whose mark (above her) is in the picture is named (T29: one hidden under the bow was
+  // named at the top edge); with the glass up, within its round field. A vessel out of the picture is
+  // pinned to the edge nearest her instead (edges.ts). Nearest first, so that the nearest keeps her place.
+  const place = (key: string, x: number, y: number, z: number, html: string, cls: string, order: number, edge?: { id: string; name: string; words: string; dx: number; dy: number }) => {
+    const p = new THREE.Vector3(x, y, z).project(camera);
+    if (!inPicture(p, look.glass, w, h)) {
+      if (!edge) return;
+      const side = edgeOf(offView(trueBearing(edge.dx, edge.dy), centre), p, w, h);
+      const el = labelOf(`edge:${key}`, `edge ${cls}`);
+      const text = edgeText(side, edge.name, edge.words);
+      if (el.textContent !== text) el.textContent = text;
+      el.dataset.id = edge.id;
+      el.dataset.ghost = cls === "ghost" ? "1" : "";
+      pinned.push({ key: `edge:${key}`, el, edge: side, x: ((Math.max(-1, Math.min(1, p.x)) + 1) / 2) * w, order });
+      return;
+    }
+    const el = labelOf(key, cls);
     if (el.innerHTML !== html) el.innerHTML = html;
     wanted.push({ key, el, x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h - 6, order });
-    used.add(key);
   };
   if (look.names) {
     for (const t of f.things) {
       // The range as the deck judges it, never the true one; none when she is hull down.
       const at = offsetToScene(t.dx, t.dy), range = t.range === null ? "hull down" : rangeWords(t.range);
       const top = Math.max(t.height, 3) + 2;
-      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>`, "", Math.hypot(t.dx, t.dy));
+      const edge = t.kind === "vessel" ? { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy } : undefined;
+      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>`, "", Math.hypot(t.dx, t.dy), edge);
     }
     for (const g of f.ghosts) {
-      const at = offsetToScene(g.dx, g.dy);
-      place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(capital(g.name))} <small>last seen ${minutes(g.ago)} ago</small>`, "ghost", 1e9 + Math.hypot(g.dx, g.dy));
+      const at = offsetToScene(g.dx, g.dy), ago = `last seen ${minutes(g.ago)} ago`;
+      const edge = g.kind === "vessel" ? { id: g.id, name: capital(g.name), words: ago, dx: g.dx, dy: g.dy } : undefined;
+      place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(capital(g.name))} <small>${ago}</small>`, "ghost", 1e9 + Math.hypot(g.dx, g.dy), edge);
     }
   }
   for (const [k, el] of labels) if (!used.has(k)) { el.remove(); labels.delete(k); }
+  drawMarkers(f, pinned, w, h);
   // Each kept whole in the window and clear of the others (src/core/labels.ts). The boxes are measured
   // as drawn: the style centres a label over its mark and stands it on it.
   wanted.sort((a, b) => a.order - b.order);
@@ -542,6 +566,41 @@ function drawLabels(f: PovFrame): void {
     l.el.style.left = `${p.x + sizes[i]!.w / 2}px`;
     l.el.style.top = `${p.y + sizes[i]!.h}px`;
   });
+}
+
+/** The panels over the picture that the edge markers keep clear of. */
+const PANELS = ["slate", "log", "clock", "binnacle", "cmd"];
+/**
+ * The markers of vessels out of the picture, on its edges (edges.ts): the left and right ones at the
+ * horizon, stacked nearest first, all clear of the panels and of each other.
+ */
+function drawMarkers(f: PovFrame, pinned: { key: string; el: HTMLDivElement; edge: Edge; x: number; order: number }[], w: number, h: number): void {
+  if (!pinned.length) return;
+  pinned.sort((a, b) => a.order - b.order);
+  const panels = PANELS.map((id) => $(id).getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
+    .map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
+  // The horizon on the bearing the eye looks along: where the left and right markers stand.
+  const b = (f.own.heading + look.yaw) * RAD, far = offsetToScene(4000 * Math.sin(b), 4000 * Math.cos(b));
+  const horizonY = ((1 - new THREE.Vector3(...far).project(camera).y) / 2) * h;
+  const markers = pinned.map((m) => ({ key: m.key, edge: m.edge, x: m.x, w: m.el.offsetWidth, h: m.el.offsetHeight }));
+  const at = placeMarkers(markers, { left: 4, top: LABELS_TOP, right: w - 4, bottom: h - 4 }, panels, horizonY);
+  for (const m of pinned) {
+    const p = at.get(m.key)!;
+    m.el.style.left = `${p.x}px`;
+    m.el.style.top = `${p.y}px`;
+  }
+}
+
+/** A marker clicked: her name goes into the order line, as a click on her would put it, and the eye turns to her. */
+function turnToMarker(el: HTMLDivElement): void {
+  const f = feed.latest(), input = $<HTMLInputElement>("cmd-input");
+  if (!f) return;
+  const t = el.dataset.ghost ? f.ghosts.find((g) => g.id === el.dataset.id) : f.things.find((x) => x.id === el.dataset.id);
+  if (!t) return;
+  nameInOrder(input, t.name.replace(/^a /, "the "));
+  look.yaw = relativeBearing(t.dx, t.dy, f.own.heading);
+  if (!look.glass) look.pitch = -2;
+  input.focus();
 }
 
 function drawRibbon(f: PovFrame): void {

@@ -331,6 +331,48 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(errors).toEqual([]);
   });
 
+  it("pins a marker to the edge for the brig when she is astern of the eye, clear of the panels; a click names her and turns the eye to her; F3 hides it (edges.ts)", async () => {
+    type W = { __deck: DeckHandle };
+    const rel = await deck(() => (window as unknown as W).__deck.bearingOf("sylphe")!.relative);
+    await deck((r: number) => { const d = (window as unknown as W).__deck; d.look.yaw = ((r + 180 + 540) % 360) - 180; d.look.pitch = -2; }, rel);
+    const marker = () => page.evaluate(() => {
+      const e = [...document.querySelectorAll("#labels .label.edge")].find((x) => /strange sail|Sylphe/i.test(x.textContent ?? ""));
+      if (!e) return null;
+      const r = e.getBoundingClientRect();
+      return { x: r.left, y: r.top, w: r.width, h: r.height, text: e.textContent ?? "" };
+    });
+    const labelsNow = () => page.evaluate(() => [...document.querySelectorAll("#labels .label")].map((e) => `${e.className}: ${e.textContent}`));
+    await page.waitForFunction(() => [...document.querySelectorAll("#labels .label.edge")].some((x) => /strange sail|Sylphe/i.test(x.textContent ?? "")), undefined, { timeout: 8000 })
+      .catch(async () => { throw new Error(`no marker for the brig; labels: ${JSON.stringify(await labelsNow())}; things: ${JSON.stringify(await deck(() => (window as unknown as W).__deck.latest()!.things.map((t) => t.id)))}`); });
+    await page.waitForTimeout(500);
+    const m = await marker();
+    expect(m).not.toBeNull();
+    expect(m!.text).toMatch(/^◀ |▶$/);
+    const { w, h } = await page.evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
+    expect(m!.x).toBeGreaterThanOrEqual(0);
+    expect(m!.x + m!.w).toBeLessThanOrEqual(w);
+    expect(m!.y + m!.h).toBeLessThanOrEqual(h);
+    const panels = await page.evaluate(() => ["slate", "log", "binnacle", "cmd"].map((id) => document.getElementById(id)!.getBoundingClientRect())
+      .filter((r) => r.width > 0).map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height })));
+    for (const p of panels) expect(m!.x < p.x + p.w && p.x < m!.x + m!.w && m!.y < p.y + p.h && p.y < m!.y + m!.h).toBe(false);
+    await shot("9a-the-brig-astern-marked");
+    await page.fill("#cmd-input", "make for");
+    await page.mouse.move(m!.x + m!.w / 2, m!.y + m!.h / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    expect(await page.inputValue("#cmd-input")).toMatch(/^make for (the strange sail|Sylphe)/i);
+    const yaw = await deck(() => (window as unknown as W).__deck.look.yaw);
+    expect(Math.abs(((yaw - rel + 540) % 360) - 180)).toBeLessThan(5);
+    await page.fill("#cmd-input", "");
+    await deck((r: number) => { (window as unknown as W).__deck.look.yaw = ((r + 180 + 540) % 360) - 180; }, rel);
+    await page.keyboard.press("F3");
+    await page.waitForTimeout(200);
+    expect(await marker()).toBeNull();
+    await page.keyboard.press("F3");
+    await deck(() => { (window as unknown as W).__deck.look.yaw = 0; });
+    expect(errors).toEqual([]);
+  });
+
   it("goes below to the chart: the sheet drawn with its buoys and pencil, the orders beside it; and comes back on deck (the-chart-table.md, CT2, CT7)", async () => {
     const below = () => page.evaluate(() => !(document.querySelector("#below") as HTMLElement).hidden);
     execute(session, "go below");
