@@ -13,6 +13,7 @@ import { describeEvent } from "../../src/present/text.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { answerInquiry } from "../../src/orders/officers.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
+import { startUnderWay } from "../../src/crew/under-way.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { POINT, norm180 } from "../../src/core/angles.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
@@ -234,6 +235,24 @@ describe("setting down on the land, hove to or with little way (the coordinator'
     sail(w, 600, () => { east = Math.max(east, v.ship.x); return false; });
     expect(v.ship.aground).toBeFalsy();
     expect(east).toBeLessThan(900 - 120);
+  });
+
+  // J7 4's measure (pickup, seed 1): standing off at his offer, filling on her tack toward the shoal to go about, he
+  // asked "Shall we heave to?"; told yes, the stand-off was undone, and he offered it again: back and forth until she
+  // touched. Getting her under way himself, he is already dealing with it, and does not ask.
+  it("standing off at his own offer, does not ask to heave her to, and a captain who says yes to all he asks keeps her off", () => {
+    const bay: Coast = { ...fixtureBay(), tide: { port: "test", constants: { z0: 0, terms: {} }, minutes: 0, ratio: 1, z0: 7.9 } };
+    const w = bowersBent(sloop({ x: 674, y: 451 }, { coast: bay, heading: 219, speedKn: 0, wind: { from: 270, kn: 8 }, origin: FIXTURE_ORIGIN })), v = w.ships[0]!;
+    issueOrder(w, { kind: "heave-to" });
+    sail(w, 1800, (types) => types.includes("Inquiry"));
+    issueOrder(w, answerInquiry(w, "yes")!);
+    const heard: GameEvent[] = [];
+    for (let i = 0; i < 900; i += 5) {
+      heard.push(...sail(w, 5));
+      if (w.officers.inquiry) { const o = answerInquiry(w, "yes"); if (o) issueOrder(w, o); }
+    }
+    expect(said(w, heard, "shoal-water")).toEqual([]);
+    expect(v.ship.aground).toBeFalsy();
   });
 
   it("says nothing while her drift takes her into open water", () => {
