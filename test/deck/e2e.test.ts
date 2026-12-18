@@ -458,6 +458,36 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(await below()).toBe(false);
     expect(errors).toEqual([]);
   });
+
+  it("sizes the officers' words by dragging the corner, folds them with Alt+O, and keeps both over a reload (panel.ts; the user's UAT, 2026-12-17)", async () => {
+    type P = { __deck: { panel(): { w: number; h: number; collapsed: boolean } } };
+    const before = await page.evaluate(() => (window as unknown as P).__deck.panel());
+    const grip = await page.evaluate(() => { const r = document.getElementById("log-grip")!.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await page.mouse.move(grip.x, grip.y);
+    await page.mouse.down();
+    await page.mouse.move(grip.x + 120, grip.y - 80);
+    await page.mouse.move(grip.x + 130, grip.y - 90);
+    await page.mouse.up();
+    const dragged = await page.evaluate(() => (window as unknown as P).__deck.panel());
+    expect(dragged.w).toBeLessThan(before.w - 100);
+    expect(dragged.h).toBeLessThan(before.h - 60);
+    const box = await page.evaluate(() => document.getElementById("log")!.getBoundingClientRect().width);
+    expect(Math.abs(box - dragged.w)).toBeLessThan(2);
+    await page.keyboard.press("Alt+O");
+    expect((await page.evaluate(() => (window as unknown as P).__deck.panel())).collapsed).toBe(true);
+    const shown = await page.evaluate(() => [...document.querySelectorAll("#words p")].filter((p) => !(p as HTMLElement).hidden).length);
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThanOrEqual(6);
+    await shot("13-the-words-folded");
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.renders > 2; }, undefined, { timeout: 30_000 });
+    const after = await page.evaluate(() => (window as unknown as P).__deck.panel());
+    expect(after).toEqual({ ...dragged, collapsed: true });
+    // Back as it was for anything after.
+    await page.keyboard.press("Alt+O");
+    await page.evaluate(() => localStorage.removeItem("deck.words"));
+    expect(errors).toEqual([]);
+  });
 });
 
 describe.skipIf(!RUN)("the coast on the chart in the browser (the-coast.md, CS9)", () => {

@@ -120,6 +120,8 @@ the hands stand and work.
   your intentions?"). Move onto one and let go to give it; let go in the middle for none. The
   order is sent in its words, exactly as if you had typed it.
 - **F4**: the next filter on the officers' words (or click the bar above them).
+- **Alt+O**: fold the officers' words to the newest lines, or open them again (or click the ▾ at
+  the left of their bar). It works with an order half typed.
 - **F8**: her pitch as the game has it, eased to a third, or steadied (the deck level fore and aft).
   Only the picture changes; the page remembers the setting.
 - **F9**: the deck's sounds off and on.
@@ -135,7 +137,13 @@ the hands stand and work.
   on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.
   The bar above them filters what is shown: **All**; **Orders**, your orders and the answers to
   them; **Captain**, your orders alone; **Officers and crew**, everything said by anyone aboard;
-  **Ship**, the rest (the ship's state, the clock, the briefing).
+  **Ship**, the rest (the ship's state, the clock, the briefing). Its ground is thin, so the sea
+  shows through it. **Size it** by dragging its left edge (narrower or wider), its foot (shorter or
+  taller) or the brass corner between them, down to a narrow strip a few lines high; when narrow,
+  the filter bar's words are shortened. **Fold it** with **Alt+O** or the ▾ at the left of its bar:
+  it then shows only the newest three lines the filter shows, and any question put to you since you
+  last gave an order or answer, whatever the filter, until you answer it. Alt+O or ▸ opens it again.
+  The page remembers its size and whether it is folded.
 - **The slate**, on the left: what you are told. Her head by the compass, the speed by the log,
   the wind, her point of sailing and heel, the sail she carries, and the orders in force.
 - **The binnacle**, above the order line: the compass card round her head, as the compass gives it.

@@ -55,11 +55,11 @@ export type WordsKind = "captain" | "officer" | "officer-reply" | "ship" | "ship
 
 /** The filters on the officers' words (the user, 2026-12-10), in the order the bar shows them. */
 export const WORDS_FILTERS = [
-  { id: "all", label: "All" },
-  { id: "orders", label: "Orders" },
-  { id: "captain", label: "Captain" },
-  { id: "officers", label: "Officers and crew" },
-  { id: "ship", label: "Ship" },
+  { id: "all", label: "All", short: "All" },
+  { id: "orders", label: "Orders", short: "Ord." },
+  { id: "captain", label: "Captain", short: "Capt." },
+  { id: "officers", label: "Officers and crew", short: "Crew" },
+  { id: "ship", label: "Ship", short: "Ship" },
 ] as const;
 export type WordsFilter = (typeof WORDS_FILTERS)[number]["id"];
 

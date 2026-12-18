@@ -2516,6 +2516,16 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     helm order is a course, and absent keeping station, laying aboard or hove to. Hook
     `__deck.ribbon()`.
   - **The flogging canvas held back** (2026-12-17): `soundsWanted` in `sound.ts`; `?sounds=all`.
+  - **The words panel sized and folded** (2026-12-17, the user: "the real clutter in the view"):
+    `tools/deck/src/panel.ts` (`PANEL_DEFAULT` 340 by 220 px, `PANEL_MIN` 160 by 48, `clampPanel`,
+    `readPanel`, `collapsedLines`, `asks`; tested in `test/deck/panel.test.ts`); in `main.ts`
+    `showWords` (the filter, or folded the newest `COLLAPSED_LINES` and every question since the
+    captain's last line, whatever the filter), `applyPanel`, `wirePanel` (grips `#log-grip-w`, `-h`
+    and the corner), Alt+O (`e.code === "KeyO"`, so it works with an order half typed), kept in
+    `localStorage` as `deck.words`. Below at the chart the panel keeps its own place and the grips
+    are hidden. The ground is 0.62 opaque (was the slate's 0.82), the letters shadowed. Narrow
+    (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
+    line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

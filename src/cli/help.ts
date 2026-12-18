@@ -1661,6 +1661,7 @@ is, its shore at the tide, and the sea breaks over rocks near the surface.
                               markers at the edges for ships out of the picture
   click a marker at the edge  her name goes into the order line, and the eye turns to her
   F4, or the bar over words   filter the words: all, orders, captain, officers and crew, ship
+  Alt+O, or ▾ by the bar      fold the words to the newest lines; drag an edge to size them
   click a ship, boat or buoy  its name goes into the order line, to finish the order with
   hold the right button       the wheel of common orders: let go over one to give it
   F8                          her pitch as it is, eased to a third, or steadied (the picture only)

@@ -441,3 +441,45 @@ As built:
   and how long ago, and where she would be on the watch's last course and speed.
 - **Not changed:** a trial's next mark is still given from the chart, to the half cable inside five
   cables and the cable beyond, since a laid mark's place is known.
+
+## Studying a ship through the glass (the user's UAT of the first command, 2026-12-17)
+
+The user: "if a ship is held in the view port for 2 seconds, you get course, speed and trim of
+sails information that is fairly accurate ... displayed on the label for a period of maybe 30
+seconds before being removed. If the ship changes course or speed in a meaningful way, that info
+would be removed sooner." And: "The spyglass should also give some damage information when held on
+an enemy ship for maybe 5 seconds." It is a game rule, so the engine decides it and the page only
+asks and shows.
+
+- **The page detects the hold.** The glass up, a vessel the ship knows within the middle of the
+  glass's field (a fifth of its radius from the centre) for 2 s of real time: the page sends
+  `study <vessel id>`. Held on for 5 s in all, it sends `study <vessel id> harm`. Each is sent once
+  a hold; she must leave the middle to be studied again. If the left button is held (the glass
+  steadied) it adds `steady`. Steadying is not required; it makes the study better.
+- **A game control, not an order:** `study` is typed-command style, like `erase mark`, kept in the
+  command log so a replay reproduces it, and not sent to the parser. It is accepted only for a
+  vessel in sight from our deck (`clarity` > 0), not a boat of ours, with the captain on deck.
+- **The engine answers** (`src/orders/study.ts`), into the vessel's `Known` (`known.ts`), where the
+  ship's knowledge of her is kept: her course to the nearest half point, her speed to the half knot,
+  and her sails by the name of the plan she carries (`presetSet`), or "n sails set", with "aback"
+  where her yards are backed. The course and speed carry errors drawn once from the world's `Rng`
+  when the study is made (one normal draw each), with spreads smaller than the watch's figure by eye:
+  a degree and a half plus two degrees a mile, a tenth of a knot plus a fifth a mile, divided by the
+  clarity (haze, fog, dusk), half as large again if the glass was not steadied. The sails are named
+  within two miles; beyond, "too far to make out her sails".
+- **Her harm** (the 5 s stage): what `seen.ts` already gives the first lieutenant's look at her
+  (`howSheLooks`: sails shot away and split, masts gone, her fire slackened, low in the water), read
+  without his range limit's look-every-five-seconds bookkeeping, within `DETAIL_RANGE`. Only for a
+  vessel that has been in action (any ruling against her); any other, "no harm to be seen". Its words
+  are the same as his report's.
+- **Expiry, in the engine by change:** the study is dropped when she alters course by more than a
+  point or her speed by more than a knot, sets or takes in sail, loses a mast or strikes, or after ten
+  minutes of game time. **On the page by real time:** the label shows the study for 30 s of real time
+  from when it first arrived, fading in its last 5 s, or until the frame drops it. So at ×1 it is the
+  user's 30 s, and at ×20 a change in her still clears it at once. (Decided here: real time on the
+  page, change and a ten-minute ceiling in the engine; the engine cannot read the wall clock.)
+- **The captain's frame** carries it on the `SeenThing`: `study: { course, speedKn, sails, harm?,
+  t }`. The label shows it under her name and range: "Vigilante 9 cables / steering NE, 3½ kn /
+  topsails and courses / her fore topmast gone, main topsail in rags".
+- **No change when nothing is studied:** no draw from the `Rng` until a `study` is given, so the
+  golden hashes do not move.

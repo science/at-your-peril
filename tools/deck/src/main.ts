@@ -14,6 +14,7 @@ import { layoutLabels } from "../../../src/core/labels.ts";
 import { edgeOf, edgeText, inPicture, offView, placeMarkers, type Edge } from "./edges.ts";
 import { dialPoint, horizontalField, onDial, viewWedge, windArrow, windWords } from "./wind.ts";
 import { ribbonAt, ribbonTicks } from "./ribbon.ts";
+import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "./panel.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
 import { daylight, skyVector, sunStrength } from "./night.ts";
 import { buildFogWall } from "./fog.ts";
@@ -210,12 +211,11 @@ function addWords(lines: string[], kinds?: string[]): void {
     p.textContent = l;
     p.dataset.kind = kinds?.[i] ?? "ship";
     if (l.startsWith("> ")) p.className = "typed";
-    p.hidden = !shownIn(wordsFilter, p.dataset.kind);
     box.appendChild(p);
   });
   while (box.childElementCount > 500) box.firstElementChild!.remove();
   $("log").hidden = box.childElementCount === 0;
-  box.scrollTop = box.scrollHeight;
+  showWords();
 }
 
 /** The filter on the officers' words (the user, 2026-12-10): the bar above them, or F4 for the next. */
@@ -223,8 +223,20 @@ let wordsFilter: WordsFilter = "all";
 function setWordsFilter(f: WordsFilter): void {
   wordsFilter = f;
   for (const b of $("log-tabs").querySelectorAll("button")) b.classList.toggle("on", b.dataset.filter === f);
-  const box = $("words");
-  for (const p of box.querySelectorAll("p")) p.hidden = !shownIn(f, p.dataset.kind);
+  showWords();
+}
+/**
+ * Which lines show: those the filter shows; folded, only the newest few of them and every question since
+ * the captain last spoke, whatever the filter (panel.ts: the game's questions are never hidden).
+ */
+function showWords(): void {
+  const box = $("words"), ps = [...box.querySelectorAll("p")];
+  const shown = ps.map((p) => shownIn(wordsFilter, p.dataset.kind));
+  if (!panel.collapsed) ps.forEach((p, i) => { p.hidden = !shown[i]; });
+  else {
+    const keep = new Set(collapsedLines(ps.map((p) => ({ kind: p.dataset.kind ?? "ship", text: p.textContent ?? "" })), shown));
+    ps.forEach((p, i) => { p.hidden = !keep.has(i); });
+  }
   box.scrollTop = box.scrollHeight;
 }
 function buildWordsTabs(): void {
@@ -232,12 +244,54 @@ function buildWordsTabs(): void {
   for (const f of WORDS_FILTERS) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = f.label;
+    b.title = f.label;
+    b.innerHTML = `<span class="long">${f.label}</span><span class="short">${f.short}</span>`;
     b.dataset.filter = f.id;
     b.addEventListener("click", () => { setWordsFilter(f.id); $<HTMLInputElement>("cmd-input").focus(); });
     bar.appendChild(b);
   }
   setWordsFilter(wordsFilter);
+}
+
+/** The words panel's size and fold (panel.ts), kept in the browser as F8's setting is. */
+const PANEL_KEY = "deck.words";
+let panel: PanelState = readPanel((() => { try { return localStorage.getItem(PANEL_KEY); } catch { return null; } })());
+function applyPanel(save = false): void {
+  panel = clampPanel(panel, { w: window.innerWidth, h: window.innerHeight });
+  const log = $("log");
+  log.style.setProperty("--log-w", `${panel.w}px`);
+  log.style.setProperty("--words-h", `${panel.h}px`);
+  log.classList.toggle("narrow", panel.w < NARROW);
+  log.classList.toggle("collapsed", panel.collapsed);
+  $("log-fold").textContent = panel.collapsed ? "▸" : "▾";
+  showWords();
+  if (save) try { localStorage.setItem(PANEL_KEY, JSON.stringify(panel)); } catch { /* a private window keeps nothing */ }
+}
+function foldWords(): void {
+  panel = { ...panel, collapsed: !panel.collapsed };
+  applyPanel(true);
+}
+/** The grips: the left edge sets the width (the panel stands against the right), the foot the height, the corner both. */
+function wirePanel(): void {
+  $("log-fold").addEventListener("click", () => { foldWords(); $<HTMLInputElement>("cmd-input").focus(); });
+  const grip = (id: string, w: boolean, h: boolean) => {
+    const el = $(id);
+    let from: { x: number; y: number; w: number; h: number } | null = null;
+    el.addEventListener("pointerdown", (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); from = { x: e.clientX, y: e.clientY, w: panel.w, h: panel.h }; });
+    el.addEventListener("pointermove", (e) => {
+      if (!from) return;
+      panel = { ...panel, w: w ? from.w - (e.clientX - from.x) : panel.w, h: h ? from.h + (e.clientY - from.y) : panel.h };
+      applyPanel();
+    });
+    const done = () => { if (from) { from = null; applyPanel(true); $<HTMLInputElement>("cmd-input").focus(); } };
+    el.addEventListener("pointerup", done);
+    el.addEventListener("pointercancel", done);
+  };
+  grip("log-grip-w", true, false);
+  grip("log-grip-h", false, true);
+  grip("log-grip", true, true);
+  window.addEventListener("resize", () => applyPanel());
+  applyPanel();
 }
 
 function clearWorld(): void {
@@ -815,6 +869,8 @@ function wireInput(): void {
     if (e.key === "F1" || (e.key === "Escape" && !$("keys").hidden)) { e.preventDefault(); $("keys").hidden = !$("keys").hidden; return; }
     if (e.key === "F2") { e.preventDefault(); look.ribbon = !look.ribbon; return; }
     if (e.key === "F3") { e.preventDefault(); look.names = !look.names; return; }
+    // Alt+O folds the officers' words to the newest lines, or opens them again (panel.ts).
+    if (e.altKey && e.code === "KeyO") { e.preventDefault(); foldWords(); return; }
     if (e.key === "F4") {
       e.preventDefault();
       const i = WORDS_FILTERS.findIndex((f) => f.id === wordsFilter);
@@ -899,6 +955,7 @@ function boot(): void {
   window.addEventListener("resize", resize);
   wireInput();
   buildWordsTabs();
+  wirePanel();
   $("log").hidden = true;
   status();
   connect();
@@ -1096,6 +1153,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
     const p = new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * 0.6, at[2]).project(camera);
     return p.z > 1 ? null : { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
   },
+  /** The words panel's size and fold, as the page keeps them. */
+  panel: () => ({ ...panel }),
   /** The wind dial as last drawn: angles clockwise from her bow (wind.ts) and its words. */
   windDial: () => windDrawn,
   /** Her head and the course she steers as last marked on the ribbon (x in px; pinned −1, 0 or 1), and whether the ribbon is shown. */
