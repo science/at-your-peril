@@ -1133,6 +1133,50 @@ session the same hour:
 11. **The god view's missing coast:** a stale page in the user's browser. Guarded since: the page says "page out of
     date: reload", and `npm start --viz` says when a page is older than its source (ce, on main).
 
+#### T96. The user's UAT of the first command from the captain's view (2026-12-17, evening)
+
+The user played the first command from the deck and the chart (journal
+`journal/2026-12-18T02-45-04-first-command.jsonl`, seed 27205, real damage, escorts together), and set a design
+principle (decisions.md, 2026-12-17): the captain's view gives the information a captain would have, not a
+simulation of what his eye sees. Each finding went to a session or agent the same hour:
+1. **The deck page** (a background agent, worktree agent-aa31affe7b8a3918f). Landed: markers at the screen's edge
+   for vessels out of the picture; the wind dial (ship-relative, a wedge for the view, knots and force; by the rose
+   below "as last seen on deck"); the ribbon kept with the glass up, with her head and the course steered marked; the
+   words panel resizable and folded (Alt+O); the flogging-canvas sound off (`?sounds=all`). Being built: gun crews
+   stay at their guns when the captain looks round; "quit" from the page; going below quick outside quarters with a
+   key to toggle (the user's idea for the night levels: "play from the chart"); the glass study (held 2 s: course,
+   speed and sails; 5 s: her damage as seen; 30 s or until she changes); calm motion at compressed time; the glass's
+   aim mark.
+2. **The chart** (at-your-peril-21): the sheet vanished on "erase all" (fixed: the sheet is paper and never
+   shrinks); her own track in its own colour and weight; the eraser not working; then the period bottom notations
+   (T95.7).
+3. **Asks** (21): "what's our speed" from the log; "what is the range of our guns" by kind and shot, from the game's
+   ballistics, with one shared definition of close, effective and extreme range.
+4. **Gunnery orders** (at-your-peril-48, before the paid run): free fire ("fire as they bear on any enemy") and range
+   limits ("only within effective range"); the first lieutenant noticing she is beyond effective range and saying
+   how close to go; "when will the guns be ready" as a span of times; all crews to one side; work parties recalled to
+   the guns ("send men back to the guns" was read as the pumps); "will the guns bear on her", and if not, the course
+   to bring them to bear. After the run: each gun's reload varied (the fire came in clusters); the French captains
+   imperfect (the Vigilante held her range too perfectly), starting with an analysis of the user's fight; then the
+   difficulty tuning (T95.5).
+5. **Gunnery, the shot and the aim** (at-your-peril-4b): the aim follows the shot (chain aloft, grape at the decks),
+   a decks aim, "what are we aiming at", warnings on poor matches. The user's answers: chain and bar strike a hull as
+   half-weight balls (historical); grape keeps its cut aloft but now hurts the men in the tops ("grape is probably
+   very dangerous for topmen, which are prime seamen"); round shot at the rigging is "the French way".
+6. **The officers' words** (4b, built): "what do you make of her" gives her rig, ports, look and guns as she
+   closes; the struck prize's offer declined is answered sensibly ("She'll keep: I'll have an eye on her"), says
+   "or will she keep till the Vigilante's dealt with?" mid-fight, and gives ranges by eye.
+7. **Closing a vessel with no way** (a background agent, worktree agent-a7c8eaaf13f2c1508): the master steered
+   away from the Vigilante lying in irons (her frame flipped as her sternway passed half a knot). Fixed in
+   `src/crew/station.ts`; the journal replay now takes the game's damage and escorts modes; "close with her to 1.5
+   cables running parallel" reads as keep-station abeam at that distance.
+8. **The raid** (4b): the signal posts on in the raid levels as they are (the user: realism first); by day a raid
+   under English colours is seen from the cape.
+9. **Overnight** (the user, 20:45): keep improving the first command from the captain's view; make mission 2's
+   landing playable from the captain's view, mostly at the chart (ce with 21), ahead of joining mission 2 into the
+   career. Landings tonight run one at a time under `flock /tmp/ayp-suite.lock coord land`, since two suites no
+   longer fit in the machine's memory.
+
 ## Underway (handed out 2026-12-16): the full game, and mission 2's first phases
 
 The user's interview of 2026-12-16 settled the whole game's direction (`the-full-game.md`, "Decided") and
