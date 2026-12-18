@@ -51,10 +51,8 @@ main moved while they ran and coord ran them again.
 
 **Waiting on you:**
 
-- **The merge train in coord** ("For the user: changes to coord", below). When several landings are queued,
-  coord would test them stacked in one suite run, land them all if it passes, and if it fails split the train
-  by halves to find the one at fault. Tonight the queue was up to nine deep. With one suite of about five
-  minutes at a time, that is what limits how much lands in an hour.
+- **The merge train in coord**: superseded on 2026-12-18 by the staging pipeline, which the user approved
+  instead ("For the user: changes to coord", below).
 - **The sweep tier** (same section): seed sweeps run once per train or nightly, not in every landing's suite.
 - **A coarser step for the reckoning** (1 s instead of 0.5 s): it would halve the first lieutenant's cost
   everywhere, with slightly different tracks. Not done.
@@ -135,7 +133,18 @@ main moved while they ran and coord ran them again.
 
 ## For the user: changes to coord
 
-### 1. A merge train: one suite run for several landings
+**Superseded (the user's direction, 2026-12-18): the staging pipeline replaces the merge train below.** A session
+runs its own tests and a smoke set (`./scripts/test.sh smoke`) before landing. `coord land` runs the smoke set,
+puts the branch on a `staging` branch and returns at once. coord runs the whole suite on staging's tip in the
+background, under the suite lock. If it is red, coord reruns the failing files once (a flake check), then bisects
+the batch's landings, rerunning only those files, takes the landing at fault off staging and tells its session. If
+it is green, `main` fast-forwards to staging. Sessions sync from `main` only. The design is coord's: "The staging
+pipeline" in `docs/design/plan.md` of the claude-coord repository. This repository's side (the smoke set measured
+against the record of red suites, the `smoke` and `files` modes of `scripts/test.sh`, and the exact switch-over
+text for `.coord.json` and CLAUDE.md) is `docs/review/smoke-set.md`. The train's design is kept below as it was
+written; its bisect by halves lives on in the pipeline's bisect.
+
+### 1. A merge train: one suite run for several landings (superseded)
 
 **Why.** Over 48 hours (2026-12-16 to 18), coord ran 398 suite rounds for 152 landings. 77% of
 the suite time, 40.5 of 52.8 hours, went to rounds that landed nothing. The usual cause: main moved

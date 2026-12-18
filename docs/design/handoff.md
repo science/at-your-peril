@@ -593,6 +593,16 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The smoke set and the staging pipeline's repo side (2026-12-18, tickets worktree)
+
+- **`./scripts/test.sh smoke`**: the type check and `test/smoke.txt` (42 files, a comment each saying why), on 4
+  workers (`SMOKE_WORKERS`), about a minute; `SMOKE_LIST` names another list; an entry matching no file fails it with
+  exit 2. **`./scripts/test.sh files <file>...`**: the named test files present in the tree, no type check; a missing
+  one is skipped and named, none present passes. Both in `scripts/test.sh`, tested in `test/scripts/test-sh.test.ts`
+  with stand-in lists and compiler.
+- The measurement, the misses, how to keep the list and the switch-over text for `.coord.json` and CLAUDE.md:
+  `docs/review/smoke-set.md`. Not switched on: the coordinating session does that once coord's staging pipeline lands.
+
 ### The user's gunnery orders (T96 item 4, 2026-12-18, gun-orders worktree)
 
 Five pieces from the user's UAT of the first command (seed 27205), each lexicon only, its Jev verb and model kind

@@ -1,0 +1,56 @@
+# The smoke set: run by `./scripts/test.sh smoke` (with the type check), by every session beside its own tests
+# before it lands. These are the test files that most often caught another session's breakage in the full suite,
+# and the games played end to end through the REPL, which nearly any change below them can move.
+# Measured against the suite's record of 2026-12-07 to 18 in docs/review/smoke-set.md, which says how to keep it.
+# One path or glob per line; after the "#", why it is here. "failed N" counts the failing full-suite runs
+# (2026-12-09 to 18) in which this file was red; "early N" counts those of 2026-12-07 to 09.
+#
+# The first command, the game most changes reach (the convoy, prizes, escorts, damage, the officers' words).
+test/cli/first-command-demo.test.ts        # failed 7: the demo script to par; the most often red file of all
+test/cli/first-command-real.test.ts        # failed 6: the same day in real damage
+test/cli/first-command-strategies.test.ts  # failed 6: other plans played as tests
+test/cli/first-command.test.ts             # failed 3: the level's own play
+test/cli/first-command-faults.test.ts      # the level's mended faults; cheap beside the four above
+test/cli/first-command-day-over.test.ts    # the day's end; under a second
+test/cli/prize-signals.test.ts             # failed 4: prizes signalled through a whole game
+test/cli/boat-turns-for-prize.test.ts      # failed 2: the cutter sent to a prize
+test/orders/possession.test.ts             # failed 2: taking possession by boat
+test/orders/pumps.test.ts                  # failed 4: the pumps and the carpenter, moved by officers' and damage changes
+test/orders/signals.test.ts                # failed 2: flag signals, moved by boat and convoy changes
+#
+# The sham fight and the coded captains: any change to sailing, gunnery or the officers moves them.
+test/cli/match-seeds-a.test.ts             # failed 3: coded matches over seeds
+test/cli/match-seeds-b.test.ts             # failed 4: the same, other seeds
+test/cli/match-seeds-c.test.ts             # the third of the three; same kind
+test/cli/sham-fight-demo.test.ts           # failed 2, early 4: the sham fight's demo script
+test/cli/guns.test.ts                      # failed 2: the guns ordered through the REPL
+#
+# The demo scripts of the other levels: each plays its level end to end as the player types it.
+test/cli/demo.test.ts                      # failed 1, early 1: milestone 1's acceptance test
+test/cli/boat-ahead-demo.test.ts           # failed 2, early 1: the boat ahead
+test/cli/follow-cutter-demo.test.ts        # early 2: following the cutter
+test/cli/alongside-demo.test.ts            # early 2: alongside by hand
+test/cli/officers-demo.test.ts             # failed 1, early 1: officers who notice
+test/cli/lieutenant-demo.test.ts           # failed 1: the first lieutenant
+test/cli/anchoring-demo.test.ts            # the anchorage
+test/cli/landing-demo.test.ts              # the landing at night
+test/cli/chart-demo.test.ts                # the chart table
+test/cli/con-demo.test.ts                  # the con
+test/cli/station-demo.test.ts              # keeping station
+test/cli/watch-demo.test.ts                # the watch on vessels
+test/cli/pilotage-demo.test.ts             # pilotage into Erquy roads
+test/cli/career-demo.test.ts               # the career frame
+test/cli/signals-demo.test.ts              # the boat's signals
+test/cli/quarters-demo.test.ts             # quarters
+test/cli/great-guns-demo.test.ts           # great guns
+test/cli/laying-aback-demo.test.ts         # laying the sails aback
+test/cli/hoy-demo.test.ts                  # the hoy
+test/cli/week-demo.test.ts                 # the week between landing and pickup
+test/anchoring/written-orders.test.ts      # failed 2: the levels' written orders, moved by coast and anchoring changes
+#
+# Whole-project checks that any change can break.
+test/cli/deck.test.ts                      # failed 2, early 1: the deck orders through the REPL
+test/cli/help.test.ts                      # failed 2, early 2: the help's examples, the guide's links, the reference
+test/cli/lieutenant-corpus.test.ts         # failed 1: the first lieutenant's corpus (CLAUDE.md names it)
+test/architecture.test.ts                  # the layers and nothing carried between files; a third of a second
+test/scripts/test-sh.test.ts               # failed 3: this script, and that this list names only files that exist

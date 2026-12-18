@@ -4,6 +4,13 @@
 #   ./scripts/test.sh check <test file>...
 #                                one red or green step: the type check and the tests named, in
 #                                one call (the type errors do not stop the tests)
+#   ./scripts/test.sh smoke      the type check and the smoke list (test/smoke.txt): the files that most often
+#                                caught another session's breakage in the full suite. Run it with your own
+#                                tests before landing (docs/review/smoke-set.md), on 4 workers (SMOKE_WORKERS);
+#                                SMOKE_LIST names another list
+#   ./scripts/test.sh files <test file>...
+#                                the named test files and nothing else, skipping any not in this tree (a file a
+#                                later landing adds); no type check. For coord's reruns of a red suite's files
 #   ./scripts/test.sh unit       unit tests only
 #   ./scripts/test.sh typecheck  TypeScript type check only
 #   ./scripts/test.sh trials     sea-trial / calibration tests only
@@ -148,6 +155,27 @@ together() {
   return "$typed"
 }
 
+# The smoke list's test files, one per line: each entry a path or a glob, anything after a "#" a comment. An entry
+# that matches no file fails the list, named on stderr, so a stale list is mended rather than run short.
+smoke_files() {
+  local list="$1" line entry matches status=0
+  if [ ! -f "$list" ]; then echo "test.sh smoke: no smoke list at $list" >&2; return 2; fi
+  while IFS= read -r line || [ -n "$line" ]; do
+    entry="${line%%#*}"
+    entry="${entry#"${entry%%[![:space:]]*}"}"
+    entry="${entry%"${entry##*[![:space:]]}"}"
+    [ -n "$entry" ] || continue
+    matches="$(compgen -G "$entry" || true)"
+    if [ -z "$matches" ]; then
+      echo "test.sh smoke: $list names $entry, which matches no file. Mend the list." >&2
+      status=2
+    else
+      printf '%s\n' "$matches"
+    fi
+  done < "$list"
+  return "$status"
+}
+
 # The last line of a run of tests: what came of it, in the same words every time.
 verdict() {
   local status=$?
@@ -167,6 +195,13 @@ case "$mode" in
     fi
     trap verdict EXIT
     ;;
+  files)
+    if [ $# -lt 2 ]; then
+      echo "usage: ./scripts/test.sh files <test file>...   (the test files named, those in this tree)" >&2
+      exit 2
+    fi
+    trap verdict EXIT
+    ;;
   *) trap verdict EXIT ;;
 esac
 case "$mode" in
@@ -177,6 +212,26 @@ case "$mode" in
     # No more workers than files named (at most 4): vitest starts every worker it may use at once.
     files=$(( $# - 1 )); [ "$files" -le 4 ] || files=4
     together --maxWorkers="$files" "${@:2}"
+    ;;
+  smoke)
+    list="${SMOKE_LIST:-test/smoke.txt}"
+    smoke="$(smoke_files "$list")" || exit 2
+    mapfile -t files <<< "$smoke"
+    # Four workers unless SMOKE_WORKERS says otherwise: sessions run it outside the suite lock, beside the staging
+    # suite and each other, and four took the list in about a minute (docs/review/smoke-set.md).
+    echo "Smoke: ${#files[@]} test files from $list, and the type check"
+    together --maxWorkers="${SMOKE_WORKERS:-4}" "${@:2}" "${files[@]}"
+    ;;
+  files)
+    present=()
+    for f in "${@:2}"; do
+      if [ -e "$f" ]; then present+=("$f"); else echo "Not in this tree, skipped: $f"; fi
+    done
+    if [ "${#present[@]}" -eq 0 ]; then
+      echo "None of the files named is in this tree: nothing to run."
+    else
+      vitest "${present[@]}"
+    fi
     ;;
   unit)
     vitest

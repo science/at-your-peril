@@ -7,7 +7,7 @@
  * verdict on the last line.
  */
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -198,6 +198,94 @@ describe("check: one call for a red or green step", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+/** A stand-in compiler that notes how it was called, in a folder removed after `body`. */
+function withStandInTsc(body: (tsc: string, calls: string, dir: string) => void) {
+  const dir = mkdtempSync(join(tmpdir(), "test-sh-"));
+  try {
+    const calls = join(dir, "calls");
+    const tsc = join(dir, "tsc");
+    writeFileSync(tsc, `#!/usr/bin/env bash\necho "$*" >> ${calls}\n`);
+    chmodSync(tsc, 0o755);
+    body(tsc, calls, dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// The smoke set is what a session runs before it lands, beside its own tests (docs/review/smoke-set.md): the files that
+// most often caught another session's breakage in the full suite. Its list is test/smoke.txt; SMOKE_LIST names a
+// stand-in list here, so no real smoke run happens inside the suite.
+describe("smoke: the type check and the files in the smoke list", () => {
+  it("runs the type check and the files the list names, past its comments and blank lines", () => {
+    withStandInTsc((tsc, calls, dir) => {
+      const list = join(dir, "smoke.txt");
+      writeFileSync(list, "# Why each file is here.\n\ntest/core/angles.test.ts   # a cheap one\n  test/scripts/logs-a-*.test.ts # a glob\n");
+      const r = sh(["smoke"], { env: { TSC: tsc, SMOKE_LIST: list } });
+      expect(r.status, r.out + r.err).toBe(0);
+      expect(r.out).toMatch(/Test Files {2}2 passed \(2\)/);
+      expect(r.out).toContain("Types: no errors");
+      expect(readFileSync(calls, "utf8").trim().split("\n")).toHaveLength(3);
+      expect(r.last).toBe("test.sh: PASSED");
+    });
+  });
+
+  it("fails before running anything when an entry names no file, so a stale list is mended", () => {
+    withStandInTsc((tsc, calls, dir) => {
+      const list = join(dir, "smoke.txt");
+      writeFileSync(list, "test/core/angles.test.ts\ntest/cli/no-such-game.test.ts # gone\n");
+      const r = sh(["smoke"], { env: { TSC: tsc, SMOKE_LIST: list } });
+      expect(r.status).toBe(2);
+      expect(r.err).toContain("test/cli/no-such-game.test.ts");
+      expect(r.out).not.toMatch(/Test Files/);
+      expect(r.last).toBe("test.sh: FAILED (exit 2)");
+    });
+  });
+
+  it("the real list names only test files that exist, each with a comment saying why it is there", () => {
+    const entries = readFileSync(join(ROOT, "test", "smoke.txt"), "utf8").split("\n").filter((l) => l.trim() && !l.trim().startsWith("#"));
+    expect(entries.length).toBeGreaterThan(0);
+    for (const line of entries) {
+      const [path = "", why = ""] = line.split("#").map((s) => s.trim());
+      expect(why, line).toBeTruthy();
+      expect(existsSync(join(ROOT, path)), path).toBe(true);
+      expect(path, path).toMatch(/^test\/.*\.test\.ts$/);
+    }
+  });
+});
+
+// For coord's staging pipeline: the full suite's failing files run again, alone, at the tip (is it a flake?) and at
+// each landing of a batch (which landing broke it?). A file added by a later landing is not yet in an earlier tree:
+// there it cannot fail, so it is skipped, not counted a failure.
+describe("files: the named test files and nothing else, for coord's reruns", () => {
+  it("runs the files named", () => {
+    const r = sh(["files", "test/core/angles.test.ts", "test/scripts/logs-a-line.test.ts"]);
+    expect(r.status, r.out + r.err).toBe(0);
+    expect(r.out).toMatch(/Test Files {2}2 passed \(2\)/);
+    expect(r.out).not.toContain("Types:");
+    expect(r.last).toBe("test.sh: PASSED");
+  });
+
+  it("skips a file not in this tree, and says so", () => {
+    const r = sh(["files", "test/core/angles.test.ts", "test/cli/not-yet-written.test.ts"]);
+    expect(r.status, r.out + r.err).toBe(0);
+    expect(r.out).toContain("Not in this tree, skipped: test/cli/not-yet-written.test.ts");
+    expect(r.out).toMatch(/Test Files {2}1 passed \(1\)/);
+  });
+
+  it("passes with nothing to run when none of the files is in this tree", () => {
+    const r = sh(["files", "test/cli/not-yet-written.test.ts"]);
+    expect(r.status, r.out + r.err).toBe(0);
+    expect(r.out).toContain("None of the files named is in this tree");
+    expect(r.last).toBe("test.sh: PASSED");
+  });
+
+  it("wants the files named", () => {
+    const r = sh(["files"]);
+    expect(r.status).toBe(2);
+    expect(r.err).toMatch(/files <test file>/);
   });
 });
 
