@@ -48,7 +48,8 @@ export function steadySway(size: number, period: number, motion: number, phase =
 
 /** The game's value and the steady sway weighed by `calm`. */
 export function calmed(game: number, steady: number, calm: number): number {
-  return game + (steady - game) * calm;
+  if (calm <= 0 || !Number.isFinite(steady)) return game;
+  return game + (steady - game) * Math.min(1, calm);
 }
 
 /** The dusk at the picture's edges (0 to 0.55): none at ×1, deepening with each doubling of the rate, the most from about ×32. */

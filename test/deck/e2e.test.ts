@@ -416,6 +416,29 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(errors).toEqual([]);
   });
 
+  it("marks a buoy the ship knows at the edge when it is out of the picture, and out of the glass's field (the coordinator, 2026-12-18: what the captain knows does not vanish for the picture)", async () => {
+    type W = { __deck: DeckHandle };
+    // A buoy the frame carries now: in sight, or lost in the fog behind her (a "last seen" ghost); marked either way.
+    type F = { own: { heading: number }; things: { id: string; kind: string; name: string; dx: number; dy: number }[]; ghosts: { id: string; kind: string; name: string; dx: number; dy: number }[] };
+    await page.waitForFunction(() => { const f = (window as unknown as { __deck: { latest(): F | null } }).__deck.latest(); return !!f && [...f.things, ...f.ghosts].some((t) => t.kind === "mark"); }, undefined, { timeout: 8000 });
+    const { rel, name } = await deck(() => {
+      const f = (window as unknown as { __deck: { latest(): F } }).__deck.latest(), b = [...f.things, ...f.ghosts].find((t) => t.kind === "mark")!;
+      return { rel: ((Math.atan2(b.dx, b.dy) * 180) / Math.PI - f.own.heading + 540) % 360 - 180, name: b.name };
+    });
+    const buoyMarker = () => page.evaluate((n: string) => [...document.querySelectorAll("#labels .label.edge")].some((x) => (x.textContent ?? "").toLowerCase().includes(n.toLowerCase())), name);
+    // Looking away from it: a marker at the edge.
+    await deck((r: number) => { const d = (window as unknown as W).__deck; d.look.yaw = ((r + 180 + 540) % 360) - 180; d.look.pitch = -2; }, rel);
+    await page.waitForFunction((n: string) => [...document.querySelectorAll("#labels .label.edge")].some((x) => (x.textContent ?? "").toLowerCase().includes(n.toLowerCase())), name, { timeout: 8000 });
+    // The glass up, forty degrees off it: in the picture's width but outside the glass's round field, still marked.
+    await deck((r: number) => { const d = (window as unknown as W).__deck; d.look.yaw = ((r + 40 + 540) % 360) - 180; }, rel);
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(600);
+    expect(await buoyMarker()).toBe(true);
+    await page.keyboard.press("Tab");
+    await deck(() => { const d = (window as unknown as W).__deck; d.look.yaw = 0; d.look.pitch = -2; });
+    expect(errors).toEqual([]);
+  });
+
   it("goes below to the chart: the sheet drawn with its buoys and pencil, the orders beside it; and comes back on deck (the-chart-table.md, CT2, CT7)", async () => {
     const below = () => page.evaluate(() => !(document.querySelector("#below") as HTMLElement).hidden);
     // F6 sends "go below" through the order line, so it is in the command log (the user, 2026-12-17).

@@ -1754,7 +1754,7 @@ doubt. On a coast the land stands where it is, its shore at the tide, the sea br
   Tab                         raise the glass, level on the horizon (eight times); lower it
   hold the left button        with the glass up: steady it for some seconds, until your arms tire
   F2, F3                      the ribbon of bearings and the glass's aim mark; names, and the
-                              markers at the edges for ships out of the picture
+                              markers at the edges for ships and marks out of the picture
   click a marker at the edge  her name goes into the order line, and the eye turns to her
   F4, or the bar over words   filter the words: all, orders, captain, officers and crew, ship
   Alt+O, or ▾ by the bar      fold the words to the newest lines; drag an edge to size them

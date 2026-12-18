@@ -687,7 +687,8 @@ function drawLabels(f: PovFrame): void {
       // The range as the deck judges it, never the true one; none when she is hull down.
       const at = offsetToScene(t.dx, t.dy), range = t.range === null ? "hull down" : rangeWords(t.range);
       const top = Math.max(t.height, 3) + 2;
-      const edge = t.kind === "vessel" ? { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy } : undefined;
+      // Every thing the ship knows, vessel or mark, is marked at the edge when out of the picture or the glass.
+      const edge = { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy };
       place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
     }
     // The charted shore at night, where it is nearest her by the chart and the reckoning (charted.ts).
@@ -705,7 +706,7 @@ function drawLabels(f: PovFrame): void {
     }
     for (const g of f.ghosts) {
       const at = offsetToScene(g.dx, g.dy), ago = `last seen ${minutes(g.ago)} ago`;
-      const edge = g.kind === "vessel" ? { id: g.id, name: capital(g.name), words: ago, dx: g.dx, dy: g.dy } : undefined;
+      const edge = { id: g.id, name: capital(g.name), words: ago, dx: g.dx, dy: g.dy };
       place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(capital(g.name))} <small>${ago}</small>`, "ghost", 1e9 + Math.hypot(g.dx, g.dy), edge);
     }
   }

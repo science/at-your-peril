@@ -63,6 +63,9 @@ describe("her roll and pitch calmed at speed", () => {
     expect(calmed(3, -1, 0)).toBe(3);
     expect(calmed(3, -1, 1)).toBe(-1);
     expect(calmed(3, -1, 0.5)).toBe(1);
+    // At x1 the game's own, exactly, whatever the steady sway is (F8's steadied pitch must read 0, not NaN).
+    expect(calmed(0, Number.NaN, 0)).toBe(0);
+    expect(calmed(2, Number.POSITIVE_INFINITY, 0)).toBe(2);
   });
 });
 

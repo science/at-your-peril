@@ -2761,6 +2761,9 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
     line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
   - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`.
+  - **Every thing the ship knows marked at the edge** (2026-12-18, the coordinator from my list of what
+    the page hid): buoys and marks, and their "last seen" ghosts, get edge markers as vessels do, so
+    with the glass up a mark outside its round field is still pointed to (`drawLabels` in main.ts).
   - **The horizon over her rail** (finding 15, 2026-12-18, the agent's UAT of mission 2): the
     rail's height along her length (sheer, the hammocks in the nettings) now lives in
     `tools/deck/src/rail.ts`, which ship3d.ts draws from; `eyeOverRail` raises the captain's eye on
