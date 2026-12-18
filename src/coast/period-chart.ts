@@ -16,7 +16,7 @@
  *   the coast against itself: the master pilots by the land he sees, so the error is in latitude and longitude
  *   read off the sheet, and the chart frame draws it so.
  */
-import { BOTTOMS, type Bottom, type Coast, type Danger } from "./coast.ts";
+import { BOTTOMS, NO_SECOND, type Bottom, type Coast, type Danger } from "./coast.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import { CABLE } from "../core/units.ts";
 import { toLatLon, type LatLon } from "../core/geo.ts";
@@ -94,8 +94,8 @@ function offFrom(d: { x: number; y: number }, salt: number): { x: number; y: num
 /** The chart of a coast by its spec. */
 export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
   const b = spec.block, cols = Math.ceil(coast.cols / b), rows = Math.ceil(coast.rows / b);
-  const depth = new Int16Array(cols * rows), bottom = new Uint8Array(cols * rows);
-  const rock = BOTTOMS.indexOf("rock"), weed = BOTTOMS.indexOf("weed"), counts = new Uint16Array(BOTTOMS.length);
+  const depth = new Int16Array(cols * rows), bottom = new Uint8Array(cols * rows), also = new Uint8Array(cols * rows).fill(NO_SECOND);
+  const rock = BOTTOMS.indexOf("rock"), weed = BOTTOMS.indexOf("weed"), unknown = BOTTOMS.indexOf("unknown"), counts = new Uint16Array(BOTTOMS.length);
   for (let J = 0; J < rows; J++) for (let I = 0; I < cols; I++) {
     let sum = 0, n = 0, least = Infinity;
     counts.fill(0);
@@ -116,6 +116,13 @@ export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
     for (let x = 1; x < counts.length; x++) if (counts[x]! > counts[most]!) most = x;
     // Rocky ground (rock, or weed over rock) over a quarter of the block is printed as such: the more of the two.
     bottom[K] = (counts[rock]! + counts[weed]!) * 4 >= n ? (counts[weed]! > counts[rock]! ? weed : rock) : most;
+    // A second kind over a quarter of the block is written after the main ("fs.sh"); not unknown, nor the main's own.
+    let next = -1;
+    for (let x = 0; x < counts.length; x++) {
+      if (x === bottom[K] || x === unknown || (bottom[K] === rock && x === weed) || (bottom[K] === weed && x === rock)) continue;
+      if (next < 0 || counts[x]! > counts[next]!) next = x;
+    }
+    if (next >= 0 && counts[next]! * 4 >= n) also[K] = next;
   }
 
   const chosen = new Map<Danger, { fate: RockFate; to?: { x: number; y: number } }>();
@@ -135,5 +142,5 @@ export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
     if (to) dangers.push({ ...d, x: to.x, y: to.y });
   }
   const { chart: _survey, ...rest } = coast;
-  return { ...rest, name: `${coast.name}, the period chart`, cell: coast.cell * b, cols, rows, depth, bottom, dangers, sheet: spec.sheet, rocks, ...(spec.soundings ? { soundings: spec.soundings } : {}) };
+  return { ...rest, name: `${coast.name}, the period chart`, cell: coast.cell * b, cols, rows, depth, bottom, also, dangers, sheet: spec.sheet, rocks, ...(spec.soundings ? { soundings: spec.soundings } : {}) };
 }

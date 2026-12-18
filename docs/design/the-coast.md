@@ -716,7 +716,10 @@ bring up the same kinds.
 - **CB2:** `ChartSpec.soundings` (`src/coast/period-chart.ts`), read by `chartCoast`; `BOTTOM_LETTERS`. Built
   2026-12-18.
 - **CB3:** the deck's chart page prints the casts' letters ("9 s"), and a cast with no bottom as a bare dot, its
-  words only on the first after one with bottom (ce's finding, 2026-12-18); mixed bottoms ("fs.sh").
+  words only on the first after one with bottom (ce's finding, 2026-12-18); mixed bottoms ("fs.sh"). Built
+  2026-12-18: the casts by ce's finding; the mixed bottoms by `Coast.also`, the period chart's second kind where it
+  covers a quarter of a block (`bottomsAt`, `bottomNotation`, `chartBottoms` in `src/coast/coast.ts`), printed on the
+  soundings and said by the master ("Fine sand and shell, by the chart, sir", `chartWords`).
 - **CB4:** the god view's coast layer: the chart's notation, and the truth beside it where the chart is wrong.
 - **CB5:** the help (`lead`, `chart`) and the player guide (`lead.md`, `chart.md`): reading the bottom.
 

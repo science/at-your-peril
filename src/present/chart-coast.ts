@@ -11,7 +11,7 @@
  */
 import { toLatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
-import { BOTTOM_LETTERS, bottomAt, chartedDepth, type Coast, type Coastal } from "../coast/coast.ts";
+import { bottomNotation, bottomsAt, chartedDepth, type Coast, type Coastal } from "../coast/coast.ts";
 import { fixedDraw, graticuleOf, type PeriodChart } from "../coast/period-chart.ts";
 import { FATHOM } from "../ship/ground-tackle.ts";
 import type { World } from "../orders/world.ts";
@@ -90,7 +90,7 @@ export function chartCoast(world: World): ChartCoast | null {
   for (const p of points) {
     const d = chartedDepth(paper, p);
     if (!(d > 0)) continue;
-    const letter = BOTTOM_LETTERS[bottomAt(paper, p)];
+    const letter = bottomNotation(bottomsAt(paper, p));
     const [lat, lon] = ll(p.x, p.y);
     soundings.push({ lat, lon, fathoms: Math.floor(d / FATHOM + 1e-6), ...(letter ? { bottom: letter } : {}) });
   }

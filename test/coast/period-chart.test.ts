@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartedDepth, chartSays, type Coast } from "../../src/coast/coast.ts";
+import { BOTTOMS, bottomNotation, bottomsAt, chartBottoms, chartedDepth, chartSays, type Coast } from "../../src/coast/coast.ts";
 import { periodChart, type ChartSpec } from "../../src/coast/period-chart.ts";
 import { FATHOM } from "../../src/ship/ground-tackle.ts";
 import { PINNACLE, TEST_ORIGIN, testCoast } from "./support.ts";
@@ -43,5 +43,31 @@ describe("the period chart (the-coast.md, section 6; CS9)", () => {
   it("is the survey's own where the coast has no period chart", () => {
     const w = bay(testCoast());
     expect(chartSays(w, PINNACLE)).toBe(chartedDepth(w, PINNACLE));
+  });
+});
+
+describe("a chart's mixed bottom (the bottom on the chart: \"fs.sh\")", () => {
+  // Blocks of 5 by 5 cells; a block whose cells are three parts fine sand and one part shell, or more, is "fs.sh".
+  const mixed = (shellEvery: number) => {
+    const coast = testCoast(), fine = BOTTOMS.indexOf("fine sand"), shell = BOTTOMS.indexOf("shell");
+    const bottom = coast.bottom.map((_, k) => (k % shellEvery === 0 ? shell : fine));
+    const sea = { ...coast, bottom: Uint8Array.from(bottom), dangers: [] };
+    return { ...sea, chart: periodChart(sea, { block: 5, sheet: NONE }) };
+  };
+  const deep = { x: 0, y: 800 };
+
+  it("writes the second kind after the main where it covers a quarter of the block or more", () => {
+    const w = bay(mixed(3));
+    expect(chartBottoms(w, deep)).toEqual(["fine sand", "shell"]);
+    expect(bottomNotation(chartBottoms(w, deep))).toBe("fs.sh");
+  });
+
+  it("writes the main kind alone where the second is less", () => {
+    expect(chartBottoms(bay(mixed(7)), deep)).toEqual(["fine sand"]);
+  });
+
+  it("the survey itself names one kind a cell", () => {
+    const w = bay(mixed(3));
+    expect(bottomsAt(w, deep)).toHaveLength(1);
   });
 });

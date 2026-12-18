@@ -7,7 +7,7 @@ import { BOTTOM_LETTERS, BOTTOMS, rocky } from "../../src/coast/coast.ts";
 import { armingWords } from "../../src/orders/lead.ts";
 import { BOTTOM_BITE, BOTTOM_HOLD } from "../../src/orders/anchors.ts";
 import { GROUND_FRICTION } from "../../src/orders/ground.ts";
-import { groundWords } from "../../src/orders/master-asks.ts";
+import { chartWords, groundWords } from "../../src/orders/master-asks.ts";
 
 describe("the finer kinds of bottom (CB1)", () => {
   it("are appended, so the coast's grid keeps the meaning of every byte it holds", () => {
@@ -36,5 +36,14 @@ describe("the finer kinds of bottom (CB1)", () => {
     expect(BOTTOM_HOLD["fine sand"]).toBe(BOTTOM_HOLD.sand);
     expect(BOTTOM_BITE.weed).toBeLessThan(BOTTOM_BITE.stones);
     expect(GROUND_FRICTION["fine sand"]).toBeLessThan(GROUND_FRICTION.sand);
+  });
+});
+
+describe("a chart's mixed bottom in the master's words", () => {
+  it("joins the two kinds, the main first", () => {
+    expect(chartWords(["fine sand", "shell"])).toBe("fine sand and shell");
+    expect(chartWords(["shell", "gravel"])).toBe("sand, shell and gravel");
+    expect(chartWords(["rock", "sand"])).toBe("rock and sand");
+    expect(chartWords(["coarse sand"])).toBe("coarse sand");
   });
 });

@@ -40,7 +40,9 @@ hold next to nothing, and hole a hull that strikes them.
 
 The chart writes the bottom beside each sounding in letters, as the charts of the period did, and
 your pencilled casts carry the same: s sand, fs fine sand, crs coarse sand, m mud, sh shell,
-g gravel, st stones, r rock, wd weed.
+g gravel, st stones, r rock, wd weed. Where the chart found two kinds it writes both, the main one
+first: "fs.sh" is fine sand with shells, "wd.g" weed over rock with gravel between. The arming
+brings up what lies under the lead at that cast, one kind.
 
 ## Speed
 

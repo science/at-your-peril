@@ -53,6 +53,11 @@ export interface Coast {
   depth: Int16Array;
   /** Each cell's bottom, as an index into BOTTOMS. */
   bottom: Uint8Array;
+  /**
+   * A chart's mixed bottom: each cell's second kind, an index into BOTTOMS, or NO_SECOND (the bottom on the chart, CB:
+   * "fs.sh", fine sand and shell, the main kind first). Only a period chart has it; the survey names one kind a cell.
+   */
+  also?: Uint8Array;
   dangers: readonly Danger[];
   /** The bay's tide, from a standard port's constants by the place's differences; none, the water stands at datum. */
   tide?: CoastTide;
@@ -176,6 +181,33 @@ function depthOn(world: Coastal, coast: Coast, pt: Pt): number {
 /** The kind of bottom at a world position: a danger's where one lies, else the cell's; unknown with no coast. */
 export function bottomAt(world: Coastal, pt: Pt): Bottom {
   return world.coast ? bottomOn(world, world.coast, pt) : "unknown";
+}
+
+/** A cell with no second kind in `Coast.also`. */
+export const NO_SECOND = 255;
+
+/** The bottom's kinds at a world position, the main first and a chart's second after it ("fs.sh"). */
+export function bottomsAt(world: Coastal, pt: Pt): Bottom[] {
+  const coast = world.coast;
+  if (!coast) return ["unknown"];
+  const main = bottomOn(world, coast, pt), also = coast.also;
+  if (!also) return [main];
+  const p = inCoast(world, coast, pt);
+  if (dangersNear(coast, p)[0]) return [main];
+  const second = also[cellAt(coast, p)]!;
+  return second === NO_SECOND ? [main] : [main, BOTTOMS[second]!];
+}
+
+/** The chart's letters for a bottom of one kind or two, joined by a full stop, the main first: "fs.sh"; null unknown. */
+export function bottomNotation(kinds: readonly Bottom[]): string | null {
+  const letters = kinds.map((k) => BOTTOM_LETTERS[k]).filter((l): l is string => !!l);
+  return letters.length ? letters.join(".") : null;
+}
+
+/** The kinds the captain's chart marks at a world position, the main first: the period chart's, or the survey's. */
+export function chartBottoms(world: Coastal, pt: Pt): Bottom[] {
+  const coast = world.coast;
+  return coast ? bottomsAt({ ...world, coast: coast.chart ?? coast }, pt) : ["unknown"];
 }
 
 /** The kind of bottom the captain's chart marks at a world position: the period chart's, or the survey's. */

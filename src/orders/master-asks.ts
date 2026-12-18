@@ -9,7 +9,7 @@
 import { aboutTimeWords } from "../core/clock.ts";
 import { moonPhase, risings, isUp } from "../core/sky.ts";
 import { numberWords } from "../core/words.ts";
-import { chartBottom, tideHeight, type Bottom } from "../coast/coast.ts";
+import { chartBottoms, tideHeight, type Bottom } from "../coast/coast.ts";
 import { momentOf } from "./clarity.ts";
 import { armingWords, castLead, FATHOM } from "./lead.ts";
 import { draughtOf } from "./lighten.ts";
@@ -25,6 +25,15 @@ const FRESH_S = 180;
 /** The ground she lies on, as the master names it. */
 export function groundWords(b: Bottom): string {
   return b === "shell" ? "sand and shell" : b === "unknown" ? "ground" : b === "weed" ? "weed over rock" : b;
+}
+
+/** A chart's bottom of one kind or two in the master's words: "fine sand and shell", "sand, shell and gravel". */
+export function chartWords(kinds: readonly Bottom[]): string {
+  const [main, second] = kinds;
+  const first = main === "rock" ? "rock" : groundWords(main!);
+  if (!second) return first;
+  const then = second === "shell" ? "shell" : groundWords(second);
+  return first.includes(" and ") ? `${first.replace(" and ", ", ")} and ${then}` : `${first} and ${then}`;
 }
 
 const ENDS: Record<string, string> = { forefoot: "forward", midships: "amidships", heel: "aft" };
@@ -82,9 +91,11 @@ export function bottomAnswer(world: World, v: Vessel): string {
     if (last.fathoms === null) return "No bottom with the hand line, sir.";
     if (last.bottom) return armingWords(last.bottom);
   }
-  const b = chartBottom(world, v.ship);
+  const kinds = chartBottoms(world, v.ship);
   castLead(world, v);
-  return `${b === "rock" ? "Rock" : b === "weed" ? "Weed over rock" : b === "unknown" ? "The chart doesn't say" : `${groundWords(b).charAt(0).toUpperCase()}${groundWords(b).slice(1)}`}, by the chart, sir. I'll have the lead armed to make sure.`;
+  if (kinds[0] === "unknown") return "The chart doesn't say, sir. I'll have the lead armed to make sure.";
+  const words = chartWords(kinds);
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}, by the chart, sir. I'll have the lead armed to make sure.`;
 }
 
 /** The moon's age and phase in words: "a waxing moon, nine days old". */
