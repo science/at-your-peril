@@ -10,9 +10,10 @@ captain's view. A typed order the game does not understand may be one queued for
 
 HMS *Pelican* hove to off a cove at 16:00 on 29 November 1796, four French passengers aboard. The friends ashore
 show a lantern from 20:00. Seed 6 is the demo's; seed 1 is a night with too much surf.
-- She drifts east while hove to: "steer south by west" to stand in, then "heave to" about a mile off.
-- Ask "where is the cove?" and "where is the light?". Watch the light go, the moon, the lookout reporting the land.
-- When the light shows: "answer with one light". Then "hoist out the cutter" and "land the passengers at the cove".
+- "darken ship"; wait to about 19:00; ask "where is the cove?" and steer by his bearing (she drifts east while hove
+  to); "heave to" about a mile off. Watch the light go, the moon, the lookout reporting the land.
+- When the light shows: "answer with one light". Then "hoist out the cutter" and "Mr Lisle, land the passengers at
+  the cove" (try it while she is still being hoisted out: it is kept).
 - The cutter goes in under muffled oars and her officer reports when she is back alongside.
 - Try: not answering the light; standing in too close (the lead, the master's shoal warnings, grounding).
 

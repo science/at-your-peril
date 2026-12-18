@@ -19,6 +19,10 @@ Directional first, the rest as one "keep the defaults as built?" with exceptions
 - E. Difficulty: honest colours in the first command (item 16); the anchorage's stranger (item 30: she runs at the
   first gun unless our guns already bear within two cables; struck at anchor she lies to it; firing under French
   colours or none is perfidy).
+- E2. The landing (ce): should the master's reckoning be enough to find the cove in the dark, or should a good
+  landing need the captain's own pilotage (the lead, the chart, the land's shape)? A night too heavy to land (about
+  one in six): the passengers wait for the next night at a day's cost to the week, or the player may risk the surf
+  at a cost in men and boats?
 - F. After the UAT: what the user found, and whether mission 2's pieces should now be joined into one mission (phase
   5) or the week (phase 4) finished first.
 - G. Everything else below: keep the defaults as built, naming any exceptions.
