@@ -173,7 +173,12 @@ export interface Convoy {
   firedUnderFalseColours: boolean;
   firedUnder?: "french" | "none";
   /** The end, once it has come: why. */
-  ended: null | "all-done" | "fog" | "taken";
+  ended: null | "all-done" | "fog" | "taken" | "blown-over";
+  /**
+   * The anchorage's blow (J6; agreed with ce, 2026-12-18): a stranger's convoy only. `gale`, the mean wind has reached
+   * force 7; `easedSince`, it has been below force 6 since then, unbroken. Half an hour eased, the day is over.
+   */
+  blow?: { gale: boolean; easedSince: number | null };
   /**
    * One stranger and no escorts (the anchorage, anchoring.md Decided here 20): she runs for the open sea (`fog` is her
    * offing), and the day ends at `endsAt` with no evening fog. The first command's own words (its count in the
@@ -656,6 +661,19 @@ export function awaitsPossession(w: World, c: Convoy): boolean {
 }
 
 /** One step of the convoy: every LOOK_EVERY seconds, what each French master makes of the sloop, and what he does. */
+/** Force 7 and force 6's lower bounds (kn), and how long the wind must stay eased (s) before the day closes. */
+const BLOW = { galeKn: 28, easedKn: 22, settledS: 1800 };
+
+/** The anchorage's gale blown out (J6): it reached force 7, and has stayed below force 6 for half an hour since. */
+function blownOver(w: World, c: Convoy): boolean {
+  const kn = toKnots(w.wind.meanSpeed), b = (c.blow ??= { gale: false, easedSince: null });
+  if (kn >= BLOW.galeKn) b.gale = true;
+  if (!b.gale) return false;
+  if (kn >= BLOW.easedKn) { b.easedSince = null; return false; }
+  b.easedSince ??= w.t;
+  return w.t - b.easedSince >= BLOW.settledS;
+}
+
 export function stepConvoy(w: World, events: readonly GameEvent[], theirs: readonly GameEvent[] = []): GameEvent[] {
   const c = w.convoy;
   if (!c || c.ended) return [];
@@ -867,9 +885,13 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   out.push(...stepRetake(w, c));
   const n = convoyCount(w);
   const merchantsDone = c.vessels.filter((x) => x.role === "merchant").every((x) => x.state === "taken" || x.state === "escaped");
+  const over = !!c.stranger && blownOver(w, c); // kept each step, so the half hour is counted whatever else ends the day
   if (c.ended === "taken") { /* the sloop boarded and taken (press.ts) */ }
   // A convoy with no vessels (the anchorage without its stranger) ends only by the clock.
   else if (c.vessels.length && n.escortsBeaten === n.escorts && merchantsDone && !awaitsPossession(w, c)) c.ended = "all-done";
+  // The gale blown out closes the anchorage's day (J6), once no stranger is left sheltering: one still in the cove
+  // weighs in the evening and stands out (Decided here 19), and her going ends the day as all done.
+  else if (over && c.vessels.every((x) => x.state === "taken" || x.state === "escaped")) c.ended = "blown-over";
   else if (w.t >= c.endsAt) {
     c.ended = "fog";
     // Whatever was not taken or struck is lost in the fog; the anchorage's stranger is where she is (no fog there).

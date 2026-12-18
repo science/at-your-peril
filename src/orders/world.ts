@@ -95,7 +95,7 @@ import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { createSea, stepSea, type SeaState } from "../weather/sea-state.ts";
 import { createWind, currentWind, stepWind, type WindState } from "../weather/wind.ts";
 import type { CrewEvent } from "../crew/events.ts";
-import { createCrew, orderHelm, stepCrew, type CrewState, type Weatherliness } from "../crew/master.ts";
+import { createCrew, orderHelm, orderManoeuvre, stepCrew, type CrewState, type Weatherliness } from "../crew/master.ts";
 import type { GameEvent, Order, OrderSpec } from "./types.ts";
 // orders.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { issueSteps } from "./orders.ts";
@@ -106,7 +106,7 @@ import { keepSpares } from "./spares.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
 import { stepAlarm, watchPosts, type AlarmState } from "./alarm.ts";
-import { stepLevelOrders, type LevelOrders } from "./level-orders.ts";
+import { placeTarget, stepLevelOrders, type LevelOrders } from "./level-orders.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -1099,12 +1099,18 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     if (o.spec.kind === "steer" && o.spec.distanceNm !== undefined) data.distanceNm = o.spec.distanceNm;
     if (o.spec.kind === "under-way" && crewEvents.some((e) => e.type === "UnderWayFailed")) data.failed = true;
     if (o.spec.kind === "chase") { data.name = o.spec.name; if (o.spec.how === "rake") data.how = "rake"; }
+    // Made for a place in the level's written orders (J6): the master says she is there, and heaves her to on it.
+    const place = o.spec.kind === "make-for" && v === ours(world) && placeTarget(world, o.spec.target) ? o.spec : null;
+    if (place) { data.name = place.name; data.place = true; }
     if (o.spec.kind === "handle-sail") { data.work = o.spec.work; data.name = o.spec.name; data.sails = o.spec.sails; }
     // In a sequence, the next order follows at once: a step, not a call for orders.
     if (v.queue?.after === o.id) {
       released = true;
       events.push({ t, type: "OrderStepDone", significance: 0, data: { ...data, next: v.queue.specs[0]!.kind, then: v.queue.specs[0] } });
-    } else events.push({ t, type: "OrderCompleted", significance: 2, data });
+    } else {
+      events.push({ t, type: "OrderCompleted", significance: 2, data });
+      if (place) orderManoeuvre(v.crew, v.ship, envOf(world), "heave-to");
+    }
   };
   const next = () => {
     if (!released || !v.queue) return events;

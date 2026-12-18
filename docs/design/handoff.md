@@ -1276,6 +1276,11 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   anchor short of the long service, ride it out, the stranger struck, taken or got away. The master's "what would you
   advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
   A place named in written orders was not a mark; ce made it one ("make for the anchorage", `placeTarget`).
+- **Decided here 27, from J6** (2026-12-18): the arrival at a level place (`complete` in world.ts's `updateOrders`
+  heaves her to; `orderDone` in text.ts words it) and the gale's end closing the anchorage's day (`blownOver` in
+  convoy.ts; `blownOverWords` in anchorage-level.ts, said by session.ts at `ConvoyEnded`). Golden unchanged. Not yet:
+  the career's date for the anchorage (waits on 4b's helper for the raid, the same path: the header, play.ts,
+  play-career.ts, game.ts).
 - **2026-12-18, the coordinator's (a), (b), (d)** (decisions.md 2026-12-18): `orderBookOf` skips the convoy section
   for `convoy.stranger`; `plotPosition` (chart.ts) at the glass returns within `CABLE` of the last own position on
   the chart unless a fix replaces a reckoning; `statusLine` (present/text.ts) drops leeway below 0.5 kn. Golden:

@@ -45,8 +45,8 @@ import { menOut } from "../orders/rulings.ts";
 import { bendLeft, sparesBelow, sparesOf } from "../crew/bending.ts";
 import { CARPENTER_S, menAtPumps, wellDepth, wellTrend, wellWords } from "../orders/water.ts";
 import { armingWords, fathomWords, leadCall } from "../orders/lead.ts";
-import type { Bottom } from "../coast/coast.ts";
-import { anchorName, type AnchorId } from "../ship/ground-tackle.ts";
+import { bottomAt, depthAt, type Bottom } from "../coast/coast.ts";
+import { anchorName, FATHOM, type AnchorId } from "../ship/ground-tackle.ts";
 
 /** The water at low water, in whole fathoms, as the master says it after working the tide off the cast. */
 function lowWords(n: number): string {
@@ -139,6 +139,11 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "tack" || kind === "wear") return `She's round, sir, on the ${tackOf(world)} tack.`;
   if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
   if (kind === "beat-to") return "We've fetched the mark, sir.";
+  if (kind === "make-for" && d.place && world.coast) {
+    // At a place in the level's orders (J6): the lead's depth and the arming's ground, and he heaves her to there.
+    const at = { x: v.x, y: v.y }, fm = Math.max(1, Math.round(depthAt(world, at) / FATHOM)), ground = bottomAt(world, at);
+    return `We're at ${String(d.name)}, sir: ${numberWords(fm)} fathom${fm === 1 ? "" : "s"}${ground === "unknown" ? "" : `, ${ground}`}. I'll heave her to here.`;
+  }
   if (kind === "chase" && d.how === "rake") return `We've crossed ${possessive(String(d.name))} stern, sir. Steady on ${compassName(v.heading)}.`;
   if (kind === "chase") return `We're up with ${String(d.name)}, sir: a cable off.`;
   if (kind === "lay-aboard") {

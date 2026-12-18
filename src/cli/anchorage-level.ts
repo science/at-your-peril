@@ -43,10 +43,26 @@ export const GALE = { from: 3600, over: 7200, kn: 36, easesAt: 6 * 3600, easesOv
  */
 export const STRANGER = { x: -5000, y: 72_000, kn: 8, berth: { x: -600, y: 500 }, via: { x: -1200, y: 2200 }, offing: { x: -1500, y: 6000 } };
 
-/** The level's end in words (anchoring.md, Decided here 20): the stranger taken, got away, or the day done. */
+/** The level's end in words (anchoring.md, Decided here 20): the stranger taken, got away, the gale over, or the day done. */
 export function strangerEndWords(w: World): string {
   const cv = w.convoy?.vessels[0], name = cv ? spokenName(w, cv.id) ?? "the stranger" : "the stranger";
-  return cv?.state === "taken" ? `${name} is taken` : cv?.state === "escaped" ? `${name} has got away` : "the day is done";
+  return cv?.state === "taken" ? `${name} is taken` : cv?.state === "escaped" ? `${name} has got away`
+    : w.convoy?.ended === "blown-over" ? "the gale has blown itself out" : "the day is done";
+}
+
+/**
+ * The gale blown out (J6): the master says so, and the first lieutenant how she came through it, by the day's
+ * result (the week reads the same, `anchorageResult`).
+ */
+export function blownOverWords(w: World): string[] {
+  const r = anchorageResult(w);
+  const lost = r.cablesLost === 1 ? "an anchor and its cable" : `${r.cablesLost} anchors and their cables`;
+  const how = r.outcome === "rode-it-out" ? "She rode it out at her anchors, sir: nothing lost."
+    : r.outcome === "dragged" ? "She dragged in the worst of it, sir, but her anchors hold her now."
+    : r.outcome === "lost-anchor" ? `She rode it out, sir, but we've lost ${lost}.`
+    : r.outcome === "put-to-sea" ? "We're clear of the land, sir, and the worst of it is past."
+    : "She's on the ground, sir.";
+  return ["Master: The gale has blown itself out, sir.", `First lieutenant: ${how}`];
 }
 
 /**

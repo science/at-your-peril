@@ -607,6 +607,15 @@ Each step lands green; the game is unchanged by A0 and A1.
 26. **The order book in the anchorage** (2026-12-18, the coordinating session): the lone stranger (`Convoy.stranger`)
     has no "convoy" section ("Take the convoy's merchantmen", "Beat off her escorts"); the level's aims, from its
     written orders, speak of her.
+27. **From J6's UAT of mission 2** (2026-12-18, passed on by the coordinating session; agreed with ce):
+    - "Make for" a place in the level's written orders ends with the master saying she is there, with the lead's
+      depth and the arming's ground, and heaving her to on it (`OrderCompleted` with `place`, world.ts; words in
+      `orderDone`). Before, he handed back the helm and she stood on toward the shore in silence.
+    - The anchorage's day closes when the gale has blown itself out: the mean wind reached force 7 and has stayed
+      below force 6 half an hour since (`blownOver`, convoy.ts, `Convoy.blow`), once no stranger is left sheltering
+      (her weighing in the evening and going ends the day as before). `ConvoyEnded` with how "blown-over"; the
+      master's and the first lieutenant's words (`blownOverWords`) before the level-over line. ce's week reads
+      `anchorageResult` at `ConvoyEnded` as before.
 
 ## The user's answers (2026-12-16)
 

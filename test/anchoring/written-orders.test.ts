@@ -5,16 +5,16 @@
  * first lieutenant's reminder of the next step (src/orders/level-orders.ts).
  */
 import { describe, expect, it } from "vitest";
-import { anchorageLevel } from "../../src/cli/anchorage-level.ts";
+import { ANCHORAGE, anchorageLevel } from "../../src/cli/anchorage-level.ts";
 import { startLevel } from "../../src/cli/game.ts";
-import { execute } from "../../src/cli/session.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
 import { anchorageStep } from "../../src/orders/anchorage-aims.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
 import { levelAim, REMIND_AFTER } from "../../src/orders/level-orders.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { depthAt } from "../../src/coast/coast.ts";
-import { knots } from "../../src/core/units.ts";
+import { CABLE, knots } from "../../src/core/units.ts";
 
 function run(w: World, seconds: number): GameEvent[] {
   const all: GameEvent[] = [];
@@ -121,5 +121,21 @@ describe("the anchorage's written orders at the terminal", () => {
     const { session } = anchorage();
     execute(session, "wait 1");
     expect(execute(session, "status").join("\n")).toMatch(/Aim: Have the cables bent, and stand in to the anchorage/);
+  });
+});
+
+describe("'make for the anchorage' brought to an end (J6, the mission 2 UAT, 2026-12-18)", () => {
+  it("the master says she is at the anchorage, with the lead's depth and ground, and heaves her to there", () => {
+    const w = anchorageLevel(1);
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "make for the anchorage");
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 40 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
+    const done = events.find((e) => e.type === "OrderCompleted")!;
+    expect(describeEvent(done, w)).toMatch(/^Master: We're at the anchorage, sir: [a-z-]+ fathoms(, sand)?\. I'll heave her to here\.$/);
+    for (let i = 0; i < 5 * 120; i++) stepWorld(w);
+    const me = ours(w).ship;
+    expect(Math.hypot(me.x - ANCHORAGE.x, me.y - ANCHORAGE.y)).toBeLessThan(2 * CABLE);
+    expect(me.u).toBeLessThan(knots(1.5));
   });
 });

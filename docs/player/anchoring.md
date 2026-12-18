@@ -160,7 +160,9 @@ where she lies (a boat can pass the spring only once the gale has eased), or let
 merchants of your first command, she runs at the first gun unless your guns are run out and bearing on
 her within two cables, and a shot about her may make her master strike; hoist your own colours before
 you fire. Struck, send a boat to take possession of her. The level ends when she is taken, when she has
-got away to seaward, or at midnight.
+got away to seaward, or at midnight. Played from the career's week, with no stranger, it ends sooner:
+half an hour after the gale has eased below force 6, the master says "The gale has blown itself out,
+sir", and the first lieutenant how she came through it.
 
 Your written orders, from Captain d'Auvergne at Jersey, are printed when the level opens: where the
 anchorage bears, the depth to anchor in (about nine fathoms, on the sand between the points), the
@@ -171,6 +173,7 @@ rises; ride it out. If the same aim has stood twenty minutes with no order from 
 lieutenant reminds you of the next step, and every twenty minutes after: "The anchorage bears
 south, about a mile and a half, sir, and the cables are not bent." Asked "what would you advise?",
 the master says where to bring her to. "Make for the anchorage" steers for it, where the master's
-reckoning puts it.
+reckoning puts it; there he says so, with the lead's depth and the ground, and heaves her to, ready for
+you to anchor: "We're at the anchorage, sir: nine fathoms, sand. I'll heave her to here."
 In the god view each anchor is drawn at its point with its cable, coloured by the strain on it,
 and the circle she may swing in.

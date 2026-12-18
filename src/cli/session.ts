@@ -60,7 +60,7 @@ import { allowedWords, bearingFrom, boardOrders, distanceWords as distanceInWord
 import { abandonTrial, allPartsDone, beginStation, createBoard, endDay, findStation, PARTS, progressNow, trialInHand } from "../exercise/board.ts";
 import { bestResult, type NotDone } from "../exercise/result.ts";
 import { convoyStatus, firstCommandReport } from "../exercise/first-command.ts";
-import { strangerEndWords } from "./anchorage-level.ts";
+import { blownOverWords, strangerEndWords } from "./anchorage-level.ts";
 import { accomplishedTasks, type Letter, type Progress } from "../exercise/progress.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
@@ -225,7 +225,11 @@ function onEvent(s: Session, e: GameEvent): void {
     // main course with the sloop taken; T83: the escorts went on firing into her an hour after the fog).
     const w = s.clock.world;
     // The anchorage's stranger (anchoring.md, Decided here 20): no first command's report, and her end in its words.
-    if (w.convoy?.stranger) s.pending.push("", `(The level is over: ${strangerEndWords(w)}. Quit to leave it.)`);
+    if (w.convoy?.stranger) {
+      // The gale blown out (J6): the master and the first lieutenant say so before the day closes.
+      if (e.data?.how === "blown-over") s.pending.push(...blownOverWords(w).map((x) => `[${shipsTime(e.t).slice(0, 5)}] ${x}`));
+      s.pending.push("", `(The level is over: ${strangerEndWords(w)}. Quit to leave it.)`);
+    }
     else s.pending.push("", ...firstCommandReport(w), "", `(The level is over: ${e.data?.how === "taken" ? "the sloop is taken" : "the day is done"}. Quit to leave it.)`);
     s.dayEnded = true;
     pause(s.clock);
