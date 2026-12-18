@@ -44,4 +44,17 @@ describe("the gunnery questions in the user's game (seed 27205)", () => {
     expect(execute(s, "send men back to the guns").join("\n")).toMatch(/The guns' crews have their men, sir\./);
     expect(execute(s, "fish the mainmast").join("\n")).toMatch(/Twelve men to fish the mainmast, aye aye, sir/);
   });
+
+  it("fire as they bear on any enemy, and only within effective range: kept on the guns through the colours' offer, ended by cease fire", () => {
+    const s = userGame();
+    for (const l of ["beat to quarters", "wait 6", "run out the guns", "wait 1"]) execute(s, l);
+    expect(execute(s, "fire as they bear on any enemy").join("\n")).toMatch(/Shall I hoist our own colours first\?/);
+    execute(s, "yes");
+    expect(s.clock.world.ships[0]!.guns!.free).toEqual({ any: true });
+    expect(execute(s, "fire only within effective range").join("\n")).toMatch(/\(1st Lieut\.\): Fire as they bear, only within effective range, aye aye, sir\./);
+    expect(s.clock.world.ships[0]!.guns!.free).toEqual({ any: true, within: "effective" });
+    execute(s, "cease fire");
+    expect(s.clock.world.ships[0]!.guns!.free).toBeUndefined();
+  });
 });
+

@@ -49,7 +49,9 @@ import { GUN_KINDS, portSillAt, type GunSide, type GunSpec, type ShotKind } from
 import { ensureGuns, gunSkill, gunsOf, raised, runOut, type Estimate, type GunState, type GunsState, type Salvo, type SalvoFall } from "./guns.ts";
 import { overGround } from "./reckoning.ts";
 import { loose, type Fall } from "./shot.ts";
-import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
+import { atQuarters, clearedForAction, clearingLeft, enemiesInSight } from "./quarters.ts";
+import { armedEnemy } from "./enemies.ts";
+import { shotRange } from "./gun-range.ts";
 import { gunReach } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
 import type { GunnerySeen } from "../exercise/exercise.ts";
@@ -190,22 +192,51 @@ function allOut(st: GunsState, v: Vessel, side: GunSide, t: number): boolean {
   return guns.some((g) => ready(st, g, t)) && guns.every((g) => !st.state[g.id]!.busy && (st.state[g.id]!.readyAt ?? 0) <= t + 1e-9);
 }
 
-/** The orders' gate: at quarters and cleared, with a target. */
-function gate(world: World, v: Vessel): { ok: false; why: "not at quarters" | "no target" } | { ok: false; why: "clearing"; seconds: number } | null {
+/** The orders' gate: at quarters and cleared, with a target (none wanted to fire on any enemy). */
+function gate(world: World, v: Vessel, any = false): { ok: false; why: "not at quarters" | "no target" } | { ok: false; why: "clearing"; seconds: number } | null {
   if (!atQuarters(world, v)) return { ok: false, why: "not at quarters" };
   if (!clearedForAction(world, v)) return { ok: false, why: "clearing", seconds: clearingLeft(world, v) };
-  if (!gunTarget(world, v)) return { ok: false, why: "no target" };
+  if (!any && !gunTarget(world, v)) return { ok: false, why: "no target" };
   return null;
 }
 
 const readyBearing = (world: World, v: Vessel, side?: GunSide) => {
-  const st = gunsOf(v), target = gunTarget(world, v)!;
-  return (v.cls.armament ?? []).filter((g) => (!side || g.side === side) && ready(st, g, world.t) && bears(v, g, target)).length;
+  const st = gunsOf(v);
+  return (v.cls.armament ?? []).filter((g) => {
+    if (side && g.side !== side) return false;
+    const target = sideTarget(world, v, g.side);
+    return !!target && ready(st, g, world.t) && bears(v, g, target);
+  }).length;
 };
 
-/** "Fire as they bear": the standing order. */
-export function fireAsTheyBear(world: World, v: Vessel = ours(world)): FireAnswer {
-  const no = gate(world, v);
+/** Whether a gun firing as they bear fires at this range: within its good work if the captain said so, else at the gun captain's judgement. */
+function inRangeFor(st: GunsState, g: GunSpec, range: number): boolean {
+  if (st.free?.within !== "effective") return withinWill(g, range);
+  const s = st.state[g.id]!, shot = s.loaded?.shot ?? s.shot ?? "round";
+  return range <= shotRange(GUN_KINDS[g.kind]!, shot, g.sill).effective;
+}
+
+/**
+ * What a side's guns fire at: the guns' target; firing on any enemy, the nearest armed enemy in sight that one of the
+ * side's guns bears on, the target first if it does.
+ */
+function sideTarget(world: World, v: Vessel, side: GunSide): (Pt & { id: string; name: string }) | null {
+  const target = gunTarget(world, v), st = gunsOf(v);
+  if (!st.free?.any) return target;
+  const guns = (v.cls.armament ?? []).filter((g) => g.side === side && !st.state[g.id]?.chase);
+  if (target && guns.some((g) => bears(v, g, target))) return target;
+  const foes = enemiesInSight(world, v, { madeOut: true }).filter((o) => armedEnemy(world, v, o) && guns.some((g) => bears(v, g, o.ship)))
+    .sort((a, b) => rangeTo(v.ship, a.ship) - rangeTo(v.ship, b.ship));
+  const her = foes[0];
+  return her ? { x: her.ship.x, y: her.ship.y, id: her.id, name: her.ship.name } : target;
+}
+
+/**
+ * "Fire as they bear": the standing order. `any`: on any armed enemy that bears ("fire as they bear on any enemy");
+ * `within`: only within effective range. Each is kept till fire ceases; an order naming neither keeps what was said.
+ */
+export function fireAsTheyBear(world: World, v: Vessel = ours(world), o: { any?: true; within?: "effective" } = {}): FireAnswer {
+  const no = gate(world, v, o.any || !!v.guns?.free?.any);
   if (no) return no;
   const chasePort = wantedOut(v) ? null : chasersOut(v);
   if (!wantedOut(v) && !chasePort) return { ok: false, why: "none out", side: sideToFight(world, v) };
@@ -213,6 +244,7 @@ export function fireAsTheyBear(world: World, v: Vessel = ours(world)): FireAnswe
   st.fire = "as-they-bear";
   st.chasePort = null;
   st.ceased = false;
+  if (o.any || o.within) st.free = { ...st.free, ...o };
   // Only the chase guns out: they fire as they bear, and the broadside is still in (T19).
   if (chasePort) return { ok: true, ready: readyBearing(world, v), broadsideIn: sideToFight(world, v), chasePort };
   return { ok: true, ready: readyBearing(world, v) };
@@ -322,6 +354,7 @@ export function ceaseFiring(world: World, v: Vessel = ours(world)): { ok: true }
   st.fire = null;
   st.broadside = null;
   st.ceased = true;
+  delete st.free;
   return { ok: true };
 }
 
@@ -661,7 +694,7 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   if (st.shots) st.shots = st.shots.filter((x) => t - x.t < SHOT_MEMORY);
   const skill = gunSkill(v);
   const events: GameEvent[] = watchFalls(world, v, st, skill);
-  if (!atQuarters(world, v)) { st.fire = null; st.broadside = null; st.broadsideWhenOut = null; }
+  if (!atQuarters(world, v)) { st.fire = null; st.broadside = null; st.broadsideWhenOut = null; delete st.free; }
   if (st.broadsideWhenOut && allOut(st, v, st.broadsideWhenOut, t)) { st.broadside = st.broadsideWhenOut; st.broadsideWhenOut = null; }
   if (!st.fire && !st.broadside && !st.warning) return events;
   const arm = v.cls.armament ?? [];
@@ -676,14 +709,15 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   };
   stepWarning(world, v, st, skill, record, events);
   if (!st.fire && !st.broadside) return events;
-  const target = gunTarget(world, v);
-  if (!target) return events;
   for (const side of ["starboard", "larboard"] as const) {
     if (st.broadside !== side && st.fire !== "as-they-bear") continue;
+    // A broadside is at the guns' target; as they bear, on any enemy, at the nearest that bears on this side.
+    const target = st.broadside === side ? gunTarget(world, v) : sideTarget(world, v, side);
+    if (!target) continue;
     const window = windowIn(world, v, side, aimFor(st, shotIn(st, arm.filter((g) => g.side === side && !st.state[g.id]!.chase))));
     if (window === null) continue;
     const range = rangeTo(v.ship, target);
-    const able = arm.filter((g) => g.side === side && !st.state[g.id]!.chase && ready(st, g, t) && bears(v, g, target) && (st.broadside === side || withinWill(g, range)));
+    const able = arm.filter((g) => g.side === side && !st.state[g.id]!.chase && ready(st, g, t) && bears(v, g, target) && (st.broadside === side || inRangeFor(st, g, range)));
     // A gun with a friend in its line holds its fire (the-convoy-and-the-summons.md, 7); ours, the first lieutenant says so once.
     const fouls = able.map((g) => fouledBy(world, v, g, target, skill));
     const guns = able.filter((_, i) => !fouls[i]);
@@ -710,11 +744,12 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
     }
   }
   // The chase guns fire at will only, each port at its moment in the pitch (chasers.md, model 5).
-  if (st.fire === "as-they-bear" || st.fire === "chasers") {
+  const target = gunTarget(world, v);
+  if (target && (st.fire === "as-they-bear" || st.fire === "chasers")) {
     const range = rangeTo(v.ship, target);
     for (const port of ["bow", "stern"] as const) {
       if (st.fire === "chasers" && st.chasePort && st.chasePort !== port) continue;
-      const able = arm.filter((g) => st.state[g.id]!.chase === port && ready(st, g, t) && bears(v, g, target) && withinWill(g, range) && !chaseHindered(world, v, g, port));
+      const able = arm.filter((g) => st.state[g.id]!.chase === port && ready(st, g, t) && bears(v, g, target) && inRangeFor(st, g, range) && !chaseHindered(world, v, g, port));
       if (!able.length) continue;
       const window = pitchWindowIn(world, v, port, aimFor(st, shotIn(st, able)));
       if (window === null) continue;

@@ -4048,6 +4048,72 @@
       ]
     },
     {
+      "id": "fire-any-enemy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire as they bear on any enemy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "as-they-bear",
+          "any": true
+        }
+      },
+      "lexicon": [
+        "fire as they bear on any enemy",
+        "free fire",
+        "fire at any enemy as they bear",
+        "open fire on any enemy",
+        "fire on whatever enemy bears"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "fire-within-effective",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire only within effective range",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "as-they-bear",
+          "within": "effective"
+        }
+      },
+      "lexicon": [
+        "fire only within effective range",
+        "fire as they bear within effective range",
+        "hold your fire till she is within effective range",
+        "fire as they bear but not beyond effective range"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "fire-any-within-effective",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire as they bear on any enemy within effective range",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "as-they-bear",
+          "any": true,
+          "within": "effective"
+        }
+      },
+      "lexicon": [
+        "fire as they bear on any enemy within effective range",
+        "fire at any enemy only within good range"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "fire-as-they-bear",
       "section": "deck",
       "status": "active",

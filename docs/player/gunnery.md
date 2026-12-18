@@ -249,6 +249,17 @@ and he gives a time for each side, from every gun's own crew: once they have fir
 runs ragged, a span ("Starboard: three ready now, the rest between one and two minutes, sir"). The
 times count from when she is cleared for action; not at quarters, he says how long clearing takes.
 
+**Free fire and range limits.** "Fire only within effective range" (or "fire as they bear within
+effective range", "hold your fire till she is within effective range") has each gun firing as they
+bear hold until she is within its good work with the shot it holds: a carronade holds where a long
+gun fires. The first lieutenant then does not tell you she is beyond our good work, for the guns are
+holding till she is not. "Fire as they bear on any enemy" (or "free fire") has each side fire at the
+nearest armed enemy in sight that its guns bear on, the guns' target first if it bears: with an
+escort on either beam, both broadsides are fought. Merchantmen are not fired on unless named. Both
+orders stand until you cease fire or beat the retreat, and may be given together ("fire as they bear
+on any enemy within effective range"). A broadside ordered is fired at the target at your word,
+whatever the range.
+
 Name carronades, long guns or the chasers, and he gives that kind only.
 
 **Watching the fall of shot.** The gun captains watch where their shot falls and lay the next round

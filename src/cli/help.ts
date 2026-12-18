@@ -879,7 +879,7 @@ ${more("gunnery.md")}`,
     examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "reload with fresh powder", "which guns are loaded?", "send the marines to man the guns", "put the sail trimmers on the guns", "status"] },
   },
   {
-    id: "reach", title: "How far the guns reach, whether they bear, when they are ready", aliases: ["ranges", "point-blank", "carry", "ready"],
+    id: "reach", title: "How far the guns reach, whether they bear, when they are ready", aliases: ["ranges", "point-blank", "carry", "ready", "free", "effective"],
     summary: "ask how far the guns carry, whether they bear and when they are ready",
     guide: "gunnery.md",
     body: `HOW FAR THE GUNS REACH
@@ -906,8 +906,13 @@ that brings a broadside to bear, one she will lie: "Bring her head to NW and the
 bear, sir." When they will be ready: a time for each side from every gun's own crew, so a span
 once the reload runs ragged ("three ready now, the rest between one and two minutes"), counted
 from when she is cleared for action.
+
+  fire only within effective range  (or hold your fire till she is within effective range): as they
+                                    bear, each gun holds till she is within its good work
+  fire as they bear on any enemy    (or free fire): each side at the nearest armed enemy it bears on
+Both stand till you cease fire; together: fire as they bear on any enemy within effective range.
 ${more("gunnery.md")}`,
-    examples: { commands: ["what is the range of our guns?", "how far do the carronades reach?", "how far will grape carry?", "will the guns bear on her?", "when will the guns be ready?", "when will the larboard guns be ready?"] },
+    examples: { commands: ["what is the range of our guns?", "how far do the carronades reach?", "how far will grape carry?", "will the guns bear on her?", "when will the guns be ready?", "when will the larboard guns be ready?", "fire only within effective range", "fire as they bear on any enemy"] },
   },
   {
     id: "firing", title: "Firing the guns", aliases: ["fire", "broadside", "bear", "aim", "cease", "heel", "roll", "elevation", "range", "engage", "rake", "gauge"],

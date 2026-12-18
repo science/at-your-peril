@@ -940,9 +940,34 @@ function readWarning(words: string[], ctx: ParseContext): DeckIntent | null {
  * "fire as they bear", "fire on the cask as they bear", "fire the great guns as they bear", "open fire",
  * "fire at her", "fire the starboard broadside", "fire a broadside at the hoy", "give her a broadside".
  */
+/**
+ * Free fire and its range (T96 item 4, the user's UAT of the first command): "fire as they bear on any enemy", "free fire",
+ * "fire only within effective range", "hold your fire till she is within effective range". The words for any enemy and for
+ * the range are taken out, and what is left must be an order to fire as they bear (or "fire" alone).
+ */
+const ANY_ENEMY = / (?:on|at|upon|into) (?:any|every|each|whatever|any other) (?:enemy|enemies|enemy ship|enemy vessel|french ship|french vessel|frenchman|ship|vessel|sail)(?: (?:that|which) bears?| bears?| as (?:she|they) bears?)?(?= |$)/;
+const EFFECTIVE = / (?:only )?(?:within|inside|in|at) (?:effective|good|killing) range(?: only)?(?= |$)| (?:but )?(?:not|never) (?:beyond|outside|past) (?:effective|good) range(?= |$)/;
+const AS_BEARS_ALONE = /^(?:fire|open fire|fire at will|fire as they bear|fire as she bears|fire as the guns bear|open fire as they bear|commence firing|only fire|fire only)$/;
+function readFreeFire(words: string[], ctx: ParseContext): DeckIntent | null {
+  let said = ` ${words.join(" ")}`;
+  if (/^ free fire$| fire at will on (?:any|every) enemy$/.test(said)) return { kind: "fire", how: "as-they-bear", any: true };
+  if (/^ (?:hold|hold your|reserve your|reserve) fire (?:till|until) (?:she is |she's |we are |we're |they are |she comes )?(?:within|inside|in) (?:effective|good) range$/.test(said)) return { kind: "fire", how: "as-they-bear", within: "effective" };
+  const any = ANY_ENEMY.test(said), within = EFFECTIVE.test(said);
+  if (!any && !within) return null;
+  said = said.replace(ANY_ENEMY, "").replace(EFFECTIVE, "").trim();
+  const flags = { ...(any ? { any: true as const } : {}), ...(within ? { within: "effective" as const } : {}) };
+  if (AS_BEARS_ALONE.test(said)) return { kind: "fire", how: "as-they-bear", ...flags };
+  // "Fire on the Vigilante as they bear within effective range": the target too, not with any enemy.
+  const rest = readFire(said.split(" "), ctx);
+  if (rest?.kind !== "fire" || rest.how !== "as-they-bear" || (any && rest.target)) return null;
+  return { ...rest, ...flags };
+}
+
 function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   const said = words.join(" ");
   if (CEASE_WORDS.includes(said)) return { kind: "cease-fire" };
+  const free = readFreeFire(words, ctx);
+  if (free) return free;
   // "Sweep her decks", "fire into her waist", "fire at her people": laid for her decks.
   if (words[0] === "sweep" || words[0] === "fire") {
     const rest = words.slice(1).filter((w) => w !== "at" && w !== "into" && w !== "her" && w !== "the" && w !== "on" && w !== "with" && w !== "guns");

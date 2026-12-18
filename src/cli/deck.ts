@@ -43,7 +43,7 @@ import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
-import { castLoose, chasersReadyIn, drawAndLoad, gunsOf, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { castLoose, chasersReadyIn, drawAndLoad, ensureGuns, gunsOf, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -831,7 +831,7 @@ function fireChasersAnswer(world: World, port?: "bow" | "stern", target?: string
   }
 }
 
-function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning", side?: GunSide, target?: string): string[] {
+function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning", side?: GunSide, target?: string, free: { any?: true; within?: "effective" } = {}): string[] {
   if (how === "warning") return warningAnswer(world, target);
   // Out of a trial (whose orders name the target), a vessel named is the one the guns are laid on (the-first-command.md).
   const named = target && !world.exercise ? trackedVessel(world, target) ?? world.batteries?.find((b) => b.id === target) : null;
@@ -841,10 +841,12 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
   if (target && !laid) return [`The guns have no orders to engage ${trackedVessel(world, target)?.name ?? world.objects.find((o) => o.id === target)?.name ?? "her"}, sir.`];
   // Under false colours, or none with the enemy in sight, the first lieutenant asks first (the-first-command.md, "False colours").
   const us = ours(world), flying = colours(us);
+  // Free fire and its range (T96 item 4) are kept on the guns at once, so that an offer said yes to fires so.
+  if (how === "as-they-bear" && (free.any || free.within) && atQuarters(world, us)) ensureGuns(us).free = { ...gunsOf(us).free, ...free };
   if (notOurColours(world, gunsOf(us).target) && offerOwnColours(world, flying, { how, ...(side ? { side } : {}) })) {
     return [inquiryWords(world.officers.inquiry!, world)];
   }
-  const r: FireAnswer = how === "broadside" ? fireBroadside(world, side) : fireAsTheyBear(world);
+  const r: FireAnswer = how === "broadside" ? fireBroadside(world, side) : fireAsTheyBear(world, us, free);
   if (r.ok) {
     const boat = boatInTheWay(world, side);
     if (how === "broadside") return [`${side ? `Fire the ${side} broadside, aye aye, sir!` : "Fire a broadside, aye aye, sir!"}${boat}`];
@@ -853,7 +855,9 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
       offerRunOut(world, r.broadsideIn, "as-they-bear");
       return [`Fire as they bear, aye aye, sir. Only the ${r.chasePort} chasers are run out, sir. Shall I run out the ${r.broadsideIn} guns?`];
     }
-    return [`Fire as they bear, aye aye, sir.${r.ready ? "" : " No gun bears on her yet."}${boat}`];
+    const any = !!gunsOf(us).free?.any, within = gunsOf(us).free?.within === "effective";
+    const order = `Fire as they bear${free.any ? " on any enemy" : ""}${free.within ? ", only within effective range" : ""}, aye aye, sir.`;
+    return [`${order}${r.ready ? "" : any ? " No gun bears on an enemy yet." : within ? " None bears within its range yet." : " No gun bears on her yet."}${boat}`];
   }
   switch (r.why) {
     case "not at quarters":
@@ -948,7 +952,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "guns") return gunsAnswer(world, order.work, order.side);
   if (order.kind === "load") return order.fresh ? freshAnswer(world, order.side, order.shot) : loadAnswer(world, order.shot, order.side);
   if (order.kind === "fire" && order.how === "chasers") return fireChasersAnswer(world, order.port, order.target);
-  if (order.kind === "fire") return order.how === "engage" ? engageAnswer(world, order.target) : fireAnswer(world, order.how, order.side, order.target);
+  if (order.kind === "fire") return order.how === "engage" ? engageAnswer(world, order.target) : fireAnswer(world, order.how, order.side, order.target, { ...(order.any ? { any: true as const } : {}), ...(order.within ? { within: order.within } : {}) });
   if (order.kind === "aim") {
     aimAt(world, order.aim);
     // His word on the shot in the guns, laid so (the user's UAT, 2026-12-18): once, with the order.

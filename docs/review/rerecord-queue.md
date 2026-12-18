@@ -373,6 +373,17 @@ run). Listed in `WAITING_FOR_RERECORD`.
 - The model: a kind `man-guns` in `DECK_KEYS` and `DECK_MODEL_KINDS`, with detail_words naming whom, read the same;
   `man-guns` in `MODEL_INTENT_KINDS` and `VERB_KIND`; then take it out of `WAITING_FOR_RERECORD`.
 
+### Free fire and range limits (T96 item 4, the user's UAT of the first command)
+
+The fire intent's as-they-bear gains two optional fields: `{ kind: "fire", how: "as-they-bear", any?: true, within?:
+"effective" }` ("fire as they bear on any enemy", "free fire"; "fire only within effective range", "hold your fire till
+she is within effective range"), kept on the guns as `GunsState.free` (`fireAsTheyBear` in `src/orders/firing.ts`).
+The lexicon reads them (`readFreeFire` in `deck-lexicon.ts`; fixture groups `fire-any-enemy`, `fire-within-effective`,
+`fire-any-within-effective`, lexicon lines only). Before the run: let the Jev verb for firing as they bear and the
+model's kind carry `any` (words: any enemy, whatever bears, free fire) and `within` (effective, good range), read in
+`decide.ts` and `deckIntent`; a Jev and a model line in each group ("let fly at anything French that bears", "don't
+waste shot beyond effective range").
+
 ### Men back to the guns from the work in hand (T96 item 4, the user's UAT of the first command)
 
 The intent `man-guns` gains `from: "work"` and an optional `side`: `{ kind: "man-guns", from: "work", side?: "larboard" |

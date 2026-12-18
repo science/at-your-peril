@@ -912,7 +912,7 @@ More: docs/player/gunnery.md
 
 ## help reach: How far the guns reach, whether they bear, when they are ready
 
-Also found by: ranges, point-blank, carry, ready. The guide's page: [How far the guns reach, whether they bear, when they are ready](gunnery.md).
+Also found by: ranges, point-blank, carry, ready, free, effective. The guide's page: [How far the guns reach, whether they bear, when they are ready](gunnery.md).
 
 ```text
 HOW FAR THE GUNS REACH
@@ -939,6 +939,11 @@ that brings a broadside to bear, one she will lie: "Bring her head to NW and the
 bear, sir." When they will be ready: a time for each side from every gun's own crew, so a span
 once the reload runs ragged ("three ready now, the rest between one and two minutes"), counted
 from when she is cleared for action.
+
+  fire only within effective range  (or hold your fire till she is within effective range): as they
+                                    bear, each gun holds till she is within its good work
+  fire as they bear on any enemy    (or free fire): each side at the nearest armed enemy it bears on
+Both stand till you cease fire; together: fire as they bear on any enemy within effective range.
 More: docs/player/gunnery.md
 ```
 

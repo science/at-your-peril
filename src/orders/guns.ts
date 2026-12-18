@@ -168,6 +168,11 @@ export interface GunsState {
   /** The standing order to fire as they bear: every gun, or the chase guns alone (ticket T14), at `chasePort` or every chase port. */
   fire?: "as-they-bear" | "chasers" | null;
   chasePort?: "bow" | "stern" | null;
+  /**
+   * Free fire and its range (T96 item 4): `any`, as they bear on any armed enemy, each side at the nearest its guns bear on;
+   * `within`, a gun firing as they bear holds till she is within its good work with the shot it holds. Kept till fire ceases.
+   */
+  free?: { any?: true; within?: "effective" };
   /** The captain has ceased fire and not ordered it again: once the powder is gone, the rounds left in the guns are given up. */
   ceased?: boolean;
   /** A broadside ordered, to be fired at the next moment in the roll. */

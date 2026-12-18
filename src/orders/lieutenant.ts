@@ -376,6 +376,8 @@ const BEYOND_GRACE = 60, BEYOND_AGAIN = 600;
 function beyondGoodWork(world: World): Seen | null {
   const me = ours(world), st = gunsOf(me);
   if (st.fire !== "as-they-bear" || !st.target) return null;
+  // The captain has said to fire only within effective range (T96 item 4): the guns hold beyond it, nothing to tell.
+  if (st.free?.within === "effective") return null;
   const her = world.ships.find((v) => v.id === st.target && v !== me);
   if (!her) return null;
   const held: Partial<Record<ShotKind, number>> = {};
