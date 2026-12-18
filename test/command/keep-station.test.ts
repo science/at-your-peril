@@ -176,3 +176,27 @@ describe("which vessel", () => {
     expect(parse("increase sails")).toEqual({ status: "exact", intent: { kind: "shift-sail", by: "more" } });
   });
 });
+
+describe("close and run parallel to her, so far off: a station on her beam (the user's UAT, 2026-12-18)", () => {
+  // "close with vigilante to 1.5 cables running parallel to her" was asked back: her course, or a station on her? Both:
+  // her beam, on the side we are, at the distance said; with none, the close's own, a cable.
+  const beam = (range?: number) => exact({ mode: "station", position: { part: "beam", ...(range === undefined ? {} : { range }) } });
+  const cases: [string, ReturnType<typeof beam>][] = [
+    ["close with the hoy to 1.5 cables running parallel to her", beam(cables(1.5))],
+    ["close with the hoy to a cable and a half, running parallel to her", beam(cables(1.5))],
+    ["close the hoy and run parallel to her at 2 cables", beam(cables(2))],
+    ["close with the hoy running parallel to her", beam()],
+    ["run alongside her at 2 cables", beam(cables(2))],
+    ["run alongside the hoy at half a cable", beam(cables(0.5))],
+    ["lie parallel to her at a cable and a half", beam(cables(1.5))],
+    ["sail parallel to the hoy at 2 cables", beam(cables(2))],
+    ["range up abeam of her at 2 cables", beam(cables(2))],
+    ["range up abeam of the hoy", beam()],
+  ];
+  for (const [line, want] of cases) it(`"${line}"`, () => expect(parse(line)).toEqual(want));
+
+  it("leaves her course alone without a distance, and laying her alongside without one", () => {
+    expect(parse("run parallel to the hoy")).toEqual({ status: "exact", intent: { kind: "match-course", target: "hoy" } });
+    expect(parse("run alongside the hoy")).toMatchObject({ status: "exact", intent: { kind: "lay-aboard", target: "hoy" } });
+  });
+});

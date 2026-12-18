@@ -2636,6 +2636,38 @@
       ]
     },
     {
+      "id": "parallel-hoy-at",
+      "section": "station",
+      "status": "active",
+      "canonical": "close with the hoy to 2 cables running parallel to her",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "station",
+          "position": {
+            "part": "beam",
+            "range": 370.4
+          }
+        }
+      },
+      "lexicon": [
+        "close with the hoy to 2 cables running parallel to her",
+        "close the hoy and run parallel to her at 2 cables",
+        "run alongside the hoy at 2 cables",
+        "lie parallel to the hoy at 2 cables",
+        "range up abeam of the hoy at 2 cables"
+      ],
+      "jev": [
+        "close the hoy to two cables and run along parallel with her",
+        "Mr Hale, bring us up two cables off the hoy and keep pace beside her"
+      ],
+      "model": [
+        "get us two cables off the hoy and sail along parallel to her"
+      ]
+    },
+    {
       "id": "hoy-on-our-starboard-beam",
       "section": "station",
       "status": "active",

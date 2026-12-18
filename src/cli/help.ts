@@ -450,11 +450,11 @@ them with the order ("I make her four knots, steering W"). He sails her by his t
                               "half a knot slower than her": under. "match her speed" ends it
   make four knots             a speed of our own, held with the sails until another sail order
   keep station two cables astern of the hoy
-                              he cons: steers and works the sails. Astern is on her track, so
-                              you turn where she turned ("follow the hoy" is this). Also ahead,
-                              on her bow, beam or quarter, starboard, larboard, lee or weather
-                              side: "on her lee beam, half a cable off". No distance named: a cable
-  follow her motions          astern in her wake, the officer of the watch at the helm, thirty
+                              he cons. Astern is on her track: you turn where she turned ("follow
+                              the hoy"). Also ahead, bow, beam, quarter; any side: "on her lee
+                              beam, half a cable off". No distance: a cable. "Close with her to 2
+                              cables running parallel to her", "run alongside her at 2 cables": beam
+  follow her motions        astern in her wake, the officer of the watch at the helm, thirty
                               seconds late at each of her turns; the master holds her speed. No
                               distance named: the master's if he keeps station astern, else as now
   close on the hoy at a knot until a cable off
@@ -481,7 +481,7 @@ How it goes:
 ${more("station-keeping.md")}`,
     examples: {
       orders: ["match speed with the hoy", "match course with the hoy", "match course and speed with the hoy", "steer her course", "give us a knot on the hoy", "half a knot slower than her", "make four knots", "keep station two cables astern of the hoy", "follow the hoy", "follow her motions", "keep station on her lee beam, half a cable off",
-        "close on the hoy at a knot until a cable off", "chase the hoy", "intercept the hoy", "separate from the hoy at 1 knot until 3 cables off", "draw off from her"],
+        "close with the hoy to 2 cables running parallel to her", "run alongside the hoy at 2 cables", "close on the hoy at a knot until a cable off", "chase the hoy", "intercept the hoy", "separate from the hoy at 1 knot until 3 cables off", "draw off from her"],
     },
   },
   {

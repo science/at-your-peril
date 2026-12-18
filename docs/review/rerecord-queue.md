@@ -13,6 +13,21 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Close her and run parallel to her, so far off (the user's UAT, 2026-12-18)
+
+Lexicon only so far, and no new intent, verb or kind, so nothing in `WAITING_FOR_RERECORD`. "close with vigilante to 1.5
+cables running parallel to her", "close the brig and run parallel to her at 2 cables", "run alongside her at 2 cables",
+"lie parallel to her at a cable", "range up abeam of her" are read as `{ kind: "keep-station", mode: "station",
+position: { part: "beam", range? } }`: her beam, on the side we are, a cable if no distance (`readParallel` in
+`src/command/lexicon.ts`). Without a distance, "run parallel to her" stays `match-course` and "run alongside her"
+`lay-aboard`. In the UAT the paid tiers asked back "steer her course, or keep station on her?". Fixture group
+`parallel-hoy-at`, with Jev and model lines unrecorded until the run. To add just before the run:
+- Jev: to the `keep_station` verb's description, "closing her and running parallel to her at a distance is a station
+  on her beam: 'close with her to two cables running parallel to her', 'run alongside her at two cables'".
+- The model: beside "keep-station" in `src/command/model.ts`, the same sentence, with `station_mode` "station" and the
+  beam position.
+- Check that the `parallel-hoy-at` lines and `match-course`'s "sail parallel to the hoy" come back each as their own.
+
 ### Her draught, and the user's words for the depth and a cast (T93, 2026-12-18)
 
 A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "draught" }` ("what does

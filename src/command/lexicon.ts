@@ -265,6 +265,14 @@ const FRAMES: Frame[] = [
     },
   },
   {
+    // Close her and run parallel to her, so far off (the user's UAT, 2026-12-18): her beam, on the side we are on, read whole.
+    verb: "keep-station",
+    phrases: [""],
+    whole: true,
+    keepsHer: true,
+    read: readParallel,
+  },
+  {
     // Keep her on our beam (the-masters-close-orders.md): station on her beam, on the side we are on.
     verb: "keep-station",
     phrases: ["keep", "hold"],
@@ -831,6 +839,46 @@ function trailingDistance(rest: string): { words: string; range?: number } {
     if (d && d.m > 0 && d.text === tail.join(" ")) return { words: ws.slice(0, -k).filter((w) => w !== "at").join(" "), range: d.m };
   }
   return { words: rest };
+}
+
+/** A distance anywhere in the words ("to 1.5 cables", "at half a cable", "2 cables off"): the words without it, and it in metres. */
+function anyDistance(rest: string): { words: string; range?: number } {
+  const ws = rest.split(" ").filter(Boolean);
+  for (let k = Math.min(5, ws.length); k >= 1; k--) {
+    for (let i = 0; i + k <= ws.length; i++) {
+      const text = ws.slice(i, i + k).join(" "), d = findStationDistance(text);
+      if (!d || d.m <= 0 || d.text !== text) continue;
+      const before = ws.slice(0, i), after = ws.slice(i + k);
+      if (before.length && (before[before.length - 1] === "to" || before[before.length - 1] === "at")) before.pop();
+      if (after[0] === "off") after.shift();
+      return { words: [...before, ...after].join(" "), range: d.m };
+    }
+  }
+  return { words: rest };
+}
+
+const PARALLEL_CLOSE = /^(?:close up with|close up on|close in on|close with|close on|close|bear down on|run down on|come up with) (.+?) (?:and )?(?:running|sailing|lying|keeping|steering|run|sail|lie|keep|steer) (?:parallel|abreast) (?:to|with|of)(?: (.+))?$/;
+const PARALLEL = /^(?:run|sail|lie|keep|stay|steer|lay us|lay her|get) (?:parallel|abreast) (?:to|with|of) (.+)$/;
+const ALONGSIDE = /^(?:run|range up|come up|lie|sail|keep|stay|get) (alongside|abeam|abreast)(?: of)? (.+)$/;
+
+/**
+ * Close her and run parallel to her, so far off (the user's UAT, 2026-12-18: "close with vigilante to 1.5 cables running
+ * parallel to her"): a station on her beam, on the side we are on, at the distance said; with none, a cable, the close's
+ * own. Without a distance "run parallel to her" stays her course, and "run alongside her" laying her aboard.
+ */
+function readParallel(rest: string, ctx: ParseContext): SlotResult {
+  const { words, range } = anyDistance(rest);
+  const beam = (who: string) => onHerBeam(who, range, ctx);
+  const close = PARALLEL_CLOSE.exec(words);
+  if (close) {
+    const after = close[2] ?? "";
+    return after === "" || /^(?:her|him|it|them)$/.test(after) || after === close[1] ? beam(close[1]!) : null;
+  }
+  const par = PARALLEL.exec(words);
+  if (par) return range === undefined ? null : beam(par[1]!);
+  const by = ALONGSIDE.exec(words);
+  if (by) return by[1] === "alongside" && range === undefined ? null : beam(by[2]!);
+  return null;
 }
 
 /** A vessel in sight, named or "her" (the quarry, the vessel kept on, the one in sight): the order made for her, or which. */

@@ -128,6 +128,12 @@ she comes in sight again the watch on her begins again from nothing.
   quarter. The side can be starboard, larboard, lee or weather; lee and weather are taken from the
   wind when you give the order. No side named, the side you are on. No distance named, a cable.
   From the wrong side of her he passes under her stern, never across her bows.
+- **Close her and run parallel to her.** `close with the hoy to 2 cables running parallel to her`,
+  `close the brig and run parallel to her at a cable and a half`, `run alongside her at 2 cables`,
+  `lie parallel to the brig at a cable`, `range up abeam of her`. A station on her beam, on the side
+  you are on, at the distance you name, or a cable. He closes her, then keeps her course and her
+  speed beside her. Without a distance, `run parallel to her` is her course only, and
+  `run alongside her` is laying her aboard.
   Changing the speed asked of the same vessel ("give us half a knot on her", then "match her
   speed") does not begin his work again: he goes on from the sails as he has them spilled. See
   "One speed order after another" below.
