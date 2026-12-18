@@ -856,8 +856,9 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "warning",
       offerRunOut(world, r.broadsideIn, "as-they-bear");
       return [`Fire as they bear, aye aye, sir. Only the ${r.chasePort} chasers are run out, sir. Shall I run out the ${r.broadsideIn} guns?`];
     }
+    // What the guns will do, as they keep it: free fire and its range stand, given now or before (through an offer said yes to).
     const any = !!gunsOf(us).free?.any, within = gunsOf(us).free?.within === "effective";
-    const order = `Fire as they bear${free.any ? " on any enemy" : ""}${free.within ? ", only within effective range" : ""}, aye aye, sir.`;
+    const order = `Fire as they bear${any ? " on any enemy" : ""}${within ? ", only within effective range" : ""}, aye aye, sir.`;
     return [`${order}${r.ready ? "" : any ? " No gun bears on an enemy yet." : within ? " None bears within its range yet." : " No gun bears on her yet."}${boat}`];
   }
   switch (r.why) {
