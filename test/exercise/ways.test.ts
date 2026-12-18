@@ -8,19 +8,21 @@
 import { describe, expect, it } from "vitest";
 import { computePar } from "../../src/exercise/par.ts";
 import { createTrial, MARK_ALLOWED, TRIALS } from "../../src/exercise/trials.ts";
+import { pilotageTrial } from "../../src/cli/pilotage-level.ts";
 import { MARK_PAR_HITS } from "../../src/exercise/exercise.ts";
 import { MARK_PASS } from "../../src/exercise/result.ts";
 import { CANDIDATE_WAYS, normalWay, sailBy, SMART_WAYS, type Way } from "../../src/exercise/ways.ts";
 import { seedsOf } from "../../scripts/ways.ts";
 
 /** Seeds each smart way is proved at. The long trials at one seed, for the suite's time. */
-const SEEDS: Record<string, number[]> = { "out-and-back": [1, 2], "out-and-back-tide": [1], "bring-to": [1], triangle: [1], "great-guns": [1, 2, 3, 4], boat: [1, 2] };
+const SEEDS: Record<string, number[]> = { pilotage: [1, 2, 3], "out-and-back": [1, 2], "out-and-back-tide": [1], "bring-to": [1], triangle: [1], "great-guns": [1, 2, 3, 4], boat: [1, 2] };
 
 const isWay = (x: Way | { owed: string }): x is Way => "begin" in x;
 
 describe("every trial has a smart way, or names the idea it is owed", () => {
   it("lists every trial, and no trial that does not exist", () => {
-    expect(Object.keys(SMART_WAYS).sort()).toEqual(Object.keys(TRIALS).sort());
+    // The sea trials off Plymouth, and the pilotage trial on its own coast (the-coast.md, CS12).
+    expect(Object.keys(SMART_WAYS).sort()).toEqual([...Object.keys(TRIALS), "pilotage"].sort());
   });
   for (const [trial, way] of Object.entries(SMART_WAYS)) {
     it(`${trial}: ${isWay(way) ? `the smart way is "${way.name}"` : "none yet, and the idea owed is written down"}`, () => {
@@ -63,7 +65,7 @@ describe("the smart way beats par", () => {
     if (!isWay(way) || trial === "great-guns") continue; // judged on hits, below
     for (const seed of SEEDS[trial] ?? []) {
       it(`${trial}, seed ${seed}: "${way.name}" is a minute or more inside par, with no more touches`, () => {
-        const w = createTrial(trial, seed, { par: false });
+        const w = trial === "pilotage" ? pilotageTrial(seed, { par: false }) : createTrial(trial, seed, { par: false });
         const par = computePar(w), smart = sailBy(w, way);
         expect(par.time, "par").not.toBeNull();
         expect(smart.time, "the smart way finishes").not.toBeNull();

@@ -17,6 +17,8 @@ import { relativeBearing } from "../core/relative.ts";
 import { clearAway } from "../orders/boats.ts";
 import { ours, type World } from "../orders/world.ts";
 import { boardingOrders, leadingOrders, normalWay, type Way } from "./par.ts";
+import { comeTo } from "../orders/anchors.ts";
+import { placeAt } from "../coast/places.ts";
 
 export { normalWay, sailBy, type Way, type Sailed } from "./par.ts";
 
@@ -167,6 +169,47 @@ export function approaches(): Way {
 }
 
 /**
+ * The pilotage trial's smart way (the-coast.md, CS12): across the plateau north of the Cap d'Erquy near its eastern side
+ * while the tide is high, where the old chart shows it drying and the water is two fathoms and more at half ebb, then
+ * round the cape's west point close and into the roads. The master, going by the chart and the lowest of the next two
+ * hours, takes her round the plateau's east side. The turning points are metres east and north of the post on the cape.
+ */
+const ACROSS_THE_PLATEAU: readonly (readonly [number, number])[] = [[-150, 4500], [-350, 3000], [-400, 1000], [-800, 450], [-1000, 0], [-950, -500]];
+/** A turning point is reached within this (m); she is steered again toward the next this often (s); the berth within this, she comes to. */
+const TURN_AT = 150, RESTEER_S = 30, BERTH_AT = 120;
+
+function acrossThePlateau(): Way {
+  let next = 0, lastSteer = -Infinity;
+  const points = (w: World) => {
+    const cape = placeAt(w, "cap-erquy"), ex = w.exercise!;
+    const berth = ex.kind === "pilotage" ? ex.pilotage.berth : cape;
+    return [...ACROSS_THE_PLATEAU.map(([dx, dy]) => ({ x: cape.x + dx, y: cape.y + dy })), { x: berth.x, y: berth.y }];
+  };
+  const steerFor = (w: World, p: { x: number; y: number }) => {
+    const me = ours(w).ship;
+    issueOrder(w, { kind: "steer", heading: norm360(toDeg(Math.atan2(p.x - me.x, p.y - me.y))) });
+    lastSteer = w.t;
+  };
+  return {
+    name: "across the plateau at half ebb",
+    idea: "The old chart shows the plateau north of the cape drying where it has two fathoms and more at half ebb: cross it near its eastern side with the lead going while the tide is high, round the cape's west point close, and come to in the roads.",
+    begin(w) {
+      next = 0;
+      issueOrder(w, { kind: "make-sail", preset: "plain sail" });
+      steerFor(w, points(w)[0]!);
+    },
+    step(w) {
+      const me = ours(w), ps = points(w);
+      if (me.crew.moored || me.comingTo || next >= ps.length) return;
+      const p = ps[next]!, d = Math.hypot(p.x - me.ship.x, p.y - me.ship.y);
+      if (next === ps.length - 1 && d < BERTH_AT) { next++; comeTo(w, me, {}); return; }
+      if (next < ps.length - 1 && d < TURN_AT) { next++; steerFor(w, ps[next]!); return; }
+      if (w.t - lastSteer >= RESTEER_S) steerFor(w, p);
+    },
+  };
+}
+
+/**
  * Ways tried that do not yet beat par at every seed: kept so that each can be measured again as the
  * game changes (`./scripts/test.sh ways`). When one does, it moves to `SMART_WAYS`.
  */
@@ -186,5 +229,6 @@ export const SMART_WAYS: Record<string, Way | { owed: string }> = {
   hoy: { owed: "Steering for where she will be (the intercept) and then laying her aboard: it is up with her a minute or more sooner, and the master's close work then loses more than that about half the time. Owed: his close work made quick and steady from any quarter of her, or the hoy started so that the stern chase is plainly the long way." },
   boat: clearAwayFirst,
   "great-guns": approaches(),
+  pilotage: acrossThePlateau(),
   "sham-fight": { owed: "None tried: par is the master and first lieutenant's own fight by the coded tactics. Owed: a tactic that beats them (raking her, the weather gauge), proved against the coded captain." },
 };
