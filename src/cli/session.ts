@@ -42,7 +42,7 @@ import { steadyCourse, steadySail, struckVessel } from "../orders/board-prize.ts
 import type { GameEvent, Vessel, World } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
 import { answerTo, castOf, namedAll, naming, orderSpeaker, SPEAKER_NAMES, speakerOf, spoken, type Naming, type Speaker } from "../present/speaker.ts";
-import { clockTime, damageReport, damageStatus, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
+import { clockTime, damageReport, damageStatus, declinedAnswer, describeEvent, duration, figureWords, FINDING_NAMES, inquiryQuestion, inquiryWords, lastSignalWords, progressReport, ROLE_NAMES, shipsTime, statusLine, underWayReply } from "../present/text.ts";
 import { figureWithOrder } from "../orders/tracked.ts";
 import { adviseCaptain, answerQuestion, closeInquiry, questionOrders, REPLY_KINDS, takeNearest, speakFreely, type Inquiry, type ReplyKind } from "../orders/officers.ts";
 import { lastSignal } from "../orders/midshipman.ts";
@@ -672,8 +672,8 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   resume(s.clock);
   // The officer who asked answers, and carries out what he proposed.
   const who = asked?.role ?? "master";
-  // A plain no names what he will not do (the user, 2026-12-12).
-  const declined = answer === "no" && asked && !asked.orders ? ` ${declinedWords(asked.proposal)}` : "";
+  // A plain no names what he will not do (the user, 2026-12-12), from the question's purpose where it has one.
+  const declined = answer === "no" && asked && !asked.orders ? ` ${declinedAnswer(asked) ?? declinedWords(asked.proposal)}` : "";
   if (!specs) return drain(s, [spoken(who, ANSWERED[answer === "yes" ? "no" : answer] + declined)]);
   // Yes to the first lieutenant's offer to recall the boat: the captain's order on deck, said as it is (recalling-the-boat.md, R2).
   const recall = specs.length === 1 && specs[0]!.kind === "recall-boat" ? specs[0]! : null;

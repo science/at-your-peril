@@ -13,7 +13,7 @@ import { nameOfSails, sailWorkWords, type SailWork } from "../ship/groups.ts";
 import { stormName } from "../ship/storm.ts";
 import type { SalvoFall } from "../orders/guns.ts";
 import { GUN_KINDS, SHOT_NAMES, type ShotKind } from "../ship/guns.ts";
-import { distanceWords } from "../core/distance.ts";
+import { byEye, distanceWords } from "../core/distance.ts";
 import { aboutTimeWords, START_HOUR } from "../core/clock.ts";
 import { allowedWords } from "../exercise/orders.ts";
 import { stationOf, trialInHand } from "../exercise/board.ts";
@@ -254,6 +254,16 @@ function namedByBook(e: GameEvent, world: World): Record<string, unknown> | null
 }
 
 /** "the Vigilante", "the chasse-marée": a vessel's name with one "the" before it. */
+/**
+ * What an officer says when the captain answers his question no, where it is worded from the question's purpose
+ * rather than from the order proposed (declinedWords): null where the order's words serve.
+ */
+export function declinedAnswer(asked: Pick<Inquiry, "kind" | "facts">): string | null {
+  // The boat for a struck vessel (the user's UAT, 2026-12-18: "We'll not hoist our own colours and fire" was not sensible).
+  if (asked.kind === "prize-waiting") return asked.facts.enemy ? `She'll keep till ${theOf(asked.facts.enemy)}'s dealt with.` : "She'll keep: I'll have an eye on her.";
+  return null;
+}
+
 const theOf = (n: unknown) => (/^the /i.test(String(n)) ? String(n) : `the ${String(n)}`);
 
 function eventWords(e: GameEvent, world: World): string | null {
@@ -353,7 +363,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "ChaseSighted": return `${capital(String(d.name))} in sight again, sir.`;
     case "EngagedStruck": return `${capital(String(d.name))} has struck, sir: I leave off engaging her. You have the ship.`;
     case "ChaseWindward": return "She's dead to windward of where we'd meet, sir: we'll beat up to her, and she'll likely have gone about by then.";
-    case "ChaseDrawingAhead": return d.again ? `She's still drawing ahead of us, sir: ${distanceWords(Number(d.range) / NAUTICAL_MILE)} off now.` : "She's drawing ahead of us, sir.";
+    case "ChaseDrawingAhead": return d.again ? `She's still drawing ahead of us, sir: ${distanceWords(byEye(Number(d.range) / NAUTICAL_MILE))} off now.` : "She's drawing ahead of us, sir.";
     case "StationLostInFog": return `I've lost ${String(d.name)} in the fog, sir. I'll keep my station on where she'd be by her last course and speed.`;
     case "StationSightedAgain": return `${capital(String(d.name))} in sight again, sir.`;
     case "WreckOverSide": return d.side === "ahead"
@@ -1187,7 +1197,7 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
     case "her-boat-offered":
       return end("We've no boat to send, sir, but her people can do the pulling.");
     case "prize-waiting":
-      return `${capital(theOf(f.name!))} has struck, sir, and lies ${f.range} off: shall I send the ${f.boat}?`;
+      return `${capital(theOf(f.name!))} has struck, sir, and lies ${f.range} off: shall I send the ${f.boat}${f.enemy ? `, or will she keep till ${theOf(f.enemy)}'s dealt with` : ""}?`;
     case "convoy-lost": {
       const h = Number(f.hours);
       return end(`Nothing has been seen of the convoy ${h <= 1 ? "this hour" : `these ${countWords(h)} hours`}, sir.`);

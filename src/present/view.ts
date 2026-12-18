@@ -459,7 +459,11 @@ export function describeOrder(spec: OrderSpec): string {
     case "bend": return spec.storm !== undefined ? (spec.storm ? "bend the storm canvas" : "bend the ordinary canvas again") : spec.up ? "get the spare topsails up into the tops" : `bend ${spec.name ?? "new sails"} from the sail room`;
     case "repair": return spec.what === "leak" ? "fother the leak" : spec.what === "mast" && spec.section ? `fish the ${sectionName(spec.section)}` : "repair the damage";
     case "pumps": return spec.stop ? "secure the pumps" : `${spec.men ? `${spec.men} men` : "men"} to the pumps${spec.from === "trimmers" ? " from the sail trimmers" : ""}`;
-    case "colours": return spec.show === "none" ? "haul down the colours" : `hoist ${spec.show === "own" ? "our own" : spec.show} colours${spec.then ? " and fire" : ""}`;
+    case "colours": {
+      const then = !spec.then ? "" : spec.then.how === "possess" ? " and send a boat to take possession" : spec.then.how === "lay-aboard" ? ` and lay ${spec.then.name} aboard`
+        : spec.then.how === "hail" ? " and hail her to send her boat" : " and fire";
+      return spec.show === "none" ? "haul down the colours" : `hoist ${spec.show === "own" ? "our own" : spec.show} colours${then}`;
+    }
     case "shiver": return `shiver ${spec.name}`;
     case "keep-station": return stationOrderWords(spec);
     case "keep-speed": return `make ${knotsWords(spec.kn)}`;

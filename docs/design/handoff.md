@@ -611,6 +611,29 @@ replay now plays under the journal's own damage and escorts (`ReplayOptions.dama
 the user's game only reproduced on the code he was playing: main at the time his journal began,
 found with `git reflog show --date=iso main`. A commit's own date is the time it was made, not
 when it reached main.
+### The boat for a struck vessel, declined (2026-12-18, batteries worktree)
+
+The user's UAT of the first command (journal `2026-12-18T02-45-04-first-command.jsonl`, t=5820), called "not
+sensible" and passed on by define-captain-chart-design: "The Furet has struck, sir, and lies 4.28 cables off:
+shall I send the jolly boat?" "No." "Aye aye, sir. We'll not hoist our own colours and fire."
+
+- **The decline** is worded from the question's purpose: `declinedAnswer` in `src/present/text.ts`, used before
+  `declinedWords` in `answerOfficer` (`src/cli/session.ts`). "She'll keep: I'll have an eye on her."
+- **`describeOrder` for colours** no longer says "and fire" when the order after the colours is a boat, a
+  lay-aboard or a hail.
+- **The colours step stays in the proposal.** The offer is made only under our own colours, so the step hoists
+  nothing, and session.ts already answers yes with the boat alone. It is how the OrderSpec carries the boat;
+  dropping it would need a new OrderSpec kind.
+- **The range** is judged by eye (`byEye`), so "4.5 cables". The chase's "still drawing ahead of us" range was
+  raw too, and is now rounded the same way. No other inquiry passes a raw range.
+- **Mid-fight.** An escort that knows us an enemy, unbeaten, within two miles, is named: "...or will she keep till
+  the Vigilante's dealt with?", and no answers "She'll keep till the Vigilante's dealt with." The finding's level
+  is one higher with no such escort, so a no is asked again when the fight is over (`mayRaise`'s "worse").
+  The level away from a fight is therefore one more than before (test/orders/officers-words.test.ts).
+- **Not built:** asking again sooner when she drifts off or makes sail. Past two miles the offer is not made
+  at all; inside them, a no is asked again only on the hour or when the fight ends.
+- Test: `test/cli/prize-waiting.test.ts`.
+
 ### "What do you make of her?" gives her force (2026-12-17, batteries worktree)
 
 The user's UAT of the first command, passed on by define-captain-chart-design: the master's answer about a

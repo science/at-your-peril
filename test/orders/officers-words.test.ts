@@ -119,8 +119,8 @@ describe("T83 (d). the first lieutenant reminds the captain of the day's object"
   });
 
   it("asked again each hour she lies there", () => {
-    expect(waiting(struck(700).w)[0]!.level).toBe(0);
-    expect(waiting(struck(3700).w)[0]!.level).toBe(1);
+    expect(waiting(struck(700).w)[0]!.level).toBe(1);
+    expect(waiting(struck(3700).w)[0]!.level).toBe(2);
   });
 
   // career-parson-1: six hours sailing away from the convoy.

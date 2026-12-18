@@ -21,7 +21,7 @@ import { FOTHER_MEN, RIGGING_MEN, sailmakerQueue, sectionName, spareFor } from "
 import { menToSpare, partyOf } from "./parties.ts";
 import { compassName, norm180, norm360, POINT } from "../core/angles.ts";
 import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
-import { rangeWords } from "../core/distance.ts";
+import { byEye, rangeWords } from "../core/distance.ts";
 import type { OrderSpec, GameEvent } from "./types.ts";
 import { bestMadeGoodKn, estimateFinish, madeGoodKn, nextWaypoint, type Waypoint } from "./objectives.ts";
 import { noticed } from "./findings.ts";
@@ -655,9 +655,22 @@ function convoyChecks(world: World): Seen[] {
   });
   if (boat && cv) {
     const v = world.ships.find((s) => s.id === cv.id)!;
+    // An escort still fighting us near by (the user's UAT, 2026-12-18: asked mid-fight with the Vigilante unbeaten):
+    // he asks whether she'll keep till the escort's dealt with, and the matter grows a level when the fight is over,
+    // so that a no is asked again then.
+    const enemy = c.vessels.find((x) => {
+      const e = world.ships.find((s) => s.id === x.id);
+      return x.role === "escort" && x.believes === "enemy" && x.state !== "struck" && x.state !== "taken" && x.state !== "escaped"
+        && !!e && !e.rulings?.beaten && rangeTo(me.ship, e.ship) <= PRIZE_NEAR;
+    });
     out.push(noticed("prize-waiting", {
-      due: world.t, matter: `prize:${cv.id}`, level: Math.floor((world.t - cv.struckAt!) / 3600),
-      facts: { name: spokenName(world, cv.id) ?? v.ship.name, range: rangeWords(rangeTo(me.ship, v.ship) / NAUTICAL_MILE), boat: boat.name },
+      due: world.t, matter: `prize:${cv.id}`, level: Math.floor((world.t - cv.struckAt!) / 3600) + (enemy ? 0 : 1),
+      facts: {
+        name: spokenName(world, cv.id) ?? v.ship.name, range: rangeWords(byEye(rangeTo(me.ship, v.ship) / NAUTICAL_MILE)), boat: boat.name,
+        ...(enemy ? { enemy: spokenName(world, enemy.id) ?? world.ships.find((s) => s.id === enemy.id)!.ship.name } : {}),
+      },
+      // Our colours fly already (the boat is offered only then): the colours step hoists nothing, and is the way
+      // the order carries the boat to her (session.ts answers yes with the boat alone).
       proposal: { kind: "colours", show: "own", then: { how: "possess", target: cv.id, boat: boat.boat } },
     }));
   }
