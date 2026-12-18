@@ -66,6 +66,7 @@ describe("clearing for action", () => {
 describe("running out", () => {
   it("takes some 20 s on a level deck for an average crew: 15 s hauling out and 5 s tricing up the ports", () => {
     const w = cleared();
+    gunsOf(ours(w)).steady = true; // the drill's mean times (ragged fire: ragged-fire.test.ts)
     ours(w).ship.heel = 0;
     expect(runOut(w, "starboard")).toEqual({ ok: true, seconds: 20 });
     sail(w, 21);

@@ -203,6 +203,8 @@ checks that she is a little slower and no closer-winded.
   - an average crew about 120 s, and a new ship's company slower. **No period source gives an
     average figure**; this is an estimate, to be tuned in play.
   - A crew short of men reloads slower, down to a floor below which the gun cannot be worked.
+  - Each gun's round is its own: the figures above are means, and every load and run-out takes its
+    own time about them ("Decided here", ragged fire).
 - **Shot:** round, double, bar or chain, grape and canister. Their ranges are in Adye's table.
   Bar shot and grape are not used beyond about two cables (the French rule in Douglas). Double shot
   shortens the range ("the great uncertainty of this practice at long ranges", Douglas).
@@ -754,6 +756,41 @@ Approved 2026-12-06: the user took every recommendation (the first option of eac
 8. **The allowance:** ten rounds of blank a gun for the sham fight, three round shot a gun at the
    mark. A design figure, not a period one: the Regulations' monthly allowance would not fire one
    broadside.
+
+## Decided here
+
+- **Ragged fire** (the user's UAT, 2026-12-18, passed on by define-captain-chart-design: "The reload
+  clock for each gun may be too synchronized. With fire as they bear set as the order, the guns should
+  be loading and firing pretty distinctly. They still come in clusters deep into the gunnery"). Before,
+  every gun of a kind loaded in exactly the same time, so guns fired together reloaded together for the
+  whole action: in a test fight the thirteen upper-deck guns of a side fired in the same second, round
+  after round. Now:
+  - each load and each run-out takes its own time, a lognormal factor about the mean with a spread of
+    0.17 (`ROUND_SPREAD` in `src/orders/guns.ts`). This is an ESTIMATE: we know of no period figure
+    for how much one crew's rounds varied;
+  - each gun captain is a little quicker or slower than the crew's mean for the whole action, up to a
+    tenth either way (`CAPTAIN_SPREAD`, kept as `GunState.hand`);
+  - both means are 1, so the mean round by the crew's skill is unchanged: about 120 s for an average
+    crew at a long 18-pounder;
+  - the draws come from the ship's own dice (`world.umpires["guns:<id>"]`), as fire.ts's do, so the
+    world's own draws are not moved by them.
+
+  So the first broadside goes within some fifteen seconds, and after three or four rounds the side's
+  fire is spread over a minute or more (`test/orders/ragged-fire.test.ts`). The drill's own tests,
+  which time a load or a run-out to the second, set `GunsState.steady`, which keeps every round at its
+  mean; play never sets it. Measured:
+  - the sham fight's par over seeds 1 to 8: mean 43.8 min, against 50.9 before. Single seeds moved
+    both ways, by up to 20 minutes (seed 1 from 27.5 to 31.7, seed 4 from 63.7 to 48.0). The fight's
+    time at one seed ranges from about 28 to 84 minutes, so eight seeds hold the mean only to about
+    seven minutes either way;
+  - the first command's demo scripts, in umpires' rulings and in real damage, and the sham fight's
+    demo still win at their seeds;
+  - the straight fight in real damage (`first-command-strategies.test.ts`) wins at five seeds in eight,
+    as before, but at different seeds: 3, 4, 5, 7 and 8, against 1, 3, 4, 5 and 8. Its test moved to
+    seed 3;
+  - hits on Broke's cask by crew skill, over six seeds: raw 27, average 40, crack 46 (with every
+    round at its mean: 27, 41 and 50). `shot.test.ts` now uses six seeds; three were too few to show
+    the gap.
 
 ## Out of scope
 

@@ -593,6 +593,16 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Ragged fire (the user's gunnery UAT, 2026-12-18, batteries worktree)
+
+Passed on by define-captain-chart-design from at-your-peril-48's queue. Each load and run-out now takes its own
+time, and each gun captain has his own pace, about the unchanged mean (`roundFactor` in `src/orders/guns.ts`). The
+draws come from the ship's own dice, `world.umpires["guns:<id>"]`. The officers' estimates (`gunsReadyIn`, the
+seconds `runOut` returns) are still the means, so the last gun of a side may come a few seconds after the time said.
+`GunsState.steady` keeps every round at its mean for the drill's timing tests; play never sets it. The measures are
+in gunnery.md, "Decided here": the sham fight's par moved from 50.9 to 43.8 min over eight seeds (within its noise),
+and the straight-fight plan's test moved to seed 3. Test: `test/orders/ragged-fire.test.ts`.
+
 ### The shot and the aim (the user's gunnery UAT, 2026-12-18, batteries worktree)
 
 Passed on by define-captain-chart-design: "Loading chainshot should automatically target sails and rigging... ask what

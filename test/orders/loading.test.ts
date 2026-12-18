@@ -17,6 +17,7 @@ function cleared(gunnery?: number): World {
   beatToQuarters(w);
   sail(w, CLEAR_FOR_ACTION + 1);
   w.sea.waveHeight = 0;
+  gunsOf(ours(w)).steady = true; // the drill's mean times, each gun alike (ragged fire: test/orders/ragged-fire.test.ts)
   // Housed empty, so that their loading is seen: a ship keeps her guns loaded at sea, and they come
   // to quarters cast loose and loaded (every-order-understood.md, O2; test/orders/guns-at-sea.test.ts).
   for (const s of guns(w)) s.loaded = null;

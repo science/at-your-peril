@@ -51,7 +51,8 @@ import type { ShipClass } from "../ship/types.ts";
 import { atQuarters, clearedForAction, clearingLeft } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
-import { envOf, ours, type Vessel, type World } from "./world.ts";
+import { envOf, ours, seedFor, type Vessel, type World } from "./world.ts";
+import { Rng } from "../core/rng.ts";
 
 export { CAST_LOOSE_S, LOAD_S, RUN_OUT_S, SECURE_S } from "../crew/gun-drill.ts";
 
@@ -69,6 +70,11 @@ export interface Charge {
 }
 
 export interface GunState {
+  /**
+   * Her gun captain's own pace, against the crew's (ragged fire, gunnery.md Decided here): within a tenth either
+   * way, drawn when the gun is first worked and kept. Absent until then.
+   */
+  hand?: number;
   stage: GunStage;
   /** What the captain wants of it. */
   want: GunStage;
@@ -129,6 +135,11 @@ export interface Powder {
 }
 
 export interface GunsState {
+  /**
+   * Every load and run-out at its mean time, with no gun captain quicker than another: the drill's times exactly, for
+   * the tests that measure them (ragged fire, gunnery.md Decided here). Never set in play.
+   */
+  steady?: boolean;
   /** Every gun's state, by its id in her class's armament. */
   state: Record<string, GunState>;
   /** Guns held in because their ports are awash, by side, as last told to the captain. */
@@ -306,6 +317,31 @@ function jobSeconds(job: Job, g: GunSpec, v: Vessel, s: GunState): number {
   const drill = GUN_KINDS[g.kind]!.drill;
   if (job === "run-out") return (RUN_OUT_S + RUN_OUT_UPHILL_S * Math.max(0, raised(g.side, v.ship.heel))) * drill + (s.portOpen ? 0 : PORTS_S);
   return job === "cast-loose" ? CAST_LOOSE_S : job === "secure" ? SECURE_S : LOAD_S * drill;
+}
+
+/**
+ * Ragged fire (the user's UAT, 2026-12-18: "the guns should be loading and firing pretty distinctly"). Each load and
+ * each run-out takes its own time, a lognormal factor about its mean with this spread (ESTIMATE: no period figure for
+ * the spread of a single crew's rounds is known to us; a sixth either way is what a man's work at a heavy, wet,
+ * crowded task comes to). The mean is kept, so a round by the crew's skill is as it was.
+ */
+const ROUND_SPREAD = 0.17;
+/** Each gun captain's pace against the crew's, for the whole action (ESTIMATE): up to a tenth quicker or slower. */
+const CAPTAIN_SPREAD = 0.1;
+
+/** The ship's own dice for her guns' times, apart from the world's (as fire.ts's), so the world's draws are not moved. */
+function gunDice(world: World, v: Vessel): Rng {
+  world.umpires ??= {};
+  return (world.umpires[`guns:${v.id}`] ??= new Rng(seedFor(world.rng, `guns:${v.id}`)));
+}
+
+/** This load's or run-out's time against its mean: the gun captain's pace and the round's own chance. */
+function roundFactor(world: World, v: Vessel, s: GunState): number {
+  if (v.guns?.steady) return 1;
+  const dice = gunDice(world, v);
+  s.hand ??= 1 + CAPTAIN_SPREAD * (2 * dice.next() - 1);
+  const z = Math.max(-3, Math.min(3, dice.normal()));
+  return s.hand * Math.exp(ROUND_SPREAD * z - (ROUND_SPREAD * ROUND_SPREAD) / 2);
 }
 
 const hasPowder = (st: GunsState) => !st.powder || st.powder.left > 0;
@@ -624,14 +660,14 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
       if (!loading.has(crew)) toLoad.set(crew, [...(toLoad.get(crew) ?? []), g]);
       continue;
     }
-    s.busy = { to: job === "secure" ? "secured" : job, until: t + jobSeconds(job, g, v, s) * p };
+    s.busy = { to: job === "secure" ? "secured" : job, until: t + jobSeconds(job, g, v, s) * p * (job === "run-out" ? roundFactor(world, v, s) : 1) };
   }
   st.last ??= {};
   for (const [crew, guns] of toLoad) {
     if (!hasPowder(st)) break;
     const g = guns.find((x) => x.side !== st.last![crew]) ?? guns[0]!;
     const s = st.state[g.id]!;
-    s.busy = { to: s.stage, until: t + jobSeconds("load", g, v, s) * pace(g)!, load: { shot: s.shot, blank: st.powder?.blank ?? false, fresh: true } };
+    s.busy = { to: s.stage, until: t + jobSeconds("load", g, v, s) * pace(g)! * roundFactor(world, v, s), load: { shot: s.shot, blank: st.powder?.blank ?? false, fresh: true } };
     st.last[crew] = g.side;
     if (st.powder) st.powder.left--;
   }

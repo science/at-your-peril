@@ -27,6 +27,7 @@ describe("firing the great guns", () => {
 
   it("fires each gun as it bears, in a smooth sea as soon as it is pointed, and again a round later", () => {
     const w = engaged();
+    gunsOf(ours(w)).steady = true; // the drill's mean times (ragged fire: ragged-fire.test.ts)
     const t0 = w.t;
     runOut(w, "starboard");
     expect(fireAsTheyBear(w)).toMatchObject({ ok: true });

@@ -197,7 +197,10 @@ Firing as they bear, each gun takes its own moment.
 
 **The round.** A gun fired recoils inboard. Its crew sponge it, load it, run it out and point it
 again while it is wanted out: two minutes for an average crew at a long 18-pounder, about 100
-seconds for a well-drilled one, about 70 for a crack one.
+seconds for a well-drilled one, about 70 for a crack one. Those are the means. Each gun's round is
+its own, some quicker and some slower, and some gun captains are a little quicker than others. So a
+first broadside goes nearly together, and after a few rounds of firing as they bear the guns fire
+one by one along her side.
 
 **The shot in flight.** Each shot then flies through the air, slowed by it and falling as it goes.
 A long gun's ball reaches a ship 500 yards off in a second or two, and the first grazes of a long

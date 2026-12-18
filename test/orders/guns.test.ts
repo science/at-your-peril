@@ -14,6 +14,7 @@ function cleared(): World {
   beatToQuarters(w);
   sail(w, CLEAR_FOR_ACTION + 1);
   w.sea.waveHeight = 0;
+  gunsOf(ours(w)).steady = true; // the drill's mean times, each gun alike (ragged fire: test/orders/ragged-fire.test.ts)
   return w;
 }
 const states = (w: World, side?: string) => Object.entries(gunsOf(ours(w)).state).filter(([id]) => !side || id.includes(side)).map(([, s]) => s.stage);
