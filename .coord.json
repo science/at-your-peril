@@ -1,6 +1,11 @@
 {
   "main": "main",
   "test": "./scripts/test.sh",
+  "pipeline": "staging",
+  "staging": "staging",
+  "smoke": "./scripts/test.sh smoke",
+  "testFiles": "./scripts/test.sh files {files}",
+  "suiteLock": "/tmp/ayp-suite.lock",
   "link": ["node_modules", "credentials"],
   "untested": ["docs/design/**", "docs/references/**", "docs/review/**", "CLAUDE.md"],
   "hotFiles": {

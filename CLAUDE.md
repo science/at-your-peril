@@ -336,8 +336,10 @@ are fair game.
   re-runs exactly.
 - `npx tsx src/cli/help.ts --write`: regenerate `docs/player/commands.md` from the in-game help.
 - `./scripts/test.sh check <test file>...`: one red or green step, the type check and the tests
-  named in one call. `./scripts/test.sh`: the type check and every test, the gate for landing
-  (see Running Tests for which to run when).
+  named in one call. `./scripts/test.sh`: the type check and every test (coord runs it on staging;
+  see Running Tests for which to run when).
+- `./scripts/test.sh smoke`: the type check and the smoke set (`test/smoke.txt`), before every landing.
+  `./scripts/test.sh files <file>...`: the named test files that exist in this tree (coord's reruns).
 - `./scripts/test.sh golden [save|check] [scenario...] [-v] [--no-names]`: the golden-hash check
   (`scripts/golden.ts`). It plays every scenario through fixed orders at seed 1 and prints one
   hash each, of every frame and printed line. `save` keeps them as this checkout's baseline
@@ -519,17 +521,31 @@ directly when it covers the case):
    `typecheck`, `trials`, `command`, `viz`.
 2. **A change that must not alter the game** (a refactor, a speed-up): `./scripts/test.sh golden
    save` before and `golden check` after.
-3. **Once, when the work is ready to land:** the whole suite, by `coord land` (it runs
-   `./scripts/test.sh`, about 5 to 6 minutes on dev-1 in December 2026, and remembers a pass on an
-   unchanged tree; `coord
-   test` runs the same beforehand if you want the result before writing the landing summary). Not
-   after every step, and not again when nothing has changed since it last passed.
+3. **Before landing:** your own tests and the smoke set, `./scripts/test.sh smoke` (the type check and the 42 files
+   in `test/smoke.txt` that most often caught another session's breakage; about a minute;
+   `docs/review/smoke-set.md`). Run your area's folders too: the tests of the modules you changed, not only the
+   files you wrote. Then `coord land -m "..."`. It runs the smoke set again, puts your branch on the `staging`
+   branch and returns at once. coord runs the whole suite on staging in the background, under the machine-wide
+   lock, for several landings at a time. When it is green, `main` moves up to it and your work has landed. Do not
+   run the whole suite yourself before landing, and do not wrap `coord land` in `flock`: coord takes the lock for
+   the suite it runs. `coord staging` shows what is staged, the suite running and the last green.
 
-**The whole suite is not a formality.** In past sessions about one whole run in five failed in a
-file the session had not thought to run: mostly the games played through the REPL (`test/cli`),
-the first lieutenant's corpus, the help check and `test/exercise`, which nearly any change below
-them can move. Nearly every test imports nearly all of the engine, so there is no smaller set
-that is safe to land on (decisions.md, 2026-12-06). Expect such a failure, and leave time for it.
+   **If coord ejects your landing,** a message at your next prompt says so and names the test files that failed.
+   It means: the whole suite on staging went red; the failing files were still red when run again (so not a
+   flake); and running them at each landing of the batch showed yours as the first at which they fail. Your
+   commits were taken off staging and are not on `main`. The landings after yours were kept. To mend it: `coord
+   sync` (it rebases onto `main`, never onto staging); run the named files with `./scripts/test.sh check
+   <files>`, read what fails and fix it; run the smoke set; `coord land` again. If the failure cannot be yours (a
+   file your change cannot reach, failing in a way that has nothing to do with it), say so to the coordinating
+   session rather than landing again unchanged.
+
+   Sync from `main` only. A landing on staging is not landed until `main` has it, and `coord end` waits for that.
+
+**The whole suite is not a formality.** About one landing in nine broke a test in a file the session had not
+touched (2026-12-09 to 18: 58 red suites, 116 of their 119 failing files not the session's own;
+`docs/review/smoke-set.md`). Mostly they were the games played through the REPL (`test/cli`, 40 of the 58) and the
+officers and orders (`test/orders`, 18). The smoke set catches about half of these before landing; the suite on
+staging catches the rest, and ejects the landing that caused them.
 
 **Read what the script prints as it comes; do not pipe it through `tail`, `grep` or `head`.** It
 is already short: no line for a test that passed, every failure in full, the summary, the type
@@ -537,11 +553,12 @@ check's result, and on the last line `test.sh: PASSED` or `test.sh: FAILED (exit
 it loses the failure or the verdict and the run has to be made again: in past sessions about one
 run in five was the same tests run again with nothing changed. `TEST_VERBOSE=1` prints every line.
 
-**Several suites share the machine,** and `coord land` gates on the full suite (`.coord.json`).
-So vitest takes as many workers as the memory free when it starts holds at 450 MB each, leaving 2 GB,
-at least 4 and at most 60% of the cores (10 on dev-1), each worker's heap capped at 1 GB (`vitest.config.ts`; decisions.md, 2026-12-17 and 18), and a test may take five
-minutes before it times out: a guard against a hang, not a measure. A full suite or a landing runs
-under the machine-wide lock: `flock /tmp/ayp-suite.lock coord land -m "..."`. Where the memory and
+**Several sessions share the machine,** and coord runs the whole suite on staging one suite at a time, under
+`flock /tmp/ayp-suite.lock` (`.coord.json`'s `suiteLock`). Vitest takes as many workers as the memory free when it
+starts holds at 450 MB each, leaving 2 GB, at least 4 and at most 60% of the cores (10 on dev-1), each worker's
+heap capped at 1 GB (`vitest.config.ts`; decisions.md, 2026-12-17 and 18); the smoke set takes 4. A test may take
+five minutes before it times out: a guard against a hang, not a measure. A session that wants the whole suite for
+itself (a broad refactor) runs it under the same lock: `flock /tmp/ayp-suite.lock ./scripts/test.sh`. Where the memory and
 time go, and the tools to measure them (`scripts/memsample.sh`, `scripts/suite-mem.py`,
 `./scripts/test.sh heap`): `docs/review/test-throughput.md`. Give a new test its own
 timeout only to allow it more than that. A run whose only fault is vitest's own `Timeout calling

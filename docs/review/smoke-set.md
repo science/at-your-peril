@@ -208,8 +208,7 @@ that was the work of those days.
 
 ## Switch-over
 
-Not yet applied. Sessions are working now, and the coordinating session switches the repository over once coord's
-side of the pipeline has landed. Two changes, made in one commit and landed together.
+Applied 2026-12-18 by the coordinating session, on the user's word ("now, all of it"), as written below. Two changes, made in one commit and landed together.
 
 ### `.coord.json`
 

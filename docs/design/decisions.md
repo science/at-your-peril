@@ -8,8 +8,10 @@ settled questions.
 - **Landings go through a staging pipeline in coord, not a merge train** (the user's direction, 2026-12-18). A session
   runs its own tests and a smoke set before landing; `coord land` runs the smoke set and puts the branch on
   `staging`; coord runs the whole suite there in the background, reruns failing files once, bisects the batch,
-  ejects the landing at fault and tells its session; green moves `main`. Not switched on yet: the switch-over text
-  for `.coord.json` and CLAUDE.md is ready in `docs/review/smoke-set.md`, for when coord's side has landed.
+  ejects the landing at fault and tells its session; green moves `main`. Switched on the same day on the user's
+  word ("now, all of it"): `.coord.json`, CLAUDE.md's Running Tests and the protocol in `~/.claude/CLAUDE.md`, as
+  written in `docs/review/smoke-set.md`'s Switch-over. Do not wrap `coord land` in `flock` any more: coord takes
+  the suite lock itself (`suiteLock`).
 - **The smoke set is 42 files in `test/smoke.txt`, run by `./scripts/test.sh smoke` on 4 workers** (about a minute on
   dev-1). Measured against coord's record (`docs/review/smoke-set.md`): of 58 red suites from 2026-12-09 to 18, 116
   of their 119 failing files were not the session's own tests; the list would have caught 41 of the 58, and a list
