@@ -94,7 +94,9 @@ function service(f: CareerFlow): FlowResult {
   const pending = c.service?.pending;
   if (pending) {
     f.stage = { kind: "done" };
-    return { lines: [...title, ...wrap(`${capital(BATTERY_NAMES[pending.choice.battery] ?? pending.choice.battery)}, ${pending.night ? "by night" : "by day"}: the day is still to be played.`)], then: { level: inHandLevel(pending), service: true } };
+    const what = pending.choice.kind === "anchorage" ? "The blow, at anchor in the cove"
+      : `${capital(BATTERY_NAMES[pending.choice.battery] ?? pending.choice.battery)}, ${pending.night ? "by night" : "by day"}`;
+    return { lines: [...title, ...wrap(`${what}: the day is still to be played.`)], then: { level: inHandLevel(pending), service: true } };
   }
   if (servicePart(c) === "week" && c.service?.week) {
     const flow: WeekFlow = { week: structuredClone(c.service.week), inHand: playedInHand };

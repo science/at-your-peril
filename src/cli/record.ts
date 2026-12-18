@@ -35,6 +35,9 @@ export interface CommandLogHeader {
   night?: "dark" | "half-moon";
   /** The marines lent for a raid played from the career (mission-2-joined.md, J3). */
   marines?: number;
+  /** The anchorage played from the career's week (J4): the day's blow, and no stranger. */
+  blow?: { from: number; kn: number };
+  stranger?: false;
   /** How the first command's escorts fight (--escorts; T71, T72). A log without it plays the default, together. */
   escorts?: "as-now" | "coordinated";
 }

@@ -32,3 +32,37 @@ describe("mission 2's outcome at the pickup", () => {
     expect(c.path[0]).toBe("a-particular-service");
   });
 });
+
+describe("the anchorage from the week (J4)", () => {
+  async function blowDay(): Promise<Career> {
+    const week = createWeek(3);
+    week.weather[0] = { from: 280, force: 6, blow: true };
+    return { ...newCareer("Thomas Hale"), path: ["a-particular-service"], service: { part: "week", landed: "landed", week } };
+  }
+
+  it("is played in hand, as the anchorage level, with the day's wind and no stranger", async () => {
+    const { anchorageOptionsFor, dayInHand, inHandLevel, playedInHand } = await import("../../src/exercise/service.ts");
+    expect(playedInHand({ kind: "anchorage" })).toBe(true);
+    const c = dayInHand(await blowDay(), { kind: "anchorage" }, false);
+    expect(inHandLevel(c.service!.pending!)).toBe("anchorage");
+    expect(anchorageOptionsFor(c)).toEqual({ blow: { from: 280 }, stranger: false });
+  });
+
+  it("its end goes into the week: ridden out, the day is done and the evening's words kept", async () => {
+    const { anchorageEnded, dayInHand } = await import("../../src/exercise/service.ts");
+    const c = anchorageEnded(dayInHand(await blowDay(), { kind: "anchorage" }, false), { outcome: "dragged", killed: 0, cablesLost: 0 });
+    expect(c.service!.pending).toBeUndefined();
+    expect(c.service!.week!.day).toBe(2);
+    expect(c.service!.week!.log[0]).toMatchObject({ how: "in-hand", outcome: "dragged", choice: { kind: "anchorage" } });
+    expect(c.service!.evening).toMatch(/^First lieutenant: We rode out the blow at anchor in the cove, sir, but she dragged/);
+  });
+
+  it("wrecked, the day is still to be played: it is offered again, as a raid quit unfinished is", async () => {
+    const { anchorageEnded, dayInHand } = await import("../../src/exercise/service.ts");
+    const before = dayInHand(await blowDay(), { kind: "anchorage" }, false);
+    const c = anchorageEnded(before, { outcome: "wrecked", killed: 4, cablesLost: 2 });
+    expect(c.service!.week!.day).toBe(1);
+    expect(c.service!.pending).toBeUndefined();
+    expect(c.service!.evening).toMatch(/She drove ashore/);
+  });
+});

@@ -166,3 +166,45 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
     expect(next).toMatch(/day 2 of 6/);
   });
 });
+
+describe("the anchorage from the week's morning (J4)", () => {
+  /** The career at the week's first morning, with a westerly blow that day. */
+  function atBlow(dir: string): void {
+    atWeek(dir);
+    const store = careerStore("hale", dir), c = store.load()!;
+    c.service!.week!.weather[0] = { from: 280, force: 6, blow: true };
+    store.save(c);
+  }
+
+  it("on a westerly blow's morning, chosen, hands the terminal the anchorage level with no question", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atBlow(dir);
+    const o = openCareer(careerStore("hale", dir));
+    expect(o.lines.join(" ")).toMatch(/she'd ride it out at anchor in the cove/);
+    const r = flowLine(o.flow, choiceNumber(o.lines, /Ride out the blow at anchor in the cove/)!);
+    expect(r.then).toEqual({ level: "anchorage", service: true });
+    expect(careerStore("hale", dir).load()!.service!.pending).toMatchObject({ choice: { kind: "anchorage" } });
+  });
+
+  it("is played with the day's wind and no stranger, and its end comes back into the week", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atBlow(dir);
+    const o = openCareer(careerStore("hale", dir));
+    flowLine(o.flow, choiceNumber(o.lines, /Ride out the blow at anchor in the cove/)!);
+    const r = startLevel("anchorage", { seed: 2, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
+    if ("error" in r) throw new Error(r.error);
+    const w = r.session.clock.world;
+    expect(w.wind.meanDir).toBeCloseTo(280, 0);
+    expect(w.ships.length).toBe(1);
+    // The day ends at midnight; here, at once. She never anchored: she is at sea.
+    w.convoy!.ended = "fog";
+    execute(r.session, "wait 1");
+    const c = careerStore("hale", dir).load()!;
+    expect(c.service!.pending).toBeUndefined();
+    expect(c.service!.week!.day).toBe(2);
+    expect(c.service!.week!.log.at(-1)).toMatchObject({ how: "in-hand", outcome: "put-to-sea", choice: { kind: "anchorage" } });
+    expect(r.career!.quit()).toBe("written");
+    const next = openCareer(careerStore("hale", dir)).lines.join(" ");
+    expect(next).toMatch(/THE EVENING .*rode it out in the offing/);
+  });
+});

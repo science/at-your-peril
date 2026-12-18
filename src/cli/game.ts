@@ -5,7 +5,9 @@
  * returned as a message to show, never an exit.
  */
 import { raidOptionsFor } from "./raid-level.ts";
-import { serviceNight } from "../exercise/career.ts";
+import { newCareer, serviceNight } from "../exercise/career.ts";
+import { anchorageOptionsFor } from "../exercise/service.ts";
+import { GALE } from "./anchorage-level.ts";
 import type { CaptainMind } from "./captain-desk.ts";
 import { trialOpening } from "../exercise/orders.ts";
 import type { AutoPause } from "../time/controller.ts";
@@ -45,6 +47,9 @@ export interface LevelOptions {
   night?: "dark" | "half-moon";
   /** The marines lent for a raid, likewise. */
   marines?: number;
+  /** The anchorage as a day of the week, likewise (J4): the day's blow, and no stranger. */
+  blow?: { from: number; kn: number };
+  stranger?: false;
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -74,9 +79,13 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // The marines the admiral lent, for a raid from the career (J3), or from the log of one.
   const lent = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }).marines : undefined;
   const marines = replay ? replay.header.marines : lent ?? o.marines;
+  // The anchorage from the week (J4): the day's blow at the anchorage's own strength, and no stranger.
+  const day = serviceStore && name === "anchorage" ? anchorageOptionsFor(serviceStore.load() ?? newCareer("")) : null;
+  const blow = replay ? replay.header.blow : day ? { from: day.blow.from, kn: GALE.kn } : o.blow;
+  const stranger = replay ? replay.header.stranger : day ? day.stranger : o.stranger;
   const world = scenario.create(o.seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
-    ...(night ? { night } : {}), ...(marines ? { marines } : {}),
+    ...(night ? { night } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
   });
   const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
   if (damage) world.damage = damage;
@@ -95,6 +104,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed: o.seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
+    ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),

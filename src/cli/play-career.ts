@@ -28,7 +28,8 @@ import { inspectCareer } from "./career.ts";
 import { GAMES_DIR, lookFile, moveFile, newGame, save, type PlayOptions } from "./play.ts";
 import { beginCareerDay, careerStore, countCareerAttempt, raidPlayedOf, writeCareerDay, type CareerStore } from "./saves.ts";
 import { serviceNight, type Career } from "../exercise/career.ts";
-import { landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
+import { anchorageEnded, anchorageOptionsFor, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
+import { anchorageResult, GALE } from "./anchorage-level.ts";
 import { raidOptionsFor } from "./raid-level.ts";
 import { papers } from "../exercise/papers.ts";
 
@@ -85,7 +86,10 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   const file = join(dir, `${level}-${n}.jsonl`);
   const at = store.load(), raid = level === "raid" || level === "raid-night";
   const lent = service && raid && at ? raidOptionsFor(at).marines : undefined;
-  const g = newGame(level, seed, { ...o, ...(service && !raid ? { night: serviceNight(at) } : {}), ...(lent ? { marines: lent } : {}) });
+  // The anchorage from the week (J4): the day's blow at the anchorage's strength, and no stranger.
+  const anchoring = service && level === "anchorage" && at ? anchorageOptionsFor(at) : null;
+  const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const } : {};
+  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceNight(at) } : {}), ...(lent ? { marines: lent } : {}), ...day });
   save(file, g.log);
   return {
     game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}), ...(service ? { service: true as const } : {}) },
@@ -187,8 +191,14 @@ export async function careerMain(argv: string[], root = process.cwd(), draw: () 
     const m = await moveFile(g.file, args, { minutes: minutes === null ? null : Number(minutes), noPicture }, o);
     const out = [...m.lines];
     const w = m.session.clock.world;
-    const raid = g.level === "raid" || g.level === "raid-night";
-    if (!g.written && g.service && !raid && w.service?.ended) {
+    const raid = g.level === "raid" || g.level === "raid-night", anchorage = g.level === "anchorage";
+    if (!g.written && g.service && anchorage && w.convoy?.ended) {
+      const c = store.load();
+      if (c) store.save(anchorageEnded(c, anchorageResult(w)));
+      g.written = true;
+      out.push("", `(The day at anchor is written to your career. ${cmd(name, "move")} quit to go on with it.)`);
+    }
+    if (!g.written && g.service && !raid && !anchorage && w.service?.ended) {
       const c = store.load();
       if (c) store.save(g.level === "pickup" ? pickupEnded(c, w.service.ended) : landingEnded(c, w.service.ended, m.session.meta.seed ?? 1));
       g.written = true;

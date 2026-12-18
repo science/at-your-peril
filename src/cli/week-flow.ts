@@ -11,6 +11,7 @@ import { place } from "../coast/places.ts";
 import { createWeek, isLeeShore, WEEK_DAYS, type Week } from "../exercise/week.ts";
 import { BATTERY_NAMES, dayName, morningChoices, morningReport, reportDay, weekReport, type Choice } from "../exercise/week-day.ts";
 import type { FlowResult } from "./career-flow.ts";
+import type { InHand } from "../exercise/service.ts";
 
 /** The level's name: `npm start the-week`. Not in the level menu yet, so that no level's number moves. */
 export const WEEK_LEVEL = "the-week";
@@ -23,9 +24,9 @@ export interface WeekFlow {
    * In the career (mission-2-joined.md, J3): which choices are played as a level, not left to the officers. Such a
    * choice asks by day or by night (`asking`), and the answer is kept in `play` for the career to begin the level.
    */
-  inHand?: (c: Choice) => c is Extract<Choice, { kind: "raid" }>;
+  inHand?: (c: Choice) => c is InHand;
   asking?: Extract<Choice, { kind: "raid" }>;
-  play?: { choice: Extract<Choice, { kind: "raid" }>; night: boolean };
+  play?: { choice: InHand; night: boolean };
 }
 
 /** A choice as it is offered in the morning. */
@@ -106,6 +107,11 @@ export function weekLine(flow: WeekFlow, said: string): FlowResult {
 function choose(flow: WeekFlow, c: Choice): FlowResult {
   if (!flow.inHand?.(c)) return doDay(flow, c);
   delete flow.questioned;
+  // The blow ridden out at anchor (J4): no question, the level at once.
+  if (c.kind === "anchorage") {
+    flow.play = { choice: c, night: false };
+    return { lines: [], then: { level: "anchorage", service: true } };
+  }
   flow.asking = c;
   const name = BATTERY_NAMES[c.battery] ?? c.battery;
   return { lines: ["", ...wrap(`First lieutenant: ${capital(name)}, sir: by day or by night?`),

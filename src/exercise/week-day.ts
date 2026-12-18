@@ -5,6 +5,7 @@
  */
 import { Rng } from "../core/rng.ts";
 import { compassWords } from "../core/angles.ts";
+import { numberWords } from "../core/words.ts";
 import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
 import { DISTRICTS, districtOf, reachable, type DistrictId } from "./week-bay.ts";
@@ -200,6 +201,28 @@ function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome
   week.day++;
   setPatrols(week);
   return { outcome, words };
+}
+
+/** The anchorage level's end as the week reads it (`anchorageResult` in anchorage-level.ts, J4). */
+export interface AnchoragePlayed {
+  outcome: "rode-it-out" | "dragged" | "lost-anchor" | "wrecked" | "put-to-sea";
+  killed: number;
+  cablesLost: number;
+}
+
+/**
+ * The blow ridden out as the captain took it in hand (J4): the anchorage level's end put into the week. Wrecked is not
+ * a day's end the week can go on from: the career offers the day again (service.ts), and this is not called for it.
+ */
+export function anchoragePlayed(week: Week, r: AnchoragePlayed): { outcome: Outcome; words: string } {
+  const choice: Choice = { kind: "anchorage" };
+  week.killed += r.killed;
+  const lost = r.killed ? ` ${capital(men(r.killed))} killed, sir.` : "";
+  const cables = r.cablesLost > 1 ? ` We have lost ${numberWords(r.cablesLost)} anchors with their cables.` : "";
+  if (r.outcome === "put-to-sea") return endDay(week, choice, "in-hand", "put-to-sea", `We put to sea from the cove in the blow, sir, and rode it out in the offing.${cables}${lost}`);
+  if (r.outcome === "lost-anchor") return endDay(week, choice, "in-hand", "lost-anchor", `We rode out the blow at anchor in the cove, sir, but lost an anchor and its cable in the worst of it.${cables}${lost}`);
+  if (r.outcome === "dragged") return endDay(week, choice, "in-hand", "dragged", `We rode out the blow at anchor in the cove, sir, but she dragged in the worst of it, and brought up again.${lost}`);
+  return endDay(week, choice, "in-hand", "rode-it-out", `We rode out the blow at anchor in the cove, sir: she held.${lost}`);
 }
 
 /**
