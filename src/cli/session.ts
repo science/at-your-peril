@@ -500,6 +500,12 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       return [spoken("first-lieutenant", "Very good, sir.")];
     }
     if (s.dayEnded) return afterTheDay(s, text, cmd, rest, arg);
+    // `resume` at an officer's question asks it again (the user, 2026-12-17, T95, replacing T25's rule that it was a no):
+    // only a no, or an order that answers or overrides it, declines it. The question stays open, the clock as it was.
+    if (world.officers.inquiry && alone && (cmd === "resume" || cmd === "go") && !answered) {
+      note(s, { kind: "command" });
+      return [spoken(world.officers.inquiry.role, inquiryWords(world.officers.inquiry, world))];
+    }
     // An officer's question is answered before the line is read as an order. A reply Jev read
     // (or the command log kept) is logged with it, so a replay needs no Jev.
     const answer = answered ?? (world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? replyOffline(text) : null);
@@ -666,7 +672,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   resume(s.clock);
   // The officer who asked answers, and carries out what he proposed.
   const who = asked?.role ?? "master";
-  // A plain no names what he will not do (the user, 2026-12-12; `resume` at a question is a no).
+  // A plain no names what he will not do (the user, 2026-12-12).
   const declined = answer === "no" && asked && !asked.orders ? ` ${declinedWords(asked.proposal)}` : "";
   if (!specs) return drain(s, [spoken(who, ANSWERED[answer === "yes" ? "no" : answer] + declined)]);
   // Yes to the first lieutenant's offer to recall the boat: the captain's order on deck, said as it is (recalling-the-boat.md, R2).

@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-17 (T95: `resume` at an officer's question asks it again)
+
+- **`resume` typed while an officer's question is open asks the question again; it no longer declines it** (the
+  user's decision, 2026-12-17, 18:05, passed on by the coordinating session; tickets.md T95). It replaces the rule
+  of 2026-12-12 (T25, below), and settles T83's held question Q7 the other way. Only "no" (and the other plain
+  noes), or an order that answers or overrides the question, declines it. `go`, the same command as `resume`, does
+  the same. The officer repeats his question in full and it stays open; the clock is left as it was. A plain no
+  still names what is declined (T25's second half stands). `resume` after a question has lapsed is no longer an
+  answer, so it carries on; a yes or no then is still answered "No need now, sir". Built in `src/cli/session.ts`
+  (the line before an answer is read); "resume" is gone from the noes in `src/command/replies.ts`.
+
 ## 2026-12-17 (the user's UAT of the captain's view)
 
 - **The captain's view is situational awareness, not a simulation of sight** (the user, 2026-12-17, playing the
@@ -368,6 +379,7 @@ settled questions.
 
 ## 2026-12-12 (T25: `resume` at an officer's question)
 
+- **Replaced 2026-12-17 (T95, above): `resume` at a question now asks it again.** Kept for the record:
 - **`resume` at a question stays a no, and every plain no now says what is declined** (the user,
   2026-12-12, from the pre-UAT playtest). The playtest read `resume` as "carry on" (which is a yes) and
   lost a change of colours without noticing, because the answer was a bare "Aye aye, sir". Now: "Aye

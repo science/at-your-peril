@@ -1078,6 +1078,11 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
   Found: a place named in written orders is not a mark, so "make for the anchorage" (or the landing's "the cove") is
   not understood; steer by its bearing.
+- **T95 item 9, `resume` at a question asks it again** (decisions.md 2026-12-17, replacing T25; built here, though
+  not anchoring). In `run` (session.ts), before the answer is read: `resume` or `go` alone with an inquiry open, and
+  no reply already read, returns the officer's `inquiryWords` and leaves the inquiry and the clock as they were;
+  "resume" is no longer among the noes in replies.ts, so a lapsed question's "No need now" answers only a real yes
+  or no. `test/cli/inquiry.test.ts`; con.test.ts, which used `resume` to decline, now says no.
 - **T93 item 4, sail or helm at anchor** (anchoring.md, Decided here 22; `test/anchoring/sail-at-anchor.test.ts`).
   `questionOrders` (officers.ts) asks `questionAtAnchor` first; "riding-sail" in findings.ts and text.ts; yes is
   answered in `answerOfficer` (session.ts) by `weighThen` with the inquiry's orders. Golden unchanged.

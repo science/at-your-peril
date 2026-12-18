@@ -112,7 +112,7 @@ describe("the master says so when it changes hands", () => {
     execute(s, "set topsails");
     expect(execute(s, "beat to north-east 0.5 miles")[0]).toMatch(/I have the helm, sir\.$/);
     const said: string[] = [];
-    for (let i = 0; i < 20 && conOf(w).helm === "master"; i++) { said.push(...run(s, w.t + 600)); execute(s, "resume"); }
+    for (let i = 0; i < 20 && conOf(w).helm === "master"; i++) { said.push(...run(s, w.t + 600)); execute(s, w.officers.inquiry ? "no" : "resume"); }
     expect(conOf(w).helm).toBe("captain");
     expect(said.filter((l) => /The helm is yours, sir/.test(l))).toHaveLength(1);
     expect(said.at(-1)).toMatch(/The helm is yours, sir: she steers /);

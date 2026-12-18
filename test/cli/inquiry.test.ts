@@ -11,6 +11,7 @@ import { submit } from "../../src/cli/session.ts";
 import { REPLY_LABELS, type ReplyLabel } from "../../src/command/replies.ts";
 import type { Classifier } from "../../src/command/jev.ts";
 import { ours } from "../../src/orders/world.ts";
+import { inquiryWords } from "../../src/present/text.ts";
 
 /** Jev, stubbed: every reply read as `label`, and every call counted. */
 function replyJev(label: ReplyLabel) {
@@ -80,12 +81,26 @@ describe("the master's inquiry, in the game", () => {
     expect(execute(s, "wait 2").some((l) => asks(l))).toBe(true);
   });
 
-  it("resume at a question is a no, and he says what he will not do (playtest T25)", () => {
+  it("resume at a question asks it again, and leaves it open (the user, 2026-12-17, T95, replacing T25's rule)", () => {
     const s = running();
     untilAsked(s);
-    expect(execute(s, "resume")).toEqual(["Master: Aye aye, sir. We'll not set all plain sail."]);
-    expect(ours(s.clock.world).sailOrder).toBeNull();
-    expect(s.clock.paused).toBe(false);
+    const q = s.clock.world.officers.inquiry!;
+    for (const line of ["resume", "go"]) {
+      expect(execute(s, line), line).toEqual([`Master: ${inquiryWords(q, s.clock.world)}`]);
+      expect(s.clock.world.officers.inquiry, line).toBe(q);
+      expect(ours(s.clock.world).sailOrder, line).toBeNull();
+      expect(s.clock.paused, line).toBe(true);
+    }
+    // Only a no declines it.
+    expect(execute(s, "no")).toEqual(["Master: Aye aye, sir. We'll not set all plain sail."]);
+    expect(s.clock.world.officers.inquiry).toBeNull();
+  });
+
+  it("resume with no question open carries on, as before", () => {
+    const s = running();
+    untilAsked(s);
+    execute(s, "no");
+    expect(execute(s, "resume")).toEqual([`Carry on (×${s.clock.rate}).`]);
   });
 
   it("a new order instead closes the question", () => {

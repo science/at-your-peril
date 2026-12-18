@@ -60,6 +60,9 @@ When the clock stops for you, the game asks for orders, marked with a flag:
   ([Orders](orders.md)).
 - Any new order replaces it.
 
+When the clock has stopped for an officer's question instead, `resume` (or `go`) does not answer
+it: he asks it again. Answer yes or no, or give an order of your own ([Officers](officers.md)).
+
 If an officer has asked a question, the flag shows his question instead. See
 [Officers and their questions](officers.md).
 
