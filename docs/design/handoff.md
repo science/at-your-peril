@@ -1010,6 +1010,23 @@ reckoning's error, and nothing said how far out that might be.
   off the west point's reef. The route into the cove now ends off the drying line, about 650 m from its head. (2) Below,
   a light seen ashore is told once: the call carries the flashes, and the watch's report is not told as well
   (`ShoreLight.inCall`, set by `callTheCaptain`).
+### J6's faults, first part (2026-12-18, j6-faults worktree)
+
+From the agent's UAT of mission 2 (`docs/review/mission-2-agent-uat-2026-12-18.md`) and mission-2-joined.md's J7.
+- **The wear onto the reef** (landing-1, 20:26): `shoalAhead` in `src/orders/pilotage.ts` takes ground that dries at
+  low water for a danger at every tide. `settingDown`, with foul water to leeward and her own tack's course not clear,
+  proposes `under-way` with `about`: she fills on the tack she lies on and goes about at three knots
+  (`src/crew/under-way.ts`, `TACK_WAY`), rather than wearing. `underWayAim` (`src/present/con.ts`) says which, from
+  hove to. Test: the J6 position in `test/coast/pilotage.test.ts`.
+- **Stranded at the night's end** (J7 1): `strandedAt` (`src/orders/landing.ts`) at the night's end; `landingEnded`
+  and `pickupEnded` (`src/exercise/service.ts`) charge it. Off on the flood, seen after first light; on rock, the
+  first day is the carpenter's (week outcome `repaired`); not floated, the night is played again.
+- **Men lost ashore** (J7 2): `Week.officers`, `RaidPlayed.lost` (4b fills it from the raid), `partyStrength`, the
+  master reporting with the first lieutenant away, `Person.fate` in the career, the lent marines' cost to Carrow.
+- **The close** (J7 3): the scene `service-close` (`src/exercise/service-close.ts`), d'Auvergne's letter; mission 2's
+  outcomes are distinguished, approved and empty, with its standing table, and d'Auvergne as its admiral.
+- Still to do from J7: 4 (the reckoning hove to, and the master's warnings from his reckoning) and 5 (waiting for
+  eight); and J6's smaller findings (the coordinator's list, 2026-12-18).
 
 ### The landing at the chart (2026-12-17 overnight, landing-chart and landing-chart-2 worktrees)
 
