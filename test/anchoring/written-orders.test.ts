@@ -40,7 +40,7 @@ describe("the anchorage's written orders", () => {
 
   it("say where, what is expected, the coasters, and what ends the day", () => {
     const text = anchorageLevel(1).levelOrders!.lines.join(" ");
-    expect(text).toMatch(/now bears south, about a mile and a [a-z]+ of you/);
+    expect(text).toMatch(/now bears south, about [a-z]+ cables of you/);
     expect(text).toMatch(/nine fathoms/);
     expect(text).toMatch(/gale/);
     expect(text).toMatch(/second anchor/);
