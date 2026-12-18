@@ -102,6 +102,34 @@ describe("the anchoring faults from the raid and anchorage UAT (T90)", () => {
     expect(offered(rideFor(w, 15))).toBe(true);
   });
 
+  it("6b: in a gale he does not offer to slip for an enemy (the anchorage's orders: not to put to sea while it blows)", () => {
+    // Force 7 on mud at nine times the depth: she holds, so nothing else is asked first.
+    const { w, v } = riding({ windKn: 30, scope: 9, bottom: "mud" });
+    rideFor(w, 10);
+    const foe = addVessel(w, { id: "foe", cls: ALBATROSS, name: "Furet", preset: "topsails", heading: 0, speedKn: 0, x: v.ship.x - 1500, y: v.ship.y, weatherliness: F5_WEATHERLINESS });
+    foe.nation = "french";
+    foe.colours = "french";
+    expect(rideFor(w, 15).some((e) => e.type === "Inquiry" && e.data?.kind === "slip-offered")).toBe(false);
+  });
+
+  it("6c: declined, he does not offer again for the same enemy when the anchor that would be slipped changes", () => {
+    const { w, v } = riding({ windKn: 12, scope: 5 });
+    rideFor(w, 10);
+    const foe = addVessel(w, { id: "foe", cls: ALBATROSS, name: "Furet", preset: "topsails", heading: 0, speedKn: 0, x: v.ship.x - 1500, y: v.ship.y, weatherliness: F5_WEATHERLINESS });
+    foe.nation = "french";
+    foe.colours = "french";
+    const s = createSession(w, { autoPause: "off" });
+    const offered = (events: ReturnType<typeof rideFor>) => events.some((e) => e.type === "Inquiry" && e.data?.kind === "slip-offered");
+    expect(offered(rideFor(w, 5))).toBe(true);
+    execute(s, "no");
+    const small = tackleOf(v).find((a) => a.id === "small-bower")!;
+    small.bent = true;
+    small.where = "cock-billed";
+    letGo(w, v, "small-bower", 40);
+    tackleOf(v).find((a) => a.id === "best-bower")!.work = { kind: "veer", to: 80 };
+    expect(offered(rideFor(w, 60))).toBe(false);
+  });
+
   it("7: a spring on the cable wants a boat: in a strong breeze or more he will not send one", () => {
     const { w, v } = riding({ windKn: 26, scope: 5 });
     rideFor(w, 5);

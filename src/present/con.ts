@@ -4,7 +4,8 @@
  * your intentions?". The words are the period's: the helm (conning is directing it), the sails,
  * and the ship for both together.
  */
-import { possessive } from "../core/words.ts";
+import { numberWords, possessive } from "../core/words.ts";
+import { FATHOM } from "../ship/ground-tackle.ts";
 import { compassName } from "../core/angles.ts";
 import { alongsideStage } from "../crew/alongside.ts";
 import { planOf } from "../crew/under-way.ts";
@@ -46,6 +47,13 @@ function aims(world: World, con: Con, brief = false): string[] {
     const o = nearestFoe(world, v);
     out.push(v.order.refit === "opening" ? `stand away from ${o ? named(world, o.id) : "the enemy"} out of her reach, then heave to and refit`
       : "lie to while the new sails are bent and the rigging knotted, and report her refitted");
+    return out;
+  }
+  if (con.helmWork === "anchoring" && v.comingTo) {
+    const c = v.comingTo;
+    out.push(c.phase === "veering" ? "veer the cable and see her brought up"
+      : c.depth !== undefined ? `bring her to an anchor in ${numberWords(Math.max(1, Math.round(c.depth / FATHOM)))} fathoms`
+      : "bring her to an anchor here");
     return out;
   }
   if (con.helmWork === "under-way" && crew.underWay) {

@@ -529,6 +529,12 @@ function drawAnchors(g: CanvasRenderingContext2D, anchors: NonNullable<ChartFram
   const perMetre = pxPerMile / 1852;
   g.save();
   g.strokeStyle = PENCIL; g.fillStyle = PENCIL; g.lineWidth = 1.2; g.font = `italic 11px ${SERIF}`; g.textBaseline = "middle";
+  // Anchors that lie within a few pixels of each other share one label: their names, and the least water of all.
+  const groups: { p: { px: number; py: number }; list: typeof anchors }[] = [];
+  for (const a of anchors) {
+    const p = at(a), near = groups.find((x) => Math.hypot(x.p.px - p.px, x.p.py - p.py) < 24);
+    if (near) near.list.push(a); else groups.push({ p, list: [a] });
+  }
   for (const a of anchors) {
     const p = at(a);
     if (a.radius !== undefined) {
@@ -537,14 +543,17 @@ function drawAnchors(g: CanvasRenderingContext2D, anchors: NonNullable<ChartFram
       g.restore();
     }
     g.save(); g.globalAlpha = a.state === "laying-out" || a.state === "slipped" ? 0.55 : 1; anchorGlyph(g, p.px, p.py, 7); g.restore();
-    // Its words to the left: her own position's time is written to the right of her mark, which lies near.
-    g.textAlign = "right";
-    const label = a.state === "slipped" ? `${a.name}, slipped` : a.state === "laying-out" ? `${a.name}, to be laid out` : a.name;
-    g.fillText(label, p.px - 10, p.py - 8);
-    if (a.least !== undefined && a.shoal) {
-      const s = at(a.shoal);
+  }
+  // Their words to the left: her own position's time is written to the right of her mark, which lies near.
+  g.textAlign = "right";
+  for (const { p, list } of groups) {
+    const names = list.map((a) => (a.state === "slipped" ? `${a.name}, slipped` : a.state === "laying-out" ? `${a.name}, to be laid out` : a.name));
+    g.fillText(names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!, p.px - 10, p.py - 8);
+    const shoalest = list.filter((a) => a.least !== undefined && a.shoal).sort((a, b) => a.least! - b.least!)[0];
+    if (shoalest) {
+      const s = at(shoalest.shoal!);
       g.beginPath(); g.arc(s.px, s.py, 1.4, 0, 2 * Math.PI); g.fill();
-      g.fillText(`least ${castFigure(a.least)} at low water, ${a.lowWhen}`, Math.min(s.px, p.px) - 10, p.py + 8);
+      g.fillText(`least ${castFigure(shoalest.least!)} at low water, ${shoalest.lowWhen}`, Math.min(s.px, p.px) - 10, p.py + 8);
     }
   }
   g.restore();

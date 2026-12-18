@@ -1053,7 +1053,7 @@ the cable. Swinging over the anchor at the turn of the tide, the cable may now a
 The master keeps the anchor watch: riding hard or driving, he offers to veer to the long service,
 or to let go another anchor if one is ready. In soundings he asks to bend the cables; on rock he
 warns she will hold poorly; told to make sail or steer while she rides, he offers to weigh first.
-At anchor the first lieutenant offers to slip once a sail is made out an enemy (colours or name),
+At anchor (below force 7) the first lieutenant offers to slip once a sail is made out an enemy,
 and a spring when a battery bears on her or an enemy at anchor in gun-shot has no gun bearing on it.
 Answer yes, or give your own order. The slate names her anchors; the chart shows where they lie.
 

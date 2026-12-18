@@ -63,7 +63,8 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
   orders are given once she is free; say `no` and they are given as you ordered, the anchor still down.
 - At anchor with an enemy in sight, the first lieutenant offers to slip the cable and buoy it, so
   she can get under way and come back for the anchor. He waits until the sail is made out an enemy,
-  by her colours or her name: a strange sail on the horizon is not yet a reason to slip. With a battery bearing on her, he offers a
+  by her colours or her name: a strange sail on the horizon is not yet a reason to slip. He does
+  not offer it while it blows force 7 or more, and he offers it once for each enemy. With a battery bearing on her, he offers a
   spring on the cable, so her broadside can be brought to bear on it. He offers one too when an enemy
   lies at anchor within gun-shot (about half a mile) where none of your guns bear on her. Either way
   only in a sea a boat can live in, for a boat passes the spring.

@@ -18,16 +18,18 @@ const HAWSE_UP = 2.6;
 const SEGMENTS = 24;
 
 /**
- * A cable from `from` (scene m) on `bearing` (deg true), `out` m of it in `depth` m of water: steep at the hawse,
- * lying along the bottom at the anchor (a parabola in height over the run along the bottom). Scene axes: x east,
- * y up, z south.
+ * A cable from `from` (scene m) on `bearing` (deg true), `out` m of it in `depth` m of water. Slack, it hangs nearly
+ * straight down from the hawse and lies along the bottom to the anchor; `taut` (0 to 1, the strain on it as the
+ * master judges it) straightens it, so a cable straining in a gale is seen in the water well ahead of her bow.
+ * Scene axes: x east, y up, z south.
  */
-export function cablePoints(from: V3, bearing: number, out: number, depth: number): V3[] {
+export function cablePoints(from: V3, bearing: number, out: number, depth: number, taut = 0): V3[] {
   const run = Math.sqrt(Math.max(0, out * out - depth * depth));
   const ex = Math.sin(bearing * RAD), ez = -Math.cos(bearing * RAD), drop = from.y + depth;
+  const k = 0.9 * Math.max(0, Math.min(1, taut));
   return Array.from({ length: SEGMENTS + 1 }, (_, i) => {
-    const u = i / SEGMENTS, along = run * u;
-    return { x: from.x + ex * along, y: from.y - drop * (1 - (1 - u) * (1 - u)), z: from.z + ez * along };
+    const u = i / SEGMENTS, along = run * u, hang = 1 - (1 - u) ** 4;
+    return { x: from.x + ex * along, y: from.y - drop * (k * u + (1 - k) * hang), z: from.z + ez * along };
   });
 }
 
@@ -65,8 +67,8 @@ export class AnchorGear {
     for (const g of gear) {
       if ((g.state === "riding" || g.state === "laid-out") && g.bearing !== undefined && g.out !== undefined) {
         const from = end(g.lead);
-        this.rope(g.name, `${from.x.toFixed(1)},${from.z.toFixed(1)},${g.bearing.toFixed(1)},${g.out.toFixed(1)},${(g.depth ?? 0).toFixed(1)}`,
-          () => cablePoints(from, g.bearing!, g.out!, g.depth ?? 0), 0.09);
+        this.rope(g.name, `${from.x.toFixed(1)},${from.z.toFixed(1)},${g.bearing.toFixed(1)},${g.out.toFixed(1)},${(g.depth ?? 0).toFixed(1)},${(g.taut ?? 0).toFixed(2)}`,
+          () => cablePoints(from, g.bearing!, g.out!, g.depth ?? 0, g.taut ?? 0), 0.09);
         ropes.add(g.name);
       } else if (g.state === "slipped" && g.dx !== undefined && g.dy !== undefined) {
         let b = this.buoys.get(g.name);

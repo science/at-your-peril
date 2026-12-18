@@ -594,6 +594,16 @@ Each step lands green; the game is unchanged by A0 and A1.
       still aboard, and the first lieutenant says so.
     - A spring passed along a cable already down (A7) is not laying out an anchor: it stays timed work.
     All ESTIMATES.
+25. **Found playing the anchorage from the captain's view** (2026-12-17 overnight, the coordinator's order; taken here
+    under its overnight rule and sent to it as questions):
+    - The first lieutenant does not offer to slip for an enemy while the mean wind is force 7 or more (28 kn): no
+      seaman slips in a gale on a lee shore to go out to her, and the anchorage's orders forbid putting to sea while
+      it blows. He offers once for each enemy (the finding's matter is the enemy, not the anchor that would be
+      slipped, which changed when a second anchor was let go and he asked again).
+    - Bringing her to an anchor ("anchor in nine fathoms", A5) is the master's work in the con (`ConWork`
+      "anchoring"): he has the ship ("I have the ship now, sir") until she is brought up, and says what he means to
+      do; before, the con gave the helm back as the order he had been working ended, while he went on sounding,
+      heaving to and letting go.
 
 ## The user's answers (2026-12-16)
 

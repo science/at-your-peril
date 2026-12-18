@@ -16,7 +16,7 @@ import { ours, type Vessel, type World } from "./world.ts";
 
 export type Holder = "captain" | "master";
 /** A piece of the master's work that holds the helm, the sails or both. */
-export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail" | "under-way" | "refit";
+export type ConWork = "route" | "beat" | "alongside" | "station" | "her-course" | "her-speed" | "own-speed" | "carry-sail" | "under-way" | "refit" | "anchoring";
 export interface Con {
   helm: Holder;
   sails: Holder;
@@ -33,6 +33,8 @@ export function conOf(world: World, v: Vessel = ours(world)): Con {
   const refit = v.order?.spec.kind === "refit" && v.order.status === "active";
   const helmWork: ConWork | null = refit ? "refit"
     : crew.underWay ? "under-way"
+    // Bringing her to an anchor (anchoring.md, A5): the ship is his until she is brought up.
+    : v.comingTo ? "anchoring"
     : alongside ? "alongside"
     : crew.station?.conned ? "station"
     : crew.route ? "route"
@@ -41,6 +43,7 @@ export function conOf(world: World, v: Vessel = ours(world)): Con {
     : null;
   const sailWork: ConWork | null = refit ? "refit"
     : crew.underWay ? "under-way"
+    : v.comingTo ? "anchoring"
     : alongside ? "alongside"
     : crew.station ? (crew.station.conned ? "station" : "her-speed")
     : crew.speed ? "own-speed"

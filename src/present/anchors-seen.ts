@@ -9,7 +9,7 @@
 import { bearingTo } from "../core/relative.ts";
 import { numberWords } from "../core/words.ts";
 import { depthAt } from "../coast/coast.ts";
-import { tackleOf, type AnchorState } from "../orders/anchors.ts";
+import { holdingOf, tackleOf, type AnchorState } from "../orders/anchors.ts";
 import { endOf } from "../orders/tow.ts";
 import type { Vessel, World } from "../orders/world.ts";
 import { anchorName, FATHOM } from "../ship/ground-tackle.ts";
@@ -24,6 +24,8 @@ export interface AnchorSeen {
   bearing?: number;
   out?: number;
   depth?: number;
+  /** How taut it stands (0 slack to 1 straining), as the master on deck judges the strain against what it holds. */
+  taut?: number;
   /** Being laid out: the boat carrying it (her id, as in the frame's things). */
   boat?: string;
   /** Slipped: its buoy; being laid out: the spot ordered. */
@@ -55,7 +57,8 @@ export function anchorsSeen(world: World, v: Vessel): AnchorsSeen | undefined {
   ];
   const cable = (a: AnchorState, state: AnchorSeen["state"]): AnchorSeen => {
     const lead = a.lead === "stern" ? "stern" : "bow", from = endOf(v, lead);
-    return { name: anchorName(a.id), state, lead, bearing: bearingTo(from, a.at!), out: a.out, depth: Math.max(0, depthAt(world, a.at!)) };
+    const taut = a.bitten ? Math.round(Math.min(1, (a.watch ?? 0) / Math.max(1, holdingOf(world, v, a))) * 20) / 20 : 0;
+    return { name: anchorName(a.id), state, lead, bearing: bearingTo(from, a.at!), out: a.out, depth: Math.max(0, depthAt(world, a.at!)), taut };
   };
   const gear: AnchorSeen[] = [
     ...riding.map((a) => cable(a, "riding")),

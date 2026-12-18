@@ -1211,6 +1211,11 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   anchor short of the long service, ride it out, the stranger struck, taken or got away. The master's "what would you
   advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
   A place named in written orders was not a mark; ce made it one ("make for the anchorage", `placeTarget`).
+- **Decided here 25, found playing the anchorage** (2026-12-17). The slip offer (`threatChecks`, anchor-watch.ts)
+  is gated at `SLIP_WIND_KN` (28) and keyed to the enemy's id. `ConWork` "anchoring" (con.ts) while `v.comingTo`,
+  worded in `aims` (present/con.ts). The deck's cable straightens with `AnchorSeen.taut` (the master's `watch` over
+  `holdingOf`), and the chart groups anchors within 24 px under one label. Golden: only the anchorage, by "I have
+  the ship now, sir" and the hand back once brought up.
 - **A11, the captain's view of the anchors** (2026-12-17 overnight, the coordinator's order; anchoring.md A11 says
   what each part shows). Slate and deck from `PovFrame.anchors` (`src/present/anchors-seen.ts`; `slateLines` takes
   its lines as a second argument, so `CaptainView` and golden are untouched), drawn by `AnchorGear`

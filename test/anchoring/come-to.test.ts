@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { chartedDepth } from "../../src/coast/coast.ts";
 import { comeTo, tackleOf } from "../../src/orders/anchors.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { conOf } from "../../src/orders/con.ts";
+import { intentions } from "../../src/present/con.ts";
 import { FATHOM } from "../../src/ship/ground-tackle.ts";
 import { rideFor, sloopOnTheAnchorage } from "./support.ts";
 
@@ -64,5 +66,17 @@ describe("coming to an anchor at the captain's spot (anchoring.md, M6 and A5; th
     const up = rideFor(w, 20).find((e) => e.type === "BroughtUp")!;
     const a = tackleOf(v)[0]!;
     expect(up.data!.fathoms).toBe(Math.round(chartedDepth(w, a.at!) / FATHOM));
+  });
+});
+
+describe("the con while he brings her to an anchor (the coordinator's playthrough, 2026-12-17)", () => {
+  it("the helm and the sails are the master's until she is brought up, and he says what he means to do", () => {
+    const { w, v } = standingIn({ y: -1100 });
+    comeTo(w, v, { depth: 12 });
+    expect(conOf(w)).toMatchObject({ helm: "master", sails: "master", helmWork: "anchoring" });
+    expect(intentions(w)).toMatch(/bring her to an anchor in [a-z-]+ fathoms/);
+    rideFor(w, 30);
+    expect(v.comingTo).toBeUndefined();
+    expect(conOf(w)).toMatchObject({ helm: "captain", sails: "captain" });
   });
 });
