@@ -256,7 +256,8 @@ control, like the working-up board's stations; the orders inside an episode go t
   `dayOf`), the weather of the week (model 6). Tests: a week drawn the same by the same seed; one lee-shore day
   at most; the date of each day.
 - **WK2. The bay's districts and stations:** `src/exercise/week-bay.ts` (model 2), passages by distance and wind.
-  Tests: the offing to Bréhat in a westerly takes a forenoon; a station out of reach not offered.
+  Tests: the offing to Bréhat takes a forenoon with an easterly and most of the day beating to it in a westerly; a
+  station out of reach not offered.
 - **WK3. The attention:** model 3, raised, spread and drifting. Tests: a raid at Bréhat raises Bréhat most and
   lowers Erquy a little; three quiet days bring it back to rest.
 - **WK4. The alarm in the world:** `src/orders/alarm.ts`, `World.alarm`, posts passing it by day, night and fog;
@@ -300,6 +301,14 @@ control, like the working-up board's stations; the orders inside an episode go t
   force 3 or 4; each day after within two points of the last, a quarter round one day in four, its force a step at
   most, 2 to 6; in about half the weeks a blow of force 6 from the north-west to the north-east on one of days 2 to
   5, and no other day onshore (a wind that would be is turned about). Tests: `test/exercise/week.test.ts`.
+- **WK2 (2026-12-17):** `src/exercise/week-bay.ts`: `DISTRICTS` (six, west to east, each with its post, batteries,
+  harbours by T74's place ids, and its station off it), `OFFING` (over fifteen miles from every post), `Station`,
+  `stationAt`, `passageLine`, and the master's reckoning `passageHours(from, to, weather)`: free at her speed for the
+  force (ESTIMATE, a brig-sloop under working sail, 2 to 7 knots), and within six points of the wind making good 0.4
+  of it by tacking; `DAY_HOURS` 8.5 (eight in the morning to the light going) and `reachable(from, weather)`. The plan
+  said the offing to Bréhat takes a forenoon in a westerly; Bréhat lies west-south-west of the offing, so that is a
+  beat of about seven and a half hours at force 4, and the forenoon is with an easterly (about three). Tests:
+  `test/exercise/week-bay.test.ts`.
 
 ## Decided here (for the user to overrule)
 

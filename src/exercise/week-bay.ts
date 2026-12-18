@@ -1,0 +1,72 @@
+/**
+ * The bay as the week sees it (docs/design/the-week.md, model 2; WK2): the six districts along the bay of
+ * Saint-Brieuc, the places in each (T74's ids in `src/coast/places.ts`),
+ * the stations the ship may lie at, and the master's reckoning of a day's passage between them by the day's wind.
+ */
+import type { LatLon } from "../core/geo.ts";
+import type { DayWeather } from "./week.ts";
+
+export type DistrictId = "brehat" | "saint-quay" | "saint-brieuc" | "erquy" | "frehel" | "saint-cast";
+
+export interface District {
+  id: DistrictId;
+  name: string;
+  /** Its lookout post (a place id), its batteries (T85's ids), its harbours (place ids). */
+  post: string;
+  batteries: string[];
+  harbours: string[];
+  /** The station off it: where the ship lies when she is off this district, a few miles out. */
+  off: LatLon;
+}
+
+/** West to east (Decided here, 1). The cove is in Erquy's district, below the cape. */
+export const DISTRICTS: readonly District[] = [
+  { id: "brehat", name: "Bréhat", post: "brehat", batteries: ["brehat"], harbours: ["brehat"], off: { lat: 48.9, lon: -2.98 } },
+  { id: "saint-quay", name: "Saint-Quay", post: "plouezec", batteries: ["saint-quay"], harbours: ["saint-quay", "binic"], off: { lat: 48.68, lon: -2.76 } },
+  { id: "saint-brieuc", name: "Saint-Brieuc", post: "roselier", batteries: ["roselier"], harbours: ["le-legue"], off: { lat: 48.6, lon: -2.69 } },
+  { id: "erquy", name: "Erquy", post: "cap-erquy", batteries: ["erquy"], harbours: ["erquy", "dahouet"], off: { lat: 48.69, lon: -2.49 } },
+  { id: "frehel", name: "Fréhel", post: "frehel", batteries: ["la-latte"], harbours: [], off: { lat: 48.73, lon: -2.32 } },
+  { id: "saint-cast", name: "Saint-Cast", post: "saint-cast", batteries: [], harbours: ["saint-cast"], off: { lat: 48.69, lon: -2.22 } },
+];
+
+/** Where the ship may be at the end of a day: the offing, out of sight of every post, or off a district. */
+export type Station = "offing" | DistrictId;
+
+/** The offing: north of the bay's mouth, out of sight of the land, over fifteen miles from every post (Decided here, 1). */
+export const OFFING: LatLon = { lat: 49.08, lon: -2.62 };
+
+export function stationAt(s: Station): LatLon {
+  return s === "offing" ? OFFING : DISTRICTS.find((d) => d.id === s)!.off;
+}
+
+export function districtOf(id: DistrictId): District {
+  return DISTRICTS.find((d) => d.id === id)!;
+}
+
+/** The distance (nm) and true course (deg) from one place to another, on the plane of the bay. */
+export function passageLine(a: LatLon, b: LatLon): { nm: number; course: number } {
+  const north = (b.lat - a.lat) * 60, east = (b.lon - a.lon) * 60 * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180);
+  return { nm: Math.hypot(north, east), course: ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360 };
+}
+
+/** Her speed through the water with the wind free, by its force (kn; ESTIMATE for a brig-sloop under working sail). */
+const FREE_KN: Record<number, number> = { 0: 0, 1: 2, 2: 3, 3: 4.5, 4: 6, 5: 7, 6: 7 };
+/** Six points off the wind is as close as she lies; to windward of that she makes good this share of her speed, tacking. */
+const CLOSE = 67.5, TO_WINDWARD = 0.4;
+
+/** The master's reckoning of a passage's hours in the day's wind: free, at her speed; to windward, by tacking. */
+export function passageHours(from: Station, to: Station, w: DayWeather): number {
+  if (from === to) return 0;
+  const { nm, course } = passageLine(stationAt(from), stationAt(to));
+  const off = Math.abs(((course - w.from + 540) % 360) - 180);
+  const kn = FREE_KN[Math.max(0, Math.min(6, w.force))]! * (off < CLOSE ? TO_WINDWARD : 1);
+  return nm / kn;
+}
+
+/** The hours of a winter's day's passage: from the morning's choice at eight to the light going at about half past four. */
+export const DAY_HOURS = 8.5;
+
+/** The stations she can reach by the evening from where she lies, in the day's wind. */
+export function reachable(from: Station, w: DayWeather): Station[] {
+  return (["offing", ...DISTRICTS.map((d) => d.id)] as Station[]).filter((s) => passageHours(from, s, w) <= DAY_HOURS);
+}
