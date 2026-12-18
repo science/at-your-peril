@@ -2719,6 +2719,14 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
     line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
   - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`.
+  - **Studying a ship through the glass** (2026-12-17, the user's UAT of the first command): a vessel
+    held in the middle half of the raised glass 2 s is studied (`study <id>`, sent by the page as a
+    `study` message and run by `execute`, so it is in the command log), her harm at 5 s. The engine
+    (`src/orders/study.ts`) draws the errors once from the world's `Rng` and keeps the result on her
+    `Known.studied` until she alters, or ten minutes; the frame carries `SeenThing.study`; the page
+    shows it under her name for 30 s of real time (`tools/deck/src/study.ts`). Typed: `study the brig
+    [harm]`. No draw until a study is given, so golden is unchanged. Details in the-captains-view.md,
+    "Studying a ship through the glass", "As built".
   - **The night drawn by what the ship knows** (2026-12-17, the user's principle, knowledge not sight):
     `PovFrame.lights[]` gain `name` ("a light" unless the ship's book has her by name, or the friends'
     lantern once `watch.reported === flashes`), `id` only when attributed, and `range` (judged). A

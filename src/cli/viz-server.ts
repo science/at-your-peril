@@ -41,7 +41,10 @@ import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import { chartErrors, coastGrid } from "../inspect/coast-grid.ts";
 import { pageBuilt } from "./page-age.ts";
 import { predict } from "../inspect/predict.ts";
-import { submit, type Session } from "./session.ts";
+import { execute, submit, type Session } from "./session.ts";
+
+/** What a deck page may send as a study: "study <vessel> [harm] [steady]". */
+const STUDY_LINE = /^study [\w-]+( harm| steady)*$/;
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
 import { chartFrame } from "../present/chart-frame.ts";
 import { chartCoast, type ChartCoast } from "../present/chart-coast.ts";
@@ -201,7 +204,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   /** A line typed in either page: run as if typed at the terminal. */
   const command = (line: string) => {
     if (opts.onLine) {
-      void opts.onLine(line).then(() => { flush(); if (pov.clients.size) chartIfChanged(); });
+      void opts.onLine(line).then(() => { dirty = true; flush(); if (pov.clients.size) chartIfChanged(); });
       return;
     }
     if (session.quit) {
@@ -211,6 +214,7 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
     void submit(session, line).then((out) => {
       opts.onCommand?.(line, out);
       logAll([`> ${line}`, ...out, ...(session.quit ? [QUIT_FROM_PAGE] : [])], true);
+      dirty = true; // a command with the clock stopped may change what the captain sees (a study, going below)
       flush();
       // A command with the clock stopped (the eraser, say) changes the chart without a step.
       if (pov.clients.size) chartIfChanged();
@@ -232,6 +236,9 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
       let msg: { type?: string; line?: string };
       try { msg = JSON.parse(String(data)) as typeof msg; } catch { return; }
       if (msg.type === "command" && typeof msg.line === "string") command(msg.line);
+      // The glass held on a vessel (the-captains-view.md, "Studying a ship through the glass"): a game control kept in
+      // the command log, answered on her in the frame and not in words, so a hold does not fill the words panel.
+      else if (msg.type === "study" && typeof msg.line === "string" && STUDY_LINE.test(msg.line)) { execute(session, msg.line); dirty = true; flush(); }
     });
   });
 

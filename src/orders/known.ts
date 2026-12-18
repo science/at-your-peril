@@ -29,6 +29,7 @@ import { kindWord, readStages, rigWord, stageWords, type MadeOut } from "./stage
 import { reckonedOf } from "./dead-reckoning.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
+import { keepStudy, type Study } from "./study.ts";
 
 export interface Known {
   id: string;
@@ -59,6 +60,8 @@ export interface Known {
   was?: string;
   /** What has been made out of a strange sail: her rig, colours and force (stages.ts). Absent for one known by name. */
   made?: MadeOut;
+  /** What the captain made out of her through the glass, while it holds (study.ts; the user's UAT, 2026-12-17). */
+  studied?: Study;
 }
 
 export interface KnownBook {
@@ -119,6 +122,8 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
     const was = k.deck || k.masthead;
     k.deck = seen.deck > 0;
     k.masthead = seen.masthead > 0;
+    // A study through the glass (study.ts) is dropped when she changes, or it is old.
+    if (k.studied) keepStudy(world, world.ships.find((x) => x.id === k!.id), k);
     if (by) {
       k.last = lastSeen(world, v, target, by);
       takeFigure(v, k, world.t);

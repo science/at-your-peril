@@ -96,11 +96,26 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
   return out;
 }
 
+/** Her harm as our deck can see it: sails shot away and split, masts gone, her fire (by guns dismounted), low in the water. */
+export interface HarmSeen { away: string[]; split: string[]; masts: string[]; fire: 0 | 1 | 2; low: boolean }
+
+/** What our deck can see of her harm now, read straight from her (the glass study, the-captains-view.md). */
+export function herHarm(her: Vessel): HarmSeen {
+  const sails = her.cls.sails.map((x) => ({ id: x.id, st: her.ship.sails[x.id] }));
+  const log = (her.rulings?.log ?? []) as Ruling[];
+  const guns = her.cls.armament?.length ?? 0, share = guns ? (her.rulings?.dismounted.length ?? 0) / guns : 0;
+  return {
+    away: sails.filter((x) => x.st?.lost).map((x) => x.id),
+    split: sails.filter((x) => x.st?.split && !x.st.lost).map((x) => x.id),
+    masts: [...new Set(log.filter((x) => x.kind === "mast" && x.away && x.mast).map((x) => x.mast!))],
+    fire: share >= 2 / 3 ? 2 : share >= 1 / 3 ? 1 : 0,
+    low: wellFeet(her) >= LOW_FEET,
+  };
+}
+
 /** The first lieutenant's report of how she looks: her sails shot away and split, masts gone, her fire, her trim, men falling. */
 function howSheLooks(world: World, us: Vessel, her: Vessel, s: SeenOfHer): GameEvent {
-  const r = her.rulings!, sails = her.cls.sails.map((x) => ({ id: x.id, st: her.ship.sails[x.id] }));
-  const away = sails.filter((x) => x.st?.lost).map((x) => x.id), split = sails.filter((x) => x.st?.split && !x.st.lost).map((x) => x.id);
-  const masts = [...new Set((r.log as Ruling[]).filter((x) => x.kind === "mast" && x.away && x.mast).map((x) => x.mast!))];
+  const r = her.rulings!, { away, split, masts } = herHarm(her);
   const down = (r.killed ?? 0) + (r.wounded ?? 0), close = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y) <= MEN_SEEN_RANGE;
   const men = close && down > (s.menSeen ?? 0);
   s.menSeen = down;

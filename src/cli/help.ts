@@ -1599,6 +1599,8 @@ whose hull is below the horizon is "hull down": her bearing is known, her range 
                               last seen and where she would be now on her course; then of a
                               vessel her force as she closes: her rig, within two miles her
                               ports a side and what she looks, within a mile her guns' weight
+  study the brig [harm]       her course, speed and sails through the glass (and her harm); the
+                              captain's view sends it when the glass is held on her 2 s (5 s)
 ${more("sight.md")}`,
     examples: { commands: ["status", "marks"] },
   },

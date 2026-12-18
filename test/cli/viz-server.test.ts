@@ -14,7 +14,9 @@ import { landingLevel } from "../../src/cli/landing-level.ts";
 import { raidLevel } from "../../src/cli/raid-level.ts";
 import type { ShipShape } from "../../src/ship/shape.ts";
 import { frigateAtSea } from "../orders/support.ts";
-import { ours } from "../../src/orders/world.ts";
+import { addVessel, ours, stepWorld } from "../../src/orders/world.ts";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
+import { estimateWeatherliness } from "../../src/orders/orders.ts";
 
 type Msg = { type: string; [k: string]: unknown };
 
@@ -326,6 +328,26 @@ describe("the captain's view's channel (the-captains-view.md, CV5)", () => {
     await god.waitFor((m) => m.type === "log" && (m.lines as string[])[0] === "> steer S");
     expect(ours(s.clock.world).order?.spec).toEqual({ kind: "steer", heading: 180 });
     god.ws.close();
+    deck.ws.close();
+  });
+
+  it("takes a study from the deck page quietly: kept in the command log, on her in the frame, nothing said (the glass study)", async () => {
+    const w = frigateAtSea({ seed: 1 }), me = ours(w).ship;
+    addVessel(w, { id: "brig", cls: ALBATROSS, name: "Vigilante", preset: "plain sail", heading: 270, speedKn: 5, x: me.x, y: me.y - 1852, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 13) });
+    for (const v of w.ships) delete v.known;
+    for (let i = 0; i < 60; i++) stepWorld(w);
+    const s = createSession(w, { scenario: "study", seed: 1, autoPause: false }); // the clock stopped: the study must still reach the page
+    server = await startVizServer(s, { port: 0, liveHz: 20 });
+    const deck = await connect(server.wsUrl.replace(/\/ws$/, "/pov"));
+    await deck.waitFor((m) => m.type === "pov");
+    await new Promise((r) => setTimeout(r, 300)); // past the first pictures sent as the page connects
+    deck.ws.send(JSON.stringify({ type: "study", line: "study brig steady" }));
+    await deck.waitFor((m) => m.type === "pov" && !!(m.frame as PovFrame).things.find((t) => t.id === "brig")?.study);
+    expect(s.history.map((h) => h.line)).toEqual(["study brig steady"]);
+    deck.ws.send(JSON.stringify({ type: "study", line: "steer S" }));
+    await new Promise((r) => setTimeout(r, 200));
+    expect(s.history.map((h) => h.line)).toEqual(["study brig steady"]);
+    expect(deck.msgs.filter((m) => m.type === "log")).toEqual([]);
     deck.ws.close();
   });
 

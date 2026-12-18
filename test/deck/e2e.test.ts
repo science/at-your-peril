@@ -768,3 +768,53 @@ describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the
     expect(errors).toEqual([]);
   });
 });
+
+describe.skipIf(!RUN)("the glass held on a ship studies her (the user's UAT of the first command, 2026-12-17)", () => {
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+
+  beforeAll(async () => {
+    const { addVessel, stepWorld } = await import("../../src/orders/world.ts");
+    const { ALBATROSS } = await import("../../src/ship/classes/albatross.ts");
+    const { estimateWeatherliness } = await import("../../src/orders/orders.ts");
+    const { frigateAtSea } = await import("../orders/support.ts");
+    const w = frigateAtSea({ seed: 1 }), me = ours(w).ship;
+    addVessel(w, { id: "brig", cls: ALBATROSS, name: "Vigilante", preset: "plain sail", heading: 270, speedKn: 5, x: me.x + 600, y: me.y + 1500, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 13) });
+    for (const v of w.ships) delete v.known;
+    for (let i = 0; i < 60; i++) stepWorld(w);
+    session = createSession(w, { scenario: "study", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("held 2 s in the middle of the glass, her course, speed and sails come up under her name; at 5 s her harm", async () => {
+    // Keep the eye on her while the hold runs: she moves, and so does our ship's head.
+    const aim = () => page.evaluate(() => {
+      const d = (window as unknown as { __deck: { look: { yaw: number }; latest(): { own: { heading: number }; things: { id: string; dx: number; dy: number }[] } } }).__deck, f = d.latest();
+      const b = f.things.find((t) => t.id === "brig")!;
+      d.look.yaw = ((Math.atan2(b.dx, b.dy) * 180) / Math.PI - f.own.heading + 540) % 360 - 180;
+    });
+    // Look at her, then raise the glass: it comes up level on the horizon where the eye was looking.
+    await aim();
+    await page.keyboard.press("Tab");
+    for (let i = 0; i < 12; i++) { await aim(); await page.waitForTimeout(250); }
+    await page.waitForFunction(() => /steering [NESWb]+, [\d½]+ kn/.test(document.querySelector("#labels")!.textContent ?? ""), undefined, { timeout: 5000 });
+    expect(session.history.map((h) => h.line)).toContain("study brig");
+    for (let i = 0; i < 14; i++) { await aim(); await page.waitForTimeout(250); }
+    await page.waitForFunction(() => /no harm to be seen/.test(document.querySelector("#labels")!.textContent ?? ""), undefined, { timeout: 5000 });
+    expect(session.history.map((h) => h.line)).toContain("study brig harm");
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "16-study.png") }); }
+    expect(errors).toEqual([]);
+  });
+});

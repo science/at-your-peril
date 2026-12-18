@@ -483,3 +483,24 @@ asks and shows.
   topsails and courses / her fore topmast gone, main topsail in rags".
 - **No change when nothing is studied:** no draw from the `Rng` until a `study` is given, so the
   golden hashes do not move.
+
+### As built (2026-12-17)
+
+- As planned, with these differences. The middle of the glass is **half** its clear radius, not a
+  fifth: the user's words were "held in the view port", and with the glass swaying with the ship a
+  fifth lost her every second in the browser check. She may also sway out of the middle for up to
+  0.75 s (`GRACE_S`) without the hold beginning again.
+- The course is carried in the frame to the nearest point (not the half point), as the label names
+  it by the compass point.
+- Dimness widens the spreads gently: by up to twice as she fades (`DIM`), not divided by the
+  clarity, which made a study in light haze worse than the watch's figure.
+- The deck page sends a study as its own message (`{ type: "study", line }`), not as a typed
+  command, so a hold does not fill the words panel; the server runs it with `execute` (kept in the
+  command log) and sends a fresh frame, the clock running or not. Typed at the terminal or in the
+  order line, `study the brig [harm]` answers in words ("Through the glass, the Vigilante:
+  steering W by S, 7 knots; plain sail."). The vessel is found by her id or by the name the ship
+  knows her by, never by her true name.
+- Code: `src/orders/study.ts` (the engine), `herHarm` in `seen.ts`, `harmWords` in
+  `present/text.ts`, `studyCommand` in `cli/session.ts`, `tools/deck/src/study.ts` (the hold and the
+  lines). Tests: `test/orders/study.test.ts`, `test/deck/study.test.ts`, the server's in
+  `test/cli/viz-server.test.ts`, and a browser check in `test/deck/e2e.test.ts`.

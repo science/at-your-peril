@@ -121,6 +121,16 @@ the hands stand and work.
   stays steady until about ten seconds after you pressed; then your arms tire and it sways again,
   though you still hold it. Let go and rest about half as long as you held it before it will
   steady fully again. You can still drag to look round while you hold it.
+- **Study a ship through the glass.** Keep a vessel within the middle half of the raised glass for
+  two seconds and you make out her course (to the point), her speed (to the half knot) and the sail
+  she carries; they come up under her name and range on her label. Keep her there five seconds in
+  all and you see her harm too: sails shot away or split, masts gone, her fire slackening, low in
+  the water, or "no harm to be seen". The figures are good but not exact: worse the further off she
+  is and the dimmer the air, and a little worse if the glass was not steadied with the left button.
+  Beyond two miles her sails are too far off to make out. The lines stay about 30 seconds and are
+  gone sooner if she alters course, changes her speed or her sail. She may sway out of the middle
+  for a moment without the hold beginning again. The same can be typed: `study the brig` (`harm`
+  for her harm).
 - **Click** a ship, a boat or a buoy: its name goes into the order line where the caret is, so
   typing "steer for " and clicking the buoy puts the buoy's name after it.
 - **Hold the right button** on the picture: the wheel of common orders opens round the pointer

@@ -9,7 +9,9 @@ import { firstLieutenantAway } from "../orders/raid-ashore.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
-import { spokenName } from "../orders/known.ts";
+import { nameOf, spokenName } from "../orders/known.ts";
+import { studyHer } from "../orders/study.ts";
+import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
 import { ridingAnswer } from "../orders/anchor-watch.ts";
 import { CAT_S, weighThen } from "../orders/anchors.ts";
@@ -312,7 +314,7 @@ export const interruptPrompt = (s: Session, printed: readonly string[] = s.pendi
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "status", "s", "sails", "marks", "orders", "night", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "carry", "continue", "sitrep", "belay",
+export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "study", "status", "s", "sails", "marks", "orders", "night", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "carry", "continue", "sitrep", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -803,6 +805,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (STATUS_WORDS.includes(sessionWords(cmd, rest))) return true;
   if (stationWord(cmd, rest)) return true;
   if (eraseWords(cmd, rest)) return true;
+  if (cmd === "study" && rest.length > 0) return true;
   if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
@@ -822,6 +825,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (to) return goToStation(s, to);
   const rub = eraseWords(cmd, rest);
   if (rub) return erase(s, rub);
+  if (cmd === "study" && rest.length) return studyCommand(s, rest);
   if (cmd === "chart") return chartWords(s);
   if (cmd === "status" || cmd === "s" || STATUS_WORDS.includes(sessionWords(cmd, rest))) return status(s);
   if (CARRY_ON.has(sessionWords(cmd, rest))) { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
@@ -917,6 +921,42 @@ function stationWord(cmd: string, rest: string[]): Where | null {
 type Rub = { all: true } | { older: number } | { mark: string } | { name: string };
 
 const SPAN: Record<string, number> = { minute: 60, hour: 3600, day: 86400 };
+
+/**
+ * "study <vessel> [harm] [steady]": a vessel held in the middle of the glass (the-captains-view.md, "Studying a ship
+ * through the glass"). The deck page sends it after two seconds' hold, and with "harm" after five; it can be typed too.
+ * A game control, kept in the command log, not an order: it moves nothing.
+ */
+function studyCommand(s: Session, rest: string[]): string[] {
+  const world = s.clock.world, words = new Set<string>(rest.filter((w) => w === "harm" || w === "steady"));
+  const name = rest.filter((w) => !words.has(w)).join(" ").toLowerCase().replace(/^(?:the|a) /, "");
+  const id = studiedId(world, name) ?? name;
+  const r = studyHer(world, id, { steady: words.has("steady"), harm: words.has("harm") });
+  if (!r.ok) {
+    return [r.why === "below" ? "(You are below: the glass is on deck.)" : r.why === "own-boat" ? "(Our own boat: there is nothing to study.)"
+      : r.why === "not-in-sight" ? "(She is not in sight from the deck.)" : `(No vessel known as "${name}" is in sight.)`];
+  }
+  const f = captainFrame(world).things.find((t) => t.id === id)?.study;
+  const k = ours(world).known?.list[id];
+  if (!f || !k) return [];
+  const who = nameOf(world, k), kn = f.speedKn, speed = kn < 0.25 ? "lying still" : `steering ${compassName(f.course)}, ${halfWords(kn)} knot${kn === 1 ? "" : "s"}`;
+  const harm = r.harmTooFar ? "too far to make out her harm" : f.harm;
+  return [`Through the glass, ${who.startsWith("a ") ? who : `the ${who.replace(/^the /, "")}`}: ${speed}; ${f.sails ?? "too far to make out her sails"}${harm ? `; ${harm}` : ""}.`];
+}
+
+/** The vessel a study names: by her id (as the deck page sends it), or by the name the ship knows her by, never her true one. */
+function studiedId(world: World, name: string): string | undefined {
+  const plain = (n: string | null | undefined) => (n ?? "").toLowerCase().replace(/^(?:the|a) /, "");
+  const book = ours(world).known?.list ?? {};
+  return world.ships.find((v) => v.id.toLowerCase() === name)?.id
+    ?? world.ships.find((v) => { const k = book[v.id]; return !!k && (plain(spokenName(world, v.id)) === name || plain(nameOf(world, k)) === name); })?.id;
+}
+
+/** "3½", "½", "6": a speed to the half knot as the deck says it. */
+function halfWords(kn: number): string {
+  const whole = Math.floor(kn);
+  return kn === whole ? String(whole) : `${whole === 0 ? "" : whole}½`;
+}
 
 /** "erase all", "erase older than 15 minutes" (hours, days, "an hour"), "erase mark 3", "erase <name>"; "rub out" for "erase". */
 function eraseWords(cmd: string, rest: string[]): Rub | null {

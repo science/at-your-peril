@@ -14,6 +14,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fa5b5; }
 .label { position: absolute; transform: translate(-50%, -100%); padding: 2px 7px; border-radius: 3px; background: rgba(14, 18, 20, 0.8); color: #f6f4ee; font-size: 13px; white-space: nowrap; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); }
 .label.ghost { color: #e2fbe6; background: rgba(12, 32, 22, 0.8); font-style: italic; }
 .label small { color: #dfe3de; font-size: 12px; }
+.label .study { display: block; margin-top: 2px; color: #e8efe2; font-size: 12px; line-height: 1.3; text-align: left; }
 .label.ghost small { color: #cdeed3; }
 /* A light in the dark, named as the ship knows it, or "a light" (night.ts). */
 .label.light { color: #ffe7a8; background: rgba(30, 24, 8, 0.75); }

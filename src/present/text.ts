@@ -1480,6 +1480,12 @@ export function damageStatus(world: World): string | null {
 
 /** In the fight, every ten minutes, how she looks from our deck (T81, 11 a; orders/seen.ts, howSheLooks). */
 function looksWords(d: Record<string, unknown>): string {
+  const parts = lookParts(d);
+  return parts.length ? `The ${String(d.name)} as she looks, sir: ${parts.join("; ")}.` : `The ${String(d.name)} shows no harm that I can see, sir.`;
+}
+
+/** The parts of how she looks: her sails shot away and split, masts gone, her fire, low in the water, men falling. */
+function lookParts(d: Record<string, unknown>): string[] {
   const sails = (k: string) => andList((d[k] as string[]).map(SAIL_NAME));
   const parts: string[] = [];
   if ((d.away as string[]).length) parts.push(`her ${sails("away")} shot away`);
@@ -1489,7 +1495,13 @@ function looksWords(d: Record<string, unknown>): string {
   if (d.fire === 2) parts.push("little left of her broadside");
   if (d.low) parts.push("low in the water");
   if (d.men) parts.push("men falling on her deck");
-  return parts.length ? `The ${String(d.name)} as she looks, sir: ${parts.join("; ")}.` : `The ${String(d.name)} shows no harm that I can see, sir.`;
+  return parts;
+}
+
+/** Her harm as studied through the glass (orders/study.ts): the first lieutenant's words, or "no harm to be seen". */
+export function harmWords(h: { away: string[]; split: string[]; masts: string[]; fire: number; low: boolean } | null): string {
+  const parts = h ? lookParts(h as unknown as Record<string, unknown>) : [];
+  return parts.length ? parts.join("; ") : "no harm to be seen";
 }
 
 /** Real damage, step 5: another vessel's harm as our officers see it from the deck (orders/seen.ts). */

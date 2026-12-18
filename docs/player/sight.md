@@ -124,6 +124,12 @@ A range is judged while some of her hull shows above the horizon. Once only her 
 **hull down**: her bearing is known, her range is not. A frigate's hull goes down from your
 quarterdeck at about ten miles.
 
+**Study her through the glass.** `study the brig` gives what you make out of her yourself, through
+the glass: her course to the point, her speed to the half knot and the sail she carries (within two
+miles), closer than the watch's figure and kept until she alters or about ten minutes pass.
+`study the brig harm` adds her harm as it can be seen. In the captain's view (`deck.md`) holding
+her in the glass does this for you.
+
 **Ask the master.** `what do you make of number one?` (or of the brig, or of the hoy) is answered
 with the best bearing and range he has:
 

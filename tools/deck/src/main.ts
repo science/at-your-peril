@@ -18,6 +18,7 @@ import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
 import { daylight, lightLabels, skyVector, sunStrength } from "./night.ts";
 import { chartedOpacity, chartedSegments } from "./charted.ts";
+import { centred, GlassHold, studyAlpha, studyLines } from "./study.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
 import { compassPoint, slateLines, clockLine, shownIn, gunsOut, ladderOrder, WORDS_FILTERS, type WordsFilter } from "./words.ts";
@@ -165,6 +166,10 @@ let steady: Steadying = { heldFor: 0, effort: 0 };
 let steadyAt = 0;
 /** Set when the captain moves with the glass up, so the next picture levels it from the new height of eye. */
 let relevel = false;
+/** The glass held on a vessel in its middle (study.ts), last stepped at `holdAt` (real ms); and when each study first came. */
+const glassHold = new GlassHold();
+let holdAt = 0;
+const studySeen = new Map<string, { key: string; since: number }>();
 /** Set when the first frame puts him on the weather side of the quarterdeck, or he has moved before it came. */
 let stationChosen = false;
 
@@ -634,7 +639,7 @@ function drawLabels(f: PovFrame): void {
       const at = offsetToScene(t.dx, t.dy), range = t.range === null ? "hull down" : rangeWords(t.range);
       const top = Math.max(t.height, 3) + 2;
       const edge = t.kind === "vessel" ? { id: t.id, name: capital(t.name), words: range, dx: t.dx, dy: t.dy } : undefined;
-      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>`, "", Math.hypot(t.dx, t.dy), edge);
+      place(t.id, at[0], at[1] + top, at[2], `${esc(capital(t.name))} <small>${range}</small>${studyHtml(t)}`, "", Math.hypot(t.dx, t.dy), edge);
     }
     // The charted shore at night, where it is nearest her by the chart and the reckoning (charted.ts).
     if (chartedShown && chartedNearest) {
@@ -665,6 +670,42 @@ function drawLabels(f: PovFrame): void {
     l.el.style.left = `${p.x + sizes[i]!.w / 2}px`;
     l.el.style.top = `${p.y + sizes[i]!.h}px`;
   });
+}
+
+/**
+ * The glass held on a vessel (the-captains-view.md, "Studying a ship through the glass"): the vessel in the middle of
+ * the raised glass, held there 2 s of real time, is studied by the game, and her harm at 5 s (study.ts). The page
+ * only asks; what is made out comes back on her in the frame.
+ */
+function stepHold(f: PovFrame, now: number): void {
+  const dt = holdAt ? Math.min(0.5, (now - holdAt) / 1000) : 0;
+  holdAt = now;
+  const onDeck = !f.captain || (f.captain.at !== "below" && f.captain.to === null);
+  let middle: string | null = null;
+  if (look.glass && onDeck) {
+    const pts: { id: string; x: number; y: number }[] = [];
+    for (const t of f.things) {
+      if (t.kind !== "vessel") continue;
+      const at = offsetToScene(t.dx, t.dy);
+      const p = new THREE.Vector3(at[0], at[1] + Math.max(t.height, 3) * 0.4, at[2]).project(camera);
+      if (p.z > 1) continue;
+      pts.push({ id: t.id, x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight });
+    }
+    middle = centred(pts, window.innerWidth, window.innerHeight);
+  }
+  const line = glassHold.update(dt, look.glass && onDeck, middle, buttonDown);
+  if (line && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line }));
+}
+
+/** What the glass made out of her, under her name, for 30 s of real time from when it first came (study.ts). */
+function studyHtml(t: SeenThing): string {
+  const s = t.study;
+  if (!s) { studySeen.delete(t.id); return ""; }
+  const key = `${s.t}:${s.harm ?? ""}`, now = performance.now();
+  let seen = studySeen.get(t.id);
+  if (!seen || seen.key !== key) studySeen.set(t.id, seen = { key, since: now });
+  const a = studyAlpha((now - seen.since) / 1000);
+  return a > 0 ? `<span class="study" style="opacity:${a.toFixed(2)}">${studyLines(s).map(esc).join("<br>")}</span>` : "";
 }
 
 /** The panels over the picture that the edge markers keep clear of. */
@@ -1018,6 +1059,7 @@ function boot(): void {
         wind: f.wind.apparentSpeed, speed: f.own.speed, waveHeight: f.sea.waveHeight, period: f.sea.period,
         flogging: f.own.sails.some((x) => x.flogging), t: f.t, running: !latestPaused, below: f.captain?.at === "below", wall, roll: f.own.roll,
       });
+      stepHold(f, now);
       drawLabels(f);
       drawRibbon(f);
       drawInstruments(f);
@@ -1200,6 +1242,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   },
   /** The charted shore at night: whether drawn, and how many points (charted.ts). */
   charted: () => ({ shown: chartedShown, points: chartedShore.geometry.getAttribute("position")?.count ?? 0, dry: chartedDry.geometry.getAttribute("position")?.count ?? 0, nearest: chartedNearest }),
+  /** The glass held on a vessel: how far toward her study, 0 to 1, or null when nothing is in its middle (study.ts). */
+  hold: () => glassHold.progress(),
   /** The words panel's size and fold, as the page keeps them. */
   panel: () => ({ ...panel }),
   /** The wind dial as last drawn: angles clockwise from her bow (wind.ts) and its words. */

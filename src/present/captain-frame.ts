@@ -26,7 +26,7 @@
 import { anchorsSeen, type AnchorsSeen } from "./anchors-seen.ts";
 import { landPlace, type LandPlace } from "./land.ts";
 import { envOf, ours, type Vessel, type World } from "../orders/world.ts";
-import { compassName } from "../core/angles.ts";
+import { compassName, norm360, POINT } from "../core/angles.ts";
 import { KNOT, toKnots } from "../core/units.ts";
 import { clarity, eyeOf, judgedRange, LANTERN_RANGE, lightClarity, momentOf, POSTS, seeing, showsLights, vesselTarget, objectTarget, type Target } from "../orders/clarity.ts";
 import { skyLight } from "../weather/light.ts";
@@ -47,6 +47,8 @@ import type { SailStage, TrimGroupId, TrimMode } from "../ship/types.ts";
 import { perceive, type CaptainView } from "./view.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
+import type { Study } from "../orders/study.ts";
+import { harmWords } from "./text.ts";
 import { toLatLon } from "../core/geo.ts";
 import { spread } from "../core/regions.ts";
 import { streamAt } from "../coast/streams.ts";
@@ -191,6 +193,12 @@ export interface SeenThing {
   trim?: Partial<Record<TrimGroupId, number>>;
   set?: string[];
   hoists?: HoistSeen[];
+  /**
+   * What the captain made out of her through the glass, while it holds (orders/study.ts; the user's UAT, 2026-12-17): her
+   * course to the nearest point (deg), her speed to the half knot, her sails in words (null too far to tell), her harm in
+   * words once held on her long enough, and when the study was made (s).
+   */
+  study?: { course: number; speedKn: number; sails: string | null; harm?: string; t: number };
 }
 
 export interface Ghost {
@@ -233,6 +241,14 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
 }
 
 /** Where the master reckons she is, as a latitude and longitude on the coast's sheet (the frame keeps four places: about ten metres). */
+/** A study through the glass as the frame carries it: course to the point, speed to the half knot, harm in words. */
+function studySeen(s: Study): NonNullable<SeenThing["study"]> {
+  return {
+    course: norm360(Math.round(s.course / POINT) * POINT), speedKn: Math.round(s.speedKn * 2) / 2, sails: s.sails,
+    ...(s.harm !== undefined ? { harm: harmWords(s.harm) } : {}), t: s.t,
+  };
+}
+
 function reckonedLatLon(world: World): { lat: number; lon: number } {
   const g = toLatLon(world.coast!.origin, reckonedOf(world));
   return { lat: g.lat, lon: g.lon };
@@ -341,6 +357,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
       const flying = hoistsOf(world, v);
       if (flying.length) base.hoists = flying;
     }
+    if (k?.studied) base.study = studySeen(k.studied);
     things.push(base);
   }
   things.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy) || (a.id < b.id ? -1 : 1));

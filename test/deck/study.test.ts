@@ -1,0 +1,72 @@
+/**
+ * Studying a ship through the glass, the page's half (tools/deck/src/study.ts; the user's UAT of the first command,
+ * 2026-12-17): the hold in the middle of the glass, and the lines on her label.
+ */
+import { describe, expect, it } from "vitest";
+import { CENTRE, centred, GlassHold, GRACE_S, halfKnots, HARM_S, HOLD_S, SHOW_S, studyAlpha, studyLines } from "../../tools/deck/src/study.ts";
+import { GLASS_CLEAR } from "../../tools/deck/src/edges.ts";
+
+const W = 1400, H = 860;
+
+describe("what is in the middle of the glass", () => {
+  it("is the vessel nearest its centre, within half its clear radius", () => {
+    const r = CENTRE * GLASS_CLEAR * H;
+    expect(centred([{ id: "a", x: W / 2 + r * 0.9, y: H / 2 }, { id: "b", x: W / 2, y: H / 2 + r * 0.5 }], W, H)).toBe("b");
+    expect(centred([{ id: "a", x: W / 2 + r * 1.1, y: H / 2 }], W, H)).toBe(null);
+  });
+});
+
+describe("the hold", () => {
+  const feed = (h: GlassHold, seconds: number, middle: string | null, steady = true, glass = true) => {
+    const out: string[] = [];
+    for (let t = 0; t < seconds - 1e-9; t += 0.1) { const l = h.update(0.1, glass, middle, steady); if (l) out.push(l); }
+    return out;
+  };
+
+  it("asks the game to study her after two seconds and for her harm after five, each once", () => {
+    const h = new GlassHold();
+    expect(feed(h, HOLD_S - 0.15, "brig")).toEqual([]);
+    expect(feed(h, 0.3, "brig")).toEqual(["study brig steady"]);
+    expect(feed(h, HARM_S - HOLD_S, "brig")).toEqual(["study brig harm steady"]);
+    expect(feed(h, 20, "brig")).toEqual([]);
+  });
+
+  it("forgives her swaying out of the middle for under GRACE_S, as the glass rolls with the ship", () => {
+    const h = new GlassHold();
+    feed(h, 1.5, "brig");
+    feed(h, GRACE_S - 0.15, null);
+    expect(feed(h, 0.6, "brig")).toEqual(["study brig steady"]);
+  });
+
+  it("begins again when she leaves the middle or the glass comes down, and says if it was not held steady", () => {
+    const h = new GlassHold();
+    feed(h, 1.5, "brig");
+    feed(h, GRACE_S + 0.1, null);
+    expect(feed(h, 1.5, "brig", false)).toEqual([]);
+    feed(h, 0.2, "brig", true, false);
+    expect(feed(h, 2.2, "brig", false)).toEqual(["study brig"]);
+    expect(h.progress()).toBe(1);
+  });
+
+  it("starts afresh on another vessel", () => {
+    const h = new GlassHold();
+    feed(h, 1.5, "brig");
+    expect(feed(h, 2.2, "lugger")).toEqual(["study lugger steady"]);
+  });
+});
+
+describe("the lines on her label", () => {
+  it("gives her course by the point and her speed to the half knot", () => {
+    expect(halfKnots(3.4)).toBe("3½ kn");
+    expect(halfKnots(0.4)).toBe("½ kn");
+    expect(halfKnots(6.1)).toBe("6 kn");
+    expect(studyLines({ course: 56, speedKn: 3.6, sails: "topsails", t: 0 })).toEqual(["steering NEbE, 3½ kn", "topsails"]);
+    expect(studyLines({ course: 0, speedKn: 0.1, sails: null, harm: "no harm to be seen", t: 0 })).toEqual(["lying still", "too far to make out her sails", "no harm to be seen"]);
+  });
+
+  it("shows them thirty seconds of real time, fading at the end", () => {
+    expect(studyAlpha(0)).toBe(1);
+    expect(studyAlpha(SHOW_S - 2.5)).toBeCloseTo(0.5);
+    expect(studyAlpha(SHOW_S)).toBe(0);
+  });
+});
