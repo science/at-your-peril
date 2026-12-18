@@ -616,7 +616,8 @@ we are targeting... set targeting to hull, decks, or rigging/sails. Unwise or in
   (`DECK_AIM_WORDS` in `deck-lexicon.ts`).
 - **The officers' words** are in `src/present/aim-words.ts`. `shotAimWords` is said with a load order (`loadAnswer`)
   and with an aim order (`deck.ts`, for the shot most guns hold). It covers the shot's own mark, advice on a poor
-  match, and a shot beyond its reach (`REACH`: grape 4 cables, canister 2, double 1). `layingWords` gives each
+  match, and a shot beyond its reach (`reachOf`: the game's own flight, `shotRange(...).effective` in
+  `src/orders/gun-range.ts`, the farthest of the guns holding the shot; about a cable and a half for grape). `layingWords` gives each
   side's shot and aim, added to the `ask_guns` answer (`gunsInHand`), which also reads "what are we aiming at?" and
   "how are the guns laid?".
 - **The strike model's decisions** (chain and bar half-balls in the hull; grape aloft and the men in the tops, at most

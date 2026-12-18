@@ -5,24 +5,35 @@
  * (raking-fire.md, "Decided here"): chain and bar seldom pierce a side; grape cuts rigging but not masts, and close in
  * it clears the tops; round shot at the rigging is the French way.
  */
-import { CABLE } from "../core/units.ts";
 import type { Aim } from "../crew/laying.ts";
+import { reachWords, shotRange } from "../orders/gun-range.ts";
 import { aimFor, gunTarget } from "../orders/firing.ts";
 import { gunsOf } from "../orders/guns.ts";
 import { ours, type Vessel, type World } from "../orders/world.ts";
-import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
+import { GUN_KINDS, SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
 
-/** Beyond these (m) grape and canister are spent and scattered, and double shot does not carry true (ESTIMATES). */
-export const REACH: Partial<Record<ShotKind, number>> = { grape: 4 * CABLE, canister: 2 * CABLE, double: CABLE };
+/** The shots whose reach he warns of: spent and scattered beyond it (grape, canister), or not carrying true (double). */
+const SHORT: ReadonlySet<ShotKind> = new Set(["grape", "canister", "double"]);
+
+/**
+ * How far `shot` does good work from her guns (m): the game's own flight (`shotRange`'s effective range, the figure
+ * the first lieutenant gives when asked how far it will carry), the farthest of the guns holding or loading it, else
+ * of every gun she can work. One answer for both (define-captain-chart-design, from 21's gun-range.ts).
+ */
+export function reachOf(v: Vessel, shot: ShotKind): number {
+  const st = gunsOf(v), guns = (v.cls.armament ?? []).filter((g) => !st.state[g.id]?.dismounted);
+  const holding = guns.filter((g) => { const s = st.state[g.id]; return (s?.busy?.load?.shot ?? s?.loaded?.shot) === shot; });
+  return Math.max(0, ...(holding.length ? holding : guns).map((g) => shotRange(GUN_KINDS[g.kind]!, shot, g.sill).effective));
+}
 
 const BOLD: Record<ShotKind, string> = { round: "Round shot", double: "Double shot", bar: "Bar shot", chain: "Chain", grape: "Grape", canister: "Canister" };
 
 /** What he says of `shot` ordered, as the guns are aimed and the target lies: "" when it needs no word. */
 export function shotAimWords(world: World, shot: ShotKind, v: Vessel = ours(world)): string {
   const target = gunTarget(world, v);
-  const reach = REACH[shot];
-  if (target && reach !== undefined && Math.hypot(target.x - v.ship.x, target.y - v.ship.y) > reach) {
-    return shot === "double" ? "Double shot won't carry true beyond a cable, sir." : `Too far for ${SHOT_NAMES[shot]}, sir.`;
+  const reach = SHORT.has(shot) ? reachOf(v, shot) : Infinity;
+  if (target && Math.hypot(target.x - v.ship.x, target.y - v.ship.y) > reach) {
+    return shot === "double" ? `Double shot won't carry true beyond ${reachWords(reach)}, sir.` : `Too far for ${SHOT_NAMES[shot]}, sir.`;
   }
   const st = gunsOf(v);
   if (!st.aim) return aimFor(st, shot) === "hull" ? "" : `We'll lay for her ${aimFor(st, shot)}.`;

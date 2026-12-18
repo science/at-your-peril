@@ -150,8 +150,9 @@ Vigilante" is answered "Vigilante has struck, sir."
     so her sails are worked slower. Her grape does the same to yours;
   - round shot at her rigging: "That's the French way, sir." It wounds a mast more than any other
     shot but double;
-  - grape beyond four cables, or canister beyond two: "Too far for grape, sir.";
-  - double shot beyond a cable: "Double shot won't carry true beyond a cable, sir."
+  - grape or canister beyond the reach he gives when asked how far it will carry (about a cable and a
+    half for grape from a long 18-pounder, half a cable for canister): "Too far for grape, sir.";
+  - double shot beyond its reach (about four cables): "Double shot won't carry true beyond four cables, sir."
 - `what are we aiming at?` (or `how are the guns laid?`, `what shot are the guns loaded with?`):
   the first lieutenant says what each side's guns hold, and then their shot and aim: "Starboard
   guns: chain shot, laid for her rigging. Larboard: round shot, for her hull."

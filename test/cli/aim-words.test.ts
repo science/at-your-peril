@@ -4,11 +4,14 @@
  * and the order is obeyed; "sweep her decks" is a third aim; and "what are we aiming at?" is answered side by side.
  */
 import { describe, expect, it } from "vitest";
+import { reachWords, shotRange } from "../../src/orders/gun-range.ts";
+import { GUN_KINDS } from "../../src/ship/guns.ts";
+import { CABLE } from "../../src/core/units.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { aimAt } from "../../src/orders/firing.ts";
 import { gunsOf } from "../../src/orders/guns.ts";
 import { ours, type World } from "../../src/orders/world.ts";
-import { shotAimWords } from "../../src/present/aim-words.ts";
+import { reachOf, shotAimWords } from "../../src/present/aim-words.ts";
 import { engaged } from "../orders/support.ts";
 
 /** Every gun of a side (or both) holding `shot`. */
@@ -35,11 +38,18 @@ describe("the shot and the aim in the officers' words (the user's UAT)", () => {
     expect(gunsOf(ours(w)).aim).toBe("rigging");
   });
 
-  it("beyond its reach: too far for grape; double shot beyond a cable", () => {
-    const far = engaged({ south: 900 });
-    expect(shotAimWords(far, "grape")).toBe("Too far for grape, sir.");
-    expect(shotAimWords(far, "canister")).toBe("Too far for canister, sir.");
-    expect(shotAimWords(far, "double")).toBe("Double shot won't carry true beyond a cable, sir.");
+  // The reach is the game's own flight (gun-range.ts's effective range, as "how far will grape carry?" is answered):
+  // about a cable and a half for grape from her 18-pounders, half a cable for canister (define-captain-chart-design).
+  it("beyond its reach, by the flight's own effective range: too far for grape at three cables; double shot named", () => {
+    const w = engaged({ south: 900 }), v = ours(w), g = v.cls.armament!.find((x) => x.side === "starboard")!;
+    const grape = shotRange(GUN_KINDS[g.kind]!, "grape", g.sill).effective, double = shotRange(GUN_KINDS[g.kind]!, "double", g.sill).effective;
+    expect(reachOf(v, "grape")).toBeCloseTo(grape, 6);
+    expect(grape).toBeLessThan(2 * CABLE);
+    expect(shotAimWords(w, "grape")).toBe("Too far for grape, sir.");
+    expect(shotAimWords(w, "canister")).toBe("Too far for canister, sir.");
+    expect(shotAimWords(w, "double")).toBe(`Double shot won't carry true beyond ${reachWords(double)}, sir.`);
+    expect(shotAimWords(engaged({ south: 3 * CABLE }), "grape")).toBe("Too far for grape, sir.");
+    expect(shotAimWords(engaged({ south: CABLE }), "grape")).not.toMatch(/Too far/);
     expect(shotAimWords(engaged({ south: 150 }), "double")).toBe("");
   });
 
