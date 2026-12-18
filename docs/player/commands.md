@@ -26,6 +26,7 @@ Type help <topic> for any of these:
   time       the clock, rates, next and wait, auto-pause
   officers   who speaks up and why, answering their questions, silencing them
   trials     the buoy courses: written orders, marks, rounding, penalties, par
+  pilotage   the pilotage trial: into Erquy roads among the rocks on a falling tide
   boarding   chase the hoy, lay her aboard at her speed, grapple and board her
   station    match a vessel's speed or course, gain on her, keep station, close, open; hold a speed
   watch      what the watch makes of each vessel in sight: her course and speed, and how soon
@@ -367,6 +368,39 @@ The rules:
     (at or inside par, no touches), creditable (within 15% of par), or satisfactory.
     The course command gives the result once she has finished.
 More: docs/player/sea-trials.md
+```
+
+## help pilotage: Pilotage: into Erquy roads
+
+Also found by: erquy, erquy roads, roads, berth, plateau, pilot. The guide's page: [Pilotage: into Erquy roads](sea-trials.md).
+
+```text
+PILOTAGE: INTO ERQUY ROADS
+
+  npm start pilotage
+HMS Albatross, brig-sloop, seven kilometres north of the Cap d'Erquy at eight in the morning of
+7 May 1796, two hours after high water at springs. The tide falls eleven metres, to low water at
+about a quarter past twelve. Bring her to an anchor in Erquy roads, south-west of the cape, within
+two cables of it, where she will lie afloat at low water. Her cables are bent.
+
+A rocky plateau lies between her and the cape, covered now and drying as the tide falls. The
+chart is the old French one: it may make the rocks worse than they are, or leave some off.
+
+  make for Erquy roads        the master lays his way among the shoals, by the chart, wanting
+                              a fathom under her at the lowest of the next two hours
+  come to an anchor           (or anchor here): he brings her up where she is
+  keep the lead going         a cast every 45 seconds: the lead tells the truth
+  orders                      the written orders again, and how the trial stands
+
+The clock runs from the start until she is brought up within two cables of the roads.
+  each time she takes the ground       fifteen minutes
+  brought up where she would take     fifteen minutes more: the umpire works it out as she
+  the ground at low water             brings up, over the circle she may swing in
+  bilged on the rocks                 the trial is lost
+The master's own run sets par, which is never shown; he says how it went in words.
+
+Help lead for the lead and the tide, help anchor for coming to and riding.
+More: docs/player/sea-trials.md#pilotage-into-erquy-roads
 ```
 
 ## help boarding: Boarding the hoy

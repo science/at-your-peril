@@ -348,6 +348,38 @@ ${more("sea-trials.md")}`,
     examples: { orders: ["round No. 1 to larboard", "make for No. 2", "bring to by the mark boat", "sail the course", "round the weather mark to larboard"], commands: ["orders", "course", "marks"] },
   },
   {
+    id: "pilotage", title: "Pilotage: into Erquy roads", aliases: ["erquy", "erquy roads", "roads", "berth", "plateau", "pilot"],
+    summary: "the pilotage trial: into Erquy roads among the rocks on a falling tide",
+    guide: "sea-trials.md",
+    body: `PILOTAGE: INTO ERQUY ROADS
+
+  npm start pilotage
+HMS Albatross, brig-sloop, seven kilometres north of the Cap d'Erquy at eight in the morning of
+7 May 1796, two hours after high water at springs. The tide falls eleven metres, to low water at
+about a quarter past twelve. Bring her to an anchor in Erquy roads, south-west of the cape, within
+two cables of it, where she will lie afloat at low water. Her cables are bent.
+
+A rocky plateau lies between her and the cape, covered now and drying as the tide falls. The
+chart is the old French one: it may make the rocks worse than they are, or leave some off.
+
+  make for Erquy roads        the master lays his way among the shoals, by the chart, wanting
+                              a fathom under her at the lowest of the next two hours
+  come to an anchor           (or anchor here): he brings her up where she is
+  keep the lead going         a cast every 45 seconds: the lead tells the truth
+  orders                      the written orders again, and how the trial stands
+
+The clock runs from the start until she is brought up within two cables of the roads.
+  each time she takes the ground       fifteen minutes
+  brought up where she would take     fifteen minutes more: the umpire works it out as she
+  the ground at low water             brings up, over the circle she may swing in
+  bilged on the rocks                 the trial is lost
+The master's own run sets par, which is never shown; he says how it went in words.
+
+Help lead for the lead and the tide, help anchor for coming to and riding.
+${more("sea-trials.md#pilotage-into-erquy-roads")}`,
+    examples: { orders: ["make for Erquy roads", "come to an anchor", "keep the lead going"], commands: ["orders"] },
+  },
+  {
     id: "boarding", title: "Boarding the hoy", aliases: ["hoy", "grapple", "grapnels", "boarders", "cast", "quarters", "beat", "clear", "secure", "retreat"],
     summary: "chase the hoy, lay her aboard at her speed, grapple and board her",
     guide: "boarding.md",

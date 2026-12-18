@@ -1,5 +1,6 @@
 /** Scenario set-ups for the REPL and the demo. */
 import { raidLevel } from "./raid-level.ts";
+import { pilotageTrial } from "./pilotage-level.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { createWorld, stepWorld, type World, ours } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
@@ -121,6 +122,17 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "the dark of the moon. The batteries on the heights, the gun on the point and the troops are as by day. Take the "
       + "battery on the cape: help batteries for storming it, help night for darkening ship.",
     create: (seed?: number) => raidLevel(seed ?? 1, { night: true }),
+  },
+  // The pilotage trial (the-coast.md, CS12): on the Breton coast, not off Plymouth.
+  pilotage: {
+    title: "Pilotage: into Erquy roads on a falling tide, 1796",
+    kind: "trial",
+    describe: "Pilotage.\n"
+      + "HMS Albatross, 18, brig-sloop, seven kilometres north of the Cap d'Erquy at eight in the morning, 7 May 1796, two hours "
+      + "after high water at springs; low water at about a quarter past twelve. A rocky plateau lies between her and the cape, "
+      + "covered now and drying as the tide falls. Bring her to an anchor in Erquy roads, south-west of the cape, where she will "
+      + "lie afloat at low water: help pilotage for the trial, help lead for the lead and the tide.",
+    create: (seed?: number, opts: ScenarioOptions = {}) => pilotageTrial(seed ?? 1, opts.par === false ? { par: false } : {}),
   },
   "working-up": {
     title: "Working up: every exercise on one board",

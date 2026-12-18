@@ -35,4 +35,13 @@ describe("the pilotage trial's level (CS12)", () => {
     expect(said).toContain("Master: Make for Erquy roads, aye aye, sir.");
     expect(ours(s.clock.world).crew.route?.legs.length).toBeGreaterThan(1);
   });
+
+  it("has its written orders from the station at Jersey, not the Port Admiral at Plymouth", () => {
+    const s = createSession(pilotageTrial(1, { par: false }), { scenario: "pilotage", seed: 1, autoPause: false });
+    const orders = execute(s, "orders").join("\n");
+    expect(orders).toContain("By Philippe d'Auvergne, Prince de Bouillon");
+    expect(orders).not.toMatch(/Plymouth|Channel Fleet|of her trials/);
+    expect(orders).toContain("1. go to Erquy roads");
+  });
 });
+

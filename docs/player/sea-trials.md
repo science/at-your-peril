@@ -53,6 +53,33 @@ and time ([Levels](getting-started.md#levels)).
   aboard who rules on every shot; fight her until the umpires rule one ship beaten. See
   [The sham fight](gunnery.md#the-sham-fight).
 
+## Pilotage: into Erquy roads
+
+`npm start pilotage` is a trial on the Breton coast, not off Plymouth, and not on the working-up
+board. You have HMS *Albatross*, a brig-sloop, seven kilometres north of the Cap d'Erquy at eight
+in the morning of 7 May 1796, two hours after high water at springs, with a north-westerly breeze.
+The tide falls about eleven metres, to low water at about a quarter past twelve.
+
+Your orders are to bring her to an anchor in Erquy roads, south-west of the cape, within two
+cables of it, where she will lie afloat at low water. A rocky plateau lies between her and the
+cape. It is covered at the start, and it dries as the tide falls.
+
+- **"make for Erquy roads"**: the master lays his way among the shoals by the chart. He wants a
+  fathom under her keel at the lowest the tide will fall over the next two hours. If he finds no
+  such way, he says so, and she goes on as she was.
+- **"come to an anchor"** (or "anchor here"): he brings her up where she is. See
+  [Anchoring](anchoring.md).
+- **"keep the lead going"**: the leadsman's casts. See [The lead](lead.md).
+
+The clock runs from the start until she is brought up within two cables of the roads. Each time
+she takes the ground costs fifteen minutes. As she brings up, the umpire works out the least water
+over the circle she may swing in at the next low water. If she would take the ground there, that
+costs fifteen minutes more. If she bilges on the rocks, the trial is lost.
+
+The chart is the old French one, as on the rest of this coast: it makes some of the rocks worse
+than they are and leaves others off. The master goes by it, so his way is a safe one, but it is
+not the shortest. Your lead tells you the truth.
+
 To sail them all on one sea, in the order you choose, with the day's results kept, see
 [Working up](working-up.md): `npm start working-up`.
 

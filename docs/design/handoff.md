@@ -1292,6 +1292,18 @@ the user has not made).
   coast-errors.png). Decided here 10.
   Setting down (2026-12-17): `settingDown` in pilotage.ts, finding `setting-down`; the under-way question
   "Shall I fill and stand off?" by facts.how "stand-off" (text.ts). Decided here 9.
+  NoWater and the lapsed question (2026-12-17, for the mission 2 UAT): `NoWater` thrown by `routeLegs` in orders.ts
+  when `shoalRoute` finds no way, spoken by the session as the master's "I can find no way there..."; the A* in
+  shoal-route.ts closes each cell once (it had run away on the real bay); `Session.lastAsked` answers a yes or no
+  to a question that has lapsed within five minutes ("No need now, sir"), `test/cli/lapsed-question.test.ts`.
+  T93's words (2026-12-18): the depth ask and a cast of the lead read the user's phrasings; the ask `draught`
+  (`draughtAnswer` in master-asks.ts), its verb and kind queued in `docs/review/rerecord-queue.md`.
+  CS12, the pilotage trial (2026-12-18): the exercise kind `pilotage` (`pilotageExercise`, `judgePilotage`,
+  `PilotageSeen` from `pilotageSeen` in world.ts, the berth in `objectAt`, compile's `named` and the command
+  context); `src/cli/pilotage-level.ts` (`pilotageTrial`, `ERQUY_ROADS`) and the scenario `pilotage`; par by
+  `pilotageOrders` in par.ts; `SMART_WAYS.pilotage`; the orders from Jersey in `trialOrders`; the help topic
+  `pilotage`; tests `test/exercise/pilotage.test.ts`, `test/cli/pilotage-level.test.ts` and the demo script
+  `test/cli/pilotage-demo.test.ts`. Decided here 16.
   T91 (2026-12-17): `Leadsmen.called` and the still rule in `stepLead` (lead.ts); `Vessel.shoals`, `shoalKnown`,
   `clears` and `ALTERATIONS` in pilotage.ts, `shoal-water` reask ONCE (Decided here 8 and 9).
 - **What the next session needs to know:**

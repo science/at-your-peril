@@ -68,7 +68,12 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   const obj = (id: string) => world.objects.find((o) => o.id === id)!;
   const named = (id: string) => { const o = obj(id); return `${o.name}, ${OBJECT_KINDS[o.kind].describe}`; };
 
-  const out = [
+  // The pilotage trial (the-coast.md, CS12) is on the Breton coast: its orders come from the station at Jersey.
+  const out = ex.kind === "pilotage" ? [
+    "By Philippe d'Auvergne, Prince de Bouillon, Captain in His Majesty's Navy, commanding the boats and small vessels at Jersey.",
+    `To the Commander of ${ship}.`,
+    `Whereas ${ship} is to learn the approaches of the bay of Saint-Brieuc, where the plateau off the Cap d'Erquy is little known and the French chart of it is not to be trusted; and whereas the tide falls there by six fathoms at springs:`,
+  ] : [
     "By the Port Admiral at Plymouth.",
     `To the Captain of ${ship}.`,
     ex.kind === "engage"
@@ -139,7 +144,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     steps.push(`and there bring to within ${distanceWords(s.within)} of her and hold her there ${NUMBERS[hold] ?? hold} minutes.`);
   }
   // The task, as one paragraph of numbered lines.
-  out.push([`You are hereby required and directed, for ${trial}, to:`, ...steps.map((x, i) => `  ${i + 1}. ${x}`)].join("\n"));
+  out.push([ex.kind === "pilotage" ? "You are hereby required and directed to:" : `You are hereby required and directed, for ${trial}, to:`, ...steps.map((x, i) => `  ${i + 1}. ${x}`)].join("\n"));
 
   const terms: string[] = [];
   // A trial that keeps the master to a sail plan (`sailTerms`) says so. Every other leaves the sail to the

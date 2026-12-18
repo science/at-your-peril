@@ -380,7 +380,7 @@ Each step lands on `main` when green.
   with question 6's recommended answer (Decided here 15): the land as a coarse mesh, the shore at the tide, the
   rocks showing or breaking; the sea's colour over sand is not done.
 - **CS12: the pilotage trial level,** its par, its smart way, its demo script, the help and the player
-  guide.
+  guide. Built 2026-12-18 (Decided here 16).
 
 ## What this asks of the other sessions
 
@@ -586,6 +586,36 @@ Taken as recommended so that the work goes on; the user may overrule any.
     water, finer blocks near her, and buildings for leading marks (CS12 places those it needs). On the raid the
     nearest high land is about four miles off and the day's seeing four: the picture test sets her two kilometres
     off it.
+16. **The pilotage trial (CS12), questions 1, 3, 5 and 8 taken as recommended, the figures ESTIMATES** (built
+    2026-12-18; `npm start pilotage`):
+    - **Where and when:** Erquy (question 1), on 7 May 1796, a spring tide. The game opens at eight in the
+      morning, about two hours after high water (about 12 m above datum); low water is about a quarter past twelve
+      at about 1 m. HMS *Albatross*, the brig-sloop, under topsails, starts seven kilometres north of the post on the
+      Cap d'Erquy, with a north-westerly of 12 knots and her cables bent. The rocky plateau north of the cape lies
+      between her and the berth: covered at the start, drying as the tide falls. The trial is in the menu, not on the
+      working-up board, which is off Plymouth.
+    - **Who knows the coast (question 3):** the master knows only the chart; no pilot is shipped in the trial.
+    - **The written orders:** from Philippe d'Auvergne, Prince de Bouillon, commanding at Jersey (as in mission 2's
+      opening scenes), not the Port Admiral at Plymouth, and with no trial number.
+    - **The berth:** a named place in the orders ("Erquy roads", also "the roads", "the berth", "the anchorage"),
+      450 m west and 1000 m south of the cape's post, not a buoy: there were none. It is named in an order out of sight
+      as working up's rendezvous is ("make for Erquy roads"), and the master lays his way to it among the shoals
+      (CS8). The god view's label names it.
+    - **Judging (the exercise kind `pilotage`, `judgePilotage` in `src/exercise/exercise.ts`):** the clock runs from
+      the start; she finishes when she is brought up to an anchor within two cables of the berth. Each grounding is a
+      penalty as a touched mark is (15 minutes), and the time aground counts as it passes (question 5). Bilged, the
+      trial is lost. As she is brought up, the umpire works out the least water over the circle she may swing in at
+      the next low water (`swingRoom`, T75); less than her draught is one more penalty, "low water".
+    - **Par:** the master's own run by the normal way: plain sail, "make for Erquy roads", and "come to" when he hands
+      back the helm off the berth. He goes round the plateau's east side: about 51 minutes at seed 1.
+    - **The smart way** (`SMART_WAYS.pilotage`, proved at seeds 1 to 3 in `test/exercise/ways.test.ts`): across the
+      plateau near its eastern side while the tide is still high, where the old chart rounds it to drying and the
+      truth has two fathoms and more, then round the cape's west point close: about 44 minutes, no touch, 4.6 m
+      under her at low water where she lies. The straight line across grounds. The master will not take it, because
+      he plans by the chart at the lowest tide over the next two hours.
+    - **No rock's chart fate is chosen by hand:** the plateau's error is the chart's rounding to the shallow side,
+      which every grid does (Decided here 14). The 46 dangers charted near the cape are islets that never cover.
+    - **Leading marks (question 8):** not in this step; the trial is played by the chart, the lead and the eye.
 
 ## Questions for the user (for the interview)
 
