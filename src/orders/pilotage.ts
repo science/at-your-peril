@@ -302,9 +302,11 @@ function settingDown(world: World, v: Vessel): Seen | null {
   const own = tacks.find((h) => (norm180(windDir - h) >= 0) === lies)!;
   // If her own tack's course is not clear either, she fills on her own tack and goes about once she has way, as a tack
   // does not bear away to leeward (J6: hove to beside the east point's reef, the wear took her onto it).
+  // Both sweeps widened by half his doubt of her place (doubtMargin, J7 4; the landing at seed 7 in the measure).
   let about = false;
-  if (heading !== own && shoalAhead(world, v, norm360(windDir + 180), 0, { reach: WEAR_SWEEP })) {
-    if (!shoalAhead(world, v, own, STAND_OFF, { reach: Math.max(AHEAD_MIN, STAND_OFF * AHEAD_S) })) heading = own;
+  const margin = v === world.ships[0] ? doubtMargin(world) : 0;
+  if (heading !== own && shoalAhead(world, v, norm360(windDir + 180), 0, { reach: WEAR_SWEEP + margin })) {
+    if (!shoalAhead(world, v, own, STAND_OFF, { reach: Math.max(AHEAD_MIN, STAND_OFF * AHEAD_S) + margin })) heading = own;
     else about = true;
   }
   const rad = (towards * Math.PI) / 180;

@@ -168,3 +168,20 @@ describe("get her under way: the other cases", () => {
     expect(conOf(w).helm).toBe("captain");
   });
 });
+
+describe("get her under way: to go about, with no way to tack (J7 4's measure, the landing at seed 7)", () => {
+  // Filled on her own tack to gather way for a tack, under topsails in a light air she never had it, and sailed on
+  // full and by for ten minutes onto the shore ahead. With no tacking way in three minutes he box-hauls her round.
+  it("box-hauls her round onto the other tack rather than sailing on for way she will not get", () => {
+    const w = frigateAtSea({ preset: "topsails", heading: 290, windKn: 9, speedKn: 0.8, seed: 1 });
+    const me = ours(w), x0 = me.ship.x, y0 = me.ship.y;
+    issueOrder(w, { kind: "under-way", heading: 70, about: true });
+    sail(w, 240);
+    expect(me.crew.underWay?.boxHauled ?? true).toBe(true);
+    expect(sail(w, 900, done).some((e) => e.type === "OrderCompleted")).toBe(true);
+    // How far she ran on along her first heading (west-north-west).
+    const ran = (me.ship.x - x0) * Math.sin((290 * Math.PI) / 180) + (me.ship.y - y0) * Math.cos((290 * Math.PI) / 180);
+    expect(ran).toBeLessThan(400);
+    expect(norm180(w.wind.meanDir - me.ship.heading)).toBeLessThan(0);
+  });
+});

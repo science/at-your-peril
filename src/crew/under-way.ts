@@ -57,6 +57,7 @@ const HEADWAY = 0.5; // m/s (a knot): with this much headway, inside the close-h
 const WIND_AHEAD = 30; // unless the wind is this near ahead (degrees)
 const WEAR_WAY = 1; // m/s (two knots): way enough to wear her onto her tack
 const TACK_WAY = 1.5; // m/s (three knots): way enough to carry her through the wind (ESTIMATE)
+const ABOUT_WAIT = 180; // s filled to go about with no tacking way, before he box-hauls her round instead (ESTIMATE)
 const ALL: TrimGroupId[] = ["fore", "main", "mizzen", "head", "stay", "spanker"];
 
 export function startUnderWay(tack: Tack, heading: number | null, about = false): UnderWayTask {
@@ -151,6 +152,12 @@ export function stepUnderWay(crew: CrewState, task: UnderWayTask, ship: ShipStat
     task.doing = "box off";
     task.best = Math.abs(twa);
     task.stuck = 0;
+  } else if (next.first === "wear" && task.about && ship.u < TACK_WAY && task.t >= ABOUT_WAIT && !task.boxHauled) {
+    // Filled to gather way for a tack, she has not got it: rather than sail on toward what she stands off from, he
+    // box-hauls her round, with a sternboard (J7 4's measure, the landing at seed 7: ten minutes full and by ashore).
+    task.boxHauled = true;
+    task.doing = "box-haul";
+    crew.manoeuvre = startBoxHaul(ship, env, close);
   } else if (next.first === "wear" && task.about && ship.u >= TACK_WAY) {
     crew.manoeuvre = startTack(ship, env, close);
     task.doing = "tack";
