@@ -1014,8 +1014,9 @@ From the agent's UAT of mission 2 (`docs/review/mission-2-agent-uat-2026-12-18.m
   says his doubt (`unseenWords`); the first lieutenant's reminder says they have not seen it (`answerReminder`).
 - **The cutter away** (findings 10, 12): `onErrand` (`src/orders/landing.ts`); while she is away the aim is to wait,
   with no offer and no "Done" before she reports.
-- **The career's seed**: `Career.seed` and `days`; `careerDaySeed` derives each level's seed, `careerLevelSeed`
-  (`src/cli/saves.ts`) gives it to the game and to `play.ts career`.
+- **The career's seed**: `Career.seed` and `days`; `nextCareerSeed` derives each level's seed, `careerLevelSeed`
+  (`src/cli/saves.ts`) gives it to the game and to `play.ts career`; a day of the week played as a level (the
+  raid) takes 4b's `careerDaySeed` from the week instead.
 - **Lines not understood**: the lead "with the lead"; the raid's orders name the strand, and a place is asked after
   by its head ("where is the strand?"); a plain yes or no with words that only enlarge on it (`enlarged` in
   `src/command/replies.ts`). Sent to the coordinator: "stand in to a mile north of the cove" and veering a named
