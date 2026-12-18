@@ -169,14 +169,55 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
     }
     if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take") said += ` ${capital(patrolWords(patrols))} came out to look at us, and ran back in under the guns.`;
   }
-  quietDay(att, choice.kind === "offing" ? [] : [choice.district]);
+  return endDay(week, choice, "reported", outcome, said);
+}
+
+/** The day's end, however it was done: the quiet elsewhere, where she lies, the log, the warships, the next morning. */
+function endDay(week: Week, choice: Choice, how: DayLog["how"], outcome: Outcome, said: string): { outcome: Outcome; words: string } {
+  quietDay(week.attention, choice.kind === "offing" ? [] : [choice.district]);
   week.station = choice.kind === "offing" ? "offing" : choice.district;
   const words = `First lieutenant: ${said}`;
-  week.log.push({ day: week.day, choice, how: "reported", outcome, words });
+  week.log.push({ day: week.day, choice, how, outcome, words });
   stepWarship(week, choice.kind === "offing" ? undefined : choice.district);
   week.day++;
   setPatrols(week);
   return { outcome, words };
+}
+
+/**
+ * A raid's result as the raid level gives it (raid-ashore.ts: its end, and `raidResult` with T85's `seen`), or null
+ * if no party was sent. Killed and missing are counted together as lost to the week.
+ */
+export interface RaidPlayed {
+  ended: "back" | "lost" | "burnt" | "left";
+  state: "standing" | "spiked" | "destroyed";
+  killed: number;
+  wounded: number;
+  missing: number;
+  seen?: boolean;
+}
+
+/**
+ * A raid the captain took in hand (mission-2-joined.md, J3): played as the raid level, its result put into the week.
+ * A battery destroyed is gone for the week; spiked, its guns are drilled out and served again within the day.
+ */
+export function raidPlayed(week: Week, choice: Extract<Choice, { kind: "raid" }>, r: RaidPlayed | null): { outcome: Outcome; words: string } {
+  const att = week.attention, name = BATTERY_NAMES[choice.battery] ?? choice.battery;
+  if (!r) {
+    raise(att, choice.district, "seen-by-day");
+    return endDay(week, choice, "in-hand", "withdrawn", `We stood in for ${name}, sir, and came away again with no party sent.`);
+  }
+  const lost = r.killed + r.missing;
+  week.killed += lost;
+  week.wounded += r.wounded;
+  raise(att, choice.district, r.state === "destroyed" ? "destroyed" : "raid");
+  if (r.seen !== false) alarmAlong(att);
+  if (r.state === "destroyed") week.targets[choice.battery] = "destroyed";
+  const cost = costWords(r.wounded, r.killed) + (r.missing ? ` ${capital(men(r.missing))} missing ashore.` : "");
+  if (r.state === "destroyed") return endDay(week, choice, "in-hand", "destroyed", `${capital(name)} is done for, sir: the guns spiked and the magazine blown. ${cost}`);
+  if (r.state === "spiked") return endDay(week, choice, "in-hand", "spiked", `We spiked the guns of ${name}, sir, but left the magazine: they'll have them drilled out and served again by tonight. ${cost}`);
+  if (r.ended === "left" && !lost && !r.wounded) return endDay(week, choice, "in-hand", "withdrawn", `We went in for ${name}, sir, and brought the party off again without carrying it. ${cost}`);
+  return endDay(week, choice, "in-hand", "beaten-off", `We tried ${name}, sir, and were beaten off. ${cost}`);
 }
 
 /** The news at eight: the temptations known and still there, or nothing yet. */
@@ -221,7 +262,10 @@ function dayDone(log: DayLog, week: Week): string {
   if (c.kind === "look") return `looked into ${place(c.harbour).name}`;
   if (c.kind === "raid") {
     const name = BATTERY_NAMES[c.battery] ?? c.battery;
-    return log.outcome === "destroyed" ? `destroyed ${name}` : `tried ${name}, and was beaten off`;
+    if (log.outcome === "destroyed") return `destroyed ${name}`;
+    if (log.outcome === "spiked") return `spiked the guns of ${name}`;
+    if (log.outcome === "withdrawn") return `went in for ${name}, and came away`;
+    return `tried ${name}, and was beaten off`;
   }
   const t = week.temptations.find((x) => x.id === c.temptation)!, what = t.kind === "privateer" ? "the privateer" : "the gun-boat";
   return log.outcome === "taken" ? `cut out ${what} in ${place(t.harbour).name}` : `tried for ${what} in ${place(t.harbour).name}, and came off without her`;

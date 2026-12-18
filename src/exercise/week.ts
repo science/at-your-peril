@@ -56,7 +56,7 @@ export interface Known {
 }
 
 /** How a day went, in a word: for the log and the week's report. */
-export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "beaten-off" | "avoided" | "taken" | "failed";
+export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "spiked" | "beaten-off" | "withdrawn" | "avoided" | "taken" | "failed";
 
 /** A day done: the choice, how it was done (left to the officers, or taken in hand), and what came of it. */
 export interface DayLog {
