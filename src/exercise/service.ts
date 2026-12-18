@@ -88,10 +88,11 @@ export function inHandLevel(p: NonNullable<NonNullable<Career["service"]>["pendi
 }
 
 /** The anchorage level's options for the day in hand: the day's wind for the blow, and no stranger (J4). */
-export function anchorageOptionsFor(c: Career): { blow: { from: number }; stranger: false } | null {
+export function anchorageOptionsFor(c: Career): { blow: { from: number }; stranger: false; day: number; ship: string } | null {
   const week = c.service?.week;
   if (c.service?.pending?.choice.kind !== "anchorage" || !week) return null;
-  return { blow: { from: week.weather[week.day - 1]!.from }, stranger: false };
+  // The career's day (J6, agreed with ce): her name, and the week's day for its date.
+  return { blow: { from: week.weather[week.day - 1]!.from }, stranger: false, day: week.day, ship: c.ship.name };
 }
 
 /**

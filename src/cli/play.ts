@@ -27,6 +27,7 @@
  *   (`npm start -- --replay <game> --viz`).
  */
 import type { RaidDay } from "./raid-level.ts";
+import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -51,7 +52,7 @@ export interface PlayOptions {
 }
 
 /** The session for a level and seed: no save is kept, and nothing is journalled. */
-function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null, escorts: "as-now" | "coordinated" = "coordinated", night?: "dark" | "half-moon", marines?: number, day: { blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay } = {}): { session: Session; lines: string[] } {
+function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null, escorts: "as-now" | "coordinated" = "coordinated", night?: "dark" | "half-moon", marines?: number, day: { blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay } = {}): { session: Session; lines: string[] } {
   const r = startLevel(level, { seed, autoPause: replay?.header.autoPause ?? "normal", station: replay?.header.station ?? null, save: null, replay, damage, escorts, ...(night ? { night } : {}), ...(marines ? { marines } : {}), ...day, ...(o.par === false ? { par: false } : {}) });
   if ("error" in r) throw new Error(r.error);
   r.session.history = []; // the opening ("orders") is the game's, not a move: kept out of the log
@@ -64,8 +65,8 @@ function logOf(s: Session, header: CommandLog["header"]): CommandLog {
 }
 
 /** A new game of a level: its log, and the lines that open it. */
-export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; night?: "dark" | "half-moon"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay } = {}): { log: CommandLog; lines: string[] } {
-  const day = { ...(o.blow ? { blow: o.blow } : {}), ...(o.stranger === false ? { stranger: false as const } : {}), ...(o.raid ? { raid: o.raid } : {}), ...(o.pickup ? { pickup: o.pickup } : {}) };
+export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; night?: "dark" | "half-moon"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay } = {}): { log: CommandLog; lines: string[] } {
+  const day = { ...(o.blow ? { blow: o.blow } : {}), ...(o.stranger === false ? { stranger: false as const } : {}), ...(o.raid ? { raid: o.raid } : {}), ...(o.pickup ? { pickup: o.pickup } : {}), ...(o.anchorage ? { anchorage: o.anchorage } : {}) };
   const { session, lines } = start(level, seed, o, null, o.damage ?? null, o.escorts ?? "coordinated", o.night, o.marines, day);
   const escorts = session.clock.world.escorts;
   const header: CommandLog["header"] = { type: "commands", v: COMMAND_LOG_VERSION, scenario: level, seed, autoPause: session.clock.autoPause, ...(o.damage ? { damage: o.damage } : {}), ...(escorts ? { escorts } : {}), ...(o.night && o.night !== "dark" ? { night: o.night } : {}), ...(o.marines ? { marines: o.marines } : {}), ...day };

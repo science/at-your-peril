@@ -4,6 +4,7 @@
  * by `record <file>` in the REPL, replayed by `npm start -- --replay <file>`.
  */
 import type { RaidDay } from "./raid-level.ts";
+import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
 import { runTo, type AutoPause } from "../time/controller.ts";
 import type { Progress } from "../exercise/progress.ts";
@@ -43,6 +44,8 @@ export interface CommandLogHeader {
   raid?: RaidDay;
   /** The pickup played from the career's week: the week's last morning's wind (J6). */
   pickup?: CoveDay;
+  /** The anchorage played from the career's week (J6): her name and the week's day. */
+  anchorage?: AnchorageDay;
   stranger?: false;
   /** How the first command's escorts fight (--escorts; T71, T72). A log without it plays the default, together. */
   escorts?: "as-now" | "coordinated";

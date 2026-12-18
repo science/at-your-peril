@@ -27,6 +27,7 @@ import { FIXTURE_ORIGIN, fixtureBay } from "../coast/fixture-bay.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { NAUTICAL_MILE, knots } from "../core/units.ts";
 import { tackleOf } from "../orders/anchors.ts";
+import { dayEpoch } from "../exercise/week.ts";
 
 const WIND_KN = 10;
 /** The ship's clock at the start: 08:00. */
@@ -73,15 +74,21 @@ export function blownOverWords(w: World): string[] {
 export interface AnchorageOptions {
   blow?: { from: number; kn: number };
   stranger?: boolean;
+  /** The career's ship's name and the week's day, whose date it is (J6: the career's day, as the raid's). */
+  ship?: string;
+  day?: number;
 }
+/** The options that make the level the career's day, kept in a command log's header (`anchorage`). */
+export type AnchorageDay = Pick<AnchorageOptions, "ship" | "day">;
 
 export function anchorageLevel(seed = 1, opts: AnchorageOptions = {}): World {
   const from = opts.blow?.from ?? 270, galeKn = opts.blow?.kn ?? GALE.kn;
   const world = createWorld({
-    cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 180, speedKn: 4,
+    cls: ALBATROSS, name: opts.ship ?? "Pelican", preset: "topsails", heading: 180, speedKn: 4,
     wind: { from, kn: WIND_KN }, seed, waveHeight: 0.5,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", WIND_KN),
     origin: FIXTURE_ORIGIN, coast: fixtureBay(), t: ANCHORAGE_START,
+    ...(opts.day !== undefined ? { epoch: dayEpoch(opts.day) } : {}),
   });
   const me = world.ships[0]!;
   me.ship.x = 0;

@@ -81,7 +81,7 @@ describe("the anchorage from the week (J4)", () => {
     expect(playedInHand({ kind: "anchorage" })).toBe(true);
     const c = dayInHand(await blowDay(), { kind: "anchorage" }, false);
     expect(inHandLevel(c.service!.pending!)).toBe("anchorage");
-    expect(anchorageOptionsFor(c)).toEqual({ blow: { from: 280 }, stranger: false });
+    expect(anchorageOptionsFor(c)).toEqual({ blow: { from: 280 }, stranger: false, day: c.service!.week!.day, ship: c.ship.name });
   });
 
   it("its end goes into the week: ridden out, the day is done and the evening's words kept", async () => {

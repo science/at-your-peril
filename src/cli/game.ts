@@ -6,6 +6,7 @@
  */
 import { careerDaySeed, raidDayOf, raidOptionsFor, type RaidDay } from "./raid-level.ts";
 import { pickupOptionsFor } from "./career-day.ts";
+import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
 import { newCareer, serviceNight } from "../exercise/career.ts";
@@ -57,6 +58,8 @@ export interface LevelOptions {
   raid?: RaidDay;
   /** The pickup as the career's day, likewise (J6). */
   pickup?: CoveDay;
+  /** The anchorage as the career's day, likewise (J6). */
+  anchorage?: AnchorageDay;
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -93,16 +96,19 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // The pickup likewise (J6): the week's last morning's wind, and the week's seed for the night.
   const pickupDay = replay ? replay.header.pickup : at && isPickup ? pickupOptionsFor(at) ?? undefined : o.pickup;
   // Only a raid from the week's morning keeps the week's seed; every other level the career's (careerLevelSeed, j6-more).
-  const seed = (!replay && at && isRaid ? careerDaySeed(at, name) : null) ?? o.seed;
+  // The anchorage from the week likewise (J6): the week's seed for the day, her name and the day's date.
+  const anchorAt = serviceStore && name === "anchorage" ? serviceStore.load() : null;
+  const seed = (!replay && at && isRaid ? careerDaySeed(at, name) : null) ?? (!replay && anchorAt && anchorageOptionsFor(anchorAt) ? careerDaySeed(anchorAt, name) : null) ?? o.seed;
   const marines = replay ? replay.header.marines : lent ?? o.marines;
   // The anchorage from the week (J4): the day's blow at the anchorage's own strength, and no stranger.
   const day = serviceStore && name === "anchorage" ? anchorageOptionsFor(serviceStore.load() ?? newCareer("")) : null;
   const blow = replay ? replay.header.blow : day ? { from: day.blow.from, kn: GALE.kn } : o.blow;
   const stranger = replay ? replay.header.stranger : day ? day.stranger : o.stranger;
+  const anchorageDay: AnchorageDay | undefined = replay ? replay.header.anchorage : day ? { ship: day.ship, day: day.day } : o.anchorage;
   const world = scenario.create(seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
     ...(night ? { night } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
-    ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}),
+    ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
   });
   const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
   if (damage) world.damage = damage;
@@ -122,7 +128,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
     ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
-    ...(pickupDay ? { pickup: pickupDay } : {}),
+    ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),

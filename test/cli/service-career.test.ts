@@ -244,3 +244,34 @@ describe("the anchorage from the week's morning (J4)", () => {
     expect(next).toMatch(/THE EVENING .*rode it out in the offing/);
   });
 });
+
+// J6, and the coordinator's check (2026-12-18): the anchorage played from the career is the career's day, as the raid's.
+describe("the anchorage from the week is the career's day (J6)", () => {
+  it("takes the career's ship, date and seed, and a recording of it replays the same day", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atWeek(dir);
+    const store = careerStore("hale", dir), c0 = store.load()!;
+    c0.service!.week!.weather[0] = { from: 280, force: 6, blow: true };
+    c0.ship = { ...c0.ship, name: "Vesper" };
+    store.save(c0);
+    const o = openCareer(store);
+    flowLine(o.flow, choiceNumber(o.lines, /Ride out the blow at anchor in the cove/)!);
+    const c = store.load()!, week = c.service!.week!;
+    const r = startLevel("anchorage", { seed: 99, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
+    if ("error" in r) throw new Error(r.error);
+    const w = r.session.clock.world;
+    expect(ours(w).ship.name).toBe("Vesper");
+    expect(w.epoch).toBe(dayEpoch(week.day));
+    expect(r.session.meta.seed).toBe(careerDaySeed(c, "anchorage"));
+    expect(r.lines.join("\n")).not.toMatch(/Pelican/);
+    const file = join(dir, "anchorage.jsonl");
+    execute(r.session, `record ${file}`);
+    const log = readCommandLog(readFileSync(file, "utf8"));
+    expect(log.header.seed).toBe(careerDaySeed(c, "anchorage"));
+    expect(log.header.anchorage).toEqual({ ship: "Vesper", day: week.day });
+    const again = startLevel("anchorage", { seed: log.header.seed, autoPause: "off", station: null, save: null, replay: log });
+    if ("error" in again) throw new Error(again.error);
+    expect(ours(again.session.clock.world).ship.name).toBe("Vesper");
+    expect(again.session.clock.world.epoch).toBe(dayEpoch(week.day));
+  });
+});

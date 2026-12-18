@@ -85,7 +85,8 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   const practice = service ? false : !beginCareerDay(store);
   const at0 = store.load(), raidDay = service && (level === "raid" || level === "raid-night") && at0 ? at0 : null;
   // The raid and the pickup as the career's day (J6): the seed the week's for the day, unless --seed names one.
-  const daySeed = raidDay && seedFlag === null ? careerDaySeed(raidDay, level) : null;
+  const anchorDay = service && level === "anchorage" && at0 && anchorageOptionsFor(at0) ? at0 : null;
+  const daySeed = (raidDay ?? anchorDay) && seedFlag === null ? careerDaySeed((raidDay ?? anchorDay)!, level) : null;
   // Every other level the career hands over takes its seed from the career's (J6's UAT, harness).
   const { seed, drawn } = daySeed !== null ? { seed: daySeed, drawn: false } : practice ? gameSeed(seedFlag, draw) : careerLevelSeed(store, seedFlag, draw);
   const n = readdirSync(dir).filter((f) => f.startsWith(`${level}-`) && f.endsWith(".jsonl") && !f.endsWith(".frames.jsonl")).length + 1;
@@ -96,7 +97,7 @@ function beginDay(dir: string, name: string, store: CareerStore, level: string, 
   const careerPickup = service && level === "pickup" && at ? pickupOptionsFor(at) ?? undefined : undefined;
   // The anchorage from the week (J4): the day's blow at the anchorage's strength, and no stranger.
   const anchoring = service && level === "anchorage" && at ? anchorageOptionsFor(at) : null;
-  const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const } : {};
+  const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const, anchorage: { ship: anchoring.ship, day: anchoring.day } } : {};
   const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceNight(at) } : {}), ...(lent ? { marines: lent } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...(careerPickup ? { pickup: careerPickup } : {}), ...day });
   save(file, g.log);
   return {

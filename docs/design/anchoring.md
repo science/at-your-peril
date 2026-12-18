@@ -634,6 +634,11 @@ Each step lands green; the game is unchanged by A0 and A1.
       slate's "Doing" leave it out, and the con says "riding to her anchor" (the deck worker's play of the landing).
     - "Veer the small bower to sixty fathoms" and "give her more cable on the best bower" are read by the lexicon with
       the anchor named; the Jev verb and the model kind wait for the re-record (`rerecord-queue.md`).
+    - The anchorage played from the career is the career's day, as T85 made the raid's: her name, the week's day for
+      the date (`dayEpoch`), and the week's seed for the day (`careerDaySeed(c, "anchorage")`), from
+      `anchorageOptionsFor` (ce's service.ts, agreed); kept in the command log's header as `anchorage` (`AnchorageDay`),
+      so a replay is the same day. The blow is still the level's own height (GALE.kn); the morning's words against it
+      are ce's (J6 item 20).
 
 ## The user's answers (2026-12-16)
 
