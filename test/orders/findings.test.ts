@@ -148,9 +148,11 @@ describe("the table of the kinds of finding", () => {
     expect(CLOSED_BY_CONDITIONS).toEqual(kindsAbout("sail"));
   });
 
-  it("keeps the time allowed in mind for the whole trial, and forgets every other kind as its nature says", () => {
+  it("keeps the time allowed in mind for the whole trial, and less water than the chart for his reckoning; every other kind as its nature says", () => {
     expect(spec("time-at-risk").forget).toBe(Infinity);
-    for (const k of KINDS.filter((x) => x !== "time-at-risk")) expect(spec(k).forget, k).toBeUndefined();
+    // Its matter is his reckoning since its last known point: said once for it (the landing at seed 3, played).
+    expect(spec("less-than-chart").forget).toBe(Infinity);
+    for (const k of KINDS.filter((x) => x !== "time-at-risk" && x !== "less-than-chart")) expect(spec(k).forget, k).toBeUndefined();
     expect(REASK.objective.forget).toBe(300);
   });
 });

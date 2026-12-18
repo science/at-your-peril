@@ -106,9 +106,11 @@ her keel, and says so when he sees less:
   each no deeper than the one before and three fathoms less in all, with way on her. Whatever the
   chart says, the bottom is coming up. He asks to turn her while she still has way, back the way the
   casts came, on the nearest course to it she can lie. Already standing that way, he says nothing.
+  Told no, he asks again only when the lead finds five fathoms or less.
 - **"The lead gives less water than the chart, sir"**: two casts close together each found a
   fathom or more less than the chart where he reckons her. Either the chart is wrong or his
-  reckoning is. Trust the lead.
+  reckoning is. Trust the lead. He says it once for his reckoning, and again only after he has fixed
+  her or moved her by the lead.
 - **"The soundings put her eighteen cables south of where I reckoned her, sir: I've moved her on the
   chart, and would put her within half a mile now."**: a line of soundings. Every two minutes or so,
   while he is unsure of her place by more than about half a mile, he lays his last five casts, a

@@ -244,6 +244,18 @@ describe("the master's warnings (CS7)", () => {
     expect(remarks).toBe(1);
   });
 
+  // The landing at seed 3, played: hove to after the landing, said again each time the lead disagreed after agreeing
+  // a while (23:13, 23:39). Once for his reckoning means once, however long the lead agrees between.
+  it("says the lead gives less water than the chart once for his reckoning, though it agreed with it a while between", () => {
+    const w = bowersBent(sloop({ x: 0, y: 900 }, { coast: tided(2), wind: { from: 90, kn: 3 } })), v = w.ships[0]!;
+    const charted = (y: number) => (shoreDepth(y) + 2) / FATHOM;
+    const cast = (short: boolean) => { keepCast(v, { t: w.t, x: 0, y: 900, fathoms: Math.floor(charted(900)) + (short ? -2 : 1) }); return said(w, sail(w, 60), "less-than-chart").length; };
+    let remarks = cast(true) + cast(true);
+    for (let k = 0; k < 15; k++) remarks += cast(false);
+    remarks += cast(true) + cast(true);
+    expect(remarks).toBe(1);
+  });
+
   // J7 4 (the raid by day, seed 2): from sixteen fathoms to twelve and a half in two minutes, she was turned back out
   // of the bay, in water no danger to her. The lead's shoaling matters inside ten fathoms.
   it("does not call shoaling in deep water fast: sixteen to twelve and a half fathoms", () => {
