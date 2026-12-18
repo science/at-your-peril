@@ -23,7 +23,7 @@ describe("the raid's written orders (T93)", () => {
     expect(text).toMatch(/troops is quartered/);
     expect(text).toMatch(/fire a rocket when the battery is carried/);
     expect(text).toMatch(/The level ends when the party is back aboard, or lost/);
-    expect(o.places!.map((p) => p.id)).toEqual(["erquy", "erquy-town", "erquy-point", "cove"]);
+    expect(o.places!.map((p) => p.id)).toEqual(["erquy", "erquy-town", "erquy-point", "cove", "strand"]);
   });
 
   it("by night say to go in after dark", () => {
