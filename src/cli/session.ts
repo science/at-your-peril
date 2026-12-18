@@ -1103,7 +1103,7 @@ export function notDoneWords(r: NotDone): string {
   return NOT_DONE[r];
 }
 
-const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the time allowed", "mark missed": "a mark missed", abandoned: "given up", "day ended": "unfinished at the close of the day", "boat stove": "the boat stove", "too few hits": "too few shot close enough to be called effective", "ruled beaten": "ruled beaten by the umpires", "powder spent": "the powder spent on both sides" };
+const NOT_DONE: Record<NotDone, string> = { "outside the time": "outside the time allowed", "mark missed": "a mark missed", abandoned: "given up", "day ended": "unfinished at the close of the day", "boat stove": "the boat stove", "too few hits": "too few shot close enough to be called effective", "ruled beaten": "ruled beaten by the umpires", "powder spent": "the powder spent on both sides", bilged: "bilged on the rocks" };
 
 /** `course`: the trial, its legs and how far she has got. */
 function course(s: Session): string[] {
@@ -1144,6 +1144,10 @@ function course(s: Session): string[] {
     out.push(`  2. engage the ${enemy} until the umpires rule her beaten, not closing within half a cable${p.fouls ? ` (${p.fouls === 1 ? "one foul" : `${p.fouls} fouls`})` : ""}`);
     const of = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
     if (p.started) out.push(`  ruled out of action: ours ${of(p.menOut, "man", "men")} and ${of(p.gunsOut, "gun")}; hers ${of(p.herMen, "man", "men")} and ${of(p.herGuns, "gun")}; ${of(p.powderUsed, "cartridge")} used`);
+  } else if (ex.kind === "pilotage") {
+    const p = ex.progress;
+    out.push(`  bring her to an anchor within ${Math.round(ex.pilotage.within / 185.2 * 10) / 10} cables of ${ex.pilotage.berth.name}, to lie afloat at low water${p.finished ? " (brought up)" : ""}`);
+    if (p.groundings) out.push(`  taken the ground: ${p.groundings === 1 ? "once" : `${p.groundings} times`}`);
   } else {
     out.push(`  heave to within ${Math.round(ex.station.within / 185.2 * 10) / 10} cables of ${name(ex.station.object)} and hold her there ${duration(ex.station.hold)}`);
   }

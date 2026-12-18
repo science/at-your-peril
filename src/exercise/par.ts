@@ -4,6 +4,7 @@
  * plan, from the same start, in the same wind. That is the normal way of sailing it; a trial may
  * have a smart way as well, which beats it (ways.ts, docs/design/the-smart-way.md).
  */
+import { comeTo } from "../orders/anchors.ts";
 import { boardersAway, grapple } from "../orders/grapnels.ts";
 import { belay, issueOrder } from "../orders/orders.ts";
 import { createCaptain } from "../orders/captain.ts";
@@ -59,6 +60,12 @@ export function normalWay(ex: Exercise, opts: { carry?: boolean } = {}): Way {
       markOrders(w);
     }, markOrders);
     case "engage": return way((w) => { sail(w); engageOrders(w); }, engageOrders);
+    // The pilotage trial (the-coast.md, CS12): "make for" the berth, his way among the shoals; there, "come to".
+    case "pilotage": return way((w) => {
+      sail(w);
+      const mine = w.exercise!;
+      if (mine.kind === "pilotage") issueOrder(w, { kind: "make-for", target: mine.pilotage.berth.id, name: mine.pilotage.berth.name });
+    }, pilotageOrders);
     default: return way((w) => {
       sail(w);
       const mine = w.exercise!;
@@ -115,6 +122,13 @@ export function computePar(world: World): Sailed {
   let sailed = sailBy(world, normalWay(ex));
   for (let again = 1; ex.kind === "engage" && sailed.time === null && again < PAR_TRIES; again++) sailed = sailBy(world, normalWay(ex), again);
   return sailed;
+}
+
+/** The captain's part in the pilotage trial, as the master's run plays it: at the berth, "come to". */
+export function pilotageOrders(w: World): void {
+  const me = ours(w);
+  if (me.crew.route || me.crew.moored || me.comingTo) return;
+  comeTo(w, me, {});
 }
 
 /**

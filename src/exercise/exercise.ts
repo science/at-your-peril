@@ -223,6 +223,39 @@ export interface EngageProgress {
   powderUsed: number;
 }
 
+/**
+ * The pilotage trial (the-coast.md, CS12; Decided here 16): into a berth among the rocks on a falling tide. The berth is a
+ * place in the captain's orders, not a buoy: it can be named in an order out of sight, as working up's rendezvous can.
+ */
+export interface Pilotage {
+  berth: { id: string; name: string; aliases: string[]; x: number; y: number };
+  /** Brought up within this of the berth (m), she has finished. */
+  within: number;
+}
+
+export interface PilotageProgress {
+  started: boolean;
+  startT: number | null;
+  finished: boolean;
+  finishT: number | null;
+  penalties: number;
+  /** The times she took the ground. */
+  groundings: number;
+  /** Brought up where she would take the ground at the coming low water. */
+  dryAtLow: boolean;
+}
+
+/** What the world sees of her for the pilotage trial, each step (orders/world.ts). */
+export interface PilotageSeen {
+  /** Brought up to an anchor. */
+  moored: boolean;
+  /** She took the ground this step (a touch included). */
+  grounded: boolean;
+  bilged: boolean;
+  /** Brought up, she would take the ground in her swinging circle at the coming low water (worked out only when moored). */
+  dryAtLow: boolean;
+}
+
 interface ExerciseBase {
   trial: string;
   title: string;
@@ -243,7 +276,8 @@ export type Exercise =
   | ExerciseBase & { kind: "board"; boarding: Boarding; progress: BoardingProgress }
   | ExerciseBase & { kind: "lead"; leading: Leading; progress: LeadingProgress }
   | ExerciseBase & { kind: "mark"; mark: Mark; progress: MarkProgress; /** The master and gunner's hits, when worked out. */ parHits: number | null }
-  | ExerciseBase & { kind: "engage"; engage: Engage; progress: EngageProgress; /** The losses and powder of the master and first lieutenant's own fight, when worked out. */ parEngage: { menOut: number; powderUsed: number } | null };
+  | ExerciseBase & { kind: "engage"; engage: Engage; progress: EngageProgress; /** The losses and powder of the master and first lieutenant's own fight, when worked out. */ parEngage: { menOut: number; powderUsed: number } | null }
+  | ExerciseBase & { kind: "pilotage"; pilotage: Pilotage; progress: PilotageProgress };
 
 export type ExerciseEvent = CourseEvent | ({ t: number } & (
   | { type: "PenaltyTaken"; object: string; seconds: number }
@@ -261,7 +295,7 @@ export type ExerciseEvent = CourseEvent | ({ t: number } & (
   /** The sham fight: she has closed within half a cable of the enemy. */
   | { type: "Fouled"; object: string; range: number }
   /** The exercise can no longer be performed. */
-  | { type: "ExerciseFailed"; why: "boat stove" | "ruled beaten" | "powder spent" }
+  | { type: "ExerciseFailed"; why: "boat stove" | "ruled beaten" | "powder spent" | "bilged" }
 ));
 
 /** Relative speeds (knots) that part a gentle touch from a firm one, and a firm one from a hard blow (docs/references/hulk-drift-and-boarding.md). */
@@ -316,6 +350,14 @@ export function engageExercise(trial: string, title: string, engage: Engage, par
   };
 }
 
+/** The pilotage trial: its clock runs from `startT`, the game's start. */
+export function pilotageExercise(trial: string, title: string, pilotage: Pilotage, startT: number, parSail = "topsails"): Exercise {
+  return {
+    trial, title, par: null, parSail, limit: null, expired: false, result: null, kind: "pilotage", pilotage,
+    progress: { started: true, startT, finished: false, finishT: null, penalties: 0, groundings: 0, dryAtLow: false },
+  };
+}
+
 const far = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
@@ -344,6 +386,7 @@ export function exerciseObjects(ex: Exercise): string[] {
   if (ex.kind === "lead") return [ex.leading.mark];
   if (ex.kind === "mark") return [ex.mark.target];
   if (ex.kind === "engage") return [...ex.engage.start];
+  if (ex.kind === "pilotage") return [];
   const c = ex.course;
   return [...c.start, ...c.finish, ...c.legs.flatMap((l) => (l.kind === "mark" ? [l.mark] : l.ends))];
 }
@@ -355,7 +398,7 @@ export function crossesExerciseStart(ex: Exercise, objects: readonly SeaObject[]
     const [a, b] = ex.boarding.start.map((id) => pos(objects, id)) as [Pt, Pt];
     return crossesLineToward(a, b, pos(objects, ex.boarding.buoy), p0, p1);
   }
-  if (ex.kind === "lead" || ex.kind === "mark") return false; // it begins with an order or the first gun, not at a line
+  if (ex.kind === "lead" || ex.kind === "mark" || ex.kind === "pilotage") return false; // it begins with an order, the first gun or the game, not at a line
   if (ex.kind === "engage") { const [a, b] = ex.engage.start.map((id) => pos(objects, id)) as [Pt, Pt]; return lineCrossing(a, b, p0, p1) !== 0; } // either way: she lies beyond it, wherever she is now
   if (!ex.station.start) return false;
   const [a, b] = ex.station.start.map((id) => pos(objects, id)) as [Pt, Pt];
@@ -363,8 +406,8 @@ export function crossesExerciseStart(ex: Exercise, objects: readonly SeaObject[]
 }
 
 /** One step: her track from p0 to p1, her speed through the water, and the objects she began touching. */
-export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly Blow[] = [], boat: BoatSeen | null = null, guns: GunnerySeen | null = null, engage: EngageSeen | null = null): ExerciseEvent[] {
-  const events = judge(ex, objects, p0, p1, speed, dt, t, touched, blows, boat, guns, engage);
+export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly Blow[] = [], boat: BoatSeen | null = null, guns: GunnerySeen | null = null, engage: EngageSeen | null = null, pilot: PilotageSeen | null = null): ExerciseEvent[] {
+  const events = ex.kind === "pilotage" ? judgePilotage(ex, p1, t, pilot) : judge(ex, objects, p0, p1, speed, dt, t, touched, blows, boat, guns, engage);
   const p = ex.progress;
   for (const e of events) if (e.type === "ExerciseFailed") ex.result = unfinishedResult(ex, e.why);
   // The time allowed, penalties included: a warning once when it runs out; a finish is marked inside or outside it.
@@ -378,6 +421,31 @@ export function stepExercise(ex: Exercise, objects: readonly SeaObject[], p0: Pt
     events.push({ t, type: "TimeExpired", limit: ex.limit });
   }
   return events;
+}
+
+/**
+ * The pilotage trial, each step: a grounding is a penalty; bilged, the trial is lost; brought up within the berth she
+ * has finished, with one more penalty if she would take the ground there at low water.
+ */
+function judgePilotage(ex: Exercise & { kind: "pilotage" }, at: Pt, t: number, seen: PilotageSeen | null): ExerciseEvent[] {
+  const p = ex.progress, events: ExerciseEvent[] = [];
+  if (!seen || p.finished || ex.result) return events;
+  if (seen.grounded) {
+    p.groundings++;
+    p.penalties += PENALTY_PER_TOUCH;
+    events.push({ t, type: "PenaltyTaken", object: "the ground", seconds: PENALTY_PER_TOUCH });
+  }
+  if (seen.bilged) return [...events, { t, type: "ExerciseFailed", why: "bilged" }];
+  const berth = ex.pilotage.berth;
+  if (!seen.moored || far(at, berth) > ex.pilotage.within) return events;
+  if (seen.dryAtLow) {
+    p.dryAtLow = true;
+    p.penalties += PENALTY_PER_TOUCH;
+    events.push({ t, type: "PenaltyTaken", object: "low water", seconds: PENALTY_PER_TOUCH });
+  }
+  p.finished = true;
+  p.finishT = t;
+  return [...events, { t, type: "Finished", elapsed: t - p.startT!, penalties: p.penalties, total: t - p.startT! + p.penalties }];
 }
 
 function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, speed: number, dt: number, t: number, touched: string[], blows: readonly Blow[], boat: BoatSeen | null, guns: GunnerySeen | null, engage: EngageSeen | null): ExerciseEvent[] {
@@ -423,6 +491,7 @@ function judge(ex: Exercise, objects: readonly SeaObject[], p0: Pt, p1: Pt, spee
     return events;
   }
 
+  if (ex.kind === "pilotage") return events; // judged by judgePilotage
   const s = ex.station, sp = ex.progress;
   if (sp.finished) return events;
   const o = objects.find((x) => x.id === s.object)!;
@@ -612,6 +681,8 @@ export function routeFor(ex: Exercise, objects: readonly SeaObject[], windDir: n
     const start = st.start && !ex.progress.started ? [line(st.start, pos(objects, st.object), true)] : [];
     return [...start, stationLeg(st, objects, windDir)];
   }
+  // The pilotage trial's way to the berth is the master's among the shoals (orders.ts routeLegs); here, straight to it.
+  if (ex.kind === "pilotage") return [{ kind: "reach", point: { x: ex.pilotage.berth.x, y: ex.pilotage.berth.y }, arrival: CABLE }];
   const c = ex.course, p = ex.progress;
   const legs: RouteLeg[] = [];
   if (!p.started) legs.push(line(c.start, waypoint(c, objects, 0), true, true));
@@ -668,6 +739,7 @@ export function nextTarget(ex: Exercise): { object: string; side: Hand | null; w
   if (ex.kind === "mark") return { object: ex.mark.target, side: null, what: "station" };
   if (ex.kind === "engage") return ex.progress.started ? null : { object: ex.engage.start[0], side: null, what: "start" };
   if (ex.kind === "board") return ex.progress.started ? { object: ex.boarding.vessel, side: null, what: "vessel" } : { object: ex.boarding.start[0], side: null, what: "start" };
+  if (ex.kind === "pilotage") return null; // the berth is a place, not a mark
   const c = ex.course, p = ex.progress;
   if (!p.started) return { object: c.start[0], side: null, what: "start" };
   const leg = c.legs[p.leg];

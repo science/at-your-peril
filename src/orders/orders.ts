@@ -611,6 +611,9 @@ export function isSailOrder(spec: OrderSpec): boolean {
 
 function objectAt(world: World, id: string): { x: number; y: number } {
   const o = world.objects.find((x) => x.id === id);
+  // The pilotage trial's berth is a place in the captain's orders, not an object (the-coast.md, CS12).
+  const berth = world.exercise?.kind === "pilotage" && world.exercise.pilotage.berth.id === id ? world.exercise.pilotage.berth : null;
+  if (berth) return { x: berth.x, y: berth.y };
   if (!o) throw new Error(`there is no ${id} in sight`);
   return { x: o.x, y: o.y };
 }
@@ -626,6 +629,8 @@ function routeLegs(world: World, v: Vessel, spec: Extract<OrderSpec, { kind: "sa
   switch (spec.kind) {
     case "sail-course":
       if (!ex) throw new Error("there is no course laid out");
+      // The pilotage trial: his way among the shoals to the berth, as "make for" it.
+      if (ex.kind === "pilotage") return routeLegs(world, v, { kind: "make-for", target: ex.pilotage.berth.id, name: ex.pilotage.berth.name });
       return routeFor(ex, world.objects, windDir, v.ship);
     case "make-for": {
       // On a coast the master lays her way among the shoals (shoal-route.ts, the-coast.md CS8): a reach to each

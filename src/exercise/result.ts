@@ -11,7 +11,7 @@ export const PENALTY_PER_TOUCH = 15 * 60;
 export type Grade = "highly creditable" | "creditable" | "satisfactory";
 export const GRADES: readonly Grade[] = ["satisfactory", "creditable", "highly creditable"];
 /** Why a trial was not accomplished. */
-export type NotDone = "outside the time" | "mark missed" | "abandoned" | "day ended" | "boat stove" | "too few hits" | "ruled beaten" | "powder spent";
+export type NotDone = "outside the time" | "mark missed" | "abandoned" | "day ended" | "boat stove" | "too few hits" | "ruled beaten" | "powder spent" | "bilged";
 
 /** How following the boat went, beside its time (docs/design/the-boat-ahead.md, model 7). */
 export interface LeadMeasures {
@@ -77,6 +77,8 @@ export interface TaskResult {
   mark?: MarkMeasures;
   /** The sham fight: the losses and the powder. */
   engage?: EngageMeasures;
+  /** The pilotage trial: brought up where she would have taken the ground at low water. */
+  dryAtLow?: true;
 }
 
 /** The grade for a finish, or null when it is outside the time allowed. */
@@ -132,6 +134,7 @@ function base(ex: Exercise): Omit<TaskResult, "accomplished" | "grade" | "reason
     par: ex.par, limit: ex.limit, splits: ex.kind === "course" ? ex.progress.splits.map((s) => ({ ...s })) : [],
     ...(ex.kind === "lead" ? { lead: leadMeasures(ex) } : {}),
     ...(ex.kind === "mark" ? { mark: { fired: ex.progress.fired, hits: ex.progress.hits, canvas: ex.progress.canvas, cask: ex.progress.cask, parHits: ex.parHits } } : {}),
+    ...(ex.kind === "pilotage" && ex.progress.dryAtLow ? { dryAtLow: true } : {}),
     ...(ex.kind === "engage" ? { engage: { menOut: ex.progress.menOut, gunsOut: ex.progress.gunsOut, herMen: ex.progress.herMen, herGuns: ex.progress.herGuns, powderUsed: ex.progress.powderUsed, fouls: ex.progress.fouls, par: ex.parEngage } } : {}),
   };
 }
@@ -170,7 +173,7 @@ export function finishedResult(ex: Exercise): TaskResult {
 }
 
 /** The result of a trial given up, or cut short by the end of the day. */
-export function unfinishedResult(ex: Exercise, why: "abandoned" | "day ended" | "boat stove" | "ruled beaten" | "powder spent" | "outside the time"): TaskResult {
+export function unfinishedResult(ex: Exercise, why: "abandoned" | "day ended" | "boat stove" | "ruled beaten" | "powder spent" | "outside the time" | "bilged"): TaskResult {
   const missed = ex.kind === "course" ? ex.progress.missed : undefined;
   return {
     ...base(ex), accomplished: false, grade: null, reason: missed ? "mark missed" : why, elapsed: null, total: null,

@@ -322,7 +322,7 @@ export interface ExerciseFrame {
   trial: string;
   title: string;
   /** "board" (added 2026-12-05): chase the hoy and board her; `station` is null, `boarding` says how it stands. */
-  kind: "course" | "station" | "board" | "lead" | "mark" | "engage";
+  kind: "course" | "station" | "board" | "lead" | "mark" | "engage" | "pilotage";
   /** Start and finish lines' ends; a station has a start line (if any) and no finish. */
   start: [Pt, Pt] | null;
   finish: [Pt, Pt] | null;
@@ -333,6 +333,8 @@ export interface ExerciseFrame {
   /** How far off the master rounds a mark (m). */
   clearance: number;
   station: { at: Pt; within: number; hold: number; maxSpeed: number } | null;
+  /** The pilotage trial: the berth's name (its ring is `station`). */
+  berth?: string;
   /** For a boarding (added 2026-12-05): the quarry's id, and whether she is fast alongside and taken. */
   boarding?: { vessel: string; fast: boolean; taken: boolean };
   /** For the sham fight (added 2026-12-07, D11): the enemy's id, the half cable, the fouls, and the losses and powder seen so far. */
@@ -1431,6 +1433,15 @@ function exerciseFrame(world: World): ExerciseFrame | null {
       path: line ? [{ x: (line[0].x + line[1].x) / 2, y: (line[0].y + line[1].y) / 2 }, at(ex.station.object)] : [],
       station: { at: at(ex.station.object), within: ex.station.within, hold: ex.station.hold, maxSpeed: ex.station.maxSpeed },
       progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: ex.progress.heldFor },
+    };
+  }
+  // The pilotage trial (the-coast.md, CS12): the berth drawn as a station's ring, named.
+  if (ex.kind === "pilotage") {
+    const b = ex.pilotage.berth, at0 = { x: b.x, y: b.y };
+    return {
+      ...base, kind: "pilotage", start: null, finish: null, legs: [], clearance: 0, path: [],
+      station: { at: at0, within: ex.pilotage.within, hold: 0, maxSpeed: 0 }, berth: b.name,
+      progress: { started: p.started, leg: 0, elapsed, penalties: p.penalties, finished: p.finished, total, splits: [], held: null },
     };
   }
   if (ex.kind === "mark") {

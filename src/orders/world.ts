@@ -27,10 +27,10 @@ import { followRefit } from "./refit.ts";
 import { allowForTow, easeHelmForTow, steerTow, stepTows, type Tow } from "./tow.ts";
 import { clearPulls } from "./pulls.ts";
 import { stepGround } from "./ground.ts";
-import { stepLightening, type Lightening } from "./lighten.ts";
+import { draughtOf, stepLightening, type Lightening } from "./lighten.ts";
 import { stepLead, type Cast, type Leadsmen, type Sounded } from "./lead.ts";
 import type { Seen } from "./officers.ts";
-import { stepAnchors, type AnchorState, type ComingTo } from "./anchors.ts";
+import { stepAnchors, swingRoom, type AnchorState, type ComingTo } from "./anchors.ts";
 import type { Expended } from "./expended.ts";
 import { enemyOf, stepGunReports, stepMarkBearing } from "./gun-reports.ts";
 import { standDown } from "./captain.ts";
@@ -85,7 +85,7 @@ import { NO_CURRENT, type Current } from "../sea/effects.ts";
 import { createShip } from "../ship/ship.ts";
 import type { SeaObject } from "../objects/objects.ts";
 import { createContactState, detectContacts, separate, type Body, type ContactState } from "../contact/contact.ts";
-import { stepExercise, type Boarding, type Exercise, type ExerciseEvent } from "../exercise/exercise.ts";
+import { stepExercise, type Boarding, type Exercise, type ExerciseEvent, type PilotageSeen } from "../exercise/exercise.ts";
 import { noteFinish, stepBoard, type Board } from "../exercise/board.ts";
 import { boatSeen } from "./boat-seen.ts";
 import { TRIM_GROUPS, type ShipClass, type ShipState } from "../ship/types.ts";
@@ -685,7 +685,8 @@ export function stepWorld(world: World): GameEvent[] {
     const boat = world.exercise.kind === "lead" ? boatSeen(world, events, world.exercise.leading.boat) : null;
     const guns = world.exercise.kind === "mark" ? gunnerySeen(world, events, world.exercise.mark.target) : null;
     const fight = world.exercise.kind === "engage" ? engageSeen(world, world.exercise.engage.enemy) : null;
-    const judged = stepExercise(world.exercise, world.objects, prev, now, me.ship.u, DT, t, touched, blows, boat, guns, fight);
+    const pilot = world.exercise.kind === "pilotage" ? pilotageSeen(world, grounded) : null;
+    const judged = stepExercise(world.exercise, world.objects, prev, now, me.ship.u, DT, t, touched, blows, boat, guns, fight, pilot);
     for (const e of judged) {
       const ev = fromExercise(e);
       // A touch of a vessel meant to be close is told once, by the contact: the exercise keeps its own count of it.
@@ -1153,4 +1154,19 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
     v.order = null;
   }
   return next();
+}
+
+/**
+ * What the pilotage trial sees of our ship this step (the-coast.md, CS12): brought up, taken the ground (told this step),
+ * bilged, and, brought up, whether she would take the ground anywhere in her swinging circle at the coming low water.
+ */
+function pilotageSeen(world: World, told: readonly GameEvent[]): PilotageSeen {
+  const me = ours(world), moored = !!me.crew.moored;
+  const down = moored ? me.anchors?.find((a) => a.where === "down") : undefined;
+  return {
+    moored,
+    grounded: told.some((e) => e.type === "Grounded"),
+    bilged: !!me.ship.aground?.bilged,
+    dryAtLow: !!down && swingRoom(world, me, down).least < draughtOf(me),
+  };
 }

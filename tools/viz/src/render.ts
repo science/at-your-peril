@@ -718,7 +718,7 @@ function drawCourse(s: Scene, c: Camera, ex: ExerciseFrame): void {
   if (ex.station) {
     const m = P(ex.station.at);
     g.circle(m.x, m.y, Math.max(6, ex.station.within * c.scale)).stroke({ width: 1.5, color: pr.finished ? COLORS.done : COLORS.rounding, alpha: 0.9 });
-    label(s, `station: within ${Math.round(ex.station.within)} m, ${ex.station.hold} s`, m.x + 10, m.y - 22, COLORS.rounding, 11);
+    label(s, ex.berth ? `${ex.berth}: brought up within ${Math.round(ex.station.within)} m` : `station: within ${Math.round(ex.station.within)} m, ${ex.station.hold} s`, m.x + 10, m.y - 22, COLORS.rounding, 11);
   }
 }
 

@@ -85,6 +85,13 @@ export function contextFor(world: World): ParseContext {
     const names = [rv.name, ...rv.aliases].filter((n) => !claimed.has(nameKey(n)));
     if (names.length) marks.push({ id: rv.id, name: names[0]!, aliases: names.slice(1) });
   }
+  // The pilotage trial's berth is in the captain's orders too (the-coast.md, CS12).
+  const berth = ex?.kind === "pilotage" && !ex.result ? ex.pilotage.berth : null;
+  if (berth) {
+    const names = [berth.name, ...berth.aliases].filter((n) => !claimed.has(nameKey(n)));
+    for (const n of names) claimed.add(nameKey(n));
+    if (names.length) marks.push({ id: berth.id, name: names[0]!, aliases: names.slice(1) });
+  }
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };
   if (quarry) ctx.quarry = quarry;

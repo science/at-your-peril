@@ -125,6 +125,10 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
     steps.push(`go to ${cask.name}, ${OBJECT_KINDS[cask.kind].describe}, ${where(ours(world).ship, cask, "you")};`);
     steps.push(`bring to with it on your lee beam, some ${Math.round(ex.mark.range / 0.9144 / 50) * 50} yards off, where you will drift down upon it as you fire, or as you judge fit;`);
     steps.push(`and fire at it four rounds for every gun of one broadside, the charge in her guns and the powder issued for the purpose; no shot beyond these will be counted.`);
+  } else if (ex.kind === "pilotage") {
+    const b = ex.pilotage.berth;
+    steps.push(`go to ${b.name}, ${where(ours(world).ship, b, "you")}, by what way you judge safe;`);
+    steps.push(`and there bring her to an anchor, within ${distanceWords(ex.pilotage.within)} of it, where she will lie afloat at low water.`);
   } else {
     const s = ex.station, o = obj(s.object), hold = Math.round(s.hold / 60);
     if (s.start) {
@@ -142,7 +146,7 @@ export function trialOrders(world: World, ex = world.exercise): string[] {
   // captain in the Admiralty's way (the user, 2026-12-08): dispatch is required of him and care of the ship
   // too, so that he answers for it whether he carried too little or too much. The sail the master's own
   // run is made under (par's) is not named, and is no rule for the captain.
-  if (ex.kind !== "board" && ex.kind !== "mark" && ex.kind !== "engage" && ex.parSail !== "plain sail") terms.push(`You are to sail it under ${ex.parSail}.`);
+  if (ex.kind !== "board" && ex.kind !== "mark" && ex.kind !== "engage" && ex.kind !== "pilotage" && ex.parSail !== "plain sail") terms.push(`You are to sail it under ${ex.parSail}.`);
   else if (ex.kind !== "mark") terms.push(DISPATCH);
   if (ex.kind === "mark") {
     // A trial of aim, not of speed (the user's UAT, 2026-12-10): no call for dispatch, which would urge the opposite.
@@ -189,6 +193,7 @@ export function stationPoint(world: World, ex: Exercise): Pt {
   const at = (id: string) => world.objects.find((o) => o.id === id)!;
   if (ex.kind === "lead") return at(ex.leading.mark);
   if (ex.kind === "mark") return at(ex.mark.target);
+  if (ex.kind === "pilotage") return { x: ex.pilotage.berth.x, y: ex.pilotage.berth.y };
   const line = ex.kind === "course" ? ex.course.start : ex.kind === "board" ? ex.boarding.start : ex.kind === "engage" ? ex.engage.start : ex.station.start;
   if (!line) return at((ex as Exercise & { kind: "station" }).station.object);
   const [a, b] = [at(line[0]), at(line[1])];

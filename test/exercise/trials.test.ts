@@ -32,6 +32,7 @@ describe("the sea-trials library", () => {
         : ex.kind === "lead" ? [ex.leading.mark]
         : ex.kind === "mark" ? [ex.mark.target]
         : ex.kind === "engage" ? [...ex.engage.start]
+        : ex.kind === "pilotage" ? []
         : [ex.boarding.vessel, ex.boarding.buoy, ...ex.boarding.start];
       for (const id of named) expect(ids.has(id), `${name}: ${id}`).toBe(true);
     }
