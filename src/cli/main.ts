@@ -20,6 +20,7 @@ import { JOURNAL_DIR } from "./journal.ts";
 import { careerStore, readMenu, type CareerKeeper } from "./saves.ts";
 import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { openWeek, weekLine, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
+import { pageNote } from "./page-age.ts";
 import { papers } from "../exercise/papers.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
@@ -162,6 +163,13 @@ async function main(argv: string[]): Promise<void> {
     if (args.viz && !viz) {
       if (!existsSync(join(PAGE_DIR, "index.html"))) console.log("(The visualizer page is not built yet: npm run viz:build)");
       if (!existsSync(join(DECK_DIR, "index.html"))) console.log("(The captain's view is not built yet: npm run deck:build)");
+      // A page older than its source shows an old game: say so (the user's UAT, 2026-12-18).
+      const root = join(import.meta.dirname, "..", "..");
+      const shared = [join(root, "src", "core"), join(root, "src", "inspect"), join(root, "src", "present")];
+      for (const note of [
+        pageNote("god view", [join(root, "tools", "viz", "src"), ...shared], PAGE_DIR, "npm run viz:build"),
+        pageNote("captain's view", [join(root, "tools", "deck", "src"), ...shared], DECK_DIR, "npm run deck:build"),
+      ]) if (note) console.log(note);
       viz = await startVizServer(session, {
         port: args.viz.port,
         staticDir: PAGE_DIR,

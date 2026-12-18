@@ -658,3 +658,46 @@ describe.skipIf(!RUN)("the coast layer in the god view (the-coast.md, section 7;
     expect(errors).toEqual([]);
   });
 });
+
+describe.skipIf(!RUN)("the land in a live session on a coast level (the user's UAT, 2026-12-18)", () => {
+  let browser: Browser, page: Page & { screenshot(o: { path?: string; clip?: object }): Promise<Buffer> }, server: VizServer;
+
+  beforeAll(async () => {
+    const { landingLevel } = await import("../../src/cli/landing-level.ts");
+    const session = createSession(landingLevel(6), { scenario: "landing", seed: 6, autoPause: false });
+    server = await startVizServer(session, { port: 0, staticDir: PAGE, liveHz: 10 });
+    execute(session, "wait 1");
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 }) as typeof page;
+    await page.goto(server.url);
+    await page.waitForFunction(() => {
+      const v = (window as unknown as { __viz?: VizHandle }).__viz;
+      return !!v && v.connected && v.store.history.length > 0 && v.renders > 5;
+    }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("draws the shore's colour on the screen when zoomed out to see the coast, three miles off", async () => {
+    await page.evaluate(() => { (window as unknown as { __viz: { cam: { scale: number } } }).__viz.cam.scale = 0.04; });
+    await page.waitForTimeout(800);
+    const png = await page.screenshot({});
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); writeFileSync(join(SHOTS, "landing-land.png"), png); }
+    // The land's colour (tools/viz/src/land.ts, LAND_RGBA) counted in the canvas's own pixels.
+    const landPixels = await page.evaluate(async () => {
+      const src = document.querySelector("canvas")!.toDataURL();
+      const img = new Image(); img.src = src; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d")!; g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i]! - 0x6b) < 12 && Math.abs(d[i + 1]! - 0x5a) < 12 && Math.abs(d[i + 2]! - 0x3c) < 12) n++;
+      return n;
+    });
+    expect(landPixels).toBeGreaterThan(500);
+  });
+});

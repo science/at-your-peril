@@ -39,6 +39,7 @@ import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { FRAME_VERSION, snapshot, type Frame } from "../inspect/frame.ts";
 import { chartErrors, coastGrid } from "../inspect/coast-grid.ts";
+import { pageBuilt } from "./page-age.ts";
 import { predict } from "../inspect/predict.ts";
 import { submit, type Session } from "./session.ts";
 import { captainFrame, POV_VERSION } from "../present/captain-frame.ts";
@@ -184,7 +185,8 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   /** The god view's hello: with the coast's grid once, when the world has a coast (NB13). */
   const godHello = () => {
     const grid = coastGrid(session.clock.world), errors = chartErrors(session.clock.world);
-    return { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(grid ? { coastGrid: grid } : {}), ...(errors ? { chartErrors: errors } : {}) };
+    const built = opts.staticDir ? pageBuilt(opts.staticDir) : undefined;
+    return { type: "hello", v: FRAME_VERSION, scenario: session.meta.scenario, seed: session.meta.seed, ...(built ? { pageBuilt: built } : {}), ...(grid ? { coastGrid: grid } : {}), ...(errors ? { chartErrors: errors } : {}) };
   };
   /** A line typed in either page: run as if typed at the terminal. */
   const command = (line: string) => {

@@ -15,6 +15,10 @@ import { fitPoints, fitScale, rangeBearing, screenToWorld, shipDrawScale, spillL
 import { COLORS, createScene, draw, type Layers, type View } from "./render.ts";
 import { createStore, type PlacedEvent } from "./store.ts";
 import { armLeg, clearMarks, clickMark, createMarks, deleteMark, markAt, undoLeg } from "./bearings.ts";
+import { pageStale } from "./stale.ts";
+
+/** When this page was built (vite.config.ts), to tell when the browser holds an old copy. */
+declare const __PAGE_BUILT__: number | undefined;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
@@ -170,6 +174,16 @@ function connect(): void {
       store.reset({ scenario: (msg.scenario as string) ?? null, seed: (msg.seed as number) ?? null, ...(msg.coastGrid ? { coastGrid: msg.coastGrid as CoastGrid } : {}), ...(msg.chartErrors ? { chartErrors: msg.chartErrors as ChartError[] } : {}) });
       $("log").textContent = "";
       $("meta").textContent = `${msg.scenario ?? "?"} · seed ${msg.seed ?? "?"}`;
+      // An old copy of the page held by the browser draws an old game (the user's UAT, 2026-12-18: no coast).
+      const built = typeof __PAGE_BUILT__ === "number" ? __PAGE_BUILT__ : undefined;
+      $("meta").title = built ? `page built ${new Date(built).toLocaleString()}` : "";
+      if (pageStale(msg.pageBuilt as number | undefined, built) && !document.getElementById("stale")) {
+        const pill = document.createElement("span");
+        pill.id = "stale";
+        pill.className = "pill bad";
+        pill.textContent = "page out of date: reload";
+        conn.after(pill);
+      }
     } else if (msg.type === "frames") {
       const frames = msg.frames as Frame[];
       store.addFrames(frames);
