@@ -67,14 +67,14 @@ describe("the captain's question to the watch", () => {
   it("is answered with how she bears, how far off, and her course and speed", () => {
     const s = hoy();
     underWay(s);
-    expect(execute(s, "what do you make of the hoy?")[0]).toMatch(/^Master: The hoy bears [NSEW][A-Za-z ]*, [a-z ]+, (half a cable|a cable|[\d.]+ cables|[\d.]+ miles) off, sir\. I make her four knots, steering W by N\.$/);
+    expect(execute(s, "what do you make of the hoy?")[0]).toMatch(/^Master: The hoy bears [NSEW][A-Za-z ]*, [a-z ]+, (half a cable|a cable|a cable and a half|[a-z -]+ cables|[a-z -]+ miles|[a-z -]+ yards) off, sir\. I make her four knots, steering W by N\.$/);
     for (const line of ["where is the hoy", "how does the hoy bear?", "what's the hoy doing", "how fast is she going", "what is her course and speed"])
       expect(execute(s, line)[0], line).toMatch(/^Master: The hoy bears .* off, sir\. I make her four knots, steering W by N\.$/);
   });
 
   it("before there is a figure, says how long", () => {
     const s = hoy();
-    expect(execute(s, "what do you make of the hoy?")).toEqual(["Master: The hoy bears SW, right ahead, 7 cables off, sir. I shall have her course and speed in a minute."]);
+    expect(execute(s, "what do you make of the hoy?")).toEqual(["Master: The hoy bears SW, right ahead, seven cables off, sir. I shall have her course and speed in a minute."]);
     run(s, 20);
     expect(execute(s, "what do you make of the hoy?")[0]).toMatch(/I shall have her course and speed in half a minute\.$/);
   });

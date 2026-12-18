@@ -63,8 +63,8 @@ describe("keeping station on the hoy, played through the REPL", () => {
     // 4. Close on her at half a knot, then lay her aboard, grapple her and board her.
     from = log.length;
     say(s, "close on her at half a knot until a quarter cable off", log);
-    until(s, "next 5", () => has(log, /Closed to a quarter of a cable of the hoy, sir\./, from), log);
-    expect(has(log, /Closed to a quarter of a cable/, from)).toBe(true);
+    until(s, "next 5", () => has(log, /Closed to fifty yards of the hoy, sir\./, from), log);
+    expect(has(log, /Closed to fifty yards/, from)).toBe(true);
     from = log.length;
     say(s, "lay her aboard", log);
     until(s, "next 5", () => has(log, /Alongside, sir/, from), log);

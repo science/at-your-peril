@@ -47,7 +47,7 @@ function asked(w: World): string | undefined {
 describe("the offer of a boat for a struck vessel (the first command's UAT)", () => {
   it("the range said as the eye judges it, not to the hundredth of a cable", () => {
     const s = play(), w = struck(s, false);
-    expect(asked(w)).toMatch(/^The Marie-Jeanne has struck, sir, and lies 4\.5 cables off: shall I send the [\w ]+\?$/);
+    expect(asked(w)).toMatch(/^The Marie-Jeanne has struck, sir, and lies four and a half cables off: shall I send the [\w ]+\?$/);
   });
 
   it("no: he speaks to the boat asked for, not to colours already flying", () => {

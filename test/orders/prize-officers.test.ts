@@ -88,7 +88,7 @@ describe("who is where (ticket T24)", () => {
     expect(officerOf(w)!.duty).toBe("lying-by");
     expect(boatsReport(w, (s) => `${s / 60} min`)).toBe("The cutter is lying by the Marie-Jeanne");
     ship(w, "marie-jeanne").ship.x += 3 * NAUTICAL_MILE;
-    expect(boatsReport(w, (s) => `${s / 60} min`)).toMatch(/^The cutter is lying to, [0-9.]+ miles from the Marie-Jeanne$/);
+    expect(boatsReport(w, (s) => `${s / 60} min`)).toMatch(/^The cutter is lying to, [a-z -]+ miles from the Marie-Jeanne$/);
   });
 
   it("a signal to the cutter unread: the signal midshipman names the cutter, not the jolly boat (ticket T24; seed 4 real, 11:37)", () => {

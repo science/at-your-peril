@@ -21,8 +21,8 @@ describe("a boat's signals in the world (T38)", () => {
     expect(hoistsFlying(ours(w), w.t + 120).find((h) => h.kind === "prize")?.flags[0]).toBe("cutter-pendant");
     sail(w, 300, (t) => t.includes("BoatAnswersSignal"));
     expect(officerOf(w)?.signalled).toEqual({ kind: "keep-from", vessel: ours(w).id, miles: 0.5 });
-    expect(signalledWords(w, officerOf(w)!)).toBe("keeping 5 cables from us by our signal");
-    expect(snapshot(w).ships.find((s) => s.id === FIRST_CUTTER)?.officer?.told).toBe("keeping 5 cables from us by our signal");
+    expect(signalledWords(w, officerOf(w)!)).toBe("keeping five cables from us by our signal");
+    expect(snapshot(w).ships.find((s) => s.id === FIRST_CUTTER)?.officer?.told).toBe("keeping five cables from us by our signal");
     sail(w, 30 * 60, () => range(w) >= 0.5 * NAUTICAL_MILE);
     expect(range(w)).toBeGreaterThanOrEqual(0.5 * NAUTICAL_MILE);
     sail(w, 10 * 60, () => officerOf(w)?.away === false);

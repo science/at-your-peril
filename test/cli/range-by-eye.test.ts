@@ -24,7 +24,7 @@ const ask = (s: Session, line: string) => execute(s, line).join(" ");
 describe("the master asked where a thing lies", () => {
   it("a buoy in sight: how it bears and how far off, and no course or speed", () => {
     const s = createSession(thickWeather(1), { scenario: "thick-weather", seed: 1, autoPause: "off" });
-    expect(ask(s, "what do you make of number one?")).toMatch(/^Master: No\. 1 buoy bears [NSEW][NSEWby ]*, [a-z ]+, (half a cable|a cable|[\d.]+ cables|[\d.]+ miles) off, sir\.$/);
+    expect(ask(s, "what do you make of number one?")).toMatch(/^Master: No\. 1 buoy bears [NSEW][NSEWby ]*, [a-z ]+, (half a cable|a cable|a cable and a half|[a-z -]+ cables|[a-z -]+ miles|[a-z -]+ yards) off, sir\.$/);
   });
 
   it("a buoy lost in the fog: where he reckons it lies now", () => {
@@ -33,7 +33,7 @@ describe("the master asked where a thing lies", () => {
     const said: string[] = [];
     for (let t = 60; t < 1800 && !said.some((l) => /lost No\. 1 buoy/.test(l)); t += 30) said.push(...run(s, t));
     expect(said.join("\n")).toMatch(/We have lost No\. 1 buoy in the fog, sir\./);
-    expect(ask(s, "what do you make of number one?")).toMatch(/^Master: No\. 1 buoy is out of sight, sir\. By my reckoning it bears [NSEW][NSEWby ]*, [a-z ]+, (half a cable|a cable|[\d.]+ cables|[\d.]+ miles) off\.$/);
+    expect(ask(s, "what do you make of number one?")).toMatch(/^Master: No\. 1 buoy is out of sight, sir\. By my reckoning it bears [NSEW][NSEWby ]*, [a-z ]+, (half a cable|a cable|a cable and a half|[a-z -]+ cables|[a-z -]+ miles|[a-z -]+ yards) off\.$/);
   });
 
   it("a vessel lost to sight: where she was last seen, and where she would be on the course and speed he had for her", () => {
@@ -47,7 +47,7 @@ describe("the master asked where a thing lies", () => {
     hoy.y += 6 * NAUTICAL_MILE;
     run(s, 630);
     expect(ask(s, "what do you make of the hoy?")).toMatch(
-      /^Master: The hoy is out of sight, sir: last seen bearing [NSEW][NSEWby ]*, (half a cable|a cable|[\d.]+ cables|[\d.]+ miles) off, (just now|a minute ago)\. On the course and speed I had for her she would bear [NSEW][NSEWby ]*, [a-z ]+, about (half a cable|a cable|[\d.]+ cables|[\d.]+ miles) off now\.$/);
+      /^Master: The hoy is out of sight, sir: last seen bearing [NSEW][NSEWby ]*, (half a cable|a cable|a cable and a half|[a-z -]+ cables|[a-z -]+ miles|[a-z -]+ yards) off, (just now|a minute ago)\. On the course and speed I had for her she would bear [NSEW][NSEWby ]*, [a-z ]+, about (half a cable|a cable|a cable and a half|[a-z -]+ cables|[a-z -]+ miles|[a-z -]+ yards) off now\.$/);
   });
 
   it("a ship hull down: her bearing, and too far off to judge her distance", () => {

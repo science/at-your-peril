@@ -131,9 +131,10 @@ describe("engage her (ticket T6)", () => {
     sail(w, 60);
     const said = carryOutDeck(w, { kind: "fire", how: "engage", target: "fr" });
     expect(said[0]).toMatch(/^Master: (The )?M[ée]duse is beyond our guns, sir: I'll close her on her quarter to .+, and bring her on our beam\.$/i);
-    // Ticket T30: "to 1.66 cables" against "1.75 cables" in the orders line; to the quarter cable, as the line gives it.
+    // Ticket T30: "to 1.66 cables" against "1.75 cables" in the orders line. Spoken in words since 2026-12-18, to the half
+    // cable (the deck worker's play): never a figure.
     const to = /to (.+?), and bring/.exec(said[0]!)![1]!;
-    expect(to).toMatch(/^(?:a cable|half a cable|[a-z]+ cables|\d+(?:\.25|\.5|\.75)? cables)$/);
+    expect(to).toMatch(/^(?:a cable|half a cable|a cable and a half|[a-z]+(?: and a half)? cables)$/);
     expect(said.join("\n")).toMatch(/Fire as they bear, aye aye, sir/);
     expect(ours(w).crew.station).toMatchObject({ mode: "close", engage: true });
     let turned = Infinity;
