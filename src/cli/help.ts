@@ -874,6 +874,27 @@ ${more("gunnery.md")}`,
     examples: { commands: ["beat to quarters", "cast loose your guns", "load the starboard guns with grape", "double shot your guns", "run out the starboard guns", "secure your guns", "reload with fresh powder", "which guns are loaded?", "send the marines to man the guns", "put the sail trimmers on the guns", "status"] },
   },
   {
+    id: "reach", title: "How far the guns reach", aliases: ["ranges", "point-blank", "carry"],
+    summary: "ask the first lieutenant how far each gun and shot will carry",
+    guide: "gunnery.md",
+    body: `HOW FAR THE GUNS REACH
+
+  what is the range of our guns?   (or how far will our guns carry? what's our range with grape?)
+  how far do the carronades reach? (or the long guns, the chasers): that kind only
+
+The first lieutenant answers for each kind of gun aboard, worked from the same flight of the shot
+the guns fire by:
+- point blank: where a ball laid level first grazes the sea;
+- good work: the farthest a ball can be laid so that half the shot aimed at a ship's side would
+  strike her. Past it, a small error in judging the range sends the shot over or short;
+- the most elevation: where it first grazes laid as high as the carriage allows;
+- then double, chain, grape and canister, each by the range of its good work.
+
+A carronade's good work is short of a long gun's; grape and canister spread, and are shorter still.
+${more("gunnery.md")}`,
+    examples: { commands: ["what is the range of our guns?", "how far do the carronades reach?", "how far will grape carry?"] },
+  },
+  {
     id: "firing", title: "Firing the guns", aliases: ["fire", "broadside", "bear", "aim", "cease", "heel", "roll", "elevation", "range", "engage", "rake", "gauge"],
     summary: "fire as they bear, a broadside, aim; engage her, the weather gauge, raking her",
     guide: "gunnery.md",
@@ -1507,6 +1528,8 @@ ${more("working-up.md")}`,
 
   status | s | sitrep        her state now (also "report", "status report"). For example:
   what sail is set?           the master: the plan she is under. "Which ship?": the vessel spoken of
+  what's our speed?           (or how fast are we going? what does the log give?) the officer of
+                              the watch: her speed by the log to the half knot, and her leeway
 
 08:00 | NNW (343°) | 4.0 kn | leeway 0° | wind NE force 4, two points before the starboard beam
   | close-hauled on the starboard tack | topsails | heel 0° | sea slight | next: the start line
@@ -1527,7 +1550,7 @@ Then her orders and what the crew are doing; a line beginning "Con:", who has th
 sails, you or the master (help con); and the clock: paused or the rate, and the auto-pause
 setting. Lines in [hh:mm] are reports as they happen; ⚑ is a call for orders.
 ${more("status.md")}`,
-    examples: { commands: ["status", "s"] },
+    examples: { commands: ["status", "s", "what's our speed?"] },
   },
   {
     id: "speech", title: "How your orders are understood", aliases: ["understanding", "parser", "jev", "claude", "keys", "words", "offline", "language"],

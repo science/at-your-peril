@@ -13,6 +13,26 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Our speed, and how far our guns reach (the user's UAT of the first command, 2026-12-18)
+
+Two new ask subjects, lexicon only. `{ kind: "ask", about: "speed" }` ("what's our speed?", "how fast are we going?",
+"what does the log give?", "heave the log") is answered by the officer of the watch from the log as last hove
+(`speedAnswer` in `src/present/view.ts`); "what's her speed" with a vessel named or in hand is still `ask_speed` of
+her. `{ kind: "ask", about: "gun-range", of?: "carronades" | "long" | "chasers" }` ("what is the range of our guns?",
+"how far do the carronades reach?", "how far will grape carry?") is answered by the first lieutenant
+(`gunRangeAnswer` in `src/orders/gun-range.ts`). Fixture groups `ask-speed`, `ask-gun-range`,
+`ask-gun-range-carronades`, `ask-gun-range-long` and `ask-gun-range-chasers`, with no Jev line yet. To add just
+before the run:
+- Jev: verbs `ask_our_speed` ("ask our own ship's speed by the log: 'what's our speed?', 'how fast are we going?'")
+  and `ask_gun_range` ("ask how far our guns reach, with an optional kind: carronades, long guns or chasers"). In
+  `src/command/decide.ts`: each to `"ask"` in `VERB_KIND`, in `QUESTION_VERBS` and `SAY`; in `deckValues` `case
+  "ask_our_speed": return ok({ kind: "ask", about: "speed" });` and `case "ask_gun_range":` reading the kind into
+  `of`. Jev lines in the five groups ("how many knots is she going?", "how far can our cannon shoot?", "what's the
+  reach of the carronades?").
+- The model: kinds `ask-our-speed` and `ask-gun-range` (with `of`) in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`),
+  described beside `ask-draught`, read in `deckIntent`.
+- Tests: the verbs in `test/command/deck-jev.test.ts`, the kinds in `test/command/model.test.ts`.
+
 ### Her decks as an aim, and "what are we aiming at?" (the user's gunnery UAT, 2026-12-18)
 
 No new intent, verb or kind. The aim's value gains "decks" (`Aim` in `src/crew/laying.ts`): "sweep her decks", "aim at

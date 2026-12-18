@@ -509,6 +509,19 @@ export function amountOfKnots(kn: number): string {
 }
 
 /** A speed as said aloud, to the quarter knot: "four knots", "three and a half knots". */
+/**
+ * Our own speed asked (the user's UAT, 2026-12-18): the officer of the watch gives the log, the same half knot the
+ * slate and the status line show, and her leeway when she makes a degree or more.
+ */
+export function speedAnswer(world: World): string {
+  const v = perceive(world);
+  if (v.speedKn < 0) return `She has sternway on her, sir: ${knotsWords(-v.speedKn)}.`;
+  if (v.speedKn < 0.75) return "She has next to no way on her, sir.";
+  const kn = knotsWords(v.speedKn);
+  const leeway = v.leewayDeg >= 1 ? `, and ${v.leewayDeg} degree${v.leewayDeg === 1 ? "" : "s"} of leeway` : "";
+  return `${kn[0]!.toUpperCase()}${kn.slice(1)} by the log, sir${leeway}.`;
+}
+
 export function knotsWords(kn: number): string {
   const quarters = Math.round(kn * 4), whole = Math.floor(quarters / 4), part = quarters % 4;
   const n = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][whole] ?? String(whole);

@@ -226,6 +226,17 @@ loosely and the powder varies, so each leaves a little off its line and elevatio
 - Blank powder throws no ball, but in a sham fight each shot is flown the same, as if it had: the
   umpires rule on where it would have struck.
 
+**How far the guns reach.** Ask "what is the range of our guns?" (or "how far do the carronades
+reach?", "how far will grape carry?") and the first lieutenant gives each kind of gun aboard, worked
+from the same flight of the shot the guns fire by:
+- *point blank*: where a ball laid level first grazes the sea;
+- *good work*: the farthest a ball can be laid so that half the shot aimed at a ship's side would
+  strike her. Past it, a small error in judging the range sends the shot over or short;
+- *the most elevation*: where it first grazes when laid as high as the carriage allows;
+- then double, chain, grape and canister, each by the range of its good work.
+
+Name carronades, long guns or the chasers, and he gives that kind only.
+
 **Watching the fall of shot.** The gun captains watch where their shot falls and lay the next round
 by it.
 

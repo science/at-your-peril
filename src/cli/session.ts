@@ -19,6 +19,7 @@ import { numberWords } from "../core/words.ts";
 import { tideAnswer } from "../orders/pilotage.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { agroundAnswer, bottomAnswer, draughtAnswer, floatAnswer, moonAnswer } from "../orders/master-asks.ts";
+import { gunRangeAnswer, type GunsAsked } from "../orders/gun-range.ts";
 import { nextStepAdvice } from "../present/advice.ts";
 
 import { sailWorkWords } from "../ship/groups.ts";
@@ -63,7 +64,7 @@ import { accomplishedTasks, type Letter, type Progress } from "../exercise/progr
 import { beaufortForce } from "../weather/beaufort.ts";
 import { planSailArea, presetArea, resolvePreset, setSailArea } from "../ship/ship.ts";
 import { COURSES } from "../crew/manoeuvres.ts";
-import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, type CaptainView } from "../present/view.ts";
+import { agoWords, canvasOut, declinedWords, describeOrder, layAboardPlan, minutesWords, perceive, secondsWords, speedAnswer, type CaptainView } from "../present/view.ts";
 import { rangeWords } from "../core/distance.ts";
 import { gunsReadyIn } from "../orders/guns.ts";
 import { CLEAR_FOR_ACTION } from "../orders/quarters.ts";
@@ -605,6 +606,8 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
       if (compiled.ask === "float") return [...deckSaid, spoken("master", floatAnswer(world, ours(world)))];
       if (compiled.ask === "bottom") return [...deckSaid, spoken("master", bottomAnswer(world, ours(world)))];
       if (compiled.ask === "draught") return [...deckSaid, spoken("master", draughtAnswer(ours(world)))];
+      if (compiled.ask === "speed") return [...deckSaid, spoken("officer-of-the-watch", speedAnswer(world))];
+      if (compiled.ask === "gun-range") return [...deckSaid, spoken("first-lieutenant", gunRangeAnswer(ours(world), compiled.of as GunsAsked | undefined))];
       if (compiled.ask === "moon") return [...deckSaid, spoken("master", moonAnswer(world))];
       if (compiled.ask === "position") return [...deckSaid, spoken("master", positionAnswer(world))];
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];

@@ -3036,6 +3036,109 @@
       "model": []
     },
     {
+      "id": "ask-speed",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what's our speed?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "speed"
+        }
+      },
+      "lexicon": [
+        "what's our speed?",
+        "how fast are we going?",
+        "what are we making?",
+        "what does the log give?",
+        "heave the log"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-gun-range",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what is the range of our guns?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "gun-range"
+        }
+      },
+      "lexicon": [
+        "what is the range of our guns?",
+        "how far will our guns carry?",
+        "what's our range with grape?",
+        "what's our effective range?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-gun-range-carronades",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what's the range of our carronades?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "gun-range",
+          "of": "carronades"
+        }
+      },
+      "lexicon": [
+        "what's the range of our carronades?",
+        "how far do the carronades reach?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-gun-range-long",
+      "section": "questions",
+      "status": "active",
+      "canonical": "what's the range of the long guns?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "gun-range",
+          "of": "long"
+        }
+      },
+      "lexicon": [
+        "what's the range of the long guns?",
+        "how far will the long guns carry?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "ask-gun-range-chasers",
+      "section": "questions",
+      "status": "active",
+      "canonical": "how far will the chasers carry?",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "ask",
+          "about": "gun-range",
+          "of": "chasers"
+        }
+      },
+      "lexicon": [
+        "how far will the chasers carry?",
+        "what's the range of the chase guns?"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "ask-anchor",
       "section": "questions",
       "status": "active",

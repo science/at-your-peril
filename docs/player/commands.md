@@ -38,6 +38,7 @@ Type help <topic> for any of these:
   warning-shot one gun fired a cable ahead of a vessel, to bring her to
   follow     the exercise: hoist out the cutter, follow her and her signals, recall and hoist her in
   gunnery    cast loose, load, run out and secure the guns; shot, powder, ports awash
+  reach      ask the first lieutenant how far each gun and shot will carry
   firing     fire as they bear, a broadside, aim; engage her, the weather gauge, raking her
   towing     take a ship in tow, cast it off; when the tow line parts
   anchor     come to an anchor, veer and heave in, weigh, slip or cut, a spring, kedging off
@@ -905,6 +906,28 @@ in a fresh breeze with a sea running, shorten sail to bring her upright.
 More: docs/player/gunnery.md
 ```
 
+## help reach: How far the guns reach
+
+Also found by: ranges, point-blank, carry. The guide's page: [How far the guns reach](gunnery.md).
+
+```text
+HOW FAR THE GUNS REACH
+
+  what is the range of our guns?   (or how far will our guns carry? what's our range with grape?)
+  how far do the carronades reach? (or the long guns, the chasers): that kind only
+
+The first lieutenant answers for each kind of gun aboard, worked from the same flight of the shot
+the guns fire by:
+- point blank: where a ball laid level first grazes the sea;
+- good work: the farthest a ball can be laid so that half the shot aimed at a ship's side would
+  strike her. Past it, a small error in judging the range sends the shot over or short;
+- the most elevation: where it first grazes laid as high as the carriage allows;
+- then double, chain, grape and canister, each by the range of its good work.
+
+A carronade's good work is short of a long gun's; grape and canister spread, and are shorter still.
+More: docs/player/gunnery.md
+```
+
 ## help firing: Firing the guns
 
 Also found by: fire, broadside, bear, aim, cease, heel, roll, elevation, range, engage, rake, gauge. The guide's page: [Firing the guns](gunnery.md).
@@ -1554,6 +1577,8 @@ STATUS
 
   status | s | sitrep        her state now (also "report", "status report"). For example:
   what sail is set?           the master: the plan she is under. "Which ship?": the vessel spoken of
+  what's our speed?           (or how fast are we going? what does the log give?) the officer of
+                              the watch: her speed by the log to the half knot, and her leeway
 
 08:00 | NNW (343°) | 4.0 kn | leeway 0° | wind NE force 4, two points before the starboard beam
   | close-hauled on the starboard tack | topsails | heel 0° | sea slight | next: the start line

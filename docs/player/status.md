@@ -11,6 +11,9 @@ In the game: `help status`.
     Con: helm the captain (steer NNW); sails the captain
     Paused, auto-pause normal.
 
+Ask "what's our speed?" (or "how fast are we going?", "what does the log give?") and the officer of
+the watch gives it as the log was last hove, to the half knot, with her leeway.
+
 ## The parts, in order
 
 - **08:00**: ship's time.

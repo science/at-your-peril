@@ -563,6 +563,28 @@ const FRAMES: Frame[] = [
     read: nothing({ kind: "ask", about: "draught" }),
   },
   {
+    // Our own speed (the user's UAT of the first command, 2026-12-18): the officer of the watch gives the log, as the
+    // slate and the status line show it. "Heave the log" is answered the same way.
+    verb: "ask",
+    phrases: ["what's our speed", "what is our speed", "what's her speed", "what is her speed", "what's the speed", "what is the speed",
+      "our speed", "how fast are we going", "how fast are we", "how fast is she going", "how fast is she", "how fast are we sailing",
+      "what are we making", "what is she making", "what's she making", "what speed are we making", "what speed is she making",
+      "what speed have we", "what speed do we make", "what does the log give", "what did the log give", "what does the log say",
+      "what's the log", "what is the log", "heave the log", "get the log hove", "have the log hove", "how many knots", "how many knots are we making",
+      "how many knots is she making", "what knots are we making"],
+    read: nothing({ kind: "ask", about: "speed" }),
+  },
+  {
+    // How far our guns reach (the user's UAT of the first command, 2026-12-18): the first lieutenant gives each kind of
+    // gun aboard, with every shot (gunRangeAnswer in orders/gun-range.ts); a kind named, that kind only.
+    verb: "ask",
+    phrases: ["what is the range of our guns", "what's the range of our guns", "what is the range of the guns", "what's the range of the guns", "how far do our guns reach", "how far do the guns reach", "how far will our guns carry", "how far will the guns carry", "what range have our guns", "what range do our guns have", "range of our guns", "range of the guns", "our guns' range", "what's our range", "what is our range", "what's our range with grape", "what is our range with grape", "how far will grape carry", "how far does grape carry", "what's the range of grape", "how far will canister carry", "what's the range of round shot", "how far will round shot carry", "how far will chain carry", "what's the range of chain shot", "what's the reach of our guns", "what's our effective range", "what is our effective range", "what's point blank", "what is point blank for our guns"],
+    read: nothing({ kind: "ask", about: "gun-range" }),
+  },
+  { verb: "ask", phrases: ["what is the range of our carronades", "what's the range of our carronades", "what's the range of the carronades", "how far do our carronades reach", "how far do the carronades reach", "how far will the carronades carry", "how far will our carronades carry", "range of the carronades", "range of our carronades", "what range have the carronades", "what's our range with the carronades"], read: nothing({ kind: "ask", about: "gun-range", of: "carronades" }) },
+  { verb: "ask", phrases: ["what is the range of our long guns", "what's the range of our long guns", "what's the range of the long guns", "range of the long guns", "range of our long guns", "how far do the long guns reach", "how far will the long guns carry", "how far do our long guns reach"], read: nothing({ kind: "ask", about: "gun-range", of: "long" }) },
+  { verb: "ask", phrases: ["how far will the chasers carry", "how far will our chasers carry", "what's the range of the chasers", "what is the range of the chasers", "range of the chasers", "range of our chasers", "range of our chase guns", "what's the range of the chase guns", "how far do the bow chasers reach", "how far will the bow chasers carry", "how far do the chasers reach", "what range have the chasers"], read: nothing({ kind: "ask", about: "gun-range", of: "chasers" }) },
+  {
     // How she rides at anchor (anchoring.md, A10b): the master names the anchor, the depth, the ground, the cable
     // veered, and whether she holds, rides hard or drives (ridingAnswer in orders/anchor-watch.ts).
     verb: "ask",
