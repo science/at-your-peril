@@ -25,7 +25,7 @@ import { KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { clockWithSeconds } from "../core/clock.ts";
 import { withinWords } from "../core/words.ts";
 import type { GameEvent } from "./types.ts";
-import { ours, type World } from "./world.ts";
+import { ours, type Vessel, type World } from "./world.ts";
 
 /** The ship's time is kept by a half-hour glass; the master plots her place at each turn of it. */
 export const GLASS = 1800;
@@ -56,6 +56,8 @@ export interface Reckoned {
   departure?: { t: number; x: number; y: number };
   /** His own estimate of how far out he may be, from the last known point (absent: from where he began, with none). */
   doubt?: Doubt;
+  /** Whether she lay fast (at anchor or aground) at the last step: the reckoning holds while she does. */
+  fast?: boolean;
 }
 
 /**
@@ -69,6 +71,8 @@ export interface Doubt {
   base: number;
   /** The distance run by the log since then (m). */
   run: number;
+  /** The seconds since then that she lay at anchor or aground, when no set carries her (the anchor is the fix). */
+  held?: number;
   /** The point: his own fix by cross bearings, the captain's departure, the land last seen by name, or where he began. */
   by: { kind: "fix" } | { kind: "departure" } | { kind: "land"; name: string } | { kind: "start" };
 }
@@ -84,7 +88,7 @@ export const FIX_DOUBT = NAUTICAL_MILE / 10;
 export function doubtOf(world: World): number {
   const d = world.reckoned?.doubt;
   if (!d) return 0;
-  return d.base + DOUBT_OF_RUN * d.run + DOUBT_SET_KN * KNOT * Math.max(0, world.t - d.t);
+  return d.base + DOUBT_OF_RUN * d.run + DOUBT_SET_KN * KNOT * Math.max(0, world.t - d.t - (d.held ?? 0));
 }
 
 /** The last known point is had: he allows `base` (m) from now. */
@@ -141,6 +145,19 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   const s = ours(world).ship;
   beginReckoning(world);
   const r = world.reckoned!;
+  // At anchor or aground the anchor (or the ground) is the fix: the reckoning holds still and his doubt does not grow
+  // (the deck worker's play, 2026-12-18). Coming to lie fast with charted marks in sight, he fixes her by them.
+  const fast = lyingFastHere(ours(world));
+  if (fast && !r.fast) {
+    const fix = takeFix(world);
+    if (fix) { r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
+    r.log = { t: world.t, kn: 0, leeway: 0 };
+  }
+  r.fast = fast;
+  if (fast) {
+    if (dt > 0 && r.doubt) r.doubt.held = (r.doubt.held ?? 0) + dt;
+    return;
+  }
   if (dt > 0) {
     const u = r.log.kn * KNOT, v = u * Math.tan((r.log.leeway * Math.PI) / 180);
     const h = (s.heading * Math.PI) / 180;
@@ -154,6 +171,11 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     const fix = takeFix(world);
     if (fix) { r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
   }
+}
+
+/** At anchor (an anchor down and not merely leading) or aground: she does not move over the ground. */
+function lyingFastHere(v: Vessel): boolean {
+  return !!v.ship.aground || (v.anchors ?? []).some((a) => a.where === "down" && !a.lead);
 }
 
 /**
