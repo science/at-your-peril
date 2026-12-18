@@ -7,9 +7,9 @@ import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatVessel } from "./boats.ts";
 import { answerReminder, lastSeenLantern } from "./lanterns.ts";
-import type { LevelStep } from "./level-orders.ts";
 import { ours, type World } from "./world.ts";
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { orderedPlace, type LevelStep } from "./level-orders.ts";
 
 const HOURS = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
 
@@ -19,10 +19,19 @@ const hourWords = (t: number) => HOURS[(Math.floor(t / 3600) + 8) % 12]!;
 /** Within this of the cove (m), by the reckoning, she is lying off it, as the orders ask: two miles. */
 const LYING_OFF = 2 * NAUTICAL_MILE;
 
-/** Darkened and within two miles of the cove by the reckoning: lying off it, as the landing's and pickup's orders ask. */
+/** Hove to short of the cove by the master's rule, she has drifted off it past this (m), by his reckoning: three cables. */
+const HELD_DRIFT = 3 * CABLE;
+
+/**
+ * Darkened and within two miles of the cove by the reckoning: lying off it, as the landing's and pickup's orders ask. Or
+ * hove to short of the cove by the master's rule (he would not lie closer in this wind) and not drifted from there.
+ */
 export function lyingOff(world: World, cove: { x: number; y: number }): boolean {
   const r = reckonedOf(world);
-  return ours(world).lights === "darkened" && Math.hypot(cove.x - r.x, cove.y - r.y) <= LYING_OFF;
+  if (ours(world).lights !== "darkened") return false;
+  if (Math.hypot(cove.x - r.x, cove.y - r.y) <= LYING_OFF) return true;
+  const h = world.levelOrders?.heldShort, place = h ? orderedPlace(world, h.place) : null;
+  return !!h && !!place && Math.hypot(place.x - cove.x, place.y - cove.y) <= CABLE && Math.hypot(h.x - r.x, h.y - r.y) <= HELD_DRIFT;
 }
 
 export function landingStep(world: World): LevelStep | null {

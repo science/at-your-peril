@@ -289,6 +289,31 @@ describe("officers who notice: raising a matter again", () => {
     expect(sayNo(w, 1200, "could-carry-more")).toHaveLength(1);
   });
 
+  // 21's play of the pickup night (seed 3; the coordinator's word, 2026-12-18): "She'll bear more sail than this" at 19:05,
+  // declined, and again at 19:55 after a change of course.
+  it("darkened, standing in to be unseen, the master does not press for more sail", () => {
+    const w = running("plain sail");
+    ours(w).lights = "darkened";
+    sail(w, 600);
+    expect(finding(w, "could-carry-more")).toBeUndefined();
+  });
+
+  it("at night, more sail told no stands for the night: another order of the captain's does not bring it back", () => {
+    const w = running("plain sail");
+    w.epoch = Date.UTC(1796, 0, 15, 22);
+    expect(sayNo(w, 900, "could-carry-more")).toHaveLength(1);
+    issueOrder(w, { kind: "steer", heading: 191.25 });
+    expect(sayNo(w, 1200, "could-carry-more")).toHaveLength(0);
+  });
+
+  it("at night, more sail told no is offered again when the wind falls a force", () => {
+    const w = running("plain sail");
+    w.epoch = Date.UTC(1796, 0, 15, 22);
+    expect(sayNo(w, 900, "could-carry-more")).toHaveLength(1);
+    scheduleWindChange(w.wind, { at: w.t, over: 60, toSpeed: knots(9) }); // force 4 to force 3
+    expect(sayNo(w, 1200, "could-carry-more")).toHaveLength(1);
+  });
+
   it("objectives: once only, unless it grows worse", () => {
     expect(REASK.objective.after).toBe(Infinity);
   });

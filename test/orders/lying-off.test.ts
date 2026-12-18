@@ -1,0 +1,65 @@
+/**
+ * Hove to short of the cove by the master's rule (the lee room, J7 4: "twenty-one cables short of the cove: I'd not lie
+ * closer in this wind"), she is lying off as the orders ask: the first lieutenant does not go on telling the captain
+ * where the cove bears (ce's play of the landing at seed 3, the coordinator's word, 2026-12-18). He says it again if
+ * she drifts more than a few cables from where she was hove to, or when the light is due. Where she was hove to is kept
+ * by the master's reckoning, and moves with it when a line of soundings puts his reckoning right.
+ */
+import { describe, expect, it } from "vitest";
+import { landingLevel } from "../../src/cli/landing-level.ts";
+import { CABLE } from "../../src/core/units.ts";
+import { reckonedOf, shiftReckoned } from "../../src/orders/dead-reckoning.ts";
+import { landingStep } from "../../src/orders/landing-aims.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+
+function until(w: World, done: (e: GameEvent) => boolean, most: number): GameEvent[] {
+  const all: GameEvent[] = [];
+  for (const end = w.t + most; w.t < end;) {
+    const es = stepWorld(w);
+    all.push(...es);
+    if (es.some(done)) break;
+  }
+  return all;
+}
+const run = (w: World, s: number) => until(w, () => false, s);
+const reminders = (es: GameEvent[]) => es.filter((e) => e.type === "LevelReminder").map((e) => String(e.data!.words));
+
+/** The landing at seed 3, darkened, made for the cove: the master heaves her to short of it. */
+function heldShort(): World {
+  const w = landingLevel(3);
+  ours(w).lights = "darkened";
+  issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
+  const es = until(w, (e) => e.type === "OrderCompleted" && e.data!.kind === "make-for", 4 * 3600);
+  const done = es.find((e) => e.type === "OrderCompleted" && e.data!.kind === "make-for")!;
+  expect(Number(done.data!.short)).toBeGreaterThan(15);
+  return w;
+}
+
+describe("hove to short of the cove by the master's rule", () => {
+  it("is lying off: no reminder of where the cove bears until the light is due", () => {
+    const w = heldShort();
+    expect(landingStep(w)!.aim).toMatch(/^Lie off the cove, darkened, until eight/);
+    const due = w.lanterns![0]!.from;
+    expect(reminders(run(w, due - w.t - 60))).toEqual([]);
+  });
+
+  it("drifted more than three cables from where she was hove to, the first lieutenant says where the cove bears again", () => {
+    const w = heldShort(), me = ours(w);
+    // Ship and reckoning carried four cables to the north together: she has drifted, and the master knows it.
+    me.ship.y += 4 * CABLE;
+    w.reckoned!.y += 4 * CABLE;
+    expect(landingStep(w)!.remind).toMatch(/The cove bears/);
+  });
+
+  it("a line of soundings that puts the master's reckoning right moves where she was hove to with it", () => {
+    const w = heldShort(), held = { ...w.levelOrders!.heldShort! };
+    const r = reckonedOf(w);
+    expect(Math.hypot(held.x - r.x, held.y - r.y)).toBeLessThan(CABLE);
+    // As keepReckoning does on a line of soundings: everything he keeps in his reckoning's frame shifted together.
+    shiftReckoned(w, 2000, 0);
+    expect(reckonedOf(w).x).toBeCloseTo(r.x + 2000, 6);
+    expect(w.levelOrders!.heldShort!.x).toBeCloseTo(held.x + 2000, 6);
+    expect(landingStep(w)!.remind).toBeUndefined();
+  });
+});

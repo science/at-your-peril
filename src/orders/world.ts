@@ -62,7 +62,7 @@ import { stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
 import { callTheCaptain, type NightOrders } from "./night-orders.ts";
 import { shoalStop } from "./shoal-stop.ts";
-import { beginReckoning, keepReckoning, type Reckoned } from "./dead-reckoning.ts";
+import { beginReckoning, keepReckoning, reckonedOf, type Reckoned } from "./dead-reckoning.ts";
 import { keepChart, type ChartRecord } from "./chart.ts";
 import { keepOrderBook, type OrderSection } from "./order-book.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
@@ -1112,7 +1112,10 @@ function updateOrders(world: World, v: Vessel, crewEvents: CrewEvent[], tel: Tel
       // Short of it for want of room to leeward: the route's end moved off the place by leeRoomPoint (cables), not her
       // slack in coming up to it.
       const p = madeForPoint(world, place), stop = o.end, short = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) / CABLE : 0;
-      if (short >= 1) data.short = Math.max(1, Math.round(Math.hypot(v.ship.x - p.x, v.ship.y - p.y) / CABLE));
+      if (short >= 1) {
+        data.short = Math.max(1, Math.round(Math.hypot(v.ship.x - p.x, v.ship.y - p.y) / CABLE));
+        if (world.levelOrders) world.levelOrders.heldShort = { place: place.target, ...reckonedOf(world) };
+      }
     }
     if (o.spec.kind === "handle-sail") { data.work = o.spec.work; data.name = o.spec.name; data.sails = o.spec.sails; }
     // In a sequence, the next order follows at once: a step, not a call for orders.

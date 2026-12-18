@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { landingLevel } from "../../src/cli/landing-level.ts";
-import { bearingWords, levelAim, noteCaptain, REMIND_AFTER } from "../../src/orders/level-orders.ts";
+import { bearingWords, levelAim, noteCaptain, REMIND_AFTER, REMIND_AFTER_STEERED } from "../../src/orders/level-orders.ts";
 import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 
@@ -65,8 +65,24 @@ describe("the first lieutenant's reminder", () => {
     const toward = Math.round(((Math.atan2(0 - r.x, -600 - r.y) * 180) / Math.PI + 360) % 360);
     issueOrder(w, { kind: "steer", heading: toward });
     expect(reminders(run(w, REMIND_AFTER + 120))).toEqual([]);
+    // Steered for it once, the reminder comes at most once an hour till the light is due (21's play of the pickup night:
+    // at 16:20, 16:40 and 17:00, each stopping the game).
     issueOrder(w, { kind: "steer", heading: (toward + 90) % 360 });
-    expect(reminders(run(w, REMIND_AFTER + 120)).length).toBe(1);
+    expect(reminders(run(w, REMIND_AFTER + 120))).toEqual([]);
+    expect(reminders(run(w, REMIND_AFTER_STEERED - REMIND_AFTER)).length).toBe(1);
+  });
+
+  it("waits while her course closes the cove, within four points of it with way on her, by the master's reckoning", async () => {
+    const { issueOrder } = await import("../../src/orders/orders.ts");
+    const { reckonedOf } = await import("../../src/orders/dead-reckoning.ts");
+    const w = landingLevel(6), me = ours(w), r0 = reckonedOf(w);
+    // Four miles north of the cove, ship and reckoning together, so that her course closes it all the while.
+    const dx = 0 - r0.x, dy = -600 + 4 * 1852 - r0.y;
+    me.ship.x += dx; me.ship.y += dy;
+    if (w.reckoned) { w.reckoned.x += dx; w.reckoned.y += dy; }
+    // Three points east of the cove's bearing (south): no place in the orders within two points of it.
+    issueOrder(w, { kind: "steer", heading: 146 });
+    expect(reminders(run(w, REMIND_AFTER + 120))).toEqual([]);
   });
 
   it("says the cove's bearing and distance from where she is", () => {

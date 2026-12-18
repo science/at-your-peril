@@ -112,7 +112,13 @@ line `Aim:` says what they ask of you now: close the cove, darkened, by eight; w
 answer it; hoist out the cutter; send the passengers in; wait for her; stand off. If the same aim has
 stood twenty minutes with no order from you, the first lieutenant reminds you of the next step,
 and every twenty minutes after: "The cove bears south, about three and a half miles, sir. We should
-be off it, darkened, by eight o'clock, when their light should show."
+be off it, darkened, by eight o'clock, when their light should show." He says nothing while your
+course closes the cove (within four points of it, with way on her), and once you have steered for it
+or lain off it, he reminds you at most once an hour until the light is due. Darkened within two miles
+of the cove you are lying off it, as the orders ask; so too if the master, made for the cove, has hove
+her to short of it because he would not lie closer in the wind, until she drifts three cables from
+there. Darkened, standing in to be unseen, the master does not press you to make more sail; and at
+night, more sail told no stands until the force of the wind changes.
 
 A way to play it:
 

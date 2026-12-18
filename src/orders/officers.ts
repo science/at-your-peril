@@ -14,6 +14,8 @@
  * and his judgement of sail is the master's (judgement.ts). Later, each officer's attributes will
  * lower this in specific places (the crew RPG, roadmap.md).
  */
+import { lightNow } from "./clarity.ts";
+import { lightsShow } from "../weather/light.ts";
 import { stayChecks } from "./wreck.ts";
 import { causeOf } from "./balance.ts";
 import { shiftable } from "./spares.ts";
@@ -1228,14 +1230,18 @@ function checks(world: World, twa: number): Seen[] {
     }
   }
 
-  if (current) {
+  // Darkened, standing in to be unseen (21's play of the pickup night), the master does not press for more sail.
+  if (current && ours(world).lights !== "darkened") {
     const j = judge();
     const now = j.plans.find((p) => p.preset === current);
     const rec = j.plans.find((p) => p.preset === j.preset)!;
     if (now && j.preset !== current && rec.area > now.area && rec.speedKn - now.speedKn >= MORE_SAIL_GAIN) {
       // Asked once (findings.ts, ONCE): the matter is the plan in this force of wind under these orders of the captain's (T89).
-      // A new order gives the captain the usual grace before he is asked, as a change of conditions does.
-      const seen = o.ordersSeen, matter = `${j.preset}|force ${world.watch.windForce}|orders ${seen?.id ?? 0}`;
+      // A new order gives the captain the usual grace before he is asked, as a change of conditions does. At night a no
+      // stands for the night, whatever the plan or the orders, until the force of the wind changes (the coordinator's
+      // word, 2026-12-18: asked again after a change of course).
+      const night = lightsShow(lightNow(world));
+      const seen = o.ordersSeen, matter = night ? `night|force ${world.watch.windForce}` : `${j.preset}|force ${world.watch.windForce}|orders ${seen?.id ?? 0}`;
       const notBefore = (seen?.at ?? -Infinity) + GRACE.opportunity;
       out.push(noticed("could-carry-more", { matter, notBefore, facts: { ...facts, proposed: j.preset, gainKn: (rec.speedKn - now.speedKn).toFixed(1) }, proposal: proposal(j.preset) }));
     }

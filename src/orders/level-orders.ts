@@ -30,12 +30,20 @@ export interface LevelOrders {
   places?: (Pt & { id: string; name: string; anchor?: boolean })[];
   /** The orders look for a gale (the anchorage's "a westerly gale is looked for"): the master plans her swing for the long service. */
   galeLooked?: true;
+  /**
+   * Hove to short of a place in the orders by the master's rule (the lee room): the place, and where she was hove to by
+   * his reckoning (shifted with it when a line of soundings puts it right). While she lies within a few cables of it she
+   * is lying off the place, as the orders ask (landing-aims.ts, `lyingOff`).
+   */
+  heldShort?: { place: string; x: number; y: number };
   /** Kept by `stepLevelOrders`: the aim of the moment, since when it has stood unchanged with no order, the last reminder. */
   aim?: string;
   quietSince?: number;
   /** The course the captain last ordered (a steer order), kept after the order is done and the helm holds it. */
   steered?: number;
   remindedAt?: number;
+  /** The captain has steered for a place in the orders, or she has lain off it, since the aim last changed: reminded hourly. */
+  toward?: true;
 }
 
 /** What a level's orders ask now: the aim, and the next step the first lieutenant reminds the captain of, if any. */
@@ -54,6 +62,12 @@ const LEVEL_STEPS: Readonly<Record<string, (world: World) => LevelStep | null>> 
 
 /** The first lieutenant reminds the captain after this long (s) with the same aim and no order, and again after as long. */
 export const REMIND_AFTER = 20 * 60;
+/**
+ * Once the captain has steered for a place in the orders, or she has lain off it, the reminder comes at most this often (s)
+ * till the aim changes (21's play of the pickup night, the coordinator's word, 2026-12-18: at 16:20, 16:40 and 17:00, each
+ * stopping the game, the last with her darkened and two miles off).
+ */
+export const REMIND_AFTER_STEERED = 60 * 60;
 
 /** A place named in the level's written orders, by its id; null if the orders name none so. */
 export function orderedPlace(world: World, id: string): NonNullable<LevelOrders["places"]>[number] | null {
@@ -84,17 +98,28 @@ export function noteCaptain(world: World): void {
 /** Within this (deg) of a place's bearing by his reckoning, a course is steering for it: two points. */
 const STEERING_FOR = 22.5;
 
-function steersFor(world: World, heading: number): boolean {
+function steersFor(world: World, heading: number, within = STEERING_FOR): boolean {
   const r = reckonedOf(world);
-  return (world.levelOrders?.places ?? []).some((p) => Math.abs(norm180((Math.atan2(p.x - r.x, p.y - r.y) * 180) / Math.PI - heading)) <= STEERING_FOR);
+  return (world.levelOrders?.places ?? []).some((p) => Math.abs(norm180((Math.atan2(p.x - r.x, p.y - r.y) * 180) / Math.PI - heading)) <= within);
 }
+
+/**
+ * The aims before the friends' light is due, closing the cove or lying off it (landing-aims.ts, pickup-aims.ts): the hourly
+ * reminder holds across them, and ends when the light is due or the work moves on.
+ */
+const BEFORE_THE_LIGHT = /^(?:Close |Lie off .* until )/;
+
+/** Within this (deg) of a place's bearing, with way on her, a course is closing it: four points. */
+const CLOSING = 45;
+/** The way on her (m/s through the water) for a course to close a place: a knot. */
+const CLOSING_WAY = 0.514;
 
 /** Each step: the aim of the moment kept, and the reminder given when it is due. */
 export function stepLevelOrders(world: World): GameEvent[] {
   const lo = world.levelOrders;
   const step = lo ? LEVEL_STEPS[lo.id]?.(world) : null;
   if (!lo || !step) return [];
-  if (step.aim !== lo.aim) { lo.aim = step.aim; lo.quietSince = world.t; delete lo.remindedAt; }
+  if (step.aim !== lo.aim) { lo.aim = step.aim; lo.quietSince = world.t; delete lo.remindedAt; if (!BEFORE_THE_LIGHT.test(lo.aim)) delete lo.toward; }
   // Making for a place by the captain's order is not standing idle: the reminder waits until she is there.
   const making = ours(world).order;
   if (making?.spec.kind === "make-for" && making.status === "active") lo.quietSince = world.t;
@@ -104,10 +129,20 @@ export function stepLevelOrders(world: World): GameEvent[] {
   const helm = ours(world).crew.helm.order;
   if (making?.spec.kind === "steer") lo.steered = making.spec.heading;
   else if (making) delete lo.steered;
-  if (lo.steered !== undefined && helm.kind === "course" && helm.heading === lo.steered && steersFor(world, helm.heading)) lo.quietSince = world.t;
-  if (!step.remind) return [];
+  // A course of his that closes a place, with way on her, does what the reminder would ask: it waits, and once he has
+  // steered so the reminder comes at most once an hour.
+  if (lo.steered !== undefined && helm.kind === "course" && helm.heading === lo.steered) {
+    if (steersFor(world, helm.heading)) { lo.quietSince = world.t; lo.toward = true; }
+    else if (steersFor(world, helm.heading, CLOSING) && ours(world).ship.u >= CLOSING_WAY) lo.quietSince = world.t;
+  }
+  if (making?.spec.kind === "make-for" && making.status === "active") lo.toward = true;
+  if (!step.remind) {
+    // Lying off with nothing to remind him of: once there, the reminder comes at most once an hour.
+    if (/^Lie off/.test(step.aim)) lo.toward = true;
+    return [];
+  }
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
-  if (world.t - since < REMIND_AFTER) return [];
+  if (world.t - since < (lo.toward ? REMIND_AFTER_STEERED : REMIND_AFTER)) return [];
   lo.remindedAt = world.t;
   return [{ t: world.t, type: "LevelReminder", significance: 2, data: { level: lo.id, words: step.remind } }];
 }

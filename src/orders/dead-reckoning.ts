@@ -149,6 +149,23 @@ export function reckonedOf(world: World): { x: number; y: number } {
   return { x: s.x, y: s.y };
 }
 
+/**
+ * The master's reckoning put right by `dx`, `dy` (m): his position, and everything he keeps in its frame with it, the
+ * casts of the lead and where she was hove to short of a place in the orders (level-orders.ts, `heldShort`).
+ */
+export function shiftReckoned(world: World, dx: number, dy: number): void {
+  const r = world.reckoned;
+  if (r) { r.x += dx; r.y += dy; }
+  for (const c of ours(world).casts ?? []) if (c.reckoned) c.reckoned = { x: c.reckoned.x + dx, y: c.reckoned.y + dy };
+  shiftHeld(world, dx, dy);
+}
+
+/** Where she was hove to short of a place in the orders, kept in the reckoning's frame, moved with it when it is put right. */
+function shiftHeld(world: World, dx: number, dy: number): void {
+  const h = world.levelOrders?.heldShort;
+  if (h) { h.x += dx; h.y += dy; }
+}
+
 /** The master begins his reckoning where she is: called before the first step moves her. */
 export function beginReckoning(world: World): void {
   if (world.reckoned) return;
@@ -187,7 +204,7 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
   const fast = lyingFastHere(ours(world));
   if (fast && !r.fast) {
     const fix = takeFix(world);
-    if (fix) { r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
+    if (fix) { shiftHeld(world, fix.x - r.x, fix.y - r.y); r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
     r.log = { t: world.t, kn: 0, leeway: 0 };
   }
   r.fast = fast;
@@ -215,15 +232,14 @@ export function keepReckoning(world: World, events: GameEvent[], dt = 0): void {
     r.lineAt = world.t;
     const off = lineOfSoundings(world);
     if (off) {
-      r.x += off.dx; r.y += off.dy;
-      for (const c of ours(world).casts ?? []) if (c.reckoned) c.reckoned = { x: c.reckoned.x + off.dx, y: c.reckoned.y + off.dy };
+      shiftReckoned(world, off.dx, off.dy);
       if (!off.nearest) r.doubt = { t: world.t, base: off.doubt, run: 0, by: { kind: "lead" } };
       events.push({ t: world.t, type: "ReckonedByLead", significance: 2, data: { dx: off.dx, dy: off.dy, doubt: off.doubt, ...(off.nearest ? { nearest: true } : {}) } });
     }
   }
   if (dt > 0 && Math.floor(world.t / GLASS) !== Math.floor((world.t - dt) / GLASS)) {
     const fix = takeFix(world);
-    if (fix) { r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
+    if (fix) { shiftHeld(world, fix.x - r.x, fix.y - r.y); r.x = fix.x; r.y = fix.y; r.fix = fix; r.doubt = { t: world.t, base: FIX_DOUBT, run: 0, by: { kind: "fix" } }; }
   }
 }
 
