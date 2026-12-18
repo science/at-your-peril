@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fixtureBay } from "../../src/coast/fixture-bay.ts";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { pictureRecording } from "../../src/cli/picture.ts";
@@ -88,7 +89,8 @@ describe("the frames of a long game (T31)", () => {
     const { log } = newGame("landing", 1, OPTS);
     moveGame(log, [], { minutes: 0, frames: join(dir, "l.frames.jsonl") });
     const header = JSON.parse(readFileSync(join(dir, "l.frames.jsonl"), "utf8").split("\n")[0]!) as { coastGrid?: { cols: number; depth: number[] } };
-    expect(header.coastGrid?.cols).toBe(200);
+    // The fixture bay's grid (280 columns since its soundings reach the landing's start, the landing at the chart).
+    expect(header.coastGrid?.cols).toBe(fixtureBay().cols);
     expect(header.coastGrid?.depth.length).toBeGreaterThan(0);
   }, 600_000);
 

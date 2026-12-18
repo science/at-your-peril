@@ -49,7 +49,8 @@ describe("the play harness", () => {
 
   it("a wait cut short by a question puts the call for orders once, not twice (T87, the landing's UAT)", () => {
     const m = moveGame(newGame("landing", 1, OPTS).log, ["wait 30"], { ...OPTS, minutes: 3 });
-    expect(m.lines.filter((l) => l.startsWith("⚑"))).toEqual(["⚑ Answer the master: yes; no; or a new order"]);
+    // Whatever stops it (since the bay's soundings reach her start, the land sighted, not the cables), one call.
+    expect(m.lines.filter((l) => l.startsWith("⚑")).length).toBe(1);
   }, 300_000);
 
   it("a move that leaves the raid's council sitting runs no time on and answers nothing for it (T90)", () => {

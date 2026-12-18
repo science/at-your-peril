@@ -28,6 +28,8 @@ export interface LevelOrders {
   /** Kept by `stepLevelOrders`: the aim of the moment, since when it has stood unchanged with no order, the last reminder. */
   aim?: string;
   quietSince?: number;
+  /** The course the captain last ordered (a steer order), kept after the order is done and the helm holds it. */
+  steered?: number;
   remindedAt?: number;
 }
 
@@ -92,9 +94,12 @@ export function stepLevelOrders(world: World): GameEvent[] {
   const making = ours(world).order;
   if (making?.spec.kind === "make-for" && making.status === "active") lo.quietSince = world.t;
   // Nor is steering for one himself: a course within two points of a place in the orders, by the master's reckoning.
-  // (The steer order is done once she is steady on it; the helm keeps the course.)
+  // Only a course the captain ordered: the steer order is done once she is steady on it, and the helm keeps the
+  // course; the course she starts the level on is not his (the anchorage begins heading for the anchorage).
   const helm = ours(world).crew.helm.order;
-  if (helm.kind === "course" && steersFor(world, helm.heading)) lo.quietSince = world.t;
+  if (making?.spec.kind === "steer") lo.steered = making.spec.heading;
+  else if (making) delete lo.steered;
+  if (lo.steered !== undefined && helm.kind === "course" && helm.heading === lo.steered && steersFor(world, helm.heading)) lo.quietSince = world.t;
   if (!step.remind) return [];
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
   if (world.t - since < REMIND_AFTER) return [];

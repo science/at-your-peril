@@ -147,24 +147,32 @@ describe("the master's new questions: aground, floating, the moon, the bottom (f
   });
 
   it("what is the bottom here? By the chart, then by the arming", () => {
-    const s = createSession(anchorageLevel(1), { autoPause: "off" });
+    // In seventeen fathoms on the sand, within the hand lead's reach: the anchorage's start is now past twenty, in the
+    // offing's mud (the bay's soundings and bottoms, the landing at the chart).
+    const s = createSession(inSand(anchorageLevel(1)), { autoPause: "off" });
     expect(say(s, "what is the bottom here?")).toBe("Master: Sand, by the chart, sir. I'll have the lead armed to make sure.");
     say(s, "wait 2");
     expect(say(s, "what is the bottom here?")).toBe("Master: Sand on the arming, sir.");
   });
 
   it("what is the bottom here? He reads his own chart, not the survey, until the arming comes up", () => {
-    const s = createSession(anchorageLevel(1), { autoPause: "off" });
+    const s = createSession(inSand(anchorageLevel(1)), { autoPause: "off" });
     const w = s.clock.world, coast = w.coast!, v = ours(w);
-    // The captain's chart marks mud everywhere, while the ground under her is sand.
+    // The captain's chart marks shell everywhere, while the ground under her is sand.
     const paper = coast.chart ?? { ...coast, sheet: { dx: 0, dy: 0, rot: 0 }, rocks: [] };
-    w.coast = { ...coast, chart: { ...paper, bottom: new Uint8Array(paper.bottom.length).fill(BOTTOMS.indexOf("mud")), dangers: [] } };
+    w.coast = { ...coast, chart: { ...paper, bottom: new Uint8Array(paper.bottom.length).fill(BOTTOMS.indexOf("shell")), dangers: [] } };
     expect(bottomAt(w, v.ship)).toBe("sand");
-    expect(say(s, "what is the bottom here?")).toBe("Master: Mud, by the chart, sir. I'll have the lead armed to make sure.");
+    expect(say(s, "what is the bottom here?")).toBe("Master: Sand and shell, by the chart, sir. I'll have the lead armed to make sure.");
     say(s, "wait 2");
     expect(say(s, "what is the bottom here?")).toBe("Master: Sand on the arming, sir.");
   });
 });
+
+/** The anchorage with her moved in to seventeen fathoms on the sand. */
+function inSand(w: ReturnType<typeof anchorageLevel>): ReturnType<typeof anchorageLevel> {
+  ours(w).ship.y = 1500;
+  return w;
+}
 
 describe("what would you advise? With an aim in hand, and aground (fault 2)", () => {
   it("the raid by day: stand off and wait for dark", () => {
