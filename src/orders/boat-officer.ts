@@ -700,6 +700,14 @@ export function holdInTow(world: World): Said[] {
   const me = ours(world), said: Said[] = [], towing: string[] = [];
   for (const boat of [...world.ships]) {
     const o = boatOfficerOf(boat);
+    // Lying by a prize she is made fast astern of her by her painter, as the plan has her (the convoy and the
+    // summons, section 5; the user's seed 27205: holding with her oars she drifted 18 cables off in a forenoon),
+    // until a signal sends her on or calls her back.
+    if (o?.duty === "lying-by" && !o.signalled && o.prize) {
+      const prize = world.ships.find((v) => v.id === o.prize);
+      if (prize) holdTow(world, boat, prize);
+      continue;
+    }
     if (o?.duty !== "in-tow") continue;
     if (o.towedBy === me.id) {
       if (o.send && !me.boatRope && toKnots(Math.abs(me.ship.u)) <= TOO_MUCH_WAY) { haulUp(world, boat, o); continue; }
@@ -1024,7 +1032,7 @@ const STAND_OFF_RANGE = 1852;
 export const VEER_RANGE = CABLE;
 const VEER_SPEED = 0.8;
 
-/** He lowers his sails and lies by her, his crew holding the boat with the oars. */
+/** He lowers his sails and lies by her, made fast astern of her by the painter (holdInTow holds her there). */
 function lieBy(world: World, boat: Vessel, o: BoatOfficer): void {
   o.duty = "lying-by";
   o.since = world.t;

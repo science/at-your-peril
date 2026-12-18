@@ -69,6 +69,17 @@ describe("taking possession by boat", () => {
     expect(Math.hypot(b.x - mj.x, b.y - mj.y)).toBeLessThan(60);
   });
 
+  it("lying by her first prize she stays made fast astern of her, an hour on (the user's seed 27205: she drifted 18 cables off)", () => {
+    const w = scene();
+    struckAt(w, "marie-jeanne", 0, 3 * CABLE);
+    possess(w, "marie-jeanne");
+    run(w, 1800, has("PrizeTaken", "marie-jeanne"));
+    run(w, 3600);
+    expect(officerOf(w)!.duty).toBe("lying-by");
+    const b = boatVessel(w)!.ship, mj = ship(w, "marie-jeanne");
+    expect(Math.hypot(b.x - mj.ship.x, b.y - mj.ship.y)).toBeLessThan(mj.cls.hull.lwl / 2 + 40);
+  });
+
   it("lying by her first prize she does not go on to a second struck vessel until the ship signals her to; then she takes her", () => {
     const w = scene();
     struckAt(w, "marie-jeanne", 0, 3 * CABLE);
