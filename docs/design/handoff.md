@@ -646,6 +646,11 @@ after a run in under way is still a cable or two out (the log's lag), so the cha
 water: the raid demo's captain declines them unless the lead has found under ten fathoms. Not done: an anchor let go
 as the answer to setting down on a lee shore; the deep-sea lead (the hand line is twenty fathoms).
 
+Step 3 (2026-12-18): about one tack in seven of a French captain's is mishandled, the spanker left for the old tack
+(`judgeHands`, `STAYS_MISHANDLED` in `captain.ts`; `spankerLeft` in `manoeuvres.ts`), drawn from his own `stays:<id>`
+dice. A brig hangs in stays and is round in 8 to 11 minutes; a frigate barely notices. Test:
+`test/orders/mishandled-stays.test.ts`.
+
 ### The pickup from the career is the career's day (J6, 2026-12-18, batteries worktree)
 
 `pickupOptionsFor(c)` in `src/cli/career-day.ts` gives the pickup the week's last morning's wind (`CoveDay`); its sea

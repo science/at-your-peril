@@ -29,7 +29,7 @@ import type { GunSide } from "../ship/guns.ts";
 import type { CrewSkill } from "../ship/types.ts";
 import type { Said } from "./boat-officer.ts";
 import { CHASE_WINDOW, DOCTRINE, EXCHANGE_WINDOW, exchangeMark, givesUpChase, planOn, pressesHome, winning, rulesAnswer, ruleFactsOf, weighedAnswer, type Leaning } from "./captain-rules.ts";
-import type { Rng } from "../core/rng.ts";
+import { Rng } from "../core/rng.ts";
 import { ensureGuns } from "./guns.ts";
 import { ceaseFiring } from "./firing.ts";
 import { issueOrder, issueOrders } from "./orders.ts";
@@ -42,7 +42,7 @@ import { captainDice, chaseSail, fightingSail, runRoutine, sailable, workGuns, t
 import { sightOf } from "./sight.ts";
 import { GATHER_ON } from "./convoy.ts";
 import { factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
-import { DT, rngOf, type Vessel, type World } from "./world.ts";
+import { DT, rngOf, seedFor, type Vessel, type World } from "./world.ts";
 
 export const PLANS = ["close", "engage-abeam", "stand-off", "weather-gauge", "rake", "bring-to-bear", "haul-off"] as const;
 export type PlanKind = (typeof PLANS)[number];
@@ -500,8 +500,30 @@ export function standDown(world: World, v: Vessel): void {
 }
 
 /** One step of his command, before his ship is stepped. He says nothing to our captain. */
+/**
+ * The chance that a tack of his is mishandled (the-imperfect-captain.md, step 3): the spanker boom not hauled
+ * amidships as the helm goes down, so that a brig or a lugger hangs in stays and falls back onto her old tack. A
+ * ship-rigged vessel's spanker is too small to hold her. ESTIMATE: a French crew of 1796, short of seamen.
+ */
+export const STAYS_MISHANDLED = 0.15;
+
+/**
+ * Whether her hands mishandle the tack just begun, drawn once a tack while they go to their stations for stays, from
+ * dice of his own kept apart from his others, so that a tack drawn does not move his other choices.
+ */
+export function judgeHands(world: World, v: Vessel): void {
+  const m = v.crew.manoeuvre;
+  if (!m || m.kind !== "tack" || m.boat || m.handsJudged || world.forecast) return;
+  m.handsJudged = true;
+  if (m.phase !== "ready about") return;
+  world.umpires ??= {};
+  const dice = (world.umpires[`stays:${v.id}`] ??= new Rng(seedFor(world.rng, `stays:${v.id}`)));
+  if (dice.next() < STAYS_MISHANDLED) m.spankerLeft = true;
+}
+
 export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   const c = captainOf(v)!;
+  judgeHands(world, v);
   if (c.boarding && !world.forecast) { boardEnemy(world, v, c); return []; }
   if (!c.fighting || world.forecast) return [];
   // Either ship ruled beaten: he strikes, or he has won. He fights no more (gunnery.md, model 6). Struck to us

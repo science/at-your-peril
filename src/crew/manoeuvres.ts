@@ -72,6 +72,14 @@ export interface ManoeuvreState {
   sternway?: number;
   /** A wear the master chose because he judged she would not stay (goAbout): he says so as it begins. */
   insteadOfTack?: boolean;
+  /**
+   * A tack mishandled (the-imperfect-captain.md, step 3): the spanker boom not hauled amidships as the helm goes
+   * down, but left trimmed for the old tack, where it is taken on its wrong face as her head comes to the wind and
+   * pushes her back (Luce, "Tacking"; it held the brig in stays one tack in two in force 4 before it was hauled).
+   */
+  spankerLeft?: boolean;
+  /** Whether her commander's hands have been judged for this tack (the-imperfect-captain.md, step 3): once a tack. */
+  handsJudged?: boolean;
   /** Having missed stays and filled, she has been tried in stays once more (a third time is not tried). */
   retried?: boolean;
   /** When in this phase he last judged whether she would stay (s of phaseT). */
@@ -457,6 +465,8 @@ export function stepManoeuvre(m: ManoeuvreState, ship: ShipState, helm: HelmStat
         m.judgedAt = m.phaseT;
         if (chanceOfStaying(ship, helm, cls, env, Math.abs(m.targetTwa), judgeSeed(ship)) > 0.5) {
           m.retried = true;
+          // Tried again, the spanker is seen to: the mistake is not made twice.
+          delete m.spankerLeft;
           m.kind = "tack";
           m.startSpeed = ship.u;
           to("helm's a-lee");
@@ -775,7 +785,7 @@ function enter(m: ManoeuvreState, ship: ShipState, helm: HelmState): void {
       // wrong face and pushes her back: in a brig, whose boom mainsail is her largest sail, it held her in
       // stays one tack in two in force 4. Amidships it draws as she comes up and lies edge-on to the wind
       // when she is head to it (the-first-command.md, "Missing stays").
-      trim(ship, ["spanker"], "amidships");
+      if (!m.spankerLeft) trim(ship, ["spanker"], "amidships");
       break;
     case "mainsail haul":
       trim(ship, ["main", "mizzen", "stay"], "auto");

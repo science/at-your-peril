@@ -1,6 +1,6 @@
 # The imperfect captain
 
-**Status:** steps 1 and 2 built (2026-12-18, batteries worktree, T85); step 3 not built. Direction: the user,
+**Status:** steps 1 to 3 built (2026-12-18, batteries worktree, T85). Direction: the user,
 passed on by the coordinator (define-captain-chart-design), item (a) of 48's queue: "the captain never makes
 mistakes... the seeming perfection to which this ship maintains that range seems unrealistic for the period". Wanted:
 errors in his range-keeping and timing by his character, slow reactions, misjudged distances, the occasional missed
@@ -27,9 +27,16 @@ range was the rules' range, held exactly, and changed only when the rules' range
    anything urgent (a buoy or a boat to clear, hauling off). He gives the station again only when it moves by a tenth
    of the range (`STATION_STEP`): without that, every fresh judgement moved it some tens of metres, her keeper was
    always trimming, and the gun-brig struck in the straight fight at two seeds in eight against five.
-3. **Not built: the occasional missed stay.** She can miss stays already, by the physics (`stepManoeuvre`); her
-   captain's tacks are carried out as our master's are, with his judgement whether she will stay. A captain or crew
-   who put the helm down too soon, or with too little way, is the next step.
+3. **The occasional missed stay.** About one tack in seven (`STAYS_MISHANDLED`, 0.15) of a French captain's is
+   mishandled: the spanker boom is not hauled amidships as the helm goes down (`ManoeuvreState.spankerLeft`,
+   `src/crew/manoeuvres.ts`), so it is taken on its wrong face as her head comes to the wind and pushes her back
+   (Luce, "Tacking"). `judgeHands` in `captain.ts` draws it once a tack, while the hands go to their stations, from
+   dice of his own for it (`world.umpires["stays:<id>"]`), so a tack drawn moves none of his other choices; never in
+   a forecast. Tried again, the spanker is seen to. Measured in force 3 and 4, close-hauled under plain sail, six
+   seeds each: the gun-brig misses stays at every mishandled tack and is round in 8 to 11 minutes instead of 2 or 3;
+   the lugger misses at about two in three; the Thames frigate, whose spanker is small beside her square sails, is
+   only some seconds slower. Hauling the main yard too soon was tried first and changes nothing in this model: at
+   "mainsail haul" the after yards are only trimmed to the wind, which they already were.
 
 His dice are his own (`world.umpires["captain:<id>"]`, `captainDice` in `routines.ts`), so no other draw moves. The
 two figures are drawn after the others in `drawCharacter`, so each captain's earlier figures are as they were. A
@@ -45,6 +52,9 @@ captain without a character, or with one made before these figures (par's Apollo
 - **The lugger under the commodore's orders** (`escorts-together.test.ts`), seeds 1 to 8: never on the wrong side;
   on the quarter longer than when each fights alone at 1 and 7, against four seeds before. The test moved to them.
 - **The first command's demos** (`first-command-demo`, `first-command-real`) win at their seeds unchanged.
+- **With the missed stays (step 3):** the demos, the strategies, the sham fight's demo and the coded matches pass
+  at their seeds unchanged. The lugger's time on the quarter, seeds 1 to 8: longer than alone at 1, 3 and 5, never
+  on the wrong side; the test moved to seed 1 for both checks.
 
 ## Decided here (for the user to overrule)
 
@@ -56,3 +66,5 @@ captain without a character, or with one made before these figures (par's Apollo
    captains exact: with their errors the Vigilante drifts out of our arc and rightly takes us for slack.
 4. So does the test of the gun-brig's chase gun (`coded-chasers.test.ts`): placed at three cables, the least range
    for chase guns, a captain who judges it less sees no chase, and placed further off she never comes up with us.
+5. One tack in seven mishandled, the same for every French captain and not by his character: ESTIMATE. Our own
+   master never mishandles a tack; the player's ship misses stays only by the physics.
