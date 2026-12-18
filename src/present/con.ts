@@ -99,12 +99,15 @@ export function underWayAim(world: World): string | null {
   const said = (working || plan.first !== "fill") && ends === onto;
   const after = plan.aim.kind === "course" ? `steer ${compassName(plan.aim.heading)}` : `sail her full and by${said ? "" : ` on the ${TACK(ends)} tack`}`;
   if (working) {
-    const doing = m.phase === "box-haul" ? "box-haul her round" : m.phase === "box off" ? `box her off onto the ${TACK(onto)} tack` : task.doing === "wear" ? `wear her round onto the ${TACK(onto)} tack` : "bring her round";
+    const doing = m.phase === "box-haul" ? "box-haul her round" : m.phase === "box off" ? `box her off onto the ${TACK(onto)} tack` : task.doing === "wear" ? `wear her round onto the ${TACK(onto)} tack` : task.doing === "tack" ? `go about onto the ${TACK(onto)} tack` : "bring her round";
     return `${doing} and ${after}`;
   }
-  if (m?.kind === "heave-to") return `${first}fill away and ${after}`;
+  // Onto the other tack, by tacking once she has way, or by wearing: said as it will be done (J6: from hove to he said
+  // "fill away and steer NW by N", and wore her).
+  const round = `${task.about ? "go about" : "wear her round"} onto the ${TACK(onto)} tack${plan.aim.kind === "course" ? ` to ${after}` : ""}`;
+  if (m?.kind === "heave-to") return plan.first === "wear" ? `${first}fill away on this tack and ${round}` : `${first}fill away and ${after}`;
   if (plan.first === "box off") return `${first}box her off onto the ${TACK(onto)} tack and ${after}`;
-  if (plan.first === "wear") return `${first}fill on this tack and wear her round onto the ${TACK(onto)} tack${plan.aim.kind === "course" ? ` to ${after}` : ""}`;
+  if (plan.first === "wear") return `${first}fill on this tack and ${round}`;
   return `${first}fill and ${after}`;
 }
 

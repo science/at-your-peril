@@ -90,10 +90,13 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
   const start = v.cls.hull.lwl / 2;
   const when = (d: number) => world.t + d / Math.max(speed, UNDER_WAY);
   let found: { distance: number; depth: number; by: "chart" | "lead" } | null = null;
+  // Too little water, or ground that dries at low water: a reef or a bank the tide covers is a danger at every tide (J6:
+  // hove to beside the east point's reef, covered on that tide, the master wore her onto it).
+  const shoal = (b: { depth: number }, pt: { x: number; y: number }, t: number) => b.depth < need || b.depth - tideHeight(world, t, pt) < 0;
   for (let d = start; d <= reach; d += SAMPLE) {
     const pt = { x: ox + ex * d, y: oy + ny * d };
     const b = believedDepth(world, v, pt, when(d));
-    if (b.depth < need) { found = { distance: d, ...b }; break; }
+    if (shoal(b, pt, when(d))) { found = { distance: d, ...b }; break; }
   }
   // A charted rock smaller than the step between samples: tested where it lies, if her track passes over it.
   const here = coastPoint(world, { x: ox, y: oy }), half = v.cls.hull.beam / 2;
@@ -101,8 +104,8 @@ function shoalAhead(world: World, v: Vessel, heading: number, speed: number, loo
     const rx = r.x - here.x, ry = r.y - here.y, along = rx * ex + ry * ny;
     if (along < start || along > reach || (found && along >= found.distance)) continue;
     if (Math.abs(rx * ny - ry * ex) > r.radius + half) continue;
-    const b = believedDepth(world, v, { x: ox + rx, y: oy + ry }, when(along));
-    if (b.depth < need) found = { distance: along, ...b };
+    const at = { x: ox + rx, y: oy + ry }, b = believedDepth(world, v, at, when(along));
+    if (shoal(b, at, when(along))) found = { distance: along, ...b };
   }
   return found;
 }
@@ -239,14 +242,19 @@ function settingDown(world: World, v: Vessel): Seen | null {
   // on her own tack (found in the landing's play: close to the shoal, the wear took her down onto it).
   const lies = norm180(windDir - v.ship.heading) >= 0;
   const own = tacks.find((h) => (norm180(windDir - h) >= 0) === lies)!;
-  if (heading !== own && shoalAhead(world, v, norm360(windDir + 180), 0, { reach: WEAR_SWEEP })
-    && !shoalAhead(world, v, own, STAND_OFF, { reach: Math.max(AHEAD_MIN, STAND_OFF * AHEAD_S) })) heading = own;
+  // If her own tack's course is not clear either, she fills on her own tack and goes about once she has way, as a tack
+  // does not bear away to leeward (J6: hove to beside the east point's reef, the wear took her onto it).
+  let about = false;
+  if (heading !== own && shoalAhead(world, v, norm360(windDir + 180), 0, { reach: WEAR_SWEEP })) {
+    if (!shoalAhead(world, v, own, STAND_OFF, { reach: Math.max(AHEAD_MIN, STAND_OFF * AHEAD_S) })) heading = own;
+    else about = true;
+  }
   const rad = (towards * Math.PI) / 180;
   const known = shoalKnown(v, { x: v.ship.x + Math.sin(rad) * shoal.distance, y: v.ship.y + Math.cos(rad) * shoal.distance });
   return noticed("setting-down", {
     due: Math.max(world.t, world.t + seconds - DRIFT_WARN),
     facts: { seconds: String(Math.round(seconds)), ground: shoal.depth <= 0 ? "land" : "shoal", how: "stand-off" },
-    matter: `${known.x},${known.y}`, level: seconds <= DRIFT_NEAR ? 1 : 0, proposal: { kind: "under-way", heading },
+    matter: `${known.x},${known.y}`, level: seconds <= DRIFT_NEAR ? 1 : 0, proposal: { kind: "under-way", heading, ...(about ? { about } : {}) },
   });
 }
 

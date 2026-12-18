@@ -97,8 +97,13 @@ keel, and says so when he sees less:
   under a knot through the water and not at anchor, and her drift over the ground, the wind's and
   the stream's together, will carry her into less water than she wants within the hour. He warns
   twenty minutes before she would be in it, or at once if nearer, and proposes to fill and stand off
-  close-hauled on the tack that takes her away from it. Told no, he says it again within ten minutes
-  of it.
+  close-hauled on the tack that takes her away from it. That tack may be the other one, and from
+  hove to a sloop changes tack by wearing, which carries her a cable and more to leeward first. So if
+  the water to leeward is foul, he fills on the tack she lies on; and if that course is not clear
+  either, he fills on it and goes about once she has way on her, since a tack takes her through the
+  wind rather than down to leeward. His answer says which. Ground that dries at low water, such as a
+  point's reef, is a danger to him at every tide, even when the tide covers it. Told no, he says it
+  again within ten minutes of it.
 
 Told once that she will lose the water, he says it again only when it comes sooner: within half an
 hour, then within a quarter.

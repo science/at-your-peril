@@ -11,7 +11,7 @@ import type { Env } from "../sailing/step.ts";
 import type { ShipState, TrimGroupId } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
 import { setHelmOrder, type HelmOrder } from "./helmsman.ts";
-import { startBoxHaul, startBoxOff, startWear } from "./manoeuvres.ts";
+import { startBoxHaul, startBoxOff, startTack, startWear } from "./manoeuvres.ts";
 import type { CrewState } from "./master.ts";
 
 /** The tack she is to end on: +1 with the wind on her starboard side, −1 on her larboard. */
@@ -26,12 +26,17 @@ export interface UnderWayTask {
   /** Seconds she has been under command, unbroken. */
   heldFor: number;
   /** What he is doing now: filling and steering for her course, boxing her off, box-hauling her, or wearing her onto her tack. */
-  doing: "fill" | "box off" | "box-haul" | "wear" | "steady";
+  doing: "fill" | "box off" | "box-haul" | "wear" | "tack" | "steady";
   /** Boxing her off: the furthest off the wind she has been (degrees), and how long she has not bettered it (s). */
   best: number;
   stuck: number;
   /** Box-hauled once already: not again. */
   boxHauled: boolean;
+  /**
+   * Onto the other tack by tacking, not wearing: filled on the tack she lies on, and put about once she has way
+   * enough (J6: a wear from hove to bore her down onto the reef to leeward, which a tack would not).
+   */
+  about?: boolean;
   /** She had no canvas to drive her, and he set the topsails first. */
   madeSail?: boolean;
   /** Easing her by the helm she carries (U5): how long she has carried much weather helm, and how long little (s). */
@@ -51,10 +56,11 @@ const PROGRESS = 2; // degrees further off the wind that count as progress
 const HEADWAY = 0.5; // m/s (a knot): with this much headway, inside the close-hauled angle she is pinching, not in irons,
 const WIND_AHEAD = 30; // unless the wind is this near ahead (degrees)
 const WEAR_WAY = 1; // m/s (two knots): way enough to wear her onto her tack
+const TACK_WAY = 1.5; // m/s (three knots): way enough to carry her through the wind (ESTIMATE)
 const ALL: TrimGroupId[] = ["fore", "main", "mizzen", "head", "stay", "spanker"];
 
-export function startUnderWay(tack: Tack, heading: number | null): UnderWayTask {
-  return { tack, heading, t: 0, heldFor: 0, doing: "steady", best: 0, stuck: 0, boxHauled: false };
+export function startUnderWay(tack: Tack, heading: number | null, about = false): UnderWayTask {
+  return { tack, heading, t: 0, heldFor: 0, doing: "steady", best: 0, stuck: 0, boxHauled: false, ...(about ? { about } : {}) };
 }
 
 /**
@@ -145,7 +151,10 @@ export function stepUnderWay(crew: CrewState, task: UnderWayTask, ship: ShipStat
     task.doing = "box off";
     task.best = Math.abs(twa);
     task.stuck = 0;
-  } else if (next.first === "wear" && ship.u >= WEAR_WAY) {
+  } else if (next.first === "wear" && task.about && ship.u >= TACK_WAY) {
+    crew.manoeuvre = startTack(ship, env, close);
+    task.doing = "tack";
+  } else if (next.first === "wear" && !task.about && ship.u >= WEAR_WAY) {
     crew.manoeuvre = startWear(ship, env, close);
     task.doing = "wear";
   } else {

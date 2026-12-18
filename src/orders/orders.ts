@@ -347,7 +347,7 @@ function underWayOrder(world: World, v: Vessel, order: Order, spec: Extract<Orde
   // A manoeuvre in hand ends, its yards trimmed to draw; lying hove to, he fills away from there himself.
   if (m && m.kind !== "heave-to") { crew.manoeuvre = null; for (const g of TRIM_GROUPS) ship.trim[g].mode = "auto"; }
   const onto = chooseCourse(ship, crew.helm.order, env, crew.weatherliness.closeHauledTwa, spec.tack, spec.heading);
-  crew.underWay = startUnderWay(onto.tack, onto.heading);
+  crew.underWay = startUnderWay(onto.tack, onto.heading, spec.about === true);
   // No square sail drawing to drive her: the topsails are set first (under-way.md, U2).
   if (!v.cls.sails.some((s) => (s.id.endsWith("-topsail") || s.id.endsWith("-course")) && isSet(ship.sails[s.id]!))) {
     makeSail(crew, ship, v.cls, "topsails", toKnots(env.wind.speed));

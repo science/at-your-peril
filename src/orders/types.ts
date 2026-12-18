@@ -157,7 +157,7 @@ export type OrderSpec =
    * Get her under way (docs/design/under-way.md): the master has the ship until she is under command,
    * on the tack named, or onto the course given, or close-hauled on the tack he chooses.
    */
-  | { kind: "under-way"; tack?: Hand; heading?: number };
+  | { kind: "under-way"; tack?: Hand; heading?: number; about?: boolean };
 
 export type OrderStatus = "active" | "completed" | "belayed";
 

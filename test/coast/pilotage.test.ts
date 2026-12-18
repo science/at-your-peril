@@ -16,7 +16,7 @@ import { tackleOf } from "../../src/orders/anchors.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { POINT, norm180 } from "../../src/core/angles.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
-import { BANK, PINNACLE, TEST_ORIGIN, shoreDepth, testCoast } from "./support.ts";
+import { BANK, FIXTURE_ORIGIN, PINNACLE, TEST_ORIGIN, fixtureBay, shoreDepth, testCoast } from "./support.ts";
 import { periodChart, type RockFate } from "../../src/coast/period-chart.ts";
 
 /** The test bay with the tide standing `h` m above datum everywhere, or rising and falling `range` m about it twice a day. */
@@ -25,10 +25,10 @@ function tided(h: number, range = 0): Coast {
   return { ...testCoast(), tide: { port: "test", constants: { z0: 0, terms }, minutes: 0, ratio: 1, z0: h } };
 }
 
-function sloop(at: { x: number; y: number }, opts: { coast: Coast; heading?: number; speedKn?: number; wind?: { from: number; kn: number }; t?: number }): World {
+function sloop(at: { x: number; y: number }, opts: { coast: Coast; heading?: number; speedKn?: number; wind?: { from: number; kn: number }; t?: number; origin?: typeof TEST_ORIGIN }): World {
   const w = createWorld({
     cls: ALBATROSS, name: "Albatross", preset: "plain sail", heading: opts.heading ?? 0, speedKn: opts.speedKn ?? 0,
-    wind: opts.wind ?? { from: 90, kn: 10 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: opts.coast,
+    wind: opts.wind ?? { from: 90, kn: 10 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: opts.origin ?? TEST_ORIGIN, coast: opts.coast,
     ...(opts.t !== undefined ? { t: opts.t } : {}),
   });
   Object.assign(w.ships[0]!.ship, at);
@@ -217,6 +217,23 @@ describe("setting down on the land, hove to or with little way (the coordinator'
     sail(w, 600, () => { least = Math.min(least, v.ship.y); return false; });
     expect(v.ship.aground).toBeFalsy();
     expect(least).toBeGreaterThan(y0 - 80);
+  });
+
+  // J6, the agent's UAT of mission 2 (landing-1, 20:26): hove to 230 m west of the east point's reef, covered by two
+  // fathoms more than she draws, she was offered "fill and stand off", and the master wore her onto it: neither the wear's
+  // sweep nor the course took the reef for a danger, being covered on this tide. Ground that dries at low water is a
+  // danger at every tide.
+  it("hove to close west of a reef the tide covers, does not wear her down onto it", () => {
+    const bay: Coast = { ...fixtureBay(), tide: { port: "test", constants: { z0: 0, terms: {} }, minutes: 0, ratio: 1, z0: 7.9 } };
+    const w = bowersBent(sloop({ x: 674, y: 451 }, { coast: bay, heading: 219, speedKn: 0, wind: { from: 270, kn: 8 }, origin: FIXTURE_ORIGIN })), v = w.ships[0]!;
+    issueOrder(w, { kind: "heave-to" });
+    const events = sail(w, 1800, (types) => types.includes("Inquiry"));
+    expect(events.some((e) => e.type === "Inquiry" && e.data!.kind === "setting-down")).toBe(true);
+    issueOrder(w, answerInquiry(w, "yes")!);
+    let east = -Infinity;
+    sail(w, 600, () => { east = Math.max(east, v.ship.x); return false; });
+    expect(v.ship.aground).toBeFalsy();
+    expect(east).toBeLessThan(900 - 120);
   });
 
   it("says nothing while her drift takes her into open water", () => {
