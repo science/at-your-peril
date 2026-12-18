@@ -593,6 +593,34 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The user's gunnery orders (T96 item 4, 2026-12-18, gun-orders worktree)
+
+Five pieces from the user's UAT of the first command (seed 27205), each lexicon only, its Jev verb and model kind
+queued in `docs/review/rerecord-queue.md`; landed one by one, golden unchanged each time. Tests:
+`test/present/gun-answers.test.ts`, `test/orders/recall.test.ts`, `test/orders/free-fire.test.ts`,
+`test/orders/one-side.test.ts`, and the user's game through the REPL in `test/cli/gun-questions.test.ts`.
+- **"Will the guns bear on her?"** (`ask` about `guns-bear`, `of` the vessel): `gunsBearAnswer` in
+  `src/present/gun-answers.ts`. The side whose guns bear by `bears()`, and how they stand; else where she lies and the
+  head that puts her abeam on a side, the smaller turn to a head she will lie (outside close-hauled). In the user's
+  journal the model had refused it as a question for "the officer who keeps that reckoning".
+- **"When will the guns be ready?"** (`guns-ready`, `side`): `gunReadyTimes` in `src/orders/guns.ts`, every working
+  gun's seconds to loaded, run out and pointed (its `readyAt` if run out; else `estimate` as if wanted, plus the
+  pointing, plus what is left of clearing for action), said as a span for each side.
+- **Men back to the guns** (`man-guns`, `from: "work"`): `recallToGuns` in `src/orders/recall.ts` recalls repair
+  parties (sails, rigging helpers, `fish:*`, `fother`; never the pumps or bending) until the crews of the side are full,
+  the parties holding men of the short crews first. A fishing or fothering with no party stands (`stepRepairs` moves its
+  `done` on); ordered again, `resume` draws men and goes on. `repairs.stood` keeps the first lieutenant from offering it
+  again at quarters. The journal's "send men back to the guns" had gone to the pumps, "put men on the guns" to landing.
+- **Free fire and range limits** (`fire` as-they-bear with `any`, `within: "effective"`): `GunsState.free`;
+  `sideTarget` in `src/orders/firing.ts` picks for each side the nearest armed enemy made out that its guns bear on
+  (the target first); `inRangeFor` holds a gun past `shotRange(...).effective` for the shot it holds. 4b's
+  `beyondGoodWork` is silent while `within` holds. Cleared by cease fire and the retreat.
+- **Every crew to one side** (`man-guns`, `from: "crews"`): `GunsState.manned`, `manSide`, `unmanned(st, g)`: the other
+  side's broadside guns get no jobs, are not ready to fire, and are out of the estimates. Cleared at the retreat.
+
+Found and not mended: after the colours' offer is said yes to, the acknowledgement is the plain "Fire as they bear"
+(the free fire is kept on the guns all the same).
+
 ### Beyond our guns' good work (T96 item 4, 2026-12-18, batteries worktree)
 
 The user's fight with the Vigilante (seed 27205): firing as they bear from 3.5 to 4.5 cables, "she shows no harm that I
