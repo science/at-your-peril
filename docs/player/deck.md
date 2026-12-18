@@ -37,7 +37,14 @@ You see only what you could see from the deck, and nothing more.
   light is "a light", not "a strange sail", until her hull can be made out. On a coast at night
   the shore **as your chart has it** is drawn as a thin pale line on the sea (the drying edge
   dashed), labelled "The shore, as charted": it is laid off from where the master reckons she is,
-  so if his reckoning is out, so is the line. The real land may stay black.
+  so if his reckoning is out, so is the line. The real land may stay black. Where the master
+  has an idea of how far out he may be (a cable or so after a good fix, more after a departure,
+  growing with every mile run since), the line stands in a soft pale band, the taller the more he
+  doubts, and the label says it: "The shore, as charted by the reckoning (± 2 miles)". The
+  tighter the fix, the sharper the line. The line, the band and the label are drawn over her own
+  hull, rail and sails, as all the names are, because this is what you know, not what you see.
+  With the charted shore out of the picture (astern, say) a marker at the edge points to it, with
+  how far off the chart and the reckoning put it; click it to look that way.
 - **The land.** On a coast (the landing, the raid) the land stands where it is: the foreshore
   sand-coloured, the land above it green and darker on the heights, its edge where the tide
   stands now, so the shore moves out as the tide falls. A far headland sinks below the horizon as

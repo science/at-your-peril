@@ -2728,6 +2728,15 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
     line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
   - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`.
+  - **The master's doubt on the charted shore** (finding 14, 2026-12-18): `bandQuads` in
+    `tools/deck/src/charted.ts` stands a soft band on the charted line, `BAND_RISE` (0.025) of a metre
+    above and below for each metre of `reckoned.doubt` (ce's field: metres, the master's spoken
+    "within so much"); flat on the sea it was a few pixels from a low deck. The thin line fades as his
+    doubt grows (`lineSharpness`), the label adds "(± 2 miles)" (`doubtWords`, my guess at his
+    rounding until his own words land), and an edge marker points to the shore when it is out of the
+    picture. The line, band and label draw over her own hull and sails (`depthTest: false`, finding
+    15). The browser check gives the frames a doubt of two miles through a routed WebSocket where
+    the frame has none, so it runs before and after ce's field lands.
   - **Calm motion under time compression, and the glass's aim mark** (2026-12-17, the user's UAT):
     `tools/deck/src/pace.ts` runs the waves and her sway on a motion clock quickened at most 1.5
     times; above that her drawn roll and pitch ease (`calm`, a quarter-second time constant) into a

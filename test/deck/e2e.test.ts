@@ -35,6 +35,13 @@ interface Page {
   inputValue(sel: string): Promise<string>;
   mouse: { move(x: number, y: number): Promise<void>; down(opts?: { button?: "left" | "right" }): Promise<void>; up(opts?: { button?: "left" | "right" }): Promise<void>; click(x: number, y: number): Promise<void>; wheel(dx: number, dy: number): Promise<void> };
   click(sel: string): Promise<void>;
+  /** Playwright's own: a page's WebSocket routed through the test, its messages seen and changed on the way. */
+  routeWebSocket(url: RegExp, fn: (ws: RoutedSocket) => void): Promise<void>;
+}
+interface RoutedSocket {
+  connectToServer(): { onMessage(fn: (m: string | Buffer) => void): void; send(m: string | Buffer): void };
+  onMessage(fn: (m: string | Buffer) => void): void;
+  send(m: string | Buffer): void;
 }
 interface Browser { newPage(opts: object): Promise<Page>; close(): Promise<void> }
 interface PW { chromium: { launch(opts: object): Promise<Browser> } }
@@ -749,6 +756,16 @@ describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the
     page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    // The master's doubt of his reckoning (ce's `reckoned.doubt`, metres): two miles where the frame has none yet.
+    await page.routeWebSocket(/\/pov$/, (ws) => {
+      const server = ws.connectToServer();
+      server.onMessage((m) => {
+        const msg = JSON.parse(String(m)) as { type: string; frame?: { reckoned?: { doubt?: number } } };
+        if (msg.type === "pov" && msg.frame?.reckoned && msg.frame.reckoned.doubt === undefined) msg.frame.reckoned.doubt = 3700;
+        ws.send(JSON.stringify(msg));
+      });
+      ws.onMessage((m) => server.send(m));
+    });
     await page.goto(`${server.url}deck/`);
     await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 5; }, undefined, { timeout: 30_000 });
   }, 120_000);
@@ -765,6 +782,29 @@ describe.skipIf(!RUN)("the quarterdeck at night: what the ship knows, drawn (the
     const charted = await page.evaluate(() => (window as unknown as { __deck: { charted(): { shown: boolean; points: number } } }).__deck.charted());
     expect(charted.points).toBeGreaterThan(10);
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "14-night.png") }); }
+    expect(errors).toEqual([]);
+  });
+
+  it("draws the master's doubt as a band about the charted shore, labels it with his doubt, and marks it at the edge when it is out of the picture (finding 14)", async () => {
+    type Charted = { shown: boolean; band: number; doubt: number | null; nearest: { dx: number; dy: number } | null };
+    const charted = () => page.evaluate(() => (window as unknown as { __deck: { charted(): Charted } }).__deck.charted());
+    const c = await charted();
+    expect(c.shown).toBe(true);
+    // The band where the frame carries his doubt (reckoned.doubt): drawn, two quads to a segment of the shore.
+    expect(c.doubt).not.toBeNull();
+    expect(c.band).toBeGreaterThan(0);
+    // Looking at it: its label, with his doubt when he has one.
+    const toward = await page.evaluate(() => {
+      const d = (window as unknown as { __deck: { charted(): Charted; latest(): { own: { heading: number } } } }).__deck, n = d.charted().nearest!;
+      return ((Math.atan2(n.dx, n.dy) * 180) / Math.PI - d.latest().own.heading + 540) % 360 - 180;
+    });
+    await page.evaluate((y: number) => { const d = (window as unknown as { __deck: DeckHandle }).__deck; d.look.yaw = y; d.look.pitch = -2; }, toward);
+    await page.waitForFunction(() => [...document.querySelectorAll("#labels .label")].some((l) => /^The shore, as charted by the reckoning/.test(l.textContent ?? "")), undefined, { timeout: 5000 });
+    expect(await page.textContent("#labels")).toMatch(/by the reckoning \(± [^)]+\)/);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "15-charted-band.png") });
+    // Looking away from it: a marker at the edge, with how far off the chart and the reckoning put it.
+    await page.evaluate((y: number) => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = y; }, ((toward + 360) % 360) - 180);
+    await page.waitForFunction(() => [...document.querySelectorAll("#labels .label.edge")].some((l) => /Charted shore/.test(l.textContent ?? "")), undefined, { timeout: 5000 });
     expect(errors).toEqual([]);
   });
 });

@@ -17,7 +17,7 @@ import { ribbonAt, ribbonTicks } from "./ribbon.ts";
 import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "./panel.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
 import { daylight, lightLabels, skyVector, sunStrength } from "./night.ts";
-import { chartedOpacity, chartedSegments } from "./charted.ts";
+import { bandQuads, bandStrength, chartedOpacity, chartedSegments, chartedWords, lineSharpness } from "./charted.ts";
 import { centred, GlassHold, studyAlpha, studyLines } from "./study.ts";
 import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySize } from "./pace.ts";
 import { buildFogWall } from "./fog.ts";
@@ -80,19 +80,35 @@ scene.add(nightLights);
  * off from where the master reckons she is. Worked again when the reckoning has moved or a second has passed.
  */
 let chartedCoast: ChartCoast | null = null, chartedKey = "", chartedNearest: { dx: number; dy: number } | null = null, chartedShown = false;
-const chartedMat = new THREE.LineBasicMaterial({ color: 0xd9e2e6, transparent: true, opacity: 0, fog: false, depthWrite: false });
-const chartedDryMat = new THREE.LineDashedMaterial({ color: 0xd9e2e6, transparent: true, opacity: 0, fog: false, depthWrite: false, dashSize: 14, gapSize: 10 });
+// Knowledge, not sight: drawn over her own hull, rail and sails (depthTest off), as the labels are (finding 15).
+const chartedMat = new THREE.LineBasicMaterial({ color: 0xd9e2e6, transparent: true, opacity: 0, fog: false, depthWrite: false, depthTest: false });
+const chartedDryMat = new THREE.LineDashedMaterial({ color: 0xd9e2e6, transparent: true, opacity: 0, fog: false, depthWrite: false, depthTest: false, dashSize: 14, gapSize: 10 });
 const chartedShore = new THREE.LineSegments(new THREE.BufferGeometry(), chartedMat);
 const chartedDry = new THREE.LineSegments(new THREE.BufferGeometry(), chartedDryMat);
-for (const l of [chartedShore, chartedDry]) { l.frustumCulled = false; l.visible = false; scene.add(l); }
+for (const l of [chartedShore, chartedDry]) { l.frustumCulled = false; l.visible = false; l.renderOrder = 10; scene.add(l); }
+/** The master's doubt of his reckoning (finding 14): the charted shore as a soft band that wide either side (charted.ts). */
+const chartedBandMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false,
+  uniforms: { uColour: { value: new THREE.Color(0xd9e2e6) }, uOpacity: { value: 0 } },
+  vertexShader: "attribute float alpha; varying float vAlpha; void main() { vAlpha = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: "uniform vec3 uColour; uniform float uOpacity; varying float vAlpha; void main() { gl_FragColor = vec4(uColour, uOpacity * vAlpha * vAlpha); }",
+});
+const chartedBand = new THREE.Mesh(new THREE.BufferGeometry(), chartedBandMat);
+chartedBand.frustumCulled = false; chartedBand.visible = false; chartedBand.renderOrder = 9; scene.add(chartedBand);
+let chartedDoubt: number | undefined, chartedFar: number | null = null;
 function drawCharted(f: PovFrame, dark: number): void {
   const opacity = chartedOpacity(dark), below = !!f.captain && (f.captain.at === "below" || f.captain.to !== null);
   chartedShown = !!chartedCoast && !!f.reckoned && opacity > 0 && !below;
+  // The master's doubt (ce's field, `reckoned.doubt`, metres, his "within so much"): optional, so read loosely.
+  chartedDoubt = (f.reckoned as { doubt?: number } | undefined)?.doubt;
   chartedShore.visible = chartedDry.visible = chartedShown;
+  chartedBand.visible = chartedShown && chartedDoubt !== undefined && chartedDoubt > 0;
   if (!chartedShown) { chartedNearest = null; return; }
-  chartedMat.opacity = opacity;
-  chartedDryMat.opacity = opacity * 0.7;
-  const key = `${Math.round(f.reckoned!.lat * 1e4)},${Math.round(f.reckoned!.lon * 1e4)},${Math.floor(performance.now() / 1000)}`;
+  const sharp = lineSharpness(chartedDoubt);
+  chartedMat.opacity = opacity * sharp;
+  chartedDryMat.opacity = opacity * 0.7 * sharp;
+  chartedBandMat.uniforms.uOpacity!.value = (opacity / 0.45) * bandStrength(chartedDoubt);
+  const key = `${Math.round(f.reckoned!.lat * 1e4)},${Math.round(f.reckoned!.lon * 1e4)},${chartedDoubt ?? ""},${Math.floor(performance.now() / 1000)}`;
   if (key === chartedKey) return;
   chartedKey = key;
   const shore = chartedSegments(chartedCoast!.shore, f.reckoned!), dry = chartedSegments(chartedCoast!.drying, f.reckoned!);
@@ -100,6 +116,10 @@ function drawCharted(f: PovFrame, dark: number): void {
   chartedDry.geometry.setAttribute("position", new THREE.Float32BufferAttribute(dry.points, 3));
   chartedDry.computeLineDistances();
   chartedNearest = shore.nearest;
+  chartedFar = shore.nearest ? Math.hypot(shore.nearest.dx, shore.nearest.dy) : null;
+  const band = bandQuads(shore.points, chartedDoubt ?? 0);
+  chartedBand.geometry.setAttribute("position", new THREE.Float32BufferAttribute(band.positions, 3));
+  chartedBand.geometry.setAttribute("alpha", new THREE.Float32BufferAttribute(band.alphas, 1));
 }
 /** The night's colours: the haze at the horizon, the sky overhead and the sea. */
 const NIGHT_HAZE = new THREE.Color(0x0b1018), NIGHT_ZENITH = new THREE.Color(0x03060c), NIGHT_SEA = new THREE.Color(0x020507);
@@ -673,7 +693,9 @@ function drawLabels(f: PovFrame): void {
     // The charted shore at night, where it is nearest her by the chart and the reckoning (charted.ts).
     if (chartedShown && chartedNearest) {
       const at = offsetToScene(chartedNearest.dx, chartedNearest.dy);
-      place("charted", at[0], at[1] + 6, at[2], "The shore, as charted <small>by the reckoning</small>", "ghost", 2e9);
+      const far = rangeWords((chartedFar ?? 0) / 1852);
+      const edge = { id: "charted", name: "Charted shore", words: far, dx: chartedNearest.dx, dy: chartedNearest.dy };
+      place("charted", at[0], at[1] + 6, at[2], `The shore, as charted <small>${chartedWords(chartedDoubt)}</small>`, "ghost", 2e9, edge);
     }
     // Lights in the dark, named as the ship knows them, or "a light" (night.ts; knowledge, not sight).
     for (const l of lightLabels(f.lights ?? [], f.things)) {
@@ -764,6 +786,12 @@ function drawMarkers(f: PovFrame, pinned: { key: string; el: HTMLDivElement; edg
 function turnToMarker(el: HTMLDivElement): void {
   const f = feed.latest(), input = $<HTMLInputElement>("cmd-input");
   if (!f) return;
+  // The charted shore's marker: the eye turns to where the chart and the reckoning put it; nothing to name.
+  if (el.dataset.id === "charted") {
+    if (chartedNearest) look.yaw = relativeBearing(chartedNearest.dx, chartedNearest.dy, f.own.heading);
+    if (!look.glass) look.pitch = -2;
+    return;
+  }
   const t = el.dataset.ghost ? f.ghosts.find((g) => g.id === el.dataset.id) : f.things.find((x) => x.id === el.dataset.id);
   if (!t) return;
   nameInOrder(input, t.name.replace(/^a /, "the "));
@@ -1284,7 +1312,7 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
     return p.z > 1 ? null : { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
   },
   /** The charted shore at night: whether drawn, and how many points (charted.ts). */
-  charted: () => ({ shown: chartedShown, points: chartedShore.geometry.getAttribute("position")?.count ?? 0, dry: chartedDry.geometry.getAttribute("position")?.count ?? 0, nearest: chartedNearest }),
+  charted: () => ({ band: chartedBand.visible ? (chartedBand.geometry.getAttribute("position")?.count ?? 0) : 0, doubt: chartedDoubt ?? null, shown: chartedShown, points: chartedShore.geometry.getAttribute("position")?.count ?? 0, dry: chartedDry.geometry.getAttribute("position")?.count ?? 0, nearest: chartedNearest }),
   /** The glass held on a vessel: how far toward her study, 0 to 1, or null when nothing is in its middle (study.ts). */
   hold: () => glassHold.progress(),
   /** The deck's pace (pace.ts): the motion clock, how calmed her roll and pitch are, and the dusk at the edges. */
