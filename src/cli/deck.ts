@@ -39,7 +39,7 @@ import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -1421,7 +1421,9 @@ const backBy = (due: number | undefined) => (due === undefined ? "" : `, and loo
  * Land people on a beach or take them off (night-and-boats.md, model 7): the first lieutenant sends the boat on the
  * boat rope with her officer, or says why not.
  */
-function landAnswer(world: World, how: "land" | "take-off", boatId: string, partyWords?: string, placeWords?: string): string {
+function landAnswer(world: World, how: "land" | "take-off", named: string, partyWords?: string, placeWords?: string): string {
+  // The cutter stove, the boat that can go (pickup seed 6, measured): the order need not name her.
+  const boatId = named === FIRST_CUTTER && ours(world).boats.boats[FIRST_CUTTER]?.stage === "stove" ? shoreBoat(world) : named;
   const cls = ours(world).cls, name = boatName(cls, boatId), places = world.shorePlaces ?? [];
   if (!places.length) return how === "land" ? "There's nowhere here to land them, sir." : "There's nobody ashore here to take off, sir.";
   const party = partyFor(world, how, partyWords);

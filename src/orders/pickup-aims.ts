@@ -5,7 +5,7 @@
 import { onErrand } from "./landing.ts";
 import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
-import { boatVessel } from "./boats.ts";
+import { boatName, boatOfficerName, boatVessel, shoreBoat } from "./boats.ts";
 import { answerReminder, lastSeenLantern } from "./lanterns.ts";
 import { lyingOff } from "./landing-aims.ts";
 import type { LevelStep } from "./level-orders.ts";
@@ -20,8 +20,10 @@ export function pickupStep(world: World): LevelStep | null {
   if (party?.where === "boat") return { aim: "Wait for the cutter to come back with the passengers." };
   const lantern = world.lanterns?.[0];
   if (lantern?.answered !== undefined) {
-    if (!boatVessel(world)) return { aim: "Hoist out the cutter and take the passengers off at the cove.", remind: "Their light's answered, sir: shall we hoist out the cutter and send in for them? (hoist out the cutter)" };
-    return { aim: "Send the cutter in to take the passengers off.", remind: "The cutter's in the water, sir: shall Mr Lisle go in for them? (take off the shore party)" };
+    const id = shoreBoat(world), boat = boatName(me.cls, id);
+    if (!boatVessel(world, id)) return { aim: `Hoist out the ${boat} and take the passengers off at the cove.`, remind: `Their light's answered, sir: shall we hoist out the ${boat} and send in for them? (hoist out the ${boat})` };
+    const officer = boatOfficerName(me.cls, id);
+    return { aim: `Send the ${boat} in to take the passengers off.`, remind: `The ${boat}'s in the water, sir: shall ${officer} go in for them? (take off the shore party)` };
   }
   if (lastSeenLantern(world)) return { aim: "Answer their light, then send in for them.", remind: answerReminder(world) };
   const where = bearingWords(world, reckonedOf(world), cove);

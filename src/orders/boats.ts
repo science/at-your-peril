@@ -73,6 +73,17 @@ export function boatVessel(world: World, id: string = FIRST_CUTTER): Vessel | nu
   return world.ships.slice(1).find((v) => v.id === id) ?? null;
 }
 
+/**
+ * The boat for a night's work at the cove: the cutter, unless she is stove; then a sound boat in use, one afloat first
+ * (pickup seed 6, measured: stove hoisting out with way on, the order and the reminders went on naming her).
+ */
+export function shoreBoat(world: World): string {
+  const boats = ours(world).boats.boats;
+  if (boats[FIRST_CUTTER]?.stage !== "stove") return FIRST_CUTTER;
+  const sound = Object.entries(boats).filter(([, b]) => b && b.vessel && b.stage !== "stove").map(([id, b]) => ({ id, afloat: b!.stage === "afloat" }));
+  return (sound.find((b) => b.afloat) ?? sound[0])?.id ?? FIRST_CUTTER;
+}
+
 /** Whether a vessel afloat is one of our own boats (any of them, not only the cutter). */
 export function isOurBoat(world: World, id: string): boolean {
   return !!ours(world).cls.boats?.some((b) => b.id === id) && !!boatVessel(world, id);
