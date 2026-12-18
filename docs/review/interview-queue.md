@@ -5,6 +5,24 @@ the user is away. Not a questions file for the user to read: the consultant asks
 time, with the recommended answer first, and moves each answer to `tickets.md` or the plan it belongs to. Each
 question names the session and the plan's "Decided here" item that took the recommended answer meanwhile.
 
+## The interview's order (2026-12-17, 17:30)
+
+Directional first, the rest as one "keep the defaults as built?" with exceptions. The UAT plan is
+`docs/review/mission-2-uat-2026-12-17.md`.
+- A. The paid re-record (item 1): every order and question added since 12-15 waits on it (`rerecord-queue.md`).
+- B. The raid: should the captain lead a raid ashore himself (now: he stays aboard; `batteries.md` Decided here 4)?
+  Par by night: spiking, or destroying (twice the men lost)? (item 32)
+- C. The launch: make it a real boat everywhere (slower, carries the most), or leave laying out an anchor a timer?
+  (T75 A8b; changes the first command and the raid too.)
+- D. The week (item 26): six days or three; a day left to the officers told in a paragraph or a line; the French
+  attention ever put in words; the corvette avoidable by report.
+- E. Difficulty: honest colours in the first command (item 16); the anchorage's stranger (item 30: she runs at the
+  first gun unless our guns already bear within two cables; struck at anchor she lies to it; firing under French
+  colours or none is perfidy).
+- F. After the UAT: what the user found, and whether mission 2's pieces should now be joined into one mission (phase
+  5) or the week (phase 4) finished first.
+- G. Everything else below: keep the defaults as built, naming any exceptions.
+
 ## Open (2026-12-16, evening)
 
 1. **The paid re-record** (session at-your-peril-48, worktree rerecord-1215): still waiting on the user's go-ahead
