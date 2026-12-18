@@ -207,7 +207,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // Loaded here, not at the top: the session writes the journal, so it imports this file.
     const { replayJournal } = await import("./journal-replay.ts");
     const { file, ...opts } = args;
-    const r = replayJournal(readJournal(readFileSync(file, "utf8")), opts);
+    const text = readFileSync(file, "utf8");
+    // The game as it was played: its damage and escorts, from the journal's start record.
+    const start = readRecords(text).find((r) => r.rec === "start");
+    const how: { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated" } = {};
+    if (start?.rec === "start") {
+      if (start.damage === "real" || start.damage === "umpires") how.damage = start.damage;
+      if (start.escorts === "as-now" || start.escorts === "coordinated") how.escorts = start.escorts;
+    }
+    const r = replayJournal(readJournal(text), { ...opts, ...how });
     console.log(r.lines.join("\n"));
     console.log(`\nEnded at ${Math.round(r.end)} s. Stops in normal auto-pause: ${r.stops.length}.`);
   } else {

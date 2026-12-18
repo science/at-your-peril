@@ -55,6 +55,15 @@ describe("replaying a journal", () => {
     expect(r.lines.filter((l) => /^\s+\[t=\d+\]/.test(l)).map((l) => Number(/t=(\d+)/.exec(l)![1]))).toEqual([90]);
   });
 
+  it("plays the game under the journal's own damage and escorts, and says so (the user's UAT, 2026-12-18)", () => {
+    // Played without them, the user's first command of seed 27205 (real damage, the escorts together) went another way
+    // from the first shot, and the fault he found could not be seen in the replay.
+    const fc = (t: number, line: string) => row(t, line, { scenario: "first-command", seed: 27205 });
+    const r = replayJournal([fc(0, "raise french colours")], { every: 60, damage: "real", escorts: "coordinated" });
+    expect(r.lines[0]).toBe("(Played under real damage, the escorts together, as the journal's game was.)");
+    expect(replayJournal([fc(0, "raise french colours")], { every: 60 }).lines[0]).toMatch(/^\s+\[t=0\]/);
+  });
+
   it("reads its arguments from the command line", () => {
     expect(replayArgs(["journal/a.jsonl", "--every", "10", "--from", "500", "--extra", "600"])).toEqual({ file: "journal/a.jsonl", every: 10, from: 500, extra: 600 });
     expect(replayArgs(["a.jsonl"])).toEqual({ file: "a.jsonl" });

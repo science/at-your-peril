@@ -307,3 +307,42 @@ describe("closing her from ahead, she astern of us and coming on (the user, 2026
     expect(onAt(r)).toBeLessThan(35 * 60); // before: not in the hour
   });
 });
+
+describe("closing an enemy that makes sternway, her head going round (the user's UAT, 2026-12-18)", () => {
+  // Seed 27205 of the first command: "close with the Vigilante" with her two kilometres off to leeward, in irons and
+  // drifting stern first, her head falling off through half the compass in six minutes. The Pelican ran at her for four
+  // minutes, then turned away until she lay 100 degrees off the bearing. Here the wind is from the north: she lies head
+  // to wind, gathers sternway to a knot, and pays off to port at half a degree a second; after six minutes she fills
+  // on her new heading and makes four knots.
+  const bearingOff = (r: Run) => {
+    const b = (Math.atan2(r.her.x - r.ship.x, r.her.y - r.ship.y) * 180) / Math.PI;
+    return Math.abs(((r.ship.heading - b + 540) % 360) - 180);
+  };
+  const drift = (t: number, her: Her) => {
+    if (t < 360) {
+      her.kn = -Math.min(1, t / 60); // sternway, gathering over the first minute
+      her.heading = (5 - 0.46 * t + 360) % 360;
+    } else her.kn = 4;
+  };
+  it("he steers for her, never far off her bearing, and closes her", () => {
+    const us = { x: 860, y: 2240, heading: 206 }; // 2.4 km off, up to windward of her, a little on her starboard bow
+    const r = setup({ x: 0, y: 0, heading: 5, kn: 0 }, null, us);
+    keepStation(r.crew, { mode: "close", vessel: "hoy", quarter: { reach: 1200 } }, target(r), { ...LIMITS, leastKn: 3 });
+    let worst = 0;
+    for (let i = 0; i < 360; i += 10) {
+      run(r, 10, drift);
+      if (i >= 60) worst = Math.max(worst, bearingOff(r));
+    }
+    // While she drifts, she is never more than three points off our bow once he has turned for her. (Before: he turned
+    // away until she lay 107 degrees off it: the close's end flipped to her other quarter when her way astern made her
+    // course the reverse of her head, and the station was carried round her as that course went round.)
+    expect(worst).toBeLessThan(35);
+    // Six minutes gaining near his best on her, four knots: within ten cables.
+    expect(r.ranges[r.ranges.length - 1]!).toBeLessThan(10 * CABLE);
+    // And then about a cable off her, abaft her beam: she has filled and sails away from us, and he comes up astern.
+    run(r, 1800, drift);
+    const o = fromHer(r);
+    expect(Math.abs(Math.hypot(o.ahead, o.starboard) - CABLE)).toBeLessThan(60);
+    expect(Math.abs((Math.atan2(o.starboard, o.ahead) * 180) / Math.PI)).toBeGreaterThan(125);
+  });
+});

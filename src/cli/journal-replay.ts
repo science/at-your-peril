@@ -17,6 +17,7 @@ import { interpretOffline } from "../command/interpret.ts";
 import { norm360 } from "../core/angles.ts";
 import { toKnots } from "../core/units.ts";
 import { trackedVessel } from "../orders/tracked.ts";
+import { setEscorts } from "../orders/consort.ts";
 import { ours, type World } from "../orders/world.ts";
 import { describeEvent } from "../present/text.ts";
 import { spillOf } from "../crew/speed-keeper.ts";
@@ -35,6 +36,12 @@ export interface ReplayOptions {
   extra?: number;
   /** More lines of state at each interval, for a probe of some other vessel or system (UAT). */
   observe?: (w: World) => string[];
+  /**
+   * How the journal's game was played (its start record, journal-record.ts): whose damage, and how the first command's
+   * escorts fought. Each is applied, and said in the first line, when given; the game is not the same game without them.
+   */
+  damage?: "umpires" | "real";
+  escorts?: "as-now" | "coordinated";
 }
 
 export interface Replay {
@@ -54,9 +61,17 @@ export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Rep
   const scenario = first.scenario ? SCENARIOS[first.scenario] : undefined;
   if (!scenario) throw new Error(`The journal names no scenario this game has (${first.scenario ?? "none"}).`);
   const every = opts.every ?? 30, from = opts.from ?? 0;
-  const s = createSession(scenario.create(first.seed ?? 1), { autoPause: "off", scenario: first.scenario!, seed: first.seed ?? 1 });
+  // As startLevel (game.ts) lays the game: the level, then its damage and escorts.
+  const world = scenario.create(first.seed ?? 1);
+  if (opts.damage) world.damage = opts.damage;
+  if (opts.escorts) setEscorts(world, opts.escorts);
+  const s = createSession(world, {
+    autoPause: "off", scenario: first.scenario!, seed: first.seed ?? 1, ...(opts.damage ? { damage: opts.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}),
+  });
   const w = s.clock.world;
   const lines: string[] = [], stops: Replay["stops"] = [];
+  const under = [opts.damage ? `${opts.damage} damage` : null, opts.escorts ? (opts.escorts === "coordinated" ? "the escorts together" : "each escort alone") : null].filter(Boolean);
+  if (under.length) lines.push(`(Played under ${under.join(", ")}, as the journal's game was.)`);
   const say = (text: string) => { if (w.t >= from - 1e-9) lines.push(text); };
   let next = Math.ceil(from / every) * every;
   const runOn = (t: number) => {
