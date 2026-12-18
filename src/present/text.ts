@@ -476,6 +476,10 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "AnchorDragging": return d.laid ? `${cap(laidName(d.anchor))} has come home, sir: it will not hold her.` : `She's driving, sir: the ${String(d.anchor).replace("-", " ")} has come home.`;
     case "CapstanStand": return `She won't come, sir: the capstan's at a stand with the ${["stream", "kedge"].includes(String(d.anchor)) ? "hawser" : "cable"} hove taut. We'll hold the strain.`;
     case "CableParted": return `The cable has parted, sir! The ${String(d.anchor).replace("-", " ")} is gone.`;
+    case "BerthMoved": {
+      const why = d.why === "rock" ? "there's rock inside her swing" : d.why === "drying" ? "she'd swing onto ground that dries at low water" : "she'd touch at low water within her swing";
+      return `I'll bring her up ${Number(d.cables) === 1 ? "a cable" : `${numberWords(Number(d.cables))} cables`} ${d.out ? "further out" : "further over"}, sir: ${why} at this scope.`;
+    }
     case "BroughtUp": return `Brought up in ${fathomsSaid(Number(d.fathoms))}, sir, ${d.bottom === "unknown" ? "good holding ground by the arming" : d.bottom}, with ${fathomsSaid(Number(d.veered))} veered.`;
     case "SpringRigged": return `The spring is on the cable, sir, from the ${d.side} quarter.`;
     case "SpringBears": return `The ${d.broadside} broadside bears, sir.`;

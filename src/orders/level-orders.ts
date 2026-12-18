@@ -28,6 +28,8 @@ export interface LevelOrders {
    * she is to come to an anchor there, so the master, made for it, heaves to on it with less room to leeward (leeRoomPoint).
    */
   places?: (Pt & { id: string; name: string; anchor?: boolean })[];
+  /** The orders look for a gale (the anchorage's "a westerly gale is looked for"): the master plans her swing for the long service. */
+  galeLooked?: true;
   /** Kept by `stepLevelOrders`: the aim of the moment, since when it has stood unchanged with no order, the last reminder. */
   aim?: string;
   quietSince?: number;

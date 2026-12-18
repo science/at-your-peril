@@ -161,5 +161,6 @@ function anchorageOrders(world: World): LevelOrders {
       "The day's work ends at midnight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],
     places: [{ ...ANCHORAGE, anchor: true }],
+    galeLooked: true,
   };
 }

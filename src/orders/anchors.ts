@@ -5,7 +5,10 @@
  * A1: the state of each anchor, kept on the vessel from the first time it is asked for. At sea every anchor
  * is stowed and every cable unbent (Lever: the bower cables are bent "when Land is expected to be made").
  */
-import { rocky, bottomAt, chartedDepth, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
+import { rocky, bottomAt, chartDangers, chartSays, chartedDepth, coastPoint, depthAt, tideHeight, type Bottom } from "../coast/coast.ts";
+import { draughtOf } from "./lighten.ts";
+import { shoalRoute } from "./shoal-route.ts";
+import { followRoute, type RouteLeg } from "../crew/pilot.ts";
 import type { Pt } from "../core/relative.ts";
 import { seaYawSpectrum } from "../sea/effects.ts";
 import { currentWind } from "../weather/wind.ts";
@@ -702,21 +705,22 @@ const LOW_WATER_AHEAD = 13 * 3600, LOW_WATER_STEP = 600;
  * The master's swinging circle (anchoring.md, M5): its radius (the cable's reach along the ground and her length),
  * and the least water anywhere within it at the lowest of the coming tide (m), where that is, and when.
  */
-export function swingRoom(world: World, v: Vessel, a: AnchorState, centre?: Pt): { radius: number; least: number; at: Pt; lowAt: number } {
+export function swingRoom(world: World, v: Vessel, a: Pick<AnchorState, "out" | "at">, centre?: Pt, by: "truth" | "chart" = "truth"): { radius: number; least: number; at: Pt; lowAt: number } {
+  const below = by === "chart" ? chartSays : chartedDepth;
   const at = centre ?? a.at ?? hawseOf(v);
   let low = Infinity, lowAt = world.t;
   for (let t = world.t; t <= world.t + LOW_WATER_AHEAD; t += LOW_WATER_STEP) {
     const h = tideHeight(world, t, at);
     if (h < low) { low = h; lowAt = t; }
   }
-  const vertical = Math.max(0, chartedDepth(world, at) + low) + HAWSE_HEIGHT;
+  const vertical = Math.max(0, below(world, at) + low) + HAWSE_HEIGHT;
   const radius = Math.sqrt(Math.max(0, a.out * a.out - vertical * vertical)) + v.cls.hull.lwl;
   let least = Infinity, where: Pt = at;
   for (let ring = 0; ring <= 5; ring++) {
     const r = (radius * ring) / 5, n = ring === 0 ? 1 : 36;
     for (let i = 0; i < n; i++) {
       const b = (2 * Math.PI * i) / n, p = { x: at.x + r * Math.sin(b), y: at.y + r * Math.cos(b) };
-      const d = chartedDepth(world, p) + low;
+      const d = below(world, p) + low;
       if (d < least) { least = d; where = p; }
     }
   }
@@ -736,7 +740,11 @@ export interface ComingTo {
   anchor: AnchorId;
   /** The depth asked for (m); none, here. */
   depth?: number;
-  phase: "standing-on" | "rounding-to" | "veering";
+  phase: "standing-on" | "to-berth" | "rounding-to" | "veering";
+  /** The berth he chose by his chart (berthFor), once. */
+  berth?: Pt;
+  /** Moved further out for her swing, not yet said: what fouled the nearer water, and how far (cables). */
+  moved?: { why: "rock" | "drying" | "shoal"; cables: number };
   /** Which side of the depth asked she started (1 deeper, -1 shoaler). */
   side?: number;
   /** The anchor has bitten since it was let go. */
@@ -752,12 +760,93 @@ export interface ComingTo {
  */
 export const BRING_UP_S = 300;
 
+/** A cable (m), for the berth he looks for. */
+const CABLE_M = 185.2;
 /** The scope he veers, as a multiple of the depth: the common service, and the long service in a strong breeze (ESTIMATES). */
 export const COMMON_SCOPE = 5, LONG_SCOPE = 7;
 /** A strong breeze (kn): from here he veers to the long service. */
 export const LONG_SCOPE_KN = 21;
 /** He lets go when her way through the water is under this (m/s): about half a knot. */
 const WAY_OFF = 0.3;
+
+/**
+ * The scope he plans her swing for: the long service if it blows a strong breeze, or the level's orders look for a
+ * gale (the coordinator, 2026-12-18: he weighs the circle the long service would sweep if one is forecast).
+ */
+export function plannedScope(world: World): number {
+  return toKnots(currentWind(world.wind).speed) >= LONG_SCOPE_KN || world.levelOrders?.galeLooked ? LONG_SCOPE : COMMON_SCOPE;
+}
+
+/**
+ * What fouls the circle she would swing in, riding at `at` with `scope` times the depth veered, as his chart gives
+ * it at low water (not the truth): a charted rock inside it, ground that dries, or less water than she draws. Null if clear.
+ */
+export function swingFoul(world: World, v: Vessel, at: Pt, scope: number): "rock" | "drying" | "shoal" | null {
+  // The cable he will veer is by the lead's depth then: the chart's, with the tide as it stands.
+  const depth = Math.max(0, chartSays(world, at) + tideHeight(world, world.t, at));
+  const sw = swingRoom(world, v, { out: Math.round((scope * depth) / FATHOM) * FATHOM }, at, "chart");
+  const c = coastPoint(world, at);
+  if (chartDangers(world).some((r) => Math.hypot(r.x - c.x, r.y - c.y) <= sw.radius + r.radius)) return "rock";
+  if (sw.least <= 0) return "drying";
+  return sw.least < draughtOf(v) ? "shoal" : null;
+}
+
+/** How far he looks for a clear berth (m), half a cable at a time; and how much deeper than asked he will take (m). */
+const BERTH_SEARCH = 5 * CABLE_M, BERTH_DEEPER = 4 * FATHOM;
+
+/**
+ * Where the master brings her up for "anchor in N" (the coordinator, 2026-12-18): by his chart and the tide as it
+ * stands, the nearest water of that depth (a fathom either way) whose swing at the scope he plans is clear, half a
+ * cable at a time out to five cables. If the nearest such water is foul, he takes clear water up to four fathoms
+ * deeper, further out, and `why` says what fouled the nearer. With a way to it among the shoals; null if none.
+ */
+function berthFor(world: World, v: Vessel, from: Pt, depth: number, scope: number): { point: Pt; legs: RouteLeg[]; why: "rock" | "drying" | "shoal" | null } | null {
+  let why: "rock" | "drying" | "shoal" | null = null;
+  for (const [least, most] of [[depth - FATHOM, depth + FATHOM], [depth, depth + BERTH_DEEPER]] as const) {
+    for (let d = 0; d <= BERTH_SEARCH; d += CABLE_M / 2) {
+      const ring = (d ? Array.from({ length: 16 }, (_, k) => (k * Math.PI) / 8) : [0]).map((b) => {
+        const p = { x: from.x + d * Math.sin(b), y: from.y + d * Math.cos(b) };
+        return { p, there: chartSays(world, p) + tideHeight(world, world.t, p) };
+      }).sort((x, y) => (why ? y.there - x.there : Math.abs(x.there - depth) - Math.abs(y.there - depth)));
+      for (const { p, there } of ring) {
+        if (there < least || there > most) continue;
+        const foul = swingFoul(world, v, p, scope);
+        if (foul) { why ??= foul; continue; }
+        const legs = d ? berthLegs(world, v, p) : [];
+        if (legs) return { point: p, legs, why };
+      }
+    }
+    if (!why) return null;
+  }
+  return null;
+}
+
+/** She is taken to the berth he chose: her heave-to (or course) ended, the route laid; at it already, she rounds to. */
+function toBerth(world: World, v: Vessel, c: ComingTo, berth: { point: Pt; legs: RouteLeg[]; why: "rock" | "drying" | "shoal" | null }): void {
+  c.berth = berth.point;
+  if (berth.why) {
+    const here = hawseOf(v);
+    c.moved = { why: berth.why, cables: Math.max(1, Math.round(Math.hypot(berth.point.x - here.x, berth.point.y - here.y) / CABLE_M)) };
+  }
+  if (!berth.legs.length) { c.phase = "rounding-to"; issueOrder(world, { kind: "heave-to" }, v); return; }
+  c.phase = "to-berth";
+  if (v.crew.manoeuvre) belay(world, v);
+  followRoute(v.crew, berth.legs);
+}
+
+/** What he says of a berth moved for her swing, once. */
+function movedTold(world: World, v: Vessel, c: ComingTo): GameEvent[] {
+  const m = c.moved;
+  if (!m) return [];
+  delete c.moved;
+  return v === world.ships[0] ? [{ t: world.t, type: "BerthMoved", significance: 2, data: { why: m.why, cables: m.cables, out: true } }] : [];
+}
+
+/** Her way to a berth among the shoals, as "make for" lays it (shoal-route.ts). */
+function berthLegs(world: World, v: Vessel, p: Pt): RouteLeg[] | null {
+  const way = shoalRoute(world, v, v.ship, p);
+  return way ? way.points.map((q, i) => ({ kind: "reach" as const, point: q, arrival: i === way.points.length - 1 ? CABLE_M / 4 : CABLE_M, from: i ? way.points[i - 1]! : { x: v.ship.x, y: v.ship.y } })) : null;
+}
 
 export type ComeToAnswer = { ok: true } | { ok: false; why: "not bent"; seconds: number } | { ok: false; why: "no such anchor" | "already" };
 
@@ -776,7 +865,12 @@ export function comeTo(world: World, v: Vessel, o: { depth?: number; anchor?: An
     : { anchor: named.id, depth: o.depth, phase: "standing-on", side: Math.sign(here - o.depth) || 1 };
   const set = presetSet(v.ship, v.cls);
   if (set !== "topsails" && set !== "bare poles" && v.cls.presets.topsails) issueOrder(world, { kind: "make-sail", preset: "topsails" }, v);
-  if (v.comingTo.phase === "rounding-to") issueOrder(world, { kind: "heave-to" }, v);
+  // A depth asked: he chooses the berth by his chart, its swing clear (berthFor), and takes her there; with none in
+  // reach he stands on her heading with the lead going, as before. Hove to, standing on her heading she only drifted
+  // (the seed 3 play: an hour and a half before the drift found nine fathoms, and then by the western point's rocks).
+  const berth = o.depth !== undefined ? berthFor(world, v, hawseOf(v), o.depth, plannedScope(world)) : null;
+  if (berth) toBerth(world, v, v.comingTo, berth);
+  else if (v.comingTo.phase === "rounding-to") issueOrder(world, { kind: "heave-to" }, v);
   return { ok: true };
 }
 
@@ -786,6 +880,18 @@ function stepComingTo(world: World, v: Vessel): GameEvent[] {
   if (c.phase === "standing-on") {
     const d = depthAt(world, hawseOf(v));
     if (Math.sign(d - c.depth!) === c.side && Math.abs(d - c.depth!) > 0.25) return [];
+    // Before he lets go he weighs the circle she would swing in (the coordinator, 2026-12-18): foul, he takes her to
+    // the nearest clear berth in about the depth asked, once, and says why.
+    const scope = plannedScope(world), foul = c.berth ? null : swingFoul(world, v, hawseOf(v), scope);
+    const berth = foul ? berthFor(world, v, hawseOf(v), c.depth!, scope) : null;
+    if (berth) { toBerth(world, v, c, { ...berth, why: berth.why ?? foul }); return movedTold(world, v, c); }
+    c.phase = "rounding-to";
+    issueOrder(world, { kind: "heave-to" }, v);
+    return [];
+  }
+  if (c.phase === "to-berth") {
+    if (c.moved) return movedTold(world, v, c);
+    if (v.crew.route) return [];
     c.phase = "rounding-to";
     issueOrder(world, { kind: "heave-to" }, v);
     return [];
