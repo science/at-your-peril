@@ -16,7 +16,7 @@
  * ESTIMATES: the margin of a fathom under her keel; the look ahead of five minutes (at least three cables);
  * the hour's look at the tide; the hour's look along her drift, and the twenty minutes' warning of it.
  */
-import { reckonedOf } from "./dead-reckoning.ts";
+import { doubtMargin, reckonedOf } from "./dead-reckoning.ts";
 import { CABLE, KNOT } from "../core/units.ts";
 import { POINT, norm180, norm360 } from "../core/angles.ts";
 import { chartDangers, chartSays, coastPoint, DEFAULT_EPOCH, tideHeight, tideTurns } from "../coast/coast.ts";
@@ -340,7 +340,8 @@ const LEE_FAN = 60;
  */
 export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: number }, anchor = false): { x: number; y: number } {
   const up = world.wind.meanDir, lee = norm360(up + 180);
-  const reach = anchor ? LEE_ROOM_READY : LEE_ROOM;
+  // Our own ship's master wants half his doubt of her place more (doubtMargin, J7 4; agreed with 75).
+  const reach = (anchor ? LEE_ROOM_READY : LEE_ROOM) + (v === world.ships[0] ? doubtMargin(world) : 0);
   const clear = (p: { x: number; y: number }) => {
     for (let off = -LEE_FAN; off <= LEE_FAN; off += 15) if (shoalAhead(world, v, norm360(lee + off), 0, { reach, from: p })) return false;
     return true;
