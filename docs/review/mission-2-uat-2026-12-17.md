@@ -41,8 +41,9 @@ the troops come first).
 - "darken ship"; "have the cables bent"; "steer southwest by south" until west of the cape; "steer south" to about a
   mile north of the gun on the point; "come to an anchor"; "hoist out the cutter"; "land the party to destroy the
   battery"; answer "3" then "2" (the cove); "carry on".
-- Known fault, being mended: at about 18:15 the master's "Shall we alter course two points to starboard?" answered
-  "yes" gets "I don't understand".
+- Mended (a1d508d): a yes or no to a question that lapsed a moment before now gets the officer's own answer ("No
+  need now, sir: she's clear of it."), not "I don't understand". Told to make for a place with no way a fathom deep
+  on this tide, the master says so instead of laying a line onto the rocks.
 
 ## 4. Jersey (about 10 minutes): `npm start`, then "Your career"
 
