@@ -3,7 +3,7 @@
  * "The Directive".
  */
 import { canonicalSails, SAIL_WORK } from "../ship/groups.ts";
-import { ASK_ABOUT, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
+import { ASK_ABOUT, type DepartureBy, type Directive, type Intent, type IntentKind } from "../orders/directive.ts";
 import type { ParseContext } from "./context.ts";
 import { BOAT_IDS } from "./deck-lexicon.ts";
 
@@ -77,6 +77,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "show-light": return Number.isInteger(i.count) && i.count >= 1 && i.count <= 4;
     case "storm": return (i.battery === undefined || typeof i.battery === "string") && (i.work === undefined || i.work === "spike" || i.work === "destroy");
     case "withdraw": return true;
+    case "departure": return i.by === null || departureValid(i.by, mark);
     case "land": case "take-off":
       return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.place === undefined || typeof i.place === "string");
     case "gun": return i.to === "leeward" || i.to === "windward";
@@ -112,4 +113,12 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
 /** Is this a directive the engine could act on in this context? */
 export function isValidDirective(d: Omit<Directive, "to">, ctx: ParseContext): boolean {
   return validIntent(d.intent, ctx) && (d.then === undefined || isValidDirective(d.then, ctx));
+}
+
+/** A departure's fix reads sensibly: places the orders name, bearings within the compass, a distance and a position at sea. */
+function departureValid(by: DepartureBy, mark: (id: string) => boolean): boolean {
+  const bearing = (b: number) => Number.isFinite(b) && b >= -180 && b <= 360;
+  if (by.kind === "position") return Math.abs(by.lat) <= 90 && Math.abs(by.lon) <= 180;
+  if (by.kind === "bearing") return mark(by.place) && bearing(by.bearing) && by.nm > 0 && by.nm <= 30;
+  return mark(by.a.place) && mark(by.b.place) && by.a.place !== by.b.place && bearing(by.a.bearing) && bearing(by.b.bearing);
 }

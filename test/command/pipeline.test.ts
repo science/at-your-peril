@@ -18,7 +18,7 @@ import { TypeSafeClassifier } from "../../src/command/jev.ts";
 import { loadKeys } from "../../src/command/keys.ts";
 import { ClaudeInterpreter } from "../../src/command/model.ts";
 import { NotRecorded, RecordedClassifier, RecordedModel, Recording } from "../../src/command/recorded.ts";
-import { linesOf, loadCorpus, meets, safe, Scorecard, show } from "./corpus.ts";
+import { contextOf, linesOf, loadCorpus, meets, safe, Scorecard, show } from "./corpus.ts";
 
 const LIVE_JEV = !!process.env.LIVE_JEV;
 const LIVE_GM = !!process.env.LIVE_GM;
@@ -52,7 +52,7 @@ for (const g of corpus.groups.filter((x) => x.status === "active")) {
       it(`[${line.tier}] ${line.text}`, { timeout }, async (t) => {
         let r;
         try {
-          r = await interpret(line.text, corpus.context, providers);
+          r = await interpret(line.text, contextOf(corpus, line.group), providers);
         } catch (e) {
           if (e instanceof NotRecorded) {
             card.add(line.tier, "unrecorded", line.text);

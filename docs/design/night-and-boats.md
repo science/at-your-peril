@@ -499,6 +499,14 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   miles from where she is, at a bearing drawn by the seed apart from every other chance (`landing:landfall`,
   `pickup:landfall`); his departure is that point. The written orders, the first lieutenant's reminders and
   "where is the cove?" all give the cove from his reckoning, and "make for the cove" steers for it by the same.
+- **Taking a departure** (`src/orders/departure.ts`, intent `departure`): "take a departure: the cove bears south,
+  two miles", two bearings crossed ("the west point bears southwest, the east point southeast"; no fix if the lines
+  cross under 30 degrees), or "our position is 48 41.5 N 2 28.3 W". The master sets his reckoning and its departure
+  there and says how far that moves her. The two points at the cove's mouth are places in the orders (`COVE_PLACES`),
+  marks the captain may take bearings of, and "where is the west point?" is answered for them. Places in the parse
+  context carry `place: true`, so "where is the cove?" is a question, not "what is she?". The command fixture's
+  departure groups carry their places themselves (`Group.places`): added to the shared context they would have
+  changed every recorded Jev question. Waiting for the paid re-record (`rerecord-queue.md`).
 
 ## Questions for the user (for the interview)
 

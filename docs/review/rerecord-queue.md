@@ -28,6 +28,26 @@ position: { part: "beam", range? } }`: her beam, on the side we are, a cable if 
   beam position.
 - Check that the `parallel-hoy-at` lines and `match-course`'s "sail parallel to the hoy" come back each as their own.
 
+### Take a departure, and where is a place the orders name (the landing at the chart, overnight 2026-12-17)
+
+Intent `{ kind: "departure"; by: DepartureBy | null }` (`src/orders/directive.ts`), an order on deck answered by the
+master (`takeDeparture` in `src/orders/departure.ts`, called from `src/cli/deck.ts`): his reckoning is set from the
+captain's fix and runs on from there. `by` is one of `{ kind: "bearing"; place; bearing; nm }` ("take a departure:
+the cove bears south, two miles"), `{ kind: "cross"; a: { place, bearing }; b: { place, bearing } }` ("the west
+point bears southwest, the east point southeast") or `{ kind: "position"; lat; lon }` ("our position is 48 41.5 N
+2 28.3 W"), and null for "take a departure" with no fix (he asks from what). Places are the ids of the places the
+level's orders name (`ctx.marks` with `place: true`). The lexicon reads it (`readDeparture` in
+`src/command/deck-lexicon.ts`; fixture groups `departure-ask`, `departure-bearing`, `departure-cross`,
+`departure-position`). Listed in `WAITING_FOR_RERECORD`. Also lexicon only: "where is the west point?" for any place
+the orders name (`ask-bearing` with `of` the place's id). To add just before the run:
+- Jev: verb `take_departure` ("give the master a fix to reckon from: a place's bearing and distance, two places'
+  bearings, or a latitude and longitude: 'take a departure, the cove bears south two miles', 'our position is 48
+  41.5 N 2 28.3 W'"), with slots for the place(s), the bearing(s), the distance and the position, read in
+  `deckValues` into the shapes above; with none, `by: null`.
+- The model: kind `departure` in `DECK_KEYS` and `DECK_MODEL_KINDS`, its fields as above, described beside `lead`.
+- Tests: the verb in `test/command/deck-jev.test.ts`, the kind in `test/command/model.test.ts`; a Jev and a model
+  line in each departure group.
+
 ### Her draught, and the user's words for the depth and a cast (T93, 2026-12-18)
 
 A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "draught" }` ("what does

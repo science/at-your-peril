@@ -1208,8 +1208,9 @@ again, and status gives your aim of the moment. Left twenty minutes with nothing
 the first lieutenant reminds you of the next step. It ends "landed unseen" when they are ashore
 and the boat is back. Hove to she drifts east: ask the master "where is the cove?" and steer as he
 says, or "make for the cove": he steers for it by his reckoning, which starts a mile or two out.
-Find her place by the lead, the land and the light. The watch reports the land when it is made out;
-at night, only close in.
+Find her place by the lead, the land and the light, and give him it: "take a departure: the cove
+bears south, two miles", two bearings ("the west point bears SW, the east point SE") or "our
+position is 48 41.5 N 2 28.3 W". The watch reports the land when it is made out; at night, close in.
 More: docs/player/landing.md
 ```
 

@@ -10,6 +10,8 @@ import { bearingWords } from "../../src/orders/level-orders.ts";
 import { landingStep } from "../../src/orders/landing-aims.ts";
 import { ours } from "../../src/orders/world.ts";
 import { NAUTICAL_MILE } from "../../src/core/units.ts";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute } from "../../src/cli/session.ts";
 
 const out = (seed: number, make = landingLevel) => {
   const w = make(seed), me = ours(w).ship, r = reckonedOf(w);
@@ -38,5 +40,25 @@ describe("the landfall error", () => {
     const reckoned = bearingWords(w, reckonedOf(w), COVE);
     expect(w.levelOrders!.lines.join(" ")).toContain(reckoned);
     expect(landingStep(w)!.remind).toContain(reckoned);
+  });
+});
+
+describe("taking a departure in the landing (the terminal)", () => {
+  const start = () => {
+    const r = startLevel("landing", { seed: 6, autoPause: "off", station: null, save: null, replay: null });
+    if ("error" in r) throw new Error(r.error);
+    return r.session;
+  };
+
+  it("sets the master's reckoning from the captain's fix, and he says how far it moved her", () => {
+    const session = start(), w = session.clock.world, me = ours(w).ship;
+    const said = execute(session, "take a departure: the cove bears south, three miles").join("\n");
+    expect(said).toMatch(/Master: Very good, sir: I take my departure from the cove south\. That puts her/);
+    expect(Math.hypot(reckonedOf(w).x - me.x, reckonedOf(w).y - (COVE.y + 3 * NAUTICAL_MILE))).toBeLessThan(1);
+  });
+
+  it("answers where the two points lie, by his reckoning", () => {
+    const session = start();
+    expect(execute(session, "where is the west point?").join("\n")).toMatch(/The west point bears [a-z -]+, [\d.]+ miles, by account, sir\./);
   });
 });

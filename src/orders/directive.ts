@@ -195,6 +195,8 @@ export type DeckIntent =
   | { kind: "lead"; what: "keep" | "both" | "cast" | "stop" }
   /** Darken ship (every light out) or show lights again (night-and-boats.md, model 4). */
   | { kind: "lights"; on: boolean }
+  /** Take a departure (night-and-boats.md, E2): the master's reckoning set from the captain's fix; null, none given. */
+  | { kind: "departure"; by: DepartureBy | null }
   /** Answer a lantern signal from the shore: `count` lights shown over the side toward it (night-and-boats.md, model 5). */
   | { kind: "show-light"; count: number }
   /**
@@ -237,6 +239,16 @@ export type DeckIntent =
 export type AnchorWhat = "bend" | "come-to" | "let-go" | "veer" | "heave-in" | "weigh" | "slip" | "cut" | "spring" | "kedge" | "recover";
 
 export type DeckKind = DeckIntent["kind"];
+/**
+ * A fix the captain gives the master to take his departure from (src/orders/departure.ts): a place's true bearing
+ * from her and its distance (nm), two places' bearings crossed, or her latitude and longitude (degrees, north and
+ * east positive). Places are named by their ids in the level's orders.
+ */
+export type DepartureBy =
+  | { kind: "bearing"; place: string; bearing: number; nm: number }
+  | { kind: "cross"; a: { place: string; bearing: number }; b: { place: string; bearing: number } }
+  | { kind: "position"; lat: number; lon: number };
+
 // Every kind of DeckIntent, as a record so that a new one left out is a type error (the chase guns and the tow,
 // 2026-12-11, were left out of a list and never reached the deck through the session).
 const DECK_SET: Record<DeckKind, true> = {
@@ -244,7 +256,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true,
-  "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true,
+  "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

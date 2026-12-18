@@ -18,6 +18,8 @@ export interface MarkRef {
   aliases: string[];
   /** A sail whose name nobody aboard knows: her id is no name she answers to (the-captains-view.md, model 3). */
   unnamed?: true;
+  /** A place ashore the level's orders name (T93): made for and asked after ("where is the cove?"), never a vessel. */
+  place?: true;
 }
 
 export interface ParseContext {
@@ -63,7 +65,7 @@ export function contextFor(world: World): ParseContext {
   const seen = perceive(world).marks;
   const ordered = [...seen.filter((m) => inHand.has(m.id)), ...seen.filter((m) => !inHand.has(m.id))];
   const claimed = new Set<string>();
-  const marks = ordered.map((m) => {
+  const marks: MarkRef[] = ordered.map((m) => {
     const names = [m.name, ...aliases(m.id)];
     const own = names.filter((n) => !claimed.has(nameKey(n)));
     for (const n of names) claimed.add(nameKey(n));
@@ -96,7 +98,7 @@ export function contextFor(world: World): ParseContext {
   for (const p of world.levelOrders?.places ?? []) {
     if (marks.some((m) => m.id === p.id) || claimed.has(nameKey(p.name))) continue;
     claimed.add(nameKey(p.name));
-    marks.push({ id: p.id, name: p.name, aliases: [] });
+    marks.push({ id: p.id, name: p.name, aliases: [], place: true });
   }
   const quarry = ex?.kind === "board" && !ex.result && !ex.progress.taken && marks.some((m) => m.id === ex.boarding.vessel) ? ex.boarding.vessel : undefined;
   const ctx: ParseContext = { presets: Object.keys(ours(world).cls.presets), marks };

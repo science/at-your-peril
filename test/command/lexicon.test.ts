@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { interpret } from "../../src/command/interpret.ts";
-import { linesOf, loadCorpus, meets, show } from "./corpus.ts";
+import { contextOf, linesOf, loadCorpus, meets, show } from "./corpus.ts";
 
 const corpus = loadCorpus();
 
@@ -17,7 +17,7 @@ for (const g of corpus.groups) {
   describe(`${g.id} (${g.canonical})`, () => {
     for (const line of linesOf(g)) {
       it(`[${line.tier}] ${line.text}`, async () => {
-        const r = await interpret(line.text, corpus.context);
+        const r = await interpret(line.text, contextOf(corpus, line.group));
         if (line.tier === "lexicon") {
           expect(meets(r.reply, g.expect), `got ${show(r.reply)}`).toBe(true);
         } else {

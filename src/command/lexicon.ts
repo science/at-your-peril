@@ -18,6 +18,7 @@ import type { Hand } from "../core/marks.ts";
 import type { SailChange } from "../ship/plans.ts";
 import { canonicalSails, isSailGroup, type SailWork } from "../ship/groups.ts";
 import { deckLexiconWords, readDeck, readGunsQuestion, readWorkQuestion } from "./deck-lexicon.ts";
+import { normalise } from "./normalise.ts";
 
 export type ClauseParse =
   | { status: "exact"; intent: Intent }
@@ -621,9 +622,15 @@ const FRAMES: Frame[] = [
     verb: "ask",
     phrases: [""],
     whole: true,
-    read: (rest) => {
+    read: (rest, ctx) => {
       const m = WHERE_IS.exec(rest);
-      return m ? { kind: "ask", about: "bearing", of: m[1] ?? m[2]! } : null;
+      if (m) return { kind: "ask", about: "bearing", of: m[1] ?? m[2]! };
+      // Any place the level's orders name: "where is the west point?" (the landing at the chart).
+      for (const p of ctx.marks.filter((k) => k.place)) {
+        const name = normalise(p.name).text.replace(/^the /, "");
+        if (new RegExp(WHERE_IS.source.replaceAll(`(${WHERE_WHAT})`, `(${name})`)).test(rest)) return { kind: "ask", about: "bearing", of: p.id };
+      }
+      return null;
     },
   },
   {

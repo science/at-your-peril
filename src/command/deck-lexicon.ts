@@ -18,7 +18,7 @@ import type { GunSide, ShotKind } from "../ship/guns.ts";
 import type { Aim } from "../crew/laying.ts";
 import type { ShiverGroup } from "../orders/deck.ts";
 import { herVessel, type ParseContext } from "./context.ts";
-import { parseMark } from "./slots.ts";
+import { findStationDistance, parseMark } from "./slots.ts";
 import { normalise } from "./normalise.ts";
 import { canonicalSails } from "../ship/groups.ts";
 
@@ -428,6 +428,84 @@ function readLead(said: string): DeckIntent | null {
   if (LEAD_KEEP.some((f) => f.test(said))) return { kind: "lead", what: "keep" };
   if (LEAD_CAST.some((f) => f.test(said))) return { kind: "lead", what: "cast" };
   if (LEAD_STOP.some((f) => f.test(said))) return { kind: "lead", what: "stop" };
+  return null;
+}
+
+/**
+ * Taking a departure (night-and-boats.md, E2, item 5): "take a departure: the cove bears south, two miles", "the
+ * west point bears southwest, the east point southeast", "our position is 48 41.5 N 2 28.3 W". The normaliser has
+ * already dropped the commas and the colon, and made "48°41.5'N" "48 degrees 41.5'n".
+ */
+const DEPART = "(?:(?:take|taking) (?:a |my |our |your |the )?departure(?: from)?|fix (?:her|us|our position|the ship)(?: by| from)?)";
+const DEPART_ALONE = /^(?:take|taking) (?:a |my |our |your |the )?departure(?: from here| here| now| from this point| from where we are)?$/;
+const POSITION = new RegExp(
+  `^(?:${DEPART} )?(?:our position is |the ship is at |she is at |we are at |we are in |position )?`
+  + `(?:latitude |lat )?(\\d{1,2})(?: degrees)? (\\d{1,2}(?:\\.\\d+)?)'? ?(n|s|north|south)(?: latitude)?(?: and)? `
+  + `(?:longitude |long |lon )?(\\d{1,3})(?: degrees)? (\\d{1,2}(?:\\.\\d+)?)'? ?(w|e|west|east)(?: longitude)?$`);
+/** Words between a place and its bearing: "bears", "bearing", "is", "lies", "on a bearing of". */
+const BEARS_WORDS = new Set(["bears", "bear", "bearing", "is", "lies", "lying", "on", "a", "of"]);
+
+function readDeparture(said: string, ctx: ParseContext): DeckIntent | null {
+  if (DEPART_ALONE.test(said)) return { kind: "departure", by: null };
+  const pos = POSITION.exec(said);
+  if (pos) {
+    const lat = (Number(pos[1]) + Number(pos[2]) / 60) * (pos[3]!.startsWith("s") ? -1 : 1);
+    const lon = (Number(pos[4]) + Number(pos[5]) / 60) * (pos[6]!.startsWith("w") ? -1 : 1);
+    return { kind: "departure", by: { kind: "position", lat, lon } };
+  }
+  const head = new RegExp(`^${DEPART} `).exec(said), rest = head ? said.slice(head[0].length) : said;
+  const parts = bearingsOf(rest, ctx);
+  if (!parts) return null;
+  if (parts.length === 2 && parts.every((p) => p.nm === null)) {
+    const [a, b] = parts as [Bearing, Bearing];
+    return { kind: "departure", by: { kind: "cross", a: { place: a.place, bearing: a.bearing }, b: { place: b.place, bearing: b.bearing } } };
+  }
+  // One bearing with its distance: with "take a departure", or said as "the cove bears south two miles".
+  const [p] = parts;
+  if (parts.length === 1 && p!.nm !== null && (head || p!.bears)) return { kind: "departure", by: { kind: "bearing", place: p!.place, bearing: p!.bearing, nm: p!.nm } };
+  return null;
+}
+
+interface Bearing { place: string; bearing: number; nm: number | null; bears: boolean; end: number }
+
+/** The places and bearings in a departure, each with its distance if given; null unless every word is read. */
+function bearingsOf(text: string, ctx: ParseContext): Bearing[] | null {
+  const words = text.split(" "), out: Bearing[] = [];
+  const places = { ...ctx, marks: ctx.marks.filter((m) => m.place) };
+  let i = 0;
+  while (i < words.length) {
+    if (words[i] === "and") { i++; continue; }
+    const one = bearingAt(words, i, places);
+    if (!one) return null;
+    out.push(one);
+    i = one.end;
+  }
+  return out.length ? out : null;
+}
+
+/** A place at word i, then perhaps "bears", a bearing, and perhaps "distant two miles". */
+function bearingAt(words: string[], i: number, ctx: ParseContext): Bearing | null {
+  if (words[i] === "from") i++;
+  for (let j = words.length; j > i; j--) {
+    const place = parseMark(words.slice(i, j).join(" "), ctx);
+    if (!place) continue;
+    let k = j;
+    while (k < words.length && BEARS_WORDS.has(words[k]!)) k++;
+    for (let e = Math.min(words.length, k + 4); e > k; e--) {
+      const bearing = parseCourse(words.slice(k, e).join(" "));
+      if (bearing === null) continue;
+      let end = e, nm: number | null = null;
+      if (words[end] === "distant" || words[end] === "at") end++;
+      const dist = findStationDistance(words.slice(end, end + 3).join(" "));
+      if (dist && dist.index === 0) {
+        nm = dist.m / 1852;
+        end += dist.text.split(" ").length;
+        if (words[end] === "off" || words[end] === "distant" || words[end] === "away") end++;
+      }
+      return { place, bearing, nm, bears: k > j, end };
+    }
+    return null;
+  }
   return null;
 }
 
@@ -960,7 +1038,8 @@ function watchNames(ctx: ParseContext): Record<string, string> {
  */
 function readMakeOf(text: string, ctx: ParseContext, frames: readonly string[] = MAKE_OF_FRAMES, sighted = true): string | null {
   const said = wordsOf(text.replace(/\bwhat's\b/g, "what is").replace(/\bwhere's\b/g, "where is").replace(/\bhow's\b/g, "how is")).join(" ");
-  const names = { ...markNames(ctx), ...watchNames(ctx) };
+  // A place ashore is asked after by "where is" (lexicon.ts), not as a vessel is.
+  const names = { ...markNames({ ...ctx, marks: ctx.marks.filter((m) => !m.place) }), ...watchNames(ctx) };
   const her = (ctx.watch ? ctx.watch.her : herVessel(ctx)) ?? (sighted ? ctx.sighted : undefined);
   for (const f of frames) {
     for (const [name, id] of Object.entries(names)) if (f.replace("*", normalise(name).text.replace(/^the /, "")) === said) return id;
@@ -1098,6 +1177,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (lights) return lights;
   const lead = readLead(said);
   if (lead) return lead;
+  const departure = readDeparture(said, ctx);
+  if (departure) return departure;
   const shown = readShowLight(said);
   if (shown) return shown;
   const anchor = readAnchor(said, ctx);

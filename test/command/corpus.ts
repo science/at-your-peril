@@ -25,6 +25,11 @@ export interface Group {
   lexicon: string[];
   jev: string[];
   model: string[];
+  /**
+   * Places ashore a level's orders name, added to the context for this group's lines alone (the departure). Kept out of
+   * the shared context, whose marks are in every recorded Jev question: a mark added there unmatches the recordings.
+   */
+  places?: ParseContext["marks"];
 }
 
 export interface Corpus {
@@ -37,6 +42,11 @@ export interface Line { text: string; tier: Tier; group: Group }
 
 export function loadCorpus(): Corpus {
   return JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", "commands.json"), "utf8")) as Corpus;
+}
+
+/** The context a group's lines are read in: the shared one, with the group's own places. */
+export function contextOf(corpus: Corpus, g: Group): ParseContext {
+  return g.places ? { ...corpus.context, marks: [...corpus.context.marks, ...g.places] } : corpus.context;
 }
 
 export function linesOf(g: Group): Line[] {

@@ -57,13 +57,14 @@ describe("help in the game", () => {
 });
 
 describe("the help's examples work", () => {
-  it("every example order is understood offline, in a sea trial with its marks (boarding and keeping station: in the hoy trial; the first command and pilotage: in their own levels)", () => {
+  it("every example order is understood offline, in a sea trial with its marks (boarding and keeping station: in the hoy trial; the first command, pilotage and the landing: in their own levels)", () => {
     const world = trial().clock.world;
     const hoy = createSession(SCENARIOS.hoy!.create(1, { par: false }), { scenario: "hoy", seed: 1 }).clock.world;
     const convoy = createSession(SCENARIOS["first-command"]!.create(1), { scenario: "first-command", seed: 1 }).clock.world;
     const roads = SCENARIOS.pilotage!.create(1, { par: false });
+    const cove = SCENARIOS.landing!.create(1, { par: false });
     for (const t of HELP_TOPICS) for (const e of t.examples.orders ?? []) {
-      const it = interpretOffline(e, contextFor(t.id === "boarding" || t.id === "station" || t.id === "towing" ? hoy : t.id === "first-command" ? convoy : t.id === "pilotage" ? roads : world));
+      const it = interpretOffline(e, contextFor(t.id === "boarding" || t.id === "station" || t.id === "towing" ? hoy : t.id === "first-command" ? convoy : t.id === "pilotage" ? roads : t.id === "landing" ? cove : world));
       expect(it.unresolved, `${t.id}: "${e}"`).toBe(false);
       expect(it.reply.kind, `${t.id}: "${e}"`).toBe("directive");
     }

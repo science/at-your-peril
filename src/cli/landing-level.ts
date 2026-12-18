@@ -16,7 +16,7 @@ import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
 import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
-import { FIXTURE_ORIGIN, fixtureBay } from "../coast/fixture-bay.ts";
+import { FIXTURE_ORIGIN, FIXTURE_POINTS, fixtureBay } from "../coast/fixture-bay.ts";
 /** The nights chosen between at Jersey (T84). */
 type Night = "dark" | "half-moon";
 import { Rng } from "../core/rng.ts";
@@ -37,6 +37,16 @@ export const LOCAL_08 = { h: 8, m: 10 };
 const NIGHTS = { dark: { month: 10, day: 29 }, "half-moon": { month: 11, day: 7 } } as const;
 
 export const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
+
+/**
+ * The places the orders name (T93), the marks a departure may be taken from: the cove, and the two rocky points at
+ * its mouth, each at its end, where it meets its reef (the fixture bay's points).
+ */
+const COVE_PLACES = [
+  { id: COVE.id, name: COVE.name, x: COVE.x, y: COVE.y },
+  { id: "west-point", name: "the west point", x: FIXTURE_POINTS.west.x, y: FIXTURE_POINTS.west.to },
+  { id: "east-point", name: "the east point", x: FIXTURE_POINTS.east.x, y: FIXTURE_POINTS.east.to },
+];
 
 /**
  * The swell the night brings (NB18, T89 item 4), drawn by the seed apart from every other chance: the sea at four, such
@@ -147,11 +157,11 @@ function landingOrders(world: World): LevelOrders {
     id: "landing",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
     lines: [
-      `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, unseen, before first light.`,
+      `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, unseen, before first light. The cove lies between two rocky points, the west point the lower, each with a reef running off its end; its beach is sand, and the ground off it sand and shell.`,
       "Their friends will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat. Until then you will keep your ship darkened.",
       "When they are landed you will stand off, so as to be out of sight of the land by daylight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],
-    places: [{ id: COVE.id, name: COVE.name, x: COVE.x, y: COVE.y }],
+    places: COVE_PLACES,
   };
 }
 
@@ -166,6 +176,6 @@ function pickupOrders(world: World): LevelOrders {
       "They will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light, and not before, and then send your boat. If no light is shown, or the wrong one, you are not to send in.",
       "When they are aboard you will stand off, so as to be out of sight of the land by daylight, and make the best of your way to Jersey. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
     ],
-    places: [{ id: COVE.id, name: COVE.name, x: COVE.x, y: COVE.y }],
+    places: COVE_PLACES,
   };
 }

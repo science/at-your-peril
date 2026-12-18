@@ -4422,6 +4422,187 @@
       "model": []
     },
     {
+      "id": "departure-ask",
+      "section": "deck",
+      "status": "active",
+      "canonical": "take a departure from here",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "departure",
+          "by": null
+        }
+      },
+      "lexicon": [
+        "take a departure from here",
+        "take a departure",
+        "take your departure now"
+      ],
+      "jev": [],
+      "model": [],
+      "places": [
+        {
+          "id": "cove",
+          "name": "the cove",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "west-point",
+          "name": "the west point",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "east-point",
+          "name": "the east point",
+          "aliases": [],
+          "place": true
+        }
+      ]
+    },
+    {
+      "id": "departure-bearing",
+      "section": "deck",
+      "status": "active",
+      "canonical": "take a departure: the cove bears south, two miles",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "departure",
+          "by": {
+            "kind": "bearing",
+            "place": "cove",
+            "bearing": 180,
+            "nm": 2
+          }
+        }
+      },
+      "lexicon": [
+        "take a departure: the cove bears south, two miles",
+        "take a departure from the cove bearing south distant 2 miles",
+        "the cove bears south, distant two miles",
+        "take your departure, the cove south 2 miles"
+      ],
+      "jev": [],
+      "model": [],
+      "places": [
+        {
+          "id": "cove",
+          "name": "the cove",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "west-point",
+          "name": "the west point",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "east-point",
+          "name": "the east point",
+          "aliases": [],
+          "place": true
+        }
+      ]
+    },
+    {
+      "id": "departure-cross",
+      "section": "deck",
+      "status": "active",
+      "canonical": "the west point bears southwest, the east point southeast",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "departure",
+          "by": {
+            "kind": "cross",
+            "a": {
+              "place": "west-point",
+              "bearing": 225
+            },
+            "b": {
+              "place": "east-point",
+              "bearing": 135
+            }
+          }
+        }
+      },
+      "lexicon": [
+        "the west point bears southwest, the east point southeast",
+        "take a departure: the west point bears SW and the east point bears SE",
+        "fix her by the west point southwest and the east point southeast"
+      ],
+      "jev": [],
+      "model": [],
+      "places": [
+        {
+          "id": "cove",
+          "name": "the cove",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "west-point",
+          "name": "the west point",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "east-point",
+          "name": "the east point",
+          "aliases": [],
+          "place": true
+        }
+      ]
+    },
+    {
+      "id": "departure-position",
+      "section": "deck",
+      "status": "active",
+      "canonical": "our position is 48°41.5'N 2°28.3'W",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "departure",
+          "by": {
+            "kind": "position",
+            "lat": 48.69166666666667,
+            "lon": -2.4716666666666667
+          }
+        }
+      },
+      "lexicon": [
+        "our position is 48°41.5'N 2°28.3'W",
+        "we are at 48 41.5 N 2 28.3 W",
+        "take a departure from 48° 41.5' N, 2° 28.3' W",
+        "our position is latitude 48 41.5 north longitude 2 28.3 west"
+      ],
+      "jev": [],
+      "model": [],
+      "places": [
+        {
+          "id": "cove",
+          "name": "the cove",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "west-point",
+          "name": "the west point",
+          "aliases": [],
+          "place": true
+        },
+        {
+          "id": "east-point",
+          "name": "the east point",
+          "aliases": [],
+          "place": true
+        }
+      ]
+    },
+    {
       "id": "show-light",
       "section": "deck",
       "status": "active",

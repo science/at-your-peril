@@ -146,3 +146,20 @@ the shore, the water's edge and the surf on the cove's beach, and the cutter's e
 
 See also [Night](night.md): the dark, the moon, darkening ship and the lantern signal from the
 shore.
+
+
+## Taking a departure
+
+The master's reckoning is out from the start, and he keeps it by the log and the compass, so it is
+only as good as the last point he knew. When you know better, tell him, and his reckoning runs on
+from there:
+
+- **A bearing and a distance:** `take a departure: the cove bears south, two miles`. Any place your
+  orders name will do: the cove, the west point, the east point.
+- **Two bearings crossed:** `the west point bears southwest, the east point southeast`. The lines
+  must cross at thirty degrees or more, or he says they cross too fine.
+- **A position off the chart:** `our position is 48 41.5 N 2 28.3 W` (with or without the
+  degree and minute signs).
+
+He says how far it moves her from where he had her, or that it agrees with his reckoning. A bad
+fix is taken as given: he steers by it as wrongly. `take a departure` alone has him ask from what.

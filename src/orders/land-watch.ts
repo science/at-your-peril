@@ -137,8 +137,8 @@ export function whereAnswer(world: World, of: string): string {
     const n = nearestLand(world, at);
     return n ? `The nearest land bears ${compassWords(n.deg)}, ${away(n.m)}, by account, sir.` : "There's no land within fifteen miles of us by account, sir.";
   }
-  const places = world.shorePlaces ?? [];
-  const p = places.find((q) => q.id === of || q.name.toLowerCase().replace(/^the /, "") === of) ?? (PLACE_WORDS.has(of) && places.length === 1 ? places[0] : undefined)
+  const places = [...(world.shorePlaces ?? []), ...(world.levelOrders?.places ?? []).filter((q) => !world.shorePlaces?.some((s) => s.id === q.id))];
+  const p = places.find((q) => q.id === of || q.name.toLowerCase().replace(/^the /, "") === of) ?? (PLACE_WORDS.has(of) && world.shorePlaces?.length === 1 ? world.shorePlaces[0] : undefined)
     ?? batteriesAsked(world, of, at)?.[0] ?? namedPlace(world, of, at);
   if (!p) return `I have no ${of.split(" ").find((w) => BATTERY_WORDS.has(w)) ?? of} on the chart, sir.`;
   // "Where are the batteries?": each of them.
