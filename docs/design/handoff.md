@@ -597,7 +597,7 @@ be quicker. Not tried.
 
 `pickupOptionsFor(c)` in `src/cli/career-day.ts` gives the pickup the week's last morning's wind (`CoveDay`); its sea
 is the night's swell or the wind's, whichever is more (`pickupLevel`'s third argument in `landing-level.ts`). The seed
-is `careerDaySeed(c, "pickup")`. Carried as the raid's day is (`game.ts`, `play-career.ts`, `play.ts`, `record.ts`'s
+is the career's for the level (j6-more's `careerLevelSeed`). Carried as the raid's day is (`game.ts`, `play-career.ts`, `play.ts`, `record.ts`'s
 header `pickup`, `session.ts`). mission-2-joined.md, Decided here 7. Test: `test/cli/pickup-from-career.test.ts`.
 
 ### Who was lost in the raid (J6 finding 3, 2026-12-18, batteries worktree)

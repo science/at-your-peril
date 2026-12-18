@@ -83,7 +83,7 @@ function rebuild(store: CareerStore, f: NonNullable<CareerState["flow"]>): { flo
 function beginDay(dir: string, name: string, store: CareerStore, level: string, seedFlag: number | null, draw: () => number, o: PlayOptions, service = false): { lines: string[]; game: NonNullable<CareerState["game"]> } {
   // A night of mission 2 has no first command's checkpoint: the career stays at it until its end is written.
   const practice = service ? false : !beginCareerDay(store);
-  const at0 = store.load(), raidDay = service && (level === "raid" || level === "raid-night" || level === "pickup") && at0 ? at0 : null;
+  const at0 = store.load(), raidDay = service && (level === "raid" || level === "raid-night") && at0 ? at0 : null;
   // The raid and the pickup as the career's day (J6): the seed the week's for the day, unless --seed names one.
   const daySeed = raidDay && seedFlag === null ? careerDaySeed(raidDay, level) : null;
   // Every other level the career hands over takes its seed from the career's (J6's UAT, harness).

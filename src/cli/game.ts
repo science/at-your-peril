@@ -92,7 +92,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const raidDay = replay ? replay.header.raid : at && isRaid ? raidDayOf(raidOptionsFor(at)) : o.raid;
   // The pickup likewise (J6): the week's last morning's wind, and the week's seed for the night.
   const pickupDay = replay ? replay.header.pickup : at && isPickup ? pickupOptionsFor(at) ?? undefined : o.pickup;
-  const seed = (!replay && at ? careerDaySeed(at, name) : null) ?? o.seed;
+  // Only a raid from the week's morning keeps the week's seed; every other level the career's (careerLevelSeed, j6-more).
+  const seed = (!replay && at && isRaid ? careerDaySeed(at, name) : null) ?? o.seed;
   const marines = replay ? replay.header.marines : lent ?? o.marines;
   // The anchorage from the week (J4): the day's blow at the anchorage's own strength, and no stranger.
   const day = serviceStore && name === "anchorage" ? anchorageOptionsFor(serviceStore.load() ?? newCareer("")) : null;

@@ -9,7 +9,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { pickupOptionsFor } from "../../src/cli/career-day.ts";
-import { careerDaySeed } from "../../src/cli/raid-level.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { pickupLevel } from "../../src/cli/landing-level.ts";
@@ -34,13 +33,15 @@ describe("the pickup played from the career", () => {
     expect(pickupOptionsFor(newCareer("No Week"))).toBeNull();
   });
 
-  it("from the career's store, its seed is the week's for the night, and a recording of it replays the same night", () => {
+  // Its seed is the career's for the level (careerLevelSeed, j6-more), given by the caller; only a raid taken from the
+  // week's morning keeps the week's.
+  it("from the career's store, the week's wind, with the seed it is given", () => {
     const dir = mkdtempSync(join(tmpdir(), "ayp-pickup-"));
     const c = atPickup();
     careerStore("hale", dir).save(c);
     const r = startLevel("pickup", { seed: 99, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
     if ("error" in r) throw new Error(r.error);
-    expect(r.session.meta.seed).toBe(careerDaySeed(c, "pickup"));
+    expect(r.session.meta.seed).toBe(99);
     const w = r.session.clock.world, last = c.service!.week!.weather[WEEK_DAYS - 1]!;
     expect(w.wind.meanDir).toBeCloseTo(last.from, 6);
     expect(r.session.meta.pickup).toMatchObject({ wind: { from: last.from } });
