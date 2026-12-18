@@ -15,6 +15,7 @@
  * - the strand below the town: the sand flat of Erquy's anchorage, out of every arc, drying 750 m out, a longer climb,
  *   and the village and its troops 600 m off.
  */
+import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { raiseAlarm } from "../orders/battery-commander.ts";
 import { createAlarm } from "../orders/alarm.ts";
 import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
@@ -187,8 +188,8 @@ function raidOrders(world: World, night: boolean, service = false): LevelOrders 
     from: service ? "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey" : "Commodore Sir Sidney Smith, in the Diamond, off Cape Fréhel",
     lines: [
       service
-        ? `The batteries on the Cap d'Erquy, which bears ${bearingWords(world, ours(world).ship, cape)} from you, command the bay where the service is carried on, and every vessel of ours that comes within it is fired upon. You are to put a party ashore to take the battery on the cape from the land side, and spike its guns, or destroy them if you can.`
-        : `A convoy of the enemy has taken shelter in the anchorage of Erquy, under the batteries on the Cap d'Erquy, which bears ${bearingWords(world, ours(world).ship, cape)} from you. You are to put a party ashore to take the battery on the cape from the land side, and spike its guns, or destroy them if you can, so that it no longer covers the anchorage.`,
+        ? `The batteries on the Cap d'Erquy, which bears ${bearingWords(world, reckonedOf(world), cape)} from you, command the bay where the service is carried on, and every vessel of ours that comes within it is fired upon. You are to put a party ashore to take the battery on the cape from the land side, and spike its guns, or destroy them if you can.`
+        : `A convoy of the enemy has taken shelter in the anchorage of Erquy, under the batteries on the Cap d'Erquy, which bears ${bearingWords(world, reckonedOf(world), cape)} from you. You are to put a party ashore to take the battery on the cape from the land side, and spike its guns, or destroy them if you can, so that it no longer covers the anchorage.`,
       "The battery on the cape has two 24-pounders behind an earth bank, and a furnace for heating shot. The battery above the town has one gun, and a single gun stands on the point with no works round it. Their guns reach about a mile and a half; within two miles they will take the alarm at a ship of war. The enemy keeps a good lookout from the heights, and the signal post on the cape will pass the alarm to every battery of Erquy. Rocks lie off the cape to the north: go in by the west side.",
       `The cove under the cape lies out of their arcs, a twelve-minute climb to the battery. The strand below the town is a longer climb, and close under the village of Erquy, where a company of troops is quartered; once the alarm is given they will march. ${when}`,
       service

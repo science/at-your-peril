@@ -3,6 +3,7 @@
  * and the first lieutenant's reminder of the next step when the captain has given no order for a while
  * (level-orders.ts gives it). Pure: reads the world, changes nothing.
  */
+import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { ours, type World } from "./world.ts";
@@ -28,12 +29,12 @@ export function raidStep(world: World): LevelStep | null {
   if (world.levelOrders?.id === "raid-night" && me.lights !== "darkened") {
     return { aim: "Darken ship, then close the cape.", remind: "We're showing our lights, sir. The battery will see them a long way off: I'd darken ship before we stand in. (darken ship)" };
   }
-  const cove = world.shorePlaces?.find((p) => p.id === "cove");
-  // Hove to or anchored within a boat's pull of the cove: the cutter is the next thing.
-  if (cove && Math.hypot(cove.x - me.ship.x, cove.y - me.ship.y) <= NEAR_ENOUGH && (Math.abs(me.ship.u) < LYING_TO || lyingFast(me))) {
-    return { aim: "Hoist out the cutter.", remind: `The cove bears ${bearingWords(world, me.ship, cove)}, sir: near enough to send the party in. (hoist out the cutter)` };
+  const cove = world.shorePlaces?.find((p) => p.id === "cove"), at = reckonedOf(world);
+  // Hove to or anchored within a boat's pull of the cove by his reckoning: the cutter is the next thing.
+  if (cove && Math.hypot(cove.x - at.x, cove.y - at.y) <= NEAR_ENOUGH && (Math.abs(me.ship.u) < LYING_TO || lyingFast(me))) {
+    return { aim: "Hoist out the cutter.", remind: `The cove bears ${bearingWords(world, at, cove)}, sir: near enough to send the party in. (hoist out the cutter)` };
   }
-  const where = cove ? `The cove under the cape bears ${bearingWords(world, me.ship, cove)}, sir. ` : "";
+  const where = cove ? `The cove under the cape bears ${bearingWords(world, at, cove)}, sir. ` : "";
   return {
     aim: "Close the cape, outside their guns, and hoist out the cutter.",
     remind: `${where}We might stand in, heave to outside the reach of their guns, and hoist out the cutter. (heave to; hoist out the cutter)`,

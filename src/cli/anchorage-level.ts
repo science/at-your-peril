@@ -12,6 +12,7 @@
  *
  * The times and strengths are the level's choice, for the demo (test/cli/anchoring-demo.test.ts), not a forecast.
  */
+import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { addVessel, createWorld, ours, seedFor, type World } from "../orders/world.ts";
@@ -142,7 +143,7 @@ export const ANCHORAGE = { id: "anchorage", name: "the anchorage", x: 0, y: 550 
  * what is expected and what ends the day; the aims of the moment are src/orders/anchorage-aims.ts.
  */
 function anchorageOrders(world: World): LevelOrders {
-  const where = bearingWords(world, ours(world).ship, ANCHORAGE);
+  const where = bearingWords(world, reckonedOf(world), ANCHORAGE);
   return {
     id: "anchorage",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",

@@ -182,7 +182,7 @@ describe("what would you advise? With an aim in hand, and aground (fault 2)", ()
 
   it("the anchorage: bring her to in about nine fathoms on the sand, as its written orders have it (T93)", () => {
     const s = createSession(anchorageLevel(1), { autoPause: "off" });
-    expect(say(s, "what would you advise?")).toBe("Master: Bring her to in about nine fathoms on the sand, sir: the anchorage bears south, about a mile and a half.");
+    expect(say(s, "what would you advise?")).toBe("Master: Bring her to in about nine fathoms on the sand, sir: the anchorage bears south, about thirteen cables.");
   });
 
   it("aground: lay out the kedge and heave her off on the flood", () => {

@@ -6,6 +6,7 @@
  * - The anchorage, not yet brought up, by its written orders (T93): "Bring her to in about nine fathoms on the sand, sir:
  *   the anchorage bears south, about a mile." Without them, the nearest ground of five or six fathoms by the chart.
  */
+import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { bottomAt, chartedDepth } from "../coast/coast.ts";
 import { tackleOf } from "../orders/anchors.ts";
@@ -58,7 +59,7 @@ function aimAdvice(world: World): string | null {
   }
   if (world.aims?.some((a) => /\ban anchor\b/i.test(a)) && !v.crew.moored) {
     const place = world.levelOrders?.id === "anchorage" ? world.levelOrders.places?.[0] : undefined;
-    if (place && world.coast) return `Bring her to in about nine fathoms on the ${groundWords(bottomAt(world, place))}, sir: the anchorage bears ${bearingWords(world, v.ship, place)}.`;
+    if (place && world.coast) return `Bring her to in about nine fathoms on the ${groundWords(bottomAt(world, place))}, sir: the anchorage bears ${bearingWords(world, reckonedOf(world), place)}.`;
     const bottom = berthBottom(world);
     if (bottom) return `Bring her to in five or six fathoms on the ${bottom}, sir.`;
   }

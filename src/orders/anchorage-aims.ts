@@ -4,6 +4,7 @@
  * gives it). The user's UAT found the goals unclear: they let go, then made sail with the anchor down. Pure: reads the
  * world, changes nothing.
  */
+import { reckonedOf } from "./dead-reckoning.ts";
 import { depthAt } from "../coast/coast.ts";
 import { toKnots } from "../core/units.ts";
 import { LONG_SCOPE, tackleOf } from "./anchors.ts";
@@ -26,7 +27,7 @@ export function anchorageStep(world: World): LevelStep | null {
   if (cv?.state === "taken") return { aim: `Done: ${name} is taken. Ride out the day at your anchors.` };
   if (cv?.state === "escaped") return { aim: `${upperFirst(name)} has got away. Ride out the day at your anchors.` };
   if (!down.length) {
-    const where = bearingWords(world, me.ship, place);
+    const where = bearingWords(world, reckonedOf(world), place);
     if (!tackle.some((a) => (a.id === "best-bower" || a.id === "small-bower") && (a.bent || a.work?.kind === "bend"))) {
       return { aim: "Have the cables bent, and stand in to the anchorage in the cove.", remind: `The anchorage bears ${where}, sir, and the cables are not bent. (have the cables bent)` };
     }

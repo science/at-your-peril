@@ -53,7 +53,9 @@ describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
     const cove = w.shorePlaces!.find((p) => p.id === "cove")!;
     ours(w).ship.x = cove.x - 1500;
     ours(w).ship.y = cove.y + 3000;
-    expect(raidStep(w)).toMatchObject({ aim: "Hoist out the cutter.", remind: expect.stringMatching(/^The cove bears south-southeast, about two miles, sir: near enough to send the party in\. \(hoist out the cutter\)$/) });
+    // Where the master reckons her: the first lieutenant reads his reckoning (J6's UAT, finding 8).
+    w.reckoned = { ...w.reckoned!, x: cove.x - 1500, y: cove.y + 3000 };
+    expect(raidStep(w)).toMatchObject({ aim: "Hoist out the cutter.", remind: expect.stringMatching(/^The cove bears south-southeast, about eighteen cables, sir: near enough to send the party in\. \(hoist out the cutter\)$/) });
   });
 
   it("by night, darken ship first", () => {

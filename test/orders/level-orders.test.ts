@@ -72,7 +72,7 @@ describe("the first lieutenant's reminder", () => {
   it("says the cove's bearing and distance from where she is", () => {
     const w = landingLevel(6), me = ours(w).ship;
     expect(bearingWords(w, me, { x: me.x, y: me.y - 3 * 1852 })).toBe("south, about three miles");
-    expect(bearingWords(w, me, { x: me.x + 1852 * 1.5, y: me.y })).toBe("east, about a mile and a half");
+    expect(bearingWords(w, me, { x: me.x + 1852 * 1.5, y: me.y })).toBe("east, about fifteen cables");
     expect(bearingWords(w, me, { x: me.x, y: me.y + 500 })).toBe("north, about two and a half cables");
   });
 });
@@ -121,5 +121,27 @@ describe("the pickup's aim before the light, with her lying off already", () => 
     const step = pickupStep(w)!;
     expect(step.aim).toMatch(/^Lie off the cove, darkened, until eight/);
     expect(step.remind).toBeUndefined();
+  });
+});
+
+describe("one reckoning for both officers (J6's UAT, finding 8: the master and the first lieutenant gave different bearings)", () => {
+  it("in the raid, the first lieutenant's bearing of the cove is the master's, from his reckoning, with the same distance", async () => {
+    const { raidLevel } = await import("../../src/cli/raid-level.ts");
+    const { raidStep } = await import("../../src/orders/raid-aims.ts");
+    const { whereAnswer } = await import("../../src/orders/land-watch.ts");
+    const w = raidLevel(1), me = ours(w).ship;
+    // His reckoning a mile out to the east of the truth.
+    w.reckoned = { ...w.reckoned!, x: me.x + 1852, y: me.y };
+    const master = /bears ([a-z -]+), ([0-9.]+) (mile|cable)s?/.exec(whereAnswer(w, "cove"))!;
+    const said = raidStep(w)!.remind!;
+    expect(said).toContain(`bears ${master[1]}, about`);
+    expect(bearingWords(w, w.reckoned!, w.shorePlaces!.find((p) => p.id === "cove")!)).toBe(/bears (.*), sir\. /.exec(said)![1]);
+  });
+
+  it("gives the distance by the master's own rounding: cables under two miles, half miles under five", () => {
+    const w = landingLevel(6), me = ours(w).ship;
+    expect(bearingWords(w, me, { x: me.x, y: me.y + 1852 * 1.33 })).toBe("north, about thirteen cables");
+    expect(bearingWords(w, me, { x: me.x, y: me.y + 1852 * 2.2 })).toBe("north, about two miles");
+    expect(bearingWords(w, me, { x: me.x, y: me.y + 1852 * 7.4 })).toBe("north, about seven miles");
   });
 });

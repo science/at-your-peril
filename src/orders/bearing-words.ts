@@ -5,9 +5,11 @@
 import { compassWords } from "../core/angles.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import type { Pt } from "../core/relative.ts";
+import { byEye } from "../core/distance.ts";
 import type { World } from "./world.ts";
 
-const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 
 /** A count by the half in words, of a unit: "a mile and a half", "two and a half cables", "three miles". */
 function halves(n: number, unit: string): string {
@@ -18,11 +20,16 @@ function halves(n: number, unit: string): string {
   return `${w}${half ? " and a half" : ""} ${unit}s`;
 }
 
-/** Where `to` lies from `from`: the compass point in words, and the distance as an officer would say it. */
+/**
+ * Where `to` lies from `from`: the compass point in words, and the distance as an officer would say it, rounded as the
+ * master rounds it (`byEye`: the half cable inside five cables, the cable inside two miles, the half mile inside five,
+ * the mile beyond), so that he and the first lieutenant give one figure (J6's UAT, finding 8). `from` is the master's
+ * reckoning when it is our ship (`reckonedOf`).
+ */
 export function bearingWords(_world: World, from: Pt, to: Pt): string {
   const dx = to.x - from.x, dy = to.y - from.y;
-  const nm = Math.hypot(dx, dy) / NAUTICAL_MILE, deg = (Math.atan2(dx, dy) * 180) / Math.PI;
-  const far = nm < 1 ? halves(Math.round(nm * 20) / 2, "cable") : halves(Math.round(nm * 2) / 2, "mile");
+  const nm = byEye(Math.hypot(dx, dy) / NAUTICAL_MILE), deg = (Math.atan2(dx, dy) * 180) / Math.PI;
+  const far = nm < 2 ? halves(Math.round(nm * 20) / 2, "cable") : halves(nm, "mile");
   return `${compassWords(deg)}, about ${far}`;
 }
 
