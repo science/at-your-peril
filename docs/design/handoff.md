@@ -2852,7 +2852,8 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     (`bandQuads`). The frame's `lightsSeen`: a shore light the watch reported and that is not showing, with the true
     bearing it was reported on, how long ago, its flashes and its name, for half an hour (`nightOf` in
     `src/present/captain-frame.ts`; the watch's `at` in `src/orders/lanterns.ts`); the page marks it on the horizon
-    along that bearing, and at the edge. Golden unchanged.
+    along that bearing, and at the edge. Golden unchanged. The charted label says his doubt in his own words
+    (`doubtWords` is ce's `withinWords`, `src/core/words.ts`): "(± three miles)".
   - **The horizon over her rail** (finding 15, 2026-12-18, the agent's UAT of mission 2): the
     rail's height along her length (sheer, the hammocks in the nettings) now lives in
     `tools/deck/src/rail.ts`, which ship3d.ts draws from; `eyeOverRail` raises the captain's eye on

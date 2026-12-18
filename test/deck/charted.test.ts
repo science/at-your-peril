@@ -91,11 +91,14 @@ describe("the master's doubt drawn as a band (finding 14)", () => {
     expect(bandStrength(185)).toBeGreaterThan(bandStrength(3704));
   });
 
+  // The master's own words for his doubt (withinWords, src/core/words.ts; ce, 2026-12-18): the label says what he says.
   it("labels the shore with his doubt as he would say it", () => {
     expect(chartedWords(undefined)).toBe("by the reckoning");
-    expect(chartedWords(3700)).toBe("by the reckoning (± 2 miles)");
-    expect(doubtWords(190)).toBe("a cable or two");
-    expect(doubtWords(930)).toBe("half a mile");
-    expect(doubtWords(1850)).toBe("a mile");
+    expect(chartedWords(3700)).toBe("by the reckoning (± two miles)");
+    expect(doubtWords(370)).toBe("a cable or two");
+    expect(doubtWords(1110)).toBe("half a mile");
+    expect(doubtWords(2220)).toBe("a mile");
+    expect(doubtWords(2780)).toBe("a mile and a half");
+    expect(doubtWords(4630)).toBe("two and a half miles");
   });
 });

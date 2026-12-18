@@ -5,6 +5,7 @@
  * the charted shore is out with it, as it would be in his head. Pure: tested in test/deck/charted.test.ts.
  */
 import { fromLatLon, type LatLon } from "../../../src/core/geo.ts";
+import { withinWords } from "../../../src/core/words.ts";
 import { offsetToScene } from "./geometry.ts";
 
 /** The charted shore is drawn within this of her (m): beyond, it is under the horizon and the night anyway. */
@@ -87,18 +88,12 @@ export function bandStrength(doubt: number | undefined): number {
 }
 
 /**
- * His doubt as the master says it (metres, his "within so much"): "a cable or two", "half a mile", "a mile", "2 miles".
- * ESTIMATE of his rounding, to be read from the master's own words when they land (ce, the reckoning's doubt).
+ * His doubt as the master says it (metres, his "within so much"): his own words (`withinWords`, src/core/words.ts),
+ * "a cable or two", "half a mile", "a mile and a half", "two miles", so the label says what he says.
  */
-export function doubtWords(m: number): string {
-  const nm = m / 1852;
-  if (nm < 0.3) return "a cable or two";
-  if (nm < 0.75) return "half a mile";
-  if (nm < 1.5) return "a mile";
-  return `${Math.round(nm)} miles`;
-}
+export const doubtWords = withinWords;
 
-/** The label's small words: "by the reckoning", with his doubt when the frame has it ("by the reckoning (± 2 miles)"). */
+/** The label's small words: "by the reckoning", with his doubt when the frame has it ("by the reckoning (± two miles)"). */
 export function chartedWords(doubt: number | undefined): string {
   return doubt === undefined ? "by the reckoning" : `by the reckoning (± ${doubtWords(doubt)})`;
 }
