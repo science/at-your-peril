@@ -17,6 +17,9 @@ import { horizonDistance } from "../core/horizon.ts";
 import { eyeOf, momentOf, showsLights } from "../orders/clarity.ts";
 import { DAYLIGHT_LUX, lightsShow, skyLight } from "../weather/light.ts";
 import { lanternLit } from "../orders/lanterns.ts";
+import { REACH as BATTERY_REACH } from "../orders/battery-commander.ts";
+import { marchFor } from "../orders/raid-ashore.ts";
+import type { Battery } from "../orders/battery.ts";
 import { partyOf, placeOf } from "../orders/landing.ts";
 import { surfLine, waterEdge, type ShorePlace } from "../coast/beach.ts";
 import { depthAt, tideHeight } from "../coast/coast.ts";
@@ -157,6 +160,47 @@ export interface Frame {
    * (Vessel.shoals), apart from the truth. Absent in a world with no coast.
    */
   coast?: { tide: { height: number; rising: boolean }; stream?: { dir: number; kn: number }; underKeel?: number; believed?: { x: number; y: number }[] };
+  /** The batteries ashore (batteries.md, model 11; BA9j): each one's place, arc, reach, state, guns and furnace. Absent with none. */
+  batteries?: BatteryFrame[];
+  /** The raid ashore (BA9j): its battery, the party's stage and strength, and the troops' clock. Absent with none sent. */
+  raid?: RaidFrame;
+}
+
+export interface BatteryFrame {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  /** The bearing it faces and its traverse either side (deg), and how far its commander engages (m). */
+  facing: number;
+  arc: number;
+  reach: number;
+  /**
+   * Quiet; alarmed and manning its guns; manned; firing once it has opened; driven from its guns for a while
+   * (slackened); or silenced, with no gun left to serve.
+   */
+  state: "quiet" | "alarmed" | "manned" | "firing" | "slackened" | "silenced";
+  gunners: number;
+  /** Gunners killed or wounded. */
+  down: number;
+  guns: { id: string; state: "served" | "dismounted" | "spiked" | "burst" }[];
+  /** Its furnace, if it has one: cold, lit and heating, or the shot hot. */
+  furnace?: "cold" | "heating" | "hot";
+}
+
+export interface RaidFrame {
+  battery: string;
+  stage: "boats" | "climbing" | "assault" | "work" | "down" | "beach" | "over";
+  /** The landing place, as the officers name it. */
+  place: string;
+  /** The men landed and those killed, wounded or taken. */
+  men: number;
+  lost: number;
+  work: "spike" | "destroy";
+  discovered?: boolean;
+  /** The troops: not yet alarmed, marching (up in `troopsIn` s), or up with the party. */
+  troops: "quiet" | "marching" | "up";
+  troopsIn?: number;
 }
 
 export interface SkyFrame {
@@ -863,6 +907,36 @@ export function snapshot(world: World, events: GameEvent[] = []): Frame {
     ...(world.lanterns?.length ? { lanterns: world.lanterns.map((l) => ({ id: l.id, name: l.name, x: l.x, y: l.y, lit: lanternLit(l, world.t), answered: l.answered !== undefined })) } : {}),
     ...(world.coast && world.shorePlaces?.length ? { beaches: beachFrames(world) } : {}),
     ...(world.coast ? { coast: coastFrame(world) } : {}),
+    ...(world.batteries?.length ? { batteries: world.batteries.map((b) => batteryFrame(world, b)) } : {}),
+    ...(world.raid ? { raid: raidFrame(world) } : {}),
+  };
+}
+
+/** A battery as the god view draws it (BA9j). */
+function batteryFrame(world: World, b: Battery): BatteryFrame {
+  const t = world.t;
+  const state: BatteryFrame["state"] = b.silenced !== undefined ? "silenced"
+    : (b.slackUntil ?? -Infinity) > t ? "slackened"
+    : b.opened !== undefined ? "firing"
+    : b.alarm && t >= (b.mannedAt ?? Infinity) ? "manned"
+    : b.alarm ? "alarmed" : "quiet";
+  const f = b.furnace;
+  return {
+    id: b.id, name: b.name, x: b.x, y: b.y, facing: b.facing, arc: b.arc, reach: BATTERY_REACH, state,
+    gunners: b.gunners, down: b.down, guns: b.guns.map((g) => ({ id: g.id, state: g.state })),
+    ...(f ? { furnace: f.readyAt !== undefined && t >= f.readyAt ? "hot" as const : f.litAt !== undefined ? "heating" as const : "cold" as const } : {}),
+  };
+}
+
+/** The raid as the god view tells it (BA9j): the troops quiet until the alarm, which may lie ahead of now. */
+function raidFrame(world: World): RaidFrame {
+  const r = world.raid!, t = world.t;
+  const up = r.alarmAt !== undefined && world.raidGround ? r.alarmAt + marchFor(world.raidGround, r.plan.place) : undefined;
+  const troops: RaidFrame["troops"] = up === undefined || t < r.alarmAt! ? "quiet" : t < up ? "marching" : "up";
+  return {
+    battery: r.plan.battery, stage: r.stage, place: placeOf(world, r.plan.place)?.name ?? r.plan.place,
+    men: partyOf(world, r.party)?.count ?? r.plan.men + r.plan.marines, lost: r.lost, work: r.plan.work,
+    ...(r.discovered ? { discovered: true } : {}), troops, ...(troops === "marching" ? { troopsIn: up! - t } : {}),
   };
 }
 

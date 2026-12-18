@@ -3,7 +3,8 @@
  * unit tested.
  *
  * - **The captain's eye** leaves out everything a player could not know: the opposing captain's mind
- *   (the panel, the chart layer, the inspector's copy of it) and the prediction ghost. With it, a
+ *   (the panel, the chart layer, the inspector's copy of it), the prediction ghost, and the batteries' states and
+ *   the raid ashore (BA9j). With it, a
  *   picture is fair to play from; without it, the same picture is for review.
  * - **The one-frame mode:** the page opened with `?recording=<url>&t=<seconds>&eye=1` loads that
  *   god-view recording, shows the frame at that game time, and needs no game running. The play
@@ -13,7 +14,7 @@ import type { ShipFrame } from "../../../src/inspect/frame.ts";
 import type { Layers } from "./render.ts";
 
 /** The layers that show what only the god view knows of the enemy. */
-export const ENEMY_LAYERS = ["mind", "ghost"] as const satisfies readonly (keyof Layers)[];
+export const ENEMY_LAYERS = ["mind", "ghost", "batteries"] as const satisfies readonly (keyof Layers)[];
 
 /** The layers drawn: as set, less the enemy's under the captain's eye. */
 export function shownLayers(layers: Layers, captainsEye: boolean): Layers {

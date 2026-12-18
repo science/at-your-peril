@@ -16,6 +16,7 @@ import { bearingLabel, markPoints, shipLabel, type BearingMarks } from "./bearin
 import { anchorShare, anchorText, coloursText, lowWaterText, offView, shortLines, towards, vesselLines, COLOURS_COLOR } from "./words.ts";
 import { errandText, lanternLook, skyText, tideText, SKY_COLOR } from "./night.ts";
 import { agroundText, coastText, errorLook } from "./coast.ts";
+import { arcPoints, batteryText, raidText, BATTERY_COLOR } from "./batteries.ts";
 import type { ChartError } from "../../../src/inspect/coast-grid.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 
@@ -26,6 +27,8 @@ export interface Layers {
   coast?: boolean;
   /** The night and the beach: the sky's band, lights, lanterns, the water's edge and the surf (absent in older saved settings: drawn). */
   night?: boolean;
+  /** The batteries ashore and the raid (BA9j): each arc to its reach by its state, its words, and the raid's line (absent in older saved settings: drawn). */
+  batteries?: boolean;
   grid: boolean; wind: boolean; objects: boolean; course: boolean; track: boolean; events: boolean; nav: boolean; deadAngle: boolean;
   hull: boolean; rig: boolean; sailForces: boolean; rudder: boolean; motion: boolean; forces: boolean; intent: boolean; ghost: boolean;
   /** The master's reckoning (absent in older saved settings: drawn). */
@@ -254,6 +257,7 @@ export function draw(s: Scene, d: DrawInput): void {
   if (L.events) drawEvents(s.world, c, d.events);
   if (L.night !== false) drawBeaches(s, c, frame);
   if (L.night !== false) drawLanterns(s, c, frame);
+  if (L.batteries !== false) drawBatteries(s, c, frame);
   if (L.night !== false) for (const v of frame.ships) if (v.lit) { const p = worldToScreen(c, v.pose); s.overlay.circle(p.x, p.y, 3).fill(0xffd36a); }
 
   const ds = shipDrawScale(c.scale, ship.dims.lwl, view.scaleMode);
@@ -441,6 +445,19 @@ function drawLanterns(s: Scene, c: Camera, frame: Frame): void {
     if (look.fill) s.overlay.circle(p.x, p.y, 5).fill(look.color);
     else s.overlay.circle(p.x, p.y, 5).stroke({ width: 1.5, color: look.color });
     label(s, l.name, p.x + 8, p.y - 6, look.color, 10);
+  }
+}
+
+/** The batteries (BA9j): each one's arc out to its reach, faintly filled in its state's colour, its words, and the raid against it. */
+function drawBatteries(s: Scene, c: Camera, frame: Frame): void {
+  for (const b of frame.batteries ?? []) {
+    const color = BATTERY_COLOR[b.state];
+    const pts = arcPoints(b).flatMap((q) => { const p = worldToScreen(c, q); return [p.x, p.y]; });
+    s.overlay.poly(pts).fill({ color, alpha: 0.06 }).stroke({ width: 1, color, alpha: 0.6 });
+    const p = worldToScreen(c, b);
+    s.overlay.rect(p.x - 4, p.y - 4, 8, 8).fill(color);
+    label(s, batteryText(b), p.x + 8, p.y + 4, color, 10);
+    if (frame.raid?.battery === b.id) label(s, raidText(frame.raid), p.x + 8, p.y + 4 + LINE_H, 0xe8f1f5, 10);
   }
 }
 

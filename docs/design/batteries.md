@@ -482,7 +482,18 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     guns burst and the magazine blown at 21:04, the party back at 22:01; some twenty seconds of play. Over seeds 1 to
     6 the guns were destroyed at 3, 5 and 6; at 1 and 2 the assault was heard and the troops came up first; at 4
     the party was seen and beaten back.
-
+- **BA9j, the god view's layer (model 11):** the frame gains `batteries` (each one's place, facing, arc, the
+  commander's reach, its state, its gunners and those down, each gun's state, and the furnace cold, heating or hot)
+  and `raid` (its battery, stage, landing place, the men landed and lost, the work, whether discovered, and the
+  troops quiet, marching with the seconds until they are up, or up). The state is silenced, else slackened (driven
+  from its guns), else firing once it has opened, else manned, else alarmed while it mans its guns, else quiet. The
+  page draws each battery's arc out to its reach, faintly filled in its state's colour, a square at its middle, its
+  line of words, and under it the raid's line (`tools/viz/src/batteries.ts`, tested in `test/viz/batteries.test.ts`;
+  the frame in `test/inspect/battery-frame.test.ts`). A layer of its own, "batteries and the raid", on by default.
+  - Differs: the furnace's heat is a word, not a bar, and the gunners' fear is shown as "driven from its guns" while
+    it lasts, not as a figure. Fire aboard is not in this layer (the ship's own panel has it).
+  - Under the captain's eye the whole layer is left out (`ENEMY_LAYERS`): a battery's alarm and the raid ashore are
+    what the captain learns only by his officers' reports.
 
 ## Decided here (for the user to overrule)
 
