@@ -99,6 +99,30 @@ describe("the visualizer's live link", () => {
     page.ws.close();
   });
 
+  it("hands every line a page sends to the terminal's loop when it takes them, so quit and the menu work as typed there (the user's UAT, 2026-12-17)", async () => {
+    const s = createSession(frigateAtSea({ heading: 90 }));
+    const taken: string[] = [];
+    server = await startVizServer(s, { port: 0, onLine: async (line) => { taken.push(line); } });
+    const page = await connect(server.wsUrl);
+    await page.waitFor((m) => m.type === "hello");
+    page.ws.send(JSON.stringify({ type: "command", line: "quit" }));
+    await new Promise((r) => setTimeout(r, 200));
+    expect(taken).toEqual(["quit"]);
+    expect(s.quit).toBe(false);
+    page.ws.close();
+  });
+
+  it("without a terminal's loop, says plainly that a game quit from the page goes on at the terminal", async () => {
+    const s = createSession(frigateAtSea({ heading: 90 }));
+    server = await startVizServer(s, { port: 0 });
+    const page = await connect(server.wsUrl);
+    await page.waitFor((m) => m.type === "hello");
+    page.ws.send(JSON.stringify({ type: "command", line: "quit" }));
+    const reply = await page.waitFor((m) => m.type === "log" && (m.lines as string[]).some((l) => /terminal/.test(l)));
+    expect((reply.lines as string[]).join(" ")).toMatch(/Level ended/);
+    page.ws.close();
+  });
+
   it("runs her ahead on request and sends the prediction ghost, refreshed as she sails", async () => {
     const s = createSession(frigateAtSea({ heading: 90 }), { autoPause: false });
     server = await startVizServer(s, { port: 0, liveHz: 50 });

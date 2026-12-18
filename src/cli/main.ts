@@ -39,6 +39,8 @@ const PAGE_DIR = join(import.meta.dirname, "..", "..", "tools", "viz", "dist");
 /** The captain's view's built page, served at /deck/ (the-captains-view.md). */
 const DECK_DIR = join(import.meta.dirname, "..", "..", "tools", "deck", "dist");
 const MENU_PROMPT = "level> ", GAME_PROMPT = "captain> ";
+/** Told in the pages when a level or the game ends, wherever it was quit from (the user's UAT, 2026-12-17). */
+const LEVEL_ENDED = "Level ended: back at the level menu (it is shown here and in the terminal).", GAME_ENDED = "The game is ended. Start it again at the terminal.";
 
 async function main(argv: string[]): Promise<void> {
   const args = parseArgs(argv);
@@ -174,10 +176,14 @@ async function main(argv: string[]): Promise<void> {
         port: args.viz.port,
         staticDir: PAGE_DIR,
         deckDir: DECK_DIR,
-        onCommand: (line, out) => {
+        // A line from either page goes into the same queue as the terminal's, as if typed there: "quit" in a level
+        // returns to the menu, at the menu it ends the game, and the menu's choices work (the user's UAT, 2026-12-17).
+        onLine: (line) => {
           if (process.stdout.isTTY) process.stdout.write("\r\x1b[K");
-          for (const l of [`> ${line} (from the visualizer)`, ...out]) console.log(l);
-          prompt(true);
+          console.log(`> ${line} (from the visualizer)`);
+          const done = queue.then(() => take(line, true));
+          queue = done;
+          return done;
         },
       });
     } else viz?.use(session);
@@ -199,7 +205,9 @@ async function main(argv: string[]): Promise<void> {
   };
 
   /** One line typed: a choice at the menu, or a line for the game. */
-  const take = async (line: string): Promise<void> => {
+  const take = async (line: string, fromPage = false): Promise<void> => {
+    // A line from a page between levels is shown there as typed; in a level the game's own echo does it.
+    if (fromPage && !level) viz?.log([`> ${line}`]);
     if (line.trim() === "viz") {
       print([viz ? `Dev visualizer: ${viz.url}` : "The visualizer is off (start with --viz)."]);
       return;
@@ -216,7 +224,7 @@ async function main(argv: string[]): Promise<void> {
     }
     if (!level) {
       const choice = chooseLevel(line);
-      if ("quit" in choice) rl.close();
+      if ("quit" in choice) { print([GAME_ENDED]); rl.close(); }
       else if ("level" in choice) { if (!(await go(choice.level.name))) showMenu(); }
       else if ("papers" in choice) print(papersAtMenu());
       else if (choice.error) print([choice.error]);
@@ -231,6 +239,7 @@ async function main(argv: string[]): Promise<void> {
       const keeper = level.career;
       level = null;
       for (const l of out) console.log(l);
+      viz?.log([...out, LEVEL_ENDED], true);
       // A career level quit: the attempt counted, then the career's next step (the scenes, or the choice to play again or skip).
       const after = keeper?.quit();
       if (after === "written" || after === "counted") { if (!(await toCareer([""]))) showMenu(); }

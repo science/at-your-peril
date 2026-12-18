@@ -2545,6 +2545,15 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     are hidden. The ground is 0.62 opaque (was the slate's 0.82), the letters shadowed. Narrow
     (under `NARROW`, 260 px) the filter bar shows `WORDS_FILTERS[].short`. A question is an officer's
     line ending in "?" or any line with ⚑; "answered" means the captain has typed a line since.
+  - **The guns' crews stay at their guns** (2026-12-17): `stepsAside` in `tools/deck/src/crew.ts`.
+  - **Quit from the page** (2026-12-17, the user: "quitting from the command view interface doesn't do
+    anything"): it set `session.quit`, said "Very good, sir." and nothing else; the terminal's loop
+    never knew, so the level's timer ran on and every later line from the page was refused with "That
+    game is over". Menu choices, the career's prompts and `viz` were likewise refused from the page.
+    Now `VizOptions.onLine` (given by `main.ts`) hands every page line to the terminal's own queue
+    (`take(line, true)`), so the page is the terminal's equal; `LEVEL_ENDED` and `GAME_ENDED` are told in
+    the pages. Without `onLine` (play.ts, tests) a quit from the page says `QUIT_FROM_PAGE`. Browser
+    check: the last describe in `test/deck/e2e.test.ts` spawns `main.ts --viz 0`.
 - **Found:** the play harness's pictures come from a game whose clock does not run, so a wake shows
   only after `wait` or `next` moves the game on. Headless Chromium draws the page at 2 or 3 frames a
   second under SwiftShader; a real graphics card is needed to judge its pace.

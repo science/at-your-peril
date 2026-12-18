@@ -3,6 +3,7 @@
  * Slow, and needs Chromium and a built page, so it is skipped unless DECK_E2E=1. Run it with
  * ./scripts/test.sh deck. DECK_SHOTS=<folder> saves a picture at each step.
  */
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
@@ -590,4 +591,49 @@ describe.skipIf(!RUN)("the land from the quarterdeck in the browser (the-coast.m
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "12-the-land.png") }); }
     expect(errors).toEqual([]);
   });
+});
+
+describe.skipIf(!RUN)("quit from the deck page, in the game as the terminal runs it (the user's UAT, 2026-12-17)", () => {
+  let browser: Browser;
+  let page: Page;
+  let game: ChildProcessWithoutNullStreams;
+  let said = "";
+  const heard = (re: RegExp, ms = 60_000) => new Promise<void>((done, fail) => {
+    const end = Date.now() + ms;
+    const look = () => { if (re.test(said)) done(); else if (Date.now() > end) fail(new Error(`not heard ${re}: ${said.slice(-800)}`)); else setTimeout(look, 100); };
+    look();
+  });
+
+  beforeAll(async () => {
+    game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), "out-and-back", "--seed", "1", "--viz", "0", "--no-save", "--offline", "--no-journal"], { cwd: mkdtempSync(join(tmpdir(), "deck-quit-")) });
+    game.stdout.on("data", (b: Buffer) => { said += b.toString(); });
+    game.stderr.on("data", (b: Buffer) => { said += b.toString(); });
+    await heard(/The captain's view: (\S+)/);
+    const url = /The captain's view: (\S+)/.exec(said)![1]!;
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 });
+    await page.goto(url);
+    await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0; }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    if (game && game.exitCode === null) game.kill();
+  });
+
+  it("quit in the level goes back to the level menu, told on the page; quit at the menu ends the game", async () => {
+    const words = () => page.evaluate(() => document.querySelector("#words")!.textContent ?? "");
+    await page.fill("#cmd-input", "quit");
+    await page.press("#cmd-input", "Enter");
+    await page.waitForFunction(() => /Level ended: back at the level menu/.test(document.querySelector("#words")!.textContent ?? ""), undefined, { timeout: 30_000 });
+    await heard(/quit \(from the visualizer\)[\s\S]*level> /);
+    // The menu is shown on the page as well.
+    expect(await words()).toMatch(/Free sailing/);
+    const exited = new Promise<number | null>((done) => game.on("exit", (code) => done(code)));
+    await page.fill("#cmd-input", "quit");
+    await page.press("#cmd-input", "Enter");
+    await page.waitForFunction(() => /The game is ended/.test(document.querySelector("#words")!.textContent ?? ""), undefined, { timeout: 30_000 });
+    expect(await exited).toBe(0);
+  }, 120_000);
 });

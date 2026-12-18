@@ -134,7 +134,11 @@ the hands stand and work.
 ## The instruments
 
 - **The order line**, at the foot: every order and every command of the game, typed as at the
-  terminal ("make for number one", "x20", "next", "marks").
+  terminal ("make for number one", "x20", "next", "marks"). It goes into the same queue as the
+  terminal's, so everything typed there works here too: **quit** in a level ends it and brings
+  back the level menu (shown here as well, "Level ended: back at the level menu"), a level's number
+  at the menu starts it, the career's prompts take their answers here, and **quit** at the menu
+  ends the game ("The game is ended").
 - **The officers' words**, on the right: everything the terminal says, from the level's opening
   on: what you typed, and every answer and report. A page opened late, or reloaded, is told it all.
   The bar above them filters what is shown: **All**; **Orders**, your orders and the answers to

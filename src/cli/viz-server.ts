@@ -77,7 +77,15 @@ export interface VizOptions {
   benchDir?: string;
   /** Told of every command a page sends, with the reply (so the terminal can show it). */
   onCommand?: (line: string, out: string[]) => void;
+  /**
+   * The terminal's own loop (main.ts): given, every line a page sends is handed to it, as if typed at the terminal,
+   * so "quit", the level menu's choices and the career's prompts work from the page (the user's UAT, 2026-12-17).
+   */
+  onLine?: (line: string) => Promise<void>;
 }
+
+/** Said in the pages when a level is quit from one with no terminal's loop to go back to. */
+export const QUIT_FROM_PAGE = "Level ended: the game goes on at the terminal (choose a level there).";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
@@ -192,13 +200,17 @@ export async function startVizServer(first: Session, opts: VizOptions = {}): Pro
   };
   /** A line typed in either page: run as if typed at the terminal. */
   const command = (line: string) => {
+    if (opts.onLine) {
+      void opts.onLine(line).then(() => { flush(); if (pov.clients.size) chartIfChanged(); });
+      return;
+    }
     if (session.quit) {
       logAll([`> ${line}`, "That game is over: choose a level in the terminal."]);
       return;
     }
     void submit(session, line).then((out) => {
       opts.onCommand?.(line, out);
-      logAll([`> ${line}`, ...out], true);
+      logAll([`> ${line}`, ...out, ...(session.quit ? [QUIT_FROM_PAGE] : [])], true);
       flush();
       // A command with the clock stopped (the eraser, say) changes the chart without a step.
       if (pov.clients.size) chartIfChanged();
