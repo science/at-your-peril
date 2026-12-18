@@ -81,6 +81,25 @@ describe("the lead kept going (CS6)", () => {
     expect(said(w, sail(w, 200), "Sounding")).toEqual(["Leadsman: No bottom with this line!"]);
   });
 
+  // The raid by night at the chart (2026-12-18): standing in, in seventeen fathoms and steady, "And a quarter
+  // seventeen!" five times in four minutes. In deep water under way he calls on a change of a whole fathom or the bottom,
+  // or every five minutes; inside ten fathoms, every cast.
+  it("under way in more than ten fathoms, calls when the water changes by a fathom, not every cast", () => {
+    const tide = 16.5 * FATHOM - 18.33; // sixteen fathoms and a half along the line she sails, y = 900
+    const w = sloopAt(-800, 900, tide, { speedKn: 4, kn: 6 }), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    const calls = said(w, sail(w, 280), "Sounding");
+    expect(v.casts!.length).toBeGreaterThanOrEqual(5);
+    expect(calls.length).toBeLessThanOrEqual(2);
+  });
+
+  it("under way inside ten fathoms, calls every cast", () => {
+    const w = sloopAt(-800, 300, 0, { speedKn: 4, kn: 6 }), v = w.ships[0]!;
+    keepLead(w, v, { by: "captain" });
+    const calls = said(w, sail(w, 280), "Sounding");
+    expect(calls.length).toBe(v.casts!.length);
+  });
+
   it("brings up a clean lead over rock", () => {
     const w = sloopAt(ROCK_CELL.x, ROCK_CELL.y, 10), v = w.ships[0]!;
     keepLead(w, v, { by: "captain" });

@@ -24,9 +24,10 @@ He calls the depth to the nearest quarter fathom, in the words seamen used in th
 His reading is good to a few tenths of a fathom. The depth he finds is the water she is in now,
 with the tide, not the depth printed on the chart.
 
-With no way on her (at anchor, aground, hove to, or lying still) he goes on casting, and the master
-keeps every cast, but he sings out only when the water has changed by a mark or a deep, when the
-arming brings up a new bottom, or every five minutes. "No bottom" he calls once, and again only
+With no way on her (at anchor, aground, hove to, or lying still), or under way in ten fathoms or
+more, he goes on casting, and the master keeps every cast, but he sings out only when the water has
+changed by a mark or a deep, when the arming brings up a new bottom, or every five minutes. Inside
+ten fathoms under way he sings out every cast. "No bottom" he calls once, and again only
 after he has found bottom and lost it, or after half an hour.
 
 ## The arming

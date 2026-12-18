@@ -1170,7 +1170,7 @@ The master wants a fathom under her keel, by every cast and the chart where he r
   "No bottom with the hand line, sir, where..."       not where he reckons her: the deep-sea lead?
   "We'll lose the water here before long, sir"         lying still on a falling tide
   "She's setting down on the land, sir"                hove to or drifting: he offers to stand off
-Told no of a shoal, he asks again only within a cable. Lying still, the lead sings out on a change.
+Told no of a shoal, he asks again only within a cable. Still or past ten fathoms: calls on a change.
 
 Told to make for a place on a coast, he lays her way among the shoals himself, a cable off at the
 tide's lowest in two hours, more for his doubt of her place; with no such way he says so.

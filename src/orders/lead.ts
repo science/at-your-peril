@@ -152,15 +152,18 @@ export function stepLead(world: World, v: Vessel, master: boolean): GameEvent[] 
     if (bottom !== lead.bottom) { data.bottom = bottom; newBottom = true; }
     lead.bottom = bottom;
   }
-  // With no way on her (riding, aground, hove to or lying still) the water seldom changes: he calls when it has
+  // With no way on her (riding, aground, hove to or lying still), or in ten fathoms and more, he calls when it has
   // changed by a mark or a deep, when the bottom changes, or every five minutes. Every cast is kept all the same.
   const still = !!v.crew.moored || !!v.ship.aground || v.crew.manoeuvre?.kind === "heave-to" || kn < NO_WAY_KN;
+  // Under way outside pilot water the same: every cast in seventeen fathoms buried the officers' words at the chart
+  // (the raid by night, 2026-12-18). Inside ten fathoms every cast is called.
+  const quiet = still || (fathoms !== null && fathoms >= PILOT_FM);
   const last = lead.called, whole = (f: number | null) => (f === null ? null : Math.floor(f));
   const same = !!last && whole(last.fathoms) === whole(fathoms) && !newBottom && world.t - last.t < STILL_CALL_S;
   // No bottom again he calls only after half an hour: once bottom is found and lost, he calls it afresh (the landing at
   // the chart, found in play; every five minutes was still a dozen calls an hour, ce's play of 2026-12-18).
   const deepAgain = fathoms === null && !!last && last.fathoms === null && world.t - last.t < NO_BOTTOM_AGAIN_S;
-  if (!(still && same) && !deepAgain) {
+  if (!(quiet && same) && !deepAgain) {
     events.push({ t: world.t, type: "Sounding", significance: 1, data });
     lead.called = { t: world.t, fathoms };
   }
