@@ -731,6 +731,8 @@ Plan: `docs/design/batteries.md` (its "As built" says what each step came out as
   the layer `batteries`, left out under the captain's eye.
 - **T93, the raid's written orders and aims:** `raidOrders` (raid-level.ts) and `raidStep` (`src/orders/raid-aims.ts`,
   keyed "raid" and "raid-night" in `LEVEL_STEPS`).
+- **The coast's alarm (Decided here 13):** `commandBattery` raises "coast" when `alarmReached(world, b)`; the raid's
+  levels leave `World.alarm` unset.
 - **For T88 (the mission's chain):** start the raid with `raidLevel(seed, raidOptionsFor(career, { night }))`: the
   marines the admiral lent (`LENT_MARINES` in the career's fittings) go with the party.
 - **The night's alarm (Decided here 12):** by night an assault on a surprised guard is heard in the village

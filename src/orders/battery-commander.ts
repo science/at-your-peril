@@ -13,6 +13,7 @@
  *
  * In a forecast (a copy of the world sailed ahead) he gives no new orders, as every commander (commander.ts, rule 3).
  */
+import { alarmReached } from "./alarm.ts";
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
 import { GUN_KINDS } from "../ship/guns.ts";
@@ -81,6 +82,8 @@ export function commandBattery(world: World, b: Battery, struck: readonly GameEv
       out.push(raiseAlarm(world, b, "ship", v.id));
       break;
     }
+    // The alarm come along the coast to his district's signal post (T88's alarm.ts).
+    if (!b.alarm && alarmReached(world, b)) out.push(raiseAlarm(world, b, "coast"));
   }
   if (b.alarm) tendFurnace(world, b, diceOf(world, b));
   if (!b.alarm || t < b.mannedAt! || !canServe(b) || b.slackUntil! > t) return out;

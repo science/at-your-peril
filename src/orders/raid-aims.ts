@@ -6,6 +6,13 @@
 import { bearingWords } from "./bearing-words.ts";
 import type { LevelStep } from "./level-orders.ts";
 import { ours, type World } from "./world.ts";
+import { NAUTICAL_MILE } from "../core/units.ts";
+import { lyingFast } from "./anchor-watch.ts";
+
+/** Near enough to the cove to send the party from (m): a boat's pull of under an hour (ESTIMATE). */
+const NEAR_ENOUGH = 3 * NAUTICAL_MILE;
+/** Lying to: under a knot and a half through the water (m/s). */
+const LYING_TO = 0.77;
 
 export function raidStep(world: World): LevelStep | null {
   const r = world.raid;
@@ -17,10 +24,15 @@ export function raidStep(world: World): LevelStep | null {
   if (boat && me.boats.boats[boat]?.stage === "afloat") {
     return { aim: "Send the party: \"land the party\".", remind: "The boat's alongside, sir, and the party's ready to go down into her. (land the party to spike the battery)" };
   }
+  if (Object.values(me.boats.boats).some((b) => b?.stage === "hoisting out")) return { aim: "Hoist out the cutter: she's going into the water." };
   if (world.levelOrders?.id === "raid-night" && me.lights !== "darkened") {
     return { aim: "Darken ship, then close the cape.", remind: "We're showing our lights, sir. The battery will see them a long way off: I'd darken ship before we stand in. (darken ship)" };
   }
   const cove = world.shorePlaces?.find((p) => p.id === "cove");
+  // Hove to or anchored within a boat's pull of the cove: the cutter is the next thing.
+  if (cove && Math.hypot(cove.x - me.ship.x, cove.y - me.ship.y) <= NEAR_ENOUGH && (Math.abs(me.ship.u) < LYING_TO || lyingFast(me))) {
+    return { aim: "Hoist out the cutter.", remind: `The cove bears ${bearingWords(world, me.ship, cove)}, sir: near enough to send the party in. (hoist out the cutter)` };
+  }
   const where = cove ? `The cove under the cape bears ${bearingWords(world, me.ship, cove)}, sir. ` : "";
   return {
     aim: "Close the cape, outside their guns, and hoist out the cutter.",

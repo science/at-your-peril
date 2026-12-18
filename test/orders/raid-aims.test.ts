@@ -48,6 +48,14 @@ describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
     }
   });
 
+  it("hove to within three miles of the cove: hoist out the cutter", () => {
+    const w = raidLevel(1);
+    const cove = w.shorePlaces!.find((p) => p.id === "cove")!;
+    ours(w).ship.x = cove.x - 1500;
+    ours(w).ship.y = cove.y + 3000;
+    expect(raidStep(w)).toMatchObject({ aim: "Hoist out the cutter.", remind: expect.stringMatching(/^The cove bears south-southeast, about two miles, sir: near enough to send the party in\. \(hoist out the cutter\)$/) });
+  });
+
   it("by night, darken ship first", () => {
     const w = raidLevel(1, { night: true });
     expect(raidStep(w)!.aim).toBe("Darken ship, then close the cape.");
@@ -58,6 +66,7 @@ describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
   it("with the cutter alongside: land the party; at the council: settle the plan; sent: bring them off", () => {
     const w = raidLevel(1);
     expect(hoistOut(w).ok).toBe(true);
+    expect(raidStep(w)).toEqual({ aim: "Hoist out the cutter: she's going into the water." });
     for (let i = 0; i < 1200 && ours(w).boats.boats["first-cutter"]?.stage !== "afloat"; i++) stepWorld(w);
     expect(raidStep(w)).toMatchObject({ aim: "Send the party: \"land the party\".", remind: expect.stringMatching(/The boat's alongside, sir/) });
     openCouncil(w);

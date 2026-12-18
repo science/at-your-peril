@@ -91,6 +91,8 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   };
   world.raidLevel = { battery: ERQUY };
   world.levelOrders = raidOrders(world, !!opts.night);
+  // The coast's signal posts (T88's alarm.ts) are not set here: the post on the cape would see her close in and alarm
+  // every battery of Erquy, which changes the raid's balance (batteries.md, Decided here 13; for the user).
   world.damage = "real"; // no umpires aboard: a King's ship against the enemy, as in the first command (the T90 UAT)
   world.aims = ["Take the battery on the cape: spike its guns, or destroy them", "Bring the party off"];
   return world;
