@@ -196,6 +196,14 @@ describe("the master's warnings (CS7)", () => {
     expect(Math.abs(norm180(heading - 330))).toBeLessThan(45);
   });
 
+  // J7 4 (the raid by day, seed 2): from sixteen fathoms to twelve and a half in two minutes, she was turned back out
+  // of the bay, in water no danger to her. The lead's shoaling matters inside ten fathoms.
+  it("does not call shoaling in deep water fast: sixteen to twelve and a half fathoms", () => {
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4 }), v = w.ships[0]!;
+    for (const [i, fm] of [[0, 15.75], [1, 14.5], [2, 13.5], [3, 12.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
+    expect(said(w, sail(w, 10), "shoaling-fast")).toEqual([]);
+  });
+
   it("does not call a slow shoaling fast", () => {
     const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4 }), v = w.ships[0]!;
     for (const [i, fm] of [[0, 12], [1, 11.5], [2, 11], [3, 10.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });

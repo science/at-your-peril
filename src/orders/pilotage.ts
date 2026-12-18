@@ -203,6 +203,8 @@ function lessThanChart(world: World, v: Vessel): Seen | null {
 const SHOALING_GAP = 120;
 /** The last three casts, none deeper than the one before, this much less in all (m): the lead shoaling fast. */
 const SHOALING_FALL = 3 * FATHOM;
+/** It matters only inside this depth (m): ten fathoms, where the night orders call the captain for soundings. */
+const SHOALING_WITHIN = 10 * FATHOM;
 
 /**
  * The course to stand back the way she came (J7 4): the reverse of her heading, or, if that lies inside the wind, the
@@ -231,7 +233,7 @@ function shoalingFast(world: World, v: Vessel): Seen | null {
   for (let i = 1; i < 4; i++) {
     if (run[i]!.t - run[i - 1]!.t > SHOALING_GAP || run[i]!.fathoms! > run[i - 1]!.fathoms!) return null;
   }
-  if ((run[0]!.fathoms! - run[3]!.fathoms!) * FATHOM < SHOALING_FALL - 1e-9) return null;
+  if ((run[0]!.fathoms! - run[3]!.fathoms!) * FATHOM < SHOALING_FALL - 1e-9 || run[3]!.fathoms! * FATHOM > SHOALING_WITHIN) return null;
   const last = run[3]!;
   return noticed("shoaling-fast", {
     grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)), back: "1" },

@@ -23,14 +23,19 @@ function player(s: Session) {
   };
   /**
    * Wait a minute at a time until `done`, answering the officers as this captain would: yes to the master's
-   * warning of shoal water and to running the guns out, no to his other offers, and the course kept.
+   * warning of shoal water (but not to the chart's unless the lead finds under ten fathoms), to running the guns
+   * out and to heaving to for the cutter, no to his other offers, and the course kept.
    */
   const waitUntil = (done: () => boolean, minutes: number): void => {
     for (let i = 0; i < minutes && !done() && !s.dayEnded; i++) {
       const out = execute(s, "wait 1");
       log.push(...out);
       const q = out.find((l) => /Shall I|Shall we|Your orders/.test(l));
-      if (q) say(/shoal|run out/i.test(q) ? "yes" : /Your orders/.test(q) ? "resume" : "no");
+      // Shoal water the chart gives where the master reckons her, ahead or as she drifts, unless the lead has found under
+      // ten fathoms, he declines: the master's reckoning is a cable or two out on this course, and he goes by the lead (J7 4, the
+      // warnings from his reckoning; before it, the chart was read where she truly was, and this play kept clear).
+      const cast = ours(s.clock.world).casts?.at(-1), deep = !cast || cast.fathoms === null || cast.fathoms >= 10;
+      if (q) say(/the chart gives|setting down/.test(q) && deep ? "no" : /shoal|run out|cutter.*heave to/i.test(q) ? "yes" : /Your orders/.test(q) ? "resume" : "no");
     }
     expect(done() || s.dayEnded, log.slice(-30).join("\n")).toBe(true);
   };
