@@ -315,6 +315,15 @@ control, like the working-up board's stations; the orders inside an episode go t
   cove's district loses a tenth of it, so a noise exactly two off raises Erquy by a ninth and lowers it by a tenth, a
   little net), `quietDay(att, busy)` (half way back to rest where nothing was done) and `roused(att)` (the sum, for the
   warship, model 5). Nothing reads it yet. Tests: `test/exercise/week-attention.test.ts`.
+- **WK4, the alarm passed (2026-12-17):** `src/orders/alarm.ts`: `World.alarm` (`AlarmState`: the posts and the hops
+  on their way), `createAlarm(world)` (the seven posts west to east from T74's places, each with its district,
+  `POST_DISTRICT`, and its neighbours; its height from the chart less mean sea level, 0 with no coast),
+  `giveAlarm(world, post)` (once only; it draws the hops to its neighbours: by day 10 to 25 minutes, by night 20 to
+  45, in thick weather under a mile an hour for each 10 km, each from a stream of its own by `seedFor`, so the world's
+  dice are untouched), `alarmReached(world, battery)` for T85's commander, and `stepAlarm` in `stepWorld`, which
+  also gives the alarm at a battery's district post when its commander is alarmed by anything but the coast's word
+  (Saint-Quay's district, with two posts, gives it at Saint-Quay). `PostAlarmed` is a log event; nothing places posts
+  in a level yet, and the smoke and fire seen are WK4's second part. Tests: `test/orders/alarm.test.ts`.
 
 ## Decided here (for the user to overrule)
 

@@ -103,6 +103,7 @@ import { keepBalance } from "./balance.ts";
 import { keepSpares } from "./spares.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
+import { stepAlarm, type AlarmState } from "./alarm.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -147,6 +148,8 @@ export interface World {
   epoch?: number;
   /** Guns ashore (batteries.md, battery.ts); none on open water. */
   batteries?: Battery[];
+  /** The coast's signal posts and the alarm passing between them (the-week.md, model 4); none, no posts. */
+  alarm?: AlarmState;
   /** What the watch last noted of the sky, dark or light and the moon up or not (sky-watch.ts); set at the first step. */
   sky?: SkyWatch;
   /** What our watch has made of the land: when it was last in sight (land-watch.ts, NB12). */
@@ -650,6 +653,8 @@ export function stepWorld(world: World): GameEvent[] {
     // What our deck sees of a furnace lit: its smoke, by day (batteries.md, model 5).
     events.push(...watchFurnaces(world));
   }
+  // The alarm along the coast: its hops come due, and a battery alarmed by what it saw gives it (the-week.md, model 4).
+  if (world.alarm) events.push(...stepAlarm(world, events));
   // A raid on a battery: its beats ashore on game time (batteries.md, model 8).
   if (world.raid || world.raidDue) events.push(...stepRaid(world));
   if (world.raidLevel) events.push(...watchRaidLevel(world));
