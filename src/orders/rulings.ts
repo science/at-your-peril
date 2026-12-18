@@ -84,7 +84,16 @@ export const GLANCE = 20;
 
 /** The weight (lb) of one ball of the shot fired: a single ball, or one of grape's nine or canister's half-pound balls. */
 function ballLb(gunLb: number, shot: ShotKind): number {
-  return shot === "grape" ? gunLb / 9 : shot === "canister" ? 0.5 : gunLb;
+  return shot === "grape" ? gunLb / 9 : shot === "canister" ? 0.5 : shot === "chain" || shot === "bar" ? gunLb / 2 : gunLb;
+}
+
+/**
+ * The diameter a ball strikes the hull with (m). Chain and bar are two half-balls joined (the user's decision,
+ * 2026-12-18): half the weight, and half the round ball's diameter for piercing, so they seldom go through a side
+ * except very close. Every other shot, its own ball's diameter.
+ */
+function strikingDiameter(gunLb: number, shot: ShotKind): number {
+  return shot === "chain" || shot === "bar" ? ballDiameter(gunLb) / 2 : ballDiameter(ballLb(gunLb, shot));
 }
 
 // --- The decks and where the men are -------------------------------------------------------------
@@ -411,7 +420,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
   // The gun that fired it, a ship's or a battery's (batteries.md, model 2); an unknown gun as an 18-pounder.
   const gunLb = gunOf(world, s.by, s.gun)?.shotLb ?? 18;
   const pellets = Number(s.pellets ?? 1);
-  const ball = ballLb(gunLb, s.shot), d = ballDiameter(ball);
+  const d = strikingDiameter(gunLb, s.shot);
   const multi = s.shot === "grape" || s.shot === "canister";
   const base: Ruling = { t: world.t, by: s.by, kind: "through", men: 0 };
   if (s.part === "hull") {

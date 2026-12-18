@@ -39,6 +39,16 @@ describe("whether a ball goes through (gunnery.md, D8)", () => {
     expect(scantlingsOf(THAMES).side).toBeLessThan(side);
   });
 
+  // The user's decision (2026-12-18): chain and bar in the hull are half-weight balls of half the diameter, so they
+  // seldom pierce a side except very close.
+  it("chain and bar lodge in her side where round shot at the same speed goes through", () => {
+    for (const shot of ["chain", "bar"]) {
+      const w = engaged({ south: 300 });
+      expect(rule(w, target(w), struck(w, side(), { speed: 350 }) as never)!.kind).toBe("through");
+      expect(rule(w, target(w), struck(w, side(), { speed: 350, shot }) as never)!.kind).toBe("lodged");
+    }
+  });
+
   it("rules a ball that cannot pierce lodged, and does no harm", () => {
     const w = engaged({ south: 300 });
     const r = rule(w, target(w), struck(w, side(), { speed: 150 }) as never)!;

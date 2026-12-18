@@ -351,6 +351,22 @@ Two items, both in `roadmap.md`:
 3. **The rigging as a target of its own (R4).** Recommended, yes. Without it chain cuts nothing
    once the sails are taken in for fighting, which is when it is fired.
 
+## Decided here (the user, 2026-12-18)
+
+The user's UAT asked for the officers to warn of a poor match of shot and aim. The strike model contradicted
+two of the warnings, and the user decided each, passed on by define-captain-chart-design:
+
+1. **Chain and bar in the hull are historical.** They were two half-balls joined, and poor at piercing. In the
+   hull they are ruled as half-weight balls with half the round ball's diameter for penetration
+   (`strikingDiameter` in `src/orders/rulings.ts`). Penetration goes with the diameter, so they pierce a side
+   only very close, near the muzzle's speed. The first lieutenant's "Chain will do little to her hull, sir:
+   round shot would serve" is then true. Their work aloft (SHOT_WORK) is unchanged. The sham fight's par over
+   seeds 1 to 8 did not move (a mean of 50.5 minutes, the same time at every seed); only seed 4's men put out
+   changed, 14 to 10, where chain had struck a hull.
+2. **Grape aloft keeps its rigging cut** (0.18 a round, more than round shot's 0.10): no balance change there.
+   The user asked instead that grape and canister laid at the rigging, close in, hit the men in the tops:
+   "grape is probably very dangerous for topmen, which are prime seamen". This is being built.
+
 ## As built (2026-12-08)
 
 R1 to R7 are built and landed, each with its tests first. Where the code lives is in the raking-fire
