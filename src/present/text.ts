@@ -142,11 +142,14 @@ function orderDone(e: GameEvent, world: World): string | null {
   if (kind === "full-and-by") return `Full and by, sir: ${compassName(v.heading)}.`;
   if (kind === "beat-to") return "We've fetched the mark, sir.";
   if (kind === "make-for" && d.place && world.coast) {
-    // At a place in the level's orders (J6): the lead's depth and the arming's ground, and he heaves her to there.
-    const at = { x: v.x, y: v.y }, fm = Math.max(1, Math.round(depthAt(world, at) / FATHOM)), ground = bottomAt(world, at);
-    const lead = `${numberWords(fm)} fathom${fm === 1 ? "" : "s"}${ground === "unknown" ? "" : `, ${ground}`}`;
-    if (typeof d.short === "number") return `I'll heave her to here, sir, ${numberWords(d.short)} cables short of ${String(d.name)}: I'd not lie closer in this wind. ${capital(lead)}.`;
-    return `We're at ${String(d.name)}, sir: ${lead}. I'll heave her to here.`;
+    // At a place in the level's orders (J6): the lead's last cast and the arming's ground, and he heaves her to there.
+    // By the lead, not the water under her (the pickup at the chart: "twenty-one fathoms, sand" where the hand line had
+    // just found no bottom); nothing if no cast is recent.
+    const cast = ours(world).casts?.at(-1), recent = cast && world.t - cast.t <= ARRIVAL_CAST_S ? cast : null;
+    const lead = !recent ? null : recent.fathoms === null ? "no bottom with the hand line"
+      : `${fathomWords(recent.fathoms).toLowerCase()}${recent.bottom && recent.bottom !== "unknown" ? `, ${recent.bottom}` : ""}`;
+    if (typeof d.short === "number") return `I'll heave her to here, sir, ${numberWords(d.short)} cables short of ${String(d.name)}: I'd not lie closer in this wind.${lead ? ` ${capital(lead)}.` : ""}`;
+    return lead ? `We're at ${String(d.name)}, sir: ${lead}. I'll heave her to here.` : `We're at ${String(d.name)}, sir. I'll heave her to here.`;
   }
   if (kind === "chase" && d.how === "rake") return `We've crossed ${possessive(String(d.name))} stern, sir. Steady on ${compassName(v.heading)}.`;
   if (kind === "chase") return `We're up with ${String(d.name)}, sir: a cable off.`;
@@ -915,6 +918,9 @@ function chartWithTide(f: Readonly<Record<string, string>>): string {
   const paper = fathomWords(Number(f.paper)).toLowerCase(), tide = Math.round(Number(f.chart));
   return tide === Number(f.paper) ? paper : `${paper}, ${numberWords(tide)} with the tide`;
 }
+
+/** A cast this recent (s) is the depth the master gives on reaching a place in the orders. */
+const ARRIVAL_CAST_S = 180;
 
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",

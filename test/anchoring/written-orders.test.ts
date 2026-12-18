@@ -165,7 +165,7 @@ describe("heaving to with room to leeward (the coordinator and ce, 2026-12-18)",
     expect(p.y - ANCHORAGE.y).toBeGreaterThanOrEqual(2 * CABLE);
   });
 
-  it("and says so, with the lead's depth: 'I'd not lie closer in this wind'", () => {
+  it("and says so: 'I'd not lie closer in this wind', with the lead's depth if it is going", () => {
     const w = anchorageLevel(1);
     w.wind.meanDir = 0;
     w.levelOrders!.places![0]!.anchor = false;
@@ -174,7 +174,26 @@ describe("heaving to with room to leeward (the coordinator and ce, 2026-12-18)",
     const events: GameEvent[] = [];
     for (let i = 0; i < 40 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
     const done = events.find((e) => e.type === "OrderCompleted")!;
-    expect(describeEvent(done, w)).toMatch(/^Master: I'll heave her to here, sir, [a-z-]+ cables short of the anchorage: I'd not lie closer in this wind\. [A-Z][a-z-]+ fathoms(, [a-z]+)?\.$/);
+    expect(describeEvent(done, w)).toMatch(/^Master: I'll heave her to here, sir, [a-z-]+ cables short of the anchorage: I'd not lie closer in this wind\.( [A-Z][a-z-]+ fathoms(, [a-z]+)?\.| No bottom with the hand line\.)?$/);
+  });
+
+  // The pickup at the chart (2026-12-18): hove to thirteen cables short of the cove he said "Twenty-one fathoms, sand",
+  // the truth under her, where the hand line had just found no bottom: the depth is the lead's last cast, or none.
+  it("gives the depth by the lead's last cast, not the water under her: no bottom, or nothing with no cast", () => {
+    const w = anchorageLevel(1);
+    w.wind.meanDir = 0;
+    w.levelOrders!.places![0]!.anchor = false;
+    const s = createSession(w, { autoPause: "off" });
+    execute(s, "make for the anchorage");
+    const events: GameEvent[] = [];
+    for (let i = 0; i < 40 * 120 && !events.some((e) => e.type === "OrderCompleted"); i++) events.push(...stepWorld(w));
+    const done = events.find((e) => e.type === "OrderCompleted")!, me = ours(w), at = { x: me.ship.x, y: me.ship.y };
+    me.casts = [{ t: w.t - 30, ...at, reckoned: at, fathoms: null }];
+    expect(describeEvent(done, w)).toMatch(/I'd not lie closer in this wind\. No bottom with the hand line\.$/);
+    me.casts = [{ t: w.t - 30, ...at, reckoned: at, fathoms: 9.5, bottom: "sand" }];
+    expect(describeEvent(done, w)).toMatch(/I'd not lie closer in this wind\. Nine fathoms and a half, sand\.$/);
+    me.casts = [];
+    expect(describeEvent(done, w)).toMatch(/I'd not lie closer in this wind\.$/);
   });
 
   it("at the level's westerly, where she is to anchor: the anchorage itself", () => {
