@@ -16,7 +16,11 @@
   "shell",
   "gravel",
   "rock",
-  "unknown"
+  "unknown",
+  "fine sand",
+  "coarse sand",
+  "stones",
+  "weed"
  ],
  "dangers": [
   {

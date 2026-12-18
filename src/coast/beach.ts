@@ -3,7 +3,7 @@
  * the bottom and the tide. Where the sea breaks, how high the surf stands, where a beach is, and where the water
  * ends along a line from seaward to the shore at a given time.
  */
-import { bottomAt, chartedDepth, depthAt, type Coastal } from "./coast.ts";
+import { bottomAt, chartedDepth, depthAt, type Bottom, type Coastal } from "./coast.ts";
 
 interface Pt { x: number; y: number }
 
@@ -34,9 +34,12 @@ export function breakerHeight(world: Coastal, pt: Pt, seaHeight: number, t: numb
 }
 
 /** Whether `pt` is beach: sand, shell or gravel that dries at some state of the tide. */
+/** The drying ground a boat may run up on: sand of every grain, shell, gravel and stones (shingle); not mud or rock. */
+const BEACH_KINDS: ReadonlySet<Bottom> = new Set<Bottom>(["sand", "fine sand", "coarse sand", "shell", "gravel", "stones"]);
+
 export function isBeach(world: Coastal, pt: Pt): boolean {
   const b = bottomAt(world, pt);
-  return (b === "sand" || b === "shell" || b === "gravel") && chartedDepth(world, pt) < 0;
+  return BEACH_KINDS.has(b) && chartedDepth(world, pt) < 0;
 }
 
 /** How finely the lines below are walked (m). */

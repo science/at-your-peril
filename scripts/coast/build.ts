@@ -131,11 +131,57 @@ function rings(g: Feature["geometry"]): number[][][] {
 
 // ------------------------------------------------------------------------------------- the bottom
 
-/** SHOM's natures de fond codes (typelem) as the game's kinds. */
+/**
+ * SHOM's natures de fond codes (typelem) as the game's kinds: fine sand (NFSF), coarse sand (NFSG) and stones (NFC,
+ * cailloutis) keep their own kinds (the-coast.md, the bottom on the chart, decision 1); the mixed gravels stay gravel.
+ */
 const NDF: Record<string, Bottom> = {
-  NFRoche: "rock", NFS: "sand", NFSF: "sand", NFSG: "gravel", NFG: "gravel", NFC: "gravel", NFGC: "gravel",
+  NFRoche: "rock", NFS: "sand", NFSF: "fine sand", NFSG: "coarse sand", NFG: "gravel", NFC: "stones", NFGC: "gravel",
   NFCG: "gravel", NFSFV: "mud", NFSV: "mud", NFV: "mud", NFSC: "shell",
 };
+
+/** Rock covered at low water and shallower than this (m below datum) is weed over rock, where the kelp grows (ESTIMATE). */
+const WEED_DEPTH = 10;
+
+/**
+ * The bottom where neither survey has it (the-coast.md, the bottom on the chart, decision 3): a rule by depth and the
+ * distance from rock, not a painting, after the period's word for the bay (fine sands in its shallows, sand and shell
+ * over the scallop grounds, coarse sand in the deeper water and about the rocky plateaux). Each threshold an ESTIMATE.
+ */
+const UNKNOWN_RULE = { nearRock: 300, shallow: 10, shellTo: 25 };
+
+function unknownKind(depthM: number, fromRockM: number): Bottom {
+  if (fromRockM < UNKNOWN_RULE.nearRock) return "coarse sand";
+  if (depthM < UNKNOWN_RULE.shallow) return "fine sand";
+  if (depthM < UNKNOWN_RULE.shellTo) return "shell";
+  return "coarse sand";
+}
+
+/** Each cell's distance (m) from the nearest rock cell, by eight-way steps (near enough for the rule above). */
+function distanceFromRock(p: Plane, bottom: Uint8Array): Float32Array {
+  const n = p.cols * p.rows, far = new Float32Array(n).fill(Infinity), rock = BOTTOMS.indexOf("rock");
+  for (let k = 0; k < n; k++) if (bottom[k] === rock) far[k] = 0;
+  const d1 = p.cell, d2 = p.cell * Math.SQRT2;
+  for (let j = 0; j < p.rows; j++) for (let i = 0; i < p.cols; i++) {
+    const k = j * p.cols + i;
+    if (i > 0) far[k] = Math.min(far[k]!, far[k - 1]! + d1);
+    if (j > 0) {
+      far[k] = Math.min(far[k]!, far[k - p.cols]! + d1);
+      if (i > 0) far[k] = Math.min(far[k]!, far[k - p.cols - 1]! + d2);
+      if (i < p.cols - 1) far[k] = Math.min(far[k]!, far[k - p.cols + 1]! + d2);
+    }
+  }
+  for (let j = p.rows - 1; j >= 0; j--) for (let i = p.cols - 1; i >= 0; i--) {
+    const k = j * p.cols + i;
+    if (i < p.cols - 1) far[k] = Math.min(far[k]!, far[k + 1]! + d1);
+    if (j < p.rows - 1) {
+      far[k] = Math.min(far[k]!, far[k + p.cols]! + d1);
+      if (i < p.cols - 1) far[k] = Math.min(far[k]!, far[k + p.cols + 1]! + d2);
+      if (i > 0) far[k] = Math.min(far[k]!, far[k + p.cols - 1]! + d2);
+    }
+  }
+  return far;
+}
 
 /**
  * The source maps in EMODnet Geology's substrate layer that are used: only Augris et al. (2006), Paimpol to
@@ -150,7 +196,10 @@ function substrateKind(p: Record<string, unknown>): Bottom {
   if (/roche|rocher/.test(s)) return "rock";
   if (/maerl|coquill/.test(s)) return "shell";
   if (/vase/.test(s)) return "mud";
+  if (/cailloutis/.test(s)) return "stones";
   if (/gravier|caillou|blocs|galet/.test(s)) return "gravel";
+  if (/sable(s)? fin/.test(s)) return "fine sand";
+  if (/sable(s)? grossier/.test(s)) return "coarse sand";
   if (/sable/.test(s)) return "sand";
   return ({ 1: "mud", 2: "sand", 3: "gravel", 4: "gravel", 5: "rock" } as Record<number, Bottom>)[Number(p.folk_5cl)] ?? "unknown";
 }
@@ -306,6 +355,16 @@ function build(): void {
   // Rock keeps its shallowest sounding over the cell.
   for (let k = 0; k < n; k++) {
     if (BOTTOMS[bottom[k]!] === "rock" && !struck[k] && !Number.isNaN(rockShallow[k]!)) depth[k] = Math.min(depth[k]!, rockShallow[k]!);
+  }
+
+  // Weed over rock where rock lies covered at low water in less than WEED_DEPTH; then the unknown, below the highest
+  // tide, by the rule (the land keeps "unknown": nobody sounds it).
+  const weed = BOTTOMS.indexOf("weed"), rock = BOTTOMS.indexOf("rock"), unknown = BOTTOMS.indexOf("unknown");
+  for (let k = 0; k < n; k++) if (bottom[k] === rock && depth[k]! > 0 && depth[k]! < WEED_DEPTH) bottom[k] = weed;
+  const fromRock = distanceFromRock(p, bottom.map((b) => (b === weed ? rock : b)));
+  for (let k = 0; k < n; k++) {
+    if (bottom[k] !== unknown || !(depth[k]! > -HAT)) continue;
+    bottom[k] = BOTTOMS.indexOf(unknownKind(Math.max(0, depth[k]!), fromRock[k]!));
   }
 
   // Islets and rocks above the highest tide smaller than a cell: the closed natural shorelines under 60 m across.

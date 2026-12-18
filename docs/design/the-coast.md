@@ -706,6 +706,13 @@ bring up the same kinds.
   (ESTIMATES: fine sand as sand, coarse sand a little less, stones under gravel, weed next to rock). Weed is weed over
   rock: `rocky(b)` in `src/coast/coast.ts` is rock or weed, and the holing, bilging, cable chafe and advice read it.
   No grid holds the new kinds yet: step B, the build's remapping and the rule for the unknown, rebuilds the bay.
+- **CB1, step B** (built 2026-12-18): the build (`scripts/coast/build.ts`) keeps SHOM's fine sand (NFSF), coarse sand
+  (NFSG) and stones (NFC), and Ifremer's "sable fin", "sable grossier" and "cailloutis"; rock covered at low water
+  in less than 10 m is weed over rock (`WEED_DEPTH`); the unknown below the highest tide is filled by
+  `UNKNOWN_RULE` (ESTIMATES): coarse sand within 300 m of rock, fine sand under 10 m, sand and shell to 25 m, coarse
+  sand deeper. The sea of the grid, by kind: coarse sand 43% (most of it the deep offing, filled by the rule), gravel
+  18%, sand 15%, fine sand 10%, shell 5%, rock 5%, weed 2%, stones 2%, mud 1%. A beach is any grain of sand, shell,
+  gravel or stones that dries (`BEACH_KINDS`, `src/coast/beach.ts`).
 - **CB2:** `ChartSpec.soundings` (`src/coast/period-chart.ts`), read by `chartCoast`; `BOTTOM_LETTERS`. Built
   2026-12-18.
 - **CB3:** the deck's chart page prints the casts' letters ("9 s"), and a cast with no bottom as a bare dot, its

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fromLatLon, type LatLon } from "../../src/core/geo.ts";
-import { bottomAt, chartedDepth, tideHeight } from "../../src/coast/coast.ts";
+import { BOTTOMS, bottomAt, chartedDepth, tideHeight } from "../../src/coast/coast.ts";
 import { coefficient, harmonicHeight } from "../../src/coast/tide.ts";
 import { streamAt } from "../../src/coast/streams.ts";
 import { KNOT } from "../../src/core/units.ts";
@@ -68,10 +68,24 @@ describe("the bay of Saint-Brieuc's data (the-coast.md, CS2)", () => {
   });
 
   it("knows the bottom by its kind where the charts have it", () => {
-    expect(bottomAt(bay, at({ lat: 48.54, lon: -2.68 }))).toBe("sand");
+    // SHOM's fine sand (NFSF): the fine sands of Saint-Brieuc, folded into "sand" before CB1.
+    expect(bottomAt(bay, at({ lat: 48.54, lon: -2.68 }))).toBe("fine sand");
     const kinds = new Set<string>();
     for (let k = 0; k < coast.bottom.length; k += 97) kinds.add(String(coast.bottom[k]));
     expect(kinds.size).toBeGreaterThanOrEqual(5);
+  });
+
+  it("has the finer kinds the surveys name, weed on the shallow rocks, and no unknown in the sea (the bottom on the chart, CB1)", () => {
+    const counts = new Map<string, number>();
+    let sea = 0, unknownSea = 0;
+    for (let k = 0; k < coast.bottom.length; k++) {
+      const kind = BOTTOMS[coast.bottom[k]!]!, d = coast.depth[k]! / 10;
+      counts.set(kind, (counts.get(kind) ?? 0) + 1);
+      if (d > -HAT) { sea++; if (kind === "unknown") unknownSea++; }
+      if (kind === "weed") expect(d, "weed grows on rock covered at low water, under ten metres").toBeGreaterThanOrEqual(0);
+    }
+    expect(unknownSea / sea).toBe(0);
+    for (const kind of ["fine sand", "coarse sand", "stones", "weed"]) expect(counts.get(kind) ?? 0, kind).toBeGreaterThan(100);
   });
 });
 
