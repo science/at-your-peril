@@ -1,5 +1,5 @@
 /** Scenario set-ups for the REPL and the demo. */
-import { raidLevel } from "./raid-level.ts";
+import { raidDescribed, raidLevel, type RaidDay } from "./raid-level.ts";
 import { pilotageTrial } from "./pilotage-level.ts";
 import { APOLLO } from "../ship/classes/apollo.ts";
 import { createWorld, stepWorld, type World, ours } from "../orders/world.ts";
@@ -56,6 +56,8 @@ export interface ScenarioOptions {
   progress?: Progress; par?: boolean; part?: number; night?: "dark" | "half-moon"; marines?: number;
   /** The anchorage as a day of the week: the blow from the week's draw, and whether the stranger comes in. */
   blow?: AnchorageOptions["blow"]; stranger?: boolean;
+  /** The raid as the career's day (J6, finding 4). */
+  raid?: RaidDay;
 }
 
 /**
@@ -71,6 +73,8 @@ export interface Scenario {
   /** Played only from the career, and left out of the level menu (the pickup), so that no level's number moves. */
   hidden?: true;
   describe: string;
+  /** Its opening as the world it made has it, where that differs from `describe` (the raid as the career's day, J6). */
+  describeWorld?: (world: World) => string;
   create: (seed?: number, opts?: ScenarioOptions) => World;
 }
 
@@ -128,7 +132,8 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "The first lieutenant has the intelligence: two batteries on the heights of the cape, three 24-pounders between them "
       + "and a furnace for heating shot; a gun on the point at the entrance with no works round it; troops in the village. "
       + "Take the battery on the cape: help batteries for its guns and for storming it.",
-    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, o?.marines ? { marines: o.marines } : {}),
+    describeWorld: (w) => raidDescribed(w, SCENARIOS.raid!.describe, "17 March 1796"),
+    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, { ...(o?.marines ? { marines: o.marines } : {}), ...(o?.raid ?? {}) }),
   },
   "raid-night": {
     title: "The raid by night: Erquy's battery in the dark of the moon, 1796",
@@ -137,7 +142,8 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "HMS Albatross, 18, brig-sloop, hove to four miles north of the Cap d'Erquy at six in the evening, 29 November 1796, "
       + "the dark of the moon. The batteries on the heights, the gun on the point and the troops are as by day. Take the "
       + "battery on the cape: help batteries for storming it, help night for darkening ship.",
-    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, { night: true, ...(o?.marines ? { marines: o.marines } : {}) }),
+    describeWorld: (w) => raidDescribed(w, SCENARIOS["raid-night"]!.describe, "29 November 1796, the dark of the moon"),
+    create: (seed?: number, o?: ScenarioOptions) => raidLevel(seed ?? 1, { night: true, ...(o?.marines ? { marines: o.marines } : {}), ...(o?.raid ?? {}) }),
   },
   // The pilotage trial (the-coast.md, CS12): on the Breton coast, not off Plymouth.
   pilotage: {

@@ -30,7 +30,7 @@ import { beginCareerDay, careerStore, countCareerAttempt, raidPlayedOf, writeCar
 import { serviceNight, type Career } from "../exercise/career.ts";
 import { anchorageEnded, anchorageOptionsFor, landingEnded, pickupEnded, raidEnded } from "../exercise/service.ts";
 import { anchorageResult, GALE } from "./anchorage-level.ts";
-import { raidOptionsFor } from "./raid-level.ts";
+import { careerDaySeed, raidDayOf, raidOptionsFor } from "./raid-level.ts";
 import { papers } from "../exercise/papers.ts";
 
 /** Where the career stands between calls. */
@@ -81,15 +81,19 @@ function rebuild(store: CareerStore, f: NonNullable<CareerState["flow"]>): { flo
 function beginDay(dir: string, name: string, store: CareerStore, level: string, seedFlag: number | null, draw: () => number, o: PlayOptions, service = false): { lines: string[]; game: NonNullable<CareerState["game"]> } {
   // A night of mission 2 has no first command's checkpoint: the career stays at it until its end is written.
   const practice = service ? false : !beginCareerDay(store);
-  const { seed, drawn } = gameSeed(seedFlag, draw);
+  const at0 = store.load(), raidDay = service && (level === "raid" || level === "raid-night") && at0 ? at0 : null;
+  // The raid as the career's day (J6, finding 4): its seed the week's for the day, unless --seed names one.
+  const daySeed = raidDay && seedFlag === null ? careerDaySeed(raidDay, level) : null;
+  const { seed, drawn } = daySeed !== null ? { seed: daySeed, drawn: false } : gameSeed(seedFlag, draw);
   const n = readdirSync(dir).filter((f) => f.startsWith(`${level}-`) && f.endsWith(".jsonl") && !f.endsWith(".frames.jsonl")).length + 1;
   const file = join(dir, `${level}-${n}.jsonl`);
   const at = store.load(), raid = level === "raid" || level === "raid-night";
   const lent = service && raid && at ? raidOptionsFor(at).marines : undefined;
+  const careerRaid = service && raid && at ? raidDayOf(raidOptionsFor(at)) : undefined;
   // The anchorage from the week (J4): the day's blow at the anchorage's strength, and no stranger.
   const anchoring = service && level === "anchorage" && at ? anchorageOptionsFor(at) : null;
   const day = anchoring ? { blow: { from: anchoring.blow.from, kn: GALE.kn }, stranger: false as const } : {};
-  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceNight(at) } : {}), ...(lent ? { marines: lent } : {}), ...day });
+  const g = newGame(level, seed, { ...o, ...(service && !raid && !anchoring ? { night: serviceNight(at) } : {}), ...(lent ? { marines: lent } : {}), ...(careerRaid ? { raid: careerRaid } : {}), ...day });
   save(file, g.log);
   return {
     game: { file, level, t0: g.log.end ?? 0, ...(practice ? { written: true as const } : {}), ...(service ? { service: true as const } : {}) },

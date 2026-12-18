@@ -140,7 +140,9 @@ export function raidLetter(world: World): string[] {
   const killed = (res?.killed ?? 0) + ship.killed, wounded = (res?.wounded ?? 0) + ship.wounded;
   if (r || fought.length) parts.push(killed + wounded ? `Our loss is ${countWords(killed)} killed and ${countWords(wounded)} wounded.` : "This service was performed without loss.");
   if (l.ended === "burnt") parts.push("I have further to report, with the deepest regret, the loss of the sloop by fire, kindled by the enemy's heated shot.");
-  return ["Your letter to the admiral:", "", dateline, "", "Sir,", "", ...wrapped(parts.filter(Boolean).join(" ")), "",
+  // From the career's week the letter goes to the officer whose orders sent him (J6, finding 4).
+  const to = world.levelOrders?.from.includes("d'Auvergne") ? "Captain d'Auvergne" : "the admiral";
+  return [`Your letter to ${to}:`, "", dateline, "", "Sir,", "", ...wrapped(parts.filter(Boolean).join(" ")), "",
     "I have the honour to be, Sir, your most obedient humble servant."];
 }
 

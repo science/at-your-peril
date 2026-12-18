@@ -4,12 +4,16 @@
  * kept in files under games/. And the reload of an ended career.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { careerMain } from "../../src/cli/play-career.ts";
 import { careerStore } from "../../src/cli/saves.ts";
+import { careerDaySeed } from "../../src/cli/raid-level.ts";
+import { readCommandLog } from "../../src/cli/record.ts";
+import { createWeek } from "../../src/exercise/week.ts";
+import { newCareer } from "../../src/exercise/career.ts";
 
 const OPTS = { par: false } as const;
 
@@ -77,5 +81,26 @@ describe("the career at the command line (T78)", () => {
     expect(await run("say", "drake", "1", "skip")).toMatch(/career move drake/);
     expect(existsSync(join(root, "games", "career-drake", "first-command-2.jsonl"))).toBe(true);
     expect(store.load()!.ended).toBeUndefined();
+  }, 600_000);
+
+  // J6, finding 4: the agent's UAT played the raid through this harness and found the level's own day (HMS
+  // Albatross, 29 November, Smith's convoy, a drawn seed). From the week it is the career's day and the week's seed.
+  it("the raid taken in hand from the week is the career's day, with the week's seed for it", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ayp-play-career-"));
+    const run = async (...argv: string[]) => (await careerMain(argv, root, () => 1, OPTS)).join("\n");
+    const store = careerStore("pell", join(root, "games", "career-pell"));
+    mkdirSync(join(root, "games", "career-pell"), { recursive: true });
+    const c0 = newCareer("Pell"), week = createWeek(5);
+    store.save({ ...c0, path: ["a-particular-service"], service: { part: "week", landed: "landed", week } });
+    const morning = await run("new", "pell");
+    const k = morning.match(/(\d+)\. Raid the battery on the Cap d'Erquy/)![1]!;
+    const out = await run("say", "pell", k, "2");
+    const c = store.load()!;
+    expect(out).toMatch(/HMS Pelican/);
+    expect(out).toMatch(/30 November 1796/);
+    expect(out).not.toMatch(/Albatross|Sidney Smith|convoy/);
+    const log = readCommandLog(readFileSync(join(root, "games", "career-pell", "raid-night-1.jsonl"), "utf8"));
+    expect(log.header.seed).toBe(careerDaySeed(c, "raid-night"));
+    expect(log.header.raid).toMatchObject({ ship: "Pelican", day: 1, orders: "service" });
   }, 600_000);
 });

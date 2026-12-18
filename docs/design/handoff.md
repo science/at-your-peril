@@ -593,6 +593,19 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The raid from the career is the career's day (J6 finding 4, 2026-12-18, batteries worktree)
+
+`raidOptionsFor(c)` in `src/cli/raid-level.ts` gives the raid level the career's ship, the week's day (`dayEpoch`),
+d'Auvergne's orders (`orders: "service"`), the day's wind and sea, and Erquy `roused` (`ROUSED_AT`).
+`careerDaySeed(c, level)` gives the seed from the week's own seed and the day. `raidDayOf` picks out the options that
+make the day the career's, which a command log's header keeps as `raid` (`record.ts`), carried by `game.ts`,
+`session.ts` (meta and `record`), `scenarios.ts` and `play.ts`'s `newGame`. The career's harness passes them from
+`play-career.ts`'s `beginDay`. A scenario may describe itself from its world (`Scenario.describeWorld`): the raid's
+opening names her and the day. The letter is addressed to d'Auvergne when his orders sent her (`raidLetter`).
+For 75 and ce: the same helpers would serve the anchorage and the pickup, which still draw their own seeds.
+Tests: `test/cli/raid-from-career.test.ts`, and a case each in `service-career.test.ts` (the terminal's path, with a
+replay) and `play-career.test.ts` (the harness's).
+
 ### Ragged fire (the user's gunnery UAT, 2026-12-18, batteries worktree)
 
 Passed on by define-captain-chart-design from at-your-peril-48's queue. Each load and run-out now takes its own

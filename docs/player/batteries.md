@@ -93,7 +93,9 @@ before they knew we were there and spiked its guns, sir. We came off with the lo
 `npm start raid` (by day, 17 March 1796, one in the afternoon) or `npm start raid-night` (the dark of the moon, 29
 November 1796, six in the evening). HMS *Albatross*, 18, lies hove to four miles north of the Cap d'Erquy, on the
 real bay. The ground is the real ground, from the coast's survey; the batteries stand where Sir Sidney Smith's
-letter of 17 March 1796 puts them:
+letter of 17 March 1796 puts them. Played from your career, as a morning's choice in the week of mission 2, it is
+your own ship on that day, with its wind and sea, Captain d'Auvergne's orders, and Erquy as alarmed as the week has
+made it:
 
 - **The battery on the cape:** two 24-pounders behind an earth bank, 46 m above high water, with a furnace. This is
   the one your orders are for, and `storm the battery` means it unless you name another.

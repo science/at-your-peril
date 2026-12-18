@@ -583,6 +583,21 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     naming the launch gave the party only her own 22 places. The landing in two boats, the first cutter with twenty
     and the launch with twenty to twenty-five, each on its own errand, is the better design and a later piece. It
     changes the boats' landing duties and the raid's timing, and par would be measured again.
+15. **The raid from the career is the career's day** (J6, the agent's UAT of mission 2, finding 4; passed on by
+    define-captain-chart-design, 2026-12-18; the hand-over agreed with ce, who keeps the week's side). Played from
+    the week's morning, the raid was the level's own day: HMS *Albatross*, 29 November, Smith's convoy orders, a
+    west-north-west wind at force 4 against the morning's westerly, and a seed of its own. Now `raidOptionsFor(c)`
+    gives it the career's:
+    - the ship's name, and the week's day for the date (`dayEpoch`);
+    - d'Auvergne's orders, without the convoy, and the letter at the end addressed to him;
+    - the day's wind, its force taken as knots by `forceToKnots`, and the sea it raises (`probableWaveHeight`);
+    - Erquy roused, its batteries alarmed from the start, when the week's attention there stands at least half way
+      from the ordinary watch to the most (`ROUSED_AT`, 0.5, an ESTIMATE: ce had no figure of its own);
+    - a seed from the week's own seed, the day and the level's name (`careerDaySeed`), so the day played again is
+      the same night. `--seed` in the career's harness still overrides it.
+
+    The options are kept in the command log's header (`raid`), so a replay is the same day. Away from the career
+    the level keeps its own day, on which par and the demos are measured.
 
 ## Questions for the user (for the interview)
 

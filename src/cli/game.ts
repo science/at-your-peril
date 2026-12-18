@@ -4,7 +4,7 @@
  * main.ts so it can be tested, and so a level can be started again from the menu: a problem is
  * returned as a message to show, never an exit.
  */
-import { raidOptionsFor } from "./raid-level.ts";
+import { careerDaySeed, raidDayOf, raidOptionsFor, type RaidDay } from "./raid-level.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
 import { newCareer, serviceNight } from "../exercise/career.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
@@ -51,6 +51,8 @@ export interface LevelOptions {
   /** The anchorage as a day of the week, likewise (J4): the day's blow, and no stranger. */
   blow?: { from: number; kn: number };
   stranger?: false;
+  /** The raid as the career's day, likewise (J6, finding 4). */
+  raid?: RaidDay;
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -79,14 +81,20 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const night = replay ? replay.header.night : serviceStore ? serviceNight(serviceStore.load()) : o.night;
   // The marines the admiral lent, for a raid from the career (J3), or from the log of one.
   const lent = serviceStore ? raidOptionsFor(serviceStore.load() ?? { fittings: [] }).marines : undefined;
+  // The raid as the career's day (J6, finding 4): her name, the week's day, its wind and sea, and a seed of the
+  // week's, so the day played again is the same night. A replay's from its header; the harness's as it passes them.
+  const isRaid = name === "raid" || name === "raid-night", at = serviceStore && isRaid ? serviceStore.load() : null;
+  const raidDay = replay ? replay.header.raid : at ? raidDayOf(raidOptionsFor(at)) : o.raid;
+  const seed = (!replay && at ? careerDaySeed(at, name) : null) ?? o.seed;
   const marines = replay ? replay.header.marines : lent ?? o.marines;
   // The anchorage from the week (J4): the day's blow at the anchorage's own strength, and no stranger.
   const day = serviceStore && name === "anchorage" ? anchorageOptionsFor(serviceStore.load() ?? newCareer("")) : null;
   const blow = replay ? replay.header.blow : day ? { from: day.blow.from, kn: GALE.kn } : o.blow;
   const stranger = replay ? replay.header.stranger : day ? day.stranger : o.stranger;
-  const world = scenario.create(o.seed, {
+  const world = scenario.create(seed, {
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
     ...(night ? { night } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
+    ...(raidDay ? { raid: raidDay } : {}),
   });
   const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
   if (damage) world.damage = damage;
@@ -103,9 +111,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   }
 
   const session = createSession(world, {
-    autoPause: o.autoPause, scenario: name, seed: o.seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
+    autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
-    ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
+    ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),
@@ -113,9 +121,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (source.store) keepProgress(session, source.store);
   if (levels) keepLevelRecord(session, name, levels);
   const career = scenario.kind === "career" && o.save !== null && !replay ? careerStore(o.save, dir) : serviceStore;
-  const keeper = serviceStore ? keepService(session, serviceStore, o.seed ?? 1, name) : career ? keepCareer(session, career) : null;
+  const keeper = serviceStore ? keepService(session, serviceStore, seed ?? 1, name) : career ? keepCareer(session, career) : null;
 
-  const lines = [scenario.describe];
+  const lines = [scenario.describeWorld?.(world) ?? scenario.describe];
   if (world.exercise || world.board) lines.push("", ...execute(session, "orders"), "");
   // A level's written orders (T93): printed at the start, and again by "orders"; its aim of the moment in the status.
   else if (world.levelOrders) lines.push("", ...execute(session, "orders"), "", "(orders reads them again; status gives your aim of the moment.)", "");

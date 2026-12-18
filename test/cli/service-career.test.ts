@@ -2,7 +2,7 @@
  * Mission 2 joined into the career (mission-2-joined.md, J1 and J2; the user's direction, 2026-12-17): the landing
  * played from the career, its end written, the week opened from it, each day kept, and the mission's end.
  */
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -10,6 +10,10 @@ import { openCareer, flowLine } from "../../src/cli/career-flow.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { execute } from "../../src/cli/session.ts";
+import { careerDaySeed, raidOptionsFor } from "../../src/cli/raid-level.ts";
+import { readCommandLog } from "../../src/cli/record.ts";
+import { dayEpoch } from "../../src/exercise/week.ts";
+import { ours } from "../../src/orders/world.ts";
 import { newCareer, type Career } from "../../src/exercise/career.ts";
 
 /** A career standing at mission 2, its scenes at Jersey played. */
@@ -164,6 +168,38 @@ describe("the raid on Erquy from the week's morning (J3)", () => {
     const next = openCareer(careerStore("hale", dir)).lines.join(" ");
     expect(next).toMatch(/THE EVENING .*came away again/);
     expect(next).toMatch(/day 2 of 6/);
+  });
+});
+
+// J6, finding 4: the raid played from the career was the level's own day (HMS Albatross, 29 November, Smith's
+// convoy, its own wind and a drawn seed). It is the career's: her ship, the week's day, d'Auvergne's orders, the
+// day's wind, a seed from the week; kept in the command log's header, so that a replay is the same night.
+describe("the raid from the week is the career's day (J6)", () => {
+  it("takes the career's ship, date, orders, wind and seed, and a recording of it replays the same day", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-service-"));
+    atWeek(dir);
+    const o = openCareer(careerStore("hale", dir));
+    flowLine(o.flow, choiceNumber(o.lines, /Raid the battery on the Cap d'Erquy/)!);
+    flowLine(o.flow, "2");
+    const c = careerStore("hale", dir).load()!, week = c.service!.week!;
+    const r = startLevel("raid-night", { seed: 99, autoPause: "off", station: null, save: "hale", replay: null, dir, service: true });
+    if ("error" in r) throw new Error(r.error);
+    const w = r.session.clock.world, opts = raidOptionsFor(c, { night: true });
+    expect(ours(w).ship.name).toBe(c.ship.name);
+    expect(w.epoch).toBe(dayEpoch(week.day));
+    expect(w.levelOrders!.from).toMatch(/d'Auvergne/);
+    expect(w.wind.meanDir).toBeCloseTo(opts.wind!.from, 6);
+    expect(r.session.meta.seed).toBe(careerDaySeed(c, "raid-night"));
+    expect(r.lines.join("\n")).not.toMatch(/Albatross|Sidney Smith|convoy/);
+    const file = join(dir, "raid.jsonl");
+    execute(r.session, `record ${file}`);
+    const log = readCommandLog(readFileSync(file, "utf8"));
+    expect(log.header.seed).toBe(careerDaySeed(c, "raid-night"));
+    expect(log.header.raid).toMatchObject({ ship: c.ship.name, day: week.day, orders: "service" });
+    const again = startLevel("raid-night", { seed: log.header.seed, autoPause: "off", station: null, save: null, replay: log });
+    if ("error" in again) throw new Error(again.error);
+    expect(ours(again.session.clock.world).ship.name).toBe(c.ship.name);
+    expect(again.session.clock.world.epoch).toBe(dayEpoch(week.day));
   });
 });
 

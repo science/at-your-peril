@@ -19,6 +19,9 @@ import { raiseAlarm } from "../orders/battery-commander.ts";
 import { createAlarm } from "../orders/alarm.ts";
 import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 import type { Career } from "../exercise/career.ts";
+import { dayEpoch } from "../exercise/week.ts";
+import { REST } from "../exercise/week-attention.ts";
+import { forceToKnots, probableWaveHeight } from "../weather/beaufort.ts";
 import { LENT_MARINES } from "../exercise/interlude.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
 import { createWorld, ours, stepWorld, type World } from "../orders/world.ts";
@@ -37,24 +40,83 @@ const DAYS = { day: { month: 2, day: 17, start: 5 * 3600 }, night: { month: 10, 
 const WIND_KN = 13; // a moderate breeze, west-north-west
 const WIND_FROM = 292.5;
 
-/** The level by night, and the marines lent to it (the career's fitting; none by default). */
 /**
  * The level's options. `marines` from the career (raidOptionsFor); `roused`, `wind` and `waveHeight` the week's day
  * (T88, the raid from the week's mornings): Erquy expecting us, its batteries alarmed from the start; the day's wind
- * (from, deg; kn) and sea (m). Unset, the level's own fixed weather, on which par and the demos are measured.
+ * (from, deg; kn) and sea (m). `ship`, `day` and `orders` (J6, finding 4): the career's ship by her name, the week's
+ * day for the date, and the orders of the service at Jersey rather than Smith's. Unset, the level's own day and
+ * weather, on which par and the demos are measured.
  */
-export interface RaidLevelOptions { night?: boolean; marines?: number; roused?: boolean; wind?: { from: number; kn: number }; waveHeight?: number }
+export interface RaidLevelOptions {
+  night?: boolean; marines?: number; roused?: boolean; wind?: { from: number; kn: number }; waveHeight?: number;
+  ship?: string; day?: number; orders?: "service";
+}
+/** The options that make the level the career's day: kept in a command log's header (`raid`) so a replay is the same day. */
+export type RaidDay = Omit<RaidLevelOptions, "night" | "marines">;
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/**
+ * The raid's opening as its world has it: her name, and the day's date where it is the career's (J6, finding 4).
+ * `said` is the level's own date in `describe`, replaced only when the world is on another day.
+ */
+export function raidDescribed(world: World, describe: string, said: string): string {
+  const d = new Date(world.epoch ?? 0), date = `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  const own = said.startsWith(date);
+  return describe.replace("HMS Albatross", `HMS ${ours(world).ship.name}`).replace(said, own ? said : date);
+}
+
+/** The career's day of a raid's options (none if it is the level's own day): what a command log's header keeps. */
+export function raidDayOf(o: RaidLevelOptions): RaidDay | undefined {
+  const { night: _night, marines: _marines, ...day } = o;
+  return Object.keys(day).length ? day : undefined;
+}
 
 /** A sergeant's party: a sergeant, a corporal and ten privates (ESTIMATE). */
 export const MARINES_LENT = 12;
 
-/** The level's options for a career: the marines the admiral lent, if he lent them (the flagship scene). */
-export function raidOptionsFor(c: Pick<Career, "fittings">, opts: RaidLevelOptions = {}): RaidLevelOptions {
-  return c.fittings.includes(LENT_MARINES) ? { ...opts, marines: MARINES_LENT } : { ...opts };
+/**
+ * Erquy is roused by the week (its batteries alarmed from the start) when its attention stands at least this far from
+ * the ordinary watch toward the most: ESTIMATE, agreed with the week's session (ce) with no figure of its own.
+ */
+export const ROUSED_AT = 0.5;
+
+/**
+ * The level's options for a career: the marines the admiral lent, if he lent them (the flagship scene), and, in the
+ * week (J6, finding 4), the career's day: her name, the day, the orders of the service, the day's wind and the sea it
+ * raises, and Erquy roused if the week has roused it.
+ */
+export function raidOptionsFor(c: Pick<Career, "fittings"> & Partial<Pick<Career, "ship" | "service">>, opts: RaidLevelOptions = {}): RaidLevelOptions {
+  const out: RaidLevelOptions = c.fittings.includes(LENT_MARINES) ? { ...opts, marines: MARINES_LENT } : { ...opts };
+  const week = c.service?.week;
+  if (!week) return out;
+  const weather = week.weather[week.day - 1] ?? week.weather.at(-1)!, kn = forceToKnots(weather.force);
+  const roused = (week.attention[ERQUY_DISTRICT] - REST) / (1 - REST) >= ROUSED_AT;
+  return {
+    ...out, ...(c.ship ? { ship: c.ship.name } : {}), day: week.day, orders: "service",
+    wind: { from: weather.from, kn }, waveHeight: probableWaveHeight(kn), ...(roused ? { roused: true } : {}),
+  };
+}
+
+/**
+ * A level's seed on the career's day (J6, finding 4): from the week's own seed, the day and the level's name, so the
+ * day played again is the same night, and another day or level another. Null with no week.
+ */
+export function careerDaySeed(c: Pick<Career, "service">, level: string): number | null {
+  const week = c.service?.week;
+  if (!week) return null;
+  let h = 0x811c9dc5;
+  const mix = (n: number) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; };
+  mix(week.seed);
+  mix(week.day);
+  for (let i = 0; i < level.length; i++) mix(level.charCodeAt(i));
+  return (h % 1_000_000) + 1;
 }
 
 /** The battery the raid is for: T88's id for Erquy's district. */
 export const ERQUY = "erquy";
+/** Erquy's district in the week (week-bay.ts). */
+const ERQUY_DISTRICT = "erquy" as const;
 
 /** The landing places, about the post on the cape (m east and north of it). */
 export const RAID_PLACES = [
@@ -67,10 +129,10 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
   const origin = coast.origin;
   const post = placeAt({ origin }, "cap-erquy");
   const world = createWorld({
-    cls: ALBATROSS, name: "Albatross", preset: "topsails", heading: 180, speedKn: 3,
+    cls: ALBATROSS, name: opts.ship ?? "Albatross", preset: "topsails", heading: 180, speedKn: 3,
     wind: opts.wind ?? { from: WIND_FROM, kn: WIND_KN }, seed, waveHeight: opts.waveHeight ?? 0.6,
     weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", opts.wind?.kn ?? WIND_KN),
-    origin, coast, t: when.start, epoch: Date.UTC(1796, when.month, when.day, LOCAL_08.h, LOCAL_08.m),
+    origin, coast, t: when.start, epoch: opts.day !== undefined ? dayEpoch(opts.day) : Date.UTC(1796, when.month, when.day, LOCAL_08.h, LOCAL_08.m),
   });
   // Four miles north of the cape, hove to, as the landing level places her (T87).
   const start = { x: post.x, y: post.y + 4 * NAUTICAL_MILE };
@@ -97,7 +159,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
     ...(opts.marines ? { marines: opts.marines } : {}),
   };
   world.raidLevel = { battery: ERQUY };
-  world.levelOrders = raidOrders(world, !!opts.night);
+  world.levelOrders = raidOrders(world, !!opts.night, opts.orders === "service");
   // The coast's signal posts (T88's alarm.ts): a battery alarmed gives it at Erquy's post, and every battery of the
   // district takes it (batteries.md, Decided here 13, the user's decision: realism first).
   world.alarm = createAlarm(world);
@@ -113,7 +175,7 @@ export function raidLevel(seed = 1, opts: RaidLevelOptions = {}, coast: Coast = 
  * The raid's written orders (tickets.md T93): from the commodore, after Sir Sidney Smith's raid on Erquy of 17 March
  * 1796, the cape's bearing worked out from where she starts, with the batteries and the cove for the god view to frame.
  */
-function raidOrders(world: World, night: boolean): LevelOrders {
+function raidOrders(world: World, night: boolean, service = false): LevelOrders {
   const cape = world.batteries!.find((b) => b.id === ERQUY)!;
   const cove = world.shorePlaces!.find((p) => p.id === "cove")!;
   const when = night
@@ -121,12 +183,17 @@ function raidOrders(world: World, night: boolean): LevelOrders {
     : "Their guard is quiet now, and will stay so while you give them no cause.";
   return {
     id: night ? "raid-night" : "raid",
-    from: "Commodore Sir Sidney Smith, in the Diamond, off Cape Fréhel",
+    // From the career's week (J6, finding 4): the service at Jersey's, whose batteries the week is to be rid of.
+    from: service ? "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey" : "Commodore Sir Sidney Smith, in the Diamond, off Cape Fréhel",
     lines: [
-      `A convoy of the enemy has taken shelter in the anchorage of Erquy, under the batteries on the Cap d'Erquy, which bears ${bearingWords(world, ours(world).ship, cape)} from you. You are to put a party ashore to take the battery on the cape from the land side, and spike its guns, or destroy them if you can, so that it no longer covers the anchorage.`,
+      service
+        ? `The batteries on the Cap d'Erquy, which bears ${bearingWords(world, ours(world).ship, cape)} from you, command the bay where the service is carried on, and every vessel of ours that comes within it is fired upon. You are to put a party ashore to take the battery on the cape from the land side, and spike its guns, or destroy them if you can.`
+        : `A convoy of the enemy has taken shelter in the anchorage of Erquy, under the batteries on the Cap d'Erquy, which bears ${bearingWords(world, ours(world).ship, cape)} from you. You are to put a party ashore to take the battery on the cape from the land side, and spike its guns, or destroy them if you can, so that it no longer covers the anchorage.`,
       "The battery on the cape has two 24-pounders behind an earth bank, and a furnace for heating shot. The battery above the town has one gun, and a single gun stands on the point with no works round it. Their guns reach about a mile and a half; within two miles they will take the alarm at a ship of war. The enemy keeps a good lookout from the heights, and the signal post on the cape will pass the alarm to every battery of Erquy. Rocks lie off the cape to the north: go in by the west side.",
       `The cove under the cape lies out of their arcs, a twelve-minute climb to the battery. The strand below the town is a longer climb, and close under the village of Erquy, where a company of troops is quartered; once the alarm is given they will march. ${when}`,
-      "You may make use of such colours as you judge proper. The party will fire a rocket when the battery is carried. Bring them off again, and send me your letter of what was done. (The level ends when the party is back aboard, or lost.)",
+      service
+        ? "You may make use of such colours as you judge proper. The party will fire a rocket when the battery is carried. Bring them off again: men taken ashore will be questioned, and the service cannot spare them. Send me your letter of what was done. (The level ends when the party is back aboard, or lost.)"
+        : "You may make use of such colours as you judge proper. The party will fire a rocket when the battery is carried. Bring them off again, and send me your letter of what was done. (The level ends when the party is back aboard, or lost.)",
     ],
     places: [
       ...world.batteries!.map((b) => ({ id: b.id, name: b.name, x: b.x, y: b.y })),
