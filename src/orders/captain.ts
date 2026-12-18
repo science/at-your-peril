@@ -38,10 +38,10 @@ import { pressing } from "./pressing.ts";
 import { hasStruck } from "./strike.ts";
 import { refitWanted } from "./refit.ts";
 import { BRACED, menOut } from "./rulings.ts";
-import { captainDice, chaseSail, fightingSail, runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
+import { captainDice, LIGHT_WAY_KN, chaseSail, fightingSail, runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
 import { GATHER_ON } from "./convoy.ts";
-import { factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
+import { CLOSE, factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
 import { DT, rngOf, seedFor, type Vessel, type World } from "./world.ts";
 
 export const PLANS = ["close", "engage-abeam", "stand-off", "weather-gauge", "rake", "bring-to-bear", "haul-off"] as const;
@@ -96,6 +96,8 @@ export interface Plan {
   issued?: string;
   /** A slow captain's change wanted within the plan (the-imperfect-captain.md): when his delay is up (s). */
   wanting?: number;
+  /** Light airs: since when he has stood on for way rather than tack (routines.ts, `standsOnForWay`). */
+  standingOn?: number;
   /** A range the rules have given him other than the plan's, and since when, until it has held long enough (`settledRange`). */
   rangeWanted?: { m: number; since: number };
   /** Since when its success has held (s), for those that must hold a while. */
@@ -262,8 +264,18 @@ export function lookOf(world: World, v: Vessel, c: Captain): Look | null {
   const me = sightOf(world, v, v)!, her = sightOf(world, v, enemy);
   if (!her) return null; // his people have never seen her
   const f = factsOf(me, her, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t, foreseeOf(c, world.t));
+  // A rake he must turn for, with too little way to come round in time, is no chance to him (`turnsToRake`).
+  if (f.iWillRake && !turnsToRake(f, toKnots(Math.hypot(me.east, me.north)))) f.iWillRake = null;
   return { world, v, c, enemy, me, her, f, skill: v.ship.crew };
 }
+
+/**
+ * With less way than this (kn) he does not turn for a rake he foresees (docs/review/vigilante-fight-analysis.md, item
+ * 3): in the user's fight, force 2, he chose to rake making under a knot and lay turning with his broadside off her.
+ * Close aboard (tactics.ts, CLOSE) he still does; a rake that bears already needs no turn. ESTIMATE.
+ */
+export const RAKE_WAY = LIGHT_WAY_KN;
+export const turnsToRake = (f: Pick<Facts, "range">, wayKn: number): boolean => wayKn >= RAKE_WAY || f.range <= CLOSE;
 
 /** The options open to him for a plan, from what he sees: a closed list, the plans that make no sense now left out. */
 export function planOptions(f: Facts): PlanKind[] {

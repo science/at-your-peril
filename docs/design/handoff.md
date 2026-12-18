@@ -698,6 +698,12 @@ Crowding sail to open the range (2026-12-18, the review's item 4): a haul-off th
 off) sets `Captain.crowdToOpen`; hauling off again he sets `chaseSail` instead of `fightingSail`, until a haul-off
 succeeds. Test: `test/orders/haul-crowd.test.ts`.
 
+Light airs (2026-12-18, the review's item 3): `LIGHT_WAY_KN` (2) in `routines.ts`. Under it and beyond `CLOSE`, his
+look drops a rake he would turn for (`turnsToRake` in `captain.ts`), and he stands on close-hauled for way, at most
+`HOLD_ON_MOST` (300 s), before a tack: in his own `steer` (`standsOnForWay`, `Plan.standingOn`) and in his keeper's
+station (`StationOrder.tackWayKn`, set on his keep-station orders; `standingOnForWay` and `StationTask.heldOn` in
+`crew/station.ts`). Test: `test/orders/light-airs.test.ts`.
+
 ### The pickup from the career is the career's day (J6, 2026-12-18, batteries worktree)
 
 `pickupOptionsFor(c)` in `src/cli/career-day.ts` gives the pickup the week's last morning's wind (`CoveDay`); its sea

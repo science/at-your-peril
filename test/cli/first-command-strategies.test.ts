@@ -35,14 +35,15 @@ const range = (w: World, id: string) => {
 };
 
 describe("the first command, played by other plans", () => {
-  it("the warning shot (seed 9): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
+  it("the warning shot (seed 3): on her beam, a shot across her bows, she strikes, the cutter takes her, and her prize master is signalled for Plymouth", () => {
     // (Seed 3 until T50, the rudder's drag and the helm's dampener: every ship's track moved, and at seed 3 the
     // Marie-Jeanne now runs before we are within 500 m. The plan takes her at one seed in eight before and after:
     // seed 3 of 1 to 8 on main before T50, seed 7 since; at the others she runs, or her escort covers her and the
     // one gun loaded for the warning shot has fired. Seed 9 since T72, the escorts together and the Furet sound: of seeds
     // 1 to 12 it takes her only at 9; at eight of the others an escort comes to cover her before the second shot, and
-    // at three she runs.)
-    const g = play(9), w = g.s.clock.world;
+    // at three she runs. Seed 3 since the French captains stand on for way in light airs (the review of the user's
+    // fight, item 3): of seeds 1 to 12 it takes her at 3 and 11; at four an escort covers her, at six she runs.)
+    const g = play(3), w = g.s.clock.world;
     say(g, "hoist our colours");
     say(g, "keep station on the Marie-Jeanne's larboard beam, two cables off");
     until(g, () => range(w, "marie-jeanne") < 500, 90);
@@ -65,7 +66,7 @@ describe("the first command, played by other plans", () => {
     expect(until(g, () => false, 6)).toMatch(/Marie-Jeanne (answers|has answered)/);
   });
 
-  it("the straight fight in real damage (seed 8): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
+  it("the straight fight in real damage (seed 7): our colours, quarters, close the gun-brig and fire on her; her captain strikes by his own decision, and our loss is told", () => {
     // (Seed 2 until the captain's close let her come (Q6): the fight is then fought from another place, and whether the
     // gun-brig strikes within three hours is chance: in two of six seeds before, one of six after. Seed 1 until her
     // bow chaser (the-convoy-orders.md, 11): closing her bow-on, our guns seldom bear, and since a beaten sloop is
@@ -78,8 +79,10 @@ describe("the first command, played by other plans", () => {
     // 2 alone with the fighting sail and no least speed. Seed 1 until ragged fire, each gun loading in its own time: over
     // seeds 1 to 8 she strikes at 3, 4, 5, 7 and 8, against 1, 3, 4, 5 and 8 before. Seed 3 until the imperfect
     // captain, the escorts judging the range by eye and slow to act: over seeds 1 to 8 she strikes at 4, 5, 6 and 8,
-    // against 3, 4, 5, 7 and 8 just before; at 8 every report below is made.)
-    const g = play(8, "real"), w = g.s.clock.world;
+    // against 3, 4, 5, 7 and 8 just before; at 8 every report below is made. Seed 8 until he does not turn for a rake
+    // in light airs (the review of the user's fight, item 3): over seeds 1 to 8 she strikes within three hours at 7
+    // alone, against 4, 5, 6 and 8 just before.)
+    const g = play(7, "real"), w = g.s.clock.world;
     say(g, "hoist our colours");
     say(g, "beat to quarters");
     say(g, "close the Vigilante");

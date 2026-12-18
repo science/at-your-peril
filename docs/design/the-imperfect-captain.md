@@ -77,3 +77,8 @@ captain without a character, or with one made before these figures (par's Apollo
 6. The settling time of his range, 20 s times his hold figure (40 to 80 s): ESTIMATE. The lugger's checks in
    `escorts-together.test.ts` moved to seed 5 (seeds 1 to 8: never on the wrong side; on the quarter longer than alone
    at 3 and 5).
+7. Light airs (the review's item 3): under two knots of way, further than a cable and a half from her, no turn for a
+   rake and up to five minutes standing on for way before a tack, rather than no tack at all (that stranded him on one
+   tack in force 2): ESTIMATES. The first command's warning-shot test moved to seed 3 (it takes her at 3 and 11 of 1
+   to 12), the straight fight to seed 7 (the gun-brig strikes within three hours at 7 alone of 1 to 8, against 4, 5,
+   6 and 8 before), and the lugger's checks to seed 8.

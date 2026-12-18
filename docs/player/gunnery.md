@@ -476,7 +476,8 @@ and how fast it was going, so that what you do decides the result.
   and holds where he believes his range is, so it wanders, and he may stand too close or lie too far
   off for a while; he is slow to put his helm over when she has moved, and slow to change the range
   he means. Hauling off, if he cannot open the range under his fighting canvas he crowds sail to do
-  it. Now and then his hands bungle a tack, and a brig or a lugger hangs in stays and falls back on
+  it. In light airs, with under two knots of way, he does not turn for a rake and stands on for way
+  before he tacks, unless you are close aboard. Now and then his hands bungle a tack, and a brig or a lugger hangs in stays and falls back on
   her old tack: minutes lost. He fights by the doctrine above about three times in four, and
   otherwise by another sound plan, keeping to it a while. Within the fight he learns: each time you
   stand to cross him he watches for it sooner, and raked once at an end he will not offer it you

@@ -40,7 +40,7 @@ const onQuarter = (w: World) => {
 };
 
 describe("the escorts together at sea (T71, E4)", () => {
-  it("the lugger keeps the quarter away from the brig, and lies there longer than as now (seed 5)", () => {
+  it("the lugger keeps the quarter away from the brig, and lies there longer than as now (seed 8)", () => {
     // Seed 1 until T72 (the Furet sound): sound, she reaches the quarter as now too, by her speed and the raking reflex.
     // Over seeds 1 to 6 (2026-12-16): her station on the far side at every look but one, at seed 2; on the quarter
     // longer than as now at 2, 5 and 6, shorter at 1, 3 and 4 (9 against 11, 1 against 7, 15 against 18).
@@ -61,6 +61,9 @@ describe("the escorts together at sea (T71, E4)", () => {
     // Seed 5 for both since he settles the range he means (2026-12-18, docs/review/vigilante-fight-analysis.md item 1):
     // over seeds 1 to 8 her station on the far side at every look (2 at seed 5, 1 at 3, 3 at 8, none at the others);
     // on the quarter longer than as now at 3 and 5 (7 against 6, 6 against 4), as long at 1, shorter at the others.
+    // Seed 8 for both since he does not turn for a rake in light airs (2026-12-18, the review's item 3): over seeds 1 to
+    // 8 her station on the far side at every look (12 at seed 8, 1 at 3, none at the others); on the quarter longer
+    // than as now at 3, 5, 7 and 8 (7 against 6, 7 against 1, 16 against 10, 6 against 5).
     let wrongSide = 0, sides = 0;
     fight("coordinated", 40, (w) => {
       const us = ours(w), f = ship(w, "furet"), c = captainOf(f)!;
@@ -69,13 +72,13 @@ describe("the escorts together at sea (T71, E4)", () => {
         sides++;
         if (Math.sign(c.plan.beam) === Math.sign(brig)) wrongSide++;
       }
-    }, "Vigilante", 5);
+    }, "Vigilante", 8);
     expect(sides).toBeGreaterThan(0);
     expect(wrongSide).toBe(0);
     // Minutes on her quarter within her reach in the first forty: more than as now (10 and 2 at seed 4, 2026-12-16).
     let quarter = 0, asNow = 0;
-    fight("coordinated", 40, (w) => { if (onQuarter(w)) quarter++; }, "Vigilante", 5);
-    fight("as-now", 40, (w) => { if (onQuarter(w)) asNow++; }, "Vigilante", 5);
+    fight("coordinated", 40, (w) => { if (onQuarter(w)) quarter++; }, "Vigilante", 8);
+    fight("as-now", 40, (w) => { if (onQuarter(w)) asNow++; }, "Vigilante", 8);
     expect(quarter).toBeGreaterThan(asNow);
   }, 600_000);
 

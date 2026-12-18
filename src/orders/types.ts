@@ -74,6 +74,8 @@ export type OrderSpec =
    * until another order ends it.
    */
   | { kind: "keep-station"; target: string; name: string; mode: StationMode; at?: StationAt; rateKn?: number; until?: number;
+      /** A coded captain's: with less way than this (kn), far from her, the keeper stands on for way before going about (crew/station.ts). */
+      tackWayKn?: number;
       /** Taking the weather gauge: the station kept directly to windward of her, its bearing worked again from the wind (the-masters-close-orders.md). */
       weather?: true;
       /** Engaging her (ticket T6): closed to gun range on her quarter, he then keeps her on our beam for the guns. */

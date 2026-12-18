@@ -411,6 +411,7 @@ function keepStationOrder(world: World, v: Vessel, order: Order, spec: Extract<O
   // Separating with no distance named: as far as her flags can be read by glass (ticket T8, the user 2026-12-11).
   if (spec.mode === "separate" && spec.until === undefined && isOurs(world, v) && v.officer?.kind !== "captain") s.toSignals = true;
   if (spec.engage) s.engage = true;
+  if (spec.tackWayKn !== undefined) s.tackWayKn = spec.tackWayKn;
   // Closing an armed enemy he ends on her quarter, out of her broadside; any other vessel on her beam (the user, 2026-12-11).
   const herVessel = spec.mode === "close" ? world.ships.find((x) => x.id === spec.target) : undefined;
   const quarter = herVessel ? closeQuarter(world, v, herVessel) : undefined;

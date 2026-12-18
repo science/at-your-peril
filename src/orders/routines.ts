@@ -7,7 +7,8 @@
  */
 import { norm180, norm360 } from "../core/angles.ts";
 import { bearingTo, relativeBearing, windwardOf } from "../core/relative.ts";
-import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { HOLD_ON_MOST } from "../crew/station.ts";
 import type { Look, Plan } from "./captain.ts";
 import { bestRange } from "./captain-rules.ts";
 import { leash, quarterBeam, raking, recalled, UNDER_LEE } from "./consort.ts";
@@ -113,7 +114,7 @@ function station(l: Look, bearing: number, range: number): void {
   // Nor does he give the station again for a change in his range of less than a tenth: he keeps the one he gave.
   const [kind, b, given] = (l.c.plan?.issued ?? "").split(":");
   if (kind === "station" && Number(b) === bearing && Math.abs(Number(given) - r) < STATION_STEP * r) r = Number(given);
-  issue(l, `station:${bearing}:${r}`, [{ kind: "keep-station", target: l.enemy.id, name: l.enemy.ship.name, mode: "station", at: { bearing, range: r } }]);
+  issue(l, `station:${bearing}:${r}`, [{ kind: "keep-station", target: l.enemy.id, name: l.enemy.ship.name, mode: "station", at: { bearing, range: r }, tackWayKn: LIGHT_WAY_KN }]);
 }
 
 /** The nearest heading to `want` she can steer: no nearer the wind than close-hauled. */
@@ -124,15 +125,33 @@ export function sailable(l: Look, want: number): number {
   return norm360(from + (off >= 0 ? close : -close));
 }
 
+/**
+ * Whether he stands on for way rather than tack now (`steer`): under LIGHT_WAY_KN of way, further than CLOSE from her,
+ * and not yet HOLD_ON_MOST since he began to stand on. The time runs in the plan, from his first wish to tack.
+ */
+export function standsOnForWay(l: Look): boolean {
+  const plan = l.c.plan;
+  if (!plan || toKnots(Math.hypot(l.me.east, l.me.north)) >= LIGHT_WAY_KN || l.f.range <= CLOSE) return false;
+  plan.standingOn ??= l.world.t;
+  return l.world.t - plan.standingOn < HOLD_ON_MOST;
+}
+
 /** Steer for a heading she can sail; tacking first if the shorter way round is through the wind. */
 function steer(l: Look, want: number, extra: OrderSpec[] = []): void {
   if (l.v.crew.manoeuvre && !l.v.crew.manoeuvre.done) return;
   const clear = l.c.plan?.kind !== "haul-off" || l.f.range >= TOO_CLOSE ? clearHeading(l) : null;
   if (clear !== null) want = clear;
   const urgent = clear !== null || l.c.plan?.kind === "haul-off";
-  const h = Math.round(sailable(l, want) / STEER_STEP) * STEER_STEP % 360;
-  const now = l.v.ship.heading, turn = norm180(h - now), eye = norm180(l.f.wind.from - now);
-  const throughWind = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
+  let h = Math.round(sailable(l, want) / STEER_STEP) * STEER_STEP % 360;
+  const now = l.v.ship.heading, eye = norm180(l.f.wind.from - now);
+  let turn = norm180(h - now), throughWind = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
+  // Light airs, far from her: with too little way he stands on close-hauled to gather it before he tacks, for
+  // HOLD_ON_MOST at the most (the review of the user's fight, item 3: six tacks and wears in half an hour in force 2).
+  if (throughWind && !urgent && standsOnForWay(l)) {
+    h = Math.round(sailable(l, l.f.wind.from - Math.sign(eye) * 90) / STEER_STEP) * STEER_STEP % 360;
+    turn = norm180(h - now);
+    throughWind = false;
+  } else if (!throughWind && l.c.plan) delete l.c.plan.standingOn;
   const specs: OrderSpec[] = throughWind ? [{ kind: "tack" }, { kind: "steer", heading: h }] : [{ kind: "steer", heading: h }];
   issue(l, `steer:${h}`, specs, urgent);
   for (const s of extra) issueOrder(l.world, s, l.v);
@@ -322,6 +341,13 @@ export function settledRange(l: Pick<Look, "world" | "c">, R: number): number {
   delete plan.rangeWanted;
   return R;
 }
+
+/**
+ * Light airs (docs/review/vigilante-fight-analysis.md, item 3): with less way than this (kn) he does not throw it away.
+ * His keeper stands on for way before going about, far from her, and he does not turn for a rake he foresees
+ * (captain.ts, RAKE_WAY). ESTIMATE.
+ */
+export const LIGHT_WAY_KN = 2;
 
 export function runRoutine(l: Look): RoutineStatus {
   const plan = l.c.plan!, f = l.f;

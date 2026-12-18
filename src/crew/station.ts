@@ -69,7 +69,16 @@ export interface StationOrder {
    * straight course he is where the master would be, and at her turning point he stands on past it.
    */
   late?: number;
+  /**
+   * A coded captain's station (docs/review/vigilante-fight-analysis.md, item 3): with less way than this (kn), and
+   * further than HOLD_ON_BEYOND from her, the keeper does not go about at once but stands on her own tack to gather
+   * way, for HOLD_ON_MOST at the most each time; then he goes about.
+   */
+  tackWayKn?: number;
 }
+
+/** Standing on for way before going about (`tackWayKn`): not within this of her (m), and no longer than this (s). ESTIMATES. */
+export const HOLD_ON_BEYOND = 1.5 * CABLE, HOLD_ON_MOST = 300;
 
 /** The vessel as she is (the world refreshes it each step; he sees her only by his sightings). */
 export interface StationTarget { id: string; x: number; y: number; heading: number; east: number; north: number; halfBeam: number; lyingTo?: boolean }
@@ -104,6 +113,8 @@ export interface StationTask extends StationOrder {
   wake?: { t: number; x: number; y: number; east: number; north: number }[];
   /** He has given the captain her figure for this order (or had given it lately: `watch.ts`, `Reckoning.said`). */
   judged: boolean;
+  /** Standing on for way before going about (`tackWayKn`): how long he has stood on since he last went about (s). */
+  heldOn?: number;
   reported: boolean;
   /** Conning: he is nearly up with the station, and chooses the sail for holding her speed there, not for getting there. */
   near?: boolean;
@@ -384,7 +395,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   if (still) {
     if (lying) { want.x = corr.x; want.y = corr.y; }
     const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(want.x, want.y))), ship, her, env, crew.weatherliness.closeHauledTwa);
-    if (steerStation(crew, ship, env, heading, cls, inArc)) return events;
+    if (steerStation(crew, ship, env, heading, cls, inArc, dt)) return events;
     const off = Math.abs(norm180(heading - ship.heading));
     // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
     const u = off > 45 ? MIN_WAY_KN * KNOT : Math.max(0, (want.x * h.x + want.y * h.y) - (env.current.east * h.x + env.current.north * h.y));
@@ -429,7 +440,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const go = lets && !gauge ? { x: -task.toUs!.x * (est.speed! + MAX_CONN_KN * KNOT), y: -task.toUs!.y * (est.speed! + MAX_CONN_KN * KNOT) }
     : { x: bu.x * along + bn.x * across, y: bu.y * along + bn.y * across };
   const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(go.x, go.y))), ship, her, env, crew.weatherliness.closeHauledTwa);
-  if (steerStation(crew, ship, env, heading, cls, inArc)) return events;
+  if (steerStation(crew, ship, env, heading, cls, inArc, dt)) return events;
   const speed = lets && gauge ? MIN_WAY_KN * KNOT : Math.hypot(go.x, go.y); // lying slow for her: steerage way, no more
   const off = Math.abs(norm180(heading - ship.heading));
   const through = off > 45 || lets ? speed : go.x * h.x + go.y * h.y;
@@ -449,7 +460,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
  * own tack while it lies in the wind's eye, and gone about for once it lies outside it. Returns true if
  * he has begun to go about (the station waits for the manoeuvre).
  */
-function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: number, cls: ShipClass, standOn = false): boolean {
+function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: number, cls: ShipClass, standOn = false, dt = 0): boolean {
   const close = crew.weatherliness.closeHauledTwa;
   const now = norm180(env.wind.dir - ship.heading), want = norm180(env.wind.dir - heading);
   // The helm steers for no closer than close-hauled (steerCourse): reached across her stern from there, it wears her as always.
@@ -458,11 +469,24 @@ function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: numbe
     return false;
   }
   // In the wind's eye, or (`standOn`) where going about would show an enemy our bow: close-hauled on her own tack.
-  if (Math.abs(want) < close || standOn) {
+  if (Math.abs(want) < close || standOn || standingOnForWay(crew.station, ship, dt)) {
     steerCourse(crew, norm360(env.wind.dir - Math.sign(now) * close), env);
     return false;
   }
+  if (crew.station) delete crew.station.heldOn;
   crew.manoeuvre = goAbout(ship, crew.helm, cls, env, close, crew.boat);
+  return true;
+}
+
+/**
+ * A coded captain's keeper, wanting to go about with too little way on her and far from her (`tackWayKn`): he stands on
+ * her own tack to gather way, HOLD_ON_MOST at the most, counting the time.
+ */
+export function standingOnForWay(task: StationTask | null, ship: ShipState, dt: number): boolean {
+  if (!task?.tackWayKn || Math.hypot(ship.u, ship.v) >= task.tackWayKn * KNOT) return false;
+  if (Math.hypot(task.target.x - ship.x, task.target.y - ship.y) <= HOLD_ON_BEYOND) return false;
+  if ((task.heldOn ?? 0) >= HOLD_ON_MOST) return false;
+  task.heldOn = (task.heldOn ?? 0) + dt;
   return true;
 }
 

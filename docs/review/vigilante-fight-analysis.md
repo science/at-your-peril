@@ -139,6 +139,13 @@ two too perfect and two too poor:
    his way and his broadside and does not throw them away for a rake he cannot complete. *Recommendation:* weigh the
    rake chance and a plan's tack by her way and the wind. Below about two knots of way he should take neither unless
    the enemy is close aboard.
+   *Built 2026-12-18* (`LIGHT_WAY_KN`, 2 knots, in `routines.ts`). Below it, and further than a cable and a half from
+   her, he does not turn for a rake he foresees (`turnsToRake` in `captain.ts`; a rake that bears already he still
+   fires). Nor does he tack at once: he stands on close-hauled to gather way, five minutes at the most, then tacks,
+   whether he steers himself (`standsOnForWay`) or his master keeps his station (`standingOnForWay` in
+   `crew/station.ts`). Forbidding the tack outright would strand him: in force 2 a gun-brig close-hauled may never
+   reach two knots, and would stand away on one tack for good. On the user's journal his tacks and wears fall from 11
+   to 6, and he comes to the fight sooner (4.5 cables off at 65 minutes, against 7.7).
 4. **Too poor in light airs: he never makes sail to open the range.** Hauling off from a carronade ship he keeps his
    fighting canvas (plain sail in force 2), so he cannot get away from a sloop of his own speed. *Recommendation:* when
    a haul-off has failed once, he should crowd sail as he does to chase (`chaseSail`: studding sails and the like) to
