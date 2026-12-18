@@ -229,7 +229,10 @@ function broadsideFallWords(f: SalvoFall): string {
 /** What the officer of the watch calls the captain for (night-orders.ts). */
 function calledFor(d: Record<string, unknown>): string {
   switch (d.why) {
-    case "light": return `there's a light ashore, ${describeRelative(Number(d.rel))}`;
+    case "light": {
+      const n = Number(d.flashes), count = d.flashes === undefined ? "" : `: ${numberWords(n)} flash${n === 1 ? "" : "es"}`;
+      return `there's a light ashore, ${describeRelative(Number(d.rel))}${count}`;
+    }
     case "sail": return d.light ? `there's a ship's light, ${describeRelative(Number(d.rel))}` : `there's a sail, ${describeRelative(Number(d.rel))}`;
     case "land": return "the land is in sight";
     case "shoal": return `we have ${fathomWords(Number(d.fathoms)).toLowerCase()} by the lead`;
@@ -673,6 +676,7 @@ function eventWords(e: GameEvent, world: World): string | null {
       return `Land in sight, sir, ${where}${wide ? `, from ${compassWords(Number(d.from))} to ${compassWords(Number(d.to))}` : ""}.`;
     }
     case "ShoreLight": {
+      if (d.inCall) return null; // told in the call sent below (night-orders.ts)
       const n = Number(d.flashes), count = `${numberWords(n)} flash${n === 1 ? "" : "es"}`;
       return d.again ? `The light again, sir: ${count}.` : `A light on the shore, sir, ${describeRelative(Number(d.rel))}. ${count.charAt(0).toUpperCase()}${count.slice(1)}.`;
     }

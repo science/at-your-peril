@@ -27,6 +27,15 @@ describe("the night orders", () => {
     expect(callTheCaptain(w, [ev("ShoreLight", { rel: 20, again: false })])).toEqual([]);
   });
 
+  // Found playing the landing from the chart (seed 3): below, the watch's report of the light and the call came as two
+  // lines at once, the light said twice. The call carries the report: one line.
+  it("tell a light seen ashore once below: the call, with the flashes counted, and not the report as well", () => {
+    const w = below(), seen = ev("ShoreLight", { rel: 120, again: false, flashes: 3 });
+    const [call] = callTheCaptain(w, [seen]);
+    expect(describeEvent(call!, w)).toBe("Officer of the watch: My compliments, sir, and there's a light ashore, three points abaft the starboard beam: three flashes. Will you come on deck?");
+    expect(describeEvent(seen, w)).toBeNull();
+  });
+
   it("send nothing while he is on deck", () => {
     const w = landingLevel(6);
     expect(callTheCaptain(w, [ev("ShoreLight", { rel: 20, again: false })])).toEqual([]);
