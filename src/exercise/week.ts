@@ -128,14 +128,18 @@ export function isLeeShore(from: number): boolean {
 }
 
 const norm = (d: number) => ((d % 360) + 360) % 360;
+/** The westerly blow's middle: west; it comes from up to two points either side. */
+const WESTERLY_BLOW = 270;
 
 /**
  * The week's weather (model 6): the first day near the season's wind, a moderate breeze or less; each day after near
  * the last (a shift of up to two points), but one day in four the wind goes round a quarter; its force a step up or
  * down at most, between 2 and 6. In about half the weeks one day (the second to the fifth) brings a blow, force 6,
  * from the north-west to the north-east: a lee shore. No other day blows onshore: a wind that would is turned off it.
+ * In about half of those weeks (`westerly`, its own dice, so the rest of the week is unchanged) the blow is a westerly
+ * gale along the coast instead, from west-south-west to west-north-west, and the cove under the land is shelter (J4).
  */
-function drawWeather(rng: Rng): DayWeather[] {
+function drawWeather(rng: Rng, westerly: boolean): DayWeather[] {
   const blowDay = rng.chance(0.5, "week: a blow") ? 2 + Math.floor(rng.next() * 4) : 0;
   const days: DayWeather[] = [];
   let from = norm(MEAN_FROM + rng.range(-TWO_POINTS, TWO_POINTS)), force = 3 + Math.floor(rng.next() * 2);
@@ -146,7 +150,10 @@ function drawWeather(rng: Rng): DayWeather[] {
       force = Math.max(2, Math.min(6, force + Math.floor(rng.next() * 3) - 1));
     }
     if (day === blowDay) {
-      days.push({ from: norm(Math.round(rng.range(-45, 45))), force: 6, blow: true });
+      const onto = norm(Math.round(rng.range(-45, 45)));
+      // A westerly gale along the coast instead (J4): the cove under the land is shelter from it.
+      // The same draw, halved about west: up to two points either side of it.
+      days.push({ from: westerly ? norm(WESTERLY_BLOW + (onto > 180 ? onto - 360 : onto) / 2) : onto, force: 6, blow: true });
       continue;
     }
     from = norm(Math.round(from));
@@ -159,7 +166,7 @@ function drawWeather(rng: Rng): DayWeather[] {
 /** A new week from its seed, on its first morning. */
 export function createWeek(seed: number): Week {
   const rng = new Rng(seed * 7919 + 88);
-  const weather = drawWeather(rng);
+  const weather = drawWeather(rng, new Rng(seed * 7919 + 89).chance(0.5, "week: the blow from the west"));
   const temptations = drawTemptations(rng);
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
   return { seed, day: 1, weather, station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [],

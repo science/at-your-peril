@@ -41,19 +41,25 @@ describe("the week's weather", () => {
     }
   });
 
-  it("brings a lee shore (north-west to north-east) on one day at most, a blow, in about half the weeks", () => {
-    let blows = 0;
+  // A blow on one day in about half the weeks; of those, about half onto the land (north-west to north-east) and
+  // half a westerly gale along the coast, when the cove under the land is shelter (J4, Decided here in
+  // mission-2-joined.md). Drawn by its own dice: the rest of the week is as it was.
+  it("brings a blow on one day at most in about half the weeks: about half of them onto the land, the rest westerly", () => {
+    let blows = 0, lee = 0;
     for (const w of weeks) {
-      const lee = w.weather.filter((d) => isLeeShore(d.from));
-      expect(lee.length).toBeLessThanOrEqual(1);
-      if (lee.length) {
-        expect(lee[0]!.blow).toBe(true);
-        expect(lee[0]!.force).toBe(6);
-        blows++;
-      }
+      const blown = w.weather.filter((d) => d.blow);
+      expect(blown.length).toBeLessThanOrEqual(1);
+      expect(w.weather.filter((d) => isLeeShore(d.from) && !d.blow)).toEqual([]);
+      if (!blown.length) continue;
+      blows++;
+      expect(blown[0]!.force).toBe(6);
+      if (isLeeShore(blown[0]!.from)) lee++;
+      else expect(blown[0]!.from).toBeGreaterThanOrEqual(247.5), expect(blown[0]!.from).toBeLessThanOrEqual(292.5);
     }
     expect(blows).toBeGreaterThan(70);
     expect(blows).toBeLessThan(130);
+    expect(lee).toBeGreaterThan(blows * 0.3);
+    expect(lee).toBeLessThan(blows * 0.7);
   });
 
   it("names a lee shore by the wind's quarter", () => {
