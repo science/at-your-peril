@@ -343,6 +343,8 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
   if (work) {
     const left = minutes(Math.max(1, Math.round(work.left / 60)) * 60);
     const name = boatName(me.cls, work.boat);
+    // Held swayed out for the way to come off the ship (the play of seed 27205): not "two minutes more" for an hour.
+    if (me.boats.work?.held && work.kind === "hoist-out") return `The ${name} swayed out ready, waiting for the way to come off the ship`;
     if (work.kind === "clear-away") return `Clearing away the ${name}, ${left} more`;
     // Hoisted out to be towed (T36): her last stage rigs her, and nobody stays in her.
     const tow = work.kind === "hoist-out" && me.boats.towOut === work.boat;

@@ -1307,6 +1307,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return ironsWords(f.phase ?? "", Number(f.minutes ?? 10));
     case "way-on-for-boat":
       if (f.standing === "yes") return end(`The ${f.name ?? "boat"}'s still standing by under our lee, sir: we have ${knotsWords(Number(f.way))} of way on.`);
+      // The boat swayed out for a prize, and the captain may rather keep his way (the play of seed 27205).
+      if (f.lower === "yes") return `We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} can't be lowered till it's off the ship. Shall I heave to, or wait?`;
       if (f.haul === "yes") return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} can't be hauled up alongside and manned with more than two.`);
       return end(`We've ${knotsWords(Number(f.way))} of way on, sir: the ${f.name ?? "boat"} will not come alongside with more than two.`);
     case "boat-coming-back":

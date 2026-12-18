@@ -37,7 +37,7 @@ import type { World } from "../orders/world.ts";
 import { presetSet, spankerName } from "../ship/ship.ts";
 import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
-import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtRecall } from "../orders/officers.ts";
+import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
 import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
@@ -528,8 +528,10 @@ function possessAnswer(world: World, id: string, vessel?: string, named?: string
     if (!r.ok) return hoistAnswer(world, "out", id);
     me.boats.work!.hookOn = "way-off";
     me.boats.sendTo = { boat: id, vessel: her.id };
-    const wayKn = Math.abs(toKnots(me.ship.u)), wait = wayKn > SAFE_WAY ? ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.` : "";
-    return [`Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}, and ${boatOfficerName(me.cls, id)} will take her to ${hers}.${wait}`];
+    const wayKn = Math.abs(toKnots(me.ship.u)), asked = wayAtLowering(world, id, name);
+    const wait = asked ? "" : wayKn > SAFE_WAY ? ` We've ${knotsWords(wayKn)} of way on, sir: I'll lower her when it is off the ship.` : "";
+    const aye = `Hoist out the ${name}, aye aye, sir. She'll be in the water and manned in ${minutesWords(r.seconds)}, and ${boatOfficerName(me.cls, id)} will take her to ${hers}.${wait}`;
+    return asked ? [aye, `${ROLE_NAMES.master}: ${inquiryWords(world.officers.inquiry!, world)}`] : [aye];
   }
   // A second prize ordered while the boat is hoisted out for another, or on her way to her (T83, item 5): she goes on
   // to this one when she has put her first prize crew aboard, if she has men for two.

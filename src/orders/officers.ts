@@ -779,6 +779,22 @@ export function wayAtRecall(world: World, boat: string, name: string, haul?: "ha
   return "asked";
 }
 
+/**
+ * A boat ordered hoisted out to a prize with more way on the ship than she can be lowered in (the play of seed 27205,
+ * 2026-12-18: the cutter swayed out three quarters of an hour unremarked): the master asks once whether to heave to or
+ * wait. Returns whether he asked.
+ */
+export function wayAtLowering(world: World, boat: string, name: string): boolean {
+  const me = ours(world), o = world.officers;
+  const way = Math.abs(toKnots(me.ship.u));
+  if (!o.enabled || way <= SAFE_WAY || me.crew.manoeuvre?.kind === "heave-to" || o.silenced.includes("way-on-for-boat")) return false;
+  o.inquiry = {
+    ...ofKind("way-on-for-boat"), facts: { way: way.toFixed(2), name, lower: "yes" }, proposal: { kind: "heave-to" },
+    at: world.t, matter: `lower ${boat}`, offered: true,
+  };
+  return true;
+}
+
 /** A boat lies waiting at the end of her course this long (s) before the first lieutenant offers to recall her (R2). */
 export const BOAT_WAITING = 180;
 /** From the recall this long (s), time for her to answer it and turn, before he asks to heave to for her (R8). */

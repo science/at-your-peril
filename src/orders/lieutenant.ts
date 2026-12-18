@@ -684,7 +684,8 @@ function convoyChecks(world: World): Seen[] {
   if (!c || c.ended) return [];
   const out: Seen[] = [];
   const boat = colours(me) === nationOf(me) ? boatToSend(world) : null;
-  const bound = (id: string) => world.boardPrize?.target === id
+  // A boat ordered to her, being hoisted out or waiting for the way to come off (the play of seed 27205), is bound for her.
+  const bound = (id: string) => world.boardPrize?.target === id || me.boats?.sendTo?.vessel === id || me.boats?.sendTo?.then === id
     || Object.keys(me.boats?.boats ?? {}).some((b) => { const o = officerOf(world, b); return o?.prize === id && o.duty !== "lying-by"; });
   const cv = boat && c.vessels.find((x) => {
     const v = world.ships.find((s) => s.id === x.id);
