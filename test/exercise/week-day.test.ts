@@ -1,0 +1,124 @@
+/**
+ * The day of the week (docs/design/the-week.md, model 9; WK5): the morning's choices, a day left to the officers
+ * resolved by the week's dice and reported in their words that evening, and the log.
+ */
+import { describe, expect, it } from "vitest";
+import { createWeek, type Week } from "../../src/exercise/week.ts";
+import { morningChoices, morningReport, reportDay, type Choice } from "../../src/exercise/week-day.ts";
+import { REST } from "../../src/exercise/week-attention.ts";
+
+const has = (cs: Choice[], c: Choice) => cs.some((x) => JSON.stringify(x) === JSON.stringify(c));
+
+/** A week whose every day is a moderate westerly, so that what is offered does not hang on the draw. */
+function westerly(seed = 1): Week {
+  const w = createWeek(seed);
+  w.weather = w.weather.map(() => ({ from: 270, force: 4 }));
+  return w;
+}
+
+describe("the morning's choices", () => {
+  it("in the offing on the first morning: lie there, show her off any district, look into its harbours, or raid its battery", () => {
+    const cs = morningChoices(westerly());
+    expect(cs[0]).toEqual({ kind: "offing" });
+    expect(has(cs, { kind: "show", district: "brehat" })).toBe(true);
+    expect(has(cs, { kind: "look", district: "saint-quay", harbour: "saint-quay" })).toBe(true);
+    expect(has(cs, { kind: "raid", district: "saint-brieuc", battery: "roselier" })).toBe(true);
+  });
+
+  it("offers nothing out of reach by the evening, and no raid on a battery already destroyed", () => {
+    const w = westerly();
+    w.station = "saint-cast";
+    w.weather[0] = { from: 270, force: 6 };
+    w.targets.brehat = "destroyed";
+    w.targets.roselier = "destroyed";
+    const cs = morningChoices(w);
+    expect(cs.some((c) => c.kind !== "offing" && c.district === "brehat")).toBe(false);
+    expect(has(cs, { kind: "raid", district: "saint-brieuc", battery: "roselier" })).toBe(false);
+    expect(has(cs, { kind: "show", district: "saint-brieuc" })).toBe(true);
+  });
+});
+
+describe("a day left to the officers", () => {
+  it("is reported that evening, logged, and the week goes on to the next morning with the ship where the day left her", () => {
+    const w = westerly();
+    const r = reportDay(w, { kind: "show", district: "brehat" });
+    expect(w.day).toBe(2);
+    expect(w.station).toBe("brehat");
+    expect(w.log).toEqual([{ day: 1, choice: { kind: "show", district: "brehat" }, how: "reported", outcome: r.outcome, words: r.words }]);
+    expect(r.words).toMatch(/^First lieutenant: /);
+  });
+
+  it("showing her off Bréhat: she is seen, the smoke goes up on the post and along the coast, Bréhat most roused", () => {
+    const w = westerly();
+    const r = reportDay(w, { kind: "show", district: "brehat" });
+    expect(r.words).toMatch(/Bréhat/);
+    expect(r.words).toMatch(/smoke/);
+    const a = w.attention;
+    expect(a.brehat).toBeGreaterThan(a["saint-quay"]);
+    expect(a.brehat).toBeGreaterThan(REST);
+  });
+
+  it("lying in the offing: no one sees her, the wounded mend, and the coast settles", () => {
+    const w = westerly();
+    w.attention.erquy = 0.6;
+    w.wounded = 4;
+    const r = reportDay(w, { kind: "offing" });
+    expect(w.station).toBe("offing");
+    expect(w.attention.erquy).toBeCloseTo(REST + (0.6 - REST) / 2);
+    expect(w.wounded).toBeLessThan(4);
+    expect(r.words).toMatch(/offing/);
+  });
+
+  it("raiding a battery: taken and destroyed on some weeks, beaten off on others, and dearer where the coast is roused", () => {
+    const tally = (attention: number) => {
+      let destroyed = 0, hurt = 0;
+      for (let seed = 1; seed <= 200; seed++) {
+        const w = westerly(seed);
+        w.attention["saint-brieuc"] = attention;
+        const r = reportDay(w, { kind: "raid", district: "saint-brieuc", battery: "roselier" });
+        if (r.outcome === "destroyed") { destroyed++; expect(w.targets.roselier).toBe("destroyed"); }
+        else expect(w.targets.roselier).toBe("standing");
+        hurt += w.wounded + w.killed;
+      }
+      return { destroyed, hurt };
+    };
+    const quiet = tally(REST), roused = tally(0.8);
+    expect(quiet.destroyed).toBeGreaterThan(60);
+    expect(quiet.destroyed).toBeLessThan(180);
+    expect(roused.destroyed).toBeLessThan(quiet.destroyed);
+    expect(roused.hurt).toBeGreaterThan(quiet.hurt);
+  });
+
+  it("is the same day again from the same week", () => {
+    const a = westerly(5), b = westerly(5);
+    const c: Choice = { kind: "raid", district: "erquy", battery: "erquy" };
+    expect(reportDay(a, c)).toEqual(reportDay(b, c));
+    expect(a).toEqual(b);
+  });
+
+  it("refuses a choice not offered this morning", () => {
+    const w = westerly();
+    w.targets.roselier = "destroyed";
+    expect(() => reportDay(w, { kind: "raid", district: "saint-brieuc", battery: "roselier" })).toThrow();
+  });
+});
+
+describe("the morning report at eight", () => {
+  it("the master on the wind, the first lieutenant on the ship and the news", () => {
+    const w = westerly();
+    w.weather[0] = { from: 247.5, force: 4 };
+    expect(morningReport(w)).toEqual([
+      "Master: The wind's west-southwest this morning, sir, a moderate breeze.",
+      "First lieutenant: All well aboard, sir. Nothing yet from the shore.",
+    ]);
+  });
+
+  it("the master says when it blows onto the land, and the first lieutenant gives the surgeon's list", () => {
+    const w = westerly();
+    w.weather[0] = { from: 337.5, force: 6, blow: true };
+    w.wounded = 3;
+    const r = morningReport(w).join(" ");
+    expect(r).toMatch(/north-northwest this morning, sir, a strong breeze\. It's blowing onto the land: I'd keep the sea today, sir\./);
+    expect(r).toMatch(/Three men on the surgeon's list, sir\./);
+  });
+});

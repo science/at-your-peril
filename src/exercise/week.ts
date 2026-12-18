@@ -1,10 +1,12 @@
 /**
  * The week (docs/design/the-week.md, models 1 and 6; ticket T88): the six days between the landing and the pickup,
  * kept as plain data in the career while mission 2 is under way. This step holds the days, their dates and the
- * week's weather, drawn at its start by its own seed; the districts, the attention, the alarm, the patrols and the
- * temptations follow (WK2 to WK8).
+ * week's weather, drawn at its start by its own seed, where she lies, the hidden attention, the batteries' states,
+ * her hurt and the log of the days (WK5); the alarm, the patrols and the temptations follow (WK6 to WK8).
  */
 import { Rng } from "../core/rng.ts";
+import { DISTRICTS, type DistrictId, type Station } from "./week-bay.ts";
+import { restingAttention, type Attention } from "./week-attention.ts";
 
 /** The days of the week, from the morning after the landing to the morning before the pickup's night. */
 export const WEEK_DAYS = 6;
@@ -24,12 +26,41 @@ export interface DayWeather {
   blow?: true;
 }
 
+/** A morning's choice (model 9): lie in the offing, show her off a district, look into a harbour, raid a battery. */
+export type Choice =
+  | { kind: "offing" }
+  | { kind: "show"; district: DistrictId }
+  | { kind: "look"; district: DistrictId; harbour: string }
+  | { kind: "raid"; district: DistrictId; battery: string };
+
+/** How a day went, in a word: for the log and the week's report. */
+export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "beaten-off";
+
+/** A day done: the choice, how it was done (left to the officers, or taken in hand), and what came of it. */
+export interface DayLog {
+  day: number;
+  choice: Choice;
+  how: "reported" | "in-hand";
+  outcome: Outcome;
+  words: string;
+}
+
 export interface Week {
   /** The week's own seed: its weather and every roll of a day left to the officers come from it. */
   seed: number;
-  /** The day in hand, 1 to WEEK_DAYS. */
+  /** The day in hand, 1 to WEEK_DAYS (WEEK_DAYS + 1 on the morning the week ends). */
   day: number;
   weather: DayWeather[];
+  /** Where she lies this morning. */
+  station: Station;
+  /** The French attention by district, never shown (model 3). */
+  attention: Attention;
+  /** The batteries the week knows (T85's ids) and their state. */
+  targets: Record<string, "standing" | "destroyed">;
+  /** Her people hurt in the week: the wounded on the surgeon's list now, and the killed. */
+  wounded: number;
+  killed: number;
+  log: DayLog[];
 }
 
 /** The season's wind in the mouth of the Channel in late November: from the west-south-west. */
@@ -75,5 +106,6 @@ function drawWeather(rng: Rng): DayWeather[] {
 /** A new week from its seed, on its first morning. */
 export function createWeek(seed: number): Week {
   const rng = new Rng(seed * 7919 + 88);
-  return { seed, day: 1, weather: drawWeather(rng) };
+  const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
+  return { seed, day: 1, weather: drawWeather(rng), station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [] };
 }

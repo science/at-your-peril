@@ -329,6 +329,20 @@ control, like the working-up board's stations; the orders inside an episode go t
   on a clear dark night, by `lightClarity`; ESTIMATES) is reported once, `AlarmSeen`, by the officer of the watch:
   "Smoke on the Cap d'Erquy, sir. They've seen us." or "A fire on the Cap d'Erquy, sir: their signal post. They've
   seen us." A post alarmed by bells in thick weather shows nothing. No help or guide yet: no level has posts (WK9).
+- **WK5, the morning and the reported day (2026-12-17):** `Week` gains `station`, `attention`, `targets` (each
+  battery standing or destroyed), `wounded`, `killed` and `log` (`DayLog`: the day, the `Choice`, how, the
+  `Outcome`, the words). `src/exercise/week-day.ts`: `morningReport(week)` (the master on the wind, warning when it
+  blows onto the land; the first lieutenant on the surgeon's list and the news), `morningChoices(week)` (the offing
+  always; for each district reachable by the evening, showing her off, looking into each harbour, raiding each
+  battery standing) and `reportDay(week, choice)`, resolved by the day's own dice (from the week's seed and the day):
+  - the offing: each wounded man mends one time in two, and every district settles;
+  - showing her off and looking into a harbour: seen by day in the district, and the alarm along the coast (0.05 in
+    every district); a harbour holds only fishing boats and coasters until the temptations (WK8);
+  - a raid: carries the battery 0.6 of the time at the ordinary watch, falling by three quarters of how roused the
+    district is above it; four chances of a man wounded and two of a man killed, each likelier where it is roused
+    (ESTIMATES); the battery destroyed or beaten off, and the noise of it.
+  The first lieutenant's evening report in words. The scene and its numbered choices are WK9's (`week-flow.ts`).
+  Tests: `test/exercise/week-day.test.ts`.
 
 ## Decided here (for the user to overrule)
 
