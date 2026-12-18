@@ -220,6 +220,19 @@ function broadsideFallWords(f: SalvoFall): string {
 }
 
 /** The report of an event, or null for events that go unremarked, with its speaker's name first (speaker.ts). */
+/** What the officer of the watch calls the captain for (night-orders.ts). */
+function calledFor(d: Record<string, unknown>): string {
+  switch (d.why) {
+    case "light": return `there's a light ashore, ${describeRelative(Number(d.rel))}`;
+    case "sail": return d.light ? `there's a ship's light, ${describeRelative(Number(d.rel))}` : `there's a sail, ${describeRelative(Number(d.rel))}`;
+    case "land": return "the land is in sight";
+    case "shoal": return `we have ${fathomWords(Number(d.fathoms)).toLowerCase()} by the lead`;
+    case "wind": return `the wind has ${d.shifted ? `shifted to ${compassWords(Number(d.from))}` : "freshened"}, force ${d.force}`;
+    case "boat": return d.overdue ? `the ${d.name} is overdue` : `the ${d.name} is alongside`;
+    default: return "you're wanted on deck";
+  }
+}
+
 export function describeEvent(e: GameEvent, world: World): string | null {
   // The captain arriving where he went is no one's report (the-chart-table.md, model 1).
   if (e.type === "CaptainArrived") return e.data?.at === "below" ? "(Below, at the chart table.)" : "(On deck.)";
@@ -603,6 +616,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BoatWrecked": return d.seen
       ? `The ${d.name} has struck, sir, ${describeRelative(Number(d.rel))}: she's on the rocks, and bilged.`
       : `Breakers and cries from the ${d.name}, sir, ${describeRelative(Number(d.rel))}: I fear she has struck.`;
+    // The night orders (night-orders.ts): the officer of the watch sends down for the captain.
+    case "CaptainCalled": return `My compliments, sir, and ${calledFor(d)}. Will you come on deck?`;
     case "BoatOverdue": return `The ${d.name} is overdue, sir. ${d.officer} looked to be back by ${aboutTimeWords(Number(d.due))}, and there's no sign of her.`;
     case "ServiceEnded": return d.how === "landed"
       ? `${String(d.party).charAt(0).toUpperCase()}${String(d.party).slice(1)} are ashore, sir, and the boat is back: landed unseen${d.met === false ? ", but no one met them on the beach" : ""}.`

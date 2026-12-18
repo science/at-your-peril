@@ -2,6 +2,7 @@
  * The REPL's command interpreter, kept free of terminal I/O so it can be driven by tests.
  * `execute` runs one command line; `tick` advances real time. Both return lines to print.
  */
+import { nightOrdersWords } from "../orders/night-orders.ts";
 import { NoWater } from "../orders/shoal-route.ts";
 import { firstLieutenantAway } from "../orders/raid-ashore.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
@@ -309,7 +310,7 @@ export const interruptPrompt = (s: Session, printed: readonly string[] = s.pendi
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "status", "s", "sails", "marks", "orders", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "carry", "continue", "sitrep", "belay",
+export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "status", "s", "sails", "marks", "orders", "night", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "carry", "continue", "sitrep", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -795,6 +796,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   const count = rest.length <= 1 && (alone || /^\d+(?:\.\d+)?$/.test(rest[0]!));
   if (cmd === "help" || cmd === "?") return true;
   if (alone && ["status", "s", "sails", "marks", "orders", "course", "chart", "pause", "resume", "go"].includes(cmd)) return true;
+  if (cmd === "night" && rest.join(" ") === "orders") return true;
   if (!asked && CARRY_ON.has(sessionWords(cmd, rest))) return true;
   if (STATUS_WORDS.includes(sessionWords(cmd, rest))) return true;
   if (stationWord(cmd, rest)) return true;
@@ -823,6 +825,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (CARRY_ON.has(sessionWords(cmd, rest))) { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
   if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
+  if (cmd === "night" && rest.join(" ") === "orders") return [nightOrdersWords(world)];
   if (cmd === "orders") {
     const lo = world.levelOrders;
     const text = lo ? [`YOUR ORDERS (from ${lo.from})`, ...lo.lines] : world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world, world.board ? accomplishedTasks(world.board.progress) : []);

@@ -20,6 +20,12 @@ already spent on it. In the captain's view, **F6** goes below or comes on deck.
 
 ## While you are below
 
+- **The officer of the watch sends down for you** for what your night orders name, and the
+  clock stops for it, whatever its rate: a light seen ashore, a sail or a ship's light, the land
+  made out, the lead at ten fathoms or less (and again each time she shoals two fathoms more), the
+  wind shifting two points or freshening a force since you went below, a boat alongside or
+  overdue. Each is sent once each time you go below. `night orders` reads them. On deck you see
+  for yourself, and nothing is sent.
 - **The officer of the watch has the deck.** He cons the ship under the orders in force, and
   calls you as he does when you are on deck.
 - **Your orders are shouted up.** The cabin lies under the deck, so an order given below is heard

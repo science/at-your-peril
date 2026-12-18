@@ -1664,9 +1664,11 @@ or firing it takes your ship's time each way: about 9 seconds in the brig-sloop,
 Apollo. You leave the deck as you start down, and are on deck again only when you get there.
 Turned back on the ladder, you take the time you had spent. F6 in the captain's view: the ladder.
 
-While you are below, the officer of the watch has the deck. He cons her under the orders in
-force and calls you as he does now. Your cabin lies under the deck, so an order given below is
-shouted up through the skylight and heard at once, and you hear what is said on deck.
+While you are below, the officer of the watch has the deck and cons her under the orders in
+force. He sends down for you, and the clock stops, for what your night orders name: a light or a
+sail seen, the land, ten fathoms, the wind shifting or freshening, a boat back (night orders).
+Your cabin lies under the deck, so an order given below is shouted up through the skylight and
+heard at once, and you hear what is said on deck.
 
 Below you see nothing of the sea. status gives only what the cabin knows: the heading by the
 tell-tale compass (a compass hung face down from the deckhead), the log as you last had it on

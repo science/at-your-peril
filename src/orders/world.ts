@@ -60,6 +60,7 @@ import { stepSignalGun } from "./signal-gun.ts";
 import { stepMidshipman } from "./midshipman.ts";
 import { stationLimits } from "./judgement.ts";
 import { stepCabin, type CabinState } from "./cabin.ts";
+import { callTheCaptain, type NightOrders } from "./night-orders.ts";
 import { beginReckoning, keepReckoning, type Reckoned } from "./dead-reckoning.ts";
 import { keepChart, type ChartRecord } from "./chart.ts";
 import { keepOrderBook, type OrderSection } from "./order-book.ts";
@@ -216,6 +217,8 @@ export interface World {
   visibility?: Visibility;
   /** Where our captain is: on deck or below at the chart (cabin.ts). Absent, on deck. */
   cabin?: CabinState;
+  /** The captain's night orders, and what he has been called for since he went below (night-orders.ts). Absent, the defaults. */
+  nightOrders?: NightOrders;
   /** The master's reckoning of our ship's position (dead-reckoning.ts); begun at the first step. */
   reckoned?: Reckoned;
   /** What is pencilled on our captain's chart (chart.ts); begun with the first mark. */
@@ -719,6 +722,8 @@ export function stepWorld(world: World): GameEvent[] {
   const changed = handsChanged(t, hands, conOf(world, me), events);
   if (changed) events.push(changed);
   events.push(...stepOfficers(world, events, tel, DT));
+  // Below, the officer of the watch calls the captain for what his night orders name (night-orders.ts).
+  if (world.cabin && !world.forecast) events.push(...callTheCaptain(world, events));
   // What happened aboard the others is theirs, for whoever commands them: the captain hears none of it.
   // How the captain's orders stand: changed only by what he has just been told.
   if (!world.forecast) keepOrderBook(world, events);

@@ -507,6 +507,21 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
   context carry `place: true`, so "where is the cove?" is a question, not "what is she?". The command fixture's
   departure groups carry their places themselves (`Group.places`): added to the shared context they would have
   changed every recorded Jev question. Waiting for the paid re-record (`rerecord-queue.md`).
+- **The night orders** (`src/orders/night-orders.ts`, in every level): while the captain is below or on his way
+  down, the officer of the watch sends for him (`CaptainCalled`, significance 3, so the clock stops at any rate)
+  for a shore light first seen, a sail or a ship's light sighted, the land made out, a cast at ten fathoms or less
+  (again for each two fathoms more), the wind two points round or a force up from what he had on deck as he went
+  down, a boat alongside or overdue. Each once for each time he goes below. `night orders` (a typed command) reads
+  them. Choosing them by order ("call me if we shoal to fifteen fathoms") is not built: it would be a new intent
+  for the re-record (question below).
+
+### Decided here, overnight 2026-12-17 (the coordinator's defaults, for the user to overrule)
+
+1. **The captain's fix** is given three ways: a place's bearing and distance, two bearings crossed, or a latitude
+   and longitude. A fix taken by clicking the chart page is 21's, sending the position form.
+2. **The night orders' defaults** are those above. Q: should the captain set them by order ("call me if ...")?
+   Recommended: yes, later, as one intent with the call-fors and the depth.
+3. **The landfall error** is one to two miles at any bearing, the same for the same seed.
 
 ## Questions for the user (for the interview)
 
