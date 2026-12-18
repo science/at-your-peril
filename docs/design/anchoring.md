@@ -348,7 +348,7 @@ Each step lands green; the game is unchanged by A0 and A1.
   wind shifts. Built (`rigSpring`, `heaveSpring`, `bearOn`).
 - **A8. Kedging and getting off** (M7): the launch as a boat, `laying-out`, heaving up to a kedge;
   aground, through T74's grounding. A8a built (`layOut`, `leadOf`, the cable led in at a stern port); A8b,
-  the launch as a boat vessel, not yet.
+  the launch as a boat vessel (Decided here 23): she is a boat in the world (step 1); laying out by her, not yet.
 - **A9. The officers** (the master's advice on the ground, his warnings and anchor watch; the first
   lieutenant's offers). Split in two (Decided here, 12). A9a built (`src/orders/anchor-watch.ts`): the anchor
   watch, riding hard and driving, each with his advice (veer to the long service, else let go another anchor

@@ -7,14 +7,20 @@ In the game: `help boats` (or `help cutter`).
 Apollo carries six boats, stowed on her booms. The booms are the spare spars lashed amidships
 between the fore and main masts, and the boats sit on them in chocks (shaped wooden cradles),
 one inside another where they will nest. She has a launch, a barge, a pinnace, two cutters and
-a jolly boat. The first cutter and the jolly boat are in use ("her" and "the boat" in a boat
+a jolly boat. The launch, the first cutter and the jolly boat are in use ("her" and "the boat" in a boat
 order mean the cutter). The cutter is a 25 ft clinker-built boat with eight oars and two lug sails,
 and a crew of ten. The jolly boat is a 16 ft boat with a coxswain and four oars: she sails as the
 cutter does, pointing as high, but slower on every point (about four fifths of the cutter's speed),
 and she can carry one prize crew of three. Name her in the order: "hoist out the jolly boat", "send
 the jolly boat to the Marie-Jeanne". Only one boat at a time lies alongside on the boat rope: hoist
 the other out once the first has gone away or come in.
-The brig-sloop *Pelican* has a launch, two cutters and a jolly boat, with the same two in use.
+
+The launch is the biggest boat and the heaviest: she sails and pulls as the cutter does, but slower,
+and she is kept for the heavy work of laying out the anchors ([Anchoring](anchoring.md)). She goes
+only where you name her ("hoist out the launch"); the first lieutenant never sends her to a prize of
+his own choosing, and says she is "aboard, kept for the anchors" when you ask where the boats are.
+
+The brig-sloop *Pelican* has a launch, two cutters and a jolly boat, with the same three in use.
 Her launch is on the booms, but her cutters hang at the quarter davits and her jolly boat at a
 stern davit (a davit is a small crane over the side or the stern, with a tackle at its end that
 the boat hangs from), so they are lowered rather than hoisted out: see [From davits](#from-davits).

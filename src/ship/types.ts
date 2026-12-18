@@ -155,6 +155,11 @@ export interface BoatSpec {
    */
   drag?: number;
   drawn?: number;
+  /**
+   * Kept for the heavy work (the launch: laying out anchors, anchoring.md Decided here 23): sent to a prize or a
+   * landing only when named, never chosen by the first lieutenant.
+   */
+  heavy?: true;
 }
 
 /** A captain's cabin: how far it is from the quarterdeck, and whether it is within hail of it. */

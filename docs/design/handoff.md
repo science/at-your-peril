@@ -1078,6 +1078,12 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   advise?" (`src/present/advice.ts`) names the orders' anchorage and nine fathoms instead of the chart's five or six.
   Found: a place named in written orders is not a mark, so "make for the anchorage" (or the landing's "the cove") is
   not understood; steer by its bearing.
+- **A8b step 1, the launch a boat in the world** (Decided here 23; `test/anchoring/launch.test.ts`). The Albatross's
+  and the Apollo's launch have `vessel: "cutter"`, `LAUNCH_DRAG` (cutter.ts, 0.08 against the jolly boat's 0.05),
+  `drawn` at her length over the cutter's 25 ft, the boatswain as her officer, and `BoatSpec.heavy`: `boatToSend`
+  never chooses a heavy boat, so prizes and T62's "hail her for her boat" are as they were; "where are our boats?"
+  says she is "aboard, kept for the anchors" (deck.ts `boatsWhere`). The raid's `RAID_BOAT` (raid-ashore.ts) still
+  has the first cutter stand for the cutter and the launch together: 4b's to change. Laying out by her is step 2.
 - **The anchorage as a day of the week** (for ce's joined mission 2, the user's item F;
   `test/anchoring/anchorage-service.test.ts`). `anchorageLevel(seed, { blow?: { from, kn }, stranger? })`, passed on
   by `ScenarioOptions.blow` and `.stranger`: the blow sets the gale's direction and height, its times GALE's; without

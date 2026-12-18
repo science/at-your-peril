@@ -159,7 +159,8 @@ export function shipPrizeOfficer(world: World): string {
  * else the first on her way to another with men left. A boat in tow of a prize, or with no prize crew left, is not sent.
  */
 export function boatToSend(world: World): { boat: string; name: string; officer: string } | null {
-  const cls = ours(world).cls, sailing = (cls.boats ?? []).filter((b) => b.vessel);
+  // The launch is kept for the heavy work (anchoring.md, Decided here 23): sent to a prize only when named.
+  const cls = ours(world).cls, sailing = (cls.boats ?? []).filter((b) => b.vessel && !b.heavy);
   const able = sailing.filter((b) => {
     const o = boatOfficerOf(boatVessel(world, b.id));
     // In tow astern of us she is free (T36): hauled up and manned, she goes; in tow of a prize she has no men left.

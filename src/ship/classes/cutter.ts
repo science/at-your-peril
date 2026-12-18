@@ -38,6 +38,13 @@ const sails: SailSpec[] = [
  */
 export const JOLLY_DRAG = 0.05;
 
+/**
+ * The launch (anchoring.md, Decided here 23) sails as this class with a heavier drag: a beamy, deep boat built to
+ * carry an anchor and its cable or a ton of water, a slow sailer and a slow pull. ESTIMATE: half as much again as
+ * the jolly boat's. Her pace laden under oars is the laying out's own (orders/anchors.ts, LAY_OUT).
+ */
+export const LAUNCH_DRAG = 0.08;
+
 export const CUTTER: ShipClass = {
   id: "cutter",
   name: "25 ft cutter (a frigate's first cutter, two lug sails)",

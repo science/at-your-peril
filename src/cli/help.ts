@@ -579,7 +579,7 @@ ${more("officers.md")}`,
     guide: "boats.md",
     body: `THE SHIP'S BOATS
 
-In use: the cutter, and the jolly boat if named (slower, one prize crew of three). One at a time.
+In use: the cutter; if named, the jolly boat (slower, one prize crew) or the launch (for anchors).
 
   hoist out the cutter        (or out cutter, get the cutter out, lower the cutter). From the
                               booms six stages, eight minutes in a light breeze; from davits (the

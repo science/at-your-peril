@@ -564,7 +564,8 @@ describe("the boats (the-boat-ahead.md)", () => {
   it("will not hoist a boat out in force 7, nor one that is not in use", () => {
     const s = createSession(frigateAtSea({ heading: 90, windKn: 30, preset: "close-reefed topsails" }));
     expect(say(s, "hoist out the cutter")).toBe("First lieutenant: It's blowing too hard to hoist a boat, sir: I'd not answer for her.");
-    expect(say(lyingTo(), "hoist out the launch")).toBe("First lieutenant: Only the cutter and the jolly boat are in use, sir.");
+    // The launch is in use since anchoring.md, Decided here 23; the barge is not.
+    expect(say(lyingTo(), "hoist out the barge")).toBe("First lieutenant: Only the launch, the cutter and the jolly boat are in use, sir.");
   });
 
   it("knows the order by other words", () => {

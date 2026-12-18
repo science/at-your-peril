@@ -45,11 +45,12 @@ describe("the boats a frigate carries", () => {
     expect(boats.work).toBeNull();
   });
 
-  it("her first cutter is the 25 ft cutter; she and the jolly boat (sailing as the cutter) are the boats that can be sent away", () => {
+  it("her first cutter is the 25 ft cutter; she, the launch and the jolly boat (sailing as the cutter) are the boats that can be sent away", () => {
     const first = APOLLO.boats!.find((b) => b.id === "first-cutter")!;
     expect(first.lengthFt).toBe(25);
     expect(first.vessel).toBe(CUTTER.id);
-    expect(APOLLO.boats!.filter((b) => b.vessel).map((b) => b.id)).toEqual(["first-cutter", "jolly-boat"]);
+    // The launch since anchoring.md, Decided here 23: a real boat everywhere.
+    expect(APOLLO.boats!.filter((b) => b.vessel).map((b) => b.id)).toEqual(["launch", "first-cutter", "jolly-boat"]);
   });
 
   it("a boat carries none", () => {
@@ -131,7 +132,7 @@ describe("hoisting a boat out", () => {
   it("is refused for a boat she does not carry, one not in use, one not stowed, and while another is in the tackles", () => {
     const boats = createBoats(APOLLO);
     expect(startHoistOut(boats, "gig", FORCE_KN[3])).toEqual({ ok: false, why: "no such boat" });
-    expect(startHoistOut(boats, "launch", FORCE_KN[3])).toEqual({ ok: false, why: "not in use" });
+    expect(startHoistOut(boats, "barge", FORCE_KN[3])).toEqual({ ok: false, why: "not in use" });
     expect(startHoistOut(boats, "first-cutter", FORCE_KN[3]).ok).toBe(true);
     expect(startHoistOut(boats, "first-cutter", FORCE_KN[3])).toEqual({ ok: false, why: "in hand" });
     work(boats);

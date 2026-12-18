@@ -12,7 +12,7 @@
  */
 import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
-import { JOLLY_DRAG } from "./cutter.ts";
+import { JOLLY_DRAG, LAUNCH_DRAG } from "./cutter.ts";
 import type { SailSpec, ShipClass } from "../types.ts";
 import { steelTackle } from "../ground-tackle.ts";
 
@@ -119,7 +119,8 @@ export const APOLLO: ShipClass = {
   // Her ground tackle (anchoring.md, M2): Steel at her 950 tons burthen.
   groundTackle: steelTackle(950),
   boats: [
-    { id: "launch", name: "launch", lengthFt: 30 },
+    // The launch (anchoring.md, Decided here 23): sixteen oars and the boatswain, kept for laying out anchors. ESTIMATE.
+    { id: "launch", name: "launch", lengthFt: 30, vessel: "cutter", crew: 17, prizeCrews: 2, prizeCrew: 5, officer: "the boatswain", drag: LAUNCH_DRAG, drawn: 30 / 25, heavy: true },
     { id: "barge", name: "barge", lengthFt: 28 },
     { id: "pinnace", name: "pinnace", lengthFt: 25 },
     { id: "first-cutter", name: "first cutter", lengthFt: 25, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle" },

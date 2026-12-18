@@ -377,10 +377,11 @@ function fromTowAnswer(world: World, id: string, then: string): string[] {
   return said;
 }
 
-/** The boats in use, in words: "the cutter and the jolly boat". */
+/** The boats in use, in words: "launch, the cutter and the jolly boat" (after "the"). */
 function inUse(cls: World["ships"][number]["cls"]): string {
-  const names = (cls.boats ?? []).filter((b) => b.vessel).map((b) => boatName(cls, b.id));
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and the ${names.at(-1)}` : names[0] ?? "cutter";
+  // "launch, the cutter and the jolly boat": the caller says the first "the".
+  const names = (cls.boats ?? []).filter((b) => b.vessel).map((b, i) => (i ? `the ${boatName(cls, b.id)}` : boatName(cls, b.id)));
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "cutter";
 }
 
 /**
@@ -433,12 +434,13 @@ export function boatsAnswer(world: World): string[] {
 
 /** Each boat and where she is, in a sentence or three. */
 function boatsWhere(world: World): string {
-  const me = ours(world), away: string[] = [], fitted: string[] = [], unfitted: string[] = [], stove: string[] = [];
+  const me = ours(world), away: string[] = [], fitted: string[] = [], kept: string[] = [], unfitted: string[] = [], stove: string[] = [];
   for (const b of me.cls.boats ?? []) {
     const name = `the ${boatName(me.cls, b.id)}`, st = me.boats.boats[b.id];
     if (st?.stage === "stove") { stove.push(name); continue; }
     const v = boatVessel(world, b.id), o = boatOfficerOf(v);
-    if (!v) { (b.vessel ? fitted : unfitted).push(name); continue; }
+    // The launch aboard is kept for laying out the anchors (anchoring.md, Decided here 23): not a boat to send to a prize.
+    if (!v) { (b.heavy ? kept : b.vessel ? fitted : unfitted).push(name); continue; }
     const by = o?.duty === "in-tow" ? world.ships.find((x) => x.id === o.towedBy) : undefined;
     const prize = (id?: string) => (id ? `the ${spokenName(world, id) ?? world.ships.find((x) => x.id === id)?.ship.name ?? "prize"}` : "her prize");
     const where = by === me ? "in tow astern of us"
@@ -454,6 +456,7 @@ function boatsWhere(world: World): string {
     // "The cutter is in tow of the Marie-Jeanne with Mr Lisle, and the jolly boat in tow of the Furet": a comma before the last, each clause long.
     away.length ? `${capital(away.length > 1 ? `${away.slice(0, -1).join(", ")}, and ${away.at(-1)}` : away[0]!)}.` : "",
     fitted.length ? `${are(fitted)} aboard.` : "",
+    kept.length ? `${are(kept)} aboard, kept for the anchors.` : "",
     unfitted.length ? `${are(unfitted)} aboard, but not fitted for a prize crew.` : "",
     stove.length ? `${are(stove)} stove.` : "",
   ].filter(Boolean).join(" ");

@@ -22,7 +22,7 @@
  */
 import { feet } from "../../core/units.ts";
 import { armament } from "../guns.ts";
-import { JOLLY_DRAG } from "./cutter.ts";
+import { JOLLY_DRAG, LAUNCH_DRAG } from "./cutter.ts";
 import type { PresetEntry, SailSpec, ShipClass } from "../types.ts";
 import { APOLLO } from "./apollo.ts";
 import { steelTackle } from "../ground-tackle.ts";
@@ -134,7 +134,8 @@ export const ALBATROSS: ShipClass = {
   // Her ground tackle (anchoring.md, M2): Steel between his 300- and 400-ton columns: three of 24 cwt, a stream of 7½, a kedge of 3½ (anchors.md, 1).
   groundTackle: steelTackle(367),
   boats: [
-    { id: "launch", name: "launch", lengthFt: 22 },
+    // The launch (anchoring.md, Decided here 23): ten oars and the boatswain, kept for laying out anchors. ESTIMATE.
+    { id: "launch", name: "launch", lengthFt: 22, vessel: "cutter", crew: 11, prizeCrews: 2, prizeCrew: 5, officer: "the boatswain", drag: LAUNCH_DRAG, drawn: 22 / 25, heavy: true },
     { id: "first-cutter", name: "first cutter", lengthFt: 21, vessel: "cutter", crew: 10, prizeCrews: 2, prizeCrew: 5, officer: "Mr Lisle", stowage: "quarter-davits" },
     { id: "second-cutter", name: "second cutter", lengthFt: 18, stowage: "quarter-davits" },
     // The jolly boat (the-convoy-orders.md, 5): a coxswain and four oars, one prize crew of three. She sails as
