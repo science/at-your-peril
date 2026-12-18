@@ -16,9 +16,16 @@ function run(w: World, seconds: number): GameEvent[] {
   return out;
 }
 
+/** The landing with no landfall error: the master's reckoning where she is. */
+function exact(w: ReturnType<typeof landingLevel>): ReturnType<typeof landingLevel> {
+  w.reckoned!.x = ours(w).ship.x;
+  w.reckoned!.y = ours(w).ship.y;
+  return w;
+}
+
 describe("where a place lies, by the master's reckoning", () => {
   it("the cove, the beach and the land bear south of her, three and a half miles off; the light is not yet seen", () => {
-    const w = landingLevel(1);
+    const w = exact(landingLevel(1));
     expect(whereAnswer(w, "cove")).toBe("The cove bears south, 3.5 miles, by account, sir.");
     expect(whereAnswer(w, "beach")).toBe("The cove bears south, 3.5 miles, by account, sir.");
     expect(whereAnswer(w, "land")).toMatch(/^The nearest land bears (south|south by (east|west)), 3(\.5)? miles, by account, sir\.$/);
@@ -27,7 +34,7 @@ describe("where a place lies, by the master's reckoning", () => {
   });
 
   it("is said from where he reckons her, not where she is", () => {
-    const w = landingLevel(1);
+    const w = exact(landingLevel(1));
     run(w, 60);
     // Set a kilometre east without his knowing: the cove still bears south by his account.
     ours(w).ship.x += 1000;

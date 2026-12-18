@@ -69,7 +69,6 @@ describe("a place named in the written orders (75's find; the user's E2)", () =>
   it("is where the master steers for by his reckoning: shifted by however far his reckoning is out", async () => {
     const { placeTarget } = await import("../../src/orders/level-orders.ts");
     const w = landingLevel(6), me = ours(w).ship;
-    expect(placeTarget(w, "cove")).toEqual({ x: 0, y: -600 });
     // He reckons her 500 m east of where she is: he steers 500 m west of the cove.
     w.reckoned = { ...(w.reckoned ?? { log: { t: 0, kn: 0, leeway: 0 }, fix: null }), x: me.x + 500, y: me.y } as never;
     expect(placeTarget(w, "cove")).toEqual({ x: -500, y: -600 });

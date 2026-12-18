@@ -68,7 +68,8 @@ describe("the landing's opening (T87, the agent's UAT)", () => {
     expect(me.lead?.on ?? false).toBe(false);
     expect(me.sounded).toBeUndefined();
     expect(me.casts ?? []).toEqual([]);
-    if (w.reckoned) expect(Math.hypot(w.reckoned.x - me.ship.x, w.reckoned.y - me.ship.y)).toBeLessThan(50);
+    // The reckoning is out by the landfall error alone, a mile or two (the user's E2), not by where she lay before.
+    if (w.reckoned) expect(Math.hypot(w.reckoned.x - me.ship.x, w.reckoned.y - me.ship.y)).toBeLessThan(2 * 1852 + 50);
     const s = createSession(landingLevel(1), { scenario: "landing", seed: 1, autoPause: "normal" });
     expect(execute(s, "what water have we?").join("\n")).not.toMatch(/Four fathoms/);
     expect(execute(s, "where are we?").join("\n")).toMatch(/48°41′N/);

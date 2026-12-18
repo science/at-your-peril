@@ -24,6 +24,7 @@ import { seedFor } from "../orders/world.ts";
 import { FALL_TAU } from "../weather/sea-state.ts";
 import { probableWaveHeight } from "../weather/beaufort.ts";
 import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
+import { beginReckoning, reckonedOf } from "../orders/dead-reckoning.ts";
 
 const WIND_KN = 7;
 /** The ship's clock at the start: 16:00 (s after 08:00), before sunset, so the light is seen to go. */
@@ -55,9 +56,27 @@ export function landingEpoch(night: "dark" | "half-moon"): number {
   return Date.UTC(1796, month, day, LOCAL_08.h, LOCAL_08.m);
 }
 
+/** The master's landfall error (the user's E2, 2026-12-17): at least this far out, and at most (nm). */
+const LANDFALL_NM = { least: 1, most: 2 };
+
+/**
+ * The landfall error (night-and-boats.md, "The user's decisions on the landing", 2): she has made the coast by her
+ * reckoning from Jersey, and the master's reckoning starts a mile or two out, at a bearing the seed draws apart from
+ * every other chance. The cove is the captain's to find by the lead, the chart and what he sees.
+ */
+function landfall(world: World, seed: number, level: string): void {
+  const rng = new Rng(seedFor(new Rng(seed), `${level}:landfall`));
+  const nm = LANDFALL_NM.least + (LANDFALL_NM.most - LANDFALL_NM.least) * rng.next(), dir = 2 * Math.PI * rng.next();
+  beginReckoning(world);
+  const r = world.reckoned!, s = ours(world).ship;
+  r.x = s.x + nm * NAUTICAL_MILE * Math.sin(dir);
+  r.y = s.y + nm * NAUTICAL_MILE * Math.cos(dir);
+  r.departure = { t: world.t, x: r.x, y: r.y };
+}
+
 /** The landing level: the night chosen at Jersey if one is given (the career's serviceNight), else the dark of the moon. */
 export function landingLevel(seed = 1, night: Night = "dark"): World {
-  const world = coveNight(seed, night, 0, landingSwell(seed));
+  const world = coveNight(seed, night, 0, landingSwell(seed), "landing");
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ship",
     names: ["the count", "his nephew", "the priest", "the young woman"],
@@ -78,7 +97,7 @@ export const PICKUP_AFTER_DAYS = 7;
  * and showing their own light from eight, to be taken off by the boat before first light. Its night's swell is its own.
  */
 export function pickupLevel(seed = 1, night: Night = "dark"): World {
-  const world = coveNight(seed, night, PICKUP_AFTER_DAYS, landingSwell(seed + 7919));
+  const world = coveNight(seed, night, PICKUP_AFTER_DAYS, landingSwell(seed + 7919), "pickup");
   world.shoreParties = [{
     id: "passengers", name: "the passengers", count: 4, kind: "passengers", where: "ashore", place: "cove",
     names: ["the count", "his nephew", "the priest", "the young woman"],
@@ -91,7 +110,7 @@ export function pickupLevel(seed = 1, night: Night = "dark"): World {
 }
 
 /** The cove at four in the evening, `days` after the night named, she hove to three miles off with the swell given. */
-function coveNight(seed: number, night: Night, days: number, swell: number): World {
+function coveNight(seed: number, night: Night, days: number, swell: number, level: string): World {
   const world = createWorld({
     cls: ALBATROSS, name: "Pelican", preset: "topsails", heading: 210, speedKn: 3,
     wind: { from: 270, kn: WIND_KN }, seed, waveHeight: swell,
@@ -111,6 +130,7 @@ function coveNight(seed: number, night: Night, days: number, swell: number): Wor
   ours(world).ship.x = 0;
   ours(world).ship.y = 3 * NAUTICAL_MILE;
   delete world.reckoned;
+  landfall(world, seed, level);
   delete world.landWatch;
   world.officers = createOfficers(world);
   world.shorePlaces = [{ ...COVE }];
@@ -122,7 +142,7 @@ function coveNight(seed: number, night: Night, days: number, swell: number): Wor
  * career's mission 2), the cove's bearing worked out from where she starts.
  */
 function landingOrders(world: World): LevelOrders {
-  const cove = bearingWords(world, ours(world).ship, COVE);
+  const cove = bearingWords(world, reckonedOf(world), COVE);
   return {
     id: "landing",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
@@ -137,7 +157,7 @@ function landingOrders(world: World): LevelOrders {
 
 /** The pickup's written orders (J5): Captain d'Auvergne's again, for the seventh night. */
 function pickupOrders(world: World): LevelOrders {
-  const cove = bearingWords(world, ours(world).ship, COVE);
+  const cove = bearingWords(world, reckonedOf(world), COVE);
   return {
     id: "pickup",
     from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",

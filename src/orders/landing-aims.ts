@@ -2,6 +2,7 @@
  * The landing's aims (tickets.md T93): what its orders ask at each moment, and the first lieutenant's reminder of
  * the next step. The user's UAT found no one said to wait for the friends' light from about eight.
  */
+import { reckonedOf } from "./dead-reckoning.ts";
 import { bearingWords } from "./bearing-words.ts";
 import { boatVessel } from "./boats.ts";
 import { lastSeenLantern } from "./lanterns.ts";
@@ -25,7 +26,7 @@ export function landingStep(world: World): LevelStep | null {
     return { aim: "Send the passengers in to the cove in the cutter.", remind: "The cutter's in the water, sir: shall Mr Lisle take the passengers in? (land the passengers at the cove)" };
   }
   if (lastSeenLantern(world)) return { aim: "Answer the friends' light, then land the passengers.", remind: "There's their light from the shore, sir, and we've not answered it. (answer with one light)" };
-  const where = bearingWords(world, me.ship, cove), when = lantern ? hourWords(lantern.from) : "eight";
+  const where = bearingWords(world, reckonedOf(world), cove), when = lantern ? hourWords(lantern.from) : "eight";
   if (lantern && world.t >= lantern.from) {
     return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `No light yet from the shore, sir. The cove bears ${where}: we should lie within a mile or two of it, darkened, and keep a sharp lookout.` };
   }

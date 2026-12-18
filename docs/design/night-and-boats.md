@@ -493,6 +493,13 @@ The boat's other orders (hoist out, recall, hoist in) are as built.
    read them again, the aim of the moment in the status, and the first lieutenant's reminder of the next
    step after twenty quiet minutes (`src/orders/level-orders.ts`, `landing-aims.ts`).
 
+## The landing at the chart, as built (overnight 2026-12-17)
+
+- **The landfall error** (`landfall` in `src/cli/landing-level.ts`): the master's reckoning begins a mile to two
+  miles from where she is, at a bearing drawn by the seed apart from every other chance (`landing:landfall`,
+  `pickup:landfall`); his departure is that point. The written orders, the first lieutenant's reminders and
+  "where is the cove?" all give the cove from his reckoning, and "make for the cove" steers for it by the same.
+
 ## Questions for the user (for the interview)
 
 These are the choices above that most change the game:
