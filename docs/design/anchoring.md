@@ -557,6 +557,21 @@ Each step lands green; the game is unchanged by A0 and A1.
     The slip offer comes first when she is made out; the spring is asked once that is answered. A battery bearing
     is offered before a vessel. `enemiesInSight` (quarters.ts) gives the vessels `enemyInSight` counts.
 
+22. **Sail or helm at anchor** (T93 item 4, 2026-12-17; the user's UAT: topsails set and a course steered with the
+    anchor down, "to put some cable on the seafloor", and nobody said a word). An order that would have her sail or
+    steer (any course, tack or wear, sail made other than bare poles, a chase, a station) while she rides to an
+    anchor: the master asks first, "She's riding to her anchor, sir. Shall I weigh first? Or if it's more cable you
+    want, I'll veer away and let her drop back." ("riding-sail", `questionAtAnchor` in officers.ts). Yes weighs every
+    anchor down, the orders waiting on the last (`weighThen`, as "get her under way" does); any other answer gives
+    the orders as ordered. Asked once for the anchors she lies to (`AnchorState.sailAsked`, cleared when one is let
+    go). Not aground, nor of an anchor laid out to heave on, nor of one already weighing.
+
+23. **The launch is a real boat everywhere** (A8b; the user's decision, 2026-12-17, by the coordinator's interview).
+    Laying out an anchor, for kedging or for a spring, is the launch rowing it out as a boat on the water, drawn in
+    the god view and the deck, and she can be seen, shot at or swamped. It applies in the first command and the
+    raid too, not only the anchorage: the launch becomes a boat that can be hoisted out and sent like the cutters.
+    Replaces Decided here 10's timed laying out once built.
+
 ## The user's answers (2026-12-16)
 
 The six questions went to the main session for the interview; the answers are kept under T75 in

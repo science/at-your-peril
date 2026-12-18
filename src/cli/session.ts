@@ -675,6 +675,12 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // Yes to his offer of a tow (towing.md Q7): the order on deck, answered as it is.
   const tow = specs.length === 1 && specs[0]!.kind === "tow" ? specs[0]! : null;
   if (tow?.kind === "tow") return drain(s, carryOutDeck(world, { kind: "tow", what: "take", vessel: tow.vessel }));
+  // Yes to the master's offer to weigh before the sail or helm ordered at anchor (T93, item 4): the orders wait on it.
+  if (asked?.kind === "riding-sail" && answer === "yes" && asked.orders) {
+    const weighing = weighThen(world, ours(world), asked.orders);
+    const then = asked.orders.map((x) => describeOrder(x)).join(", then ");
+    if (weighing) return drain(s, [spoken("master", `Aye aye, sir. I'll weigh first: ${minutesSaid(weighing.seconds + CAT_S)} at the capstan, then ${then}.`)]);
+  }
   // Yes to an officer's offer at the anchors (anchor-watch.ts): the order on deck, answered as it is.
   const anchor = specs.length === 1 && specs[0]!.kind === "anchor" ? specs[0]! : null;
   if (anchor?.kind === "anchor") return drain(s, carryOutDeck(world, anchor.deck));

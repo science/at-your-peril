@@ -27,6 +27,7 @@ import { damageAloft } from "../crew/balance.ts";
 import { untold } from "./damage.ts";
 import { boatOfficerOf, HAIL, TOO_MUCH_WAY } from "./boat-officer.ts";
 import { boatName } from "./boats.ts";
+import { tackleOf } from "./anchors.ts";
 import { GLASS, inSight, legible } from "./signals.ts";
 import { hookOnWhen, SAFE_WAY } from "../crew/boats.ts";
 import { norm180, norm360, POINT } from "../core/angles.ts";
@@ -521,6 +522,8 @@ function stayingAgainst(world: World): "way" | "sea" | "light" | "" {
 
 export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | null {
   const o = world.officers, first = specs[0], v = ours(world);
+  const riding = first ? questionAtAnchor(world, first, specs) : null;
+  if (riding) return riding;
   if (first?.kind === "steer") return questionCourse(world, first, specs);
   if (!o.enabled || first?.kind !== "tack" || first.regardless || o.silenced.includes("will-miss-stays")) return null;
   if (v.crew.manoeuvre && !v.crew.manoeuvre.done) return null;
@@ -536,6 +539,31 @@ export function questionOrders(world: World, specs: OrderSpec[]): GameEvent | nu
     ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }),
     orders: [{ kind: "tack", regardless: true }, ...specs.slice(1)],
   };
+  return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
+}
+
+/** The orders that would have her sail or steer (T93, item 4): heaving to, bare poles and the sails taken in are not. */
+function sails(x: OrderSpec): boolean {
+  if (x.kind === "make-sail") return x.preset !== "bare poles";
+  if (x.kind === "handle-sail") return x.work === "set" || x.work === "shake-out";
+  return ["steer", "full-and-by", "tack", "wear", "make-for", "chase", "sail-course", "round", "beat-to", "keep-station", "lay-aboard", "fill", "keep-speed", "carry-sail"].includes(x.kind);
+}
+
+/**
+ * Sail or helm ordered while she rides to an anchor (T93, item 4; the user's UAT: topsails set and a course steered
+ * with the anchor down, and nobody said a word): the master says so and offers to weigh first, or to veer and let her
+ * drop back if it is more cable the captain wants. Yes weighs, the orders waiting on it (`weighThen`); any other answer
+ * gives them as ordered. Asked once for the anchors she lies to. Not aground, nor of an anchor laid out to heave on.
+ */
+function questionAtAnchor(world: World, first: OrderSpec, specs: OrderSpec[]): GameEvent | null {
+  const o = world.officers, v = ours(world);
+  if (!o.enabled || o.silenced.includes("riding-sail") || v.ship.aground || !sails(first)) return null;
+  const down = tackleOf(v).filter((a) => a.where === "down" && !a.lead && !(a.work?.kind === "heave" && a.work.weigh));
+  if (!down.length || down.every((a) => a.sailAsked)) return null;
+  for (const a of down) a.sailAsked = true;
+  const his = ofKind("riding-sail"), facts = {};
+  const proposal: OrderSpec = { kind: "anchor", deck: { kind: "anchor", what: "weigh" } };
+  o.inquiry = { ...his, facts, proposal, at: world.t, matter: matterOf({ kind: his.kind, facts }), orders: specs };
   return { t: world.t, type: "Inquiry", significance: 2, data: { ...his, facts, proposal } };
 }
 

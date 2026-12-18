@@ -58,6 +58,9 @@ ground; the longer the scope, the better it holds and the softer it rides in a s
 - At anchor or aground the officers say nothing of her sail or her course: she is not sailing. The
   status line and the officer of the watch's reports say "at anchor" while she rides to one, and
   "what water have we?" is answered at once with the depth where she lies.
+- Ordering sail or a course while she rides to an anchor, the master asks first: shall he weigh, or
+  is it more cable you want (then say `veer to the long service`)? Say `yes` and he weighs, and your
+  orders are given once she is free; say `no` and they are given as you ordered, the anchor still down.
 - At anchor with an enemy in sight, the first lieutenant offers to slip the cable and buoy it, so
   she can get under way and come back for the anchor. He waits until the sail is made out an enemy,
   by her colours or her name: a strange sail on the horizon is not yet a reason to slip. With a battery bearing on her, he offers a

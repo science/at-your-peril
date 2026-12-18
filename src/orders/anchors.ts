@@ -46,6 +46,8 @@ export interface AnchorState {
   at?: { x: number; y: number };
   /** Down and dragging: how far it has slid since it last held (m); the master's "driving" (anchor-watch.ts). */
   slid?: number;
+  /** Down: the master has asked before sail or helm was ordered while she lay to it (T93, item 4), not to ask again. */
+  sailAsked?: true;
   /** Down and dragging: where it lay when it began to slide since it last held (the god view's track, A11). */
   dragFrom?: { x: number; y: number };
   /** Its driving told the captain (past DRAG_TOLD): then, and only then, its biting again is told. */
@@ -245,6 +247,7 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   delete a.slid;
   delete a.dragFrom;
   delete a.toldDrag;
+  delete a.sailAsked;
   a.tension = 0;
   a.mean = 0;
   a.watch = 0;

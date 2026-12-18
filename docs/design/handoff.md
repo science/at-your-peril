@@ -1051,6 +1051,9 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings
   her up after `BRING_UP_S` lying still, marking `upTold` so the first bite is quiet and the riding answer says she
   lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
+- **T93 item 4, sail or helm at anchor** (anchoring.md, Decided here 22; `test/anchoring/sail-at-anchor.test.ts`).
+  `questionOrders` (officers.ts) asks `questionAtAnchor` first; "riding-sail" in findings.ts and text.ts; yes is
+  answered in `answerOfficer` (session.ts) by `weighThen` with the inquiry's orders. Golden unchanged.
 - **T93 item 3, the anchor phrasings the user's UAT missed** (tickets.md T93). `readAnchor` in
   `src/command/deck-lexicon.ts` reads "bend/prepare/ready/clear away (our) anchors", "make the anchors ready", and "our"
   and "here" in let-go ("drop our best bower", "drop anchor here"); fixture lines in `anchor-bend`, `anchor-let-go` and
