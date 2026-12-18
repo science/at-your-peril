@@ -1,6 +1,6 @@
 /**
  * Making for a place by his reckoning (the landing at the chart): the master stands on only while the lead gives
- * water. At seven fathoms or less he puts her about, with her way still on her, and stands back the way she came
+ * water. At five fathoms or less at low water (the depth called, less the tide) he puts her about, with her way still on her, and stands back the way she came
  * (found in play: hove to there with no way, she could neither tack nor wear clear of the point, and struck).
  */
 import { describe, expect, it } from "vitest";
@@ -10,20 +10,24 @@ import { shoalStop } from "../../src/orders/shoal-stop.ts";
 import { ours } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
+import { tideHeight } from "../../src/coast/coast.ts";
+import { FATHOM } from "../../src/orders/lead.ts";
 
 const sounding = (fathoms: number): GameEvent => ({ t: 0, type: "Sounding", significance: 1, data: { fathoms } });
 
 describe("the master making for a place by the lead", () => {
-  it("at seven fathoms puts her about to stand back the way she came, and says what the lead gives", () => {
+  it("at five fathoms at low water puts her about to stand back the way she came, and says what the lead gives", () => {
     const w = landingLevel(6), heading = ours(w).ship.heading;
     issueOrder(w, { kind: "make-for", target: "cove", name: "the cove" });
-    expect(shoalStop(w, [sounding(9)])).toEqual([]);
-    const [said] = shoalStop(w, [sounding(7)]);
+    // Five fathoms at chart datum: the depth called, less the tide standing above datum now.
+    const tide = tideHeight(w, w.t, ours(w).ship) / FATHOM, at = (low: number) => Math.round((low + tide) * 4) / 4;
+    expect(shoalStop(w, [sounding(at(5.75))])).toEqual([]);
+    const [said] = shoalStop(w, [sounding(Math.floor((5 + tide) * 4) / 4)]);
     expect(said).toMatchObject({ type: "MasterStandsOff", significance: 3 });
     const spec = ours(w).order?.spec;
     expect(spec?.kind).toBe("steer");
     expect(Math.abs(((spec as { heading: number }).heading - heading + 540) % 360 - 180)).toBeGreaterThan(150);
-    expect(describeEvent(said!, w)).toMatch(/^Master: Seven fathoms, sir, and I'll stand in no closer by the lead without a sight of the cove: my reckoning may be out\. I'm putting her about to stand back the way we came\.$/);
+    expect(describeEvent(said!, w)).toMatch(/^Master: [A-Z][a-z -]+ fathoms[a-z ]*, sir: five at low water, and I'll stand in no closer by the lead without a sight of the cove: my reckoning may be out\. I'm putting her about to stand back the way we came\.$/);
   });
 
   it("leaves any other order to the captain", () => {

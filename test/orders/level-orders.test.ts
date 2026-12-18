@@ -57,6 +57,18 @@ describe("the first lieutenant's reminder", () => {
     expect(reminders(run(w, 2 * REMIND_AFTER - 60))).toEqual([]);
   });
 
+  // Found in play from the chart: steering the orders' course himself, the captain was stopped every twenty minutes.
+  it("waits while she steers within two points of a place in the orders, by the master's reckoning", async () => {
+    const { issueOrder } = await import("../../src/orders/orders.ts");
+    const { reckonedOf } = await import("../../src/orders/dead-reckoning.ts");
+    const w = landingLevel(6), r = reckonedOf(w);
+    const toward = Math.round(((Math.atan2(0 - r.x, -600 - r.y) * 180) / Math.PI + 360) % 360);
+    issueOrder(w, { kind: "steer", heading: toward });
+    expect(reminders(run(w, REMIND_AFTER + 120))).toEqual([]);
+    issueOrder(w, { kind: "steer", heading: (toward + 90) % 360 });
+    expect(reminders(run(w, REMIND_AFTER + 120)).length).toBe(1);
+  });
+
   it("says the cove's bearing and distance from where she is", () => {
     const w = landingLevel(6), me = ours(w).ship;
     expect(bearingWords(w, me, { x: me.x, y: me.y - 3 * 1852 })).toBe("south, about three miles");

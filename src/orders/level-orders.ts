@@ -6,6 +6,7 @@
  * lieutenant reminds the captain of when that aim has stood a while with no order from him.
  */
 import type { Pt } from "../core/relative.ts";
+import { norm180 } from "../core/angles.ts";
 import { anchorageStep } from "./anchorage-aims.ts";
 import { landingStep } from "./landing-aims.ts";
 import { pickupStep } from "./pickup-aims.ts";
@@ -73,6 +74,14 @@ export function noteCaptain(world: World): void {
   if (world.levelOrders) world.levelOrders.quietSince = world.t;
 }
 
+/** Within this (deg) of a place's bearing by his reckoning, a course is steering for it: two points. */
+const STEERING_FOR = 22.5;
+
+function steersFor(world: World, heading: number): boolean {
+  const r = reckonedOf(world);
+  return (world.levelOrders?.places ?? []).some((p) => Math.abs(norm180((Math.atan2(p.x - r.x, p.y - r.y) * 180) / Math.PI - heading)) <= STEERING_FOR);
+}
+
 /** Each step: the aim of the moment kept, and the reminder given when it is due. */
 export function stepLevelOrders(world: World): GameEvent[] {
   const lo = world.levelOrders;
@@ -82,6 +91,10 @@ export function stepLevelOrders(world: World): GameEvent[] {
   // Making for a place by the captain's order is not standing idle: the reminder waits until she is there.
   const making = ours(world).order;
   if (making?.spec.kind === "make-for" && making.status === "active") lo.quietSince = world.t;
+  // Nor is steering for one himself: a course within two points of a place in the orders, by the master's reckoning.
+  // (The steer order is done once she is steady on it; the helm keeps the course.)
+  const helm = ours(world).crew.helm.order;
+  if (helm.kind === "course" && steersFor(world, helm.heading)) lo.quietSince = world.t;
   if (!step.remind) return [];
   const since = Math.max(lo.quietSince ?? world.t, lo.remindedAt ?? -Infinity);
   if (world.t - since < REMIND_AFTER) return [];
