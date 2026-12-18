@@ -507,12 +507,15 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
 ## Decided here (for the user to overrule)
 
 1. **Spiking counts for par** (the raid's, and mission 2's "one battery or post destroyed"): Smith's Erquy raid was
-   gazetted for spiking. Destroying the guns counts better and stops the battery firing again.
+   gazetted for spiking. Destroying the guns counts better and stops the battery firing again. By night too: the
+   user's decision at the interview of 2026-12-17 (17:50), the night's odds kept as tuned (Decided here 12, 0.44 of
+   unseen raids destroy the guns); destroying scores better in the letter and stops the battery for good.
 2. **Under French colours a battery holds its fire** until she is within three cables, fires, or lands boats.
 3. **A fire unfought can take the ship**, at the magazine after about twenty minutes; at quarters the firemen fight
    it without an order, so it seldom comes to that.
 4. **The captain stays aboard** during the raid in this phase; going ashore himself comes with the ship's company
-   (`ships-company.md`, "When the captain goes").
+   (`ships-company.md`, "When the captain goes"). The user's decision at the interview of 2026-12-17 (17:50): kept
+   as built.
 5. **Erquy as Smith found it:** two batteries on the heights with three 24-pounders, and the detached gun (a
    24-pounder, ESTIMATE) on its commanding point without works. The furnace with the main battery.
 6. **Both day and night**, one level with a night variant.
@@ -549,6 +552,10 @@ Each needs an intent, a lexicon frame, fixture lines in every tier, a Jev verb a
     men under the first lieutenant against twenty-two: unseen 0.87 of the time; of those, the guns destroyed in 0.44;
     on average 5.4 men killed and wounded when destroying, against 2.6 when spiking. From the strand, eight minutes from
     the village, the troops are still always up first.
+
+- **The launch, the user's decision of 2026-12-17:** a real boat everywhere (T75 A8b, the anchoring session builds
+  it); laying out an anchor becomes a boat's trip. The raid's own boat, the first cutter standing for the cutter and
+  the launch (Decided here 10), is to be met to that change when it lands.
 
 ## Questions for the user (for the interview)
 
