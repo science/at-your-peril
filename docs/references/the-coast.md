@@ -292,6 +292,11 @@ dates. Candidate 1 is the fallback if the fit cannot be had.
   - **How they map:** muddy sand goes to sand, and pebbles to gravel.
   - **Why these:** the period's chart letters and the lead's arming name nearly the same kinds. Falconer
     lists "shells, ooze, gravel" brought up by the tallow, ooze being soft mud.
+- **Faden's *Le Petit Neptune Français*** (1793; HathiTrust records 007702213 and 103049814; Google Books
+  6C8BAAAAQAAJ; the Ministry of Defence's digital library): **not read** (2026-12-18). No copy could be fetched
+  automatically (403 from HathiTrust and Texas A&M, Google's automated-traffic check, the Defence library timing out).
+  What it says of this bay's bottoms, its abbreviations and any colours of sand are **Unverified**; the game's
+  notation (`the-coast.md`, "The bottom on the chart") does not rest on it.
 
 ## 4. How the period sounded
 

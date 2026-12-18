@@ -699,6 +699,12 @@ bring up the same kinds.
 
 - **CB0:** the research: Faden's sheets for the bay, read; the notation fixed; the note in
   `docs/references/` (the bottom and its words).
+  Tried 2026-12-18, not read: no copy of *Le Petit Neptune Français* could be read by an automated fetch (HathiTrust's
+  two records and Texas A&M's refuse it with 403, Google Books sends its automated-traffic check, and the Ministry of
+  Defence's digital library, which holds the 1793 edition, did not answer). The notation stands as decision 2 has it,
+  from the period's general practice and Admiralty Chart 5011's order; no colours are printed, as Faden's words for this
+  bay are unread. To reopen: the volume downloaded by hand (the Defence library or HathiTrust in a browser) and its
+  Saint-Brieuc pages read for the bottoms' words and colours.
 - **CB1:** the kinds: `BOTTOMS` appended; the build's finer mapping and its rule for the unknown; the grid rebuilt;
   the arming's words; `Cast.bottom`. Golden will move where a cast names a bottom.
 - **CB1, step A** (built 2026-12-18): "fine sand", "coarse sand", "stones" and "weed" appended to `BOTTOMS`, with
