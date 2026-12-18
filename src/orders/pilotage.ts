@@ -201,11 +201,24 @@ function lessThanChart(world: World, v: Vessel): Seen | null {
 
 /** Casts this close together (s), the last this recent, make a run he reads as one. */
 const SHOALING_GAP = 120;
-/** Each of the last three casts this much less than the one before (m) is the lead shoaling fast. */
-const SHOALING_STEP = FATHOM;
+/** The last three casts, none deeper than the one before, this much less in all (m): the lead shoaling fast. */
+const SHOALING_FALL = 3 * FATHOM;
 
 /**
- * The lead shoaling fast (J7 4): the last three casts each a fathom or more less than the one before, with way on her.
+ * The course to stand back the way she came (J7 4): the reverse of her heading, or, if that lies inside the wind, the
+ * nearest course she can lie to it, close-hauled on the tack that takes her back (found in the measure: running before
+ * a westerly, the way back lay in the wind's eye, and she was taken aback and fell into irons).
+ */
+export function standBackHeading(world: World, v: Vessel): number {
+  const back = norm360(v.ship.heading + 180), wind = world.wind.meanDir + world.wind.veer;
+  const close = v.crew.weatherliness.closeHauledTwa, off = norm180(back - wind);
+  if (Math.abs(off) >= close) return Math.round(back);
+  return Math.round(norm360(wind + (off >= 0 ? close : -close)));
+}
+
+/**
+ * The lead shoaling fast (J7 4): the last three casts none deeper than the one before and three fathoms less in all,
+ * with way on her.
  * Whatever the chart and his reckoning say, the lead is the truth: he asks to put her about, her way still on her, and
  * stand back the way she came, over water the lead has just found (as shoal-stop.ts does making for a place). Hove to
  * instead, found in the measure (the landing, seed 1), she lost the way to go about and set onto the rocks.
@@ -216,12 +229,13 @@ function shoalingFast(world: World, v: Vessel): Seen | null {
   const run = (v.casts ?? []).filter((c) => c.fathoms !== null).slice(-4);
   if (run.length < 4 || world.t - run[3]!.t > SHOALING_GAP) return null;
   for (let i = 1; i < 4; i++) {
-    if (run[i]!.t - run[i - 1]!.t > SHOALING_GAP || (run[i - 1]!.fathoms! - run[i]!.fathoms!) * FATHOM < SHOALING_STEP) return null;
+    if (run[i]!.t - run[i - 1]!.t > SHOALING_GAP || run[i]!.fathoms! > run[i - 1]!.fathoms!) return null;
   }
+  if ((run[0]!.fathoms! - run[3]!.fathoms!) * FATHOM < SHOALING_FALL - 1e-9) return null;
   const last = run[3]!;
   return noticed("shoaling-fast", {
     grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)), back: "1" },
-    matter: `${Math.round(last.x / (5 * CABLE))},${Math.round(last.y / (5 * CABLE))}`, proposal: { kind: "steer", heading: Math.round(norm360(v.ship.heading + 180)) },
+    matter: `${Math.round(last.x / (5 * CABLE))},${Math.round(last.y / (5 * CABLE))}`, proposal: { kind: "steer", heading: standBackHeading(world, v) },
   });
 }
 

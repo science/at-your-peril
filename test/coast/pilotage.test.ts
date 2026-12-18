@@ -178,6 +178,24 @@ describe("the master's warnings (CS7)", () => {
     expect(said(w, events, "shoaling-fast")).toEqual(["Master: The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we put her about and stand back the way we came, sir?"]);
   });
 
+  // J7 4's measure (the landing, seed 2): 9½, 8½, 7¼, 6½ in four casts, not a fathom each time, and nothing said.
+  it("calls a steady shoaling fast: three fathoms lost in three casts, none deeper than the last", () => {
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4 }), v = w.ships[0]!;
+    for (const [i, fm] of [[0, 9.5], [1, 8.5], [2, 7.25], [3, 6.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
+    expect(said(w, sail(w, 10), "shoaling-fast")).toHaveLength(1);
+  });
+
+  // J7 4's measure (the landing, seed 2): running south-east before a westerly, the way back north-north-west lay inside
+  // the wind; she was taken aback and fell into irons. The course back is the nearest to it she can lie.
+  it("asks to stand back on a course she can lie, the nearest to the way she came", () => {
+    const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 150, wind: { from: 270, kn: 10 } }), v = w.ships[0]!;
+    for (const [i, fm] of [[0, 12], [1, 10.5], [2, 9], [3, 7.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
+    const q = sail(w, 10).find((e) => e.type === "Inquiry" && e.data!.kind === "shoaling-fast")!;
+    const heading = (q.data!.proposal as { heading: number }).heading;
+    expect(Math.abs(norm180(270 - heading))).toBeGreaterThanOrEqual(v.crew.weatherliness.closeHauledTwa);
+    expect(Math.abs(norm180(heading - 330))).toBeLessThan(45);
+  });
+
   it("does not call a slow shoaling fast", () => {
     const w = sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4 }), v = w.ships[0]!;
     for (const [i, fm] of [[0, 12], [1, 11.5], [2, 11], [3, 10.5]] as const) keepCast(v, { t: w.t - 90 + i * 30, x: 0, y: 1200 - i * 60, fathoms: fm });
