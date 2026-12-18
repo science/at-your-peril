@@ -130,6 +130,10 @@ two too perfect and two too poor:
    harm that I can see". *Recommendation:* let him say what a glass shows at two or three cables: "We're hulling her,
    sir", "her topsails are full of holes", "her foremast is wounded", from the umpire's log, within a closer range than
    a sail shot away. It is real-damage.md's "Her damage, as seen", and the user's own point about a blind fight.
+   *Built 2026-12-18* (`herHarm` with the range, `HOLES_SEEN_RANGE` in `src/orders/seen.ts`): within three cables
+   the ten-minute report and the glass study say she is hulled, her canvas holed, a mast wounded, her rigging cut
+   about. The Furet's harm at 85 minutes would now read "we're hulling her again and again; her canvas full of holes;
+   her foremast wounded".
 3. **Too eager to manoeuvre in light airs.** On main he tacked eleven times in a force 2 fight, lying in stays for
    minutes at a time. On both codes he chose to rake while making under a knot. A period captain in light airs keeps
    his way and his broadside and does not throw them away for a rake he cannot complete. *Recommendation:* weigh the

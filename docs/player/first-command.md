@@ -325,9 +325,12 @@ officer whose matter it is, when he would know it:
   since; after it the surgeon his count. Your letter to the Admiral gives the loss.
 - **How she looks.** In the fight, with both ships at quarters, the first lieutenant says every ten
   minutes how the enemy looks from your deck: her sails shot away or split, masts gone, her fire
-  slackening, low in the water, men seen falling on her deck within two cables; or that she shows no
-  harm he can see. It never stops the game. The officer of the watch and the first lieutenant do not
-  both tell you her fire is slackening within five minutes.
+  slackening, low in the water, men seen falling on her deck within two cables. Within three cables
+  his glass shows more: "we've hulled her" (or "we're hulling her again and again"), holes in her
+  canvas or her canvas full of holes, a mast wounded, her rigging cut about. Otherwise she shows no
+  harm he can see. Your own glass (`study the brig harm`) tells the same. It never stops the game. The
+  officer of the watch and the first lieutenant do not both tell you her fire is slackening within five
+  minutes.
 - **The damage report.** Say "damage report" (or "what's our damage?", "what repairs are in hand?")
   and each officer whose matter it is reports all the harm he knows of and the work in hand, one line
   each: the first lieutenant the men and the guns dismounted; the boatswain the braces and stays cut,

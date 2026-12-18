@@ -1529,11 +1529,16 @@ function lookParts(d: Record<string, unknown>): string[] {
   if (d.fire === 2) parts.push("little left of her broadside");
   if (d.low) parts.push("low in the water");
   if (d.men) parts.push("men falling on her deck");
+  // What a glass shows within three cables (orders/seen.ts, HOLES_SEEN_RANGE).
+  if (d.hulled) parts.push(d.hulled === 2 ? "we're hulling her again and again" : "we've hulled her");
+  if (d.holed) parts.push(d.holed === 2 ? "her canvas full of holes" : "holes in her canvas");
+  if ((d.wounded as string[] | undefined)?.length) parts.push(`her ${andList((d.wounded as string[]).map((m) => `${m}mast`))} wounded`);
+  if (d.rigging) parts.push("her rigging cut about");
   return parts;
 }
 
 /** Her harm as studied through the glass (orders/study.ts): the first lieutenant's words, or "no harm to be seen". */
-export function harmWords(h: { away: string[]; split: string[]; masts: string[]; fire: number; low: boolean } | null): string {
+export function harmWords(h: { away: string[]; split: string[]; masts: string[]; fire: number; low: boolean; hulled?: number; holed?: number; wounded?: string[]; rigging?: boolean } | null): string {
   const parts = h ? lookParts(h as unknown as Record<string, unknown>) : [];
   return parts.length ? parts.join("; ") : "no harm to be seen";
 }

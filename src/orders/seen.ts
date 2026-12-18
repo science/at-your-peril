@@ -6,7 +6,7 @@
  * low and sluggish (the master). Never her casualties. She must be in sight from our deck and near enough
  * to make out (`DETAIL_RANGE`); what was not seen is told when she is.
  */
-import { NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { clarity, vesselTarget } from "./clarity.ts";
 import type { Ruling } from "./rulings.ts";
 import { wellFeet } from "./water.ts";
@@ -96,28 +96,55 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
   return out;
 }
 
-/** Her harm as our deck can see it: sails shot away and split, masts gone, her fire (by guns dismounted), low in the water. */
-export interface HarmSeen { away: string[]; split: string[]; masts: string[]; fire: 0 | 1 | 2; low: boolean }
+/**
+ * Her harm as our deck can see it: sails shot away and split, masts gone, her fire (by guns dismounted), low in the
+ * water; and within HOLES_SEEN_RANGE what a glass shows besides: shot in her side (1 some, 2 again and again), holes in
+ * her canvas (1 some, 2 full of them), masts struck and standing, her rigging cut about.
+ */
+export interface HarmSeen {
+  away: string[]; split: string[]; masts: string[]; fire: 0 | 1 | 2; low: boolean;
+  hulled?: 1 | 2; holed?: 1 | 2; wounded?: string[]; rigging?: true;
+}
 
-/** What our deck can see of her harm now, read straight from her (the glass study, the-captains-view.md). */
-export function herHarm(her: Vessel): HarmSeen {
+/**
+ * Within this a glass shows the shot holes in her side and her canvas and a mast struck (m; the review of the user's
+ * fight, item 2: "the glass shows at two or three cables"). ESTIMATE.
+ */
+export const HOLES_SEEN_RANGE = 3 * CABLE;
+/** Balls in her side, and holes in her canvas, from which they are "again and again" and "full of holes"; cuts in her rigging to be "cut about". ESTIMATES. */
+export const HULLED_OFTEN = 4, HOLED_OFTEN = 4, RIGGING_CUT = 3;
+
+/** What our deck can see of her harm now, `range` off (m), read straight from her (the glass study, the-captains-view.md). */
+export function herHarm(her: Vessel, range = Infinity): HarmSeen {
   const sails = her.cls.sails.map((x) => ({ id: x.id, st: her.ship.sails[x.id] }));
   const log = (her.rulings?.log ?? []) as Ruling[];
   const guns = her.cls.armament?.length ?? 0, share = guns ? (her.rulings?.dismounted.length ?? 0) / guns : 0;
-  return {
+  const masts = [...new Set(log.filter((x) => x.kind === "mast" && x.away && x.mast).map((x) => x.mast!))];
+  const seen: HarmSeen = {
     away: sails.filter((x) => x.st?.lost).map((x) => x.id),
     split: sails.filter((x) => x.st?.split && !x.st.lost).map((x) => x.id),
-    masts: [...new Set(log.filter((x) => x.kind === "mast" && x.away && x.mast).map((x) => x.mast!))],
+    masts,
     fire: share >= 2 / 3 ? 2 : share >= 1 / 3 ? 1 : 0,
     low: wellFeet(her) >= LOW_FEET,
   };
+  if (range > HOLES_SEEN_RANGE) return seen;
+  // A glancing ball leaves no hole to be seen.
+  const hull = log.filter((x) => x.kind === "through" || x.kind === "lodged").length;
+  const canvas = log.filter((x) => x.kind === "sail" && !x.away).length;
+  const wounded = [...new Set(log.filter((x) => x.kind === "mast" && !x.away && x.mast).map((x) => x.mast!))].filter((m) => !masts.includes(m));
+  if (hull) seen.hulled = hull >= HULLED_OFTEN ? 2 : 1;
+  if (canvas) seen.holed = canvas >= HOLED_OFTEN ? 2 : 1;
+  if (wounded.length) seen.wounded = wounded;
+  if (log.filter((x) => x.kind === "rigging").length >= RIGGING_CUT) seen.rigging = true;
+  return seen;
 }
 
 /** The first lieutenant's report of how she looks: her sails shot away and split, masts gone, her fire, her trim, men falling. */
 function howSheLooks(world: World, us: Vessel, her: Vessel, s: SeenOfHer): GameEvent {
-  const r = her.rulings!, { away, split, masts } = herHarm(her);
-  const down = (r.killed ?? 0) + (r.wounded ?? 0), close = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y) <= MEN_SEEN_RANGE;
+  const d = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), r = her.rulings!;
+  const { away, split, masts, hulled, holed, wounded, rigging } = herHarm(her, d);
+  const down = (r.killed ?? 0) + (r.wounded ?? 0), close = d <= MEN_SEEN_RANGE;
   const men = close && down > (s.menSeen ?? 0);
   s.menSeen = down;
-  return { t: world.t, type: "HerLooks", significance: 0, data: { vessel: her.id, name: her.ship.name, by: "first-lieutenant", away, split, masts, fire: s.fire, low: s.low, men } };
+  return { t: world.t, type: "HerLooks", significance: 0, data: { vessel: her.id, name: her.ship.name, by: "first-lieutenant", away, split, masts, fire: s.fire, low: s.low, men, ...(hulled ? { hulled } : {}), ...(holed ? { holed } : {}), ...(wounded ? { wounded } : {}), ...(rigging ? { rigging } : {}) } };
 }

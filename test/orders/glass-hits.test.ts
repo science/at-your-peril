@@ -1,0 +1,81 @@
+/**
+ * What the glass shows at two or three cables (docs/review/vigilante-fight-analysis.md, item 2; real-damage.md, "Her
+ * damage, as seen"): in the user's fight the Furet had fifteen strikes on her, four through her hull, and the first
+ * lieutenant said she showed no harm. Within HOLES_SEEN_RANGE he says what a glass shows: shot in her side, holes in her
+ * canvas, a mast wounded, her rigging cut about. Further off, only what is shot away.
+ */
+import { describe, expect, it } from "vitest";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { CABLE } from "../../src/core/units.ts";
+import { herHarm, HOLES_SEEN_RANGE } from "../../src/orders/seen.ts";
+import { rulingsOf, stepRulings, type Ruling } from "../../src/orders/rulings.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { describeEvent, harmWords } from "../../src/present/text.ts";
+
+const ruling = (r: Partial<Ruling>): Ruling => ({ t: 0, by: "pelican", kind: "through", men: 0, ...r });
+const brig = (w: World) => w.ships.find((v) => v.id === "vigilante")!;
+
+function at(cables: number): World {
+  const w = createFirstCommand(1);
+  const us = ours(w), her = brig(w);
+  her.ship.x = us.ship.x + cables * CABLE;
+  her.ship.y = us.ship.y;
+  rulingsOf(her);
+  beatToQuarters(w);
+  beatToQuarters(w, her);
+  return w;
+}
+
+/** Step the rulings alone `s` seconds: what the first lieutenant says of how she looks. */
+function looks(w: World, s: number): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < s * 2; i++) {
+    w.t += 0.5;
+    for (const e of stepRulings(w, []).ours) { const said = describeEvent(e, w); if (said && /as she looks|no harm/.test(said)) out.push(said); }
+  }
+  return out;
+}
+
+/** The Furet's harm at 85 minutes in the user's fight, laid on the brig: four through her, a mast struck, canvas and rigging. */
+function struck(w: World): void {
+  const log = rulingsOf(brig(w)).log;
+  for (let i = 0; i < 4; i++) log.push(ruling({ kind: "through" }));
+  log.push(ruling({ kind: "mast", mast: "fore" }), ruling({ kind: "rigging" }));
+  for (let i = 0; i < 9; i++) log.push(ruling({ kind: "sail", sail: "main-topsail" }));
+}
+
+describe("what the glass shows at two or three cables", () => {
+  it("the user's case: at two cables he says she is hulled, her canvas full of holes and her foremast wounded", () => {
+    const w = at(2);
+    struck(w);
+    expect(looks(w, 610)).toEqual([
+      "First lieutenant: The Vigilante as she looks, sir: we're hulling her again and again; her canvas full of holes; her foremast wounded.",
+    ]);
+  });
+
+  it("a little harm, a little said: one ball through her and two holes in her canvas", () => {
+    const w = at(2.5), log = rulingsOf(brig(w)).log;
+    log.push(ruling({ kind: "through" }), ruling({ kind: "sail", sail: "fore-topsail" }), ruling({ kind: "sail", sail: "fore-topsail" }));
+    expect(looks(w, 610)).toEqual(["First lieutenant: The Vigilante as she looks, sir: we've hulled her; holes in her canvas."]);
+  });
+
+  it("a glancing ball is not a hit he can see", () => {
+    const w = at(2);
+    rulingsOf(brig(w)).log.push(ruling({ kind: "glanced" }));
+    expect(looks(w, 610)).toEqual(["First lieutenant: The Vigilante shows no harm that I can see, sir."]);
+  });
+
+  it("beyond three cables the holes are not made out: no harm that he can see", () => {
+    const w = at(HOLES_SEEN_RANGE / CABLE + 0.5);
+    struck(w);
+    expect(looks(w, 610)).toEqual(["First lieutenant: The Vigilante shows no harm that I can see, sir."]);
+  });
+
+  it("the glass study says the same within the range, and not beyond it", () => {
+    const w = at(2);
+    struck(w);
+    expect(harmWords(herHarm(brig(w), 2 * CABLE))).toBe("we're hulling her again and again; her canvas full of holes; her foremast wounded");
+    expect(harmWords(herHarm(brig(w), 4 * CABLE))).toBe("no harm to be seen");
+  });
+});

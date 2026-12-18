@@ -623,6 +623,16 @@ Three faults from the deck worker's replay of the user's first command (seed 272
 
 Test: `test/cli/her-named.test.ts`.
 
+### What the glass shows at two or three cables (2026-12-18, batteries worktree; the review of the user's fight, item 2)
+
+In the user's fight the Furet had fifteen strikes, four through her hull, and the first lieutenant said she showed no
+harm: `herHarm` (`src/orders/seen.ts`) told only sails and masts shot away, split sails, guns dismounted and water.
+`herHarm(her, range)` now adds, within `HOLES_SEEN_RANGE` (3 cables), shot through or lodged in her side (`hulled`, 1
+or 2 at `HULLED_OFTEN`), holes in her canvas (`holed`), masts struck and standing (`wounded`) and her rigging cut
+about (`rigging`, from `RIGGING_CUT` cuts), read from her rulings' log; glancing balls do not count. The ten-minute
+report (`howSheLooks`, HerLooks) and the glass study (`study.ts`) pass the range; the words are `lookParts` in
+`text.ts`. Test: `test/orders/glass-hits.test.ts`.
+
 ### The imperfect captain (2026-12-18, batteries worktree; the-imperfect-captain.md)
 
 The coded French captain judges the range by eye and is slow to act on a change: `Character.eye` and `react`

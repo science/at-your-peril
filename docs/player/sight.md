@@ -127,7 +127,8 @@ quarterdeck at about ten miles.
 **Study her through the glass.** `study the brig` gives what you make out of her yourself, through
 the glass: her course to the point, her speed to the half knot and the sail she carries (within two
 miles), closer than the watch's figure and kept until she alters or about ten minutes pass.
-`study the brig harm` adds her harm as it can be seen. In the captain's view (`deck.md`) holding
+`study the brig harm` adds her harm as it can be seen: within three cables, shot holes in her side
+and her canvas and a mast wounded as well. In the captain's view (`deck.md`) holding
 her in the glass does this for you.
 
 **Ask the master.** `what do you make of number one?` (or of the brig, or of the hoy) is answered

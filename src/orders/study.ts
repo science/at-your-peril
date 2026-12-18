@@ -112,7 +112,7 @@ export function studyHer(world: World, id: string, opts: { steady?: boolean; har
   }
   if (opts.harm && s.harm === undefined) {
     if (d > DETAIL_RANGE) return { ok: true, study: s, harmTooFar: true };
-    s.harm = inAction(her) ? herHarm(her) : null;
+    s.harm = inAction(her) ? herHarm(her, d) : null;
   }
   return { ok: true, study: s };
 }
