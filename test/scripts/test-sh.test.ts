@@ -7,15 +7,17 @@
  * verdict on the last line.
  */
 import { spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 /** The script run as from a shell, not as from inside this test run. */
-function sh(args: string[], opts: { input?: string; verbose?: boolean } = {}) {
+function sh(args: string[], opts: { input?: string; verbose?: boolean; env?: Record<string, string> } = {}) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("VITEST") && k !== "TEST_VERBOSE"));
   const r = spawnSync("bash", [join(ROOT, "scripts", "test.sh"), ...args], {
-    cwd: ROOT, encoding: "utf8", input: opts.input ?? "", env: { ...env, ...(opts.verbose ? { TEST_VERBOSE: "1" } : {}) },
+    cwd: ROOT, encoding: "utf8", input: opts.input ?? "", env: { ...env, ...(opts.verbose ? { TEST_VERBOSE: "1" } : {}), ...opts.env },
   });
   const lines = r.stdout.split("\n").filter((l, i, all) => i < all.length - 1 || l !== "");
   return { status: r.status, out: r.stdout, err: r.stderr, lines, last: lines[lines.length - 1] };
@@ -125,14 +127,19 @@ describe("what the test script prints of a run", () => {
 
 describe("what tests log as they run", () => {
   // The order parser's test prints a scorecard: wanted from `./scripts/test.sh command`, noise in every other run.
+  // A one-line test that logs stands in for it here.
   it("is not printed for a test that passed", () => {
-    const r = sh(["test/command/pipeline.test.ts"]);
-    expect(r.out).not.toContain("Scorecard");
+    const r = sh(["test/scripts/logs-a-line.test.ts"]);
+    expect(r.out).not.toContain("A line logged by a passing test");
     expect(r.last).toBe("test.sh: PASSED");
   });
 
   it("is printed with TEST_VERBOSE=1", () => {
-    expect(sh(["test/command/pipeline.test.ts"], { verbose: true }).out).toContain("Scorecard");
+    expect(sh(["test/scripts/logs-a-line.test.ts"], { verbose: true }).out).toContain("A line logged by a passing test");
+  });
+
+  it("is printed with LOGS=1, as `./scripts/test.sh command` sets for the scorecard", () => {
+    expect(sh(["test/scripts/logs-a-line.test.ts"], { env: { LOGS: "1" } }).out).toContain("A line logged by a passing test");
   });
 });
 
@@ -151,13 +158,46 @@ describe("check: one call for a red or green step", () => {
     expect(r.err).toMatch(/check <test file>/);
   });
 
+  // The compiler is a stand-in that notes how it was called: the suite type-checks the tree itself, and a
+  // second whole type check inside it cost a gigabyte and half a minute (decisions.md, 2026-12-17).
   it("typechecks and runs the named tests, prints only the summary when all is well, and ends with the verdict", () => {
-    const r = sh(["check", "test/core/angles.test.ts"]);
-    expect(r.status, r.out + r.err).toBe(0);
-    expect(r.out).not.toMatch(/✓/);
-    expect(r.out).toMatch(/Test Files {2}1 passed \(1\)/);
-    expect(r.out).toContain("Types: no errors");
-    expect(r.last).toBe("test.sh: PASSED");
+    const dir = mkdtempSync(join(tmpdir(), "test-sh-"));
+    try {
+      const calls = join(dir, "calls");
+      const tsc = join(dir, "tsc");
+      writeFileSync(tsc, `#!/usr/bin/env bash\necho "$*" >> ${calls}\n`);
+      chmodSync(tsc, 0o755);
+      const r = sh(["check", "test/core/angles.test.ts"], { env: { TSC: tsc } });
+      expect(r.status, r.out + r.err).toBe(0);
+      expect(r.out).not.toMatch(/✓/);
+      expect(r.out).toMatch(/Test Files {2}1 passed \(1\)/);
+      expect(r.out).toContain("Types: no errors");
+      expect(r.last).toBe("test.sh: PASSED");
+      // The game and the two pages, each incremental with a record of its own kept in the checkout.
+      expect(readFileSync(calls, "utf8").trim().split("\n")).toEqual([
+        "--noEmit --incremental --tsBuildInfoFile .tsbuildinfo/game.tsbuildinfo",
+        "-p tools/viz --incremental --tsBuildInfoFile .tsbuildinfo/viz.tsbuildinfo",
+        "-p tools/deck --incremental --tsBuildInfoFile .tsbuildinfo/deck.tsbuildinfo",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails on a type error, after running the tests", () => {
+    const dir = mkdtempSync(join(tmpdir(), "test-sh-"));
+    try {
+      const tsc = join(dir, "tsc");
+      writeFileSync(tsc, `#!/usr/bin/env bash\necho "src/x.ts(1,1): error TS2322: wrong"; exit 2\n`);
+      chmodSync(tsc, 0o755);
+      const r = sh(["check", "test/core/angles.test.ts"], { env: { TSC: tsc } });
+      expect(r.status).not.toBe(0);
+      expect(r.out).toMatch(/Test Files {2}1 passed \(1\)/);
+      expect(r.out).toContain("Types: errors, above");
+      expect(r.last).toMatch(/^test\.sh: FAILED/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

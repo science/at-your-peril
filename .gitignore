@@ -32,3 +32,6 @@ docs/references/sources/local/
 
 # The coast's raw downloads (scripts/coast/fetch.ts); the processed files in data/coast/ are committed
 data/coast/raw/
+
+# The type check's incremental record (scripts/test.sh): each checkout's own
+.tsbuildinfo/

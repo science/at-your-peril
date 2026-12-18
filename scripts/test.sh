@@ -48,6 +48,12 @@
 #                                how many tests there are, in all and in each folder, from the
 #                                list vitest makes without running them (scripts/counts.ts; two
 #                                or three seconds: the counts are kept by hand nowhere)
+#   ./scripts/test.sh heap [pattern...]
+#                                what each test file costs its worker in memory and time: the
+#                                longest, the largest heaps, the files that raise a worker's peak,
+#                                and whether live heap climbs from file to file (scripts/heapreport.py,
+#                                test/support/heap-probe.ts). With no pattern it is a full suite: run
+#                                it under the suite lock, `flock /tmp/ayp-suite.lock`
 #   ./scripts/test.sh <pattern>...
 #                                unit tests whose path matches a pattern
 #
@@ -77,7 +83,7 @@ vitest() {
   # parser's scorecard in `command` and `live`) or every line is asked for.
   local silent=(--silent=passed-only)
   if [ "${LOGS:-}" = "1" ] || [ "${TEST_VERBOSE:-}" = "1" ]; then silent=(); fi
-  npx vitest run "${silent[@]}" "$@" 2>&1 | tee "$log" | quiet
+  node_modules/.bin/vitest run "${silent[@]}" "$@" 2>&1 | tee "$log" | quiet
   status=${PIPESTATUS[0]}
   set -e
   if [ "$status" -ne 0 ] && only_rpc_timeouts "$log"; then
@@ -112,11 +118,17 @@ quiet() {
 }
 
 # The type check, of the game and of the two pages (the god view, the deck): all, whatever the first finds.
+# Incremental: each checkout keeps what tsc learnt last time in .tsbuildinfo/ (gitignored), so a
+# check after a small edit re-reads only what the edit can reach: about 4 s and 0.8 GB with nothing
+# changed against 15 s and 1.1 GB cold (decisions.md, 2026-12-17). tsc is called directly, not
+# through npx, which holds a second node process of about 90 MB for each call. TSC names another
+# compiler, for test/scripts/test-sh.test.ts.
 typecheck() {
-  local status=0
-  npx tsc --noEmit || status=1
-  npx tsc -p tools/viz || status=1
-  npx tsc -p tools/deck || status=1
+  local status=0 tsc="${TSC:-node_modules/.bin/tsc}" info=.tsbuildinfo
+  mkdir -p "$info"
+  "$tsc" --noEmit --incremental --tsBuildInfoFile "$info/game.tsbuildinfo" || status=1
+  "$tsc" -p tools/viz --incremental --tsBuildInfoFile "$info/viz.tsbuildinfo" || status=1
+  "$tsc" -p tools/deck --incremental --tsBuildInfoFile "$info/deck.tsbuildinfo" || status=1
   if [ "$status" -eq 0 ]; then echo "Types: no errors"; else echo "Types: errors, above"; fi
   return "$status"
 }
@@ -147,7 +159,7 @@ if [ "${1:-}" = "--quiet" ]; then quiet; exit; fi # for testing the cut on a sav
 
 mode="${1:-all}"
 case "$mode" in
-  golden | bench | profile | keeper | ways | stages | slow | counts | escorts) ;;
+  golden | bench | profile | keeper | ways | stages | slow | counts | escorts | heap) ;;
   check)
     if [ $# -lt 2 ]; then
       echo "usage: ./scripts/test.sh check <test file>...   (the type check and the tests named, in one call)" >&2
@@ -214,6 +226,15 @@ case "$mode" in
     npx vitest run --reporter=json --outputFile="$report" "${@:2}" > /dev/null 2>&1 || status=$?
     npx tsx scripts/slow.ts "$report"
     rm -f "$report"
+    [ "$status" -eq 0 ] || echo "The run itself failed (exit $status): ./scripts/test.sh unit shows why."
+    exit "$status"
+    ;;
+  heap)
+    log="$(mktemp --suffix=.jsonl)"
+    status=0
+    HEAP_LOG="$log" NODE_OPTIONS="${NODE_OPTIONS:-} --expose-gc" node_modules/.bin/vitest run --silent=true "${@:2}" > /dev/null 2>&1 || status=$?
+    python3 scripts/heapreport.py "$log"
+    echo "The probe's log: $log"
     [ "$status" -eq 0 ] || echo "The run itself failed (exit $status): ./scripts/test.sh unit shows why."
     exit "$status"
     ;;
