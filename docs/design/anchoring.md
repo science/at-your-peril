@@ -639,6 +639,18 @@ Each step lands green; the game is unchanged by A0 and A1.
       `anchorageOptionsFor` (ce's service.ts, agreed); kept in the command log's header as `anchorage` (`AnchorageDay`),
       so a replay is the same day. The blow is still the level's own height (GALE.kn); the morning's words against it
       are ce's (J6 item 20).
+29. **The master chooses the berth by his chart, its swing clear** (2026-12-18, the coordinator, from the seed 3
+    play: brought up in nine fathoms, at the long service in the gale her swing reached ground that dries on rock; she
+    struck and bilged). For "anchor in N" he takes the nearest water of that depth (a fathom either way, by `chartSays`
+    and the tide as it stands) whose swing is clear (`berthFor`, anchors.ts). The swing is the circle the cable he will
+    veer sweeps, sized by the lead's depth at the scope he plans (`plannedScope`: the long service in a strong breeze,
+    or when the orders look for a gale, `LevelOrders.galeLooked`, set in the anchorage). He weighs it against charted
+    rocks, ground that dries and less water than she draws at low water (`swingFoul`, `swingRoom(..., "chart")`). If
+    the nearest such water is foul, he takes clear water up to four fathoms deeper and says why (`BerthMoved`). He
+    takes her there by the shoal router and rounds to. With nothing within five cables he stands on her heading, as
+    before. Found on the way: hove to, as "make for" leaves her, standing on her heading she only drifted (an hour and
+    a half at seed 3), and filling on her heading took her onto the western point; the berth by the chart mends both.
+    Golden: the anchorage's demo now brings her up about a minute later.
 
 ## The user's answers (2026-12-16)
 

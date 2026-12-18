@@ -29,8 +29,13 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   drags instead, he says so.
 - Ordering her to an anchor (or letting go, weighing, slipping, cutting, carrying out) answers
   any question an officer has standing, as a helm order does.
-- `anchor in nine fathoms`: he stands on her present heading with the lead going until it gives the
-  depth, then brings her to there.
+- `anchor in nine fathoms`: he picks the berth by the chart, the nearest water of that depth where
+  the circle she will swing in is clear of rock and of ground that dries at low water. He plans that
+  circle for the cable he will veer: the long service if your orders look for a gale. He takes her
+  there and brings her to. If the nearest such water is foul, he goes further out and says why: "I'll
+  bring her up a cable further out, sir: she'd swing onto ground that dries at low water at this
+  scope." The chart can be wrong, and the lead may find less. With no such water within five cables,
+  he stands on her heading with the lead going until it gives the depth.
 - `anchor with a spring`: as above, with a spring led from the starboard quarter to the anchor, so
   that her broadside can be turned once she lies to it.
 - `let go the anchor` (or `drop anchor`, `let go the small bower`, `drop our best bower`): at once, where she is. The master veers a common
