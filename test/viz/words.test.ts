@@ -91,4 +91,14 @@ describe("the god view's words for an anchor (anchoring.md, A11)", () => {
     expect(anchorText({ id: "best-bower", name: "best bower", where: "slipped", buoy: { x: 0, y: 0 } })).toBe("best bower: slipped, buoyed");
     expect(anchorText({ id: "best-bower", name: "best bower", where: "lost", buoy: { x: 0, y: 0 } })).toBe("best bower: cut, buoyed");
   });
+
+  it("the panel's list of her ground tackle in use: each anchor, its spring, and the work at it", async () => {
+    const { tackleLines } = await import("../../tools/viz/src/words.ts");
+    const down = { id: "best-bower", name: "best bower", where: "down", out: 73.2, tension: 12_400, strength: 301_000, bitten: true, dragging: false };
+    expect(tackleLines(undefined)).toEqual([]);
+    expect(tackleLines([down, { id: "small-bower", name: "small bower", where: "weighing" }])).toEqual(["best bower: 40 fm, 12 of 301 kN, holding", "small bower: weighing"]);
+    expect(tackleLines([{ ...down, spring: { from: { x: 0, y: 0 } } }])).toEqual(["best bower: 40 fm, 12 of 301 kN, holding; a spring on it"]);
+    expect(tackleLines([{ ...down, spring: { from: { x: 0, y: 0 }, rigging: true } }])).toEqual(["best bower: 40 fm, 12 of 301 kN, holding; a spring being rigged"]);
+    expect(tackleLines([{ ...down, work: "veer" }, { ...down, id: "sheet", name: "sheet anchor", work: "heave" }])).toEqual(["best bower: 40 fm, 12 of 301 kN, holding; veering", "sheet anchor: 40 fm, 12 of 301 kN, holding; heaving in"]);
+  });
 });

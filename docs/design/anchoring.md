@@ -368,9 +368,11 @@ Each step lands green; the game is unchanged by A0 and A1.
   `anchorFrames` in `src/inspect/frame.ts`, absent when no anchor is in use), drawn by `drawAnchors` in
   `tools/viz/src/render.ts` with its label from `anchorText` (`tools/viz/src/words.ts`): the anchor, the cable
   coloured by strain as the tow line is (grey not bitten, amber dragging), the swinging circle, the spring, the
-  boat's run laying one out, and a buoy. Not yet: the depth at low water under the circle (`swingRoom` is too
-  slow for every frame), a dragging anchor's track, the panel's list of the tackle, and the captain's view
-  (`/pov`: the buoys, the cable at the bow, the boat).
+  boat's run laying one out, and a buoy. Since 2026-12-17: a dragging anchor's track, dashed amber from where it
+  began to slide (`AnchorState.dragFrom`, `AnchorFrame.dragFrom`), and the panel "Ground tackle" listing each anchor
+  in use with its spring and the work at it (`tackleLines`, `tools/viz/src/words.ts`). Not yet: the depth at low
+  water under the circle (`swingRoom` is too slow for every frame) and the captain's view (`/pov`: the buoys, the
+  cable at the bow, the boat).
 - **A12. The demo**: the level `anchorage` and `test/cli/anchoring-demo.test.ts`. Built on the fixture bay
   (`src/cli/anchorage-level.ts`, Decided here 14): the master asks to bend the cables, she anchors in nine fathoms,
   rides hard in the gale and veers to the long service, lets go the small bower, and slips both cables, buoyed,

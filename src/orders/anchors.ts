@@ -46,6 +46,8 @@ export interface AnchorState {
   at?: { x: number; y: number };
   /** Down and dragging: how far it has slid since it last held (m); the master's "driving" (anchor-watch.ts). */
   slid?: number;
+  /** Down and dragging: where it lay when it began to slide since it last held (the god view's track, A11). */
+  dragFrom?: { x: number; y: number };
   /** Its driving told the captain (past DRAG_TOLD): then, and only then, its biting again is told. */
   toldDrag?: boolean;
   /** Reported brought up on it before it bit (a light air, T89): its first bite is not told again. */
@@ -241,6 +243,7 @@ export function letGo(world: World, v: Vessel, id: AnchorId, out: number): LetGo
   a.bitten = false;
   a.dragging = true;
   delete a.slid;
+  delete a.dragFrom;
   delete a.toldDrag;
   a.tension = 0;
   a.mean = 0;
@@ -331,10 +334,12 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     const sliding = SLIDING * hold;
     if (pull > sliding) {
       const step = Math.min(DRAG_MAX, DRAG_RATE * (pull / Math.max(sliding, 1) - 1)) * DT;
+      const counted = !a.work || (a.lead && a.work.kind === "heave");
+      if (counted && a.slid === undefined) a.dragFrom = { ...a.at! };
       a.at = { x: a.at!.x + (dx / flat) * step, y: a.at!.y + (dy / flat) * step };
       // Dragged along while its cable is veered or hove is the work, not driving: counted only when left to ride.
       // An anchor laid out and hove on is another matter (T90): its coming home is what the heaving is watched for.
-      if (!a.work || (a.lead && a.work.kind === "heave")) a.slid = (a.slid ?? 0) + step;
+      if (counted) a.slid = (a.slid ?? 0) + step;
       if (!a.toldDrag && (a.slid ?? 0) > DRAG_TOLD && !(v.comingTo?.anchor === a.id && !a.bitten)) {
         a.toldDrag = true;
         if (ours) events.push({ t: world.t, type: "AnchorDragging", significance: 3, data: { anchor: a.id, ...laidOf(a) } });
@@ -345,6 +350,7 @@ function stepCable(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     if (pull > 0.05 * hold && pull <= sliding && rng.next() < BOTTOM_BITE[bottomAt(world, a.at!)] * angleFactor(angle) * DT) {
       a.dragging = false;
       delete a.slid;
+      delete a.dragFrom;
       const first = !a.bitten, told = !!a.toldDrag, upTold = !!a.upTold;
       delete a.toldDrag;
       delete a.upTold;
@@ -511,6 +517,7 @@ function stepWork(world: World, v: Vessel, a: AnchorState): GameEvent[] {
     a.bitten = false;
     a.dragging = true;
     delete a.slid;
+    delete a.dragFrom;
     delete a.toldDrag;
     a.tension = 0;
     a.mean = 0;

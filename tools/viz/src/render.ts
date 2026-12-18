@@ -949,6 +949,8 @@ function drawAnchors(s: Scene, c: Camera, frame: Frame): void {
     if (a.at) {
       const p = worldToScreen(c, a.at);
       if (a.radius) s.world.circle(p.x, p.y, a.radius * c.scale).stroke({ width: 1, color: 0x5c7c8a, alpha: 0.45 });
+      // Dragging: the track it has ploughed along the ground since it last held, from where it lay.
+      if (a.dragFrom) { const d = worldToScreen(c, a.dragFrom); dashed(s.world, d, p, 0xffa94d, 1.5, 0.8); s.world.circle(d.x, d.y, 2).fill({ color: 0xffa94d, alpha: 0.8 }); }
       if (a.from) { const f = worldToScreen(c, a.from); s.world.moveTo(f.x, f.y).lineTo(p.x, p.y).stroke({ width: 2, color, alpha: 0.9 }); }
       if (a.spring) { const q = worldToScreen(c, a.spring.from); if (a.spring.rigging) dashed(s.world, q, p, 0xd0bfff, 1, 0.7); else s.world.moveTo(q.x, q.y).lineTo(p.x, p.y).stroke({ width: 1, color: 0xd0bfff, alpha: 0.8 }); }
       s.world.circle(p.x, p.y, 4).stroke({ width: 1.5, color });

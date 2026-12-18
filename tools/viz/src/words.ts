@@ -86,6 +86,23 @@ export function anchorShare(a: Pick<AnchorFrame, "tension" | "strength">): numbe
  * what it will bear (kN), and whether it holds, drags (and how far), or has not bitten yet; foul if so. Weighing,
  * being laid out, or slipped or cut with its buoy.
  */
+/** The work at an anchor that is down, as the panel says it. */
+const ANCHOR_WORK: Record<string, string> = { veer: "veering", heave: "heaving in", bend: "bending the cable", slip: "slipping", cat: "catting", recover: "recovering" };
+
+/**
+ * The panel's list of her ground tackle in use (anchoring.md, A11): each anchor as `anchorText` says it, with a spring
+ * on it or being rigged, and the work in hand at one that is down.
+ */
+export function tackleLines(anchors: readonly AnchorFrame[] | undefined): string[] {
+  return (anchors ?? []).map((a) => {
+    const more = [
+      ...(a.spring ? [a.spring.rigging ? "a spring being rigged" : "a spring on it"] : []),
+      ...(a.where === "down" && a.work && ANCHOR_WORK[a.work] ? [ANCHOR_WORK[a.work]!] : []),
+    ];
+    return `${anchorText(a)}${more.length ? `; ${more.join(", ")}` : ""}`;
+  });
+}
+
 export function anchorText(a: AnchorFrame): string {
   if (a.where === "weighing") return `${a.name}: weighing`;
   if (a.where === "laying-out") return `${a.name}: laying out`;

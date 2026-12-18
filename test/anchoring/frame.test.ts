@@ -40,6 +40,15 @@ describe("the anchors in the frame (anchoring.md, A11)", () => {
     expect(f.from).toBeUndefined();
   });
 
+  it("dragging: the track it has dragged along the ground since it last held", () => {
+    const { w } = riding({ windKn: 34, scope: 5, sea: 4.8 });
+    let x: ReturnType<typeof snapshot>["ships"][number]["anchors"] = undefined;
+    for (let m = 0; m < 60 && !x?.[0]?.dragFrom; m++) { rideFor(w, 1); x = snapshot(w).ships[0]!.anchors; }
+    const a = x![0]!;
+    expect(a.dragging).toBe(true);
+    expect(Math.hypot(a.at!.x - a.dragFrom!.x, a.at!.y - a.dragFrom!.y)).toBeCloseTo(a.slid!, 0);
+  });
+
   it("being laid out: where the boat takes it", () => {
     const w = sloopOnTheAnchorage({ heading: 0, speedKn: 0, preset: "bare poles" });
     const v = w.ships[0]!;

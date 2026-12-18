@@ -459,6 +459,8 @@ export interface AnchorFrame {
   dragging?: boolean;
   /** Dragging: how far it has slid since it last held (m). */
   slid?: number;
+  /** Dragging: where it lay when it began to slide (m), the start of its track along the ground. */
+  dragFrom?: { x: number; y: number };
   foul?: true;
   /** The circle she may swing in about it: the cable's reach along the ground and her half length (m). */
   radius?: number;
@@ -1489,7 +1491,7 @@ function anchorFrames(world: World, v: Vessel): Pick<ShipFrame, "anchors"> {
       ...(a.at ? { at: { ...a.at } } : {}),
       ...(down || a.where === "weighing" ? { from: leadOf(v, a), out: a.out ?? 0, tension: a.mean ?? 0, strength: cableStrengthNow(v, a) } : {}),
       ...(down ? { bitten: !!a.bitten, dragging: !!a.dragging, radius: Math.sqrt(Math.max(0, (a.out ?? 0) ** 2 - vertical ** 2)) + v.cls.hull.lwl / 2 } : {}),
-      ...(a.dragging && a.slid ? { slid: a.slid } : {}),
+      ...(a.dragging && a.slid ? { slid: a.slid, ...(a.dragFrom ? { dragFrom: { ...a.dragFrom } } : {}) } : {}),
       ...(a.foul ? { foul: true as const } : {}),
       ...(a.buoy ? { buoy: { ...a.buoy } } : {}),
       ...(a.spring ? { spring: { from: quarterOf(v, a.spring.side), ...(a.spring.rigUntil !== undefined && world.t < a.spring.rigUntil ? { rigging: true as const } : {}) } } : {}),

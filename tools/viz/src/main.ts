@@ -5,6 +5,7 @@
 import type { CoastGrid } from "./land.ts";
 import type { ChartError } from "../../../src/inspect/coast-grid.ts";
 import { mindPanelShown, pageParams, shownLayers, shownShip } from "./eye.ts";
+import { tackleLines } from "./words.ts";
 import GUI from "lil-gui";
 import { Application } from "pixi.js";
 import { formatLat, formatLon, toLatLon } from "../../../src/core/geo.ts";
@@ -510,6 +511,11 @@ function panels(frame: Frame): void {
     return `<div><b>${b.name}</b> ${how}${mind}${told}</div>`;
   }).join("");
   (boats.parentElement as HTMLElement).hidden = !s.boats?.length;
+
+  // Ground tackle (anchoring.md, A11): each anchor in use and how it stands. Hidden while none is.
+  const tackle = $("tackle"), lines = tackleLines(s.anchors);
+  tackle.innerHTML = lines.map((x) => `<div>${esc(x)}</div>`).join("");
+  (tackle.parentElement as HTMLElement).hidden = !lines.length;
 
   // Signals: every hoist going up or flying, whose it is, where, and what it says. Hidden when there are none.
   const signals = $("signals");

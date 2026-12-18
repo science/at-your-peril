@@ -1042,6 +1042,10 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings
   her up after `BRING_UP_S` lying still, marking `upTold` so the first bite is quiet and the riding answer says she
   lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
+- **T75 A11, more of the god view** (anchoring.md, A11). `AnchorState.dragFrom` is set when a dragging anchor first
+  counts as sliding and cleared with `slid`; the frame sends it, and `drawAnchors` (tools/viz/src/render.ts) draws the
+  track. The "Ground tackle" panel (tools/viz/index.html, main.ts) reads `tackleLines`. Golden: frames only, in the
+  four levels where an anchor drags.
 - **T91 Q75 step 3, a spring against an enemy at anchor** (anchoring.md, Decided here 21; two tests in
   `test/anchoring/officers.test.ts`). `threatChecks` in anchor-watch.ts raises "spring-offered" with `vessel: "yes"`
   for an enemy made out and moored within `VESSEL_REACH` that no gun `bears` on; `enemiesInSight` split out of
