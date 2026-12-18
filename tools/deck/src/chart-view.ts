@@ -408,6 +408,8 @@ function drawPencil(g: CanvasRenderingContext2D, pencil: ChartPencil[], at: (p: 
   /** Write words with their baseline's left end at (x, y), and keep where they lie (12 px type). */
   const placed: LabelBox[] = [...names];
   const write = (id: string, text: string, x: number, y: number) => {
+    // Over the printed soundings, a thin rim of the paper's colour first, as the pencil's words clear the print.
+    g.save(); g.strokeStyle = PAPER; g.lineWidth = 3; g.lineJoin = "round"; g.strokeText(text, x, y); g.restore();
     g.fillText(text, x, y);
     const box = { x0: x - 2, y0: y - 13, x1: x + g.measureText(text).width + 2, y1: y + 4 };
     of(id).box = box;
