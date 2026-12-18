@@ -286,6 +286,36 @@ describe("the rigging, a target of its own (raking-fire.md, R4)", () => {
   });
 });
 
+// The user (2026-12-18): "grape is probably very dangerous for topmen, which are prime seamen". Grape and canister
+// through her rigging, sails or masts close in put out the men aloft (counted with her sail trimmers); fewer at range.
+describe("grape aloft and the men in the tops (the user's decision)", () => {
+  const aloft = (w: World, shot: string, part: Record<string, unknown>) => struck(w, part, { shot, speed: 300 });
+  const parts = [{ part: "rigging", mast: "main", u: 0, z: 20 }, { part: "sail", sail: "main-topsail", u: 0, z: 20 }];
+
+  it("close in, a round of grape through her rigging or sails puts out men aloft, and her sails are worked slower", () => {
+    const w = engaged({ south: 250 }), v = target(w);
+    let men = 0;
+    for (let i = 0; i < 30; i++) for (const p of parts) men += rule(w, v, { ...aloft(w, "grape", p), pellets: 9 } as never)?.men ?? 0;
+    expect(men).toBeGreaterThan(10);
+    expect(v.rulings!.out["sail-trimmers"]).toBe(men);
+    stepRulings(w, []);
+    expect(v.ship.crew.hands).toBeLessThan(1);
+  });
+
+  it("fewer at range: none beyond grape's reach", () => {
+    const near = engaged({ south: 250 }), far = engaged({ south: 1200 });
+    const count = (w: World) => { let n = 0; for (let i = 0; i < 30; i++) for (const p of parts) n += rule(w, target(w), { ...aloft(w, "grape", p), pellets: 9 } as never)?.men ?? 0; return n; };
+    expect(count(far)).toBe(0);
+    expect(count(near)).toBeGreaterThan(0);
+  });
+
+  it("a single ball aloft puts out no one: round and chain cut, they do not sweep the tops", () => {
+    const w = engaged({ south: 250 }), v = target(w);
+    for (let i = 0; i < 30; i++) for (const p of parts) for (const shot of ["round", "chain"]) rule(w, v, aloft(w, shot, p) as never);
+    expect(v.rulings?.out["sail-trimmers"] ?? 0).toBe(0);
+  });
+});
+
 describe("what a ball through her does", () => {
   it("puts men out among the gun crews nearest the place struck, and thins their numbers", () => {
     const w = engaged({ south: 300 }), v = target(w);

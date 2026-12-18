@@ -88,6 +88,25 @@ function ballLb(gunLb: number, shot: ShotKind): number {
 }
 
 /**
+ * The men aloft (the user's decision, 2026-12-18: "grape is probably very dangerous for topmen, which are prime
+ * seamen"). They are counted among her sail trimmers, as the quarter bill has them. A full round of grape or
+ * canister through her rigging, sails or masts within a cable and a half puts out TOPMEN_ROUND of them on average,
+ * falling to none at four cables, where the balls are spent and scattered. All ESTIMATES: no figure was found for
+ * the men in the tops or how often grape found them. A single ball (round, double, chain, bar) aloft cuts; it does
+ * not sweep the tops.
+ */
+const TOPMEN_ROUND = 0.8, TOPMEN_FULL_M = 1.5 * 185.2, TOPMEN_NONE_M = 4 * 185.2;
+
+/** The men aloft a strike puts out, by its shot, its share of the round, and the range it was fired from. */
+function topmenOut(rng: Rng, v: Vessel, r: Rulings, s: { shot: ShotKind; from: { x: number; y: number } }, gunLb: number, pellets: number): number {
+  if (s.shot !== "grape" && s.shot !== "canister") return 0;
+  const range = Math.hypot(v.ship.x - s.from.x, v.ship.y - s.from.y);
+  const reach = range <= TOPMEN_FULL_M ? 1 : Math.max(0, (TOPMEN_NONE_M - range) / (TOPMEN_NONE_M - TOPMEN_FULL_M));
+  if (reach <= 0) return 0;
+  return putOut(rng, v, r, { "sail-trimmers": 1 }, poisson(rng, TOPMEN_ROUND * roundShare(s.shot, gunLb, pellets) * reach));
+}
+
+/**
  * The diameter a ball strikes the hull with (m). Chain and bar are two half-balls joined (the user's decision,
  * 2026-12-18): half the weight, and half the round ball's diameter for piercing, so they seldom go through a side
  * except very close. Every other shot, its own ball's diameter.
@@ -481,7 +500,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     if (!r.touched.sails.includes(id)) r.touched.sails.push(id);
     const share = roundShare(s.shot, gunLb, pellets), work = SHOT_WORK[s.shot];
     st.holes = Math.min(1, (st.holes ?? 0) + work.holes * share);
-    const ruling: Ruling = { ...base, kind: "sail", sail: id };
+    const ruling: Ruling = { ...base, kind: "sail", sail: id, men: topmenOut(rng, v, r, s, gunLb, pellets) };
     if (st.holes >= SHOT_AWAY && !st.split) { st.split = true; st.letFly = true; ruling.away = true; }
     r.log.push(ruling);
     return ruling;
@@ -489,7 +508,7 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
   if (s.part === "rigging") {
     // Through a mast's shrouds and stays (raking-fire.md, R4): a brace or sheet of its sails cut, or one of its stays.
     const mast = String(s.mast) as MastId, work = SHOT_WORK[s.shot];
-    const ruling: Ruling = { ...base, kind: "rigging", mast };
+    const ruling: Ruling = { ...base, kind: "rigging", mast, men: topmenOut(rng, v, r, s, gunLb, pellets) };
     if (rng.chance(1 - Math.pow(1 - work.cut, roundShare(s.shot, gunLb, pellets)), "umpire.cut")) {
       if (rng.chance(STAY_SHARE, "umpire.stay")) {
         r.stays ??= [];
@@ -500,14 +519,14 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
       }
     }
     delete ruling.mast; // its rigging, not the mast itself
-    if (!ruling.cut && !ruling.stay) return null;
+    if (!ruling.cut && !ruling.stay && !ruling.men) return null;
     r.log.push(ruling);
     return ruling;
   }
   if (s.part === "mast") {
     const sec = typeof s.section === "string" ? s.section : sectionAt(cls, String(s.mast), Number(s.z));
     if (!sec || v.ship.sectionsLost[sec]) return null;
-    const ruling: Ruling = { ...base, kind: "mast", mast: String(s.mast) };
+    const ruling: Ruling = { ...base, kind: "mast", mast: String(s.mast), men: topmenOut(rng, v, r, s, gunLb, pellets) };
     if (woundSection(world, v, r, sec, woundBy(cls, sec, s.shot, gunLb, pellets))) ruling.away = true;
     r.log.push(ruling);
     return ruling;

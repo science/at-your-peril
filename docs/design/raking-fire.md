@@ -365,7 +365,15 @@ two of the warnings, and the user decided each, passed on by define-captain-char
    changed, 14 to 10, where chain had struck a hull.
 2. **Grape aloft keeps its rigging cut** (0.18 a round, more than round shot's 0.10): no balance change there.
    The user asked instead that grape and canister laid at the rigging, close in, hit the men in the tops:
-   "grape is probably very dangerous for topmen, which are prime seamen". This is being built.
+   "grape is probably very dangerous for topmen, which are prime seamen". Built (`topmenOut` in rulings.ts): a
+   round of grape or canister through her rigging, sails or masts puts out 0.8 men aloft on average within a
+   cable and a half, falling to none at four cables. They are counted among her sail trimmers, as the quarter
+   bill has them, so her sails are worked slower and they are among her killed and wounded. A single ball aloft
+   cuts and puts out no one. The share of men aloft and their exposure are ESTIMATES: no figure was found. The
+   rule is the same for every ship, so the *Circe*'s grape and the escorts' reach our tops too. In the sham fight
+   both sides lay grape at the decks, so few pellets go aloft. Over seeds 1 to 8 only seed 5 had men put out
+   aloft (5 of ours, 3 of the *Circe*'s), and its par moved from 67.4 to 70.7 minutes. The mean par is 50.9
+   minutes, from 50.5.
 
 ## As built (2026-12-08)
 
