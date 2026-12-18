@@ -1,0 +1,59 @@
+/**
+ * A level's written orders (tickets.md T93; the user's UAT of the landing, 2026-12-18: "goals unclear ... no
+ * objectives with clarity at all"): the orders on the world, the aim of the moment for the status line, and the
+ * first lieutenant's reminder of the next step when nothing has happened for a while.
+ */
+import { describe, expect, it } from "vitest";
+import { landingLevel } from "../../src/cli/landing-level.ts";
+import { bearingWords, levelAim, noteCaptain, REMIND_AFTER } from "../../src/orders/level-orders.ts";
+import { ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+
+function run(w: World, seconds: number): GameEvent[] {
+  const all: GameEvent[] = [];
+  for (let i = 0; i < seconds * 2; i++) all.push(...stepWorld(w));
+  return all;
+}
+const reminders = (es: GameEvent[]) => es.filter((e) => e.type === "LevelReminder");
+
+describe("the landing's written orders", () => {
+  it("are on the world, from whom they come, with the cove among their places", () => {
+    const w = landingLevel(6);
+    expect(w.levelOrders).toMatchObject({ id: "landing" });
+    expect(w.levelOrders!.lines.join(" ")).toMatch(/land/i);
+    expect(w.levelOrders!.places!.map((p) => p.id)).toContain("cove");
+  });
+
+  it("give the aim of the moment: at the start, to close the cove darkened by the time the light should show", () => {
+    const w = landingLevel(6);
+    stepWorld(w);
+    expect(levelAim(w)).toMatch(/cove/);
+    expect(levelAim(w)).toMatch(/eight/);
+  });
+});
+
+describe("the first lieutenant's reminder", () => {
+  it("comes when the aim has stood twenty minutes with no order from the captain, and again twenty minutes after", () => {
+    const w = landingLevel(6);
+    const early = reminders(run(w, REMIND_AFTER - 60));
+    expect(early).toEqual([]);
+    const later = reminders(run(w, 2 * REMIND_AFTER));
+    expect(later.length).toBe(2);
+    expect(later[0]!.significance).toBe(2);
+    expect(describeEvent(later[0]!, w)).toMatch(/^First lieutenant: .*cove/);
+  });
+
+  it("waits again after any order of the captain's", () => {
+    const w = landingLevel(6);
+    run(w, REMIND_AFTER - 60);
+    noteCaptain(w);
+    expect(reminders(run(w, REMIND_AFTER - 60))).toEqual([]);
+  });
+
+  it("says the cove's bearing and distance from where she is", () => {
+    const w = landingLevel(6), me = ours(w).ship;
+    expect(bearingWords(w, me, { x: me.x, y: me.y - 3 * 1852 })).toBe("south, about three miles");
+    expect(bearingWords(w, me, { x: me.x + 1852 * 1.5, y: me.y })).toBe("east, about a mile and a half");
+    expect(bearingWords(w, me, { x: me.x, y: me.y + 500 })).toBe("north, about two and a half cables");
+  });
+});

@@ -90,6 +90,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
 
   const lines = [scenario.describe];
   if (world.exercise || world.board) lines.push("", ...execute(session, "orders"), "");
+  // A level's written orders (T93): printed at the start, and again by "orders"; its aim of the moment in the status.
+  else if (world.levelOrders) lines.push("", ...execute(session, "orders"), "", "(orders reads them again; status gives your aim of the moment.)", "");
   const opening = world.board ? [] : trialOpening(world);
   if (opening.length) lines.push(...opening, "");
   if (source.store) lines.push(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);

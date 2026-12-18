@@ -23,6 +23,7 @@ import { Rng } from "../core/rng.ts";
 import { seedFor } from "../orders/world.ts";
 import { FALL_TAU } from "../weather/sea-state.ts";
 import { probableWaveHeight } from "../weather/beaufort.ts";
+import { bearingWords, type LevelOrders } from "../orders/level-orders.ts";
 
 const WIND_KN = 7;
 /** The ship's clock at the start: 16:00 (s after 08:00), before sunset, so the light is seen to go. */
@@ -86,5 +87,24 @@ export function landingLevel(seed = 1, career?: Career | null): World {
   world.lanterns = [{ id: "friends", name: "the light on the shore", x: 0, y: -700, height: 12, from: LANTERN_FROM, flashes: 3, party: "passengers" }];
   world.service = { party: "passengers", place: "cove" };
   world.aims = ["Land the passengers at the cove before first light", "Keep the ship unseen"];
+  world.levelOrders = landingOrders(world);
   return world;
+}
+
+/**
+ * The landing's written orders (tickets.md T93): from Captain d'Auvergne at Jersey, who sends the passengers (the
+ * career's mission 2), the cove's bearing worked out from where she starts.
+ */
+function landingOrders(world: World): LevelOrders {
+  const cove = bearingWords(world, ours(world).ship, COVE);
+  return {
+    id: "landing",
+    from: "Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey",
+    lines: [
+      `You are to proceed with His Majesty's sloop under your command to the cove on the coast of Brittany that now bears ${cove} of you, and there land the four persons embarked with you, unseen, before first light.`,
+      "Their friends will show a light from the head of the cove, in groups of three flashes, from about eight o'clock in the evening. You will answer it with a single light toward the shore, and not before; then send the passengers in by your boat. Until then you will keep your ship darkened.",
+      "When they are landed you will stand off, so as to be out of sight of the land by daylight. Hereof nor you nor any of you may fail, as you will answer the contrary at your peril.",
+    ],
+    places: [{ id: COVE.id, name: COVE.name, x: COVE.x, y: COVE.y }],
+  };
 }

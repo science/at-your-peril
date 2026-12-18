@@ -28,6 +28,7 @@ import { ourSailAnswer, whichAnswer } from "./deck.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
+import { levelAim, noteCaptain } from "../orders/level-orders.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
 import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
@@ -343,6 +344,7 @@ export function submit(s: Session, line: string): Promise<string[]> {
 
 /** The body of submit: offline first, then the paid tiers. */
 async function understand(s: Session, line: string): Promise<string[]> {
+  noteCaptain(s.clock.world); // the captain's order: the first lieutenant's reminder waits again (T93)
   const first = run(s, line, undefined, true);
   if (first !== ESCALATE) return first;
   s.busy = true;
@@ -656,6 +658,7 @@ const ANSWERED: Record<Exclude<ReplyKind, "yes">, string> = {
 /** The captain answers an officer's question: yes issues the officer's proposal as the captain's order. */
 function answerOfficer(s: Session, answer: ReplyKind): string[] {
   const world = s.clock.world;
+  noteCaptain(world);
   s.lastAsked = null;
   const asked = world.officers.inquiry;
   const specs = answerQuestion(world, answer);
@@ -808,7 +811,8 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
   if (cmd === "marks") return marks(s);
   if (cmd === "orders") {
-    const text = world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world, world.board ? accomplishedTasks(world.board.progress) : []);
+    const lo = world.levelOrders;
+    const text = lo ? [`YOUR ORDERS (from ${lo.from})`, ...lo.lines] : world.exercise && (!world.board || trialInHand(world)) ? trialOrders(world) : boardOrders(world, world.board ? accomplishedTasks(world.board.progress) : []);
     const written = text.flatMap((p, i) => (i ? ["", p] : [p])), standing = howTheyStand(world);
     if (!written.length && !standing.length) return [spoken("first-lieutenant", "There are no written orders, sir.")];
     return [...written, ...(written.length && standing.length ? [""] : []), ...standing];
@@ -986,6 +990,9 @@ function status(s: Session): string[] {
   if (!onDeck(s.clock.world)) return statusBelow(s);
   const v = perceive(s.clock.world);
   const lines = [statusLine(v)];
+  // The level's aim of the moment (T93).
+  const aim = levelAim(s.clock.world);
+  if (aim) lines.push(`Aim: ${aim}`);
   // Aground, she is not hove to whatever her yards say (T87).
   const ground = ours(s.clock.world).ship.aground;
   if (ground) lines.push(`Aground ${ground.at === "forefoot" ? "forward" : ground.at === "heel" ? "aft" : "amidships"}${ground.bottom === "unknown" ? "" : `, on ${ground.bottom}`}.`);

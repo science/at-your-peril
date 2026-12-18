@@ -104,6 +104,7 @@ import { keepSpares } from "./spares.ts";
 import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
 import { stepAlarm, watchPosts, type AlarmState } from "./alarm.ts";
+import { stepLevelOrders, type LevelOrders } from "./level-orders.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -148,6 +149,8 @@ export interface World {
   epoch?: number;
   /** Guns ashore (batteries.md, battery.ts); none on open water. */
   batteries?: Battery[];
+  /** The level's written orders and the aim of the moment (tickets.md T93); none, no written orders. */
+  levelOrders?: LevelOrders;
   /** The coast's signal posts and the alarm passing between them (the-week.md, model 4); none, no posts. */
   alarm?: AlarmState;
   /** What the watch last noted of the sky, dark or light and the moon up or not (sky-watch.ts); set at the first step. */
@@ -655,6 +658,8 @@ export function stepWorld(world: World): GameEvent[] {
   }
   // The alarm along the coast: its hops come due, and a battery alarmed by what it saw gives it (the-week.md, model 4).
   if (world.alarm) events.push(...stepAlarm(world, events), ...watchPosts(world));
+  // The level's written orders: the aim of the moment, and the first lieutenant's reminder (tickets.md T93).
+  if (world.levelOrders) events.push(...stepLevelOrders(world));
   // A raid on a battery: its beats ashore on game time (batteries.md, model 8).
   if (world.raid || world.raidDue) events.push(...stepRaid(world));
   if (world.raidLevel) events.push(...watchRaidLevel(world));

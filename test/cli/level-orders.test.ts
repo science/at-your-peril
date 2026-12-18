@@ -1,0 +1,34 @@
+/**
+ * A level's written orders at the terminal (tickets.md T93): printed when the level opens, again by "orders", and
+ * the aim of the moment in the status.
+ */
+import { describe, expect, it } from "vitest";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute } from "../../src/cli/session.ts";
+
+function landing() {
+  const r = startLevel("landing", { seed: 6, autoPause: "off", station: null, save: null, replay: null });
+  if ("error" in r) throw new Error(r.error);
+  return r;
+}
+
+describe("the landing's written orders at the terminal", () => {
+  it("are printed when the level opens, from Captain d'Auvergne, with the cove's bearing and the light's hour", () => {
+    const text = landing().lines.join("\n");
+    expect(text).toMatch(/YOUR ORDERS \(from Captain Philippe d'Auvergne, Prince de Bouillon, at Jersey\)/);
+    expect(text).toMatch(/the cove on the coast of Brittany that now bears south, about three and a half miles of you/);
+    expect(text).toMatch(/from about eight o'clock in the evening/);
+    expect(text).toMatch(/\(orders reads them again; status gives your aim of the moment\.\)/);
+  });
+
+  it("are read again by 'orders'", () => {
+    const { session } = landing();
+    expect(execute(session, "orders").join("\n")).toMatch(/YOUR ORDERS .*\n[\s\S]*land the four persons embarked with you/);
+  });
+
+  it("put the aim of the moment in the status", () => {
+    const { session } = landing();
+    execute(session, "wait 1");
+    expect(execute(session, "status").join("\n")).toMatch(/Aim: Close the cove, darkened, by eight in the evening/);
+  });
+});

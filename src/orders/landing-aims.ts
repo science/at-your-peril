@@ -1,0 +1,34 @@
+/**
+ * The landing's aims (tickets.md T93): what its orders ask at each moment, and the first lieutenant's reminder of
+ * the next step. The user's UAT found no one said to wait for the friends' light from about eight.
+ */
+import { bearingWords } from "./bearing-words.ts";
+import { boatVessel } from "./boats.ts";
+import { lastSeenLantern } from "./lanterns.ts";
+import type { LevelStep } from "./level-orders.ts";
+import { ours, type World } from "./world.ts";
+
+const HOURS = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
+
+/** A game time's hour in words, game time 0 being eight in the morning: "eight". */
+const hourWords = (t: number) => HOURS[(Math.floor(t / 3600) + 8) % 12]!;
+
+export function landingStep(world: World): LevelStep | null {
+  const cove = world.shorePlaces?.find((p) => p.id === "cove");
+  if (!cove) return null;
+  const me = ours(world), party = world.shoreParties?.find((p) => p.kind === "passengers");
+  if (party?.where === "ashore") return { aim: "Done: the passengers are ashore. Stand off the land before daylight." };
+  if (party?.where === "boat") return { aim: "Wait for the cutter to come back from the cove." };
+  const lantern = world.lanterns?.[0];
+  if (lantern?.answered !== undefined) {
+    if (!boatVessel(world)) return { aim: "Hoist out the cutter and land the passengers at the cove.", remind: "Their light's answered, sir: shall we hoist out the cutter and send the passengers in? (hoist out the cutter)" };
+    return { aim: "Send the passengers in to the cove in the cutter.", remind: "The cutter's in the water, sir: shall Mr Lisle take the passengers in? (land the passengers at the cove)" };
+  }
+  if (lastSeenLantern(world)) return { aim: "Answer the friends' light, then land the passengers.", remind: "There's their light from the shore, sir, and we've not answered it. (answer with one light)" };
+  const where = bearingWords(world, me.ship, cove), when = lantern ? hourWords(lantern.from) : "eight";
+  if (lantern && world.t >= lantern.from) {
+    return { aim: "Lie off the cove, darkened, and watch for the friends' light.", remind: `No light yet from the shore, sir. The cove bears ${where}: we should lie within a mile or two of it, darkened, and keep a sharp lookout.` };
+  }
+  const dark = me.lights === "darkened" ? "" : " (darken ship)";
+  return { aim: `Close the cove, darkened, by ${when} in the evening, when the friends' light should show.`, remind: `The cove bears ${where}, sir. We should be off it, darkened, by ${when} o'clock, when their light should show.${dark}` };
+}
