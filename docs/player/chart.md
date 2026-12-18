@@ -150,10 +150,17 @@ them, as you have been told it.
 
 Nobody aboard knows exactly where the ship is. The master keeps her position by dead reckoning:
 her heading by the compass and her speed by the log, hove every hour and after each tack or wear,
-with her leeway measured from the angle of her wake. He does not know the current, so in a
-tideway his reckoning drifts from the truth until he can fix her. He fixes her at each turn of the
-half-hour glass, when two charted buoys are in sight from the deck at a good angle, by their
+with her leeway measured from the angle of her wake. Hove to, or with under a knot of way, the log
+line streams out abeam and he reads her drift from it: its rate and its angle off the keel, again
+each quarter of an hour or when it swings a point. He does not know the current. On a coast with
+sailing directions he allows the tide's stream as they give it, its direction and its spring rate
+by the tide's rise, but not how it turns across the flood or slackens in shoal water, so in a
+tideway his reckoning still drifts from the truth until he can fix her. He fixes her at each turn of
+the half-hour glass, when two charted buoys are in sight from the deck at a good angle, by their
 compass bearings.
+
+At anchor or aground the anchor is his fix: the reckoning holds still and his doubt does not grow.
+As she comes to an anchor with charted marks in sight, he fixes her by them.
 
 Everything the ship remembers is placed by his reckoning. A vessel lost in fog is drawn on the
 deck where she was seen from where he reckons the ship was, and when you ask where a buoy out of
@@ -173,3 +180,7 @@ bearing and a distance judged by eye. It grows by a mile in twenty of the distan
 a fifth of a knot of a tide or current he cannot know, for every hour since. A departure you give
 him brings it down again ("Within a cable or two, by that."). Making a landfall, he tells you it
 at the start. On deck, the shore drawn from his reckoning can be that far out.
+
+A prudent master widens his margins by his doubt. The way he lays among the shoals keeps a cable
+off them, and, where there is room, half his doubt more, up to a mile. Ordered in closer against
+his advice, you take the risk.

@@ -88,14 +88,22 @@ answers, so for now other wordings may not be understood.
 ## The master's warnings
 
 The master pilots by what he believes of the depth: the chart and the tide, and every cast of the
-lead heard this game, each trusted for a cable around it. He wants a fathom of water under her
-keel, and says so when he sees less:
+lead heard this game, each trusted for a cable around it. He reads the chart from where his
+reckoning puts her, and each cast where he reckoned it taken, so his warnings are only as good as
+his reckoning (see the chart table's page). The lead is the truth. He wants a fathom of water under
+her keel, and says so when he sees less:
 
 - **"Shoal water ahead, sir"**: as she stands, she will be in less water than that within a few
   minutes. He warns about two minutes before she would reach it and proposes altering course a
-  point or two toward the deeper side, or heaving to if no small alteration clears it.
+  point or two toward the deeper side, or heaving to if no small alteration clears it. While he is
+  getting her under way himself to stand off, or turning her, he does not ask.
+- **"The lead's shoaling fast, sir: seven fathoms and a half, from twelve in two minutes. Shall we
+  put her about and stand back the way we came, sir?"**: each of the last three casts found a
+  fathom or more less than the one before, with way on her. Whatever the chart says, the bottom is
+  coming up. He asks to turn her while she still has way, back over water the lead has just found.
 - **"The lead gives less water than the chart, sir"**: two casts close together each found a
-  fathom or more less than the chart. Trust the lead.
+  fathom or more less than the chart where he reckons her. Either the chart is wrong or his
+  reckoning is. Trust the lead.
 - **"We'll lose the water here before long, sir"**: she is lying still, at anchor or nearly so, and
   the falling tide will leave her aground where she lies within the hour.
 - **"She's setting down on the land, sir: she'll be on it in about a quarter of an hour as she

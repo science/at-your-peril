@@ -1106,21 +1106,21 @@ anchor, and takes him out past twenty; a leadsman you ordered keeps calling unti
   when will she float?       the time the flood will lift her, by his tables
 Read by the plain phrasings above; Jev and Claude learn them at the next re-record.
 
-The master goes by the chart, the tide and every cast heard, and wants a fathom under her keel:
-  "Shoal water ahead, sir: the chart gives no more than two fathoms a cable ahead. Shall we
-  alter course two points to larboard, sir?"
+The master wants a fathom under her keel, by every cast and the chart where he reckons her:
+  "Shoal water ahead, sir"                             he proposes the alteration that clears it
+  "The lead's shoaling fast, sir"                      three casts falling a fathom each: stand back
   "The lead gives less water than the chart, sir"     two casts a fathom short of it
   "We'll lose the water here before long, sir"         lying still on a falling tide
   "She's setting down on the land, sir"                hove to or drifting: he offers to stand off
-He proposes the whole alteration that clears a shoal; told no, he asks again only within a cable.
-With no way on her the leadsman sings out when the water changes a mark, or every five minutes.
+Told no about a shoal, he asks again only within a cable. With no way on her the leadsman sings
+out when the water changes a mark, or every five minutes.
 
-Told to make for a place on a coast, the master lays her way among the shoals himself (at the
-tide's lowest in the next two hours, a cable off), not asking about it; with no such way he says so.
+Told to make for a place on a coast, he lays her way among the shoals himself (at the tide's
+lowest in the next two hours, a cable off and, where there is room, half his doubt of her place
+more, up to a mile); with no such way he says so.
 
-On the Breton coast the chart is an old French one, the same in every game: few soundings, the
-banks smoothed, some rocks a cable or two out, doubled or left off, and the sheet half a mile out
-in latitude and longitude. He warns only of what it shows; the lead tells the truth.
+The Breton coast's chart is an old French one, the same in every game: few soundings, rocks out,
+doubled or left off, the sheet half a mile out. He warns of what it shows; the lead tells the truth.
 ${more("lead.md")}`,
     examples: { orders: ["keep the lead going", "a man in each chains", "get a cast of the lead", "lay in the leadsman", "what water have we?", "when is high water?", "what is the bottom here?", "are we aground?", "when will she float?", "what does she draw?", "take soundings of the water"] },
   },
@@ -1663,8 +1663,8 @@ THE CHART
   erase older than <time>     every mark older than that ("erase older than 30 minutes")
   erase all                   all the pencil; the printed buoys are ink
 As you leave the deck, everything the ship knows is pencilled in with the time (and the wind, by
-the rose, "as last seen on deck"): her position,
-and every vessel where she was last seen (one hailed from the masthead, as a bearing). The
+the rose, "as last seen on deck"): her position, and every vessel where she was last seen (one
+hailed from the masthead, as a bearing). The
 master pencils her position at each turn of the half-hour glass, and a sail reported while you
 are below is pencilled as reported. Nothing is rubbed out but by you, and a mark you rub out
 comes back only if she is seen again. The chart is read and rubbed out only below.
