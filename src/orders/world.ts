@@ -165,6 +165,8 @@ export interface World {
   batteries?: Battery[];
   /** The level's written orders and the aim of the moment (tickets.md T93); none, no written orders. */
   levelOrders?: LevelOrders;
+  /** The vessel the captain last named in an order or a question, and when (the deck worker's replay, 2026-12-18): "her" means her a while. */
+  named?: { id: string; t: number };
   /** The coast's signal posts and the alarm passing between them (the-week.md, model 4); none, no posts. */
   alarm?: AlarmState;
   /** What the watch last noted of the sky, dark or light and the moon up or not (sky-watch.ts); set at the first step. */

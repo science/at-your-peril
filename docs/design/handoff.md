@@ -593,6 +593,24 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Her, the vessel last named, and the cutter's question asked again (2026-12-18, batteries worktree)
+
+Three faults from the deck worker's replay of the user's first command (seed 27205, `games/deck-27205.jsonl`):
+- **"her":** `World.named` keeps the vessel the captain last named in an order or a question (`noteNamed` in
+  `src/cli/session.ts`). `contextFor` gives it as `ParseContext.named` for `NAMED_S` (600 s, an ESTIMATE) while she is
+  in sight. `herVessel` (`src/command/context.ts`) reads, in order: the quarry, the vessel named, the vessel kept
+  station on, the guns' target, and the only vessel in sight. The deck orders' "her" (`readTarget` in
+  `deck-lexicon.ts`) takes the vessel named first.
+- **The parallel close:** `PARALLEL_CLOSE` takes "running parallel" with nothing after.
+- **The cutter question:** asked again when the captain gave another order, the first lieutenant's offer of the cutter
+  to a struck vessel (`prize-waiting`) came out as "Shall I hoist our own colours first?". Its proposal carries our
+  colours, already flying, only to carry the boat. `inquiryQuestion` now says "Shall I send the cutter?". A yes
+  always answers the one open question.
+- **The false-colours question:** asked before firing, it stood after our own colours were hoisted by order.
+  `fireOnceHoisted` in `src/cli/deck.ts` answers it, and gives the fire as ordered.
+
+Test: `test/cli/her-named.test.ts`.
+
 ### The imperfect captain (2026-12-18, batteries worktree; the-imperfect-captain.md)
 
 The coded French captain judges the range by eye and is slow to act on a change: `Character.eye` and `react`

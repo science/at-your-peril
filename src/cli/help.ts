@@ -441,9 +441,9 @@ ${more("boarding.md")}`,
     guide: "station-keeping.md",
     body: `KEEPING STATION
 
-Name the vessel (the hoy), or say "her": the vessel being boarded, else the one kept station on,
-else the only vessel in sight. If "her" could be more than one, or you name a vessel he cannot
-see, he names those in sight: "Which vessel, sir, the hoy or the cutter?" The watch follows
+"Her": the vessel boarded, else the one you named last (ten minutes), kept station on, under our
+guns, or the only one in sight. Unclear, or one he cannot see: "Which vessel, sir, the hoy or the
+cutter?" The watch follows
 every vessel in sight (help watch), so as a rule he has her course and speed already and says
 them with the order ("I make her four knots, steering W"). He sails her by his table and spills.
 

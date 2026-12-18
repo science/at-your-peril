@@ -76,7 +76,8 @@ import { contextFor, type ParseContext } from "../command/context.ts";
 import { findObject } from "../objects/objects.ts";
 import { interpret, interpretOffline, type Providers } from "../command/interpret.ts";
 import { lexiconWords } from "../command/lexicon.ts";
-import { readDeck } from "../command/deck-lexicon.ts";
+import { findVessel, readDeck } from "../command/deck-lexicon.ts";
+import { findMark } from "../command/slots.ts";
 import { normalise } from "../command/normalise.ts";
 import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
 import type { Reply } from "../command/reply.ts";
@@ -166,6 +167,12 @@ export interface Session {
 /** Add to the journal row of the line being taken, if it is being journalled. */
 function note(s: Session, fields: Partial<JournalRow>): void {
   if (s.note) Object.assign(s.note, fields);
+}
+
+/** The vessel in sight the captain's words name, kept as the one "her" means a while (context.ts, NAMED_S). */
+function noteNamed(world: World, text: string): void {
+  const ctx = contextFor(world), id = findVessel(normalise(text).text, ctx, findMark);
+  if (id && ctx.vessels?.includes(id)) world.named = { id, t: world.t };
 }
 
 /**
@@ -551,6 +558,8 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     // An order is understood before it is logged: one the paid tiers must read is logged with their reply.
     const command = given === undefined && isCommand(s, cmd, rest, arg, asked);
     let understood = command || given ? null : interpretOffline(text, contextFor(world));
+    // The vessel he names in an order or a question is "her" a while after (the deck worker's replay, 2026-12-18).
+    if (!command) noteNamed(world, text);
     // "Which vessel, sir?" answered with her name alone (T27): the order asked about, on her.
     const asked0 = s.clarified;
     delete s.clarified;

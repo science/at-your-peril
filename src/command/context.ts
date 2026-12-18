@@ -35,6 +35,8 @@ export interface ParseContext {
   sighted?: string;
   /** What the guns are laid on (the cask, the ship engaged): "fire at her" means it. */
   gunTarget?: string;
+  /** The vessel the captain named last, within NAMED_S and in sight: "close with her" just after "what do you make of the Vigilante?". */
+  named?: string;
   /**
    * The vessels the watch knows by name, in sight or not (her name without "the", lower case, to her
    * id), and the vessel "her" means in a question about one: the vessel in hand, else the only one.
@@ -109,6 +111,8 @@ export function contextFor(world: World): ParseContext {
   if (kept && marks.some((m) => m.id === kept)) ctx.kept = kept;
   const laid = gunTarget(world);
   if (laid) ctx.gunTarget = laid.id;
+  const named = world.named;
+  if (named && world.t - named.t <= NAMED_S && vessels.includes(named.id)) ctx.named = named.id;
   const names = vesselNames(world), ids = [...new Set(Object.values(names))], st = ours(world).crew;
   // A vessel named after her kind, the only one of it (T82: "make for the gun-brig").
   for (const [id, words] of kinds) for (const word of words) if (ids.includes(id)) names[word.toLowerCase()] ??= id;
@@ -151,9 +155,17 @@ function kindNames(world: World, me: Vessel): Map<string, string[]> {
   return out;
 }
 
-/** "Her", no vessel named: the quarry, then the vessel kept station on, then the only vessel in sight. */
+/** How long a vessel the captain named stays "her" (s). ESTIMATE. */
+export const NAMED_S = 600;
+
+/**
+ * "Her", no vessel named: the quarry; then the vessel the captain named last (the deck worker's replay of the user's
+ * first command, 2026-12-18); then the vessel kept station on; then the vessel the guns are laid on; then the only
+ * vessel in sight.
+ */
 export function herVessel(ctx: ParseContext): string | undefined {
-  return ctx.quarry ?? ctx.kept ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
+  const laid = ctx.gunTarget && ctx.vessels?.includes(ctx.gunTarget) ? ctx.gunTarget : undefined;
+  return ctx.quarry ?? ctx.named ?? ctx.kept ?? laid ?? (ctx.vessels?.length === 1 ? ctx.vessels[0] : undefined);
 }
 
 /**

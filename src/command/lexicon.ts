@@ -895,7 +895,7 @@ function anyDistance(rest: string): { words: string; range?: number } {
   return { words: rest };
 }
 
-const PARALLEL_CLOSE = /^(?:close up with|close up on|close in on|close with|close on|close|bear down on|run down on|come up with) (.+?) (?:and )?(?:running|sailing|lying|keeping|steering|run|sail|lie|keep|steer) (?:parallel|abreast) (?:to|with|of)(?: (.+))?$/;
+const PARALLEL_CLOSE = /^(?:close up with|close up on|close in on|close with|close on|close|bear down on|run down on|come up with) (.+?) (?:and )?(?:running|sailing|lying|keeping|steering|run|sail|lie|keep|steer) (?:parallel|abreast)(?: (?:to|with|of)(?: (.+))?)?$/;
 const PARALLEL = /^(?:run|sail|lie|keep|stay|steer|lay us|lay her|get) (?:parallel|abreast) (?:to|with|of) (.+)$/;
 const ALONGSIDE = /^(?:run|range up|come up|lie|sail|keep|stay|get) (alongside|abeam|abreast)(?: of)? (.+)$/;
 

@@ -1335,6 +1335,9 @@ function ironsWords(phase: string, minutes: number): string {
 /** The question alone, for the call for orders: "Shall I take in the studding sails?" */
 export function inquiryQuestion(q: Pick<Inquiry, "kind" | "facts" | "role"> & { proposal?: OrderSpec | null }, world: World): string {
   const proposed = q.facts.proposed ?? "";
+  // The offer of a boat to a vessel struck to us carries our colours, flying already, only to carry the boat (lieutenant.ts):
+  // asked again in short, it is the boat (the deck worker's replay, 2026-12-18: "Shall I hoist our own colours first?").
+  if (q.kind === "prize-waiting") return `Shall I send the ${q.facts.boat ?? "boat"}?`;
   if (ROLE_OF[q.kind]) return asks(q.proposal, q.facts, q.role)[1];
   switch (q.kind) {
     case "studding-forward-of-beam": return "Shall I take in the studding sails?";

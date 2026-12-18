@@ -726,7 +726,9 @@ const HER = new Set(["her", "she", "it", "them", "target"]);
 
 /** The target named ("on the cask", "at her"): its id, "her" for the guns' target, or null if the words name nothing in sight. */
 function readTarget(name: string, ctx: ParseContext): string | "her" | null {
-  if (HER.has(name)) return "her";
+  // "Her" just after the captain named a vessel is she (the deck worker's replay, 2026-12-18: "fire a warning shot across
+  // her bows" after the Marie-Jeanne was named asked "At which vessel?").
+  if (HER.has(name)) return ctx.named ?? "her";
   const found = parseMark(name, ctx) ?? watchNames(ctx)[name] ?? null;
   if (found) return found;
   // "The ship Marie-Jeanne", "the French brig Deux Frères" (T60): her name after her kind.

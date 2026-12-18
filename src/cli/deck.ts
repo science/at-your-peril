@@ -897,7 +897,26 @@ function deckSpeaker(order: DeckIntent): Speaker {
  * parser, answered here), each line with its speaker's name (another officer's line names him).
  */
 export function carryOutDeck(world: World, order: DeckIntent): string[] {
-  return spokenAll(deckSpeaker(order), deckAnswer(world, order));
+  const said = spokenAll(deckSpeaker(order), deckAnswer(world, order));
+  return order.kind === "colours" ? [...said, ...fireOnceHoisted(world)] : said;
+}
+
+/**
+ * Our own colours hoisted by order with the first lieutenant's question open whether to hoist them before firing (the
+ * deck worker's replay, 2026-12-18: it stood after they flew): the question is answered so, and the fire given as the
+ * captain ordered it.
+ */
+function fireOnceHoisted(world: World): string[] {
+  const q = world.officers.inquiry, us = ours(world);
+  if (q?.kind !== "false-colours" || q.facts.colours === undefined || q.proposal.kind !== "colours" || colours(us) !== nationOf(us)) return [];
+  const then = q.proposal.then;
+  world.officers.inquiry = null;
+  if (!then) return [];
+  if (then.how === "chasers") return carryOutDeck(world, { kind: "fire", how: "chasers", ...(then.port ? { port: then.port } : {}), ...(then.target ? { target: then.target } : {}) });
+  if (then.how === "as-they-bear" || then.how === "broadside" || then.how === "warning") {
+    return carryOutDeck(world, { kind: "fire", how: then.how, ...(then.side ? { side: then.side } : {}), ...(then.target ? { target: then.target } : {}) });
+  }
+  return [];
 }
 
 function deckAnswer(world: World, order: DeckIntent): string[] {

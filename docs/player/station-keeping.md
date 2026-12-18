@@ -13,13 +13,17 @@ Try it on the hoy (`npm start hoy`; see [Boarding the hoy](boarding.md)).
 
 ## Naming the vessel
 
-Name her ("the hoy"), or say "her". "Her" means the vessel being boarded if there is one, else
-the vessel the master is already keeping station on, else the only vessel in sight. With one
-vessel in sight, "close on her" needs nothing more.
+Name her ("the hoy"), or say "her". "Her" means the vessel being boarded if there is one; else
+the vessel you named last, in an order or a question ("what do you make of the Vigilante?"), for
+ten minutes while she is in sight; else the vessel the master is already keeping station on;
+else the vessel the guns are laid on; else the only vessel in sight. With one vessel in sight,
+"close on her" needs nothing more. The same "her" serves the guns' orders: "fire a warning shot
+across her bows" just after you named the Marie-Jeanne is at her.
 
 When the vessel is not plain, the master names the vessels he can see, so you can name one:
 
-- "Her" with more than one in sight, and none being boarded or kept station on: "Which vessel,
+- "Her" with more than one in sight, and none being boarded, named lately, kept station on or
+  under our guns: "Which vessel,
   sir, the hoy or the cutter?"
 - A vessel he cannot see ("close on the ketch"): the same question. With only one in sight, "Which
   vessel, sir? I see only the hoy." With none, "I see no vessel hereabouts, sir."
