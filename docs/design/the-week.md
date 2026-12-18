@@ -353,6 +353,17 @@ control, like the working-up board's stations; the orders inside an episode go t
   come out to look at her when she shows herself; the corvette, if she is searching that district, is kept away
   from as the orders say (`avoided`) and nothing is done there. Placing the patrols as vessels in an episode, and
   their commanders, are WK7's. Tests: `test/exercise/week-patrols.test.ts`.
+- **WK8, temptations and what the captain learns (2026-12-17):** `Week.temptations` drawn after the weather from the
+  week's dice: each kind there seven weeks in ten (ESTIMATE), in a harbour of its own (the convoy at Le Légué or
+  Erquy, the privateer at Saint-Quay or Bréhat, the gun-boat under a battery). Looking into her harbour finds her
+  (`known`, the day), and from the next morning the morning report names what is known and "take" is offered. A
+  privateer or gun-boat left to the officers is cut out (0.55 and 0.45 of the time at the ordinary watch, less where
+  roused and under armed patrols; a man more at risk than a raid) and kept in `Week.prizes`, or not; the convoy under
+  the corvette's guard the officers will not try, and the first lieutenant says the orders forbid it (taken in hand,
+  against orders, with WK7). A fisherman is questioned on half the days she looks into a harbour: where the soldiers
+  have gone, by the most roused district ("soldiers marched out of Saint-Brieuc yesterday, going west toward
+  Bréhat"), or none seen; kept in `Week.known`. Prize papers and the coaster's master taken come with the episodes.
+  Tests: `test/exercise/week-temptations.test.ts`.
 
 ## Decided here (for the user to overrule)
 

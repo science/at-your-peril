@@ -32,10 +32,31 @@ export type Choice =
   | { kind: "offing" }
   | { kind: "show"; district: DistrictId }
   | { kind: "look"; district: DistrictId; harbour: string }
-  | { kind: "raid"; district: DistrictId; battery: string };
+  | { kind: "raid"; district: DistrictId; battery: string }
+  | { kind: "take"; district: DistrictId; temptation: string };
+
+/**
+ * A temptation (model 7): a convoy of coasters under a corvette's guard, a privateer lugger at anchor, or a gun-boat
+ * at her moorings under a battery; where she lies, the day the captain learned of her, and whether she is still there.
+ */
+export interface Temptation {
+  id: string;
+  kind: "convoy" | "privateer" | "gun-boat";
+  district: DistrictId;
+  harbour: string;
+  known?: number;
+  state: "there" | "taken";
+}
+
+/** Something the captain has learned (model 8): the day, the way it came, and its words. */
+export interface Known {
+  day: number;
+  how: "looked" | "fisherman" | "papers";
+  text: string;
+}
 
 /** How a day went, in a word: for the log and the week's report. */
-export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "beaten-off" | "avoided";
+export type Outcome = "quiet" | "seen" | "looked" | "destroyed" | "beaten-off" | "avoided" | "taken" | "failed";
 
 /** A day done: the choice, how it was done (left to the officers, or taken in hand), and what came of it. */
 export interface DayLog {
@@ -68,6 +89,31 @@ export interface Week {
   corvette?: { from: number; searching: DistrictId };
   /** The frigate ordered round from Brest: the morning she is on the coast. */
   frigate?: { from: number };
+  /** The week's temptations (model 7), what the captain has learned (model 8), and the prizes taken (temptations' ids). */
+  temptations: Temptation[];
+  known: Known[];
+  prizes: string[];
+}
+
+/** Where each kind of temptation may lie, by harbour (place ids); a gun-boat lies under a battery. */
+const TEMPTATION_PLACES: Readonly<Record<Temptation["kind"], readonly string[]>> = {
+  convoy: ["le-legue", "erquy"], privateer: ["saint-quay", "brehat"], "gun-boat": ["saint-quay", "le-legue", "erquy", "brehat"],
+};
+/** Each kind is in the bay this often in a week (ESTIMATE). */
+const TEMPTED = 0.7;
+
+/** The week's temptations, drawn after its weather from the same dice: each kind by chance, in a harbour of its own. */
+function drawTemptations(rng: Rng): Temptation[] {
+  const out: Temptation[] = [];
+  for (const kind of ["convoy", "privateer", "gun-boat"] as const) {
+    if (!rng.chance(TEMPTED, `week: a ${kind}`)) continue;
+    const free = TEMPTATION_PLACES[kind].filter((h) => !out.some((t) => t.harbour === h));
+    const harbour = free[Math.floor(rng.next() * free.length)];
+    if (!harbour) continue;
+    const district = DISTRICTS.find((d) => d.harbours.includes(harbour))!.id;
+    out.push({ id: kind, kind, district, harbour, state: "there" });
+  }
+  return out;
 }
 
 /** The season's wind in the mouth of the Channel in late November: from the west-south-west. */
@@ -113,7 +159,10 @@ function drawWeather(rng: Rng): DayWeather[] {
 /** A new week from its seed, on its first morning. */
 export function createWeek(seed: number): Week {
   const rng = new Rng(seed * 7919 + 88);
+  const weather = drawWeather(rng);
+  const temptations = drawTemptations(rng);
   const targets = Object.fromEntries(DISTRICTS.flatMap((d) => d.batteries).map((b) => [b, "standing" as const]));
-  return { seed, day: 1, weather: drawWeather(rng), station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [],
-    patrols: Object.fromEntries(DISTRICTS.map((d) => [d.id, []])) as unknown as Record<DistrictId, PatrolKind[]> };
+  return { seed, day: 1, weather, station: "offing", attention: restingAttention(), targets, wounded: 0, killed: 0, log: [],
+    patrols: Object.fromEntries(DISTRICTS.map((d) => [d.id, []])) as unknown as Record<DistrictId, PatrolKind[]>,
+    temptations, known: [], prizes: [] };
 }

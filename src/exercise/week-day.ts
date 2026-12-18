@@ -9,7 +9,7 @@ import { beaufortName } from "../weather/beaufort.ts";
 import { place } from "../coast/places.ts";
 import { DISTRICTS, districtOf, reachable, type DistrictId } from "./week-bay.ts";
 import { NOISE, quietDay, raise, REST, type Attention } from "./week-attention.ts";
-import { isLeeShore, type Choice, type Outcome, type Week } from "./week.ts";
+import { isLeeShore, type Choice, type Outcome, type Temptation, type Week } from "./week.ts";
 import { patrolWords, setPatrols, stepWarship } from "./week-patrols.ts";
 
 export type { Choice } from "./week.ts";
@@ -29,9 +29,33 @@ export function morningChoices(week: Week): Choice[] {
     out.push({ kind: "show", district: d.id });
     for (const harbour of d.harbours) out.push({ kind: "look", district: d.id, harbour });
     for (const battery of d.batteries) if (week.targets[battery] === "standing") out.push({ kind: "raid", district: d.id, battery });
+    for (const t of week.temptations) if (t.district === d.id && t.known !== undefined && t.state === "there") out.push({ kind: "take", district: d.id, temptation: t.id });
   }
   return out;
 }
+
+/** A temptation in words, as the first lieutenant names her: "a privateer lugger at anchor". */
+export function temptationWords(t: Temptation): string {
+  return t.kind === "privateer" ? "a privateer lugger at anchor" : t.kind === "gun-boat" ? "a gun-boat at her moorings" : "a convoy of coasters at anchor, with a corvette of sixteen guns to guard them";
+}
+
+/** A fisherman is stopped and questioned on a day she looks into a harbour this often (ESTIMATE). */
+const FISHERMAN = 0.5;
+
+/**
+ * What a fisherman says (model 8): where the soldiers have gone, by the most roused district, in words; or that he
+ * has seen none, when the coast is at its ordinary watch.
+ */
+function fishermansWord(week: Week): string {
+  const most = DISTRICTS.reduce((a, d) => (week.attention[d.id] > week.attention[a.id] ? d : a), DISTRICTS[0]!);
+  if (week.attention[most.id] - REST < 0.1) return "A fisherman we stopped has seen no soldiers this week, sir: the coast is as it was.";
+  const at = DISTRICTS.indexOf(most), brieuc = DISTRICTS.findIndex((d) => d.id === "saint-brieuc");
+  const where = at === brieuc ? `there are soldiers about ${most.name}` : `soldiers marched out of Saint-Brieuc yesterday, going ${at < brieuc ? "west" : "east"} toward ${most.name}`;
+  return `A fisherman we stopped says ${where}, sir.`;
+}
+
+/** A cutting out left to the officers carries her this often at the ordinary watch (ESTIMATES), before the attention and the patrols. */
+const CUT_OUT: Readonly<Record<Temptation["kind"], number>> = { privateer: 0.55, "gun-boat": 0.45, convoy: 0 };
 
 /** The day's own dice: from the week's seed and the day, so a day is the same however the week is taken up again. */
 const diceOf = (week: Week) => new Rng(week.seed * 7919 + 1000 + week.day);
@@ -92,10 +116,39 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
       outcome = "seen";
       said = `We stood in off ${d.name} at noon, sir, and were seen: the smoke went up on ${post}, and along the coast after it. We hauled off before the light went.`;
     } else if (choice.kind === "look") {
+      const fisherman = rng.chance(FISHERMAN, "week: a fisherman questioned") ? fishermansWord(week) : null;
+      if (fisherman) week.known.push({ day: week.day, how: "fisherman", text: fisherman });
+      const there = week.temptations.find((t) => t.harbour === choice.harbour && t.state === "there");
+      if (there && there.known === undefined) {
+        there.known = week.day;
+        week.known.push({ day: week.day, how: "looked", text: `${temptationWords(there)} in ${place(there.harbour).name}` });
+      }
       raise(att, d.id, "seen-by-day");
       alarmAlong(att);
       outcome = "looked";
-      said = `We looked into ${place(choice.harbour).name} at noon, sir: fishing boats and a coaster or two, nothing armed. They saw us, and the smoke went up on ${post}.`;
+      const lies = there ? `${temptationWords(there)}${there.known! < week.day ? ", still there" : ""}` : "fishing boats and a coaster or two, nothing armed";
+      said = `We looked into ${place(choice.harbour).name} at noon, sir: ${lies}. They saw us, and the smoke went up on ${post}.${fisherman ? ` ${fisherman}` : ""}`;
+    } else if (choice.kind === "take") {
+      const t = week.temptations.find((x) => x.id === choice.temptation)!, harbour = place(t.harbour).name;
+      if (t.kind === "convoy") {
+        outcome = "avoided";
+        said = `The convoy lies in ${harbour} under the corvette's guns, sir. The orders forbid us to take on a ship of her force, and I'd not try for the coasters with her lying there.`;
+      } else {
+        const r = roused(week, d.id), armed = patrols.filter((p) => p !== "chasse-maree").length, what = t.kind === "privateer" ? "the privateer" : "the gun-boat";
+        const carried = rng.chance(CUT_OUT[t.kind] * (1 - RAID_ROUSED * r) * (1 - PATROL_GUARDS * armed), "week: the boats cut her out");
+        let wounded = 0, killed = 0;
+        for (let i = 0; i < WOUND_ROLLS + 1; i++) if (rng.chance(0.2 + 0.3 * r, "week: a man wounded")) wounded++;
+        for (let i = 0; i < KILL_ROLLS; i++) if (rng.chance(0.08 + 0.15 * r, "week: a man killed")) killed++;
+        week.wounded += wounded;
+        week.killed += killed;
+        raise(att, d.id, carried ? "taken" : "raid");
+        alarmAlong(att);
+        if (carried) { t.state = "taken"; week.prizes.push(t.id); }
+        outcome = carried ? "taken" : "failed";
+        said = carried
+          ? `We sent the boats into ${harbour} at first light, sir, and cut out ${what}: she's ours, with a prize crew in her. ${costWords(wounded, killed)}`
+          : `We sent the boats into ${harbour} at first light for ${what}, sir, but they were ready for us, and we came off without her. ${costWords(wounded, killed)}`;
+      }
     } else {
       const r = roused(week, d.id), name = BATTERY_NAMES[choice.battery] ?? choice.battery;
       const armed = patrols.filter((p) => p !== "chasse-maree").length;
@@ -114,7 +167,7 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
         : `We tried ${name} at dawn, sir, and were beaten off: they were awake and ready for us. ${costWords(wounded, killed)}`;
       if (patrols.length) said += ` ${capital(patrolWords(patrols))} lay under the battery and gave the alarm.`;
     }
-    if (patrols.length && outcome !== "avoided" && choice.kind !== "raid") said += ` ${capital(patrolWords(patrols))} came out to look at us, and ran back in under the guns.`;
+    if (patrols.length && outcome !== "avoided" && choice.kind !== "raid" && choice.kind !== "take") said += ` ${capital(patrolWords(patrols))} came out to look at us, and ran back in under the guns.`;
   }
   quietDay(att, choice.kind === "offing" ? [] : [choice.district]);
   week.station = choice.kind === "offing" ? "offing" : choice.district;
@@ -124,6 +177,13 @@ export function reportDay(week: Week, choice: Choice): { outcome: Outcome; words
   week.day++;
   setPatrols(week);
   return { outcome, words };
+}
+
+/** The news at eight: the temptations known and still there, or nothing yet. */
+function news(week: Week): string {
+  const known = week.temptations.filter((t) => t.known !== undefined && t.state === "there").map((t) => `${temptationWords(t)} in ${place(t.harbour).name}`);
+  if (!known.length) return "Nothing yet from the shore.";
+  return `We know of ${known.length < 2 ? known[0] : `${known.slice(0, -1).join(", ")} and ${known.at(-1)}`}.`;
 }
 
 /**
@@ -136,6 +196,6 @@ export function morningReport(week: Week): string[] {
   const ship = week.wounded ? `${capital(men(week.wounded))} on the surgeon's list, sir.` : "All well aboard, sir.";
   return [
     `Master: The wind's ${compassWords(w.from)} this morning, sir, a ${beaufortName(w.force)}.${lee}`,
-    `First lieutenant: ${ship} Nothing yet from the shore.`,
+    `First lieutenant: ${ship} ${news(week)}`,
   ];
 }
