@@ -139,11 +139,12 @@ describe("the week's end", () => {
     expect(r).toContain("Thursday 1 December: looked into Saint-Quay.");
     expect(r).toContain("Friday 2 December: lay in the offing.");
     expect(r).toContain("No one lost, and no one on the surgeon's list.");
-    expect(r.at(-1)).toMatch(/^First lieutenant: .*quiet/);
+    expect(r.at(-1)).toMatch(/^First lieutenant: .*fishing boats/);
     expect(r.join(" ")).not.toMatch(/\d\.\d/);
   });
 
-  it("says when Erquy is roused, and what the pickup will meet", () => {
+  // The user (2026-12-17): the French attention is shown by signs only, never summed in words.
+  it("tells what was seen about Erquy, not how roused it is", () => {
     const w = westerly();
     w.day = 7;
     w.attention.erquy = 0.7;
@@ -151,6 +152,10 @@ describe("the week's end", () => {
     w.wounded = 2;
     const r = weekReport(w);
     expect(r).toContain("One man killed; two men on the surgeon's list.");
-    expect(r.at(-1)).toMatch(/Erquy is roused/);
+    expect(r.at(-1)).toMatch(/soldiers on the cliffs/);
+    for (const a of [0.1, 0.4, 0.7]) {
+      w.attention.erquy = a;
+      expect(weekReport(w).at(-1)).not.toMatch(/roused|uneasy|quiet|alarmed|dangerous|care/i);
+    }
   });
 });

@@ -271,12 +271,13 @@ function dayDone(log: DayLog, week: Week): string {
   return log.outcome === "taken" ? `cut out ${what} in ${place(t.harbour).name}` : `tried for ${what} in ${place(t.harbour).name}, and came off without her`;
 }
 
-/** The attention about the cove at which the first lieutenant calls it roused, and quiet below (ESTIMATES). */
+/** The attention about the cove above which more signs of it are seen (ESTIMATES). */
 const ERQUY_UNEASY = 0.3, ERQUY_ROUSED = 0.5;
 
 /**
- * The morning the week ends (model 1, "log"): each day in a line, what it cost, the prizes, and the word on the
- * coast about Erquy, where the pickup will be, in the first lieutenant's words and never the numbers.
+ * The morning the week ends (model 1, "log"): each day in a line, what it cost, the prizes, and what has been seen
+ * about Erquy, where the pickup will be. Signs only (the user, 2026-12-17): never the numbers, and never summed in
+ * words ("roused", "quiet"): the captain judges from what was seen.
  */
 export function weekReport(week: Week): string[] {
   const days = week.log.map((l) => `${dayName(l.day)}: ${dayDone(l, week)}.`);
@@ -284,9 +285,9 @@ export function weekReport(week: Week): string[] {
   const cost = week.wounded ? `${lost}; ${men(week.wounded)} on the surgeon's list.` : `${lost}, and no one on the surgeon's list.`;
   const prizes = week.prizes.map((id) => week.temptations.find((t) => t.id === id)!).map((t) => (t.kind === "privateer" ? "the privateer lugger" : "the gun-boat"));
   const erquy = week.attention.erquy;
-  const word = erquy < ERQUY_UNEASY ? "The coast about Erquy is quiet, sir, as far as we can tell: the pickup should find the cove as we left it."
-    : erquy < ERQUY_ROUSED ? "There are more soldiers about Erquy than there were, sir, by all we hear: the pickup will want care."
-    : "Erquy is roused, sir: soldiers on the cliffs, and the post on the cape keeping a sharp watch. The pickup will be a dangerous business.";
+  const word = erquy < ERQUY_UNEASY ? "The fishing boats were going out of Erquy as usual yesterday, sir, and we saw nothing on the cliffs above the cove."
+    : erquy < ERQUY_ROUSED ? "The Erquy boats kept in harbour yesterday, sir, and there's a new tent on the cliff above the town."
+    : "There were soldiers on the cliffs above Erquy yesterday, sir: we saw their muskets in the sun. The post on the cape has had a man at the flagstaff at all hours.";
   return [
     `The morning of ${dayName(week.day, true)}: the week is done.`,
     ...days,
