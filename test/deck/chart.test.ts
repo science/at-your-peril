@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, castFigure, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, castFigure, castLabels, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -154,6 +154,16 @@ describe("the eraser's reach (the user's UAT, 2026-12-18): marks, their lines an
   it("takes the nearest when two are within the margin", () => {
     const two = [...targets, { id: "c", px: 200, py: 104 }];
     expect(nearest(two, { px: 200, py: 103 }, 12)?.id).toBe("c");
+  });
+});
+
+describe("the casts pencilled with their bottom (CB3; ce's finding, 2026-12-18)", () => {
+  it("writes the depth and the bottom's letter, \"9 s\"; the depth alone where the arming made none out", () => {
+    expect(castLabels([{ fathoms: 9, bottom: "s" }, { fathoms: 7.5, bottom: "sh" }, { fathoms: 6, bottom: null }])).toEqual(["9 s", "7½ sh", "6"]);
+  });
+  it("writes 'no bottom' once, on the first cast after one with bottom, and leaves the rest bare dots", () => {
+    expect(castLabels([{ fathoms: null }, { fathoms: null }, { fathoms: 12, bottom: "s" }, { fathoms: null }, { fathoms: null }]))
+      .toEqual(["no bottom", null, "12 s", "no bottom", null]);
   });
 });
 

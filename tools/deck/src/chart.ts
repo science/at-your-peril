@@ -94,6 +94,18 @@ export function printedLines(sheet: ChartSheet, step: number, g: { dLat: number;
 }
 
 /** A cast's depth as the master pencils it: whole fathoms and the quarter ("4¾"), or "no bottom". */
+/**
+ * What is pencilled beside each cast, in the order they were made (CB3; ce's finding, 2026-12-18): the depth and the
+ * bottom's letter, "9 s"; the depth alone where the arming made none out; and where the lead found no bottom, "no
+ * bottom" on the first such cast after one with bottom and a bare dot (null) for the rest, as a master noted it once.
+ */
+export function castLabels(casts: readonly { fathoms: number | null; bottom?: string | null }[]): (string | null)[] {
+  return casts.map((c, i) => {
+    if (c.fathoms === null) return i === 0 || casts[i - 1]!.fathoms !== null ? "no bottom" : null;
+    return c.bottom ? `${castFigure(c.fathoms)} ${c.bottom}` : castFigure(c.fathoms);
+  });
+}
+
 export function castFigure(fathoms: number | null): string {
   if (fathoms === null) return "no bottom";
   const quarters = Math.round(fathoms * 4), whole = Math.floor(quarters / 4), part = ["", "¼", "½", "¾"][quarters % 4]!;

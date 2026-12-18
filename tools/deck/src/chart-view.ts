@@ -13,7 +13,7 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, castFigure, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, castFigure, castLabels, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -321,12 +321,15 @@ function drawCasts(g: CanvasRenderingContext2D, casts: NonNullable<ChartFrame["c
   g.save();
   g.fillStyle = PENCIL; g.font = `italic 10px ${SERIF}`; g.textAlign = "left"; g.textBaseline = "middle";
   const drawn: { px: number; py: number }[] = [];
+  const labels = castLabels(casts);
   for (let k = casts.length - 1; k >= 0; k--) {
-    const c = casts[k]!, p = at(c);
-    if (drawn.some((d) => Math.hypot(d.px - p.px, d.py - p.py) < 14)) continue;
-    drawn.push(p);
+    const c = casts[k]!, p = at(c), words = labels[k];
+    // A bare dot is never crowded out; a cast with words gives way to a later one drawn close by.
+    if (words && drawn.some((d) => Math.hypot(d.px - p.px, d.py - p.py) < 14)) continue;
     g.beginPath(); g.arc(p.px, p.py, 1.2, 0, 2 * Math.PI); g.fill();
-    g.fillText(castFigure(c.fathoms), p.px + 4, p.py);
+    if (!words) continue;
+    drawn.push(p);
+    g.fillText(words, p.px + 4, p.py);
   }
   g.restore();
 }
