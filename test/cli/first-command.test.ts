@@ -60,18 +60,6 @@ describe("the first command, played", () => {
     expect(f.ships.find((o) => o.id === "vigilante")?.convoy).toEqual({ believes: "friend", doing: "commodore's orders: holds her broadside at long shot" });
   });
 
-  it("with a save, the day's end is written into the career, begun if there was none", () => {
-    const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
-    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: "hale", replay: null, dir });
-    if ("error" in r) throw new Error(r.error);
-    expect(r.lines.join("\n")).toContain("hale.career.json");
-    execute(r.session, "wait 370");
-    const c = careerStore("hale", dir).load();
-    expect(c?.name).toBe("James Darrow");
-    expect(c?.record).toEqual([]); // nothing was done this day
-    expect(c?.gazetted).toEqual([]);
-  });
-
   it("a merchant strikes to us under French colours: yes to the first lieutenant hoists our own", () => {
     const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
@@ -245,11 +233,19 @@ describe("the first command, played", () => {
     expect(say(s, "what do you make of Deux Freres?")).toMatch(/^Mr Josiah Penhallow, master: Deux Frères bears/);
   });
 
-  it("the evening fog ends the day, and the captain's letter to the admiral is read", () => {
-    const { s } = play();
-    const out = say(s, "wait 370");
+  // One day played to its end serves both (each took eleven seconds to play).
+  it("the evening fog ends the day, and the captain's letter to the admiral is read; with a save, the day's end is written into the career, begun if there was none", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ayp-career-"));
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: "hale", replay: null, dir });
+    if ("error" in r) throw new Error(r.error);
+    expect(r.lines.join("\n")).toContain("hale.career.json");
+    const out = say(r.session, "wait 370");
     expect(out).toContain("The evening fog comes down over the sea");
     expect(out).toContain("Your letter to Admiral Sir Edmund Carrow");
     expect(out).toContain("The Admiral's answer");
+    const c = careerStore("hale", dir).load();
+    expect(c?.name).toBe("James Darrow");
+    expect(c?.record).toEqual([]); // nothing was done this day
+    expect(c?.gazetted).toEqual([]);
   });
 });
