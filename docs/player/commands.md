@@ -1166,10 +1166,11 @@ named, she is reported overdue, once. Bilged on a rock she is lost, reported at 
 within half a mile to be heard.
 
 The landing level (npm start landing): the Pelican hove to three miles off a cove at four in the
-evening, four passengers aboard. Darken ship, stand in, answer the light on the shore, and land
-them before first light. It ends "landed unseen" when they are ashore and the boat is back. She
-drifts east while she lies hove to: ask the master "where is the cove?" and steer as he says.
-The watch reports the land when it is made out; at night, only close in.
+evening, four passengers aboard. Your written orders are printed at the start; orders reads them
+again, and status gives your aim of the moment. Left twenty minutes with nothing done toward it,
+the first lieutenant reminds you of the next step. It ends "landed unseen" when they are ashore
+and the boat is back. Hove to she drifts east: ask the master "where is the cove?" and steer as he
+says. The watch reports the land when it is made out; at night, only close in.
 More: docs/player/landing.md
 ```
 

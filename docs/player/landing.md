@@ -105,6 +105,14 @@ miles off a small cove at four in the evening of a late autumn night in 1796, th
 wind light from the west. Four passengers are aboard: a count, his nephew, a priest and a young
 woman. They are to be landed unseen before first light. Their friends will show a light on the shore.
 
+Your written orders, from Captain d'Auvergne at Jersey, are printed when the level opens: where the
+cove bears, when the light should show and how to answer it. `orders` reads them again. The status
+line `Aim:` says what they ask of you now: close the cove, darkened, by eight; watch for the light;
+answer it; hoist out the cutter; send the passengers in; wait for her; stand off. If the same aim has
+stood twenty minutes with no order from you, the first lieutenant reminds you of the next step,
+and every twenty minutes after: "The cove bears south, about three and a half miles, sir. We should
+be off it, darkened, by eight o'clock, when their light should show."
+
 A way to play it:
 
 1. Wait for the light to go ("The light's going, sir"), and `darken ship`.
