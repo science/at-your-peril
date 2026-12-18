@@ -367,7 +367,7 @@ function sightOf(world: World, me: Vessel): Pick<PovFrame, "things" | "reported"
   for (const k of Object.values(me.known?.list ?? {}).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     if (seenIds.has(k.id)) continue;
     if (k.masthead) { reported.push({ id: k.id, name: nameOf(world, k), bearing: k.last.bearing, ago: Math.max(0, world.t - k.first.t) }); continue; }
-    if (k.kind === "mark" && k.lostAt === undefined) continue;
+    // A mark out of sight is still where the ship knows it, whatever hid it: fog, the dark, the distance or her own sails.
     ghosts.push(ghostOf(world, me, k));
   }
   const seenPoint = (x: number, y: number, z: number) => clarity(world, me, "deck", { id: "", x, y, height: Math.max(1, z) }) > 0;

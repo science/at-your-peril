@@ -2805,6 +2805,9 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
   - **Every thing the ship knows marked at the edge** (2026-12-18, the coordinator from my list of what
     the page hid): buoys and marks, and their "last seen" ghosts, get edge markers as vessels do, so
     with the glass up a mark outside its round field is still pointed to (`drawLabels` in main.ts).
+    The frame now sends a ghost for every mark in the ship's book that is out of sight, whatever hid it
+    (`sightOf` in `src/present/captain-frame.ts`): before, only a mark lost to fog or dark had one, so a
+    buoy run out of sight by distance vanished from the deck. Golden unchanged.
   - **The horizon over her rail** (finding 15, 2026-12-18, the agent's UAT of mission 2): the
     rail's height along her length (sheer, the hammocks in the nettings) now lives in
     `tools/deck/src/rail.ts`, which ship3d.ts draws from; `eyeOverRail` raises the captain's eye on

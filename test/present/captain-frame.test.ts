@@ -127,6 +127,23 @@ describe("the captain's frame (the-captains-view.md, model 5)", () => {
     expect(g2!.across).toBeGreaterThan(g1!.across);
   });
 
+  it("gives a ghost for a buoy run out of sight by distance in clear weather (the coordinator, 2026-12-18: what the ship knows does not vanish)", () => {
+    const w = run(createTrial("out-and-back", 1, { par: false }), 10);
+    const buoy = w.objects.find((o) => !o.motion)!;
+    expect(captainFrame(w).things.some((t) => t.id === buoy.id)).toBe(true);
+    // Carried twenty miles off it, by the master's reckoning as well as in truth: no fog, no dark, only the distance.
+    const me = ours(w).ship, ex = 20 * NAUTICAL_MILE;
+    me.x += ex;
+    if (w.reckoned) { w.reckoned.x += ex; if (w.reckoned.fix) w.reckoned.fix.x += ex; }
+    run(w, 10);
+    const f = captainFrame(w);
+    expect(f.things.some((t) => t.id === buoy.id)).toBe(false);
+    const g = f.ghosts.find((x) => x.id === buoy.id);
+    expect(g, JSON.stringify(f.ghosts.map((x) => x.id))).toBeDefined();
+    expect(g!.kind).toBe("mark");
+    expect(Math.hypot(g!.dx, g!.dy)).toBeGreaterThan(19 * NAUTICAL_MILE);
+  });
+
   it("changes nothing in the game: built every step, the god view's frames are the same", () => {
     const a = thickWeather(5), b = thickWeather(5);
     for (let i = 0; i < 600; i++) { stepWorld(a); stepWorld(b); captainFrame(b); }
