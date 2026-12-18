@@ -125,12 +125,16 @@ A way to play it:
    direction. Find the cove yourself, by the lead and the bottom it brings up, the land when it is
    made out, and the friends' light, and tell him where she is (see "Taking a departure" below).
    `make for the cove` (any place your orders name may be made for) has him steer for it, by the
-   same reckoning: he takes her where he believes the cove to be, and sounds as she goes in. The watch
+   same reckoning: he takes her where he believes the cove to be, and sounds as she goes in. When the
+   lead gives five fathoms at low water (he works the tide off the cast) with no sight of the cove, he
+   will stand in no closer: he puts her about and stands back the way she came, and says so. Then fix
+   her place from the soundings on the chart and give it him, or take her in yourself. The watch
    reports the land when it is made out ("Land in sight, sir, ..."): by day at once, three miles off;
    on a dark night only close in, about a kilometre off, "a dark shore against the sky".
 3. Toward eight the officer of the watch reports the light on the shore and counts its flashes. If
    it shows three, `answer with one light`.
-4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove`.
+4. `hoist out the cutter`, and when she is in the water, `land the passengers at the cove` (or
+   `send the passengers in to the cove in the cutter`).
 5. When she is back alongside, her officer's report is passed on deck. With the passengers ashore
    and the boat back, the level ends: "landed unseen". If day breaks with them still aboard, or
    with them ashore and the boat not back, it ends unfinished.
