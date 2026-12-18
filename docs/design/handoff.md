@@ -1051,6 +1051,10 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   `bend`); `anchorAnswer` closes the inquiry for the orders in `TAKES_HER`; `stepComingTo` keeps `veered` and brings
   her up after `BRING_UP_S` lying still, marking `upTold` so the first bite is quiet and the riding answer says she
   lies quiet to it; `BroughtUp`, `CableVeered` and `CableHoveIn` say fathoms in words (`fathomsSaid`).
+- **T93 item 3, the anchor phrasings the user's UAT missed** (tickets.md T93). `readAnchor` in
+  `src/command/deck-lexicon.ts` reads "bend/prepare/ready/clear away (our) anchors", "make the anchors ready", and "our"
+  and "here" in let-go ("drop our best bower", "drop anchor here"); fixture lines in `anchor-bend`, `anchor-let-go` and
+  `anchor-let-go-named`. The live tiers learn them at T94's re-record.
 - **T75 A11, more of the god view** (anchoring.md, A11). `AnchorState.dragFrom` is set when a dragging anchor first
   counts as sliding and cleared with `slid`; the frame sends it, and `drawAnchors` (tools/viz/src/render.ts) draws the
   track. The "Ground tackle" panel (tools/viz/index.html, main.ts) reads `tackleLines`. `AnchorFrame.low` is

@@ -998,13 +998,13 @@ Also found by: anchors, anchoring, cable, cables, kedge, kedging, spring, weigh,
 ```text
 ANCHORING
 
-  have the cables bent        (or bend the cables, get the anchors ready): the bowers' cables bent
+  have the cables bent        (or bend the cables, prepare our anchors): the bowers' cables bent
                               and the anchors cock-billed, ready to let go; about ten minutes
   come to an anchor           (or anchor here): the master rounds her to where she is, lets go when
                               her way is off and veers 5 times the depth (7 in a strong breeze)
   anchor in nine fathoms      he stands on her heading until the lead gives it, then brings her to
   anchor with a spring        the same, with a spring led from the starboard quarter to the anchor
-  let go the anchor           at once, where she is (or let go the small bower)
+  let go the anchor           at once, where she is (or drop anchor, drop our best bower)
   veer to sixty fathoms       (or veer to the long service, give her more cable)
   heave in to a short stay    the capstan (or heave in to thirty fathoms)
   weigh anchor                (or up anchor): heave in, break it out, cat and fish it; with

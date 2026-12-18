@@ -8,7 +8,7 @@ people do the heaving.
 
 ## Getting ready
 
-- `have the cables bent` (or `bend the cables`, `get the anchors ready`): the bowers' cables are
+- `have the cables bent` (or `bend the cables`, `get the anchors ready`, `prepare our anchors`): the bowers' cables are
   bent to the anchors and the anchors cock-billed, ready to let go. About ten minutes. "Aye aye,
   sir. The cables will be bent and the anchors cock-billed within ten minutes." Until they are, no
   anchor can be let go. `cock-bill the best bower` does one.
@@ -33,7 +33,7 @@ if the depth comes before the anchor is ready, lies hove to until it is.
   depth, then brings her to there.
 - `anchor with a spring`: as above, with a spring led from the starboard quarter to the anchor, so
   that her broadside can be turned once she lies to it.
-- `let go the anchor` (or `let go the small bower`): at once, where she is. The master veers a common
+- `let go the anchor` (or `drop anchor`, `let go the small bower`, `drop our best bower`): at once, where she is. The master veers a common
   scope after it. Never where she lies aground: she would strike on it.
 
 - Let go on rock and the master warns: "The bottom's rock here, sir: she'll hold poorly, and it will

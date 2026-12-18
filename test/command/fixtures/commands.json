@@ -7070,7 +7070,14 @@
         "bend the cables",
         "get the cables bent",
         "get the anchors ready",
-        "bend cables"
+        "bend cables",
+        "bend our anchors",
+        "prepare our anchors",
+        "prepare the anchors",
+        "make the anchors ready",
+        "ready the anchors",
+        "get our anchors ready",
+        "clear away the anchors"
       ],
       "jev": [
         "get the cables bent and the anchors ready for letting go"
@@ -7250,7 +7257,10 @@
         "let go the anchor",
         "drop the anchor",
         "let fall the anchor",
-        "let go anchor"
+        "let go anchor",
+        "drop anchor",
+        "drop anchor here",
+        "let go our anchor"
       ],
       "jev": [
         "drop the hook now"
@@ -7275,7 +7285,10 @@
       "lexicon": [
         "let go the small bower",
         "drop the small bower",
-        "let go the small bower anchor"
+        "let go the small bower anchor",
+        "drop our small bower",
+        "let go our small bower",
+        "let fall our small bower"
       ],
       "jev": [
         "let the small bower go"

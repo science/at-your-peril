@@ -332,7 +332,8 @@ const named = (w: string | undefined) => { const id = anchorNamed(w); return id 
 function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   const m = (re: string) => new RegExp(`^(?:${re})$`).exec(said);
   let r: RegExpExecArray | null;
-  if (m("(?:have|get) (?:cables|anchors|bowers|ground tackle) (?:bent|ready|got ready)|bend (?:cables|on cables)")) return anchorOrder("bend");
+  // "Bend our anchors", "prepare the anchors", "make the anchors ready" (T93: the user's UAT; "bend our anchors" went to the sails).
+  if (m("(?:have|get|make) (?:our )?(?:cables|anchors|bowers|ground tackle) (?:bent|ready|got ready)|(?:bend|prepare|ready|clear away) (?:our )?(?:cables|anchors|bowers|ground tackle)|bend on cables")) return anchorOrder("bend");
   // "Bend the kedge", "bend the stream anchor's hawser", "bend a hawser to the kedge" (T90).
   if ((r = m(`(?:cock[- ]?bill ${AN}(?: anchor)?|(?:get|have) ${AN}(?: anchor)? (?:ready|bent|cock[- ]?billed)|bend ${AN}(?: anchor)?(?:(?:'s)? (?:cable|hawser))?|bend (?:a )?(?:hawser|cable) (?:to|on) ${AN}(?: anchor)?)`))) {
     return anchorOrder("bend", named(r[1] ?? r[2] ?? r[3] ?? r[4]));
@@ -341,7 +342,7 @@ function readAnchor(said: string, ctx: ParseContext): DeckIntent | null {
   if ((r = m(`(?:(?:come to|bring her to|bring to)(?: an)?(?: (anchor))?|(anchor))(?: here)?(?: in ${FATHOMS})?(?: (with) (?:a )?spring${ON_CABLE})?`)) && (r[1] || r[2] || r[3])) {
     return anchorOrder("come-to", { ...(r[3] ? { fathoms: Number(r[3]) } : {}), ...(r[4] ? { spring: true } : {}) });
   }
-  if ((r = m(`(?:let go|drop|let fall) (?:${AN}|anchor)(?: anchor)?`))) return anchorOrder("let-go", named(r[1]));
+  if ((r = m(`(?:let go|drop|let fall) (?:our )?(?:${AN}|anchor)(?: anchor)?(?: here| now)?`))) return anchorOrder("let-go", named(r[1]));
   if ((r = m(`(?:veer|veer away|pay out)(?: cable)? to ${FATHOMS}|give her ${FATHOMS}(?: of cable)?`))) return anchorOrder("veer", { fathoms: Number(r[1] ?? r[2]) });
   if (m("(?:veer|veer away)(?: cable)? to long service|give her long service")) return anchorOrder("veer", { scope: "long" });
   if (m("(?:give her|veer|veer away|pay out) more cable")) return anchorOrder("veer", { scope: "more" });
