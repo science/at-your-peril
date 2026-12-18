@@ -23,6 +23,12 @@ settled questions.
   or heading round her two kilometres off, and the master steered away from her
   (`keeping-station.md`, "Decided here"). This was taken as the recommended answer; it waits on the
   user's word.
+- **"Close with her to N cables running parallel to her" is a station on her beam.** The same holds
+  for "run alongside her at N cables", "lie parallel to her at N cables" and "range up abeam of her".
+  The station is on the side we are on, at the distance said, or a cable. Without a distance, "run
+  parallel to her" stays her course and "run alongside her" laying her aboard. In the UAT the paid
+  tiers asked "steer her course, or keep station on her?", when the user meant both. This was taken
+  as the recommended reading, passed on by the coordinating session; the user may overrule it.
 
 ## 2026-12-17 (T84: mission 2's opening scenes)
 
