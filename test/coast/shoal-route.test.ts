@@ -13,6 +13,9 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
 import { BANK, FIXTURE_ORIGIN, FIXTURE_POINTS, PINNACLE, TEST_ORIGIN, fixtureBay, shoreDepth, testCoast } from "./support.ts";
 import { comeTo, tackleOf } from "../../src/orders/anchors.ts";
+import { raidLevel } from "../../src/cli/raid-level.ts";
+import { placeAt } from "../../src/coast/places.ts";
+import { ours } from "../../src/orders/world.ts";
 
 /** The test bay with the tide standing `h` m above datum, or rising and falling `range` m about it twice a day. */
 function tided(h: number, range = 0): Coast {
@@ -147,5 +150,19 @@ describe("the master's route among the shoals (CS8)", () => {
       expect(Math.abs(v.ship.x), `seed ${seed}`).toBeLessThan(FIXTURE_POINTS.east.x - 200); // inside the cove
       expect(events.filter((e) => e.type === "Grounded"), `seed ${seed}`).toEqual([]);
     }
+  });
+
+  it("finds a long way on the real bay without its search running away: north-east of the Cap d'Erquy into Erquy's bay", () => {
+    // Found laying the pilotage trial (CS12): the costs kept in 32-bit floats rounded up past the sum just made, and a
+    // square taken from the queue a second time was expanded again, so the queue grew until memory ran out.
+    const w = raidLevel(1), cape = placeAt(w, "cap-erquy"), v = ours(w);
+    w.t = 7.2 * 3600;
+    const from = { x: cape.x + 4000, y: cape.y + 5000 }, to = { x: cape.x - 450, y: cape.y - 1000 };
+    const started = performance.now();
+    const r = shoalRoute(w, v, from, to)!;
+    expect(r).not.toBeNull();
+    expect(performance.now() - started).toBeLessThan(20_000);
+    const end = r.points.at(-1)!;
+    expect(Math.hypot(end.x - to.x, end.y - to.y)).toBeLessThan(400);
   });
 });

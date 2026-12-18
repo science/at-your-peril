@@ -123,7 +123,10 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt): ShoalRout
   }
 
   // A* over the squares, from where she is (whatever water she lies in) to the end.
-  const cost = new Float32Array(n).fill(Infinity);
+  // In 64-bit floats: a 32-bit cost could round up past the sum just made, so the same square looked cheaper again and
+  // again and was queued without end (found on the real bay, CS12). And each square is expanded once only.
+  const cost = new Float64Array(n).fill(Infinity);
+  const closed = new Uint8Array(n);
   const came = new Int32Array(n).fill(-1);
   const heap = new Heap();
   const gc = centre(goal);
@@ -133,6 +136,8 @@ export function shoalRoute(world: World, v: Vessel, from: Pt, to: Pt): ShoalRout
   while (heap.size) {
     const k = heap.pop();
     if (k === goal) break;
+    if (closed[k]) continue;
+    closed[k] = 1;
     const i = k % cols, j = Math.floor(k / cols);
     for (const [di, dj, w] of NEIGHBOURS) {
       const ii = i + di, jj = j + dj;
