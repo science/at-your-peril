@@ -974,9 +974,12 @@ The coordinator's overnight direction: the landing playable from the captain's v
   he went about every few hundred metres, and in 7 knots the sloop would not stay, so wore each time and gained
   nothing in three hours.
 - **The reminder** waits while the helm steers within two points of a place in the orders, by his reckoning.
-- **Found and not mended:** hove to and given "yes" to stand off a lee danger, the master may wear toward it
-  (`chooseCourse` in `src/crew/under-way.ts` does not look at the water on the wearing side); the shoal stop now
-  keeps her moving, so this is met less. The route can still pass a cable off a reef covered at high water (seed 11).
+- **Standing off a lee danger** (`settingDown` in `src/orders/pilotage.ts`, `WEAR_SWEEP`): the master's offer to
+  fill and stand off picks the close-hauled course most away from her drift. When that course is on her other tack,
+  he would wear her, and a wear from hove to bears away a cable and more to leeward first, onto what she is setting
+  toward. Now, if the water to leeward is not clear for the wear's sweep and her own tack's course is clear, she
+  fills on her own tack (found at seed 11, stand-off-turn worktree).
+- **Found and not mended:** the route can still pass a cable off a reef covered at high water (seed 11).
   Below, a light seen is said twice at once (the watch's report, then the call).
 - **Play it:** `npx tsx src/cli/play.ts new landing --seed 3`, then "darken ship", "keep the lead going", "go
   below", "make for the cove"; read `chart` for the casts, give "our position is ..." from the sheet's soundings,
