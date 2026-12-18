@@ -211,6 +211,39 @@ describe("the master's warnings (CS7)", () => {
     expect(said(w, sail(w, 10), "shoaling-fast")).toEqual([]);
   });
 
+  // The landing at seed 3, played (2026-12-18): told no at nine and a half fathoms, he asked again two minutes on, in
+  // the next half mile. Told no, he asks again only under five fathoms.
+  it("told no, does not ask again of the lead shoaling until it finds under five fathoms", () => {
+    // Heading west along the shore before the easterly, so that no shoal lies ahead of her to be asked of instead.
+    const w = bowersBent(sloop({ x: 0, y: 1200 }, { coast: tided(2), speedKn: 4, heading: 270 })), v = w.ships[0]!;
+    // A cast every 30 s, 60 m on each time, then one a minute, a fathom less each time.
+    let y = 1200, fm = 12;
+    // She is held where she is (y 1200), the casts laid as though she ran in: the test is of what is said, not of where she goes.
+    const cast = () => { Object.assign(v.ship, { x: 0, y: 1200 }); keepCast(v, { t: w.t, x: 0, y, fathoms: fm }); y -= 60; };
+    for (const f of [12.5, 11.5, 10.5, 9.5]) { fm = f; cast(); sail(w, 1); }
+    expect(said(w, sail(w, 10), "shoaling-fast")).toHaveLength(1);
+    answerInquiry(w, "no");
+    let again = 0;
+    for (let k = 0; k < 20 && fm > 5.5; k++) { fm -= 1; cast(); again += said(w, sail(w, 60), "shoaling-fast").length; }
+    expect(again).toBe(0);
+    for (let k = 0; k < 3; k++) { fm -= 1; cast(); again += said(w, sail(w, 60), "shoaling-fast").length; }
+    expect(again).toBe(1);
+  });
+
+  // The landing at seed 3, played: four times in ten minutes, once for each half mile, all saying his reckoning is out.
+  it("says the lead gives less water than the chart once for his reckoning, not for each half mile", () => {
+    const w = bowersBent(sloop({ x: 0, y: 900 }, { coast: tided(2), wind: { from: 90, kn: 3 } })), v = w.ships[0]!;
+    const charted = (y: number) => (shoreDepth(y) + 2) / FATHOM;
+    let remarks = 0;
+    for (let k = 0; k < 12; k++) {
+      const y = 1100 - k * 60;
+      // Every third cast agrees with the chart, as the lead did now and then that night.
+      keepCast(v, { t: w.t, x: 0, y, fathoms: Math.floor(charted(y)) + (k % 3 === 2 ? 1 : -2) });
+      remarks += said(w, sail(w, 30), "less-than-chart").length;
+    }
+    expect(remarks).toBe(1);
+  });
+
   // J7 4 (the raid by day, seed 2): from sixteen fathoms to twelve and a half in two minutes, she was turned back out
   // of the bay, in water no danger to her. The lead's shoaling matters inside ten fathoms.
   it("does not call shoaling in deep water fast: sixteen to twelve and a half fathoms", () => {

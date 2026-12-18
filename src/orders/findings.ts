@@ -197,8 +197,8 @@ export const FINDINGS = {
   // the lead finding less than the chart; the falling tide leaving her short where she lies (pilotage.ts).
   // Told no, he asks again about that shoal only once she is within a cable of it (T91; level 1 there).
   "shoal-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
-  "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
-  "shoaling-fast": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause" },
+  "less-than-chart": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
+  "shoaling-fast": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
   "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE }, // again only when sooner (T89)
   // Hove to or with little way, her drift setting her onto the land: once for each shoal, again within ten minutes of it.
   "setting-down": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },

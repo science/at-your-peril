@@ -196,11 +196,24 @@ function lessThanChart(world: World, v: Vessel): Seen | null {
   const charted = (c: Cast) => chartDepth(world, mine ? (c.reckoned ?? c) : c) + tideHeight(world, c.t, c);
   if ([a, b].some((c) => charted(c) - c.fathoms! * FATHOM < SHORT_OF_CHART)) return null;
   const chart = Math.round((charted(b) / FATHOM) * 4) / 4;
-  return noticed("less-than-chart", { grace: 0, facts: { fathoms: String(b.fathoms), chart: String(chart) }, matter: `${Math.round(b.x / (5 * CABLE))},${Math.round(b.y / (5 * CABLE))}`, proposal: null });
+  return noticed("less-than-chart", { grace: 0, facts: { fathoms: String(b.fathoms), chart: String(chart) }, matter: lessMatter(world, v, b), proposal: null });
+}
+
+/**
+ * What less water than the chart is about: for our ship, his reckoning since its last known point, for that is what
+ * the lead disagrees with (said once, and again when he has fixed her or moved her by the lead: the landing at seed 3,
+ * played, said it four times in ten minutes); for any other, the half mile she is in.
+ */
+function lessMatter(world: World, v: Vessel, c: Cast): string {
+  const d = world.reckoned?.doubt;
+  if (v === world.ships[0] && d) return `reckoning ${d.t}`;
+  return `${Math.round(c.x / (5 * CABLE))},${Math.round(c.y / (5 * CABLE))}`;
 }
 
 /** Casts this close together (s), the last this recent, make a run he reads as one. */
 const SHOALING_GAP = 120;
+/** Told no of the lead shoaling, he asks again only when it finds this or less (m). */
+const SHOALING_AGAIN = 5 * FATHOM;
 /** The last three casts, none deeper than the one before, this much less in all (m): the lead shoaling fast. */
 const SHOALING_FALL = 3 * FATHOM;
 /** It matters only inside this depth (m): ten fathoms, where the night orders call the captain for soundings. */
@@ -242,7 +255,8 @@ function shoalingFast(world: World, v: Vessel): Seen | null {
   if (Math.abs(norm180(v.ship.heading - way)) < 2 * POINT) return null;
   return noticed("shoaling-fast", {
     grace: 0, facts: { fathoms: String(last.fathoms), from: String(run[0]!.fathoms), seconds: String(Math.round(last.t - run[0]!.t)), back: "1" },
-    matter: `${Math.round(last.x / (5 * CABLE))},${Math.round(last.y / (5 * CABLE))}`, proposal: { kind: "steer", heading: standBackHeading(world, v, way) },
+    // One matter for the run in; told no, he asks again only under five fathoms (the landing at seed 3, played).
+    matter: "the lead", level: last.fathoms! * FATHOM <= SHOALING_AGAIN ? 1 : 0, proposal: { kind: "steer", heading: standBackHeading(world, v, way) },
   });
 }
 
