@@ -107,6 +107,13 @@ To mend, the coordinator's defaults:
 
 Help: none (no new words). When it reaches main, tell the coordinator.
 
+**From 21's work (2026-12-19), the coordinator's decisions:**
+- The demo scripts hoist our colours once the merchant is on our beam, so that she gives the alarm and strikes under
+  our guns; the struck-under-French-colours question keeps its own unit test.
+- The same fault in the escorts is mended under this ticket: `convoy.ts` (about line 826) read our true British
+  colours for every French vessel within COLOURS_READ (the *Vigilante* made them out in the step they were hoisted,
+  at 3.3 km). Each vessel decides by her own book's sight of them, as the merchants now do.
+
 ### T115. The clock left stopped after orders (at-your-peril-4b) (the user's UAT, 2026-12-19)
 
 The user: "The ship stayed in pause mode repeatedly despite my recent orders. Figure out why it was pausing so much
