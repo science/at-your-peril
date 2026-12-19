@@ -1096,7 +1096,9 @@
         "get the stunsails on her, alow and aloft",
         "rig out the studding sail booms and set everything"
       ],
-      "model": []
+      "model": [
+        "crowd on every stitch she'll carry"
+      ]
     },
     {
       "id": "carry-sail",
@@ -1345,8 +1347,12 @@
         "shake out the reefs",
         "shake the reefs out"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "let the topsail reefs out now"
+      ],
+      "model": [
+        "the wind's easing, let out a reef"
+      ]
     },
     {
       "id": "clew-up-topgallants",
@@ -1758,8 +1764,12 @@
         "steer for 2 cables to the east of the pin",
         "head for two cables to east of the pin"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "take us up to two cables east of the pin"
+      ],
+      "model": [
+        "get us a couple of cables off the pin, to the east of it"
+      ]
     },
     {
       "id": "bring-to-boat",
@@ -2656,8 +2666,12 @@
         "range up on her beam",
         "come up on the hoy's broadside"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get up on the hoy's beam"
+      ],
+      "model": [
+        "bring us up level with the hoy and hold her abeam a cable off"
+      ]
     },
     {
       "id": "range-up-weather-beam",
@@ -2681,8 +2695,12 @@
         "come up on the hoy's weather beam",
         "range up on her weather beam"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get up on the hoy's weather beam"
+      ],
+      "model": [
+        "put us on the hoy's weather beam"
+      ]
     },
     {
       "id": "yaw",
@@ -2701,8 +2719,12 @@
         "yaw to fire",
         "yaw her to bring our broadside to bear"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "turn her a moment to let the guns bear, then back to the course"
+      ],
+      "model": [
+        "sheer off a moment and give them the broadside, then come back to the course"
+      ]
     },
     {
       "id": "yaw-hoy",
@@ -2721,8 +2743,12 @@
         "yaw and fire on the hoy",
         "yaw at the hoy"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "bring her round a little so the broadside bears on the hoy, then back on course"
+      ],
+      "model": [
+        "luff her up for a moment to give the hoy our broadside and then resume the chase"
+      ]
     },
     {
       "id": "yaw-each",
@@ -2742,8 +2768,12 @@
         "yaw her to fire whenever a broadside is ready",
         "yaw to fire each time the broadside is ready"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "bring her round to give them each broadside as soon as it's loaded, then back on course"
+      ],
+      "model": [
+        "every time a broadside is ready, yaw and let them have it"
+      ]
     },
     {
       "id": "yaw-each-hoy",
@@ -2762,8 +2792,12 @@
         "yaw to fire on the hoy as each broadside is ready",
         "yaw and fire at the hoy every time the broadside is ready"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "turn to give the hoy each broadside as it is ready"
+      ],
+      "model": [
+        "each time the guns are loaded, swing her to bear on the hoy and fire"
+      ]
     },
     {
       "id": "beam-hoy",
@@ -3094,7 +3128,8 @@
       "jev": [
         "is there a charge in any of our guns still",
         "tell me whether we've anything left to fire",
-        "what have we got loaded and ready"
+        "what have we got loaded and ready",
+        "what are the guns laid for?"
       ],
       "model": [
         "before we go about I want to know which of our guns are still charged"
@@ -3196,8 +3231,12 @@
         "what is her draught?",
         "how much water does she draw?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "how much water does the ship need under her"
+      ],
+      "model": [
+        "how deep does she sit in the water?"
+      ]
     },
     {
       "id": "ask-speed",
@@ -3218,8 +3257,12 @@
         "what does the log give?",
         "heave the log"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "how many knots is she going?"
+      ],
+      "model": [
+        "tell me how fast we're going through the water"
+      ]
     },
     {
       "id": "ask-guns-bear",
@@ -3240,8 +3283,12 @@
         "are the guns bearing?",
         "will the starboard guns bear on her?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "are we in a position to give a broadside?"
+      ],
+      "model": [
+        "can we bring the broadside to bear from where we are?"
+      ]
     },
     {
       "id": "ask-guns-bear-named",
@@ -3261,8 +3308,12 @@
         "can we bring our broadside to bear on the hoy?",
         "do the guns bear on the hoy yet?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "are we placed to give the hoy our broadside?"
+      ],
+      "model": [
+        "will our guns come to bear on the hoy as we lie?"
+      ]
     },
     {
       "id": "ask-guns-ready",
@@ -3284,8 +3335,12 @@
         "how long until the guns are loaded again?",
         "how soon will the guns be ready to fire?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "how soon can the guns fire?"
+      ],
+      "model": [
+        "how much longer until the gun crews have them loaded?"
+      ]
     },
     {
       "id": "ask-guns-ready-larboard",
@@ -3305,8 +3360,12 @@
         "how long till the port guns are loaded?",
         "are the guns on the larboard side ready?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "how long before the larboard battery can fire?"
+      ],
+      "model": [
+        "how much longer till the larboard crews have reloaded?"
+      ]
     },
     {
       "id": "ask-gun-range",
@@ -3326,8 +3385,12 @@
         "what's our range with grape?",
         "what's our effective range?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "how far can our cannon shoot?"
+      ],
+      "model": [
+        "at what distance can our guns do any harm?"
+      ]
     },
     {
       "id": "ask-gun-range-carronades",
@@ -3346,8 +3409,12 @@
         "what's the range of our carronades?",
         "how far do the carronades reach?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "what's the reach of the carronades?"
+      ],
+      "model": [
+        "how far off will our carronades do any good?"
+      ]
     },
     {
       "id": "ask-gun-range-long",
@@ -3366,8 +3433,12 @@
         "what's the range of the long guns?",
         "how far will the long guns carry?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "how far will the long guns throw a ball?"
+      ],
+      "model": [
+        "what's the longest shot our long guns can make?"
+      ]
     },
     {
       "id": "ask-gun-range-chasers",
@@ -3386,8 +3457,12 @@
         "how far will the chasers carry?",
         "what's the range of the chase guns?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "what's the reach of our chase guns?"
+      ],
+      "model": [
+        "how far can the bow chasers throw a shot?"
+      ]
     },
     {
       "id": "ask-anchor",
@@ -4205,8 +4280,12 @@
         "open fire on any enemy",
         "fire on whatever enemy bears"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "let fly at anything French that bears"
+      ],
+      "model": [
+        "fire at whatever enemy comes to bear"
+      ]
     },
     {
       "id": "fire-within-effective",
@@ -4227,8 +4306,12 @@
         "hold your fire till she is within effective range",
         "fire as they bear but not beyond effective range"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "only shoot once she is within effective range"
+      ],
+      "model": [
+        "don't waste shot beyond effective range"
+      ]
     },
     {
       "id": "fire-any-within-effective",
@@ -4248,8 +4331,12 @@
         "fire as they bear on any enemy within effective range",
         "fire at any enemy only within good range"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "fire on any enemy that bears, but only at effective range"
+      ],
+      "model": [
+        "let any Frenchman have it once she's within killing range"
+      ]
     },
     {
       "id": "fire-as-they-bear",
@@ -4433,8 +4520,13 @@
         "hold the guns for full broadsides",
         "fire each broadside as it's ready"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "from now on we fire in broadsides",
+        "let each broadside go as soon as it is ready"
+      ],
+      "model": [
+        "keep the guns for full broadsides, no firing piecemeal"
+      ]
     },
     {
       "id": "fire-by-broadside-at-hoy",
@@ -4930,8 +5022,12 @@
         "take a departure",
         "take your departure now"
       ],
-      "jev": [],
-      "model": [],
+      "jev": [
+        "start your reckoning from here, master"
+      ],
+      "model": [
+        "take your departure from where we lie now"
+      ],
       "places": [
         {
           "id": "cove",
@@ -4976,8 +5072,12 @@
         "the cove bears south, distant two miles",
         "take your departure, the cove south 2 miles"
       ],
-      "jev": [],
-      "model": [],
+      "jev": [
+        "the cove lies due south of us, two miles off"
+      ],
+      "model": [
+        "take your departure from the cove, two miles to the south of us"
+      ],
       "places": [
         {
           "id": "cove",
@@ -5026,8 +5126,12 @@
         "take a departure: the west point bears SW and the east point bears SE",
         "fix her by the west point southwest and the east point southeast"
       ],
-      "jev": [],
-      "model": [],
+      "jev": [
+        "fix her by the west point bearing southwest and the east point bearing southeast"
+      ],
+      "model": [
+        "reckon from the two points: the west point bears southwest and the east point southeast"
+      ],
       "places": [
         {
           "id": "cove",
@@ -5071,8 +5175,12 @@
         "take a departure from 48° 41.5' N, 2° 28.3' W",
         "our position is latitude 48 41.5 north longitude 2 28.3 west"
       ],
-      "jev": [],
-      "model": [],
+      "jev": [
+        "reckon from 48 41.5 north, 2 28.3 west"
+      ],
+      "model": [
+        "start the reckoning at latitude 48 41.5 north, longitude 2 28.3 west"
+      ],
       "places": [
         {
           "id": "cove",
@@ -6849,8 +6957,12 @@
         "fire into her waist",
         "fire at her people"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "clear her deck of men"
+      ],
+      "model": [
+        "aim for her deck, where her people stand"
+      ]
     },
     {
       "id": "cease-fire",
@@ -7049,8 +7161,12 @@
         "every crew to the larboard side",
         "man the port battery with all the crews"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "put every gun crew on the larboard battery"
+      ],
+      "model": [
+        "all the crews over to the larboard guns"
+      ]
     },
     {
       "id": "man-guns-crews-starboard",
@@ -7070,8 +7186,12 @@
         "shift all the crews to the starboard guns",
         "move every crew over to starboard"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "every man of every gun crew to starboard"
+      ],
+      "model": [
+        "fight the starboard battery with all the crews"
+      ]
     },
     {
       "id": "man-guns-crews-both",
@@ -7090,8 +7210,12 @@
         "every crew to its own guns",
         "fight both broadsides"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "fight both sides again"
+      ],
+      "model": [
+        "split the crews between both broadsides again"
+      ]
     },
     {
       "id": "man-guns-work",
@@ -7113,8 +7237,12 @@
         "recall the work parties to the guns",
         "bring the men back to the guns"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "get the repair gangs back on the guns"
+      ],
+      "model": [
+        "stop the repairs and put those men on the guns"
+      ]
     },
     {
       "id": "man-guns-work-starboard",
@@ -7134,8 +7262,12 @@
         "send men back to the starboard guns",
         "send hands to the starboard guns"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "pull the work crews back to the starboard battery"
+      ],
+      "model": [
+        "the repairs can wait: those men to the starboard guns"
+      ]
     },
     {
       "id": "man-guns-marines",
@@ -7200,8 +7332,12 @@
         "man the guns with the marines and the sail trimmers",
         "make up the crews from the marines and the sail trimmers"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "help the guns with both the marines and some of the sail trimmers"
+      ],
+      "model": [
+        "use the soldiers and the trimmers to fill out the gun crews"
+      ]
     },
     {
       "id": "board-hoy",
@@ -8560,8 +8696,12 @@
         "veer to sixty fathoms on the small bower",
         "give her sixty fathoms on the small bower"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "pay out the small bower to sixty fathoms"
+      ],
+      "model": [
+        "let the small bower have sixty fathoms of cable"
+      ]
     },
     {
       "id": "anchor-veer-more-named",
@@ -8583,8 +8723,12 @@
         "veer the best bower more",
         "pay out more of the best bower's cable"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "ease the best bower some more"
+      ],
+      "model": [
+        "she's snubbing, give the best bower a little more cable"
+      ]
     },
     {
       "id": "anchor-veer-long-named",
@@ -8604,8 +8748,12 @@
         "veer the best bower to the long service",
         "give her the long service on the best bower"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "veer away on the best bower to the long service"
+      ],
+      "model": [
+        "it's blowing up, let the best bower out to the long service"
+      ]
     },
     {
       "id": "anchor-veer-long",
@@ -9357,8 +9505,12 @@
         "turn two points left",
         "bring her two points to the left"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "swing her a couple of points left"
+      ],
+      "model": [
+        "ease her round two points to the left, would you"
+      ]
     },
     {
       "id": "landsman-point-right",
@@ -9424,8 +9576,12 @@
         "fire the left broadside",
         "give her the left broadside"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "shoot the left side guns at her"
+      ],
+      "model": [
+        "let them have all the guns on the left side at once"
+      ]
     },
     {
       "id": "landsman-faster",
@@ -9448,8 +9604,12 @@
         "put up more sails",
         "raise the sails"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "give her more speed"
+      ],
+      "model": [
+        "we need to go faster than this"
+      ]
     },
     {
       "id": "landsman-slower",
@@ -9511,8 +9671,12 @@
         "come to a stop",
         "stop here"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "bring the ship to a stop right here"
+      ],
+      "model": [
+        "stop the ship where she is"
+      ]
     },
     {
       "id": "landsman-reverse",
@@ -9616,7 +9780,9 @@
         "turn the ship around"
       ],
       "jev": [],
-      "model": []
+      "model": [
+        "turn us around and go back"
+      ]
     },
     {
       "id": "landsman-turn-left",
