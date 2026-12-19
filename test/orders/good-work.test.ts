@@ -46,6 +46,15 @@ describe("beyond our guns' good work", () => {
     expect(goodWorkOf(us, "round") / CABLE).toBeLessThan(3.6);
   });
 
+  it("a range that rounds to the good work's own words is 'just beyond' it, not 'three and a half cables off ... past three and a half cables' (the agent's UAT, 2026-12-19)", () => {
+    const w = abeam(4);
+    const same = { name: "Vigilante", range: "three and a half cables", good: "three and a half cables", guns: "carronades", close: "three cables", side: "larboard" };
+    const good = inquiryWords({ kind: "beyond-good-work", facts: same }, w);
+    expect(good).toMatch(/^The Vigilante is just beyond our carronades' good work, three and a half cables, sir: they'll do little past it\./);
+    const yaw = inquiryWords({ kind: "yaw-beyond", facts: same }, w);
+    expect(yaw).toMatch(/but the Vigilante is just beyond the guns' best work, three and a half cables: some effect at this range\./);
+  });
+
   it("firing at her four cables off, he says she is beyond the carronades' good work, and offers to close her to three", () => {
     const w = abeam(4);
     run(w, 65); // past his minute's grace, the two drifting little

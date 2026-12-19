@@ -1351,8 +1351,11 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(f.now === "yes" ? `${who} is raking us across the ${where}, sir!` : `${who} will cross our ${where} within the minute, sir, and rake us.`);
     }
     case "yaw-beyond":
+      // Ranges that round to the same words: "just beyond" (the agent's UAT, 2026-12-19).
+      if (f.range === f.good) return end(`The ${f.side} broadside's ready, sir, but ${theOf(f.name!)} is just beyond the guns' best work, ${f.good}: some effect at this range.`);
       return end(`The ${f.side} broadside's ready, sir, but ${theOf(f.name!)} is ${f.range} off: some effect at this range, but beyond the guns' best work, which is ${f.good}.`);
     case "beyond-good-work":
+      if (f.range === f.good) return `${capital(theOf(f.name!))} is just beyond our ${f.guns}' good work, ${f.good}, sir: they'll do little past it. Shall we close her to ${f.close}?`;
       return `${capital(theOf(f.name!))} is ${f.range} off, sir, beyond our ${f.guns}' good work: they'll do little past ${f.good}. Shall we close her to ${f.close}?`;
     case "heel-against":
       return `She's heeling too much for the ${f.side} guns to reach ${f.name ? `the ${f.name}` : "her"}, sir.${proposed ? ` Shall I shorten sail to ${proposed}?` : ""}`;
