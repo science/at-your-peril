@@ -18,6 +18,7 @@ import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { nameOf, spokenName } from "../orders/known.ts";
 import { studyHer } from "../orders/study.ts";
+import { questionCannotWait } from "../orders/stops.ts";
 import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../coast/directions.ts";
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
@@ -637,7 +638,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (s.dayEnded) return afterTheDay(s, text, cmd, rest, arg);
     // `resume` at an officer's question asks it again (the user, 2026-12-17, T95, replacing T25's rule that it was a no):
     // only a no, or an order that answers or overrides it, declines it. The question stays open, the clock as it was.
-    if (world.officers.inquiry && alone && (cmd === "resume" || cmd === "go") && !answered) {
+    // Under normal auto-pause a question that can wait never stopped the clock (T115), so it does not hold it stopped
+    // either (nor any question with auto-pause off): resume runs on, the question open and flagged (the agent's UAT, 2026-12-19: after "Sail ho!" the spare
+    // topsails were asked again at every resume, and the clock never ran).
+    const holds = (k: string) => s.clock.autoPause === "aggressive" || (s.clock.autoPause === "normal" && questionCannotWait(k));
+    if (world.officers.inquiry && alone && (cmd === "resume" || cmd === "go") && !answered && holds(world.officers.inquiry.kind)) {
       note(s, { kind: "command" });
       return [spoken(world.officers.inquiry.role, inquiryWords(world.officers.inquiry, world))];
     }

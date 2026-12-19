@@ -36,9 +36,12 @@ export function decidesNow(e: GameEvent): boolean {
   // A mast lost: by the umpires' ruling on us, or reported by the master in real damage.
   if (e.type === "Ruled") return d.ours === true && ((d.masts as MastAway[] | undefined) ?? []).some((m) => m.away);
   if (e.type === "DamageReported") return ((d.items as MastAway[] | undefined) ?? []).some((x) => x.what === "mast" && x.away);
-  if (e.type === "Inquiry") {
-    const spec = (FINDINGS as Record<string, FindingSpec>)[String(d.kind)];
-    return !!spec && (spec.nature === "danger" || spec.stops === true);
-  }
+  if (e.type === "Inquiry") return questionCannotWait(String(d.kind));
   return false;
+}
+
+/** Whether an officer's question of this kind cannot wait: a danger, or a finding that stops (FindingSpec.stops). */
+export function questionCannotWait(kind: string): boolean {
+  const spec = (FINDINGS as Record<string, FindingSpec>)[kind];
+  return !!spec && (spec.nature === "danger" || spec.stops === true);
 }

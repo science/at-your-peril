@@ -246,8 +246,9 @@ A danger on the course reads like this:
   will she keep till the Vigilante's dealt with?"): `wait` or `she'll keep` is a no, `heave to` or
   `send her` a yes.
 - **An order of your own** answers the question too: he takes it that you have decided.
-- **`resume`** (or `go`) is not an answer: he asks the question again, and it stays open until you
-  say yes or no or give an order.
+- **`resume`** (or `go`) is not an answer: a question that stopped the clock (a danger, or one that
+  cannot wait) is asked again, and it stays open until you say yes or no or give an order. One that
+  can wait stays open too, flagged ⚑ in the prompt, and `resume` runs the clock on meanwhile.
 - **Too late:** with the clock running on (auto-pause off, or a long wait), a matter can pass before
   you answer, as when she runs over the shoal he warned of. A yes or no within five minutes is then
   answered by him: "No need now, sir: she's clear of it."

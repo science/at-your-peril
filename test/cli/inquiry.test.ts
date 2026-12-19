@@ -81,8 +81,9 @@ describe("the master's inquiry, in the game", () => {
     expect(execute(s, "wait 2").some((l) => asks(l))).toBe(true);
   });
 
-  it("resume at a question asks it again, and leaves it open (the user, 2026-12-17, T95, replacing T25's rule)", () => {
+  it("resume at a question asks it again, and leaves it open (the user, 2026-12-17, T95, replacing T25's rule); under normal auto-pause, a question that cannot wait", () => {
     const s = running();
+    s.clock.autoPause = "aggressive"; // the studding sails can wait: under normal, resume runs on (the test after)
     untilAsked(s);
     const q = s.clock.world.officers.inquiry!;
     for (const line of ["resume", "go"]) {
@@ -94,6 +95,27 @@ describe("the master's inquiry, in the game", () => {
     // Only a no declines it.
     expect(execute(s, "no")).toEqual(["Master: Aye aye, sir. We'll not set all plain sail."]);
     expect(s.clock.world.officers.inquiry).toBeNull();
+  });
+
+  it("resume with a question open that can wait carries on, the question standing (T115 with T95; the agent's UAT, 2026-12-19)", async () => {
+    // Normal auto-pause: the master's question about the studding sails can wait, so it does not stop the clock, and the
+    // clock stopped for something else is not held stopped by it: resume runs on, the question open and flagged.
+    const { promptFor } = await import("../../src/cli/session.ts");
+    const s = running();
+    untilAsked(s);
+    const q = s.clock.world.officers.inquiry!;
+    expect(s.clock.autoPause).toBe("normal");
+    expect(execute(s, "resume")).toEqual([`Carry on (×${s.clock.rate}).`]);
+    expect(s.clock.paused).toBe(false);
+    expect(s.clock.world.officers.inquiry).toBe(q);
+    expect(promptFor(s)).toMatch(/⚑/);
+    // Under aggressive auto-pause every question stops the clock, and resume asks it again, as T95 has it.
+    const t = running();
+    t.clock.autoPause = "aggressive";
+    untilAsked(t);
+    const r = t.clock.world.officers.inquiry!;
+    expect(execute(t, "resume")).toEqual([`Master: ${inquiryWords(r, t.clock.world)}`]);
+    expect(t.clock.paused).toBe(true);
   });
 
   it("resume with no question open carries on, as before", () => {

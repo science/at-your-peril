@@ -88,7 +88,9 @@ When the clock stops for you, the game asks for orders, marked with a flag:
 - Any new order replaces it.
 
 When the clock has stopped for an officer's question instead, `resume` (or `go`) does not answer
-it: he asks it again. Answer yes or no, or give an order of your own ([Officers](officers.md)).
+it: he asks it again. Answer yes or no, or give an order of your own ([Officers](officers.md)). A
+question that can wait never stops the clock under normal auto-pause: it stays open with ⚑ in the
+prompt, and `resume` after any other stop runs the clock on.
 
 When it has stopped for a question asked back about your own order ("Belay which, sir?"), the
 next line answers it or drops it. Dropped, the clock goes on, unless that line is `pause` or

@@ -357,7 +357,8 @@ engage at quarters) a gentle or firm touch is told once and the game runs on; a 
 
 When the game stops it calls for orders (⚑). Answer with resume or next to carry on, belay, or
 a new order. When it stops for an officer's question, resume asks it again: answer yes or no,
-or give an order. While Jev or Claude is reading an order (help speech) the clock stands still.
+or give an order; a question that can wait (⚑) does not hold it, and resume runs on. While Jev
+or Claude is reading an order (help speech) the clock stands still.
 A question asked as she runs on shows ⚑ in the prompt (captain ⚑>) until it is answered or
 passes. The prompt reads captain (stopped)> while the clock is stopped. A
 question asked back ("Belay which, sir?") that your next line does not answer is dropped, and the
