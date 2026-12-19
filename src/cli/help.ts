@@ -1000,18 +1000,16 @@ The heel tilts the guns with the deck, and the carriage gives only about 9 degre
 down: heeled toward her, the low side cannot reach far and falls short; heeled away, the high
 side cannot depress onto her close aboard and fires over.
 
-In a seaway he waits for the roll: for her hull, as she comes upright; for her rigging, as his
-side rises, once a roll. A few seconds' wait at most, and none in a smooth sea. Fired early or
-late, the roll throws the shot high or low; a well-drilled crew errs less. A broadside fires in
-one moment with one error for every gun; firing as they bear, each gun takes its own moment. A
-gun fired recoils, and is sponged, loaded and run out again while it is wanted out: a round in
-two minutes for an average crew, about 70 seconds for a crack one.
+In a seaway he waits for the roll, a few seconds at most: for her hull, as she comes upright;
+for her rigging, as his side rises. Fired early or late, the roll throws the shot high or low; a
+well-drilled crew errs less. A broadside has one error for every gun; as they bear, each its own.
+A gun fired is sponged, loaded and run out again while it is wanted out: a round in two minutes
+for an average crew, about 70 seconds for a crack one.
 
 Each shot then flies: a long gun's ball a second or two to her at 500 yards, a carronade's
 slower, and shorter than the gun captain's table promises. It goes through her sails, into her
-hull or a mast, or grazes the sea and skips on. Grape and canister spread as they go; they are
-laid at her upper works, round shot between wind and water. Blank shot flies the same, for the
-umpires.
+hull or a mast, or grazes the sea and skips on. Grape and canister spread, laid at her upper
+works; round shot between wind and water. Blank shot flies the same, for the umpires.
 
 status names the target and the standing order. In the god view, the "fall of shot (table)" and
 "shot in flight" layers draw where each shot was laid, where it fell, and what it struck.
