@@ -293,7 +293,9 @@ dates. Candidate 1 is the fallback if the fit cannot be had.
   - **Why these:** the period's chart letters and the lead's arming name nearly the same kinds. Falconer
     lists "shells, ooze, gravel" brought up by the tallow, ooze being soft mud.
 - **Faden's *Le Petit Neptune Français*** (London: W. Faden, 1793; Google Books 6C8BAAAAQAAJ, the scan downloaded by
-  the user and kept outside the repo, 289 PDF pages with a text layer). Read 2026-12-18 (session 21), by PDF page:
+  the user and kept outside the repo, 289 PDF pages with a text layer). Read 2026-12-18 (session 21), by PDF page. The
+  passages on this coast, verbatim and checked against the page images, with Faden set against the game, are in
+  `faden-extracts.md`:
   - **p10, the Advertisement:** "All the soundings in the following Directions are in French fathoms, each of five
     French feet; the proportion of the French foot to the English foot being nearly as 14 to 15." A French fathom is
     so about 1.62 m (five pieds du roi of 0.325 m), against the English 1.83 m the game uses (`FATHOM`).
