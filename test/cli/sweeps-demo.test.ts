@@ -11,7 +11,7 @@ import { CABLE, knots, toKnots } from "../../src/core/units.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { sweepsOut } from "../../src/orders/sweeps.ts";
-import { scheduleWindChange } from "../../src/weather/wind.ts";
+import { flatCalm, scheduleWindChange } from "../../src/weather/wind.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
 /** What was said, without who said it (the first command names its officers). */
@@ -20,17 +20,23 @@ const words = (lines: string[]) => lines.map((l) => l.replace(/^(\[\d\d:\d\d\] )
 describe("the sweeps' demo: the first command made calm", () => {
   it("becalmed, the master offers the sweeps; at quarters they cost the after guns; both sides sweep; a breeze, and they are laid in", () => {
     const w: World = createFirstCommand(1);
-    // The level's rising breeze put off: a flat calm until the test brings one.
-    w.wind.meanSpeed = 0; w.wind.gust = 0; w.wind.pending = []; w.wind.ramp = undefined; w.sea.waveHeight = 0;
+    // The level's rising breeze put off (as --calm does): a flat calm until the test brings one.
+    flatCalm(w);
     const s = createSession(w, { autoPause: "normal" });
     const us = ours(w), vig = w.ships.find((v) => v.id === "vigilante")!;
     const range = () => Math.hypot(vig.ship.x - us.ship.x, vig.ship.y - us.ship.y);
     // The French squadron brought within a mile and a quarter of her, as it lay.
     const k = 1 - (12 * CABLE) / range(), dx = (vig.ship.x - us.ship.x) * k, dy = (vig.ship.y - us.ship.y) * k;
     for (const v of w.ships) if (v !== us && v.officer?.kind !== "boat") { v.ship.x -= dx; v.ship.y -= dy; }
+    // Waits a minute at a time until `text` is said. Asked to alter course from a rake, the captain stands on: the
+    // officers ask one question at a time, and an open one holds back the next.
     const until = (text: string, minutes: number) => {
       let said = "";
-      for (let i = 0; i < minutes && !said.includes(text); i++) said += words(execute(s, "wait 1")).join("\n") + "\n";
+      for (let i = 0; i < minutes && !said.includes(text); i++) {
+        const now = words(execute(s, "wait 1")).join("\n");
+        said += now + "\n";
+        if (!said.includes(text) && /Shall we alter course/.test(now)) said += words(execute(s, "no")).join("\n") + "\n";
+      }
       return said;
     };
 

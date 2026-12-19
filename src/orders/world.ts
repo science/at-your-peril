@@ -1013,9 +1013,14 @@ function watchFor(world: World, tel: Telemetry): GameEvent[] {
   // a point either side of its mean): a master judges a shift by whether it holds, not by the vane's swing.
   const windDir = world.wind.meanDir + world.wind.veer; // ignoring gusts' flicker
   const off = Math.abs(norm180(windDir - w.windDir));
-  if (off < POINT) delete w.windOffSince;
+  // In a calm the vane wanders with nothing behind it: not told, and followed quietly, so a breeze coming back is
+  // told by its force and not as a shift (sweeps.md, the calm first command).
+  if (world.wind.meanSpeed < BECALMED) {
+    delete w.windOffSince;
+    w.windDir = norm360(Math.round(norm360(windDir) / POINT) * POINT);
+  } else if (off < POINT) delete w.windOffSince;
   else w.windOffSince ??= t;
-  if (off >= WIND_TOLD_AT_ONCE || (w.windOffSince !== undefined && t - w.windOffSince >= WIND_HELD)) {
+  if (world.wind.meanSpeed >= BECALMED && (off >= WIND_TOLD_AT_ONCE || (w.windOffSince !== undefined && t - w.windOffSince >= WIND_HELD))) {
     delete w.windOffSince;
     const point = norm360(Math.round(norm360(windDir) / POINT) * POINT), shift = norm180(point - w.windDir);
     events.push({ t, type: "WindShift", significance: Math.abs(shift) >= 2 * POINT - 1e-6 ? 2 : 1, data: { from: w.windDir, to: point, veered: shift > 0, forward: Math.abs(norm180(point - ours(world).ship.heading)) < Math.abs(norm180(w.windDir - ours(world).ship.heading)), ...(ours(world).crew.moored ? { moored: true } : {}) } });

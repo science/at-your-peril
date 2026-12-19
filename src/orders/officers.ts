@@ -1218,8 +1218,11 @@ function sweepsChecks(world: World, stopped: boolean): Seen[] {
   if (sweepsOut(v)) {
     const s = v.sweeps!;
     if (world.t < s.ready) return [];
-    if (v.ship.u > SAILS_DRAWING_KN * KNOT) return [noticed("sails-drawing", { facts: {}, proposal: { kind: "sweeps", work: "in" } })];
-    if (world.t - s.fresh >= FATIGUE_AFTER) return [noticed("sweeps-tiring", { matter: String(s.fresh), facts: {}, proposal: { kind: "sweeps", work: "relieve" } })];
+    // Their clocks run from when it was seen, not from the latest change of sail or course: the station keeper making
+    // and shortening sail in a breeze neither stops the sails drawing nor rests the men (found in the sweeps' demo).
+    const since = (kind: FindingKind) => world.officers.findings.find((f) => f.kind === kind)?.since ?? world.t;
+    if (v.ship.u > SAILS_DRAWING_KN * KNOT) return [noticed("sails-drawing", { due: since("sails-drawing") + GRACE.harm, facts: {}, proposal: { kind: "sweeps", work: "in" } })];
+    if (world.t - s.fresh >= FATIGUE_AFTER) return [noticed("sweeps-tiring", { due: since("sweeps-tiring") + GRACE.harm, matter: String(s.fresh), facts: {}, proposal: { kind: "sweeps", work: "relieve" } })];
     return [];
   }
   if (stopped || v.ship.aground || envOf(world).wind.speed >= BECALMED) return [];

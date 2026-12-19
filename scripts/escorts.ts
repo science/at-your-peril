@@ -25,6 +25,7 @@ import { menOut } from "../src/orders/rulings.ts";
 import { hoistsOf } from "../src/orders/signals.ts";
 import { rakeOf, reachOf } from "../src/orders/tactics.ts";
 import { ours, type World } from "../src/orders/world.ts";
+import { flatCalm } from "../src/weather/wind.ts";
 import { seedsOf } from "./ways.ts";
 
 export const PLANS = ["ruse", "straight", "lugger-first"] as const;
@@ -74,7 +75,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
   // An experiment, for the user's question whether she should sail whole (the-escorts-together.md): her mainmast not sprung.
   if (o.luggerWhole) for (const sail of Object.values(ship(w, "furet").ship.sails)) if (sail) sail.lost = false;
   // A flat calm all day: the level's breeze, which rises from half an hour in, put off.
-  if (o.calm) { w.wind.meanSpeed = 0; w.wind.gust = 0; w.wind.pending = []; w.wind.ramp = undefined; w.sea.waveHeight = 0; }
+  if (o.calm) flatCalm(w);
   const end = w.t + LIMIT * 60, order: string[] = [];
   let firstGun: number | null = null, quarter = 0, raking = 0;
   const minute = () => {

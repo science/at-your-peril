@@ -295,9 +295,9 @@ are fair game.
 
 ## Commands
 
-- `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--damage umpires|real] [--escorts as-now|coordinated]`:
+- `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--damage umpires|real] [--escorts as-now|coordinated] [--calm]`:
   the text prototype (`npm start` takes the same). Without `--seed` each game started draws its own
-  seed and prints it (`captain-by-the-labels.md`, V1); tests and tools always name theirs. The first command's escorts fight together under the commodore's orders (`the-escorts-together.md`, the default since T72); `--escorts as-now` has each fight alone, as before; kept in the game's header. With no level named, the level menu
+  seed and prints it (`captain-by-the-labels.md`, V1); tests and tools always name theirs. The first command's escorts fight together under the commodore's orders (`the-escorts-together.md`, the default since T72); `--escorts as-now` has each fight alone, as before; kept in the game's header. `--calm` plays any level in a flat calm all day, the level's own breeze put off (to try the sweeps; also kept in the header). With no level named, the level menu
   (`docs/design/level-menu.md`, `src/cli/levels.ts`): every level, completed ones marked; quit in a
   level returns to it, quit at it ends. The trials played alone are recorded in
   `saves/<name>.levels.json`. `working-up` is every trial on one board;

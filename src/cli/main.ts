@@ -157,7 +157,7 @@ async function main(argv: string[]): Promise<void> {
     // A level the career hands over takes its seed from the career's (J6's UAT), unless a replay fixes it.
     const { seed, drawn } = fromCareer && !replay ? careerLevelSeed(args.save ? careerStore(args.save) : null, args.seed) : gameSeed(args.seed);
     // --damage overrides the level's (real-damage.md); a replay plays under the mode its log names, else under --damage.
-    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, damage: args.damage, escorts: args.escorts, ...(service ? { service: true as const } : {}) });
+    const started = startLevel(name, { seed, autoPause: args.autoPause, station, save: args.save, replay: replay && args.damage && !replay.header.damage ? { ...replay, header: { ...replay.header, damage: args.damage } } : replay, providers, journal, captainMind: replay ? null : captainMind, damage: args.damage, escorts: args.escorts, ...(args.calm ? { calm: true as const } : {}), ...(service ? { service: true as const } : {}) });
     if ("error" in started) {
       print([started.error, ""]);
       return false;

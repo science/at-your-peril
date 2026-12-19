@@ -74,6 +74,18 @@ function ou(x: number, dt: number, tau: number, sd: number, rng: Rng): number {
   return x * a + sd * Math.sqrt(1 - a * a) * rng.normal();
 }
 
+/**
+ * A flat calm that lasts (sweeps.md; `--calm`): no wind, no gusts, no sea, and any change the level had scheduled (the
+ * first command's breeze, rising from half an hour in) put off.
+ */
+export function flatCalm(w: { wind: WindState; sea: { waveHeight: number } }): void {
+  w.wind.meanSpeed = 0;
+  w.wind.gust = 0;
+  w.wind.pending = [];
+  w.wind.ramp = undefined;
+  w.sea.waveHeight = 0;
+}
+
 /** Advance the wind from game time t by dt seconds. */
 export function stepWind(wind: WindState, t: number, dt: number, rng: Rng): void {
   const next = wind.pending[0];

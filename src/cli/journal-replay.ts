@@ -12,6 +12,7 @@
  * auto-pause are marked ■. The game is replayed, not the session: if the code has changed since
  * the journal was written, what follows the first difference is what the lines get now.
  */
+import { flatCalm } from "../weather/wind.ts";
 import { contextFor } from "../command/context.ts";
 import { interpretOffline } from "../command/interpret.ts";
 import { norm360 } from "../core/angles.ts";
@@ -42,6 +43,8 @@ export interface ReplayOptions {
    */
   damage?: "umpires" | "real";
   escorts?: "as-now" | "coordinated";
+  /** Played in a flat calm all day (--calm). */
+  calm?: true;
 }
 
 export interface Replay {
@@ -62,16 +65,17 @@ export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Rep
   const scenario = first.scenario ? SCENARIOS[first.scenario] : undefined;
   if (!scenario) throw new Error(`The journal names no scenario this game has (${first.scenario ?? "none"}).`);
   const every = opts.every ?? 30, from = opts.from ?? 0;
-  // As startLevel (game.ts) lays the game: the level, then its damage and escorts.
+  // As startLevel (game.ts) lays the game: the level, then its damage, escorts and calm.
   const world = scenario.create(first.seed ?? 1);
   if (opts.damage) world.damage = opts.damage;
   if (opts.escorts) setEscorts(world, opts.escorts);
+  if (opts.calm) flatCalm(world);
   const s = createSession(world, {
-    autoPause: "off", scenario: first.scenario!, seed: first.seed ?? 1, ...(opts.damage ? { damage: opts.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}),
+    autoPause: "off", scenario: first.scenario!, seed: first.seed ?? 1, ...(opts.damage ? { damage: opts.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}),
   });
   const w = s.clock.world;
   const lines: string[] = [], stops: Replay["stops"] = [];
-  const under = [opts.damage ? `${opts.damage} damage` : null, opts.escorts ? (opts.escorts === "coordinated" ? "the escorts together" : "each escort alone") : null].filter(Boolean);
+  const under = [opts.damage ? `${opts.damage} damage` : null, opts.escorts ? (opts.escorts === "coordinated" ? "the escorts together" : "each escort alone") : null, opts.calm ? "a flat calm" : null].filter(Boolean);
   if (under.length) lines.push(`(Played under ${under.join(", ")}, as the journal's game was.)`);
   const say = (text: string) => { if (w.t >= from - 1e-9) lines.push(text); };
   let next = Math.ceil(from / every) * every;

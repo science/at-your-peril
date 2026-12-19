@@ -280,6 +280,19 @@ What differs from the plan:
 - **The demo** (`test/cli/sweeps-demo.test.ts`) puts off the level's own rising breeze (`wind.pending`) to make the calm
   flat, places the sloop a mile and a quarter from the *Vigilante*, and brings the breeze by `scheduleWindChange`. The
   range is reported, not required to fall: the brig sweeps too.
+- **`--calm`** (the coordinator passing on the user's wish, so the user can try the sweeps): `npm start first-command --
+  --calm` and `play.ts new first-command --calm` play the level in the demo's flat calm all day (`flatCalm`,
+  `weather/wind.ts`). Not a level and not in the menu. Kept in the command log's header and the parse journal's start
+  record, so a replay, a `play.ts` move and `journal.ts replay` play it calm. At seed 1 the brig is 3½ miles off at the
+  start, an hour and more at the sweeps. The opening line still says "light airs"; the merchants "make sail and stand
+  towards us" by the convoy's words but cannot move (they have no sweeps: not now, the user's answer).
+- **In a calm the words follow** (found playing `--calm`): the status says "becalmed" where the point of sail was, and
+  the officer of the watch does not report the wind's direction wandering with nothing behind it (he follows it quietly,
+  so a breeze coming back is told by its force).
+- **The offers' clocks run from when they were seen** (found in the demo): the master's offer to lay the sweeps in and
+  the first lieutenant's to relieve the men waited out their grace from the latest change of sail or course, so with the
+  station keeper making and shortening sail in a breeze they never came due. They now run from when each was first
+  seen, as flogging canvas does.
 - **Not built:** the sweeps drawn in the deck page (`tools/deck`) and on the god view's chart; the god view shows them in
   its panel.
 

@@ -2,6 +2,7 @@
  * The sweeps ordered as the player types them (docs/design/sweeps.md, S4): the first command's Albatross, the Pelican,
  * becalmed. The master answers; at quarters the first lieutenant names the guns the men come from.
  */
+import { flatCalm } from "../../src/weather/wind.ts";
 import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
@@ -28,12 +29,7 @@ function waitFor(s: ReturnType<typeof createSession>, text: string, minutes: num
 /** The first command with the wind gone and the sea flat. */
 function calm(): World {
   const w = createFirstCommand(1);
-  w.wind.meanSpeed = 0;
-  w.wind.gust = 0;
-  // The level's breeze, which rises from half an hour in, put off.
-  w.wind.pending = [];
-  w.wind.ramp = undefined;
-  w.sea.waveHeight = 0;
+  flatCalm(w); // the level's breeze, which rises from half an hour in, put off (as --calm does)
   return w;
 }
 
@@ -87,6 +83,33 @@ describe("the officers offer the sweeps when they matter (S6)", () => {
     execute(s, "wait 6");
     w.wind.meanSpeed = knots(14);
     expect(waitFor(s, "Shall I lay in the sweeps?", 20)).toContain("The sails are doing the work now, sir. Shall I lay in the sweeps?");
+  });
+
+  // The station keeper making and shortening sail every few minutes in the breeze, his clock ran from the latest change
+  // and the offer never came due (found in the demo): it runs from when he saw it, as for flogging canvas.
+  it("the sails drawing, he asks to lay them in though the sail is changed every minute", () => {
+    const w = calm(), s = createSession(w, { autoPause: "normal" });
+    execute(s, "out sweeps");
+    execute(s, "wait 6");
+    w.wind.meanSpeed = knots(14);
+    let said = "";
+    for (let i = 0; i < 12 && !said.includes("Shall I lay in the sweeps?"); i++) {
+      execute(s, i % 2 ? "make all sail" : "make plain sail");
+      said += execute(s, "wait 1").join("\n") + "\n";
+    }
+    expect(said).toContain("The sails are doing the work now, sir. Shall I lay in the sweeps?");
+  });
+
+  it("the men tiring, he asks to relieve them though the sail is changed every minute", () => {
+    const w = calm(), s = createSession(w, { autoPause: "normal" });
+    execute(s, "out sweeps");
+    while (w.t - ours(w).sweeps!.fresh < 58 * 60) execute(s, "wait 1");
+    let said = "";
+    for (let i = 0; i < 12 && !said.includes("tiring"); i++) {
+      execute(s, i % 2 ? "make all sail" : "make plain sail");
+      said += execute(s, "wait 1").join("\n") + "\n";
+    }
+    expect(said).toContain("The men at the sweeps are tiring, sir.");
   });
 
   it("after an hour at the sweeps, the first lieutenant asks to relieve the men; yes sends fresh hands", () => {

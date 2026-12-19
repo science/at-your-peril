@@ -38,6 +38,16 @@ To fight them each alone, as the level did before:
 
 The choice is kept in a recorded or `play.ts` game, so a replay fights the same way.
 
+To try the sweeps (`help sweeps`, and "Sweeps" in [Sails and their work](sails.md)), play the day in
+a flat calm. No breeze comes all day, so nobody's sails draw: the Pelican and the two escorts move
+only by their sweeps, the merchants not at all.
+
+    npm start first-command -- --calm
+    npx tsx src/cli/play.ts new first-command --calm
+
+It is not a level of its own. The calm is kept in a recorded or `play.ts` game, so a replay is
+played in it too.
+
 ## Your career and the pages before the level
 
 The first time, you are asked your birth and then your name as it stands on your commission

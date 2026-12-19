@@ -4,6 +4,7 @@
  * main.ts so it can be tested, and so a level can be started again from the menu: a problem is
  * returned as a message to show, never an exit.
  */
+import { flatCalm } from "../weather/wind.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor, type RaidDay } from "./raid-level.ts";
 import { pickupOptionsFor } from "./career-day.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
@@ -46,6 +47,8 @@ export interface LevelOptions {
   damage?: "umpires" | "real" | null;
   /** How the first command's escorts fight (--escorts; T71): together unless "as-now" (T72). A replay plays under its own. Levels without two escorts ignore it. */
   escorts?: "as-now" | "coordinated";
+  /** A flat calm all day, the level's own breeze put off (--calm; sweeps.md). A replay plays under its own. */
+  calm?: true;
   /** Played as a part of mission 2 in the career (mission-2-joined.md): the career read, and the night's end written to it. */
   service?: true;
   /** The landing's night, as the career chose it, where no career is read (the career's harness, play-career.ts). */
@@ -122,6 +125,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (damage) world.damage = damage;
   // The escorts together (T71, the default since T72): the commodore's orders given before the action, where the level has two escorts.
   setEscorts(world, (replay ? replay.header.escorts : o.escorts) ?? "coordinated");
+  // A flat calm all day (--calm), to try the sweeps.
+  const calm = replay ? replay.header.calm : o.calm;
+  if (calm) flatCalm(world);
   let station: string | null = null;
   if (o.station) {
     const st = world.board ? findStation(world.board, o.station) : null;
@@ -134,7 +140,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
 
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
-    ...(world.escorts ? { escorts: world.escorts } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
+    ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
     ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
     ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
     ...(chartNotes?.length ? { chartNotes } : {}),

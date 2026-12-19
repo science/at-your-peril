@@ -651,13 +651,18 @@ The plan and what was decided are in `the-coast.md`, "T103"; Faden read for CB0 
 - **The calm rules:** `closestToWind` (`crew/helmsman.ts`) in `orderHelmRound` (`master.ts`), `steerStation`,
   `offHerBow` and `beatingUp` (`station.ts`), `steerCourse` (`alongside.ts`), `sailable` and `steer` (`routines.ts`);
   the pilot's `navigateTo` and `stepRoute`; `TakenAback` not raised in a calm (`world.ts`); no push hove to (`pull`).
+- **`--calm`:** `flatCalm` (`weather/wind.ts`), applied in `startLevel` (`game.ts`) and `replayJournal`; `calm?: true`
+  in `Args`, `LevelOptions`, `Session.meta`, `CommandLogHeader`, the journal's start record and `play.ts new`.
+  `test/cli/calm-switch.test.ts`. In a calm the status's point of sail is `BECALMED_WORDS` (`present/view.ts`) and
+  `watchFor` (`world.ts`) tells no wind shift.
 - **The demo:** `test/cli/sweeps-demo.test.ts`. The measure: `./scripts/test.sh escorts ruse straight --damage real
   --escorts coordinated [--calm]` records the ships that swept and our sweeps shot away.
 - **Found:** the first command's officers are named, so a REPL test of their words must strip the speaker
   (`test/cli/sweeps.test.ts`'s `words`). At quarters the first lieutenant asks first about the spare topsails; one
   question is asked at a time. The first command schedules its own breeze (from half an hour in, rising over two
-  hours): a test that wants a flat calm clears `wind.pending` and `wind.ramp`, and setting `wind.meanSpeed` later is
-  overwritten by the ramp.
+  hours): a test that wants a flat calm calls `flatCalm`, and setting `wind.meanSpeed` later is overwritten by the
+  ramp. An officer's finding waits out its grace from `changedAt`, which every change of sail or course resets; one
+  that a sail change does not answer passes `due` from its own `since` (`sweepsChecks`, as flogging canvas).
 
 ### The smoke set and the staging pipeline's repo side (2026-12-18, tickets worktree)
 

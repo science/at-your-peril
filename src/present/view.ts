@@ -19,7 +19,7 @@ import { clarity, judgedRange, objectTarget, targetOf, vesselTarget, type Target
 import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
 import { isSet, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
-import { beaufortForce, beaufortName } from "../weather/beaufort.ts";
+import { BECALMED, beaufortForce, beaufortName } from "../weather/beaufort.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type Vessel, type World, ours } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -138,8 +138,9 @@ export function perceive(world: World): CaptainView {
     heelDeg: Math.round(Math.abs(ship.heel)),
     // The wind as the officer of the watch has last told it (T81): the status and his reports agree.
     wind: { dirName: compassName(world.watch.windDir), force, forceName: beaufortName(force), relative: describeRelative(norm180(world.watch.windDir - ship.heading)) },
-    // Riding to an anchor at her hawse (T90): she is at anchor, whatever the wind's angle on her bow.
-    pointOfSail: crew.moored ? AT_ANCHOR : pointOfSail(twa, crew.weatherliness.closeHauledTwa),
+    // Riding to an anchor at her hawse (T90): she is at anchor, whatever the wind's angle on her bow. In a calm no sail
+    // draws, whatever the angle (sweeps.md).
+    pointOfSail: crew.moored ? AT_ANCHOR : world.wind.meanSpeed < BECALMED ? BECALMED_WORDS : pointOfSail(twa, crew.weatherliness.closeHauledTwa),
     sails: sailsSet(world),
     sea: seaDescription(world.sea.waveHeight),
     order: ours(world).order ? describeOrder(ours(world).order!.spec) : null,
@@ -373,6 +374,8 @@ function trialView(world: World): TrialView | null {
  */
 /** Her point of sail riding to an anchor at her hawse. */
 export const AT_ANCHOR = "at anchor";
+/** Her point of sail with no wind to fill a sail. */
+export const BECALMED_WORDS = "becalmed";
 
 export function pointOfSail(twa: number, closeHauled: number): string {
   const a = Math.abs(twa), pts = Math.round(a / 11.25);

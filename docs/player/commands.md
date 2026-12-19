@@ -286,6 +286,9 @@ tacks or wears her. Hove to, the men lie on their oars.
 In action a ball striking her side may break a sweep. The first lieutenant says how many are
 gone; with none left she can neither move nor turn in a calm. The French brigs and luggers carry
 sweeps too, and use them in a calm as their captains see fit.
+
+To try them, the first command in a flat calm all day (kept in a recorded game):
+  npm start first-command -- --calm
 More: docs/player/sails.md
 ```
 

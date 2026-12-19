@@ -448,7 +448,8 @@ men. "Yes" gives the order; "no" leaves it, and he will raise it again if it sti
 **No wind's eye.** In a calm the wind is too light to fill a sail, so there is nothing to keep out
 of: the master steers straight for where he is going, and never tacks or wears her to get there.
 Hove to, the men at the sweeps lie on their oars. A calm is also no time to expect "taken aback":
-the master does not report it with no wind to back a sail.
+the master does not report it with no wind to back a sail. The status says she is becalmed, and
+the officer of the watch says nothing of the vane wandering until a breeze comes.
 
 **Sweeps shot away.** In action a ball striking her side while the sweeps are out may break one,
 about one ball in eight with every sweep out (fewer with half). It pulls no more, and its men go
@@ -460,6 +461,9 @@ which is how the *Seagull* was lost.
 out in a calm when they are fighting, to go where their plans take them: holding the range their
 long guns like, or coming onto your quarter. They pay the same price in men at the guns, and lay
 them in when a breeze fills their sails.
+
+**To try them:** `npm start first-command -- --calm` plays the first command in a flat calm all day
+([The first command](first-command.md)).
 
 ## The sail drill
 

@@ -216,12 +216,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const { replayJournal } = await import("./journal-replay.ts");
     const { file, ...opts } = args;
     const text = readFileSync(file, "utf8");
-    // The game as it was played: its damage and escorts, from the journal's start record.
+    // The game as it was played: its damage, escorts and calm, from the journal's start record.
     const start = readRecords(text).find((r) => r.rec === "start");
-    const how: { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated" } = {};
+    const how: { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true } = {};
     if (start?.rec === "start") {
       if (start.damage === "real" || start.damage === "umpires") how.damage = start.damage;
       if (start.escorts === "as-now" || start.escorts === "coordinated") how.escorts = start.escorts;
+      if (start.calm) how.calm = true;
     }
     let r: ReturnType<typeof replayJournal>;
     try { r = replayJournal(readJournal(text), { ...opts, ...how }); } catch (e) { console.error((e as Error).message); process.exit(1); }

@@ -29,12 +29,14 @@ export interface Args {
   damage: "umpires" | "real" | null;
   /** How the first command's escorts fight (T71, the-escorts-together.md): together under the commodore's orders (the default since T72), or each alone as before. */
   escorts: "as-now" | "coordinated";
+  /** A flat calm all day, the level's own breeze put off (--calm; sweeps.md): to try the sweeps. */
+  calm: boolean;
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated" };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {
@@ -60,6 +62,7 @@ export function parseArgs(argv: string[]): Args {
       if (e !== "as-now" && e !== "coordinated") throw new Error("--escorts takes as-now or coordinated");
       args.escorts = e;
     }
+    else if (a === "--calm") args.calm = true;
     else if (a === "--no-journal") args.journal = false;
     else if (a === "--replay") args.replay = argv[++i] ?? null;
     else if (a === "--station") args.station = argv[++i] ?? null;
