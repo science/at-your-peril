@@ -11,6 +11,7 @@
  *   npx tsx src/cli/journal.ts replay <file> [--every 30] [--from 0] [--extra 0]
  *                                             one journal played again (journal-replay.ts)
  */
+import { landsmanRow } from "../command/landsman.ts";
 import type { JournalRecord } from "./journal-record.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -57,6 +58,8 @@ export interface JournalRow {
   reply?: Reply;
   /** Slips of the pen put right before the line was read: each word as typed, and as read. */
   corrected?: [string, string][];
+  /** Words aboard (T108): the landsman's words read in the line, by the table's ids (src/command/landsman.ts). */
+  landsman?: string[];
   /** What the game said back. */
   out: string[];
 }
@@ -156,6 +159,11 @@ export function journalReport(sessions: JournalRow[][], records: JournalRecord[]
     out.push(`  ${quote(r)}: ${r.corrected!.map(([from, to]) => `${from} read as ${to}`).join(", ")} ${how(r)}`);
     if (next?.kind === "belay" && secs(r, next) <= BELAYED_SOON) out.push(`    belayed ${secs(r, next)} s later`);
   }
+
+  // Landsman's words (T108): what the player said for the sea's, so the help and the table can be judged by use.
+  const landsmans = all.filter((r) => r.landsman?.length);
+  out.push("", `Landsman's words (${landsmans.length}):`);
+  for (const r of landsmans) out.push(`  ${quote(r)}: ${r.landsman!.map((id) => `${id} (${landsmanRow(id)?.word ?? "?"})`).join(", ")}`);
 
   const belayed = pairs.filter((p) => p.r.kind === "order" && p.next?.kind === "belay" && secs(p.r, p.next) <= BELAYED_SOON);
   out.push("", `Belayed within ${BELAYED_SOON} s (${belayed.length}):`);

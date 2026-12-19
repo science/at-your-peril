@@ -41,7 +41,7 @@ export interface Interpretation {
    * Read only with a landsman's words put into the sea's (T108, landsman.ts): the rows used, and the sea's line read
    * (absent when the officer asks instead).
    */
-  landsman?: { words: string[]; sea?: string };
+  landsman?: { words: string[]; sea?: string; asked?: true };
 }
 
 export interface Providers {
@@ -110,7 +110,7 @@ function landsmans(line: string, ctx: ParseContext): Interpretation | null {
   if (asked) {
     const question = asked.ask.question.replace(/\$(\d)/g, (_, k: string) => asked.m[Number(k)] ?? "");
     const reply: Reply = { kind: "clarify", question, ...(asked.ask.verb ? { verb: asked.ask.verb } : {}), ...(asked.ask.options ? { options: [...asked.ask.options] } : {}) };
-    return { text, clauses: [text], reply, unresolved: false, tier: "lexicon", landsman: { words } };
+    return { text, clauses: [text], reply, unresolved: false, tier: "lexicon", landsman: { words, asked: true } };
   }
   if (!sea) return null;
   const r = interpretLexiconAsTyped(sea.text, ctx);

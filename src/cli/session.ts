@@ -84,6 +84,8 @@ import { findVessel, readDeck } from "../command/deck-lexicon.ts";
 import { findMark } from "../command/slots.ts";
 import { normalise } from "../command/normalise.ts";
 import { correctSlips, VALUE_WORDS } from "../command/slips.ts";
+import { inSeaWords } from "./sea-words.ts";
+import { landsmanAsk, seaLine } from "../command/landsman.ts";
 import type { Reply } from "../command/reply.ts";
 import { AUTO_PAUSE_MODES, MAX_RATE, MIN_RATE, advance, isRate, createClock, pause, resume, runUntil, type AutoPause, type Clock } from "../time/controller.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
@@ -122,6 +124,12 @@ export interface Session {
   lastAsked?: { role: Speaker; nature: string; t: number } | null;
   /** The order the officer last asked back about (T27): a bare name given next completes it. */
   clarified?: string;
+  /** Words aboard (T108): the landsman's words the officers have said the sea's for this game, by row id. */
+  seaWordsSaid?: Set<string>;
+  /** The landsman's words read in the line being answered, and the sea's line read (none when the officer asked). */
+  landsman?: { words: string[]; sea?: string; asked?: true } | null;
+  /** "How far to larboard, sir?" (T108): the answer made whole, and the landsman's words of the question. */
+  askedHowFar?: { complete: (answer: string) => string; words: string[] };
   lastReport: CaptainView | null;
   lastReportT: number;
   compressing: boolean;
@@ -426,6 +434,7 @@ function writeJournal(s: Session, line: string, t: number, out: string[]): void 
     ...(n.inquiry ? { inquiry: n.inquiry } : {}), ...(n.answer ? { answer: n.answer } : {}), ...(n.reading ? { reading: n.reading } : {}),
     ...(n.jev ? { jev: n.jev } : {}), ...(n.escalated ? { escalated: n.escalated } : {}), ...(n.reply ? { reply: n.reply } : {}),
     ...(n.corrected ? { corrected: n.corrected } : {}),
+    ...(n.landsman ? { landsman: n.landsman } : {}),
     out,
   };
   appendFileSync(s.journal.file, JSON.stringify(row) + "\n");
@@ -482,7 +491,25 @@ function slipsPutRight(s: Session, line: string): string {
   return fixed.text;
 }
 
+/** One line, answered in the sea's words where the captain used a landsman's (T108, words-aboard.md). */
 function run(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
+  s.landsman = null;
+  const out = runLine(s, typed, given, escalate, answered);
+  if (out === ESCALATE) return out;
+  // Read by Jev or the model: the landsman's words found in the line, for the officer's word of them (no sea line to name).
+  if (!s.landsman && given?.kind === "directive") {
+    const found = seaLine(normalise(typed).text);
+    if (found) s.landsman = { words: found.used.map((u) => u.id) };
+  }
+  const l = s.landsman;
+  s.landsman = null;
+  if (!l?.words.length) return out;
+  note(s, { landsman: l.words });
+  // The officer's question is only his question: the word of it comes with the order he is given.
+  return l.asked ? out : inSeaWords(s, out, l);
+}
+
+function runLine(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
   const line = given === undefined && answered === undefined ? slipsPutRight(s, typed) : typed;
   const text = line.trim().replace(/\s+/g, " ");
   const lower = text.toLowerCase();
@@ -568,6 +595,14 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
     const asked0 = s.clarified;
     delete s.clarified;
     if (understood?.unresolved && asked0) understood = completeClarified(asked0, text, contextFor(world)) ?? understood;
+    // "How far to larboard, sir?" answered "two points" (T108): two points to larboard.
+    const howFar = s.askedHowFar;
+    delete s.askedHowFar;
+    if (understood?.unresolved && howFar) {
+      const sea = howFar.complete(text), r = interpretOffline(sea, contextFor(world));
+      if (!r.unresolved && r.reply.kind === "directive") understood = { ...r, landsman: { words: howFar.words, sea: normalise(sea).text } };
+    }
+    if (understood?.landsman) s.landsman = understood.landsman;
     if (escalate && understood?.unresolved && s.providers) return ESCALATE;
     const entry: CommandEntry = given && understood === null && !command ? { t: world.t, line: text, reply: given } : { t: world.t, line: text };
     s.history.push(entry);
@@ -576,7 +611,13 @@ function run(s: Session, typed: string, given: Reply | undefined, escalate: bool
 
     const reply = given ?? understood!.reply;
     if (understood) note(s, understood.unresolved ? { tier: null } : { tier: "lexicon", reply });
-    if (reply.kind === "clarify") { note(s, { kind: "clarify" }); if (understood) s.clarified = text; return [spoken("officer-of-the-watch", reply.question)]; }
+    if (reply.kind === "clarify") {
+      note(s, { kind: "clarify" });
+      if (understood) s.clarified = text;
+      const asked = understood?.landsman?.asked ? landsmanAsk(seaLine(understood.text)?.text ?? understood.text) : null;
+      if (asked?.ask.complete) s.askedHowFar = { complete: (answer) => asked.ask.complete!(answer, asked.m), words: understood!.landsman!.words };
+      return [spoken("officer-of-the-watch", reply.question)];
+    }
     if (reply.kind === "no-order") {
       note(s, { kind: understood?.unresolved ? "not-understood" : "no-order" });
       return [spoken("officer-of-the-watch", understood?.unresolved ? notUnderstood(s, text, understood.verbs) : reply.message)];

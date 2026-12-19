@@ -27,6 +27,8 @@ export interface LandsmanAsk {
   /** The whole normalised line (after the rows' words are put in). */
   said: RegExp;
   question: string;
+  /** The sea's words he asks between, for the journal: "tack or wear". */
+  word: string;
   /** The order asked about, when it is one ("How far to larboard?" is a steer). */
   verb?: IntentKind;
   options?: IntentKind[];
@@ -130,6 +132,7 @@ export const LANDSMAN_ASKS: readonly LandsmanAsk[] = [
     id: "turn-round",
     said: /^(?:(?:turn|swing|spin) (?:her |us |the ship )?(?:round|around)|turn back|go back|u turn|about turn|about face|reverse course|go the other way|head back)$/,
     question: "Turn her round, sir? Tack or wear?",
+    word: "tack or wear",
     options: ["tack", "wear"],
   },
   {
@@ -137,10 +140,19 @@ export const LANDSMAN_ASKS: readonly LandsmanAsk[] = [
     id: "how-far",
     said: new RegExp(`^${TURN} (?:to )?(larboard|starboard)$`),
     question: "How far to $1, sir?",
+    word: "how far",
     verb: "steer",
     complete: (answer, m) => `${answer.replace(/[.!?]+$/, "").trim()} to ${m[1]}`,
   },
 ];
+
+/** A row by its id, words or question: the sea's word and the officer's word of it (a question has no word of it). */
+export function landsmanRow(id: string): { id: string; word: string; note?: string } | undefined {
+  const row = LANDSMAN_WORDS.find((r) => r.id === id);
+  if (row) return { id, word: row.word, note: row.note };
+  const ask = LANDSMAN_ASKS.find((a) => a.id === id);
+  return ask && { id, word: ask.word };
+}
 
 /** The sea's line for a landsman's: each row's words put in, and the rows used; null if there are none. */
 export function seaLine(text: string): { text: string; used: LandsmanWord[] } | null {
