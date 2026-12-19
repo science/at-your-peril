@@ -40,6 +40,21 @@ settled questions.
 - **No wind, no going about** (overnight, building the demo): with the true wind under a knot there is no wind's eye, so
   no ship tacks or wears, beats, or is reported taken aback, and every heading is open (`closestToWind`). The French
   captains have no rule of their own for where to sweep: their routines steer and the sweeps follow the helm.
+## 2026-12-18 (T97 and T98: the close fight, and French crews)
+
+- **A wounded mast not yet fished is spared by its load,** not by forbidding all sail above its topsail: the master
+  carries no plan whose busiest spar would bear more than half its limit at the top of the force (T97; the user's
+  approval through the coordinator). In force 1 to 3 that is every plan. It was the main cause of the user's fight
+  going wrong: the Pelican held to reefed topsails for fifty minutes in force 2.
+- **The carronade is served in 0.6 of a long 18-pounder's time** (the user's decision): ESTIMATE, from Carron's
+  "twice in three minutes" (1779), Douglas and the Bonne-Citoyenne's 129 broadsides to 70; less than Carron's
+  "doubles" because the long guns' service was reformed after him.
+- **The close fight's words are the period's:** range up on her beam, crowd sail, shake out the reefs, bear up and
+  rake her, and yaw (the user's decision). "Range up on her beam" with no distance is a cable off.
+- **French crews are drawn, not perfect, and their captains stay sound** (T98, the user: "poor seamanship execution,
+  not poor captain's tactics"). The guns well below an average British crew, the sails from well below to average,
+  the officers about average (`docs/design/french-crews.md`; no period rate of fire was found, so ESTIMATES). Only the
+  first command's escorts; the sham fight's Circe and our own ship are unchanged.
 
 ## 2026-12-18 (the staging pipeline: the smoke set, measured)
 

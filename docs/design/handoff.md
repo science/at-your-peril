@@ -917,7 +917,32 @@ fifty minutes in force 2 by the rule sparing a wounded mast. Built: a wounded ma
 load (`SPARED_STRAIN`, half the limit, and `spareWounded(v, windKn, twa)` in `src/orders/judgement.ts`, read from
 the sail table's busiest spar at the top of the force; a class with no table keeps the old rule). A fished mast is
 "she'll carry her full sail again in a breeze". The lugger's checks in `escorts-together.test.ts` moved to seed 1.
-Test: `test/orders/wounded-mast-sail.test.ts`. Next in T97: the carronade's drill to 0.6, the new words; then T98.
+Test: `test/orders/wounded-mast-sail.test.ts`.
+
+The carronade is served in 0.6 of a long 18-pounder's time (`drill` in `src/ship/guns.ts`, the 24-pounder 0.56;
+ESTIMATE from Carron 1779, Douglas and the Bonne-Citoyenne): an average crew's 32-pounder round is about 72 s. The
+straight fight's test moved to seed 1 (the brig strikes within three hours at seeds 1 to 6 of 8, against 7 alone) and
+the coded match's seed 9 to 11 (won in 143 minutes). The close fight's words: "range up on her beam" and "come up on
+her weather beam" (a station on her beam, a cable off unless a distance is said), "crowd sail", "shake out the reefs",
+"bear up and rake her", and a new order on deck, "yaw" (`src/orders/yaw.ts`, the master: she turns till the vessel
+lies abeam, the guns firing as they bear, for 90 s, and comes back to her course, her station or lying to; the turn
+back shared with the turn from a rake, `turnBack`). The yaw intent's Jev verb and model kind wait in
+`docs/review/rerecord-queue.md`. Tests: `test/crew/gun-drill.test.ts`, `test/cli/yaw.test.ts`.
+
+The measure of the fair fight, 20 seeds in real damage, escorts together (`scripts/escorts.ts`): the ruse won 13
+before the mast rule, 18 with it alone and 19 with all of T97; the straight fight 7, 18 and 19. The mast rule did
+nearly all of it.
+
+### T98: French crews, not perfect (2026-12-18, batteries worktree)
+
+Plan `docs/design/french-crews.md`, research `docs/references/french-crews.md` (no period rate of fire found; the
+French aim poor by every account; their sail handling judged both ways). Each first-command escort's company is drawn
+from its own dice (`drawFrenchCrew`, `FRENCH_CREW_BOUNDS` in `src/ship/crews.ts`): the guns 0.05 to 0.35, the sails
+0.2 to 0.5, the officers about average. Everything that reads the crew's figures follows: the round's time, the shot's
+spread, the range misjudged, sail jobs and bracing, the helm's wander. The share of tacks mishandled goes by the crew's
+training (`CrewSkill.stays`, `staysMishandled`), a quarter at 0.1 to one in twenty at 0.5; a crew not drawn keeps one
+in seven. The god view's captain panel shows each crew (`MindFrame.crew`). The Circe and our own ship are unchanged.
+Tests: `test/ship/crews.test.ts`, `test/inspect/mind.test.ts`.
 
 ### The pickup from the career is the career's day (J6, 2026-12-18, batteries worktree)
 
