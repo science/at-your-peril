@@ -104,7 +104,14 @@ describe("the first command, played by other plans", () => {
       expect(range(w, "furet")).toBeLessThan(reachOf(furet.cls).long);
       expect(say(g, "how many men have we lost?")).toMatch(/^Mr Ashby \(1st Lieut\.\): (I can't give you a count in the thick of it|By the surgeon's count)/m);
     }
-    expect(`${fight}\n${after}`).toMatch(/Carpenter: The \w+mast is wounded, sir/);
+    // A mast struck, told only when it signifies (T105): a strike of 5% of its strength or more (not grape), or a mast
+    // brought below "struck"; graded by the strength left, aloft or below decks. Otherwise the carpenter says nothing of it.
+    const strikes = (ours(w).rulings?.log ?? []).filter((r) => r.mast && !r.away);
+    const signifies = strikes.some((r) => !r.small && (r.took ?? 0) >= 0.05) || Object.values(ours(w).ship.wounded ?? {}).some((x) => x <= 0.85);
+    const mastSaid = /Carpenter: (The [\w ]+mast is (struck|wounded|badly wounded|tottering), sir|A ball through the side has struck the [\w ]+mast below decks, sir)/;
+    expect(strikes.length).toBeGreaterThan(0);
+    if (signifies) expect(`${fight}\n${after}`).toMatch(mastSaid);
+    else expect(`${fight}\n${after}`).not.toMatch(/Carpenter: [^\n]*mast/);
     // The rigging and the sails, by whichever was struck: the boatswain for a rope cut, the master for canvas.
     expect(`${fight}\n${after}`).toMatch(/[Bb]oatswain\)?: The [\w ]+ (is|are) cut, sir|[Mm]aster\)?: Our canvas is holed|[Mm]aster\)?: The [\w ]+ shot away, sir/);
     // Not said over and over: holed canvas at most every five minutes.

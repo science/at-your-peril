@@ -310,12 +310,19 @@ what it does in the sham fight (men struck, guns dismounted, sails and rigging c
 water), and the harm acts at once. But nobody rules on it. You hear of your own damage from the
 officer whose matter it is, when he would know it:
 - **At once,** what you can see from the quarterdeck: the master tells you of sails holed or shot
-  away, a mast shot away, the wheel; the boatswain of braces, sheets and stays cut; the first
+  away, a mast shot away, the wheel; the boatswain of a stay cut, and of braces and sheets cut (the
+  first at once, and those cut after it gathered into one report two or three minutes on: "The running
+  rigging is much cut, sir: the main braces and the jib sheets. My mates are at it."); the first
   lieutenant of a gun dismounted. The *Pelican* is flush-decked, so every gun is in your sight.
   (In a frigate, a main-deck gun under the quarterdeck or forecastle comes by messenger, in a minute
   or so.)
 - **In some minutes,** what the carpenter finds on his rounds of the wings: shot holes below the
-  water, which he plugs, and a mast wounded but standing.
+  water, which he plugs, and a mast struck but standing, aloft or below decks by a ball through her
+  side. He tells a mast only when a ball has taken a twentieth of its strength or more, or the strikes
+  together have brought it to a worse state; a grape ball is not worth his telling. He says what it
+  has left: "struck, sir: no great harm", "wounded, sir. She'll stand if we spare her", "badly wounded,
+  sir: she'll not bear much sail on it. She wants fishing", or "tottering, sir: we must fish it, or get
+  the sail off it".
 - **Men struck** are killed or wounded, about one in four killed. Nobody counts them in action: the
   dead go over the side and the wounded are carried below. When several go down together the first
   lieutenant says so ("Several men down at the guns, sir"). When no harm has come for five minutes and
@@ -341,7 +348,7 @@ officer whose matter it is, when he would know it:
   has found: a gun dismounted a moment ago, or a hole the carpenter has not yet come to, is not in it.
   With the umpires (the sham fight) it gives everything they have ruled. Each matter is told as it
   stands: a mast being fished says who is at it and how long until it is done ("The mainmast is
-  wounded, three shots in it: my crew are fishing it with twelve men, about twenty minutes more"), and
+  badly wounded: my crew are fishing it with twelve men, about twenty minutes more"), and
   a fished mast says so, and that she may carry her full sail again ("The mainmast is fished:
   she'll carry her full sail again in a breeze, though she's weaker than she was"). Until a wounded
   mast is fished, the master spares it: in the sail he chooses, he carries nothing that would
@@ -393,7 +400,8 @@ officer whose matter it is, when he would know it:
     by twelve men in twenty minutes. After it those holes let in a quarter of their water.
   - "Fish the mainmast" (or the foremast, a topmast): a wounded mast is fished with spars and lashings
     by the carpenter's crew and twelve men, in forty minutes for a lower mast and twenty for a
-    topmast. Fished, it has back half of the strength it lost. A mast is fished once. Until it is,
+    topmast. Fished, it has back half of the strength it lost. A mast is fished once. The first
+    lieutenant offers men for it only once it has lost a fifth of its strength. Until it is fished,
     the master sets nothing above that mast's topsail and no studding sail from it, whatever sail
     he chooses himself ("all the sail she can carry", keeping a speed or a station).
   - The men: at quarters the hands to spare come first, a third of the sail trimmers, and nobody is

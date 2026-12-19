@@ -636,6 +636,32 @@ the first time the other ship fires with new target or projectile, not when the 
 - **God view:** `OfficersFrame.enemyFire`, shown in the officers' panel: his judgement beside the shot and aim of
   the last gun she fired at us.
 - **Tests:** `test/orders/enemy-shot.test.ts`. Golden: 20 unchanged, the sham fight changed as above.
+### T105 points 1 to 3: the reports of masts and rigging (2026-12-18, mast-words worktree)
+
+The user's choice from `docs/review/mast-hits-2026-12-18.md` (the Pelican's masts struck about eight times a fight, half
+of them under 5% of the mast, a third single grape balls, every one told and each followed by a request for twelve
+men). Words and offers only; no fight changes (golden: all 21 unchanged).
+
+- **The ruling** (`rulings.ts`): a strike on a mast, and a ball through her side that stops in a lower mast below
+  decks, keep `section`, `took` (the share of its strength taken), `left`, and `small` for grape and canister
+  (`struckBy`).
+- **The carpenter** (`findingsOf` in `damage.ts`): a mast standing is a finding only for `took >= MAST_TELL` (0.05)
+  and not `small`, or when `left` is a worse `mastGrade` than before the strike, so that small strikes adding up
+  are told before the first lieutenant asks to fish. A "through" ruling with a mast is now a finding too (`below`),
+  and one that shot the mast away is the master's, as a strike aloft. Rulings made by hand with no `took` are told
+  as before.
+- **The words** (`mastStruckWords` in text.ts): graded by `left` (ESTIMATES: struck above 0.85, wounded to 0.6, badly
+  wounded to 0.35, tottering), naming the section (a topmast as such). Strikes on one section told together are one
+  line, by the last. The shot counts (`Finding.shots`, `hits`, `Rulings.mastShots`) are gone; the damage report's mast
+  line gives the grade, and "wants fishing" only below `FISH_BELOW`.
+- **Fishing** (`handsChecks` in lieutenant.ts): asked only below `FISH_BELOW` (0.8).
+- **The boatswain** (`tellFindings`): braces and sheets told at most every `BRACES_EVERY` (150 s), all those waiting
+  together ("The running rigging is much cut, sir: the main braces and the jib sheets. My mates are at it."); a stay
+  at once.
+- **Not changed:** the glass's "her mainmast wounded" (`herHarm` in seen.ts) still says it for any strike; the user
+  did not choose that proposal.
+- **Tests:** `test/orders/mast-reports.test.ts`; the seed 7 straight fight in `first-command-strategies.test.ts` now
+  expects the carpenter silent on masts when no strike signified (its strikes took 2 to 3%).
 
 ### The user's gunnery orders (T96 item 4, 2026-12-18, gun-orders worktree)
 
