@@ -44,7 +44,10 @@ describe("K2's demo: a poor crew's nerve gives way", () => {
     expect(ours(w).nerve?.shocks.some((x) => x.kind === "boarded" && x.by === "vigilante")).toBe(true);
     const layingAboard = all.indexOf("The Vigilante's coming to lay us aboard, sir");
     expect(layingAboard).toBeGreaterThan(run);
-    const atBoarding = all.slice(layingAboard - 400);
+    // Struck down before she is boarded (the-captain-wounded.md), the captain's fall is itself a shock (the-remedies.md),
+    // and the marines and the waist may give way then rather than at the boarding.
+    const fell = all.indexOf("(You are struck down.)");
+    const atBoarding = all.slice(fell > -1 && fell < layingAboard ? fell : layingAboard - 400);
     // The waist (the sail trimmers) and the marines give way as she is laid aboard.
     expect(atBoarding).toMatch(/The marines are giving way! The waist is thinning: men going below!/);
     expect(w.convoy!.ended).toBe("taken");
