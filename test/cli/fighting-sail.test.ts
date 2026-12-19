@@ -11,6 +11,7 @@ import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
+import { decidesNow } from "../../src/orders/stops.ts";
 
 function play(): Session {
   const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null, par: false });
@@ -51,6 +52,10 @@ describe("the master offers fighting sail as she nears an enemy's guns", () => {
     for (let i = 0; i < 240; i++) stepWorld(w);
     expect(courses(w)).toEqual(["gear", "set"]);
     expect(ours(w).ship.sails["fore-topgallant"]?.stage).not.toBe("set");
+  });
+
+  it("stops the clock under normal auto-pause: the courses must come up before she is in range", () => {
+    expect(decidesNow({ t: 0, type: "Inquiry", significance: 2, data: { kind: "fighting-sail" } })).toBe(true);
   });
 
   it("told no, he does not ask again this fight", () => {

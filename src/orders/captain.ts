@@ -38,7 +38,7 @@ import { pressing } from "./pressing.ts";
 import { hasStruck } from "./strike.ts";
 import { refitWanted } from "./refit.ts";
 import { BRACED, menOut } from "./rulings.ts";
-import { captainDice, LIGHT_WAY_KN, chaseSail, fightingSail, runRoutine, sailable, workGuns, type RoutineStatus } from "./routines.ts";
+import { captainDice, LIGHT_WAY_KN, chaseSail, fightingSail, runRoutine, sailable, sailOrders, workGuns, type RoutineStatus } from "./routines.ts";
 import { sightOf } from "./sight.ts";
 import { GATHER_ON } from "./convoy.ts";
 import { CLOSE, factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
@@ -718,7 +718,7 @@ function chasing(l: Look): boolean {
   if (!givesUpChase(r)) return false;
   delete c.chase;
   c.gaveUp = world.t;
-  issueOrder(world, { kind: "make-sail", preset: fightingSail(l) }, l.v);
+  for (const o of sailOrders(l, null, fightingSail(l))) issueOrder(world, o, l.v);
   issueOrder(world, { kind: "refit" }, l.v);
   c.plan = null;
   c.pending = null;

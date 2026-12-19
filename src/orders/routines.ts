@@ -19,6 +19,8 @@ import { issueOrder, issueOrders } from "./orders.ts";
 import { closestApproaches } from "./reckoning.ts";
 import { atQuarters, beatToQuarters, clearedForAction } from "./quarters.ts";
 import { CLOSE, reachOf, TOO_CLOSE } from "./tactics.ts";
+import { fightingCourses, FIGHTING_SAIL_RANGE, LIGHT_AIRS_KN } from "./fighting-sail.ts";
+import { resolvePreset } from "../ship/ship.ts";
 import type { OrderSpec } from "./types.ts";
 import { Rng } from "../core/rng.ts";
 import { envOf, seedFor, type Vessel, type World } from "./world.ts";
@@ -199,11 +201,27 @@ export function chaseSail(l: Look): string {
 /** Within reach, his heel holds the side that bears (or would) from laying on her. */
 const heelAgainst = (l: Look) => l.f.band !== "beyond" && l.f.myHeel !== "ok";
 
-/** Set his fighting canvas once for a plan he steers himself. */
-function sailFor(l: Look, plan: Plan, key = fightingSail(l)): OrderSpec[] {
-  if (plan.sail === key) return [];
-  plan.sail = key;
-  return [{ kind: "make-sail", preset: key }];
+/**
+ * Set his fighting canvas once for a plan he steers himself. Within a mile of her, above light airs and not crowding
+ * sail, his courses hauled up (T125, the French as ours: James's Cléopâtre, Vestale, Neptune and the rest; Falconer's
+ * "mettre les basses voiles sur les cargues").
+ */
+function sailFor(l: Look, plan: Plan, key = fightingSail(l), crowd = false): OrderSpec[] {
+  return sailOrders(l, plan, key, crowd);
+}
+
+/** His canvas `key`, and his courses hauled up for the fight where they should be (T125). */
+export function sailOrders(l: Look, plan: Plan | null, key: string, crowd = false): OrderSpec[] {
+  const up = crowd || l.f.wind.kn <= LIGHT_AIRS_KN || l.f.range > FIGHTING_SAIL_RANGE ? []
+    : fightingCourses(l.v.cls).filter((id) => resolvePreset(l.v.cls, key)[id]?.set);
+  const sail = up.length ? `${key}, courses up` : key;
+  if (plan) {
+    if (plan.sail === sail) return [];
+    plan.sail = sail;
+  }
+  const out: OrderSpec[] = [{ kind: "make-sail", preset: key }];
+  if (up.length) out.push({ kind: "handle-sail", work: "clew-up", sails: up, name: "the courses" });
+  return out;
 }
 
 const age = (l: Look) => l.world.t - l.c.plan!.since;
@@ -381,7 +399,7 @@ export function runRoutine(l: Look): RoutineStatus {
       else if (apart > COUNTER && f.mySide) plan.passing = true;
       // A chase that does not gain, beyond his reach: he presses home under all the sail he can carry, steering to
       // cut her off (T66). Within reach, his fighting canvas again.
-      if (l.c.chase?.crowded !== undefined && f.range > reachOf(l.v.cls).long) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan, chaseSail(l)));
+      if (l.c.chase?.crowded !== undefined && f.range > reachOf(l.v.cls).long) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan, chaseSail(l), true));
       // Far off, he steers to cut her off under his fighting canvas: keeping station closes only slowly.
       else if (f.range > Math.max(3 * R, 6 * CABLE)) steer(l, bearingTo(l.me, intercept(l, beamOf(l), R)), sailFor(l, plan));
       else if (plan.passing) steer(l, keepingBroadside(l), sailFor(l, plan));
@@ -432,7 +450,7 @@ export function runRoutine(l: Look): RoutineStatus {
       // not show her his stern to be raked (captain-by-the-labels.md, L5: seed 3 of the coded matches).
       // Once a haul-off has failed under his fighting canvas, he crowds sail to open the range, as in a chase (the
       // user's fight: the Vigilante hauled off half an hour with the sloop at her own speed on her quarter).
-      steer(l, f.range < TOO_CLOSE ? bearingTo(l.her, l.me) : openingCourse(l), sailFor(l, plan, l.c.crowdToOpen ? chaseSail(l) : fightingSail(l)));
+      steer(l, f.range < TOO_CLOSE ? bearingTo(l.her, l.me) : openingCourse(l), l.c.crowdToOpen ? sailFor(l, plan, chaseSail(l), true) : sailFor(l, plan));
       if (f.range >= Math.max(3 * CABLE, plan.range0) && f.closingKn <= 0) { delete l.c.crowdToOpen; return "succeeded"; }
       if (age(l) > 300 && f.range < plan.range0) { l.c.crowdToOpen = true; return "failed"; }
       return "going";

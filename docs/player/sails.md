@@ -181,6 +181,40 @@ before it; its sails are worked from the sail plan as it stood or was coming to.
 Why choose? Furled is safe and slow to set. In its gear, a sail is ready at once, but in a gale it
 flogs (see below). Let fly is fastest of all and hardest on the canvas.
 
+## Fighting sail
+
+For action a ship of the period hauled up her courses and took in her topgallants, and fought
+under topsails, jib and spanker. The courses are the lowest sails, so the guns' flash and burning
+wads can set them alight. They also hide the view from the quarterdeck, and want men at the
+braces who are needed at the guns.
+
+- `haul up the courses and take in the topgallants`: the order as it was given. `up courses` and
+  `clew up the courses` say the same of the courses alone.
+- `make fighting sail`, `fighting tops` or `battle sails`: these are taken as that order. The
+  first time in a game the master says what the sea calls it ("For action we haul up the courses
+  and take in the topgallants, sir").
+- `let fall the courses` (or `let fall the foresail`, `haul aboard the tacks`): the courses set
+  again, from their gear within a minute. You might do this to catch a ship that runs, to win the
+  weather gauge, or in light airs.
+
+**The master offers it.** He asks when all of these hold:
+- she is at quarters with her courses set;
+- an armed enemy man-of-war is within a mile and closing;
+- the wind is above light airs;
+- you are not chasing a ship that runs from you, nor working for the weather gauge.
+
+He asks "Shall I haul up the courses and take in the topgallants?" once in a fight, and not again
+after a no. It stops the clock under normal auto-pause. A brig hauls up only her fore course,
+because her main lower sail is the boom mainsail. If you let the courses fall in action he obeys,
+and says he would have them up again before she fires.
+
+**A course afire.** Each gun fired may set alight a course that is set, in her own ship or in a
+ship within musket shot (about a cable). The chance is small for one gun, but adds up over a close
+fight: about one fight in five fought under courses sees one burn. The sail is lost. Men are taken
+from the sails to fight the fire aloft, and go back when it is out. A fire too big for them comes
+down on deck, and is fought there like any other fire. The French take the same risk, and haul up
+their courses within a mile as you do; a lugger keeps her lugs.
+
 ## Furled, in its gear, or split
 
 A sail can be furled (stowed on its yard), set, or in its gear (clewed up but not stowed). When

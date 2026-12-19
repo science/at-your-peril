@@ -114,7 +114,7 @@ export const FINDINGS = {
   "heel-against": { role: "master", nature: "harm", about: "quarters", closedBy: "cause" },
   // The master's (T125, fighting sail; docs/references/fighting-sail.md): at quarters, an armed enemy within a mile and
   // closing, the courses set: shall he haul them up and take in the topgallants? Once a fight: told no, he lets it be.
-  "fighting-sail": { role: "master", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE },
+  "fighting-sail": { role: "master", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE, stops: true },
   // The first lieutenant's (T96, item 4; the user's fight with the Vigilante): firing as they bear at a vessel beyond the
   // range at which most of our broadside does good work; he says how close to go. Each ten minutes it holds is a matter.
   "beyond-good-work": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },

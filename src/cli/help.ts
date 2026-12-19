@@ -170,8 +170,8 @@ To slow her without taking sail in, spill the wind: the yards braced to it, the 
   spill the sails             every sail at once, kept set ("spill everything"); before the wind the
                               square sails are clewed up instead
   fill the main topsail       draw again; "fill the sails" fills every one shivered or spilled
-"Spill the sails and set topsails" is the plan topsails: every taking-in begins with a spill.
-To stop her quickly, "lay all aback" (help aback).
+To stop her: "lay all aback" (help aback). For action, "make fighting sail": the courses hauled up,
+topgallants in ("up courses"; "let fall the courses"); offered as foes close; set, they can burn.
 ${more("sails.md")}`,
     examples: { orders: ["make sail topsails", "topsails", "set plain sail", "reef topsails", "make sail all sail", "set studding sails",
       "shorten sail", "take in sail", "take in sails", "make more sail", "take another reef", "shake out a reef", "shake out the reefs", "crowd sail", "make all sail she can carry",

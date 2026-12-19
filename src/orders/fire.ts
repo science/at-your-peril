@@ -14,11 +14,21 @@
  *   Six men put out a new fire in about four minutes. At size 4 it is spreading (`FireSpreading`); at 8 it is at the
  *   magazine and the ship is lost (`FireLost`; ending the level is the raid's, BA9).
  *
- * Left for later: smoke, the fire in the rigging, flooding the magazine, the men taken from the guns, the surgeon's
- * burns, the umpires' ruling of fire in the sham fight.
+ * - **A course afire** (T125, fighting sail; docs/references/fighting-sail.md: the Rose's broadside "set fire to [the
+ *   privateer's] foresail" in 1795, the Racehorse set the Astrea's mainsail on fire in 1811, the Temeraire's foresail
+ *   caught at Trafalgar). Each gun fired may set alight a course set in her own ship, or in a ship within musket shot of
+ *   her (COURSE_FIRE_PER_GUN). The sail is lost; the fire is aloft, seen at once, and fought by men taken from the sail
+ *   trimmers (a work party, parties.ts), who come back when it is out. It starts at a size of one to three: past the
+ *   firemen's six it grows, and at FIRE_SPREADING it has come down on deck, a fire like any other.
+ *
+ * Left for later: smoke, flooding the magazine, the men taken from the guns, the surgeon's burns, the umpires' ruling
+ * of fire in the sham fight.
  */
 import { Rng } from "../core/rng.ts";
 import { atQuarters } from "./quarters.ts";
+import { MUSKET_SHOT } from "./convoy.ts";
+import { drawParty, releaseParty } from "./parties.ts";
+import type { Shot } from "./firing.ts";
 import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { seedFor, type Vessel, type World } from "./world.ts";
@@ -35,7 +45,18 @@ export interface Fire {
   /** When the men are at it (found, and a minute more when not at quarters). */
   foughtFrom?: number;
   spreading?: boolean;
+  /** Burning in a course aloft (T125): the sail's id. Spreading, it comes down on deck and this is cleared. */
+  aloft?: string;
 }
+
+/**
+ * The chance that a gun fired sets alight one course set close to it: one of her own, or of a ship within musket shot
+ * (T125). ESTIMATE, measured (handoff log, T125): about one close fight in five fought under courses has a course afire.
+ */
+export const COURSE_FIRE_PER_GUN = 0.0005;
+/** Where a course afire is fought from. */
+const COURSE_PLACE: Record<string, FirePlace> = { "fore-course": "forward", "main-course": "amidships" };
+const ALOFT_SIZE = { least: 1, most: 3 };
 
 /** A ball lodged is often found and dug out before it catches; one through her seldom stays in her timbers. */
 export const FIRE_CHANCE = { lodged: 0.15, through: 0.03 };
@@ -79,6 +100,53 @@ export function hotBall(world: World, v: Vessel, u: number, how: "lodged" | "thr
   return startFire(world, v, placeAlong(v, u), atQuarters(world, v));
 }
 
+/** The courses set in her: those a gun fired close by may set alight. */
+function setCourses(v: Vessel): string[] {
+  return Object.keys(COURSE_PLACE).filter((id) => { const s = v.ship.sails[id]; return !!s && s.stage === "set" && !s.lost && !s.split; });
+}
+
+/** Her course `id` takes fire: the sail lost, a fire aloft seen at once, men from the sails to fight it. */
+export function courseAfire(world: World, v: Vessel, id: string, size: number): GameEvent {
+  v.ship.sails[id]!.split = true;
+  const f: Fire = { place: COURSE_PLACE[id]!, size, started: world.t, findAt: world.t, found: true, foughtFrom: world.t, aloft: id };
+  (v.fires ??= []).push(f);
+  drawParty(world, v, `fire:${id}`, FIREMEN, "trimmers");
+  return { t: world.t, type: "CourseAfire", significance: 2, data: { ship: v.id, sail: id, name: v.cls.sails.find((s) => s.id === id)?.name ?? id } };
+}
+
+/**
+ * Each ship's guns fired this step (`fired`, by ship id): a course set in her, or in a ship within musket shot of her,
+ * may take fire (T125). On each ship's own dice for it, so that no other chance in the game is moved.
+ */
+export function coursesNearGuns(world: World, fired: Map<string, number>): GameEvent[] {
+  const out: GameEvent[] = [];
+  for (const [by, guns] of fired) {
+    const from = world.ships.find((v) => v.id === by);
+    if (!from || guns <= 0) continue;
+    for (const v of world.ships) {
+      if (v !== from && (v.cls.boat || Math.hypot(v.ship.x - from.ship.x, v.ship.y - from.ship.y) > MUSKET_SHOT)) continue;
+      for (const id of setCourses(v)) {
+        const dice = courseDice(world, v);
+        if (!dice.chance(1 - (1 - COURSE_FIRE_PER_GUN) ** guns, "fire.course")) continue;
+        out.push(courseAfire(world, v, id, ALOFT_SIZE.least + (ALOFT_SIZE.most - ALOFT_SIZE.least) * dice.next()));
+      }
+    }
+  }
+  return out;
+}
+
+/** The guns fired in these events, live or blank (the flash and the wad are the same). */
+export function gunsIn(events: GameEvent[]): number {
+  let n = 0;
+  for (const e of events) if (e.type === "ShotsFired") n += (e.data!.shots as Shot[]).length;
+  return n;
+}
+
+function courseDice(world: World, v: Vessel): Rng {
+  world.umpires ??= {};
+  return (world.umpires[`course-fire:${v.id}`] ??= new Rng(seedFor(world.rng, `course-fire:${v.id}`)));
+}
+
 /** One step of every fire aboard every ship. */
 export function stepFires(world: World, dt: number): GameEvent[] {
   const out: GameEvent[] = [];
@@ -96,13 +164,17 @@ export function stepFires(world: World, dt: number): GameEvent[] {
       f.size = fireGrows(f.size, men, dt);
       if (!f.spreading && f.size >= FIRE_SPREADING) {
         f.spreading = true;
-        out.push({ t: world.t, type: "FireSpreading", significance: 2, data });
+        out.push({ t: world.t, type: "FireSpreading", significance: 2, data: { ...data, ...(f.aloft ? { aloft: f.aloft } : {}) } });
+        if (f.aloft) { releaseParty(v, `fire:${f.aloft}`); delete f.aloft; }
       }
       if (f.size >= FIRE_LOST) {
         v.burnt ??= world.t;
         out.push({ t: world.t, type: "FireLost", significance: 3, data });
       }
-      if (f.size <= 0) out.push({ t: world.t, type: "FireOut", significance: 1, data });
+      if (f.size <= 0) {
+        out.push({ t: world.t, type: "FireOut", significance: 1, data });
+        if (f.aloft) releaseParty(v, `fire:${f.aloft}`);
+      }
     }
     v.fires = v.fires.filter((f) => f.size > 0 && f.size < FIRE_LOST);
   }

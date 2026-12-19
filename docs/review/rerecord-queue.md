@@ -54,6 +54,23 @@ To add just before the run:
 - Tests: `["disguise_ship", "disguise"]` in `test/command/deck-jev.test.ts`, and `["disguise", "disguise"]` in
   `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
 
+### T125: fighting sail (4b, 2026-12-19)
+
+No new intent, Jev verb or model kind: hauling up the courses and letting them fall are `handle-sail` (work `clew-up`
+or `set`, sails `courses` or one course), which both know. The lexicon reads "up courses", "let fall the courses",
+"let fall the foresail" and "haul aboard the tacks" (fixture groups `haul-up-courses` and `set-courses`), and takes
+the player's "make fighting sail", "fighting tops" and "battle sails" as "haul up the courses and take in the
+topgallants" (`landsman.ts`, row `fighting-sail`; fixture group `landsman-fighting-sail`, lexicon lines only). To add
+just before the run:
+
+- The model's prompt, beside the landsman's line: "'Fighting sail', 'fighting tops' or 'battle sails' is the courses
+  hauled up and the topgallants taken in: two handle-sail orders, the second after the first."
+- Jev's `handle_sail` examples may gain "let fall the courses" (set) and "up courses" (clew-up), which changes Jev's
+  requests, so only together with the rest.
+- Lines to record: `haul-up-courses` jev "get the courses up out of the way of the guns"; `set-courses` jev "let fall
+  the foresail and mainsail", model "we need the speed, let fall the courses again"; `landsman-fighting-sail` jev "put
+  her under fighting sail", model "strip her down to fighting canvas before we close".
+
 ## Done
 
 ### The re-record of 2026-12-19 (branch worktree-rerecord-morning, run 2026-12-19)

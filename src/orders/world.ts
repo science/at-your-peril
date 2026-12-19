@@ -81,7 +81,7 @@ import type { ChartNote, Coast } from "../coast/coast.ts";
 import { stepBatteries, type Battery } from "./battery.ts";
 import { commandBattery } from "./battery-commander.ts";
 import { watchFurnaces } from "./furnace.ts";
-import { stepFires, type Fire } from "./fire.ts";
+import { coursesNearGuns, gunsIn, stepFires, type Fire } from "./fire.ts";
 import { stepRaid, watchRaidLevel, type Raid, type RaidGround, type RaidLevel } from "./raid-ashore.ts";
 import type { Council } from "./raid-council.ts";
 import type { RaidPlan } from "./raid.ts";
@@ -746,6 +746,11 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...stepRepairs(world, me));
   // Quarters and the guns aboard the others, by the same code, each told to her own (people-aboard.md, M2).
   const aboard = new Map(others.map(({ v }) => [v.id, world.sailedOnly ? [] : [...stepQuarters(world, v), ...stepGuns(world, v), ...stepFiring(world, v)]]));
+  // A course set near the guns fired may take fire (T125): ours told, another ship's burns as she will.
+  if (!world.sailedOnly) {
+    const fired = new Map([[me.id, gunsIn(events)], ...others.map(({ v }) => [v.id, gunsIn(aboard.get(v.id)!)] as [string, number])]);
+    for (const e of coursesNearGuns(world, fired)) (e.data!.ship === me.id ? events : aboard.get(String(e.data!.ship)))?.push(e);
+  }
   // Each shot's fall and strikes are told to the ship that fired it.
   const shot = world.sailedOnly ? [] : stepShot(world, DT);
   // What arrives at our ship of the enemy's shot: its kind and where it was aimed (T106).

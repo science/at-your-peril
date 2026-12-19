@@ -726,7 +726,9 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "RaidEnded": return null; // the session gives the letter and ends the level
     // Fire aboard (batteries.md, model 6).
     case "FireFound": return `Fire, sir! In the ${FIRE_PLACES[String(d.place)] ?? "hold"}. ${d.quarters ? "The firemen are at it." : "I'm turning the hands up to it."}`;
-    case "FireSpreading": return "The fire's spreading, sir! I've put more men to it.";
+    case "FireSpreading": return d.aloft ? "The fire's come down on deck, sir! I've put more men to it." : "The fire's spreading, sir! I've put more men to it.";
+    // T125: a course set alight by the guns' flash and wads; the sail trimmers are taken from the sails to it.
+    case "CourseAfire": return `The ${String(d.name)} is afire, sir! I've men from the sails at it.`;
     case "FireOut": return "The fire's out, sir.";
     case "FireLost": return "The fire's reached the magazine, sir!";
     case "LandSighted": {

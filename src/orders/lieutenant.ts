@@ -38,7 +38,7 @@ import { shotAllowed, withinWill } from "./firing.ts";
 import { factsOf, heelAgainst, reachOf, sideBearing } from "./tactics.ts";
 import { sightOf } from "./sight.ts";
 import { armedEnemy } from "./enemies.ts";
-import { COURSES } from "../crew/manoeuvres.ts";
+import { fightingCourses, FIGHTING_SAIL_RANGE } from "./fighting-sail.ts";
 import { sailsInHand } from "../crew/sail-handling.ts";
 import { beaufortForce } from "../weather/beaufort.ts";
 import { presetSet } from "../ship/ship.ts";
@@ -372,19 +372,15 @@ function rakeComing(world: World): Seen | null {
   });
 }
 
-/** Within this of an armed enemy, closing, the master offers fighting sail (T125: "as they near gun range"; ESTIMATE, a mile). */
-export const FIGHTING_SAIL_RANGE = NAUTICAL_MILE;
-
 /**
  * The sails she hauls up or takes in for action (T125; docs/references/fighting-sail.md): the courses, kept out of the
  * guns' flash and off the deck, and the topgallants and royals, which want men aloft. A brig, whose boom mainsail is
  * her main lower sail, hauls up only her fore course. Those of them set or being set.
  */
 export function fightingSailOff(v: Vessel): { courses: string[]; light: string[] } {
-  const brig = v.cls.sails.some((s) => s.id === "spanker" && s.mast === "main");
   const meant = sailsInHand(v.crew.sails, v.ship, v.cls);
   const set = (id: string) => meant[id]?.stage === "set" && !v.ship.sails[id]?.lost && !v.ship.sails[id]?.split;
-  const courses = (brig ? ["fore-course"] : COURSES).filter(set);
+  const courses = fightingCourses(v.cls).filter(set);
   const light = v.cls.sails.filter((s) => /-(?:topgallant|royal)$/.test(s.id) && set(s.id)).map((s) => s.id);
   return { courses, light };
 }
