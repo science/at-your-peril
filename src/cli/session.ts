@@ -42,7 +42,7 @@ import { DODGE_S, dodgeWithin } from "../crew/station.ts";
 import { ourSailAnswer, whichAnswer } from "./deck.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { goTo, onDeck, stationOf, type Where } from "../orders/cabin.ts";
-import { captainDown } from "../orders/wounded.ts";
+import { captainDown, holdLieutenant, RUNNER_S } from "../orders/wounded.ts";
 import { chartOf, eraseAll, eraseMark, eraseOf, eraseOlderThan, type PencilMark } from "../orders/chart.ts";
 import { levelAim, noteCaptain } from "../orders/level-orders.ts";
 import { orderBookOf, type Told } from "../orders/order-book.ts";
@@ -119,6 +119,10 @@ export interface Session {
   trace: Trace | null;
   /** Lines produced by events and reports, drained by execute/tick. */
   pending: string[];
+  /** Orders sent up from the cockpit by a midshipman, with the captain wounded (--nerve; the-captain-wounded.md, W3): each as understood, and when it reaches the deck. */
+  runner?: { due: number; line: string; reply: Reply }[];
+  /** An order from the cockpit being carried out: not sent up again, nor logged again. */
+  carrying?: boolean;
   /** The officer's question standing when lines were last handed to the captain (inquiryKey), for the call for orders (T34). */
   heard?: string | null;
   /**
@@ -271,6 +275,7 @@ function onEvent(s: Session, e: GameEvent): void {
 }
 
 function onStep(s: Session, w: World, events: GameEvent[]): void {
+  if (s.runner?.length) carryUp(s, w);
   for (const watch of s.observers) watch(w, events);
   if (s.journal) journalStep(s.journal, w, events);
   if (s.desk) poll(s.desk, w); // a decision raised in this step is sent at once
@@ -287,6 +292,34 @@ function onStep(s: Session, w: World, events: GameEvent[]): void {
     s.lastReport = v;
     s.lastReportT = w.t;
   }
+}
+
+/**
+ * The orders from the cockpit that reach the deck in this step (W3): carried out as the captain gave them, without
+ * being understood or logged again (the log has the line as he gave it, and a replay sends it up again). An order of
+ * the ship's own holds the first lieutenant's fighting; a question, or handing him the fight, does not.
+ */
+function carryUp(s: Session, w: World): void {
+  const due = s.runner!.filter((o) => w.t >= o.due - 1e-9);
+  if (!due.length) return;
+  s.runner = s.runner!.filter((o) => !due.includes(o));
+  for (const o of due) {
+    if (o.reply.kind === "directive" && holdsTheFight(o.reply.directive)) holdLieutenant(w);
+    const kept = s.history.length, record = s.record;
+    s.carrying = true;
+    s.record = null;
+    let out: string[];
+    try { out = run(s, o.line, o.reply, false) as string[]; } finally { s.carrying = false; s.record = record; s.history.length = kept; }
+    const at = `[${shipsTime(w.t).slice(0, 5)}]`;
+    s.pending.push(`${at} ${spoken("first-lieutenant", `Your order, sir: ${o.line}.`)}`, ...out.map((x) => `${at} ${x}`));
+  }
+  if (s.clock.autoPause !== "off") pause(s.clock);
+}
+
+/** Every step of an order but a question and "fight her as you see fit" is the captain's own fight. */
+function holdsTheFight(d: Directive): boolean {
+  for (let x: Directive | undefined = d; x; x = x.then) if (x.intent.kind !== "ask" && x.intent.kind !== "discretion") return true;
+  return false;
 }
 
 function flushTrace(trace: Trace): void {
@@ -615,6 +648,12 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
 
     const reply = given ?? understood!.reply;
     if (understood) note(s, understood.unresolved ? { tier: null } : { tier: "lexicon", reply });
+    // The captain in the cockpit (--nerve, W3): the order goes up by a midshipman, and is carried out when he gets there.
+    if (reply.kind === "directive" && captainDown(world) && !s.carrying) {
+      (s.runner ??= []).push({ due: world.t + RUNNER_S, line: text, reply });
+      note(s, { kind: "order" });
+      return [`(You send a midshipman up to the first lieutenant with the order: "${text}".)`];
+    }
     if (reply.kind === "clarify") {
       note(s, { kind: "clarify" });
       if (understood) s.clarified = text;

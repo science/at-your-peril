@@ -279,6 +279,24 @@ before the run:
   `QUESTION_VERBS` and `SAY`.
 - The model: kind `ask-tide` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), described beside `ask-depth`.
 
+### Fight her as you see fit (T111, the captain wounded, W3, 2026-12-18)
+
+Intent `{ kind: "discretion" }`: with the captain below wounded (`--nerve`, docs/design/the-captain-wounded.md), his
+orders carried up from the cockpit hold the first lieutenant's own fighting, and this hands the fight back to him. On
+deck, with the captain well, the first lieutenant answers that he has her himself. The lexicon reads "fight her as you
+see fit", "fight the ship as you think best", "use your discretion", "take the ship and fight her", "carry on fighting
+her" (`DISCRETION` in `src/command/deck-lexicon.ts`, before the raid's frames). An order on deck, answered by the first
+lieutenant (`giveDiscretion` in `src/orders/wounded.ts`). Fixture group `fight-as-you-see-fit`, with Jev and model lines
+unrecorded until the run. Listed in `WAITING_FOR_RERECORD`.
+To add just before the run:
+- Jev: verb `use_discretion` ("leave the fight to the first lieutenant's judgement while the captain is below: 'fight
+  her as you see fit', 'use your discretion'"), no values. In `src/command/decide.ts`: `use_discretion: "discretion"` in
+  `VERB_KIND`.
+- The model: kind `discretion` in `DECK_KEYS`, no fields, described in the prompt beside `withdraw`; put it into
+  `MODEL_INTENT_KINDS`.
+- Tests: `["use_discretion", "discretion"]` in `test/command/deck-jev.test.ts`, and `["discretion", "discretion"]` in
+  `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
+
 ### Storm a battery, and recall the party (T85 BA8b, 2026-12-17)
 
 Intent `{ kind: "storm"; battery?; work? }` opens the raid's council on a battery (batteries.md, model 8): the

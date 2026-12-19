@@ -24,6 +24,7 @@ Type help <topic> for any of these:
   sails      sail plans, shortening and making sail, the standing order to carry all she can
   aback      stop her quickly: lay all aback, back a topsail or several, and the risk to the masts
   sweeps     row her in a calm with the long oars: all or half of them, laid in, the men relieved
+  wounded    with --nerve: the captain wounded, his orders sent up to the first lieutenant
   time       the clock, rates, next and wait, auto-pause
   officers   who speaks up and why, answering their questions, silencing them
   trials     the buoy courses: written orders, marks, rounding, penalties, par
@@ -290,6 +291,29 @@ sweeps too, and use them in a calm as their captains see fit.
 To try them, the first command in a flat calm all day (kept in a recorded game):
   npm start first-command -- --calm
 More: docs/player/sails.md
+```
+
+## help wounded: Struck down
+
+Also found by: wound, cockpit, struck down, discretion, nerve. The guide's page: [Struck down](first-command.md).
+
+```text
+STRUCK DOWN
+
+Only with the ship's company in action switched on (npm start first-command -- --nerve), which is
+still being built. In a real fight a man struck down near where you stand on deck may be you. You
+are wounded and carried below to the cockpit, and are out of the fight for the rest of the day.
+You are never killed, and you are well again by the next mission.
+
+In the cockpit you have no chart and no compass, and cannot go on deck again: the surgeon will not
+hear of it. The first lieutenant has the ship. He fights her against the nearest enemy fighting
+us, turns to the next when she strikes or breaks off, and with none left waits for your orders.
+
+Your orders still go up to him, by a midshipman: each is carried out about a minute after you
+give it. An order of yours for the ship stops him fighting her his own way until you say:
+  fight her as you see fit    the fight is his again ("use your discretion")
+Status, help and the clock answer at once.
+More: docs/player/first-command.md
 ```
 
 ## help time: Time and pausing

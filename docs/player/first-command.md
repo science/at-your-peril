@@ -583,6 +583,25 @@ off, or our flags blow end-on toward her, the signal midshipman says why after a
 A vessel that is not our prize is not ours to signal. The god view writes each prize's pendant and
 orders under her.
 
+## Struck down (with `--nerve`)
+
+The ship's company in action is still being built, and is off unless you start the level with
+`npm start first-command -- --nerve`. With it on, in a real fight a man struck down near where you
+stand on the quarterdeck may be you. You are wounded and carried below to the cockpit, out of the
+fight for the rest of the day. You are never killed, and you are well again by the next mission,
+as a captain in the novels of the period always is.
+
+In the cockpit you have neither the chart nor the tell-tale compass, and you cannot go on deck again:
+the surgeon will not hear of it. The first lieutenant has the ship. He fights her by his own
+judgement against the nearest enemy fighting you. When she strikes or breaks off he turns to the
+next, and with none left he says so and waits for your orders.
+
+Your orders still reach him, carried up by a midshipman: each is carried out about a minute after you
+give it, and he tells you when it is. An order of yours for the ship stops him fighting her his own
+way, so that he does not undo it; "fight her as you see fit" (or "use your discretion") hands the
+fight back to him. Questions go up and come back the same way. Status, help and the clock answer at
+once.
+
 ## The end of the day
 
 The day ends when both escorts have struck and every merchant is taken or gone, or when the

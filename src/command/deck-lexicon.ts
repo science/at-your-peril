@@ -886,7 +886,17 @@ const WITHDRAW = [
   /^call (?:raiding |landing |shore )?party back$/,
 ];
 
+/** The fight handed to the first lieutenant while the captain lies below wounded (the-captain-wounded.md, W3). */
+const DISCRETION = [
+  /^fight (?:her|ship) (?:as you (?:see|think) fit|as you judge best|as you think best|yourself)$/,
+  /^(?:use (?:your )?(?:own )?|at your )discretion$/,
+  /^(?:you have|take) (?:ship|her|deck) and fight her$/,
+  /^carry on fighting (?:her|ship)$/,
+  /^fight on as you (?:see|think) fit$/,
+];
+
 function readRaid(said: string): DeckIntent | null {
+  if (DISCRETION.some((f) => f.test(said))) return { kind: "discretion" };
   if (WITHDRAW.some((f) => f.test(said))) return { kind: "withdraw" };
   for (const f of STORM) {
     const m = f.exec(said);

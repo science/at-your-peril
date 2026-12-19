@@ -5381,6 +5381,31 @@
       ]
     },
     {
+      "id": "fight-as-you-see-fit",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fight her as you see fit",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "discretion"
+        }
+      },
+      "lexicon": [
+        "fight her as you see fit",
+        "Mr Ashby, fight the ship as you think best",
+        "use your discretion",
+        "take the ship and fight her",
+        "carry on fighting her"
+      ],
+      "jev": [
+        "tell Mr Ashby the fight is his to manage now, he needn't wait on me"
+      ],
+      "model": [
+        "I can't see a thing from down here: let him handle her however he judges right"
+      ]
+    },
+    {
       "id": "withdraw-party",
       "section": "deck",
       "status": "active",

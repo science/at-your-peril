@@ -266,6 +266,28 @@ ${more("sails.md")}`,
       commands: ["out sweeps", "man the sweeps", "sweep her", "man half the sweeps", "lay in the sweeps", "in sweeps", "relieve the men at the sweeps", "fresh hands to the sweeps"] },
   },
   {
+    id: "wounded", title: "Struck down", aliases: ["wound", "cockpit", "struck down", "discretion", "nerve"],
+    summary: "with --nerve: the captain wounded, his orders sent up to the first lieutenant",
+    guide: "first-command.md",
+    body: `STRUCK DOWN
+
+Only with the ship's company in action switched on (npm start first-command -- --nerve), which is
+still being built. In a real fight a man struck down near where you stand on deck may be you. You
+are wounded and carried below to the cockpit, and are out of the fight for the rest of the day.
+You are never killed, and you are well again by the next mission.
+
+In the cockpit you have no chart and no compass, and cannot go on deck again: the surgeon will not
+hear of it. The first lieutenant has the ship. He fights her against the nearest enemy fighting
+us, turns to the next when she strikes or breaks off, and with none left waits for your orders.
+
+Your orders still go up to him, by a midshipman: each is carried out about a minute after you
+give it. An order of yours for the ship stops him fighting her his own way until you say:
+  fight her as you see fit    the fight is his again ("use your discretion")
+Status, help and the clock answer at once.
+${more("first-command.md")}`,
+    examples: { orders: [], commands: ["fight her as you see fit", "use your discretion"] },
+  },
+  {
     id: "time", title: "Time and pausing", aliases: ["clock", "pause", "next", "wait", "speed", "autopause", "rate"],
     summary: "the clock, rates, next and wait, auto-pause",
     guide: "time.md",

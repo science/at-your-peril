@@ -216,6 +216,8 @@ export type DeckIntent =
   | { kind: "storm"; battery?: string; work?: "spike" | "destroy"; place?: string }
   /** Recall the raiding party: they give up what they are about and fall back to the boats (model 8). */
   | { kind: "withdraw" }
+  /** The captain below wounded hands the fight back to the first lieutenant: "fight her as you see fit" (the-captain-wounded.md, W3). */
+  | { kind: "discretion" }
   | { kind: "take-off"; boat: string; party?: string; place?: string }
   /**
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
@@ -261,7 +263,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true,
+  "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

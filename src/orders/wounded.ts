@@ -29,11 +29,15 @@ export const CAPTAIN_REACH = 5;
 export const CAPTAIN_SHARE = 0.04;
 /** Carried down three ladders to the cockpit (s; ESTIMATE). */
 export const CARRY_S = 60;
+/** A midshipman runs an order up from the cockpit to the first lieutenant, in action (s; ESTIMATE). */
+export const RUNNER_S = 60;
 
 /** The wound: when, and by whose shot. */
 export interface Wound {
   t: number;
   by: string;
+  /** An order of the captain's from below holds the first lieutenant's own fighting, until he hands it back (W3). */
+  held?: true;
 }
 
 /** Our captain is wounded and below for the rest of the mission. */
@@ -109,7 +113,7 @@ function nearestFighting(world: World): Vessel | null {
  * ship's commander, so the coded captain never stands her down (he would beat the retreat).
  */
 export function stepWounded(world: World): GameEvent[] {
-  if (!world.wounded || world.forecast) return [];
+  if (!world.wounded || world.forecast || world.wounded.held) return [];
   const me = ours(world), c = captainOf(me);
   if (c?.boarding) return [];
   if (c) {
@@ -128,4 +132,22 @@ export function stepWounded(world: World): GameEvent[] {
   if (!c) return [];
   me.officer = null;
   return [{ t: world.t, type: "LieutenantEngages", significance: 2, data: { ...gone, name: null } }];
+}
+
+/**
+ * An order of the captain's, carried up from the cockpit (W3): the first lieutenant gives up his own fighting, so the
+ * coded captain's next look does not undo it, and fights her by the captain's orders until he hands it back.
+ */
+export function holdLieutenant(world: World): void {
+  if (!world.wounded) return;
+  world.wounded.held = true;
+  const me = ours(world);
+  if (me.officer?.kind === "captain") me.officer = null;
+}
+
+/** "Fight her as you see fit": below wounded, the fight is the first lieutenant's again; on deck, the captain's own. */
+export function giveDiscretion(world: World): string {
+  if (!world.wounded) return "You have her yourself, sir.";
+  delete world.wounded.held;
+  return "Aye aye, sir. I'll fight her as I see fit.";
 }
