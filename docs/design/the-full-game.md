@@ -202,6 +202,24 @@ into chapter 1 (decided 3): the officers' skills as modifiers (milestone 3's con
 of treatment, and promotion of his own people as an interlude choice. Without them, the
 "character development" the user asks for has nothing to develop.
 
+**Nerve in action, a real problem as a fight goes on** (the user, 2026-12-18; not built). Not mutiny, but men's
+willingness to fight wearing out: guns served slower, men leaving their quarters or slipping below, a gun crew
+that will not come back to its gun, and in the end the people looking to the quarterdeck for the colours to come
+down. Captains' public letters said little of it, so the research looks where the detail survived: courts
+martial for the loss of a ship, the Chesapeake's inquiry, memoirs (`docs/references/morale-in-action.md`, being
+written). The idea, for both sides:
+- Each group's nerve in action starts from its confidence (`ships-company.md`, 3) and wears with the length of
+  the fight, men struck down around its gun, a raking fire, a broadside's shock, its officers falling and
+  fatigue (the sweeps' tiring is the first piece of that, `sweeps.md`); a well-led, crack crew wears slowest.
+- It shows in what the guns and the sails do (slower serving, a gun falling silent) and in what the officers tell
+  the captain, never as a number: "The men at the after guns are flagging, sir."
+- The period's remedies are the captain's orders: marines at the hatchways, an officer sent to the flagging
+  guns, a cheer, his own example on the quarterdeck. Each is a ledger event afterwards.
+- The French captain's decision to strike (`strike.ts`) reads his people's nerve as well as his tallies, which
+  is how the broadside's shock above reaches it.
+It comes with the ship's company's first steps, after the first command's playtest has set the fight's
+difficulty.
+
 ### 3. The captain's standing
 
 Five things, each kept as facts in the career save (`src/exercise/career.ts` keeps the first of
