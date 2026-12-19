@@ -1,7 +1,7 @@
 # The ship's company, first steps: nerve in action, belief in the captain, the officers' skills
 
-Status: **a plan for the user's go-ahead** (K0, written overnight 2026-12-18 to 19 by session 21). Nothing here is
-built. It expands `ships-company.md`'s work breakdown into a milestone plan, brought forward into chapter 1 as
+Status: **go-ahead for K1 to K3 behind `--nerve`** (the user, 2026-12-19, ticket T111). K1 and K2 are built, by
+session 21 ("As built: K1 and K2", below); K3 and the captain wounded are ce's, K4 is 4b's. It expands `ships-company.md`'s work breakdown into a milestone plan, brought forward into chapter 1 as
 `the-full-game.md` proposes (roadmap step 4, "the officers' skills"), and built around nerve in action, the user's
 "vital element". The research behind it: `docs/references/morale-in-action.md` (crews in action, 1796 to 1814) and
 `docs/references/ships-company-research.md` (the station and quarter bills, discipline and punishment, cutting-out
@@ -256,6 +256,89 @@ the note (section 3: the *Hermione* retaken in 1799, the *Chevrette* in 1801, th
 boats in tow and arriving together, discovery, each boat's task (cables, sails, helm), the fight on deck, getting
 out, and the rewards. Nerve is what those beats read for the boats' parties, which is why it comes first.
 
+## As built: K1 and K2 (2026-12-19, session 21)
+
+Both are behind `--nerve` where they could change a fight, and golden is unchanged with it off.
+
+**K1, the company in groups.**
+- Where it lives. The pure rules are in `src/crew/company.ts`, not a new `company` folder at rank 1 (see "Fit with
+  the architecture"): the groups are the quarter bill's, which is in `crew`, and nothing below rank 3 needs them.
+- The model. `Temper {quality, confidence, belief}` for each group, 0 ordinary, about -3 to +3. `standingOf` and
+  `bandOf` are the K1 functions; `breakShare` is the share of a group struck at which it breaks: poor about 15%,
+  ordinary 32%, good 50%. `Vessel.company` is absent at par, and `companyOf(v)` reads par without setting it.
+- Belief from the career. The career's company spirits (and a work-up's) become every group's belief when a level
+  starts. The command log's header keeps `spirits`, so a replay gets the same company.
+- Not done as written. `CrewSkill` is not yet derived from the groups, and regard is not read from them; both wait
+  for K5's ledger, which is where they would come from.
+- The player sees it through "how are the people?" (intent ask, about people; lexicon only, Jev and the model queued).
+  The first lieutenant gives the company's quality and how they stand toward the captain. If his own regard for the
+  captain is low, he gives only the quality. At quarters he says which guns stand and which do not.
+
+**K2, our nerve in action** (`src/orders/nerve.ts`, stepped in `stepWorld` after the rulings).
+- Who has it. Our ship, and any ship whose company has been set. K4 will set the French crews'. Boats never have
+  it, and it is cleared at the retreat.
+- What a group's nerve is made of. `1 - strain / breakShare - jolts + lifts`, from 0 to 1.
+  - Strain is mostly the ship's losses (0.65), less the group's own (0.35). A gun crew is four to ten men, and the
+    research's breaking points are the ship's losses.
+  - Fatigue at the sweeps adds to the strain.
+  - A shock jolts each group it reaches, and the jolt fades over five minutes.
+  - Lifts are K3's remedies (`liftNerve`).
+- The states.
+  - Flagging below 0.45: guns served slower and laid worse (skill × 0.8).
+  - Breaking only at a shock, never by losses alone. The odds are `shockOdds`: the shock's own odds, times
+    (1 - nerve) squared, times an ordinary crew's breakShare over the group's own.
+  - Broken after a minute: a core of a fifth stays, so the guns are silent (fewer than half a crew) and the trimmers'
+    work is short.
+  - Rallied when nerve comes back above 0.6.
+- The shocks.
+  - A raking shot that struck men shakes the guns at the end it came in at.
+  - A gun dismounted with men struck about it shakes its own crew.
+  - A third of the officers down shakes every group.
+  - The captain struck down is ce's (`captainDown`, `src/orders/wounded.ts`).
+  - Boarding, fire and a gun bursting are typed, but nothing raises them yet.
+  - Each ship rolls on her own dice (`seedFor(world.rng, "<id>:nerve")`), so nobody else's chance moves.
+- What the player hears. The first lieutenant tells changes of state (`NerveChanged`), including a break caused by a
+  shock between steps.
+- God view: `ShipFrame.nerve` (the standing, each group's nerve, state and share at work, the guard, the shocks) and
+  a nerve line in the damage panel.
+- Help and guide: help topic `nerve`, guide page `docs/player/nerve.md`. The REPL test is
+  `test/cli/nerve-words.test.ts`.
+- The measure is `./scripts/test.sh escorts straight --seeds 1-10 --damage real --escorts coordinated --nerve
+  [--quality N] [--belief N]`: the first command's straight plan, ten seeds. In every set all ten fights were won,
+  and crews flagged in every fight. A group broke in this many of the ten:
+  - a good crew (quality 2): 1;
+  - an ordinary crew: 2;
+  - a poor crew (quality -2): 5;
+  - a poor crew under a hated captain (belief -3): 9;
+  - a poor crew under a loved captain (belief 3) fights as an ordinary one, belief at 3 being one band (Q7).
+- Not met as written.
+  - The demo of a poor crew's waist running below when the *Vigilante* boards waits on boarding being built as a
+    shock.
+  - So does a strategies test on seeds. The REPL test and the measure stand in for both for now.
+
+## What mission 3 needs (proposals for the interview)
+
+Mission 3 (`the-fleet-is-out.md`) needs nothing from K for its phases 1 and 2. Its later phases lean on the company
+in these ways:
+
+- **Before its phase 4, K5, the treatment ledger.** Six men sent away in a small boat in December is a ledger event,
+  and a grief if they are lost; a transport's prize money is another. Today the company carried over from mission 2
+  is only the career's spirits, read at the start (K1). K5 would carry each group's temper in the save.
+- **K6's additions, with its phase 4.**
+  - A navigation skill for the junior officers (the midshipman, the master's mate). It decides whether a dispatch
+    sent in a prize gets through, and how fast.
+  - The lookout's eye, for the count of the fleet.
+  - The ship working without the officer sent away, his duties falling to the next man.
+- **K2b, with its phase 3: nerve aloft and fatigue over days.** A winter gale needs topmen who are slow, or refuse to
+  go aloft, when tired and afraid (the nearest the research has: the Spanish landmen at St Vincent). That needs the
+  station bill's groups (topmen by mast, the afterguard, the waisters) beside the quarter bill's. It also needs
+  fatigue that builds over days of weather, where today fatigue comes only from the sweeps. Men hurt aloft are struck
+  from those groups too.
+- **A K4 extension, for its phase 5: prisoners' nerve.** A transport taken with six hundred soldiers to guard is the
+  enemy's nerve applied to prisoners: whether they rise. That is not in K4's scope as planned; 4b has the note.
+- **The ruse with rockets** (the first lieutenant asking first) needs nothing from K: it is the pattern of asking
+  before firing under false colours.
+
 ## Fit with the architecture
 
 As `ships-company.md` section 9: a `company` folder at rank 1 (groups, quality, confidence, belief, nerve's pure
@@ -301,6 +384,14 @@ now (so the umpires' are not moved). The career save carries the company between
    the 1797 petitions).
 9. **The popular captain's edge is the game's premise,** modest beside the crew's quality, since no period source
    measures it; a crew new to its captain starts with less, which the record does show.
+10. **(Built K1 and K2.) The company's rules live in `src/crew/company.ts`,** not a new folder: the groups are the
+    quarter bill's, and nothing below `crew` needs them.
+11. **Nerve only for our ship and ships whose company is set,** so the French fight as they did until K4 sets theirs.
+12. **A raking shot shakes the guns at the end it came in at,** not every crew aboard; a gun dismounted with men
+    struck shakes its own crew. These are the shocks that come in the first command as built.
+13. **A raw crew is likelier to break at a shock, not only sooner worn** (`shockOdds`). Without that factor, a poor
+    crew broke no more often than an ordinary one (2 of 10 fights each): its nerve was lower, but the few shocks of a
+    fight came early, before losses told.
 
 ## Questions for the user (for the morning interview)
 

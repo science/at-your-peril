@@ -593,6 +593,38 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T111 K1 and K2: the company in groups, and our nerve in action (2026-12-19, nerve worktree, session 21)
+
+Plan: `the-ships-company-plan.md`, its "As built: K1 and K2" (what differs and the measure) and "What mission 3
+needs". Research: `docs/references/morale-in-action.md`, `ships-company-research.md`.
+
+- **Where it lives.**
+  - `src/crew/company.ts`: tempers, bands, `breakShare`, the nerve types.
+  - `src/orders/company.ts`: `companyOf`, "how are the people?".
+  - `src/orders/nerve.ts`: `stepNerve`, `nerveShock`, `shockOdds`, `liftNerve`, `groupsAtQuarters`, `brokenShare`,
+    `rakedShock`, `gunStruckShock`, `whereOf`.
+- **Where it touches others.**
+  - `guns.ts`: `gunSkill` reads `nerveSkill`, and `paceAt` reads `nerveWork`.
+  - `rulings.ts`: `enforce` takes the trimmers' share at work, and `stepRulings` raises the raking and gun-struck shocks.
+  - `src/cli/game.ts`: reads the spirits into belief.
+  - The god view: `ShipFrame.nerve`, and the damage panel.
+- **For K3 (ce).**
+  - `liftNerve(world, v, group | "all", amount, until?)`.
+  - `NerveState.guard`: the share of a breaking group held at its work.
+  - `NerveState.officerAt`.
+  - `groupsAtQuarters` for which groups to send to.
+- **For K4 (4b).**
+  - Set `v.company` on a French ship and she gets nerve.
+  - `brokenShare(v)` for striking.
+  - `nerveShock(world, v, kind)` for the shocks we deal her.
+- **Found.**
+  - A poor crew broke no more often than an ordinary one until `shockOdds` scaled by temper: in the first command
+    the few shocks come early, before the losses tell.
+  - "how are the men?" was also read as a work question, so the parse came back partial; `readWorkQuestion` no
+    longer takes people words alone.
+- **Measure:** `./scripts/test.sh escorts straight --seeds 1-10 --damage real --escorts coordinated --nerve
+  [--quality N] [--belief N]`.
+
 ### T108: words aboard, a landsman's word taken and answered in the sea's (2026-12-18, words-aboard worktree)
 
 - **Plan:** `docs/design/words-aboard.md`; research `docs/references/words-aboard.md` (Falconer 1780, Smyth 1867,

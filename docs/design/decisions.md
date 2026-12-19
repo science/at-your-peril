@@ -3,6 +3,22 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-19 (T111: the company in groups and our nerve in action, K1 and K2)
+
+- **Nerve breaks a crew only at a shock, never by losses alone,** as the research found ("a crew kept firing until
+  a shock came"). Losses wear nerve down to flagging, which slows the guns and spoils their laying; a shock (a raking
+  shot, a gun dismounted with men struck, the captain or a third of the officers down) may then break it.
+- **The ship's losses weigh more than a gun crew's own** (0.65 to 0.35): a crew is four to ten men, and the period's
+  breaking points are the ship's losses.
+- **A raw crew is likelier to break at a shock, as well as sooner worn** (`shockOdds`, scaled by an ordinary crew's
+  breakShare over its own). Measured on the first command's straight plan, ten seeds, all won: a group broke in 1, 2,
+  5 and 9 fights of 10 for a good, an ordinary, a poor, and a poor and hated crew. This is the user's "sometimes" at
+  par, with a poor crew and a bad record making it likelier (T111's Q2).
+- **The career's spirits are our company's belief when a level starts,** kept in the command log's header. Belief at
+  3 is worth one band of quality (Q7).
+- **Nerve only for our ship and ships whose company has been set,** so the French are unchanged until K4.
+- All behind `--nerve`, off by default; golden is unchanged with it off.
+
 ## 2026-12-19 (mission 3's plan: defaults for the user to overrule)
 
 - **Mission 3 is the Bantry Bay expedition as it happened** (`the-fleet-is-out.md`, research in
