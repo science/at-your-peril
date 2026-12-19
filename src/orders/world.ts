@@ -46,7 +46,7 @@ import { command, type Commander } from "./commander.ts";
 import { createBoats, type BoatsState } from "../crew/boats.ts";
 import { GENTLE_KN, HARD_KN } from "../exercise/exercise.ts";
 import { madeForPoint, sideToLay, stopStation, targetOf } from "./orders.ts";
-import { trackedVessel, vesselsInSight, type TrackedVessel } from "./tracked.ts";
+import { trackedVessel, vesselsInSight, watchFigure, type TrackedVessel } from "./tracked.ts";
 import { sightOf } from "./sight.ts";
 import type { Visibility } from "../weather/visibility.ts";
 import { keepKnown, knownDue, type KnownBook } from "./known.ts";
@@ -671,6 +671,15 @@ export function stepWorld(world: World): GameEvent[] {
   // not said (75's agent UAT: "Vigilante has the heels of us, sir, under all the sail she'll bear" at a knot under sweeps).
   if (envOf(world).wind.speed < BECALMED) {
     for (let i = events.length - 1; i >= 0; i--) if (events[i]!.type === "SpeedBeyond" || events[i]!.type === "SailForSpeed") events.splice(i, 1);
+  }
+  // "The heels of us" is said only of a vessel faster than we are: slower, he says her speed and ours by the watch's
+  // figure and the log, and that he cannot close her as fast as the captain would like (the coordinator's default 5,
+  // from the agent's UAT, 2026-12-19: "has the heels of us" of the Vigilante making two knots to our three).
+  for (let i = 0; i < events.length; i++) {
+    const e = events[i]!;
+    if (e.type !== "SpeedBeyond" || e.data?.why !== "heels" || typeof e.data.vessel !== "string") continue;
+    const f = watchFigure(world, e.data.vessel);
+    if (f && !("wait" in f)) events[i] = { ...e, data: { ...e.data, herKn: f.speedKn, ourKn: toKnots(Math.hypot(me.ship.u, me.ship.v)) } };
   }
   if (world.cabin) events.push(...stepCabin(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));

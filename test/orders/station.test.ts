@@ -158,6 +158,9 @@ describe("what the officers say, and what status shows", () => {
     expect(e("SpeedBeyond", { why: "heels" })).toBe("Master: The hoy has the heels of us, sir, under all the sail she'll bear.");
     // Close-hauled the studding sails would not draw (T83): he speaks of this course, not of all she may carry.
     expect(e("SpeedBeyond", { why: "heels", course: true })).toBe("Master: The hoy has the heels of us, sir, on this course, under all the sail that will draw.");
+    // Slower than us (the coordinator's default 5, 2026-12-19): not "the heels of us".
+    expect(e("SpeedBeyond", { why: "heels", herKn: 2, ourKn: 3 })).toBe("Master: I can't close the hoy as fast as you'd like, sir: she makes two knots to our three.");
+    expect(e("SpeedBeyond", { why: "heels", herKn: 3.4, ourKn: 3 })).toBe("Master: The hoy has the heels of us, sir, under all the sail she'll bear.");
     expect(e("SpeedBeyond", { why: "overrun" })).toBe("Master: We'll overrun the hoy, sir, even with every sail spilled.");
     // By his table's ladder (the-con.md, K5): the slowest he can hold her with the helm in balance, to the half knot above.
     expect(e("SpeedBeyond", { why: "handy", leastKn: 2.66 })).toBe("Master: We'll overrun the hoy, sir: I cannot hold her under three knots on this course and keep her handy.");

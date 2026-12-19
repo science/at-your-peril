@@ -137,7 +137,9 @@ does not ask leave, and his reports of it do not stop the game:
 - **If she cannot do it,** he says so once: "The hoy has the heels of us, sir, under all the sail
   she'll bear." or "We'll overrun the hoy, sir, even with every sail spilled." When more sail would
   not draw on this course (studding sails close-hauled), "on this course, under all the sail that
-  will draw": bear away, and he may make more.
+  will draw": bear away, and he may make more. When she is slower than you but you cannot close her
+  as fast as the order wants, he says so with her speed and yours, as the watch reckons them: "I can't
+  close the hoy as fast as you'd like, sir: she makes two knots to our three."
 - **After "Alongside, sir" he leaves the sail plan alone** and holds her by spilling and filling
   only, so that nothing changes under the men at the grapnels.
 - **A sail order from you takes the sail back, and ends his work.** That includes a plan ("make

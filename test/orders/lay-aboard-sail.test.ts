@@ -76,6 +76,17 @@ describe("he shortens sail not to overrun her", () => {
     expect(said).toHaveLength(1);
     expect(describeEvent(said[0]!, w)).toBe("Master: The hoy has the heels of us, sir, under all the sail she'll bear.");
   });
+
+  it("slower than us, she has not the heels of us: he says he cannot close her as fast as he'd like, and her speed to ours (the coordinator's default 5, 2026-12-19)", () => {
+    const w = astern({ preset: "topsails", windKn: 5, speedKn: 2, ahead: 600 });
+    w.objects.find((x) => x.id === "hoy")!.motion!.speed = 1; // m/s: two knots, in airs that give the frigate three
+    w.objects.find((x) => x.id === "hoy")!.motion!.target = 1;
+    sail(w, 240); // the watch has her course and speed
+    issueOrder(w, LAY);
+    const said = told(sail(w, 900), "SpeedBeyond");
+    expect(said.length).toBeGreaterThan(0);
+    expect(describeEvent(said[0]!, w)).toMatch(/^Master: I can't close the hoy as fast as you'd like, sir: she makes [a-z ]+ knots? to our [a-z ]+\.$/);
+  });
 });
 
 describe("whose the sail is", () => {

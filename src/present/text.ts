@@ -390,6 +390,11 @@ function eventWords(e: GameEvent, world: World): string | null {
         return d.why === "heels" ? `She'll not make ${knotsWords(Number(d.kn))}, sir, under ${d.course ? "all the sail that will draw on this course" : "all the sail she'll bear"}.` : `She'll not go as slow as ${knotsWords(Number(d.kn))}, sir, even with every sail spilled.`;
       }
       const name = vesselName(world, d.vessel);
+      // Slower than we are, she has not the heels of us (the coordinator's default 5, 2026-12-19): her speed to ours.
+      const halves = (kn: unknown) => Math.round(Number(kn) * 2) / 2;
+      if (d.why === "heels" && d.herKn !== undefined && d.ourKn !== undefined && halves(d.herKn) < halves(d.ourKn)) {
+        return `I can't close ${name} as fast as you'd like, sir: she makes ${knotsWords(halves(d.herKn))} to our ${knotsWords(halves(d.ourKn)).replace(/ knots?$/, "")}.`;
+      }
       return d.why === "heels" ? `${capital(name)} has the heels of us, sir, ${d.course ? "on this course, under all the sail that will draw" : "under all the sail she'll bear"}.` : `We'll overrun ${name}, sir, even with every sail spilled.`;
     }
     // Said as the seaman feels it, relative to her (Falconer's "veer" is the wind drawing aft), not clockwise or anticlockwise.
