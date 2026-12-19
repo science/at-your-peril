@@ -30,6 +30,7 @@ function ahead(off: number, cables: number): World {
   w.convoy!.vessels.find((x) => x.id === "vigilante")!.believes = "enemy";
   captainOf(her)!.fighting = false;
   us.colours = "british";
+  w.officers.silenced.push("spares-below"); // the spare topsails' question, asked first at quarters
   beatToQuarters(w);
   run(w, CLEAR_FOR_ACTION + 1);
   issueOrder(w, { kind: "steer", heading: 0 });
@@ -100,6 +101,8 @@ describe("yawing to fire as the broadside is ready (T107 part 3)", () => {
     expect(yawBand(w)!.band).toBe("beyond");
     const out = run(w, 20);
     expect(out.some((e) => e.type === "YawToFire")).toBe(false);
+    // Asked by the officers, at quarters as she is (the agent's UAT, 2026-12-19: an "opportunity" is never raised in action).
+    expect(w.officers.inquiry?.kind).toBe("yaw-beyond");
     const asked = lieutenantChecks(w, []).find((x) => x.kind === "yaw-beyond")!;
     expect(asked.proposal).toEqual({ kind: "yaw-beyond" });
     expect(asked.facts.side).toBe("starboard");

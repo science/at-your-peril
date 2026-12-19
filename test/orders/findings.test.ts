@@ -92,7 +92,7 @@ const NATURES: Record<FindingKind, Nature> = {
   "not-making-ground": "objective", "time-at-risk": "objective",
   "board-done": "objective", "next-station": "objective",
   "coming-up-hard": "danger", "to-quarters": "objective", "stand-down": "objective", "run-out": "objective", "draw-shot": "objective", "allowance-fired": "objective", "false-colours": "objective",
-  "rake-coming": "danger", "heel-against": "harm", "beyond-good-work": "harm", "yaw-beyond": "opportunity",
+  "rake-coming": "danger", "heel-against": "harm", "beyond-good-work": "harm", "yaw-beyond": "harm",
   becalmed: "harm", "sails-drawing": "harm", "out-ranged": "objective", "sweeps-tiring": "harm", // new with sweeps.md
   "signal-unread": "objective", "signals-blind": "objective", "recall-unanswered": "objective",
   "will-miss-stays": "harm", "in-irons": "harm", "aback-strain": "harm", "nothing-aback": "objective",

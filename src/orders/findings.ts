@@ -112,7 +112,8 @@ export const FINDINGS = {
   "beyond-good-work": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
   // The first lieutenant's (T107 part 3): yawing to fire as the broadside is ready, she lies beyond the guns' best
   // work; shall the master yaw her and fire at this range? Asked once in each spell in that band.
-  "yaw-beyond": { role: "first-lieutenant", nature: "opportunity", about: "quarters", closedBy: "cause", reask: ONCE },
+  // "harm", as beyond-good-work: an "opportunity" is never raised at quarters (the agent's UAT, 2026-12-19).
+  "yaw-beyond": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE },
   // The signal midshipman's (midshipman.ts): a hoist he cannot read, lying where he could not read
   // one, and our recall unanswered. A change of sail or course does not answer them.
   "signal-unread": { role: "signal-midshipman", nature: "objective", about: "signals", closedBy: "cause" },
