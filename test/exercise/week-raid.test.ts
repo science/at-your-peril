@@ -29,6 +29,8 @@ describe("a raid played from the week", () => {
     expect(r.outcome).toBe("spiked");
     expect(w.targets.erquy).toBe("standing");
     expect(r.words).toMatch(/spiked/);
+    // True of a raid by night as by day (the agent's UAT, 2026-12-19: "served again by tonight" after a night raid).
+    expect(r.words).toMatch(/drilled out and served again within the day\./);
   });
 
   it("withdrawn with no party sent: nothing gained, little noise, and the day passes", () => {

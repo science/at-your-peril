@@ -286,7 +286,7 @@ export function raidPlayed(week: Week, choice: Extract<Choice, { kind: "raid" }>
   if (r.state === "destroyed") week.targets[choice.battery] = "destroyed";
   const cost = costWords(r.wounded, r.killed) + (r.missing ? ` ${capital(men(r.missing))} missing ashore.` : "");
   if (r.state === "destroyed") return endDay(week, choice, "in-hand", "destroyed", `${capital(name)} is done for, sir: the guns spiked and the magazine blown. ${cost}`);
-  if (r.state === "spiked") return endDay(week, choice, "in-hand", "spiked", `We spiked the guns of ${name}, sir, but left the magazine: they'll have them drilled out and served again by tonight. ${cost}`);
+  if (r.state === "spiked") return endDay(week, choice, "in-hand", "spiked", `We spiked the guns of ${name}, sir, but left the magazine: they'll have them drilled out and served again within the day. ${cost}`);
   if (r.ended === "left" && !lost && !r.wounded) return endDay(week, choice, "in-hand", "withdrawn", `We went in for ${name}, sir, and brought the party off again without carrying it. ${cost}`);
   return endDay(week, choice, "in-hand", "beaten-off", `We tried ${name}, sir, and were beaten off. ${cost}`);
 }
