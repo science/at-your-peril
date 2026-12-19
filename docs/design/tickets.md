@@ -208,6 +208,16 @@ projectile, not when the decision is made to change shot or aim point."
    change after her first ruled broadside: "The umpires rule her firing chain at our rigging, sir" (the user,
    2026-12-18).
 
+**T103 is built** (21; staged): a quarter of the old chart's bottoms wrong (the surveyor armed fewer casts); our casts
+inked on it while the master's doubt is under two cables, kept by coast in the career. The user's answers on 21's
+questions: the old chart **stays in English fathoms** (French ones only in the quoted directions, which the master
+converts); **after the UAT of mission 2**, the old chart's errors vary across the sheet (Faden's own where known: his
+St Brieuc about 3 km east and half a mile north, Fréhel about right; a smooth distortion elsewhere), and the bay's
+middle prints fewer soundings, as Faden's plate does. **T104 is built** (ce): `directions` below, three sets (La
+Fresnaye and Bréhat Faden's own; Erquy road the game's, "from the notes of the Jersey pilots"), each sailed by a
+test; the master converts French fathoms and says what La Fresnaye leaves at low water. Sweeps moved to ce (plan
+now, built after 4b's measure).
+
 **T100 is built** (75; on main): the master's lee-shore offer while the room holds the scope, and the remark when it
 does not, judged by the land only while it is in sight, else by his reckoning and the lead.
 
