@@ -40,7 +40,7 @@ export const STEADY_WITH = 0.35;
  * K2's baseline, against which K2 and K4 were tuned (the after guns flag first under raking fire); the coordinator's
  * default named the after guns and the quarterdeck guns, measured as a variant in the-remedies.md for the user.
  */
-export const NEAR_HIM: readonly string[] = [];
+export const NEAR_HIM: readonly string[] = Object.freeze([]);
 /** A cheer, and how long it lasts (s), and how soon another is worth half (s) (ESTIMATES). */
 export const CHEER_LIFT = 0.08;
 export const CHEER_S = 180;
