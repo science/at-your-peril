@@ -457,6 +457,59 @@ To mend:
 
 When it reaches main, tell the coordinator.
 
+### T125. Fighting sail: the courses hauled up for action (at-your-peril-4b, after T115) (the user, 2026-12-19, UAT and research)
+
+The user: "I believe that ships of the line fought with 'fighting tops' sails only - courses and maybe other sails
+close to the deck we furled? Is that true for ships like the Pelican and the ships she is fighting? If so, it seems
+like all the ships should set their sails for fighting, and lowering the other sails for more speed would come with a
+risk of catching them on fire ... If furling is practice for all man of war, then when we approach gunnery range, the
+first LT or the master should ask to furl the lower sails to protect from fire or other risks. Lowering them again will
+be noticed but not argued, with 'lowering the courses for speed, but before firing again, I hope we'll able to furl
+them' or something along those lines." And: "We'd also need vocabulary to call for this set of sails: 'set fighting
+tops' or similar?"
+
+The research, `docs/references/fighting-sail.md` (2026-12-19, sourced, each claim marked): from the mid-1700s every
+man-of-war, ships of the line, frigates, sloops, privateers and Indiamen, British and French alike, normally fought
+under topsails, jib and spanker, the courses hauled up in their gear (not furled: they could be let fall again in
+minutes), the topgallants and staysails in. A brig-sloop kept her boom mainsail set (without it a brig "is no longer
+manageable", James). The reasons in the period source (Mainwaring): fewer men at the sails, the sails kept from shot,
+the view clear, and fire kept out of the canvas; James records courses set alight by gunfire (the *Rose* 1795, the
+*Astrea*'s mainsail 1811, the *Temeraire*'s foresail at Trafalgar). The courses came up when the captain committed to
+fight, often minutes before the first gun, not at the beat to quarters; they went down again to win the weather gauge,
+to catch or escape, and in light airs. The captain ordered it, the master carried it out. Luggers, cutters and
+gun-brigs: no source (ESTIMATE). The words: "haul up the courses", "clew up the foresail", "shorten sail to her
+topsails"; the reverse "let fall the foresail", "haul aboard the tacks", "set the courses". "Fighting sail" is a
+1600s term, and "make fighting sail" and "fighting canvas" are not period.
+
+The game already has the plan: fighting sail (`judgement.ts`, T80; the `topsails` preset), which the French captains
+fight under and below which the master will not take her in action. What is missing, the coordinator's defaults:
+
+1. **The master offers it.** When she nears gun range of an armed enemy she means to fight (at quarters, an enemy
+   within a mile and closing, our courses set), and she is not chasing one who runs or working for the weather gauge,
+   and the wind is above light airs: "Shall I haul up the courses and take in the topgallants, sir?" (a brig: the fore
+   course; her boom mainsail stays). Yes sets fighting sail for her rig. Asked once a fight; a no is not asked again.
+   This is a question with a deadline under T115's normal auto-pause.
+2. **Setting them again in action** (an order that sets a course while at quarters with an enemy within gunshot): the
+   master obeys and says so, without argument: "Let fall the courses, aye aye, sir. I'll have them up again before we
+   fire, if I may."
+3. **The risk:** a course set while guns are fired near it, ours or the enemy's within musket shot, may take fire: a
+   chance for each broadside fired while it is set (ESTIMATE, to be measured: about one fight in five fought under
+   courses at close range sees a course alight). A course alight is a fire aboard in the rigging (`src/orders/fire.ts`
+   leaves "the fire in the rigging" for later: this is it, kept small): the sail lost, cut away or burnt out in a few
+   minutes, the hands at it taken from the sails; a spreading one may reach the deck as a fire there.
+4. **All ships:** the French men-of-war already fight under it. Their coded captains take the same risk if they set
+   courses in action. Luggers and chasse-marées keep their lugs (no source; their sails are their way).
+5. **The words, through the parser:** the player's own "make fighting sail", "set fighting sail", "fighting tops",
+   "battle sails" read as fighting sail, answered in the period's words ("Haul up the courses, aye aye, sir.", as
+   T108's landsman words are answered in the sea's); "haul up the courses", "up courses", "clew up the courses",
+   "shorten sail to her topsails", "take in the topgallants"; the reverse "let fall the courses", "set the courses",
+   "haul aboard the tacks". Lexicon now; fixture lines, a Jev verb or the existing sail verb's values, and the model's
+   kind into the re-record queue (no paid run now). `help sails` and `docs/player/sails.md`.
+6. A first-command test: the master's offer as she closes the Vigilante; yes sets fighting sail; a course let fall in
+   action answered as above; and the fire's chance measured over seeds and said in the landing.
+
+When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
