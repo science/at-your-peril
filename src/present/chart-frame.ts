@@ -12,6 +12,7 @@
 import { BOTTOM_LETTERS, type Bottom } from "../coast/coast.ts";
 import { toLatLon, type LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
+import { FATHOM } from "../ship/ground-tackle.ts";
 import { BAY_OF_SAINT_BRIEUC, PLACES } from "../coast/places.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
 import { directionsFor, readDirections, sourceWords } from "../coast/directions.ts";
@@ -51,6 +52,12 @@ export interface ChartFrame {
   captain: { at: Where; to: Where | null };
   /** The casts of the lead, pencilled where the master reckoned she was, with the depth found (null: no bottom). */
   casts?: { lat: number; lon: number; fathoms: number | null; when: string; bottom: string | null }[];
+  /**
+   * The captain's own soundings written on the chart (T103, orders/chart-notes.ts): each cast taken while the master was
+   * sure of her place, in whole fathoms at low water with the bottom's letters, as the chart prints its own; `deeper`, no
+   * bottom at that depth. In the coast's latitude and longitude, where they were written: they do not move with the pencil.
+   */
+  notes?: { lat: number; lon: number; fathoms: number; deeper?: true; bottom: string | null; when: string }[];
   /** The wind as last had on deck (the user's UAT, 2026-12-17): from (deg true), mean speed (kn), force, and when; none before he has been below. */
   wind?: { from: number; kn: number; force: number; when: string };
   /** Her anchors in use, pencilled by the master's reckoning, with the swinging circle and its least water (A11). */
@@ -105,7 +112,8 @@ export function chartFrame(world: World): ChartFrame {
     if (m.kind === "vessel") return { ...base, kind: "vessel", ...at(world, m), course: m.course, speedKn: m.speedKn, range: Math.round(m.range) };
     return { ...base, kind: "bearing", from: at(world, m.from), bearing: m.bearing };
   });
-  const casts = (ours(world).casts ?? []).flatMap((k) => (k.reckoned ? [{ ...at(world, k.reckoned), fathoms: k.fathoms, when: clockTime(k.t), bottom: k.fathoms !== null && k.bottom ? castBottom(k.bottom) : null }] : []));
+  // A cast written on the chart in ink is no longer pencilled (its note stands where it was written).
+  const casts = (ours(world).casts ?? []).flatMap((k) => (k.reckoned && !k.noted ? [{ ...at(world, k.reckoned), fathoms: k.fathoms, when: clockTime(k.t), bottom: k.fathoms !== null && k.bottom ? castBottom(k.bottom) : null }] : []));
   // The sheet is printed paper: cut to hold what is printed, her departure, and every place ever pencilled on it
   // (the chart's reach), so rubbing out the pencil never shrinks it or leaves it blank.
   // Before the master has begun his reckoning, his departure is where she lies (reckonedOf).
@@ -136,6 +144,7 @@ export function chartFrame(world: World): ChartFrame {
   return {
     v: CHART_VERSION, sheet: sheetOf(points, world.coast ? COAST_MARGIN : MARGIN), printed, pencil, course, orders, captain: { at: c.at, to: c.moving?.to ?? null },
     ...(casts.length ? { casts } : {}),
+    ...notesOf(world),
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
     ...withAnchors(world),
     ...withDirections(world),
@@ -146,6 +155,19 @@ export function chartFrame(world: World): ChartFrame {
 function withDirections(world: World): Pick<ChartFrame, "directions"> {
   const sets = world.coast ? directionsFor(world.coast.name) : [];
   return sets.length ? { directions: sets.map((d) => ({ title: d.title, source: sourceWords(d), text: readDirections(d) })) } : {};
+}
+
+/** The captain's own soundings on the chart, from the coast's origin: none where nothing has been written. */
+function notesOf(world: World): Pick<ChartFrame, "notes"> {
+  const coast = world.coast, notes = world.chartNotes ?? [];
+  if (!coast || !notes.length) return {};
+  return {
+    notes: notes.map((n) => {
+      const g = toLatLon(coast.origin, n);
+      // Whole fathoms toward the shallow side, as the chart's own soundings are printed.
+      return { lat: deg(g.lat), lon: deg(g.lon), fathoms: Math.max(0, Math.floor(n.depth / FATHOM + 1e-6)), ...(n.deeper ? { deeper: true as const } : {}), bottom: n.bottom ? castBottom(n.bottom) : null, when: clockTime(n.t) };
+    }),
+  };
 }
 
 /**

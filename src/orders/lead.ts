@@ -66,7 +66,11 @@ const NO_WAY_KN = 0.5;
 
 /** A cast of the lead as the master keeps it: when and where, and the depth called (null, no bottom). */
 /** A cast: where she truly was (x, y), and for our own ship where the master reckoned she was, as he pencils it. */
-export interface Cast { t: number; x: number; y: number; fathoms: number | null; reckoned?: { x: number; y: number }; bottom?: Bottom }
+export interface Cast {
+  t: number; x: number; y: number; fathoms: number | null; reckoned?: { x: number; y: number }; bottom?: Bottom;
+  /** Written onto the captain's chart (chart-notes.ts, T103): no longer pencilled. */
+  noted?: true;
+}
 
 /** Casts kept, the oldest dropped past this. */
 const CASTS_KEPT = 400;

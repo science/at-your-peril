@@ -13,7 +13,7 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, struckSoundings, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -22,6 +22,8 @@ import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, 
 const TRACK = "#b02a1e";
 /** How far below her cross a position's time is written (px): its baseline 14 px down, as before the times were folded. */
 const TIME_DROP = 20;
+/** The captain's own ink for his soundings (T103): iron-gall brown, apart from the engraver's black. */
+const OWN_INK = "#6b3410";
 const PAPER = "#efe4c4", INK = "#2b2118", PENCIL = "#4f4c47", GRID = "rgba(60, 85, 110, 0.32)", WARN = "#8a2b1a";
 const SERIF = "Georgia, 'Times New Roman', serif";
 /** The orders panel's width and margin (style.css): the sheet is fitted clear of it. */
@@ -245,7 +247,8 @@ export class ChartPage {
     const sw = at({ lat: sheet.south, lon: sheet.west }), ne = at({ lat: sheet.north, lon: sheet.east });
     g.save();
     g.beginPath(); g.rect(sw.px, ne.py, ne.px - sw.px, sw.py - ne.py); g.clip();
-    if (this.coast) drawCoast(g, this.coast, at);
+    if (this.coast) drawCoast(g, this.coast, at, chart.notes ?? []);
+    drawNotes(g, chart.notes ?? [], at);
     drawCourse(g, chart, at);
     const names: LabelBox[] = [];
     // Every printed dot first, so that no name is written over another place's dot.
@@ -310,7 +313,7 @@ function drawGrid(g: CanvasRenderingContext2D, sheet: NonNullable<ChartFrame["sh
  * every square mile with the bottom's letter, and the rocks, "*" where one dries, "+" where it is covered, "?" beside
  * a doubtful one.
  */
-function drawCoast(g: CanvasRenderingContext2D, c: ChartCoast, at: (p: LatLon) => { px: number; py: number }): void {
+function drawCoast(g: CanvasRenderingContext2D, c: ChartCoast, at: (p: LatLon) => { px: number; py: number }, notes: NonNullable<ChartFrame["notes"]> = []): void {
   const segments = (xs: number[]) => {
     g.beginPath();
     for (let k = 0; k + 3 < xs.length; k += 4) {
@@ -325,17 +328,42 @@ function drawCoast(g: CanvasRenderingContext2D, c: ChartCoast, at: (p: LatLon) =
   g.setLineDash([]); g.lineWidth = 1.4;
   segments(c.shore);
   g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "middle";
-  for (const s of c.soundings) {
+  // A printed sounding the captain's own corrects is struck through (T103).
+  const struck = struckSoundings(c.soundings, notes);
+  c.soundings.forEach((s, k) => {
     const p = at(s);
     g.font = `italic 10px ${SERIF}`;
     g.fillText(String(s.fathoms), p.px, p.py);
     if (s.bottom) { g.font = `italic 7px ${SERIF}`; g.fillText(s.bottom, p.px + 8, p.py + 5); }
-  }
+    if (struck[k]) { g.lineWidth = 0.8; g.beginPath(); g.moveTo(p.px - 7, p.py + 4); g.lineTo(p.px + 7, p.py - 4); g.stroke(); }
+  });
   for (const r of c.rocks) {
     const p = at(r);
     g.font = `${r.dries ? 13 : 12}px ${SERIF}`;
     g.fillText(r.dries ? "*" : "+", p.px, p.py + (r.dries ? 3 : 0));
     if (r.doubtful) { g.font = `italic 9px ${SERIF}`; g.fillText("?", p.px + 7, p.py - 5); }
+  }
+  g.restore();
+}
+
+/**
+ * The captain's own soundings, written on the chart in ink where the master was sure of her place (T103): upright, in
+ * the brown of iron-gall ink, apart from the engraver's italic, in whole fathoms with the bottom's letters; no bottom at
+ * a depth, the figure with a bar over it (the convention of modern charts, Admiralty Chart 5011; Decided here).
+ */
+function drawNotes(g: CanvasRenderingContext2D, notes: NonNullable<ChartFrame["notes"]>, at: (p: LatLon) => { px: number; py: number }): void {
+  if (!notes.length) return;
+  g.save();
+  g.fillStyle = g.strokeStyle = OWN_INK; g.textAlign = "center"; g.textBaseline = "middle";
+  for (const n of notes) {
+    const p = at(n), figure = String(n.fathoms);
+    g.font = `10px ${SERIF}`;
+    g.fillText(figure, p.px, p.py);
+    if (n.deeper) {
+      const half = g.measureText(figure).width / 2;
+      g.lineWidth = 0.8; g.beginPath(); g.moveTo(p.px - half, p.py - 6); g.lineTo(p.px + half, p.py - 6); g.stroke();
+    }
+    if (n.bottom) { g.font = `7px ${SERIF}`; g.fillText(n.bottom, p.px + 8, p.py + 5); }
   }
   g.restore();
 }

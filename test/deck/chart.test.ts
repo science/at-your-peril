@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -258,5 +258,14 @@ describe("the Fix tool's order (the coordinator's item 5, the words agreed with 
     // The sheet's lines drawn a tenth of a minute north and west of the truth: the figures read are theirs.
     expect(positionOrder({ lat: 48 + 41.5 / 60, lon: -(2 + 28.3 / 60) }, { dLat: 0.1 / 60, dLon: -0.1 / 60 })).toBe("our position is 48°41.6'N 2°28.4'W");
     expect(positionOrder({ lat: 48 + 59.97 / 60, lon: -(3 - 0.01 / 60) }, { dLat: 0, dLon: 0 })).toBe("our position is 49°0.0'N 3°0.0'W");
+  });
+});
+
+describe("the captain's own soundings over the print (T103)", () => {
+  it("strikes out a printed sounding within half a cable of one of his own, and no other", () => {
+    const own = [{ lat: 48.6, lon: -2.5 }];
+    const metresNorth = (m: number) => ({ lat: 48.6 + m / 1852 / 60, lon: -2.5 });
+    expect(struckSoundings([metresNorth(60), metresNorth(140), { lat: 48.7, lon: -2.5 }], own)).toEqual([true, false, false]);
+    expect(struckSoundings([metresNorth(60)], [])).toEqual([false]);
   });
 });

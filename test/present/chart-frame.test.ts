@@ -159,3 +159,29 @@ describe("the sailing directions on the chart table (T104)", () => {
     expect(chartFrame(landingLevel(1)).directions).toBeUndefined();
   });
 });
+
+describe("the captain's own soundings on the chart (T103)", () => {
+  it("sends each cast written on the chart, in whole fathoms at low water with the bottom's letters, and no bottom marked so", () => {
+    const w = raidLevel(1);
+    w.chartNotes = [{ t: 36000, x: 1000, y: 2000, depth: 17.5, bottom: "fine sand" }, { t: 36060, x: 1200, y: 2000, depth: 33, deeper: true }];
+    const f = chartFrame(w);
+    expect(f.notes).toHaveLength(2);
+    const [a, b] = f.notes!;
+    expect(a).toMatchObject({ fathoms: 9, bottom: "fs", when: "18:00" });
+    expect(a!.deeper).toBeUndefined();
+    expect(b).toMatchObject({ fathoms: 18, bottom: null, deeper: true, when: "18:01" });
+    // In latitude and longitude from the coast's own origin, as the chart's printed coast is.
+    expect(Math.abs(a!.lat - b!.lat)).toBeLessThan(1e-6);
+    expect(b!.lon).toBeGreaterThan(a!.lon);
+  });
+
+  it("sends none where nothing has been written", () => {
+    expect(chartFrame(raidLevel(1)).notes).toBeUndefined();
+  });
+
+  it("no longer pencils a cast that was written on the chart in ink", () => {
+    const w = raidLevel(1), v = ours(w);
+    v.casts = [{ t: 36000, x: 0, y: 0, fathoms: 9, bottom: "sand", reckoned: { x: 0, y: 0 }, noted: true }, { t: 36045, x: 50, y: 0, fathoms: 9, bottom: "sand", reckoned: { x: 50, y: 0 } }];
+    expect(chartFrame(w).casts).toHaveLength(1);
+  });
+});

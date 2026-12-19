@@ -39,6 +39,7 @@ export function noteCast(world: World, cast: Cast, lineFathoms: number): void {
     ? { t: cast.t, x: Math.round(p.x), y: Math.round(p.y), depth: cm(lineFathoms * FATHOM - tide), deeper: true }
     : { t: cast.t, x: Math.round(p.x), y: Math.round(p.y), depth: cm(cast.fathoms * FATHOM - tide), ...(cast.bottom ? { bottom: cast.bottom } : {}) };
   notes.push(note);
+  cast.noted = true;
 }
 
 const cm = (m: number) => Math.round(m * 100) / 100;

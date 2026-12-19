@@ -118,6 +118,18 @@ export function castLabels(casts: readonly { fathoms: number | null; bottom?: st
 }
 
 /** Casts' words closer than this on the screen (px) crowd one another: one is written. */
+/** A printed sounding within this of one of the captain's own (m) is struck out: the game's NOTE_RADIUS (src/coast/coast.ts). */
+export const STRUCK_WITHIN_M = 100;
+
+/**
+ * Which printed soundings the captain's own soundings correct (T103): each within STRUCK_WITHIN_M of one of his, which
+ * the page strikes through. By metres on the sphere's face, a minute of latitude a mile of 1852 m.
+ */
+export function struckSoundings(printed: readonly LatLon[], own: readonly LatLon[], within = STRUCK_WITHIN_M): boolean[] {
+  const m = (a: LatLon, b: LatLon) => Math.hypot((a.lat - b.lat) * 60 * 1852, (a.lon - b.lon) * 60 * 1852 * Math.cos(a.lat * RAD));
+  return printed.map((p) => own.some((o) => m(p, o) <= within));
+}
+
 export const CAST_CROWD = 14;
 
 /**
