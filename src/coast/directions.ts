@@ -23,23 +23,27 @@ export const FADEN_FATHOMS =
 /** Where a set's words come from: Faden's page (the book's own number), or the game's own, as from a source the story gives. */
 export type DirectionsSource = { kind: "faden"; page: number } | { kind: "game"; as: string };
 
-/** Until its mark bears so from her (deg true), within half a point. */
-export interface Until { mark: string; bears: number }
+/** Until its mark bears so from her (deg true, within half a point), or she is within so many metres of it. */
+export type Until = { mark: string; bears: number } | { mark: string; within: number };
 
-/** One leg as the text gives it: a course steered, or the coast ranged along at a distance, the land on one side. */
+/**
+ * One leg as the text gives it: a course steered; a mark kept on a bearing, steered in upon (a line by compass); or the
+ * coast ranged along at a distance, the land on one side.
+ */
 export type Leg =
   | { kind: "steer"; course: number; until: Until }
+  | { kind: "line"; mark: string; bears: number; until: Until }
   | { kind: "range"; side: "starboard" | "larboard"; off: number; course: number; until: Until };
 
 export interface Route {
-  /** When to sail it (Greenwich time, as Date.UTC's arguments: the month from 0), for a tide it serves; and a wind it can be sailed in (from, kn). */
-  when: [number, number, number, number, number];
+  /** When to sail it (Greenwich time, as Date.UTC's arguments: the month from 0), for tides it serves; and a wind it can be sailed in (from, kn). */
+  when: [number, number, number, number, number][];
   wind: { from: number; kn: number };
   /** Where she begins: `metres` from the mark, the mark bearing `bears` from her, on `heading`. */
   start: { mark: string; bears: number; metres: number; heading: number };
   legs: Leg[];
-  /** The berth: the depth the text gives (in the set's fathoms, least and most) and the bottom. */
-  berth: { fathoms: [number, number]; bottom: Bottom };
+  /** The berth: the depth the text gives (in the set's fathoms, least and most; at low water springs if `lowWater`) and the bottom. */
+  berth: { fathoms: [number, number]; bottom: Bottom; lowWater?: true };
 }
 
 export interface DirectionsSet {
@@ -72,11 +76,41 @@ export const DIRECTIONS: readonly DirectionsSet[] = [
       // On the flood, coming to the berth about two hours before high water: his 8 or 9 French fathoms are our depth
       // then. At low water springs our berth has about 2½ English fathoms, and the rock half a mile off the point of La
       // Latte all but dries, which he does not mention (put to the coordinator, T104).
-      when: [1796, 4, 7, 16, 0],
+      when: [[1796, 4, 7, 16, 0]],
       wind: { from: 270, kn: 12 },
       start: { mark: "frehel", bears: 135, metres: 1500, heading: 90 },
       legs: [{ kind: "range", side: "starboard", off: 2 * CABLE, course: 90, until: { mark: "fort-la-latte", bears: 337.5 } }],
       berth: { fathoms: [8, 9], bottom: "gravel" },
+    },
+  },
+  {
+    // The game's own (T104, the user's choice): Faden is silent on Erquy. Written from the coast model, in his manner,
+    // as the notes of d'Auvergne's Jersey pilots; the way in is the pilotage trial's normal way, between the plateau's
+    // heads (2.2 m at datum within 75 m of the line, drying within 150 m) and wide round the rocks off the cape's west
+    // side, then in on the town's bearing south of them; not the smart way across the plateau (ways.ts).
+    id: "erquy",
+    title: "Erquy road",
+    coast: BAY_OF_SAINT_BRIEUC,
+    source: { kind: "game", as: "Remarks from the notes of the Jersey pilots" },
+    fathoms: "english",
+    text: [
+      "ERQUY ROAD.",
+      "The Cape of Erquy is a high bluff land, with a battery on its pitch; the town of Erquy lies within it, about a third of a league to the S E. Off the north side of the Cape a great flat of rocks and sand runs out near two miles and a half into the sea, and dries in many places at low water. The French charts mark more of it dry than is so; but let no stranger attempt to cross it.",
+      "When you come from the northward, bound into Erquy road, bring the pitch of the Cape to bear S by W, and stand in upon it with the lead going. You pass between the heads of the flat, which dry close on either hand; therefore keep the Cape exactly on that bearing. There is but a fathom at low water spring tides in the narrowest of it, and it is not to be attempted but between half flood and half ebb. Keep this course till you are within seven cables of the Cape; then steer S W by W till the Cape bears E, that you may be without the rocks which lie off its western side; then steer S till the town of Erquy bears E, and stand in for the town till the Cape bears N N E. There you anchor in 2 or 3 fathoms at low water, fine sand. The road is sheltered from the north and east, but open to the westerly winds.",
+      "The soundings in these remarks are in English fathoms.",
+    ],
+    route: {
+      // The pilotage trial's morning, two hours after high water at springs, the tide falling; and the raid's afternoon.
+      when: [[1796, 4, 7, 8, 10], [1796, 2, 17, 13, 10]],
+      wind: { from: 315, kn: 12 },
+      start: { mark: "cap-erquy", bears: 180, metres: 7000, heading: 180 },
+      legs: [
+        { kind: "line", mark: "cap-erquy", bears: 191.25, until: { mark: "cap-erquy", within: 7 * CABLE } },
+        { kind: "steer", course: 236.25, until: { mark: "cap-erquy", bears: 90 } },
+        { kind: "steer", course: 180, until: { mark: "erquy", bears: 90 } },
+        { kind: "line", mark: "erquy", bears: 90, until: { mark: "cap-erquy", bears: 22.5 } },
+      ],
+      berth: { fathoms: [2, 3], bottom: "fine sand", lowWater: true },
     },
   },
 ];
