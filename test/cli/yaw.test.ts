@@ -94,6 +94,16 @@ describe("yawing to fire (T97)", () => {
     expect(ours(w).yaw).toBeUndefined();
   }, 120_000);
 
+  it("the side she lies on cannot fire, the other broadside loaded and run out: he yaws to bring that one to bear, and says why (the coordinator's default 3, 2026-12-19)", () => {
+    const w = ahead(40), us = ours(w), st = gunsOf(us);
+    for (const g of us.cls.armament!) if (g.side === "starboard") st.state[g.id]!.loaded = null;
+    const larboard = us.cls.armament!.filter((g) => g.side === "larboard" && st.state[g.id]?.loaded && st.state[g.id]?.stage === "run-out");
+    expect(larboard.length).toBeGreaterThan(0);
+    const said = carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ");
+    expect(said).toMatch(/Aye aye, sir\. None of the starboard guns is loaded and run out, sir, so I'll yaw her to [A-Za-z ]+ to bring the larboard broadside to bear instead/);
+    expect(us.yaw?.side).toBe("larboard");
+  }, 120_000);
+
   it("she beyond the reach of every gun of that side, he does not yaw (the agent's UAT, 2026-12-19: eight and a half cables off in a calm)", () => {
     const w = ahead(40, 9);
     expect(carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ")).toMatch(/She's nine cables off, sir, beyond the reach of our starboard guns: a yaw would fire nothing\./);

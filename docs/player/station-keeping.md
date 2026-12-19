@@ -352,7 +352,11 @@ Four orders for the master in action (the-masters-close-orders.md):
   each time. If the guns have not all fired half a minute after she lies abeam, he brings her back
   anyway and says how many would fire. With no ship named, it is the one the guns are laid on. At
   quarters only, with guns on that side loaded and run out. If she already lies on the beam, he says
-  so; if the turn would put her inside the wind, he says she will not lie that course.
+  so; if the turn would put her inside the wind, he says she will not lie that course. When the side
+  she lies on cannot fire on her by a yaw (no gun of it loaded and run out, beyond its reach, or a turn
+  she will not lie) and the other broadside can, he yaws the wider way to bring that one to bear and
+  says why: "None of the starboard guns is loaded and run out, sir, so I'll yaw her to E by S to bring
+  the larboard broadside to bear instead". He refuses only when neither side will do.
 
 Keeping station on an armed enemy or closing her, at quarters, he never lets her lose the way she needs to
 answer her helm: he carries fighting sail (topsails) at least, and keeps three knots or more. Where her

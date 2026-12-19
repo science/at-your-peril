@@ -77,9 +77,22 @@ export function yaw(world: World, id: string): string {
   if (!atQuarters(world)) return "We're not at quarters, sir: the guns would not fire. Beat to quarters first.";
   const her = trackedVessel(world, id);
   if (!her) return "I can't see her, sir.";
-  const rel = relOf(us, her), side: GunSide = rel >= 0 ? "starboard" : "larboard";
-  if (Math.abs(Math.abs(rel) - 90) <= BEARS_WITHIN) return `She bears on our ${side} broadside already, sir.`;
-  const heading = Math.round(norm360(us.ship.heading + rel - (rel >= 0 ? 90 : -90)));
+  const rel = relOf(us, her), near: GunSide = rel >= 0 ? "starboard" : "larboard";
+  if (Math.abs(Math.abs(rel) - 90) <= BEARS_WITHIN) return `She bears on our ${near} broadside already, sir.`;
+  // The side she lies on first; if that side cannot fire on her by a yaw, the other broadside, loaded and run out, by the
+  // wider turn (the coordinator's default 3, from the agent's UAT, 2026-12-19). Refused only when neither will do.
+  const first = yawFor(world, us, her, rel, near);
+  if (typeof first === "string") {
+    const other = yawFor(world, us, her, rel, near === "starboard" ? "larboard" : "starboard");
+    if (typeof other === "string") return first;
+    return begin(world, us, id, other, `${first.replace(/: [^:]*$/, "")}, so `);
+  }
+  return begin(world, us, id, first, "");
+}
+
+/** The yaw that brings `side`'s broadside to bear on her: the heading and the guns, or why it will not serve. */
+function yawFor(world: World, us: Vessel, her: { x: number; y: number }, rel: number, side: GunSide): { heading: number; side: GunSide; guns: string[] } | string {
+  const heading = Math.round(norm360(us.ship.heading + rel - (side === "starboard" ? 90 : -90)));
   const twa = Math.abs(norm180(world.wind.meanDir + world.wind.veer - heading));
   if (twa < us.crew.weatherliness.closeHauledTwa) return `She'll not lie ${compassName(heading)} with the wind where it is, sir: the ${side} broadside won't come to bear on her by a yaw.`;
   const st = gunsOf(us), guns = (us.cls.armament ?? []).filter((g) => g.side === side && st.state[g.id]?.loaded && st.state[g.id]?.stage === "run-out").map((g) => g.id);
@@ -87,6 +100,12 @@ export function yaw(world: World, id: string): string {
   // Beyond every gun of that side the gun captains would not fire (the agent's UAT, 2026-12-19): no yaw for nothing.
   const range = Math.hypot(her.x - us.ship.x, her.y - us.ship.y), spec = (id: string) => us.cls.armament!.find((g) => g.id === id)!;
   if (!guns.some((id) => withinWill(spec(id), range))) return `She's ${reachWords(range)} off, sir, beyond the reach of our ${side} guns: a yaw would fire nothing.`;
+  return { heading, side, guns };
+}
+
+/** The yaw begun: the guns laid on her, the helm put over, and the master's answer, `why` said before it when the other side would not serve. */
+function begin(world: World, us: Vessel, id: string, plan: { heading: number; side: GunSide; guns: string[] }, why: string): string {
+  const { heading, side, guns } = plan;
   setGunTarget(world, id);
   fireAsTheyBear(world);
   const conned = dodgeWithin(us.crew, heading, world.t, YAW_LIMIT_S);
@@ -94,7 +113,8 @@ export function yaw(world: World, id: string): string {
   if (!conned) issueOrders(world, [{ kind: "steer", heading, forS: YAW_LIMIT_S }, ...(back ? [back.spec] : [])]);
   us.yaw = { target: id, side, guns, fired: [], from: world.t, conned, ...(back ? { back } : {}) };
   const then = conned ? "take up our station on her again" : back ? back.words : "give you back the helm";
-  return `Aye aye, sir: I'll yaw her to ${compassName(heading)} to bring the ${side} broadside to bear, and as soon as the guns have fired, ${then}.`;
+  return why ? `Aye aye, sir. ${why}I'll yaw her to ${compassName(heading)} to bring the ${side} broadside to bear instead, and as soon as the guns have fired, ${then}.`
+    : `Aye aye, sir: I'll yaw her to ${compassName(heading)} to bring the ${side} broadside to bear, and as soon as the guns have fired, ${then}.`;
 }
 
 /** Her bearing from us, relative to our head (deg, + to starboard). */
