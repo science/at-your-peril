@@ -150,6 +150,41 @@ successfully."
 4. Faden's soundings are in French fathoms of five French feet (his advertisement, p. 10 of the scan): about 1.62 m,
    not the English 1.83 m. Check what our chart and the master assume.
 
+### T105. Masts and rigging struck too often? (a report-only agent, then 4b) (the user's UAT note, 2026-12-18)
+
+**The user:** "I have noticed that balls are hitting the masts very frequently. Is this period accurate? Or maybe it is
+but they are being reported as a problem too often? My sense that masts were hit at all or hit in such a way that
+masts were damaged or torn down was relatively lucky and rare in this era. ... Also rigging is being torn very often and
+I think the french are firing ball not chain. ... I think I've read of frigate or 3rd rate action where the captain
+reports firing for 60 or 90 minutes and taking damage but no masts going over or sails ruined? I'm seeing all of that
+in fights with many fewer balls in the air over much shorter time periods."
+
+A report-only agent measures our mast, rigging and sail strikes per round (the first command, 20 seeds, real damage;
+the sham fight), the French choice of shot and aim (`raking-fire.md` R5), what our officers report against what
+struck, and period actions of 1793 to 1815, and proposes figures (`raking-fire.md` R4's mast wound, the rigging box,
+the French aim). The main session brings the proposals to the user; 4b builds what is chosen and re-measures with
+T97.
+
+### T106. The first lieutenant notices what she is firing and at what (at-your-peril-75, after T100) (the user, 2026-12-18)
+
+**The user:** "when the enemy is firing chain or grape, and targeting (so if the other ship is not targeting the hull
+with ball, the actual aim point and shot should be noted), that should be noted by the first LT. Since it's hard to
+see that in a video game and presumably quite easy to notice that on a real ship (that should go in regardless of the
+findings above). The LT would only notice this after the first time the other ship fires with new target or
+projectile, not when the decision is made to change shot or aim point."
+
+1. When an enemy's broadside arrives with a shot other than round, or aimed other than at our hull, the first
+   lieutenant says so: "She's firing chain at our rigging, sir", "Grape, sir: she's sweeping our deck", "She's firing
+   high, at our masts and rigging". Round shot at the hull is the default and is not reported.
+2. **Only from what arrives,** never from her decision: the first round of the new shot or aim to reach us (or pass
+   close over, for a high aim that misses), and once for each change. A change back to round at the hull is said
+   too ("She's back to round shot at our hull, sir"), once.
+3. What he can tell: the shot by its sound and what it does (chain and bar howl and cut rigging, grape rattles and
+   sweeps the deck); the aim by where it strikes or passes. Where her rounds strike tells the aim; a miss high tells
+   it too. The rule reads what struck or passed (`raking-fire.md`'s strike log), never her captain's mind.
+4. In the officers' table of findings (`src/orders/findings.ts`), with the auto-pause's normal treatment; the god
+   view shows the truth beside it. Help and the player guide updated.
+
 **Smaller choices, the same interview (defaults kept unless said):**
 - The raid's default landing stays **the strand**; the cove by order.
 - The raid's party stays in **one stand-in boat** for now; two real boats come later with the landing duties.
