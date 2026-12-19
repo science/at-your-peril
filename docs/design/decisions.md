@@ -3,6 +3,18 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-19 (T111: the enemy's nerve, K4)
+
+- **A French crew's quality is her drill** (the T98 draw's `training`), a band below ordinary at the worst drawn; not
+  her gunnery, as a crew laying its guns badly is not for that likelier to run below (James on the *Réunion*: lacking
+  skill, "by no means deficient in courage"). Confidence and belief ordinary: we know nothing of her treatment.
+- **Men gone below count as men lost** to her captain, but for each group's core, with the men he is told are down:
+  the plan's "most of her groups broken" alone never decided a strike, her tally of men coming first.
+- **A sloop half below is beaten; an escort half below does not board.** At the share at which boarders ordered away
+  do not stir (K2's `BOARD_REFUSED_AT`).
+- All behind `--nerve`. Measured: the player wins slightly more with it on (39 of 40 against 37), as raw French crews
+  break; our people's nerve decided no game of 80, ordinary or poor and hated.
+
 ## 2026-12-19 (T111: the company in groups and our nerve in action, K1 and K2)
 
 - **Nerve breaks a crew only at a shock, never by losses alone,** as the research found ("a crew kept firing until

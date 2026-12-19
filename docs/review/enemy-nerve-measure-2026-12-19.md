@@ -36,12 +36,27 @@ ordinary one (quality 0, belief 0). Nothing was tuned.
   sloop for beaten, step 2 of the boarding below): reached in none of the 40 games at the ordinary company. 21's figures
   for K2 agree: at par a single gun crew breaks now and then, never half the people.
 
+## Boarding, and a poor crew of ours
+
+Then, on 21's boarding (main with K2's boarding shocks), K4's boarding rules: the sloop beaten when half her people
+are below ("nerve"), an escort's boarders called away shaking her own people (`boardOrdered`), and boarders who do not
+cross while half her people are below. Measured again with nerve on, the same 20 seeds and plans, with our company
+ordinary and then poor under a hated captain (`--quality -2 --belief -3`, the worst 21 measured for K2):
+
+- **Ordinary company:** every game came out as in the first run with nerve on (won 19 and 20, the same French strikes).
+  The boarding rules decided nothing: no escort boarded with half her people below, and the sloop was never half below.
+- **Poor and hated:** won 18 of 20 by the ruse (lost seeds 10 and 13) and 20 of 20 straight. A group of ours broke in
+  18 of 20 ruse games and 15 of 20 straight, up to five groups in a won game. Both losses were by men struck down (60%
+  of her complement), not by her people's nerve: **the sloop was beaten by nerve in none of the 40**, and in the
+  ordinary company in none either. Our men out: mean 29.8 and 29.6. The French struck for nerve 30 times of 77.
+- So at the game's ordinary company our people's nerve does not decide a fight, as the user asked ("our own crew can
+  break at par sometimes": a gun crew breaks in about one fight in six); a raw and hated crew breaks often, but the
+  fight is still lost by men down before the people go below.
+
 ## Not done yet, or not here
 
-- **Boarding.** The escorts' boarders called away shaking their own people, boarders who will not stir when half their
-  people have broken, and the sloop taken for beaten when half ours have, wait on 21's boarding landing (now in
-  staging), on top of which they go. Our boarding an escort that has not struck is not built (`compile.ts`'s
-  BOARD_ARMED: "the boarders' work is for another day").
+- **Our boarding an escort that has not struck** is not built (`compile.ts`'s BOARD_ARMED: "the boarders' work is for
+  another day"), so the French "boarded" shock comes only when they board us.
 - **The coded captain's choices.** In the first command an escort already presses a sloop whose guns fall silent (the
   slack rule, `press.ts`), which is how a French captain sees our people breaking; the sham fight has no boarding, so
   the plan's "close to board a crew that is wavering" has nothing more to read there yet.

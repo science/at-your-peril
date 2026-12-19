@@ -593,6 +593,21 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T111 K4: the enemy's nerve (2026-12-19, enemy-nerve worktree, session 4b)
+
+Plan: `the-ships-company-plan.md`, "As built: K4". Measure: `docs/review/enemy-nerve-measure-2026-12-19.md`.
+
+- **Where it lives.**
+  - `src/crew/enemy-company.ts`: `crewQuality`, `crewCompany` (a drawn crew's company); set in `createFirstCommand`.
+  - `src/orders/strike.ts`: `menBelow`, the "nerve" reason; `MOST_BROKEN`.
+  - `src/orders/seen.ts`: `peopleStage`, `SeenItem` "people"; worded in `text.ts` `seenWords`.
+  - `src/orders/press.ts`: `goneBelow`, `sloopBeaten` "nerve", `boardOrdered` at the muster, no crossing while below.
+  - `scripts/escorts.ts --nerve`: each escort's groups broken and why she struck (`hers`), and `lostBy`.
+- **Found.** Counting only "most of her groups broken" never decided a strike: her tally of men came first. Men gone
+  below now count as men lost.
+- **Next.** Our boarding of an escort that has not struck, which would raise `boardedShock` on her; prisoners' nerve
+  for mission 3's phase 5.
+
 ### T111 K1 and K2: the company in groups, and our nerve in action (2026-12-19, nerve worktree, session 21)
 
 Plan: `the-ships-company-plan.md`, its "As built: K1 and K2" (what differs and the measure) and "What mission 3

@@ -324,6 +324,36 @@ Both are behind `--nerve` where they could change a fight, and golden is unchang
   The muster to repel buys almost nothing, and she is taken.
 - Not met as written: a strategies test on seeds. The measure (below) stands in for it.
 
+## As built: K4, the enemy's nerve (2026-12-19, session 4b)
+
+Behind `--nerve`, and golden is unchanged with it off. The measure is `docs/review/enemy-nerve-measure-2026-12-19.md`.
+
+- **The French companies.** Each first-command escort's company is set from her drawn crew (T98) when the level is made
+  (`crewCompany`, `src/crew/enemy-company.ts`): every group of her quarter bill takes a quality from her drill, 0 at an
+  average crew's, two points (a band, poor) at the worst French crew drawn; confidence and belief ordinary. Her
+  gunnery is not read: James says of the *Réunion*'s people that they lacked skill, not courage. With the company set,
+  K2's `stepNerve` gives her nerve at quarters, and the shocks we deal her (raking, a gun dismounted) are K2's own.
+- **Striking** (`strike.ts`). Not as written: the plan had her strike when most of her groups had broken. In a first
+  trial French groups broke in most fights but she always struck first by her tally of men, as a gun-brig has a group
+  for each pair of guns and half her people below comes far later than a third of her men down. So the men gone below
+  with their groups (`menBelow`, but for each group's core) count with the men her captain is told are down, and if
+  they tip him past his resolve he strikes for nerve (`Rulings.beaten.why` "nerve"). His temperament still moves it:
+  an eager captain holds on with more of them below. Measured: 36 of 78 French strikes for nerve at our ordinary
+  company.
+- **What our deck sees** (`seen.ts`): within three cables, as a glass shows men on her deck, the first lieutenant marks
+  her people leaving their guns (a group of hers breaking) and her deck emptying (half her people below).
+- **Boarding** (`press.ts`), on K2's boarding shocks: an escort calling her boarders away to lay the beaten sloop aboard
+  raises `boardOrdered` on her own people; her boarders do not cross while half her people are below; and a sloop with
+  half her people below is beaten ("nerve"), so the escorts press and board her. Measured: decided no game of 80, with
+  our company ordinary or poor under a hated captain.
+- **The coded captain's choices.** Not built as a new rule: in the first command an escort already presses a sloop
+  whose guns fall silent (`press.ts`'s slack rule), which is how a French captain sees our people breaking, and now a
+  sloop half below is beaten. The sham fight has no boarding.
+- **The playable form:** `npm start first-command -- --nerve`: her crews break at a raking broadside,
+  her guns fall silent, the first lieutenant sees it, and she strikes the sooner. Not met as written: a demo script of
+  its own; the measure and K2's demo (`test/cli/nerve-demo.test.ts`) stand in for it.
+- **Not built:** our boarding an escort that has not struck (`compile.ts`'s BOARD_ARMED); prisoners' nerve (below).
+
 ## What mission 3 needs (proposals for the interview)
 
 Mission 3 (`the-fleet-is-out.md`) needs nothing from K for its phases 1 and 2. Its later phases lean on the company
