@@ -8,7 +8,7 @@
  * - The push is a pull (pulls.ts) along her keel. Above her calm speed it falls away, to nothing at SWEEP_STROKE_KN: a
  *   blade pushes only while it moves aft faster than she moves ahead, so the sweeps help in a light air and not once
  *   the sails draw (the Wizard's chase). It falls in a sea, from full at SEA_FULL to nothing at SEA_NONE.
- * - With the helm wanting her on another heading, the sweeps turn her: the men on one side pull and the other back,
+ * - With the helm wanting her on another heading (a course, or the wind at an angle), the sweeps turn her: the men on one side pull and the other back,
  *   a couple about her centre (the Entreprenante "getting round" by her starboard sweeps).
  * - The men are a work party, "sweeps" (parties.ts): the watch, or at quarters the hands to spare and then the gun
  *   crews, aftmost first. Laid in, they go back when the sweeps are in.
@@ -22,12 +22,14 @@
  * `v.sweeps` is absent until her sweeps are first ordered out, so a game with none is unchanged.
  */
 import { norm180 } from "../core/angles.ts";
+import { desiredHeading } from "../crew/helmsman.ts";
 import { KNOT } from "../core/units.ts";
 import { drawParty, drawSurplus, partyMen, partyOf, type Party } from "./parties.ts";
 import { addPull } from "./pulls.ts";
+import { BECALMED } from "../weather/beaufort.ts";
 import { atQuarters } from "./quarters.ts";
 import type { GameEvent } from "./types.ts";
-import { ours, type Vessel, type World } from "./world.ts";
+import { envOf, ours, type Vessel, type World } from "./world.ts";
 
 /** At this speed through the water (kn) a sweep's blade no longer pushes her. ESTIMATE (sweeps.md). */
 export const SWEEP_STROKE_KN = 4;
@@ -56,6 +58,9 @@ const TURN_ARM = 0.3;
  * row-ports meets one about one time in four there, one in eight over her whole side. Fewer out, fewer to break.
  */
 export const SWEEP_BREAK = 0.12;
+
+/** With her sweeps out and this much way (kn) in a breeze, the sails are doing the work: they are laid in. */
+export const SAILS_DRAWING_KN = 3;
 
 /** Her sweeps, once ordered out. */
 export interface SweepsAt {
@@ -285,8 +290,8 @@ export function stepSweeps(world: World): GameEvent[] {
 function pull(world: World, v: Vessel): void {
   const ship = v.ship, push = sweepsPush(v, ship.u, world.sea.waveHeight, world.t);
   if (push <= 0) return;
-  const order = v.crew.helm.order;
-  const err = order.kind === "course" ? norm180(order.heading - ship.heading) : 0;
+  // The heading the helm's order calls for: a course, or the wind kept at an angle (a coded captain's routine steers by it).
+  const err = norm180(desiredHeading(v.crew.helm.order, envOf(world, ship), ship.heading) - ship.heading);
   const turn = Math.max(-1, Math.min(1, err / TURN_FULL));
   const h = (ship.heading * Math.PI) / 180, ahead = { x: Math.sin(h), y: Math.cos(h) }, starboard = { x: Math.cos(h), y: -Math.sin(h) };
   const fwd = push * (1 - Math.abs(turn));
@@ -328,6 +333,22 @@ export function sweepsWords(work: "out" | "half" | "in" | "relieve", r: SweepsOr
   if (r.from === "surplus") return { master, lieutenant: "The hands to spare are at the sweeps, sir: the guns are fully manned." };
   const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${number(r.silenced)} aftermost guns a side without crews.`;
   return { master, lieutenant: `${work === "relieve" ? "Fresh men from the after guns' crews" : "The after guns' crews"} are at the sweeps, sir.${left}` };
+}
+
+/**
+ * A coded captain's sweeps (S7), each look while he fights, after his routine has set the helm: becalmed, he gets them
+ * out, and they sweep her wherever his routine steers (holding his range, onto our quarter, toward his convoy); the sails
+ * drawing again, he lays them in; the men tiring, he relieves them. The same price as ours: the men come from the guns.
+ */
+export function captainSweeps(world: World, v: Vessel): void {
+  if (!v.cls.sweeps) return;
+  const calm = envOf(world, v.ship).wind.speed < BECALMED;
+  if (!sweepsOut(v)) {
+    if (calm && v.ship.u < SAILS_DRAWING_KN * KNOT) outSweeps(world, v);
+    return;
+  }
+  if (!calm && v.ship.u > SAILS_DRAWING_KN * KNOT) { inSweeps(world, v); return; }
+  if (world.t >= v.sweeps!.ready && world.t - v.sweeps!.fresh >= FATIGUE_AFTER) relieveSweeps(world, v);
 }
 
 /** The first lieutenant's words when sweeps are shot away: how many this time, or that none are left. */

@@ -28,6 +28,9 @@ export const BEAUFORT: readonly BeaufortRow[] = [
   { force: 12, name: "hurricane", minKn: 64, maxKn: 80, waveM: 14 },
 ];
 
+/** Under this much wind (m/s, a knot: force 0, calm) nothing will fill her sails: no use getting her under way by them. */
+export const BECALMED = 0.514444;
+
 /** Beaufort force for a wind speed in knots (boundaries halfway between table integers; calm < 1 kn). */
 export function beaufortForce(kn: number): number {
   for (let f = 12; f >= 2; f--) if (kn >= BEAUFORT[f]!.minKn - 0.5) return f;

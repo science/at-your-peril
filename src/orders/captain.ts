@@ -43,6 +43,7 @@ import { sightOf } from "./sight.ts";
 import { GATHER_ON } from "./convoy.ts";
 import { CLOSE, factsOf, FORESEE_S, reachOf, TOO_CLOSE, type Facts, type ShipSeen } from "./tactics.ts";
 import { DT, rngOf, seedFor, type Vessel, type World } from "./world.ts";
+import { captainSweeps, inSweeps, sweepsOut } from "./sweeps.ts";
 
 export const PLANS = ["close", "engage-abeam", "stand-off", "weather-gauge", "rake", "bring-to-bear", "haul-off"] as const;
 export type PlanKind = (typeof PLANS)[number];
@@ -516,6 +517,7 @@ export function standDown(world: World, v: Vessel): void {
   ceaseFiring(world, v);
   beatRetreat(world, v);
   issueOrder(world, { kind: "heave-to" }, v);
+  if (sweepsOut(v)) inSweeps(world, v);
 }
 
 /** One step of his command, before his ship is stepped. He says nothing to our captain. */
@@ -596,6 +598,7 @@ export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
   // His routine and his guns go by the range as he judges it; his reflexes above by what is before his eyes.
   const seen = judgedLook(l);
   if (c.plan) c.status = runRoutine(seen);
+  captainSweeps(world, v);
   workGuns(seen);
   return [];
 }

@@ -39,7 +39,7 @@ import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
 import { ABACK_TWA } from "./deck.ts";
 import { CABLE, KNOT, toKnots } from "../core/units.ts";
-import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
+import { BECALMED, beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { stormPlaces } from "../ship/storm.ts";
 import { makeSail } from "../crew/master.ts";
 import { chanceOfStaying } from "../crew/manoeuvres.ts";
@@ -57,7 +57,7 @@ import { createMidshipman, signalChecks, type MidshipmanState } from "./midshipm
 import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
 import { atQuarters, enemiesInSight } from "./quarters.ts";
-import { FATIGUE_AFTER, sweepsOut } from "./sweeps.ts";
+import { FATIGUE_AFTER, SAILS_DRAWING_KN, sweepsOut } from "./sweeps.ts";
 import { wantedOut } from "./firing.ts";
 import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
@@ -1149,8 +1149,6 @@ function refitChecks(world: World): Seen[] {
   return [noticed("refit-wanted", { grace: REFIT_GRACE, matter: "", facts: { seconds: String(seconds) }, proposal: { kind: "refit" } })];
 }
 
-/** Under this much wind (m/s, a knot) nothing will fill her: no use offering to get her under way. */
-const BECALMED = 0.514444;
 /** Under this much headway (m/s, half a knot) she has no way on her. */
 const NO_WAY = 0.25;
 /** He gives the captain a minute before he offers to get her under way (s). */
@@ -1207,8 +1205,6 @@ function handlingChecks(world: World): Seen[] {
 }
 const IRONS_MARGIN = 5; // degrees inside close-hauled
 
-/** With the sweeps out and her making this much (kn), the sails are doing the work: the master offers to lay them in. */
-const SAILS_DRAWING_KN = 3;
 
 /**
  * The sweeps (sweeps.md, S6), for a class that has them. Out: the master offers to lay them in once the sails draw, and
