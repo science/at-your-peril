@@ -883,6 +883,27 @@ describe.skipIf(!RUN)("the glass held on a ship studies her (the user's UAT of t
     expect(errors).toEqual([]);
   });
 
+  it("the study's plot comes up by the binnacle with it: her, the nearest and the course to meet her, in words (plot.ts, T118)", async () => {
+    type Shown = { id: string; plot: { words: string[] }; alpha: number; hidden: boolean; text: string } | null;
+    // A fresh study of her a game minute on: the last may have faded on a slow machine (30 s of real time), and a
+    // study at the same game time, the clock stopped, is the same study to the page.
+    await page.evaluate(() => { const d = (window as unknown as { __deck: { send(line: string): void } }).__deck; d.send("wait 1"); d.send("study brig"); });
+    // Generous: under a loaded machine the page draws a picture every few seconds.
+    await page.waitForFunction(() => !document.querySelector<HTMLElement>("#plot")!.hidden, undefined, { timeout: 60_000 });
+    const shown = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>("#plot")!, d = (window as unknown as { __deck: { studyPlot(): object | null } }).__deck.studyPlot();
+      return d && { ...d, hidden: el.hidden, text: el.textContent ?? "" };
+    }) as Shown;
+    expect(shown?.id).toBe("brig");
+    expect(shown!.hidden).toBe(false);
+    expect(shown!.alpha).toBeGreaterThan(0);
+    expect(shown!.text).toContain("Vigilante");
+    expect(shown!.plot.words[0]).toMatch(/^(nearest .+ in .+|opening, .+ now|still closing .+)$/);
+    expect(shown!.plot.words[1]).toMatch(/^(meet her steering .+ in .+|not to be met at .+ kn)$/);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "16b-study-plot.png") }); }
+    expect(errors).toEqual([]);
+  });
+
   it("at x20 calms her roll and pitch, keeps the waves near their own pace and darkens the edges; at x1 back within a second (pace.ts)", async () => {
     type Pace = { motion: number; calm: number; dusk: number };
     const pace = () => page.evaluate(() => (window as unknown as { __deck: { pace(): Pace } }).__deck.pace());

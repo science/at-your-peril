@@ -13,6 +13,7 @@ import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3
 import { layoutLabels } from "../../../src/core/labels.ts";
 import { edgeOf, edgeText, inPicture, offView, placeMarkers, type Edge } from "./edges.ts";
 import { dialPoint, horizontalField, onDial, viewWedge, windArrow, windWords } from "./wind.ts";
+import { studyPlot, type Plot } from "./plot.ts";
 import { ribbonAt, ribbonTicks } from "./ribbon.ts";
 import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "./panel.ts";
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
@@ -261,7 +262,7 @@ function send(line: string): void {
 
 function status(): void {
   const el = $("conn");
-  el.textContent = connected ? "on deck" : "no game: start it with --viz";
+  el.textContent = connected ? "on deck" : "no game: start it with npm start";
   el.className = connected ? "ok" : "bad";
 }
 
@@ -786,7 +787,7 @@ function studyHtml(t: SeenThing): string {
 }
 
 /** The panels over the picture that the edge markers keep clear of. */
-const PANELS = ["slate", "log", "clock", "binnacle", "wind", "cmd"];
+const PANELS = ["slate", "log", "clock", "binnacle", "wind", "plot", "cmd"];
 /** The panels' boxes on the screen as drawn (px), for the names and the markers to keep off. */
 function panelBoxes(): { x: number; y: number; w: number; h: number }[] {
   return PANELS.map((id) => $(id).getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
@@ -926,6 +927,7 @@ function drawInstruments(f: PovFrame): void {
   g.lineWidth = 1;
   $("heading").textContent = `${compassPoint(f.own.heading)}  ${String(Math.round(f.own.heading) % 360).padStart(3, "0")}°`;
   drawWindDial(f);
+  drawStudyPlot(f);
 }
 
 /** The wind dial as last drawn, for the browser test; and the key of what it shows, so it is drawn again only when that changes. */
@@ -982,6 +984,72 @@ function drawWindDial(f: PovFrame): void {
   g.beginPath(); g.moveTo(hx + 7 * Math.cos(ang), hy + 7 * Math.sin(ang));
   g.lineTo(hx + 7 * Math.cos(ang + 2.5), hy + 7 * Math.sin(ang + 2.5)); g.lineTo(hx + 7 * Math.cos(ang - 2.5), hy + 7 * Math.sin(ang - 2.5));
   g.closePath(); g.fill();
+}
+
+/** The glass study's plot as last drawn, for the browser test: whose study, the plot (plot.ts) and how plain it is. */
+let plotDrawn: { id: string; plot: Plot; alpha: number } | null = null;
+let plotKey = "";
+/**
+ * The glass study's plot by the binnacle (plot.ts; T118, the user's UAT, 2026-12-19): how the ship last studied and
+ * ours stand, bow up, drawn once as the study comes in, from what the captain knows then (her course and speed as
+ * studied, her bearing and judged range, ours by the compass and the log), and fading with the study's lines. Not
+ * drawn for a ship hull down, whose range the deck cannot judge.
+ */
+function drawStudyPlot(f: PovFrame): void {
+  const el = $("plot"), now = performance.now();
+  let best: { t: SeenThing; key: string; since: number } | null = null;
+  for (const t of f.things) {
+    const seen = studySeen.get(t.id);
+    if (t.kind !== "vessel" || !t.study || !seen || t.range === null) continue;
+    if (!best || seen.since > best.since) best = { t, key: `${t.id}:${seen.key}`, since: seen.since };
+  }
+  const alpha = best ? studyAlpha((now - best.since) / 1000) : 0;
+  if (!best || alpha <= 0) { el.hidden = true; plotDrawn = null; plotKey = ""; return; }
+  el.hidden = false;
+  el.style.opacity = alpha.toFixed(2);
+  if (best.key === plotKey && plotDrawn) { plotDrawn.alpha = alpha; return; }
+  plotKey = best.key;
+  const c = $<HTMLCanvasElement>("plot-dial"), g = c.getContext("2d")!, r = c.width / 2 - 3, cx = c.width / 2, cy = c.height / 2;
+  const t = best.t, s = t.study!;
+  const plot = studyPlot({ ourHeading: f.told.heading, ourKn: f.told.speedKn, bearing: ((Math.atan2(t.dx, t.dy) / RAD) + 360) % 360, rangeNm: t.range!, herCourse: s.course, herKn: s.speedKn }, r);
+  plotDrawn = { id: t.id, plot, alpha };
+  $("plot-name").textContent = t.name;
+  $("plot-near").textContent = plot.words[0]!;
+  $("plot-meet").textContent = plot.words[1]!;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = "rgba(20, 26, 30, 0.45)"; g.strokeStyle = "rgba(233, 230, 220, 0.45)"; g.lineWidth = 1;
+  g.beginPath(); g.arc(cx, cy, r, 0, 2 * Math.PI); g.fill(); g.stroke();
+  // North: a tick on the rim, as on the wind dial.
+  const north = onDial(0, f.told.heading), n0 = dialPoint(north, r), n1 = dialPoint(north, r - 6);
+  g.strokeStyle = "#ffd98a"; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(cx + n0.x, cy + n0.y); g.lineTo(cx + n1.x, cy + n1.y); g.stroke();
+  g.save(); g.beginPath(); g.arc(cx, cy, r - 1, 0, 2 * Math.PI); g.clip();
+  /** An arrow from one point to another (dial points), its head at the second. */
+  const arrow = (a: { x: number; y: number }, b: { x: number; y: number }, colour: string) => {
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    g.strokeStyle = colour; g.fillStyle = colour; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(cx + a.x, cy + a.y); g.lineTo(cx + b.x, cy + b.y); g.stroke();
+    g.beginPath(); g.moveTo(cx + b.x + 4 * Math.cos(ang), cy + b.y + 4 * Math.sin(ang));
+    g.lineTo(cx + b.x + 4 * Math.cos(ang + 2.5), cy + b.y + 4 * Math.sin(ang + 2.5)); g.lineTo(cx + b.x + 4 * Math.cos(ang - 2.5), cy + b.y + 4 * Math.sin(ang - 2.5));
+    g.closePath(); g.fill();
+  };
+  // The course to meet her: dashed from us to the meeting.
+  if (plot.meet) {
+    g.strokeStyle = "#9fd3ff"; g.lineWidth = 1.2; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + plot.meet.at.x, cy + plot.meet.at.y); g.stroke();
+    g.setLineDash([]);
+  }
+  // Where each will be when nearest, joined.
+  const nu = plot.nearest.us, nh = plot.nearest.her;
+  g.strokeStyle = "#ff9a8a"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(cx + nu.x, cy + nu.y); g.lineTo(cx + nh.x, cy + nh.y); g.stroke();
+  for (const p of [nu, nh]) { g.beginPath(); g.arc(cx + p.x, cy + p.y, 2.2, 0, 2 * Math.PI); g.stroke(); }
+  // Us at the centre, and her, each with her course arrow by speed; she lying still, a dot.
+  g.fillStyle = "#e9e6dc"; g.beginPath(); g.arc(cx, cy, 2.5, 0, 2 * Math.PI); g.fill();
+  if (plot.ourArrow) arrow({ x: 0, y: 0 }, plot.ourArrow, "#e9e6dc");
+  g.fillStyle = "#f4c27a"; g.beginPath(); g.arc(cx + plot.her.x, cy + plot.her.y, 2.5, 0, 2 * Math.PI); g.fill();
+  if (plot.herArrow) arrow(plot.her, plot.herArrow, "#f4c27a");
+  g.restore();
 }
 
 // --- Input -------------------------------------------------------------------------------------
@@ -1373,6 +1441,8 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   panel: () => ({ ...panel }),
   /** The wind dial as last drawn: angles clockwise from her bow (wind.ts) and its words. */
   windDial: () => windDrawn,
+  /** The glass study's plot as last drawn (plot.ts), or null when none is shown. */
+  studyPlot: () => plotDrawn,
   /** Her head and the course she steers as last marked on the ribbon (x in px; pinned −1, 0 or 1), and whether the ribbon is shown. */
   ribbon: () => ({ shown: !$("ribbon").hidden, ...ribbonDrawn }),
   /** The name a click at a point of the picture would put in the order line. */

@@ -1,5 +1,5 @@
 /**
- * The god-view page: connects to a game started with --viz (or opens a recording), keeps the
+ * The god-view page: connects to a running game (npm start serves it; T112) or opens a recording, keeps the
  * frames, and draws the selected one. See docs/design/dev-visualizer.md.
  */
 import type { CoastGrid } from "./land.ts";

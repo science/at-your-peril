@@ -504,3 +504,28 @@ asks and shows.
   `present/text.ts`, `studyCommand` in `cli/session.ts`, `tools/deck/src/study.ts` (the hold and the
   lines). Tests: `test/orders/study.test.ts`, `test/deck/study.test.ts`, the server's in
   `test/cli/viz-server.test.ts`, and a browser check in `test/deck/e2e.test.ts`.
+
+### The study's plot (T118, the user's UAT and interview, 2026-12-19)
+
+The user: a quick little diagram of how she and we stand when a study comes in, "like a mini part of
+the chart view so you can see visualize interception points", in the spirit of the wind dial.
+
+- **Where and when:** a small dial to the right of the binnacle (the wind dial is to its left), drawn
+  once as a study of her comes in and fading with the study's lines (`studyAlpha`, 30 s of real
+  time); a later study of her, or of another ship, draws it again. Not drawn for a ship hull down,
+  whose range the deck cannot judge.
+- **What it shows, bow up as the wind dial:** us at the centre and her where she bears, each with a
+  course arrow scaled by speed (the faster the longer; she lying still, a dot); the places each
+  will be when nearest on present courses, joined by a red line; a dashed blue line on the course to
+  meet her at our present speed, to the meeting, or none if she cannot be met; and a tick for north.
+  Under it her name and two lines: "nearest 4 cables in 12 min" (or "opening, 5 cables now") and
+  "meet her steering N by E in 25 min" (or "not to be met at 3 kn").
+- **From the captain's knowledge only, never the truth:** her course and speed as the glass made
+  them out (the study), her bearing as the eye sees her and her range as the deck judges it
+  (`SeenThing.range`, rounded), ours by the compass and the log (`CaptainView.heading`, `speedKn`).
+  So the plot is as good as the study and the judged range, and no better.
+- **The sums** are `closestApproach` and `interceptTime` (`src/core/relative.ts`), looked for up to
+  two hours ahead; the scale keeps her and both nearest places inside the dial.
+- Code: `tools/deck/src/plot.ts` (pure; `test/deck/plot.test.ts`), drawn by `drawStudyPlot` in
+  `tools/deck/src/main.ts`; a browser check and picture (`16b-study-plot.png`) in
+  `test/deck/e2e.test.ts`. No new order words.

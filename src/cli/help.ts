@@ -1813,13 +1813,13 @@ where it is, its shore at the tide, the sea breaking on rock.
 
 Every order and command is typed in the order line, as at the terminal; everything the terminal
 says appears on the right, from the level's opening on, and a page opened late is told it all.
-The slate on the left is what you are told: her head, the log, the wind, the sail, your orders.
-The ribbon across the top gives bearings (by the degree with the glass up), her head (a gold
-bow), the course she steers (a hollow caret), and marks a sail the masthead reports that the
-deck cannot see. The wind dial left of the binnacle shows her from above, bow up, the true wind's
-arrow against her, a pale wedge where you look and a tick for north, with the wind's knots and
-force and where it is from her. A thing lost in fog is a faint outline where it was last seen, with
-how long ago, and the water it may now be on shaded.
+The slate on the left is what you are told: her head, the log, the wind, the sail, your orders. The
+ribbon across the top gives bearings (by the degree with the glass up), her head (a gold bow), the
+course she steers (a hollow caret), and marks a sail the masthead reports that the deck cannot see.
+The wind dial left of the binnacle shows her from above, bow up: the true wind's arrow, a pale
+wedge where you look, a tick for north, the wind's knots and force. A study through the glass
+brings a plot to the right: her, where you come nearest and the course to meet her. A thing lost in
+fog is a faint outline where it was last seen, its water shaded.
 
 Her people stand at their posts; rest your eye on one bearing a moment and anyone in your way
 steps aside. The masthead pennant streams with the wind over the deck. The deck's sounds (wind,
