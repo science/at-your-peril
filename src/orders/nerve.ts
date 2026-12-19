@@ -185,7 +185,12 @@ export function stepNerve(world: World): GameEvent[] {
       else if (was === "breaking" && nerve >= RALLY) move(world, g, "flagging");
       else if (was === "breaking" && world.t - g.since >= BREAKING_S) move(world, g, "broken");
       else if (was === "broken" && nerve >= RALLY) move(world, g, "flagging");
-      if (g.state !== was) changes.push({ id, to: (was === "breaking" || was === "broken") && g.state === "flagging" ? "rallied" : g.state });
+      // Told against what was last told, so a group a shock broke between steps is told too.
+      const before = g.told ?? "holding";
+      if (g.state !== before) {
+        changes.push({ id, to: (before === "breaking" || before === "broken") && g.state === "flagging" ? "rallied" : g.state });
+        if (g.state === "holding") delete g.told; else g.told = g.state;
+      }
       const work = workShare(g, world.t, n.guard ?? 0);
       if (work < 1) g.work = work; else delete g.work;
     }

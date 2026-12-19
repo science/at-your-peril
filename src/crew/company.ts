@@ -88,6 +88,8 @@ export interface GroupNerve {
   jolts?: { amount: number; at: number }[];
   /** The share of its men at their work (K2's step): 1 but when it breaks; read by the guns and the braces. */
   work?: number;
+  /** The state last told the captain (absent: holding), so a change made by a shock between steps is told too. */
+  told?: NerveStateName;
 }
 
 /** A ship's nerve at quarters (K2), absent when the game is played without nerve (--nerve off) or she is not at quarters. */
