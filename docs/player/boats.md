@@ -80,13 +80,21 @@ cutter: hooking on, ...". Still only one boat is worked at a time.
   aboard, not put in the water).
 - `secure the cutter` (or `stand down the cutter`).
 
-You can have the first stage of hoisting out done in advance: the gripes and cover off, the
-tackles rigged, her crew told off. From the booms that takes three minutes, and she stays on the
-booms, cleared away, until you order her hoisted out or secured. Hoisting her out then starts from
-the hook on: about five minutes instead of eight. At davits clearing away is half a minute, and
-saves as much of the lowering. Ordered out while she is still being cleared away, the hoisting
-goes on from where the clearing has got to. `status` says "The cutter is cleared away, ready to
-hoist out".
+You can have the boat readied in advance. "Clear away" and "ready" are one order: the first stage
+of hoisting out is done (the gripes and cover off, the tackles rigged), and her crew are mustered
+at the side and armed, cutlasses and pistols and a musket to every other man, with her officer
+named (Mr Lisle in the cutter, the master's mate in the jolly boat). The first lieutenant says
+whose men her crew are: the watch's, or at quarters the hands to spare and then the after guns'
+crews, and which guns that leaves without a crew.
+
+From the booms that takes three minutes, and she stays on the booms, cleared away, until you
+order her hoisted out or secured. Hoisting her out then starts from the hook on, and with her
+crew at the side she is manned in a quarter of the time: about four minutes instead of eight. At
+davits clearing away is half a minute, and saves as much of the lowering. Ordered out while she
+is still being cleared away, the hoisting goes on from where the clearing has got to. `status`
+says "The cutter is cleared away, ready to hoist out, her crew mustered at the side, Mr Lisle to
+command". `secure the cutter` stows her again and stands her crew down to their stations; once
+she is manned they are in her.
 
 The hands clearing her away are the hoisting's own, so no other boat is worked meanwhile. In the
 exercise of following the cutter the clock starts at the order to hoist her out, not at the clearing
@@ -108,7 +116,7 @@ The first lieutenant stops the hands where they are, and says what becomes of he
   hoisted up to the davits again.
 - **In the water, being manned:** the manning stops and she lies alongside. "She's in the water, sir: shall I hoist her
   in?" Yes, and she is hoisted in; no, and she lies there.
-- **A boat being cleared away** (the order `clear away the cutter`) is griped down again.
+- **A boat being cleared away** (the order `clear away the cutter`) is griped down again, and her crew stand down.
 - **A boat waiting her turn** (ordered while the hands were at another) is struck off with the one in hand.
 
 Once she is manned and lying alongside she is no longer being hoisted out: belaying her then gets the same question

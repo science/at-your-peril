@@ -14,6 +14,8 @@
  */
 import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
+import { drawParty, drawSurplus, releaseParty } from "./parties.ts";
+import { atQuarters } from "./quarters.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { norm180 } from "../core/angles.ts";
 import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
@@ -131,15 +133,46 @@ export function hoistOutNext(world: World, id: string, tow = false): HoistAnswer
   return r;
 }
 
-/** "Clear away the cutter" (T37): made ready aboard, so that hoisting her out starts from the hook on. */
-export function clearAway(world: World, id: string = FIRST_CUTTER): BoatAnswer {
-  const me = ours(world);
-  return ordered(world, startClearAway(me.boats, id, windKn(world), me.ship.crew));
+/** The work party of a boat's crew mustered at the side (T113 part 5). */
+export const boatParty = (id: string): string => `boat:${id}`;
+
+/** Her crew mustered at the side: how many, from where, and the guns left without a crew (at quarters). */
+export type Mustered = { men: number; from: "watch" | "surplus" | "guns"; silenced: number; officer: string };
+
+/**
+ * Her crew mustered at the side as a party, armed (cutlasses and pistols, a musket to every other man), and her officer
+ * named (T113 part 5): the watch's men, or at quarters the hands to spare and then the after guns' crews. Nothing if
+ * they are mustered already.
+ */
+export function musterBoatCrew(world: World, id: string): Mustered {
+  const me = ours(world), boat = me.boats.boats[id]!, spec = me.cls.boats?.find((b) => b.id === id);
+  const officer = boatOfficerName(me.cls, id), men = spec?.crew ?? 6, party = boatParty(id);
+  boat.readied = true;
+  if (!atQuarters(world, me)) {
+    drawParty(world, me, party, men, "watch");
+    return { men, from: "watch", silenced: 0, officer };
+  }
+  const spare = drawSurplus(world, me, party, men);
+  if (spare >= men) return { men, from: "surplus", silenced: 0, officer };
+  const r = drawParty(world, me, party, men - spare, "guns");
+  return r.ok ? { men: spare + r.men, from: "guns", silenced: r.silenced, officer } : { men: spare, from: "surplus", silenced: 0, officer };
 }
 
-/** "Secure the cutter" (T37): a boat cleared away stowed again. */
+/**
+ * "Clear away the cutter", or "ready the cutter" (T37; T113 part 5, the user: they are one order): she is made ready
+ * aboard, so that hoisting her out starts from the hook on, and her crew mustered at the side, armed, her officer named.
+ */
+export function clearAway(world: World, id: string = FIRST_CUTTER): BoatAnswer & { mustered?: Mustered } {
+  const me = ours(world);
+  const r = ordered(world, startClearAway(me.boats, id, windKn(world), me.ship.crew));
+  return r.ok ? { ...r, mustered: musterBoatCrew(world, id) } : r;
+}
+
+/** "Secure the cutter" (T37): a boat cleared away stowed again, and her crew back to their stations. */
 export function secureCleared(world: World, id: string = FIRST_CUTTER): SecureAnswer {
-  return secureBoat(ours(world).boats, id);
+  const r = secureBoat(ours(world).boats, id);
+  if (r.ok) releaseParty(ours(world), boatParty(id));
+  return r;
 }
 
 /**
@@ -292,7 +325,7 @@ export function stepBoatWork(world: World): GameEvent[] {
         unship(world, e.boat);
         return { t, type: "BoatOutOfWater", significance: 0, data };
       case "BoatStowed": return { t, type: "BoatStowed", significance: 2, data };
-      case "BoatClearedAway": return { t, type: "BoatClearedAway", significance: 2, data };
+      case "BoatClearedAway": return { t, type: "BoatClearedAway", significance: 2, data: me.boats.boats[e.boat]?.readied ? { ...data, officer: boatOfficerName(me.cls, e.boat) } : data };
       case "BoatStove":
         unship(world, e.boat);
         return { t, type: "BoatStove", significance: 3, data: { ...data, cause: e.cause } };
@@ -300,6 +333,8 @@ export function stepBoatWork(world: World): GameEvent[] {
       case "BoatHeld": return { t, type: "BoatHeld", significance: 2, data: { ...data, wayKn: Math.abs(toKnots(me.ship.u)) } };
     }
   });
+  // Her crew mustered at the side (T113 part 5) are in her once she is manned, and stand down when she is stowed or stove.
+  for (const e of raw) if (e.type === "BoatManned" || e.type === "BoatStowed" || e.type === "BoatStove") releaseParty(me, boatParty(e.boat));
   if (send && raw.some((e) => e.type === "BoatStove" && e.boat === send.boat)) me.boats.sendTo = null;
   const tow = me.boats.towOut;
   if (tow && raw.some((e) => e.type === "BoatStove" && e.boat === tow)) me.boats.towOut = null;
@@ -386,7 +421,7 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
   for (const [id, b] of Object.entries(me.boats.boats)) {
     const name = boatName(me.cls, id);
     if (b.stage === "stove") return `The ${name} is stove`;
-    if (b.stage === "cleared away") return `The ${name} is cleared away, ready to hoist out`;
+    if (b.stage === "cleared away") return `The ${name} is cleared away, ready to hoist out${b.readied ? `, her crew mustered at the side, ${boatOfficerName(me.cls, id)} to command` : ""}`;
     if (b.stage !== "afloat") continue;
     const bo = boatOfficerOf(boatVessel(world, id)), duty = bo?.duty;
     // Hauled up from tow to be sent (T36): along the side, then manned.

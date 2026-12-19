@@ -42,7 +42,7 @@ import type { DeckIntent } from "../orders/directive.ts";
 import { atQuarters, beatRetreat, beatToQuarters, clearedForAction, clearingLeft, enemyInSight, type QuartersAnswer } from "../orders/quarters.ts";
 import { askAback, askHookOn, askStrikeSpares, offerCloseToHail, offerColoursToTakeHer, offerDraw, offerHerBoat, offerOwnColours, offerRecall, offerRoundTo, offerQuarters, offerQuartersToFire, offerRunOut, wayAtLowering, wayAtRecall } from "../orders/officers.ts";
 import { OWN_BOAT } from "../orders/compile.ts";
-import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer } from "../orders/boats.ts";
+import { boatAlongside, boatInPlace, boatName, boatOfficerName, boatToSend, boatVessel, clearAway, FIRST_CUTTER, musterBoatCrew, shoreBoat, hoistIn, hoistOut, hoistOutNext, hoistOutToTow, prizeCrewsOf, secureCleared, type HoistAnswer, type Mustered } from "../orders/boats.ts";
 import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat, signalBoat, veerAstern, waitingToHaulUp } from "../orders/boat-officer.ts";
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
@@ -288,22 +288,34 @@ function quartersAnswer(world: World, r: QuartersAnswer, quietly?: true): string
 }
 
 /**
- * "Clear away the cutter" and "secure the cutter" (T37): made ready aboard to hoist out, and stowed again. The
- * first lieutenant answers; the hands that clear her away are the hoisting's own.
+ * "Clear away the cutter" (or "ready the cutter") and "secure the cutter" (T37; T113 part 5): made ready aboard to
+ * hoist out, her crew mustered at the side and armed and her officer named, and stowed again with her crew back at
+ * their stations. The first lieutenant answers, and says whose men her crew are.
  */
 function readyAnswer(world: World, way: "clear" | "secure", id: string): string[] {
   const me = ours(world), name = boatName(me.cls, id), b = me.boats.boats[id];
   if (way === "secure") {
     const s = secureCleared(world, id);
-    if (s.ok) return [`Secure the ${name}, aye aye, sir.`];
+    if (s.ok) return [`Secure the ${name}, aye aye, sir: her crew back to their stations.`];
     if (s.why === "no such boat") return [`We carry no ${name}, sir.`];
     return [aboard(b) ? `The ${name}'s not cleared away, sir.` : `The ${name}'s not aboard, sir.`];
   }
   const r = clearAway(world, id);
-  if (r.ok) return [`Clear away the ${name}, aye aye, sir. She'll be ready to hoist out in ${minutesWords(r.seconds)}.`];
-  if (r.why === "cleared away") return [`The ${name}'s cleared away already, sir.`];
+  if (r.ok) return [`Clear away the ${name}, aye aye, sir. She'll be ready to hoist out in ${minutesWords(r.seconds)}, ${musteringWords(r.mustered!)}`];
+  // Cleared away with no crew mustered (a hoisting out belayed, say): they are mustered now.
+  if (r.why === "cleared away" && !b?.readied) return [`The ${name}'s cleared away already, sir: ${musteringWords(musterBoatCrew(world, id))}`];
+  if (r.why === "cleared away") return [`The ${name}'s cleared away already, sir, her crew mustered and armed, ${boatOfficerName(me.cls, id)} to command.`];
   if (r.why === "in hand" && me.boats.work?.kind === "clear-away" && me.boats.work.boat === id) return [`They're clearing her away now, sir.`];
   return hoistAnswer(world, "out", id, r);
+}
+
+/** Her crew mustering at the side, armed, her officer named, and whose men they are (T113 part 5). */
+function musteringWords(m: Mustered): string {
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  const who = m.from === "watch" ? "Her crew from the watch."
+    : m.from === "surplus" ? "Her crew from the hands to spare."
+    : `${cap(numberWords(m.men))} men from the after guns' crews.${m.silenced === 0 ? "" : m.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${numberWords(m.silenced)} aftermost guns a side without crews.`}`;
+  return `her crew mustering at the side with cutlasses and pistols, a musket to every other man, and ${m.officer} to command her. ${who}`;
 }
 
 /** The answer to "hoist out the cutter" or "hoist in the cutter": the time it will take and the danger, or why not. */

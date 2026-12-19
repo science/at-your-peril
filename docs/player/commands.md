@@ -698,9 +698,9 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
                               water, sir, manned and lying alongside under our lee", on her rope
   hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside. Four
                               stages, four and a quarter minutes (to davits, two and a half)
-  clear away the cutter       (or ready the cutter) made ready aboard, three minutes: hoisting out
-                              then starts from the hook on. secure the cutter: stowed. belay the
-                              cutter (or belay that): hands stop; afloat, "shall I hoist her in?"
+  clear away the cutter       (or ready the cutter) cleared away, her crew mustered and armed, her
+                              officer named: three minutes; out from the hook on, manned quickly.
+                              secure: stood down. belay: hands stop; afloat, "shall I hoist her in?"
   away the cutter             (or send her away). Her midshipman sails a course you are not told,
                               signalling each turn (help signals), then lies to
   tow the cutter behind us    (or veer the cutter astern): lowered with the way off, veered astern

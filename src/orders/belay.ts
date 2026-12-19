@@ -22,7 +22,8 @@ import { possessive } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
 import { belayBoatWork, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
-import { boatName } from "./boats.ts";
+import { boatName, boatParty } from "./boats.ts";
+import { releaseParty } from "./parties.ts";
 import { ceaseFiring } from "./firing.ts";
 import { belay, stopSpeed, stopStation } from "./orders.ts";
 import { trackedVessel } from "./tracked.ts";
@@ -168,6 +169,8 @@ export function belayThing(world: World, key: BelayKey): Belayed {
         if (v.boats.landAfter?.boat === id) v.boats.landAfter = null;
         if (v.boats.towOut === id) v.boats.towOut = null;
       }
+      // Griped down again, her crew mustered at the side stand down (T113 part 5).
+      if (r.how === "griped down") releaseParty(v, boatParty(r.boat));
       const after = BOAT_AFTER[r.how];
       return { ...(after ? { after } : {}), ...(r.how === "in the water" ? { offerHoistIn: r.boat } : {}) };
     }

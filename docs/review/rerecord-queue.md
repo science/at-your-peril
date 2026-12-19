@@ -19,7 +19,10 @@ Phrasings the UAT finds missing go into the next pre-UAT run.
 
 ### T113: "ready the cutter" is clearing her away (ce, 2026-12-19)
 
-No new Jev verb or model kind: the order is the `hoist` intent with way `clear` (T37), which both know already. The
+No new Jev verb or model kind: the order is the `hoist` intent with way `clear` (T37), which both know already. Since
+T113 part 5 (the user: "ready the cutter and clear away the cutter seem like synonyms") that one order readies her:
+cleared away, her crew mustered at the side and armed, her officer named. The model's description of `hoist` with
+"clear" may say so at the run ("made ready to hoist out, her crew mustered and armed"). The
 lexicon reads "ready the cutter", "make ready the cutter", "get the cutter ready", "prepare the cutter" and the user's
 own "ready the cutter to go in the water" as clearing her away (fixture `clear-away-cutter`). At the next run, add
 these lines to that fixture's tiers and record them:

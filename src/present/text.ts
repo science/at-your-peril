@@ -658,7 +658,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     }
     case "BoatVeered": return `The ${d.name}'s in the water, sir, and veered astern: she tows on her painter, rigged and ready.`;
     case "BoatStowed": return `The ${d.name}'s stowed, sir.`;
-    case "BoatClearedAway": return `The ${d.name}'s cleared away, sir: ready to hoist out.`;
+    case "BoatClearedAway": return d.officer ? `The ${d.name}'s cleared away, sir, her crew mustered and armed, ${d.officer} to command.` : `The ${d.name}'s cleared away, sir: ready to hoist out.`;
     case "LaidAback": {
       const g = d.groups as string[];
       return g.length > 1 ? `The ${g.slice(0, -1).join(", ")} and ${g[g.length - 1]} topsails are aback, sir.` : `The ${g[0]} topsail is aback, sir.`;

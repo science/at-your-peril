@@ -44,7 +44,21 @@ export interface BoatState {
   stowage: BoatStowage;
   /** The vessel class she sails as once afloat. A boat without one is not in use. */
   vessel?: string;
+  /**
+   * Readied (T113 part 5): cleared away with her crew mustered at the side, armed, and her officer named. She is
+   * manned in READIED_MANNING of the time. Cleared when she is manned, stowed again or stove.
+   */
+  readied?: true;
 }
+
+/** A readied boat's crew are at the side, armed: manning her takes this share of the time (T113 part 5; ESTIMATE). */
+export const READIED_MANNING = 0.25;
+
+/** A stage's seconds for this boat: manning a readied boat is quicker. */
+const secondsOf = (boat: BoatState | undefined, s: StageSpec): number => (s.stage === "man the boat" && boat?.readied ? s.seconds * READIED_MANNING : s.seconds);
+/** The seconds of these stages from `step` on, less `done`, for this boat. */
+const secondsLeft = (boat: BoatState | undefined, stages: readonly StageSpec[], step: number, done: number): number =>
+  stages.slice(step).reduce((sum, s) => sum + secondsOf(boat, s), 0) - done;
 
 /** Clearing away (T37) is the first stage of hoisting out, done in advance and left so. */
 export type BoatWorkKind = "hoist-out" | "hoist-in" | "clear-away";
@@ -247,8 +261,7 @@ function begin(boats: BoatsState, id: string, kind: BoatWorkKind, windKn: number
   if (done >= stages[0]!.seconds - 1e-6) { step = 1; done = 0; }
   if (kind !== "clear-away") boat.stage = kind === "hoist-out" ? "hoisting out" : "hoisting in";
   boats.work = { boat: id, kind, step, done, scale, announced: false };
-  const left = stages.slice(step).reduce((sum, s) => sum + s.seconds, 0) - done;
-  return { ok: true, seconds: left * scale };
+  return { ok: true, seconds: secondsLeft(boat, stages, step, done) * scale };
 }
 
 /**
@@ -270,6 +283,7 @@ export function secureBoat(boats: BoatsState, id: string): SecureAnswer {
   if (!clearing && boat.stage !== "cleared away") return { ok: false, why: "not cleared away" };
   if (clearing) boats.work = null;
   boat.stage = "stowed";
+  delete boat.readied;
   return { ok: true };
 }
 
@@ -291,7 +305,7 @@ export function queueHoistOut(boats: BoatsState, id: string, windKn: number, cre
   if (!aboard(boat)) return { ok: false, why: "not stowed" };
   if (beaufortForce(windKn) > WORST_FORCE) return { ok: false, why: "blowing too hard" };
   const scale = scaleFor(crew, windKn);
-  const own = stagesOf("hoist-out", boat.stowage).reduce((sum, s) => sum + s.seconds, 0) * scale;
+  const own = secondsLeft(boat, stagesOf("hoist-out", boat.stowage), 0, 0) * scale;
   boats.next = tow ? { boat: id, tow: true } : { boat: id };
   return { ok: true, seconds: boatWorkInHand(boats)!.left + own };
 }
@@ -311,7 +325,7 @@ export function boatWorkInHand(boats: BoatsState): { boat: string; kind: BoatWor
   const w = boats.work;
   if (!w) return null;
   const stages = stagesIn(boats, w);
-  const left = stages.slice(w.step).reduce((sum, s) => sum + s.seconds, 0) - w.done;
+  const left = secondsLeft(boats.boats[w.boat], stages, w.step, w.done);
   return { boat: w.boat, kind: w.kind, stage: stages[w.step]!.stage, left: left * w.scale };
 }
 
@@ -334,12 +348,12 @@ export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: numbe
   w.scale = scaleFor(now.crew, now.windKn);
   w.done += dt / w.scale;
   const stage = stages[w.step]!;
-  if (w.done < stage.seconds - 1e-6) return events;
+  if (w.done < secondsOf(boat, stage) - 1e-6) return events;
 
   if (stage.stage === DANGER[w.kind]) {
     if (w.hookOn === "way-off" && Math.abs(now.wayKn) > SAFE_WAY) {
       // Ready, and waiting for the way to come off her: no dice, and nothing lost when it does.
-      w.done = stage.seconds;
+      w.done = secondsOf(boat, stage);
       if (w.held) return events;
       w.held = true;
       return [...events, { type: "BoatHeld", boat: w.boat }];
@@ -347,6 +361,7 @@ export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: numbe
     const p = stoveChance(now.windKn, now.wayKn);
     if (p > 0 && rng.chance(p, "boat stove")) {
       boat.stage = "stove";
+      delete boat.readied;
       boats.work = null;
       events.push({ type: "BoatStove", boat: w.boat, cause: wayStove(now.wayKn) >= seaStove(now.windKn) ? "way" : "sea" });
       return events;
@@ -361,6 +376,7 @@ export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: numbe
   }
   const cleared = w.kind === "clear-away" || w.ends === "cleared away";
   boat.stage = w.kind === "hoist-out" ? "afloat" : cleared ? "cleared away" : "stowed";
+  if (boat.stage !== "cleared away") delete boat.readied; // manned, her crew are in her; stowed, they stand down
   boats.work = null;
   events.push({ type: w.kind === "hoist-out" ? "BoatManned" : cleared ? "BoatClearedAway" : "BoatStowed", boat: w.boat });
   return events;
@@ -392,6 +408,7 @@ export function belayBoatWork(boats: BoatsState): { boat: string; how: BoatBelay
   if (w.kind === "clear-away") {
     boats.work = null;
     boat.stage = "stowed";
+    delete boat.readied;
     return { boat: w.boat, how: "griped down", ...also };
   }
   const stage = stagesOf("hoist-out", boat.stowage)[w.step]!.stage;
