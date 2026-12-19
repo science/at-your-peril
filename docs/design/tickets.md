@@ -381,6 +381,13 @@ To change, the coordinator's defaults:
 4. A deck browser picture of the cutter on the boat rope with her label, and the captain-frame test of a boat
    alongside. When it reaches main, tell the coordinator.
 
+**The user, 2026-12-19, on the above:** "I think it's fine if she isn't drawn but she should be labeled at minimum
+(or both - depending on how hard it is). The idea is that it's not obvious which side she was put on, and that would
+be immensely obvious to someone actually on the boat." So the label is what must be built: from the moment she is
+afloat, "the cutter" marked where she lies, which side of us plain at a glance (the label on her side of the hull,
+and its edge marker on that side when she is out of the picture). Drawing her alongside is wanted too if it comes
+easily; if it does not, leave it and say so in the landing.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
