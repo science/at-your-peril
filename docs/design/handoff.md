@@ -672,6 +672,15 @@ the first time the other ship fires with new target or projectile, not when the 
 - **God view:** `OfficersFrame.enemyFire`, shown in the officers' panel: his judgement beside the shot and aim of
   the last gun she fired at us.
 - **Tests:** `test/orders/enemy-shot.test.ts`. Golden: 20 unchanged, the sham fight changed as above.
+### The glass's masts graded (the coordinator, after T105, 2026-12-18; glass-masts worktree)
+
+`herHarm` (seen.ts) shows a mast standing only for a strike the carpenter would tell of ours (`mastTold`, damage.ts:
+5% of its strength, or a worse grade, or a ruling made by hand), never for grape or canister (`small`), and gives it
+the worst grade it came to (`MastSeen`, `mastGrade`; a ruling with no measure is "wounded"). The words, in
+`mastSeenWords` (text.ts), keep to what a glass shows: "a shot in her foremast", "her foremast looks wounded", "her
+mainmast badly wounded: it's working", "her mizzen tottering". Within `HOLES_SEEN_RANGE` as before; the ten-minute
+look and `study ... harm` both read it. Tests: `test/orders/glass-hits.test.ts`.
+
 ### T105 points 1 to 3: the reports of masts and rigging (2026-12-18, mast-words worktree)
 
 The user's choice from `docs/review/mast-hits-2026-12-18.md` (the Pelican's masts struck about eight times a fight, half

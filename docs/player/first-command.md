@@ -334,7 +334,10 @@ officer whose matter it is, when he would know it:
   minutes how the enemy looks from your deck: her sails shot away or split, masts gone, her fire
   slackening, low in the water, men seen falling on her deck within two cables. Within three cables
   his glass shows more: "we've hulled her" (or "we're hulling her again and again"), holes in her
-  canvas or her canvas full of holes, a mast wounded, her rigging cut about. Otherwise she shows no
+  canvas or her canvas full of holes, a mast struck, her rigging cut about. A mast he names by the
+  grade your carpenter would give it ("a shot in her foremast", "her foremast looks wounded", "her
+  mainmast badly wounded: it's working", "her mizzen tottering"), and only for a ball that took a
+  twentieth of its strength or worsened its grade: a graze, or grape, shows nothing. Otherwise she shows no
   harm he can see. Your own glass (`study the brig harm`) tells the same. It never stops the game. The
   officer of the watch and the first lieutenant do not both tell you her fire is slackening within five
   minutes.

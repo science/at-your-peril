@@ -50,7 +50,7 @@ describe("what the glass shows at two or three cables", () => {
     const w = at(2);
     struck(w);
     expect(looks(w, 610)).toEqual([
-      "First lieutenant: The Vigilante as she looks, sir: we're hulling her again and again; her canvas full of holes; her foremast wounded.",
+      "First lieutenant: The Vigilante as she looks, sir: we're hulling her again and again; her canvas full of holes; her foremast looks wounded.",
     ]);
   });
 
@@ -75,7 +75,42 @@ describe("what the glass shows at two or three cables", () => {
   it("the glass study says the same within the range, and not beyond it", () => {
     const w = at(2);
     struck(w);
-    expect(harmWords(herHarm(brig(w), 2 * CABLE))).toBe("we're hulling her again and again; her canvas full of holes; her foremast wounded");
+    expect(harmWords(herHarm(brig(w), 2 * CABLE))).toBe("we're hulling her again and again; her canvas full of holes; her foremast looks wounded");
     expect(harmWords(herHarm(brig(w), 4 * CABLE))).toBe("no harm to be seen");
+  });
+});
+
+describe("a mast through the glass, graded as the carpenter grades ours (the coordinator, after T105)", () => {
+  const seen = (...rs: Partial<Ruling>[]) => {
+    const w = at(2);
+    rulingsOf(brig(w)).log.push(...rs.map((r) => ruling({ kind: "mast", ...r })));
+    return harmWords(herHarm(brig(w), 2 * CABLE));
+  };
+
+  it("a graze under the 5% floor is not seen", () => {
+    expect(seen({ mast: "fore", section: "fore-lower", took: 0.03, left: 0.97 })).toBe("no harm to be seen");
+  });
+
+  it("grape is never seen in a mast, however much it took", () => {
+    expect(seen({ mast: "main", section: "main-lower", took: 0.08, left: 0.92, small: true })).toBe("no harm to be seen");
+  });
+
+  it("by its grade: a shot in her, wounded, badly wounded and working, tottering", () => {
+    expect(seen({ mast: "fore", section: "fore-lower", took: 0.1, left: 0.9 })).toBe("a shot in her foremast");
+    expect(seen({ mast: "fore", section: "fore-lower", took: 0.2, left: 0.7 })).toBe("her foremast looks wounded");
+    expect(seen({ mast: "main", section: "main-lower", took: 0.2, left: 0.5 })).toBe("her mainmast badly wounded: it's working");
+    expect(seen({ mast: "mizzen", section: "mizzen-lower", took: 0.4, left: 0.3 })).toBe("her mizzen tottering");
+  });
+
+  it("the worst it has come to, by the strikes that are seen", () => {
+    expect(seen(
+      { mast: "fore", section: "fore-lower", took: 0.1, left: 0.9 },
+      { mast: "fore", section: "fore-lower", took: 0.25, left: 0.55 },
+      { mast: "fore", section: "fore-lower", took: 0.02, left: 0.53 },
+    )).toBe("her foremast badly wounded: it's working");
+  });
+
+  it("a small strike that takes it into a worse grade is seen, as the carpenter tells it", () => {
+    expect(seen({ mast: "main", section: "main-lower", took: 0.03, left: 0.59 })).toBe("her mainmast badly wounded: it's working");
   });
 });

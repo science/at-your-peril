@@ -47,10 +47,10 @@ export type MastGrade = "struck" | "wounded" | "badly wounded" | "tottering";
 export function mastGrade(left: number): MastGrade {
   return left > 0.85 ? "struck" : left > 0.6 ? "wounded" : left > 0.35 ? "badly wounded" : "tottering";
 }
-const GRADES: readonly MastGrade[] = ["struck", "wounded", "badly wounded", "tottering"];
+export const GRADES: readonly MastGrade[] = ["struck", "wounded", "badly wounded", "tottering"];
 
 /** Whether the carpenter tells this strike on a mast standing: a large one, or one that leaves it a worse grade. */
-function mastTold(r: Ruling): boolean {
+export function mastTold(r: Ruling): boolean {
   if (r.took === undefined || r.left === undefined) return true; // a ruling made by hand, with no measure: told
   if (!r.small && r.took >= MAST_TELL - 1e-12) return true;
   return GRADES.indexOf(mastGrade(r.left)) > GRADES.indexOf(mastGrade(r.left + r.took));

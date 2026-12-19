@@ -128,7 +128,7 @@ quarterdeck at about ten miles.
 the glass: her course to the point, her speed to the half knot and the sail she carries (within two
 miles), closer than the watch's figure and kept until she alters or about ten minutes pass.
 `study the brig harm` adds her harm as it can be seen: within three cables, shot holes in her side
-and her canvas and a mast wounded as well. In the captain's view (`deck.md`) holding
+and her canvas and a mast struck as well (by the carpenter's grades, never for a graze or grape). In the captain's view (`deck.md`) holding
 her in the glass does this for you.
 
 **Ask the master.** `what do you make of number one?` (or of the brig, or of the hoy) is answered

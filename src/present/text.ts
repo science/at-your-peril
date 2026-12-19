@@ -40,6 +40,7 @@ import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { eventSpeaker, ROLE_NAMES, SPEAKER_NAMES, spoken, type Speaker } from "./speaker.ts";
 import { FISH_BELOW, mastGrade, roughWords, surgeonWords, type Finding } from "../orders/damage.ts";
+import type { MastSeen } from "../orders/seen.ts";
 import { calledBefore, spokenName } from "../orders/known.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
@@ -1598,13 +1599,20 @@ function lookParts(d: Record<string, unknown>): string[] {
   // What a glass shows within three cables (orders/seen.ts, HOLES_SEEN_RANGE).
   if (d.hulled) parts.push(d.hulled === 2 ? "we're hulling her again and again" : "we've hulled her");
   if (d.holed) parts.push(d.holed === 2 ? "her canvas full of holes" : "holes in her canvas");
-  if ((d.wounded as string[] | undefined)?.length) parts.push(`her ${andList((d.wounded as string[]).map((m) => `${m}mast`))} wounded`);
+  for (const m of (d.wounded as MastSeen[] | undefined) ?? []) parts.push(mastSeenWords(m));
   if (d.rigging) parts.push("her rigging cut about");
   return parts;
 }
 
+/** A mast through the glass, by its grade, kept to what can be seen (the coordinator, after T105). */
+function mastSeenWords(m: MastSeen): string {
+  const name = m.mast === "mizzen" ? "mizzen" : `${m.mast}mast`;
+  return m.grade === "struck" ? `a shot in her ${name}` : m.grade === "wounded" ? `her ${name} looks wounded`
+    : m.grade === "badly wounded" ? `her ${name} badly wounded: it's working` : `her ${name} tottering`;
+}
+
 /** Her harm as studied through the glass (orders/study.ts): the first lieutenant's words, or "no harm to be seen". */
-export function harmWords(h: { away: string[]; split: string[]; masts: string[]; fire: number; low: boolean; hulled?: number; holed?: number; wounded?: string[]; rigging?: boolean } | null): string {
+export function harmWords(h: { away: string[]; split: string[]; masts: string[]; fire: number; low: boolean; hulled?: number; holed?: number; wounded?: MastSeen[]; rigging?: boolean } | null): string {
   const parts = h ? lookParts(h as unknown as Record<string, unknown>) : [];
   return parts.length ? parts.join("; ") : "no harm to be seen";
 }

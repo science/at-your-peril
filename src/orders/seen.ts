@@ -10,6 +10,7 @@ import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { clarity, vesselTarget } from "./clarity.ts";
 import type { Ruling } from "./rulings.ts";
 import { wellFeet } from "./water.ts";
+import { GRADES, mastGrade, mastTold, type MastGrade } from "./damage.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
 /** Our officers look at her this often (s). */
@@ -103,8 +104,10 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
  */
 export interface HarmSeen {
   away: string[]; split: string[]; masts: string[]; fire: 0 | 1 | 2; low: boolean;
-  hulled?: 1 | 2; holed?: 1 | 2; wounded?: string[]; rigging?: true;
+  hulled?: 1 | 2; holed?: 1 | 2; wounded?: MastSeen[]; rigging?: true;
 }
+/** A mast standing that a glass shows struck, and how badly (T105's grades; struck by hand with no measure, "wounded"). */
+export interface MastSeen { mast: string; grade: MastGrade }
 
 /**
  * Within this a glass shows the shot holes in her side and her canvas and a mast struck (m; the review of the user's
@@ -131,7 +134,15 @@ export function herHarm(her: Vessel, range = Infinity): HarmSeen {
   // A glancing ball leaves no hole to be seen.
   const hull = log.filter((x) => x.kind === "through" || x.kind === "lodged").length;
   const canvas = log.filter((x) => x.kind === "sail" && !x.away).length;
-  const wounded = [...new Set(log.filter((x) => x.kind === "mast" && !x.away && x.mast).map((x) => x.mast!))].filter((m) => !masts.includes(m));
+  // A mast struck as the carpenter would tell it of ours (T105, the coordinator): 5% of its strength or a worse grade,
+  // and never grape or canister, whose bite in a spar is no more than a graze through a glass. The worst it came to.
+  const wounded: MastSeen[] = [];
+  for (const x of log) {
+    if (x.kind !== "mast" || x.away || !x.mast || masts.includes(x.mast) || x.small || !mastTold(x)) continue;
+    const grade = x.left === undefined ? "wounded" : mastGrade(x.left), had = wounded.find((m) => m.mast === x.mast);
+    if (!had) wounded.push({ mast: x.mast, grade });
+    else if (GRADES.indexOf(grade) > GRADES.indexOf(had.grade)) had.grade = grade;
+  }
   if (hull) seen.hulled = hull >= HULLED_OFTEN ? 2 : 1;
   if (canvas) seen.holed = canvas >= HOLED_OFTEN ? 2 : 1;
   if (wounded.length) seen.wounded = wounded;
