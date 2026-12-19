@@ -218,6 +218,12 @@ export type DeckIntent =
   | { kind: "withdraw" }
   /** The captain below wounded hands the fight back to the first lieutenant: "fight her as you see fit" (the-captain-wounded.md, W3). */
   | { kind: "discretion" }
+  /**
+   * The captain's remedies for his people's nerve in action (the-remedies.md, K3): the hatches laid with a guard at them,
+   * a cheer, the colours declared to stay, or an officer sent to steady a group (`to`, the group as said: "after guns";
+   * `who`, the officer as said: "mr lisle", "midshipman"; absent, the first lieutenant chooses).
+   */
+  | { kind: "rally"; how: "hatches" | "cheer" | "colours" | "officer"; to?: string; who?: string }
   | { kind: "take-off"; boat: string; party?: string; place?: string }
   /**
    * A flag signal to prizes of ours (signalling-prizes.md, PS6): to the vessels named (by id) or to all
@@ -263,7 +269,7 @@ const DECK_SET: Record<DeckKind, true> = {
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
   "man-guns": true, sweeps: true, yaw: true,
-  "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true,
+  "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true, discretion: true, rally: true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];
 export const isDeckIntent = (i: Intent): i is DeckIntent => (DECK_KINDS as readonly string[]).includes(i.kind);

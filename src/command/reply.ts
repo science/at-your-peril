@@ -81,6 +81,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "storm": return (i.battery === undefined || typeof i.battery === "string") && (i.work === undefined || i.work === "spike" || i.work === "destroy") && (i.place === undefined || typeof i.place === "string");
     case "withdraw": return true;
     case "discretion": return true;
+    case "rally": return (i.how === "hatches" || i.how === "cheer" || i.how === "colours" || i.how === "officer") && (i.how !== "officer" || typeof i.to === "string");
     case "departure": return i.by === null || departureValid(i.by, mark);
     case "land": case "take-off":
       return typeof i.boat === "string" && (i.party === undefined || typeof i.party === "string") && (i.place === undefined || typeof i.place === "string");

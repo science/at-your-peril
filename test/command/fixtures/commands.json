@@ -5381,6 +5381,159 @@
       ]
     },
     {
+      "id": "rally-hatches",
+      "section": "deck",
+      "status": "active",
+      "canonical": "lay the hatches",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rally",
+          "how": "hatches"
+        }
+      },
+      "lexicon": [
+        "lay the hatches",
+        "post a guard at the hatchways",
+        "gratings on the hatches",
+        "put on the hatchway gratings",
+        "midshipmen at the ladders"
+      ],
+      "jev": [
+        "see nobody slips below: a mid at every ladder with a pistol"
+      ],
+      "model": [
+        "don't let a man run below, set guards on every hatch"
+      ]
+    },
+    {
+      "id": "rally-cheer",
+      "section": "deck",
+      "status": "active",
+      "canonical": "give them a cheer",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rally",
+          "how": "cheer"
+        }
+      },
+      "lexicon": [
+        "give them a cheer",
+        "three cheers",
+        "three cheers for the King",
+        "let the men cheer",
+        "huzza"
+      ],
+      "jev": [
+        "get the lads shouting, it'll put heart in them"
+      ],
+      "model": [
+        "have the whole deck raise a cheer as she comes up"
+      ]
+    },
+    {
+      "id": "rally-colours",
+      "section": "deck",
+      "status": "active",
+      "canonical": "nail the colours to the mast",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rally",
+          "how": "colours"
+        }
+      },
+      "lexicon": [
+        "nail the colours to the mast",
+        "the colours stay",
+        "nail our colours up",
+        "we'll not strike",
+        "we never strike"
+      ],
+      "jev": [
+        "let every man know that flag is not coming down today"
+      ],
+      "model": [
+        "tell them plainly we fight her till she sinks under us, the ensign stays where it is"
+      ]
+    },
+    {
+      "id": "rally-officer",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send Mr Lisle to the after guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rally",
+          "how": "officer",
+          "to": "after guns",
+          "who": "mr lisle"
+        }
+      },
+      "lexicon": [
+        "send Mr Lisle to the after guns",
+        "Mr Lisle to the after guns and steady them"
+      ],
+      "jev": [
+        "Lisle's to go aft and put some heart into those gun crews"
+      ],
+      "model": [
+        "get Mr Lisle down among the aftermost guns, they're wavering"
+      ]
+    },
+    {
+      "id": "rally-midshipman",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send a midshipman to the forward guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rally",
+          "how": "officer",
+          "to": "forward guns",
+          "who": "midshipman"
+        }
+      },
+      "lexicon": [
+        "send a midshipman to the forward guns",
+        "a midshipman to the forward guns"
+      ],
+      "jev": [
+        "one of the young gentlemen forward to the bow guns, to keep them at it"
+      ],
+      "model": [
+        "put a mid up forward with the guns' crews there"
+      ]
+    },
+    {
+      "id": "rally-steady",
+      "section": "deck",
+      "status": "active",
+      "canonical": "steady the men at the after guns",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "rally",
+          "how": "officer",
+          "to": "after guns"
+        }
+      },
+      "lexicon": [
+        "steady the men at the after guns",
+        "steady the after guns",
+        "go to the after guns"
+      ],
+      "jev": [
+        "somebody see to the crews aft, they're faltering"
+      ],
+      "model": [
+        "the men aft need an officer among them, see to it"
+      ]
+    },
+    {
       "id": "fight-as-you-see-fit",
       "section": "deck",
       "status": "active",

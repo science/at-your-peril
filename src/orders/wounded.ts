@@ -15,6 +15,7 @@ import type { ShipClass } from "../ship/types.ts";
 import { onDeck, stationOf } from "./cabin.ts";
 import { captainOf, createCaptain } from "./captain.ts";
 import { hasStruck } from "./strike.ts";
+import { nerveShock } from "./nerve.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
 
@@ -88,6 +89,8 @@ export function strikeCaptain(world: World, v: Vessel, swept: readonly Swept[]):
 export function woundCaptain(world: World, by: string): GameEvent {
   world.wounded = { t: world.t, by };
   world.officers.inquiry = null; // a question put to him goes unanswered: the first lieutenant decides now
+  // The worst shock of all to her people (the-remedies.md, R1; 21's K2): nothing with --nerve off or before quarters.
+  nerveShock(world, ours(world), "captain-down");
   const c = stationOf(world);
   world.cabin = { ...c, at: "deck", moving: { to: "below", from: world.t, arrives: world.t + CARRY_S } };
   return { t: world.t, type: "CaptainWounded", significance: 3, data: { by } };

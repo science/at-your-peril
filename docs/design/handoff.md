@@ -642,6 +642,26 @@ needs". Research: `docs/references/morale-in-action.md`, `ships-company-research
     longer takes people words alone.
 - **Measure:** `./scripts/test.sh escorts straight --seeds 1-10 --damage real --escorts coordinated --nerve
   [--quality N] [--belief N]`.
+### T111 K3: the captain's remedies (2026-12-19, reckoning-adrift worktree, ce)
+
+- **Plan and status:** `docs/design/the-remedies.md` (its "As built" and the measure), on 21's K2. Behind `--nerve`;
+  golden unchanged with it off.
+- **The orders:** one deck intent, `{ kind: "rally"; how: "hatches" | "cheer" | "colours" | "officer"; to?; who? }`,
+  read by `readRally` in `deck-lexicon.ts` (inside `readRaid`, before the raid's frames), answered by `orderRally` in
+  `src/orders/remedies.ts` through `carryOutDeck` (`deck.ts`). Fixture groups `rally-*`; Jev and the model queued in
+  `rerecord-queue.md`. An officer named by address ("Mr Lisle, to the after guns") loses his name in the normaliser
+  (which keeps only known roles), so the first lieutenant chooses; named inside the words ("send Mr Lisle to ...") he goes.
+- **The model:** `Vessel.remedies` (what was ordered: the hatches, the colours, the last cheer, each officer's groups).
+  `refreshRemedies` sets `NerveState.guard` and `officerAt`, and keeps one lift per group marked `of: "remedies"`
+  (his example, the officers, the colours), set afresh each step by `stepRemedies` (after `stepNerve` in `stepWorld`)
+  and at once when an order is given. A cheer is `liftNerve` with `until`. `groupsNamed(v, words)` reads "the after
+  guns" back to the quarter bill's groups, by thirds as K2's `whereOf` names them.
+- **The captain's fall:** `woundCaptain` calls `nerveShock(world, ours, "captain-down")`.
+- **The measure:** `scripts/escorts.ts --nerve --quality -2 [--remedies]`: the hatches and the colours at quarters, and a
+  cheer and an officer for each crew the first lieutenant says is flagging.
+- **Found:** a remedy given before her nerve begins is noted on the vessel and takes hold at quarters; nerve begins
+  fresh at each quarters (K2), so nothing of a lift may be kept by reference.
+
 ### T111: the captain wounded and carried below, W0 to W4 (2026-12-18 night, reckoning-adrift worktree, ce)
 
 - **Plan and status:** `docs/design/the-captain-wounded.md` (its "As built" and W4 say what was built and measured), the

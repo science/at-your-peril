@@ -12,6 +12,7 @@ import type { Party } from "./parties.ts";
 import type { Company, NerveState } from "../crew/company.ts";
 import { stepSweeps, type SweepsAt } from "./sweeps.ts";
 import { stepNerve } from "./nerve.ts";
+import { stepRemedies, type Remedies } from "./remedies.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { boardingQuarry, holdPrize, stepBoardPrize, type PrizeBoarding } from "./board-prize.ts";
@@ -311,6 +312,8 @@ export interface Vessel {
   parties?: Party[];
   /** Her sweeps, once ordered out (docs/design/sweeps.md; src/orders/sweeps.ts). Absent until then. */
   sweeps?: SweepsAt;
+  /** The captain's remedies for his people's nerve, ordered this action (--nerve; remedies.ts). */
+  remedies?: Remedies;
   /**
    * Her company's tempers by quarter-bill group (the-ships-company-plan.md, K1; crew/company.ts): absent at par, set by the
    * career's spirits for ours and by a French crew's draw for hers. Read through `companyOf` (orders/company.ts).
@@ -752,7 +755,7 @@ export function stepWorld(world: World): GameEvent[] {
   events.push(...ruled.ours);
   for (const [id, list] of ruled.aboard) aboard.get(id)?.push(...list);
   // Each ship's people at quarters: worn by their losses, broken at a shock (--nerve; the-ships-company-plan.md, K2).
-  if (world.nerve) events.push(...stepNerve(world));
+  if (world.nerve) { events.push(...stepNerve(world)); stepRemedies(world); }
   // The batteries ashore take their strikes, and slacken or fall silent (batteries.md, model 3).
   if (world.batteries) {
     events.push(...stepBatteries(world, shot));

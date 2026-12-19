@@ -895,8 +895,38 @@ const DISCRETION = [
   /^fight on as you (?:see|think) fit$/,
 ];
 
+/** A group at quarters as the captain names it (the-remedies.md): read back to the groups by remedies.ts. */
+const RALLY_GROUP = "(?<to>after guns|aftermost guns|guns aft|forward guns|foremost guns|guns forward|guns in (?:the )?waist|waist guns|waist|forecastle guns|quarterdeck guns|carronades|sail trimmers|trimmers|marines)";
+/** An officer as named in the order. */
+const RALLY_WHO = "(?<who>(?:an? )?(?:officer|midshipman|mid|second lieutenant|lieutenant|gunner|boatswain|bosun)|mr [a-z]+|mister [a-z]+)";
+const RALLY_OFFICER = [
+  new RegExp(`^(?:send |order )?${RALLY_WHO} (?:go )?(?:to|into|among) (?:the )?${RALLY_GROUP}(?: (?:and|to) steady (?:them|men))?$`),
+  new RegExp(`^(?:go |get )?(?:to|into|among) (?:the )?${RALLY_GROUP}(?: (?:and|to) steady (?:them|men))?$`),
+  new RegExp(`^steady (?:the )?(?:men|people|crews?) (?:at|of) (?:the )?${RALLY_GROUP}$`),
+  new RegExp(`^steady (?:the )?${RALLY_GROUP}$`),
+];
+const RALLY_HATCHES = /^(?:lay|clap on|put on|close|cover|ship) (?:the )?(?:hatches|hatchway gratings|gratings)(?: on (?:the )?hatches)?$|^post (?:a )?guards? (?:at|on) (?:the )?hatch(?:way)?s$|^(?:sentries|guards?|midshipmen) (?:at|on) (?:the )?(?:hatches|hatchways|ladders)$|^gratings on (?:the )?hatches$/;
+const RALLY_CHEER = /^give (?:them|men|people|us|her)?(?: a)? ?(?:cheer|huzza)$|^(?:3|three) cheers(?: for (?:the )?king)?$|^let (?:them|men|people) cheer$|^(?:cheer|huzza)(?: (?:men|them|lads))?$/;
+const RALLY_COLOURS = /^nail (?:our |her )?colou?rs (?:to (?:the )?(?:mast|masthead)|up)$|^(?:our )?colou?rs (?:will )?stay(?: up| where they are)?$|^we(?:'ll| will|ll) (?:not|never) strike$|^(?:we )?never strike$/;
+
+/** The captain's remedies for his people's nerve (the-remedies.md, K3). */
+function readRally(said: string): DeckIntent | null {
+  if (RALLY_HATCHES.test(said)) return { kind: "rally", how: "hatches" };
+  if (RALLY_CHEER.test(said)) return { kind: "rally", how: "cheer" };
+  if (RALLY_COLOURS.test(said)) return { kind: "rally", how: "colours" };
+  for (const f of RALLY_OFFICER) {
+    const m = f.exec(said);
+    if (!m?.groups?.to) continue;
+    const who = m.groups.who?.replace(/^an? /, "");
+    return { kind: "rally", how: "officer", to: m.groups.to, ...(who ? { who } : {}) };
+  }
+  return null;
+}
+
 function readRaid(said: string): DeckIntent | null {
   if (DISCRETION.some((f) => f.test(said))) return { kind: "discretion" };
+  const rally = readRally(said);
+  if (rally) return rally;
   if (WITHDRAW.some((f) => f.test(said))) return { kind: "withdraw" };
   for (const f of STORM) {
     const m = f.exec(said);

@@ -5,6 +5,8 @@
  *
  *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole] [--calm] [--nerve] [--quality N] [--belief N]
  *
+ * `--remedies` (with `--nerve`) plays the captain's remedies (the-remedies.md): the hatches and the colours at quarters,
+ * a cheer and an officer for each crew said to be flagging.
  * `--nerve` also lets the captain be struck down (the-captain-wounded.md, W4): once he is, the plan gives no more orders,
  * and the first lieutenant fights her; each game says when he fell.
  *
@@ -75,7 +77,7 @@ const over = (w: World) => (beaten(w, "vigilante") && beaten(w, "furet")) || !!s
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
 
 /** Play one game: the plan's lines, a minute at a time, watching the lugger and the guns. */
-export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: { luggerWhole?: boolean; calm?: boolean; nerve?: boolean; quality?: number; belief?: number } = {}): Game {
+export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: { luggerWhole?: boolean; calm?: boolean; nerve?: boolean; quality?: number; belief?: number ; remedies?: boolean } = {}): Game {
   const swept = new Set<string>(), flagged = new Set<string>(), broke = new Set<string>(), shocks: string[] = [];
   const herBroke: Record<string, Set<string>> = { vigilante: new Set(), furet: new Set() };
   const run = (line: string) => {
@@ -90,6 +92,17 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     for (const x of ours(w).nerve?.shocks ?? []) if (!shocks.includes(`${x.kind}@${Math.round(x.t / 60)}`)) shocks.push(`${x.kind}@${Math.round(x.t / 60)}`);
     // In a calm, the men at the sweeps relieved when the first lieutenant asks, as a player would.
     if (!captainDown(w) && said.some((l) => l.includes("The men at the sweeps are tiring"))) { const y = execute(s, "yes"); tell?.("yes", y); }
+    // The remedies (--remedies, the-remedies.md): the hatches and the colours once at quarters; a cheer and an officer
+    // for a crew the first lieutenant says is flagging, as a player would.
+    if (o.remedies && !captainDown(w)) {
+      if (ours(w).nerve && !ours(w).remedies?.hatches) for (const x of ["lay the hatches", "nail the colours to the mast"]) tell?.(x, execute(s, x));
+      for (const l of said) {
+        const m = /The men at (the [a-z ]+?) are flagging/.exec(l);
+        if (!m) continue;
+        // One group at a time, as the order names one: the first named.
+        for (const x of ["give them a cheer", `send an officer to ${m[1]!.split(/,| and /)[0]}`]) tell?.(x, execute(s, x));
+      }
+    }
     return said;
   };
   const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts });
@@ -203,12 +216,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (calm) args.splice(args.indexOf("--calm"), 1);
   const nerve = args.includes("--nerve");
   if (nerve) args.splice(args.indexOf("--nerve"), 1);
+  const remedies = args.includes("--remedies");
+  if (remedies) args.splice(args.indexOf("--remedies"), 1);
   const quality = Number(opt("--quality", "0")), belief = Number(opt("--belief", "0"));
   const plans = (args.length ? args : [...PLANS]) as PlanName[];
   for (const plan of plans) for (const damage of damages) for (const escorts of modes) {
-    console.log(`${plan}, ${damage} damage, escorts ${escorts}${whole ? ", the lugger's mainmast whole" : ""}${calm ? ", a flat calm" : ""}${nerve ? `, nerve (quality ${quality}, belief ${belief})` : ""}:`);
+    console.log(`${plan}, ${damage} damage, escorts ${escorts}${whole ? ", the lugger's mainmast whole" : ""}${calm ? ", a flat calm" : ""}${nerve ? `, nerve (quality ${quality}, belief ${belief})${remedies ? ", the remedies" : ""}` : ""}:`);
     const gs: Game[] = [];
-    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts, undefined, { luggerWhole: whole, calm, nerve, quality, belief }); gs.push(g); console.log(gameLine(g)); }
+    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts, undefined, { luggerWhole: whole, calm, nerve, quality, belief, remedies }); gs.push(g); console.log(gameLine(g)); }
     console.log(summary(gs));
   }
 }

@@ -1,0 +1,95 @@
+# The captain's remedies (K3)
+
+Ticket T111 (the user's go-ahead, 2026-12-18 night), step K3 of `the-ships-company-plan.md` (21's), model 3, built
+by ce on 21's K2 (`src/orders/nerve.ts`). Behind `--nerve`, off by default; golden holds with it off.
+
+## What K2 gives
+
+- Each group at quarters (the gun crews, the sail trimmers, the marines) has a nerve from 0 to 1 and a state: holding,
+  flagging, breaking or broken (`groupsAtQuarters`).
+- Nerve is worn down by the group's own losses and the ship's, jolted by shocks, and raised by lifts
+  (`liftNerve(world, v, group | "all", amount, until?)`).
+- A broken or breaking group goes below, but for its core. `NerveState.guard` is the share of it that a guard at the
+  hatchways holds at its work.
+- A group lifted back above `RALLY` comes back up ("The men are coming back up to the after guns, sir.").
+- `nerveShock(world, v, kind)` rolls each group's break at a shock. "captain-down" has the highest odds.
+
+## The remedies, each an order through the parser
+
+One new intent, `{ kind: "rally"; how; to?; who? }`, read by the lexicon; Jev's verb and the model's kind wait for the
+paid re-record, as every new order does. Each is answered by the first lieutenant, and each does nothing to nerve
+with `--nerve` off or before she beats to quarters (he says "Aye aye, sir" and the order is noted, so that it holds
+when nerve begins at quarters, where that makes sense).
+
+1. **The hatches** ("lay the hatches", "post a guard at the hatchways", "gratings on the hatches"): `guard` set to
+   `GUARD` (0.5, ESTIMATE): half the men of a breaking group are held at their quarters by a midshipman at each ladder
+   (Falconer 1780; Leech on the *Macedonian*). It stays for the fight.
+2. **An officer to a group** ("Mr Lisle, to the after guns", "send a midshipman to the forward guns", "an officer to
+   the waist"): the named officer, or a midshipman, stands with that group. It steadies by `OFFICER_LIFT` (0.15,
+   ESTIMATE) while he is there. `officerAt` records him. Sent elsewhere, the first place loses him. An officer may
+   be in one place only; "a midshipman" may be sent to several, up to her midshipmen (two in the brig-sloop, ESTIMATE).
+   Not the master, who has the con, nor the surgeon or purser.
+3. **A cheer** ("give them a cheer", "three cheers", "let them cheer"): every group lifted by `CHEER_LIFT` (0.08) for
+   `CHEER_S` (3 minutes), half as much if the last cheer was within ten minutes (ESTIMATES; Leech: "Our men kept
+   cheering with all their might").
+4. **The colours stay** ("nail the colours to the mast", "the colours stay", "we'll not strike"): a lift for the rest
+   of the fight by the group's belief in the captain: `COLOURS_LIFT` (0.2) at belief 3, nothing at belief -1 or
+   below, in proportion between (ESTIMATE; Troude in the *Formidable*, 1801). Said once; a second time does nothing
+   more.
+5. **His example** (no order): while she is at quarters and the captain is on deck, every group is steadied by
+   `EXAMPLE_LIFT` (0.05). Below in action, of his own choice, every group loses `BELOW_COST` (0.1) while he is there.
+   Struck down: the "captain-down" shock (`nerveShock`), once, from `strikeCaptain`; after it, no example either way.
+
+## Steps
+
+- **R1.** The captain struck down shocks every group (`nerveShock(world, me, "captain-down")` in `strikeCaptain`).
+- **R2.** The intent and its lexicon, the fixture group, the re-record entry.
+- **R3.** The hatches and the cheer.
+- **R4.** An officer to a group, his lift, and moving him.
+- **R5.** The colours stay, by belief.
+- **R6.** His example on deck and the cost of going below.
+- **R7.** Help topic and the guide; the measure: the first command with `--nerve`, a poor crew (quality -2), with and
+  without the remedies played, reported.
+
+## Decided here (overnight, for the user to overrule)
+
+1. **The figures are ESTIMATES** chosen so that a remedy is felt but no remedy alone saves a crew already broken by its
+   losses: a cheer lifts less than a shock jolts; an officer at a group is worth about one shock; nailed colours, to a
+   crew that loves him, about two.
+2. **The ledger events** the plan names (the hatches as firm, and fair if needed) wait for K5's ledger.
+3. **An officer sent is not yet exposed** more than the men there: the officers are not struck down by name (as the
+   captain is) until a later step. Reported as not built.
+4. **No remedy is offered** by the first lieutenant yet: he says the people are flagging (K2's words), and the remedy
+   is the captain's to think of. An offer ("Shall I go to the after guns myself, sir?") can follow the UAT.
+
+## As built (2026-12-19)
+
+R1 to R7 are built as planned above, with these details:
+- `src/orders/remedies.ts`: `orderRally` answers each order and records it on `Vessel.remedies`; `refreshRemedies` (each
+  step from `stepRemedies`, after `stepNerve`, and at once when an order is given) posts the guard, writes `officerAt`,
+  and keeps one lift per group marked `of: "remedies"` holding his example, the officers' and the colours' share. A
+  cheer is a lift of its own with `until`. Orders before quarters are kept and take hold when her nerve begins.
+- `groupsNamed` reads "the after guns" back to the quarter bill's groups by K2's thirds; the answer names the groups
+  by K2's `whereOf` ("the guns in the waist").
+- The officer: named inside the order ("send Mr Lisle to the after guns") he goes; named by address ("Mr Lisle, to the
+  after guns") the normaliser drops the name, and the first lieutenant chooses (second lieutenant, a midshipman, the
+  gunner). The master, the surgeon and the purser are refused, each with his reason.
+- The captain's fall: `woundCaptain` calls `nerveShock(world, ours, "captain-down")`.
+- Tests: `test/orders/remedies.test.ts`, `test/cli/remedies.test.ts`.
+
+## R7, the measure (2026-12-19): the remedies change nothing in these fights, as the figures stand
+
+`./scripts/test.sh escorts ruse straight --seeds 1-10 --damage real --escorts coordinated --nerve [--quality -2]
+[--remedies]`. With `--remedies` the plan lays the hatches and nails the colours at quarters, and gives a cheer and
+sends an officer to each crew the first lieutenant says is flagging (one group at a time).
+- **A poor crew (quality -2):** without and with the remedies, every one of the 20 games came out the same to the last
+  figure: a group broke in 5 of 10 (ruse) and 6 of 10 (straight); won 9 and 9; our men out 27.2 and 32.5.
+- **An ordinary crew (quality 0):** likewise the same, game for game: a group broke in 4 and 3 of 10; won 9 and 10.
+- **Why:** the remedies reach the game (each group carries its lift), but a crew that flags falls fast under its own
+  losses, from about 0.6 to 0.15 within a few minutes, and a flagging crew holds again only above K2's `STEADY` (0.5).
+  The remedies together lift 0.1 to 0.3, so no flagging crew came back to holding, and flagging is what slows the
+  guns. A shock's roll moves with nerve as (1 - nerve)², and no roll in these 40 games fell differently.
+- **The levers, for the user's choice, not turned:** larger lifts (an officer 0.3, nailed colours to a loving crew 0.4);
+  a lift that also slows the wearing down (a share off the strain rather than an amount added); or remedies that rally
+  a group outright at a shock (a guard at the hatches turning back men already going). The plan's default was that no
+  remedy alone saves a crew broken by its losses; as built, none saves a flagging one either.

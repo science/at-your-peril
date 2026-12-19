@@ -1925,7 +1925,14 @@ Ask him at any time:
 
 An enemy beaten lifts them, and men gone below come back up. Out of action, they rest: after
 an hour or so the losses no longer weigh on them. Men who think the world of you hold longer.
-The remedies (rallying them, officers to the hatchways) come next.
+Your remedies, each answered by the first lieutenant:
+  lay the hatches            a midshipman at every ladder: half a breaking crew is held at its
+                             guns, and the men turned back may steady again
+  give them a cheer          every crew a little steadier for a few minutes
+  send Mr Lisle to the after guns   an officer with a crew: it wears at half while he is there,
+                             and steadies again sooner ("a midshipman to the forward guns")
+  nail the colours to the mast   steadies men who believe in you; nothing to men who do not
+Go below to the chart in action and they feel it.
 
 The French crews have nerve too, most of them raw. Rake her or dismount her guns and her crews
 may break; her captain counts men gone below as men lost, and strikes the sooner; her boarders
@@ -1934,7 +1941,7 @@ Within about three cables the first lieutenant sees her people leaving their gun
 emptying.
 
 ${more("nerve.md")}`,
-    examples: { orders: ["how are the people?"] },
+    examples: { orders: ["how are the people?"], commands: ["lay the hatches", "give them a cheer", "send a midshipman to the forward guns", "nail the colours to the mast"] },
   },
   {
     id: "aboard", title: "Words aboard: a landsman's word, and the sea's", aliases: ["words aboard", "landsman", "landsman's", "left", "right", "modern", "kitchen", "bedroom", "upstairs", "downstairs"],

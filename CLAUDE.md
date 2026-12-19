@@ -202,9 +202,12 @@ entry there, and here change only the line it changes.
   naming a thing in the order line; its "As built" and the questions file say what was chosen.
 - **Being built 2026-12-19, the ship's company in action** (`the-ships-company-plan.md`, T111, behind `--nerve`): K1
   (the company in groups, `src/crew/company.ts`, "how are the people?") and K2 (our nerve at quarters: flagging,
-  breaking at shocks, the first lieutenant's words, `src/orders/nerve.ts`) built; K3 the remedies and the captain
-  wounded (ce); K4 the enemy's nerve (4b) built: the French crews' nerve from their drawn crews, a French captain
-  counting men gone below as men lost (`strike.ts`), her people seen leaving the guns, boarders who will not cross.
+  breaking at shocks, the first lieutenant's words, `src/orders/nerve.ts`) built; the captain wounded and carried
+  below, the first lieutenant fighting her and orders sent up from the cockpit (`the-captain-wounded.md`,
+  `src/orders/wounded.ts`), and K3, the remedies (`the-remedies.md`, `src/orders/remedies.ts`: the hatches, a cheer,
+  an officer to a group, the colours nailed, his example), built (ce); K4 the enemy's nerve (4b) built: the French
+  crews' nerve from their drawn crews, a French captain counting men gone below as men lost (`strike.ts`), her people
+  seen leaving the guns, boarders who will not cross.
 - **Built 2026-12-18, words aboard** (`words-aboard.md`, T108): an order in a landsman's word ("two points to the
   left", "speed up", "stop") is carried out and answered in the sea's ("Two points to larboard, aye aye, sir."), the
   word of it once a game (`src/command/landsman.ts`, `src/cli/sea-words.ts`); "turn her round" asks tack or wear;

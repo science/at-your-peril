@@ -279,6 +279,26 @@ before the run:
   `QUESTION_VERBS` and `SAY`.
 - The model: kind `ask-tide` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), described beside `ask-depth`.
 
+### The captain's remedies (T111, K3, 2026-12-18)
+
+Intent `{ kind: "rally"; how: "hatches" | "cheer" | "colours" | "officer"; to?; who? }` (docs/design/the-remedies.md):
+the hatches laid with a guard at them, a cheer, the colours declared to stay, or an officer sent to steady a group at
+quarters (`to`, the group as said: "after guns", "forward guns", "waist", "forecastle guns", "quarterdeck guns",
+"carronades", "sail trimmers", "marines"; `who`, the officer as said: "mr lisle", "midshipman", "gunner"; absent, the
+first lieutenant chooses). Read by `readRally` in `src/command/deck-lexicon.ts`; answered by the first lieutenant
+(`src/orders/remedies.ts`). Fixture groups `rally-hatches`, `rally-cheer`, `rally-colours`, `rally-officer`,
+`rally-midshipman` and `rally-steady`, with Jev and model lines unrecorded until the run. Listed in
+`WAITING_FOR_RERECORD`.
+To add just before the run:
+- Jev: verb `rally_people` ("steady the people's nerve in action: 'lay the hatches', 'give them a cheer', 'nail the
+  colours to the mast', 'send Mr Lisle to the after guns'"), with `how` (hatches, cheer, colours or officer), `to` (the
+  group as said) and `who` (the officer as said) as values. In `src/command/decide.ts`: `rally_people: "rally"` in
+  `VERB_KIND`, read in `deckValues`.
+- The model: kind `rally` in `DECK_KEYS`, with `how`, `to` and `who` (null when not said), described in the prompt
+  beside `discretion`; put it into `MODEL_INTENT_KINDS`.
+- Tests: `["rally_people", "rally"]` in `test/command/deck-jev.test.ts`, and `["rally", "rally"]` in
+  `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
+
 ### Fight her as you see fit (T111, the captain wounded, W3, 2026-12-18)
 
 Intent `{ kind: "discretion" }`: with the captain below wounded (`--nerve`, docs/design/the-captain-wounded.md), his

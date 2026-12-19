@@ -79,6 +79,7 @@ import { enemyOf } from "../orders/gun-reports.ts";
 import { anchorAnswer } from "./anchor-deck.ts";
 import { PLACES } from "../coast/places.ts";
 import { giveDiscretion } from "../orders/wounded.ts";
+import { orderRally } from "../orders/remedies.ts";
 
 /** Whether our ship has a mizzen mast (a brig has not). */
 const hasMizzen = (world: World): boolean => ours(world).cls.sails.some((x) => x.mast === "mizzen");
@@ -1053,6 +1054,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "storm") return stormAnswer(world, order);
   if (order.kind === "withdraw") return withdrawAnswer(world);
   if (order.kind === "discretion") return [giveDiscretion(world)];
+  if (order.kind === "rally") return [orderRally(world, order)];
   if (order.kind === "sweeps") {
     const me = ours(world), said = orderSweeps(world, me, order.work);
     enforce(world, me);
