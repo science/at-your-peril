@@ -332,6 +332,8 @@ export interface Vessel {
   pilotSeen?: { at: number; seen: Seen[] };
   /** The shoals the master has spoken of, each where he first found it: one matter however her head goes (T91). */
   shoals?: { x: number; y: number }[];
+  /** Her sea room under her lee as the master noted it (m, null with no shoal in his look), the last five minutes (pilotage.ts, T100). */
+  leeRoom?: { t: number; room: number | null; working: boolean; land?: true }[];
   /** Every flag hoist she has made, oldest first (signals.ts); absent until she makes one. */
   hoists?: Hoist[];
   /** Her own nation (colours.ts); absent, British. */

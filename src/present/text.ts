@@ -927,7 +927,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "wrong-side": "a mark on the wrong hand",
+  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "board-done": "every exercise performed", "next-station": "the next station",
@@ -1032,7 +1032,8 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "anchor": {
       const d = p.deck;
       const ask = d.what === "veer" ? "Shall I veer to the long service?" : d.what === "let-go" ? `Shall I let go ${f.next ?? "another anchor"}?`
-        : d.what === "bend" ? (d.anchor ? "Shall I have its cable bent, to carry it out?" : "Shall I have them bent?") : d.what === "slip" ? "Shall I slip the cable and buoy it?" : d.what === "spring" ? "Shall I put a spring on the cable?"
+        : d.what === "bend" ? (d.anchor ? "Shall I have its cable bent, to carry it out?" : f.unbent === "yes" ? "Shall I have the cables bent, to let go while there's room?" : "Shall I have them bent?")
+        : d.what === "come-to" ? "Shall I bring her to an anchor while there's room?" : d.what === "slip" ? "Shall I slip the cable and buoy it?" : d.what === "spring" ? "Shall I put a spring on the cable?"
         : d.what === "kedge" ? `Shall I carry out ${f.anchor ?? "the stream anchor"} ${d.ahead ? "ahead" : "astern"}, the way she came on?` : "Shall I see to the anchors?";
       return [ask, ask];
     }
@@ -1188,6 +1189,14 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return `The lead gives less water than the chart, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()} where the chart gives ${chartWithTide(f)}.`;
     case "setting-down":
       return end(`She's setting down on ${f.ground === "land" ? "the land" : "shoal water"}, sir: she'll be on it in ${aboutWords(Number(f.seconds))} as she drifts.`);
+    case "lee-shore": {
+      const ground = f.ground === "land" ? "the land" : "the shoal water", fm = numberWords(Number(f.fathoms)), cable = numberWords(Number(f.cable));
+      const losing = `She's losing ground to leeward, sir: at this rate she'll be on ${ground} in ${aboutWords(Number(f.seconds))}.`;
+      if (f.close === "yes") {
+        return `${losing} We're too close in to anchor now: in ${fm} fathoms she'd want ${cable} fathoms of cable, and there's not the room under our lee to veer it and let the anchor bite. Letting go here won't hold her, sir: clawing off is the only course.`;
+      }
+      return end(`${losing} We've ${fm} fathoms here, and room yet to veer ${cable} fathoms of cable.`);
+    }
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;
     case "standing-into-danger":

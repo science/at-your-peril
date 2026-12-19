@@ -203,6 +203,9 @@ export const FINDINGS = {
   "losing-water": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE }, // again only when sooner (T89)
   // Hove to or with little way, her drift setting her onto the land: once for each shoal, again within ten minutes of it.
   "setting-down": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
+  // Losing ground on a lee shore (T100): with room to veer, he offers to bring her to an anchor; too close in for it
+  // (a level worse, so said after a no), he says letting go won't hold her and clawing off is the only course.
+  "lee-shore": { role: "master", nature: "danger", about: "pilotage", closedBy: "cause", reask: ONCE },
 } as const satisfies Record<string, FindingSpec>;
 
 export type FindingKind = keyof typeof FINDINGS;

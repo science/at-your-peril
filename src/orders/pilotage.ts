@@ -28,6 +28,7 @@ import { FATHOM, LINE_FATHOMS, keepCast, type Cast } from "./lead.ts";
 export { keepCast, type Cast };
 import { draughtOf } from "./lighten.ts";
 import { noticed } from "./findings.ts";
+import { BEND_S, plannedScope, tackleOf, type AnchorState } from "./anchors.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 import type { OrderSpec } from "./types.ts";
@@ -461,6 +462,103 @@ export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: num
   return { x: place.x, y: place.y };
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// A lee shore (T100, the user's decision of 2026-12-18; the research note, docs/references/anchors.md, "Letting go
+// in time"). Working to windward and losing ground on a shore under her lee, the master offers to bring her to an
+// anchor while there is room to leeward to veer the cable she needs and for the anchor to bite. Once there is not,
+// he says letting go won't hold her and clawing off is the only course. He never lets go of his own accord.
+// ---------------------------------------------------------------------------------------------------------
+
+/** How often he notes her sea room to leeward (s), and over how long he judges whether she is losing ground (s). */
+const LEE_NOTE = 30, LEE_WINDOW = 300;
+/** Losing less than this over the window (m) is holding her own: a tenth of a knot. */
+const LEE_LOSING = 0.1 * KNOT * LEE_WINDOW;
+/** How far under her lee he looks for the shore (m): two miles. */
+const LEE_LOOK = 2 * NAUTICAL_MILE;
+/** He speaks of it once she would be on the ground within this (s) at the rate she is losing: an hour. */
+const LEE_AHEAD = 3600;
+/** The ground an anchor drags before it bites (m, ESTIMATE): "a minute or two" of drag at her drift (anchoring.md, M4). */
+export const BITE_ROOM = CABLE;
+/** Rounding her to, her way off and the anchor let go (s, ESTIMATE): the come-to's heave-to and its letting go. */
+export const ROUND_TO_S = 120;
+/** Within this of close-hauled (degrees) she is working to windward, as near as she will lie. */
+const CLOSE_SLACK = 20;
+
+/** Is she working to windward as near as she will lie: close-hauled, going about, or standing off a danger? Not hove to. */
+function clawing(world: World, v: Vessel): boolean {
+  const m = v.crew.manoeuvre;
+  if (m?.kind === "tack" || m?.kind === "wear") return true;
+  if (m?.kind === "heave-to") return false;
+  const twa = Math.abs(norm180(world.wind.meanDir + world.wind.veer - v.ship.heading));
+  return twa <= v.crew.weatherliness.closeHauledTwa + CLOSE_SLACK;
+}
+
+/**
+ * Her sea room under her lee, as he sees her go by the land (as setting-down does: his reckoning knows nothing of the
+ * stream that sets her down): the nearest shoal water from dead to leeward to LEE_FAN either side of it (m), or null; and whether it is the land. */
+function seaRoom(world: World, v: Vessel): { room: number; land: boolean } | null {
+  const lee = norm360(world.wind.meanDir + 180);
+  let least: { room: number; land: boolean } | null = null;
+  for (let off = -LEE_FAN; off <= LEE_FAN; off += 15) {
+    const s = shoalAhead(world, v, norm360(lee + off), 0, { reach: LEE_LOOK, from: { x: v.ship.x, y: v.ship.y } });
+    if (s && (least === null || s.distance < least.room)) least = { room: s.distance, land: s.depth <= 0 };
+  }
+  return least;
+}
+
+/**
+ * What letting go here wants (T100): the cable at the scope he would veer for this wind (plannedScope) in the water
+ * he believes she has, and the room to leeward for it: the cable's reach along the ground, the anchor's drag before it
+ * bites, her drift while the cable is bent (if it is not) and while she is rounded to, and half his doubt of her place.
+ */
+export function anchorRoom(world: World, v: Vessel, losing: number): { anchor: AnchorState; depth: number; cable: number; room: number; unbent: boolean } | null {
+  const anchor = tackleOf(v).find((a) => (a.id === "best-bower" || a.id === "small-bower") && (a.where === "stowed" || a.where === "cock-billed"));
+  if (!anchor) return null;
+  const depth = Math.max(0, believedDepth(world, v, v.ship).depth);
+  const cable = plannedScope(world) * depth;
+  const unbent = !anchor.bent;
+  const bending = anchor.work?.kind === "bend" ? Math.max(0, anchor.work.until - world.t) : unbent ? BEND_S[anchor.id] : 0;
+  const reach = Math.sqrt(Math.max(0, cable * cable - depth * depth));
+  const room = reach + BITE_ROOM + losing * (bending + ROUND_TO_S) + (v === world.ships[0] ? doubtMargin(world) : 0);
+  return { anchor, depth, cable, room, unbent: unbent && anchor.work?.kind !== "bend" };
+}
+
+/**
+ * Losing ground on a lee shore (T100). He notes her sea room every LEE_NOTE; working to windward throughout the last
+ * LEE_WINDOW and losing more than LEE_LOSING of it, with the ground within LEE_AHEAD at that rate, he speaks: with room
+ * to let go and veer, he offers to bring her to (or, the cables not bent, to bend them first); without it, or the cable
+ * too short for the depth, he says letting go won't hold her and clawing off is the only course (a level worse, so said
+ * after a no). Not hove to (setting-down is that), coming to, at anchor or aground.
+ */
+function leeShore(world: World, v: Vessel): Seen | null {
+  if (v.crew.moored || v.comingTo || tackleOf(v).some((a) => a.where === "down")) { delete v.leeRoom; return null; }
+  const notes = (v.leeRoom ??= []);
+  if (!notes.length || world.t - notes[notes.length - 1]!.t >= LEE_NOTE - 1e-9) {
+    const sea = seaRoom(world, v);
+    notes.push({ t: world.t, room: sea?.room ?? null, working: clawing(world, v), ...(sea?.land ? { land: true as const } : {}) });
+    while (notes.length && world.t - notes[0]!.t > LEE_WINDOW + 1e-9) notes.shift();
+  }
+  const first = notes[0]!, last = notes[notes.length - 1]!;
+  if (last.t - first.t < LEE_WINDOW - LEE_NOTE || first.room === null || last.room === null || !notes.every((n) => n.working)) return null;
+  const lost = first.room - last.room;
+  if (lost < LEE_LOSING) return null;
+  const losing = lost / (last.t - first.t), seconds = last.room / losing;
+  if (seconds > LEE_AHEAD) return null;
+  const want = anchorRoom(world, v, losing);
+  if (!want) return null;
+  const length = v.cls.groundTackle?.anchors.find((a) => a.id === want.anchor.id)?.cable.length ?? 0;
+  const roomy = want.room <= last.room, fits = roomy && want.cable <= length;
+  // Too much water for her cable and room yet: he waits for shoaler water, and says nothing.
+  if (!fits && roomy) return null;
+  const facts = {
+    seconds: String(Math.round(seconds)), fathoms: String(Math.round(want.depth / FATHOM)), cable: String(Math.round(want.cable / FATHOM / 5) * 5),
+    ground: last.land ? "land" : "shoal", ...(fits ? {} : { close: "yes" }), ...(fits && want.unbent ? { unbent: "yes" } : {}),
+  };
+  const proposal: OrderSpec | null = !fits ? null
+    : { kind: "anchor", deck: want.unbent ? { kind: "anchor", what: "bend" } : { kind: "anchor", what: "come-to", anchor: want.anchor.id } };
+  return noticed("lee-shore", { grace: 0, facts, matter: "lee shore", level: fits ? 0 : 1, proposal });
+}
+
 /** How often he looks (s): what he saw is kept on the ship between, so a game kept and restored sees the same. */
 const LOOK_EVERY = 5;
 
@@ -470,7 +568,7 @@ export function pilotageChecks(world: World): Seen[] {
   if (!world.coast || v.ship.aground) return [];
   const kept = v.pilotSeen;
   if (kept && world.t - kept.at < LOOK_EVERY) return kept.seen;
-  const seen = [shoalWater(world, v), shoalingFast(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v)].filter((s): s is Seen => s !== null);
+  const seen = [shoalWater(world, v), shoalingFast(world, v), lessThanChart(world, v), notWhereReckoned(world, v), losingWater(world, v), settingDown(world, v), leeShore(world, v)].filter((s): s is Seen => s !== null);
   v.pilotSeen = { at: world.t, seen };
   return seen;
 }

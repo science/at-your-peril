@@ -1446,8 +1446,12 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
  */
 function advice(s: Session): string {
   const world = s.clock.world;
+  // Too close in to anchor on a lee shore (T100): that comes first, then whatever he would have her do to claw off.
+  const lee = world.officers.findings.find((f) => f.kind === "lee-shore" && f.facts.close === "yes");
+  const first = lee ? inquiryWords({ kind: lee.kind, facts: lee.facts, proposal: null }, world) : "";
   const q = adviseCaptain(world);
-  if (q) { pause(s.clock); return inquiryWords(q, world); }
+  if (q) { pause(s.clock); return [first, inquiryWords(q, world)].filter(Boolean).join(" "); }
+  if (first) return first;
   // Aground, he says how he means to get her off (T91), before anything he holds.
   const ground = ours(world).ship.aground ? nextStepAdvice(world) : null;
   if (ground) return ground;
