@@ -849,7 +849,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
   if (w.t + 1e-9 < c.nextLook) return out;
   c.nextLook = w.t + LOOK_EVERY;
   commodore(w, out);
-  const flying = colours(us), british = flying === nationOf(us);
+  const flying = colours(us);
   /** The merchants that turn to us at this look: told in one line, after the loop (UAT: one line each read as the same thing said twice). */
   const closers: Vessel[] = [];
   for (const cv of c.vessels) {
@@ -858,14 +858,16 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
     // She judges the sloop by what her people see (the-convoy-orders.md, 9): out of sight, she makes out nothing.
     const seen = sightOf(w, v, us), inSight = !!seen && seen.lost === undefined;
     const range = inSight ? rangeTo(us.ship, v.ship) : Infinity;
+    // Our own colours are known by what her people have read of them (her book, known.ts: the stages, edge-on
+    // included), escort or merchant, and nothing else (T114: the Vigilante knew them the step they went up).
+    const readOurs = ourColoursSeen(w, v)?.nation === nationOf(us);
     if (cv.state === "sheltering") {
-      // A coaster sheltering: what her people have read of our colours (her book, known.ts), and nothing else.
-      if (cv.believes === "friend" && knownOf(v, us.id)?.made?.colours?.nation === nationOf(us)) knowEnemy(w, cv, v, "colours", out);
+      if (cv.believes === "friend" && readOurs) knowEnemy(w, cv, v, "colours", out);
     } else if (cv.believes === "friend") {
-      if (british && range <= COLOURS_READ) knowEnemy(w, cv, v, "colours", out);
+      if (readOurs) knowEnemy(w, cv, v, "colours", out);
       else if (cv.role === "merchant") {
         // Her master, by his character and his own dice (MM4).
-        if (!british && seesThrough(w, masterOf(cv), range, diceOf(w, cv), LOOK_EVERY)) knowEnemy(w, cv, v, "seen through", out);
+        if (seesThrough(w, masterOf(cv), range, diceOf(w, cv), LOOK_EVERY)) knowEnemy(w, cv, v, "seen through", out);
       } else if (range <= (flying === null ? SEEN_THROUGH_NONE : SEEN_THROUGH)) knowEnemy(w, cv, v, "seen through", out);
     }
     if (cv.role === "escort" && cv.state !== "struck") continue;

@@ -19,6 +19,7 @@ import { captainOf } from "../../src/orders/captain.ts";
 import { CABLE, KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { readOurColours } from "./support.ts";
 
 describe("the merchant masters", () => {
   it("are drawn timid, ordinary or stubborn, about 3 : 5 : 2", () => {
@@ -170,6 +171,7 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "own");
     put(w, "marie-jeanne", 3 * CABLE);
+    readOurColours(w, "marie-jeanne");
     const out = look(w);
     const alarm = out.findIndex((e) => e.type === "MerchantAlarm" && e.data?.vessel === "marie-jeanne");
     const runs = out.findIndex((e) => e.type === "MerchantRuns" && e.data?.vessel === "marie-jeanne");
@@ -185,10 +187,12 @@ describe("found out: the alarm, then strike or run (MM4)", () => {
       masterOf(w, "marie-jeanne", kind);
       masterOf(w, "deux-freres", kind);
       put(w, "marie-jeanne", STRIKE_RANGE - 50, "astern");
+      readOurColours(w, "marie-jeanne");
       look(w);
       expect(cvOf(w, "marie-jeanne").state, kind).toMatch(/^(running|covering)$/);
       runOutAll(w);
       put(w, "deux-freres", STRIKE_RANGE - 50, "beam");
+      readOurColours(w, "deux-freres");
       look(w);
       expect(cvOf(w, "deux-freres").state, kind).toBe("struck");
     }

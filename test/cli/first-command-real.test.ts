@@ -1,6 +1,6 @@
 /**
  * Real damage, step 7 (docs/design/real-damage.md): the first command's demo script played in real damage, at seed
- * 1. The ruse takes the Marie-Jeanne as in the umpires' game; then the escorts are fought, and each captain strikes
+ * 1. The ruse takes the Marie-Jeanne as in the umpires' game (our colours hoisted on her beam, T114); then the escorts are fought, and each captain strikes
  * by his own decision from what his officers have told him (strike.ts), so par is met; our loss is told by the
  * surgeon and in the letter, and the letter names each escort once.
  */
@@ -45,8 +45,11 @@ describe("the first command's demo script in real damage", () => {
     say(s, "next 20", log);
     say(s, "run out the guns", log);
     say(s, "keep station on the Marie-Jeanne's larboard beam, half a cable off", log);
-    until(s, (w) => state(w, "marie-jeanne") === "struck", log, 60);
-    say(s, "yes", log);
+    // On her beam, our own colours shown: she gives the alarm and strikes under our guns (T114: no one else comes within
+    // hail to see through us, as the Deux Frères did; first-command-demo.test.ts).
+    until(s, () => log.join("\n").includes("On station, sir: half a cable on Marie-Jeanne's larboard beam."), log, 60);
+    say(s, "hoist our colours", log);
+    until(s, (w) => state(w, "marie-jeanne") === "struck", log, 30);
     say(s, "send the cutter to take possession of the Marie-Jeanne", log);
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
     // Two minutes to see the prize crew settled before going down on the gun-brig. A fixed script at a fixed seed, and

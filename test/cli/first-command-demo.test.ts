@@ -1,8 +1,8 @@
 /**
  * The first command's demo script (a first playable form; docs/review/first-command-overnight.md),
  * played through the REPL as a player would type it, at seed 1: the ruse under French colours draws
- * Marie-Jeanne to us; laid on her beam with the guns run out, she strikes when the Deux Frères gives
- * the alarm, and is taken under our colours. The alarm runs down the convoy to the escorts, and the
+ * Marie-Jeanne to us, once her people have read them and her master has thought it over (T114); laid on her
+ * beam with the guns run out, our own colours shown, she gives the alarm, strikes, and is taken. The alarm runs down the convoy to the escorts, and the
  * sloop lays herself on the gun-brig's beam half a cable off and beats her, then the lugger; the day
  * ends, and the Admiral, par met, sends the letter to the Gazette. Typed into `npm start first-command` (with
  * --viz for the god view), the same lines play the same game at seed 1.
@@ -75,7 +75,8 @@ describe("the first command's demo script", () => {
     // seed 27205: she had drifted 18 cables off), only 3 and 6 win both and hail the Furet; so three. With T105 (sails
     // holed by their size, the careful French captain by the manual, 2026-12-18), 1, 2, 4, 6, 7 and 8 do and 0, 3 and 5
     // do not (the Furet struck two cables to windward, beyond hail, and the sloop could not work up to her in light
-    // airs); so seven, between two that do.
+    // airs); so seven, between two that do. With T114 (she comes in her own time, our colours hoisted on her beam, and
+    // the alarm given an hour later than before), seven still wins; the others were not tried again.
     say(s, "wait 7", log);
     // The alarm is given: the escorts know us. Down on the gun-brig.
     say(s, "close the Vigilante", log);

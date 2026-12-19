@@ -14,6 +14,7 @@ import {
   COLOURS_READ, convoyCount, LOOK_EVERY, parMet, PONDER, ponderOf, SEEN_THROUGH, SEEN_THROUGH_MERCHANT, STANDING_SEEN, STRIKE_RANGE, stepConvoy, TURN_SEEN,
 } from "../../src/orders/convoy.ts";
 import { knownOf } from "../../src/orders/known.ts";
+import { readOurColours } from "./support.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
@@ -55,6 +56,7 @@ function struckToUs(w: World, id: string): void {
   showColours(ours(w), "own");
   runOutAll(w);
   abeam(w, id, STRIKE_RANGE - 50);
+  readOurColours(w, id);
   look(w);
 }
 
@@ -82,24 +84,31 @@ describe("the first command's world", () => {
 });
 
 describe("what the French believe of the sloop", () => {
-  it("British colours made out within two miles: the escort clears for action and her captain fights", () => {
+  it("British colours made out by her own people (her book: T114): the escort clears for action and her captain fights", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "own");
-    place(w, "vigilante", 45, COLOURS_READ - CABLE);
-    const out = look(w);
+    place(w, "vigilante", 60, NAUTICAL_MILE);
+    // Not in the step they go up: when her people have read them.
+    expect(look(w).find((e) => e.type === "EscortAlerted")).toBeUndefined();
+    expect(cv(w, "vigilante").believes).toBe("friend");
+    const out = until(w, 5, () => cv(w, "vigilante").believes === "enemy");
+    expect(knownOf(vessel(w, "vigilante"), ours(w).id)!.made!.colours!.nation).toBe("british");
     expect(cv(w, "vigilante").believes).toBe("enemy");
     expect(vessel(w, "vigilante").quarters).toBeTruthy();
     expect(captainOf(vessel(w, "vigilante"))?.fighting).toBe(true);
     expect(out.find((e) => e.type === "EscortAlerted")?.data).toMatchObject({ vessel: "vigilante", why: "colours" });
   });
 
-  it("British colours beyond two miles are not made out", () => {
+  it("British colours too far off to be read are not made out, nor streaming edge-on to her (T114)", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "own");
-    for (const id of ["marie-jeanne", "deux-freres"]) place(w, id, 270, 3 * NAUTICAL_MILE); // nor their alarm (MM5)
-    place(w, "vigilante", 45, COLOURS_READ + CABLE);
-    look(w);
+    for (const id of ["marie-jeanne", "deux-freres", "sainte-anne", "jeune-adele"]) place(w, id, 270, 5 * NAUTICAL_MILE); // nor their alarm (MM5)
+    place(w, "vigilante", 60, 4 * NAUTICAL_MILE);
+    place(w, "furet", 22, NAUTICAL_MILE); // dead to leeward: our ensign streams straight at her
+    until(w, 3, () => false);
     expect(cv(w, "vigilante").believes).toBe("friend");
+    expect(knownOf(vessel(w, "vigilante"), ours(w).id)?.made?.colours).toBeUndefined();
+    expect(cv(w, "furet").believes).toBe("friend");
   });
 
   it("under French colours an escort's officers see through her only within three cables, a merchant's master within hail", () => {
@@ -263,6 +272,7 @@ describe("the merchants", () => {
     showColours(ours(w), "own");
     runOutAll(w);
     abeam(w, "marie-jeanne", STRIKE_RANGE - 50);
+    readOurColours(w, "marie-jeanne");
     const out = look(w);
     expect(types(out)).toContain("MerchantStruck");
     expect(types(out)).not.toContain("Inquiry");

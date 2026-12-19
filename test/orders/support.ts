@@ -12,6 +12,8 @@ import { underWay } from "../../src/objects/motion.ts";
 import { awayBoat } from "../../src/orders/boat-officer.ts";
 import { boatVessel, hoistOut } from "../../src/orders/boats.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
+import { keepKnown, knownOf } from "../../src/orders/known.ts";
+import { colours } from "../../src/orders/colours.ts";
 
 /**
  * The cutter at the end of her course, lying to, and the frigate (bare poles, heading east, the wind from the
@@ -129,4 +131,19 @@ export function shamFight(opts: { seed?: number; x?: number; y?: number; heading
   circe.officer = captain;
   for (const v of [ours(w), circe]) { beatToQuarters(w, v); v.quarters!.readyAt = 0; }
   return { w, circe, captain };
+}
+
+/**
+ * Her people have read our colours as we fly them now, ten minutes since (her book, known.ts; T114): for a test of
+ * what a French vessel does once she knows them, not of how she reads them. She must have us in sight.
+ */
+export function readOurColours(w: World, ...ids: string[]): void {
+  const us = ours(w);
+  for (const id of ids) {
+    const v = w.ships.find((x) => x.id === id)!;
+    keepKnown(w, v);
+    const k = knownOf(v, us.id);
+    if (!k) throw new Error(`${id} has not seen us`);
+    (k.made ??= {}).colours = { nation: colours(us), t: w.t - 600 };
+  }
 }

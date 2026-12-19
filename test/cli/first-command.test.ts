@@ -32,19 +32,25 @@ describe("the first command, played", () => {
     expect(say(s, "what do you make of the Vigilante?")).toMatch(/Vigilante bears NE/);
   });
 
-  it("the ruse: under French colours Marie-Jeanne comes to the sloop; laid on her beam with the guns run out, she strikes when the alarm is given, and is taken under our colours", () => {
+  it("the ruse: under French colours Marie-Jeanne comes to the sloop; laid on her beam with the guns run out, our colours shown, she gives the alarm and strikes, and is taken", () => {
     const { s } = play();
     expect(say(s, "hoist French colours")).toContain("French colours, aye aye, sir.");
     say(s, "beat to quarters");
     expect(say(s, "close the Marie-Jeanne")).toContain("Close Marie-Jeanne to a cable");
-    say(s, "next 20");
+    // She comes in her own time (T114): her people read our colours, and her master thinks it over.
+    const came = say(s, "next 20");
+    expect(came).toContain("Officer of the watch: Marie-Jeanne has made sail and is standing towards us, sir. She takes us for a friend.");
+    expect(came).toMatch(/\(Master\): Look at 'em come about, sir, like ducklings to the old duck/);
     say(s, "run out the guns");
     say(s, "keep station on the Marie-Jeanne's larboard beam, half a cable off");
-    // At seed 1 the Deux Frères comes within hail and sees through us: her alarm runs to the Marie-Jeanne, under our guns.
-    const out = say(s, "next 20");
-    expect(out).toContain("Lookout: Deck there! Deux Frères has a flag at her masthead, and she's fired a musket!");
-    expect(out).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
-    expect(say(s, "yes")).toContain("Hoist our colours! Aye aye, sir.");
+    let out = "";
+    for (let i = 0; i < 60 && !out.includes("On station, sir: half a cable on Marie-Jeanne's larboard beam."); i++) out += say(s, "wait 1");
+    expect(out).toContain("On station");
+    // Her master is stubborn at seed 1, and nobody else comes within hail: our own colours shown, she knows us.
+    out = say(s, "hoist our colours");
+    for (let i = 0; i < 30 && !out.includes("Marie-Jeanne has struck"); i++) out += say(s, "wait 1");
+    expect(out).toContain("Lookout: Deck there! Marie-Jeanne has a flag at her masthead, and she's fired a musket!");
+    expect(out).toContain("Marie-Jeanne has struck, sir!");
     // Possession by boat (the-convoy-and-the-summons.md, 5): lowered from her davits (T35), then away to her as soon as she is manned.
     expect(say(s, "send the cutter to take possession of the Marie-Jeanne")).toContain("Hoist out the cutter, aye aye, sir. She'll be in the water and manned in three minutes, and Mr Lisle will take her to Marie-Jeanne.");
     expect(say(s, "next 20")).toContain("Marie-Jeanne is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers.");

@@ -64,10 +64,18 @@ describe("--calm: the first command in a flat calm", () => {
   it("the merchants that take us for a friend would come to us, but lie becalmed: no coming about", () => {
     const r = startLevel("first-command", { ...OPTS, calm: true });
     if ("error" in r) throw new Error(r.error);
+    // T114: each reads our colours herself. In the calm nothing moves, so at seed 1 the Marie-Jeanne lies end-on with our
+    // ensign edge-on to her, and the Deux Frères is too far off in the haze to read it: put within a mile, on our beams.
+    const w = r.session.clock.world, us = w.ships[0]!.ship;
+    for (const [id, deg] of [["marie-jeanne", 80], ["deux-freres", 280]] as const) {
+      const v = w.ships.find((x) => x.id === id)!.ship, a = ((us.heading + deg) * Math.PI) / 180;
+      v.x = us.x + Math.sin(a) * 1500;
+      v.y = us.y + Math.cos(a) * 1500;
+    }
     execute(r.session, "hoist french colours");
     let said = "";
-    for (let i = 0; i < 5 && !said.includes("friend"); i++) said += execute(r.session, "wait 1").join("\n");
-    expect(said).toMatch(/Marie-Jeanne and Deux Frères take us for a friend, sir, and would come to us, but they lie becalmed\./);
+    for (let i = 0; i < 20 && !(said.includes("Marie-Jeanne") && said.includes("Deux Frères")); i++) said += execute(r.session, "wait 1").join("\n");
+    for (const name of ["Marie-Jeanne", "Deux Frères"]) expect(said).toMatch(new RegExp(`${name}[^.]* take[s]? us for a friend, sir, and would come to us, but (?:she lies|they lie) becalmed\\.`));
     expect(said).not.toContain("made sail and are standing towards us");
     expect(said).not.toContain("come about");
   });
