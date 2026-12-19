@@ -150,6 +150,10 @@ export function keepKnown(world: World, v: Vessel): GameEvent[] {
           if (r.detail === "colours") { data.nation = r.nation ?? null; if (r.was !== undefined) data.was = r.was; }
           events.push({ t: world.t, type: "MadeOut", significance: 1, data });
         }
+      } else if (k.named && !ours && moving && isOurs(world, moving)) {
+        // Another ship goes on reading our colours when she knows us by name: what we fly is what a French master
+        // weighs (T114, convoy.ts), and a name does not tell it. Nothing is reported from her book.
+        readStages(world, v, moving, (k.made ??= {}));
       }
       if (k.lostAt !== undefined) {
         delete k.lostAt;

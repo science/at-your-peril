@@ -23,7 +23,7 @@ import { takePrize } from "./prizes.ts";
 import { noteOurShots, stepPress } from "./press.ts";
 import { stepRetake } from "./retake.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
-import { norm180 } from "../core/angles.ts";
+import { norm180, POINT } from "../core/angles.ts";
 import { Rng } from "../core/rng.ts";
 import { CABLE, KNOT, NAUTICAL_MILE, toKnots } from "../core/units.ts";
 import { BECALMED, beaufortForce } from "../weather/beaufort.ts";
@@ -54,6 +54,19 @@ export const SEEN_THROUGH = 3 * CABLE; // an escort's officers, under French col
 export const SEEN_THROUGH_MERCHANT = 1.5 * CABLE; // a merchant master sees it only within hail (ESTIMATE): merchant-master.ts PLAIN_RANGE, for a master without one
 export const SEEN_THROUGH_NONE = 1 * NAUTICAL_MILE; // with no colours shown, a stranger is looked at harder (ESTIMATE)
 export const COME_TO = 2.5 * NAUTICAL_MILE; // a merchant taking her for a friend closes her for news and protection
+/**
+ * How long a master takes, from his people's first reading of our French colours, before he bears up to come to us
+ * (s; T114, the user's UAT: they came about the moment the flag went up). He takes up his glass, looks at her and at
+ * the brig, and calls the hands. Drawn for each master between these (the coordinator's default, 2026-12-19; ESTIMATE).
+ */
+export const PONDER: readonly [number, number] = [180, 480];
+/**
+ * Her head come round this far from where it lay when she bore up, as our people see it, and they see her altering
+ * towards us (T114: a point or two, as the watch on vessels judges a change of course; ESTIMATE).
+ */
+export const TURN_SEEN = 1.5 * POINT;
+/** One that bore up and has not been seen to turn (she lay already near her new course) is told after this (s). */
+export const STANDING_SEEN = 180;
 export const STRIKE_RANGE = 2 * CABLE;
 export const ACROSS_BOWS = 1.5 * CABLE;
 /** "She stands on" is not said again within this (s). */
@@ -157,6 +170,10 @@ export interface ConvoyVessel {
   alongsideSince?: number;
   /** An escort: when her boarders mustered to lay the sloop aboard (press.ts, T83). */
   mustered?: number;
+  /** Merchants: her master's pause before bearing up to French colours (s, PONDER), drawn when first wanted (T114). */
+  ponder?: number;
+  /** Merchants: when she bore up to come to us, her head then, and whether our people have been told (T114). */
+  boreUp?: { t: number; heading: number; told?: true };
 }
 
 export interface Convoy {
@@ -257,6 +274,14 @@ function diceOf(w: World, cv: ConvoyVessel): Rng {
   c.dice ??= {};
   return c.dice[cv.id] ??= new Rng(seedFor(w.rng, `${cv.id}:dice`));
 }
+
+/** Her master's pause before he bears up to French colours (PONDER): drawn once, on dice of its own (T114). */
+export function ponderOf(w: World, cv: ConvoyVessel): number {
+  return (cv.ponder ??= new Rng(seedFor(w.rng, `${cv.id}:ponder`)).range(PONDER[0], PONDER[1]));
+}
+
+/** The colours her people last made out on the sloop, and when (her book, known.ts); undefined if none read. */
+const ourColoursSeen = (w: World, v: Vessel) => knownOf(v, ours(w).id)?.made?.colours;
 
 /** A master with no character drawn (a convoy made by hand) is an ordinary one. */
 const masterOf = (cv: ConvoyVessel): Master => (cv.master ??= { kind: "ordinary", kept: 1 });
@@ -456,11 +481,14 @@ function coverOpen(w: World, cv: ConvoyVessel, v: Vessel, brig: Vessel): boolean
 
 /**
  * A merchant who takes the sloop for French comes to her rather than the gun-brig (the-merchant-masters.md,
- * MM3; the user, 2026-12-10): she flies French colours, she is within COME_TO, and nearer than the brig. A
- * warship close at hand is protection; with no colours shown she is a stranger, and not trusted so far.
+ * MM3; the user, 2026-12-10): her people have made out French colours on her, she is within COME_TO, and nearer
+ * than the brig. A warship close at hand is protection; with no colours shown she is a stranger, and not trusted so
+ * far. Her master bears up only when he has had his pause since they were read (T114: by her own sight, not the
+ * flag's going up).
  */
-function joinsUs(w: World, v: Vessel, range: number): boolean {
-  if (colours(ours(w)) !== "french" || range > COME_TO) return false;
+function joinsUs(w: World, cv: ConvoyVessel, v: Vessel, range: number): boolean {
+  const seen = ourColoursSeen(w, v);
+  if (seen?.nation !== "french" || range > COME_TO || w.t + 1e-9 < seen.t + ponderOf(w, cv)) return false;
   const brig = vesselOf(w, GATHER_ON);
   return !brig || !!brig.rulings?.beaten || range < rangeTo(v.ship, brig.ship);
 }
@@ -556,6 +584,18 @@ function commodore(w: World, out: GameEvent[]): void {
     if (!v || cv.role !== "merchant" || !free(cv) || cv.believes === "enemy") continue;
     if (signalSeen(w, cv, v, "close-on-me") !== null) knowEnemy(w, cv, v, "the signal", out);
   }
+}
+
+/**
+ * Whether our people see that she has borne up to come to us (T114): in sight, her head come round TURN_SEEN from
+ * where it lay when she bore up, as our book has it; or standing on towards us STANDING_SEEN after. In a flat calm
+ * her sail made and hanging is what they see.
+ */
+function seenComing(w: World, cv: ConvoyVessel, v: Vessel): boolean {
+  const k = knownOf(ours(w), v.id), at = cv.boreUp!;
+  if (!k || !(k.deck || k.masthead)) return false;
+  if (w.wind.meanSpeed < BECALMED || w.t + 1e-9 >= at.t + STANDING_SEEN) return true;
+  return !!k.seen && Math.abs(norm180(k.seen.heading - at.heading)) >= TURN_SEEN;
 }
 
 /** A merchant runs for the fog under all she can carry. */
@@ -864,17 +904,19 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
       case "lying-to":
       case "in-company":
       case "gathering":
-        if (cv.believes === "friend" && joinsUs(w, v, range)) {
+        if (cv.believes === "friend" && joinsUs(w, cv, v, range)) {
           cv.state = "closing";
+          cv.boreUp = { t: w.t, heading: v.ship.heading };
           issueOrder(w, { kind: "make-sail", preset: "lugs" in v.cls.presets ? "lugs" : v.cls.sailLadder[0]! }, v);
           // Her master takes station astern of the sloop, in line, beating up to it if he must.
           issueOrder(w, { kind: "keep-station", target: us.id, name: us.ship.name, mode: "station", at: { bearing: 180, range: CABLE } }, v);
-          closers.push(v);
         } else if (cv.state !== "gathering" && cv.believes === "friend") gather(w, cv, v);
         break;
       case "closing":
-        // Her French colours down (and not ours: those she would know at once), she is no protection: back to the brig.
-        if (cv.believes === "friend" && colours(us) !== "french") gather(w, cv, v);
+        // Her French colours seen to come down (and not ours: those she would know at once), she is no protection:
+        // back to the brig. By her people's reading of them, not the halliard (T114).
+        if (cv.believes === "friend" && ourColoursSeen(w, v)?.nation !== "french") { delete cv.boreUp; gather(w, cv, v); }
+        else if (cv.boreUp && !cv.boreUp.told && seenComing(w, cv, v)) { cv.boreUp.told = true; closers.push(v); }
         break;
       case "covering": {
         const brig = vesselOf(w, GATHER_ON);

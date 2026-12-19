@@ -51,12 +51,15 @@ describe("the first command's demo script", () => {
     say(s, "beat to quarters", log);
     say(s, "close the Marie-Jeanne", log);
     say(s, "next 20", log);
-    // Laid on her beam with the guns run out: when the alarm is given, she is under our guns, and strikes.
+    // Laid on her beam with the guns run out, our own colours shown: she gives the alarm, and strikes under our guns.
+    // T114: she comes to us in her own time, by her own sight of our colours, and nobody else comes within hail to see
+    // through us and give the alarm (before, the Deux Frères did, and the Marie-Jeanne struck under our French colours).
     say(s, "run out the guns", log);
     say(s, "keep station on the Marie-Jeanne's larboard beam, half a cable off", log);
-    const ruse = until(s, (w) => state(w, "marie-jeanne") === "struck", log, 60);
-    expect(ruse).toContain("Marie-Jeanne has struck to us, sir. We must show our own colours before we take possession of her. Shall I hoist them?");
-    expect(say(s, "yes", log)).toContain("Hoist our colours! Aye aye, sir.");
+    expect(until(s, () => log.join("\n").includes("On station, sir: half a cable on Marie-Jeanne's larboard beam."), log, 60)).toContain("On station");
+    expect(say(s, "hoist our colours", log)).toMatch(/colours/i);
+    const ruse = until(s, (w) => state(w, "marie-jeanne") === "struck", log, 30);
+    expect(ruse).toContain("Marie-Jeanne has struck, sir!");
     // The cutter hoisted out and sent to her: Mr Lisle puts a prize crew aboard, and lies by her.
     expect(say(s, "send the cutter to take possession of the Marie-Jeanne", log)).toContain("and Mr Lisle will take her to Marie-Jeanne.");
     expect(until(s, (w) => state(w, "marie-jeanne") === "taken", log, 30)).toContain("Marie-Jeanne is ours, sir");
@@ -84,7 +87,7 @@ describe("the first command's demo script", () => {
     say(s, "keep station on the Vigilante's larboard beam, half a cable off", log);
     // In this light air the brig is four kilometres off when the alarm reaches her: an hour and more to close her.
     until(s, (w) => beaten(w, "vigilante"), log, 150);
-    expect(log.join("\n")).toContain("Vigilante has hoisted her colours and is clearing for action, sir. She has seen the convoy's alarm.");
+    expect(log.join("\n")).toContain("Vigilante has hoisted her colours and is clearing for action, sir.");
     expect(beaten(s.clock.world, "vigilante")).toBe(true);
 
     say(s, "fire at the Furet as they bear", log);

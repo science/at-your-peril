@@ -11,8 +11,10 @@ import { gunTarget, setGunTarget } from "../../src/orders/firing.ts";
 import { ensureGuns } from "../../src/orders/guns.ts";
 import { colours, showColours } from "../../src/orders/colours.ts";
 import {
-  COLOURS_READ, convoyCount, LOOK_EVERY, parMet, SEEN_THROUGH, SEEN_THROUGH_MERCHANT, STRIKE_RANGE, stepConvoy,
+  COLOURS_READ, convoyCount, LOOK_EVERY, parMet, PONDER, ponderOf, SEEN_THROUGH, SEEN_THROUGH_MERCHANT, STANDING_SEEN, STRIKE_RANGE, stepConvoy, TURN_SEEN,
 } from "../../src/orders/convoy.ts";
+import { knownOf } from "../../src/orders/known.ts";
+import { norm180 } from "../../src/core/angles.ts";
 import { ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { createFirstCommand, DAY_LENGTH, firstCommandReport, firstCommandVerdict, FRENCH, recordFirstCommand } from "../../src/exercise/first-command.ts";
@@ -33,6 +35,12 @@ function look(w: World, events: GameEvent[] = []): GameEvent[] {
   return stepConvoy(w, events);
 }
 const types = (es: GameEvent[]) => es.map((e) => e.type);
+/** Sail on, a step at a time, until `done` or `minutes` have passed; the events. */
+const until = (w: World, minutes: number, done: () => boolean): GameEvent[] => {
+  const out: GameEvent[] = [];
+  for (const end = w.t + minutes * 60; w.t < end && !done();) out.push(...stepWorld(w));
+  return out;
+};
 /** Her master's character, set for the test. */
 const masterOf = (w: World, id: string, kind: "timid" | "ordinary" | "stubborn") => { cv(w, id).master = { kind, kept: 1 }; };
 /** Put a vessel `m` metres off on the sloop's starboard beam, where her starboard guns bear. */
@@ -133,12 +141,14 @@ describe("the merchants", () => {
   it("under French colours a merchant nearer the sloop than the gun-brig comes to her, to leeward or to windward, and takes station astern of her; the master remarks on it once", () => {
     const w = createFirstCommand(1); // the wind from the south-south-west
     showColours(ours(w), "french");
-    place(w, "marie-jeanne", 20, NAUTICAL_MILE); // to leeward of the sloop: she beats up
-    place(w, "deux-freres", 200, NAUTICAL_MILE); // to windward: she runs down
-    const out = look(w);
+    // Off the line our ensign streams along (dead to leeward or windward it is edge-on, and not read: T114).
+    place(w, "marie-jeanne", 60, NAUTICAL_MILE); // to leeward of the sloop: she beats up
+    place(w, "deux-freres", 160, NAUTICAL_MILE); // to windward: she runs down
+    const out = until(w, 15, () => cv(w, "marie-jeanne").state === "closing" && cv(w, "deux-freres").state === "closing");
     expect(cv(w, "marie-jeanne").state).toBe("closing");
     expect(cv(w, "deux-freres").state).toBe("closing");
     expect(vessel(w, "marie-jeanne").order?.spec).toMatchObject({ kind: "keep-station", target: ours(w).id, mode: "station", at: { bearing: 180 } });
+    out.push(...until(w, 5, () => false));
     expect(out.filter((e) => e.type === "MerchantsComeToUs")).toHaveLength(1);
     expect(describeEvent(out.find((e) => e.type === "MerchantsComeToUs")!, w)).toMatch(/^Master: Look at 'em come about, sir, like ducklings to the old duck/);
   });
@@ -146,14 +156,14 @@ describe("the merchants", () => {
   it("with no colours shown, or once the French colours come down, a merchant makes for the gun-brig instead", () => {
     const w = createFirstCommand(1);
     showColours(ours(w), "none");
-    place(w, "marie-jeanne", 20, 1.5 * NAUTICAL_MILE); // beyond the mile at which a stranger with no colours is seen through
+    place(w, "marie-jeanne", 60, 1.5 * NAUTICAL_MILE); // beyond the mile at which a stranger with no colours is seen through
     look(w);
     expect(cv(w, "marie-jeanne").state).toBe("gathering");
     showColours(ours(w), "french");
-    look(w);
+    until(w, 15, () => cv(w, "marie-jeanne").state === "closing");
     expect(cv(w, "marie-jeanne").state).toBe("closing");
     showColours(ours(w), "none");
-    look(w);
+    until(w, 5, () => cv(w, "marie-jeanne").state !== "closing");
     expect(cv(w, "marie-jeanne").state).toBe("gathering");
     expect(vessel(w, "marie-jeanne").order?.spec).toMatchObject({ kind: "keep-station", target: "vigilante" });
   });
@@ -362,12 +372,89 @@ describe("merchants coming to us, told once (UAT)", () => {
     const { describeEvent } = await import("../../src/present/text.ts");
     const w = createFirstCommand(1);
     showColours(ours(w), "french");
-    const said = sail(w, 120).filter((e) => e.type === "MerchantCloses" || e.type === "MerchantsComeToUs");
+    sail(w, 10); // our book kept: both in sight
+    // Both bore up a while ago, their people having read our French colours (T114), and are seen to come at the same look.
+    for (const id of ["marie-jeanne", "deux-freres"]) {
+      cv(w, id).state = "closing";
+      cv(w, id).boreUp = { t: w.t - STANDING_SEEN, heading: vessel(w, id).ship.heading };
+      (knownOf(vessel(w, id), ours(w).id)!.made ??= {}).colours = { nation: "french", t: 0 };
+    }
+    const said = look(w).filter((e) => e.type === "MerchantCloses" || e.type === "MerchantsComeToUs");
     const closes = said.filter((e) => e.type === "MerchantCloses");
     expect(new Set(closes.map((e) => e.t)).size).toBe(closes.length);
     const both = closes.find((e) => (e.data!.vessels as string[]).length > 1)!;
     expect(describeEvent(both, w)).toBe("Officer of the watch: Marie-Jeanne and Deux Frères have made sail and are standing towards us, sir. They take us for a friend.");
     expect(said.indexOf(said.find((e) => e.type === "MerchantsComeToUs")!)).toBe(said.indexOf(closes[0]!) + 1);
+  });
+});
+
+describe("the merchants come to French colours by their own sight, and in their own time (T114, the user's UAT)", () => {
+  const seenOfUs = (w: World, id: string) => knownOf(vessel(w, id), ours(w).id)?.made?.colours;
+
+  it("her master's pause before bearing up is drawn for each master, 3 to 8 minutes", () => {
+    const w = createFirstCommand(1);
+    const drawn = w.convoy!.vessels.filter((x) => x.role === "merchant").map((x) => ponderOf(w, x));
+    for (const p of drawn) { expect(p).toBeGreaterThanOrEqual(PONDER[0]); expect(p).toBeLessThanOrEqual(PONDER[1]); }
+    expect(PONDER).toEqual([180, 480]);
+    expect(new Set(drawn).size).toBe(drawn.length);
+    expect(ponderOf(w, cv(w, "marie-jeanne"))).toBe(drawn[w.convoy!.vessels.filter((x) => x.role === "merchant").findIndex((x) => x.id === "marie-jeanne")]);
+  });
+
+  it("she does not bear up in the look the French colours go up: only once her people have made them out and her master has thought it over", () => {
+    const w = createFirstCommand(1);
+    place(w, "marie-jeanne", 60, NAUTICAL_MILE);
+    showColours(ours(w), "french");
+    look(w);
+    expect(cv(w, "marie-jeanne").state).not.toBe("closing");
+    until(w, 15, () => cv(w, "marie-jeanne").state === "closing");
+    expect(cv(w, "marie-jeanne").state).toBe("closing");
+    const seen = seenOfUs(w, "marie-jeanne")!;
+    expect(seen.nation).toBe("french");
+    expect(w.t - seen.t).toBeGreaterThanOrEqual(ponderOf(w, cv(w, "marie-jeanne")));
+    expect(w.t - seen.t).toBeLessThan(ponderOf(w, cv(w, "marie-jeanne")) + 2 * LOOK_EVERY);
+  });
+
+  it("coming to us, she goes back to the brig only when her people have seen our French colours come down", () => {
+    const w = createFirstCommand(1);
+    place(w, "marie-jeanne", 60, NAUTICAL_MILE);
+    showColours(ours(w), "french");
+    until(w, 15, () => cv(w, "marie-jeanne").state === "closing");
+    showColours(ours(w), "none");
+    look(w);
+    expect(cv(w, "marie-jeanne").state).toBe("closing");
+    until(w, 5, () => cv(w, "marie-jeanne").state !== "closing");
+    expect(cv(w, "marie-jeanne").state).toBe("gathering");
+    expect(seenOfUs(w, "marie-jeanne")!.nation).toBeNull();
+  });
+
+  it("she is said to stand towards us, and the master remarks on it, only when our people see her head come round", () => {
+    const w = createFirstCommand(1);
+    place(w, "marie-jeanne", 60, NAUTICAL_MILE);
+    showColours(ours(w), "french");
+    const before = until(w, 15, () => cv(w, "marie-jeanne").state === "closing");
+    expect(types(before)).not.toContain("MerchantCloses");
+    expect(types(before)).not.toContain("MerchantsComeToUs");
+    const boreUp = cv(w, "marie-jeanne").boreUp!;
+    expect(boreUp.t).toBe(w.t);
+    const after = until(w, 10, () => !!cv(w, "marie-jeanne").boreUp?.told);
+    const told = after.find((e) => e.type === "MerchantCloses" && (e.data!.vessels as string[]).includes("marie-jeanne"))!;
+    expect(told).toBeDefined();
+    expect(told.t).toBeGreaterThan(boreUp.t);
+    expect(after.filter((e) => e.type === "MerchantsComeToUs")).toHaveLength(1);
+    // Then our book has her head come round a point and a half, or she has stood on towards us a good while.
+    const k = knownOf(ours(w), "marie-jeanne")!;
+    expect(k.deck || k.masthead).toBe(true);
+    expect(Math.abs(norm180(k.seen!.heading - boreUp.heading)) >= TURN_SEEN || told.t - boreUp.t >= STANDING_SEEN).toBe(true);
+  });
+
+  it("the other ships go on reading our colours when they know us by name (known.ts): our own book does not", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    until(w, 6, () => false);
+    const read = w.convoy!.vessels.filter((x) => x.role === "merchant").map((x) => knownOf(vessel(w, x.id), ours(w).id)).filter((k) => k && (k.deck || k.masthead));
+    expect(read.some((k) => k!.named && k!.made?.colours?.nation === "french")).toBe(true);
+    // Our own book keeps no stages for a ship it knows by name (the captain's frame reads her colours by sight).
+    expect(knownOf(ours(w), "vigilante")!.made).toBeUndefined();
   });
 });
 
