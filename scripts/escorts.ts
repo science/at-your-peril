@@ -3,7 +3,7 @@
  * the sloop's scripted plans, with the escorts as now and under the commodore's orders, in umpires' and real damage,
  * seed by seed; what came of each game, and each group summed.
  *
- *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole] [--calm] [--nerve] [--quality N] [--belief N] [--jobs N] [--limit minutes]
+ *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole] [--calm] [--nerve] [--quality N] [--belief N] [--armament 32s|24s] [--jobs N] [--limit minutes]
  *
  * The games are shared among worker processes (T173 part 4): as many as the gate has room for (`scripts/gate.sh`), no
  * more than `--jobs`, and no more than there are games. Every game is its seed's, so its line is the same whichever
@@ -34,6 +34,7 @@
  */
 import { firstCommandOutcome } from "../src/exercise/first-command.ts";
 import { startLevel } from "../src/cli/game.ts";
+import type { SloopArmament } from "../src/exercise/first-command.ts";
 import { execute, type Session } from "../src/cli/session.ts";
 import { relativeBearing } from "../src/core/relative.ts";
 import { parMet } from "../src/orders/convoy.ts";
@@ -61,7 +62,7 @@ export type PlanName = (typeof PLANS)[number];
 export const LIMIT = 360;
 
 /** How a measure's games are played: the experiments, the company's temper, and `limit`, minutes a game where not LIMIT. */
-export interface GameOptions { luggerWhole?: boolean; calm?: boolean; nerve?: boolean; quality?: number; belief?: number; remedies?: boolean; limit?: number }
+export interface GameOptions { luggerWhole?: boolean; calm?: boolean; nerve?: boolean; quality?: number; belief?: number; remedies?: boolean; armament?: SloopArmament; limit?: number }
 
 export interface Game {
   plan: PlanName; seed: number; damage: "umpires" | "real"; escorts: "as-now" | "coordinated";
@@ -135,7 +136,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     }
     return said;
   };
-  const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts });
+  const r = startLevel("first-command", { seed, autoPause: "off", station: null, save: null, replay: null, escorts, ...(o.armament ? { armament: o.armament } : {}) });
   if ("error" in r) throw new Error(r.error);
   const s: Session = r.session, w = s.clock.world;
   w.damage = damage;
@@ -291,6 +292,7 @@ if (import.meta.url === `file://${process.argv[1]}` && isWorker()) {
   const seeds = seedsOf(opt("--seeds", "1-20"));
   const damages = opt("--damage", "umpires,real").split(",") as Game["damage"][];
   const modes = opt("--escorts", "as-now,coordinated").split(",") as Game["escorts"][];
+  const armament = opt("--armament", "32s") as SloopArmament;
   const whole = args.includes("--lugger-whole");
   if (whole) args.splice(args.indexOf("--lugger-whole"), 1);
   const calm = args.includes("--calm");
@@ -302,7 +304,7 @@ if (import.meta.url === `file://${process.argv[1]}` && isWorker()) {
   const quality = Number(opt("--quality", "0")), belief = Number(opt("--belief", "0"));
   const jobsAsked = Number(opt("--jobs", "0")), limit = Number(opt("--limit", "0"));
   const plans = (args.length ? args : [...PLANS]) as PlanName[];
-  const o: GameOptions = { luggerWhole: whole, calm, nerve, quality, belief, remedies, ...(limit ? { limit } : {}) };
+  const o: GameOptions = { luggerWhole: whole, calm, nerve, quality, belief, remedies, ...(armament !== "32s" ? { armament } : {}), ...(limit ? { limit } : {}) };
   const tasks = gameTasks(plans, seeds, damages, modes, o);
   // Through the gate (scripts/gate.sh, T173 parts 1 and 4). With workers this process only waits for them: it asks
   // for as many as it has games, up to --jobs or all the processors but one, as background work, which leaves room
@@ -315,7 +317,7 @@ if (import.meta.url === `file://${process.argv[1]}` && isWorker()) {
   const games: Game[] = [];
   const print = inOrder<Game>(tasks.length, (i, g) => {
     const k = tasks[i]!;
-    if (i % seeds.length === 0) console.log(`${k.plan}, ${k.damage} damage, escorts ${k.escorts}${whole ? ", the lugger's mainmast whole" : ""}${calm ? ", a flat calm" : ""}${nerve ? `, nerve (quality ${quality}, belief ${belief})${remedies ? ", the remedies" : ""}` : ""}:`);
+    if (i % seeds.length === 0) console.log(`${k.plan}, ${k.damage} damage, escorts ${k.escorts}${whole ? ", the lugger's mainmast whole" : ""}${calm ? ", a flat calm" : ""}${nerve ? `, nerve (quality ${quality}, belief ${belief})${remedies ? ", the remedies" : ""}` : ""}${armament === "24s" ? ", the sloop with 24-pounder carronades" : ""}:`);
     games[i] = g;
     console.log(gameLine(g));
     if (i % seeds.length === seeds.length - 1) console.log(summary(games.slice(i + 1 - seeds.length, i + 1)));

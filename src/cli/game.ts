@@ -8,6 +8,7 @@ import { flatCalm } from "../weather/wind.ts";
 import { careerDaySeed, raidDayOf, raidOptionsFor, type RaidDay } from "./raid-level.ts";
 import { pickupOptionsFor } from "./career-day.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
+import type { SloopArmament } from "../exercise/first-command.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
@@ -62,6 +63,8 @@ export interface LevelOptions {
   company?: { quality: number; belief: number };
   /** Our officers' skills for UAT (--skills; K6a), over the career's. A replay plays its own. */
   skills?: Record<string, number>;
+  /** The first command's sloop with her 24-pounder carronades (T99): for the measures only, not kept in a log yet. */
+  armament?: SloopArmament;
   /** Played as a part of mission 2 in the career (mission-2-joined.md): the career read, and the night's end written to it. */
   service?: true;
   /** The landing's night, as the career chose it, where no career is read (the career's harness, play-career.ts). */
@@ -133,6 +136,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     ...(source.progress ? { progress: source.progress } : {}), ...(part ? { part } : {}), ...(o.par === false ? { par: false } : {}),
     ...(night ? { night } : {}), ...(hour ? { hour } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
     ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
+    ...(o.armament && !replay ? { armament: o.armament } : {}),
   });
   // The captain's own soundings on this coast (T103): from the log played again, else the career's, else as passed.
   const coastName = world.coast?.name;

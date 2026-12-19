@@ -8,7 +8,7 @@ import { estimateWeatherliness, issueOrder } from "../orders/orders.ts";
 import { createOfficers } from "../orders/officers.ts";
 import { createTrial, TRIALS } from "../exercise/trials.ts";
 import { createBoard } from "../exercise/board.ts";
-import { createFirstCommand } from "../exercise/first-command.ts";
+import { createFirstCommand, type SloopArmament } from "../exercise/first-command.ts";
 import type { Progress } from "../exercise/progress.ts";
 import { scheduleWindChange } from "../weather/wind.ts";
 import { knots } from "../core/units.ts";
@@ -63,6 +63,8 @@ export interface ScenarioOptions {
   pickup?: CoveDay;
   /** The anchorage as the career's day (J6): her name and the week's day. */
   anchorage?: AnchorageDay;
+  /** The first command's sloop with her 24-pounder carronades (T99): the measures only, as yet. */
+  armament?: SloopArmament;
 }
 
 /**
@@ -178,7 +180,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       + "or when the escorts have struck and the convoy is taken or gone; once both escorts have struck you may make for port.",
     // Played in a flat calm (--calm), the opening says so.
     describeWorld: (w) => w.wind.meanSpeed < BECALMED ? SCENARIOS["first-command"]!.describe.replace("in light airs", "in a flat calm") : SCENARIOS["first-command"]!.describe,
-    create: (seed?: number) => createFirstCommand(seed ?? 1),
+    create: (seed?: number, opts: ScenarioOptions = {}) => createFirstCommand(seed ?? 1, opts.armament ? { armament: opts.armament } : {}),
   },
   // Sea trials (src/exercise/trials.ts): off Plymouth, wind north-east force 4.
   ...Object.fromEntries(Object.entries(TRIALS).map(([name, t]): [string, Scenario] => [name, {

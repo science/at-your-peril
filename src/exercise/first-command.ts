@@ -16,6 +16,7 @@ import { Rng } from "../core/rng.ts";
 import { numberWords } from "../core/words.ts";
 import { menOut } from "../orders/rulings.ts";
 import { ALBATROSS } from "../ship/classes/albatross.ts";
+import { refit } from "../ship/refit.ts";
 import { CHASSE_MAREE } from "../ship/classes/chasse-maree.ts";
 import { GUN_BRIG } from "../ship/classes/gun-brig.ts";
 import { LUGGER } from "../ship/classes/lugger.ts";
@@ -74,11 +75,20 @@ export const FRENCH: readonly Berth[] = [
 /** The fog bank the merchants run for: east-north-east, eight miles off. */
 export const FOG_BANK = at(70, 8);
 
-export function createFirstCommand(seed = 1): World {
+/** The sloop's battery (T99): her 32-pounder carronades as built, or 24s by a refit. Only the measures ask for the 24s yet. */
+export type SloopArmament = "32s" | "24s";
+
+/** The Albatross with sixteen 24-pounder carronades in place of her 32s (T99; src/ship/refit.ts). */
+export function withTwentyFours(cls: ShipClass): ShipClass {
+  return refit(cls, (cls.armament ?? []).map((g) => (g.kind === "carronade-32" ? { ...g, kind: "carronade-24" } : g)), "24-pounder carronades");
+}
+
+export function createFirstCommand(seed = 1, o: { armament?: SloopArmament } = {}): World {
   const wind = FIRST_COMMAND_WIND;
+  const cls = o.armament === "24s" ? withTwentyFours(ALBATROSS) : ALBATROSS;
   const world = createWorld({
-    cls: ALBATROSS, name: "Pelican", preset: "all plain sail", heading: 0, speedKn: 2.5, wind, seed, waveHeight: OLD_SEA,
-    weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", wind.kn),
+    cls, name: "Pelican", preset: "all plain sail", heading: 0, speedKn: 2.5, wind, seed, waveHeight: OLD_SEA,
+    weatherliness: estimateWeatherliness(cls, "plain sail", wind.kn),
   });
   issueOrder(world, { kind: "steer", heading: 0 });
   world.damage = "real"; // no umpires aboard: a King's ship against the enemy (real-damage.md)
