@@ -131,6 +131,16 @@ describe("the first lieutenant: she will bear", () => {
     expect(of(wait(w, 1), "WillBear")).toHaveLength(1);
   });
 
+  it("not again in the same words: sooner still, but 'in a minute' as before (21's nerve playtest, 2026-12-19: said twice in one minute)", () => {
+    const w = engaged({ east: 1200, south: 655 });
+    const her = target(w).ship;
+    coming(w);
+    her.u = 8;
+    expect(of(wait(w, 1), "WillBear").map((e) => e.data!.minutes)).toEqual([1]);
+    her.u = 20;
+    expect(of(wait(w, 1), "WillBear")).toEqual([]);
+  });
+
   it("says nothing of it while we are turning: the reckoning holds our head where it is", () => {
     const w = engaged({ east: 460, south: 655 });
     const her = target(w).ship;

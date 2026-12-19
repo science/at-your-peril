@@ -44,7 +44,7 @@ export interface GunReports {
    * for each time she comes to that side (ticket T30); again only when she has borne on it since, when the time she
    * will bear moves by more than half the lead, or when she was lost and found (the play of seed 27205).
    */
-  forecast?: { side: GunSide; at: number; lead: number; slipped?: true };
+  forecast?: { side: GunSide; at: number; lead: number; slipped?: true; minutes?: number };
   /** When each side's firing over or short was last told, by "side how". */
   laidOff?: Record<string, number>;
   /** Her sails seen flying loose. */
@@ -201,11 +201,13 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
     const soon = willBear(world, me, her, arc, reach), f = r.forecast;
     const at = soon ? t + soon.inSeconds : 0;
     // Sooner by more than half his lead, he says it again; later (she is not coming as he reckoned), once for her coming.
-    const sooner = !!f && f.at - at > f.lead / 2, later = !!f && at - f.at > f.lead / 2 && !f.slipped;
+    // Not in the same words again (21's nerve playtest, 2026-12-19: "in a minute" twice in one minute).
+    const minutes = soon ? Math.max(1, Math.round(soon.inSeconds / 60)) : 0, same = !!f && f.side === soon?.side && f.minutes === minutes;
+    const sooner = !!f && f.at - at > f.lead / 2 && !same, later = !!f && at - f.at > f.lead / 2 && !f.slipped;
     if (soon && soon.inSeconds <= WILL_BEAR_TELL && (!f || f.side !== soon.side || sooner || later)) {
       r.willBear = t;
-      r.forecast = { side: soon.side, at, lead: soon.inSeconds, ...(later || f?.slipped && f.side === soon.side ? { slipped: true as const } : {}) };
-      events.push({ t, type: "WillBear", significance: 1, data: { side: soon.side, name, minutes: Math.max(1, Math.round(soon.inSeconds / 60)), ready: out.has(soon.side) } });
+      r.forecast = { side: soon.side, at, lead: soon.inSeconds, minutes, ...(later || f?.slipped && f.side === soon.side ? { slipped: true as const } : {}) };
+      events.push({ t, type: "WillBear", significance: 1, data: { side: soon.side, name, minutes, ready: out.has(soon.side) } });
     }
   }
 
