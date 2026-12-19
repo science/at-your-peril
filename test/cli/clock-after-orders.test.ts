@@ -43,6 +43,8 @@ describe("a question the game stopped for, not answered", () => {
     execute(s, "steer 240");
     execute(s, "next 0.2");
     execute(s, "set plain sail");
+    // The last order given is not a thing in hand, so "belay" asks which (T113: were it the sail, the sail is belayed).
+    execute(s, "beat to quarters");
     expect(execute(s, "belay")[0]).toMatch(/Belay which, sir/);
     expect(s.clock.paused).toBe(true);
     return s;
@@ -75,8 +77,9 @@ describe("a question the game stopped for, not answered", () => {
     execute(s, "course NEbE");
     execute(s, "make all the sail she will bear");
     execute(s, "ready the cutter to go in the water");
-    expect(execute(s, "belay that")[0]).toMatch(/Belay which, sir/);
-    expect(s.clock.paused).toBe(true);
+    // "Belay that" is the last order, the readying (T113): belayed without a question, and the clock goes on.
+    expect(execute(s, "belay that")[0]).toMatch(/Belay clearing away the cutter, aye aye, sir/);
+    expect(s.clock.paused).toBe(false);
     execute(s, "belay readying the cutter");
     execute(s, "go below");
     expect(s.clock.paused).toBe(false);
