@@ -128,7 +128,11 @@ export function perceive(world: World): CaptainView {
   const env = envOf(world);
   const tel = ours(world).tel;
   const boats = boatsReport(world, minutesWords);
-  const twa = norm180(env.wind.dir - ship.heading);
+  // Off the wind, the point of sail goes by the wind as the watch last told it, as the wind's words do, so the two
+  // agree (T28; the agent's UAT, 2026-12-19: "two points on the quarter" and "running before the wind"). Close to the
+  // wind it goes by the wind of the moment: she is close-hauled or in the wind's eye by what she feels.
+  const told = norm180(world.watch.windDir - ship.heading), now = norm180(env.wind.dir - ship.heading);
+  const twa = Math.abs(told) >= 90 && Math.abs(now) >= 90 ? told : now;
   const force = beaufortForce(toKnots(world.wind.meanSpeed));
   const task = crew.task?.kind === "beat" ? crew.task : null;
   const laying = crew.task?.kind === "alongside" ? crew.task : null;

@@ -22,6 +22,16 @@ describe("the point of sail agrees with the wind's words (T28)", () => {
   });
 });
 
+describe("the point of sail by the wind as told (the agent's UAT, 2026-12-19)", () => {
+  it("the wind told two points on the quarter is sailing large, though the true wind of the moment has drawn aft", () => {
+    const w = frigateAtSea({ preset: "all plain sail", heading: 0, windFrom: 170, speedKn: 6 });
+    w.watch.windDir = 155; // two points on the starboard quarter, as last told
+    const p = perceive(w);
+    expect(p.wind.relative).toBe("two points on the starboard quarter");
+    expect(p.pointOfSail).toBe("sailing large, starboard tack");
+  });
+});
+
 describe("the sails in the status with sails shot away (T28)", () => {
   it("all plain sail with the fore topsail split is said with what is missing", () => {
     const w = frigateAtSea({ preset: "all plain sail", heading: 90, windFrom: 0, speedKn: 6 });
