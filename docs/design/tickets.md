@@ -323,6 +323,11 @@ The figures are the coordinator's defaults (ESTIMATE), to be measured and said i
 The escorts: where they doubt us by any rule besides the private signal, the same factors apply; if their only test
 is the private signal and our colours, say so in the landing and leave them, and the coordinator asks the user.
 
+**Settled (2026-12-19):** the escorts have no doubt rate (a fixed range, SEEN_THROUGH, and the private signal); asked,
+the user chose **merchants only**: the disguise does not touch the escorts. And 21's reading, agreed: the slack ship's
+factor applies wherever a merchant's doubt runs (half a mile in to PLAIN_RANGE), not beyond a mile, as no doubt runs
+there.
+
 Words: one deck intent, `disguise` (wave | below | hail-french | slack, and its ending: "up the people", "belay
 the disguise"), through the parser as every order: lexicon frames, fixture lines, a Jev verb and the model's kind,
 the lines into the re-record queue (no paid run now). The first lieutenant answers each, the master the slack
