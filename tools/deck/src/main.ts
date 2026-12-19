@@ -11,7 +11,8 @@ import { createFeed } from "./feed.ts";
 import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetToScene, pitchShown, raiseGlass, relativeBearing, steadyStep, swayFactor, trueBearing, yawOf, type PitchSetting, type Steadying } from "./geometry.ts";
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
-import { edgeOf, edgeText, inPicture, offView, placeMarkers, type Edge } from "./edges.ts";
+import { edgeText, inPicture, offView, placeMarkers, type Edge } from "./edges.ts";
+import { EdgeHold, type Sighted } from "./edge-hold.ts";
 import { dialPoint, horizontalField, noGoZone, onDial, viewWedge, windArrow, windWords } from "./wind.ts";
 import { studyPlot, type Plot } from "./plot.ts";
 import { ribbonAt, ribbonTicks } from "./ribbon.ts";
@@ -663,6 +664,10 @@ function drawShot(f: PovFrame): void {
 
 // --- The instruments and assists ---------------------------------------------------------------
 const labels = new Map<string, HTMLDivElement>();
+/** What an edge marker says: the thing's name, its range or how long since seen, and its kind of label. */
+interface EdgeWords { name: string; words: string; cls: string }
+/** The edge markers kept from one picture to the next (T123). */
+const edgeHold = new EdgeHold<EdgeWords>();
 /** A shore light reported by its bearing alone is marked this far off along it (m): on the horizon, not at a range. */
 const SEEN_LIGHT_AT = 3000;
 /** How far below the top of the window the labels keep: clear of the compass ribbon (px). */
@@ -685,19 +690,17 @@ function drawLabels(f: PovFrame): void {
   // Only a thing whose mark (above her) is in the picture is named (T29: one hidden under the bow was
   // named at the top edge); with the glass up, within its round field. A vessel out of the picture is
   // pinned to the edge nearest her instead (edges.ts). Nearest first, so that the nearest keeps her place.
+  // Out of the picture, a thing goes to the keeper of the edge markers (T123, edge-hold.ts), by its id whether seen or
+  // last seen, which says which markers are drawn, on which edge and in what order.
+  const sighted: Sighted<EdgeWords>[] = [];
   const place = (key: string, x: number, y: number, z: number, html: string, cls: string, order: number, edge?: { id: string; name: string; words: string; dx: number; dy: number }) => {
     const p = new THREE.Vector3(x, y, z).project(camera);
-    if (!inPicture(p, look.glass, w, h)) {
-      if (!edge) return;
-      const side = edgeOf(offView(trueBearing(edge.dx, edge.dy), centre), p, w, h);
-      const el = labelOf(`edge:${key}`, `edge ${cls}`);
-      const text = edgeText(side, edge.name, edge.words);
-      if (el.textContent !== text) el.textContent = text;
-      el.dataset.id = edge.id;
-      el.dataset.ghost = cls === "ghost" ? "1" : "";
-      pinned.push({ key: `edge:${key}`, el, edge: side, x: ((Math.max(-1, Math.min(1, p.x)) + 1) / 2) * w, order });
-      return;
+    const shown = inPicture(p, look.glass, w, h);
+    if (edge) {
+      sighted.push({ id: edge.id, off: offView(trueBearing(edge.dx, edge.dy), centre), p: { x: p.x, y: p.y, z: p.z }, inPicture: shown,
+        x: ((Math.max(-1, Math.min(1, p.x)) + 1) / 2) * w, data: { name: edge.name, words: edge.words, cls } });
     }
+    if (!shown) return;
     const el = labelOf(key, cls);
     if (el.innerHTML !== html) el.innerHTML = html;
     wanted.push({ key, el, x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h - 6, order });
@@ -738,6 +741,17 @@ function drawLabels(f: PovFrame): void {
       place(`ghost:${g.id}`, at[0], at[1] + 30, at[2], `${esc(capital(g.name))} <small>${ago}</small>`, "ghost", 1e9 + Math.hypot(g.dx, g.dy), edge);
     }
   }
+  if (look.names) {
+    edgeHold.update(performance.now() / 1000, sighted, w, h).forEach((m, i) => {
+      const el = labelOf(`edge:${m.id}`, `edge ${m.data.cls}`);
+      const text = edgeText(m.edge, m.data.name, m.data.words);
+      if (el.textContent !== text) el.textContent = text;
+      el.dataset.id = m.id;
+      el.dataset.ghost = m.data.cls === "ghost" ? "1" : "";
+      el.style.opacity = m.opacity < 1 ? m.opacity.toFixed(2) : "";
+      pinned.push({ key: `edge:${m.id}`, el, edge: m.edge, x: m.x, order: i });
+    });
+  } else edgeHold.clear();
   for (const [k, el] of labels) if (!used.has(k)) { el.remove(); labels.delete(k); }
   // The markers pinned to the edges first; the names in the picture are then kept off them (the user's seed, replayed
   // 2026-12-18: the Furet's name lay over the Vigilante's marker at the right edge).

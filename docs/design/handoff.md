@@ -807,6 +807,15 @@ Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear
   `submit`, are journalled by `studyFromPage` (`src/cli/session.ts`, called by the viz server) as `rec: "study"` rows
   with what was shown or the refusal; `journal.ts`'s report lists both under "Studies through the glass". Tests:
   `test/deck/study.test.ts`, `test/orders/study.test.ts`, `test/cli/journal-events.test.ts`.
+- **T123** (the user's UAT: the edge markers flashing as they swapped places). `EdgeHold` (`tools/deck/src/edge-hold.ts`,
+  pure) keeps each marker from one picture to the next, keyed by the thing's id whether seen or a ghost. It comes 1 s
+  after its thing leaves the picture; gone from the frame it stays 5 s as last known, then fades over 1 s; passing into
+  the picture it is not drawn, but keeps its place 5 s. Each edge stands in the order markers came, a new one at the
+  end; put in order by bearing at most every 5 s, swapping neighbours only when more than 10 degrees apart (so not a
+  full sort: three markers each within 10 degrees of the next may stay out of order). An edge changes only 10 degrees
+  past the line (dead astern behind the eye, the diagonals in front). `main.ts`'s `place` hands each thing with an edge
+  to the keeper; a vessel and her light share an id, and the vessel's marker is the one drawn. Tests:
+  `test/deck/edge-hold.test.ts`; the deck browser tests' marker checks pass unchanged.
 
 ### The re-record of 2026-12-19, before the UAT (2026-12-19, rerecord-morning worktree, session 48)
 

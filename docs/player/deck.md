@@ -71,9 +71,13 @@ You see only what you could see from the deck, and nothing more.
   where you look, beside you, or below the picture while you look aloft) has a marker pinned to
   the edge of the picture nearest her: an arrow pointing toward her, her name as known, and her
   range as an officer would say it, "◀ Marie-Jeanne fifteen cables". Vessels behind you go to the left or
-  right edge, whichever side is nearer by bearing. Several on one edge are stacked, the nearest
-  at the height of the horizon, and none lies over the slate, the officers' words, the binnacle
-  or the order line. A ship lost in fog has a fainter marker, "last seen 4 min ago". With the
+  right edge, whichever side is nearer by bearing, and one crossing astern changes edge once she is
+  well past it. Several on one edge are stacked from the height of the horizon in the order they
+  came, a new one at the end, so a strange sail does not push the others about; every few seconds a
+  stack is put in order, nearest the picture first, if any are well out of it. None lies over the
+  slate, the officers' words, the binnacle or the order line. A marker comes a second after she
+  leaves the picture, and stays a few seconds after she is lost to sight, then fades. A ship lost in
+  fog keeps her marker in its place, fainter, "last seen 4 min ago". With the
   glass up, the markers are for what is outside the glass's round field, so nothing the ship
   knows drops out of sight because you raised it. **Click a marker** and
   her name goes into the order line, as a click on her would put it, and your eye turns to her.
