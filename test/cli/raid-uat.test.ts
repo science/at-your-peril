@@ -201,6 +201,21 @@ describe("the raid after the T90 UAT (BA9e)", () => {
     expect(workAnswer(w, ours(w))).toMatch(/coming off in the boat/);
   });
 
+  it("at night the party's landing, unseen and untold, does not stop the game (the agent's UAT, 2026-12-19: 'Your orders, sir?' and nothing said)", () => {
+    const w = raidLevel(2, { night: true });
+    w.officers.enabled = false;
+    const cove = placeOf(w, "cove")!;
+    ours(w).ship.x = cove.x - 1200;
+    ours(w).ship.y = cove.y - 775;
+    if (!hoistOut(w).ok) throw new Error("no boat");
+    for (let i = 0; i < 3600 && ours(w).boats.boats["first-cutter"]?.stage !== "afloat"; i++) stepWorld(w);
+    sendTo(w);
+    const seen: { type: string; significance: number; told: string | null }[] = [];
+    for (let i = 0; i < 4 * 7200 && !w.raid!.beats.some((b) => b.beat === "landed"); i++)
+      for (const e of stepWorld(w)) if (e.type === "RaidLanded") seen.push({ type: e.type, significance: e.significance, told: describeEvent(e, w) });
+    expect(seen).toEqual([{ type: "RaidLanded", significance: 0, told: null }]);
+  });
+
   it("at night the deck does not see the party come down to the beach (fault 9)", () => {
     const e = { t: 0, type: "RaidAtBeach", significance: 2 as const, data: { battery: "erquy", name: "the battery on the cape", dark: true } };
     expect(describeEvent(e, raidLevel(1))).toBeNull();

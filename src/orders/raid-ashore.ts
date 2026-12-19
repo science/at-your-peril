@@ -365,8 +365,13 @@ export function stepRaid(world: World): GameEvent[] {
   const b = batteryOf(world, r.plan.battery), party = partyOf(world, r.party);
   if (!b || !party) return [];
   const t = world.t, dice = diceOf(world), out: GameEvent[] = [...away];
-  const say = (type: string, significance: 0 | 1 | 2 | 3, data: Record<string, unknown> = {}) =>
-    out.push({ t, type, significance, data: { battery: b.id, name: b.name, dark: lightNow(world) < DAYLIGHT_LUX, ...data } });
+  const say = (type: string, significance: 0 | 1 | 2 | 3, data: Record<string, unknown> = {}) => {
+    const dark = lightNow(world) < DAYLIGHT_LUX;
+    // The deck cannot see the party land or come down to the beach at night, and is not told: what it is not told
+    // does not stop the game (the agent's UAT, 2026-12-19: "Your orders, sir?" twice in the night raid, nothing said).
+    const unseen = dark && (type === "RaidLanded" || type === "RaidAtBeach");
+    out.push({ t, type, significance: unseen ? 0 : significance, data: { battery: b.id, name: b.name, dark, ...data } });
+  };
   const g = world.raidGround!;
   // The village hears the battery's guns (sooner than the work it would hear later).
   if (b.opened !== undefined && (r.alarmAt === undefined || b.opened < r.alarmAt)) r.alarmAt = b.opened;
