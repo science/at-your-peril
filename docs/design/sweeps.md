@@ -5,9 +5,10 @@ Status: plan, 2026-12-18 (at-your-peril-ce), with the user's answers of the same
 for brig-sloops, gun-brigs and luggers: yes, after T98, from a plan in the repo." The coordinator handed it to ce on
 2026-12-18. Build after 4b's T98 and T105 measure has landed, so that this does not move the fight figures under it.
 
-**Built 2026-12-18: S1 to S4, S6, and S8's god-view frame** (the coordinator, passing on the user's word: "Build the
-parts of sweeps that can't move a coded fight now"). Waiting on 4b's measure: S5 (sweeps shot away), S7 (the French),
-and the rest of S8 (the deck page, and the demo with both sides sweeping). "As built" at the end says what differs.
+**Built 2026-12-18: S1 to S8**, but the deck page's drawing of the sweeps. S1 to S4, S6 and the god view's frame are on
+main (the coordinator, passing on the user's word: "Build the parts of sweeps that can't move a coded fight now"); S5,
+S7, the calm rules and the demo land on top of 4b's fight package, then the 20-seed measure of the first command in a
+calm (the user's overnight go-ahead, 2026-12-18). "As built" at the end says what differs.
 The research is in `docs/references/sweeps.md`.
 
 ## What the user asked, and why it matters
@@ -253,7 +254,34 @@ What differs from the plan:
 - **The god view** shows the sweeps in the damage and work panel ("sweeps: pulling, half manned, the men tired, pushing
   4.1 kN"), not yet drawn on the chart: the drawing comes with S8's deck page.
 - **The words** are queued for the paid re-record (`docs/review/rerecord-queue.md`): the Jev verb `sweeps` and the
-  model's kind `sweeps`; until then the lexicon reads them.
+  model's kind `sweeps`; until then the lexicon reads them. S5 and S7 add no words.
+
+### As built, S5, S7 and the demo (2026-12-18, overnight)
+
+- **Sweeps shot away (S5)** in `rule()` (`rulings.ts`), for the umpires' game and real damage alike: a round or chain ball
+  striking her side above the water, with her sweeps out, breaks one at `SWEEP_BREAK` (0.12 with every sweep out,
+  ESTIMATE: a loom every four feet or so along the waist, half her length), scaled by how many are out. The umpire's dice
+  are drawn only while sweeps are out. Grape and canister break none. A broken sweep pulls no more and its men go back;
+  the first lieutenant tells how many (`SweepsShotAway`), or "We've no sweeps left, sir.", and "out sweeps" is then
+  refused. The god view counts them.
+- **The French (S7)** by one rule in the captain's step, after his routine has set the helm (`captainSweeps`): fighting
+  and becalmed, sweeps out; the sails drawing (3 knots in a breeze), laid in; tiring, relieved; standing down, laid in.
+  No rule of his own for where to go: his routine steers, and the sweeps take her there. So the *Vigilante* sweeping to
+  hold her range, the *Furet* onto our quarter and an escort toward her convoy are whatever their plans already do. In
+  the demo the *Vigilante*, engaging abeam, held about eight cables while the sloop swept after her.
+- **The sweeps turn her to the heading any helm order calls for** (`desiredHeading`): a course, or the wind at an angle,
+  which is how a captain's routine steers.
+- **No wind, no going about** (found building the demo; not in the plan). With the true wind under a knot
+  (`BECALMED`, now in `weather/beaufort.ts`) there is no wind's eye. `closestToWind` (`crew/helmsman.ts`) gives
+  close-hauled, or nothing in a calm, and the master's course change, the station keeper, `steerCourse` and the
+  captain's steering use it; the pilot steers straight for his point. Before, the *Vigilante* was caught in a tack that
+  never filled and circled with her rudder held, and the sloop closing her tacked to and fro at half a knot. A ship in
+  a calm is not reported taken aback. Hove to, the men lie on their oars. The golden runs are unchanged by all of it.
+- **The demo** (`test/cli/sweeps-demo.test.ts`) puts off the level's own rising breeze (`wind.pending`) to make the calm
+  flat, places the sloop a mile and a quarter from the *Vigilante*, and brings the breeze by `scheduleWindChange`. The
+  range is reported, not required to fall: the brig sweeps too.
+- **Not built:** the sweeps drawn in the deck page (`tools/deck`) and on the god view's chart; the god view shows them in
+  its panel.
 
 ## Not in this plan
 

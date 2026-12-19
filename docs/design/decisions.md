@@ -24,6 +24,9 @@ settled questions.
   Admiralty made it the only word on 22 November 1844). "Right ahead" is the sea's own (Smyth, RIGHT).
 - **"Veer to fire" lives in the landsman's table** as "yaw to fire" (agreed with 75 for T107): the yaw's frames read
   "yaw" only, and bare "veer" keeps its reading (to wear, or to pay out cable).
+- **No wind, no going about** (overnight, building the demo): with the true wind under a knot there is no wind's eye, so
+  no ship tacks or wears, beats, or is reported taken aback, and every heading is open (`closestToWind`). The French
+  captains have no rule of their own for where to sweep: their routines steer and the sweeps follow the helm.
 
 ## 2026-12-18 (the staging pipeline: the smoke set, measured)
 

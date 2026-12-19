@@ -632,11 +632,11 @@ The plan and what was decided are in `the-coast.md`, "T103"; Faden read for CB0 
   A cast is written only with the land in sight too: the first landing of T103 was ejected because, in T100's lee
   shore in thick weather, casts written at his reckoned place matched the next cast and hid the stream setting her in.
 - **Found, not mended:** none yet.
-### Sweeps, S1 to S4, S6 and the god view's frame (2026-12-18, reckoning-adrift worktree, ce)
+### Sweeps, S1 to S8 (2026-12-18, reckoning-adrift worktree, ce)
 
-- **Plan and status:** `docs/design/sweeps.md` (its "As built" says what differs); research in
-  `docs/references/sweeps.md`. Built what cannot move a coded fight; S5 (shot away), S7 (the French) and the deck page
-  and demo wait on 4b's T98 and T105 measure.
+- **Plan and status:** `docs/design/sweeps.md` (its two "As built" sections say what differs); research in
+  `docs/references/sweeps.md`. S1 to S4, S6 and the frame first; S5, S7, the calm rules and the demo on top of 4b's
+  fight package; the deck page's drawing not built.
 - **The model:** `src/orders/sweeps.ts`. `ShipClass.sweeps` on the Albatross, the gun-brig and the lugger (left out of
   the sail tables' fingerprint). A pull `"sweeps"` added each step by `stepSweeps`, called in `stepWorld` beside the
   tows. The men are a work party `"sweeps"` (`parties.ts`): the watch, or at quarters the hands to spare and then the
@@ -646,9 +646,18 @@ The plan and what was decided are in `the-coast.md`, "T103"; Faden read for CB0 
   officers' proposals. Help topic `sweeps`; the guide's "Sweeps" in `docs/player/sails.md`.
 - **The officers:** `becalmed` and `sails-drawing` (the master), `out-ranged` and `sweeps-tiring` (the first
   lieutenant), in `findings.ts`, checked by `sweepsChecks` in `officers.ts`.
+- **Shot away (S5):** `sweepStruck` in `sweeps.ts`, called from `rule()` in `rulings.ts`; `SweepsAt.broken`.
+- **The French (S7):** `captainSweeps`, called in `commandShip` (`captain.ts`) after `runRoutine`; laid in by `standDown`.
+- **The calm rules:** `closestToWind` (`crew/helmsman.ts`) in `orderHelmRound` (`master.ts`), `steerStation`,
+  `offHerBow` and `beatingUp` (`station.ts`), `steerCourse` (`alongside.ts`), `sailable` and `steer` (`routines.ts`);
+  the pilot's `navigateTo` and `stepRoute`; `TakenAback` not raised in a calm (`world.ts`); no push hove to (`pull`).
+- **The demo:** `test/cli/sweeps-demo.test.ts`. The measure: `./scripts/test.sh escorts ruse straight --damage real
+  --escorts coordinated [--calm]` records the ships that swept and our sweeps shot away.
 - **Found:** the first command's officers are named, so a REPL test of their words must strip the speaker
   (`test/cli/sweeps.test.ts`'s `words`). At quarters the first lieutenant asks first about the spare topsails; one
-  question is asked at a time.
+  question is asked at a time. The first command schedules its own breeze (from half an hour in, rising over two
+  hours): a test that wants a flat calm clears `wind.pending` and `wind.ramp`, and setting `wind.meanSpeed` later is
+  overwritten by the ramp.
 
 ### The smoke set and the staging pipeline's repo side (2026-12-18, tickets worktree)
 

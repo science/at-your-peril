@@ -237,7 +237,8 @@ entry there, and here change only the line it changes.
 - **Built 2026-12-18, sweeps, the first half** (`sweeps.md`): the Albatross, the gun-brig and the lugger row in a
   calm, 1¾ to 2½ knots (`src/orders/sweeps.ts`), the men from the watch or the after guns, tiring after an hour;
   "out sweeps", "man half the sweeps", "in sweeps", "relieve the men at the sweeps"; the master and the first lieutenant
-  offer them. The French use and the demo wait on 4b's measure; the words wait for the paid re-record.
+  offer them; sweeps shot away; the French sweep by their routines; in a calm nobody tacks or wears (`closestToWind`);
+  the demo is `test/cli/sweeps-demo.test.ts`. The words wait for the paid re-record.
 - **Built 2026-12-18, sailing directions** (`sailing-directions.md`, T104): `directions` below reads the book for the
   coast she is on (`src/coast/directions.ts`): Faden's *Petit Neptune Français* verbatim for Cape Frehel, La Fresnaye
   and Bréhat, the master giving his French fathoms in ours; Erquy road the game's own ("the Jersey pilots"); each set

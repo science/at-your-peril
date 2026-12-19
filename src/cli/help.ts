@@ -251,6 +251,13 @@ The officers offer them when they matter. Becalmed with an order to move and no 
 master asks to get the sweeps out; once the sails draw again, to lay them in. At quarters in a
 calm, with an enemy whose broadside at that range outweighs ours, the first lieutenant asks to
 sweep down on her; after an hour at the sweeps, to relieve the men. "Yes" gives the order.
+
+In a calm there is no wind's eye: the master steers straight for where he is going, and never
+tacks or wears her. Hove to, the men lie on their oars.
+
+In action a ball striking her side may break a sweep. The first lieutenant says how many are
+gone; with none left she can neither move nor turn in a calm. The French brigs and luggers carry
+sweeps too, and use them in a calm as their captains see fit.
 ${more("sails.md")}`,
     examples: { orders: [],
       commands: ["out sweeps", "man the sweeps", "sweep her", "man half the sweeps", "lay in the sweeps", "in sweeps", "relieve the men at the sweeps", "fresh hands to the sweeps"] },
