@@ -388,6 +388,40 @@ afloat, "the cutter" marked where she lies, which side of us plain at a glance (
 and its edge marker on that side when she is out of the picture). Drawing her alongside is wanted too if it comes
 easily; if it does not, leave it and say so in the landing.
 
+### T123. Edge markers that keep still (at-your-peril-75, after T121) (the user's UAT, 2026-12-19)
+
+The user: "With the labels for off-screen ships, I'm noticing that there's a rapid flashing/toggling of different
+labels as they apparently swap position with each other for whatever reason. Try to find an algorithm for which sort
+order to present off screen labels, so that new ones, or maybe ones that are at the edge of perception (strange
+sail?) are not fighting for the top row or whatever is happening. If it's flashing at the bottom on a row of it's own
+that's better, but ideally labels just more slowly appear and disappear - like very 5 seconds, and don't resort very
+frequently either?"
+
+Why it flashes (`tools/deck/src/main.ts`, `place` and `drawMarkers`; `edges.ts`, `placeMarkers`): every picture the
+markers are sorted afresh by distance, so two ships at like ranges change places whenever their ranges cross; a ship
+at the edge of sight goes from seen to "last seen" and back from one frame to the next, and since a ghost's key
+(`ghost:id`) and order (1e9 + range) differ from the seen ship's, her marker leaves its place and goes to the end; and
+nothing holds a marker for a moment, so a sail flickering in and out of sight blinks.
+
+The algorithm, the coordinator's defaults, in a pure module of the page with unit tests:
+
+1. **One marker per thing,** keyed by its id whether seen or a ghost; going from seen to "last seen" and back
+   changes its words, never its place.
+2. **Slow to come, slow to go.** A marker appears once its thing has been out of the picture for 1 s, and stays
+   at least 5 s once shown; when its thing is gone from the frame altogether it stays 5 s more, its words as last
+   known, then fades.
+3. **Places that hold.** On each edge the markers stand in the order they came; a new one goes to the end of its
+   edge (the bottom of the left and right stacks), so a new or doubtful sail never pushes the others about. The
+   stack is put in order by bearing (nearest the picture first) at most once every 5 s, and only when it would
+   change the order of markers more than 10° apart.
+4. **Edges that hold.** A marker changes edge (left to right behind the eye, or to the top or bottom) only once
+   its thing is 10° past the line, not at the line.
+5. Unit tests: two ships whose ranges cross every second keep their places; a sail flickering in and out of sight
+   at 2 Hz shows one steady marker; a ship crossing astern changes edge once. The deck browser test's edge marker
+   checks still pass. The labels in the picture are not part of this.
+
+When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
