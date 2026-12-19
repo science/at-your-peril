@@ -234,3 +234,15 @@ no remedies, with all, and with each left out in turn (the hatches, the colours,
 **For the officers' advice:** nothing in these losses is advice a player could take; they were the captain's luck.
 Point 2 is the one a player would feel as unfair ("I laid the hatches and she was still given up"), and it is the
 first to mend.
+
+### The held men standing (the coordinator's decision, 2026-12-19): the poor crew measured again
+
+Built: `brokenShare` (nerve.ts) counts a broken or breaking group less the share the hatches hold at the guns,
+`(1 - CORE) x guard`, 0.4 of the group; with no guard, unchanged. It is read by `goneBelow` (the sloop given up for her
+people's nerve), the boarders' refusal, the repel factor and the first lieutenant's words.
+
+The poor crew with the remedies, the same 20 games, untuned: won 17 of 20, as without them (lost ruse 6, straight 9 and
+10; without the remedies, ruse 7 and 9 and straight 9). Straight 6 is won back. Ruse 6 and straight 10 are still lost at
+the captain's fall: 11 and 8 crews broke at once, and with that many broken even the held men leave half her people
+below. Straight 9 is lost either way: the captain falls 26 minutes in and ten crews break with almost no men lost.
+The ordinary crew, which the change reaches only where the hatches are laid and crews break, was not run again.
