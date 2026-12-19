@@ -143,6 +143,13 @@ export const FINDINGS = {
   // mean her to sail, and he offers to get her under way; or, the sails the captain's, she gripes up and
   // carries her helm hard a-weather, and he asks to brail up the spanker.
   stalled: { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  // The sweeps (sweeps.md, S6): the master's, becalmed with no way on and her sweeps in, and when the sails draw again
+  // with them out; the first lieutenant's, at quarters in a calm with an enemy's long guns reaching us and ours not her,
+  // and when the men at the sweeps tire.
+  becalmed: { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  "sails-drawing": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
+  "out-ranged": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
+  "sweeps-tiring": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },
   // The master's (U4): a course the captain orders inside the closest she will lie, asked when it is given.
   "cannot-lie": { role: "master", nature: "harm", about: "handling", closedBy: "cause" },
   griping: { role: "master", nature: "harm", about: "handling", closedBy: "cause" },

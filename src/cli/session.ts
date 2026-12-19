@@ -1460,6 +1460,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "cease-fire": return "Cease firing, aye aye, sir.";
     case "bend": return spec.storm !== undefined ? stormWords(world, spec.storm, ours(world).crew.bending?.last ?? []) : spec.up ? sparesUpWords(world, ours(world).crew.bending?.roused ?? []) : spec.down ? sparesDownWords(world, ours(world).crew.bending?.struck ?? []) : bendWords(world, ours(world).crew.bending?.last ?? []);
     case "pumps": { const last = lastPumps(ours(world)); return spec.stop ? stopPumpsWords(1) : last ? pumpsWords(last) : "Aye aye, sir."; }
+    case "sweeps": return { out: "Out sweeps, aye aye, sir.", half: "Half the sweeps, aye aye, sir.", in: "In sweeps, aye aye, sir.", relieve: "Fresh hands to the sweeps, aye aye, sir." }[spec.work];
     case "repair": { const last = ours(world).repairs?.last; return last ? repairWords(last, spec) : "Aye aye, sir."; }
     case "colours": return !spec.then ? (spec.show === "own" ? "Hoist our colours! Aye aye, sir." : "Aye aye, sir.") : spec.show === "own" ? "Hoist our colours! Aye aye, sir, and fire as you ordered." : "Aye aye, sir. Fire!";
     case "under-way": return underWayReply(world);

@@ -114,6 +114,8 @@ export type OrderSpec =
    * the first lieutenant's offer when the carpenter asks for men (real-damage.md, step 4b).
    */
   | { kind: "pumps"; men?: number; from?: "guns" | "trimmers"; stop?: true }
+  /** The sweeps out, half, in, or fresh men to them (sweeps.md): an officer's proposal, carried out at once. */
+  | { kind: "sweeps"; work: "out" | "half" | "in" | "relieve" }
   /** A repair by a party of men (repairs.ts): the leak fothered, a mast section fished. */
   | { kind: "repair"; what?: "holes" | "leak" | "rigging" | "sails" | "mast"; section?: string; men?: number; from?: "guns" | "trimmers" }
   /** Take a vessel in tow (tow.ts): the first lieutenant's offer for one that cannot make sail, carried out as the order on deck. */

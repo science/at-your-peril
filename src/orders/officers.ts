@@ -22,7 +22,7 @@ import { shiftable } from "./spares.ts";
 import { bendTimes, menToBend, sparesBelow, STILL_FACTOR } from "../crew/bending.ts";
 import { foeOf, pressing } from "./pressing.ts";
 import { nearestFoe, refitSeconds, refitWanted } from "./refit.ts";
-import { reachOf } from "./tactics.ts";
+import { broadsideAt, reachOf } from "./tactics.ts";
 import { knownOf, spokenName } from "./known.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { damageAloft } from "../crew/balance.ts";
@@ -38,7 +38,7 @@ import { abackStress } from "../sailing/rig-loads.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
 import { envOf } from "./world.ts";
 import { ABACK_TWA } from "./deck.ts";
-import { CABLE, toKnots } from "../core/units.ts";
+import { CABLE, KNOT, toKnots } from "../core/units.ts";
 import { beaufortForce, probableWaveHeight } from "../weather/beaufort.ts";
 import { stormPlaces } from "../ship/storm.ts";
 import { makeSail } from "../crew/master.ts";
@@ -56,7 +56,8 @@ import { createLieutenant, lieutenantChecks, type LieutenantState } from "./lieu
 import { createMidshipman, signalChecks, type MidshipmanState } from "./midshipman.ts";
 import type { Vessel, World } from "./world.ts";
 import { ours } from "./world.ts";
-import { atQuarters } from "./quarters.ts";
+import { atQuarters, enemiesInSight } from "./quarters.ts";
+import { FATIGUE_AFTER, sweepsOut } from "./sweeps.ts";
 import { wantedOut } from "./firing.ts";
 import { colours, nationOf, NATION_NAMES, type Nation } from "./colours.ts";
 import type { GunSide, ShotKind } from "../ship/guns.ts";
@@ -369,7 +370,7 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   // At anchor or aground she is not sailing: nothing of her sail or her course, only the anchor watch (anchor-watch.ts).
   const fast = lyingFast(ours(world));
   const seen = [...(m?.kind === "heave-to" || fast ? [] : checks(world, twa)), ...canvasChecks(world, tel), ...lieutenantChecks(world, events), ...signalChecks(world), ...ironsChecks(world), ...boatChecks(world),
-    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...enemyFireChecks(world)]
+    ...spareChecks(world), ...sparesUpChecks(world), ...sparesAloftChecks(world), ...stormChecks(world), ...refitChecks(world), ...(stopped || boatsOut || fast ? [] : handlingChecks(world)), ...stayChecks(world), ...anchorChecks(world), ...pilotageChecks(world), ...enemyFireChecks(world), ...sweepsChecks(world, stopped || boatsOut || fast || m?.kind === "heave-to")]
     .filter((f) => !((inAction || boatsOut || stopped) && f.nature === "opportunity"));
   o.findings = seen.map(({ due, notBefore, grace: own, ...f }) => {
     const since = o.findings.find((x) => x.kind === f.kind)?.since ?? t;
@@ -1205,6 +1206,39 @@ function handlingChecks(world: World): Seen[] {
   return [];
 }
 const IRONS_MARGIN = 5; // degrees inside close-hauled
+
+/** With the sweeps out and her making this much (kn), the sails are doing the work: the master offers to lay them in. */
+const SAILS_DRAWING_KN = 3;
+
+/**
+ * The sweeps (sweeps.md, S6), for a class that has them. Out: the master offers to lay them in once the sails draw, and
+ * the first lieutenant to relieve the men once they tire. In, becalmed (`still`: not stopped on purpose, at anchor or
+ * aground): at quarters with an enemy's long guns reaching us where nothing of ours reaches her, the first lieutenant
+ * offers to sweep down on her; else, with no way on, the master offers to get them out.
+ */
+function sweepsChecks(world: World, stopped: boolean): Seen[] {
+  const v = ours(world);
+  if (!v.cls.sweeps) return [];
+  if (sweepsOut(v)) {
+    const s = v.sweeps!;
+    if (world.t < s.ready) return [];
+    if (v.ship.u > SAILS_DRAWING_KN * KNOT) return [noticed("sails-drawing", { facts: {}, proposal: { kind: "sweeps", work: "in" } })];
+    if (world.t - s.fresh >= FATIGUE_AFTER) return [noticed("sweeps-tiring", { matter: String(s.fresh), facts: {}, proposal: { kind: "sweeps", work: "relieve" } })];
+    return [];
+  }
+  if (stopped || v.ship.aground || envOf(world).wind.speed >= BECALMED) return [];
+  if (atQuarters(world)) {
+    // She has the range of us: her long guns reach us, and at that range her broadside outweighs ours (the Lougen's
+    // long guns against the Seagull's carronades and her two sixes).
+    const her = enemiesInSight(world).find((e) => {
+      const r = Math.hypot(e.ship.x - v.ship.x, e.ship.y - v.ship.y);
+      return r <= reachOf(e.cls).long && broadsideAt(e.cls, r) > broadsideAt(v.cls, r);
+    });
+    if (her) return [noticed("out-ranged", { matter: her.id, facts: { name: her.ship.name }, proposal: { kind: "sweeps", work: "out" } })];
+  }
+  if (v.ship.u >= NO_WAY) return [];
+  return [noticed("becalmed", { grace: STALLED_GRACE, facts: {}, proposal: { kind: "sweeps", work: "out" } })];
+}
 /** Griping up with her helm hard over, she will fly up into the wind within the minute: he asks quickly (s). */
 const GRIPING_GRACE = 15;
 

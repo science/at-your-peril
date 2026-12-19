@@ -5,7 +5,9 @@
 import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
-import { toKnots } from "../../src/core/units.ts";
+import { knots, toKnots } from "../../src/core/units.ts";
+import { sweepsOut } from "../../src/orders/sweeps.ts";
+import { reachOf } from "../../src/orders/tactics.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
 /** What was said, without who said it (the first command names its officers). */
@@ -15,6 +17,13 @@ const who = (lines: string[], said: string) => {
   const by = lines.find((l) => l.endsWith(said))?.slice(0, -said.length).toLowerCase() ?? "";
   return /master/.test(by) ? "master" : /first lieutenant|1st lieut/.test(by) ? "first lieutenant" : by;
 };
+
+/** Wait a minute at a time, through whatever pauses the game, until `text` is said or `minutes` have gone. */
+function waitFor(s: ReturnType<typeof createSession>, text: string, minutes: number): string {
+  let said = "";
+  for (let i = 0; i < minutes && !said.includes(text); i++) said += execute(s, "wait 1").join("\n") + "\n";
+  return said;
+}
 
 /** The first command with the wind gone and the sea flat. */
 function calm(): World {
@@ -57,5 +66,43 @@ describe("the sweeps, ordered on deck", () => {
     const w = calm(), s = createSession(w, { autoPause: "off" });
     w.sea.waveHeight = 2;
     expect(words(execute(s, "out sweeps"))).toContain("We'll not pull her in this sea, sir.");
+  });
+});
+
+describe("the officers offer the sweeps when they matter (S6)", () => {
+  it("becalmed with no way on, the master asks to get the sweeps out; yes gets them out", () => {
+    const w = calm(), s = createSession(w, { autoPause: "normal" });
+    ours(w).ship.u = 0;
+    expect(waitFor(s, "Shall I get the sweeps out?", 5)).toContain("She'll not answer her helm in this, sir. Shall I get the sweeps out?");
+    expect(words(execute(s, "yes")).join(" ")).toContain("Out sweeps, aye aye, sir.");
+    expect(sweepsOut(ours(w))).toBe(true);
+  });
+
+  it("with a breeze come and the sails drawing, the master asks to lay them in", () => {
+    const w = calm(), s = createSession(w, { autoPause: "normal" });
+    execute(s, "out sweeps");
+    execute(s, "wait 6");
+    w.wind.meanSpeed = knots(14);
+    expect(waitFor(s, "Shall I lay in the sweeps?", 20)).toContain("The sails are doing the work now, sir. Shall I lay in the sweeps?");
+  });
+
+  it("after an hour at the sweeps, the first lieutenant asks to relieve the men; yes sends fresh hands", () => {
+    const w = calm(), s = createSession(w, { autoPause: "normal" });
+    execute(s, "out sweeps");
+    expect(waitFor(s, "tiring", 75)).toContain("The men at the sweeps are tiring, sir. Shall I relieve them, or rest them a spell?");
+    expect(words(execute(s, "yes")).join(" ")).toContain("Fresh hands to the sweeps, aye aye, sir.");
+    expect(w.t - ours(w).sweeps!.fresh).toBeLessThan(1);
+  });
+
+  it("at quarters in a calm, a French brig with long guns beyond our carronades' reach: the first lieutenant offers to sweep down on her", () => {
+    const w = calm(), s = createSession(w, { autoPause: "normal" });
+    const me = ours(w), her = w.ships.find((v) => v.id === "vigilante")!;
+    her.ship.x = me.ship.x; her.ship.y = me.ship.y + 0.6 * reachOf(her.cls).long + 0.4 * reachOf(me.cls).carronade;
+    expect(Math.hypot(her.ship.x - me.ship.x, her.ship.y - me.ship.y)).toBeGreaterThan(reachOf(me.cls).carronade);
+    execute(s, "beat to quarters");
+    // The first lieutenant asks first whether to get the spare topsails up: one question at a time.
+    expect(waitFor(s, "spare topsails", 3)).toContain("Shall I have them got up into the tops");
+    execute(s, "no");
+    expect(waitFor(s, "has the range of us", 5)).toContain("The Vigilante has the range of us, sir, and there's no wind to close her. Shall we sweep down on her? It will cost the after guns' crews.");
   });
 });

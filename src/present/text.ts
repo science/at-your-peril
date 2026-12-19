@@ -942,7 +942,7 @@ export const FINDING_NAMES: Record<FindingKind, string> = {
   "will-miss-stays": "a tack she will not stay through", "in-irons": "lying in irons",
   "way-on-for-boat": "too much way on for the boat", "hook-on-with-way": "hooking on with way on", "boat-waiting": "the boat waiting for our signal", "boat-coming-back": "the boat coming back, the ship not hove to",
   "aback-strain": "a mast that will not stand its sails aback", "nothing-aback": "nothing will lie aback with the wind aft",
-  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "storm-canvas": "storm canvas for a gale, or the ordinary again", "spares-below": "the spare topsails below at quarters", "spares-aloft": "the spare topsails still in the tops", "refit-wanted": "the rig badly cut, the enemy not pressing", "refit-in-reach": "an enemy within reach while refitting", "refit-followed": "not getting clear of an enemy to refit", "stay-gone": "a mast unstayed", "cannot-lie": "a course she will not lie",
+  stalled: "lying stalled", griping: "griping up", "out-of-balance": "out of balance, damaged aloft", "spare-wanted": "a split sail with a spare below", "storm-canvas": "storm canvas for a gale, or the ordinary again", "spares-below": "the spare topsails below at quarters", "spares-aloft": "the spare topsails still in the tops", "refit-wanted": "the rig badly cut, the enemy not pressing", "refit-in-reach": "an enemy within reach while refitting", "refit-followed": "not getting clear of an enemy to refit", "stay-gone": "a mast unstayed", becalmed: "becalmed, her sweeps in", "sails-drawing": "the sails drawing, the sweeps out", "out-ranged": "an enemy's long guns reaching us in a calm", "sweeps-tiring": "the men at the sweeps tiring", "cannot-lie": "a course she will not lie",
 };
 
 export { ROLE_NAMES };
@@ -1010,6 +1010,10 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "make-for": return p.target === "rendezvous" ? q("Shall we stand in for the rendezvous") : q(`${master ?? "Shall we"} make for ${p.name}`);
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
     case "tack": return q("Shall we go about");
+    case "sweeps": return p.work === "in" ? ["Shall I lay in the sweeps?", "Shall I lay in the sweeps?"]
+      : p.work === "relieve" ? ["Shall I relieve them, or rest them a spell?", "Shall I relieve them?"]
+      : role === "first-lieutenant" ? ["Shall we sweep down on her? It will cost the after guns' crews.", "Shall we sweep down on her?"]
+      : ["Shall I get the sweeps out?", "Shall I get the sweeps out?"];
     case "refit": if (f.range) return ["Shall I stand away out of her reach?", "Shall I stand away out of her reach?"];
       return [`Shall we haul off and refit? About ${roughMinutes(Number(f.seconds))} hove to.`, "Shall we haul off and refit?"];
     case "heave-to": return f.roundTo ? ["Shall I round to?", "Shall I round to?"] : q("Shall we heave to");
@@ -1363,6 +1367,14 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(NOTHING_ABACK);
     case "stalled":
       return end(f.how === "irons" ? "She's in irons, sir, and won't answer her helm." : "She has no way on her, sir.");
+    case "becalmed":
+      return end("She'll not answer her helm in this, sir.");
+    case "sails-drawing":
+      return end("The sails are doing the work now, sir.");
+    case "out-ranged":
+      return end(`The ${f.name} has the range of us, sir, and there's no wind to close her.`);
+    case "sweeps-tiring":
+      return end("The men at the sweeps are tiring, sir.");
     case "griping":
       return end("She's griping up, sir, and carries her helm hard a-weather.");
     case "stay-gone":

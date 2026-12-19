@@ -475,6 +475,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "cease-fire": return "cease firing";
     case "bend": return spec.storm !== undefined ? (spec.storm ? "bend the storm canvas" : "bend the ordinary canvas again") : spec.up ? "get the spare topsails up into the tops" : `bend ${spec.name ?? "new sails"} from the sail room`;
     case "repair": return spec.what === "leak" ? "fother the leak" : spec.what === "mast" && spec.section ? `fish the ${sectionName(spec.section)}` : "repair the damage";
+    case "sweeps": return { out: "out sweeps", half: "man half the sweeps", in: "lay in the sweeps", relieve: "relieve the men at the sweeps" }[spec.work];
     case "pumps": return spec.stop ? "secure the pumps" : `${spec.men ? `${spec.men} men` : "men"} to the pumps${spec.from === "trimmers" ? " from the sail trimmers" : ""}`;
     case "colours": {
       const then = !spec.then ? "" : spec.then.how === "possess" ? " and send a boat to take possession" : spec.then.how === "lay-aboard" ? ` and lay ${spec.then.name} aboard`
