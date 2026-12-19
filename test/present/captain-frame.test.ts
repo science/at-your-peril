@@ -241,6 +241,13 @@ describe("the wind for the deck's dial (the user's UAT, 2026-12-17)", () => {
     expect(f.wind.kn).toBe(Math.round(toKnots(w.wind.meanSpeed)));
     expect(f.told.wind.force).toBe(beaufortForce(toKnots(w.wind.meanSpeed)));
   });
+  it("gives how close she lies to the wind, as the master reckons it under the sail she carries: none in a calm (T121)", () => {
+    const w = run(thickWeather(1), 60);
+    expect(captainFrame(w).wind.close).toBe(ours(w).crew.weatherliness.closeHauledTwa);
+    expect(captainFrame(w).wind.close).toBeGreaterThan(40);
+    w.wind.meanSpeed = 0.2; w.wind.gust = 0;
+    expect(captainFrame(w).wind.close).toBe(0);
+  });
 });
 
 describe("our boat in the water (T122, the user's UAT: 'it seems like the cutter should get a label like any other ship')", () => {

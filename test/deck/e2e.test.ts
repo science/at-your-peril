@@ -1035,3 +1035,47 @@ describe.skipIf(!RUN)("our boat in the water, named on her side (T122, the user'
     expect(errors).toEqual([]);
   }, 30_000);
 });
+
+describe.skipIf(!RUN)("the wind dial's zone of the points she cannot sail (T121, the user's UAT, 2026-12-19)", () => {
+  type Dial = { wind: number; wedge: { from: number; to: number }; zone: { from: number; to: number } | null };
+  let browser: Browser;
+  beforeAll(async () => {
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+  }, 60_000);
+  afterAll(async () => { await browser?.close(); });
+
+  /** Her dial as drawn, the eye looking ahead, with a picture. */
+  const dialOf = async (heading: number, picture: string): Promise<Dial> => {
+    const { frigateAtSea } = await import("../orders/support.ts");
+    const w = frigateAtSea({ seed: 1, heading, windFrom: 0 });
+    const session = createSession(w, { scenario: "wind-dial", seed: 1, autoPause: false });
+    const server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const errors: string[] = [];
+    try {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 });
+      page.on("pageerror", (e) => errors.push(String(e)));
+      await page.goto(`${server.url}deck/`);
+      await page.waitForFunction(() => { const d = (window as unknown as { __deck?: DeckHandle }).__deck; return !!d && d.connected && d.framesIn > 0 && d.renders > 3; }, undefined, { timeout: 60_000 });
+      await page.evaluate(() => { const d = (window as unknown as { __deck: DeckHandle }).__deck; d.look.yaw = 0; d.look.pitch = -2; });
+      await page.waitForFunction(() => { const w = (window as unknown as { __deck: { windDial(): Dial | null } }).__deck.windDial(); return !!w && Math.abs((w.wedge.from + w.wedge.to) / 2) < 1; }, undefined, { timeout: 60_000 });
+      const dial = (await page.evaluate(() => (window as unknown as { __deck: { windDial(): Dial | null } }).__deck.windDial()))!;
+      if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${picture}.png`) }); }
+      expect(errors).toEqual([]);
+      return dial;
+    } finally { await server.close(); }
+  };
+
+  it("running before the wind: the zone astern, the view's lines ahead", async () => {
+    const d = await dialOf(180, "4c-wind-zone-running-free");
+    expect((d.zone!.from + d.zone!.to) / 2).toBeCloseTo(180, 0);
+    expect((d.wedge.from + d.wedge.to) / 2).toBeCloseTo(0, 0);
+    expect(d.zone!.from).toBeGreaterThan(d.wedge.to);
+  }, 180_000);
+
+  it("close-hauled: her head at the zone's edge", async () => {
+    const { F5_WEATHERLINESS } = await import("../orders/support.ts");
+    const d = await dialOf(F5_WEATHERLINESS.closeHauledTwa, "4d-wind-zone-close-hauled");
+    expect(Math.abs(d.zone!.to - 360)).toBeLessThan(3);
+  }, 180_000);
+});

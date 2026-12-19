@@ -34,6 +34,17 @@ export function viewWedge(view: number, heading: number, field: number): { from:
   return { from: c - half, to: c + half };
 }
 
+/**
+ * The points she cannot sail (T121, the user's UAT, 2026-12-19: the view's wedge read as a no-go zone): from and to
+ * (deg clockwise from her bow), centred on where the true wind comes from, each side `close` degrees off it, as close
+ * as she lies to the wind under the sail she carries (the master's figure). Null in a calm (`close` 0).
+ */
+export function noGoZone(from: number, heading: number, close: number): { from: number; to: number } | null {
+  if (!(close > 0)) return null;
+  const c = onDial(from, heading);
+  return { from: c - close, to: c + close };
+}
+
 /** The picture's width as an angle (deg) from its height's (`fov`, deg) and its shape (width over height). */
 export function horizontalField(fov: number, aspect: number): number {
   return (2 * Math.atan(Math.tan((fov * RAD) / 2) * aspect)) / RAD;

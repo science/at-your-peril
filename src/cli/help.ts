@@ -1819,8 +1819,8 @@ says appears on the right, from the level's opening on, and a page opened late i
 The slate on the left is what you are told: her head, the log, the wind, the sail, your orders. The
 ribbon across the top gives bearings (by the degree with the glass up), her head (a gold bow), the
 course she steers (a hollow caret), and marks a sail the masthead reports that the deck cannot see.
-The wind dial left of the binnacle shows her from above, bow up: the true wind's arrow, a pale
-wedge where you look, a tick for north, the wind's knots and force. A study through the glass
+The wind dial left of the binnacle shows her from above, bow up: the true wind's arrow, in red the
+points she cannot sail, two pale lines where you look, a tick for north. A study through the glass
 brings a plot to the right: her, where you come nearest and the course to meet her. A thing lost in
 fog is a faint outline where it was last seen, its water shaded.
 

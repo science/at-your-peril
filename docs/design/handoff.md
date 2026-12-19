@@ -3507,6 +3507,13 @@ frame's `own.nation` and `own.colours`. Golden lines all agree.
     changes; hook `__deck.windDial()`). Bow up; the arrow is the frame's `wind.from` (the wind felt on
     deck, with its gusts); the words are `wind.kn` (new: the mean speed in whole knots, the slate's
     force's speed) and the slate's force and relation. No apparent-wind mark: the pennant shows that.
+    T121 (2026-12-19, the user's UAT: the view's filled wedge read as a no-go zone, pointing ahead when
+    running free): the one thing filled is now the zone of the points she cannot sail (`noGoZone`), soft
+    red about the true wind, each side the frame's new `wind.close` off it (the master's figure,
+    `closestToWind` of `crew.weatherliness.closeHauledTwa`; 0 and no zone in a calm); the view is two
+    pale lines to the rim and an arc. Browser pictures `4c` (running free) and `4d` (close-hauled).
+    T118: the glass study's plot sits to the right of the binnacle (`tools/deck/src/plot.ts`,
+    `drawStudyPlot`; the-captains-view.md, "The study's plot").
     Below, the chart frame's new `wind` (from `CabinState.wind`, kept by `goTo` as he leaves the deck,
     like the log) is pencilled by the rose, "as last seen on deck, 09:40" (`drawRoseWind` in
     `chart-view.ts`). Golden unchanged: the snapshot carries only the cabin's `at` and `to`.

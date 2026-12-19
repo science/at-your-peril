@@ -12,7 +12,7 @@ import { fogDensity, glassAim, horizonDip, lowerGlass, nextPitchSetting, offsetT
 import { buildShip, type RigState, type SailLook, type ShipModel } from "./ship3d.ts";
 import { layoutLabels } from "../../../src/core/labels.ts";
 import { edgeOf, edgeText, inPicture, offView, placeMarkers, type Edge } from "./edges.ts";
-import { dialPoint, horizontalField, onDial, viewWedge, windArrow, windWords } from "./wind.ts";
+import { dialPoint, horizontalField, noGoZone, onDial, viewWedge, windArrow, windWords } from "./wind.ts";
 import { studyPlot, type Plot } from "./plot.ts";
 import { ribbonAt, ribbonTicks } from "./ribbon.ts";
 import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "./panel.ts";
@@ -935,22 +935,24 @@ function drawInstruments(f: PovFrame): void {
 }
 
 /** The wind dial as last drawn, for the browser test; and the key of what it shows, so it is drawn again only when that changes. */
-let windDrawn: { wind: number; wedge: { from: number; to: number }; north: number; words: string; relative: string } | null = null;
+let windDrawn: { wind: number; wedge: { from: number; to: number }; zone: { from: number; to: number } | null; north: number; words: string; relative: string } | null = null;
 let windKey = "";
 /**
  * The wind dial by the binnacle (wind.ts; the user's UAT, 2026-12-17): her outline seen from above,
- * bow up; a pale wedge where the captain looks, as wide as the picture or the glass; a tick for north;
- * the true wind's arrow from where it comes, against her; under it its knots and force, and where it
- * is from her, as the slate words them.
+ * bow up; the points she cannot sail, a soft red zone about the wind's eye (T121; none in a calm); where the
+ * captain looks, as wide as the picture or the glass, as two pale lines to the rim and an arc (T121: a filled
+ * wedge read as the zone); a tick for north; the true wind's arrow from where it comes, against her; under it its
+ * knots and force, and where it is from her, as the slate words them.
  */
 function drawWindDial(f: PovFrame): void {
   const field = horizontalField(camera.fov, camera.aspect), view = f.own.heading + look.yaw;
   const drawn = {
-    wind: onDial(f.wind.from, f.own.heading), wedge: viewWedge(view, f.own.heading, field), north: onDial(0, f.own.heading),
+    wind: onDial(f.wind.from, f.own.heading), wedge: viewWedge(view, f.own.heading, field),
+    zone: noGoZone(f.wind.from, f.own.heading, f.wind.close ?? 0), north: onDial(0, f.own.heading),
     words: windWords(f.wind.kn, f.told.wind.force), relative: f.told.wind.relative,
   };
   windDrawn = drawn;
-  const key = [drawn.wind, drawn.wedge.from, drawn.wedge.to, drawn.north].map((a) => Math.round(a * 2)).join(":") + drawn.words + drawn.relative;
+  const key = [drawn.wind, drawn.wedge.from, drawn.wedge.to, drawn.zone?.from ?? -1, drawn.zone?.to ?? -1, drawn.north].map((a) => Math.round(a * 2)).join(":") + drawn.words + drawn.relative;
   if (key === windKey) return;
   windKey = key;
   $("wind-words").textContent = drawn.words;
@@ -960,10 +962,21 @@ function drawWindDial(f: PovFrame): void {
   // The dial's face: dark and faint, so it sits quietly on sea or sky.
   g.fillStyle = "rgba(20, 26, 30, 0.45)"; g.strokeStyle = "rgba(233, 230, 220, 0.45)"; g.lineWidth = 1;
   g.beginPath(); g.arc(cx, cy, r, 0, 2 * Math.PI); g.fill(); g.stroke();
-  // Where he looks: a pale wedge from the centre (angles clockwise from the top; the canvas's from the right).
+  // Angles clockwise from the top; the canvas's from the right.
   const toCanvas = (a: number) => ((a - 90) * Math.PI) / 180;
-  g.fillStyle = "rgba(233, 230, 220, 0.16)";
-  g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, toCanvas(drawn.wedge.from), toCanvas(drawn.wedge.to)); g.closePath(); g.fill();
+  // The points she cannot sail: the one thing filled, soft red about the wind's eye.
+  if (drawn.zone) {
+    g.fillStyle = "rgba(214, 92, 80, 0.32)";
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, toCanvas(drawn.zone.from), toCanvas(drawn.zone.to)); g.closePath(); g.fill();
+  }
+  // Where he looks: the picture's two edges as thin pale lines to the rim, and a short arc there between them.
+  g.strokeStyle = "rgba(233, 230, 220, 0.55)"; g.lineWidth = 1;
+  for (const a of [drawn.wedge.from, drawn.wedge.to]) {
+    const p = dialPoint(a, r);
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + p.x, cy + p.y); g.stroke();
+  }
+  g.lineWidth = 2;
+  g.beginPath(); g.arc(cx, cy, r - 1.5, toCanvas(drawn.wedge.from), toCanvas(drawn.wedge.to)); g.stroke();
   // North: a tick on the rim.
   const n0 = dialPoint(drawn.north, r), n1 = dialPoint(drawn.north, r - 7);
   g.strokeStyle = "#ffd98a"; g.lineWidth = 2;

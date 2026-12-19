@@ -206,8 +206,11 @@ the hands stand and work.
 - **The binnacle**, above the order line: the compass card round her head, as the compass gives it.
 - **The wind dial**, just left of the binnacle: her outline seen from above, bow always up, with
   the true wind as an arrow flying in from where it comes, so you read it against her as for
-  trimming sail. A pale wedge from the centre is where you are looking, as wide as the picture
-  (narrow with the glass up), and a gold tick on the rim is north. Under it are the wind's knots
+  trimming sail. A soft red zone about the wind's eye is the points she cannot sail: each side as
+  far off the wind as she lies close-hauled under the sail she carries, as the master reckons it
+  (none in a calm). Close-hauled, her bow is at its edge. Two pale lines from the centre to the
+  rim, with a short arc between them, are where you are looking, as wide as the picture (narrow
+  with the glass up), and a gold tick on the rim is north. Under it are the wind's knots
   and force ("14 kn, force 4") and where it is from her ("two points abaft the beam"), the slate's
   figures and words. It stays up with the glass. The arrow follows the wind as it is felt on deck,
   gusts and all; the slate's words are the officer of the watch's last report of it.

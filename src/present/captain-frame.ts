@@ -38,6 +38,7 @@ import { hoistsFlying } from "../orders/signals.ts";
 import { canMakeOut } from "../orders/stages.ts";
 import { colours, type Nation } from "../orders/colours.ts";
 import { apparentWind } from "../sailing/apparent.ts";
+import { closestToWind } from "../crew/helmsman.ts";
 import { rollAt } from "../sailing/roll.ts";
 import { pitchAt } from "../sailing/pitch.ts";
 import { isSet } from "../ship/ship.ts";
@@ -69,9 +70,11 @@ export interface PovFrame {
   own: OwnShip;
   /**
    * The wind as felt on deck: from (deg true, by the compass), speed (m/s) and force; and over the deck as she moves (deg off the bow, + starboard; m/s);
-   * and its mean speed in whole knots, the speed the slate's force is reckoned from (the deck's wind dial).
+   * and its mean speed in whole knots, the speed the slate's force is reckoned from (the deck's wind dial). `close`:
+   * how close she lies to the true wind (deg off it) under the sail she carries, the master's figure (`closestToWind`),
+   * 0 in a calm; the dial's zone of the points she cannot sail (T121). Absent in older recordings.
    */
-  wind: { from: number; speed: number; force: number; apparentAngle: number; apparentSpeed: number; kn: number };
+  wind: { from: number; speed: number; force: number; apparentAngle: number; apparentSpeed: number; kn: number; close?: number };
   /** The sea: wave height (m), period (s), running from (deg true). */
   sea: { waveHeight: number; period: number; from: number };
   /** How far one can see in each of 16 directions from north, clockwise (m): the day's clear distance, or less through fog. */
@@ -242,7 +245,7 @@ export function captainFrame(world: World, me: Vessel = ours(world)): PovFrame {
     v: POV_VERSION,
     t: world.t,
     own: ownShip(world, me),
-    wind: { from: env.wind.dir, speed: env.wind.speed, force: perceive(world).wind.force, apparentAngle: app.awa, apparentSpeed: app.aws, kn: Math.round(toKnots(world.wind.meanSpeed)) },
+    wind: { from: env.wind.dir, speed: env.wind.speed, force: perceive(world).wind.force, apparentAngle: app.awa, apparentSpeed: app.aws, kn: Math.round(toKnots(world.wind.meanSpeed)), close: closestToWind(me.crew.weatherliness.closeHauledTwa, env) },
     sea: { waveHeight: world.sea.waveHeight, period: wavePeriod(world.sea.waveHeight), from: world.wind.meanDir },
     seeTo: Array.from({ length: RAYS }, (_, i) => seeTo(world, me, (i * 360) / RAYS)),
     ...sightOf(world, me),

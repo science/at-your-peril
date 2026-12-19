@@ -3,7 +3,7 @@
  * up, the true wind's arrow against her, the wedge of where the captain looks, a tick for north.
  */
 import { describe, expect, it } from "vitest";
-import { dialPoint, horizontalField, onDial, viewWedge, windArrow, windWords } from "../../tools/deck/src/wind.ts";
+import { dialPoint, horizontalField, noGoZone, onDial, viewWedge, windArrow, windWords } from "../../tools/deck/src/wind.ts";
 
 describe("the wind dial", () => {
   it("puts a bearing clockwise from her bow, which is always up", () => {
@@ -54,5 +54,20 @@ describe("the wind dial", () => {
 
   it("gives the wind's knots and force as the slate does", () => {
     expect(windWords(13.6, 4)).toBe("14 kn, force 4");
+  });
+
+  it("marks the points she cannot sail: a zone centred on the true wind, each side as far off it as she lies close-hauled (T121)", () => {
+    // Heading north, the wind from the east and she lying 60° off it: the zone from 30° to 150° on the dial.
+    expect(noGoZone(90, 0, 60)).toEqual({ from: 30, to: 150 });
+    // Running before it, heading west with the wind from the east: the zone is right astern.
+    const run = noGoZone(90, 270, 65);
+    expect(run!.from).toBeCloseTo(115); expect(run!.to).toBeCloseTo(245);
+    // Close-hauled, 60° off a north wind on the starboard tack (heading 060): her head at the zone's edge.
+    const close = noGoZone(0, 60, 60);
+    expect(close!.to).toBeCloseTo(360);
+  });
+
+  it("marks no zone in a calm, where there is no wind's eye to keep out of", () => {
+    expect(noGoZone(90, 0, 0)).toBeNull();
   });
 });
