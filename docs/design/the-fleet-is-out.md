@@ -267,7 +267,8 @@ skills question:
 - the midshipman the player has been bringing on;
 - the first lieutenant, who would carry it best and whom the ship can least spare.
 
-This leans on the ship's company plan (`ships-company.md`; K0, being written by at-your-peril-21): skills,
+This leans on the ship's company plan (`ships-company.md`; its build plan `the-ships-company-plan.md`, whose
+section "What mission 3 needs (proposals for the interview)" maps each phase below to its steps): skills,
 the ledger of treatment, and nerve in a gale.
 
 **The ruse.** Lights and guns among the French at night are lawful, effective, and draw the corvettes. The
@@ -379,6 +380,19 @@ frame, and all of them carry over. New here:
 **Recommendation: take it on next, in phases that each end playable**, built beside the officers' skills
 (`the-full-game.md`'s roadmap, steps 4 and 5).
 
+**What each phase needs from the ship's company** (from `the-ships-company-plan.md`, "What mission 3 needs",
+by at-your-peril-21; proposals for the interview):
+- **Phases 1 and 2:** nothing. The rocket ruse follows the pattern of asking before firing under false colours.
+- **Phase 3:** a new step, K2b: nerve aloft, by the station bill's groups (topmen by mast, the afterguard, the
+  waisters), with fatigue over days of weather. Men hurt aloft are struck from their groups.
+- **Before phase 4:** K5, the treatment ledger. It covers the men sent away with the dispatch and their loss,
+  the transport's prize money, and the company's temper carried in the save.
+- **With phase 4:** K6's additions. The junior officers' navigation decides whether a dispatch sent in a prize
+  gets through. The lookout's eye shapes the count. The ship works short of the officer sent away.
+- **Phase 5:** six hundred soldiers to guard in a taken transport: prisoners' nerve, a possible extension of K4.
+
+So the officers' skills that mission 3 needs come with phase 4, not phase 1.
+
 - **Phase 0: the frame.** This plan and its research note (done). The mission in `MISSIONS`, its three
   openings from mission 2's outcome, and the scenes before it. Small.
 - **Phase 1: the Iroise.** The coast from the pipeline. More than one coast in a game, or the swap. The guard
@@ -408,7 +422,7 @@ If that is too much, the cuts in order:
 For the morning interview. Each has a recommendation.
 
 1. **Go ahead in the five phases above?** Or cut first (the cuts are listed above)? Recommended: go ahead,
-   phase 1 to start beside the officers' skills.
+   phase 1 to start now, with the officers' skills it needs coming before phase 4 (above).
 2. **Is the invasion's failure fixed?** Recommended: yes. The weather defeats it as it did. The player's news
    changes the letters, the small captures and his career, not the outcome. The alternative is that news
    early enough lets Bridport or Kingsmill catch the French in the bay, and the player watches a fleet
