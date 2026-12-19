@@ -65,6 +65,16 @@ describe("the offer of a boat for a struck vessel (the first command's UAT)", ()
     expect(no).toMatch(/She'll keep till the Vigilante's dealt with\./);
   });
 
+  it("mid-fight, the choice named is the answer: 'she'll keep' is a no, 'send her' a yes (the agent's UAT, 2026-12-19)", () => {
+    const s = play(), w = struck(s, true);
+    expect(asked(w)).toMatch(/or will she keep/);
+    expect(say(s, "she'll keep")).toMatch(/She'll keep till the Vigilante's dealt with\./);
+    const t = play(), v = struck(t, true);
+    expect(asked(v)).toMatch(/or will she keep/);
+    expect(say(t, "send the cutter")).not.toMatch(/keep till/);
+    expect(v.officers.inquiry?.kind).not.toBe("prize-waiting");
+  });
+
   it("declined mid-fight, the offer comes again once the fight is over", () => {
     const s = play(), w = struck(s, true);
     expect(asked(w)).toBeDefined();

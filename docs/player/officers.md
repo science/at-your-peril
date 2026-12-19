@@ -242,6 +242,9 @@ A danger on the course reads like this:
   nothing of this kind, about anything, until you lift it. `status` lists what you have
   silenced, and so does the god view's officers panel.
 - **Lift every silence**: `speak freely` (or `you may speak freely`).
+- **The choice named**, when he offers two ("Shall I heave to, or wait?"; "shall I send the cutter, or
+  will she keep till the Vigilante's dealt with?"): `wait` or `she'll keep` is a no, `heave to` or
+  `send her` a yes.
 - **An order of your own** answers the question too: he takes it that you have decided.
 - **`resume`** (or `go`) is not an answer: he asks the question again, and it stays open until you
   say yes or no or give an order.

@@ -352,8 +352,8 @@ Your answer:
   yes | aye | make it so      he carries out his proposal as your order
   no | not now                he says what he will not do and lets it be, and raises it again
                               only after a while (longer each time you say no) or if it grows worse
-  I know it | I mean to       noted: he waits four times as long, and speaks sooner only if it
-                              grows much worse
+  wait | heave to | send her  offered two ("heave to, or wait?"): the first is a yes, the other no
+  I know it | I mean to       noted: he waits four times as long; sooner only if much worse
   say no more of it           never again about this matter while it lasts
   don't trouble me with such things   nothing of this kind at all, until you say:
   speak freely                lift every silence (status lists what is silenced)

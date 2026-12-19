@@ -597,7 +597,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     }
     // An officer's question is answered before the line is read as an order. A reply Jev read
     // (or the command log kept) is logged with it, so a replay needs no Jev.
-    const answer = answered ?? (world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? replyOffline(text) : null);
+    const answer = answered ?? (world.officers.inquiry ? choiceAnswer(world.officers.inquiry, text) : null)
+      ?? (world.officers.inquiry && !(asked && alone && YES_NO.includes(cmd)) ? replyOffline(text) : null);
     if (answer && world.officers.inquiry) {
       const entry: CommandEntry = answered ? { t: world.t, line: text, answer } : { t: world.t, line: text };
       s.history.push(entry);
@@ -893,6 +894,31 @@ const SAIL_WORD = /\b(?:sail|sails|canvas|topsails?|courses|reef(?:ed|s)?|plain|
 const sessionWords = (cmd: string, rest: string[]) => [cmd, ...rest].join(" ").replace(/[,.!?;:]/g, "").replace(/\s+/g, " ").trim();
 const STATUS_WORDS = ["status report", "report", "sitrep", "ship's state", "state of the ship"];
 const CARRY_ON = new Set(["aye", "aye aye", "aye sir", "carry on", "very good", "very well", "very well carry on", "very good carry on", "continue", "make it so", "very good mr bowles", "thank you carry on"]);
+
+/**
+ * An officer's either-or question answered by naming one of its choices (the agent's UAT, 2026-12-19, the
+ * coordinator's default: "Shall I heave to, or wait?" answered "wait"): the first choice is his proposal, a yes; the
+ * other is a no. Yes and no answer it as before.
+ */
+const CHOICES: Readonly<Record<string, { yes: RegExp; no: RegExp; when: (f: Record<string, string | undefined>) => boolean }>> = {
+  "way-on-for-boat": {
+    yes: /^(?:heave (?:her )?to(?: then| for (?:it|her|the boat))?|bring her to)$/,
+    no: /^(?:wait|we'?ll wait|wait (?:then|for (?:it|the way(?: to come off)?)|a while|till it'?s off)|stand on|keep (?:her )?going)$/,
+    when: (f) => f.lower === "yes",
+  },
+  "prize-waiting": {
+    yes: /^send (?:the |her |our |a )?(?:boat|cutter|jolly boat|launch|her|it|them|one)?(?: now| over| across)?$/,
+    no: /^(?:she'?ll keep|she will keep|let her keep|she can keep|keep|wait|later|leave her(?: for now)?|not yet|after(?:wards)?)$/,
+    when: (f) => !!f.enemy,
+  },
+};
+
+function choiceAnswer(q: { kind: string; facts: Record<string, string | undefined> }, text: string): "yes" | "no" | null {
+  const c = CHOICES[q.kind];
+  if (!c || !c.when(q.facts)) return null;
+  const said = text.toLowerCase().replace(/[.,!?;:]+/g, " ").replace(/\bsir\b/g, "").replace(/\s+/g, " ").trim();
+  return c.yes.test(said) ? "yes" : c.no.test(said) ? "no" : null;
+}
 
 /** What the officer says to a line he could not place, naming the order he did recognise. */
 function notUnderstood(s: Session, text: string, verbs?: string[]): string {

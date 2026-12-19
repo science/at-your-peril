@@ -47,6 +47,19 @@ describe("a boat sent to a prize with way on the ship", () => {
     expect(kinds).not.toContain("way-on-for-boat");
   });
 
+  it("the choice named is the answer: 'wait' is a no, 'heave to' a yes (the agent's UAT, 2026-12-19)", () => {
+    const s = underWay(), w = s.clock.world;
+    say(s, "send the cutter to take possession of the Deux Frères");
+    expect(say(s, "wait")).toMatch(/We'll not heave to\./);
+    expect(w.officers.inquiry).toBeNull();
+    run(w, 600);
+    expect(boatsReport(w, minutesWords)).toMatch(/^The cutter swayed out ready, waiting for the way to come off the ship/);
+    const t = underWay();
+    say(t, "send the cutter to take possession of the Deux Frères");
+    expect(say(t, "heave to")).toMatch(/heave/i);
+    expect(t.clock.world.officers.inquiry).toBeNull();
+  });
+
   it("yes heaves her to, and the cutter is lowered", () => {
     const s = underWay(), w = s.clock.world;
     say(s, "send the cutter to take possession of the Deux Frères");
