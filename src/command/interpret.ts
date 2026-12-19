@@ -139,8 +139,10 @@ function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretatio
  * for that clause reads whole already.
  */
 function ordersJoinedByAnd(clause: string, ctx: ParseContext): string[] | null {
-  if (!/\band\b/.test(clause) || parseClause(clause, ctx).status === "exact") return null;
-  const parts = clause.split(/\s+\band\b\s+/).map((p) => p.trim()).filter(Boolean);
+  // "Fire by broadsides at her, yawing as each broadside is ready" (the agent's UAT, 2026-12-19): the yaw a second order.
+  const joined = / \w.* yawing\b/.test(clause) ? clause.replace(/ yawing\b/, " and yaw") : clause;
+  if (!/\band\b/.test(joined) || parseClause(clause, ctx).status === "exact") return null;
+  const parts = joined.split(/\s+\band\b\s+/).map((p) => p.trim()).filter(Boolean);
   if (parts.length < 2) return null;
   // "Hoist our colours, beat to quarters and close the Vigilante": the commas are gone, so a part that does not
   // read whole is split again where every piece does (playtest 2026-12-11).

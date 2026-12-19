@@ -148,7 +148,8 @@ Vigilante" is answered "Vigilante has struck, sir."
   `what are we aiming at?`) says which. Name the vessel to lay the guns on her as well: `fire by
   broadsides at the Vigilante`.
 - `yaw to fire as the broadside is ready` (or `yaw and fire each broadside as it's ready`, `yaw to fire
-  on the brig whenever a broadside is ready`). Fire by broadsides, and let the master bring each
+  on the brig whenever a broadside is ready`, `fire by broadsides at the brig, yawing as each broadside is
+  ready`). Fire by broadsides, and let the master bring each
   broadside to bear: she keeps her course or her station, and each time the broadside on the side
   she lies toward is ready, he yaws her until it bears, it fires, and he brings her back at once:
   "I'll yaw her to NW to bring the starboard broadside to bear, sir, and come back to N once it's
