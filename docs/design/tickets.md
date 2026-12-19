@@ -107,19 +107,55 @@ might be the only option."
 3. Research note first (anchoring in a lee-shore emergency: when, how far off, the scope, backing an anchor), in
    `anchoring.md`'s research or a new section. New order phrasing through the parser, queued for the re-record.
 
-### T101. The staging runner waits for a batch (the coord-staging session, claude-coord) (the user, 2026-12-18)
+**T101 (the runner waits for a batch) is built** in claude-coord (792fdd0) and switched on here: `.coord.json`'s
+`"batch": { "landings": 3, "waitMinutes": 30 }`. **T102 (the replay that never ended) is mended** by ce (b2600d8): the
+replay was given a play.ts command log, whose header has no game time. Every session's brief now says: put a time
+limit on debugging runs, and stop your own background processes before `coord end`.
 
-The user chose: a staging round starts once **3 landings** are staged, or the oldest staged landing has waited **30
-minutes**, not as soon as anything is staged. Fewer suites, more of the machine for development. Configurable per
-repository in `.coord.json` (e.g. `"batch": { "landings": 3, "waitMinutes": 30 }`), shown on the board ("next round
-at ... or at 3 landings"); `coord staging run` starts a round at once. at-your-peril's `.coord.json` gets the values.
+**T97's findings (4b, 2026-12-18) and the user's answers.** The close fight did not pay because a rule for wounded masts
+(`spareWounded`, T28's fix) held the Pelican to reefed topsails in force 2 from 90 minutes on, at 2 to 3 knots against
+the Vigilante's 3 to 4. Her carronades were not at fault (64 rounds struck down 16 of the brig's men, a fifth of her
+company), nor her hull's speed in light airs (3.93 knots on the beam in 6 knots of wind, against the gun-brig's 3.77).
+Lying on the brig's quarter, she fired 64 rounds where 8 carronades a side could have fired about 200. Decided:
+- **Built as plain faults** (the main session's word): a wounded mast spared by its load at the present wind, not by
+  a blanket rule; the analysis doc corrected.
+- **The carronade's rate:** drill 0.6 of a long 18-pounder (the user chose it over Carron's absolute "twice in three
+  minutes", which with Collingwood's sourced long-gun rates would have made carronades slower). A well-drilled
+  carronade fires every 60 s, a long 6 every 80 s, a long 18 every 100 s. ESTIMATE, sourced.
+- **New words** for fighting from the quarter: "range up on her beam", "shake out the reefs", "crowd sail", "yaw",
+  "bear up and rake her", "come up on her weather beam"; queued for the re-record.
+- **Sweeps** for brig-sloops, gun-brigs and luggers: yes, after T98, from a plan in the repo.
+- **The Albatross recalibrated** toward the 1799 Cruizer trial ("almost seven knots" close-hauled, "very weatherly"):
+  yes, later, after T98 and the re-measure.
+- Order (4b): the mast rule and the doc; the carronade rate and the words; T98; the re-measure (20 seeds, both
+  plans, real damage; the mast rule alone, then all together); sweeps; the recalibration; then T99.
+
+### T104. Sailing directions for the captain (at-your-peril-ce, with 21 on Faden) (the user, 2026-12-18)
+
+**The user,** on reading Faden's *Petit Neptune Français* (1793): "I'm also seeing sailing instructions for arriving
+into different areas. That might be relevant for the fort raid (probably the bay doesn't rate instructions - kind of
+the point if we are dropping people of secretly). But having those instructions for how to enter different areas
+seems really great: we can give those to the captain and make sure the levels allow for using the instructions
+successfully."
+
+1. The captain can read the sailing directions for the coast he is on, in the cabin and at the chart table (an
+   order or a game control, through the parser if an order). Faden's text verbatim where he gives it (public domain;
+   the scan is at `~/dev/sources/at-your-peril/`, outside the repo; page map from the main session to 21).
+2. **Where Faden is silent** (Erquy roads, for the raid and the pilotage trial), directions written in his style from
+   our coast model, shown as from another source (a Jersey pilot's notes, or the French *Neptune*), and marked in
+   the docs as the game's own (the user's choice). The landing cove has none, by design.
+3. **The levels let the directions work:** a test sails each set of directions as written (marks, bearings, depths
+   at the stated tide) through our coast and comes in safe. Where the coast model and Faden disagree, say which to
+   follow before changing either.
+4. Faden's soundings are in French fathoms of five French feet (his advertisement, p. 10 of the scan): about 1.62 m,
+   not the English 1.83 m. Check what our chart and the master assume.
 
 **Smaller choices, the same interview (defaults kept unless said):**
 - The raid's default landing stays **the strand**; the cove by order.
 - The raid's party stays in **one stand-in boat** for now; two real boats come later with the landing duties.
 - Grape aloft: **five men to a mast** stays (ESTIMATE).
 - The deck page: **keep the creak**; **no phosphorescence**.
-- **Faden's chart:** the user will fetch it by hand in a browser and say where the file is; then the old chart's sand
+- **Faden's chart:** fetched by the user (Google's scan, `~/dev/sources/at-your-peril/`), given to 21 with a page map; the old chart's sand
   colours are added (the-coast.md, CB0).
 
 ### T103. The old chart misleads more, and the captain's chart learns from his own casts (at-your-peril-21 or ce) (the user, 2026-12-18)
@@ -137,13 +173,6 @@ location is known (during the day, near a coast, a ship's position is effectivel
    two).
 3. The captain's chart keeps these corrections through the mission (and the career, for a coast visited again).
 
-### T102. A journal replay that never ended (unassigned) (found 2026-12-18)
-
-A `journal.ts replay` of a night-raid game (session 21's scratch file, `raidn/g.jsonl`, started 06:50) ran at 100% of
-a core for almost ten hours, after its worktree was ended; the main session killed it at 16:38. Find out whether the
-replay tool or the night raid can loop without end (a game that never reaches the replay's end, `--extra`), and make
-it stop with a message. And in every session's brief: put a time limit on debugging runs, and stop your own
-background processes before `coord end`.
 
 ## Underway (handed out 2026-12-11)
 
