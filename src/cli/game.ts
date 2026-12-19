@@ -8,6 +8,7 @@ import { careerDaySeed, raidDayOf, raidOptionsFor, type RaidDay } from "./raid-l
 import { pickupOptionsFor } from "./career-day.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
+import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
 import { newCareer, serviceNight } from "../exercise/career.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
@@ -60,6 +61,8 @@ export interface LevelOptions {
   pickup?: CoveDay;
   /** The anchorage as the career's day, likewise (J6). */
   anchorage?: AnchorageDay;
+  /** The captain's own soundings by coast, likewise (T103): the level takes those of its own coast. */
+  charts?: Record<string, ChartNote[]>;
 }
 
 /** The level `name` started: its session and the lines that open it; or why it could not be. */
@@ -110,6 +113,11 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     ...(night ? { night } : {}), ...(marines ? { marines } : {}), ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}),
     ...(raidDay ? { raid: raidDay } : {}), ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
   });
+  // The captain's own soundings on this coast (T103): from the log played again, else the career's, else as passed.
+  const coastName = world.coast?.name;
+  const charts = serviceStore ? serviceStore.load()?.charts : o.charts;
+  const chartNotes = replay ? replay.header.chartNotes : coastName ? charts?.[coastName] : undefined;
+  if (chartNotes?.length) world.chartNotes = structuredClone(chartNotes);
   const damage = replay ? (replay.header.damage ?? null) : (o.damage ?? null);
   if (damage) world.damage = damage;
   // The escorts together (T71, the default since T72): the commodore's orders given before the action, where the level has two escorts.
@@ -129,6 +137,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
     ...(blow ? { blow } : {}), ...(stranger === false ? { stranger } : {}), ...(raidDay ? { raid: raidDay } : {}),
     ...(pickupDay ? { pickup: pickupDay } : {}), ...(anchorageDay ? { anchorage: anchorageDay } : {}),
+    ...(chartNotes?.length ? { chartNotes } : {}),
     ...(o.providers ? { providers: o.providers } : {}), ...(o.journal ? { journal: { file: o.journal } } : {}),
     // Attached whatever the level: working up's sham fight brings the Circe only when it is begun. With no captain aboard it is never asked.
     ...(o.captainMind ? { captainMind: o.captainMind } : {}),

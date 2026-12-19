@@ -26,7 +26,7 @@ import type { CommandLog } from "./record.ts";
 import type { World } from "../orders/world.ts";
 import { menuLines, migrateLevelRecord, newLevelRecord, recordResult, type LevelRecord } from "./levels.ts";
 import { SCENARIOS } from "./scenarios.ts";
-import { nextCareerSeed, DEFAULT_NAME, migrateCareer, newCareer, type Career } from "../exercise/career.ts";
+import { nextCareerSeed, DEFAULT_NAME, migrateCareer, newCareer, withChartNotes, type Career } from "../exercise/career.ts";
 import { drawSeed, gameSeed } from "./args.ts";
 import { firstCommandLetter, firstCommandOutcome, heavyLoss, recordFirstCommand } from "../exercise/first-command.ts";
 import { recordAttempt, recordOutcome } from "../exercise/standing.ts";
@@ -190,7 +190,7 @@ export function keepService(s: Session, store: CareerStore, seed: number, level 
       if (!ended) return;
       written = true;
       const c = store.load();
-      if (c) store.save(raidEnded(c, raidPlayedOf(w, ended)));
+      if (c) store.save(withChartNotes(raidEnded(c, raidPlayedOf(w, ended)), w));
       return;
     }
     // The anchorage from the week (J4): its day ends at midnight, by the convoy's clock.
@@ -198,7 +198,7 @@ export function keepService(s: Session, store: CareerStore, seed: number, level 
       if (!w.convoy?.ended) return;
       written = true;
       const c = store.load();
-      if (c) store.save(anchorageEnded(c, anchorageResult(w)));
+      if (c) store.save(withChartNotes(anchorageEnded(c, anchorageResult(w)), w));
       return;
     }
     const ended = w.service?.ended;
@@ -207,7 +207,7 @@ export function keepService(s: Session, store: CareerStore, seed: number, level 
     const c = store.load();
     // How she lies as the night ends (J7 1): aground, it costs the career, or the night is played again.
     const stranded = strandedAt(w);
-    if (c) store.save(level === "pickup" ? pickupEnded(c, ended, stranded) : landingEnded(c, ended, seed, stranded));
+    if (c) store.save(withChartNotes(level === "pickup" ? pickupEnded(c, ended, stranded) : landingEnded(c, ended, seed, stranded), w));
   });
   return { practice: false, service: true, quit: () => (written ? "written" : "not-counted") };
 }

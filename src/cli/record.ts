@@ -6,6 +6,7 @@
 import type { RaidDay } from "./raid-level.ts";
 import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
+import type { ChartNote } from "../coast/coast.ts";
 import { runTo, type AutoPause } from "../time/controller.ts";
 import type { Progress } from "../exercise/progress.ts";
 import type { Reply } from "../command/reply.ts";
@@ -46,6 +47,8 @@ export interface CommandLogHeader {
   pickup?: CoveDay;
   /** The anchorage played from the career's week (J6): her name and the week's day. */
   anchorage?: AnchorageDay;
+  /** The captain's own soundings on this coast's chart from the career, as the level began with them (T103). */
+  chartNotes?: ChartNote[];
   stranger?: false;
   /** How the first command's escorts fight (--escorts; T71, T72). A log without it plays the default, together. */
   escorts?: "as-now" | "coordinated";

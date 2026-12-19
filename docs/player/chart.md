@@ -88,6 +88,14 @@ she knew it.
   bottom is found again. Match them against the chart's own soundings to find where she is when the
   master's reckoning is out. Where casts fall on one another, as at anchor, only the newest is
   written. Below, `chart` lists the last eight casts at the terminal.
+- **A cast taken while the master is sure of her place is written on the chart in ink.** By day
+  near the coast, with a fix by cross bearings no more than a cable or two out, her place is as good
+  as known, and the depth (brought to low water by the tide) and the bottom are written where the
+  cast was taken, upright in brown ink apart from the engraver's italic, a figure with a bar over it
+  for no bottom at that depth. A printed sounding within half a cable of it is struck through. From
+  then on the master believes your sounding, not the print, for the water about it. At night, or
+  long after a fix, he is too unsure of her place: the cast is only pencilled. What you write is
+  kept through the mission and the career, so a coast you come back to has your soundings on it.
 
 On a coast the sheet also prints the coast, in ink, as the chart you were given shows it, with the
 towns, harbours and capes near the places your orders name. The sheet reaches two miles beyond
@@ -96,7 +104,9 @@ is an old chart, not the truth (see [the lead](lead.md#the-chart-is-old)):
 - the shore at half tide as a line, and the edge of the ground that dries at low water dotted;
 - soundings about a mile apart (closer where the chart's surveyor sounded thickly, off a cove or
   an anchorage), in whole fathoms at low water, with the bottom's letter beside
-  each, as in [the lead](lead.md#the-arming);
+  each, as in [the lead](lead.md#the-arming). The surveyor armed his lead at far fewer casts than
+  he sounded, about one every two miles in the bay of Saint-Brieuc, and wrote the nearest bottom he
+  had at the rest: about one letter in four is wrong;
 - rocks: "*" for one that dries, "+" for one always covered, and "?" beside a doubtful one;
 - the lines of latitude and longitude where the old sheet prints them. On the Breton coast they
   lie about half a mile from the true ones, so a position taken off the grid is wrong by as much,

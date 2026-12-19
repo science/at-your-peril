@@ -17,6 +17,7 @@
 
 import { BEFORE_SERVICE, MISSIONS, type MissionId, type Outcome, type StepId } from "./missions.ts";
 import type { Expended } from "../orders/expended.ts";
+import type { ChartNote } from "../coast/coast.ts";
 import type { Choice, Week } from "./week.ts";
 
 export const CAREER_VERSION = 3;
@@ -147,6 +148,11 @@ export interface Career {
   expended: CareerExpended[];
   /** Mission 2's arrangements, made in the scenes at Jersey (T84): absent until they are played. */
   service?: Service;
+  /**
+   * The captain's own soundings written on his charts (T103, orders/chart-notes.ts), by the coast's name: given to every
+   * level on that coast, and taken back at its end, so the chart he learns is kept through the mission and the career.
+   */
+  charts?: Record<string, ChartNote[]>;
   letters: Letter[];
   missions: Partial<Record<MissionId, MissionRecord>>;
   /** The steps still before him, in order; the head is where the career stands. Empty when it has ended. */
@@ -274,6 +280,16 @@ export function newCareer(name: string, background: Background = "parson"): Care
 /** The day's expense book written into the career (the coordinator, 2026-12-17): the vessel's entries, with the level. */
 export function withExpended(career: Career, entries: readonly Expended[], level: string): Career {
   return entries.length ? { ...career, expended: [...career.expended, ...entries.map((e) => ({ ...e, level }))] } : career;
+}
+
+/**
+ * The soundings a level ended with, kept in the career under its coast's name (T103): they replace that coast's, the
+ * level having begun from them. The career as it was on the open sea, or with nothing written there nor kept before.
+ */
+export function withChartNotes(career: Career, w: { coast?: { name: string }; chartNotes?: readonly ChartNote[] }): Career {
+  const name = w.coast?.name;
+  if (!name || (!w.chartNotes?.length && !career.charts?.[name])) return career;
+  return { ...career, charts: { ...career.charts, [name]: structuredClone([...(w.chartNotes ?? [])]) } };
 }
 
 /** A person ashore, by id. */

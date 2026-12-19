@@ -1689,8 +1689,8 @@ hailed from the masthead, as a bearing). The master pencils her position at each
 half-hour glass, and a sail reported while you are below is pencilled as reported. By day on a
 coast he fixes her by the land each quarter hour, never at night. Nothing is rubbed out but by you,
 and a mark you rub out comes back only if she is seen again. The chart is read and rubbed out only
-below. Each cast of the lead is pencilled where the master reckoned she was, with its depth and the
-bottom the arming brought up ("9 s"; help lead for the letters); chart lists the last.
+below. Each cast is pencilled where he reckoned it, "9 s" (help lead); chart lists the last. Sure of
+her place (by day, a cable or two), he writes it in ink over the print, and believes it after.
 On a coast the sheet prints the coast as your old chart has it: shore, drying edge, soundings
 and rocks ("*" dries, "+" covered, "?" doubtful), its grid off the true by the sheet's error.
 
