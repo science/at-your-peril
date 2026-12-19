@@ -9,7 +9,7 @@ import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { F5_WEATHERLINESS } from "./support.ts";
 import { FIXTURE_ORIGIN, fixtureBay } from "../coast/support.ts";
 import { boatsReport, hoistOut } from "../../src/orders/boats.ts";
-import { officerOf } from "../../src/orders/boat-officer.ts";
+import { officerOf, SIDE_CLEAR, waterBetween } from "../../src/orders/boat-officer.ts";
 import { HAUL_RATE, LIE_OFF_S, partyOf, sendToLand, watchService, type ShoreParty } from "../../src/orders/landing.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { tideHeight, type Coast } from "../../src/coast/coast.ts";
@@ -21,9 +21,9 @@ const EPOCH = Date.UTC(1796, 10, 29, 8, 10);
 const COVE = { id: "cove", name: "the cove", x: 0, y: -600, seaward: 0 };
 
 /** The sloop a mile off the cove's beach at `hour`, the sea `sea` high, the four passengers aboard. */
-function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipX?: number; shipY?: number; hoisted?: false; seed?: number } = {}): World {
+function offTheCove(opts: { sea?: number; t?: number; coast?: Coast; shipX?: number; shipY?: number; hoisted?: false; seed?: number; heading?: number; wind?: { from: number; kn: number } } = {}): World {
   const w = createWorld({
-    cls: ALBATROSS, name: "Tern", preset: "bare poles", heading: 270, speedKn: 0, wind: { from: 200, kn: 6 }, seed: opts.seed ?? 1,
+    cls: ALBATROSS, name: "Tern", preset: "bare poles", heading: opts.heading ?? 270, speedKn: 0, wind: opts.wind ?? { from: 200, kn: 6 }, seed: opts.seed ?? 1,
     weatherliness: F5_WEATHERLINESS, origin: FIXTURE_ORIGIN, coast: opts.coast ?? fixtureBay(), t: opts.t ?? 11 * 3600, epoch: EPOCH,
     waveHeight: opts.sea ?? 0.3,
   });
@@ -350,6 +350,26 @@ describe("the orders on deck", () => {
     const out = run(w, 1800, (es) => es.some((e) => e.type === "BoatHoistedOut"));
     expect(out.some((e) => e.type === "BoatHoistedOut")).toBe(true);
     expect(landing(w)).toMatchObject({ how: "land", party: "passengers", place: "cove" });
+  });
+
+  it("cast off on the lee side with the cove beyond the ship, the cutter pulls round her clear and never touches her (the agent's UAT, 2026-12-19)", () => {
+    // The ship heading WNW, the wind (force 4) on her larboard bow: the cutter lies under her lee, to the NNE, and the
+    // cove lies on her larboard quarter. In the UAT's pickup she turned for the cove across the ship's stern and was
+    // struck by her starboard quarter; here, before the mend, she passed under it with less than three metres to spare.
+    const w = offTheCove({ shipX: -300, shipY: 1200, heading: 295, wind: { from: 239, kn: 14 } });
+    const cutter = () => w.ships.find((v) => v.id === "first-cutter")!;
+    const me = ours(w);
+    expect(carryOutDeck(w, { kind: "land", boat: "first-cutter" })[0]).toMatch(/aye aye/);
+    const touches: GameEvent[] = [];
+    let least = Infinity;
+    let pulled = 0;
+    for (let i = 0; i < 4000 && pulled < 240; i++) {
+      for (const e of stepWorld(w)) if (e.type === "ContactStarted" && e.data?.object === "first-cutter") touches.push(e);
+      if (officerOf(w)?.landing?.stage === "pulling") { least = Math.min(least, waterBetween(me, cutter())); pulled++; }
+    }
+    expect(pulled).toBe(240);
+    expect(touches).toEqual([]);
+    expect(least).toBeGreaterThanOrEqual(SIDE_CLEAR);
   });
 
   it("the party and the place may be left out when there is only one", () => {

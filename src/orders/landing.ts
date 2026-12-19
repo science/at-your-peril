@@ -17,6 +17,7 @@ import type { Pt } from "../core/shapes.ts";
 import { breakerHeight, type ShorePlace } from "../coast/beach.ts";
 import { rocky, depthAt, tideHeight } from "../coast/coast.ts";
 import { boatName, boatOfficerName, boatVessel } from "./boats.ts";
+import { roundVessels } from "./clear-way.ts";
 import { boatOfficerOf, obeyRecall, planFor, pull, pullOff, waterBetween, SIDE_CLEAR, type BoatOfficer, type Said } from "./boat-officer.ts";
 import { DT, ours, rngOf, type Vessel, type World } from "./world.ts";
 import { clearTo } from "./clear-water.ts";
@@ -115,6 +116,8 @@ const ON_LINE = 100, LINE_STEP = 100, LINE_REACH = 3000;
 const ARRIVED = 10, INLAND_MOST = 500;
 /** Off the line, how often she looks again for her way to it (s). */
 const VIA_EVERY = 15;
+/** Room kept on either side of a boat's way in (m; ESTIMATE: a few of her lengths). */
+const WAY_ROOM = 20;
 
 export function partyOf(world: World, id: string): ShoreParty | null {
   return world.shoreParties?.find((p) => p.id === id) ?? null;
@@ -267,6 +270,10 @@ export function stepLanding(world: World, boat: Vessel, o: BoatOfficer): Said[] 
         if (!l.via || world.t - l.via.t >= VIA_EVERY) l.via = { ...wayIn(world, s, place, seaward, draughtOf(boat, o)), t: world.t };
         aim = l.via;
       }
+      // A vessel in his way, his own ship among them, he passes clear of, as a boat sent to a prize does (the agent's
+      // UAT, 2026-12-19: cast off under the lee with the cove beyond the ship, the cutter crossed under her quarter and
+      // was struck).
+      aim = roundVessels(world, boat, aim, [], o) ?? aim;
       pull(world, boat, o, aim, out > ARRIVED ? Math.hypot(s.x - place.x, s.y - place.y) : ARRIVED);
       const { bow } = ends(boat);
       const sea = world.sea.waveHeight;
@@ -417,9 +424,19 @@ function wayIn(world: World, s: Pt, place: ShorePlace, seaward: number, draught:
   const furthest = Math.max(out, APPROACH) + LINE_REACH;
   for (let k = APPROACH; k <= furthest; k += LINE_STEP) {
     const p = along(place, seaward, k);
-    if (clearTo(world, s, p, draught)) return p;
+    if (clearWide(world, s, p, draught)) return p;
   }
   return along(place, seaward, furthest);
+}
+
+/**
+ * The way clear with room to spare: WAY_ROOM to either side of it as well as on it (the agent's UAT, 2026-12-19: a
+ * cutter that had pulled round her own ship's stern made for a point whose way in grazed the east point, and was
+ * beached on it; the line itself was clear by ten metres).
+ */
+function clearWide(world: World, from: Pt, to: Pt, draught: number): boolean {
+  const d = Math.hypot(to.x - from.x, to.y - from.y) || 1, nx = -(to.y - from.y) / d, ny = (to.x - from.x) / d;
+  return [0, WAY_ROOM, -WAY_ROOM].every((o) => clearTo(world, { x: from.x + nx * o, y: from.y + ny * o }, { x: to.x + nx * o, y: to.y + ny * o }, draught));
 }
 
 /** How far to the side of the place's seaward line a point lies (m, to starboard of the line looking out positive). */
