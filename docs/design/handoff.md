@@ -611,7 +611,31 @@ From the user's UAT (journal 2026-12-19T19-46-36, seed 21311): the clock stood s
   `docs/player/time.md` say it.
 - Golden: only the hoy moves, and only its last status line ("Time x1" for "Paused"), as its script ends with
   "beat the retreat", an order on deck. The game itself is unchanged.
-- Part 5 (normal auto-pause stops only where the captain must decide now) and part 6 (the stops counted) follow.
+- **Part 5, normal auto-pause stops only where the captain must decide now** (the user, 2026-12-19: "The game
+  should start and not pause over and over with repeated 'what about this?' unless in aggressive autopause").
+  `decidesNow` (`src/orders/stops.ts`) is normal's rule in real time (x1 to x5, `REAL_TIME` in
+  `src/time/controller.ts`): trouble (significance 3) as before; `OpenedFire`, a new event, each ship's first shot at
+  us, told "The Vigilante has opened fire on us, sir!" (`openedOnUs` in world.ts, `World.firedOnUs`); a battery
+  opening; a hard blow or an unmeant touch; a mast lost (a ruling on us or the master's report); a strike
+  (`MerchantStruck`, `RuledBeaten`); a new sail (`Sighted`, `ChaseSighted`); the master giving the ship back
+  (`HandsChanged` at significance 2); an officer's question that cannot wait (a danger, or a kind marked
+  `stops: true` in findings.ts: false colours, the wrong side of a mark, finishing early); an order's aim reached
+  (`OrderCompleted` not routine), made fast (`Fast`), the grapnels given up; a boat's signal read by the midshipman
+  (the user's 2026-12-08 rule kept) or executed with the captain conning; the end of a trial, a day or a level.
+  Nothing of significance 0 stops it. Everything else is told and the game runs on; an officer's question left open
+  shows ⚑ in the prompt (`promptFor`). **Run on fast** (`next`, `wait`, above x5) normal stops as it did (all but
+  routine successes at significance 2): a report there is gone in a blink, and a question would be overtaken. That
+  kept every demo script but two as it was. Aggressive is unchanged.
+- **Part 6, the stops counted** (a copy of each demo with auto-pause off, every event put to `interrupts(e, 1,
+  "normal")`, a question asked again within 5 s counted once): the first command's demo to par 90 before, 14 after
+  (false colours 2, her rake 4, opened fire 2, a strike 1, a sail sighted 1, close quarters 1, ruled beaten 2, the
+  day's end 1); the sham fight 27 before, 5 after (her rake 2, opened fire 1, ruled beaten 1, the finish 1). Before,
+  the most were damage reports (25), guns that will bear (21) and the umpires' rulings on us (16).
+- **A question asked again every step (21's find in the nerve demo):** a question that can wait (the prize's boat,
+  the spare topsails, the cables) gave way to any matter of harm come due, even one the captain had said no to and
+  the officer could not raise again; closed, it was asked afresh the next step: 899 times in twenty minutes in
+  `test/cli/prize-waiting.test.ts`'s case. It now gives way only to a matter he would raise now (`comeDue` in
+  `stepOfficers`, officers.ts, with `mayRaise`).
 
 Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear" finds it by its mark, not its time
 (the order is still found; only the "last given first" order of the question is by time).
