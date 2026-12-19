@@ -145,3 +145,43 @@ Why the remedies still move nothing, from traces of single games:
 **The levers, for the user, not turned:** the drill's pace by crew (point 4, K2's); a shock breaking a crew that still
 has men (point 1); a poor crew's breakShare (point 2); or remedies that act before the wear, not on it (an officer
 sent where the raking will come). The coordinator said to report rather than tune.
+
+## Proposal: an officer sent where the raking will come (for the user; not built)
+
+**The idea.** The remedies as built act on wear that has already happened, and in the measure that was always too late.
+The raking shot is the shock that breaks crews in these fights, and the end it will strike is known about a minute
+before: the master already warns of it ("rake-coming", `lieutenant.ts` `rakeComing`, with the end in `rake` and the
+time "within the minute"). An officer sent to that end before the shot lands meets the shock with the crew, rather than
+arriving after it has gone below.
+
+**What the player sees.**
+- When the master warns that she will rake us, and the end she will rake has no officer with it, the first lieutenant
+  asks straight after, as his own matter: "She'll rake us from astern, sir. Shall I send Mr Lisle to the after guns?"
+  ("...from ahead, sir. Shall I send a midshipman to the forward guns?"). "Yes" sends him; "no" closes it for that ship
+  until she comes to rake again from the other end. His officers are the remedies' own (the second lieutenant, two
+  midshipmen, the gunner). If none is free, he asks to move the one furthest from the raked end.
+- The player can do it unasked, as now: "send Mr Lisle aft", "a midshipman to the forward guns".
+
+**The model, two parts.**
+1. As built: from the moment he arrives, the crew feels half of each rise in its wear, and holds again above 0.35.
+2. New: at a shock, a crew with an officer standing with it breaks at lower odds, scaled by `OFFICER_SLOWS` (half).
+   This is what makes arriving first matter: the raking shot's roll is the one that breaks crews, and it comes before
+   the wear has risen.
+
+**How it would be built.**
+- One kind of finding in `findings.ts` ("rake-officer": the first lieutenant, a danger to quarters, closed by its
+  cause), raised beside `rakeComing` when its end has no officer, its proposal a rally intent (`how: "officer"`).
+  No new order words: "yes" answers it, and the orders it proposes are the remedies' own.
+- `nerveShock` multiplies its odds by `OFFICER_SLOWS` where `officerAt` names the group (one line in K2, 21's).
+- The measure: the same 40 games, the remedies' policy against one that also says yes to the offer, after 21's K2
+  mends (a shock breaking a crew that still has its men, and the guns' pace by crew).
+
+**Questions for the user.**
+1. Should the first lieutenant offer it, or should it be the player's alone to think of? Recommended: offer it, once
+   for each rake. The player learns that it can be done, and can then do it unasked.
+2. Should an officer present lower the odds of breaking at a shock, as well as halving the wear? Recommended: yes.
+   Without it, arriving before the shot changes little.
+3. In the period, lieutenants already commanded divisions of guns. Is K2's baseline a crew with its divisional officer
+   in place, so that "sending" one means the captain concentrating his officers where the pressure will fall?
+   Recommended: yes. The words then say "Mr Lisle to the after guns as well" when that end is already a lieutenant's
+   division.
