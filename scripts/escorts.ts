@@ -95,13 +95,16 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     // The remedies (--remedies, the-remedies.md): the hatches and the colours once at quarters; a cheer and an officer
     // for a crew the first lieutenant says is flagging, as a player would.
     if (o.remedies && !captainDown(w)) {
-      if (ours(w).nerve && !ours(w).remedies?.hatches) for (const x of ["lay the hatches", "nail the colours to the mast"]) tell?.(x, execute(s, x));
+      // Each order given first, then told: inside `tell?.(...)` it would not be given at all with no tell (the measure's
+      // own loop passes none; every --remedies figure before 2026-12-19 night was a second run without them).
+      const give = (x: string) => { const y = execute(s, x); tell?.(x, y); };
+      if (ours(w).nerve && !ours(w).remedies?.hatches) for (const x of ["lay the hatches", "nail the colours to the mast"]) give(x);
       for (const l of said) {
         const m = /The men at (the [a-z ]+?) are flagging/.exec(l);
         if (!m) continue;
         // A cheer, and an officer to each place named (the order names one place), while there are officers to send.
-        tell?.("give them a cheer", execute(s, "give them a cheer"));
-        for (const place of m[1]!.split(/, | and /)) tell?.(`send an officer to ${place}`, execute(s, `send an officer to ${place}`));
+        give("give them a cheer");
+        for (const place of m[1]!.split(/, | and /)) give(`send an officer to ${place}`);
       }
     }
     return said;

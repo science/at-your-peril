@@ -77,7 +77,7 @@ R1 to R7 are built as planned above, with these details:
 - The captain's fall: `woundCaptain` calls `nerveShock(world, ours, "captain-down")`.
 - Tests: `test/orders/remedies.test.ts`, `test/cli/remedies.test.ts`.
 
-## R7, the measure (2026-12-19): the remedies change nothing in these fights, as the figures stand
+## R7, the measure (2026-12-19): VOID, the measure gave no orders (see "The real measure" below)
 
 `./scripts/test.sh escorts ruse straight --seeds 1-10 --damage real --escorts coordinated --nerve [--quality -2]
 [--remedies]`. With `--remedies` the plan lays the hatches and nails the colours at quarters, and gives a cheer and
@@ -113,7 +113,7 @@ stopped men going below; officers' presence rallied men):
 - K2 gains `wearOf` (21's rest out of action is inside it) and `GroupNerve.steadyAt` and `rallyAt`, read by `stepNerve`
   in place of STEADY and RALLY when set; unset, K2 is unchanged. 21 agreed both.
 
-### The measure again: still no game changes
+### The measure again: VOID, the measure gave no orders (see "The real measure" below)
 
 `./scripts/test.sh escorts ruse straight --seeds 1-10 --damage real --escorts coordinated --nerve [--quality -2]
 [--remedies]`, on main with K4 and 21's victory lift and rest. With `--remedies` the measure lays the hatches and nails
@@ -185,3 +185,52 @@ arriving after it has gone below.
    in place, so that "sending" one means the captain concentrating his officers where the pressure will fall?
    Recommended: yes. The words then say "Mr Lisle to the after guns as well" when that end is already a lieutenant's
    division.
+
+## The real measure (2026-12-19, later): the earlier "no change" was a fault in the measure
+
+**The fault.** The measure's remedies policy (`scripts/escorts.ts`) gave each order inside `tell?.(x, execute(s, x))`.
+The measure's own loop passes no `tell`, and an optional call with nothing to call does not work out its arguments, so
+`execute` never ran: every `--remedies` figure above was a second run without them. The traces of single games passed a
+callback and did give the orders, so what they found stands (crews breaking with 2, 0 and 0 men left; nerve running to
+0; the drill's pace ignoring a flagging crew), and 21's K2 mends of them stand. Mended: each order is given, then told.
+
+**The figures,** on main with 21's mends (the guns' pace by crew; wear that saturates; a shock's odds by its kind and
+the crew's temper), `./scripts/test.sh escorts ruse straight --seeds 1-10 --damage real --escorts coordinated --nerve
+[--quality -2] [--remedies]`, untuned:
+- **Ordinary crew:** won 19 of 20 without the remedies (lost straight seed 2, by nerve), 20 of 20 with them. Our men
+  out: ruse 31.4 to 26.1 mean, straight 24.9 to 24.5. A group broke: straight in 4 of 10 without, 2 with.
+- **Poor crew (quality -2):** won 17 of 20 without (lost ruse 7 and 9, straight 9), 16 of 20 with (lost ruse 6,
+  straight 6, 9 and 10). With them it won ruse 7 and 9, and lost ruse 6, straight 6 and straight 10. Our men out: ruse
+  34.5 to 26.0, straight 20.2 to 26.1.
+- **The remedies changed the run in 19 of the 20 poor-crew games** (minute by minute, every group's nerve), and the
+  result in 5.
+
+**The three fights the remedies lost** (the coordinator asked what in the policy cost them). Each was played again with
+no remedies, with all, and with each left out in turn (the hatches, the colours, the cheer, the officers):
+- **Each was lost the same way:** the captain struck down at the very end (at minute 49 of a 50-minute fight, 42 of 42,
+  54 of 55), his fall breaking 6 to 11 crews at once, and the sloop beaten by her people's nerve in that step with her
+  enemy nearly done. Without the remedies he was not hit in any of the three.
+- **No one remedy is the cause.** Which remedy left out wins the fight back differs from game to game: in ruse 6 the
+  cheer or the officers; in straight 6 the colours or the officers; in straight 10 the hatches or the officers. With
+  most of them left out the captain is still struck down. That is the mark of chance, not of a remedy's work: the
+  remedies change the order of shots, and with it whether the captain's wound (6.5% of a ship's harm reaching the
+  quarterdeck, `CAPTAIN_SHARE`) falls on him before the enemy strikes.
+- **None of the three costs the coordinator named shows:** no officer was taken from where he was needed (leaving the
+  officers out wins two and loses one); no men held at the guns by the hatches were shot in numbers (our men out were 14
+  and 25 in the straight losses, 6 in ruse 6); no cheer was spent early (leaving out the cheer wins ruse 6 and loses
+  the other two).
+
+**What the fights do show, for the user:**
+1. **The captain's fall decides fights now,** with 21's odds for a shock to a fresh crew: every poor-crew loss in all
+   four runs had the captain struck down. The levers are `CAPTAIN_SHARE` (how often) and the captain-down odds (21's).
+2. **The hatches cannot save the ship from the loss they exist for.** She is beaten by her people's nerve when half
+   her men are in broken crews (4b's `goneBelow`, by `brokenShare`), and that counts every man of a broken crew, even
+   the half the hatches hold at their guns. Counting the held men as standing would let the hatches do their work at the
+   captain's fall. (4b's and 21's code: a one-line change, for their agreement.)
+3. **A remedy for the captain's fall itself:** the first lieutenant taking the deck at once ("I have the ship! Stand to
+   your guns!") as a remedy that softens the captain-down shock where he is seen. The period has it: the first
+   lieutenant's place is to take command visibly. A proposal, for the user's choice.
+
+**For the officers' advice:** nothing in these losses is advice a player could take; they were the captain's luck.
+Point 2 is the one a player would feel as unfair ("I laid the hatches and she was still given up"), and it is the
+first to mend.
