@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { aimAt, fireAsTheyBear, setGunTarget } from "../../src/orders/firing.ts";
-import { drawAndLoad, runOut } from "../../src/orders/guns.ts";
+import { clearGuns, drawAndLoad, issuePowder, runOut } from "../../src/orders/guns.ts";
 import { beatToQuarters, clearingTime } from "../../src/orders/quarters.ts";
 import { addVessel, ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
@@ -99,5 +99,13 @@ describe("the enemy's shot and aim, noticed by the first lieutenant (T106)", () 
     fireAsTheyBear(w, her);
     expect(told(w, run(w, 300))).toEqual([]);
     expect(ours(w).enemyFire).toBeUndefined();
+  });
+
+  it("in the sham fight her powder is blank: the umpires' word is passed on, by the same rule", () => {
+    const { w, her } = engagedBy();
+    issuePowder(w, 400, true, her);
+    clearGuns(her);
+    expect(told(w, sheFires(w, her, "chain", "rigging", 300))).toEqual(["First lieutenant: The umpires rule the Furieuse firing chain at our rigging, sir."]);
+    expect(told(w, sheFires(w, her, "round", "hull", 480))).toEqual(["First lieutenant: The umpires rule the Furieuse back to round shot at our hull, sir."]);
   });
 });

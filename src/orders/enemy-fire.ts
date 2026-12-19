@@ -17,8 +17,10 @@
  *   aim with the same shot, over her last shot (above), so that a wild ball or two in the rigging is not taken for one. Round shot at the hull is where every enemy starts, and is never told unless she goes
  *   back to it.
  *
- * Kept on our ship (`Vessel.enemyFire`), by the enemy's id. Blank powder's notional shot arrives unseen: the umpires
- * rule it (rulings.ts); he does not report it. The words are `present/text.ts`'s; the finding is `enemyFireChecks`.
+ * Kept on our ship (`Vessel.enemyFire`), by the enemy's id. In the sham fight her powder is blank and nothing
+ * arrives: the umpires rule where her notional shot went (rulings.ts), and he passes on their word by the same rule,
+ * once a change, after her first ruled broadside of it (the user, 2026-12-18, by the coordinator).
+ * The words are `present/text.ts`'s; the finding is `enemyFireChecks`.
  */
 import type { ShotKind } from "../ship/guns.ts";
 import { noticed } from "./findings.ts";
@@ -46,6 +48,8 @@ export interface EnemyFire {
   at: number;
   /** How many times it has changed: each change is a matter of its own, told once. */
   changes: number;
+  /** Her shot is blank (the sham fight): what he knows of it is the umpires' ruling. */
+  umpires?: true;
 }
 
 /** The shot of one volley (s): a broadside, or a side fired as the guns bear, arrives within this. */
@@ -89,11 +93,13 @@ export function watchEnemyFire(world: World, shot: readonly GameEvent[]): void {
   const me = ours(world);
   for (const e of shot) {
     const d = e.data;
-    if (e.type !== "ShotFell" || !d || d.target !== me.id || d.by === me.id || d.notional) continue;
+    if (e.type !== "ShotFell" || !d || d.target !== me.id || d.by === me.id) continue;
     const by = String(d.by);
     const f = ((me.enemyFire ??= {})[by] ??= { heard: [], heights: [], shot: "round", aim: "hull", at: world.t, changes: 0 });
     const heard = HEARD[d.shot as ShotKind] ?? "round", z = heightOf(world, d);
     f.heard.push({ t: world.t, shot: heard });
+    if (d.notional) f.umpires = true;
+    else delete f.umpires;
     if (z !== null) f.heights = [...f.heights, { z, shot: heard }].slice(-HEIGHTS_KEPT);
   }
   for (const f of Object.values(me.enemyFire ?? {})) {
@@ -125,7 +131,7 @@ export function enemyFireChecks(world: World): Seen[] {
     const spoken = spokenName(world, id), name = spoken ? targetName(spoken) : null;
     out.push(noticed("enemy-shot", {
       grace: 0, matter: `${id}#${f.changes}`, proposal: null,
-      facts: { shot: f.shot, aim: f.aim, ...(name ? { name } : {}), ...(f.shot === "round" && f.aim === "hull" ? { back: "yes" } : {}) },
+      facts: { shot: f.shot, aim: f.aim, ...(name ? { name } : {}), ...(f.shot === "round" && f.aim === "hull" ? { back: "yes" } : {}), ...(f.umpires ? { umpires: "yes" } : {}) },
     }));
   }
   return out;

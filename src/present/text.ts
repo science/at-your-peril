@@ -1198,13 +1198,20 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`${losing} We've ${fm} fathoms here, and room yet to veer ${cable} fathoms of cable.`);
     }
     case "enemy-shot": {
-      // Told from what arrived of her shot (enemy-fire.ts, T106).
+      // Told from what arrived of her shot, or in the sham fight from the umpires' ruling (enemy-fire.ts, T106).
+      const shot = f.shot ?? "round", high = f.aim === "rigging", small = shot === "grape" || shot === "canister";
+      if (f.umpires === "yes") {
+        const her = f.name ?? "her";
+        if (f.back === "yes") return `The umpires rule ${her} back to round shot at our hull, sir.`;
+        if (shot === "round") return `The umpires rule ${her} firing high, at our masts and rigging, sir.`;
+        if (small && !high) return `The umpires rule ${her} sweeping our deck with ${shot}, sir.`;
+        return `The umpires rule ${her} firing ${shot} ${high ? (small ? "high, into our rigging" : "at our rigging") : "at our hull"}, sir.`;
+      }
       const who = f.name ? cap(f.name) : "The enemy", she = f.name ? f.name : "she";
       if (f.back === "yes") return `${who} is back to round shot at our hull, sir.`;
-      const high = f.aim === "rigging";
-      if (f.shot === "round") return `${who} is firing high, at our masts and rigging, sir.`;
-      if (f.shot === "grape" || f.shot === "canister") return high ? `${who} is firing ${f.shot} high, into our rigging, sir.` : `${cap(f.shot)}, sir: ${she} is sweeping our deck.`;
-      return `${who} is firing ${f.shot} ${high ? "at our rigging" : "at our hull"}, sir.`;
+      if (shot === "round") return `${who} is firing high, at our masts and rigging, sir.`;
+      if (small) return high ? `${who} is firing ${shot} high, into our rigging, sir.` : `${cap(shot)}, sir: ${she} is sweeping our deck.`;
+      return `${who} is firing ${shot} ${high ? "at our rigging" : "at our hull"}, sir.`;
     }
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;
