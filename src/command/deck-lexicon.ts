@@ -1986,15 +1986,19 @@ export function rallyValues(clause: string, ctx: ParseContext): DeckIntent {
  * A disguise under false colours (T120), as Jev's verb or the model's words name it: the lexicon's reading if it has
  * one, else the disguise by its words (waving, below, French, slack; up or an end).
  */
+const DISGUISE_HOWS = ["wave", "below", "hail-french", "slack", "up", "end"] as const;
 export function disguiseValues(clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs("disguise", clause, ctx);
   if (lexed) return lexed;
-  const said = clause.toLowerCase();
-  if (/\bfrench\b/.test(said)) return { kind: "disguise", how: "hail-french" };
-  if (/\b(?:slack|slovenly|sloppily|merchantman|coaster|lubber)\b/.test(said)) return { kind: "disguise", how: "slack" };
-  if (/\b(?:belay|drop|end|enough|no more)\b.*\b(?:disguise|masquerade|pretence|act(?:ing)?)\b/.test(said)) return { kind: "disguise", how: "end" };
+  const said = clause.toLowerCase().trim();
+  // The model's own word for it, in detail_words.
+  const own = DISGUISE_HOWS.find((h) => said === h || said === h.replace("-", " "));
+  if (own) return { kind: "disguise", how: own };
+  if (/\bfrench\b|\btheir (?:own )?(?:language|tongue|lingo)\b/.test(said)) return { kind: "disguise", how: "hail-french" };
+  if (/\b(?:slack|slovenly|sloppily|merchantman|coaster|lubber|badly|careless(?:ly)?|trader)\b/.test(said)) return { kind: "disguise", how: "slack" };
+  if (/\b(?:belay|drop|end|enough|no more|forget|stop|done with)\b.*\b(?:disguise|masquerade|pretence|pretending|act(?:ing)?)\b|\b(?:stop|quit|done) pretending\b|\bback to normal\b/.test(said)) return { kind: "disguise", how: "end" };
   if (/\b(?:up|on deck)\b/.test(said)) return { kind: "disguise", how: "up" };
-  if (/\b(?:below|hide|hidden|out of sight)\b/.test(said)) return { kind: "disguise", how: "below" };
+  if (/\b(?:below|hide|hidden|out of sight|off the (?:upper )?deck|short[- ]?handed)\b/.test(said)) return { kind: "disguise", how: "below" };
   return { kind: "disguise", how: "wave" };
 }
 
