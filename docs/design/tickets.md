@@ -15,6 +15,31 @@ New orders in any ticket go to the lexicon and the fixture, with their Jev verb 
 in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-order work is built**
 (the user, 2026-12-11), on the user's approval of the spend.
 
+## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
+
+Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
+go-ahead. Who does what:
+- **at-your-peril-4b:** land the fight package (T97, T98, T105 items 4 to 6, the yaw; seeds moved, the user's
+  yes). Then the Albatross recalibration toward the Cruizer trial (sail tables while the machine is quiet), then
+  the 20-seed first-command measure again on the recalibrated sloop, then T99 (the 24-pounder choice).
+- **at-your-peril-75:** T110 (mission 2's costs and its close), then T107 part 3 (yaw to fire) once the yaw is on
+  main.
+- **at-your-peril-ce:** sweeps S5 (shot away) and S7 (the French use), the calm first command as the demo, and
+  the 20-seed measure of what sweeps change.
+- **at-your-peril-21:** T108 W6 (veer to fire) once the yaw is on main; then **K0, the ship's company plan**
+  (`ships-company.md`'s work breakdown), built around nerve in action (`the-full-game.md`, pillar 2;
+  `docs/references/morale-in-action.md`): the officers' skills, the treatment ledger, confidence and nerve, the
+  first promotions, the research K0 names. A plan for the user's go-ahead, not built.
+- **at-your-peril-48:** the paid re-record when the order-bearing landings are on main (the user's approval in its
+  own window). Then **mission 3's plan**: the Brest fleet sails for Ireland, 15 December 1796, and the sloop scouts
+  it in a winter gale and carries the news (`the-full-game.md`, chapter 1). A plan for the user's go-ahead, with
+  its research note, written as `a-particular-service.md` was.
+- **The coordinator:** relays, keeps this file, and has a morning summary ready: what landed, what each UAT
+  should look at, and the questions the plans raise.
+
+Nothing that changes a fight's difficulty is turned before the user's playtest (the levers, the broadside's
+shock, nerve in action).
+
 ## Interview 2026-12-18, afternoon: the fair fight, the Pelican, mission 2's choices, the pipeline
 
 **Decided in the interview, no work needed:**

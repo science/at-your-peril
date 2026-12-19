@@ -229,7 +229,9 @@ detail in courts martial, the Chesapeake's inquiry and memoirs. What it found sh
 - **The French captain's decision to strike** (`strike.ts`) reads his people's nerve as well as his tallies,
   which is how the broadside's shock above reaches it.
 It comes with the ship's company's first steps, after the first command's playtest has set the fight's
-difficulty.
+difficulty. The user (2026-12-18): "it will be the vital element and why a popular captain that the crew
+believes in wins fights. That's both good for RPG motivation and period accurate." So the ship's company plan (K0) is
+built around it.
 
 ### 3. The captain's standing
 
