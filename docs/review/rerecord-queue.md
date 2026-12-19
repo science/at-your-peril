@@ -17,7 +17,19 @@ Phrasings the UAT finds missing go into the next pre-UAT run.
 
 ## Queued
 
-Nothing is queued.
+### T113: "ready the cutter" is clearing her away (ce, 2026-12-19)
+
+No new Jev verb or model kind: the order is the `hoist` intent with way `clear` (T37), which both know already. The
+lexicon reads "ready the cutter", "make ready the cutter", "get the cutter ready", "prepare the cutter" and the user's
+own "ready the cutter to go in the water" as clearing her away (fixture `clear-away-cutter`). At the next run, add
+these lines to that fixture's tiers and record them:
+
+- jev: "ready the cutter to go in the water"; "get the cutter ready, we may want her presently"
+- model: "have the cutter made ready to go in the water, but don't put her over the side yet"
+
+In the user's UAT the paid tiers read "ready the cutter to go in the water" as hoisting her out, and asked "belay, or
+clear away the boat?" of "belay readying the cutter". The second can no longer happen: a line that begins "belay" is
+not sent on to them unless the lexicon has read it as something else.
 
 ## Done
 

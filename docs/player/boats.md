@@ -75,7 +75,9 @@ cutter: hooking on, ...". Still only one boat is worked at a time.
 
 ## Clearing away
 
-- `clear away the cutter` (or `prepare to hoist out the cutter`, `get the cutter ready for lowering`).
+- `clear away the cutter` (or `ready the cutter`, `make the cutter ready`, `prepare the cutter`, `prepare to hoist out
+  the cutter`, `get the cutter ready for lowering`; "ready the cutter to go in the water" too: she is made ready
+  aboard, not put in the water).
 - `secure the cutter` (or `stand down the cutter`).
 
 You can have the first stage of hoisting out done in advance: the gripes and cover off, the
@@ -90,6 +92,28 @@ The hands clearing her away are the hoisting's own, so no other boat is worked m
 exercise of following the cutter the clock starts at the order to hoist her out, not at the clearing
 away: a cutter cleared away beforehand is your own foresight, and is hoisted out the sooner. You may
 say `begin boat` with her cleared away.
+
+## Belaying the boat
+
+- `belay hoisting out the cutter` (or `belay the cutter`, `belay readying the cutter`, `avast lowering the boat`, or
+  `belay that` straight after the order).
+
+The first lieutenant stops the hands where they are, and says what becomes of her:
+
+- **Still clearing away** (the first stage of hoisting out): the clearing goes on, and she is left cleared away,
+  ready to hoist out.
+- **Hooking on:** unhooked at once, she stays in her chocks, cleared away.
+- **Swayed up:** lowered back into her chocks, cleared away.
+- **Swayed out, or lowering:** swayed in again from where she is, by the stages of hoisting in, and stowed. At davits,
+  hoisted up to the davits again.
+- **In the water, being manned:** the manning stops and she lies alongside. "She's in the water, sir: shall I hoist her
+  in?" Yes, and she is hoisted in; no, and she lies there.
+- **A boat being cleared away** (the order `clear away the cutter`) is griped down again.
+- **A boat waiting her turn** (ordered while the hands were at another) is struck off with the one in hand.
+
+Once she is manned and lying alongside she is no longer being hoisted out: belaying her then gets the same question
+about hoisting her in. Whatever she was hoisted out for (a prize to take possession of, a party to land, a tow
+astern) is given up with her.
 
 ## Towed astern
 

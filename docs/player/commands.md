@@ -138,9 +138,9 @@ Manoeuvres:
                               to or lying still. He says how, and gives her back under command.
                               "... on the starboard tack", "..., then steer W". Also "get us out
                               of irons", "fill away", "get way on her"
-  belay                       stop what is in hand. With several things in hand he asks "Belay
-                              which, sir: the sail, or the course?": name one, "the last", or
-                              "all". Or name it outright: "belay the sail", "belay grappling"
+  belay                       stop what is in hand: "belay that" is your last order while in hand;
+                              else he asks which (name one, "the last", "all"). Or name it: "belay
+                              the sail", "belay grappling", "belay hoisting out the cutter"
 Two orders in one: "tack, then make for No. 1", or "wear and steer SE" (the second when the first
 is done). A sail order and the order after it are given together: "make sail topsails, then steer
 330" does both at once.
@@ -698,15 +698,15 @@ In use: the cutter; if named, the jolly boat (slower, one prize crew) or the lau
                               water, sir, manned and lying alongside under our lee", on her rope
   hoist in the cutter         (or in cutter, get the cutter in), when she lies alongside. Four
                               stages, four and a quarter minutes (to davits, two and a half)
-  clear away the cutter       (or prepare to hoist out the cutter) made ready aboard, three minutes:
-                              hoisting out then starts from the hook on. secure the cutter: stowed
+  clear away the cutter       (or ready the cutter) made ready aboard, three minutes: hoisting out
+                              then starts from the hook on. secure the cutter: stowed. belay the
+                              cutter (or belay that): hands stop; afloat, "shall I hoist her in?"
   away the cutter             (or send her away). Her midshipman sails a course you are not told,
                               signalling each turn (help signals), then lies to
   tow the cutter behind us    (or veer the cutter astern): lowered with the way off, veered astern
-                              empty, clear of shot. Sent, she is hauled up, manned and away in two
-                              minutes; recalled ("haul the cutter up alongside") she lies there; two
-                              knots or less. She drags a little; force 5+, may swamp. Two: tow the
-                              cutter and jolly boat behind us, one astern of the other
+                              empty, clear of shot; sent, hauled up, manned and away in two minutes;
+                              recalled (haul her up alongside), she lies there. Two knots or less;
+                              force 5+, may swamp. Two: cutter and jolly boat, one astern of other
   recall the cutter           (or call her back). Hailed within a cable, else her pendant over a
                               weft at the main. She sails to your lee side and is hauled in on a
                               line; within a line's throw already, she is hove one. With over two

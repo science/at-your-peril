@@ -14,20 +14,26 @@
  * - the grapnels, while they are being thrown and none holds. A line that holds is let go only
  *   by "cast off".
  * - the firing: the guns firing as they bear, or a broadside ordered and not yet fired.
- *
- * Not here: a boat being hoisted, which has no way to stop half way (boats.ts).
+ * - the boat (T113): one being hoisted out or cleared away, and one waiting her turn. What becomes of her goes by the
+ *   stage the hands have reached (crew/boats.ts, belayBoatWork). Once she is manned and lying alongside it is no
+ *   longer a hoisting: the first lieutenant offers to hoist her in.
  */
 import { possessive } from "../core/words.ts";
 import { toKnots } from "../core/units.ts";
+import { belayBoatWork, type BoatBelayed } from "../crew/boats.ts";
 import { orderSailWork, type SailTarget } from "../crew/sail-handling.ts";
+import { boatName } from "./boats.ts";
 import { ceaseFiring } from "./firing.ts";
 import { belay, stopSpeed, stopStation } from "./orders.ts";
 import { trackedVessel } from "./tracked.ts";
 import type { OrderSpec } from "./types.ts";
 import { envOf, ours, type World } from "./world.ts";
 
-export type BelayKey = "course" | "sail" | "sequence" | "grapnels" | "firing";
-export const BELAY_KEYS: readonly BelayKey[] = ["course", "sail", "sequence", "grapnels", "firing"];
+export type BelayKey = "course" | "sail" | "sequence" | "grapnels" | "firing" | "boat";
+export const BELAY_KEYS: readonly BelayKey[] = ["course", "sail", "sequence", "grapnels", "firing", "boat"];
+
+/** What a belay leaves to be said after its acknowledgement, and a boat he offers to hoist in (T113). */
+export interface Belayed { after?: string; offerHoistIn?: string }
 
 export interface Belayable {
   key: BelayKey;
@@ -98,36 +104,88 @@ export function belayables(world: World): Belayable[] {
   if (g?.phase === "throwing" && !g.fore && !g.aft) out.push({ key: "grapnels", label: "the grapnels", at: g.at ?? 0 });
   const guns = v.guns;
   if (guns?.fire || guns?.broadside) out.push({ key: "firing", label: "the firing", at: 0 });
+  const boat = boatInHand(world);
+  if (boat) out.push(boat);
   // The last given first; of two given together, in the order above.
   return out.map((b, i) => ({ b, i })).sort((p, q) => q.b.at - p.b.at || p.i - q.i).map((x) => x.b);
 }
 
+/**
+ * Each thing in hand by what it is now: the order, the work or the state behind it. A thing whose mark differs from
+ * the one it had before an order was given was put in hand by that order (T113: "belay that" is the last order given,
+ * though several may be given at one game time while the game is paused).
+ */
+export function belayMarks(world: World): Map<BelayKey, unknown> {
+  const v = ours(world), marks = new Map<BelayKey, unknown>();
+  for (const b of belayables(world)) {
+    marks.set(b.key, {
+      course: v.order ?? v.crew.task, sequence: v.queue, sail: v.sailOrder, grapnels: world.grapple,
+      firing: `${v.guns?.fire ?? ""}|${v.guns?.broadside ? JSON.stringify(v.guns.broadside) : ""}`, boat: v.boats.work ?? v.boats.next,
+    }[b.key]);
+  }
+  return marks;
+}
+
+/** The boat being hoisted out or cleared away, with one waiting her turn; or the one waiting alone (T113). */
+function boatInHand(world: World): Belayable | null {
+  const v = ours(world), w = v.boats.work, next = v.boats.next, name = (id: string) => `the ${boatName(v.cls, id)}`;
+  const working = w && (w.kind === "hoist-out" || w.kind === "clear-away") ? w : null;
+  if (!working && !next) return null;
+  const doing = working ? `${working.kind === "hoist-out" ? "hoisting out" : "clearing away"} ${name(working.boat)}` : "hoisting out";
+  const label = next ? `${doing}${working ? " and" : ""} ${name(next.boat)}` : doing;
+  return { key: "boat", label, at: Math.max(working?.at ?? 0, next?.at ?? 0) };
+}
+
+/** What the first lieutenant says follows a boat belayed, by what became of her. */
+const BOAT_AFTER: Record<BoatBelayed, string | undefined> = {
+  "left cleared away": "She'll be left cleared away, ready to hoist out.",
+  "in her chocks": "She stays in her chocks, cleared away.",
+  "back into her chocks": "We'll lower her back into her chocks, cleared away.",
+  "swayed in": "We'll sway her in again and stow her.",
+  "up to the davits": "We'll hoist her up to the davits again.",
+  "in the water": "She's in the water, sir: shall I hoist her in?",
+  "griped down": "She'll be griped down again.",
+  "struck off": undefined,
+};
+
 /** Stop one thing, and leave the rest as they are. A thing not in hand is left alone. */
-export function belayThing(world: World, key: BelayKey): void {
+export function belayThing(world: World, key: BelayKey): Belayed {
   const v = ours(world);
   switch (key) {
     case "course": {
       if (v.order || v.crew.task?.kind === "alongside") belay(world); // what was to follow goes with the order it followed
-      return;
+      return {};
     }
     case "sequence":
       v.queue = null;
-      return;
+      return {};
+    case "boat": {
+      const r = belayBoatWork(v.boats);
+      if (!r) return {};
+      // What she was hoisted out for goes with her: a prize to possess, a party to land, a tow astern.
+      for (const id of [r.boat, r.next]) {
+        if (v.boats.sendTo?.boat === id) v.boats.sendTo = null;
+        if (v.boats.landAfter?.boat === id) v.boats.landAfter = null;
+        if (v.boats.towOut === id) v.boats.towOut = null;
+      }
+      const after = BOAT_AFTER[r.how];
+      return { ...(after ? { after } : {}), ...(r.how === "in the water" ? { offerHoistIn: r.boat } : {}) };
+    }
     case "sail": {
       const o = v.sailOrder;
-      if (!o) return;
+      if (!o) return {};
       if (v.crew.station && !v.crew.station.conned) stopStation(world, v); // matching her speed: the sails he spilled are filled
       stopSpeed(v); // and so for a speed of our own
       if (v.sailOrder) { v.sailOrder.status = "belayed"; v.sailOrder = null; }
       leaveSailsAsTheyAre(world);
-      return;
+      return {};
     }
     case "grapnels":
       if (world.grapple?.phase === "throwing" && !world.grapple.fore && !world.grapple.aft) world.grapple = null;
-      return;
+      return {};
     case "firing":
       ceaseFiring(world);
-      return;
+      return {};
   }
 }
 

@@ -7372,7 +7372,12 @@
         "make the cutter ready to hoist out",
         "clear the cutter away",
         "clear away the boat",
-        "clear her away"
+        "clear her away",
+        "ready the cutter to go in the water",
+        "ready the cutter",
+        "make ready the cutter",
+        "get the cutter ready",
+        "prepare the cutter"
       ],
       "jev": [
         "have the cutter's gripes cast off and the tackles rigged, ready to go over the side when I say"

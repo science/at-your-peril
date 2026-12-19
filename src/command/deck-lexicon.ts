@@ -76,7 +76,11 @@ const HOIST_OUT_FRAMES = ["hoist out *", "hoist * out", "out *", "get * out", "g
   "put * in the water", "put * in water", "put * into the water", "get * in the water", "put * over the side", "put * over side"];
 /** Making her ready to hoist out, in advance, and standing her down again (T37). */
 const CLEAR_AWAY_FRAMES = ["clear away *", "clear * away", "prepare to hoist out *", "prepare to hoist * out", "prepare to lower *", "get * ready for lowering",
-  "get * ready to hoist out", "get * ready for hoisting out", "make * ready to hoist out", "make * ready for lowering", "have * cleared away", "get * cleared away"];
+  "get * ready to hoist out", "get * ready for hoisting out", "make * ready to hoist out", "make * ready for lowering", "have * cleared away", "get * cleared away",
+  // T113 (the user's UAT): "ready the cutter to go in the water" is made ready aboard, for hoisting out at a word.
+  "ready *", "make * ready", "make ready *", "get * ready", "get ready *", "prepare *", "have * ready", "have * made ready",
+  "ready * to go in water", "ready * for water", "ready * for lowering", "ready * to hoist out", "make * ready to go in water", "make ready * to go in water",
+  "get * ready to go in water", "prepare * to go in water", "prepare * for lowering", "prepare * for hoisting out"];
 const SECURE_BOAT_FRAMES = ["secure *", "secure * again", "stand down *", "stand * down", "gripe * down", "gripe * down again", "gripe down *"];
 const HOIST_IN_FRAMES = ["hoist in *", "hoist * in", "in *", "get * in", "get in *", "hoist * aboard", "hoist * inboard", "recover *", "take in *", "take * in", "take * aboard"];
 /**

@@ -149,23 +149,32 @@ tack and fill away and steer W."
   - Any other order about the helm or the sails takes the ship back from him.
 - `belay` (or `belay that`, `cancel that`, `as you were`, `avast`): stop what is in hand. It also
   answers any open question from an officer.
+  - **Your last order:** `belay` or `belay that` stops the last order you gave, while it is still
+    in hand, whatever else is: order the cutter hoisted out with a course set, and "belay that" is
+    the hoisting out. He names what he stops.
   - **One thing in hand:** it is stopped, and he names it: "Belay the course, aye aye, sir.
     Steady as she goes." A course or manoeuvre belayed, she holds the heading she has.
-  - **Several things in hand** (a course and sail being made, say): the game pauses and he asks,
-    the last given first: "Belay which, sir: the sail, or the course?" Answer with the name
-    (`the sail`), `the last`, or `all`. Any other order closes the question and belays nothing.
+  - **Several things in hand, your last order not among them** (a course and sail being made, and
+    then the drum beat to quarters, say): the game pauses and he asks, the last given first:
+    "Belay which, sir: the sail, or the course?" Answer with the name (`the sail`), `the last`, or
+    `all`. Any other order closes the question and belays nothing.
+  - **A line that begins "belay" and names nothing he knows** is still a belay: he asks which of
+    the things in hand you mean, or says there is nothing to belay.
   - **Named outright, with no question:** `belay the course`, `belay the sail`, `belay the last
     order`, `belay everything`, `belay grappling` (or `avast heaving`), `belay the firing`,
-    `belay the rest` (what was to follow in "wear, then steer south").
+    `belay the rest` (what was to follow in "wear, then steer south"), `belay hoisting out the
+    cutter` (or `belay the cutter`, `belay readying the cutter`, `avast lowering the boat`).
   - **What can be belayed:** the course or manoeuvre, with the master's work under it (a route, a
     station he keeps, laying a vessel aboard, steering her course); the sail order, a standing
     order to carry sail or to match a vessel's speed; the rest of a sequence; the grapnels while
-    none holds; the guns' firing.
+    none holds; the guns' firing; a boat being cleared away or hoisted out, and one waiting her
+    turn (the first lieutenant answers for the boats, the guns and the grapnels).
   - **Belaying the sail** stops the work in hand and leaves each sail as it is. A sail already
     spilled to be clewed up is sheeted home again; one already in its gear stays there (`sails`
     lists canvas in its gear).
-  - A grapnel that holds is let go only by `cast off`, and a boat being hoisted cannot be stopped
-    half way.
+  - **Belaying a boat** stops the hands where they are (see [Boats](boats.md), "Belaying the
+    boat").
+  - A grapnel that holds is let go only by `cast off`.
 
 ## Two orders in one
 

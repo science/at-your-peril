@@ -50,7 +50,7 @@ import { distanceWords } from "../core/distance.ts";
 import { knots, toKnots } from "../core/units.ts";
 import { orderHelm } from "../crew/master.ts";
 import { estimateWeatherliness, isSailOrder, issueOrders, objectiveInHand, stepsTogether } from "../orders/orders.ts";
-import { vesselWork, type Belayable, type VesselWork } from "../orders/belay.ts";
+import { belayMarks, vesselWork, type Belayable, type BelayKey, type VesselWork } from "../orders/belay.ts";
 import { carryOutBelay, readBelay, readBelayAnswer, type BelayAsk } from "./belay.ts";
 import { compileDirective, FIRST_LIEUTENANT_REFUSALS, OWN_BOAT } from "../orders/compile.ts";
 import { boatsAnswer, herBoatOfferLines } from "./deck.ts";
@@ -171,6 +171,10 @@ export interface Session {
   askedNext: boolean;
   /** "Belay which, sir?" was asked, of these things: the next line may answer it; any other line drops it (belay.ts). */
   askedBelay: Belayable[] | null;
+  /** "She's in the water, sir: shall I hoist her in?" was asked of this boat (T113): the next line may answer it; any other line drops it. */
+  askedHoistIn?: string | null;
+  /** What was in hand just before the captain's last order (belayMarks): a bare "belay" or "belay that" is what it put in hand (T113). */
+  beforeLastOrder?: ReadonlyMap<BelayKey, unknown>;
   /** Where the parse journal goes (journal.ts), and the wall clock it is stamped with; null for none. */
   journal: { file: string; now: () => number; nextState?: number } | null;
   /** What is being learnt about the line now being taken, for its journal row. */
@@ -498,6 +502,7 @@ function placed(s: Session, text: string): boolean {
   if (!cmd) return true;
   if (cmd === "record" || ((cmd === "quit" || cmd === "exit") && !rest.length)) return true;
   if (s.askedBelay && readBelayAnswer(text, s.askedBelay)) return true;
+  if (s.askedHoistIn && replyOffline(text)) return true;
   if (s.dayEnded) return true; // the day's end reads its own few words
   if (world.officers.inquiry && replyOffline(text)) return true;
   if (isSpeakFreely(text) || isCommand(s, cmd, rest, text.slice(cmd.length).trim(), s.askedNext)) return true;
@@ -596,6 +601,19 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       note(s, { kind: "belay" });
       return belayLine(s, which);
     }
+    // So is "Shall I hoist her in?" after a boat belayed in the water (T113): yes hoists her in; any other answer leaves her.
+    const hoistAsked = s.askedHoistIn;
+    s.askedHoistIn = null;
+    const hoistReply = hoistAsked ? replyOffline(text) : null;
+    if (hoistAsked && hoistReply) {
+      const entry: CommandEntry = { t: world.t, line: text };
+      s.history.push(entry);
+      if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
+      note(s, { kind: "answer", answer: hoistReply, tier: "lexicon" });
+      if (hoistReply !== "yes") return [spoken("first-lieutenant", "Very good, sir: she lies alongside.")];
+      s.beforeLastOrder = belayMarks(world);
+      return drain(s, carryOutDeck(world, { kind: "hoist", way: "in", boat: hoistAsked }));
+    }
     // The raid's council (batteries.md, model 8): while it is open, every line is an answer to it, but for the game's
     // own help and status (T90: they were answered "Beg pardon").
     if (world.council && cmd !== "record" && cmd !== "help" && !(cmd === "status" && alone) && !((cmd === "quit" || cmd === "exit") && alone)) {
@@ -666,7 +684,9 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (!r.unresolved && r.reply.kind === "directive") understood = { ...r, landsman: { words: howFar.words, sea: normalise(sea).text } };
     }
     if (understood?.landsman) s.landsman = understood.landsman;
-    if (escalate && understood?.unresolved && s.providers) return ESCALATE;
+    // A line that begins "belay" and names nothing known is a belay still, never sent on to be asked about as something else (T113).
+    const belayLead = !command && /^belay\b/i.test(text.trim());
+    if (escalate && understood?.unresolved && s.providers && !belayLead) return ESCALATE;
     const entry: CommandEntry = given && understood === null && !command ? { t: world.t, line: text, reply: given } : { t: world.t, line: text };
     s.history.push(entry);
     if (s.record) appendFileSync(s.record, JSON.stringify(entry) + "\n");
@@ -674,6 +694,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
 
     const reply = given ?? understood!.reply;
     if (understood) note(s, understood.unresolved ? { tier: null } : { tier: "lexicon", reply });
+    if (belayLead && (understood?.unresolved || reply.kind === "clarify" || reply.kind === "no-order")) { note(s, { kind: "belay" }); return belayLine(s, { what: "which" }); }
     // The captain in the cockpit (--nerve, W3): the order goes up by a midshipman, and is carried out when he gets there.
     if (reply.kind === "directive" && captainDown(world) && !s.carrying) {
       (s.runner ??= []).push({ due: world.t + RUNNER_S, line: text, reply });
@@ -699,6 +720,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     const deckSaid: string[] = [];
     if (acts.length) {
       const work = vesselWork(world), was = conOf(world);
+      s.beforeLastOrder = belayMarks(world);
       deckSaid.push(...acts.flatMap((a) => carryOutDeck(world, a)));
       // What the master leaves off and who has the ship now are his to say: on his own line of the answer, or a line of his own.
       const his = deckSaid.findIndex((l) => l.startsWith(`${ROLE_NAMES.master}: `));
@@ -754,6 +776,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       return [...deckSaid, spoken("master", compiled.ask === "con" ? whoHasTheShip(world) : intentions(world))];
     }
     note(s, { kind: "order" });
+    s.beforeLastOrder = belayMarks(world);
     // A course that rounds to the nearest she will lie is taken as full and by, without asking (T91).
     const specs = takeNearest(world, compiled.specs);
     closeInquiry(world); // an order of his own answers any question put to him
@@ -905,15 +928,19 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
  */
 function belayLine(s: Session, ask: BelayAsk): string[] {
   const world = s.clock.world, was = conOf(world);
-  const r = carryOutBelay(world, ask);
-  // The guns and the grapnels are the first lieutenant's; the course and the sail the master's.
-  const who = ask.what === "firing" || ask.what === "grapnels" ? "first-lieutenant" : "master";
+  const r = carryOutBelay(world, ask, s.beforeLastOrder);
+  // What is in hand after a belay was not put there by an order: "belay that" again asks, or stops the one thing left.
+  if (!("asked" in r)) s.beforeLastOrder = belayMarks(world);
+  // The guns, the grapnels and the boats are the first lieutenant's; the course and the sail the master's.
+  const his = (k: string) => k === "firing" || k === "grapnels" || k === "boat";
+  const who = his(ask.what) || ("stopped" in r && r.stopped.every(his)) ? "first-lieutenant" : "master";
   if ("asked" in r) {
     s.askedBelay = r.among;
     s.held = true;
     pause(s.clock);
     return drain(s, [spoken(who, r.asked)]);
   }
+  if (r.offerHoistIn) s.askedHoistIn = r.offerHoistIn;
   if ("refused" in r) return drain(s, [spoken(who, r.refused)]);
   closeInquiry(world);
   resume(s.clock);

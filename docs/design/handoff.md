@@ -613,6 +613,9 @@ From the user's UAT (journal 2026-12-19T19-46-36, seed 21311): the clock stood s
   "beat the retreat", an order on deck. The game itself is unchanged.
 - Part 5 (normal auto-pause stops only where the captain must decide now) and part 6 (the stops counted) follow.
 
+Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear" finds it by its mark, not its time
+(the order is still found; only the "last given first" order of the question is by time).
+
 ### The re-record of 2026-12-19, before the UAT (2026-12-19, rerecord-morning worktree, session 48)
 
 - **What changed, and where:** Jev and the model now read every order queued since 2026-12-13: 49 Jev verbs

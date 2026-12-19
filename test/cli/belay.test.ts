@@ -53,6 +53,8 @@ describe("belay, with several things in hand", () => {
     execute(s, "steer 240");
     execute(s, "next 0.2"); // twelve seconds on
     execute(s, "set plain sail");
+    // The last order given is not a thing in hand, so a bare belay asks which (T113: were it the sail, it would be the sail).
+    execute(s, "beat to quarters");
     return s;
   };
 

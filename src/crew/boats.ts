@@ -68,6 +68,10 @@ export interface BoatWork {
   hookOn?: "way-off" | "now";
   /** Ready to hook on and waiting for the way to come off: it has been said. */
   held?: boolean;
+  /** When it was ordered (s), so that a belay can tell the last order given (T113). */
+  at?: number;
+  /** A hoisting out belayed after the swaying up (T113): she is lowered back into her chocks and left cleared away, not griped down. */
+  ends?: "cleared away";
 }
 
 export interface BoatsState {
@@ -85,7 +89,7 @@ export interface BoatsState {
   /** Hoisted out to be towed astern (T36): when rigged she is veered astern on her painter (orders/boats.ts). */
   towOut?: string | null;
   /** A boat to be hoisted out when the work in hand is done (T58: "tow the cutter and jolly boat behind us"); `tow` to be towed astern. */
-  next?: { boat: string; tow?: true } | null;
+  next?: { boat: string; tow?: true; at?: number } | null;
 }
 
 interface StageSpec {
@@ -355,8 +359,77 @@ export function stepBoats(boats: BoatsState, now: { windKn: number; wayKn: numbe
     events.push({ type: "BoatStage", boat: w.boat, kind: w.kind, stage: stages[w.step]!.stage });
     return events;
   }
-  boat.stage = w.kind === "hoist-out" ? "afloat" : w.kind === "clear-away" ? "cleared away" : "stowed";
+  const cleared = w.kind === "clear-away" || w.ends === "cleared away";
+  boat.stage = w.kind === "hoist-out" ? "afloat" : cleared ? "cleared away" : "stowed";
   boats.work = null;
-  events.push({ type: w.kind === "hoist-out" ? "BoatManned" : w.kind === "clear-away" ? "BoatClearedAway" : "BoatStowed", boat: w.boat });
+  events.push({ type: w.kind === "hoist-out" ? "BoatManned" : cleared ? "BoatClearedAway" : "BoatStowed", boat: w.boat });
   return events;
+}
+
+/**
+ * What became of a boat whose hoisting out or clearing away was belayed (T113):
+ * - "left cleared away": still being cleared away as the first stage of hoisting her out; the clearing goes on, and
+ *   she is left cleared away, ready to hoist out;
+ * - "in her chocks": hooking on; unhooked, she stays in her chocks, cleared away, at once;
+ * - "back into her chocks": swayed up; lowered back into her chocks and left cleared away;
+ * - "swayed in": swayed out or lowering from the booms; swayed in again by the hoist-in's stages from where she is,
+ *   and stowed;
+ * - "up to the davits": lowering from davits; hoisted up again and secured;
+ * - "in the water": being manned; the manning stops and she lies alongside, afloat;
+ * - "griped down": a boat being cleared away on its own (T37) is stowed again;
+ * - "struck off": only a boat waiting her turn (queueHoistOut), which is struck off. One waiting is struck off with
+ *   any belay of the boat work.
+ */
+export type BoatBelayed = "left cleared away" | "in her chocks" | "back into her chocks" | "swayed in" | "up to the davits" | "in the water" | "griped down" | "struck off";
+
+/** Belay the hoisting out or clearing away in hand, and strike off a boat waiting her turn. Null if there is neither. */
+export function belayBoatWork(boats: BoatsState): { boat: string; how: BoatBelayed; next?: string } | null {
+  const w = boats.work, next = boats.next?.boat;
+  boats.next = null;
+  const also = next ? { next } : {};
+  if (!w || (w.kind !== "hoist-out" && w.kind !== "clear-away")) return next ? { boat: next, how: "struck off" } : null;
+  const boat = boats.boats[w.boat]!, davits = boat.stowage !== "booms";
+  if (w.kind === "clear-away") {
+    boats.work = null;
+    boat.stage = "stowed";
+    return { boat: w.boat, how: "griped down", ...also };
+  }
+  const stage = stagesOf("hoist-out", boat.stowage)[w.step]!.stage;
+  const back = (step: number, done: number, ends?: "cleared away"): void => {
+    boat.stage = "hoisting in";
+    boats.work = { boat: w.boat, kind: "hoist-in", step, done: Math.max(0, done), scale: w.scale, announced: true, ...(w.at !== undefined ? { at: w.at } : {}), ...(ends ? { ends } : {}) };
+  };
+  if (stage === "clear away" || (davits && stage === "lower" && w.done <= DAVIT_CLEAR)) {
+    // The clearing away goes on to its end, as a clearing away (at davits, the first half minute of the lowering).
+    boat.stage = "stowed";
+    boats.work = { ...w, kind: "clear-away", step: 0, announced: true };
+    return { boat: w.boat, how: "left cleared away", ...also };
+  }
+  if (stage === "hook on") {
+    boats.work = null;
+    boat.stage = "cleared away";
+    return { boat: w.boat, how: "in her chocks", ...also };
+  }
+  if (stage === "sway up") {
+    // As far down again as she was swayed up, the gripes not passed.
+    back(HOIST_IN.length - 1, HOIST_IN.at(-1)!.seconds - w.done, "cleared away");
+    return { boat: w.boat, how: "back into her chocks", ...also };
+  }
+  if (!davits && stage === "sway out") {
+    back(2, HOIST_IN[2]!.seconds - w.done); // swayed in as far as she was swayed out
+    return { boat: w.boat, how: "swayed in", ...also };
+  }
+  if (!davits && stage === "lower") {
+    back(1, HOIST_IN[1]!.seconds - w.done); // swayed up as far as she was lowered
+    return { boat: w.boat, how: "swayed in", ...also };
+  }
+  if (davits && stage === "lower") {
+    const lowered = (w.done - DAVIT_CLEAR) / (LOWER_FROM_DAVITS[0]!.seconds - DAVIT_CLEAR);
+    back(1, HOIST_TO_DAVITS[1]!.seconds * (1 - lowered));
+    return { boat: w.boat, how: "up to the davits", ...also };
+  }
+  // Manning her: she is in the water and unhooked.
+  boats.work = null;
+  boat.stage = "afloat";
+  return { boat: w.boat, how: "in the water", ...also };
 }

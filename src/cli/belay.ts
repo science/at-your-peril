@@ -5,10 +5,15 @@
  * asks which. A thing may be named outright ("belay the sail", "belay grappling", "avast heaving"),
  * or "the last order", or "everything". The answer to his question is the name, "the last" or "all".
  */
-import { belayables, belayThing, type Belayable, type BelayKey } from "../orders/belay.ts";
-import type { World } from "../orders/world.ts";
+import { belayables, belayMarks, belayThing, type Belayable, type BelayKey } from "../orders/belay.ts";
+import { boatInPlace, boatName } from "../orders/boats.ts";
+import { ours, type World } from "../orders/world.ts";
 
-export type BelayAsk = { what: "any" | "last" | "all" | BelayKey };
+/**
+ * What a belay asks for: whatever is in hand ("belay", "belay that"), the last order, all, one thing; or "which", a line
+ * that begins "belay" and names nothing known (T113): the officer asks which, and nothing is stopped.
+ */
+export type BelayAsk = { what: "any" | "last" | "all" | "which" | BelayKey };
 
 /** How a belay may begin. */
 const VERBS = ["belay", "avast", "cancel", "stop", "as you were"];
@@ -23,9 +28,12 @@ const WORDS: Record<BelayKey, ReadonlySet<string>> = {
   sequence: new Set(["rest", "sequence", "what", "was", "is", "to", "follow", "follows", "next", "after", "comes"]),
   grapnels: new Set(["grapnels", "grapnel", "grappling", "grapple", "heaving", "throwing", "lines", "irons", "hooks"]),
   firing: new Set(["firing", "fire", "guns", "gunnery", "broadside"]),
+  // T113: "belay readying the cutter", "belay hoisting out the cutter", "avast lowering the boat".
+  boat: new Set(["boat", "boats", "cutter", "cutters", "first", "second", "launch", "jolly", "barge", "pinnace", "hoisting", "hoist", "out", "readying", "ready",
+    "lowering", "lower", "swaying", "sway", "clearing", "away", "getting", "her", "in", "water"]),
 };
 /** Checked in this order: "avast heaving" is the grapnels, "belay heaving to" the course. */
-const ORDER: BelayKey[] = ["grapnels", "sail", "firing", "sequence", "course"];
+const ORDER: BelayKey[] = ["grapnels", "sail", "firing", "sequence", "course", "boat"];
 
 const wordsOf = (line: string) => line.toLowerCase().replace(/[^a-z' ]+/g, " ").split(" ").filter(Boolean);
 
@@ -75,6 +83,7 @@ const orList = (items: string[]) => `${items.slice(0, -1).join(", ")}, or ${item
 /** What he says of a thing named that is not in hand. */
 function notInHand(world: World, key: BelayKey): string {
   switch (key) {
+    case "boat": return alongside(world) ? "She's in the water, sir: shall I hoist her in?" : "There's no boat being cleared away or hoisted out, sir.";
     case "course": return "There's no course or manoeuvre in hand, sir: she holds her head.";
     case "sail": return "There's no sail order in hand, sir.";
     case "sequence": return "There's nothing to follow, sir.";
@@ -90,26 +99,54 @@ function notInHand(world: World, key: BelayKey): string {
 /** What follows the acknowledgement, by the thing stopped. */
 const AFTER: Partial<Record<BelayKey, string>> = { course: "Steady as she goes.", sail: "The sails stay as they are." };
 
+/** A boat of ours lying alongside on her boat rope, in the water and not being worked: the one he offers to hoist in. */
+function alongside(world: World): string | null {
+  const id = boatInPlace(world);
+  return id && ours(world).boats.boats[id]?.stage === "afloat" && !ours(world).boats.work ? id : null;
+}
+
 export type BelayOutcome =
-  /** Stopped: what he says. */
-  | { done: string }
+  /** Stopped: what he says, the things stopped, and a boat in the water he offers to hoist in (T113). */
+  | { done: string; stopped: BelayKey[]; offerHoistIn?: string }
   /** Several things in hand and none named: his question, and the things he asks about. */
   | { asked: string; among: Belayable[] }
-  /** Nothing was stopped: what he says. */
-  | { refused: string };
+  /** Nothing was stopped: what he says, and a boat in the water he offers to hoist in. */
+  | { refused: string; offerHoistIn?: string };
 
-/** Carry out a belay: stop what it names, or ask which when it names nothing and there is more than one thing in hand. */
-export function carryOutBelay(world: World, ask: BelayAsk): BelayOutcome {
+/** "Belay which, sir?" of these things. */
+const whichOf = (inHand: Belayable[]) => (inHand.length === 1
+  ? `Belay which, sir: ${inHand[0]!.label}? (name it; or "the last")`
+  : `Belay which, sir: ${orList(inHand.map((b) => b.label))}? (name one; "the last"; or "all")`);
+
+/**
+ * Carry out a belay: stop what it names. Bare, or "that" or "the last" (T113), it is the last order the captain gave
+ * while that is still in hand: every thing it put in hand (`before`, the marks of what was in hand just before he gave
+ * it, belayMarks). Bare with one thing in hand, that one. Otherwise, with several in hand, he asks which.
+ */
+export function carryOutBelay(world: World, ask: BelayAsk, before?: ReadonlyMap<BelayKey, unknown>): BelayOutcome {
   const inHand = belayables(world);
-  if (ask.what !== "any" && ask.what !== "last" && ask.what !== "all" && !inHand.some((b) => b.key === ask.what)) return { refused: notInHand(world, ask.what) };
-  if (inHand.length === 0) return { refused: "There's nothing in hand to belay, sir." };
-  if (ask.what === "any" && inHand.length > 1) {
-    return { asked: `Belay which, sir: ${orList(inHand.map((b) => b.label))}? (name one; "the last"; or "all")`, among: inHand };
+  if (ask.what !== "any" && ask.what !== "last" && ask.what !== "all" && ask.what !== "which" && !inHand.some((b) => b.key === ask.what)) {
+    const boat = ask.what === "boat" ? alongside(world) : null;
+    return { refused: notInHand(world, ask.what), ...(boat ? { offerHoistIn: boat } : {}) };
   }
-  const stop = ask.what === "all" ? inHand : ask.what === "any" || ask.what === "last" ? [inHand[0]!] : inHand.filter((b) => b.key === ask.what);
-  for (const b of stop) belayThing(world, b.key);
+  if (inHand.length === 0) return { refused: "There's nothing in hand to belay, sir." };
+  if (ask.what === "which") return { asked: whichOf(inHand), among: inHand };
+  const marks = before ? belayMarks(world) : null;
+  const last = marks ? inHand.filter((b) => marks.get(b.key) !== before!.get(b.key)) : [];
+  if (ask.what === "any" && inHand.length > 1 && last.length === 0) return { asked: whichOf(inHand), among: inHand };
+  const stop = ask.what === "all" ? inHand
+    : ask.what === "any" || ask.what === "last" ? (last.length ? last : [inHand[0]!])
+    : inHand.filter((b) => b.key === ask.what);
+  const said = stop.map((b) => ({ b, r: belayThing(world, b.key) }));
   // Belaying the course takes what was to follow with it: it is not named as well.
   const told = stop.filter((b) => !(b.key === "sequence" && stop.some((x) => x.key === "course")));
-  const after = stop.some((b) => b.key === "course") ? AFTER.course : told.length === 1 ? AFTER[told[0]!.key] : undefined;
-  return { done: `Belay ${andList(told.map((b) => b.label))}, aye aye, sir.${after ? ` ${after}` : ""}` };
+  const boat = said.find((x) => x.b.key === "boat")?.r;
+  const after = stop.some((b) => b.key === "course") ? AFTER.course : told.length === 1 ? (AFTER[told[0]!.key] ?? boat?.after) : undefined;
+  return {
+    done: `Belay ${andList(told.map((b) => b.label))}, aye aye, sir.${after ? ` ${after}` : ""}`, stopped: stop.map((b) => b.key),
+    ...(boat?.offerHoistIn ? { offerHoistIn: boat.offerHoistIn } : {}),
+  };
 }
+
+/** The boat he offered to hoist in, by name: for the session's question (T113). */
+export const offeredBoat = (world: World, id: string): string => boatName(ours(world).cls, id);

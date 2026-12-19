@@ -109,7 +109,14 @@ export const boatShapeId = (cls: string, drawn: number): string => `${cls}@${dra
 export function hoistOut(world: World, id: string = FIRST_CUTTER): HoistAnswer {
   const me = ours(world);
   if (me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
-  return startHoistOut(me.boats, id, windKn(world), me.ship.crew);
+  return ordered(world, startHoistOut(me.boats, id, windKn(world), me.ship.crew));
+}
+
+/** The boat work just begun is marked with the time it was ordered, for a belay (T113). */
+function ordered<T extends { ok: boolean }>(world: World, r: T): T {
+  const work = ours(world).boats.work;
+  if (r.ok && work) work.at = world.t;
+  return r;
 }
 
 /**
@@ -119,13 +126,15 @@ export function hoistOut(world: World, id: string = FIRST_CUTTER): HoistAnswer {
 export function hoistOutNext(world: World, id: string, tow = false): HoistAnswer {
   const me = ours(world);
   if (me.boatRope && me.boatRope.vessel !== id && aboard(me.boats.boats[id])) return { ok: false, why: "rope taken" };
-  return queueHoistOut(me.boats, id, windKn(world), me.ship.crew, tow);
+  const r = queueHoistOut(me.boats, id, windKn(world), me.ship.crew, tow);
+  if (r.ok && me.boats.next) me.boats.next.at = world.t;
+  return r;
 }
 
 /** "Clear away the cutter" (T37): made ready aboard, so that hoisting her out starts from the hook on. */
 export function clearAway(world: World, id: string = FIRST_CUTTER): BoatAnswer {
   const me = ours(world);
-  return startClearAway(me.boats, id, windKn(world), me.ship.crew);
+  return ordered(world, startClearAway(me.boats, id, windKn(world), me.ship.crew));
 }
 
 /** "Secure the cutter" (T37): a boat cleared away stowed again. */
@@ -326,6 +335,7 @@ export function stepBoatWork(world: World): GameEvent[] {
     me.boats.next = null;
     const r = next.tow ? hoistOutToTow(world, next.boat) : hoistOut(world, next.boat);
     if (r.ok && next.tow) me.boats.work!.hookOn = "way-off";
+    if (r.ok && next.at !== undefined) me.boats.work!.at = next.at; // ordered when she was put in the queue
     if (!r.ok) out.push({ t, type: "BoatNotHoisted", significance: 2, data: { boat: next.boat, name: boatName(me.cls, next.boat), kind: "hoist-out", why: r.why } });
   }
   return out;
