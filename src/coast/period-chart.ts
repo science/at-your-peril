@@ -51,6 +51,13 @@ export interface ChartSpec {
    * went in (an anchorage, a cove), thinly in the offing. Without it, about a mile apart.
    */
   soundings?: ChartSoundings;
+  /**
+   * How far apart the surveyor armed his lead (m) (T103, the user: "old chart misleads more"): he brought up the bottom
+   * at far fewer casts than he sounded, and every block between takes the bottom of the nearest armed cast. Each armed
+   * cast lies in a square of this side, at a place of its own (a fixed draw), in water. Ground that dries keeps its own
+   * bottom, seen at low water. Without it, every block has its own.
+   */
+  armed?: number;
 }
 
 /** The spacing of a chart's soundings (m), and areas sounded closer: within `radius` of (x, y), `every` apart. */
@@ -62,6 +69,8 @@ export interface PeriodChart extends Coast {
   soundings?: ChartSoundings;
   /** Every survey danger and its fate, for the god view's errors and the tests. */
   rocks: ChartedRock[];
+  /** Where the surveyor armed his lead, the centres of those blocks in the coast's plane (m); none, at every block. */
+  armed?: { x: number; y: number }[];
 }
 
 /** Of rocks that dry at datum, and of those that never do: the share of each fate, in order (ESTIMATES). */
@@ -125,6 +134,8 @@ export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
     if (next >= 0 && counts[next]! * 4 >= n) also[K] = next;
   }
 
+  const armed = spec.armed ? armBottoms(spec.armed / (coast.cell * b), cols, rows, depth, bottom, also) : null;
+
   const chosen = new Map<Danger, { fate: RockFate; to?: { x: number; y: number } }>();
   for (const f of spec.fates ?? []) {
     let best: Danger | undefined, bd = MATCH;
@@ -142,5 +153,40 @@ export function periodChart(coast: Coast, spec: ChartSpec): PeriodChart {
     if (to) dangers.push({ ...d, x: to.x, y: to.y });
   }
   const { chart: _survey, ...rest } = coast;
-  return { ...rest, name: `${coast.name}, the period chart`, cell: coast.cell * b, cols, rows, depth, bottom, also, dangers, sheet: spec.sheet, rocks, ...(spec.soundings ? { soundings: spec.soundings } : {}) };
+  return { ...rest, name: `${coast.name}, the period chart`, cell: coast.cell * b, cols, rows, depth, bottom, also, dangers, sheet: spec.sheet, rocks,
+    ...(armed ? { armed: armed.map(([I, J]) => ({ x: coast.x0 + (I + 0.5) * coast.cell * b, y: coast.y0 + (J + 0.5) * coast.cell * b })) } : {}),
+    ...(spec.soundings ? { soundings: spec.soundings } : {}) };
+}
+
+/**
+ * The surveyor's bottoms from fewer casts (ChartSpec.armed): in each square of `every` blocks a side, one block at a place
+ * of its own where the lead was armed, if that block is in water; every block in water then takes the bottom, main and
+ * second kind, of the nearest armed block. `bottom` and `also` are rewritten in place. Returns the armed blocks.
+ */
+function armBottoms(every: number, cols: number, rows: number, depth: Int16Array, bottom: Uint8Array, also: Uint8Array): [number, number][] {
+  const side = Math.max(1, every), armed: [number, number][] = [], tiles = new Map<string, [number, number]>();
+  for (let tj = 0; tj * side < rows; tj++) for (let ti = 0; ti * side < cols; ti++) {
+    const I = Math.min(cols - 1, Math.floor((ti + fixedDraw(ti, tj, 21)) * side));
+    const J = Math.min(rows - 1, Math.floor((tj + fixedDraw(ti, tj, 22)) * side));
+    if (depth[J * cols + I]! <= 0) continue;
+    armed.push([I, J]);
+    tiles.set(`${ti},${tj}`, [I, J]);
+  }
+  const ownBottom = bottom.slice(), ownAlso = also.slice();
+  for (let J = 0; J < rows; J++) for (let I = 0; I < cols; I++) {
+    const K = J * cols + I;
+    if (depth[K]! <= 0) continue;
+    const ti = Math.floor(I / side), tj = Math.floor(J / side);
+    let best: [number, number] | undefined, bd = Infinity;
+    for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) {
+      const t = tiles.get(`${ti + a},${tj + c}`);
+      if (!t) continue;
+      const r = Math.hypot(t[0] - I, t[1] - J);
+      if (r < bd) { bd = r; best = t; }
+    }
+    if (!best) continue;
+    const A = best[1] * cols + best[0];
+    bottom[K] = ownBottom[A]!; also[K] = ownAlso[A]!;
+  }
+  return armed;
 }

@@ -1,6 +1,11 @@
 {
-  "about": "The captain's chart of the bay (docs/design/the-coast.md, section 6; CS9): the errors of a copy of the Neptune François. block: the survey's 50 m cells along a side of each of the chart's blocks (250 m). sheet: the whole sheet off by about half a mile (m east, m north) and turned (degrees clockwise), in the graticule only. fates: rocks chosen by hand, each the survey's danger nearest the point; every other rock takes its fate from where it lies, the same in every game. ESTIMATES (research note, section 6).",
+  "about": "The captain's chart of the bay (docs/design/the-coast.md, section 6; CS9): the errors of a copy of the Neptune François. block: the survey's 50 m cells along a side of each of the chart's blocks (250 m). sheet: the whole sheet off by about half a mile (m east, m north) and turned (degrees clockwise), in the graticule only. fates: rocks chosen by hand, each the survey's danger nearest the point; every other rock takes its fate from where it lies, the same in every game. ESTIMATES (research note, section 6). armed: the surveyor armed his lead about every two miles (m), and each block takes the bottom of the nearest armed cast (T103; Faden's plate 7 of 1793 prints no bottom at any sounding in this bay): a quarter of the printed letters are wrong. ESTIMATE.",
   "block": 5,
-  "sheet": { "dx": -800, "dy": 450, "rot": 0.5 },
+  "sheet": {
+    "dx": -800,
+    "dy": 450,
+    "rot": 0.5
+  },
+  "armed": 3704,
   "fates": []
 }

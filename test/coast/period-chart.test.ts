@@ -71,3 +71,50 @@ describe("a chart's mixed bottom (the bottom on the chart: \"fs.sh\")", () => {
     expect(bottomsAt(w, deep)).toHaveLength(1);
   });
 });
+
+describe("the surveyor's bottoms from fewer casts (T103: the old chart misleads more)", () => {
+  // The test bay with its sea in squares of 250 m, mud and sand by turns, so a block's bottom is its own square's.
+  const checkered = () => {
+    const coast = testCoast(), mud = BOTTOMS.indexOf("mud"), sand = BOTTOMS.indexOf("sand");
+    const bottom = coast.bottom.map((b, k) => {
+      const i = k % coast.cols, j = Math.floor(k / coast.cols);
+      return coast.depth[k]! <= 0 ? b : (Math.floor(i / 5) + Math.floor(j / 5)) % 2 ? mud : sand;
+    });
+    return { ...coast, bottom: Uint8Array.from(bottom), dangers: [] };
+  };
+  const blocks = (c: Coast) => {
+    const chart = c.chart!, out: { x: number; y: number; wet: boolean }[] = [];
+    for (let J = 0; J < chart.rows; J++) for (let I = 0; I < chart.cols; I++) {
+      out.push({ x: chart.x0 + (I + 0.5) * chart.cell, y: chart.y0 + (J + 0.5) * chart.cell, wet: chart.depth[J * chart.cols + I]! > 0 });
+    }
+    return out;
+  };
+  const wrong = (c: Coast) => blocks(c).filter((b) => b.wet && chartBottoms(bay(c), b)[0] !== bottomsAt(bay(c), b)[0]).length;
+
+  it("arms the lead at every block where no spacing is given, so each block has its own bottom", () => {
+    const sea = checkered();
+    expect(wrong({ ...sea, chart: periodChart(sea, { block: 5, sheet: NONE }) })).toBe(0);
+  });
+
+  it("gives a block between the armed casts the bottom of the nearest, so a good part of them are wrong", () => {
+    const sea = checkered(), c = { ...sea, chart: periodChart(sea, { block: 5, sheet: NONE, armed: 1000 }) };
+    const wet = blocks(c).filter((b) => b.wet).length;
+    expect(wrong(c)).toBeGreaterThan(wet / 4);
+    // Where the lead was armed, the chart has it right.
+    for (const a of c.chart!.armed!) expect(chartBottoms(bay(c), a)[0]).toBe(bottomsAt(bay(c), a)[0]);
+  });
+
+  it("is the same in every game", () => {
+    const sea = checkered();
+    const a = periodChart(sea, { block: 5, sheet: NONE, armed: 1000 }), b = periodChart(sea, { block: 5, sheet: NONE, armed: 1000 });
+    expect(Array.from(a.bottom)).toEqual(Array.from(b.bottom));
+  });
+
+  it("keeps the bottom of ground that dries, seen at low water", () => {
+    const sea = checkered(), sparse = { ...sea, chart: periodChart(sea, { block: 5, sheet: NONE, armed: 1000 }) };
+    const every = { ...sea, chart: periodChart(sea, { block: 5, sheet: NONE }) };
+    const dry = blocks(sparse).filter((b) => !b.wet);
+    expect(dry.length).toBeGreaterThan(0);
+    for (const b of dry) expect(chartBottoms(bay(sparse), b)).toEqual(chartBottoms(bay(every), b));
+  });
+});

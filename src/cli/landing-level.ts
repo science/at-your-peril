@@ -140,6 +140,8 @@ export const COVE_CHART: ChartSpec = {
   block: 4,
   sheet: { dx: 40, dy: -45, rot: 0 },
   soundings: { every: 4 * CABLE_M, closer: [{ x: 0, y: 600, radius: 3000, every: 2 * CABLE_M }] },
+  // The surveyor armed his lead about every eight cables: a quarter of the printed letters are wrong (T103, ESTIMATE).
+  armed: 1500,
 };
 
 function coveChart(bay: Coast): Coast {
