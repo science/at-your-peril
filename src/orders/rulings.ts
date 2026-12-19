@@ -264,7 +264,7 @@ export interface Rulings {
   /** The men aloft put out by grape or canister (`menAloft` at most). */
   aloft?: number;
   log: Ruling[];
-  beaten?: { t: number; why: "men" | "guns" | "unmanageable" | "water" };
+  beaten?: { t: number; why: "men" | "guns" | "unmanageable" | "water" | "nerve" };
   /** The sails and spars a ruling has touched, as they were, for the retreat. */
   touched: { sails: string[]; sections: string[] };
   /** Rulings made and not yet reported: he reports a broadside's together (REPORT_S). */

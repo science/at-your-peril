@@ -5,11 +5,17 @@
  * thirds of them, her fire slackening (the first lieutenant), the water in her past the point where she lies
  * low and sluggish (the master). Never her casualties. She must be in sight from our deck and near enough
  * to make out (`DETAIL_RANGE`); what was not seen is told when she is.
+ *
+ * With nerve on (--nerve; the-ships-company-plan.md, K4) the first lieutenant marks her people too, near enough for a
+ * glass to show men on her deck (HOLES_SEEN_RANGE): leaving her guns when a group of hers breaks, her deck emptying when
+ * most of them have gone below (the share at which a captain of ordinary resolve strikes, strike.ts).
  */
 import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
 import { clarity, vesselTarget } from "./clarity.ts";
 import type { Ruling } from "./rulings.ts";
 import { wellFeet } from "./water.ts";
+import { brokenShare } from "./nerve.ts";
+import { MOST_BROKEN } from "./strike.ts";
 import { GRADES, mastGrade, mastTold, type MastGrade } from "./damage.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
 
@@ -31,6 +37,8 @@ export interface SeenOfHer {
   /** In the fight, when the first lieutenant next says how she looks, and her men down when he last did (T81, 11). */
   reportAt?: number;
   menSeen?: number;
+  /** Her people as told (K4): 1 leaving her guns, 2 her deck emptying. */
+  people?: 1 | 2;
 }
 
 /** In the fight the first lieutenant says how she looks this often (s; T81, 11 a: "the fight is blind"). */
@@ -46,7 +54,15 @@ export function fireToldLately(world: World, s: SeenOfHer | undefined): boolean 
   return s?.fireAt !== undefined && world.t - s.fireAt < FIRE_TOLD_S;
 }
 
-export type SeenItem = { what: "sail"; sail: string } | { what: "mast"; mast: string } | { what: "fire"; stage: 1 | 2 } | { what: "low" };
+export type SeenItem = { what: "sail"; sail: string } | { what: "mast"; mast: string } | { what: "fire"; stage: 1 | 2 } | { what: "low" }
+  | { what: "people"; stage: 1 | 2 };
+
+/** How her people stand, as a glass shows them (K4): 0 at their quarters, 1 some leaving the guns, 2 most gone below. */
+export function peopleStage(world: World, her: Vessel): 0 | 1 | 2 {
+  if (!world.nerve || !her.nerve) return 0;
+  if (brokenShare(her) >= MOST_BROKEN) return 2;
+  return Object.values(her.nerve.groups).some((g) => g.state === "breaking" || g.state === "broken") ? 1 : 0;
+}
 
 /** Whether she is near enough, and clear enough, for our officers to make out her harm. */
 function makesOut(world: World, us: Vessel, her: Vessel): boolean {
@@ -78,6 +94,8 @@ export function lookAtHer(world: World, her: Vessel): GameEvent[] {
     }
   }
   if (!s.low && wellFeet(her) >= LOW_FEET) { water.push({ what: "low" }); s.low = true; }
+  const d = Math.hypot(her.ship.x - us.ship.x, her.ship.y - us.ship.y), people = d <= HOLES_SEEN_RANGE ? peopleStage(world, her) : 0;
+  if (people > (s.people ?? 0)) { fire.push({ what: "people", stage: people as 1 | 2 }); s.people = people as 1 | 2; }
   const out: GameEvent[] = [];
   const said = (by: string, items: SeenItem[]) => {
     if (items.length) out.push({ t: world.t, type: "SeenOfHer", significance: 2, data: { vessel: her.id, name: her.ship.name, by, items } });

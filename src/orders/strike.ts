@@ -5,9 +5,17 @@
  * The umpires' thresholds are the starting points. A disabled vessel strikes whatever her captain's
  * resolve: the water in her past disabled, or unmanageable (no wheel and two
  * masts' braces cut, which nobody aboard can fail to know).
+ *
+ * With nerve on (--nerve; the-ships-company-plan.md, K4) he reads his people's nerve as well as his tallies: the men gone
+ * below with their groups (nerve.ts), but for each group's core who fight on, are lost to him as surely as men struck
+ * down. They count with the men he has been told are down, and if they tip him past his resolve he strikes for his
+ * people's nerve ("when most groups have broken, the people look aft for the colours to come down"). His temperament
+ * moves how many: an eager captain holds on with more of them below.
  */
 import { BEATEN_GUNS, BEATEN_MEN, BRACED, type Rulings } from "./rulings.ts";
 import { DISABLED_FEET, wellFeet } from "./water.ts";
+import { CORE } from "../crew/company.ts";
+import { billFor } from "../crew/quarter-bill.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 import type { GunSide } from "../ship/guns.ts";
 
@@ -26,6 +34,20 @@ export const RESOLVE = { eager: 1.25, careful: 0.9 } as const;
 export const ALONE = 0.85;
 /** No captain fights on past this share of his men down, nor every gun of a side gone. */
 export const MOST_MEN = 0.6;
+
+/** Most of her people at quarters gone below (`brokenShare`, nerve.ts): her deck emptying, as our officers see it (seen.ts). */
+export const MOST_BROKEN = 0.5;
+
+/** Her men gone below with their groups (breaking or broken), but for each group's core (K4); none with nerve off. */
+export function menBelow(world: World, v: Vessel): number {
+  if (!world.nerve || !v.nerve) return 0;
+  const bill = billFor(v.cls);
+  let n = 0;
+  for (const [id, g] of Object.entries(v.nerve.groups)) {
+    if (g.state === "breaking" || g.state === "broken") n += (bill.groups.find((x) => x.id === id)?.men ?? 0) * (1 - CORE);
+  }
+  return n;
+}
 
 /** His resolve: his temperament's, less if a consort of his has struck. */
 export function resolveOf(world: World, v: Vessel): number {
@@ -55,7 +77,10 @@ export function strikesWhy(world: World, v: Vessel): NonNullable<Rulings["beaten
   if (v.ship.water && wellFeet(v) >= DISABLED_FEET) return "water";
   if (r.wheel && new Set(r.cut.map((c) => c.group).filter((g) => BRACED.has(g))).size >= 2) return "unmanageable";
   const resolve = resolveOf(world, v), told = toldOf(r);
-  if (told.men >= Math.min(MOST_MEN, BEATEN_MEN * resolve) * v.cls.complement) return "men";
+  const most = Math.min(MOST_MEN, BEATEN_MEN * resolve) * v.cls.complement;
+  if (told.men >= most) return "men";
+  // His people gone below (K4): only with nerve on, and only if she has nerve at quarters.
+  if (told.men + menBelow(world, v) >= most) return "nerve";
   const arm = v.cls.armament ?? [], perSide = arm.filter((g) => g.side === "starboard").length;
   if (perSide) {
     const bySide = (side: GunSide) => told.gunIds.filter((id) => arm.find((g) => g.id === id)?.side === side).length;
