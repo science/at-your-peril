@@ -22,7 +22,7 @@ import { gunReach } from "./tactics.ts";
 import { trackedVessel } from "./tracked.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, type Vessel, type World } from "./world.ts";
-import { yaw, type YawTask } from "./yaw.ts";
+import { chaseAgain, turnBack, yaw, type YawTask } from "./yaw.ts";
 
 /** The standing order (`GunsState.yawFire`): at whom; the band the range was in when last looked at, and since when. */
 export interface YawFire {
@@ -81,7 +81,9 @@ export function yawToFire(world: World, id: string): string {
       : "We're not at quarters, sir: the guns would not fire. Beat to quarters first.";
   }
   gunsOf(v).yawFire = { target: id };
-  return "Aye aye, sir: each broadside held till it's ready, and I'll yaw her to bring it to bear and come back to her course each time.";
+  // What each yaw comes back to, as the yaw itself goes back (yaw.ts): the chase, the station, hove to (the agent's UAT, 2026-12-19).
+  const back = v.crew.station?.conned ? "take up our station again" : (turnBack(v) ?? chaseAgain(v))?.words.replace(/ to [NESW][\w ]*$/, " to her course") ?? "come back to her course";
+  return `Aye aye, sir: each broadside held till it's ready, and I'll yaw her to bring it to bear and ${back} each time.`;
 }
 
 /** The captain's yes to yawing beyond the guns' best work (the first lieutenant's question): held until the band changes. */

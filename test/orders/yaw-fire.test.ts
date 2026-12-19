@@ -52,6 +52,13 @@ function place(w: World, off: number, cables: number): void {
 }
 
 describe("yawing to fire as the broadside is ready (T107 part 3)", () => {
+  it("chasing her, the master says he will take up the chase again after each yaw, not come back to her course (the agent's UAT, 2026-12-19)", () => {
+    const w = ahead(40, 1.5);
+    issueOrder(w, { kind: "chase", target: "vigilante", name: "Vigilante", how: "pursue" });
+    const said = carryOutDeck(w, { kind: "yaw", target: "vigilante", each: true }).join(" ");
+    expect(said).toMatch(/I'll yaw her to bring it to bear and take up the chase again each time\./);
+  });
+
   it("the order: fire by broadsides, and yaw for each; the master says so", () => {
     const w = ahead(40, 1.5);
     const said = carryOutDeck(w, { kind: "yaw", target: "vigilante", each: true }).join(" ");
