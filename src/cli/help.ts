@@ -1909,12 +1909,10 @@ A good company, and men who believe in their captain, stand far more than a raw 
   broken     a few men stay, but the guns are silent; trimmers gone leave the braces short
   rallied    men coming back up to their guns
 
-The shocks: a raking shot (it shakes the guns at the end it comes in at), a gun dismounted with
-its men, the captain or the officers struck down, the enemy laying her aboard, boarders ordered
-away. Gunfire shakes only a worn crew; the captain or the officers falling, a boarding or boarders
-ordered away may break a fresh one, a raw crew likeliest. Losses alone never break a crew, and a
-crew with too few men left to work its gun does not break.
-Men gone below do not repel boarders, and with most gone, boarders ordered away will not stir.
+The shocks: a raking shot (at the guns of the end it comes in at), a gun dismounted with its men,
+the captain or the officers struck down, being laid aboard, boarders ordered away. Gunfire breaks
+only a worn crew; the rest may break a fresh one, a raw crew likeliest. Losses alone break none.
+Men gone below do not repel boarders; with most gone, boarders ordered away will not stir.
 
 The first lieutenant tells you as it happens:
   "The men at the after guns are flagging, sir: they're slow in serving them."
