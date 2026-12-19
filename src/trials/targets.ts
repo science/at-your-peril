@@ -142,19 +142,46 @@ export const CHASSE_MAREE_TARGETS: readonly Target[] = scaledFromCutter(46, "pla
 const ALBATROSS_SPEED = Math.sqrt(96 / 145);
 
 /**
- * Calibration targets for the Albatross class, the player's brig-sloop (the-first-command.md). No
- * sailing trial of the class survives (docs/references/first-command-ships.md, 1.7), so these are the
- * heavy frigate's, speeds scaled by Froude's law to her gundeck, as the Thames's were. The note calls
- * them a floor: the class's successor was reputed a fast sailer, and a brig carried more canvas for
- * her size than a frigate. Heel is the one figure changed: she was tender (a sharp floor and a large
- * rig), 13° ± 3 close-hauled in force 5 against the frigate's 11 (ESTIMATE). Leeway is kept.
+ * The frigate's figures scaled by Froude's law to the brig-sloop's gundeck, heel 13° ± 3 for a tender hull: the
+ * Albatross's targets until 2026-12-18, and still the base of the gun-brig's (below), whose speeds are held where
+ * they were when ours were raised toward the Cruizer's trial.
  */
-export const ALBATROSS_TARGETS: readonly Target[] = FRIGATE_TARGETS.map((t) => {
+const FROUDE_SLOOP_TARGETS: readonly Target[] = FRIGATE_TARGETS.map((t) => {
   if (t.metric === "speedKn") {
     return { ...t, value: Math.round(t.value * ALBATROSS_SPEED * 100) / 100, tolerance: Math.round(t.tolerance * ALBATROSS_SPEED * 100) / 100 };
   }
   if (t.metric === "heelDeg") return { ...t, label: "F5 close-hauled heel (tender: a sharp floor, a large rig)", value: 13 };
   return t;
+});
+
+/**
+ * How much faster than Froude's law the Albatross sails (T97, the user's choice 2026-12-18): the frigate's speeds at
+ * 0.93 of hers, so that she makes 6.5 knots close-hauled in force 5 (ESTIMATE). See ALBATROSS_TARGETS.
+ */
+export const CRUIZER_SPEED = 0.93;
+
+/**
+ * Calibration targets for the Albatross class, the player's brig-sloop (the-first-command.md), toward the Cruizer's
+ * trial of 1799 (T97, the user's choice 2026-12-18; docs/references/first-command-ships.md, 1.7). **Unverified:** a
+ * catalogue summary of Commander Wollaston's letter (ADM 1/2689/70) has the Cruizer, lightly laden, beat the
+ * ship-rigged Victor on the same hull on every point of sailing, most of all close-hauled, "almost seven knots" to
+ * five, the margin smaller before the wind; the wind's strength is not given. Froude's law from the frigate gave her
+ * 5.7 close-hauled in force 5. ESTIMATES: every speed the frigate's at CRUIZER_SPEED, close-hauled 6.5 ("almost
+ * seven", the wind unknown and she lightly laden). One factor for every point of sailing, because her square sails
+ * are the frigate's in the model and keep the frigate's proportion between them: 6.8 close-hauled with the reaches
+ * at Froude's would take her coefficients to their bounds (2026-12-18, three calibrations; handoff log). The trial's
+ * larger margin close-hauled, a brig's boom mainsail helping her to windward, is not in the sail model. Heel 13° ± 3
+ * for a tender hull; leeway the frigate's. Calibrated armed as she is, with her 32-pounder carronades (T99's lighter
+ * 24s are a refit on top).
+ */
+export const ALBATROSS_TARGETS: readonly Target[] = FROUDE_SLOOP_TARGETS.map((t) => {
+  if (t.metric !== "speedKn") return t;
+  const frigate = FRIGATE_TARGETS.find((f) => f.label === t.label)!;
+  const k = t.windKn === F5 && t.twa === 67.5 ? "the Cruizer's 'almost seven knots'" : null;
+  return {
+    ...t, ...(k ? { label: `${t.label}: ${k}` } : {}),
+    value: Math.round(frigate.value * CRUIZER_SPEED * 100) / 100, tolerance: Math.round(frigate.tolerance * CRUIZER_SPEED * 100) / 100,
+  };
 });
 
 /** The gun-brig against the brig-sloop: Froude's law by waterline, and a tenth slower for "a slow sailer" (ESTIMATE). */
@@ -164,11 +191,11 @@ const GUN_BRIG_RUNNING = Math.sqrt(24.7 / 26.4);
 
 /**
  * Calibration targets for the French gun-brig (the-first-command.md, "The situation"): no trial of
- * such a vessel survives. The brig-sloop's targets, speeds scaled by GUN_BRIG_SPEED (running by
- * GUN_BRIG_RUNNING); heel 16° ± 3 close-hauled in
- * force 5 for "crank and over-rigged" (ESTIMATE). Leeway kept.
+ * such a vessel survives. The brig-sloop's targets by Froude's law (FROUDE_SLOOP_TARGETS, not the Cruizer's), speeds
+ * scaled by GUN_BRIG_SPEED (running by GUN_BRIG_RUNNING); heel 16° ± 3 close-hauled in force 5 for "crank and
+ * over-rigged" (ESTIMATE). Leeway kept.
  */
-export const GUN_BRIG_TARGETS: readonly Target[] = ALBATROSS_TARGETS.map((t) => {
+export const GUN_BRIG_TARGETS: readonly Target[] = FROUDE_SLOOP_TARGETS.map((t) => {
   if (t.metric === "speedKn") {
     const k = t.twa > 150 ? GUN_BRIG_RUNNING : GUN_BRIG_SPEED;
     return { ...t, value: Math.round(t.value * k * 100) / 100, tolerance: Math.round(t.tolerance * k * 100) / 100 };

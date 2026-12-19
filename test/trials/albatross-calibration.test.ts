@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { THAMES } from "../../src/ship/classes/thames.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { CALIBRATIONS, evaluate } from "../../src/trials/calibrate.ts";
 import { refit } from "../../src/ship/refit.ts";
 import { measureSteady } from "../../src/trials/sea-trials.ts";
 import { ALBATROSS_TARGETS } from "../../src/trials/targets.ts";
 import { helmUnder as helmOf } from "./helm.ts";
 
-describe("the Albatross class's calibration: the frigate's figures scaled by Froude's law, tender (the-first-command.md)", () => {
+describe("the Albatross class's calibration: the frigate's figures toward the Cruizer's trial, tender (the-first-command.md)", () => {
   const spec = CALIBRATIONS.albatross!;
   const ev = evaluate(ALBATROSS, ALBATROSS_TARGETS, spec.startKn);
   for (const { target, measured } of ev.rows) {
@@ -21,11 +22,13 @@ describe("the Albatross class's calibration: the frigate's figures scaled by Fro
     expect(spec.targets).toBe(ALBATROSS_TARGETS);
   });
 
-  it("is slower than the Thames on a reach, with the same canvas set, but not by much more than Froude's law", () => {
-    const her = measureSteady(ALBATROSS, { preset: "plain sail", twa: 90, windKn: 19 }).speedKn;
-    const thames = measureSteady(THAMES, { preset: "plain sail", twa: 90, windKn: 19 }).speedKn;
-    expect(her).toBeLessThan(thames);
-    expect(her).toBeGreaterThan(thames * Math.sqrt(96 / 127) * 0.92);
+  // Toward the Cruizer's trial (T97, 2026-12-18): faster than Froude's law from the frigates gives her, about as fast
+  // as the Thames on a reach, and slower than the Apollo. It was "slower than the Thames, by Froude's law".
+  it("is faster on a reach than Froude's law from the Thames gives her, and slower than the Apollo", () => {
+    const at = (cls: typeof ALBATROSS) => measureSteady(cls, { preset: "plain sail", twa: 90, windKn: 19 }).speedKn;
+    const her = at(ALBATROSS), thames = at(THAMES), apollo = at(APOLLO);
+    expect(her).toBeGreaterThan(thames * Math.sqrt(96 / 127));
+    expect(her).toBeLessThan(apollo);
   });
 
   it("heels more than the Thames close-hauled in force 5: she is tender", () => {

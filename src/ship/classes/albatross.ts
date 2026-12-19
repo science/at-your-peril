@@ -150,12 +150,14 @@ export const ALBATROSS: ShipClass = {
     beam: feet(30.5),
     draught: 3.3, // estimate, mean at sea (stored, she floated deeper than Pelican's 5 ft 4 in and 11 ft as fitted)
     displacement: 400_000, // estimate, kg: by her form (block 0.45 to 0.5) and by the French brigs' ratio to burthen
-    gm: 1.151, // calibration (heel about 13° close-hauled in force 5: tender)
-    resistanceCoeff: 1266, // calibration, held to FRICTION_PER_M2 on her wetted surface
-    waveCoeff: 6.286,
-    lateralCoeff: 71_920,
-    inducedDrag: 2.001,
-    crossflowCoeff: 235_500,
+    // Calibrated again 2026-12-18 toward the Cruizer's trial (CRUIZER_SPEED in src/trials/targets.ts; score 1.34,
+    // every target met): 6.05 knots close-hauled in force 5 where she made 5.27, 9.0 on the beam where 7.95.
+    gm: 1.15, // calibration (heel about 13° close-hauled in force 5: tender)
+    resistanceCoeff: 1078, // calibration, held to FRICTION_PER_M2 on her wetted surface
+    waveCoeff: 6.038,
+    lateralCoeff: 54_760,
+    inducedDrag: 3.429,
+    crossflowCoeff: 235_500, // held in the 2026-12-18 calibration: left free it fell to its floor
     // Her keel is deeply raked (Pelican drew 11 ft aft, 5 ft 4 in forward), so her lateral plane lies
     // aft and its centre nearer midships than in the frigates. Set so that she carries about
     // A little weather helm close-hauled in force 5, more under topsails (test/trials/albatross-calibration.test.ts holds it).
@@ -164,7 +166,7 @@ export const ALBATROSS: ShipClass = {
     addedMassSway: 0.8,
     yawGyration: 8, // the Apollo's by length
     foulFactor: 1.35,
-    seawayCoeff: 684.1,
+    seawayCoeff: 405,
   },
   // Rudder about 3 m² (as deep as her sternpost, which the raked keel makes deep: about 3.4 m by 0.9)
   // some 13 m abaft her centre: by the Apollo's figure (4 m² at 20 m, 70,000) about 34,000. The yaw
