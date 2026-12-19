@@ -59,8 +59,10 @@ describe("the first command's demo script in real damage", () => {
     // rudder's drag (T50) as well, 0, 1, 4, 5 or 6 minutes wins and 2 or 3 does not, so five, between two that win. With
     // T67 (a captain winning the exchange goes in: the Furet joins the gun-brig once the sloop is hurt), 0, 1, 2, 3 and 6
     // win both escorts and 4 and 5 do not, so two, between two that win. With the close on a vessel making no headway
-    // held on the true bearing (2026-12-18), 0, 1 and 3 win and 2 does not, so one, beside 0.
-    say(s, "wait 1", log);
+    // held on the true bearing (2026-12-18), 0, 1 and 3 win and 2 does not, so one, beside 0. With the escorts fighting
+    // under topsails, their courses hauled up within a mile (2026-12-19, T125), every wait from 0 to 8 passes the whole
+    // script but 1; so three, in the middle of them.
+    say(s, "wait 3", log);
 
     say(s, "close the Vigilante", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
