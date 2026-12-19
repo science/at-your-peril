@@ -1862,3 +1862,118 @@ export function deckLexiconWords(): string[] {
     ["signal", "prizes", "plymouth", "falmouth", "portsmouth", "port", "home", "follow", "wake", "company", "close", "hail", "rejoin", "annul", "miles", "distance", "clear", "away", "steer", "head", "course"], BEND_WORDS, ["topsails", "tops", "got", "swayed", "roused"], ["strike", "struck", "down", "below", "spares", "lower", "taken"]];
   return lists.flat().flatMap((p) => p.split(" ")).filter((w) => /^[a-z]+$/.test(w));
 }
+
+// ---- The values of the orders taught at the re-record of 2026-12-19, read from the words once Jev or the model has
+// named the order (docs/review/rerecord-queue.md). The lexicon's own reading of the whole line comes first. ----
+
+type Of<K extends DeckIntent["kind"]> = Extract<DeckIntent, { kind: K }>;
+/** The lexicon's reading of the whole line, if it is an order of this kind. */
+function lexedAs<K extends DeckIntent["kind"]>(kind: K, clause: string, ctx: ParseContext): Of<K> | null {
+  const read = readDeck(clause, ctx);
+  return read?.kind === kind ? (read as Of<K>) : null;
+}
+
+/** An anchor named anywhere in the words: "the small bower", "on the kedge". */
+export function findAnchor(clause: string): AnchorId | undefined {
+  const m = new RegExp(`\\b${AN}\\b`).exec(clause);
+  return anchorNamed(m?.[1]);
+}
+
+/** An anchoring order's values (anchoring.md, "The orders"), the work named by the verb or kind. */
+export function anchorValues(what: AnchorWhat, clause: string, ctx: ParseContext, mark?: string | null): DeckIntent {
+  const lexed = lexedAs("anchor", clause, ctx);
+  if (lexed?.what === what) return lexed;
+  const anchor = findAnchor(clause), fathomsSaid = /\b(\d+(?:\.\d+)?) fathoms?\b/.exec(clause);
+  const at = anchor ? { anchor } : {}, fathoms = fathomsSaid ? { fathoms: Number(fathomsSaid[1]) } : {};
+  const scope = /\blong (?:service|stay|scope)\b/.test(clause) ? "long" as const : /\bshort\b/.test(clause) ? "short" as const : /\bmore\b/.test(clause) ? "more" as const : undefined;
+  switch (what) {
+    case "come-to": return anchorOrder("come-to", { ...fathoms, ...(/\bspring\b/.test(clause) ? { spring: true } : {}) });
+    case "veer": return anchorOrder("veer", { ...at, ...(fathomsSaid ? fathoms : { scope: scope === "long" ? "long" : "more" }) });
+    case "heave-in": return anchorOrder("heave-in", { ...at, ...(fathomsSaid ? fathoms : { scope: "short" }) });
+    case "spring": {
+      const target = mark ?? findVessel(clause, ctx, (c, x) => parseMark(c, x) ?? null);
+      if (target && /\b(?:bear|broadside)\b/.test(clause)) return anchorOrder("spring", { how: "bear", target });
+      return anchorOrder("spring", { how: /\b(?:heave|haul)\b/.test(clause) ? "heave" : "rig" });
+    }
+    case "kedge": {
+      const way = /\bastern\b/.test(clause) ? { astern: true as const } : /\bahead\b/.test(clause) ? { ahead: true as const } : {};
+      return anchorOrder("kedge", { anchor: anchor ?? (/\bkedge\b/.test(clause) ? "kedge" : "stream"), ...way });
+    }
+    case "recover": return anchorOrder("recover");
+    default: return anchorOrder(what, at);
+  }
+}
+
+/** The sweeps' work said: half of them, fresh men, laid in, else got out. */
+export function sweepsValues(clause: string, ctx: ParseContext): DeckIntent {
+  const lexed = lexedAs("sweeps", clause, ctx);
+  if (lexed) return lexed;
+  if (/\bhalf\b/.test(clause)) return { kind: "sweeps", work: "half" };
+  if (/\b(?:relieve|relief|fresh|change)\b/.test(clause)) return { kind: "sweeps", work: "relieve" };
+  if (/^in$|\b(?:in sweeps|lay in|unship|stow|rest|avast|belay|stop|cease)\b|\bsweeps in\b/.test(clause)) return { kind: "sweeps", work: "in" };
+  return { kind: "sweeps", work: "out" };
+}
+
+/** Lights shown toward a light ashore: the count said, 1 to 4, else one. */
+export function showLightValues(clause: string, ctx: ParseContext): DeckIntent {
+  const lexed = lexedAs("show-light", clause, ctx);
+  if (lexed) return lexed;
+  const m = /\b(a|an|one|two|three|four|1|2|3|4|single) (?:single )?(?:lights?|lanterns?)\b/.exec(clause);
+  return { kind: "show-light", count: (m ? LIGHT_COUNTS[m[1]!] : 1) ?? 1 };
+}
+
+/**
+ * Men sent to the guns (T82, T96 item 4): the men at work sent back, every crew to one side or both, or the marines or
+ * the sail trimmers to make up the crews.
+ */
+export function manGunsValues(clause: string, ctx: ParseContext): DeckIntent {
+  const lexed = lexedAs("man-guns", clause, ctx);
+  if (lexed) return lexed;
+  const side = findGunSide(clause), sided = side ? { side } : {};
+  const marines = /\b(?:marines?|soldiers|lobsters)\b/.test(clause), trimmers = /\b(?:trimmers|sails|waisters|afterguard|topmen)\b/.test(clause);
+  if (marines && trimmers) return { kind: "man-guns", from: "both" };
+  if (marines) return { kind: "man-guns", from: "marines" };
+  if (trimmers) return { kind: "man-guns", from: "trimmers" };
+  if (/\b(?:work|working|parties|party|repairs?|gangs?|carpenters?|back)\b/.test(clause)) return { kind: "man-guns", from: "work", ...sided };
+  return { kind: "man-guns", from: "crews", ...sided };
+}
+
+/** Free fire and its range (T96 item 4), said with an order to fire as they bear: on any enemy, and only within effective range. */
+export function findFreeFire(clause: string): { any?: true; within?: "effective" } {
+  const said = ` ${clause}`;
+  const any = ANY_ENEMY.test(said) || /\b(?:free fire|whatever bears|anything (?:\w+ )?that bears|anything french|(?:any|every) (?:\w+ )?(?:enemy|warship|frenchman))\b/.test(said);
+  const within = EFFECTIVE.test(said) || /\b(?:effective|killing) range\b/.test(said);
+  return { ...(any ? { any: true as const } : {}), ...(within ? { within: "effective" as const } : {}) };
+}
+
+/** The yaw made a standing order, each time the broadside is ready (T107 part 3). */
+export const findYawEach = (clause: string) => YAW_EACH.test(` ${clause}`) || /\b(?:each|every) (?:time (?:a |the )?)?broadside\b/.test(clause);
+
+/** The kind of gun asked about with the range (W, the user's UAT): the carronades, the long guns or the chasers. */
+export function findGunKind(clause: string): "carronades" | "long" | "chasers" | undefined {
+  if (/\bcarronades?\b|\bsmashers?\b/.test(clause)) return "carronades";
+  if (/\bchasers?\b|\bchase guns?\b|\bbow guns?\b|\bstern guns?\b/.test(clause)) return "chasers";
+  if (/\blong (?:guns?|nines|9s|sixes|6s|twelves|12s)\b/.test(clause)) return "long";
+  return undefined;
+}
+
+/** The storming of a battery: the lexicon's reading, else destroying said or not, and the battery by where it stands. */
+export function stormValues(clause: string, ctx: ParseContext): DeckIntent {
+  const lexed = lexedAs("storm", clause, ctx);
+  if (lexed) return lexed;
+  const where = /\b(?:battery|fort) (?:on|at) (?:the )?([a-z]+(?: [a-z]+)?)\b/.exec(clause);
+  const destroy = /\b(?:destroy|blow up|blow it up|burst|wreck)\b/.test(clause);
+  return { kind: "storm", ...(where ? { battery: `battery on ${where[1]}` } : {}), ...(destroy ? { work: "destroy" as const } : {}) };
+}
+
+/** A party landed or taken off: the lexicon's reading, else the boat named (the cutter by default). */
+export function landingValues(kind: "land" | "take-off", clause: string, ctx: ParseContext): DeckIntent {
+  const lexed = lexedAs(kind, clause, ctx);
+  if (lexed) return lexed;
+  return { kind, boat: findBoat(clause) ?? "first-cutter" };
+}
+
+/** A departure: the lexicon's reading of the fix, else none (the master asks from what). */
+export function departureValues(clause: string, ctx: ParseContext): DeckIntent {
+  return lexedAs("departure", clause, ctx) ?? lexedAs("departure", `take a departure ${clause}`, ctx) ?? { kind: "departure", by: null };
+}

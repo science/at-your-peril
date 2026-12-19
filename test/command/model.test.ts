@@ -232,3 +232,55 @@ describe("the orders on deck from the model", () => {
     expect(no("greeting", "Good morning, sir. The wind has backed two points and we're making 6 knots.")).toEqual({ kind: "no-order", message: "Sir." });
   });
 });
+
+describe("the kinds taught at the re-record of 2026-12-19", () => {
+  const deck = (kind: ModelOutput["orders"][number]["kind"], detail = "", mark: string | null = null, more: Partial<ModelOutput["orders"][number]> = {}) =>
+    toReply({ kind: "directive", clarify_about: null, reason: "none", words: "", orders: [{ ...blank, kind, detail_words: detail, mark, ...more }] });
+  const intent = (i: unknown) => ({ kind: "directive", directive: { intent: i } });
+
+  it("the questions answered at once", () => {
+    for (const [kind, about] of [["ask-which", "which"], ["ask-sail", "sail"], ["ask-depth", "depth"], ["ask-anchor", "anchor"], ["ask-tide", "tide"], ["ask-aground", "aground"],
+      ["ask-float", "float"], ["ask-moon", "moon"], ["ask-bottom", "bottom"], ["ask-draught", "draught"], ["ask-our-speed", "speed"], ["ask-gun-range", "gun-range"],
+      ["ask-guns-bear", "guns-bear"], ["ask-guns-ready", "guns-ready"]] as const) {
+      expect(deck(kind)).toEqual(intent({ kind: "ask", about }));
+    }
+    expect(deck("ask-gun-range", "carronades")).toEqual(intent({ kind: "ask", about: "gun-range", of: "carronades" }));
+    expect(deck("ask-guns-ready", "starboard")).toEqual(intent({ kind: "ask", about: "guns-ready", side: "starboard" }));
+    expect(deck("ask-guns-bear", "", "hoy")).toEqual(intent({ kind: "ask", about: "guns-bear", of: "hoy" }));
+    expect(deck("ask-bearing", "the land")).toEqual(intent({ kind: "ask", about: "bearing", of: "land" }));
+  });
+
+  it("the lights, the lead, the sweeps and the anchors", () => {
+    expect(deck("darken-ship")).toEqual(intent({ kind: "lights", on: false }));
+    expect(deck("show-lights")).toEqual(intent({ kind: "lights", on: true }));
+    expect(deck("show-light", "two lights")).toEqual(intent({ kind: "show-light", count: 2 }));
+    for (const [kind, what] of [["keep-lead", "keep"], ["lead-both", "both"], ["cast-lead", "cast"], ["stop-lead", "stop"], ["deep-sea-lead", "deep"]] as const) {
+      expect(deck(kind)).toEqual(intent({ kind: "lead", what }));
+    }
+    expect(deck("sweeps", "half")).toEqual(intent({ kind: "sweeps", work: "half" }));
+    expect(deck("sweeps", "in")).toEqual(intent({ kind: "sweeps", work: "in" }));
+    expect(deck("veer-cable", "the small bower, 60 fathoms")).toEqual(intent({ kind: "anchor", what: "veer", anchor: "small-bower", fathoms: 60 }));
+    expect(deck("heave-in-cable", "the kedge")).toEqual(intent({ kind: "anchor", what: "heave-in", anchor: "kedge", scope: "short" }));
+    expect(deck("weigh-anchor")).toEqual(intent({ kind: "anchor", what: "weigh" }));
+  });
+
+  it("the guns manned, free fire, the yaw, make for a point off a mark", () => {
+    expect(deck("man-guns", "every crew, larboard")).toEqual(intent({ kind: "man-guns", from: "crews", side: "larboard" }));
+    expect(deck("man-guns", "work")).toEqual(intent({ kind: "man-guns", from: "work" }));
+    expect(deck("man-guns", "marines")).toEqual(intent({ kind: "man-guns", from: "marines" }));
+    expect(deck("fire-as-they-bear", "any enemy")).toEqual(intent({ kind: "fire", how: "as-they-bear", any: true }));
+    expect(deck("fire-as-they-bear", "effective range", "hoy")).toEqual(intent({ kind: "fire", how: "as-they-bear", target: "hoy", within: "effective" }));
+    expect(deck("yaw", "", "hoy")).toEqual(intent({ kind: "yaw", target: "hoy" }));
+    expect(deck("yaw", "each broadside")).toEqual(intent({ kind: "yaw", each: true }));
+    expect(deck("repel-boarders")).toEqual(intent({ kind: "repel-boarders" }));
+    expect(deck("make-for", "", "hoy", { bearing: 0, distance_nm: 1 })).toEqual(intent({ kind: "make-for", target: "hoy", off: { bearing: 0, nm: 1 } }));
+  });
+
+  it("the boats ashore, the raid and the departure", () => {
+    expect(deck("land", "land the passengers in the launch")).toEqual(intent({ kind: "land", boat: "launch", party: "passengers" }));
+    expect(deck("take-off", "")).toEqual(intent({ kind: "take-off", boat: "first-cutter" }));
+    expect(deck("storm", "send the boats to blow up the battery")).toEqual(intent({ kind: "storm", work: "destroy" }));
+    expect(deck("withdraw")).toEqual(intent({ kind: "withdraw" }));
+    expect(deck("departure", "")).toEqual(intent({ kind: "departure", by: null }));
+  });
+});

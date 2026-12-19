@@ -266,3 +266,63 @@ describe("the orders on deck, Jev naming them", () => {
     expect(read("what will you do next, master?", jev("wear", { question: 0.98 })).status).toBe("escalate");
   });
 });
+
+describe("the verbs taught at the re-record of 2026-12-19, their values read from the words", () => {
+  it("the questions answered at once", () => {
+    for (const [verb, about] of [["ask_which", "which"], ["ask_sail", "sail"], ["ask_depth", "depth"], ["ask_anchor", "anchor"], ["ask_tide", "tide"], ["ask_aground", "aground"],
+      ["ask_float", "float"], ["ask_moon", "moon"], ["ask_bottom", "bottom"], ["ask_draught", "draught"], ["ask_our_speed", "speed"], ["ask_gun_range", "gun-range"],
+      ["ask_guns_bear", "guns-bear"], ["ask_guns_ready", "guns-ready"]] as const) {
+      expect(read("well, how do we stand?", jev(verb, { question: 0.98 }))).toEqual(exact({ kind: "ask", about }));
+    }
+    expect(read("how far can our carronades throw a ball", jev("ask_gun_range", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "gun-range", of: "carronades" }));
+    expect(read("how long before the larboard battery can fire", jev("ask_guns_ready", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "guns-ready", side: "larboard" }));
+    expect(read("are we in a position to give the hoy a broadside", jev("ask_guns_bear", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "guns-bear", of: "hoy" }));
+    expect(read("which way does the cove lie from us", jev("ask_bearing", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "bearing", of: "cove" }));
+  });
+
+  it("the lights, the lead and the sweeps", () => {
+    expect(read("put out every lantern aboard", jev("darken_ship"))).toEqual(exact({ kind: "lights", on: false }));
+    expect(read("light her up again", jev("show_lights"))).toEqual(exact({ kind: "lights", on: true }));
+    expect(read("give them two lanterns back", jev("show_light"))).toEqual(exact({ kind: "show-light", count: 2 }));
+    expect(read("give them an answer", jev("show_light"))).toEqual(exact({ kind: "show-light", count: 1 }));
+    for (const [verb, what] of [["keep_lead", "keep"], ["lead_both", "both"], ["cast_lead", "cast"], ["stop_lead", "stop"], ["deep_sea_lead", "deep"]] as const) {
+      expect(read("see to the soundings", jev(verb))).toEqual(exact({ kind: "lead", what }));
+    }
+    expect(read("put the men to the long oars", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "out" }));
+    expect(read("only half the oars manned", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "half" }));
+    expect(read("fresh men on the oars", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "relieve" }));
+  });
+
+  it("the anchors, the anchor named and the scope", () => {
+    expect(read("pay out the small bower to 60 fathoms", jev("veer_cable"))).toEqual(exact({ kind: "anchor", what: "veer", anchor: "small-bower", fathoms: 60 }));
+    expect(read("ease the best bower some more", jev("veer_cable"))).toEqual(exact({ kind: "anchor", what: "veer", anchor: "best-bower", scope: "more" }));
+    expect(read("bring the kedge cable in", jev("heave_in_cable"))).toEqual(exact({ kind: "anchor", what: "heave-in", anchor: "kedge", scope: "short" }));
+    expect(read("get the stream out astern in the launch", jev("lay_out_anchor"))).toEqual(exact({ kind: "anchor", what: "kedge", anchor: "stream", astern: true }));
+    expect(read("anchor us in 9 fathoms with a spring", jev("come_to_anchor"))).toEqual(exact({ kind: "anchor", what: "come-to", fathoms: 9, spring: true }));
+    expect(read("the spring, to bring our broadside on the hoy", jev("spring"))).toEqual(exact({ kind: "anchor", what: "spring", how: "bear", target: "hoy" }));
+    for (const [verb, what] of [["bend_cables", "bend"], ["let_go_anchor", "let-go"], ["weigh_anchor", "weigh"], ["slip_cable", "slip"], ["cut_cable", "cut"], ["recover_anchor", "recover"]] as const) {
+      expect(read("see to the ground tackle", jev(verb))).toEqual(exact({ kind: "anchor", what }));
+    }
+  });
+
+  it("the guns manned, free fire, the yaw, repelling boarders", () => {
+    expect(read("put every gun crew on the larboard battery", jev("man_guns"))).toEqual(exact({ kind: "man-guns", from: "crews", side: "larboard" }));
+    expect(read("fight both sides again", jev("man_guns"))).toEqual(exact({ kind: "man-guns", from: "crews" }));
+    expect(read("get the repair gangs back on the guns", jev("man_guns"))).toEqual(exact({ kind: "man-guns", from: "work" }));
+    expect(read("pull the work crews back to the larboard battery", jev("man_guns"))).toEqual(exact({ kind: "man-guns", from: "work", side: "larboard" }));
+    expect(read("the soldiers to help on the guns", jev("man_guns"))).toEqual(exact({ kind: "man-guns", from: "marines" }));
+    expect(read("let fly at anything french that bears", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "as-they-bear", any: true }));
+    expect(read("only shoot once she is within effective range", jev("fire_as_they_bear"))).toEqual(exact({ kind: "fire", how: "as-they-bear", within: "effective" }));
+    expect(read("bring her round so the broadside bears on the hoy", jev("yaw_to_fire"))).toEqual(exact({ kind: "yaw", target: "hoy" }));
+    expect(read("every time a broadside is ready, yaw and let them have it", jev("yaw_to_fire"))).toEqual(exact({ kind: "yaw", each: true }));
+    expect(read("all hands to the side with pikes", jev("repel_boarders"))).toEqual(exact({ kind: "repel-boarders" }));
+  });
+
+  it("the boats ashore, the raid and the departure", () => {
+    expect(read("get the passengers to the beach in the launch", jev("land_party"))).toEqual(exact({ kind: "land", boat: "launch" }));
+    expect(read("fetch our people back from the beach", jev("take_off_party"))).toEqual(exact({ kind: "take-off", boat: "first-cutter" }));
+    expect(read("go ashore and blow it up", jev("storm_battery"))).toEqual(exact({ kind: "storm", work: "destroy" }));
+    expect(read("get them back to the boats", jev("withdraw_party"))).toEqual(exact({ kind: "withdraw" }));
+    expect(read("fix our place from here, master", jev("take_departure"))).toEqual(exact({ kind: "departure", by: null }));
+  });
+});

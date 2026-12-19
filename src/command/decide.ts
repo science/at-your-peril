@@ -15,8 +15,10 @@ import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
 import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, BY_BROADSIDES_SAID, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
+import { findPlaceAsked } from "./lexicon.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
-  findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, workJob, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
+  findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, workJob,
+  anchorValues, departureValues, findFreeFire, findGunKind, findYawEach, landingValues, manGunsValues, showLightValues, stormValues, sweepsValues, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -73,10 +75,20 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   shiver_sails: "trim-sail", fill_sails: "trim-sail", back_sails: "trim-sail", spill_sails: "trim-sail",
   hoist_colours: "colours", gain_time: "signal", man_pumps: "pumps", signal_prizes: "signal-vessel", bend_sail: "bend", get_spares_up: "bend", strike_spares_down: "bend",
   shift_chasers: "chasers", tow: "tow", signal_gun: "gun", repair: "repair", wreck: "wreck",
+  // Taught at the re-record of 2026-12-19.
+  repel_boarders: "repel-boarders", man_guns: "man-guns", ask_which: "ask", ask_sail: "ask", darken_ship: "lights", show_lights: "lights", show_light: "show-light",
+  keep_lead: "lead", lead_both: "lead", cast_lead: "lead", stop_lead: "lead", deep_sea_lead: "lead", ask_depth: "ask",
+  bend_cables: "anchor", come_to_anchor: "anchor", let_go_anchor: "anchor", veer_cable: "anchor", heave_in_cable: "anchor", weigh_anchor: "anchor",
+  slip_cable: "anchor", cut_cable: "anchor", spring: "anchor", lay_out_anchor: "anchor", recover_anchor: "anchor", ask_anchor: "ask",
+  land_party: "land", take_off_party: "take-off", storm_battery: "storm", withdraw_party: "withdraw", ask_tide: "ask", ask_bearing: "ask",
+  ask_aground: "ask", ask_float: "ask", ask_moon: "ask", ask_bottom: "ask", ask_draught: "ask", take_departure: "departure", yaw_to_fire: "yaw",
+  ask_our_speed: "ask", ask_gun_range: "ask", ask_guns_bear: "ask", ask_guns_ready: "ask", sweeps: "sweeps",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
 const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice", "ask_signal", "ask_guns", "ask_losses", "sound_well", "ask_damage",
-  "ask_sight", "ask_prizes", "ask_position", "ask_work", "ask_boats"];
+  "ask_sight", "ask_prizes", "ask_position", "ask_work", "ask_boats",
+  "ask_which", "ask_sail", "ask_depth", "ask_anchor", "ask_tide", "ask_bearing", "ask_aground", "ask_float", "ask_moon", "ask_bottom", "ask_draught",
+  "ask_our_speed", "ask_gun_range", "ask_guns_bear", "ask_guns_ready"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
@@ -98,6 +110,18 @@ const SAY: Record<Verb, string> = {
   hoist_colours: "hoist colours", gain_time: "gain time against her signal", man_pumps: "man the pumps", signal_prizes: "signal the prize",
   bend_sail: "bend new sails", get_spares_up: "get the spare topsails up", strike_spares_down: "strike the spare topsails below", shift_chasers: "shift the chase guns", tow: "take her in tow",
   signal_gun: "fire a signal gun", repair: "see to the repairs", wreck: "see to the wreck",
+  repel_boarders: "muster the people to repel boarders", man_guns: "send men to the guns", ask_which: "tell you which vessel I mean",
+  ask_sail: "tell you what sail is set", darken_ship: "darken ship", show_lights: "show our lights", show_light: "answer the light ashore",
+  keep_lead: "keep the lead going", lead_both: "put a man in each chains", cast_lead: "get a cast of the lead", stop_lead: "lay in the leadsman",
+  deep_sea_lead: "get a cast of the deep-sea lead", ask_depth: "tell you what water we have", bend_cables: "bend the cables",
+  come_to_anchor: "come to an anchor", let_go_anchor: "let go the anchor", veer_cable: "veer cable", heave_in_cable: "heave in the cable",
+  weigh_anchor: "weigh anchor", slip_cable: "slip the cable", cut_cable: "cut the cable", spring: "see to the spring", lay_out_anchor: "lay out an anchor",
+  recover_anchor: "recover the anchor", ask_anchor: "tell you how she rides", land_party: "land the party", take_off_party: "take off the party",
+  storm_battery: "storm the battery", withdraw_party: "recall the party", ask_tide: "tell you the tide", ask_bearing: "tell you where it lies",
+  ask_aground: "tell you whether she's aground", ask_float: "tell you when she'll float", ask_moon: "tell you the moon",
+  ask_bottom: "tell you the bottom", ask_draught: "tell you what she draws", take_departure: "take a departure", yaw_to_fire: "yaw her to fire",
+  ask_our_speed: "give you our speed", ask_gun_range: "tell you how far the guns reach", ask_guns_bear: "tell you whether the guns bear",
+  ask_guns_ready: "tell you when the guns will be ready", sweeps: "see to the sweeps",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
@@ -430,7 +454,10 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
         const port = findChaserPort(clause);
         return ok({ kind: "fire", how: "chasers", ...(port === "bow" || port === "stern" ? { port } : {}), ...at });
       }
-      return ok(verb === "fire_broadside" ? sided({ kind: "fire", how: "broadside", ...at }) : { kind: "fire", how: "as-they-bear", ...at });
+      if (verb === "fire_broadside") return ok(sided({ kind: "fire", how: "broadside", ...at }));
+      // Free fire and its range (T96 item 4): on any enemy, never with a target named; only within effective range.
+      const { any, within } = findFreeFire(clause);
+      return ok({ kind: "fire", how: "as-they-bear", ...(target ? at : any ? { any } : {}), ...(within ? { within } : {}) });
     }
     case "engage": {
       // "Engage the enemy", "attack her": no target named (ticket T6); a vessel named is engaged.
@@ -492,6 +519,59 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       return ok(job ? { kind: "ask", about: "work", job } : { kind: "ask", about: "work" });
     }
     case "ask_boats": return ok({ kind: "ask", about: "boats" });
+    case "repel_boarders": return ok({ kind: "repel-boarders" });
+    case "man_guns": return ok(manGunsValues(clause, ctx));
+    case "ask_which": return ok({ kind: "ask", about: "which" });
+    case "ask_sail": return ok({ kind: "ask", about: "sail" });
+    case "darken_ship": return ok({ kind: "lights", on: false });
+    case "show_lights": return ok({ kind: "lights", on: true });
+    case "show_light": return ok(showLightValues(clause, ctx));
+    case "keep_lead": return ok({ kind: "lead", what: "keep" });
+    case "lead_both": return ok({ kind: "lead", what: "both" });
+    case "cast_lead": return ok({ kind: "lead", what: "cast" });
+    case "stop_lead": return ok({ kind: "lead", what: "stop" });
+    case "deep_sea_lead": return ok({ kind: "lead", what: "deep" });
+    case "ask_depth": return ok({ kind: "ask", about: "depth" });
+    case "bend_cables": case "come_to_anchor": case "let_go_anchor": case "veer_cable": case "heave_in_cable": case "weigh_anchor":
+    case "slip_cable": case "cut_cable": case "spring": case "lay_out_anchor": case "recover_anchor": {
+      const what = ({ bend_cables: "bend", come_to_anchor: "come-to", let_go_anchor: "let-go", veer_cable: "veer", heave_in_cable: "heave-in", weigh_anchor: "weigh",
+        slip_cable: "slip", cut_cable: "cut", spring: "spring", lay_out_anchor: "kedge", recover_anchor: "recover" } as const)[verb];
+      return ok(anchorValues(what, clause, ctx, findMark(clause, ctx)));
+    }
+    case "ask_anchor": return ok({ kind: "ask", about: "anchor" });
+    case "land_party": return ok(landingValues("land", clause, ctx));
+    case "take_off_party": return ok(landingValues("take-off", clause, ctx));
+    case "storm_battery": return ok(stormValues(clause, ctx));
+    case "withdraw_party": return ok({ kind: "withdraw" });
+    case "ask_tide": return ok({ kind: "ask", about: "tide" });
+    case "ask_bearing": {
+      const of = findPlaceAsked(clause, ctx);
+      return ok(of ? { kind: "ask", about: "bearing", of } : { kind: "ask", about: "bearing", of: "land" });
+    }
+    case "ask_aground": return ok({ kind: "ask", about: "aground" });
+    case "ask_float": return ok({ kind: "ask", about: "float" });
+    case "ask_moon": return ok({ kind: "ask", about: "moon" });
+    case "ask_bottom": return ok({ kind: "ask", about: "bottom" });
+    case "ask_draught": return ok({ kind: "ask", about: "draught" });
+    case "take_departure": return ok(departureValues(clause, ctx));
+    case "yaw_to_fire": {
+      const target = vessel(), each = findYawEach(clause) ? { each: true as const } : {};
+      return ok({ kind: "yaw", ...(target ? { target } : {}), ...each });
+    }
+    case "ask_our_speed": return ok({ kind: "ask", about: "speed" });
+    case "ask_gun_range": {
+      const of = findGunKind(clause);
+      return ok(of ? { kind: "ask", about: "gun-range", of } : { kind: "ask", about: "gun-range" });
+    }
+    case "ask_guns_bear": {
+      const of = vessel();
+      return ok(of ? { kind: "ask", about: "guns-bear", of } : { kind: "ask", about: "guns-bear" });
+    }
+    case "ask_guns_ready": {
+      const asked = findGunSide(clause);
+      return ok(asked ? { kind: "ask", about: "guns-ready", side: asked } : { kind: "ask", about: "guns-ready" });
+    }
+    case "sweeps": return ok(sweepsValues(clause, ctx));
     case "hail_for_boat": {
       const { vessel: target } = possessedVessel(clause, ctx, findMark);
       return ok(target ? { kind: "hail-boat", vessel: target } : { kind: "hail-boat" });
@@ -619,6 +699,15 @@ function unusedMeasure(clause: string, outcome: JevOutcome, ctx: ParseContext): 
   // A point given from a mark holds one distance (J6's UAT): any other measure is unused.
   if (outcome.status === "exact" && outcome.intent.kind === "make-for" && outcome.intent.off) {
     const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !/^(?:miles?|nm|cables?)$/.test(x));
+    return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
+  }
+  // An anchoring order holds its fathoms, a departure by bearing its distance (the re-record of 2026-12-19).
+  const holds = outcome.status === "exact" ? outcome.intent : null;
+  // At anchor "cable" is the anchor's cable, no measure.
+  const kept = holds?.kind === "anchor" ? (holds.fathoms !== undefined ? /^(?:fathoms?|cables?)$/ : /^cables?$/)
+    : holds?.kind === "departure" && holds.by?.kind === "bearing" ? /^(?:miles?|nm|cables?)$/ : null;
+  if (kept) {
+    const unused = [...clause.matchAll(MEASURE)].map((m) => m[0]).filter((x) => !kept.test(x));
     return unused.length ? { status: "escalate", reason: `unused: ${unused.join(", ")}` } : outcome;
   }
   // A weather gauge at a distance holds the distance's words.

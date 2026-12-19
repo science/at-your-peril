@@ -59,6 +59,17 @@ const WHERE_WHAT = ["cove", "land", "shore", "coast", "beach", "landing place", 
   ...PLACES.map((p) => plain(p.name))].join("|");
 const WHERE_IS = new RegExp(`^(?:where(?: is| are| lies| does)?|where's|where away is|which way is|which way does|how does|how far (?:off |away )?is|how far are we from|how far off are we from|what is (?:the )?bearing of|what's (?:the )?bearing of|bearing of|what is (?:the )?distance to|what's (?:the )?distance to|how far to) (?:the )?(${WHERE_WHAT})(?: bear| lie| lies| from us| from here| away| off)?$|^how far (?:off|from) (?:the )?(${WHERE_WHAT}) are we$`);
 
+/**
+ * The place a question asks after, found in its words once Jev or the model has named the question (rerecord 2026-12-19):
+ * a place the level's orders name, by its id, else the words for it ("cove", "land", "battery on the point").
+ */
+export function findPlaceAsked(clause: string, ctx: ParseContext): string | undefined {
+  for (const p of ctx.marks.filter((k) => k.place)) {
+    if (new RegExp(`\\b${normalise(p.name).text.replace(/^the /, "")}\\b`).test(clause)) return p.id;
+  }
+  return new RegExp(`\\b(?:${WHERE_WHAT})\\b`).exec(clause)?.[0];
+}
+
 const WHY_THIS_COURSE = /^why (?:(?:are|is) (?:we|she|ship|you) (?:steering|heading|sailing|standing|going|running|keeping|on)\b|this course\b|that course\b|(?:are|is) (?:we|she|ship) on this course\b|(?:did|do|have) you (?:alter|change|turn|bear|haul)\b)/;
 
 /** Words that add nothing to an order once its verb is known. */
