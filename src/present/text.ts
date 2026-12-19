@@ -262,6 +262,12 @@ export function describeEvent(e: GameEvent, world: World): string | null {
   // The captain arriving where he went is no one's report (the-chart-table.md, model 1).
   if (e.type === "CaptainArrived") return e.data?.at !== "below" ? "(On deck.)" : world.wounded ? "(In the cockpit, under the surgeon's hands. Your orders go up to the first lieutenant.)" : "(Below, at the chart table.)";
   // The captain struck down (--nerve; wounded.ts): the first lieutenant takes the ship.
+  // The first lieutenant fighting her with the captain below (wounded.ts): his enemy gone, the next, or none.
+  if (e.type === "LieutenantEngages") {
+    const why = e.data?.why === "struck" ? "has struck" : e.data?.why === "beaten" ? "is beaten" : "has broken off";
+    const was = e.data?.was ? `The ${e.data.was} ${why}, sir. ` : "";
+    return spoken("first-lieutenant", e.data?.name ? `${was}I'm engaging the ${e.data.name}.` : `${was}There's none fighting us now. I await your orders, sir.`);
+  }
   if (e.type === "CaptainWounded") return `(You are struck down.)\n${spoken("first-lieutenant", "The captain's hit! Carry him below, handsomely there. I have the ship, sir.")}`;
   const words = eventWords(e, world);
   return words === null ? null : spoken(eventSpeaker(e, world), words);

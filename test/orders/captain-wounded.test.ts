@@ -4,12 +4,13 @@
  * first lieutenant has the ship, and he cannot come on deck again in this mission.
  */
 import { describe, expect, it } from "vitest";
-import { stepRulings } from "../../src/orders/rulings.ts";
+import { rulingsOf, stepRulings } from "../../src/orders/rulings.ts";
 import { stationOf } from "../../src/orders/cabin.ts";
-import { captainDown, CAPTAIN_AT } from "../../src/orders/wounded.ts";
-import { ours, type GameEvent, type World } from "../../src/orders/world.ts";
+import { captainDown, CAPTAIN_AT, woundCaptain } from "../../src/orders/wounded.ts";
+import { captainOf, createCaptain } from "../../src/orders/captain.ts";
+import { addVessel, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
-import { engaged, sail } from "./support.ts";
+import { engaged, F5_WEATHERLINESS, sail } from "./support.ts";
 
 /** Grape over our rail from the target, `u` m forward of midships: as shot.ts reports a strike on our deck. */
 function overRail(w: World, u: number): GameEvent {
@@ -67,5 +68,53 @@ describe("the captain wounded and carried below (--nerve)", () => {
     }
     expect(ours(off).rulings!.out).toEqual(ours(on).rulings!.out);
     expect(captainDown(off)).toBe(false);
+  });
+});
+
+describe("the first lieutenant fights her (--nerve)", () => {
+  /** The target commanded by a captain fighting us. */
+  function enemy(w: World, id = "target"): void {
+    w.ships.find((v) => v.id === id)!.officer = createCaptain(ours(w).id);
+  }
+
+  it("with the captain down he fights her by the coded captain's rules against the enemy fighting us", () => {
+    const w = fight();
+    enemy(w);
+    woundCaptain(w, "target");
+    stepWorld(w);
+    expect(captainOf(ours(w))?.enemy).toBe("target");
+    expect(captainOf(ours(w))?.fighting).toBe(true);
+  });
+
+  it("with no enemy fighting us he takes no fight on himself: the orders in force stand", () => {
+    const w = fight();
+    woundCaptain(w, "target");
+    stepWorld(w);
+    expect(ours(w).officer ?? null).toBeNull();
+  });
+
+  it("not while the captain is on deck", () => {
+    const w = fight();
+    enemy(w);
+    stepWorld(w);
+    expect(ours(w).officer ?? null).toBeNull();
+  });
+
+  it("his enemy beaten, he turns to the next fighting us; with none left he says so and awaits the captain's orders", () => {
+    const w = fight();
+    enemy(w);
+    woundCaptain(w, "target");
+    stepWorld(w);
+    const t = w.ships.find((v) => v.id === "target")!;
+    const second = addVessel(w, { id: "second", cls: t.cls, name: "Second", preset: "bare poles", heading: 90, speedKn: 0, x: t.ship.x + 400, y: t.ship.y, weatherliness: F5_WEATHERLINESS });
+    second.officer = createCaptain(ours(w).id);
+    rulingsOf(t).beaten = { t: w.t, why: "men" } as never;
+    const said = [...stepWorld(w)];
+    expect(captainOf(ours(w))?.enemy).toBe("second");
+    expect(said.map((e) => describeEvent(e, w)).join("\n")).toMatch(/Target.*(struck|beaten).*Second/);
+    second.officer = null;
+    const after = [...stepWorld(w)];
+    expect(ours(w).officer ?? null).toBeNull();
+    expect(after.map((e) => describeEvent(e, w)).join("\n")).toMatch(/none fighting us.*orders/i);
   });
 });

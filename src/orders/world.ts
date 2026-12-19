@@ -113,7 +113,7 @@ import { closestApproaches, type Approach } from "./reckoning.ts";
 import { streamAt } from "../coast/streams.ts";
 import { stepAlarm, watchPosts, type AlarmState } from "./alarm.ts";
 import { placeTarget, stepLevelOrders, type LevelOrders } from "./level-orders.ts";
-import type { Wound } from "./wounded.ts";
+import { stepWounded, type Wound } from "./wounded.ts";
 
 export type { GameEvent, Order } from "./types.ts";
 
@@ -596,7 +596,10 @@ export function stepWorld(world: World): GameEvent[] {
   followCourse(world, me);
   const gave = giveWay(world, me); // a boat of ours in his way that cannot keep clear (T41)
   keepWatch(world, me);
-  // Our ship commanded by the coded captain: only in par, where the master and first lieutenant fight her by his rules.
+  // The captain wounded (--nerve): the first lieutenant fights her by the coded captain's rules (wounded.ts).
+  const lieutenant = stepWounded(world);
+  // Our ship commanded by the coded captain: in par, where the master and first lieutenant fight her by his rules, and
+  // with the captain below wounded.
   if (me.officer?.kind === "captain") command(world, me, env);
   // Holding a speed of our own: the sail he may carry for it, as the wind and the course stand now.
   if (me.crew.speed && Math.floor(world.t / STATION_LIMITS_EVERY) !== Math.floor((world.t - DT) / STATION_LIMITS_EVERY)) me.crew.speed.limits = stationLimits(world, me);
@@ -658,7 +661,7 @@ export function stepWorld(world: World): GameEvent[] {
   stepSignals(world);
   const signalled = stepMidshipman(world);
 
-  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...kept.map((e) => ({ ...e, t })), ...gave.map((e) => ({ ...e, t })), ...towing.map((e) => ({ ...e, t })), ...grounded.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
+  const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...kept.map((e) => ({ ...e, t })), ...gave.map((e) => ({ ...e, t })), ...lieutenant.map((e) => ({ ...e, t })), ...towing.map((e) => ({ ...e, t })), ...grounded.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
   // In a flat calm no sail makes or loses her way: the keepers' remarks on sail for a speed are not true of any sail, and
   // not said (75's agent UAT: "Vigilante has the heels of us, sir, under all the sail she'll bear" at a knot under sweeps).
   if (envOf(world).wind.speed < BECALMED) {

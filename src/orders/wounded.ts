@@ -13,6 +13,8 @@
 import { Rng } from "../core/rng.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { onDeck, stationOf } from "./cabin.ts";
+import { captainOf, createCaptain } from "./captain.ts";
+import { hasStruck } from "./strike.ts";
 import type { GameEvent } from "./types.ts";
 import { ours, seedFor, type Vessel, type World } from "./world.ts";
 
@@ -84,4 +86,46 @@ export function woundCaptain(world: World, by: string): GameEvent {
   const c = stationOf(world);
   world.cabin = { ...c, at: "deck", moving: { to: "below", from: world.t, arrives: world.t + CARRY_S } };
   return { t: world.t, type: "CaptainWounded", significance: 3, data: { by } };
+}
+
+/** A ship fighting us: her captain's enemy is ours, he is fighting, and she has not struck nor been ruled beaten. */
+function fightingUs(world: World, v: Vessel): boolean {
+  const c = captainOf(v);
+  return !!c && c.enemy === ours(world).id && c.fighting && !c.retaking && !hasStruck(world, v) && !v.rulings?.beaten;
+}
+
+/** The nearest ship fighting us, if any. */
+function nearestFighting(world: World): Vessel | null {
+  const me = ours(world).ship;
+  const them = world.ships.filter((v) => v !== ours(world) && fightingUs(world, v));
+  them.sort((a, b) => Math.hypot(a.ship.x - me.x, a.ship.y - me.y) - Math.hypot(b.ship.x - me.x, b.ship.y - me.y));
+  return them[0] ?? null;
+}
+
+/**
+ * The first lieutenant fights her while the captain is below wounded (W2): by the coded captain's rules, as par's
+ * Apollo is fought, against the nearest ship fighting us. His enemy struck or beaten, he turns to the next; with none
+ * left he gives the fight up and the orders in force stand, awaiting the captain's. Called each step before our
+ * ship's commander, so the coded captain never stands her down (he would beat the retreat).
+ */
+export function stepWounded(world: World): GameEvent[] {
+  if (!world.wounded || world.forecast) return [];
+  const me = ours(world), c = captainOf(me);
+  if (c?.boarding) return [];
+  if (c) {
+    const enemy = world.ships.find((v) => v.id === c.enemy);
+    if (enemy && fightingUs(world, enemy)) return [];
+  }
+  const next = nearestFighting(world);
+  const was = c ? world.ships.find((v) => v.id === c.enemy) : null;
+  // Why she is done with us: struck (real damage's beaten is her captain striking), ruled beaten, or broken off.
+  const why = !was ? null : hasStruck(world, was) || (was.rulings?.beaten && world.damage === "real") ? "struck" : was.rulings?.beaten ? "beaten" : "broken off";
+  const gone = was ? { was: was.ship.name, why } : {};
+  if (next) {
+    me.officer = createCaptain(next.id, { temperament: "eager", believes: "smart" });
+    return was ? [{ t: world.t, type: "LieutenantEngages", significance: 2, data: { ...gone, name: next.ship.name } }] : [];
+  }
+  if (!c) return [];
+  me.officer = null;
+  return [{ t: world.t, type: "LieutenantEngages", significance: 2, data: { ...gone, name: null } }];
 }
