@@ -101,6 +101,8 @@ export interface NerveState {
   officerAt?: Record<string, string>;
   /** The places already told in each state ("the forward guns" flagging), so a place is not told flagging twice, and a second break there is "more men" (the playtest, 2026-12-19). */
   said?: Record<string, string[]>;
+  /** The enemies seen beaten while at quarters (a victory lifts her people once for each). */
+  beaten?: string[];
   /** The shocks she has had; `by`, the vessel that dealt it, where one did (a boarding). */
   shocks: { t: number; kind: ShockKind; by?: string }[];
 }

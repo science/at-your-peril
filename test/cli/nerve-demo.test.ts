@@ -2,8 +2,8 @@
  * K2's demo script (the-ships-company-plan.md, K2): the first command with --nerve and a poor crew under a captain they
  * do not believe in (quality -2, belief -3; a player's company is set by the career, here by hand). Played straight at
  * the Vigilante, her gunfire and the Furet's wear the sloop's people down: the after guns flag first, crews break at
- * the raking shots and dismounted guns and run below, and when the Vigilante lays her aboard the waist runs below, as
- * the Chesapeake's and the Carnation's people did. The muster to repel boarders buys almost nothing, and she is taken.
+ * the raking shots and dismounted guns and run below, and when the Vigilante lays her aboard the marines give way and
+ * the waist runs below, as the Chesapeake's and the Carnation's people did. The muster to repel boarders buys almost nothing, and she is taken.
  */
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
@@ -41,7 +41,8 @@ describe("K2's demo: a poor crew's nerve gives way", () => {
     const layingAboard = all.indexOf("The Vigilante's coming to lay us aboard, sir");
     expect(layingAboard).toBeGreaterThan(run);
     const atBoarding = all.slice(layingAboard - 400);
-    expect(atBoarding).toMatch(/Men leaving [a-z ,]*the guns in the waist[a-z ,]* for the hatchways, sir!/);
+    // The waist (the sail trimmers) and the marines give way as she is laid aboard.
+    expect(atBoarding).toMatch(/The marines are giving way! The waist is thinning: men going below!/);
     expect(w.convoy!.ended).toBe("taken");
     expect(all).toContain("The French are aboard. The sloop is taken.");
   });

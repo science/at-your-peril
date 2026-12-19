@@ -32,7 +32,7 @@ import { mastStation, planSailArea } from "../ship/ship.ts";
 import { overTheSide } from "./wreck.ts";
 import { hullOutline } from "../ship/outline.ts";
 import { billFor } from "../crew/quarter-bill.ts";
-import { nerveWork } from "../crew/company.ts";
+import { nerveSkill, nerveWork } from "../crew/company.ts";
 import { gunStruckShock, rakedShock } from "./nerve.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import { gunOf } from "./battery.ts";
@@ -697,7 +697,9 @@ export function enforce(world: World, v: Vessel): void {
   // The sail trimmers gone below as they break (K2) are gone from the braces too.
   const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0;
   const outT = v.nerve ? trimmers - (trimmers - gone("sail-trimmers")) * nerveWork(v.nerve, "sail-trimmers") : gone("sail-trimmers");
-  if (outT > 0 && trimmers > 0) v.ship.crew.hands = Math.max(0.1, (trimmers - outT) / trimmers);
+  // Flagging trimmers work the braces slower, as flagging gunners serve the guns (the coordinator's default, 2026-12-19).
+  const share = trimmers > 0 ? ((trimmers - outT) / trimmers) * nerveSkill(v.nerve, "sail-trimmers") : 1;
+  if (trimmers > 0 && share < 1) v.ship.crew.hands = Math.max(0.1, share);
   else delete v.ship.crew.hands;
   if (!r) return;
   const fouled = Object.fromEntries(r.cut.map((c) => [c.group, true])) as Partial<Record<TrimGroupId, boolean>>;

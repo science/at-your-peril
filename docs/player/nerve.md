@@ -16,7 +16,8 @@ fall about them and elsewhere in the ship, with each shock, and over a long figh
 ## What it does
 
 - **Holding.** The crew serves its guns as drilled.
-- **Flagging.** The guns are served slower and laid worse. The men still stand to them.
+- **Flagging.** The guns are served slower and laid worse. Flagging sail trimmers work the
+  braces slower. The men still stand to their work.
 - **Breaking.** At a shock, a flagging crew may give way. Its men leave for the hatchways over
   about a minute.
 - **Broken.** A few men stay by the guns, but the guns are silent. If the sail trimmers break,
@@ -33,6 +34,14 @@ The shocks are:
 A fresh crew does not break at a single shock; a worn one may. Losses alone never break a crew.
 The accounts of the period agree that men kept firing until a shock came, rather than fading
 away at the guns.
+
+## Victory and rest
+
+When an enemy strikes or is beaten, your people are lifted, and men who had gone below come
+back up to their guns ("The men are coming back up to the forward guns, sir."). Out of action,
+with nobody struck for ten minutes, they rest: over the next hour or so the losses they have
+seen weigh on them less and less, so a crew that flagged in the morning stands to its guns
+again by the afternoon.
 
 ## Who stands longest
 

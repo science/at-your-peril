@@ -48,6 +48,12 @@ export const FATIGUE = 0.05;
 export const OFFICERS_DOWN = 0.3;
 /** A broken or breaking group lifted back above this rallies (ESTIMATE). */
 export const RALLY = FLAGGING + 0.15;
+/** An enemy beaten lifts every group of hers by about a shock's size, and rallies the broken (the coordinator's default, 2026-12-19). */
+export const VICTORY_LIFT = 0.1;
+/** Out of action this long (s; no man struck, no shock), the strain of her losses begins to pass off... */
+export const QUIET_S = 600;
+/** ...and is gone over this (s): a crew rests between fights (the coordinator's default, 2026-12-19; ESTIMATES). */
+export const RECOVER_S = 3600;
 /** A flagging group lifted back above this holds again (ESTIMATE): a little above FLAGGING, so it does not flicker. */
 export const STEADY = FLAGGING + 0.05;
 
@@ -90,7 +96,10 @@ export function nerveNow(world: World, v: Vessel, id: string): number {
   const own = Math.min(1, (out[id] ?? 0) / Math.max(1, men));
   const ship = Math.min(1, Object.values(out).reduce((n, x) => n + x, 0) / Math.max(1, v.cls.complement));
   const tired = v.sweeps?.tired?.[id] !== undefined && world.t < v.sweeps.tired[id]! ? FATIGUE : 0;
-  const strain = OWN_WEIGHT * own + SHIP_WEIGHT * ship + tired;
+  // Out of action a while, the losses weigh less and less (rest between fights).
+  const quiet = v.felt ? world.t - v.felt.at - QUIET_S : 0;
+  const rested = Math.min(1, Math.max(0, quiet / RECOVER_S));
+  const strain = (OWN_WEIGHT * own + SHIP_WEIGHT * ship) * (1 - rested) + tired;
   const temper = companyOf(v).groups[id] ?? { quality: 0, confidence: 0, belief: 0 };
   const jolt = (g.jolts ?? []).reduce((n, j) => n + j.amount * Math.max(0, 1 - (world.t - j.at) / JOLT_S), 0);
   const lift = (g.lifts ?? []).reduce((n, l) => n + (l.until === undefined || world.t < l.until ? l.amount : 0), 0);
@@ -141,6 +150,7 @@ export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { gro
   const n = v.nerve;
   if (!world.nerve || !n) return [];
   n.shocks.push(data.by ? { t: world.t, kind, by: data.by } : { t: world.t, kind });
+  if (v.felt) v.felt.at = world.t;
   const rng = dice(world, v), broke: string[] = [];
   for (const [id, g] of Object.entries(n.groups)) {
     if (data.groups && !data.groups.includes(id)) continue;
@@ -181,9 +191,14 @@ export function stepNerve(world: World): GameEvent[] {
   for (const v of world.ships) {
     // Ours, and any ship whose company has been set (K4 sets the French crews' from their draw): the rest as they were.
     if (v.cls.boat || (v !== world.ships[0] && !v.company)) continue;
+    // When the fight last touched her: men struck (kept across the retreat, for her rest between fights).
+    const out = Object.values(v.rulings?.out ?? {}).reduce((s, x) => s + x, 0);
+    const felt = (v.felt ??= { out, at: world.t });
+    if (out > felt.out) { felt.out = out; felt.at = world.t; }
     if (!atQuarters(world, v)) { delete v.nerve; continue; }
     const n = (v.nerve ??= begin(world, v));
     officersDown(world, v, n);
+    victory(world, v, n);
     const changes: Change[] = [];
     for (const [id, g] of Object.entries(n.groups)) {
       // Lifts lapsed and jolts passed off are dropped.
@@ -198,7 +213,7 @@ export function stepNerve(world: World): GameEvent[] {
       // Told against what was last told, so a group a shock broke between steps is told too.
       const before = g.told ?? "holding";
       if (g.state !== before) {
-        changes.push({ id, to: (before === "breaking" || before === "broken") && g.state === "flagging" ? "rallied" : g.state });
+        changes.push({ id, to: (before === "breaking" || before === "broken") && (g.state === "flagging" || g.state === "holding") ? "rallied" : g.state });
         if (g.state === "holding") delete g.told; else g.told = g.state;
       }
       const work = workShare(g, world.t, n.guard ?? 0);
@@ -207,6 +222,22 @@ export function stepNerve(world: World): GameEvent[] {
     if (v === world.ships[0] && changes.length) events.push(...told(world, v, changes));
   }
   return events;
+}
+
+/**
+ * An enemy newly beaten (ruled beaten, or struck): every group lifted by VICTORY_LIFT, and the broken and breaking
+ * rallied to flagging (told as "coming back up"). For ours, any other ship; for another ship, ours. Those already beaten
+ * when she went to quarters do not count.
+ */
+function victory(world: World, v: Vessel, n: NerveState): void {
+  const us = world.ships[0]!;
+  const beaten = world.ships.filter((x) => x !== v && !x.cls.boat && (v === us || x === us) && x.rulings?.beaten).map((x) => x.id);
+  if (!n.beaten) { n.beaten = beaten; return; }
+  const fresh = beaten.filter((id) => !n.beaten!.includes(id));
+  if (!fresh.length) return;
+  n.beaten.push(...fresh);
+  liftNerve(world, v, "all", VICTORY_LIFT * fresh.length);
+  for (const g of Object.values(n.groups)) if (g.state === "broken" || g.state === "breaking") move(world, g, "flagging");
 }
 
 function move(world: World, g: GroupNerve, to: NerveStateName): void {
@@ -279,7 +310,8 @@ function told(world: World, v: Vessel, changes: Change[]): GameEvent[] {
     // A place rallied may be told flagging or breaking afresh; a place told flagging is not told so again; a place told
     // breaking or broken before is "more men".
     if (to === "rallied") for (const k of Object.keys(said)) said[k] = said[k]!.filter((p) => !places.includes(p));
-    const shown = to === "flagging" ? places.filter((p) => !before.includes(p)) : places;
+    // The marines' flagging does nothing (they serve no guns, work no braces): told only when they give way.
+    const shown = to === "flagging" ? places.filter((p) => !before.includes(p) && p !== "the marines") : places;
     if (!shown.length) continue;
     const again = to !== "rallied" && to !== "flagging" && shown.every((p) => before.includes(p));
     if (to !== "rallied") said[to] = [...new Set([...before, ...places])];

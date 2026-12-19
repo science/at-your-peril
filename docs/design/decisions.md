@@ -14,6 +14,15 @@ settled questions.
   do not stir (K2's `BOARD_REFUSED_AT`).
 - All behind `--nerve`. Measured: the player wins slightly more with it on (39 of 40 against 37), as raw French crews
   break; our people's nerve decided no game of 80, ordinary or poor and hated.
+## 2026-12-19 (T111: after the agent playtest of nerve; the coordinator's defaults, for the user to overrule)
+
+- **Victory lifts our people,** and broken crews come back up: an enemy newly beaten lifts every group by about a
+  shock's size. Without it a crew that had gone below stayed below for the next fight hours later.
+- **A crew rests out of action:** ten minutes with nobody struck and no shock, and the strain of its losses passes off
+  over an hour.
+- **Flagging trimmers slow the braces,** as flagging gunners slow the guns, so the report means something; the
+  marines' flagging changes nothing and is not reported.
+- How hard the career treats a crew that ran is the user's question (the playtest's question 3).
 
 ## 2026-12-19 (T111: the company in groups and our nerve in action, K1 and K2)
 

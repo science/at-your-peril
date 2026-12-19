@@ -324,6 +324,18 @@ Both are behind `--nerve` where they could change a fight, and golden is unchang
   The muster to repel buys almost nothing, and she is taken.
 - Not met as written: a strategies test on seeds. The measure (below) stands in for it.
 
+### After the agent playtest (2026-12-19)
+
+The playtest is `docs/review/nerve-playtest-2026-12-19.md`. Its word mends are listed there. The coordinator's defaults
+on its first two questions are built, for the user to overrule:
+- **Victory lifts.** An enemy newly beaten lifts every group by VICTORY_LIFT (0.1, about a shock's size), and broken
+  or breaking groups rally ("coming back up").
+- **Rest.** `Vessel.felt` keeps when the fight last touched her: the last man struck or shock. After QUIET_S (ten
+  minutes) out of action, the strain of her losses passes off over RECOVER_S (an hour). It is kept across the retreat.
+- **The braces.** Flagging trimmers work the braces at FLAG_SKILL (0.8), as flagging gunners serve the guns.
+- **Not reported.** The marines' flagging, which changes nothing, is not reported; they are reported when they give
+  way.
+
 ## As built: K4, the enemy's nerve (2026-12-19, session 4b)
 
 Behind `--nerve`, and golden is unchanged with it off. The measure is `docs/review/enemy-nerve-measure-2026-12-19.md`.

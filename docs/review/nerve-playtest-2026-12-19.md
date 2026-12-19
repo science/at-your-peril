@@ -77,6 +77,11 @@ Examples:
 
 ## Found, not mended: for the user or for others
 
+(Items 1, 2 and 4 are now built on the coordinator's defaults, behind `--nerve`, for the user to overrule: an enemy
+beaten lifts every group and rallies the broken; out of action ten minutes, the strain of losses passes off over an
+hour; flagging trimmers slow the braces, and the marines' flagging is not reported. The plan's "After the agent
+playtest" says how. Question 3 is the user's.)
+
 1. **A victory does not lift the people.** After both escorts struck, the ordinary crew's after guns were still "flagging" in the answer an hour later. The research has prizes and victories lifting a crew. Proposed: an enemy striking to us is a lift to every group, as large as a shock is a fall.
 2. **Flagging trimmers and marines do nothing.** They are reported as flagging, and the report is true, but nothing slows. Only gun crews flag to effect (slower to serve and lay). Proposed: either the trimmers' braces work slower when they flag, or the officer does not report it until they break.
 3. **The letter and the court martial do not know the people broke.** In game 3 every quarter ran below, yet the letter says "The sloop was fought while she could be", and the court finds she "was defended as long as she could be". In 1808 the *Carnation*'s court hanged one man and transported thirty-two. This is K5's matter (the treatment ledger), and the user should decide how hard the career punishes a crew that ran.

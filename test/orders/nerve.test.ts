@@ -5,14 +5,14 @@
  * Off, nothing of it exists and nothing changes.
  */
 import { describe, expect, it } from "vitest";
-import { companyFor, FLAGGING } from "../../src/crew/company.ts";
+import { companyFor, FLAG_SKILL, FLAGGING } from "../../src/crew/company.ts";
 import { atQuartersWords, peopleAnswer } from "../../src/orders/company.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { repelBoarders, REPEL_FACTOR, REPEL_READY_S, takenAfter } from "../../src/orders/repel.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { ensureGuns, gunPace, gunSkill } from "../../src/orders/guns.ts";
-import { boardedShock, boardOrdered, brokenShare, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S } from "../../src/orders/nerve.ts";
+import { boardedShock, boardOrdered, brokenShare, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S, QUIET_S, RECOVER_S, VICTORY_LIFT } from "../../src/orders/nerve.ts";
 import { nerveWords } from "../../src/present/text.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
@@ -295,5 +295,41 @@ describe("the words, from the playtest (K2 mends, 2026-12-19)", () => {
     w.nerve = undefined;
     for (const x of Object.values(v.nerve!.groups)) x.state = "broken";
     expect(boardOrdered(w, v)).toBe(true);
+  });
+});
+
+describe("victory and rest, and the braces (the coordinator's defaults after the playtest, 2026-12-19)", () => {
+  it("an enemy beaten lifts every group, and the broken rally", () => {
+    const w = atQuarters(), v = ours(w);
+    const foe = addVessel(w, { id: "foe", cls: APOLLO, name: "Foe", preset: "bare poles", heading: 90, speedKn: 0, x: v.ship.x, y: v.ship.y - 2000, weatherliness: F5_WEATHERLINESS });
+    stepWorld(w);
+    v.nerve!.groups["upper-1"]!.state = "broken";
+    v.nerve!.groups["upper-1"]!.told = "broken";
+    rulingsOf(foe).beaten = { t: w.t, why: "men" };
+    const events = stepWorld(w).filter((e) => e.type === "NerveChanged");
+    expect(v.nerve!.groups["upper-1"]!.state).not.toBe("broken");
+    expect(events.some((e) => e.data!.state === "rallied")).toBe(true);
+    expect(v.nerve!.groups["upper-2"]!.lifts?.[0]?.amount).toBe(VICTORY_LIFT);
+  });
+
+  it("out of action an hour, the strain of her losses passes off, and the flagging steady", () => {
+    const w = atQuarters(), v = ours(w), { crew } = crewAndGun(w);
+    wear(w, crew.id);
+    stepWorld(w); stepWorld(w);
+    expect(v.nerve!.groups[crew.id]!.state).toBe("flagging");
+    v.felt!.at = w.t - QUIET_S - RECOVER_S;
+    stepWorld(w);
+    expect(v.nerve!.groups[crew.id]!.state).toBe("holding");
+  });
+
+  it("flagging trimmers slow the braces as flagging gunners slow the guns; the marines' flagging is not told", () => {
+    const w = atQuarters(), v = ours(w);
+    stepWorld(w);
+    expect(v.ship.crew.hands).toBeUndefined();
+    v.nerve!.groups["sail-trimmers"]!.state = "flagging";
+    v.nerve!.groups["marines"]!.state = "flagging";
+    const events = stepWorld(w).filter((e) => e.type === "NerveChanged");
+    expect(v.ship.crew.hands).toBeCloseTo(FLAG_SKILL);
+    expect(events.some((e) => (e.data!.places as string[]).includes("the marines"))).toBe(false);
   });
 });

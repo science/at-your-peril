@@ -318,6 +318,12 @@ export interface Vessel {
   company?: Company;
   /** Her groups' nerve at quarters (K2, orders/nerve.ts): only with nerve on (--nerve), from beating to quarters. */
   nerve?: NerveState;
+  /**
+   * When the fight last touched her people (K2, with --nerve): the men out of action last counted, and when that last
+   * rose or a shock came. Out of action QUIET_S, the strain of her losses passes off over RECOVER_S (nerve.ts). Kept
+   * across the retreat, so a crew beaten to quarters again later is rested.
+   */
+  felt?: { out: number; at: number };
   /** Her people mustered to repel boarders, and since when (repel.ts, T82): absent unless they are. */
   repelling?: { since: number };
   /** Her anchors as they stand (anchors.ts, anchoring.md M2): absent until first asked for. */

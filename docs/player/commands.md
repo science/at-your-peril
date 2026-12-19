@@ -1965,7 +1965,7 @@ At quarters each gun crew (a pair of guns), the sail trimmers and the marines ha
 It wears down as men fall about them and in the ship, with each shock, and over a long fight.
 A good company, and men who believe in their captain, stand far more than a raw one.
 
-  flagging   the guns are served slower and laid worse; the people still stand
+  flagging   guns served slower and laid worse, braces worked slower; the people still stand
   breaking   at a shock, a flagging crew may give way: its men go below over a minute
   broken     a few men stay, but the guns are silent; trimmers gone leave the braces short
   rallied    men coming back up to their guns
@@ -1984,7 +1984,8 @@ Ask him at any time:
   how are the people?     away from quarters, what kind of company she is and how they stand
                           toward you; at quarters, which guns stand and which do not
 
-The company's temper comes from your career: men who think the world of you hold longer.
+An enemy beaten lifts them, and men gone below come back up. Out of action, they rest: after
+an hour or so the losses no longer weigh on them. Men who think the world of you hold longer.
 The remedies (rallying them, officers to the hatchways) come next.
 
 The French crews have nerve too, most of them raw. Rake her or dismount her guns and her crews
