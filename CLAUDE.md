@@ -146,18 +146,14 @@ entry there, and here change only the line it changes.
   "slow". The four defaults at the end of
   `keeping-station.md`. The UAT journals under `journal/`
   are read with `npx tsx src/cli/journal.ts` after a session of play.
-- **Found and not yet mended:** par for following the cutter still varies widely (43 to 55
-  minutes over eight seeds; the master's own run heaves to when she lies to and recalls her once
-  hove to); hove to
-  astern of the cutter the frigate can keep 1¼ knots of way, so the recalled cutter is slow to
-  come alongside (`npm start boat` at seed 1). Both are in the boat ahead's entry in the handoff
-  log. From the con (its entry in the handoff log): the master's close work in laying a vessel
-  aboard (ranging up, closing her side) varies by minutes from one run to the next, and keeps
-  its own fixed ladder of spilled sails; the table of sail plans reads a knot or more high in
-  force 1 and 2 (the keeper no longer uses its speeds where a ladder exists); close-hauled his
-  table has no ladder to speak of and he works by eye; in the sham fight's demo script the
-  fight runs longer than it did, and the master makes and shortens sail in action (for the
-  gunnery work to rule on).
+- **Found and not yet mended** (measured again 2026-12-19; the figures and the smallest mend of each
+  are in the handoff log, "Audit of the found-and-not-mended list"): par for following the cutter
+  varies from 37 to 55 minutes over eight seeds, most of it the master's time out of station
+  astern of her (0 to 8½ minutes); the master's close work in laying a vessel aboard varies by
+  a minute and a half on its own fixed ladder of spilled sails; the table of sail plans' cells
+  read a knot or more high in force 1 and 2 (the ladders' tops are honest, but the master's
+  advice on sail and the first lieutenant's reckoning of times still read the cells);
+  close-hauled the tables have no ladder to speak of, and he works by eye with up to 35° of helm.
 - **Being built: the first command** (`the-first-command.md`, revision 3, 2026-12-09), milestone
   2's target: a commander in an Albatross-class brig-sloop in 1796, closing a scattered French
   convoy under false colours; the intro, the career save, and the shipyard for new classes. Phase 1

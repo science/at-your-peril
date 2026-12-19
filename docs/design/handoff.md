@@ -593,6 +593,71 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### Audit of the found-and-not-mended list (2026-12-19, audit worktree, session 21)
+
+The coordinator's direction: measure each item on CLAUDE.md's "Found and not yet mended" list on main, strike what no
+longer happens, and for what does, write the smallest mend and whether it moves par or golden, without building it. The
+probes were run from the scratchpad against main's code (T114 changes only the convoy, which none of these touch).
+
+**Struck: hove to astern of the cutter she kept 1¼ knots of way.** No longer so. `boat` level, the demo script's
+orders (keep station two cables astern, follow her motions, recall at her signal 70), seeds 1 to 6. Her way ahead
+through the water once hove to falls from about a knot to under half a knot within three minutes at every seed, and
+stays about zero (0.11 to 0.47 kn the most after three minutes), as laying-aback's L3 measures it. What remains is her
+drift to leeward, 0.72 to 0.86 kn, the drift of a ship lying to; the old figure was likely way and leeway together. The
+recalled cutter is alongside in 3.5 to 5 minutes at four seeds; 10.5 at seed 1 (21 when the note was written; 8.0 with
+`leeSheets` off) and 12 at seed 5. Those two are not the heave-to: at the recall she still had 2.8 and 4.1 kn on, the
+master working up to his station, and carried it before she lay to. No hoisting-in warning that she may be stove. Most
+likely mended by T50 (the rudder's drag). A possible further mend, for the user: recalled with way on, the master stops
+her by L4's quick stop rather than heaving to (moves the boat trial's par and golden).
+
+**Struck: the sham fight's demo running longer, the master making and shortening sail in action.** The demo script
+has changed since (seed 1, two cables, fire as they bear) and the old keeper is gone, so "longer than it did" cannot be
+measured. Played at seeds 1 to 8: the fight from "fire as they bear" takes 8 to 96 minutes, accomplished at 6 of 8. The
+master never makes sail in action; he shortens to topsails, which is fighting sail, 0 to 3 times a fight ("I must
+shorten sail not to overrun Circe, sir: topsails."). Whether he may touch the sail plan in action is now T125 (fighting
+sail, the courses hauled up for action; with session 4b), which keeps T80's floor.
+
+**Kept: par for following the cutter varies widely.** Seeds 1 to 8, the master's own run (`normalWay`): 45.0, 44.6,
+55.0, 44.2, 48.2, 37.2, 48.9, 48.4 minutes (37 to 55; the note said 43 to 55). Split: time out of station 0.1, 1.6, 8.5,
+4.3, 4.5, 0.0, 5.9, 4.8 minutes; time sailed 37.1 to 46.6, mostly how long the cutter's course takes her in that seed's
+wind (she led 13 to 19 minutes). The smart way ("clear the cutter away before the order") beats par at 7 of 8 seeds and
+loses 9 minutes at seed 6, the seed where par is lowest. Smallest mend: the master keeps his station astern of her by the
+keeper's `close` mode on her wake point rather than her bearing, so his own time out of station is near nothing; moves the
+boat trial's par (ESTIMATE, not tried: down at most seeds, the spread from 18 minutes to about 10) and its golden hash.
+
+**Kept: the master's close work laying a vessel aboard varies.** `./scripts/test.sh stages --seeds 1-8`: the close work
+takes 268 to 345 s by the normal way (mean 298) and 346 to 468 s by the intercept (mean 405); she touched the hoy before
+she was fast in 2 of 8 either way. It still keeps its own fixed ladders (`SPILL_WEATHER`, `SPILL_LEE` in
+`src/crew/alongside.ts`). Smallest mend, as the con's entry says: the close work takes the tabled ladder of the hoy's
+course (`tabledLadder`, as `byLadder` does). Moves the hoy's par and its golden; the smart way's comparison
+(`./scripts/test.sh ways hoy`) to be run before and after.
+
+**Kept, in part: the table of plans reads a knot or more high in force 1 and 2.** The Apollo's cells, against an hour's
+steady sailing (from 6 kn and from ½ kn; they agree but close-hauled): force 1 close-hauled, topsails 2.40 kn against
+0.80, all sail 2.33 against 1.03 (the cells have topsails the faster); force 1 on the beam or quarter, 1.0 to 1.3 kn
+high; force 2 on the beam, 0.3 to 0.6 high; force 2 close-hauled, 1.1 high from way on and 2 high from rest; force 3,
+within 0.05 on the beam, but close-hauled from rest she makes only 1.1 to 1.6 kn against the cells' 3.2 to 3.7. The
+ladders' tops are honest (force 1 beam, all sail 2.02 against 1.94; force 2 beam 3.79 against 3.87), and `tabledPlans`
+gives them. But `judgeSail` (behind `recommendSail`: the master's advice and the officers' stale-sail notice) and
+`tableSpeed` in `src/orders/objectives.ts` (the first lieutenant's reckoning of times to an objective) read the cells.
+Smallest mend: `tabledPlan` gives the ladder's top as a plan's speed where it has a ladder (one function, in
+`src/trials/sail-table.ts` or `judgement.ts`). No table to regenerate. Moves what the master advises in light airs and the
+first lieutenant's times, so golden moves where either is said in force 1 to 3 (the first command's breeze is force 2 at
+seed 1); par only where the master's own run follows his advice. The cells' own fault (300 s from six knots is not enough
+to settle in light airs) would want `TRIAL_SECONDS` longer and every table regenerated, hours of work for nothing the game
+reads after the mend above.
+
+**Kept: close-hauled, no ladder to speak of.** Cells with fewer than three steps, forces 2 to 5, topsails to all sail:
+at 45° every cell of every class (Apollo 16 of 16, Thames 16, Albatross 16, gun-brig 14 of 16; the lugger and
+chasse-marée one step everywhere but abaft the beam); at 50.6° and 56.3°, 8 to 16 of 16; at 61.9°, 5 to 11 of 16; on the
+beam and quarter none. The keeper bench, Apollo in force 4 close-hauled on both tacks (courses 112 and 338, seeds 1 and
+2): up to 35° of helm (the note said 25), the speed held to 0.24 to 1.10 kn rms, once past it by a knot, and 2 of 20
+speeds never reached; on the beam (135) the speed held to 0.04 to 0.35 kn rms. Smallest mend (not tried): the ladder generator,
+close-hauled, spills by easing the sheets and bracing in (the luff) rather than by shivering whole sails, so a step
+exists between "all drawing" and "a sail shivered"; that regenerates every table (about twelve minutes a frigate on all
+processors) and moves golden wherever she keeps a speed close-hauled; par only for trials sailed close-hauled at a set
+speed (ESTIMATE: keeping station on the hoy at some seeds).
+
 ### T115 parts 1 to 4: the clock left stopped after orders (2026-12-19, clock-after-orders worktree, session 4b)
 
 From the user's UAT (journal 2026-12-19T19-46-36, seed 21311): the clock stood stopped after orders.
