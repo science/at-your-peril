@@ -57,6 +57,7 @@ import type { GameEvent } from "./types.ts";
 import type { GunnerySeen } from "../exercise/exercise.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { DT, envOf, ours, rngOf, type Vessel, type World } from "./world.ts";
+import { BECALMED } from "../weather/beaufort.ts";
 import { streamAt } from "../coast/streams.ts";
 import { tideHeight } from "../coast/coast.ts";
 
@@ -347,6 +348,8 @@ export function sideToFight(world: World, v: Vessel = ours(world)): GunSide {
   const target = gunTarget(world, v);
   const rel = target ? relativeBearing(v.ship, target) : 0;
   if (Math.abs(rel) >= 30 && Math.abs(rel) <= 150) return rel > 0 ? "starboard" : "larboard";
+  // Becalmed there is no lee: the side she lies toward, however little (the agent's UAT, 2026-12-19).
+  if (target && envOf(world, v.ship).wind.speed < BECALMED) return rel >= 0 ? "starboard" : "larboard";
   const from = (world.wind.meanDir * Math.PI) / 180;
   const windOn = relativeBearing(v.ship, { x: v.ship.x + Math.sin(from), y: v.ship.y + Math.cos(from) });
   return windOn < 0 ? "starboard" : "larboard"; // the side away from the wind
