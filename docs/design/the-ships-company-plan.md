@@ -336,6 +336,35 @@ on its first two questions are built, for the user to overrule:
 - **Not reported.** The marines' flagging, which changes nothing, is not reported; they are reported when they give
   way.
 
+### The shock breaks them, not the dead (2026-12-19, later; the coordinator's direction after ce's measure)
+
+ce's measure of the remedies (`the-remedies.md`) found two things in K2, both mended behind `--nerve`:
+- **Flagging crews loaded no slower.** `stepGuns` worked out the drill's pace once for the ship, with no gun given, so
+  a flagging crew only laid its guns worse. The pace is now worked out for each crew.
+- **Crews broke only when they were already destroyed.** The breaking shock was nearly always the crew's own gun
+  struck, with 2, 0 and 0 men left in one trace. A poor crew's wear ran to zero within minutes. The research says
+  the opposite: crews broke at a shock with most men standing. So:
+  - **The wear saturates** (`wearCurve`, HALF_WEAR 0.45). Nerve is 1 / (1 + x / 0.45), where x is the strain over
+    what the group will bear. A crew flags at the same losses as before (x = 0.55), then sinks slowly: 0.31 at x = 1,
+    0.18 at x = 2, never 0.
+  - **A shock's odds come from its kind and the crew's temper,** with the wear weighed lightly. FRESH_ODDS of the odds
+    hold at full nerve: 0.3 for the research's triggers (the captain or officers down, boarded, ordered to board, fire,
+    a gun burst), 0 for gunfire (raked, a gun struck). The rest rise with (1 - nerve), no longer squared.
+  - **A gun crew with fewer than half its men left is not rolled for:** it cannot work its gun in any case.
+- **The measure** (`./scripts/test.sh escorts straight --seeds 1-10 --damage real --escorts coordinated --nerve`, with
+  ce's K3 and W4 on main, no remedies given; not tuned toward a figure):
+  - ordinary crew: a group broke in 4 of 10; won 9, lost 1 (seed 2), our men out 24.9 on average; the captain struck
+    down in 2 (won 1, lost 1);
+  - poor (`--quality -2`): broke in 5 of 10; won 9, lost 1 (seed 9), men out 20.2; the captain struck down in 1 (lost);
+  - poor and hated (`--quality -2 --belief -3`): broke in 8 of 10; won 7, lost 3 (seeds 1, 3, 9), men out 23.1; the
+    captain struck down in 4 (won 1, lost 3).
+  - Before this change, and before K3 and the pace mend: broke in 3, 7 and 9 of 10, and all 30 won.
+  - **Every fight lost was one in which the captain was struck down.** His fall now breaks fresh crews (odds about
+    0.21 for each holding crew of an ordinary company, more for a poor one). In poor seed 9 ten groups broke at his fall
+    26 minutes in, with only 6 men out, and she was lost by nerve. That is the research's pattern (poor crews broke
+    with few losses, at a shock). If it is too heavy, the levers are W4's CAPTAIN_SHARE (how often he falls, ce's) or
+    the captain-down odds here. Neither is turned: the user's to weigh.
+
 ## As built: K4, the enemy's nerve (2026-12-19, session 4b)
 
 Behind `--nerve`, and golden is unchanged with it off. The measure is `docs/review/enemy-nerve-measure-2026-12-19.md`.
