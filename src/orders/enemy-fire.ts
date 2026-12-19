@@ -62,6 +62,11 @@ const HIGH_ABOVE = 3;
  * third of the time, and shot aimed at the hull flies over her now and then (found in the tests at 400 and 800 m).
  */
 const HEIGHTS_KEPT = 8, HEIGHTS_LEAST = 6, CHANGE_SHARE = 0.75;
+/**
+ * He waits this long (s) before he tells it, so that a question of the same moment goes first: under fire and not at
+ * quarters, whether to beat to quarters (the sham fight's golden play).
+ */
+const GRACE_S = 5;
 /** He tells a change within this (s) of it, or not at all: a fight moves on. */
 const TELL_WITHIN = 120;
 
@@ -130,7 +135,7 @@ export function enemyFireChecks(world: World): Seen[] {
     if (!f.changes || world.t - f.at > TELL_WITHIN) continue;
     const spoken = spokenName(world, id), name = spoken ? targetName(spoken) : null;
     out.push(noticed("enemy-shot", {
-      grace: 0, matter: `${id}#${f.changes}`, proposal: null,
+      grace: GRACE_S, matter: `${id}#${f.changes}`, proposal: null,
       facts: { shot: f.shot, aim: f.aim, ...(name ? { name } : {}), ...(f.shot === "round" && f.aim === "hull" ? { back: "yes" } : {}), ...(f.umpires ? { umpires: "yes" } : {}) },
     }));
   }

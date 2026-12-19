@@ -669,8 +669,11 @@ Cleared for action against a ship, the officers tell you what they see without b
   strikes or flies over shows her aim. So he says it after her first broadside of the new shot or aim
   reaches you, never when her captain orders it. A ball or two in the rigging is not a change: he goes
   by most of her last eight shot. Round shot at your hull is what every enemy fires first, and is
-  not reported. He says each change once, and only within two minutes of it. In the sham fight her
-  powder is blank and nothing arrives, so the umpires' rulings are all you have.
+  not reported. He says each change once, and only within two minutes of it. At long range (four
+  cables and more) her shot scatters, and he may take a high aim for the hull and change his mind.
+  In the sham fight her powder is blank and nothing arrives, so he passes on the umpires' word by the
+  same rule, after her first ruled broadside of the new shot or aim: "The umpires rule the Circe
+  firing chain at our rigging, sir."
 
 "Guns run out, sir" is said once for each order, not again as the guns run out after each round.
 

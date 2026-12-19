@@ -625,12 +625,17 @@ the first time the other ship fires with new target or projectile, not when the 
   volley's median flipped the aim every minute or two at 400 m. With the eight-height rule, 200 and 400 m change
   exactly once. At 800 m, round shot aimed high is once read as at the hull and then high again, and grape there
   is erratic: kept as the uncertainty of long range.
-- **Not reported:** the sham fight's blank powder (notional shot arrives unseen; the umpires rule it). An open
-  question to the captain holds the remark back, as every remark is; within two minutes unanswered, it is not said.
+- **The sham fight** (the user, by the coordinator): her notional shot is judged by the same rule, and the words
+  are the umpires' ("The umpires rule the Circe firing chain at our rigging, sir"; `facts.umpires`). The remark
+  waits 5 s, so that a question of the same moment goes first: in the sham fight's golden play, whether to beat
+  to quarters under her fire. That play changes only there: the umpires' word of her round shot laid high
+  (`shotAndAim` in routines.ts: at long range the coded captain lays round high, unless eager) comes after the
+  question, and the fight ends at the same moment.
+- An open question to the captain holds the remark back, as every remark is; within two minutes unanswered, it is
+  not said.
 - **God view:** `OfficersFrame.enemyFire`, shown in the officers' panel: his judgement beside the shot and aim of
   the last gun she fired at us.
-- **Tests:** `test/orders/enemy-shot.test.ts`. Golden: all 21 unchanged (no played script has her shot change at
-  us).
+- **Tests:** `test/orders/enemy-shot.test.ts`. Golden: 20 unchanged, the sham fight changed as above.
 
 ### The user's gunnery orders (T96 item 4, 2026-12-18, gun-orders worktree)
 
