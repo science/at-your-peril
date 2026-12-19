@@ -312,9 +312,11 @@ ${more("first-command.md")}`,
 While time runs on, the officers report every 15 game minutes (the time; the bell only at the
 half hour, when it is struck), and the game stops for anything that needs you.
 What stops it is the auto-pause setting:
-  autopause normal            trouble, an officer's question, an objective met or at risk
-                              (the default)
-  autopause aggressive        also every routine report: sail set, a tack done, a mark rounded
+  autopause normal            (the default) in real time, only what you must decide now: trouble,
+                              fire opened on us, a mast lost, a ship striking, a new sail, a
+                              question that cannot wait, an order's aim reached; the rest is told
+                              as she runs on. Run on fast (next, wait, above x5): all but routine
+  autopause aggressive        also every report, offer and question, in real time too
   autopause off               nothing stops the clock but you
   autopause                   say which is set
 
@@ -324,7 +326,8 @@ engage at quarters) a gentle or firm touch is told once and the game runs on; a 
 When the game stops it calls for orders (⚑). Answer with resume or next to carry on, belay, or
 a new order. When it stops for an officer's question, resume asks it again: answer yes or no,
 or give an order. While Jev or Claude is reading an order (help speech) the clock stands still.
-The prompt reads captain (stopped)> while the clock is stopped, and captain> while it runs. A
+A question asked as she runs on shows ⚑ in the prompt (captain ⚑>) until it is answered or
+passes. The prompt reads captain (stopped)> while the clock is stopped. A
 question asked back ("Belay which, sir?") that your next line does not answer is dropped, and the
 clock goes on, unless that line pauses it or asks again.
 ${more("time.md")}`,

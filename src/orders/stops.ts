@@ -8,13 +8,19 @@
 import { FINDINGS, type FindingSpec } from "./findings.ts";
 import { isRoutine, type GameEvent } from "./world.ts";
 
-/** Stopping whatever their data: made fast alongside (boarders next), fire opened on us, a new sail, a strike, an end. */
-const DECIDE_NOW = new Set(["Fast", "OpenedFire", "BatteryOpened", "Sighted", "ChaseSighted", "MerchantStruck", "RuledBeaten", "Finished", "ExerciseFailed", "ConvoyEnded", "ServiceEnded", "DayEnded", "RaidEnded"]);
+/**
+ * Stopping whatever their data: made fast alongside (boarders next), the grapnels given up, fire opened on us, a new
+ * sail, a strike, an end; and a boat's signal read by the midshipman (the user, 2026-12-08: "only the midshipman's
+ * info needs to pause"; signal-stops.test.ts).
+ */
+const DECIDE_NOW = new Set(["Fast", "GrapnelsGivenUp", "SignalRead", "OpenedFire", "BatteryOpened", "Sighted", "ChaseSighted", "MerchantStruck", "RuledBeaten", "Finished", "ExerciseFailed", "ConvoyEnded", "ServiceEnded", "DayEnded", "RaidEnded"]);
 
 type MastAway = { mast?: string; away?: boolean; what?: string };
 
 /** Whether normal auto-pause stops the clock for this event (short of trouble, which always does). */
 export function decidesNow(e: GameEvent): boolean {
+  // Nothing untold stops the clock: a touch again while she rubs along the side, an unseen battery's gun.
+  if (e.significance === 0) return false;
   if (DECIDE_NOW.has(e.type)) return true;
   const d = e.data ?? {};
   // An order with an aim reached (a mark, a distance, a ship made for): what next is his to say. A settled order's

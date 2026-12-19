@@ -42,18 +42,36 @@ begins with the time ("08:15"); the bell is named only at the half hour, when it
 
 `autopause` with one of three settings:
 
-- `autopause normal` (the default): the clock stops for trouble, an officer's question, and an
-  objective met or at risk. Routine reports, such as a sail plan set, a tack done, or "Larboard
-  guns bear, sir" in a yaw you ordered to bring them to bear, are printed and the clock runs on.
-- `autopause aggressive`: it also stops after every routine report: sail set, a tack done, a
-  mark rounded.
+- `autopause normal` (the default). In real time (x1 to x5) the clock stops only where you must
+  decide now:
+  - trouble: a collision coming or a hard blow, aground, a spar carried away, taken aback, a fire;
+  - the enemy opening fire on us ("The Vigilante has opened fire on us, sir!"), or a battery;
+  - a mast lost;
+  - a ship striking, or a new sail sighted;
+  - you struck down, or the master giving you back the ship;
+  - an officer's question that cannot wait: a danger, firing under false colours, a mark about
+    to be passed the wrong side;
+  - an order with an aim reached (a mark rounded by order, a distance run, a ship made for, a
+    vessel made fast alongside, the grapnels given up), a boat's signal read by the signal
+    midshipman, or executed while you con her;
+  - the end of a trial, a day or a level.
+
+  Everything else is printed and the clock runs on: the merchants closing, signals, the
+  officers' reports and offers, remarks, the wind. An officer's question that does not stop the
+  clock stays open, with ⚑ in the prompt (`captain ⚑>`), until you answer it or it passes.
+
+  Run on fast (`next`, `wait`, or a rate above x5), a report would be gone before you could read
+  it, so the clock stops for anything that is not a routine success, an officer's question
+  among them. Routine reports, such as a sail plan set or a tack done, are printed and it runs on.
+- `autopause aggressive`: it stops for every report worth a line, in real time too: sail set, a
+  tack done, a mark rounded, a signal, an offer, the merchants closing.
 - `autopause off`: nothing stops the clock but you. Officers' questions are still printed, and
   you can answer them while she sails on.
 - `autopause` alone says which is set.
 
-The faster the clock, the more a report must matter to stop it: above x5, and during
-`next` and `wait`, the least of them are printed and the clock runs on. Dangers always stop it
-(unless auto-pause is off).
+Under aggressive, the faster the clock, the more a report must matter to stop it: above x5,
+and during `next` and `wait`, the least of them are printed and the clock runs on. Dangers
+always stop it (unless auto-pause is off).
 
 Start the game with a setting: `npm start -- --autopause aggressive`, or `--no-autopause`.
 

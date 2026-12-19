@@ -58,7 +58,7 @@ describe("normal auto-pause stops where the captain must decide now", () => {
     expect(interrupts(ev("MerchantCloses", 2), 5, "normal")).toBe(false);
   });
   it("the end of a trial, a day or a level", () => {
-    for (const type of ["Fast", "Finished", "ExerciseFailed", "ConvoyEnded", "ServiceEnded"]) expect(normal(ev(type, 2)), type).toBe(true);
+    for (const type of ["Fast", "GrapnelsGivenUp", "SignalRead", "Finished", "ExerciseFailed", "ConvoyEnded", "ServiceEnded"]) expect(normal(ev(type, 2)), type).toBe(true);
   });
 });
 
@@ -70,7 +70,7 @@ describe("everything else is told, and the game runs on", () => {
       ev("SpeedBeyond", 2), ev("Remark", 1), ev("BoatHoistedOut", 2), ev("BoatAway", 1), ev("LaidOff", 1),
       ev("DamageReported", 2, { items: [{ what: "men", men: 6 }] }), ev("Ruled", 2, { ours: true, men: 5, masts: [] }),
       ev("Inquiry", 2, { kind: "prize-waiting" }), ev("Inquiry", 2, { kind: "spares-below" }), ev("Inquiry", 2, { kind: "hands-wanted" }),
-      ev("Inquiry", 2, { kind: "stand-down" }), ev("OrderCompleted", 2, { kind: "steer" }), ev("SignalRead", 2, { role: "signal-midshipman" }),
+      ev("Inquiry", 2, { kind: "stand-down" }), ev("OrderCompleted", 2, { kind: "steer" }), ev("ContactStarted", 0, { meant: false }),
       ev("SignalExecuted", 1, { kept: true }), ev("WindRising", 2), ev("WindShift", 1), ev("MissedStays", 2),
     ]) expect(normal(e), e.type + (e.data?.kind ? `:${String(e.data.kind)}` : "")).toBe(false);
   });

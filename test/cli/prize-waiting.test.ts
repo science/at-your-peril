@@ -9,6 +9,7 @@ import { execute, type Session } from "../../src/cli/session.ts";
 import { showColours } from "../../src/orders/colours.ts";
 import { keepKnown } from "../../src/orders/known.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { PRIZE_WAIT_S } from "../../src/orders/lieutenant.ts";
@@ -73,6 +74,20 @@ describe("the offer of a boat for a struck vessel (the first command's UAT)", ()
     expect(asked(v)).toMatch(/or will she keep/);
     expect(say(t, "send the cutter")).not.toMatch(/keep till/);
     expect(v.officers.inquiry?.kind).not.toBe("prize-waiting");
+  });
+
+  it("asked once and left open, not asked again every step while a matter he was told no about stands (T115, 21's nerve demo)", () => {
+    // The carpenter's want of hands for two braces cut, declined: still due, but not to be raised again. The prize's
+    // offer gave way to it each step and was asked afresh the next (899 times in twenty minutes).
+    const s = play(), w = struck(s, true);
+    rulingsOf(ours(w)).cut.push({ group: "fore", done: 1e9 }, { group: "main", done: 1e9 });
+    let asked = 0;
+    for (let i = 0; i < 2400; i++) {
+      asked += stepWorld(w).filter((e) => e.type === "Inquiry" && e.data?.kind === "prize-waiting").length;
+      if (w.officers.inquiry && w.officers.inquiry.kind !== "prize-waiting") say(s, "no");
+    }
+    expect(asked).toBe(1);
+    expect(w.officers.inquiry?.kind).toBe("prize-waiting");
   });
 
   it("declined mid-fight, the offer comes again once the fight is over", () => {
