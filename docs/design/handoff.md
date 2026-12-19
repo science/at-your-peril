@@ -671,8 +671,16 @@ Vigilante 1 to 3; every wait from 0 to 8 passes but 1); `nerve-demo` (seed 1 to 
 the Vigilante); `escorts-together` (seed 4 to 2); `prize-waiting` and `yaw-fire` silence the new offer, asked first as
 she closes; `haul-crowd` reads `Plan.sail` as before.
 
-Not done: a burnt sail is told only for ours (another ship's is lost unseen); the courses are not wetted before action
-(Masefield's practice); the sham fight's umpires do not rule fire.
+**Her course afire, told** (the coordinator's Q7, the same day): `watchHerFires` in `src/orders/seen.ts`, called from
+`stepWorld` with every ship's fire events. When our people can make out her sails (`canMakeOut` at "rig", deck or
+masthead), the officer of the watch tells another ship's course afire once (`HerFire`, how "afire": "The Vigilante's
+fore course is afire, sir!"), then, if seen, its coming down on her deck and its going out. In any damage. A fire not
+seen while it burns aloft is told when she comes into view, if it still burns there. `World.herFires` keeps what was
+told, by "<ship>:<sail>"; `Fire.sail` keeps the course a fire began in after it comes down. The god view shows each
+ship's fires (`ShipFrame.fires`: place, size of 8, aloft or on deck, and what we told) in the damage panel.
+
+Not done: the courses are not wetted before action (Masefield's practice; Q8 with the user); nobody hauls up a ship's
+courses unasked (Q6); the sham fight's umpires do not rule fire; "they've cut it away" is not modelled.
 
 ### Audit of the found-and-not-mended list (2026-12-19, audit worktree, session 21)
 

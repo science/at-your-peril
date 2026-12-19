@@ -619,7 +619,7 @@ function mindPanel(frame: Frame): void {
 /** The umpires' rulings on each ship (gunnery.md, D8). */
 function damagePanel(frame: Frame): void {
   const box = $("damage");
-  const ruled = frame.ships.filter((x) => x.damage || x.work?.length || x.sweeps || x.nerve);
+  const ruled = frame.ships.filter((x) => x.damage || x.work?.length || x.sweeps || x.nerve || x.fires?.length);
   (box.parentElement as HTMLElement).hidden = !ruled.length;
   box.innerHTML = ruled.map((v) => {
     // The work in hand (ticket T7; absent in older recordings): the parties with their men, the sailmaker's sails.
@@ -628,6 +628,8 @@ function damagePanel(frame: Frame): void {
       : `${esc(w.id.replace(/[-:]/g, " "))}, ${w.men} men${w.done !== undefined ? ` (done ${clock(w.done).slice(0, 5)})` : ""}`).join("; ")}` : "";
     // Her sweeps (sweeps.md; absent in older recordings): how they stand, all or half manned, the men tired, the push.
     const sw = v.sweeps;
+    // Her fires (T125; absent when none): the truth, and for another ship's course what our people have told.
+    const fires = v.fires?.length ? `<br>fires: ${v.fires.map((f) => `${esc((f.sail ?? f.place).replace(/-/g, " "))} ${f.aloft ? "aloft" : "on deck"}, ${f.size.toFixed(1)} of 8${f.told ? ` (told ${f.told})` : ""}`).join("; ")}` : "";
     const sweeps = sw ? `<br>sweeps: ${sw.state}${sw.state === "in" ? "" : `, ${sw.manned === "half" ? "half" : "all"} manned${sw.tired ? ", the men tired" : ""}${sw.push ? `, pushing ${(sw.push / 1000).toFixed(1)} kN` : ""}`}${sw.broken ? `, ${sw.broken} shot away` : ""}` : "";
     // Her people's nerve at quarters (the-ships-company-plan.md, K2; only with --nerve): by place, as the first lieutenant
     // names them, how many crews in each state and the lowest nerve there; the playtest of 2026-12-19 found raw ids hard to read.
@@ -644,7 +646,7 @@ function damagePanel(frame: Frame): void {
       `${esc(place.replace(/^the /, ""))}: ${order.filter((s) => p.n[s]).map((s) => `${p.n[s]} ${s}`).join(", ")} (low ${Math.round(p.low * 100)}%)`;
     const shaken = [...places].filter(([, p]) => Object.keys(p.n).some((s) => s !== "holding"));
     const nerve = nv ? `<br>nerve: a ${esc(nv.band)} company (${nv.standing >= 0 ? "+" : ""}${nv.standing})${nv.guard ? `, guard ${Math.round(nv.guard * 100)}%` : ""}${shaken.length ? `<br>${shaken.map(placeLine).join("<br>")}` : "; all holding"}${nv.shocks.length ? `<br><span class="dim">shocks: ${nv.shocks.map(esc).join(", ")}</span>` : ""}` : "";
-    if (!v.damage) return `<div class="finding"><b>${esc(v.name)}</b>${work}${sweeps}${nerve}</div>`;
+    if (!v.damage) return `<div class="finding"><b>${esc(v.name)}</b>${work}${fires}${sweeps}${nerve}</div>`;
     const d = v.damage!;
     const groups = Object.entries(d.out).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([g, n]) => `${esc(g)} ${n}`).join(", ");
     const cut = d.cut.length ? `; cut: ${d.cut.map((x, i) => `${esc(x.group)}${i === 0 ? ` (knotted ${clock(x.done).slice(0, 5)})` : ""}`).join(", ")}` : "";
@@ -652,7 +654,7 @@ function damagePanel(frame: Frame): void {
     // Real damage: what her captain has been told, beside the truth (absent in the umpires' game and older recordings).
     const told = d.told ? `<br>told her captain: ${d.told.men} men down, ${d.told.guns} guns dismounted${d.told.pending ? `; ${d.told.pending} not yet told` : ""}${d.told.strikeAtMen !== null ? `; strikes at ${d.told.strikeAtMen} men told` : ""}` : "";
     return `<div class="finding"><b>${esc(v.name)}</b>${d.beaten ? ` <b>${d.told ? "struck" : "beaten"}</b> (${esc(d.beaten.why)})` : ""}: ${d.menOut} of ${d.complement} out of action; guns dismounted ${d.dismounted.length}${cut}${d.wheel ? `; wheel shot away (tackles ${clock(d.wheel.tackles).slice(0, 5)})` : ""}${d.leaks ? `; leaks ${d.leaks}` : ""}${wounded ? `; wounded: ${wounded}` : ""}`
-      + told + work + sweeps + nerve + `${groups ? `<br><span class="dim">${groups}</span>` : ""}</div>`;
+      + told + work + fires + sweeps + nerve + `${groups ? `<br><span class="dim">${groups}</span>` : ""}</div>`;
   }).join("");
 }
 

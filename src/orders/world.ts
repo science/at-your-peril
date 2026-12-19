@@ -82,6 +82,7 @@ import { stepBatteries, type Battery } from "./battery.ts";
 import { commandBattery } from "./battery-commander.ts";
 import { watchFurnaces } from "./furnace.ts";
 import { coursesNearGuns, gunsIn, stepFires, type Fire } from "./fire.ts";
+import { watchHerFires } from "./seen.ts";
 import { stepRaid, watchRaidLevel, type Raid, type RaidGround, type RaidLevel } from "./raid-ashore.ts";
 import type { Council } from "./raid-council.ts";
 import type { RaidPlan } from "./raid.ts";
@@ -133,6 +134,8 @@ export interface World {
   lastGun?: { t: number; x: number; y: number };
   /** The ships that have opened fire on us, each told once (T115, `OpenedFire`). */
   firedOnUs?: string[];
+  /** Other ships' courses afire as our people have told them (T125, seen.ts `watchHerFires`), by "<ship>:<sail>". */
+  herFires?: Record<string, "afire" | "deck" | "out">;
   /**
    * Whose damage: the umpires' rulings, reported at once (drills, the default), or real harm, known only
    * when an officer finds and reports it (docs/design/real-damage.md). Each level sets it.
@@ -783,8 +786,10 @@ export function stepWorld(world: World): GameEvent[] {
   // A raid on a battery: its beats ashore on game time (batteries.md, model 8).
   if (world.raid || world.raidDue) events.push(...stepRaid(world));
   if (world.raidLevel) events.push(...watchRaidLevel(world));
-  // Fires aboard: found, fought, spreading or out (batteries.md, model 6). Ours are told; another ship's burn unseen.
-  events.push(...stepFires(world, DT).filter((e) => e.data?.ship === world.ships[0]!.id));
+  // Fires aboard: found, fought, spreading or out (batteries.md, model 6). Ours are told; another ship's course afire is
+  // told as our people see it (T125, seen.ts).
+  const burning = stepFires(world, DT);
+  events.push(...burning.filter((e) => e.data?.ship === world.ships[0]!.id), ...watchHerFires(world, burning));
   // The officers at the guns report what they see of ours and of her (gunnery.md, D10).
   if (!world.sailedOnly) events.push(...stepGunReports(world, events, aboard.get(enemyOf(world)?.id ?? "") ?? []));
   events.push(...stepMarkBearing(world));

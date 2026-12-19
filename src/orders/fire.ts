@@ -47,6 +47,8 @@ export interface Fire {
   spreading?: boolean;
   /** Burning in a course aloft (T125): the sail's id. Spreading, it comes down on deck and this is cleared. */
   aloft?: string;
+  /** The course it began in (T125), kept when it comes down on deck: other ships' fires are told by it (seen.ts). */
+  sail?: string;
 }
 
 /**
@@ -109,7 +111,7 @@ function setCourses(v: Vessel): string[] {
 /** Her course `id` takes fire: the sail lost, a fire aloft seen at once, men from the sails to fight it. */
 export function courseAfire(world: World, v: Vessel, id: string, size: number): GameEvent {
   v.ship.sails[id]!.split = true;
-  const f: Fire = { place: COURSE_PLACE[id]!, size, started: world.t, findAt: world.t, found: true, foughtFrom: world.t, aloft: id };
+  const f: Fire = { place: COURSE_PLACE[id]!, size, started: world.t, findAt: world.t, found: true, foughtFrom: world.t, aloft: id, sail: id };
   (v.fires ??= []).push(f);
   drawParty(world, v, `fire:${id}`, FIREMEN, "trimmers");
   return { t: world.t, type: "CourseAfire", significance: 2, data: { ship: v.id, sail: id, name: v.cls.sails.find((s) => s.id === id)?.name ?? id } };
@@ -154,7 +156,7 @@ export function stepFires(world: World, dt: number): GameEvent[] {
   for (const v of world.ships) {
     if (!v.fires?.length) continue;
     for (const f of v.fires) {
-      const data = { ship: v.id, place: f.place };
+      const data = { ship: v.id, place: f.place, ...(f.sail ? { sail: f.sail } : {}) };
       if (!f.found && world.t >= f.findAt) {
         f.found = true;
         const quarters = atQuarters(world, v);

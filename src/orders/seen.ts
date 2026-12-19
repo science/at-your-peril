@@ -18,6 +18,8 @@ import { brokenShare } from "./nerve.ts";
 import { MOST_BROKEN } from "./strike.ts";
 import { GRADES, mastGrade, mastTold, type MastGrade } from "./damage.ts";
 import { ours, type GameEvent, type Vessel, type World } from "./world.ts";
+import { canMakeOut } from "./stages.ts";
+import { spokenName } from "./known.ts";
 
 /** Our officers look at her this often (s). */
 export const LOOK_S = 5;
@@ -62,6 +64,35 @@ export function peopleStage(world: World, her: Vessel): 0 | 1 | 2 {
   if (!world.nerve || !her.nerve) return 0;
   if (brokenShare(her) >= MOST_BROKEN) return 2;
   return Object.values(her.nerve.groups).some((g) => g.state === "breaking" || g.state === "broken") ? 1 : 0;
+}
+
+/**
+ * Her courses afire (T125, the coordinator's Q7: the officers tell what our people see). A course burning aloft is told
+ * once, by the officer of the watch, when our people can make out her sails (`canMakeOut` at "rig", from the deck or the
+ * masthead), in any damage: "The Vigilante's fore course is afire, sir!" Then, if it is seen, its coming down on her
+ * deck and its going out. `burning` is this step's fire events of every ship (fire.ts `stepFires`).
+ */
+export function watchHerFires(world: World, burning: GameEvent[]): GameEvent[] {
+  const us = ours(world), told = (world.herFires ??= {}), out: GameEvent[] = [];
+  const sees = (v: Vessel) => canMakeOut(world, us, "deck", v, "rig") || canMakeOut(world, us, "masthead", v, "rig");
+  const say = (v: Vessel, sail: string, how: "afire" | "deck" | "out") => {
+    told[`${v.id}:${sail}`] = how;
+    const name = v.cls.sails.find((s) => s.id === sail)?.name ?? sail;
+    out.push({ t: world.t, type: "HerFire", significance: how === "out" ? 1 : 2, data: { vessel: v.id, name: spokenName(world, v.id) ?? v.ship.name, sail: name, how } });
+  };
+  for (const v of world.ships) {
+    if (v === us || v.cls.boat) continue;
+    for (const f of v.fires ?? []) if (f.aloft && !told[`${v.id}:${f.aloft}`] && sees(v)) say(v, f.aloft, "afire");
+  }
+  for (const e of burning) {
+    const v = world.ships.find((x) => x.id === e.data?.ship), sail = e.data?.sail as string | undefined;
+    if (!v || v === us || !sail) continue;
+    const was = told[`${v.id}:${sail}`];
+    if (was !== "afire" && was !== "deck") continue;
+    if (e.type === "FireSpreading" && e.data?.aloft && was === "afire" && sees(v)) say(v, sail, "deck");
+    else if (e.type === "FireOut" && sees(v)) say(v, sail, "out");
+  }
+  return out;
 }
 
 /** Whether she is near enough, and clear enough, for our officers to make out her harm. */

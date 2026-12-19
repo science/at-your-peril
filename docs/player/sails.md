@@ -212,7 +212,9 @@ and says he would have them up again before she fires.
 ship within musket shot (about a cable). The chance is small for one gun, but adds up over a close
 fight: about one fight in five fought under courses sees one burn. The sail is lost. Men are taken
 from the sails to fight the fire aloft, and go back when it is out. A fire too big for them comes
-down on deck, and is fought there like any other fire. The French take the same risk, and haul up
+down on deck, and is fought there like any other fire. When our people can make out another ship's
+sails, the officer of the watch tells her course afire ("The Vigilante's fore course is afire, sir!"),
+and then its going out or its coming down on her deck, if they see it. The French take the same risk, and haul up
 their courses within a mile as you do; a lugger keeps her lugs.
 
 ## Furled, in its gear, or split

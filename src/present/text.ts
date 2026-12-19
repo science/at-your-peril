@@ -729,6 +729,11 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "FireSpreading": return d.aloft ? "The fire's come down on deck, sir! I've put more men to it." : "The fire's spreading, sir! I've put more men to it.";
     // T125: a course set alight by the guns' flash and wads; the sail trimmers are taken from the sails to it.
     case "CourseAfire": return `The ${String(d.name)} is afire, sir! I've men from the sails at it.`;
+    // Another ship's course afire as our people see it (T125, seen.ts watchHerFires).
+    case "HerFire": {
+      const her = `${capital(theOf(d.name))}'s ${String(d.sail)}`;
+      return d.how === "afire" ? `${her} is afire, sir!` : d.how === "deck" ? `The fire in ${theOf(d.name)}'s ${String(d.sail)} has come down on her deck, sir.` : `The fire in ${theOf(d.name)}'s ${String(d.sail)} is out, sir.`;
+    }
     case "FireOut": return "The fire's out, sir.";
     case "FireLost": return "The fire's reached the magazine, sir!";
     case "LandSighted": {

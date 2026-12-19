@@ -748,6 +748,11 @@ export interface ShipFrame {
    */
   sweeps?: { state: "going out" | "pulling" | "laying in" | "in"; manned: "all" | "half"; tired: boolean; push: number; broken?: number };
   /**
+   * The fires in her (batteries.md, model 6; T125; added 2026-12-19, absent when none): where, how big (8 is lost), aloft in
+   * a course or on deck, and, for another ship's course, what our people have told of it (seen.ts).
+   */
+  fires?: { place: string; size: number; sail?: string; aloft: boolean; told?: "afire" | "deck" | "out" }[];
+  /**
    * Her people's nerve at quarters (the-ships-company-plan.md, K2; added 2026-12-19, only with --nerve and at quarters):
    * her company's standing (points of quality, 0 ordinary), each group's nerve (0 to 1), state and share at work, the
    * guard at the hatchways, and the shocks she has had.
@@ -1391,6 +1396,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...mindAndDamage(world, v),
     ...workFrame(v),
     ...sweepsFrame(world, v),
+    ...(v.fires?.length ? { fires: v.fires.map((f) => ({ place: f.place, size: Math.round(f.size * 100) / 100, aloft: !!f.aloft, ...(f.sail ? { sail: f.sail } : {}), ...(f.sail && world.herFires?.[`${v.id}:${f.sail}`] ? { told: world.herFires[`${v.id}:${f.sail}`] } : {}) })) } : {}),
     ...nerveFrame(world, v),
     ...anchorFrames(world, v),
     ...(v.wrecks?.length ? { wrecks: v.wrecks.map((w) => ({ mast: w.mast, side: w.side, aft: w.aft, fore: w.fore, cdA: v.ship.dragging?.find((d) => d.id === w.id)?.cdA ?? 0, since: w.since, clearAt: w.clearAt })) } : {}),

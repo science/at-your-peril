@@ -15,6 +15,9 @@ import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { GUN_BRIG } from "../../src/ship/classes/gun-brig.ts";
 import { LUGGER } from "../../src/ship/classes/lugger.ts";
 import { shamFight } from "./support.ts";
+import { stepWorld } from "../../src/orders/world.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { eventSpeaker } from "../../src/present/speaker.ts";
 
 /** Many guns: the chance near one. */
 const BROADSIDES = Math.ceil(Math.log(1e-9) / Math.log(1 - COURSE_FIRE_PER_GUN));
@@ -88,5 +91,38 @@ describe("the French haul up their courses for the fight (T125)", () => {
     const plan = { sail: undefined } as { sail?: string };
     expect(sailOrders(close, plan as never, "plain sail")).toHaveLength(2);
     expect(sailOrders(close, plan as never, "plain sail")).toEqual([]); // once for the plan
+  });
+});
+
+describe("her course afire, as our people see it (T125, Q7)", () => {
+  const herFire = (w: World, steps: number) => { const out = []; for (let i = 0; i < steps; i++) out.push(...stepWorld(w).filter((e) => e.type === "HerFire")); return out; };
+
+  it("the officer of the watch tells it once, by her name and the sail; then its going out", () => {
+    const { w, circe } = shamFight();
+    apart(w, circe, 3 * CABLE);
+    courseAfire(w, circe, "fore-course", 1);
+    const told = herFire(w, 1200);
+    expect(told.map((e) => e.data?.how)).toEqual(["afire", "out"]);
+    expect(describeEvent(told[0]!, w)).toBe("Officer of the watch: The Circe's fore course is afire, sir!");
+    expect(eventSpeaker(told[0]!, w)).toBe("officer-of-the-watch");
+    expect(describeEvent(told[1]!, w)).toBe("Officer of the watch: The fire in the Circe's fore course is out, sir.");
+  });
+
+  it("come down on her deck, said so", () => {
+    const { w, circe } = shamFight();
+    apart(w, circe, 3 * CABLE);
+    courseAfire(w, circe, "main-course", 3);
+    const told = herFire(w, 2400);
+    expect(told.map((e) => e.data?.how).slice(0, 2)).toEqual(["afire", "deck"]);
+    expect(describeEvent(told[1]!, w)).toBe("Officer of the watch: The fire in the Circe's main course has come down on her deck, sir.");
+  });
+
+  it("not told while our people cannot make out her sails; told when they can, if it still burns", () => {
+    const { w, circe } = shamFight();
+    apart(w, circe, 60 * CABLE);
+    courseAfire(w, circe, "fore-course", 3);
+    expect(herFire(w, 20)).toEqual([]);
+    apart(w, circe, 3 * CABLE);
+    expect(herFire(w, 20).map((e) => e.data?.how)).toEqual(["afire"]);
   });
 });
