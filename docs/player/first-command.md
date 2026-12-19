@@ -342,8 +342,12 @@ officer whose matter it is, when he would know it:
   With the umpires (the sham fight) it gives everything they have ruled. Each matter is told as it
   stands: a mast being fished says who is at it and how long until it is done ("The mainmast is
   wounded, three shots in it: my crew are fishing it with twelve men, about twenty minutes more"), and
-  a fished mast says so, and that she may carry sail above its topsail again ("The mainmast is
-  fished: she'll carry sail above her topsail again, though she's weaker than she was"). The same for
+  a fished mast says so, and that she may carry her full sail again ("The mainmast is fished:
+  she'll carry her full sail again in a breeze, though she's weaker than she was"). Until a wounded
+  mast is fished, the master spares it: in the sail he chooses, he carries nothing that would
+  strain her spars past half of what they would bear sound. In light airs that is all her sail;
+  in a breeze he shortens sail and says it is to spare the wounded mast. Your own sail orders
+  are yours. The same for
   a sail being fothered over the leak, the hands lent the boatswain, and the sails being mended or bent.
 - **The work in hand.** Ask the first lieutenant "what work is in hand?" (or "what are the hands
   doing?", "is a crew fishing the mainmast?", "how is the fishing going?", "how long until the

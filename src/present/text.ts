@@ -1583,7 +1583,7 @@ function seenWords(d: Record<string, unknown>): string {
 
 /**
  * A wounded mast as the carpenter tells it (T61): "the mainmast is wounded, three shots in it: my crew are fishing it
- * with twelve men, about twenty minutes more"; "the mainmast is fished: she'll carry sail above her topsail again,
+ * with twelve men, about twenty minutes more"; "the mainmast is fished: she'll carry her full sail again in a breeze,
  * though she's weaker than she was"; or, nobody at it, "she wants fishing".
  */
 function woundWords(name: string, w: ReturnType<typeof mastWork>, shots: string): string {
@@ -1591,7 +1591,7 @@ function woundWords(name: string, w: ReturnType<typeof mastWork>, shots: string)
     const it = w.fishing.section && sectionName(w.fishing.section) !== name ? `the ${sectionName(w.fishing.section)}` : "it";
     return `the ${name} is wounded${shots}: my crew are fishing ${it} with ${countWords(w.fishing.men)} men, ${aboutWords(w.fishing.left)} more`;
   }
-  if (w.fished && !w.wanting) return `the ${name} is fished: ${w.bearsMore ? "she'll carry sail above her topsail again, though she's weaker than she was" : "she'll bear more than she did, though not what she was"}`;
+  if (w.fished && !w.wanting) return `the ${name} is fished: ${w.bearsMore ? "she'll carry her full sail again in a breeze, though she's weaker than she was" : "she'll bear more than she did, though not what she was"}`;
   return `the ${name} is wounded${shots}: she wants fishing`;
 }
 

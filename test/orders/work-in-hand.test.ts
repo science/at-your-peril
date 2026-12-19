@@ -46,7 +46,7 @@ describe("the damage report tells each repair as it stands", () => {
     const w = fishing();
     run(w, FISH_S.lower + 2);
     const said = carpenter(w);
-    expect(said).toContain("The mainmast is fished: she'll carry sail above her topsail again, though she's weaker than she was");
+    expect(said).toContain("The mainmast is fished: she'll carry her full sail again in a breeze, though she's weaker than she was");
     expect(said).not.toContain("wants fishing");
   });
 

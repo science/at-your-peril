@@ -81,7 +81,9 @@ the coded rules'. No live model was asked.
     range, and neither captain was keeping it. He wanted it doubled and could not get it.
 - He fired throughout, 113 rounds in all, two thirds of them inside two cables. The Pelican fired 67 at him, all
   but one inside two cables. By the end he had 31 strikes in his log against the Pelican's 83, the Furet's included.
-  Two of his men were killed and five of ours. He never struck.
+  Two of his men were killed and five of ours. He never struck. *Corrected 2026-12-18 (T97):* the Pelican's fire
+  struck down 16 of his men, 2 killed and 14 wounded, a fifth of his complement of 80. The figure above counted only
+  the killed.
 
 **What he did right, by the period.** He chose the long range his guns favoured against carronades. He took the
 raking chances the Pelican gave him: she crossed his bow repeatedly as the user steered. He turned his broadside to
@@ -232,3 +234,71 @@ minutes against 9.6 in real damage), because the brig fight lasts longer. With s
 
 Figures: the runs' full output is in the session's scratch folder (after.txt, baseline.txt, loo-*.txt), not in the
 repo. `npx tsx scripts/escorts.ts straight --seeds 1-20 --damage umpires,real --escorts coordinated` makes them again.
+
+## Why the close fight did not pay (2026-12-18, T97)
+
+The user found the fair fight too hard and asked why the close fight they tried did not pay: the carronades at one
+to two cables, the Pelican's speed, and ranging up on the brig's beam from his quarter. The user's journal was
+replayed again on the code as played (384ed14), real damage, the escorts together. Every round, every strike and
+both ships' sails and speed were logged every two minutes. The Pelican's broadside was also fired at the Vigilante
+held abeam at fixed ranges on main. Period sources were read for each question.
+
+**The carronades: no fault found.**
+- In the user's fight the Pelican fired 64 rounds at him, all but two inside two cables. They struck down 16 of his
+  men (2 killed, 14 wounded).
+- Held abeam on main, 57% of her rounds hit his hull at one cable, 52% at a cable and a half, 37% at two. In the
+  user's fight 13 of the 43 rounds of round shot hit his hull (30%), firing while yawing and at the limit of the
+  guns' training. From 103 minutes the user had chain loaded and aimed at his rigging.
+- One ball through his side strikes down 1.2 to 1.75 men on average. Period brig actions lost tens of men within the
+  hour: the *Alacrity* against the *Abeille* (1811), 45 minutes, 15 British and 19 French casualties (James V,
+  pp. 249-250). We are in that range.
+- What fell short was the number of rounds. In 38 minutes within two cables she fired 64, where eight carronades a
+  side could fire about 200. She lay on his quarter with him 35 to 80 degrees off her bow, outside the 25 degrees her
+  guns train either side of the beam, while his broadside bore.
+- The rate of fire was not right against the sources. A carronade took 0.75 of a long 18-pounder's time over a
+  round, a French long 6 0.8. Quick service was the carronade's chief merit: Douglas ("the advantages of quick
+  firing"); the Carron Company's pamphlet of 1779 ("twice in three minutes", which "doubles the strength"); the
+  *Bonne-Citoyenne*, 129 broadsides to the *Furieuse*'s 70 in nearly seven hours (James V, pp. 23-25; the
+  *Furieuse* was armed en flûte). *The user's decision:* every carronade at 0.6 of a long 18-pounder's time, an
+  estimate. It is less than Carron's "doubles" because the long guns' drill was much quicker by the 1790s.
+
+**The Pelican's speed: not slow by her calibration.**
+- By live trial in the fight's six-knot wind, under plain sail on the beam, the Pelican makes 3.93 knots, the
+  *Apollo* frigate 3.85 and the gun-brig 3.77. In light airs the physics goes by sail area against wetted surface;
+  her targets, the frigate's scaled by length, bear only in a breeze.
+- What made her slow in the user's fight was a rule. Her foremast was wounded at 75 minutes and her mainmast at 93.
+  A wounded mast not yet fished was spared by setting nothing above its topsail, whatever the wind (T28). The class
+  has no plan of courses and whole topsails, so sparing the topgallants cost a reef in both topsails as well. From 90
+  minutes to the end she sailed under single-reefed topsails, the spanker and jibs at 2 to 3 knots, her courses shot
+  away. He carried plain sail with topgallants at 3 to 4 knots. In force 2 a topgallant puts next to no strain on a
+  mast: the sail table's strains there are about one hundredth of the limit.
+- *Built (T97):* the master spares a wounded mast by its load. He carries no plan whose busiest spar would bear more
+  than half its limit at the top of the force (`SPARED_STRAIN`, `spareWounded` in `src/orders/judgement.ts`). In
+  force 1 to 3 that is every plan; on the beam in force 4, plain sail but not all plain sail; in force 5, reefed
+  topsails.
+- The 1799 trial of the *Cruizer*, the Albatross's successor (TNA ADM 1/2689/70, the catalogue's summary only):
+  "best upon a wind, and very weatherly", "almost seven knots" close-hauled against the *Victor*'s five, the wind not
+  given. Ours makes 5.1 to 5.6 knots close-hauled in force 4 to 5. *The user's decision:* recalibrate toward it, after
+  T98 and the re-measure.
+- The gun-brig: the sources call French brigs fast (the *Faune* "extremely fast"); the tenth taken off her speed is
+  the scenario's choice. In light airs the physics gives her only 4% less than the Pelican. No change.
+
+**Ranging up from his quarter.**
+- The quarter is the safe place, and both sides knew it. James on the *Abeille*, "just upon the British brig's
+  quarter: so that ... the Alacrity had scarcely a gun which she could bring to bear"; when the *Alacrity* threw all
+  aback to pass astern, the *Abeille* bore up (James V, p. 249).
+- The period's remedies:
+  - Yaw to fire, losing ground. The *Endymion* "kept her position by yawing" on the *President*'s quarter
+    (Roosevelt, ch. VIII). Douglas held that a broadside fired while yawing did little.
+  - Bear up, pass his stern raking him, and range up on his other quarter: the *Pelican* against the *Argus*, 1813
+    (Roosevelt, ch. V).
+  - In a calm, the sweeps: the *Seagull* closed the Danish *Lougen*'s long guns by them in 1808 (James IV, p. 318).
+  - No account was found of studding sails set to range up on a beam.
+- The game reads "take station on the vigilante's starboard beam at one cable", "close the vigilante to one cable",
+  "cross her stern and rake her", "luff up and give her a broadside", "make all sail" and "set the topgallants". All
+  of them need her to be the faster ship, which the wounded-mast rule took away.
+- *The user's decisions:* the words not yet read ("range up on her beam", "shake out the reefs", "crowd sail",
+  "yaw", "bear up and rake her", "come up on her weather beam") to be added to the lexicon; sweeps for brig-sloops,
+  gun-brigs and luggers, by a plan first, after T98.
+
+The re-measure over 20 seeds in both plans follows T98, with what the wounded-mast rule did alone reported apart.

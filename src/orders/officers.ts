@@ -447,7 +447,7 @@ function shiftSail(world: World): { from: string | null; to: string; smaller: bo
  */
 function sparedMast(world: World, to: string): string | null {
   const v = ours(world), { cls, ship } = v;
-  if (!spareWounded(v)) return null;
+  if (!spareWounded(v, toKnots(world.wind.meanSpeed), steeredTwa(world))) return null;
   const terms = sailTerms(world);
   const names = presetNames(cls).filter((p) => !terms || presetWithin(cls, p, terms));
   const free = judgeSail(cls, { windKn: toKnots(world.wind.meanSpeed), twa: steeredTwa(world), closeHauledTwa: v.crew.weatherliness.closeHauledTwa, ...(terms ? { allowed: names } : {}) });

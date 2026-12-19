@@ -182,8 +182,9 @@ describe("10. an offer of hands declined, read back as it is", () => {
 
 describe("8. the reason for shortening sail", () => {
   // The agent's UAT: "She'll not bear more with the wind on the quarter" in force 3, when it was the wounded mainmast.
+  // In force 5: since T97 a wounded mast is spared by its load, and in force 3 and 4 all sail strains it little.
   it("shortened for a wounded mast, he says it is to spare the mast, not that she will not bear more", () => {
-    const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 13, speedKn: 7 });
+    const w = frigateAtSea({ preset: "all sail", heading: 180, windKn: 19, speedKn: 9 });
     issueOrder(w, { kind: "carry-sail" });
     sail(w, 60);
     ours(w).ship.wounded = { "main-lower": 0.4 };

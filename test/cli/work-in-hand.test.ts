@@ -56,7 +56,7 @@ describe("repairs in hand, told (T61)", () => {
     // The foremast done: fished, and the mainmast still in hand.
     execute(s, `wait ${Math.ceil((FISH_S.lower - 30 * 60) / 60) + 1}`);
     const later = execute(s, "damage report").join("\n");
-    expect(later).toMatch(/The foremast is fished: she'll carry sail above her topsail again, though she's weaker than she was/);
+    expect(later).toMatch(/The foremast is fished: she'll carry her full sail again in a breeze, though she's weaker than she was/);
     expect(later).toMatch(/my crew are fishing it with twelve men, about (?:nine|ten) minutes more/);
     expect(execute(s, "how long until the mainmast is fished?").join("\n")).toMatch(/Twelve men are fishing the mainmast with the carpenter's crew, [^:]+: about (?:nine|ten) minutes more, sir\.$/);
   });

@@ -201,10 +201,11 @@ export function inAction(world: World, v: Vessel): boolean {
 export function planSpeeds(world: World, floor: string, course?: number): PlanSpeed[] | null {
   const { cls, crew } = ours(world);
   const terms = sailTerms(world);
-  const least = presetArea(cls, floor), spare = spareWounded(ours(world));
+  const least = presetArea(cls, floor);
   // With `course` (deg), the table is read for that course in place of the one steered: laying a vessel aboard he
   // judges his sail for her course, which he will range up on, whatever he steers for the moment to reach her.
   const twa = course === undefined ? steeredTwa(world) : norm180(world.wind.meanDir + world.wind.veer - course);
+  const spare = spareWounded(ours(world), toKnots(world.wind.meanSpeed), twa);
   return tabledPlans(cls, toKnots(world.wind.meanSpeed), pointOfSail(twa, crew.weatherliness.closeHauledTwa),
     (preset) => presetArea(cls, preset) >= least && (!terms || presetWithin(cls, preset, terms)) && (!spare || spare(preset)));
 }
@@ -238,21 +239,37 @@ export function tabledPlans(cls: ShipClass, windKn: number, twa: number, allowed
 }
 
 /**
- * The plans a wounded mast allows (T28): with a mast wounded and not yet fished ("she wants fishing before she
- * carries much sail"), nothing set above its topsail and no studding sail from it. Null when every mast is sound.
+ * The most a plan may strain her busiest spar, as a share of its limit at the top of the force, while a mast is wounded
+ * and not yet fished (T97): "she'll stand if we spare her".
  */
-export function spareWounded(v: Vessel): ((preset: string) => boolean) | null {
+export const SPARED_STRAIN = 0.5;
+
+/**
+ * The plans a wounded mast allows (T28; by its load, T97): with a mast wounded and not yet fished ("she wants fishing
+ * before she carries much sail"), no plan whose busiest spar would bear more than SPARED_STRAIN of its limit at the top
+ * of the force, on the point of sail `twa` (deg). In light airs that is every plan; in a breeze, less than a sound ship
+ * carries. The table's strain is of her busiest spar, not of the wounded mast alone, so it errs on the side of the mast
+ * (ESTIMATE). For a class with no current table, nothing above the wounded mast's topsail and no studding sail from it,
+ * as before. Null when every mast is sound.
+ */
+export function spareWounded(v: Vessel, windKn: number, twa: number): ((preset: string) => boolean) | null {
   const { cls, ship } = v;
   const fished = v.repairs?.fished ?? [];
   const masts = new Set(Object.keys(ship.wounded ?? {}).filter((id) => !fished.includes(id)).map((id) => cls.sections.find((x) => x.id === id)?.mast).filter(Boolean));
   if (!masts.size) return null;
+  const force = beaufortForce(windKn), point = pointOfSail(twa, v.crew.weatherliness.closeHauledTwa);
   const heavy = cls.sails.filter((s) => masts.has(s.mast) && (s.studding || (cls.sections.find((x) => x.id === s.section)?.level ?? 0) >= 2));
-  return (preset) => { const plan = presetPlan(cls, preset); return !heavy.some((s) => plan[s.id]?.set); };
+  return (preset) => {
+    const at = tabledPlan(cls, preset, force, point);
+    if (at) return at[1] <= SPARED_STRAIN;
+    const plan = presetPlan(cls, preset);
+    return !heavy.some((s) => plan[s.id]?.set);
+  };
 }
 
 /** What the master would carry now, from the mean wind (not each gust) and the course steered. */
 export function recommendSail(world: World): SailJudgement {
-  const terms = sailTerms(world), spare = spareWounded(ours(world));
+  const terms = sailTerms(world), spare = spareWounded(ours(world), toKnots(world.wind.meanSpeed), steeredTwa(world));
   const names = presetNames(ours(world).cls).filter((p) => (!terms || presetWithin(ours(world).cls, p, terms)) && (!spare || spare(p)));
   const allowed = terms || spare ? names : undefined;
   return judgeSail(ours(world).cls, {

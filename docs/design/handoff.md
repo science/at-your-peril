@@ -714,6 +714,17 @@ look drops a rake he would turn for (`turnsToRake` in `captain.ts`), and he stan
 station (`StationOrder.tackWayKn`, set on his keep-station orders; `standingOnForWay` and `StationTask.heldOn` in
 `crew/station.ts`). Test: `test/orders/light-airs.test.ts`.
 
+### T97: why the close fight did not pay (2026-12-18, batteries worktree)
+
+The investigation and the user's decisions are in `docs/review/vigilante-fight-analysis.md`, "Why the close fight
+did not pay". Found: the carronades' hits and harm are within the period's; the Pelican fired few rounds because the
+brig lay forward of her guns' arc; in light airs she is as fast as the frigate; she was held to reefed topsails for
+fifty minutes in force 2 by the rule sparing a wounded mast. Built: a wounded mast not yet fished is spared by its
+load (`SPARED_STRAIN`, half the limit, and `spareWounded(v, windKn, twa)` in `src/orders/judgement.ts`, read from
+the sail table's busiest spar at the top of the force; a class with no table keeps the old rule). A fished mast is
+"she'll carry her full sail again in a breeze". The lugger's checks in `escorts-together.test.ts` moved to seed 1.
+Test: `test/orders/wounded-mast-sail.test.ts`. Next in T97: the carronade's drill to 0.6, the new words; then T98.
+
 ### The pickup from the career is the career's day (J6, 2026-12-18, batteries worktree)
 
 `pickupOptionsFor(c)` in `src/cli/career-day.ts` gives the pickup the week's last morning's wind (`CoveDay`); its sea
