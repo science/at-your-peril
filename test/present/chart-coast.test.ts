@@ -1,3 +1,4 @@
+import { knownPoint } from "../../src/orders/dead-reckoning.ts";
 import { describe, expect, it } from "vitest";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { createWorld, type World } from "../../src/orders/world.ts";
@@ -76,6 +77,7 @@ describe("the chart's coast, as the page is sent it (the-coast.md, section 6; CS
 describe("the casts pencilled on the chart (CS9)", () => {
   it("pencils each cast where the master reckoned she was, with the depth found", () => {
     const w = bayWith({}), v = w.ships[0]!;
+    knownPoint(w, 1000, { kind: "start" }); // unsure of her place: the casts are pencilled, not written in ink (T103)
     keepLead(w, v, { by: "captain" });
     sail(w, 200);
     const casts = chartFrame(w).casts!;
@@ -89,6 +91,7 @@ describe("the casts pencilled on the chart (CS9)", () => {
   // with 21): s sand, m mud, sh shell, g gravel, r rock; none for no bottom or a bottom not made out.
   it("pencils with each cast the bottom the arming brought up, in the chart's notation", () => {
     const w = bayWith({}), v = w.ships[0]!;
+    knownPoint(w, 1000, { kind: "start" }); // unsure of her place: the casts are pencilled, not written in ink (T103)
     keepLead(w, v, { by: "captain" });
     sail(w, 200);
     const casts = chartFrame(w).casts!;
