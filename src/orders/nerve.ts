@@ -1,7 +1,8 @@
 /**
  * Nerve in action (docs/design/the-ships-company-plan.md, K2; the research, docs/references/morale-in-action.md): with
- * nerve on (--nerve, `world.nerve`), every ship at quarters has a nerve for each group that could leave its work (the
- * gun crews, the sail trimmers, the marines). The pure rules are in src/crew/company.ts.
+ * nerve on (--nerve, `world.nerve`), our ship at quarters, and any other whose company has been set (K4: the French
+ * crews' from their draw), has a nerve for each group that could leave its work (the gun crews, the sail trimmers, the
+ * marines). The pure rules are in src/crew/company.ts.
  *
  * - **Worn down** by the share of the group's own men struck, and of the ship's, against how far its temper will bear
  *   (`breakShare`); by jolts that pass off (a shock, a group beside it breaking); by fatigue (men back from the sweeps).
@@ -164,7 +165,8 @@ export function stepNerve(world: World): GameEvent[] {
   if (!world.nerve) return [];
   const events: GameEvent[] = [];
   for (const v of world.ships) {
-    if (v.cls.boat) continue;
+    // Ours, and any ship whose company has been set (K4 sets the French crews' from their draw): the rest as they were.
+    if (v.cls.boat || (v !== world.ships[0] && !v.company)) continue;
     if (!atQuarters(world, v)) { delete v.nerve; continue; }
     const n = (v.nerve ??= begin(world, v));
     officersDown(world, v, n);

@@ -84,6 +84,8 @@ import { bestResult, MARK_PASS, type Grade, type TaskResult } from "../exercise/
 import { PARTS, trialInHand } from "../exercise/board.ts";
 import { accomplishedTasks } from "../exercise/progress.ts";
 import { partyMen } from "../orders/parties.ts";
+import { groupsAtQuarters } from "../orders/nerve.ts";
+import { companyStanding } from "../orders/company.ts";
 import { FATIGUE_AFTER, sweepsPush, sweepsState } from "../orders/sweeps.ts";
 
 export const FRAME_VERSION = 1;
@@ -744,6 +746,12 @@ export interface ShipFrame {
    * they stand, all or half manned, whether the men are tired, and their push along her keel now (N).
    */
   sweeps?: { state: "going out" | "pulling" | "laying in" | "in"; manned: "all" | "half"; tired: boolean; push: number; broken?: number };
+  /**
+   * Her people's nerve at quarters (the-ships-company-plan.md, K2; added 2026-12-19, only with --nerve and at quarters):
+   * her company's standing (points of quality, 0 ordinary), each group's nerve (0 to 1), state and share at work, the
+   * guard at the hatchways, and the shocks she has had.
+   */
+  nerve?: { standing: number; groups: { id: string; nerve: number; state: string; work: number }[]; guard?: number; shocks: string[] };
   /** Her own nation, when set (added 2026-12-10, the-first-command.md, F; absent: British). */
   nation?: Nation;
   /** The colours she shows, null when hauled down (added 2026-12-10; absent until she first hoists any). */
@@ -1245,6 +1253,13 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
   return out;
 }
 
+/** Her people's nerve at quarters (ShipFrame.nerve): nothing with nerve off or away from quarters. */
+function nerveFrame(world: World, v: Vessel): Pick<ShipFrame, "nerve"> {
+  if (!v.nerve) return {};
+  const groups = groupsAtQuarters(world, v).map((g) => ({ id: g.id, nerve: Math.round(g.nerve * 100) / 100, state: g.state, work: Math.round((v.nerve!.groups[g.id]!.work ?? 1) * 100) / 100 }));
+  return { nerve: { standing: Math.round(companyStanding(v) * 100) / 100, groups, ...(v.nerve.guard ? { guard: v.nerve.guard } : {}), shocks: v.nerve.shocks.map((s) => s.kind) } };
+}
+
 /** How her sweeps stand (ShipFrame.sweeps): nothing until they are first ordered out. */
 function sweepsFrame(world: World, v: Vessel): Pick<ShipFrame, "sweeps"> {
   const s = v.sweeps;
@@ -1375,6 +1390,7 @@ function shipFrame(world: World, v: Vessel): ShipFrame {
     ...mindAndDamage(world, v),
     ...workFrame(v),
     ...sweepsFrame(world, v),
+    ...nerveFrame(world, v),
     ...anchorFrames(world, v),
     ...(v.wrecks?.length ? { wrecks: v.wrecks.map((w) => ({ mast: w.mast, side: w.side, aft: w.aft, fore: w.fore, cdA: v.ship.dragging?.find((d) => d.id === w.id)?.cdA ?? 0, since: w.since, clearAt: w.clearAt })) } : {}),
     ...(crew.speed ? { speedKept: { kn: crew.speed.kn, spill: spillFrame(crew.speed.keeper), cannot: crew.speed.keeper.cannot } } : {}),

@@ -56,6 +56,8 @@ export interface CommandLogHeader {
   calm?: true;
   /** Played with the ship's company's nerve (--nerve; T111). A log without it plays without. */
   nerve?: true;
+  /** The career's company spirits the level began with (T111, K1): our people's belief in the captain. Absent, ordinary. */
+  spirits?: number;
 }
 /**
  * One command, or (`decision`) an answer the opposing captain's provider gave, at the game time it

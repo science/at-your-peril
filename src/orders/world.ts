@@ -146,6 +146,8 @@ export interface World {
   nerve?: true;
   /** Our captain wounded and carried below (--nerve; wounded.ts): out of the fight for the rest of the mission. */
   wounded?: Wound;
+  /** The career's company spirits the level began with (T111, K1), for the command log: set on our company's belief. */
+  spirits?: number;
   /** Each ship's own dice for her people's nerve (nerve.ts, K2), so nothing else's chance is moved. */
   nerveDice?: Record<string, Rng>;
   /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */

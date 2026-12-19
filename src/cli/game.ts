@@ -23,6 +23,8 @@ import { findStation, partOfStation, placeAtStation } from "../exercise/board.ts
 import { SCENARIOS } from "./scenarios.ts";
 import { setEscorts } from "../orders/consort.ts";
 import { careerStore, keepCareer, keepService, keepLevelRecord, keepProgress, levelStore, progressSource, SAVES_DIR, type CareerKeeper } from "./saves.ts";
+import { companyFor } from "../crew/company.ts";
+import { ours } from "../orders/world.ts";
 import { createSession, execute, type Session } from "./session.ts";
 
 export interface LevelOptions {
@@ -132,6 +134,10 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   if (calm) flatCalm(world);
   // The ship's company in action (--nerve; T111), off unless given.
   if (replay ? replay.header.nerve : o.nerve) world.nerve = true;
+  // The career's company spirits as our people's belief in the captain (the-ships-company-plan.md, K1); a replay its own.
+  const spirits = replay ? replay.header.spirits : scenario.kind === "career" && o.save !== null && o.save !== undefined
+    ? careerStore(o.save, dir).load()?.spirits : serviceStore?.load()?.spirits;
+  if (spirits) { world.spirits = spirits; ours(world).company = companyFor(ours(world).cls, { belief: spirits }); }
   let station: string | null = null;
   if (o.station) {
     const st = world.board ? findStation(world.board, o.station) : null;

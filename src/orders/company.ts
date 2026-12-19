@@ -3,6 +3,7 @@
  * par, and told by the first lieutenant in words ("how are the people?"). The model is src/crew/company.ts.
  */
 import { companyFor, standingOf, type Company, type Temper } from "../crew/company.ts";
+import { brokenShare, whereOf } from "./nerve.ts";
 import type { Vessel, World } from "./world.ts";
 
 /** Her company: as set on her (the career's spirits, a French crew's draw), or par. Reading it never sets it. */
@@ -26,6 +27,8 @@ export const KEEPS_IT_BELOW = -2;
  * enough: the captain hears it late, as the plan has it.
  */
 export function peopleAnswer(world: World, o: { regard?: number } = {}, v: Vessel = world.ships[0]!): string[] {
+  // At quarters with nerve aboard (K2): how the groups stand, what he sees, the rest holding.
+  if (v.nerve) return [`First lieutenant: ${atQuartersWords(world, v)}`];
   const t = companyTemper(companyOf(v));
   const q = t.quality;
   const quality = q >= 1 ? "A good company, sir: prime seamen most of them, and they know their work."
@@ -45,3 +48,17 @@ export function peopleAnswer(world: World, o: { regard?: number } = {}, v: Vesse
 export function companyStanding(v: Vessel): number {
   return standingOf(companyTemper(companyOf(v)));
 }
+
+/** How the groups stand at quarters, in his words: the worst first; all holding, "they're standing to their guns". */
+export function atQuartersWords(world: World, v: Vessel): string {
+  const by = (state: string) => Object.entries(v.nerve?.groups ?? {}).filter(([, g]) => g.state === state).map(([id]) => id);
+  const parts: string[] = [];
+  const broken = [...by("broken"), ...by("breaking")], flagging = by("flagging");
+  if (broken.length) parts.push(`${cap(whereOf(v, broken))} ${broken.length > 1 || /guns|trimmers|marines/.test(whereOf(v, broken)) ? "have" : "has"} gone below, sir.`);
+  if (flagging.length) parts.push(`${cap(whereOf(v, flagging))} ${/guns|trimmers|marines/.test(whereOf(v, flagging)) ? "are" : "is"} flagging.`);
+  if (!parts.length) return "They're standing to their guns, sir.";
+  parts.push(brokenShare(v) >= 0.5 ? "The rest are looking aft, sir." : "The rest are standing to it.");
+  return parts.join(" ");
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

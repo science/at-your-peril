@@ -6,14 +6,17 @@
  */
 import { describe, expect, it } from "vitest";
 import { companyFor, FLAGGING } from "../../src/crew/company.ts";
+import { peopleAnswer } from "../../src/orders/company.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { ensureGuns, gunPace, gunSkill } from "../../src/orders/guns.ts";
 import { brokenShare, groupsAtQuarters, liftNerve, nerveShock, whereOf, BREAKING_S } from "../../src/orders/nerve.ts";
 import { nerveWords } from "../../src/present/text.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
-import { ours, stepWorld, type World } from "../../src/orders/world.ts";
-import { frigateAtSea, sail } from "./support.ts";
+import { addVessel, ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { APOLLO } from "../../src/ship/classes/apollo.ts";
+import { F5_WEATHERLINESS, frigateAtSea, sail } from "./support.ts";
 
 /** Our frigate at quarters, cleared for action, with nerve on (or not). */
 function atQuarters(o: { nerve?: boolean; seed?: number; quality?: number } = {}): World {
@@ -149,5 +152,40 @@ describe("the first lieutenant tells it (K2)", () => {
     strike(w, crew.id, Math.round(crew.men * 0.25));
     const events = stepWorld(w);
     expect(events.find((e) => e.type === "NerveChanged")?.data).toMatchObject({ state: "flagging", groups: [crew.id], where: "the after guns" });
+  });
+});
+
+describe("whose nerve (K2)", () => {
+  it("ours, and another ship's only once her company is set (K4 sets the French crews')", () => {
+    const w = atQuarters(), me = ours(w).ship;
+    const her = addVessel(w, { id: "circe", cls: APOLLO, name: "Circe", preset: "bare poles", heading: 90, speedKn: 0, x: me.x, y: me.y - 2000, weatherliness: F5_WEATHERLINESS });
+    beatToQuarters(w, her);
+    sail(w, 2);
+    expect(her.nerve).toBeUndefined();
+    her.company = companyFor(APOLLO, { quality: -2 });
+    sail(w, 2);
+    expect(her.nerve).toBeDefined();
+  });
+});
+
+describe("how are the people, at quarters (K2)", () => {
+  it("all holding, standing to their guns; then the worst first", () => {
+    const w = atQuarters(), v = ours(w);
+    expect(peopleAnswer(w)).toEqual(["First lieutenant: They're standing to their guns, sir."]);
+    v.nerve!.groups["upper-13"] = { nerve: 0, state: "broken", since: w.t };
+    v.nerve!.groups["upper-1"] = { nerve: 0.3, state: "flagging", since: w.t };
+    expect(peopleAnswer(w)).toEqual(["First lieutenant: The after guns have gone below, sir. The forward guns are flagging. The rest are standing to it."]);
+  });
+});
+
+describe("the god view (K2)", () => {
+  it("each ship's frame carries her groups' true nerve at quarters, and nothing with nerve off", () => {
+    const w = atQuarters(), { crew } = crewAndGun(w);
+    strike(w, crew.id, Math.round(crew.men * 0.25));
+    sail(w, 2);
+    const mine = snapshot(w).ships[0]!.nerve!;
+    expect(mine.standing).toBe(0);
+    expect(mine.groups.find((g) => g.id === crew.id)).toMatchObject({ state: "flagging", work: 1 });
+    expect(snapshot(atQuarters({ nerve: false })).ships[0]!.nerve).toBeUndefined();
   });
 });
