@@ -67,7 +67,9 @@ export function findPlaceAsked(clause: string, ctx: ParseContext): string | unde
   for (const p of ctx.marks.filter((k) => k.place)) {
     if (new RegExp(`\\b${normalise(p.name).text.replace(/^the /, "")}\\b`).test(clause)) return p.id;
   }
-  return new RegExp(`\\b(?:${WHERE_WHAT})\\b`).exec(clause)?.[0];
+  // "Point me toward the cove" is no point of land; "the battery" is the battery (the live run of 2026-12-19).
+  const said = clause.replace(/\bpoint (?:me|us)\b/g, "");
+  return new RegExp(`\\b(?:${WHERE_WHAT})\\b`).exec(said)?.[0].replace(/^the /, "");
 }
 
 const WHY_THIS_COURSE = /^why (?:(?:are|is) (?:we|she|ship|you) (?:steering|heading|sailing|standing|going|running|keeping|on)\b|this course\b|that course\b|(?:are|is) (?:we|she|ship) on this course\b|(?:did|do|have) you (?:alter|change|turn|bear|haul)\b)/;

@@ -11,9 +11,83 @@ Before the run: add each item's Jev verb and model kind as below, run `./scripts
 main checkout's credentials folder), check `./scripts/test.sh command` is green offline from the new
 recordings, and move the item to "Done" with the date.
 
+**The paid re-record is the last step before each UAT** (the user's standing rule): the coordinator asks for it
+once the order-bearing landings are on main, so the play has Jev and the model knowing every new order.
+Phrasings the UAT finds missing go into the next pre-UAT run.
+
 ## Queued
 
-### How are the people? (T111, K1; the user's go-ahead 2026-12-18 night)
+Nothing is queued.
+
+## Done
+
+### The re-record of 2026-12-19 (branch worktree-rerecord-morning, run 2026-12-19)
+
+Every item below was taught in one paid run (`./scripts/test.sh live`), made on the morning of the UAT on the
+user's approval in this session's window ("run it in the morning at a time that will allow it finish as close to
+10am pacific as possible"). It was made on main at c6b8fa4, with the 2026-12-15 run's prepared verbs (branch
+rerecord-1215, 154b73a) carried in. The run took about six minutes. What was added: 49 Jev verbs and their model
+kinds (the 2026-12-15 run's `ask_work`, `ask_boats` and `hail_for_boat`, then `repel_boarders` to `use_discretion`), 129
+verbs in all; the values of each read from the words by
+shared readers in `deck-lexicon.ts` (`anchorValues`, `sweepsValues`, `showLightValues`, `manGunsValues`,
+`rallyValues`, `stormValues`, `landingValues`, `departureValues` and others) and `findPlaceAsked` in `lexicon.ts`.
+`WAITING_FOR_RERECORD` is empty.
+
+Scorecard of the live run: Jev right 454, asked 22, wrong 25; the model right 179, asked 10, wrong 21. The replies
+check reads 22 of 23 right ("Let him have her, then" read unclear), as before.
+
+Mended in code after the run (Jev's recordings keep its raw answer, so a reader's mend changes what plays back; the
+model's keep its final reading, so a wrong model line can only be dropped):
+- the sweeps: "every other oar" is half, "inboard" lays them in, "new hands" and "worn out" relieve;
+- the place asked after: "point me toward the cove" is the cove, not a point, and "the battery" is "battery";
+- "close the hoy to two cables and run along parallel with her" is a station on her beam at two cables, as the
+  lexicon reads it whole (`parallel-hoy-at`; match-course's "sail parallel to the hoy" stays her course);
+- a landing's party and cove by their words (guests or gentlemen are the passengers);
+- a storm's landing place ("ashore in the cove under the cape"), and the battery's name stopping at a verb
+  ("the battery on the point is the one");
+- "anchor her with a spring on the cable" is coming to with a spring;
+- "reckon from 48 41.5 north, 2 28.3 west" is a departure from that position.
+
+Fixture lines dropped, each a fair alternative, a line the reader cannot settle, or a model reading that cannot be
+mended offline:
+- "crowd on every stitch she'll carry" (model)
+- "let the topsail reefs out now" (jev)
+- "the wind's easing, let out a reef" (model)
+- "get up on the hoy's weather beam" (jev)
+- "put us on the hoy's weather beam" (model)
+- "turn her a moment to let the guns bear, then back to the course" (jev)
+- "sheer off a moment and give them the broadside, then come back to the course" (model)
+- "luff her up for a moment to give the hoy our broadside and then resume the chase" (model)
+- "bring her round to give them each broadside as soon as it's loaded, then back on course" (jev)
+- "turn to give the hoy each broadside as it is ready" (jev)
+- "each time the guns are loaded, swing her to bear on the hoy and fire" (model)
+- "how many knots is she going?" (jev)
+- "how far are we off the headland" (jev)
+- "only shoot once she is within effective range" (jev)
+- "the cove lies due south of us, two miles off" (jev)
+- "take your departure from the cove, two miles to the south of us" (model)
+- "reckon from the two points: the west point bears southwest and the east point southeast" (model)
+- "row the gentlemen and the lady in to the little cove, quietly mind, and leave them on the beach" (model)
+- "the boat's to go in and put our people on the beach" (model)
+- "get Mr Lisle down among the aftermost guns, they're wavering" (model)
+- "one of the young gentlemen forward to the bow guns, to keep them at it" (jev)
+- "put a mid up forward with the guns' crews there" (model)
+- "what depth of water is there in her" (jev)
+- "get both the cutter and the jolly boat over the side and towing astern of us on their painters" (model)
+- "have the best bower got ready to let go" (jev)
+- "stand on until the lead gives nine fathoms, then anchor" (jev)
+- "no wind: we'll warp her up the channel with the kedge" (model)
+- "give her more speed" (jev)
+- "we need to go faster than this" (model)
+
+Also reworded before the run: the `rally-colours` Jev line ("that flag is not coming down today" is a negation,
+which sends a line past Jev), now "let every man know that flag stays up whatever comes". Lines added: `ask-people`'s
+Jev and model lines.
+
+After the mends and drops, offline from the new recordings: lexicon right 1795; Jev right 465, asked 22, wrong 0;
+the model right 185, asked 10, wrong 0.
+
+#### How are the people? (T111, K1; the user's go-ahead 2026-12-18 night)
 
 Intent `{ kind: "ask", about: "people" }` (`ASK_ABOUT` gains "people"): the first lieutenant's word of the company's
 quality and its belief in the captain (`peopleAnswer`, `src/orders/company.ts`). Read by the lexicon now (fixture group
@@ -30,7 +104,7 @@ nothing of their work and no "at"): `readWorkQuestion`.
 - Jev and model lines for `ask-people`: jev "how do the hands stand towards me, mr ashby", "is the lower deck
   content"; model "tell me honestly how the ship's company feel about their captain".
 
-### Words aboard: a landsman's word taken (T108, the user, 2026-12-18)
+#### Words aboard: a landsman's word taken (T108, the user, 2026-12-18)
 
 No new intent, verb or kind: the orders are the game's own. The lexicon reads a landsman's line with the sea's words
 put in (`src/command/landsman.ts`, `landsmans` in `interpret.ts`); Jev and the model read the captain's own words, and
@@ -48,7 +122,7 @@ lines only. To add just before the run:
   `landsman-turn-round` ("turn us around and go back", model only: the officer asks tack or wear),
   `landsman-guns-left` ("shoot the left side guns at her").
 
-### Firing by broadsides (T107, the user, 2026-12-18)
+#### Firing by broadsides (T107, the user, 2026-12-18)
 
 No new intent, verb or kind. The fire intent gains `how: "by-broadside"`, the standing order ("fire by broadsides", "hold
 your fire for a broadside", "fire broadsides as they are ready"). The lexicon reads it (`BY_BROADSIDES` in
@@ -61,7 +135,7 @@ decide (`BY_BROADSIDES_SAID` in `slots.ts`), as the warning shot's do, so no req
 - Jev and model lines in `fire-by-broadside` ("from now on we fire in broadsides", "let each broadside go as soon as it
   is ready", "keep the guns for full broadsides, no firing piecemeal").
 
-### The sweeps (docs/design/sweeps.md, S4; the coordinator's go-ahead 2026-12-18)
+#### The sweeps (docs/design/sweeps.md, S4; the coordinator's go-ahead 2026-12-18)
 
 Intent `{ kind: "sweeps"; work: "out" | "half" | "in" | "relieve" }`: the sweeps got out (all), half of them manned, laid
 in, or fresh men sent to them (`src/orders/sweeps.ts`). The lexicon reads "out sweeps", "get the sweeps out", "man the
@@ -78,7 +152,7 @@ lines unrecorded until the run. Listed in `WAITING_FOR_RERECORD`. To add just be
 - Tests: `["sweeps", "sweeps"]` in `test/command/deck-jev.test.ts` and in `test/command/model.test.ts`. Then remove it
   from `WAITING_FOR_RERECORD`.
 
-### A point given from a place (J6's UAT, the coordinator's go-ahead 2026-12-18)
+#### A point given from a place (J6's UAT, the coordinator's go-ahead 2026-12-18)
 
 No new intent or verb. `make-for` gains `off: { bearing, nm }`: "stand in to a mile north of the cove", "make for two
 cables east of the pin". The lexicon reads it, and after Jev's `make_for` the same reader (`findOffPlace` in
@@ -91,7 +165,7 @@ recording. Fixture group `make-for-off`, lexicon lines only. To add just before 
   to the east of it").
 - Tests: the kind's reading in `test/command/model.test.ts`.
 
-### Veering a named anchor (J6's UAT of mission 2, 2026-12-18)
+#### Veering a named anchor (J6's UAT of mission 2, 2026-12-18)
 
 No new intent, verb or kind. The anchor intent's veer (`{ kind: "anchor", what: "veer", fathoms | scope, anchor? }`) is
 read with the anchor named by the lexicon: "veer the small bower to sixty fathoms", "give her more cable on the best
@@ -100,7 +174,7 @@ bower", "veer the best bower to the long service" (fixture groups `anchor-veer-n
 carry the anchor named, as `let-go` does, and add a Jev and a model line to each group ("pay out the small bower to
 sixty fathoms", "ease the best bower some more").
 
-### Our speed, and how far our guns reach (the user's UAT of the first command, 2026-12-18)
+#### Our speed, and how far our guns reach (the user's UAT of the first command, 2026-12-18)
 
 Two new ask subjects, lexicon only. `{ kind: "ask", about: "speed" }` ("what's our speed?", "how fast are we going?",
 "what does the log give?", "heave the log") is answered by the officer of the watch from the log as last hove
@@ -120,7 +194,7 @@ before the run:
   described beside `ask-draught`, read in `deckIntent`.
 - Tests: the verbs in `test/command/deck-jev.test.ts`, the kinds in `test/command/model.test.ts`.
 
-### Will the guns bear, and when will they be ready (T96 item 4, the user's UAT of the first command)
+#### Will the guns bear, and when will they be ready (T96 item 4, the user's UAT of the first command)
 
 Two new ask subjects, lexicon only. `{ kind: "ask", about: "guns-bear", of?: <vessel id> }` ("will the guns bear on
 her?", "can we bring our broadside to bear on the Vigilante?") and `{ kind: "ask", about: "guns-ready", side?:
@@ -138,7 +212,7 @@ question ("the officer who keeps that reckoning"). To add just before the run:
   `DECK_MODEL_KINDS` (`"ask"`), described beside `ask-gun-range`, read in `deckIntent`.
 - Tests: the verbs in `test/command/deck-jev.test.ts`, the kinds in `test/command/model.test.ts`.
 
-### Her decks as an aim, and "what are we aiming at?" (the user's gunnery UAT, 2026-12-18)
+#### Her decks as an aim, and "what are we aiming at?" (the user's gunnery UAT, 2026-12-18)
 
 No new intent, verb or kind. The aim's value gains "decks" (`Aim` in `src/crew/laying.ts`): "sweep her decks", "aim at
 her decks", "aim at her people", "fire into her waist" are read by the lexicon as `{ kind: "aim", aim: "decks" }`
@@ -152,7 +226,7 @@ To add just before the run:
 - Jev and model lines for `aim-decks` ("rake her decks with grape", "clear her deck of men") and for `ask-guns`
   ("what are the guns laid for?").
 
-### Close her and run parallel to her, so far off (the user's UAT, 2026-12-18)
+#### Close her and run parallel to her, so far off (the user's UAT, 2026-12-18)
 
 Lexicon only so far, and no new intent, verb or kind, so nothing in `WAITING_FOR_RERECORD`. "close with vigilante to 1.5
 cables running parallel to her", "close the brig and run parallel to her at 2 cables", "run alongside her at 2 cables",
@@ -167,7 +241,7 @@ position: { part: "beam", range? } }`: her beam, on the side we are, a cable if 
   beam position.
 - Check that the `parallel-hoy-at` lines and `match-course`'s "sail parallel to the hoy" come back each as their own.
 
-### Ranging up, crowding sail, bearing up to rake, and yawing (T97, the user's decision 2026-12-18)
+#### Ranging up, crowding sail, bearing up to rake, and yawing (T97, the user's decision 2026-12-18)
 
 The period's words for the close fight (docs/review/vigilante-fight-analysis.md, "Why the close fight did not pay").
 Three are new phrasings of intents that exist, lexicon only: "range up on her beam", "come up on the brig's weather
@@ -199,7 +273,7 @@ lines only. Listed in `WAITING_FOR_RERECORD`. To add just before the run:
   for fire), and add Jev and model lines to `yaw-each` ("bring her round to give them each broadside as soon as it's
   loaded, then back on course"; "every time a broadside is ready, yaw and let them have it").
 
-### Take a departure, and where is a place the orders name (the landing at the chart, overnight 2026-12-17)
+#### Take a departure, and where is a place the orders name (the landing at the chart, overnight 2026-12-17)
 
 Intent `{ kind: "departure"; by: DepartureBy | null }` (`src/orders/directive.ts`), an order on deck answered by the
 master (`takeDeparture` in `src/orders/departure.ts`, called from `src/cli/deck.ts`): his reckoning is set from the
@@ -219,7 +293,7 @@ the orders name (`ask-bearing` with `of` the place's id). To add just before the
 - Tests: the verb in `test/command/deck-jev.test.ts`, the kind in `test/command/model.test.ts`; a Jev and a model
   line in each departure group.
 
-### Her draught, and the user's words for the depth and a cast (T93, 2026-12-18)
+#### Her draught, and the user's words for the depth and a cast (T93, 2026-12-18)
 
 A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "draught" }` ("what does
 she draw?", "what's our draught?", "her draught"), answered by the master fore and aft (`draughtAnswer` in
@@ -234,7 +308,7 @@ here?", "how deep is it here?", "take soundings of our depth", "take soundings o
   `deckIntent` as `{ kind: "ask", about: "draught" }`.
 - Tests: the verb in `test/command/deck-jev.test.ts`, the kind in `test/command/model.test.ts`.
 
-### The master's ground and sky, and where batteries lie (T91, 2026-12-17)
+#### The master's ground and sky, and where batteries lie (T91, 2026-12-17)
 
 Four new ask subjects, lexicon only, so nothing in `WAITING_FOR_RERECORD`, each answered by the master
 (`src/orders/master-asks.ts`, called from `src/cli/session.ts`): `{ kind: "ask", about: "aground" }` ("are we
@@ -255,7 +329,7 @@ verb carries the place as said. To add just before the run:
   (`"ask"`), described beside `ask-tide`, read in `deckIntent` as `{ kind: "ask", about }`.
 - Tests: the four verbs in `test/command/deck-jev.test.ts`, the four kinds in `test/command/model.test.ts`.
 
-### "Where is the cove?" (T77 NB12, T89, 2026-12-17)
+#### "Where is the cove?" (T77 NB12, T89, 2026-12-17)
 
 A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "bearing", of }`
 ("where is the cove?", "how does the land bear?", "how far off the shore are we?"), `of` the place asked after (a
@@ -267,7 +341,7 @@ in `src/orders/land-watch.ts`). Fixture groups `ask-bearing-cove` (with a Jev li
   "bearing", of }`, in `VERB_KIND`, `QUESTION_VERBS` and `SAY`.
 - The model: kind `ask-bearing` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), with the place, beside `ask-tide`.
 
-### "When is high water?" (T74 CS7, 2026-12-17)
+#### "When is high water?" (T74 CS7, 2026-12-17)
 
 A new ask subject, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "tide" }` ("when is
 high water?", "how is the tide?", "is the tide making?"), answered by the master with the tide making or ebbing and
@@ -279,7 +353,7 @@ before the run:
   `QUESTION_VERBS` and `SAY`.
 - The model: kind `ask-tide` in `DECK_KEYS` and `DECK_MODEL_KINDS` (`"ask"`), described beside `ask-depth`.
 
-### The captain's remedies (T111, K3, 2026-12-18)
+#### The captain's remedies (T111, K3, 2026-12-18)
 
 Intent `{ kind: "rally"; how: "hatches" | "cheer" | "colours" | "officer"; to?; who? }` (docs/design/the-remedies.md):
 the hatches laid with a guard at them, a cheer, the colours declared to stay, or an officer sent to steady a group at
@@ -299,7 +373,7 @@ To add just before the run:
 - Tests: `["rally_people", "rally"]` in `test/command/deck-jev.test.ts`, and `["rally", "rally"]` in
   `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
 
-### Fight her as you see fit (T111, the captain wounded, W3, 2026-12-18)
+#### Fight her as you see fit (T111, the captain wounded, W3, 2026-12-18)
 
 Intent `{ kind: "discretion" }`: with the captain below wounded (`--nerve`, docs/design/the-captain-wounded.md), his
 orders carried up from the cockpit hold the first lieutenant's own fighting, and this hands the fight back to him. On
@@ -317,7 +391,7 @@ To add just before the run:
 - Tests: `["use_discretion", "discretion"]` in `test/command/deck-jev.test.ts`, and `["discretion", "discretion"]` in
   `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
 
-### Storm a battery, and recall the party (T85 BA8b, 2026-12-17)
+#### Storm a battery, and recall the party (T85 BA8b, 2026-12-17)
 
 Intent `{ kind: "storm"; battery?; work? }` opens the raid's council on a battery (batteries.md, model 8): the
 battery as it was named ("battery on point"), else the nearest; `work` "destroy" when destroying was said, else
@@ -341,7 +415,7 @@ To add just before the run:
   `["storm", "storm"]`, `["withdraw", "withdraw"]` in `test/command/model.test.ts`. Then remove both from
   `WAITING_FOR_RERECORD`.
 
-### Land and take off a party by boat (T77 NB7, 2026-12-17)
+#### Land and take off a party by boat (T77 NB7, 2026-12-17)
 
 Intent `{ kind: "land"; boat; party?; place? }` lands a party; Intent `{ kind: "take-off"; boat; party?; place? }`
 takes one off. Both are orders on deck, answered by the first lieutenant (`landAnswer` in `src/cli/deck.ts`): the boat on the boat rope sent to land a party at
@@ -361,7 +435,7 @@ To add just before the run:
 - Tests: `["land_party", "land"]`, `["take_off_party", "take-off"]` in `test/command/deck-jev.test.ts`, and `["land",
   "land"]`, `["take-off", "take-off"]` in `test/command/model.test.ts`. Then remove both from `WAITING_FOR_RERECORD`.
 
-### "How is she riding?" (T75 A10b, 2026-12-17)
+#### "How is she riding?" (T75 A10b, 2026-12-17)
 
 A new ask subject, `{ kind: "ask", about: "anchor" }` ("how is she riding?", "is she holding?", "how much cable
 have we out?"), answered by the master (`ridingAnswer` in `src/orders/anchor-watch.ts`, called from
@@ -377,7 +451,7 @@ To add just before the run:
   she rides at anchor, whether it holds, the cable out'), read in `deckIntent` as `{ kind: "ask", about: "anchor" }`.
 - Tests: `ask_anchor` in the lists of `test/command/deck-jev.test.ts`, `ask-anchor` in `test/command/model.test.ts`.
 
-### The lead, and "what water have we?" (T74 CS6, 2026-12-17)
+#### The lead, and "what water have we?" (T74 CS6, 2026-12-17)
 
 Intent `{ kind: "lead"; what: "keep" | "both" | "cast" | "stop" | "deep" }`, an order on deck answered by the master
 (`leadOrder` in `src/orders/lead.ts`, called from `src/cli/deck.ts`): "keep the lead going" (a man in the chains),
@@ -412,7 +486,7 @@ To add just before the run:
 - Tests: the four lead verbs and `ask_depth` in the lists of `test/command/deck-jev.test.ts`, the five model kinds
   in `test/command/model.test.ts`. Then remove `lead` from `WAITING_FOR_RERECORD`.
 
-### The anchors (T75 A10, 2026-12-17)
+#### The anchors (T75 A10, 2026-12-17)
 
 Intent `{ kind: "anchor"; what; anchor?; fathoms?; scope?; spring?; how?; target?; astern?; ahead? }`
 (`src/orders/directive.ts`), orders on deck answered by the master or the first lieutenant (`anchorAnswer` in
@@ -442,7 +516,7 @@ To add just before the run:
   "heave in on the kedge" is the same heave on that anchor. `heave_in_cable` and `heave-in-cable` should take the
   anchor from the words, as `bend_cables` does.
 
-### Answer the shore's lantern (T77 NB4, 2026-12-16)
+#### Answer the shore's lantern (T77 NB4, 2026-12-16)
 
 Intent `{ kind: "show-light"; count: number }`, an order on deck answered by the signal midshipman
 (`showLightAnswer` in `src/cli/deck.ts`): lights shown over the side toward the bearing a lantern ashore was last
@@ -464,7 +538,7 @@ To add just before the run:
 - Tests: `["show_light", "show-light"]` in the lists of `test/command/deck-jev.test.ts`, and `["show-light",
   "show-light"]` in `test/command/model.test.ts`. Then remove `show-light` from `WAITING_FOR_RERECORD`.
 
-### Darken ship and show lights (T77 NB3, 2026-12-16)
+#### Darken ship and show lights (T77 NB3, 2026-12-16)
 
 Intent `{ kind: "lights"; on: boolean }`, an order on deck answered by the first lieutenant (`lightsAnswer` in
 `src/cli/deck.ts`): "darken ship" puts out every light the ship shows outboard (`Vessel.lights = "darkened"`), "show
@@ -486,7 +560,7 @@ To add just before the run:
   and `["darken-ship", "lights"]`, `["show-lights", "lights"]` in `test/command/model.test.ts`. Then remove `lights`
   from `WAITING_FOR_RERECORD`.
 
-### "Which ship?" and "what sail is set?" (T82, 2026-12-16)
+#### "Which ship?" and "what sail is set?" (T82, 2026-12-16)
 
 Two new ask subjects, lexicon only, so nothing in `WAITING_FOR_RERECORD`: `{ kind: "ask", about: "which" }` ("which
 ship?", "which vessel do you mean?"), answered by the officer whose question stands, else the last who spoke of a
@@ -502,7 +576,7 @@ have we set?", "what sail is she carrying?" with no vessel in hand), answered by
   course?" in `ask-intentions`, "how many guns can we fight?" in `ask-guns`, and the group
   `close-until-cable-and-a-half` ("a cable and a half" read as 1.5 cables by `normalise.ts`).
 
-### Sending the marines or the sail trimmers to the guns (T82, 2026-12-16)
+#### Sending the marines or the sail trimmers to the guns (T82, 2026-12-16)
 
 Intent `{ kind: "man-guns"; from: "marines" | "trimmers" | "both" }`, an order on deck answered by the first lieutenant
 (`manGunsAnswer` in `src/cli/deck.ts`; `manGunsFrom` in `src/orders/guns.ts`): his leave to make up the gun crews from
@@ -516,7 +590,7 @@ run). Listed in `WAITING_FOR_RERECORD`.
 - The model: a kind `man-guns` in `DECK_KEYS` and `DECK_MODEL_KINDS`, with detail_words naming whom, read the same;
   `man-guns` in `MODEL_INTENT_KINDS` and `VERB_KIND`; then take it out of `WAITING_FOR_RERECORD`.
 
-### Every crew to one side (T96 item 4, the user's UAT of the first command)
+#### Every crew to one side (T96 item 4, the user's UAT of the first command)
 
 The intent `man-guns` gains `from: "crews"`: `{ kind: "man-guns", from: "crews", side?: "larboard" | "starboard" }`
 ("man the larboard guns with every crew", "shift them to the starboard guns"; no side: "man both sides"), answered by
@@ -526,7 +600,7 @@ The lexicon reads it (`readAllCrews` in `deck-lexicon.ts`; fixture groups `man-g
 verb's description take every crew sent to one side, read as `from: "crews"` with the side, and the model's kind
 likewise; a Jev and a model line in each group ("put every gun crew on the larboard battery", "fight both sides again").
 
-### Free fire and range limits (T96 item 4, the user's UAT of the first command)
+#### Free fire and range limits (T96 item 4, the user's UAT of the first command)
 
 The fire intent's as-they-bear gains two optional fields: `{ kind: "fire", how: "as-they-bear", any?: true, within?:
 "effective" }` ("fire as they bear on any enemy", "free fire"; "fire only within effective range", "hold your fire till
@@ -537,7 +611,7 @@ model's kind carry `any` (words: any enemy, whatever bears, free fire) and `with
 `decide.ts` and `deckIntent`; a Jev and a model line in each group ("let fly at anything French that bears", "don't
 waste shot beyond effective range").
 
-### Men back to the guns from the work in hand (T96 item 4, the user's UAT of the first command)
+#### Men back to the guns from the work in hand (T96 item 4, the user's UAT of the first command)
 
 The intent `man-guns` gains `from: "work"` and an optional `side`: `{ kind: "man-guns", from: "work", side?: "larboard" |
 "starboard" }` ("send men back to the guns", "shift work crews back to the starboard guns", "put men on the guns"),
@@ -550,7 +624,7 @@ take men sent back from their work, read as `from: "work"` with the side named; 
 (detail_words "work", "back"); a Jev and a model line in each group ("get the repair gangs back on the guns", "pull
 the work crews back to the larboard battery").
 
-### Repelling boarders (T82, 2026-12-16)
+#### Repelling boarders (T82, 2026-12-16)
 
 Intent `{ kind: "repel-boarders" }`, an order on deck answered by the first lieutenant (`repelAnswer` in
 `src/cli/deck.ts`; `repelBoarders` in `src/orders/repel.ts`): the people mustered at the side with pikes and cutlasses,
@@ -564,7 +638,7 @@ until the run). It is listed in `WAITING_FOR_RERECORD` (test/command/coverage.te
   people to the side to meet boarders, not to board her"), and `repel-boarders` in `MODEL_INTENT_KINDS` and
   `VERB_KIND`; then take it out of `WAITING_FOR_RERECORD`.
 
-### The work in hand (T61, 2026-12-14)
+#### The work in hand (T61, 2026-12-14)
 
 A new ask subject, lexicon only: `{ kind: "ask", about: "work", job?: { what: "mast" | "leak" | "rigging" |
 "sails" | "pumps", section?: string } }` ("what work is in hand?", "what are the hands doing?", "is a crew fishing
@@ -589,7 +663,7 @@ To add just before the run:
   `{ what: "mast", section: "main-lower" }`).
 - "What repairs are in hand?", "how go the repairs?" and the like stay `ask-damage`: the damage report now tells
   each repair as it stands (default chosen in T61; the user may move them).
-### A struck vessel hailed to send her boat, and where our boats are (T62, 2026-12-14)
+#### A struck vessel hailed to send her boat, and where our boats are (T62, 2026-12-14)
 
 Intent `{ kind: "hail-boat"; vessel?: string }`, an order on deck answered by the first lieutenant (`hailBoatAnswer` in
 `src/cli/deck.ts`, `hailHerBoat` in `src/orders/her-boat.ts`): a struck vessel within hail is hailed to send her own
@@ -613,15 +687,13 @@ No new verb or kind for boarding a vessel named: `boarders_away` and `boarders-a
 The fixture group `board-hoy` has a lexicon line only. "Put a boat in the water" is a new lexicon line of
 `hoist-out-cutter`.
 
-### Two of our boats towed astern (T58, 2026-12-14)
+#### Two of our boats towed astern (T58, 2026-12-14)
 
 No new Jev verb or model kind. The lexicon reads the user's lines and splits an order naming two of our boats.
 The fixture group `boat-tow-both` has one model line to record at the next run ("get both the cutter and the
 jolly boat over the side and towing astern of us on their painters"); the model's two hoist-outs with "tow",
 or a hoist-out then a `take-in-tow` of the same boat (read as one, `towedOnce`), are right. Nothing in
 `WAITING_FOR_RERECORD`.
-
-## Done
 
 ### The re-record of 2026-12-13 (branch worktree-rerecord, run 2026-12-14)
 

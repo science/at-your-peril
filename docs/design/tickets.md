@@ -31,7 +31,8 @@ go-ahead. Who does what:
   `docs/references/morale-in-action.md`): the officers' skills, the treatment ledger, confidence and nerve, the
   first promotions, the research K0 names. A plan for the user's go-ahead, not built.
 - **at-your-peril-48:** the paid re-record when the order-bearing landings are on main (the user's approval in its
-  own window). Then **mission 3's plan**: the Brest fleet sails for Ireland, 15 December 1796, and the sloop scouts
+  own window): **done 2026-12-19 morning**, every queued order taught (`rerecord-queue.md`, "Done"). Then **mission 3's
+  plan** (done: `the-fleet-is-out.md`): the Brest fleet sails for Ireland, 15 December 1796, and the sloop scouts
   it in a winter gale and carries the news (`the-full-game.md`, chapter 1). A plan for the user's go-ahead, with
   its research note, written as `a-particular-service.md` was.
 - **The coordinator:** relays, keeps this file, and has a morning summary ready: what landed, what each UAT

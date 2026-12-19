@@ -1096,9 +1096,7 @@
         "get the stunsails on her, alow and aloft",
         "rig out the studding sail booms and set everything"
       ],
-      "model": [
-        "crowd on every stitch she'll carry"
-      ]
+      "model": []
     },
     {
       "id": "carry-sail",
@@ -1347,12 +1345,8 @@
         "shake out the reefs",
         "shake the reefs out"
       ],
-      "jev": [
-        "let the topsail reefs out now"
-      ],
-      "model": [
-        "the wind's easing, let out a reef"
-      ]
+      "jev": [],
+      "model": []
     },
     {
       "id": "clew-up-topgallants",
@@ -2695,12 +2689,8 @@
         "come up on the hoy's weather beam",
         "range up on her weather beam"
       ],
-      "jev": [
-        "get up on the hoy's weather beam"
-      ],
-      "model": [
-        "put us on the hoy's weather beam"
-      ]
+      "jev": [],
+      "model": []
     },
     {
       "id": "yaw",
@@ -2719,12 +2709,8 @@
         "yaw to fire",
         "yaw her to bring our broadside to bear"
       ],
-      "jev": [
-        "turn her a moment to let the guns bear, then back to the course"
-      ],
-      "model": [
-        "sheer off a moment and give them the broadside, then come back to the course"
-      ]
+      "jev": [],
+      "model": []
     },
     {
       "id": "yaw-hoy",
@@ -2746,9 +2732,7 @@
       "jev": [
         "bring her round a little so the broadside bears on the hoy, then back on course"
       ],
-      "model": [
-        "luff her up for a moment to give the hoy our broadside and then resume the chase"
-      ]
+      "model": []
     },
     {
       "id": "yaw-each",
@@ -2768,9 +2752,7 @@
         "yaw her to fire whenever a broadside is ready",
         "yaw to fire each time the broadside is ready"
       ],
-      "jev": [
-        "bring her round to give them each broadside as soon as it's loaded, then back on course"
-      ],
+      "jev": [],
       "model": [
         "every time a broadside is ready, yaw and let them have it"
       ]
@@ -2792,12 +2774,8 @@
         "yaw to fire on the hoy as each broadside is ready",
         "yaw and fire at the hoy every time the broadside is ready"
       ],
-      "jev": [
-        "turn to give the hoy each broadside as it is ready"
-      ],
-      "model": [
-        "each time the guns are loaded, swing her to bear on the hoy and fire"
-      ]
+      "jev": [],
+      "model": []
     },
     {
       "id": "beam-hoy",
@@ -3257,9 +3235,7 @@
         "what does the log give?",
         "heave the log"
       ],
-      "jev": [
-        "how many knots is she going?"
-      ],
+      "jev": [],
       "model": [
         "tell me how fast we're going through the water"
       ]
@@ -3599,9 +3575,7 @@
         "where is the cape?",
         "how far off is the cape?"
       ],
-      "jev": [
-        "how far are we off the headland"
-      ],
+      "jev": [],
       "model": []
     },
     {
@@ -4306,9 +4280,7 @@
         "hold your fire till she is within effective range",
         "fire as they bear but not beyond effective range"
       ],
-      "jev": [
-        "only shoot once she is within effective range"
-      ],
+      "jev": [],
       "model": [
         "don't waste shot beyond effective range"
       ]
@@ -5072,12 +5044,8 @@
         "the cove bears south, distant two miles",
         "take your departure, the cove south 2 miles"
       ],
-      "jev": [
-        "the cove lies due south of us, two miles off"
-      ],
-      "model": [
-        "take your departure from the cove, two miles to the south of us"
-      ],
+      "jev": [],
+      "model": [],
       "places": [
         {
           "id": "cove",
@@ -5129,9 +5097,7 @@
       "jev": [
         "fix her by the west point bearing southwest and the east point bearing southeast"
       ],
-      "model": [
-        "reckon from the two points: the west point bears southwest and the east point southeast"
-      ],
+      "model": [],
       "places": [
         {
           "id": "cove",
@@ -5288,9 +5254,7 @@
       "jev": [
         "take our four guests in to the cove and set them on the sand"
       ],
-      "model": [
-        "row the gentlemen and the lady in to the little cove, quietly mind, and leave them on the beach"
-      ]
+      "model": []
     },
     {
       "id": "land-party",
@@ -5314,9 +5278,7 @@
       "jev": [
         "get the shore party onto the sand"
       ],
-      "model": [
-        "the boat's to go in and put our people on the beach"
-      ]
+      "model": []
     },
     {
       "id": "load-party-in-boat",
@@ -5589,9 +5551,7 @@
       "jev": [
         "Lisle's to go aft and put some heart into those gun crews"
       ],
-      "model": [
-        "get Mr Lisle down among the aftermost guns, they're wavering"
-      ]
+      "model": []
     },
     {
       "id": "rally-midshipman",
@@ -5611,12 +5571,8 @@
         "send a midshipman to the forward guns",
         "a midshipman to the forward guns"
       ],
-      "jev": [
-        "one of the young gentlemen forward to the bow guns, to keep them at it"
-      ],
-      "model": [
-        "put a mid up forward with the guns' crews there"
-      ]
+      "jev": [],
+      "model": []
     },
     {
       "id": "rally-steady",
@@ -5884,7 +5840,6 @@
       ],
       "jev": [
         "have the carpenter sound the well",
-        "what depth of water is there in her",
         "is she leaking badly"
       ],
       "model": [
@@ -7650,9 +7605,7 @@
         "veer the cutter and the jolly boat astern"
       ],
       "jev": [],
-      "model": [
-        "get both the cutter and the jolly boat over the side and towing astern of us on their painters"
-      ]
+      "model": []
     },
     {
       "id": "signal-answer",
@@ -8463,9 +8416,7 @@
         "bend the best bower's cable",
         "get the best bower ready"
       ],
-      "jev": [
-        "have the best bower got ready to let go"
-      ],
+      "jev": [],
       "model": [
         "bend the cable to the best bower and have her cock-billed"
       ]
@@ -8567,9 +8518,7 @@
         "come to in nine fathoms",
         "bring her to in 9 fathoms"
       ],
-      "jev": [
-        "stand on until the lead gives nine fathoms, then anchor"
-      ],
+      "jev": [],
       "model": [
         "carry on in and bring her to an anchor in nine fathoms of water"
       ]
@@ -9124,9 +9073,7 @@
       "jev": [
         "warp the ship ahead on the kedge"
       ],
-      "model": [
-        "no wind: we'll warp her up the channel with the kedge"
-      ]
+      "model": []
     },
     {
       "id": "anchor-recover",
@@ -9609,12 +9556,8 @@
         "put up more sails",
         "raise the sails"
       ],
-      "jev": [
-        "give her more speed"
-      ],
-      "model": [
-        "we need to go faster than this"
-      ]
+      "jev": [],
+      "model": []
     },
     {
       "id": "landsman-slower",

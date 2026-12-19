@@ -360,6 +360,10 @@ function values(verb: Verb, clause: string, a: JevAnswers, ctx: ParseContext, mo
       if (astern && w.rateKn === undefined && w.until === undefined && /\b(?:follow|trail|tail|tag along)\b/.test(clause) && !/\bmotions\b/.test(clause)) {
         return ok({ kind: "keep-station", target, mode: "station", position: { part: "astern", range: FOLLOW_ASTERN } });
       }
+      // Close her to a distance and run parallel to her: a station on her beam there, as the lexicon reads it whole (the live run of 2026-12-19).
+      if (w.until !== undefined && !w.position && /\b(?:parallel|abreast)\b/.test(clause)) {
+        return ok({ kind: "keep-station", target, mode: "station", position: { part: "beam", range: w.until } });
+      }
       const m = stationMode(clause, w) ?? mode;
       if (!m) return ask("Beg pardon, sir: match her speed, keep station on her, close her, or open from her?");
       const intent: Intent = { kind: "keep-station", target, mode: m };

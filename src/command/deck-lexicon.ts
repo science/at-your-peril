@@ -1891,6 +1891,8 @@ export function anchorValues(what: AnchorWhat, clause: string, ctx: ParseContext
     case "veer": return anchorOrder("veer", { ...at, ...(fathomsSaid ? fathoms : { scope: scope === "long" ? "long" : "more" }) });
     case "heave-in": return anchorOrder("heave-in", { ...at, ...(fathomsSaid ? fathoms : { scope: "short" }) });
     case "spring": {
+      // "Anchor her with a spring on the cable": coming to with a spring, not a spring on a cable already out (the live run of 2026-12-19).
+      if (/\b(?:anchor (?:her|us|ship)|we(?:'ll| will) anchor|come to (?:an )?anchor)\b/.test(clause)) return anchorValues("come-to", clause, ctx, mark);
       const target = mark ?? findVessel(clause, ctx, (c, x) => parseMark(c, x) ?? null);
       if (target && /\b(?:bear|broadside)\b/.test(clause)) return anchorOrder("spring", { how: "bear", target });
       return anchorOrder("spring", { how: /\b(?:heave|haul)\b/.test(clause) ? "heave" : "rig" });
@@ -1908,9 +1910,9 @@ export function anchorValues(what: AnchorWhat, clause: string, ctx: ParseContext
 export function sweepsValues(clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs("sweeps", clause, ctx);
   if (lexed) return lexed;
-  if (/\bhalf\b/.test(clause)) return { kind: "sweeps", work: "half" };
-  if (/\b(?:relieve|relief|fresh|change)\b/.test(clause)) return { kind: "sweeps", work: "relieve" };
-  if (/^in$|\b(?:in sweeps|lay in|unship|stow|rest|avast|belay|stop|cease)\b|\bsweeps in\b/.test(clause)) return { kind: "sweeps", work: "in" };
+  if (/\bhalf\b|\bevery other\b/.test(clause)) return { kind: "sweeps", work: "half" };
+  if (/\b(?:relieve|relief|fresh|change|new (?:hands|men)|worn out|tired)\b/.test(clause)) return { kind: "sweeps", work: "relieve" };
+  if (/^in$|\b(?:in sweeps|lay in|unship|stow|rest|avast|belay|stop|cease|inboard)\b|\bsweeps in\b/.test(clause)) return { kind: "sweeps", work: "in" };
   return { kind: "sweeps", work: "out" };
 }
 
@@ -2003,19 +2005,29 @@ export function findGunKind(clause: string): "carronades" | "long" | "chasers" |
 export function stormValues(clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs("storm", clause, ctx);
   if (lexed) return lexed;
-  const where = /\b(?:battery|fort) (?:on|at) (?:the )?([a-z]+(?: [a-z]+)?)\b/.exec(clause);
+  const where = /\b(?:battery|fort) (?:on|at) (?:the )?([a-z]+(?: (?!(?:is|was|that|which|and|the)\b)[a-z]+)?)\b/.exec(clause);
   const destroy = /\b(?:destroy|blow up|blow it up|burst|wreck)\b/.test(clause);
-  return { kind: "storm", ...(where ? { battery: `battery on ${where[1]}` } : {}), ...(destroy ? { work: "destroy" as const } : {}) };
+  // The landing place said: "ashore in the cove under the cape" (the live run of 2026-12-19).
+  const at = /\b(?:in|at|into) (?:the )?(cove(?: (?:under|below|by) (?:the )?[a-z]+)?)\b/.exec(clause);
+  return { kind: "storm", ...(where ? { battery: `battery on ${where[1]}` } : {}), ...(at ? { place: at[1]!.replace(/ the /, " ") } : {}),
+    ...(destroy ? { work: "destroy" as const } : {}) };
 }
 
 /** A party landed or taken off: the lexicon's reading, else the boat named (the cutter by default). */
 export function landingValues(kind: "land" | "take-off", clause: string, ctx: ParseContext): DeckIntent {
   const lexed = lexedAs(kind, clause, ctx);
   if (lexed) return lexed;
-  return { kind, boat: findBoat(clause) ?? "first-cutter" };
+  // The party and the cove by their words (the live run of 2026-12-19): guests or gentlemen are the passengers; the
+  // party is the party when landed and the shore party when taken off, as the lexicon reads them.
+  const party = /\b(?:passengers|guests|gentlemen|lady|agents)\b/.test(clause) ? "passengers"
+    : /\b(?:shore |landing )?party\b/.test(clause) ? (kind === "land" ? "party" : "shore party") : undefined;
+  const place = /\bcove\b/.test(clause) ? "cove" : undefined;
+  return { kind, boat: findBoat(clause) ?? "first-cutter", ...(party ? { party } : {}), ...(place ? { place } : {}) };
 }
 
 /** A departure: the lexicon's reading of the fix, else none (the master asks from what). */
 export function departureValues(clause: string, ctx: ParseContext): DeckIntent {
-  return lexedAs("departure", clause, ctx) ?? lexedAs("departure", `take a departure ${clause}`, ctx) ?? { kind: "departure", by: null };
+  // "Reckon from 48 41.5 north 2 28.3 west" (the live run of 2026-12-19): the fix without its verb.
+  const fix = clause.replace(/^(?:reckon(?:ing)? from|start (?:the )?reckoning (?:at|from)) /, "");
+  return lexedAs("departure", clause, ctx) ?? lexedAs("departure", `take a departure ${fix}`, ctx) ?? { kind: "departure", by: null };
 }

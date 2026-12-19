@@ -319,7 +319,7 @@ describe("the verbs taught at the re-record of 2026-12-19, their values read fro
   });
 
   it("the boats ashore, the raid and the departure", () => {
-    expect(read("get the passengers to the beach in the launch", jev("land_party"))).toEqual(exact({ kind: "land", boat: "launch" }));
+    expect(read("get the passengers to the beach in the launch", jev("land_party"))).toEqual(exact({ kind: "land", boat: "launch", party: "passengers" }));
     expect(read("fetch our people back from the beach", jev("take_off_party"))).toEqual(exact({ kind: "take-off", boat: "first-cutter" }));
     expect(read("go ashore and blow it up", jev("storm_battery"))).toEqual(exact({ kind: "storm", work: "destroy" }));
     expect(read("get them back to the boats", jev("withdraw_party"))).toEqual(exact({ kind: "withdraw" }));
@@ -335,5 +335,21 @@ describe("the verbs taught at the re-record of 2026-12-19, their values read fro
     expect(read("one of the young gentlemen forward to the bow guns, to keep them at it", jev("rally_people"))).toEqual(exact({ kind: "rally", how: "officer", to: "forward guns", who: "midshipman" }));
     expect(read("somebody see to the crews aft, they're faltering", jev("rally_people"))).toEqual(exact({ kind: "rally", how: "officer", to: "after guns" }));
     expect(read("the fight is his to manage now", jev("use_discretion"))).toEqual(exact({ kind: "discretion" }));
+  });
+
+  it("the readings mended after the live run of 2026-12-19", () => {
+    expect(read("just man every other oar so we keep some guns going", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "half" }));
+    expect(read("the breeze is back, bring the oars inboard", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "in" }));
+    expect(read("those men are worn out, put new hands on the sweeps", jev("sweeps"))).toEqual(exact({ kind: "sweeps", work: "relieve" }));
+    expect(read("which way to the battery from here", jev("ask_bearing", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "bearing", of: "battery" }));
+    expect(read("can you point me toward the cove", jev("ask_bearing", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "bearing", of: "cove" }));
+    expect(read("close the hoy to two cables and run along parallel with her", jev("keep_station"))).toEqual(exact({ kind: "keep-station", target: "hoy", mode: "station", position: { part: "beam", range: 370.4 } }));
+    expect(read("take our four guests in to the cove and set them on the sand", jev("land_party"))).toEqual(exact({ kind: "land", boat: "first-cutter", party: "passengers", place: "cove" }));
+    expect(read("get the shore party onto the sand", jev("land_party"))).toEqual(exact({ kind: "land", boat: "first-cutter", party: "party" }));
+    expect(read("go in and lift the shore party off the sand", jev("take_off_party"))).toEqual(exact({ kind: "take-off", boat: "first-cutter", party: "shore party" }));
+    expect(read("get the men ashore in the cove under the cape and have them take that battery", jev("storm_battery"))).toEqual(exact({ kind: "storm", place: "cove under cape" }));
+    expect(read("anchor her with a spring on the cable", jev("spring"))).toEqual(exact({ kind: "anchor", what: "come-to", spring: true }));
+    expect(read("the battery on the point is the one: land a party behind it and take it", jev("storm_battery"))).toEqual(exact({ kind: "storm", battery: "battery on point" }));
+    expect(read("reckon from 48 41.5 north, 2 28.3 west", jev("take_departure"))).toEqual(exact({ kind: "departure", by: { kind: "position", lat: 48 + 41.5 / 60, lon: -(2 + 28.3 / 60) } }));
   });
 });

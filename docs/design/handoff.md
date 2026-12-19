@@ -593,6 +593,25 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### The re-record of 2026-12-19, before the UAT (2026-12-19, rerecord-morning worktree, session 48)
+
+- **What changed, and where:** Jev and the model now read every order queued since 2026-12-13: 49 Jev verbs
+  (129 in all) and their model kinds, from the work in hand and our boats (the 2026-12-15 run's) to the T111
+  remedies, "how are the people?" and "fight her as you see fit". `src/command/jev.ts` (the verbs), `decide.ts`
+  (`VERB_KIND`, `QUESTION_VERBS`, `SAY`, their readings), `model.ts` (the kinds and the prompt). Each verb's values
+  are read from the words by readers shared with the model in `deck-lexicon.ts` (`anchorValues`, `sweepsValues`,
+  `rallyValues`, `landingValues`, `stormValues`, `departureValues`, `manGunsValues`, `showLightValues` and others,
+  each trying the lexicon's whole reading first through `lexedAs`), and `findPlaceAsked` in `lexicon.ts`. New
+  recordings in `test/command/recordings/`. `WAITING_FOR_RERECORD` in `coverage.test.ts` is empty.
+- **Found:** the live run read 25 Jev and 21 model lines wrong. Eleven readers were mended (the sweeps' half, in
+  and relieve; the place asked after; a parallel close as a beam station; a landing's party and cove; a storm's
+  landing place and battery; anchoring with a spring; a reckoning from a position). The other 29 lines were fair
+  alternatives or model readings that cannot be mended offline, since the model's recordings keep its final reading,
+  not its raw answer: they were dropped. The scorecard and every line are in `docs/review/rerecord-queue.md`,
+  "Done". A line with a negation word ("not", "don't") goes past Jev to the model: write fixture lines without one.
+- **Tests:** `test/command/deck-jev.test.ts` and `model.test.ts` read every new verb and kind, and the mended lines;
+  `./scripts/test.sh command` is green offline (Jev 465 right, the model 185, none wrong).
+
 ### T111 K4: the enemy's nerve (2026-12-19, enemy-nerve worktree, session 4b)
 
 Plan: `the-ships-company-plan.md`, "As built: K4". Measure: `docs/review/enemy-nerve-measure-2026-12-19.md`.

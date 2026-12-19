@@ -215,11 +215,11 @@ entry there, and here change only the line it changes.
 - **Built 2026-12-11, bow and stern chasers** (`chasers.md`): each class's chase guns
   (`ShipClass.chasers`) shifted to the bow or stern ports by "shift guns to the bow ports"
   (`src/orders/chasers.ts`), bearing ahead or astern and laid on the pitch under "fire as they
-  bear"; forbidden in the exercises; the `chasers` intent waits for the paid re-record.
+  bear"; forbidden in the exercises; Jev and the model read the `chasers` intent.
 - **Built 2026-12-11, make for and intercept a ship** (`make-for-and-intercept.md`, ticket T3):
   "make for the brig" chases her by her bearing; "intercept the brig" steers for where the two
   would meet by the watch's figure (`src/orders/chase.ts`, `interceptTime` in `core/relative.ts`);
-  the `intercept` intent's Jev verb and model kind wait for the paid re-record.
+  Jev and the model read the `intercept` intent.
 - **Built 2026-12-10, fog for every ship** (`fog-for-every-ship.md`, ticket T2): other ships'
   commanders see only what their own book holds (`sightOf`); the opposing captain searches for a
   ship lost in fog and thinks again when she is sighted.
@@ -246,7 +246,7 @@ entry there, and here change only the line it changes.
   calm, 1¾ to 2½ knots (`src/orders/sweeps.ts`), the men from the watch or the after guns, tiring after an hour;
   "out sweeps", "man half the sweeps", "in sweeps", "relieve the men at the sweeps"; the master and the first lieutenant
   offer them; sweeps shot away; the French sweep by their routines; in a calm nobody tacks or wears (`closestToWind`);
-  the demo is `test/cli/sweeps-demo.test.ts`. The words wait for the paid re-record.
+  the demo is `test/cli/sweeps-demo.test.ts`. The words taught to Jev and the model at the re-record of 2026-12-19.
 - **Built 2026-12-18, sailing directions** (`sailing-directions.md`, T104): `directions` below reads the book for the
   coast she is on (`src/coast/directions.ts`): Faden's *Petit Neptune Français* verbatim for Cape Frehel, La Fresnaye
   and Bréhat, the master giving his French fathoms in ours; Erquy road the game's own ("the Jersey pilots"); each set
@@ -254,7 +254,7 @@ entry there, and here change only the line it changes.
 - **Built 2026-12-11, towing** (`towing.md`): a hawser between two ships as a damped spring
   (`src/orders/tow.ts`, one of `ShipState.pulls`), jerked by the sea, parting past its strength; a hulk
   is the hardest tow, a ship under a little sail the easiest; "take the brig in tow", "cast off the
-  tow"; the `tow` intent waits for the paid re-record.
+  tow"; Jev and the model read the `tow` intent.
 - **Built 2026-12-12, T16, the engine made quicker from profiles** (`./scripts/test.sh profile`;
   handoff log "T16"): about 1.8 times on the bench's step and 3 on a sail-table ladder, the game
   unchanged. Next, after the UAT: `stepShip`'s and `stepWorld`'s own bodies (`step.ts`, `world.ts`).
