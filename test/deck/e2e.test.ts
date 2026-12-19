@@ -1022,11 +1022,12 @@ describe.skipIf(!RUN)("our boat in the water, named on her side (T122, the user'
     await server?.close();
   });
 
-  it("names the cutter where she lies alongside and says which side; looking forward, her name is on the larboard hand", async () => {
+  it("names the cutter where she lies alongside and says which side; looking ahead, her name is on the larboard hand", async () => {
     const label = () => page.evaluate(() => [...document.querySelectorAll("#labels .label")].map((e) => ({ text: e.textContent ?? "", x: e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 })).find((l) => /^The cutter/.test(l.text)));
-    await page.evaluate(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = -70; });
+    // From the quarterdeck she lies abreast the main mast, some 25 degrees on the larboard bow: looking ahead, left of centre.
+    await page.evaluate(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 0; });
     await page.waitForFunction(() => [...document.querySelectorAll("#labels .label")].some((e) => /^The cutter alongside to larboard/.test(e.textContent ?? "")), undefined, { timeout: 10_000 });
-    expect((await label())!.x).toBeLessThan(1400 / 2 + 200);
+    expect((await label())!.x).toBeLessThan(1400 / 2);
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: join(SHOTS, "19-cutter-alongside.png") }); }
     // Looking aft over the starboard quarter she is out of the picture: a marker on the edge says where.
     await page.evaluate(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.yaw = 150; });
