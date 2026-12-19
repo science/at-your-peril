@@ -109,6 +109,8 @@ export function engaged(world: World, v: Vessel = ours(world)): string | null {
 export function beatToQuarters(world: World, v: Vessel = ours(world)): QuartersAnswer {
   if (v.quarters) return { ok: false, why: "at quarters" };
   if (hasStruck(world, v)) return { ok: false, why: "struck" }; // she stays struck (T54)
+  // The people below for a disguise come up to their quarters (T120, disguise.ts).
+  if (v.disguise) delete v.disguise.below;
   const seconds = clearingTime(world, v);
   v.quarters = { since: world.t, readyAt: world.t + seconds };
   return { ok: true, seconds };

@@ -156,7 +156,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
 
   // The Pelican's officers speak by name in every level she sails, as in the first command (T49; the agent's UAT,
   // 2026-12-19: "Mr Penhallow (Master)" in the first command, "Master" from the landing on, in the same career).
-  if (!world.people && ours(world).ship.name === "Pelican") world.people = PELICAN_PEOPLE.map(({ role, name, short }) => ({ role, name, short }));
+  if (!world.people && ours(world).ship.name === "Pelican") world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(french ? { french } : {}) }));
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),

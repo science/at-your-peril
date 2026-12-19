@@ -1,0 +1,235 @@
+/**
+ * Disguise under false colours (T120, the user, 2026-12-19; docs/design/the-merchant-masters.md, "Disguise"): four
+ * orders, each slowing a merchant master's doubt of the sloop while it lasts, each at a cost.
+ */
+import { describe, expect, it } from "vitest";
+import type { Rng } from "../../src/core/rng.ts";
+import { CABLE, NAUTICAL_MILE } from "../../src/core/units.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { showColours } from "../../src/orders/colours.ts";
+import {
+  BELOW_HANDS, BELOW_HELPS, doubtOf, peopleBelow, HAIL_FOR, HAIL_HELPS, orderDisguise, SLACK_HELPS, WAVE_AGAIN, WAVE_FOR, WAVE_HELPS, WAVE_ODD, WAVE_SEEN,
+} from "../../src/orders/disguise.ts";
+import { DOUBT_RANGE, PLAIN_RANGE, seesThrough } from "../../src/orders/merchant-master.ts";
+import { ours, type Vessel, type World } from "../../src/orders/world.ts";
+import { readOurColours, sail } from "./support.ts";
+import { stepConvoy } from "../../src/orders/convoy.ts";
+import { crewlessGuns } from "../../src/orders/guns.ts";
+import { beatToQuarters } from "../../src/orders/quarters.ts";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute } from "../../src/cli/session.ts";
+import { carryOutDeck } from "../../src/cli/deck.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { describeEvent } from "../../src/present/text.ts";
+
+const vessel = (w: World, id: string): Vessel => w.ships.find((v) => v.id === id)!;
+/** Put a vessel `m` metres off on the sloop's beam. */
+function abeam(w: World, id: string, m: number): void {
+  const us = ours(w).ship, v = vessel(w, id).ship, r = ((us.heading + 90) * Math.PI) / 180;
+  v.x = us.x + Math.sin(r) * m;
+  v.y = us.y + Math.cos(r) * m;
+}
+/** Dice that always throw `x`. */
+const throws = (x: number) => ({ next: () => x }) as unknown as Rng;
+
+describe("the doubt's rate (seesThrough)", () => {
+  it("a doubt at a fraction of its rate is that much less likely in a look; with PLAIN_RANGE held, within hail he is not certain", () => {
+    const w = createFirstCommand(1);
+    showColours(ours(w), "french");
+    const m = () => ({ kind: "ordinary" as const, kept: 1 });
+    // At the full rate a throw of 0.015 in a minute's look doubts (0.02); at half the rate (about 0.01) it does not.
+    const full = m(), half = m();
+    seesThrough(w, full, DOUBT_RANGE - 10, throws(0.015), 60);
+    seesThrough(w, half, DOUBT_RANGE - 10, throws(0.015), 60, { rate: 0.5, plain: true });
+    expect(full.kept).toBeLessThan(1);
+    expect(half.kept).toBe(1);
+    expect(seesThrough(w, m(), PLAIN_RANGE - 10, throws(0.99), 60)).toBe(true);
+    expect(seesThrough(w, m(), PLAIN_RANGE - 10, throws(0.99), 60, { rate: 0.5, plain: false })).toBe(false);
+  });
+});
+
+describe("the four disguises, as the merchants see them (doubtOf)", () => {
+  it("nothing done, the doubt is as it was", () => {
+    const w = createFirstCommand(1);
+    expect(doubtOf(w, vessel(w, "marie-jeanne"), 3 * CABLE)).toEqual({ rate: 1, plain: true });
+  });
+
+  it("wave and cheer: half the rate within three cables for five minutes, then twice it; not seen further off", () => {
+    const w = createFirstCommand(1);
+    const mj = vessel(w, "marie-jeanne");
+    abeam(w, "marie-jeanne", 2 * CABLE);
+    orderDisguise(w, { kind: "disguise", how: "wave" });
+    expect(doubtOf(w, mj, 2 * CABLE).rate).toBeCloseTo(WAVE_HELPS);
+    expect(doubtOf(w, mj, WAVE_SEEN + 10).rate).toBe(1);
+    sail(w, WAVE_FOR + 10);
+    expect(doubtOf(w, mj, 2 * CABLE).rate).toBeCloseTo(WAVE_ODD);
+    expect([WAVE_SEEN, WAVE_FOR, WAVE_HELPS, WAVE_ODD, WAVE_AGAIN]).toEqual([3 * CABLE, 300, 0.5, 2, 900]);
+  });
+
+  it("the people below: two fifths of the rate where she can make out our people", () => {
+    const w = createFirstCommand(1);
+    abeam(w, "marie-jeanne", 3 * CABLE);
+    sail(w, 10);
+    orderDisguise(w, { kind: "disguise", how: "below" });
+    expect(BELOW_HELPS).toBe(0.4);
+    expect(doubtOf(w, vessel(w, "marie-jeanne"), 3 * CABLE).rate).toBeCloseTo(BELOW_HELPS);
+  });
+
+  it("Mr Lisle's hail: for ten minutes, half the rate and no certainty within hail, for those he hailed", () => {
+    const w = createFirstCommand(1);
+    abeam(w, "marie-jeanne", CABLE);
+    orderDisguise(w, { kind: "disguise", how: "hail-french" });
+    expect(doubtOf(w, vessel(w, "marie-jeanne"), CABLE)).toEqual({ rate: HAIL_HELPS, plain: false });
+    expect(doubtOf(w, vessel(w, "deux-freres"), CABLE)).toEqual({ rate: 1, plain: true });
+    sail(w, HAIL_FOR + 10);
+    expect(doubtOf(w, vessel(w, "marie-jeanne"), CABLE)).toEqual({ rate: 1, plain: true });
+  });
+
+  it("a slack ship: seven tenths of the rate wherever his doubt runs, short of hail", () => {
+    const w = createFirstCommand(1);
+    orderDisguise(w, { kind: "disguise", how: "slack" });
+    expect(SLACK_HELPS).toBe(0.7);
+    expect(doubtOf(w, vessel(w, "marie-jeanne"), 3 * CABLE).rate).toBeCloseTo(SLACK_HELPS);
+    expect(doubtOf(w, vessel(w, "marie-jeanne"), PLAIN_RANGE - 10).rate).toBe(1);
+  });
+
+  it("they multiply: the people below and a slack ship", () => {
+    const w = createFirstCommand(1);
+    abeam(w, "marie-jeanne", 3 * CABLE);
+    sail(w, 10);
+    orderDisguise(w, { kind: "disguise", how: "below" });
+    orderDisguise(w, { kind: "disguise", how: "slack" });
+    expect(doubtOf(w, vessel(w, "marie-jeanne"), 3 * CABLE).rate).toBeCloseTo(BELOW_HELPS * SLACK_HELPS);
+    expect(BELOW_HANDS).toBeCloseTo(1 / 3);
+    expect(NAUTICAL_MILE).toBeGreaterThan(DOUBT_RANGE);
+  });
+});
+
+describe("the convoy, disguised", () => {
+  /** One look of the convoy, now. */
+  const look = (w: World) => { w.convoy!.nextLook = w.t; return stepConvoy(w, []); };
+  const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
+
+  it("within hail an ordinary master sees through us; hailed in French by Mr Lisle, he does not", () => {
+    for (const hail of [false, true]) {
+      const w = createFirstCommand(1);
+      showColours(ours(w), "french");
+      cv(w, "marie-jeanne").master = { kind: "ordinary", kept: 1 };
+      abeam(w, "marie-jeanne", CABLE);
+      readOurColours(w, "marie-jeanne");
+      if (hail) expect(orderDisguise(w, { kind: "disguise", how: "hail-french" })).toMatch(/Mr Lisle hails Marie-Jeanne in French/);
+      look(w);
+      expect(cv(w, "marie-jeanne").believes, String(hail)).toBe(hail ? "friend" : "enemy");
+    }
+  });
+
+  it("a hail in poor French gives us away about one time in three: she knows us at the next look", () => {
+    let gave = 0;
+    const tries = 60;
+    for (let i = 0; i < tries; i++) {
+      const w = createFirstCommand(1);
+      w.people = [{ role: "second-lieutenant", name: "Mr Henry Lisle", short: "Mr Lisle" }, { role: "master", name: "Mr Josiah Penhallow", short: "Mr Penhallow", french: "poor" }];
+      showColours(ours(w), "french");
+      cv(w, "marie-jeanne").master = { kind: "stubborn", kept: 1 }; // only the hail can give us away
+      abeam(w, "marie-jeanne", CABLE);
+      readOurColours(w, "marie-jeanne");
+      sail(w, i); // a different moment, different dice
+      abeam(w, "marie-jeanne", CABLE);
+      expect(orderDisguise(w, { kind: "disguise", how: "hail-french" })).toMatch(/Mr Penhallow hails Marie-Jeanne, in such French as he has/);
+      look(w);
+      if (cv(w, "marie-jeanne").believes === "enemy") gave++;
+    }
+    expect(gave / tries).toBeGreaterThan(0.15);
+    expect(gave / tries).toBeLessThan(0.55);
+  });
+
+  it("with nobody aboard who has French, or Mr Lisle away in a boat, none is hailed", () => {
+    const w = createFirstCommand(1);
+    abeam(w, "marie-jeanne", CABLE);
+    w.people = w.people!.filter((p) => !p.french);
+    expect(orderDisguise(w, { kind: "disguise", how: "hail-french" })).toBe("None of us has the French for it, sir.");
+  });
+});
+
+describe("the people below: the cost", () => {
+  it("the sails worked by a third of her hands, and no gun worked; up the people, and both are as they were", () => {
+    const w = createFirstCommand(1);
+    expect(crewlessGuns(ours(w))).toBe(0);
+    orderDisguise(w, { kind: "disguise", how: "below" });
+    sail(w, 1);
+    expect(ours(w).ship.crew.hands).toBeCloseTo(BELOW_HANDS);
+    expect(crewlessGuns(ours(w))).toBe((ours(w).cls.armament ?? []).length);
+    expect(orderDisguise(w, { kind: "disguise", how: "up" })).toBe("Aye aye, sir: up the people!");
+    sail(w, 1);
+    expect(ours(w).ship.crew.hands).toBeUndefined();
+    expect(crewlessGuns(ours(w))).toBe(0);
+  });
+
+  it("beating to quarters brings them up; a cheer does too", () => {
+    const w = createFirstCommand(1);
+    orderDisguise(w, { kind: "disguise", how: "below" });
+    beatToQuarters(w);
+    expect(peopleBelow(ours(w))).toBe(false);
+    orderDisguise(w, { kind: "disguise", how: "below" });
+    expect(orderDisguise(w, { kind: "disguise", how: "wave" })).toMatch(/Up from below, lads!/);
+    expect(peopleBelow(ours(w))).toBe(false);
+  });
+
+  it("with the nerve model, men below for the disguise are not men gone below in fear", () => {
+    const w = createFirstCommand(1);
+    w.nerve = true;
+    beatToQuarters(w);
+    sail(w, 400);
+    orderDisguise(w, { kind: "disguise", how: "below" });
+    const said = sail(w, 120);
+    expect(said.filter((e) => e.type === "NerveChanged" && (e.data!.state === "breaking" || e.data!.state === "broken"))).toEqual([]);
+    for (const g of Object.values(ours(w).nerve?.groups ?? {})) expect(g.state).not.toMatch(/break|broken/);
+  });
+});
+
+describe("wave and cheer kept up, and the slack ship ended", () => {
+  it("cheering past five minutes, the first lieutenant says it looks odd, once; not again within a quarter of an hour", () => {
+    const w = createFirstCommand(1);
+    orderDisguise(w, { kind: "disguise", how: "wave" });
+    const said = sail(w, WAVE_FOR + 30).filter((e) => e.type === "CheeringOdd");
+    expect(said).toHaveLength(1);
+    expect(describeEvent(said[0]!, w)).toMatch(/they've cheered her five minutes, sir: much more and it'll look odd/i);
+    expect(orderDisguise(w, { kind: "disguise", how: "up" })).toMatch(/that'll do, lads/);
+    expect(orderDisguise(w, { kind: "disguise", how: "wave" })).toMatch(/not a quarter of an hour since/);
+    sail(w, WAVE_AGAIN);
+    expect(orderDisguise(w, { kind: "disguise", how: "wave" })).toMatch(/give 'em a cheer/);
+  });
+
+  it("slack, she takes in her topgallants; all sail made ends it, and the master says so", () => {
+    const w = createFirstCommand(1);
+    const tg = ours(w).cls.sails.filter((x) => /topgallant/.test(x.id)).map((x) => x.id);
+    expect(tg.some((id) => ours(w).ship.sails[id]!.stage === "set")).toBe(true);
+    orderDisguise(w, { kind: "disguise", how: "slack" });
+    sail(w, 240);
+    expect(tg.every((id) => ours(w).ship.sails[id]!.stage !== "set")).toBe(true);
+    expect(ours(w).ship.crew.slack).toBe(true);
+    issueOrder(w, { kind: "make-sail", preset: "all sail" });
+    const said = sail(w, 1).filter((e) => e.type === "SlackEnded");
+    expect(said).toHaveLength(1);
+    expect(describeEvent(said[0]!, w)).toMatch(/That's the end of the slack ship, sir/);
+    expect(ours(w).ship.crew.slack).toBeUndefined();
+  });
+});
+
+describe("the disguise ordered on deck (the REPL)", () => {
+  const OPTS = { seed: 1, autoPause: "off", station: null, save: null, par: false } as const;
+  const start = () => { const r = startLevel("first-command", OPTS); if ("error" in r) throw new Error(r.error); return r.session; };
+  const say = (s: ReturnType<typeof start>, line: string) => execute(s, line).join("\n");
+
+  it("beat to quarters quietly with the people below: the first lieutenant asks first, and yes brings them up", () => {
+    const s = start(), w = s.clock.world;
+    carryOutDeck(w, { kind: "disguise", how: "below" });
+    const asked = say(s, "beat to quarters quietly");
+    expect(asked).toMatch(/The people are below, sir: bring them up to quarters and she'll show every man of them\. Shall I\?/);
+    expect(peopleBelow(ours(w))).toBe(true);
+    expect(ours(w).quarters).toBeUndefined();
+    say(s, "yes");
+    expect(peopleBelow(ours(w))).toBe(false);
+    expect(ours(w).quarters).toBeDefined();
+  });
+});

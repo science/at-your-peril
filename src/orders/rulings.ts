@@ -15,6 +15,7 @@
  * thresholds, and lifted at the retreat. Milestone 2 keeps this model for real shot and drops only
  * the umpire's label (roadmap.md, step 7). Every figure marked ESTIMATE is a design figure.
  */
+import { BELOW_HANDS } from "./disguise.ts";
 import { sweepStruck } from "./sweeps.ts";
 import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { strikesWhy } from "./strike.ts";
@@ -656,7 +657,7 @@ function noteSilent(world: World, v: Vessel): void {
 /** Bring the ship into line with her rulings: the groups' numbers, her hands, her rigging, her steering. */
 export function enforce(world: World, v: Vessel): void {
   const r = v.rulings;
-  if (!r && !v.parties && !v.nerve) return;
+  if (!r && !v.parties && !v.nerve && !v.disguise) return;
   const bill = billFor(v.cls);
   // Men out of action, and men away in a work party (parties.ts): both gone from their station.
   const gone = (id: string) => (r?.out[id] ?? 0) + menAway(v, id);
@@ -698,8 +699,9 @@ export function enforce(world: World, v: Vessel): void {
   const trimmers = bill.groups.find((g) => g.id === "sail-trimmers")?.men ?? 0;
   const outT = v.nerve ? trimmers - (trimmers - gone("sail-trimmers")) * nerveWork(v.nerve, "sail-trimmers") : gone("sail-trimmers");
   // Flagging trimmers work the braces slower, as flagging gunners serve the guns (the coordinator's default, 2026-12-19).
-  const share = trimmers > 0 ? ((trimmers - outT) / trimmers) * nerveSkill(v.nerve, "sail-trimmers") : 1;
-  if (trimmers > 0 && share < 1) v.ship.crew.hands = Math.max(0.1, share);
+  // The people below for a disguise (T120): a dozen hands work her sails.
+  const share = (trimmers > 0 ? ((trimmers - outT) / trimmers) * nerveSkill(v.nerve, "sail-trimmers") : 1) * (v.disguise?.below ? BELOW_HANDS : 1);
+  if (share < 1) v.ship.crew.hands = Math.max(0.1, share);
   else delete v.ship.crew.hands;
   if (!r) return;
   const fouled = Object.fromEntries(r.cut.map((c) => [c.group, true])) as Partial<Record<TrimGroupId, boolean>>;
@@ -779,7 +781,7 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
   }
   for (const v of world.ships) {
     const r = v.rulings;
-    if (!r) { if (v.parties || v.nerve) enforce(world, v); continue; }
+    if (!r) { if (v.parties || v.nerve || v.disguise) enforce(world, v); continue; }
     const fresh = byShip.get(v) ?? [];
     repair(world, v);
     enforce(world, v);

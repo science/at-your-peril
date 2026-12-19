@@ -3,6 +3,7 @@
  * A helm or manoeuvre order replaces the one in force; a sail order runs alongside it.
  * "Belay" cancels the order in force and steadies her on her present heading.
  */
+import { sailEndsSlack } from "./disguise.ts";
 import { orderSweeps } from "./sweeps.ts";
 import { orderedPlace, placeTarget } from "./level-orders.ts";
 import { leeRoomPoint } from "./pilotage.ts";
@@ -61,6 +62,8 @@ import { enforce } from "./rulings.ts";
 export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world)): Order {
   const order: Order = { id: world.nextOrderId++, spec, issuedAt: world.t, status: "active" };
   v.ordered = (v.ordered ?? 0) + 1;
+  // Sail made that a merchantman would not show ends a slack ship's disguise (T120).
+  if (v.disguise?.slack) sailEndsSlack(v, spec);
   const { crew, ship, cls } = v;
   const mine = isOurs(world, v);
   const env = envOf(world);

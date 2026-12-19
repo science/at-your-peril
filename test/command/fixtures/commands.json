@@ -5600,6 +5600,166 @@
       ]
     },
     {
+      "id": "disguise-wave",
+      "section": "deck",
+      "status": "active",
+      "canonical": "have the crew wave and caper at them",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "disguise",
+          "how": "wave"
+        }
+      },
+      "lexicon": [
+        "have the crew wave and caper at them",
+        "have the people line the rail and wave",
+        "wave your hats",
+        "line the rail and wave and cheer",
+        "let the men wave to her",
+        "cheer them as friends"
+      ],
+      "jev": [
+        "get the lads at the rail waving like long lost cousins"
+      ],
+      "model": [
+        "have the hands jump about and wave to the merchant like we're glad to see her"
+      ]
+    },
+    {
+      "id": "disguise-below",
+      "section": "deck",
+      "status": "active",
+      "canonical": "send the people below",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "disguise",
+          "how": "below"
+        }
+      },
+      "lexicon": [
+        "send the people below",
+        "send the hands below but a dozen",
+        "get the men below",
+        "all hands below but a dozen",
+        "hide the crew",
+        "keep the people below out of sight"
+      ],
+      "jev": [
+        "get most of the crew off the deck so we look short-handed"
+      ],
+      "model": [
+        "clear everyone off the upper deck except a few men, so we look like a merchant crew"
+      ]
+    },
+    {
+      "id": "disguise-up",
+      "section": "deck",
+      "status": "active",
+      "canonical": "up the people",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "disguise",
+          "how": "up"
+        }
+      },
+      "lexicon": [
+        "up the people",
+        "bring the people up",
+        "bring the hands on deck",
+        "stop the cheering",
+        "enough waving",
+        "men on deck again"
+      ],
+      "jev": [
+        "get everyone back up top"
+      ],
+      "model": [
+        "call the crew back up from below"
+      ]
+    },
+    {
+      "id": "disguise-end",
+      "section": "deck",
+      "status": "active",
+      "canonical": "belay the disguise",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "disguise",
+          "how": "end"
+        }
+      },
+      "lexicon": [
+        "belay the disguise",
+        "drop the disguise",
+        "enough of the masquerade",
+        "no more play acting",
+        "end the pretence"
+      ],
+      "jev": [
+        "stop pretending, we're done with that"
+      ],
+      "model": [
+        "forget the act, go back to normal"
+      ]
+    },
+    {
+      "id": "disguise-hail-french",
+      "section": "deck",
+      "status": "active",
+      "canonical": "hail her in French",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "disguise",
+          "how": "hail-french"
+        }
+      },
+      "lexicon": [
+        "hail her in french",
+        "have mr lisle hail her in french",
+        "speak to them in french",
+        "answer her in french",
+        "have the lieutenant hail them in french",
+        "hail her en francais"
+      ],
+      "jev": [
+        "shout something to them in their own language"
+      ],
+      "model": [
+        "get Lisle to call across to the merchant in French"
+      ]
+    },
+    {
+      "id": "disguise-slack",
+      "section": "deck",
+      "status": "active",
+      "canonical": "look like a slack ship",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "disguise",
+          "how": "slack"
+        }
+      },
+      "lexicon": [
+        "look like a slack ship",
+        "make her look like a merchantman",
+        "sail like a coaster",
+        "slack ship",
+        "sail her sloppily"
+      ],
+      "jev": [
+        "handle the ship badly on purpose so she seems like a trader"
+      ],
+      "model": [
+        "sail her carelessly, no topgallants, like a merchant would"
+      ]
+    },
+    {
       "id": "fight-as-you-see-fit",
       "section": "deck",
       "status": "active",

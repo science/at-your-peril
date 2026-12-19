@@ -80,6 +80,7 @@ import { anchorAnswer } from "./anchor-deck.ts";
 import { PLACES } from "../coast/places.ts";
 import { giveDiscretion } from "../orders/wounded.ts";
 import { orderRally } from "../orders/remedies.ts";
+import { orderDisguise, peopleBelow } from "../orders/disguise.ts";
 
 /** Whether our ship has a mizzen mast (a brig has not). */
 const hasMizzen = (world: World): boolean => ours(world).cls.sails.some((x) => x.mast === "mizzen");
@@ -927,7 +928,7 @@ function boatInTheWay(world: World, side?: GunSide): string {
  * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
  */
 function deckSpeaker(order: DeckIntent): Speaker {
-  if (order.kind === "make-of" || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
+  if (order.kind === "make-of" || (order.kind === "disguise" && order.how === "slack") || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
   if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel" || order.kind === "show-light") return "signal-midshipman";
   return "first-lieutenant";
 }
@@ -999,6 +1000,11 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return [`Aim at her ${order.aim}, aye aye, sir.${word ? ` ${word}` : ""}`];
   }
   if (order.kind === "cease-fire") return [ceaseFiring(world).ok ? "Cease firing, aye aye, sir." : "We're not firing, sir."];
+  // Quietly, with the people below for a disguise (T120): bringing them up shows them, so he asks first.
+  if (order.kind === "quarters" && order.beat === "to" && order.quietly && peopleBelow(ours(world)) && !atQuarters(world)) {
+    offerQuarters(world, "the people below");
+    return ["The people are below, sir: bring them up to quarters and she'll show every man of them. Shall I?"];
+  }
   if (order.kind === "quarters") return quartersAnswer(world, order.beat === "to" ? beatToQuarters(world) : beatRetreat(world), order.quietly);
   if (order.kind === "cast-off") return answer(castOff(world), "Cast off, aye aye, sir. Let go the grapnels.", CAST_OFF_SAYS);
   // A boat in tow astern of a prize is got back first: the recall veers her down to us, or says how (the user, 2026-12-11).
@@ -1067,6 +1073,7 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "withdraw") return withdrawAnswer(world);
   if (order.kind === "discretion") return [giveDiscretion(world)];
   if (order.kind === "rally") return [orderRally(world, order)];
+  if (order.kind === "disguise") return [orderDisguise(world, order)];
   if (order.kind === "sweeps") {
     const me = ours(world), said = orderSweeps(world, me, order.work);
     enforce(world, me);

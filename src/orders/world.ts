@@ -13,6 +13,7 @@ import type { Company, NerveState } from "../crew/company.ts";
 import { stepSweeps, type SweepsAt } from "./sweeps.ts";
 import { stepNerve } from "./nerve.ts";
 import { stepRemedies, type Remedies } from "./remedies.ts";
+import { stepDisguise, type Disguise } from "./disguise.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { boardingQuarry, holdPrize, stepBoardPrize, type PrizeBoarding } from "./board-prize.ts";
@@ -161,7 +162,7 @@ export interface World {
    * Our people the level names (T49): the career's officers ("Mr Robert Ashby", "Mr Ashby"), each by his post. Absent
    * where the level names none (working up's Apollo): there the officers speak by their posts alone.
    */
-  people?: { role: string; name: string; short: string }[];
+  people?: { role: string; name: string; short: string; french?: "fluent" | "poor" }[];
   /** A copy of the world sailed ahead for a forecast (reckoning.ts): other ships' commanders give no new orders in it. */
   forecast?: boolean;
   /**
@@ -316,6 +317,8 @@ export interface Vessel {
   sweeps?: SweepsAt;
   /** The captain's remedies for his people's nerve, ordered this action (--nerve; remedies.ts). */
   remedies?: Remedies;
+  /** Her disguise under false colours (T120, disguise.ts): absent until first ordered. */
+  disguise?: Disguise;
   /**
    * Her company's tempers by quarter-bill group (the-ships-company-plan.md, K1; crew/company.ts): absent at par, set by the
    * career's spirits for ours and by a French crew's draw for hers. Read through `companyOf` (orders/company.ts).
@@ -758,6 +761,8 @@ export function stepWorld(world: World): GameEvent[] {
   for (const [id, list] of ruled.aboard) aboard.get(id)?.push(...list);
   // Each ship's people at quarters: worn by their losses, broken at a shock (--nerve; the-ships-company-plan.md, K2).
   if (world.nerve) { events.push(...stepNerve(world)); stepRemedies(world); }
+  // A disguise under false colours (T120): the cheering kept up too long, the slack ship ended by sail made.
+  if (me.disguise) events.push(...stepDisguise(world));
   // The batteries ashore take their strikes, and slacken or fall silent (batteries.md, model 3).
   if (world.batteries) {
     events.push(...stepBatteries(world, shot));

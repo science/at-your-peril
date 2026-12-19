@@ -927,8 +927,28 @@ function readRally(said: string): DeckIntent | null {
   return null;
 }
 
+/** The people, as the captain names them for a disguise. */
+const PEOPLE = "(?:the )?(?:people|hands|men|crew|ship's company|lads|watch below)";
+/** Disguise under false colours (T120; the-merchant-masters.md, "Disguise"). Read from words with "the" dropped (`wordsOf`). */
+const DISGUISE: [DisguiseHow, RegExp][] = [
+  ["wave", new RegExp(`^(?:have |let |get |set |tell )?${PEOPLE} (?:to )?(?:(?:line (?:the )?rail|go to (?:the )?rail) and )?(?:wave|caper)\\b.*$|^(?:line (?:the )?rail and )?(?:wave|waving) (?:and cheer|your hats|their hats|hats|to them|at them|to her|at her)\\b.*$|^wave and caper\\b.*$|^(?:have them|let them) (?:wave|caper)\\b.*$|^cheer (?:them|her) as (?:a )?friends?$`)],
+  ["below", new RegExp(`^(?:send|get|order|keep|put) ${PEOPLE} (?:down )?below(?: but (?:a dozen|twelve)(?: hands| men)?)?(?: (?:out of sight|to hide them))?$|^all (?:hands|(?:the )?people|(?:the )?men) below but (?:a dozen|twelve)(?: hands| men)?$|^hide ${PEOPLE}(?: below)?$|^(?:clear|empty) (?:the )?decks? of (?:people|men|hands)$`)],
+  ["up", new RegExp(`^(?:up|bring up) ${PEOPLE}$|^bring ${PEOPLE} (?:up|on deck|back on deck)$|^${PEOPLE} (?:up|on deck) again$|^that ?ll do lads$|^stop (?:the )?(?:waving|cheering|capering)$|^(?:enough|belay the) (?:waving|cheering|capering)$`)],
+  ["end", new RegExp(`^(?:belay|drop|end|stop|enough of) (?:the )?(?:disguise|masquerade|play acting|play\\s?act|pretence|pretense|act)$|^no more (?:disguise|masquerade|play acting)$`)],
+  ["hail-french", new RegExp(`^(?:have |let |get )?(?:mr [a-z]+ |(?:the )?(?:second )?lieutenant |someone |somebody )?(?:hail|speak to|answer|talk to|call to|call out to) (?:her|them|[a-z' ]+|[a-z' ]+) in french$|^hail (?:her|them) en francais$`)],
+  ["slack", new RegExp(`^(?:look|sail|handle her|act) like (?:a )?(?:slack ship|slovenly ship|merchantman|merchant(?: ship)?|coaster|trader)$|^make (?:her|us|(?:the )?ship) look like (?:a )?(?:slack ship|merchantman|merchant(?: ship)?|coaster|trader)$|^(?:a )?slack ship$|^sail (?:her )?(?:sloppily|slovenly|carelessly|like a lubber)$`)],
+];
+type DisguiseHow = Extract<DeckIntent, { kind: "disguise" }>["how"];
+
+function readDisguise(said: string): DeckIntent | null {
+  for (const [how, f] of DISGUISE) if (f.test(said)) return { kind: "disguise", how };
+  return null;
+}
+
 function readRaid(said: string): DeckIntent | null {
   if (DISCRETION.some((f) => f.test(said))) return { kind: "discretion" };
+  const disguise = readDisguise(said);
+  if (disguise) return disguise;
   const rally = readRally(said);
   if (rally) return rally;
   if (WITHDRAW.some((f) => f.test(said))) return { kind: "withdraw" };
@@ -1960,6 +1980,22 @@ export function rallyValues(clause: string, ctx: ParseContext): DeckIntent {
   if (/\b(?:colou?rs|ensign|flag|strike|struck|sinks?)\b/.test(said)) return { kind: "rally", how: "colours" };
   const to = rallyGroup(said), who = rallyWho(said);
   return { kind: "rally", how: "officer", ...(to ? { to } : {}), ...(who ? { who } : {}) };
+}
+
+/**
+ * A disguise under false colours (T120), as Jev's verb or the model's words name it: the lexicon's reading if it has
+ * one, else the disguise by its words (waving, below, French, slack; up or an end).
+ */
+export function disguiseValues(clause: string, ctx: ParseContext): DeckIntent {
+  const lexed = lexedAs("disguise", clause, ctx);
+  if (lexed) return lexed;
+  const said = clause.toLowerCase();
+  if (/\bfrench\b/.test(said)) return { kind: "disguise", how: "hail-french" };
+  if (/\b(?:slack|slovenly|sloppily|merchantman|coaster|lubber)\b/.test(said)) return { kind: "disguise", how: "slack" };
+  if (/\b(?:belay|drop|end|enough|no more)\b.*\b(?:disguise|masquerade|pretence|act(?:ing)?)\b/.test(said)) return { kind: "disguise", how: "end" };
+  if (/\b(?:up|on deck)\b/.test(said)) return { kind: "disguise", how: "up" };
+  if (/\b(?:below|hide|hidden|out of sight)\b/.test(said)) return { kind: "disguise", how: "below" };
+  return { kind: "disguise", how: "wave" };
 }
 
 /** The group at quarters said, in the lexicon's own words for it. */

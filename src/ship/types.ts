@@ -303,6 +303,11 @@ export interface CrewSkill {
    * crew's, by its training (`staysMishandled` in crews.ts). Left out, every coded captain's one in seven.
    */
   stays?: number;
+  /**
+   * A slack ship by the master's standing order (T120, orders/disguise.ts): her sails trimmed as carelessly as a
+   * coaster's, to look one. Left out, trimmed as her people can.
+   */
+  slack?: true;
 }
 
 export const AVERAGE_CREW: CrewSkill = { seamanship: 0.5, master: 0.5, training: 0.5 };

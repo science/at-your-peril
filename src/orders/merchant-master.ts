@@ -55,14 +55,21 @@ export const DOUBT_PER_MINUTE = 0.02;
 const DOUBT_LEAVES = 0.5;
 
 /**
+ * How his doubt runs, by what he sees of the sloop's disguise (T120, disguise.ts): `rate`, a share of
+ * DOUBT_PER_MINUTE; `plain`, whether within hail he is certain.
+ */
+export interface Doubt { rate: number; plain: boolean }
+
+/**
  * Whether, at a look `dt` seconds after the last, the master sees through the sloop's disguise at this
  * range (MM4). A stubborn master believes her French until her colours change. Within hail the others
- * see her English build plain; inside half a mile they may come to doubt her, by his own dice.
+ * see her English build plain; inside half a mile they may come to doubt her, by his own dice. A disguise
+ * (`doubt`) slows the doubt, and a hail in French can hold off the certainty within hail.
  */
-export function seesThrough(w: World, m: Master, range: number, dice: Rng, dt: number): boolean {
+export function seesThrough(w: World, m: Master, range: number, dice: Rng, dt: number, doubt: Doubt = { rate: 1, plain: true }): boolean {
   if (m.kind === "stubborn" || range > DOUBT_RANGE) return false;
-  if (range <= PLAIN_RANGE) return true;
-  if (dice.next() < 1 - (1 - DOUBT_PER_MINUTE) ** (dt / 60)) m.kept *= DOUBT_LEAVES;
+  if (range <= PLAIN_RANGE && doubt.plain) return true;
+  if (dice.next() < 1 - (1 - DOUBT_PER_MINUTE) ** ((doubt.rate * dt) / 60)) m.kept *= DOUBT_LEAVES;
   return belief(w, m) < 0.5;
 }
 

@@ -38,6 +38,8 @@ export interface Person {
   character: string;
   /** He may follow the captain from ship to ship (the captain's coxswain). */
   follows?: true;
+  /** He speaks French: like a Frenchman, or poorly (T120: a hail in French, orders/disguise.ts). */
+  french?: "fluent" | "poor";
   /** How he stands with the captain (hidden): a small whole number, 0 ordinary, about -3 to +3. */
   regard: number;
   /** Lost in the service (J7 2): killed, or taken by the French. Gone from her people; kept for the letters. */
@@ -175,7 +177,7 @@ export const PELICAN_PEOPLE: readonly Person[] = [
   { role: "first-lieutenant", name: "Mr Robert Ashby", short: "Mr Ashby",
     regard: 0, character: "a Devon man of thirty, eleven years at sea, who kept her in order under her last commander and plainly means to go on doing so" },
   { role: "second-lieutenant", name: "Mr Henry Lisle", short: "Mr Lisle",
-    regard: 0, character: "twenty-two and newly made, eager for a fight; his mother was a Jersey woman, and he speaks French like a Frenchman" },
+    regard: 0, character: "twenty-two and newly made, eager for a fight; his mother was a Jersey woman, and he speaks French like a Frenchman", french: "fluent" },
   { role: "master", name: "Mr Josiah Penhallow", short: "Mr Penhallow",
     regard: 0, character: "a grey Cornishman who came up through the coasting trade, sure of his charts and of every port from Falmouth to the Downs, who owns he has never taken a ship in among the Breton rocks" },
   { role: "surgeon", name: "Mr Alexander Rennie", short: "Mr Rennie",

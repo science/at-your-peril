@@ -34,6 +34,26 @@ In the user's UAT the paid tiers read "ready the cutter to go in the water" as h
 clear away the boat?" of "belay readying the cutter". The second can no longer happen: a line that begins "belay" is
 not sent on to them unless the lexicon has read it as something else.
 
+### Disguise under false colours (T120, 2026-12-19)
+
+Intent `{ kind: "disguise"; how: "wave" | "below" | "hail-french" | "slack" | "up" | "end" }` (`src/orders/directive.ts`;
+docs/design/the-merchant-masters.md, "Disguise"): the people to wave and cheer at a merchantman, the people sent below
+but a dozen hands, a hail in French by an officer who has it, a slack ship by the master's standing order; "up" brings
+the people up (or stops the cheering), "end" drops the whole disguise. Read by `readDisguise` in
+`src/command/deck-lexicon.ts`, with `disguiseValues` ready for Jev's verb and the model's kind; answered in
+`src/orders/disguise.ts` (`orderDisguise`), by the master for the slack ship and the first lieutenant otherwise.
+Fixture groups `disguise-wave`, `disguise-below`, `disguise-up`, `disguise-end`, `disguise-hail-french` and
+`disguise-slack`, with Jev and model lines unrecorded until the run. Listed in `WAITING_FOR_RERECORD`.
+To add just before the run:
+- Jev: verb `disguise_ship` ("make her look a harmless French merchantman: 'have the people wave and cheer', 'send
+  the people below', 'hail her in French', 'look like a slack ship', 'up the people', 'belay the disguise'"), its
+  value read from the words by `disguiseValues`. In `src/command/decide.ts`: `disguise_ship: "disguise"` in
+  `VERB_KIND`, read in `deckValues`.
+- The model: kind `disguise` in `DECK_KEYS`, with `how` (wave, below, hail-french, slack, up or end), described in the
+  prompt beside `rally`; put it into `MODEL_INTENT_KINDS`.
+- Tests: `["disguise_ship", "disguise"]` in `test/command/deck-jev.test.ts`, and `["disguise", "disguise"]` in
+  `test/command/model.test.ts`. Then remove it from `WAITING_FOR_RERECORD`.
+
 ## Done
 
 ### The re-record of 2026-12-19 (branch worktree-rerecord-morning, run 2026-12-19)

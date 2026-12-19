@@ -79,7 +79,7 @@ export function createFirstCommand(seed = 1): World {
   });
   issueOrder(world, { kind: "steer", heading: 0 });
   world.damage = "real"; // no umpires aboard: a King's ship against the enemy (real-damage.md)
-  world.people = PELICAN_PEOPLE.map(({ role, name, short }) => ({ role, name, short })); // her officers speak by name (T49)
+  world.people = PELICAN_PEOPLE.map(({ role, name, short, french }) => ({ role, name, short, ...(french ? { french } : {}) })); // her officers speak by name (T49)
   scheduleWindChange(world.wind, { at: 1800, over: 7200, toSpeed: knots(RISES_TO_KN) });
   const vessels: ConvoyVessel[] = [];
   for (const b of FRENCH) {

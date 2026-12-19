@@ -582,13 +582,15 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "MerchantsComeToUs": return "Look at 'em come about, sir, like ducklings to the old duck. They'll find they've mistook their mother, and the Pelicans will make 'em welcome.";
     // Her running on "every man" is told only when our people can see her (T63).
     case "MerchantRuns": if (d.becalmed && !d.unseen) return `${capital(String(d.name))} would run, sir, but she lies becalmed.`;
-      return d.unseen ? null : `${capital(String(d.name))} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "the guns" ? " She has heard the guns." : d.why === "a strike" ? " She has seen one of hers strike to us." : d.why === "the fog signal" || d.why === "every man" ? " She's obeying the brig's signal, I think." : ""}`;
+      return d.unseen ? null : `${capital(String(d.name))} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "the hail" ? " She heard our French for what it is." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "the guns" ? " She has heard the guns." : d.why === "a strike" ? " She has seen one of hers strike to us." : d.why === "the fog signal" || d.why === "every man" ? " She's obeying the brig's signal, I think." : ""}`;
     case "PrivateSignal": return `${capital(String(d.name))}'s made a signal to us, sir: the private signal, I'd lay money on it. A challenge, and we've no answer to give her.`;
     case "EscortSignal": return `Deck there! ${capital(String(d.name))} has made a signal to her convoy!`;
     case "ConsortSignalSeen": return `${capital(String(d.name))} has made a signal${d.escort ? ` to ${String(d.escort)}` : ""}, sir.`;
     case "GunsHolding": return `The guns are holding, sir: ${d.name} is in the line of fire.`;
     case "GunsClear": return "The line is clear, sir: the guns are firing.";
     case "WarningNoLongerBears": return `The gun laid for the warning shot no longer bears on ${/^the /i.test(String(d.name)) ? d.name : `the ${d.name}`}, sir: it is not fired. Put her on our beam, and order it again.`;
+    case "CheeringOdd": return "They've cheered her five minutes, sir: much more and it'll look odd.";
+    case "SlackEnded": return "That's the end of the slack ship, sir: she'll look a man-of-war again with that canvas on her.";
     case "MerchantStandsOn": return d.wide ? `The shot fell wide of ${String(d.name)}, sir: she stands on.` : `${capital(String(d.name))} stands on, sir: the shot has not brought her to.`;
     case "MerchantTakesCover": if (d.becalmed) return `${capital(String(d.name))} would make for ${theOf(d.escort)}, sir, but she lies becalmed.`;
       return `${capital(String(d.name))} is making for ${theOf(d.escort)}, sir, to get under her guns.`;

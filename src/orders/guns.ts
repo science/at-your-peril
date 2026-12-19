@@ -340,6 +340,8 @@ export function crewlessGuns(v: Vessel, side?: GunSide): number {
 
 /** gunPace with the drill's pace for her crew's skill given: worked out once a step for all her guns (T16). */
 function paceAt(v: Vessel, st: GunsState, g: GunSpec, drill: number, t?: number): number | null {
+  // The people below for a disguise (T120, disguise.ts): no gun is worked.
+  if (v.disguise?.below) return null;
   const bill = billOf(v.cls), crew = bill.crewOf[g.id]!, full = fullCrews(bill)[crew]!;
   // Men gone below as a crew breaks (K2) are gone from the gun; a guard at the hatchways holds some of them.
   const men = crewPace(v.nerve ? Math.round((st.men?.[crew] ?? full) * nerveWork(v.nerve, crew)) : st.men?.[crew] ?? full, full);

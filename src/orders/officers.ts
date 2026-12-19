@@ -643,10 +643,10 @@ function ironsChecks(world: World): Seen[] {
  * The captain asked after the boarders with the ship not at quarters (alongside-by-hand.md, A7):
  * the first lieutenant offers to beat to quarters, and yes does it.
  */
-export function offerQuarters(world: World): void {
+export function offerQuarters(world: World, matter = "boarders asked after"): void {
   world.officers.inquiry = {
     ...ofKind("to-quarters"), facts: {}, proposal: { kind: "quarters", beat: "to" },
-    at: world.t, matter: "boarders asked after", offered: true,
+    at: world.t, matter, offered: true,
   };
 }
 

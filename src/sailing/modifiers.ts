@@ -21,11 +21,14 @@ export interface HandlingModifiers {
   forceLead: number;
 }
 
+/** A slack ship's careless trim (T120, orders/disguise.ts: SLACK_EFFICIENCY and SLACK_TRIM, kept here below the orders). */
+export const SLACK_EFFICIENCY = 0.95, SLACK_TRIM = 4;
+
 export function handlingModifiers(crew: CrewSkill): HandlingModifiers {
   return {
-    efficiency: 1 + 0.12 * (crew.master - 0.5),
+    efficiency: (1 + 0.12 * (crew.master - 0.5)) * (crew.slack ? SLACK_EFFICIENCY : 1),
     squareLimitDelta: -3 * (crew.seamanship - 0.5) || 0,
-    trimError: 8 * Math.max(0, 0.5 - crew.master),
+    trimError: 8 * Math.max(0, 0.5 - crew.master) + (crew.slack ? SLACK_TRIM : 0),
     handling: (1 + 0.8 * (crew.training - 0.5)) * (crew.hands ?? 1),
     forceLead: 4 * (crew.master - 0.5) || 0,
   };
