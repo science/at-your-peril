@@ -3,7 +3,7 @@
  * drawing the sheet, unit tested here; the drawing itself is tried in the browser test.
  */
 import { describe, expect, it } from "vitest";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, castFigure, castLabels, castsWritten, struckSoundings, notesWritten, trackLegs, distanceWords, fromLocal, printedLines, hit, nearest, legOf, legOrder, readout, fit, fromScreen, gridLines, gridStep, latLabel, local, lonLabel, panBy, regionMiles, scaleBar, toScreen, zoomAt } from "../../tools/deck/src/chart.ts";
 
 const sheet = { south: 50.2, north: 50.3, west: -4.2, east: -4.0 };
 
@@ -267,5 +267,14 @@ describe("the captain's own soundings over the print (T103)", () => {
     const metresNorth = (m: number) => ({ lat: 48.6 + m / 1852 / 60, lon: -2.5 });
     expect(struckSoundings([metresNorth(60), metresNorth(140), { lat: 48.7, lon: -2.5 }], own)).toEqual([true, false, false]);
     expect(struckSoundings([metresNorth(60)], [])).toEqual([false]);
+  });
+});
+
+describe("the captain's own soundings thinned where they crowd (T103)", () => {
+  it("writes the shoalest first, then those clear of every one written, no bottom last", () => {
+    const notes = [{ fathoms: 12 }, { fathoms: 9 }, { fathoms: 20, deeper: true as const }, { fathoms: 15 }];
+    const at = [{ px: 0, py: 0 }, { px: 5, py: 0 }, { px: 40, py: 0 }, { px: 45, py: 0 }];
+    expect(notesWritten(notes, at)).toEqual([false, true, false, true]);
+    expect(notesWritten(notes, at, 3)).toEqual([true, true, true, true]);
   });
 });

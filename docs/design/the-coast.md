@@ -699,12 +699,12 @@ bring up the same kinds.
 
 - **CB0:** the research: Faden's sheets for the bay, read; the notation fixed; the note in
   `docs/references/` (the bottom and its words).
-  Tried 2026-12-18, not read: no copy of *Le Petit Neptune Français* could be read by an automated fetch (HathiTrust's
-  two records and Texas A&M's refuse it with 403, Google Books sends its automated-traffic check, and the Ministry of
-  Defence's digital library, which holds the 1793 edition, did not answer). The notation stands as decision 2 has it,
-  from the period's general practice and Admiralty Chart 5011's order; no colours are printed, as Faden's words for this
-  bay are unread. To reopen: the volume downloaded by hand (the Defence library or HathiTrust in a browser) and its
-  Saint-Brieuc pages read for the bottoms' words and colours.
+  Read 2026-12-18 from the scan the user downloaded (the research note, section 3, has it by page): plate 7 prints
+  almost no soundings in the middle of the bay, and no bottom letter at any; the directions give this bay one sentence
+  and no bottom; the nearest bottom in words is the Fresnaye's "coarse gravel". So no colours are printed, and the
+  notation stands as decision 2 has it, from the period's general practice and Admiralty Chart 5011's order. Faden's
+  soundings are in French fathoms of about 1.62 m (his Advertisement): the game's chart is in English fathoms, a
+  question for the user below (T103).
 - **CB1:** the kinds: `BOTTOMS` appended; the build's finer mapping and its rule for the unknown; the grid rebuilt;
   the arming's words; `Cast.bottom`. Golden will move where a cast names a bottom.
 - **CB1, step A** (built 2026-12-18): "fine sand", "coarse sand", "stones" and "weed" appended to `BOTTOMS`, with
@@ -734,6 +734,66 @@ bring up the same kinds.
 - **CB5:** the help (`lead`, `chart`) and the player guide (`lead.md`, `chart.md`): reading the bottom. Built
   2026-12-18: `lead.md` gives the letters and the mixed bottoms ("fs.sh"), `chart.md` the casts pencilled with their
   letter and matched against the chart's, and `help lead` the letters in brief.
+
+## T103: the old chart misleads more, and learns from the captain's casts (the user, 2026-12-18)
+
+The user: "Old chart misleads more. The old chart gets updated from casts that the ship makes if the ship's location
+is known (during the day, near a coast, a ship's position is effectively perfect - at night, nonexistent)." Ticket
+T103 in `tickets.md`; built 2026-12-18 in the `chart-learns` worktree (session 21).
+
+### As built
+
+1. **The bottoms from fewer casts** (`ChartSpec.armed`, `src/coast/period-chart.ts`): the surveyor armed his lead at
+   far fewer casts than he sounded. In each square of `armed` metres a side one block, at a place of its own (a fixed
+   draw, the same every game) and in water, is an armed cast; every block in water takes the main and second kind of
+   the nearest. Ground that dries keeps its own bottom, seen at low water. The bay of Saint-Brieuc is armed every two
+   miles (3704 m, `data/coast/saint-brieuc.chart.json`), the cove's invented bay every 1500 m (`COVE_CHART`): about
+   one printed letter in four is wrong (122 of 487 soundings in the bay, from 12; 45 of 172 at the cove, from none).
+   Faden's plate 7 prints no bottom at any sounding in this bay (the research note, section 3), so a chart that names
+   a bottom at all is already guessing between few casts. The depths are as they were.
+2. **The captain's casts written on the chart** (`src/orders/chart-notes.ts`, `ChartNote` in `src/coast/coast.ts`):
+   each cast of the hand or deep-sea lead, while the master's doubt (`doubtOf`) is under two cables, is written where
+   he reckoned it, in the coast's own plane, the depth brought to low water by the tide and the bottom the arming
+   brought up; no bottom is written as at least the line's depth. One note stands within 50 m (`NOTE_APART`), the
+   first. `chartSays`, `chartBottom` and `chartBottoms` read the nearest note within 100 m (`NOTE_RADIUS`) before the
+   old survey, so the master believes the captain's soundings; a rock the chart marks there still stands. Notes do not
+   move when the reckoning is later put right. Golden is unchanged by this part.
+3. **On the chart page** (`ChartFrame.notes`, `drawNotes` in `tools/deck/src/chart-view.ts`): upright figures in
+   iron-gall brown, apart from the engraver's black italic, in whole fathoms with the bottom's letters; no bottom at a
+   depth is the figure with a bar over it. A printed sounding within 100 m of one is struck through
+   (`struckSoundings`). Where they crowd, the shoalest is written first (`notesWritten`). A cast written in ink is no
+   longer pencilled (`Cast.noted`).
+4. **Kept through the mission and the career** (`Career.charts`, by the coast's name; `withChartNotes` in
+   `src/exercise/career.ts`): a level from the career takes its coast's notes into the game's header
+   (`CommandLogHeader.chartNotes`), so it plays again the same; the end of a night or a day of mission 2 writes back
+   the notes it ended with, by `npm start` (`keepService`) and the play harness (`play-career.ts`). The landing and
+   the pickup share the cove; the raid and the anchorage the bay.
+
+### Decided here (each an ESTIMATE, sent to the coordinator)
+
+1. **Two cables of doubt** for a cast to be written (the ticket's "a cable or two"). With a fix by cross bearings
+   allowing a cable, about a quarter of an hour of each glass under way at five knots qualifies; ce's fixes by day on
+   the coast's headlands, every quarter hour on a coast (their reply, 2026-12-18, being built in `reckoning-adrift`),
+   make it most of the day. Before them the raid by day wrote 10 of 134 casts, all in its first minutes.
+2. **100 m** for the water a note stands for, and **50 m** between notes: about half a chart block, and half of that.
+3. **The first note at a spot stands;** a later cast there is pencilled only.
+4. **Armed every two miles** in the bay, 1500 m at the cove: a quarter of the printed letters wrong, from Faden's
+   silence on the bay's bottom.
+5. **No bottom drawn with a bar over the figure:** the convention of modern charts (Admiralty Chart 5011); the period's
+   own mark for it is not in our sources.
+6. **The night levels** are left to the reckoning: ce makes a level begun in the dark begin with a real doubt (the last
+   fix at the last of daylight), so the doubt alone rules and chart-notes has no special case.
+
+### Questions for the user (T103)
+
+1. **French fathoms.** Faden's soundings are in French fathoms of about 1.62 m, and he says so. Should the old chart's
+   figures be French fathoms, read as such by the master (more realism, an eighth less water than an English figure),
+   or stay in English fathoms as a copy for the English service? *Recommended: stay English,* as the period's English
+   copies of French charts (and the game's every word of depth) were.
+2. **Fewer soundings in the bay's middle.** Plate 7 is blank between Binic, Erquy and the Léjon. Should the game's old
+   chart print soundings thinly there (every two or three miles) and thickly off Bréhat, Saint-Quay and Erquy, as Faden
+   did? It would change only what is printed, not what the master believes. *Recommended: yes,* as a small change after
+   the UAT of T103.
 
 ## Questions for the user (for the interview)
 

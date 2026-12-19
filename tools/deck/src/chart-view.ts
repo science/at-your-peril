@@ -13,7 +13,7 @@ import type { ChartFrame, ChartPencil } from "../../../src/present/chart-frame.t
 import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import { windArrow } from "./wind.ts";
 import { compassPoint } from "./words.ts";
-import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, struckSoundings, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
+import { alongBearing, carryView, foldTimes, positionOrder, placeLabel, dotBox, leaderEnd, type LabelBox, castFigure, castsWritten, struckSoundings, notesWritten, trackLegs, fit, printedLines, fromLocal, fromScreen, gridLines, gridStep, hit, latLabel, nearest, legOf, legOrder, local, lonLabel, panBy, readout, regionMiles, scaleBar, toScreen, zoomAt, type ChartView, type LatLon } from "./chart.ts";
 
 /**
  * Her own track and positions are laid down in red ink, heavier than the pencil, as ships' tracks were on the period's
@@ -355,8 +355,10 @@ function drawNotes(g: CanvasRenderingContext2D, notes: NonNullable<ChartFrame["n
   if (!notes.length) return;
   g.save();
   g.fillStyle = g.strokeStyle = OWN_INK; g.textAlign = "center"; g.textBaseline = "middle";
-  for (const n of notes) {
-    const p = at(n), figure = String(n.fathoms);
+  const points = notes.map((n) => at(n)), written = notesWritten(notes, points);
+  notes.forEach((n, k) => {
+    if (!written[k]) return;
+    const p = points[k]!, figure = String(n.fathoms);
     g.font = `10px ${SERIF}`;
     g.fillText(figure, p.px, p.py);
     if (n.deeper) {
@@ -364,7 +366,7 @@ function drawNotes(g: CanvasRenderingContext2D, notes: NonNullable<ChartFrame["n
       g.lineWidth = 0.8; g.beginPath(); g.moveTo(p.px - half, p.py - 6); g.lineTo(p.px + half, p.py - 6); g.stroke();
     }
     if (n.bottom) { g.font = `7px ${SERIF}`; g.fillText(n.bottom, p.px + 8, p.py + 5); }
-  }
+  });
   g.restore();
 }
 

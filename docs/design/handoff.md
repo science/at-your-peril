@@ -593,6 +593,23 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T103: the old chart misleads more, and learns from the captain's casts (2026-12-18, chart-learns worktree)
+
+The plan and what was decided are in `the-coast.md`, "T103"; Faden read for CB0 is in the research note, section 3.
+- **The bottoms:** `ChartSpec.armed` (`src/coast/period-chart.ts`, `armBottoms`): each block in water takes the bottom
+  of the nearest of far fewer armed casts; a quarter of the printed letters wrong in the bay and at the cove. The god
+  view's "chart: g, truly s" (`bottomErrors`) shows them. Golden moved in `raid` and `raid-night` (the master reads
+  the chart's bottom in his line of soundings, and a rocky block takes its least depth), nowhere else.
+- **The notes:** `noteCast` (`src/orders/chart-notes.ts`) from both leads; `world.chartNotes`; read first by
+  `chartSays`, `chartBottom(s)` (`chartNoteAt` in `src/coast/coast.ts`). `ChartFrame.notes` and the page's
+  `drawNotes`, `struckSoundings`, `notesWritten`.
+- **Kept:** `Career.charts` by coast name, `withChartNotes`; `LevelOptions.charts`, `CommandLogHeader.chartNotes`,
+  `session.meta.chartNotes`; written back in `keepService` (`saves.ts`) and `play-career.ts`.
+- **Depends on ce's reckoning** for how often a cast is written: fixes by day on the coast's headlands and a real
+  doubt at a night level's start (`reckoning-adrift`). Until they land, few casts are written by day after the first
+  minutes, and a night level writes some in its first twenty minutes.
+- **Found, not mended:** none yet.
+
 ### The smoke set and the staging pipeline's repo side (2026-12-18, tickets worktree)
 
 - **`./scripts/test.sh smoke`**: the type check and `test/smoke.txt` (42 files, a comment each saying why), on 4

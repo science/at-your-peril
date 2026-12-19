@@ -292,11 +292,26 @@ dates. Candidate 1 is the fallback if the fit cannot be had.
   - **How they map:** muddy sand goes to sand, and pebbles to gravel.
   - **Why these:** the period's chart letters and the lead's arming name nearly the same kinds. Falconer
     lists "shells, ooze, gravel" brought up by the tallow, ooze being soft mud.
-- **Faden's *Le Petit Neptune Français*** (1793; HathiTrust records 007702213 and 103049814; Google Books
-  6C8BAAAAQAAJ; the Ministry of Defence's digital library): **not read** (2026-12-18). No copy could be fetched
-  automatically (403 from HathiTrust and Texas A&M, Google's automated-traffic check, the Defence library timing out).
-  What it says of this bay's bottoms, its abbreviations and any colours of sand are **Unverified**; the game's
-  notation (`the-coast.md`, "The bottom on the chart") does not rest on it.
+- **Faden's *Le Petit Neptune Français*** (London: W. Faden, 1793; Google Books 6C8BAAAAQAAJ, the scan downloaded by
+  the user and kept outside the repo, 289 PDF pages with a text layer). Read 2026-12-18 (session 21), by PDF page:
+  - **p10, the Advertisement:** "All the soundings in the following Directions are in French fathoms, each of five
+    French feet; the proportion of the French foot to the English foot being nearly as 14 to 15." A French fathom is
+    so about 1.62 m (five pieds du roi of 0.325 m), against the English 1.83 m the game uses (`FATHOM`).
+  - **p63, plate 7, "Chart from Neville to the Isles Bréhat", the "6th Chart",** published by Faden at Charing Cross,
+    1 September 1793, from the French original. Its bay of Saint-Brieuc, read at full size: **almost no soundings
+    inside the bay.** They stand where ships went: about ten round Bréhat and the Barbottes (9 to 12), a handful off
+    Saint-Quay and Rocudon (3 to 22), and fifteen or so between the Bouillons, the Léjon, Erquy and Cap Fréhel (3 to
+    17). The middle of the bay, from Binic to Erquy and out to the Léjon, is blank but for the rocks and their names.
+  - **The bottom on plate 7:** no letter beside any sounding in or near the bay. The bottom is written once, in words
+    across the open Channel to the north: "Sandy Ground". Anchors are drawn off Erquy.
+  - **p82, the directions from Cape Fréhel to Bréhat:** of the bay itself one sentence, "Between Cape Frehel and
+    Bréhat are the rivers and harbours of St. Brieuc and Benic"; the nearest bottom in words is the Baye de la
+    Fresnaye's, "anchor in 8 or 9 fathoms, coarse gravel"; the Bouillons and Le Léjon "for the most part under
+    water". Elsewhere the book gives bottoms in words with colours ("coarse brown sand"), **but none for this bay**,
+    so the game prints no colours.
+  - What this means for the game (T103): the period's own chart of the bay knew little of its middle and wrote its
+    bottom almost nowhere. The game's chart keeps a sounding about every mile (the board's decision, CB), but takes its
+    bottoms from far fewer casts (`ChartSpec.armed`, `the-coast.md`, "T103").
 
 ## 4. How the period sounded
 

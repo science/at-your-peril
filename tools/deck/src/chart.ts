@@ -130,6 +130,23 @@ export function struckSoundings(printed: readonly LatLon[], own: readonly LatLon
   return printed.map((p) => own.some((o) => m(p, o) <= within));
 }
 
+/**
+ * Which of the captain's own soundings are written on the screen (T103): under way they come every cable or so, closer
+ * than the figures can stand, so the shoalest is written first, as a chart keeps its shoal soundings, then each clear by
+ * `near` pixels of every one written; no bottom last.
+ */
+export function notesWritten(notes: readonly { fathoms: number; deeper?: true }[], at: readonly { px: number; py: number }[], near = CAST_CROWD): boolean[] {
+  const order = notes.map((_, k) => k).sort((a, b) => (notes[a]!.deeper ? 1 : 0) - (notes[b]!.deeper ? 1 : 0) || notes[a]!.fathoms - notes[b]!.fathoms || a - b);
+  const out = notes.map(() => false), kept: { px: number; py: number }[] = [];
+  for (const k of order) {
+    const p = at[k]!;
+    if (kept.some((q) => Math.hypot(q.px - p.px, q.py - p.py) < near)) continue;
+    out[k] = true;
+    kept.push(p);
+  }
+  return out;
+}
+
 export const CAST_CROWD = 14;
 
 /**
