@@ -53,7 +53,7 @@ describe("taking a departure in the landing (the terminal)", () => {
   it("sets the master's reckoning from the captain's fix, and he says how far it moved her", () => {
     const session = start(), w = session.clock.world, me = ours(w).ship;
     const said = execute(session, "take a departure: the cove bears south, three miles").join("\n");
-    expect(said).toMatch(/Master: Very good, sir: I take my departure from the cove south\. That puts her/);
+    expect(said).toMatch(/(?:Master|Mr Penhallow \(Master\)): Very good, sir: I take my departure from the cove south\. That puts her/);
     expect(Math.hypot(reckonedOf(w).x - me.x, reckonedOf(w).y - (COVE.y + 3 * NAUTICAL_MILE))).toBeLessThan(1);
   });
 

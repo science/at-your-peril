@@ -11,7 +11,9 @@ import type { AnchorageDay } from "./anchorage-level.ts";
 import type { CoveDay } from "./landing-level.ts";
 import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
-import { newCareer, serviceNight } from "../exercise/career.ts";
+import { newCareer, PELICAN_PEOPLE, serviceNight } from "../exercise/career.ts";
+import { named } from "../present/speaker.ts";
+import { ours } from "../orders/world.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
 import { GALE } from "./anchorage-level.ts";
 import type { CaptainMind } from "./captain-desk.ts";
@@ -148,6 +150,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
     station = st.id;
   }
 
+  // The Pelican's officers speak by name in every level she sails, as in the first command (T49; the agent's UAT,
+  // 2026-12-19: "Mr Penhallow (Master)" in the first command, "Master" from the landing on, in the same career).
+  if (!world.people && ours(world).ship.name === "Pelican") world.people = PELICAN_PEOPLE.map(({ role, name, short }) => ({ role, name, short }));
   const session = createSession(world, {
     autoPause: o.autoPause, scenario: name, seed, ...(station ? { station } : {}), ...(damage ? { damage } : {}),
     ...(world.escorts ? { escorts: world.escorts } : {}), ...(calm ? { calm } : {}), ...(night ? { night } : {}), ...(marines ? { marines } : {}),
@@ -168,7 +173,7 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // A level's written orders (T93): printed at the start, and again by "orders"; its aim of the moment in the status.
   else if (world.levelOrders) lines.push("", ...execute(session, "orders"), "", "(orders reads them again; status gives your aim of the moment.)", "");
   // A landfall: the master says how far he would trust his reckoning (the coordinator's follow-up, 2026-12-17).
-  if (world.levelOrders && world.reckoned?.doubt?.by.kind === "land") lines.push(`Master: ${doubtWords(world)}`, "");
+  if (world.levelOrders && world.reckoned?.doubt?.by.kind === "land") lines.push(named(session.naming, `Master: ${doubtWords(world)}`), "");
   const opening = world.board ? [] : trialOpening(world);
   if (opening.length) lines.push(...opening, "");
   if (source.store) lines.push(`Progress: ${source.store.where} (saved after each exercise; --no-save keeps none)`);
