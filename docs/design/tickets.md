@@ -273,6 +273,21 @@ guns fire and immediately turn back" (4b, with T97's yaw).
    journal report (`src/cli/journal.ts`) lists the landsman's words a player used. Help and the player guide gain a
    short "words aboard" page.
 
+### T109. The anchorage ends with its gale (at-your-peril-75, after T107) (the user, 2026-12-18; J6's question 8)
+
+The agent's UAT of mission 2 found the anchorage level outlasting its gale, with idle hours after the wind drops.
+The user chose: once the wind is down to force 4 and she has held an hour, the first lieutenant **offers to leave the
+rest of the day to the officers**; yes ends the level as a day's end, and the week goes on. No pause beyond the
+offer's own. A wreck is still not a day's end (mission-2-joined.md, Decided here 6).
+
+**Also answered in the same round (no work needed):**
+- The landing cove's chart keeps its true bottoms (21's choice, T103: the fix by a line of soundings tells the cove's
+  sides apart by them); the bay's chart still misleads. Judged in the mission 2 UAT.
+- The night orders' "call me if we shoal to ten fathoms" goes by the depth the lead finds, not reduced to low water,
+  as built; the captain sets a deeper figure on a high tide.
+- Housekeeping: the finished agents' worktrees are removed (all on main), and ce's old `landing-chart` branch is
+  discarded (its changes reached main by another route).
+
 **T100 is built** (75; on main): the master's lee-shore offer while the room holds the scope, and the remark when it
 does not, judged by the land only while it is in sight, else by his reckoning and the lead.
 
