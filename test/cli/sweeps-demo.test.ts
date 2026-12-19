@@ -64,7 +64,17 @@ describe("the sweeps' demo: the first command made calm", () => {
 
     // A breeze: the sails draw, the master offers to lay the sweeps in, and the brig lays hers in by her captain's rule.
     scheduleWindChange(w.wind, { at: w.t, over: 120, toSpeed: knots(12) });
-    expect(until("Shall I lay in the sweeps?", 20)).toContain("The sails are doing the work now, sir. Shall I lay in the sweeps?");
+    // With the French crews drawn and the careful captain (T98, T105, 2026-12-18) the brig comes to rake us as the breeze
+    // fills, and the first lieutenant asks to alter course: answered yes, she bears away for the minute and closes her
+    // again. The fight's reports stop each "wait 1" short, so the master is given twenty minutes of game time, not
+    // twenty waits.
+    let said = "";
+    for (const end = w.t + 20 * 60; w.t < end && !said.includes("Shall I lay in the sweeps?");) {
+      const lines = words(execute(s, "wait 1"));
+      said += lines.join("\n") + "\n";
+      if (lines.some((l) => l.includes("Shall we alter course")) && !said.includes("Shall I lay in the sweeps?")) said += words(execute(s, "yes")).join("\n") + "\n";
+    }
+    expect(said).toContain("The sails are doing the work now, sir. Shall I lay in the sweeps?");
     execute(s, "yes");
     expect(until("Sweeps laid in, sir.", 5)).toContain("Sweeps laid in, sir.");
     expect(sweepsOut(us)).toBe(false);
