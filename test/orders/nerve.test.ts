@@ -10,7 +10,7 @@ import { peopleAnswer } from "../../src/orders/company.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { ensureGuns, gunPace, gunSkill } from "../../src/orders/guns.ts";
-import { brokenShare, groupsAtQuarters, liftNerve, nerveShock, whereOf, BREAKING_S } from "../../src/orders/nerve.ts";
+import { brokenShare, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S } from "../../src/orders/nerve.ts";
 import { nerveWords } from "../../src/present/text.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
@@ -193,5 +193,25 @@ describe("the god view (K2)", () => {
     expect(mine.standing).toBe(0);
     expect(mine.groups.find((g) => g.id === crew.id)).toMatchObject({ state: "flagging", work: 1 });
     expect(snapshot(atQuarters({ nerve: false })).ships[0]!.nerve).toBeUndefined();
+  });
+});
+
+describe("a gun struck (K2)", () => {
+  it("a gun dismounted with men struck shocks its own crew and no other", () => {
+    const w = atQuarters(), v = ours(w), { crew, gun } = crewAndGun(w);
+    gunStruckShock(w, v, [gun.id]);
+    expect(v.nerve!.shocks.map((s) => s.kind)).toEqual(["gun-struck"]);
+    expect(v.nerve!.groups[crew.id]!.jolts?.length).toBe(1);
+    expect(Object.entries(v.nerve!.groups).filter(([id, g]) => id !== crew.id && g.jolts?.length)).toEqual([]);
+  });
+});
+
+describe("the odds at a shock (K2)", () => {
+  it("rise as nerve falls, never at full nerve, and a raw crew is likelier to break than a seasoned one at the same nerve", () => {
+    const par = { quality: 0, confidence: 0, belief: 0 };
+    expect(shockOdds("raked", 1, par)).toBe(0);
+    expect(shockOdds("raked", 0.3, par)).toBeGreaterThan(shockOdds("raked", 0.6, par));
+    expect(shockOdds("raked", 0.4, { ...par, quality: -2 })).toBeGreaterThan(shockOdds("raked", 0.4, par));
+    expect(shockOdds("raked", 0.4, { ...par, quality: 2 })).toBeLessThan(shockOdds("raked", 0.4, par));
   });
 });

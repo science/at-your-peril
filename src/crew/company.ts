@@ -104,7 +104,8 @@ export interface NerveState {
 }
 
 /** What can break a crew at a stroke (the research's section 4): each preceded a collapse in at least two actions. */
-export type ShockKind = "captain-down" | "officers-down" | "raked" | "gun-burst" | "fire" | "boarded" | "board-ordered";
+/** "gun-struck": a gun of the group dismounted by a ball, with men struck about it. */
+export type ShockKind = "captain-down" | "officers-down" | "raked" | "gun-struck" | "gun-burst" | "fire" | "boarded" | "board-ordered";
 
 /** The groups that have nerve at quarters: those who could leave their work for the hatchways. */
 export const NERVE_KINDS: readonly GroupKind[] = ["gun-crew", "sail-trimmers", "marines"];

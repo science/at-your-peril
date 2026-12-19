@@ -19,8 +19,8 @@
  */
 import { Rng } from "../core/rng.ts";
 import {
-  BREAKING_S, breakShare, CORE, FLAGGING, NERVE_KINDS, workShare,
-  type GroupNerve, type NerveState, type NerveStateName, type ShockKind,
+  BREAKING_S, breakShare, CORE, FLAGGING, NERVE_KINDS, PAR_TEMPER, workShare,
+  type GroupNerve, type NerveState, type NerveStateName, type ShockKind, type Temper,
 } from "../crew/company.ts";
 import { billFor, type GroupKind } from "../crew/quarter-bill.ts";
 import { companyOf } from "./company.ts";
@@ -57,7 +57,7 @@ export const STEADY = FLAGGING + 0.05;
  * driver, then boarding, then explosions, fire and burst guns; raking breaks the guns it sweeps.
  */
 export const SHOCK_ODDS: Readonly<Record<ShockKind, number>> = {
-  "captain-down": 0.7, "officers-down": 0.5, boarded: 0.6, "board-ordered": 0.5, fire: 0.5, "gun-burst": 0.4, raked: 0.3,
+  "captain-down": 0.7, "officers-down": 0.5, boarded: 0.6, "board-ordered": 0.5, fire: 0.5, "gun-burst": 0.4, raked: 0.3, "gun-struck": 0.3,
 };
 
 /** One group at quarters, as K3 and K4 read it. */
@@ -134,7 +134,7 @@ export function liftNerve(world: World, v: Vessel, group: string | "all", amount
 
 /**
  * A shock: each group it reaches (`groups`, or all) is jolted, and rolls by the ship's own dice whether it breaks, at
- * odds that rise as its nerve falls (SHOCK_ODDS times (1 - nerve) squared). A group that breaks jolts the rest. Nothing
+ * odds that rise as its nerve falls (shockOdds). A group that breaks jolts the rest. Nothing
  * with nerve off or the ship not at quarters. Returns the groups that broke.
  */
 export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { groups?: string[] } = {}): string[] {
@@ -147,10 +147,20 @@ export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { gro
     const nerve = nerveNow(world, v, id);
     (g.jolts ??= []).push({ amount: SHOCK_JOLT, at: world.t });
     if (g.state !== "holding" && g.state !== "flagging") continue;
-    if (rng.next() < SHOCK_ODDS[kind] * (1 - nerve) ** 2) { breakGroup(world, g); broke.push(id); }
+    if (rng.next() < shockOdds(kind, nerve, companyOf(v).groups[id] ?? PAR_TEMPER)) { breakGroup(world, g); broke.push(id); }
   }
   for (const id of broke) for (const [other, g] of Object.entries(n.groups)) if (other !== id) (g.jolts ??= []).push({ amount: CONTAGION, at: world.t });
   return broke;
+}
+
+/**
+ * The odds that a shock breaks a group: SHOCK_ODDS times (1 - nerve) squared, so a fresh group never breaks, times how
+ * much less than an ordinary crew it can stand (an ordinary crew's breakShare over its own), so a raw crew panics at a
+ * shock a seasoned one takes (the Spanish landmen at St Vincent; morale-in-action.md). ESTIMATE, tuned on the escorts
+ * measure: at par a group broke in 2 of 10 fights, a poor crew (quality -2) in 2 of 10 before this factor.
+ */
+export function shockOdds(kind: ShockKind, nerve: number, temper: Temper): number {
+  return Math.min(0.95, SHOCK_ODDS[kind] * (1 - nerve) ** 2 * (breakShare(PAR_TEMPER) / breakShare(temper)));
 }
 
 function breakGroup(world: World, g: GroupNerve): void {
@@ -209,6 +219,16 @@ function officersDown(world: World, v: Vessel, n: NerveState): void {
   if (n.shocks.some((s) => s.kind === "officers-down")) return;
   const men = billFor(v.cls).groups.find((g) => g.kind === "officers")?.men ?? 0;
   if (men && (v.rulings?.out.officers ?? 0) / men >= OFFICERS_DOWN) nerveShock(world, v, "officers-down");
+}
+
+/**
+ * A gun dismounted with men struck about it: a shock to its own crew (rulings.ts calls it). The shock that comes with a
+ * long fight, as a raking shot comes with a bad position: a crew that has seen its gun overturned and its mates struck.
+ */
+export function gunStruckShock(world: World, v: Vessel, guns: string[]): void {
+  if (!v.nerve) return;
+  const bill = billFor(v.cls), crews = [...new Set(guns.map((g) => bill.crewOf[g]).filter((c): c is string => !!c && !!v.nerve!.groups[c]))];
+  if (crews.length) nerveShock(world, v, "gun-struck", { groups: crews });
 }
 
 /**

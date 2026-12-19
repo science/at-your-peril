@@ -33,7 +33,7 @@ import { overTheSide } from "./wreck.ts";
 import { hullOutline } from "../ship/outline.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { nerveWork } from "../crew/company.ts";
-import { rakedShock } from "./nerve.ts";
+import { gunStruckShock, rakedShock } from "./nerve.ts";
 import { GUN_KINDS, type GunSide, type GunSpec, type ShotKind } from "../ship/guns.ts";
 import { gunOf } from "./battery.ts";
 import type { MastId, ShipClass, TrimGroupId } from "../ship/types.ts";
@@ -784,6 +784,8 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     // A raking shot that struck men: a shock to the guns at the end it came in at (K2; nerve off, nothing).
     const raked = v.nerve ? fresh.find((x) => x.raking && x.men > 0) : undefined;
     if (raked) rakedShock(world, v, raked.rakedFrom ?? "astern");
+    // A gun dismounted with men struck about it: a shock to its crew.
+    if (v.nerve) { const struck = fresh.filter((x) => x.gun && x.men > 0).flatMap((x) => x.guns ?? [x.gun!]); if (struck.length) gunStruckShock(world, v, struck); }
     // Real damage: no umpire; each harm is told by the officer whose matter it is, when he would know it (damage.ts).
     if (world.damage === "real") {
       if (fresh.length) noteFindings(world, v, fresh);
