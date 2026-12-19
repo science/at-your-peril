@@ -3,6 +3,21 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-19 (mission 3's plan: defaults for the user to overrule)
+
+- **Mission 3 is the Bantry Bay expedition as it happened** (`the-fleet-is-out.md`, research in
+  `docs/references/the-brest-fleet-1796.md`): the French fleet's plan, routes, rendezvous and weather are the
+  record's, with seeded changes of hours and a force; the invasion fails by the weather, and the player changes who
+  knows and when, his captures and his career. Plan only, for the user's go-ahead.
+- **The news is a thing carried, in writing:** there was no flag code for words in 1796, so the dispatch is composed
+  as a scene and carried by a ship (the sloop, a prize, a tender). A coded British response (Colpoys, the express,
+  the Admiralty, Bridport, Kingsmill) turns when and where it arrives into the letters.
+- **The fleet runs by level of detail:** ships in sight of a British ship stepped in full, about twelve at most; the
+  rest as divisions on their commanders' courses.
+- **Mission 2's outcome sets mission 3's opening, never whether it is played:** with the agents' news she joins
+  Pellew on the 13th; without it she arrives on the 16th knowing nothing; after a court of inquiry, the winter watch
+  is the punishment. Branches fold back.
+
 ## 2026-12-18 (the ship's company plan, K0: defaults for the user to overrule)
 
 - **The company's first steps are planned around nerve in action** (`the-ships-company-plan.md`, the user's

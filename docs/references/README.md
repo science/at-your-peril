@@ -42,6 +42,10 @@ were deliberately left out.
   batteries and their furnaces, night landings and signals, the raid on Erquy (1796), tides, rocks and
   pilotage, real places in the bay of Saint-Brieuc; for `docs/design/a-particular-service.md`
   (researched 2026-12-16)
+- `the-brest-fleet-1796.md`: the French expedition to Ireland, December 1796, from James and Wolfe Tone's
+  journal: the armament and its plan, the dusk sailing by two routes, Pellew's watch and his night signals,
+  how slowly the news reached Colpoys, Falmouth, London and Cork, the weather day by day, Bantry Bay, and
+  what a small ship could have done; for `docs/design/the-fleet-is-out.md` (researched 2026-12-18 to 19)
 - `the-coast.md`: the bay of Saint-Brieuc's public data and its licences (EMODnet, SHOM's HOMONIM,
   Litto3D, the Limite terre-mer, IGN's heights, SHOM's natures de fond; OpenStreetMap avoided for its
   share-alike), the tide's range, constituents and streams and the simplest good model, the bottom's

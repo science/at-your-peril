@@ -412,7 +412,7 @@ milestone is a mission, plus one piece of the career frame.**
 4. **The officers' skills** (roadmap milestone 3, `ships-company.md` K-steps brought forward): skill
    as a modifier, the ledger of treatment, the first promotions. Built beside mission 3, whose
    dilemma should lean on them.
-5. **Mission 3** (chapter 1's last), then **post rank and a new ship**: the first chapter change,
+5. **Mission 3** (chapter 1's last; planned in `the-fleet-is-out.md`, for the go-ahead), then **post rank and a new ship**: the first chapter change,
    followers, and the company scattered and gathered.
 6. **The game master** (roadmap milestone 4) arrives in pieces where each mission needs it: the
    officers' voices in scenes, the player's letter drafted from what happened, free-text answers in

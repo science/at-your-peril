@@ -3,7 +3,8 @@
 **Revised 2026-12-16 (the user): the roadmap is reorganised by missions.** Each next milestone is a
 mission that pulls in the systems it needs, plus one piece of the career frame. The whole game's design
 and the new order are in [`the-full-game.md`](the-full-game.md); the second mission is
-[`a-particular-service.md`](a-particular-service.md). Milestones 3 to 6 below stay as the list of
+[`a-particular-service.md`](a-particular-service.md), and the third (planned, for the go-ahead)
+[`the-fleet-is-out.md`](the-fleet-is-out.md). Milestones 3 to 6 below stay as the list of
 systems to build, in the order the missions need them.
 
 **Decided 2026-12-08 (the user): no working-up level is mandatory.** When this becomes a game,
