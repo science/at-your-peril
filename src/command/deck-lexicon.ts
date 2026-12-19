@@ -1183,6 +1183,20 @@ const GUN_FRAMES: RegExp[] = [
   /^(?:fire |give (?:her|them) )?(?:a |one )?(lee|leeward|weather|windward) gun$/,
 ];
 
+/**
+ * "Yaw", "yaw to bring the guns to bear on the brig", "yaw and fire on her" (T97): the master yaws her until the vessel is
+ * abeam, the guns firing as they bear, and comes back. With no vessel named, or "her", the one the guns are laid on.
+ */
+const YAW_FRAME = /^yaw(?: her| the ship)?(?: (?:to|and) (?:fire|give (?:her|him) (?:a |our )?broadside|bring (?:the |our )?(?:(?:starboard|larboard|port) )?(?:guns|broadside|battery) to bear))?(?: (?:on|at|upon|towards|toward|into) (.+))?$/;
+function readYaw(said: string, ctx: ParseContext): DeckIntent | null {
+  const m = YAW_FRAME.exec(said);
+  if (!m) return null;
+  if (!m[1]) return { kind: "yaw" };
+  const target = readTarget(m[1], ctx);
+  if (!target) return null;
+  return target === "her" ? { kind: "yaw" } : { kind: "yaw", target };
+}
+
 /** "Fire a gun to leeward", "a weather gun": a gun fired with no shot, as a sign. */
 function readGun(said: string): DeckIntent | null {
   for (const f of GUN_FRAMES) {
@@ -1286,6 +1300,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (towed) return { kind: "hoist", way: "out", boat: towed, tow: true };
   const tow = readTow(said, ctx);
   if (tow) return tow;
+  const yawed = readYaw(said, ctx);
+  if (yawed) return yawed;
   const gun = readGun(said);
   if (gun) return gun;
   const wreck = readWreck(said);

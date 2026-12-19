@@ -132,7 +132,7 @@ ${more("orders.md")}`,
 Sail is set as a plan: a named set of sails, from bare poles up to all sail.
   sails                       list the plans, and any canvas in its gear, let fly or split
   make sail topsails          or just "topsails", "set plain sail", "reef topsails"
-  make sail all sail          everything, studding sails included ("set studding sails")
+  make sail all sail          everything, studding sails too ("set studding sails", "crowd sail")
   shorten sail                one step less sail ("take in sail"); make more sail: one more
   take another reef           one more reef in the topsails; shake out a reef: one fewer
   make all sail she can carry a standing order: the master sets the most she will bear, and
@@ -173,7 +173,7 @@ To slow her without taking sail in, spill the wind: the yards braced to it, the 
 To stop her quickly, "lay all aback" (help aback).
 ${more("sails.md")}`,
     examples: { orders: ["make sail topsails", "topsails", "set plain sail", "reef topsails", "make sail all sail", "set studding sails",
-      "shorten sail", "take in sail", "take in sails", "make more sail", "take another reef", "shake out a reef", "make all sail she can carry",
+      "shorten sail", "take in sail", "take in sails", "make more sail", "take another reef", "shake out a reef", "shake out the reefs", "crowd sail", "make all sail she can carry",
       "clew up the topgallants", "haul up the courses", "brail up the spanker", "haul down the jib", "furl the royals", "hand the royals",
       "set the courses", "sheet home the topsails", "let fly the topgallant sheets", "reef the fore topsail", "take a reef in the main topsail",
       "spill the sails and set topsails", "bend a new fore topsail", "shift the jib", "bend new sails", "get the spare topsails up", "strike the spare topsails below", "bend the storm canvas"],
@@ -983,6 +983,8 @@ ${more("gunnery.md")}`,
   cease firing                (or cease fire, hold your fire)
   engage her                  as they bear, closing on her quarter first; engaging another ends it.
                               Also: take the weather gauge, keep her on our starboard beam, rake her
+                              ("bear up and rake her"), range up on her beam (a cable off), and yaw:
+                              turned till she lies abeam, guns firing, and back after 90 seconds
 
 The guns need something to fire at, the mark or a ship: "There's nothing to fire at, sir." Naming
 another: "We're laid on the cask, sir." Any wording will do, through an officer too.
@@ -1011,10 +1013,10 @@ hull or a mast, or grazes the sea and skips on. Grape and canister spread as the
 laid at her upper works, round shot between wind and water. Blank shot flies the same, for the
 umpires.
 
-status names the target and the standing order. In the god view, "fall of shot (table)" draws each
-shot to where the table says it grazes and where it fell; "shot in flight" draws the balls.
+status names the target and the standing order. In the god view, the "fall of shot (table)" and
+"shot in flight" layers draw where each shot was laid, where it fell, and what it struck.
 ${more("gunnery.md")}`,
-    examples: { commands: ["fire as they bear", "fire a broadside", "fire by broadsides", "aim at her rigging", "cease firing"] },
+    examples: { commands: ["fire as they bear", "fire a broadside", "fire by broadsides", "aim at her rigging", "cease firing", "yaw"] },
   },
   {
     id: "towing", title: "Towing", aliases: ["tow", "hawser", "tow-line", "towline", "hulk"],

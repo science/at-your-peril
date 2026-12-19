@@ -194,10 +194,10 @@ export const DODGE_S = 60;
  * The captain's yes to his offer to turn away from a rake, while he cons a station (ticket T20): a step within the
  * station, not the end of it. False if he cons none, and the turn is then the captain's helm.
  */
-export function dodgeWithin(crew: CrewState, heading: number, now: number): boolean {
+export function dodgeWithin(crew: CrewState, heading: number, now: number, seconds = DODGE_S): boolean {
   const task = crew.station;
   if (!task?.conned) return false;
-  task.dodge = { heading, until: now + DODGE_S };
+  task.dodge = { heading, until: now + seconds };
   return true;
 }
 

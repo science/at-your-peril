@@ -324,7 +324,7 @@ go on as before.
 
 ## Working against a ship
 
-Three orders for the master in action (the-masters-close-orders.md):
+Four orders for the master in action (the-masters-close-orders.md):
 
 - **Take the weather gauge.** `take the weather gauge of the brig`, `get to windward of her`, `gain the
   wind of her`, with a distance if you like (`at four cables`). He keeps station directly to windward
@@ -334,15 +334,22 @@ Three orders for the master in action (the-masters-close-orders.md):
   blows clear of her guns.
 - **Keep her on our beam.** `keep her on our beam`, `keep the brig abeam`, `hold her on our beam at
   two cables`. Station on her beam, on the side we are on now, a cable off unless you name a distance:
-  every gun of the broadside bears there.
+  every gun of the broadside bears there. `range up on her beam`, `come up on the brig's weather beam`
+  and `range up on her lee beam at half a cable` say the same, on the side you name.
 - **Cross her stern and rake her.** `cross her stern and rake her`, `rake her`, `cross the brig's
-  stern`. He works round onto her quarter on the side we are on, never across her bows, comes up a
+  stern`, `bear up and rake her`. He works round onto her quarter on the side we are on, never across her bows, comes up a
   cable and a half out just abaft her stern, then crosses her wake half a cable under it and runs on
   to her other side. With the guns run out and our own colours flying, they fire as they bear as he
   crosses, down her length from aft; otherwise he says why not, and you may order them. "We've crossed
   her stern, sir" when he is across, and he holds that course. If she turns and puts us on her other
   side before he has turned across her wake, he works round onto the quarter we are now on: we have
   not crossed her stern until he has. Only an enemy is raked: "She's no enemy of ours, sir."
+- **Yaw.** `yaw`, `yaw to bring the guns to bear`, `yaw and fire on the brig`. Chasing a ship that
+  lies forward of the beam, he turns her until the ship lies abeam, the guns firing as they bear, for
+  a minute and a half, and then comes back: to the course or the wind she was steering, hove to
+  again, or to his station on her. It loses ground on her each time. With no ship named, it is the
+  one the guns are laid on. At quarters only. If she already lies on the beam, he says so; if the
+  turn would put her inside the wind, he says she will not lie that course.
 
 Keeping station on an armed enemy or closing her, at quarters, he never lets her lose the way she needs to
 answer her helm: he carries fighting sail (topsails) at least, and keeps three knots or more. Where her

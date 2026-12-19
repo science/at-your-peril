@@ -6,7 +6,8 @@
  * Leftover words ("don't", "attack", "quarters") mean the clause is not exact, and it goes to the
  * tiers above rather than being guessed at. This is what keeps the lexicon from being wrong.
  */
-import type { Intent, IntentKind } from "../orders/directive.ts";
+import type { Intent, IntentKind, StationPosition } from "../orders/directive.ts";
+import { CABLE } from "../core/units.ts";
 import { parseCourse } from "./compass.ts";
 import { findDistance, parseDistance } from "../core/distance.ts";
 import { herVessel, whichVessel, type ParseContext } from "./context.ts";
@@ -167,7 +168,7 @@ const FRAMES: Frame[] = [
     "reefed topsails": ["reef topsails", "reef the topsails", "take a reef in the topsails"],
     "close-reefed topsails": ["close reef the topsails", "close reef topsails"],
     "bare poles": ["take in all sail", "hand all sail"],
-    "all sail": ["studding sails", "set studding sails", "set the studding sails", "make sail studding sails",
+    "all sail": ["crowd sail", "crowd on sail", "crowd all sail", "crowd on all sail", "studding sails", "set studding sails", "set the studding sails", "make sail studding sails",
       "studding sails alow and aloft", "set studding sails alow and aloft", "make all sail studding sails alow and aloft"],
   }),
   {
@@ -201,7 +202,9 @@ const FRAMES: Frame[] = [
   },
   {
     verb: "shift-sail",
-    phrases: ["shake out a reef", "shake a reef out", "let out a reef", "let a reef out", "shake out another reef"],
+    // "The reefs" (T97): with one reef in, as she mostly has, it is the same order; with two, the next comes out.
+    phrases: ["shake out a reef", "shake a reef out", "let out a reef", "let a reef out", "shake out another reef",
+      "shake out the reefs", "shake the reefs out", "shake out reefs", "shake out all reefs", "shake out all the reefs", "let out the reefs"],
     read: step("unreef", /^(?:(?:in|of|from) the topsails)?$/),
   },
   { verb: "handle-sail", phrases: ["clew up", "haul up", "brail up", "brail in", "haul down"], read: sailWork("clew-up") },
@@ -293,6 +296,21 @@ const FRAMES: Frame[] = [
     },
   },
   {
+    // "Range up on her beam", "come up on her weather beam" (T97): her beam, a cable off
+    // unless a distance is said, on the side said or the side we are on.
+    verb: "keep-station",
+    phrases: ["range up on", "come up on"],
+    read: (rest, ctx) => {
+      const { words, range } = trailingDistance(rest);
+      const beam = /^(?:(.*?)(?:'s|s'|') )?(?:(weather|lee|starboard|larboard|port) )?(?:beam|broadside)$/.exec(words);
+      if (!beam) return null;
+      const who = (beam[1] ?? "").replace(/^(?:her|him)$/, "");
+      const side = beam[2] === "port" ? "larboard" : (beam[2] as StationPosition["side"] | undefined);
+      const position: StationPosition = { part: "beam", ...(side ? { side } : {}), range: range ?? RANGE_UP };
+      return vesselNamed(who, ctx, (t) => ({ kind: "keep-station", target: t, mode: "station", position }));
+    },
+  },
+  {
     verb: "keep-station",
     phrases: ["keep abeam of", "hold abeam of", "stay abeam of", "keep on the beam of", "stay on the beam of"],
     read: (rest, ctx) => {
@@ -308,7 +326,9 @@ const FRAMES: Frame[] = [
     keepsHer: true,
     read: (rest, ctx) => {
       const m = /^(?:cross|cross under|pass under|pass across|run under|get under|work under) (?:(.+?)(?:'s|s')? )?stern(?: and (?:rake|fire into) (?:her|him|them|it))?$/.exec(rest)
-        ?? /^(?:rake the stern of|rake) (.*?)(?:'s|s')?(?: stern)?$/.exec(rest);
+        ?? /^(?:rake the stern of|rake) (.*?)(?:'s|s')?(?: stern)?$/.exec(rest)
+        // "Bear up and rake her" (T97): bearing up to pass under her stern, the Pelican's against the Argus.
+        ?? /^(?:bear up|bear away|keep (?:her )?away) (?:and|to) rake (.*?)(?:'s|s')?(?: stern)?$/.exec(rest);
       if (!m) return null;
       const who = (m[1] ?? "").replace(/^(?:her|him)$/, "");
       return vesselNamed(who, ctx, (t) => ({ kind: "rake", target: t }));
@@ -746,6 +766,9 @@ function looksLikeName(words: string[]): boolean {
   const named = words.filter((x) => x !== "the" && x !== "a");
   return named.length >= 1 && named.length <= 2 && named.every((x) => /^[a-z]+$/.test(x) && !NOT_A_NAME.has(x));
 }
+
+/** Ranging up on her beam with no distance said: a cable, the close action of the period (T97, decided here). */
+const RANGE_UP = CABLE;
 
 /** Words a station order may hold that carry no value: "match speed with the hoy", "keep station on her". */
 const STATION_FILL = new Set(["with", "on", "upon", "from", "of", "the", "to", "after", "our", "us", "her"]);

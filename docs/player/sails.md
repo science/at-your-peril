@@ -34,7 +34,7 @@ in, "double-reefed" two, "close-reefed" all of them.
 - `make sail topsails`, or simply `topsails`, `set topsails`, `shorten sail to topsails`.
 - `make sail plain sail`, `set plain sail`, `make all plain sail`.
 - `reef topsails` or `take a reef in the topsails`: reefed topsails.
-- `make sail all sail`, or `set studding sails`.
+- `make sail all sail`, or `set studding sails`, or `crowd sail`.
 - `bare poles`, `take in all sail`, `hand all sail`.
 
 ## A step at a time
@@ -46,7 +46,7 @@ You can also order a step from the sail she carries, without naming a plan:
 - `make more sail` (or `set more sail`): one step more.
 - `take another reef` (or `take in a reef`): one more reef in the topsails, keeping the rest of
   the sail as it is where a plan allows.
-- `shake out a reef`: one reef fewer, taking nothing else in.
+- `shake out a reef`, or `shake out the reefs`: one reef fewer, taking nothing else in.
 
 The officer names the plan the step comes to: `Aye aye, sir: reefed topsails and topgallants.
 All hands to shorten sail.` A step is taken from the plan the hands are making if a change is

@@ -165,7 +165,7 @@ SAILS
 Sail is set as a plan: a named set of sails, from bare poles up to all sail.
   sails                       list the plans, and any canvas in its gear, let fly or split
   make sail topsails          or just "topsails", "set plain sail", "reef topsails"
-  make sail all sail          everything, studding sails included ("set studding sails")
+  make sail all sail          everything, studding sails too ("set studding sails", "crowd sail")
   shorten sail                one step less sail ("take in sail"); make more sail: one more
   take another reef           one more reef in the topsails; shake out a reef: one fewer
   make all sail she can carry a standing order: the master sets the most she will bear, and
@@ -1019,6 +1019,8 @@ FIRING THE GUNS
   cease firing                (or cease fire, hold your fire)
   engage her                  as they bear, closing on her quarter first; engaging another ends it.
                               Also: take the weather gauge, keep her on our starboard beam, rake her
+                              ("bear up and rake her"), range up on her beam (a cable off), and yaw:
+                              turned till she lies abeam, guns firing, and back after 90 seconds
 
 The guns need something to fire at, the mark or a ship: "There's nothing to fire at, sir." Naming
 another: "We're laid on the cask, sir." Any wording will do, through an officer too.
@@ -1047,8 +1049,8 @@ hull or a mast, or grazes the sea and skips on. Grape and canister spread as the
 laid at her upper works, round shot between wind and water. Blank shot flies the same, for the
 umpires.
 
-status names the target and the standing order. In the god view, "fall of shot (table)" draws each
-shot to where the table says it grazes and where it fell; "shot in flight" draws the balls.
+status names the target and the standing order. In the god view, the "fall of shot (table)" and
+"shot in flight" layers draw where each shot was laid, where it fell, and what it struck.
 More: docs/player/gunnery.md
 ```
 

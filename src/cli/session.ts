@@ -34,6 +34,7 @@ import { sailWorkWords } from "../ship/groups.ts";
 import { carryOutDeck, list, positionAnswer, prizesAnswer, sightAnswer } from "./deck.ts";
 import { colours, nationOf, showColours } from "../orders/colours.ts";
 import { isDeckIntent, type DeckIntent, type Directive } from "../orders/directive.ts";
+import { turnBack } from "../orders/yaw.ts";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { compassName, norm180, parseCompass } from "../core/angles.ts";
 import { DODGE_S, dodgeWithin } from "../crew/station.ts";
@@ -803,7 +804,7 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
     return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${then}.`)]);
   }
   // With no station, the turn is for the minute and then back to the helm order in force (T83: hove to, she sailed on).
-  const back = dodge?.kind === "steer" ? afterDodge(ours(world)) : null;
+  const back = dodge?.kind === "steer" ? turnBack(ours(world)) : null;
   if (dodge?.kind === "steer" && back) {
     issueOrders(world, [{ ...dodge, forS: DODGE_S }, back.spec]);
     return drain(s, [spoken("master", `Aye aye, sir: I'll steer ${compassName(dodge.heading)} for the minute, and then ${back.words}.`)]);
@@ -812,23 +813,6 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   // His question was about the captain's own orders: carried out regardless, he says so as he is told to.
   const told = asked?.orders && answer !== "yes" && answer !== "no" ? `${ANSWERED[answer]} ` : "";
   return drain(s, [spoken(who, told + issueAndAcknowledge(world, specs))]);
-}
-
-/**
- * What a turn from a rake comes back to after the minute (T83), with no station conned: lying to, the course she was
- * steering, or full and by. Null under any other order in hand (a chase, a route, laying her aboard): the turn is then the
- * captain's helm, as before.
- */
-function afterDodge(v: Vessel): { spec: OrderSpec; words: string } | null {
-  const { crew } = v, spec = v.order?.spec;
-  if (crew.station?.conned) return null;
-  if (crew.manoeuvre?.kind === "heave-to" || spec?.kind === "heave-to") return { spec: { kind: "heave-to" }, words: "heave her to again" };
-  if (spec && spec.kind !== "steer" && spec.kind !== "full-and-by") return null;
-  if (spec?.kind === "steer" && spec.distanceNm !== undefined) return null;
-  const helm = crew.helm.order;
-  if (helm.kind === "course") return { spec: { kind: "steer", heading: Math.round(helm.heading) }, words: `come back to ${compassName(helm.heading)}` };
-  if (helm.kind === "wind") return { spec: { kind: "full-and-by" }, words: "bring her to the wind again" };
-  return null;
 }
 
 /**

@@ -18,6 +18,7 @@ import { orderRepair, repairAnswer, repairWords } from "../orders/repairs.ts";
 import { recallToGuns } from "../orders/recall.ts";
 import { sectionName } from "../ship/ship.ts";
 import { orderWreck } from "../orders/wreck.ts";
+import { yaw } from "../orders/yaw.ts";
 import { showsLights } from "../orders/clarity.ts";
 import { leadOrder } from "../orders/lead.ts";
 import { deepSeaLead } from "../orders/deep-sea.ts";
@@ -902,7 +903,7 @@ function boatInTheWay(world: World, side?: GunSide): string {
  * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
  */
 function deckSpeaker(order: DeckIntent): Speaker {
-  if (order.kind === "make-of" || order.kind === "sweeps" || order.kind === "lead" || order.kind === "departure" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
+  if (order.kind === "make-of" || order.kind === "sweeps" || order.kind === "yaw" || order.kind === "lead" || order.kind === "departure" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
   if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel" || order.kind === "show-light") return "signal-midshipman";
   return "first-lieutenant";
 }
@@ -959,6 +960,10 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
     return ["We're not at quarters, sir, and the boarders are mustered when the drum beats. Shall I beat to quarters?"];
   }
   if (order.kind === "guns") return gunsAnswer(world, order.work, order.side);
+  if (order.kind === "yaw") {
+    const id = order.target ?? gunTarget(world)?.id;
+    return [id ? yaw(world, id) : "Yaw to bring the guns to bear on which vessel, sir?"];
+  }
   if (order.kind === "load") return order.fresh ? freshAnswer(world, order.side, order.shot) : loadAnswer(world, order.shot, order.side);
   if (order.kind === "fire" && order.how === "chasers") return fireChasersAnswer(world, order.port, order.target);
   if (order.kind === "fire") return order.how === "engage" ? engageAnswer(world, order.target) : fireAnswer(world, order.how, order.side, order.target, { ...(order.any ? { any: true as const } : {}), ...(order.within ? { within: order.within } : {}) });

@@ -192,6 +192,8 @@ export type DeckIntent =
   | { kind: "wreck"; how: "save" | "cut" }
   /** A gun fired with no shot to leeward (friendship) or to windward (a challenge) (the-convoy-orders.md, 6). */
   | { kind: "gun"; to: "leeward" | "windward" }
+  /** Yaw to bring the broadside to bear on a vessel, the guns firing as they bear, and come back (T97; src/orders/yaw.ts). */
+  | { kind: "yaw"; target?: string }
   /** Shift the chase guns to the bow or stern ports, or back to their broadside ports (chasers.md). */
   | { kind: "chasers"; port: "bow" | "stern" | "back" }
   /** The hand lead (the-coast.md, section 4): kept going with a man in the chains or one in each, a single cast, or stopped. */
@@ -258,7 +260,7 @@ const DECK_SET: Record<DeckKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
-  "man-guns": true, sweeps: true,
+  "man-guns": true, sweeps: true, yaw: true,
   "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];

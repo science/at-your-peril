@@ -1088,7 +1088,9 @@
         "set studding sails",
         "set the studding sails",
         "studding sails alow and aloft",
-        "make all sail studding sails alow and aloft"
+        "make all sail studding sails alow and aloft",
+        "crowd sail",
+        "crowd on all sail"
       ],
       "jev": [
         "get the stunsails on her, alow and aloft",
@@ -1339,7 +1341,9 @@
       },
       "lexicon": [
         "shake out a reef",
-        "let out a reef"
+        "let out a reef",
+        "shake out the reefs",
+        "shake the reefs out"
       ],
       "jev": [],
       "model": []
@@ -2617,7 +2621,9 @@
         "rake the hoy",
         "cross the hoy's stern",
         "pass under the hoy's stern and rake her",
-        "rake the hoy's stern"
+        "rake the hoy's stern",
+        "bear up and rake the hoy",
+        "keep away and rake the hoy's stern"
       ],
       "jev": [
         "get across the hoy's stern and rake her",
@@ -2627,6 +2633,96 @@
       "model": [
         "take us close under the hoy's stern so the broadside sweeps her from end to end"
       ]
+    },
+    {
+      "id": "range-up-beam",
+      "section": "station",
+      "status": "active",
+      "canonical": "range up on the hoy's beam",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "station",
+          "position": {
+            "part": "beam",
+            "range": 185.2
+          }
+        }
+      },
+      "lexicon": [
+        "range up on the hoy's beam",
+        "range up on her beam",
+        "come up on the hoy's broadside"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "range-up-weather-beam",
+      "section": "station",
+      "status": "active",
+      "canonical": "come up on the hoy's weather beam",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "keep-station",
+          "target": "hoy",
+          "mode": "station",
+          "position": {
+            "part": "beam",
+            "side": "weather",
+            "range": 185.2
+          }
+        }
+      },
+      "lexicon": [
+        "come up on the hoy's weather beam",
+        "range up on her weather beam"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "yaw",
+      "section": "deck",
+      "status": "active",
+      "canonical": "yaw to bring the guns to bear",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "yaw"
+        }
+      },
+      "lexicon": [
+        "yaw to bring the guns to bear",
+        "yaw",
+        "yaw to fire",
+        "yaw her to bring our broadside to bear"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
+      "id": "yaw-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "yaw to bring the guns to bear on the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "yaw",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "yaw to bring the guns to bear on the hoy",
+        "yaw and fire on the hoy",
+        "yaw at the hoy"
+      ],
+      "jev": [],
+      "model": []
     },
     {
       "id": "beam-hoy",

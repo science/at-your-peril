@@ -149,6 +149,32 @@ position: { part: "beam", range? } }`: her beam, on the side we are, a cable if 
   beam position.
 - Check that the `parallel-hoy-at` lines and `match-course`'s "sail parallel to the hoy" come back each as their own.
 
+### Ranging up, crowding sail, bearing up to rake, and yawing (T97, the user's decision 2026-12-18)
+
+The period's words for the close fight (docs/review/vigilante-fight-analysis.md, "Why the close fight did not pay").
+Three are new phrasings of intents that exist, lexicon only: "range up on her beam", "come up on the brig's weather
+beam" are `keep-station` mode `station` at her beam, a cable off unless a distance is said (fixture groups
+`range-up-beam`, `range-up-weather-beam`); "crowd sail", "crowd on all sail" are `make-sail` "all sail" (group
+`sail-all-sail`); "shake out the reefs" is `shift-sail` "unreef" (group `shake-out-a-reef`); "bear up and rake her",
+"keep away and rake the hoy's stern" are `rake` (group `rake-hoy`). Jev's verbs for these exist, so its requests are
+unchanged; a Jev and a model line for each group are added at the run.
+
+One new intent: Intent `{ kind: "yaw"; target? }`, an order on deck answered by the master (`yaw` in
+`src/orders/yaw.ts`): he turns her until the vessel lies abeam, the guns firing as they bear, for 90 s, and comes back
+to her course, her station or lying to. Read by `readYaw` in `src/command/deck-lexicon.ts` ("yaw", "yaw to fire",
+"yaw to bring the guns to bear on the hoy", "yaw and fire on the hoy"). Fixture groups `yaw` and `yaw-hoy`, lexicon
+lines only. Listed in `WAITING_FOR_RERECORD`. To add just before the run:
+- Jev: verb `yaw_to_fire` ("turn the ship for a minute to bring the broadside to bear on a vessel ahead or astern, fire
+  as the guns bear, and come back to the course: 'yaw', 'yaw to bring the guns to bear on the brig'"), with the
+  vessel as its value. In `src/command/decide.ts`: `yaw_to_fire: "yaw"` in `VERB_KIND`, read in `deckValues` with the
+  vessel resolved as `rake`'s is.
+- The model: kind `yaw` in `DECK_KEYS` with `target` (a vessel id or null), described beside `rake`; into
+  `MODEL_INTENT_KINDS`.
+- Lines: Jev "bring her round a little so the broadside bears on the hoy, then back on course"; model "luff her up for a
+  moment to give the hoy our broadside and then resume the chase".
+- Tests: `["yaw_to_fire", "yaw"]` in `test/command/deck-jev.test.ts`, `["yaw", "yaw"]` in
+  `test/command/model.test.ts`. Then remove `yaw` from `WAITING_FOR_RERECORD`.
+
 ### Take a departure, and where is a place the orders name (the landing at the chart, overnight 2026-12-17)
 
 Intent `{ kind: "departure"; by: DepartureBy | null }` (`src/orders/directive.ts`), an order on deck answered by the

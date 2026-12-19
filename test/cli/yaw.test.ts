@@ -1,0 +1,74 @@
+/**
+ * Yawing to fire (T97, the user's decision 2026-12-18; docs/review/vigilante-fight-analysis.md, "Ranging up from his
+ * quarter"): chasing an enemy who lies forward of her broadside, a period captain yawed to bring it to bear, fired,
+ * and came back to his course, losing ground by it (the Endymion on the President's quarter, Roosevelt ch. VIII).
+ * "Yaw" has the master turn her until the enemy lies abeam, the guns firing as they bear, and come back to her course
+ * after the minute and a half.
+ */
+import { describe, expect, it } from "vitest";
+import { carryOutDeck } from "../../src/cli/deck.ts";
+import { norm180 } from "../../src/core/angles.ts";
+import { relativeBearing } from "../../src/core/relative.ts";
+import { CABLE } from "../../src/core/units.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { captainOf } from "../../src/orders/captain.ts";
+import { runOut } from "../../src/orders/guns.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
+import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
+import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { YAW_S } from "../../src/orders/yaw.ts";
+import { bodyToWorld } from "../../src/ship/outline.ts";
+
+const run = (w: World, s: number) => { const out: GameEvent[] = []; for (const end = w.t + s; w.t < end;) out.push(...stepWorld(w)); return out; };
+
+/** The Pelican at quarters, run out, steering north with the wind on her quarter; the Vigilante idle `off` degrees on her starboard bow. */
+function ahead(off: number, cables = 1.5): World {
+  const w = createFirstCommand(1);
+  for (const v of w.ships.slice(1)) if (v.id !== "vigilante") v.ship.x += 100_000;
+  const us = ours(w), vig = w.ships.find((v) => v.id === "vigilante")!;
+  w.convoy!.vessels.find((x) => x.id === "vigilante")!.believes = "enemy";
+  captainOf(vig)!.fighting = false;
+  us.colours = "british";
+  beatToQuarters(w);
+  run(w, CLEAR_FOR_ACTION + 1);
+  issueOrder(w, { kind: "steer", heading: 0 });
+  run(w, 60);
+  const r = cables * CABLE, a = (off * Math.PI) / 180;
+  const at = bodyToWorld(us.ship, r * Math.cos(a), r * Math.sin(a));
+  Object.assign(vig.ship, { x: at.x, y: at.y, heading: us.ship.heading });
+  runOut(w, "starboard");
+  runOut(w, "larboard");
+  run(w, 30);
+  return w;
+}
+
+describe("yawing to fire (T97)", () => {
+  it("she lying forty degrees on our bow, he yaws until she is abeam, the guns fire as they bear, and he comes back to the course", () => {
+    const w = ahead(40);
+    const said = carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ");
+    expect(said).toMatch(/yaw/i);
+    expect(said).toMatch(/starboard broadside/);
+    const during = run(w, YAW_S - 10);
+    const vig = w.ships.find((v) => v.id === "vigilante")!;
+    expect(Math.abs(relativeBearing(ours(w).ship, vig.ship))).toBeGreaterThan(65);
+    expect(during.some((e) => e.type === "ShotsFired")).toBe(true);
+    run(w, 120);
+    expect(Math.abs(norm180(ours(w).ship.heading - 0))).toBeLessThan(15);
+  }, 120_000);
+
+  it("she on our beam already, he says so and does not turn", () => {
+    const w = ahead(90);
+    const said = carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ");
+    expect(said).toMatch(/bears on our starboard broadside already/);
+    const before = ours(w).ship.heading;
+    run(w, 40);
+    expect(Math.abs(norm180(ours(w).ship.heading - before))).toBeLessThan(5);
+  }, 120_000);
+
+  it("not at quarters, he says so and does not yaw", () => {
+    const w = createFirstCommand(1);
+    const said = carryOutDeck(w, { kind: "yaw", target: "vigilante" }).join(" ");
+    expect(said).toMatch(/not at quarters/);
+  });
+});
