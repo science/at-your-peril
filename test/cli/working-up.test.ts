@@ -153,7 +153,10 @@ describe("working up, the demo script", () => {
     say(s, "sail the course");
     for (let i = 0; i < 20 && !trialInHand(w())?.progress.started; i++) { say(s, "next 1"); await breathe(); }
     expect(captainOf(circe())?.fighting).toBe(true);
-    expect(say(s, "keep station on her beam, three cables off")).toMatch(/aye aye, sir/i);
+    // Two cables off her beam (T105 items 4 to 6, 2026-12-18): her sails holed by their size stand, and at three
+    // cables (or four) the long exchange ruled the Apollo beaten at 09:51, 89 of her men out to the Circe's 71; at one
+    // and a half, two or two and a half cables she wins.
+    expect(say(s, "keep station on her beam, two cables off")).toMatch(/aye aye, sir/i);
     for (let i = 0; i < 20 && !w().ships[0]!.quarters?.readyAt || w().t < w().ships[0]!.quarters!.readyAt!; i++) say(s, "next 1");
     expect(say(s, "run out your guns")).toMatch(/aye aye/i);
     expect(say(s, "fire as they bear")).toMatch(/aye aye/i);
