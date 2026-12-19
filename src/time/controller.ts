@@ -8,6 +8,7 @@
  * as ordered (sail set, a tack done: `isRoutine`). Aggressive: those stop it too. Off: events are
  * still reported but the clock runs on (orders completing still end a "next").
  */
+import { decidesNow } from "../orders/stops.ts";
 import { DT, isRoutine, stepWorld, type GameEvent, type World } from "../orders/world.ts";
 
 export type AutoPause = "off" | "normal" | "aggressive";
@@ -57,16 +58,22 @@ export function resume(clock: Clock): void {
   clock.interrupt = null;
 }
 
+/** The fastest rate that is still real-time play: the captain reads the reports as they come. */
+const REAL_TIME = 5;
+
 /** The significance an event needs to interrupt at this rate ("next" counts as fast). */
 export function interruptThreshold(rate: number): number {
-  return rate <= 5 ? 1 : 2;
+  return rate <= REAL_TIME ? 1 : 2;
 }
 
 export function interrupts(e: GameEvent, rate: number, autoPause: AutoPause | boolean): boolean {
   const mode = autoPauseMode(autoPause);
   if (mode === "off") return false;
   if (e.significance >= 3) return true;
-  if (mode === "normal" && isRoutine(e)) return false;
+  // Normal in real time (x1 to x5): only where the captain must decide now (T115, stops.ts); the rest is told as she
+  // runs on, an officer's question staying open (⚑). Run on fast (next, wait, above x5) a report is gone in a blink,
+  // so there it stops as it did: for whatever is no routine success.
+  if (mode === "normal") return rate <= REAL_TIME ? decidesNow(e) : !isRoutine(e) && e.significance >= interruptThreshold(rate);
   return e.significance >= interruptThreshold(rate);
 }
 

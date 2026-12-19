@@ -550,9 +550,12 @@ function goOnAfterQuestion(s: Session, typed: string): void {
   resume(s.clock);
 }
 
-/** The game's prompt: it says when the clock is stopped (T115, the user's UAT: nothing showed it). */
+/**
+ * The game's prompt: it says when the clock is stopped (T115, the user's UAT: nothing showed it), and with ⚑ that an
+ * officer's question is open, asked with the clock running on.
+ */
 export function promptFor(s: Session): string {
-  return s.clock.paused ? "captain (stopped)> " : "captain> ";
+  return `captain${s.clock.world.officers.inquiry ? " ⚑" : ""}${s.clock.paused ? " (stopped)" : ""}> `;
 }
 
 /** One line, answered in the sea's words where the captain used a landsman's (T108, words-aboard.md). */

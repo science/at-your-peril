@@ -110,9 +110,9 @@ describe("alongside by hand, played through the REPL", () => {
     const byHandStops = stops.slice(stopsBefore).map((e) => e.type);
     expect(byHandStops.filter((x) => x === "ContactStarted" || x === "Struck" || x === "PenaltyTaken")).toEqual([]);
     expect(has(/struck the hoy hard|minutes added/i, byHand)).toBe(false);
-    // What did stop it: the hoy made fast, boarded, and the finish; and at most the master's warnings.
+    // What did stop it: the hoy made fast and the finish; and at most the master's warnings.
     // Made fast, the master gives back the sails he held to match her speed: said in the same step as "Fast", one stop.
-    expect(byHandStops.filter((x) => x !== "Inquiry")).toEqual(["Fast", "HandsChanged", "Boarded", "Finished"]);
+    expect(byHandStops.filter((x) => x !== "Inquiry")).toEqual(["Fast", "HandsChanged", "Finished"]); // boarded is told (T115)
     const [fast, given] = stops.slice(stopsBefore).filter((e) => e.type === "Fast" || e.type === "HandsChanged");
     expect(given!.t).toBe(fast!.t);
     expect(has(/^\[\d\d:\d\d\] Master: The sails are yours, sir\.$/, byHand)).toBe(true);

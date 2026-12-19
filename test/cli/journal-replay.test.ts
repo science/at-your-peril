@@ -43,8 +43,9 @@ describe("replaying a journal", () => {
   it("lists what would have stopped the game in normal auto-pause, and runs on after the last line", () => {
     const r = replayJournal([row(0, "sail the course")], { every: 60, extra: 240 });
     expect(r.end).toBe(240);
-    // Over the start line the hoy slips her buoy: a stop.
-    expect(r.stops.some((s) => s.type === "StartCrossed" || /slip/i.test(s.text))).toBe(true);
+    // Over the start line the hoy slips her buoy: told, and no stop in real time (T115: only what must be decided now).
+    expect(r.lines.some((l) => /slip/i.test(l))).toBe(true);
+    expect(r.stops.some((s) => /slip/i.test(s.text))).toBe(false);
     for (const s of r.stops) expect(r.lines.some((l) => l.includes("■") && l.includes(s.text))).toBe(true);
   });
 

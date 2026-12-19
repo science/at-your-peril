@@ -19,7 +19,7 @@ import { boardingQuarry, holdPrize, stepBoardPrize, type PrizeBoarding } from ".
 import { stepRepairs, type RepairResult, type RepairWork } from "./repairs.ts";
 import { engaged, stepQuarters, type Quarters } from "./quarters.ts";
 import { stepGuns, type GunsState } from "./guns.ts";
-import { ceaseFiring, gunnerySeen, stepFiring } from "./firing.ts";
+import { ceaseFiring, gunnerySeen, stepFiring, type Shot } from "./firing.ts";
 import { stepYaw, type YawTask } from "./yaw.ts";
 import { stepYawFire } from "./yaw-fire.ts";
 import { stepShot, type Gunnery } from "./shot.ts";
@@ -130,6 +130,8 @@ export const DEFAULT_ORIGIN: LatLon = { lat: 50, lon: -(4 + 20 / 60) };
 export interface World {
   /** Our last gun fired, where and when: heard by a captain who has lost her in fog (captain.ts, listening). */
   lastGun?: { t: number; x: number; y: number };
+  /** The ships that have opened fire on us, each told once (T115, `OpenedFire`). */
+  firedOnUs?: string[];
   /**
    * Whose damage: the umpires' rulings, reported at once (drills, the default), or real harm, known only
    * when an officer finds and reports it (docs/design/real-damage.md). Each level sets it.
@@ -816,6 +818,8 @@ export function stepWorld(world: World): GameEvent[] {
       if (her) ceaseFiring(world, ours(world)); // and ours: the guns are not fired on a ship that has struck, nor after the fight
     }
   }
+  // The enemy opening fire on us, told once for each ship (T115): a moment the captain must decide.
+  events.push(...openedOnUs(world, aboard));
   // The convoy hears the others' guns too: an escort's first shot at us opens the fight (T70).
   if (world.convoy) events.push(...stepConvoy(world, events, [...aboard].flatMap(([by, list]) => list.filter((e) => e.type === "ShotsFired").map((e) => ({ ...e, data: { ...e.data, by } })))));
   if (world.ships.some((v) => v.prize)) events.push(...stepPrizes(world));
@@ -1161,7 +1165,19 @@ const ROUTINE_EVENTS = new Set(["SailPlanSet", "ManoeuvreCompleted", "MarkRounde
  */
 const ROUTINE_ORDERS = new Set(["make-sail", "handle-sail", "tack", "wear", "heave-to", "full-and-by", "steer"]);
 
-/** Whether an event only reports that things went as ordered (for normal auto-pause). */
+/** Each ship's first shot fired at us (T115): "The Vigilante has opened fire on us, sir!" Kept in `World.firedOnUs`. */
+function openedOnUs(world: World, aboard: Map<string, GameEvent[]>): GameEvent[] {
+  const us = ours(world).id, out: GameEvent[] = [];
+  for (const [by, list] of aboard) {
+    if (world.firedOnUs?.includes(by)) continue;
+    if (!list.some((e) => e.type === "ShotsFired" && ((e.data!.shots as Shot[] | undefined) ?? []).some((x) => x.target === us))) continue;
+    (world.firedOnUs ??= []).push(by);
+    out.push({ t: world.t, type: "OpenedFire", significance: 2, data: { by, name: world.ships.find((v) => v.id === by)?.ship.name } });
+  }
+  return out;
+}
+
+/** Whether an event only reports that things went as ordered (aggressive auto-pause stops for these too). */
 export function isRoutine(e: GameEvent): boolean {
   if (ROUTINE_EVENTS.has(e.type)) return true;
   // The umpire's view of our fire on her: reported, and the game runs on (gunnery.md, D8).

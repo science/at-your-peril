@@ -546,6 +546,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "DamageReported": return damageWords(d, ours(world).cls);
     case "SeenOfHer": return seenWords(d);
     case "HerLooks": return looksWords(d);
+    case "OpenedFire": return `${capital(String(d.name))} has opened fire on us, sir!`;
     case "RuledBeaten": return world.damage === "real" ? `${d.name} has struck her colours, sir! Cease firing!` : d.on === world.ships[0]?.id
       ? "The umpires rule us beaten, sir. We are to haul down our colours."
       : `The umpires rule the ${d.name} beaten, sir. She has hauled down her colours: cease firing!`;

@@ -37,6 +37,11 @@ export interface FindingSpec {
   forget?: number;
   /** When he may raise it again after a no, where that differs from its nature's (REASK): first `after` (s), then `factor` times as long each time, up to `cap`. */
   reask?: { after: number; factor: number; cap: number };
+  /**
+   * Normal auto-pause stops the clock for a question of this kind (T115): one that cannot wait, the moment for it
+   * passing if the clock runs on. A danger's always does (`decidesNow`, stops.ts); any other is told and stays open.
+   */
+  stops?: true;
 }
 
 /** Raised again 3, 6 and then every 12 minutes: a boat waiting on the ship (recalling-the-boat.md, R2 and R3). */
@@ -64,8 +69,8 @@ export const FINDINGS = {
   // first lieutenant speaks for the captain's purpose: ground made toward it, and the time allowed
   // (docs/references/first-lieutenant-duties.md; decisions.md, 2026-12-04).
   "standing-into-danger": { role: "master", nature: "danger", about: "course", closedBy: "cause" },
-  "wrong-side": { role: "master", nature: "objective", about: "course", closedBy: "cause" },
-  "finish-early": { role: "master", nature: "objective", about: "course", closedBy: "cause" },
+  "wrong-side": { role: "master", nature: "objective", about: "course", closedBy: "cause", stops: true },
+  "finish-early": { role: "master", nature: "objective", about: "course", closedBy: "cause", stops: true },
   overstood: { role: "master", nature: "objective", about: "course", closedBy: "cause" },
   "not-making-ground": { role: "first-lieutenant", nature: "objective", about: "course", closedBy: "cause" },
   // The time allowed is one matter for the whole trial, and his estimate of it wavers: never forgotten.
@@ -96,7 +101,7 @@ export const FINDINGS = {
   "allowance-fired": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
   // The first lieutenant's, when the captain orders fire under false colours (the-first-command.md, "False
   // colours"): our own colours first? Told no, he fires as ordered.
-  "false-colours": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause" },
+  "false-colours": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", stops: true },
   // The first lieutenant's, for the carpenter (real-damage.md, step 4b): the well gaining at a sounding and
   // the pumps not fully manned. Each sounding is a matter of its own, so he asks again at the next.
   "pumps-wanted": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause" },

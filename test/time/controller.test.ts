@@ -36,6 +36,7 @@ describe("time controller", () => {
     const clock = createClock(frigateAtSea({ heading: 360 - 61.875, speedKn: 6 }), { rate: 1, autoPause: true });
     issueOrder(clock.world, { kind: "beat-to", bearing: 0, distanceNm: 3 });
     scheduleWindChange(clock.world.wind, { at: 600, over: 120, toSpeed: knots(27) });
+    clock.autoPause = "aggressive"; // normal is told of a rising wind, and runs on (T115)
     const r = runUntil(clock, { maxSeconds: 4 * 3600 });
     expect(r.reason).toBe("interrupt");
     expect(r.event?.type).toBe("WindRising");
@@ -59,8 +60,8 @@ describe("time controller", () => {
 
   it("small matters interrupt real-time play but not a long passage at ×100", () => {
     const shift = { t: 0, type: "WindShift", significance: 1 as const };
-    expect(interrupts(shift, 1, true)).toBe(true);
-    expect(interrupts(shift, 100, true)).toBe(false);
+    expect(interrupts(shift, 1, "aggressive")).toBe(true);
+    expect(interrupts(shift, 100, "aggressive")).toBe(false);
     const dismasted = { t: 0, type: "SparCarriedAway", significance: 3 as const };
     expect(interrupts(dismasted, 100, true)).toBe(true);
     expect(interrupts(dismasted, 1, false)).toBe(false);
@@ -80,10 +81,8 @@ describe("time controller", () => {
     }
   });
 
-  it("normal still stops for what needs the captain: trouble, an officer's question, an objective reached", () => {
-    expect(interrupts(ev("MissedStays", 2), 100, "normal")).toBe(true);
-    expect(interrupts(ev("Inquiry", 2), 100, "normal")).toBe(true);
-    expect(interrupts(ev("WindShift", 1), 1, "normal")).toBe(true);
+  it("normal still stops for what needs the captain: trouble, a question that cannot wait, an objective reached (T115: stops.ts)", () => {
+    expect(interrupts(ev("Inquiry", 2, { kind: "false-colours" }), 100, "normal")).toBe(true);
     expect(interrupts(ev("SparCarriedAway", 3), 100, "normal")).toBe(true);
     expect(interrupts(ev("Finished", 3), 100, "normal")).toBe(true);
     for (const kind of ["round", "make-for", "bring-to", "beat-to", "sail-course"]) {
@@ -92,10 +91,10 @@ describe("time controller", () => {
     expect(interrupts(ev("OrderCompleted", 2, { kind: "steer", distanceNm: 3 }), 20, "normal")).toBe(true);
   });
 
-  it("a boat's signal stops normal play once, at the midshipman's reading, not at the lookout's cry or the preparative", () => {
+  it("a boat's signal stops normal play once, at its execution with the captain conning; the lookout's cry and the reading are told (T115)", () => {
     for (const rate of [1, 5]) {
       expect(interrupts(ev("SignalSeen", 1, { role: "lookout" }), rate, "normal")).toBe(false);
-      expect(interrupts(ev("SignalRead", 2, { role: "signal-midshipman" }), rate, "normal")).toBe(true);
+      expect(interrupts(ev("SignalRead", 2, { role: "signal-midshipman" }), rate, "normal")).toBe(false);
       expect(interrupts(ev("RecallAnswered", 1, { role: "signal-midshipman" }), rate, "normal")).toBe(false);
       // The preparative down, the master keeping station on her: he turns where she turned, and nothing is asked of the captain.
       expect(interrupts(ev("SignalExecuted", 1, { kept: true }), rate, "normal")).toBe(false);
