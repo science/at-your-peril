@@ -422,6 +422,36 @@ The algorithm, the coordinator's defaults, in a pure module of the page with uni
 
 When it reaches main, tell the coordinator.
 
+### T124. The first lieutenant offers the boat already signalled (at-your-peril-ce, after T113) (the user's UAT, 2026-12-19)
+
+The user: "check out this dialog sequence which is fourth-wall breaking in terms of asking me to do what I just
+asked to do."
+
+```
+[08:43] Mr Ashby (1st Lieut.): Deux Frères is ours, sir. Mr Lisle has put five men aboard her, and our colours fly over hers. ...
+> signal the cutter to take the marie-jeanne
+Mr Ashby (1st Lieut.): Signal the cutter to take possession of Marie-Jeanne, aye aye, sir: her pendant over eight-nought, at the main.
+> resume
+[08:43] Mr Ashby (1st Lieut.): The Marie-Jeanne has struck, sir, and lies a cable off: shall I send the cutter, or will she keep till the Vigilante's dealt with?
+```
+
+The cause: `convoyChecks` (`src/orders/lieutenant.ts`) offers the boat for a struck vessel unless a boat is `bound`
+for her, and `bound` counts a boat ordered away to her, being hoisted out, or with her as its prize, but not the
+signal `possess` hoists to a boat lying by another prize (`boat-officer.ts`: `makeHoist(... { kind: "possess",
+indicated: prize })`). So with the signal flying and not yet read, he offers the very boat the captain just sent.
+
+To mend:
+1. `bound` counts a possess hoist flying for her (not yet down), and the boat officer on his way to her after it.
+2. Any other order or signal that sends a boat to a vessel likewise (look for others of the kind: the prize
+   masters' signals, a boat in tow sent on, `hoistOutNext`): one rule, "a boat is bound for her", read by every
+   offer of a boat.
+3. If the offer is due while the signal is still unread for long (ten minutes), he says so instead of offering:
+   "The cutter hasn't answered our signal for the Marie-Jeanne, sir: shall I fire a gun to call her attention?"
+   only if such a gun exists in the signals already; else nothing.
+4. A test of the user's lines at the same moment (a boat lying by one prize, signalled to another): no offer.
+
+When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
