@@ -162,6 +162,20 @@ So the rate stays ×1, and to the four above:
 75's T112 changes `src/cli/main.ts` too (one-start worktree): git merges the two, but say to 75 what you change
 there. When it reaches main, tell the coordinator.
 
+### T116. Crossing the deck lowers the glass (at-your-peril-48) (the user's UAT, 2026-12-19)
+
+The user: "moving to a new ship position while the telescope is on, should disable the telescope view and then move
+to the new position."
+
+Now: crossing the deck with the glass up (Alt+W/A/S/D, the number pad, Page Up and Down; `tools/deck/src/main.ts`,
+the station keys) keeps the glass up and levels it again on the horizon from the new height of eye (`relevel`,
+landed in 06fcf4d). To change: the glass is lowered first, as its own key lowers it (`lowerGlass`, so the eye looks
+where it did), and then he goes to the new station; the glass stays down until raised again. `relevel` then has no
+use: remove it. A glass study under way (`glassHold`) ends with the lowering, as it does now when the glass comes
+down. The browser test (`./scripts/test.sh deck`) for crossing the deck with the glass up says so; `the-captains-view.md`
+and the player guide's page on the deck, wherever they say the glass stays up, say it comes down. When it reaches
+main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
