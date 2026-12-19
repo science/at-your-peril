@@ -134,4 +134,12 @@ fathoms) is plausible.
   (`withDirections` in `chart-frame.ts`). The deck page lists them under the orders, each folded (`directionsList` in
   `tools/deck/src/chart-view.ts`). The session and the frame word them alike (`sourceWords` and `readDirections` in
   `directions.ts`).
+- **The user's choices** (2026-12-18, passed on by the coordinator):
+  - Faden's text stays verbatim. The master gives its depths in ours as well: after a set in French fathoms he says
+    "His 8 or 9 French fathoms are 7 or 8 of ours, sir." (`masterOnDepths` in `directions.ts`).
+  - La Fresnaye: the coast model stays as it is, a modern survey reduced to datum. The test sails Faden at half flood
+    or above. The master says what water the road leaves at low water by our chart: "At low water springs our chart
+    gives his road but 2½ fathoms." He reads it where the castle bears NNW, 1,100 m off (`berth.near`).
+  - Soundings of the period were often not reduced to low water, as ours are. Faden's 8 or 9 fathoms fit our depth on
+    the flood, which is honestly what the difference most likely is.
 - **Not yet:** step 5, Bréhat's warning set.

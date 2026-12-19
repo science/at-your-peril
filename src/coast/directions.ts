@@ -8,8 +8,8 @@
  * reading of the text, not a thing the captain sees.
  */
 import { CABLE } from "../core/units.ts";
-import type { Bottom } from "./coast.ts";
-import { BAY_OF_SAINT_BRIEUC } from "./places.ts";
+import { chartSays, type Bottom, type Coastal } from "./coast.ts";
+import { BAY_OF_SAINT_BRIEUC, placeAt } from "./places.ts";
 
 /** Faden's fathom: five French feet (pied du roi, 0.32484 m). */
 export const FRENCH_FATHOM = 5 * 0.32484;
@@ -42,8 +42,11 @@ export interface Route {
   /** Where she begins: `metres` from the mark, the mark bearing `bears` from her, on `heading`. */
   start: { mark: string; bears: number; metres: number; heading: number };
   legs: Leg[];
-  /** The berth: the depth the text gives (in the set's fathoms, least and most; at low water springs if `lowWater`) and the bottom. */
-  berth: { fathoms: [number, number]; bottom: Bottom; lowWater?: true };
+  /**
+   * The berth: the depth the text gives (in the set's fathoms, least and most; at low water springs if `lowWater`) and
+   * the bottom; and where it lies, `metres` from a mark that bears `bears` from it, for the master's reading of our chart.
+   */
+  berth: { fathoms: [number, number]; bottom: Bottom; lowWater?: true; near?: { mark: string; bears: number; metres: number } };
 }
 
 export interface DirectionsSet {
@@ -80,7 +83,7 @@ export const DIRECTIONS: readonly DirectionsSet[] = [
       wind: { from: 270, kn: 12 },
       start: { mark: "frehel", bears: 135, metres: 1500, heading: 90 },
       legs: [{ kind: "range", side: "starboard", off: 2 * CABLE, course: 90, until: { mark: "fort-la-latte", bears: 337.5 } }],
-      berth: { fathoms: [8, 9], bottom: "gravel" },
+      berth: { fathoms: [8, 9], bottom: "gravel", near: { mark: "fort-la-latte", bears: 337.5, metres: 1100 } },
     },
   },
   {
@@ -128,6 +131,28 @@ export function sourceWords(d: DirectionsSet): string {
 /** The set's paragraphs as the captain reads them: Faden's with his own note on French fathoms at the head. */
 export function readDirections(d: DirectionsSet): string[] {
   return [...(d.source.kind === "faden" ? [`(${FADEN_FATHOMS} About eight of ours to nine of his.)`] : []), ...d.text];
+}
+
+/** Fathoms to the half, as the master says them: "2", "2½", "½". */
+const halves = (n: number) => { const h = Math.round(n * 2) / 2, whole = Math.floor(h); return `${whole || h % 1 === 0 ? whole : ""}${h % 1 ? "½" : ""}`; };
+
+/**
+ * The master on a set in French fathoms (the user's choice, T104): its depths in ours, and what its road leaves at low
+ * water springs by our chart (its soundings, like many of the period's, are not reduced to low water). Null for a set
+ * in English fathoms. "His 8 or 9 French fathoms are 7 or 8 of ours, sir. At low water springs our chart gives his road
+ * but 2½ fathoms."
+ */
+export function masterOnDepths(world: Coastal & { origin: { lat: number; lon: number } }, d: DirectionsSet): string | null {
+  if (d.fathoms !== "french") return null;
+  const [least, most] = d.route.berth.fathoms, ours = (n: number) => Math.round((n * FRENCH_FATHOM) / ENGLISH_FATHOM);
+  const said = [`His ${least} or ${most} French fathoms are ${ours(least)} or ${ours(most)} of ours, sir.`];
+  const near = d.route.berth.near;
+  if (near) {
+    const m = placeAt(world, near.mark), b = (near.bears * Math.PI) / 180;
+    const lw = chartSays(world, { x: m.x - Math.sin(b) * near.metres, y: m.y - Math.cos(b) * near.metres }) / ENGLISH_FATHOM;
+    if (Number.isFinite(lw)) said.push(lw <= 0 ? "At low water springs our chart gives his road dry." : `At low water springs our chart gives his road but ${halves(lw)} fathom${halves(lw) === "1" || halves(lw) === "½" ? "" : "s"}.`);
+  }
+  return said.join(" ");
 }
 
 /** A sounding in the set's own fathoms, in metres. */

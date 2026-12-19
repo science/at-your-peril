@@ -40,6 +40,9 @@ describe("the sailing directions, read below", () => {
     expect(faden).toContain("BAYE DE LA FRESNAYE.");
     expect(faden).toContain("anchor in 8 or 9 fathoms, coarse gravel");
     expect(faden).toContain("All the soundings in the following Directions are in French fathoms");
+    // The user's choice (T104, through the coordinator): the master gives Faden's depths in ours, and what the road
+    // leaves at low water by our chart.
+    expect(faden).toMatch(/Master: His 8 or 9 French fathoms are 7 or 8 of ours, sir\. At low water springs our chart gives his road but (\d|\d½|½) fathoms?\.$/);
     const erquy = execute(s, "directions 2").join("\n");
     expect(erquy).toContain("bring the pitch of the Cape to bear S by W");
     expect(erquy).toContain("The soundings in these remarks are in English fathoms.");

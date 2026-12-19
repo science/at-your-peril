@@ -191,8 +191,10 @@ On the bay of Saint-Brieuc there are two:
 
 - **Cape Frehel and La Fresnaye bay**, from Faden's *Petit Neptune Français* (London, 1793), word for
   word. Faden's soundings are in French fathoms of five French feet, about eight of ours to nine of
-  his, and his own note on them is printed at the head. His road in La Fresnaye bay has his 8 or 9
-  fathoms on the flood; at low water there is much less.
+  his, and his own note on them is printed at the head. The master, reading it with you, gives his depths
+  in ours, and what his road leaves at low water by our chart: "His 8 or 9 French fathoms are 7 or 8
+  of ours, sir. At low water springs our chart gives his road but 2½ fathoms." Soundings of his day
+  were often not reduced to low water, as ours are.
 - **Erquy road**, from the notes of the Jersey pilots, in English fathoms. Faden says nothing of
   Erquy; these remarks are the game's own, written from its coast in his manner. They take you in
   between the heads of the plateau north of the cape, and warn you to try it only between half

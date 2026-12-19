@@ -15,7 +15,7 @@ import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { nameOf, spokenName } from "../orders/known.ts";
 import { studyHer } from "../orders/study.ts";
-import { directionsFor, readDirections, sourceWords } from "../coast/directions.ts";
+import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../coast/directions.ts";
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
 import { ridingAnswer } from "../orders/anchor-watch.ts";
@@ -1019,7 +1019,8 @@ function directionsWords(s: Session, which?: string): string[] {
     return [`SAILING DIRECTIONS for ${world.coast!.name}:`, ...sets.map((d, i) => `  ${i + 1}. ${d.title} (${sourceWords(d)})`), `(directions 2 reads the second.)`];
   const d = sets[Number(which) - 1];
   if (!d) return [`(There are ${sets.length} sets of directions for this coast: directions 1 to ${sets.length}.)`];
-  return [`${d.title.toUpperCase()}: ${sourceWords(d)}`, "", ...readDirections(d).flatMap((p, i) => (i ? ["", p] : [p]))];
+  const master = masterOnDepths(world, d);
+  return [`${d.title.toUpperCase()}: ${sourceWords(d)}`, "", ...readDirections(d).flatMap((p, i) => (i ? ["", p] : [p])), ...(master ? ["", spoken("master", master)] : [])];
 }
 
 const rubbedOut = (n: number) => `(Rubbed out ${n} mark${n === 1 ? "" : "s"}.)`;
