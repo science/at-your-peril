@@ -84,7 +84,7 @@ import { bestResult, MARK_PASS, type Grade, type TaskResult } from "../exercise/
 import { PARTS, trialInHand } from "../exercise/board.ts";
 import { accomplishedTasks } from "../exercise/progress.ts";
 import { partyMen } from "../orders/parties.ts";
-import { FATIGUE_AFTER, sweepsPush } from "../orders/sweeps.ts";
+import { FATIGUE_AFTER, sweepsPush, sweepsState } from "../orders/sweeps.ts";
 
 export const FRAME_VERSION = 1;
 
@@ -1249,7 +1249,7 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
 function sweepsFrame(world: World, v: Vessel): Pick<ShipFrame, "sweeps"> {
   const s = v.sweeps;
   if (!s) return {};
-  const state = s.laidIn !== undefined ? (world.t >= s.laidIn ? "in" : "laying in") : world.t >= s.ready ? "pulling" : "going out";
+  const state = sweepsState(world, v)!;
   const push = state === "pulling" ? Math.round(sweepsPush(v, v.ship.u, world.sea.waveHeight, world.t)) : 0;
   return { sweeps: { state, manned: s.manned, tired: world.t - s.fresh >= FATIGUE_AFTER && state !== "in", push, ...(s.broken ? { broken: s.broken } : {}) } };
 }

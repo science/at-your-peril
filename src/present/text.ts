@@ -4,7 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
-import { shotAwayWords } from "../orders/sweeps.ts";
+import { shotAwayWords, toQuartersWords, type SweepsOrder } from "../orders/sweeps.ts";
 import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
 import { aboutWords, numberWords, possessive, withinWords } from "../core/words.ts";
 import { partyMen, partyOf } from "../orders/parties.ts";
@@ -104,6 +104,7 @@ export function statusLine(v: CaptainView): string {
     `wind ${v.wind.dirName} force ${v.wind.force}, ${v.wind.relative}`,
     v.pointOfSail,
     v.sails,
+    ...(v.sweeps ? [v.sweeps] : []),
     `heel ${v.heelDeg}°`,
     `sea ${v.sea}`,
   ];
@@ -478,7 +479,9 @@ function eventWords(e: GameEvent, world: World): string | null {
       : "Cleared for action, sir.";
     case "GunsCastLoose": case "GunsRunOut": case "GunsSecured": {
       const done = e.type === "GunsCastLoose" ? "cast loose" : e.type === "GunsRunOut" ? "run out" : "secured";
-      return d.side === "both" ? `Guns ${done}, sir.` : `${cap(String(d.side))} guns ${done}, sir.`;
+      // Guns no crew could work were left where they were: named, so "run out" is not taken for every gun (75's UAT).
+      const but = d.crewless && e.type !== "GunsSecured" ? `, all but the ${countWords(Number(d.crewless))} with no crews` : "";
+      return d.side === "both" ? `Guns ${done}, sir${but}.` : `${cap(String(d.side))} guns ${done}, sir${but}.`;
     }
     case "GunsLoaded": {
       const shot = d.shot === "mixed" ? "" : ` with ${SHOT_NAMES[d.shot as ShotKind]}`;
@@ -487,6 +490,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
     case "SweepsOut": return d.manned === "half" ? "Half the sweeps out and manned, sir." : "Sweeps out and manned, sir.";
     case "SweepsIn": return "Sweeps laid in, sir.";
+    case "SweepsToQuarters": return toQuartersWords(d as unknown as SweepsOrder);
     case "SweepsShotAway": return shotAwayWords(Number(e.data?.n), Number(e.data?.left));
     case "TowFast": return d.ours === false ? `The ${d.byName} has the ${d.name} in tow, sir.` : `The tow is fast, sir: the ${d.name} is in tow.`;
     case "TowSailShortened": return `I've shortened sail for the tow, sir: ${d.preset}.`;
@@ -562,7 +566,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       : `${capital(String(d.name))} has made sail and is standing towards us, sir. She takes us for a friend.`;
     case "MerchantsComeToUs": return "Look at 'em come about, sir, like ducklings to the old duck. They'll find they've mistook their mother, and the Pelicans will make 'em welcome.";
     // Her running on "every man" is told only when our people can see her (T63).
-    case "MerchantRuns": return d.unseen ? null : `${capital(String(d.name))} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "the guns" ? " She has heard the guns." : d.why === "a strike" ? " She has seen one of hers strike to us." : d.why === "the fog signal" || d.why === "every man" ? " She's obeying the brig's signal, I think." : ""}`;
+    case "MerchantRuns": if (d.becalmed && !d.unseen) return `${capital(String(d.name))} would run, sir, but she lies becalmed.`;
+      return d.unseen ? null : `${capital(String(d.name))} has made all sail and is running, sir.${d.why === "seen through" ? " She has seen what we are." : d.why === "colours" ? " She has made out our colours." : d.why === "the alarm" ? " She has the alarm." : d.why === "cover lost" ? " She has given up the escort's protection." : d.why === "the guns" ? " She has heard the guns." : d.why === "a strike" ? " She has seen one of hers strike to us." : d.why === "the fog signal" || d.why === "every man" ? " She's obeying the brig's signal, I think." : ""}`;
     case "PrivateSignal": return `${capital(String(d.name))}'s made a signal to us, sir: the private signal, I'd lay money on it. A challenge, and we've no answer to give her.`;
     case "EscortSignal": return `Deck there! ${capital(String(d.name))} has made a signal to her convoy!`;
     case "ConsortSignalSeen": return `${capital(String(d.name))} has made a signal${d.escort ? ` to ${String(d.escort)}` : ""}, sir.`;
@@ -570,7 +575,8 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "GunsClear": return "The line is clear, sir: the guns are firing.";
     case "WarningNoLongerBears": return `The gun laid for the warning shot no longer bears on ${/^the /i.test(String(d.name)) ? d.name : `the ${d.name}`}, sir: it is not fired. Put her on our beam, and order it again.`;
     case "MerchantStandsOn": return d.wide ? `The shot fell wide of ${String(d.name)}, sir: she stands on.` : `${capital(String(d.name))} stands on, sir: the shot has not brought her to.`;
-    case "MerchantTakesCover": return `${capital(String(d.name))} is making for ${theOf(d.escort)}, sir, to get under her guns.`;
+    case "MerchantTakesCover": if (d.becalmed) return `${capital(String(d.name))} would make for ${theOf(d.escort)}, sir, but she lies becalmed.`;
+      return `${capital(String(d.name))} is making for ${theOf(d.escort)}, sir, to get under her guns.`;
     case "MerchantAlarmSeen": return `Deck there! ${capital(String(d.name))} has a flag at her masthead, and she's fired a musket!`;
     case "MerchantEscaped": return d.seaward ? `We've lost ${d.name}, sir: she's away to seaward.` : `We've lost ${d.name}, sir: she's away into the fog.`;
     case "MerchantStruck": {

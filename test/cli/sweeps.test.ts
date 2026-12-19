@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { createSession, execute } from "../../src/cli/session.ts";
 import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { knots, toKnots } from "../../src/core/units.ts";
-import { sweepsOut } from "../../src/orders/sweeps.ts";
+import { partyMen, partyOf } from "../../src/orders/parties.ts";
+import { sweepsMen, sweepsOut } from "../../src/orders/sweeps.ts";
 import { reachOf } from "../../src/orders/tactics.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 
@@ -59,6 +60,55 @@ describe("the sweeps, ordered on deck", () => {
     expect(fl).toMatch(/^The after guns' crews are at the sweeps, sir\. That leaves the (\w+) aftermost guns a side without crews\.$/);
     expect(who(all, fl)).toBe("first lieutenant");
     expect(words(execute(s, "man half the sweeps"))).toEqual(["Half the sweeps, aye aye, sir: the rest of the men back to their stations."]);
+  });
+
+  // 75's agent UAT (seed 4, --calm): out at 08:17 with the watch, quarters beaten at 08:28, and the guns kept every man.
+  it("out with the watch before the drum: at quarters the men come from the guns, and the first lieutenant says so", () => {
+    const w = calm(), s = createSession(w, { autoPause: "off" });
+    execute(s, "out sweeps");
+    execute(s, "wait 3");
+    const us = ours(w);
+    const fromGuns = () => Object.entries(partyOf(us, "sweeps")!.from).filter(([k]) => k !== "watch" && k !== "surplus").reduce((n, [, x]) => n + x, 0);
+    expect(fromGuns()).toBe(0);
+    execute(s, "beat to quarters");
+    let said = "";
+    for (let i = 0; i < 4 && !said.includes("at the sweeps"); i++) said += execute(s, "wait 1").join("\n") + "\n";
+    expect(words(said.split("\n")).join("\n")).toMatch(/The after guns' crews are at the sweeps, sir\. That leaves the \w+ aftermost guns a side without crews\./);
+    expect(partyOf(us, "sweeps")!.from.watch ?? 0).toBe(0);
+    expect(fromGuns()).toBeGreaterThan(0);
+    expect(partyMen(partyOf(us, "sweeps"))).toBe(sweepsMen(us, "all"));
+  });
+
+  // 75's agent UAT (seed 4, --calm): "in fifteen seconds" and "Starboard guns run out, sir", with eight carronades
+  // still in for want of crews.
+  it("run out with the after guns' crews at the sweeps: the guns with no crews are named in the answer and the report", () => {
+    const w = calm(), s = createSession(w, { autoPause: "off" });
+    execute(s, "beat to quarters");
+    let cleared = "";
+    for (let i = 0; i < 15 && !cleared.includes("Cleared for action"); i++) cleared += execute(s, "wait 1").join("\n");
+    execute(s, "out sweeps");
+    const answer = words(execute(s, "run out the starboard guns")).join(" ");
+    expect(answer).toMatch(/They'll be run out in .*\. The \w+ with no crews stay in\./);
+    let said = "";
+    for (let i = 0; i < 3 && !said.includes("run out, sir"); i++) said += words(execute(s, "wait 1")).join("\n") + "\n";
+    expect(said).toMatch(/Starboard guns run out, sir, all but the \w+ with no crews\./);
+  });
+
+  // 75's agent UAT: nothing on the status line said the sweeps were out.
+  it("the status line says how the sweeps stand: going out, out, half, laying in; nothing once in", () => {
+    const w = calm(), s = createSession(w, { autoPause: "off" });
+    const status = () => execute(s, "status").join("\n");
+    expect(status()).not.toContain("sweeps");
+    execute(s, "out sweeps");
+    expect(status()).toContain("| getting the sweeps out |");
+    execute(s, "wait 6");
+    expect(status()).toContain("| sweeps out |");
+    execute(s, "man half the sweeps");
+    expect(status()).toContain("| half the sweeps out |");
+    execute(s, "in sweeps");
+    expect(status()).toContain("| laying in the sweeps |");
+    execute(s, "wait 6");
+    expect(status()).not.toContain("sweeps");
   });
 
   it("refused in a sea she cannot be pulled in", () => {

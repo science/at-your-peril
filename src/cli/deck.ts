@@ -47,7 +47,7 @@ import { awayBoat, boatOfficerOf, fromTowSeconds, officerOf, possess, recallBoat
 import { gainTime, type Ruse } from "../orders/private-signal.ts";
 import { fireSignalGun, type GunTo } from "../orders/signal-gun.ts";
 import { answerOrder, askRepeat } from "../orders/signals.ts";
-import { castLoose, chasersReadyIn, drawAndLoad, ensureGuns, gunsOf, manSide, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
+import { castLoose, chasersReadyIn, crewlessGuns, drawAndLoad, ensureGuns, gunsOf, manSide, heldOtherThan, loadWhenCleared, loadWith, manGunsFrom, type GunHandsFrom, reloadFresh, runOut, secureGuns, type GunsAnswer } from "../orders/guns.ts";
 import { aimAt, ceaseFiring, fireAsTheyBear, fireBroadside, fireByBroadside, fireChasers, fireWarningShot, gunTarget, setGunTarget, type FireAnswer } from "../orders/firing.ts";
 import type { Aim } from "../crew/laying.ts";
 import { SHOT_NAMES, type GunSide, type ShotKind } from "../ship/guns.ts";
@@ -632,8 +632,11 @@ function gunsAnswer(world: World, what: GunWork, side?: GunSide): string[] {
   const guns = side ? `the ${side} guns` : "the guns";
   if (r.ok) {
     const when = secondsWords(r.seconds);
-    if (what === "cast-loose") return [`${GUN_WORK[what].order}${side ? `, the ${side} side` : ""}, aye aye, sir. They'll be cast loose in ${when}.`];
-    return [`${GUN_WORK[what].order} ${guns}, aye aye, sir.${what === "run-out" ? ` They'll be run out in ${when}.` : ""}`];
+    // Guns no crew can work stay as they are: said now, not left for the report (75's agent UAT).
+    const n = what === "secure" ? 0 : crewlessGuns(ours(world), side);
+    const stay = n ? ` The ${countWords(n)} with no crews stay in.` : "";
+    if (what === "cast-loose") return [`${GUN_WORK[what].order}${side ? `, the ${side} side` : ""}, aye aye, sir. They'll be cast loose in ${when}.${stay}`];
+    return [`${GUN_WORK[what].order} ${guns}, aye aye, sir.${what === "run-out" ? ` They'll be run out in ${when}.` : ""}${stay}`];
   }
   switch (r.why) {
     case "no guns": return ["We have no guns there, sir."];

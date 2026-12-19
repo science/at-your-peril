@@ -643,6 +643,11 @@ export function stepWorld(world: World): GameEvent[] {
   const signalled = stepMidshipman(world);
 
   const events: GameEvent[] = [...balanced.map((e) => ({ ...e, t })), ...chased.map((e) => ({ ...e, t })), ...kept.map((e) => ({ ...e, t })), ...gave.map((e) => ({ ...e, t })), ...towing.map((e) => ({ ...e, t })), ...grounded.map((e) => ({ ...e, t })), ...crewEvents.map((e) => stationNamed(me, fromCrew(t, e)))];
+  // In a flat calm no sail makes or loses her way: the keepers' remarks on sail for a speed are not true of any sail, and
+  // not said (75's agent UAT: "Vigilante has the heels of us, sir, under all the sail she'll bear" at a knot under sweeps).
+  if (envOf(world).wind.speed < BECALMED) {
+    for (let i = events.length - 1; i >= 0; i--) if (events[i]!.type === "SpeedBeyond" || events[i]!.type === "SailForSpeed") events.splice(i, 1);
+  }
   if (world.cabin) events.push(...stepCabin(world));
   if (world.objects.length || others.length) events.push(...meantTouches(world, contactEvents(world, prev)));
   // What each ship knows of what she sees (known.ts), kept with the watch's sightings; our ship reports it.

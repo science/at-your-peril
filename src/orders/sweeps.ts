@@ -270,6 +270,16 @@ export function stepSweeps(world: World): GameEvent[] {
       }
       continue;
     }
+    // Manned from the watch and the drum beaten since: at quarters the watch's men are at their guns, so the sweeps' men
+    // are drawn again as at quarters, the hands to spare and then the after guns, and the first lieutenant says what it
+    // costs (75's agent UAT: the guns kept every man).
+    const p = partyOf(v, PARTY);
+    if (p?.from.watch && atQuarters(world, v)) {
+      const n = p.from.watch;
+      delete p.from.watch;
+      const r = draw(world, v, n);
+      if (v === me) out.push({ t: world.t, type: "SweepsToQuarters", significance: 2, data: { ...r } });
+    }
     // Sweeps shot away: their men go back, and the first lieutenant tells how many.
     const want = sweepsMen(v, s.manned), have = partyMen(partyOf(v, PARTY));
     if (have > want) shed(v, have - want);
@@ -315,6 +325,19 @@ const number = (n: number) => NUMBERS[n] ?? String(n);
  * The answers to an order to the sweeps: the master's, and at quarters the first lieutenant's on what it costs the guns
  * (as for the pumps: the aftmost guns a side without crews).
  */
+/** The first lieutenant on the sweeps' men drawn again at quarters (`SweepsToQuarters`). */
+export function toQuartersWords(r: SweepsOrder): string {
+  if (!r.ok) return "There's nobody left to man the sweeps at quarters, sir.";
+  return sweepsWords("out", r).lieutenant ?? "The sweeps are manned, sir.";
+}
+
+/** How her sweeps stand: null until first ordered out. One rule for the god view's frame and the captain's status. */
+export function sweepsState(world: World, v: Vessel): "going out" | "pulling" | "laying in" | "in" | null {
+  const s = v.sweeps;
+  if (!s) return null;
+  return s.laidIn !== undefined ? (world.t >= s.laidIn ? "in" : "laying in") : world.t >= s.ready ? "pulling" : "going out";
+}
+
 export function sweepsWords(work: "out" | "half" | "in" | "relieve", r: SweepsOrder | { ok: true; laying: true }, was: SweepsAt["manned"] | null = null): { master: string; lieutenant?: string } {
   if (!r.ok) {
     const why = {

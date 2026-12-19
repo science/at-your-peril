@@ -15,6 +15,9 @@ import { replayJournal } from "../../src/cli/journal-replay.ts";
 import { main, readGame, resumeGame } from "../../src/cli/play.ts";
 import { execute } from "../../src/cli/session.ts";
 import type { World } from "../../src/orders/world.ts";
+import { flee } from "../../src/orders/convoy.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
 import { BECALMED } from "../../src/weather/beaufort.ts";
 
 const OPTS = { seed: 1, autoPause: "off", station: null, save: null, par: false } as const;
@@ -67,6 +70,39 @@ describe("--calm: the first command in a flat calm", () => {
     expect(said).toMatch(/Marie-Jeanne and Deux Frères take us for a friend, sir, and would come to us, but they lie becalmed\./);
     expect(said).not.toContain("made sail and are standing towards us");
     expect(said).not.toContain("come about");
+  });
+
+  // 75's agent UAT (seed 4, --calm): "Vigilante has the heels of us, sir, under all the sail she'll bear" while she
+  // swept at a knot and we made one and a half; "Marie-Jeanne has made all sail and is running" in a flat calm.
+  it("in the calm nobody speaks of sail for speed, and a merchant that would run lies becalmed", () => {
+    const r = startLevel("first-command", { ...OPTS, calm: true });
+    if ("error" in r) throw new Error(r.error);
+    const s = r.session, w = s.clock.world;
+    execute(s, "out sweeps");
+    execute(s, "close the Vigilante");
+    let said = "";
+    for (let i = 0; i < 40; i++) said += execute(s, "wait 1").join("\n") + "\n";
+    expect(said).not.toMatch(/heels of us|overrun|I must (make|shorten) sail/);
+    expect(w.wind.meanSpeed).toBe(0);
+    // A merchant that knows us an enemy runs, or makes for the brig: in a calm she can do neither.
+    const fled: string[] = [];
+    for (const cv of w.convoy!.vessels.filter((x) => x.role === "merchant")) {
+      const out: GameEvent[] = [];
+      flee(w, cv, w.ships.find((v) => v.id === cv.id)!, "colours", out);
+      fled.push(...out.map((e) => describeEvent(e, w) ?? ""));
+    }
+    expect(fled.join("\n")).not.toMatch(/has made all sail and is running|is making for/);
+    expect(fled.join("\n")).toMatch(/would (run|make for the \w+), sir, but she lies becalmed/);
+  });
+
+  it("a speed ordered in the calm: the master says nothing of the sail it would take", () => {
+    const r = startLevel("first-command", { ...OPTS, calm: true });
+    if ("error" in r) throw new Error(r.error);
+    const s = r.session;
+    execute(s, "out sweeps");
+    let said = execute(s, "make two knots").join("\n") + "\n";
+    for (let i = 0; i < 15; i++) said += execute(s, "wait 1").join("\n") + "\n";
+    expect(said).not.toMatch(/She'll not make|all the sail|I must (make|shorten) sail|overrun/);
   });
 
   it("is kept in the REPL's record and played again by the replay; a header without it is the level's own weather", () => {

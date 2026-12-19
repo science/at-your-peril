@@ -20,6 +20,7 @@ import { knownByName, knownOf, nameOf } from "../orders/known.ts";
 import { rigWord } from "../orders/stages.ts";
 import { isSet, presetNames, presetPlan, presetSet, sectionName, spankerName } from "../ship/ship.ts";
 import { BECALMED, beaufortForce, beaufortName } from "../weather/beaufort.ts";
+import { sweepsState } from "../orders/sweeps.ts";
 import { seaDescription } from "../weather/sea-state.ts";
 import { envOf, type Vessel, type World, ours } from "../orders/world.ts";
 import type { OrderSpec } from "../orders/types.ts";
@@ -44,6 +45,8 @@ export interface CaptainView {
   wind: { dirName: string; force: number; forceName: string; relative: string };
   pointOfSail: string;
   sails: string;
+  /** How her sweeps stand, when they are not in (sweeps.md; 75's agent UAT): "sweeps out", "half the sweeps out", ... */
+  sweeps?: string;
   sea: string;
   order: string | null;
   sailOrder: string | null;
@@ -142,6 +145,7 @@ export function perceive(world: World): CaptainView {
     // draws, whatever the angle (sweeps.md).
     pointOfSail: crew.moored ? AT_ANCHOR : world.wind.meanSpeed < BECALMED ? BECALMED_WORDS : pointOfSail(twa, crew.weatherliness.closeHauledTwa),
     sails: sailsSet(world),
+    ...sweepsSaid(world),
     sea: seaDescription(world.sea.waveHeight),
     order: ours(world).order ? describeOrder(ours(world).order!.spec) : null,
     sailOrder: ours(world).sailOrder ? describeOrder(ours(world).sailOrder!.spec) : null,
@@ -372,6 +376,14 @@ function trialView(world: World): TrialView | null {
  * (`describeRelative`), so the two never disagree (T28): on the beam, abeam; abaft it to two points on the
  * quarter, sailing large; a point on the quarter or right astern, running.
  */
+/** The sweeps on the status line: nothing until they are out, and nothing once laid in. */
+function sweepsSaid(world: World): { sweeps?: string } {
+  const v = ours(world), state = sweepsState(world, v);
+  if (state === null || state === "in") return {};
+  const half = v.sweeps!.manned === "half";
+  return { sweeps: state === "going out" ? "getting the sweeps out" : state === "laying in" ? "laying in the sweeps" : half ? "half the sweeps out" : "sweeps out" };
+}
+
 /** Her point of sail riding to an anchor at her hawse. */
 export const AT_ANCHOR = "at anchor";
 /** Her point of sail with no wind to fill a sail. */

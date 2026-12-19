@@ -326,6 +326,16 @@ export function gunPace(v: Vessel, st: GunsState, g: GunSpec, t?: number): numbe
   return paceAt(v, st, g, drillPace(gunSkill(v, g)), t);
 }
 
+/**
+ * Her broadside guns on a side (or both) that no crew can work now: too few men at them (gone to the sweeps, the pumps or
+ * the surgeon), or the crews at the other side's guns. They are not cast loose or run out by an order; the first
+ * lieutenant names them (75's agent UAT, 2026-12-19: "Starboard guns run out, sir" with eight carronades still in).
+ */
+export function crewlessGuns(v: Vessel, side?: GunSide): number {
+  const st = gunsOf(v);
+  return (v.cls.armament ?? []).filter((g) => (!side || g.side === side) && !st.state[g.id]?.dismounted && !st.state[g.id]?.chase && (unmanned(st, g) || gunPace(v, st, g) === null)).length;
+}
+
 /** gunPace with the drill's pace for her crew's skill given: worked out once a step for all her guns (T16). */
 function paceAt(v: Vessel, st: GunsState, g: GunSpec, drill: number, t?: number): number | null {
   const bill = billOf(v.cls), crew = bill.crewOf[g.id]!, full = fullCrews(bill)[crew]!;
@@ -755,7 +765,8 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
     }
     if (!sides.length) return;
     if (once) for (const side of sides) (st.told ??= {})[side] = type;
-    events.push({ t, type, significance: 1, data: { side: sides.length > 1 ? "both" : sides[0]!, guns: guns.length, ...extra(guns) } });
+    const crewless = arm.filter((g) => sides.includes(g.side) && !st.state[g.id]!.chase && !st.state[g.id]!.dismounted && (unmanned(st, g) || pace(g) === null)).length;
+    events.push({ t, type, significance: 1, data: { side: sides.length > 1 ? "both" : sides[0]!, guns: guns.length, ...(crewless ? { crewless } : {}), ...extra(guns) } });
   };
   const TYPE: Record<GunStage, string> = { secured: "GunsSecured", "cast-loose": "GunsCastLoose", "run-out": "GunsRunOut" };
   for (const stage of ["cast-loose", "run-out", "secured"] as const) {

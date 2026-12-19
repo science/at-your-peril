@@ -406,14 +406,17 @@ export function flee(w: World, cv: ConvoyVessel, v: Vessel, why: string, out: Ga
     cv.state = "covering";
     issueOrder(w, { kind: "make-sail", preset: v.cls.sailLadder[0]! }, v);
     issueOrder(w, { kind: "keep-station", target: brig.id, name: brig.ship.name, mode: "station", at: coverAt(w, brig) }, v);
-    out.push(ev(w, "MerchantTakesCover", 1, { vessel: v.id, name: v.ship.name, escort: brig.ship.name, why }));
+    out.push(ev(w, "MerchantTakesCover", 1, { vessel: v.id, name: v.ship.name, escort: brig.ship.name, why, ...stillAir(w) }));
     return;
   }
   const was = cv.state;
   cv.state = "running";
   run(w, v);
-  if (was !== "running") out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why }));
+  if (was !== "running") out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why, ...stillAir(w) }));
 }
+
+/** In a flat calm a merchant makes sail to run and it does not draw: told so (no sweeps; 75's agent UAT). */
+const stillAir = (w: World): { becalmed?: true } => (w.wind.meanSpeed < BECALMED ? { becalmed: true } : {});
 
 /** The place under the brig's guns, on her far side from the sloop, as a station on her (bearing from her head, deg). */
 function coverAt(w: World, brig: Vessel): { bearing: number; range: number } {
@@ -846,7 +849,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
       cv.state = "running";
       run(w, v);
       const told = sightOf(w, us, v)?.lost === undefined;
-      out.push(ev(w, "MerchantRuns", told ? 1 : 0, { vessel: v.id, name: v.ship.name, why: "every man", ...(told ? {} : { unseen: true }) }));
+      out.push(ev(w, "MerchantRuns", told ? 1 : 0, { vessel: v.id, name: v.ship.name, why: "every man", ...(told ? {} : { unseen: true }), ...stillAir(w) }));
       continue;
     }
     // The guns open between an escort and the sloop (T70, the user, 2026-12-15): every merchant not struck runs for
@@ -880,7 +883,7 @@ export function stepConvoy(w: World, events: readonly GameEvent[], theirs: reado
           cv.state = "running";
           run(w, v);
           const why = brig?.rulings?.beaten && signalSeen(w, cv, v, "every-man") !== null ? "every man" : signalSeen(w, cv, v, "make-for-fog") ? "the fog signal" : cv.gunsHeard ? "the guns" : "cover lost";
-          out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why }));
+          out.push(ev(w, "MerchantRuns", 1, { vessel: v.id, name: v.ship.name, why, ...stillAir(w) }));
           break;
         }
         // The brig kept between her and the sloop as they move.
