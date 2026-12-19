@@ -3,6 +3,15 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-19 (the agent UAT of the evening: resume past a question that can wait)
+
+- **`resume` runs the clock past an open question that can wait** (the coordinator for the user, by T115's words:
+  "The game should start and not pause over and over with repeated 'what about this?' unless in aggressive
+  autopause"). T95's rule, that `resume` at a question asks it again with the clock as it was, holds under aggressive
+  auto-pause, and under normal for a question that cannot wait (a danger, or a finding that stops). `resume` is still
+  never a no: the question stays open, flagged in the prompt. Before, a stop for anything else with such a question
+  open could not be resumed at all.
+
 ## 2026-12-19 (T111: the enemy's nerve, K4)
 
 - **A French crew's quality is her drill** (the T98 draw's `training`), a band below ordinary at the worst drawn; not
