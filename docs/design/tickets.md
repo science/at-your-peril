@@ -15,6 +15,30 @@ New orders in any ticket go to the lexicon and the fixture, with their Jev verb 
 in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-order work is built**
 (the user, 2026-12-11), on the user's approval of the spend.
 
+## Underway (handed out 2026-12-19, during the UAT)
+
+### T112. One build and one start for both pages, the deck first (at-your-peril-75) (the user, 2026-12-19)
+
+The user: "we're committed to deck-view as the game mode until we prove it's not as fun as a elevated 3d
+perspective ... we should just have a single build to rebuild everything, and a single run command that runs god
+mode and deck mode." One game with `--viz` already serves both (the god view at `:5174`, the deck at `:5174/deck/`,
+lines from either page into the same queue); what is missing is below. The user chose all four:
+1. **`npm run build`** builds both pages (`viz:build` and `deck:build`).
+2. **`npm start` rebuilds a stale page itself** before serving it, by `pageNote`'s test in `src/cli/page-age.ts` (a
+   page older than its source, or not built), in place of the note asking for a build. Say in one line which page is
+   being built; a build that fails says so and the game goes on with the old page.
+3. **Both pages on by default;** `--no-viz` for the terminal alone. `--viz [port]` still takes a port. Tests and
+   `play.ts` do not start `main.ts`; check nothing else does (scripts, the golden check, the journal replay).
+4. **The deck first:** "Play: http://localhost:5174/deck/" then "God view (the truth): http://localhost:5174", and
+   the `viz` command at the prompt the same.
+
+Help (`help` topics that name `--viz` or the builds), `docs/player/` (how to start), `docs/design/dev-visualizer.md`,
+the main README and CLAUDE.md's Commands and "Setting up a new machine" lines say so. No new order words.
+
+**Declined for now (the user, 2026-12-19):** an elevated third-person camera on the deck page, toggled by a key
+and drawn only from the captain's frame. "Not yet": the deck view stays the one view until the UAT shows it is not
+working. Most games of the kind play in third person; the user knows the game goes against that grain on purpose.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
