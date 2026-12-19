@@ -86,7 +86,10 @@ export function issueOrder(world: World, spec: OrderSpec, v: Vessel = ours(world
   const endsStation = spec.kind !== "quarters" && spec.kind !== "guns" && spec.kind !== "colours" && spec.kind !== "cease-fire" && spec.kind !== "pumps" && spec.kind !== "sweeps" && spec.kind !== "repair" && spec.kind !== "bend" && spec.kind !== "hook-on" && spec.kind !== "recall-boat" && spec.kind !== "back-sails" && (isSailOrder(spec) || crew.station?.conned || spec.kind === "lay-aboard" || spec.kind === "heave-to");
   // Closing on her, a sail order is the captain's sail and the close goes on under it (overnight question 9; the user,
   // 2026-12-11: "a sail order keeps the close or chase and changes the sail"). The sails he spilled are filled.
-  const keepsClose = !!crew.station?.conned && crew.station.mode === "close" && (spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail");
+  // So with any station when the sail worked is an officer's offer the captain took (21's nerve playtest, 2026-12-19:
+  // "Shall we clew up the main topgallant?" answered yes ended the station on the Furet).
+  const keepsClose = !!crew.station?.conned && ((crew.station.mode === "close" && (spec.kind === "make-sail" || spec.kind === "carry-sail" || spec.kind === "handle-sail"))
+    || (spec.kind === "handle-sail" && !!spec.byOfficer));
   if (keepsClose) { crew.station!.captains = true; release(ship, crew.station!.keeper); }
   if (crew.station && endsStation && !keepsClose) stopStation(world, v);
   // Laying her aboard, the sail is the master's: a sail order from the captain takes it back, and ends his work.

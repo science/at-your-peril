@@ -488,7 +488,9 @@ export function answerQuestion(world: World, reply: boolean | ReplyKind): OrderS
   const r = o.memory[q.matter];
   if (kind === "yes") {
     o.memory[q.matter] = { kind: q.kind, nature: specOf(q.kind).nature, level: 0, raises: 0, ...r, goneSince: null, at: world.t, accepted: true };
-    return [q.proposal, ...(q.orders?.slice(1) ?? [])];
+    // An officer's offer to work a sail, taken, keeps any station he holds (21's nerve playtest, 2026-12-19).
+    const proposal: OrderSpec = q.proposal.kind === "handle-sail" ? { ...q.proposal, byOfficer: true } : q.proposal;
+    return [proposal, ...(q.orders?.slice(1) ?? [])];
   }
   if (r && kind === "noted") r.noted = true;
   if (r && kind === "silence") r.silenced = true;

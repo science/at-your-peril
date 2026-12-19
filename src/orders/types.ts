@@ -43,7 +43,7 @@ export type OrderSpec =
    * (runs alongside the helm order; done when the sails are). `sails` are ids; `name` is how the
    * officer says them ("the courses").
    */
-  | { kind: "handle-sail"; work: SailWork | "shake-out"; sails: string[]; name: string }
+  | { kind: "handle-sail"; work: SailWork | "shake-out"; sails: string[]; name: string; /** An officer's offer taken: a station kept goes on (orders.ts). */ byOfficer?: true }
   /**
    * Fill sails shivered, spilled or aback: their yards trimmed to draw again, at once (the master's
    * proposal for canvas shaking itself to pieces). `name` is how the officer says them.

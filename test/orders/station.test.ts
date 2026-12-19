@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { CABLE } from "../../src/core/units.ts";
 import { createObject } from "../../src/objects/objects.ts";
 import { compileDirective } from "../../src/orders/compile.ts";
-import { issueOrder } from "../../src/orders/orders.ts";
+import { issueOrder, issueOrders } from "../../src/orders/orders.ts";
+import { answerQuestion } from "../../src/orders/officers.ts";
 import type { OrderSpec } from "../../src/orders/types.ts";
 import { meantVessels, ours, type World } from "../../src/orders/world.ts";
 import { describeEvent } from "../../src/present/text.ts";
@@ -217,4 +218,18 @@ describe("closing on a vessel as she gets under way", () => {
     // Swinging round her to her beam over the close's end (the user, 2026-12-11), he cuts inside two cables a little.
     expect(nearest).toBeGreaterThan(1.25 * CABLE);
   }, 60_000);
+});
+
+describe("an officer's sail offer taken while keeping station (21's nerve playtest, 2026-12-19)", () => {
+  it("yes to clewing up a sail keeps the station: the sail is the captain's, the station the master's", () => {
+    const w = at(0, -2 * CABLE);
+    issueOrder(w, keep("station", { at: { astern: CABLE } }));
+    sail(w, 30);
+    expect(ours(w).crew.station).toBeTruthy();
+    w.officers.inquiry = { kind: "stay-gone", role: "master", nature: "harm", matter: "main", at: w.t, facts: { mast: "main" },
+      proposal: { kind: "handle-sail", work: "clew-up", sails: ["main-topgallant"], name: "the main topgallant" } };
+    const specs = answerQuestion(w, "yes")!;
+    issueOrders(w, specs);
+    expect(ours(w).crew.station?.vessel).toBe("hoy");
+  });
 });

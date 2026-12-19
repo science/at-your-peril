@@ -382,7 +382,9 @@ chase: "make for" or "intercept" a ship lost in fog.)
 Each order stands until another ends it. A helm order (a course, a turn, tack, wear) ends the
 ones he cons and leaves the helm to you; he fills every sail he spilled. It ends his steering of
 her course as well, and leaves his matching of her speed. Any sail order ends every station
-order but a close, and leaves his steering of her course. Matching her speed leaves your helm
+order but a close, and leaves his steering of her course. A yes to an officer's offer to work a
+sail ("Shall we clew up the main topgallant?") does not: the station goes on as a close does, the
+sail then yours. Matching her speed leaves your helm
 orders alone.
 
 A close goes on under a sail order (`close the Vigilante`, then `crack on`, `make all plain sail`,
