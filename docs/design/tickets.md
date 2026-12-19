@@ -393,7 +393,7 @@ afloat, "the cutter" marked where she lies, which side of us plain at a glance (
 and its edge marker on that side when she is out of the picture). Drawing her alongside is wanted too if it comes
 easily; if it does not, leave it and say so in the landing.
 
-### T123. Edge markers that keep still (at-your-peril-75, after T121) (the user's UAT, 2026-12-19)
+### T123. Edge markers that keep still (at-your-peril-ce, after T126; was 75) (the user's UAT, 2026-12-19)
 
 The user: "With the labels for off-screen ships, I'm noticing that there's a rapid flashing/toggling of different
 labels as they apparently swap position with each other for whatever reason. Try to find an algorithm for which sort
