@@ -139,7 +139,14 @@ Marked "6th Chart"; "Published by W. Faden, Charing Cross, Sep. 1st 1793", from 
      about a foot at low water springs. East of it the water falls to 11 to 14 m within a cable.
    Faden says only "range along the coast, leaving it two cables length on your starboard side". ce's test steering
    for two cables wandered between 325 and 525 m off, and on the flood two hours before high water passed over the
-   drying cell with 4.4 m. At low water springs the same track would touch. *A question for the coordinator:* whether
-   the directions should say more, or the game's rock is more than Faden's coast had.
+   drying cell with 4.4 m. At low water springs the same track would touch.
+   **Is it real?** (checked 2026-12-18, the coordinator's question.) La Latte lies outside Litto3D's 5 m survey, so
+   the cell's depth is EMODnet's (its 2024 DTM, a composite of SHOM's surveys), and a rock cell takes the shallowest
+   value EMODnet keeps in its own cell. That EMODnet cell (48.6745 N, 2.2839 W, about 115 by 77 m) has a mean of 5.4 m
+   below datum and a shallowest of 0.3 m above it, among neighbours 9 to 24 m deep: a shoal with a head awash, in the
+   source, not made by the game's sampling. It is not in SHOM's shoreline (nothing above the highest tide), and lies
+   about 555 m, three cables, off it. Kept as a fair hazard of the period. Two things follow: a ship kept to Faden's two
+   cables passes a cable inside it, and only one wandering out to three cables meets it; and the game makes the
+   head a whole 50 m cell that dries, where the source has one sounding in a larger cell.
 8. **Colours:** the book writes bottoms with colours elsewhere ("coarse brown sand" off Barfleur; "grey and yellow
    sand" off the Caskets), but none for this bay. The game prints none.

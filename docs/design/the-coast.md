@@ -786,16 +786,17 @@ T103 in `tickets.md`; built 2026-12-18 in the `chart-learns` worktree (session 2
 6. **The night levels** are left to the reckoning: ce makes a level begun in the dark begin with a real doubt (the last
    fix at the last of daylight), so the doubt alone rules and chart-notes has no special case.
 
-### Questions for the user (T103)
+### The user's answers (2026-12-18, by the coordinator)
 
-1. **French fathoms.** Faden's soundings are in French fathoms of about 1.62 m, and he says so. Should the old chart's
-   figures be French fathoms, read as such by the master (more realism, an eighth less water than an English figure),
-   or stay in English fathoms as a copy for the English service? *Recommended: stay English,* as the period's English
-   copies of French charts (and the game's every word of depth) were.
-2. **Fewer soundings in the bay's middle.** Plate 7 is blank between Binic, Erquy and the Léjon. Should the game's old
-   chart print soundings thinly there (every two or three miles) and thickly off Bréhat, Saint-Quay and Erquy, as Faden
-   did? It would change only what is printed, not what the master believes. *Recommended: yes,* as a small change after
-   the UAT of T103.
+1. **English fathoms stay.** The old chart is in English fathoms. French fathoms appear only in the quoted
+   directions (Faden's own words, T104), which the master converts.
+2. **After the UAT of mission 2: the chart's places wrong by different amounts across the sheet.** Faden's own errors
+   where they are known (Cassini's Saint-Brieuc some 3 km east and half a mile north of its place, his Cap Fréhel
+   about right: `docs/references/faden-extracts.md`, item 2), and a smooth distortion between them, in place of the
+   one shift of the whole sheet (`SheetError`).
+3. **After the UAT of mission 2: fewer soundings in the bay's middle,** as on Faden's plate 7: thin between Binic,
+   Erquy and the Léjon, thick off Bréhat, Saint-Quay and Erquy (`ChartSpec.soundings`). What is printed only; what the
+   master believes is unchanged.
 
 ## Questions for the user (for the interview)
 
