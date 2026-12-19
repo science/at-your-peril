@@ -165,8 +165,13 @@ export interface GunsState {
   warnedLast?: string;
   /** A load ordered before she was cleared for action (T82): the guns take it as she clears. */
   loadWhenCleared?: { shot?: ShotKind; side?: GunSide; /** The charges in them drawn first (T91). */ draw?: true };
-  /** The standing order to fire as they bear: every gun, or the chase guns alone (ticket T14), at `chasePort` or every chase port. */
-  fire?: "as-they-bear" | "chasers" | null;
+  /**
+   * The standing order to fire as they bear: every gun, or the chase guns alone (ticket T14), at `chasePort` or every chase
+   * port; or by broadsides (T107), each side holding till every working gun of it is ready, then firing together.
+   */
+  fire?: "as-they-bear" | "chasers" | "by-broadside" | null;
+  /** Firing by broadsides (T107): the sides whose broadside the first lieutenant has said is ready, till it is fired. */
+  readyTold?: Partial<Record<GunSide, true>>;
   chasePort?: "bow" | "stern" | null;
   /**
    * Free fire and its range (T96 item 4): `any`, as they bear on any armed enemy, each side at the nearest its guns bear on;

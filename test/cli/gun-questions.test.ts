@@ -68,5 +68,14 @@ describe("the gunnery questions in the user's game (seed 27205)", () => {
     expect(execute(s, "man both sides").join("\n")).toMatch(/Every crew to its own pair of guns, aye aye, sir/);
     expect(s.clock.world.ships[0]!.guns!.manned).toBeUndefined();
   });
-});
 
+  it("fire by broadsides (T107): answered, kept on the guns, how we are firing, and fire as they bear again", () => {
+    const s = userGame();
+    for (const l of ["beat to quarters", "wait 6", "run out the guns", "wait 1", "fire at vigilante as they bear", "yes"]) execute(s, l);
+    expect(execute(s, "hold your fire for a broadside").join("\n")).toMatch(/\(1st Lieut\.\): Fire by broadsides, aye aye, sir: each side holds its fire till every gun is loaded and run out, and I'll tell you when a broadside is ready\./);
+    expect(s.clock.world.ships[0]!.guns!.fire).toBe("by-broadside");
+    expect(execute(s, "how are we firing?").join("\n")).toMatch(/firing by broadsides\./);
+    expect(execute(s, "fire as they bear").join("\n")).toMatch(/Fire as they bear, aye aye, sir\./);
+    expect(s.clock.world.ships[0]!.guns!.fire).toBe("as-they-bear");
+  });
+});

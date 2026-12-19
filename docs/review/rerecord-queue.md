@@ -13,6 +13,20 @@ recordings, and move the item to "Done" with the date.
 
 ## Queued
 
+### Firing by broadsides (T107, the user, 2026-12-18)
+
+No new intent, verb or kind. The fire intent gains `how: "by-broadside"`, the standing order ("fire by broadsides", "hold
+your fire for a broadside", "fire broadsides as they are ready"). The lexicon reads it (`BY_BROADSIDES` in
+`deck-lexicon.ts`); after Jev's `fire_broadside` or `fire_as_they_bear`, and the model's `fire-broadside`, the same words
+decide (`BY_BROADSIDES_SAID` in `slots.ts`), as the warning shot's do, so no request changes. Fixture group
+`fire-by-broadside`, lexicon lines only; "how are we firing?" added to `ask-guns`. To add just before the run:
+- Jev's `fire_broadside` description: "a broadside once, or (with 'by broadsides', 'hold fire for a broadside') the
+  standing order to fire each side's broadside whenever it is ready".
+- The model's "fire-broadside" line likewise.
+- Jev and model lines in `fire-by-broadside` ("from now on we fire in broadsides", "let each broadside go as soon as it
+  is ready", "keep the guns for full broadsides, no firing piecemeal").
+
+
 ### A point given from a place (J6's UAT, the coordinator's go-ahead 2026-12-18)
 
 No new intent or verb. `make-for` gains `off: { bearing, nm }`: "stand in to a mile north of the cove", "make for two

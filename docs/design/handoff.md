@@ -663,6 +663,28 @@ men). Words and offers only; no fight changes (golden: all 21 unchanged).
 - **Tests:** `test/orders/mast-reports.test.ts`; the seed 7 straight fight in `first-command-strategies.test.ts` now
   expects the carpenter silent on masts when no strike signified (its strikes took 2 to 3%).
 
+### T107 parts 1 and 2: firing by broadsides, and the broadside ready (2026-12-18, broadsides worktree)
+
+The user: "holding the guns for a broadside when you have to veer is necessary tactics when the enemy is ahead ... being
+notified when all guns are ready to fire is vital". Part 3, yawing to fire as the broadside is ready, waits on 4b's yaw
+(`src/orders/yaw.ts`, not yet on main); the words "veer ... to fire" go to 21's landsman's table (T108), agreed with 21.
+
+- **The order:** `fireByBroadside` (firing.ts) sets `GunsState.fire = "by-broadside"`. In `stepFiring` a held side waits
+  for `broadsideReady` (every working gun: at its port, wanted out, mounted, manned, and `ready`), then fires as one
+  salvo, at the moment in the roll, once `BROADSIDE_SHARE` (0.75, ESTIMATE) of its working guns bear within the gun
+  captains' range (`inRangeFor`); then it reloads and holds again. "Fire as they bear" sets the order back; cease fire
+  ends it. The chase guns do not fire under it.
+- **The report:** `BroadsideReady` (`{ side }`, significance 2, routine: the aggressive auto-pause only), the first
+  lieutenant's, "Starboard broadside ready, sir.", once each time (`GunsState.readyTold`, cleared as the side fires).
+- **Through the parser:** the fire intent's `how: "by-broadside"`; the lexicon's `BY_BROADSIDES`; after Jev's fire
+  verbs and the model's `fire-broadside`, `BY_BROADSIDES_SAID` (slots.ts) reads the words, as the warning shot's do, so
+  no recorded request changes (queued in `rerecord-queue.md`). "How are we firing?" is the guns question ("firing"
+  added to its guns words); `gunOrdersWords` says "firing by broadsides", and status likewise.
+- **The officers' offers** that remember a fire order (run out, beat to quarters, our colours first) carry
+  "by-broadside" through (`runOutAndFire`, the colours order in orders.ts).
+- **Tests:** `test/orders/by-broadside.test.ts`; the REPL in `test/cli/gun-questions.test.ts`; Jev and the model in
+  `test/command/deck-jev.test.ts` and `model.test.ts`; fixture group `fire-by-broadside`.
+
 ### The user's gunnery orders (T96 item 4, 2026-12-18, gun-orders worktree)
 
 Five pieces from the user's UAT of the first command (seed 27205), each lexicon only, its Jev verb and model kind

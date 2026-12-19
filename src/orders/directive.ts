@@ -130,7 +130,7 @@ export type DeckIntent =
   | { kind: "load"; shot?: ShotKind; side?: GunSide; fresh?: true }
   /** Fire as they bear, or a broadside; a side and the target if named ("fire on the cask as they bear"). */
   /** "engage" (ticket T6): fire as they bear, closing her on her quarter to gun range first if she is beyond it. */
-  | { kind: "fire"; how: "as-they-bear" | "broadside" | "warning" | "engage"; side?: GunSide; target?: string; /** As they bear on any armed enemy (T96 item 4). */ any?: true; /** Only within effective range (T96 item 4). */ within?: "effective" }
+  | { kind: "fire"; how: "as-they-bear" | "broadside" | "by-broadside" | "warning" | "engage"; side?: GunSide; target?: string; /** As they bear on any armed enemy (T96 item 4). */ any?: true; /** Only within effective range (T96 item 4). */ within?: "effective" }
   /** "Fire the bow chasers" (ticket T14): the chase guns at that port, or every chase port, as they bear; the broadside holds. */
   | { kind: "fire"; how: "chasers"; port?: "bow" | "stern"; target?: string }
   | { kind: "aim"; aim: Aim }

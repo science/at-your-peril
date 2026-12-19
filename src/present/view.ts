@@ -291,6 +291,7 @@ function gunsWords(world: World): string {
   if (s && l && !(s.startsWith("secured") && l.startsWith("secured"))) out =s === l ? `; guns ${s}` : `; starboard guns ${s}${s.includes(",") || l.includes(",") ? ";" : ","} larboard ${l}`;
   const target = gunTarget(world);
   if (guns.fire === "chasers" && target) out += `; firing the ${guns.chasePort ?? "chase"} ${guns.chasePort ? "chasers" : "guns"} at ${targetName(target.name)}`;
+  else if (guns.fire === "by-broadside" && target) out += `; firing by broadsides at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}`;
   else if (guns.fire && target) out += `; firing as they bear at ${targetName(target.name)}${guns.aim === "rigging" ? "'s rigging" : ""}${guns.free?.any ? " or any enemy that bears" : ""}`;
   else if (guns.fire && guns.free?.any) out += "; firing as they bear at any enemy";
   // The standing range and the crews at one side (T96 item 4).
@@ -469,7 +470,7 @@ export function describeOrder(spec: OrderSpec): string {
     case "bring-to": return `bring to by ${spec.name}`;
     case "lay-aboard": return `lay ${spec.name} aboard${spec.side ? `, on her ${spec.side} side` : ""}`;
     case "quarters": return spec.beat === "to" ? "beat to quarters" : "beat the retreat";
-    case "guns": return `run out the ${spec.side} guns${spec.then === "as-they-bear" ? " and fire as they bear" : spec.then === "broadside" ? " and fire a broadside" : ""}`;
+    case "guns": return `run out the ${spec.side} guns${spec.then === "as-they-bear" ? " and fire as they bear" : spec.then === "broadside" ? " and fire a broadside" : spec.then === "by-broadside" ? " and fire by broadsides" : ""}`;
     case "cease-fire": return "cease firing";
     case "bend": return spec.storm !== undefined ? (spec.storm ? "bend the storm canvas" : "bend the ordinary canvas again") : spec.up ? "get the spare topsails up into the tops" : `bend ${spec.name ?? "new sails"} from the sail room`;
     case "repair": return spec.what === "leak" ? "fother the leak" : spec.what === "mast" && spec.section ? `fish the ${sectionName(spec.section)}` : "repair the damage";

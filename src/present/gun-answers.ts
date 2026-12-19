@@ -102,7 +102,8 @@ export function gunOrdersWords(world: World, v: Vessel = ours(world)): string | 
   const st = gunsOf(v), id = st.target, known = id ? spokenName(world, id) ?? targetOf(world, id)?.name : undefined;
   const name = known ? targetName(known) : undefined;
   const firing = st.fire === "as-they-bear"
-    ? `firing as they bear${st.free?.any ? " on any enemy" : ""}${st.free?.within === "effective" ? ", only within effective range" : ""}` : null;
+    ? `firing as they bear${st.free?.any ? " on any enemy" : ""}${st.free?.within === "effective" ? ", only within effective range" : ""}`
+    : st.fire === "by-broadside" ? "firing by broadsides" : null;
   const laid = name ? `Laid on ${name}${firing ? `, ${firing}` : ""}.` : firing ? `${capital(firing)}.` : null;
   const crews = st.manned ? `Every crew is at the ${st.manned} guns.` : null;
   const out = [laid, crews].filter((x): x is string => !!x);

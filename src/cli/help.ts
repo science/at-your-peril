@@ -932,6 +932,8 @@ ${more("gunnery.md")}`,
                               With none run out, the first lieutenant offers to run them out.
                               Also: fire on the cask as they bear, open fire, fire at her
   fire a broadside            (or give her a broadside): every ready gun of that side, together
+  fire by broadsides          (or hold your fire for a broadside): each side waits till every gun is
+                              ready ("Starboard broadside ready, sir"), fires together, and reloads
   aim at her rigging          (or aim high), her hull (aim low), her decks; none given, by the shot
   cease firing                (or cease fire, hold your fire)
   engage her                  as they bear, closing on her quarter first; engaging another ends it.
@@ -964,12 +966,10 @@ hull or a mast, or grazes the sea and skips on. Grape and canister spread as the
 laid at her upper works, round shot between wind and water. Blank shot flies the same, for the
 umpires.
 
-status names the target and the standing order. In the god view, the "fall of shot (table)"
-layer draws each shot to where the table says it grazes: red as laid, amber when the heel left
-it short, violet when it flew over, and a line to where it fell. The "shot in flight" layer draws
-the balls, a ring where one grazed or sank, and a cross where one struck.
+status names the target and the standing order. In the god view, "fall of shot (table)" draws each
+shot to where the table says it grazes and where it fell; "shot in flight" draws the balls.
 ${more("gunnery.md")}`,
-    examples: { commands: ["fire as they bear", "fire a broadside", "aim at her rigging", "cease firing"] },
+    examples: { commands: ["fire as they bear", "fire a broadside", "fire by broadsides", "aim at her rigging", "cease firing"] },
   },
   {
     id: "towing", title: "Towing", aliases: ["tow", "hawser", "tow-line", "towline", "hulk"],

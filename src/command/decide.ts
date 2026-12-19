@@ -13,7 +13,7 @@ import { findDistance as findRun } from "../core/distance.ts";
 import { herVessel, VESSEL_KINDS, whichVessel, type ParseContext } from "./context.ts";
 import { markOfLabel, type JevAnswers, type Verb } from "./jev.ts";
 import { isSailGroup } from "../ship/groups.ts";
-import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, readGain, readStationWords, type StationWords } from "./slots.ts";
+import { findAmount, findDistance, findKnots, findMark, findOffPlace, findPreset, findRelative, findSails, findSailStep, findSailWork, findSide, findStationDistance, FOLLOW_ASTERN, BY_BROADSIDES_SAID, readGain, readStationWords, type StationWords } from "./slots.ts";
 import type { StationMode } from "../crew/station.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
@@ -420,6 +420,8 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       const at = target ? { target } : {};
       // A warning shot has no verb of its own (rerecord-queue.md): named by the words, it is never fire at her, even from a chase gun.
       if (WARNING_WORDS.test(clause)) return ok({ kind: "fire", how: "warning", ...at });
+      // Firing by broadsides, the standing order (T107), has no verb of its own (rerecord-queue.md): its words decide.
+      if (BY_BROADSIDES_SAID.test(clause)) return ok({ kind: "fire", how: "by-broadside" });
       // The chase guns named are fired alone, whichever fire verb Jev chose (ticket T14: "fire the bow guns" too).
       const chasers = findFiringChasers(clause);
       if (chasers) return ok({ kind: "fire", how: "chasers", ...chasers, ...at });

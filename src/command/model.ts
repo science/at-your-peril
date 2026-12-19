@@ -13,7 +13,7 @@ import { BOAT_IDS, TOW_ASTERN, findAim, findAskedSide, findAtOnce, findBacking, 
 import { herVessel, type ParseContext } from "./context.ts";
 import type { Reply } from "./reply.ts";
 import { canonicalSails } from "../ship/groups.ts";
-import { findSails, findStationDistance } from "./slots.ts";
+import { BY_BROADSIDES_SAID, findSails, findStationDistance } from "./slots.ts";
 import { normalise } from "./normalise.ts";
 
 export interface ModelInterpreter {
@@ -276,7 +276,8 @@ function deckIntent(o: Order, ctx?: ParseContext): Intent | { missing: IntentKin
     }
     case "fire-as-they-bear": return o.mark ? { kind: "fire", how: "as-they-bear", target: o.mark } : { kind: "fire", how: "as-they-bear" };
     case "engage": return o.mark ? { kind: "fire", how: "engage", target: o.mark } : { kind: "fire", how: "engage" };
-    case "fire-broadside": return sided(o.mark ? { kind: "fire", how: "broadside", target: o.mark } : { kind: "fire", how: "broadside" });
+    case "fire-broadside": if (BY_BROADSIDES_SAID.test(words)) return { kind: "fire", how: "by-broadside" }; // the standing order (T107)
+      return sided(o.mark ? { kind: "fire", how: "broadside", target: o.mark } : { kind: "fire", how: "broadside" });
     case "aim-guns": {
       const aim = findAim(words);
       return aim ? { kind: "aim", aim } : { missing: "aim" };

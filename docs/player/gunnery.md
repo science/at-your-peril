@@ -135,6 +135,15 @@ Vigilante" is answered "Vigilante has struck, sir."
   side she lies on (or the side named) that is ready fires at one moment, once. "Starboard
   broadside fired, sir: twenty-two guns." If they are still running out, or none bears, you are
   told.
+- `fire by broadsides` (or `hold your fire for a broadside`, `fire broadsides as they are ready`). A
+  standing order, as `fire as they bear` is: each side holds its fire until every gun of it that can
+  be worked is loaded and run out. Then the first lieutenant says so ("Starboard broadside ready,
+  sir"), once each time. The broadside fires together when most of it bears on her within the gun
+  captains' range, at the moment in the roll, and the side reloads and holds again. This is the order
+  for when she must turn to bring her guns to bear, with the enemy ahead: the whole broadside is
+  ready for the moment she lies across. The report stops the game only under aggressive auto-pause.
+  `fire as they bear` goes back to each gun firing in its own time. `how are we firing?` (or
+  `what are we aiming at?`) says which.
 - **No gun run out.** An order to fire with no gun run out (for a broadside, none of that side) is
   not carried out. The first lieutenant offers the remedy: "The guns are not run out, sir. Shall I
   run out the starboard guns?" He names the side the target bears on, or the lee side when it lies

@@ -2951,7 +2951,8 @@
         "how many guns can we fight?",
         "what are we aiming at?",
         "what shot are the guns loaded with?",
-        "how are the guns laid?"
+        "how are the guns laid?",
+        "how are we firing?"
       ],
       "jev": [
         "is there a charge in any of our guns still",
@@ -4274,6 +4275,28 @@
       "jev": [
         "let her have a full broadside"
       ],
+      "model": []
+    },
+    {
+      "id": "fire-by-broadside",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire by broadsides",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "by-broadside"
+        }
+      },
+      "lexicon": [
+        "fire by broadsides",
+        "hold your fire for a broadside",
+        "fire broadsides as they are ready",
+        "hold the guns for full broadsides",
+        "fire each broadside as it's ready"
+      ],
+      "jev": [],
       "model": []
     },
     {

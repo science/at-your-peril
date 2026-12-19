@@ -979,9 +979,17 @@ function readFreeFire(words: string[], ctx: ParseContext): DeckIntent | null {
   return { ...rest, ...flags };
 }
 
+/**
+ * Firing by broadsides, the standing order (T107, the user): "fire by broadsides", "hold your fire for a broadside",
+ * "fire broadsides as they are ready". One broadside fired once ("fire a broadside", "fire the starboard broadside") is
+ * not this.
+ */
+export const BY_BROADSIDES = /^(?:fire|firing|we will fire|we'll fire) (?:by|in) (?:full )?broadsides?$|^(?:hold|hold your|hold our|hold the|reserve your|reserve the) (?:fire|guns) (?:for|till|until) (?:a |the |each |every |full )?(?:full )?broadsides?(?: (?:is|are) ready)?$|^fire (?:full )?broadsides(?: (?:as|when) (?:they are|they're|the guns are|each is|it is|it's) ready)?$|^fire (?:each|every) broadside (?:as|when) (?:it is|it's|they are|the guns are) ready$/;
+
 function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   const said = words.join(" ");
   if (CEASE_WORDS.includes(said)) return { kind: "cease-fire" };
+  if (BY_BROADSIDES.test(said)) return { kind: "fire", how: "by-broadside" };
   const free = readFreeFire(words, ctx);
   if (free) return free;
   // "Sweep her decks", "fire into her waist", "fire at her people": laid for her decks.
@@ -1639,8 +1647,8 @@ const ASK_HOLD = new Set(["loaded", "load", "round", "rounds", "charge", "charge
   // How they are laid (the user's UAT, 2026-12-18: "what are we aiming at?", "how are the guns laid?").
   "aiming", "aimed", "laid", "pointed", "pointing", "targeting"]);
 const ASK_GUNS = new Set(["guns", "gun", "battery", "broadside", "side", "powder", "cartridge", "cartridges", "rounds", "ammunition", "charges",
-  // "What are we aiming at?" names no gun: the aiming is the guns'.
-  "aiming", "targeting"]);
+  // "What are we aiming at?" names no gun: the aiming is the guns'. "How are we firing?" likewise (T107).
+  "aiming", "targeting", "firing"]);
 const ASK_FILL = new Set(["the", "any", "still", "with", "and", "on", "in", "them", "it", "there", "a", "an", "many", "much", "remaining", "of", "our", "we", "us", "me",
   "sir", "all", "yet", "gone", "have", "has", "got", "holding", "hold", "are", "is", "do", "does", "which", "what", "how", "great", "to", "serve", "served", "be", "been",
   "fire", "out", "can", "not", "cannot", "at", "for"]);

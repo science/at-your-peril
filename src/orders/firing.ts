@@ -269,6 +269,41 @@ export function fireChasers(world: World, port?: "bow" | "stern", v: Vessel = ou
   return { ok: true, ready: at.filter((g) => ready(st, g, world.t) && bears(v, g, target)).length };
 }
 
+/**
+ * "Fire by broadsides" (T107, the user: "holding the guns for a broadside when you have to veer is necessary tactics"):
+ * the standing order. Each side holds till every working gun of it is loaded and run out, then fires together when they
+ * bear, at the moment in the roll, within the gun captains' range; and again when reloaded. Kept till fire ceases or
+ * "fire as they bear" is given.
+ */
+export function fireByBroadside(world: World, v: Vessel = ours(world)): FireAnswer {
+  const no = gate(world, v);
+  if (no) return no;
+  if (!wantedOut(v)) return { ok: false, why: "none out", side: sideToFight(world, v) };
+  const st = ensureGuns(v);
+  st.fire = "by-broadside";
+  st.chasePort = null;
+  st.ceased = false;
+  delete st.readyTold;
+  return { ok: true, ready: readyBearing(world, v) };
+}
+
+/** A broadside fires when this share of the side's working guns bears and is within range (T107; ESTIMATE). */
+const BROADSIDE_SHARE = 0.75;
+
+/** A side's working guns: at its ports and wanted out, mounted, and manned. */
+function workingGuns(st: GunsState, v: Vessel, side: GunSide): GunSpec[] {
+  return (v.cls.armament ?? []).filter((g) => {
+    const s = st.state[g.id]!;
+    return g.side === side && !s.chase && !s.shifting && s.want === "run-out" && !s.dismounted && !s.overboard && !unmanned(st, g);
+  });
+}
+
+/** Every working gun of a side loaded, run out and ready: its broadside is ready (T107). */
+function broadsideReady(st: GunsState, v: Vessel, side: GunSide, t: number): boolean {
+  const guns = workingGuns(st, v, side);
+  return guns.length > 0 && guns.every((g) => ready(st, g, t));
+}
+
 /** "Fire a broadside": the side she lies on, unless named; every gun of it ready at the next moment in the roll. */
 export function fireBroadside(world: World, side?: GunSide, v: Vessel = ours(world)): FireAnswer {
   const no = gate(world, v);
@@ -321,10 +356,10 @@ export function sideToFight(world: World, v: Vessel = ours(world)): GunSide {
  * Run out a side's guns and, once they are out, fire as they bear or a broadside: the first
  * lieutenant's offer when the captain ordered fire with none run out, accepted.
  */
-export function runOutAndFire(world: World, side: GunSide, then: "as-they-bear" | "broadside", v: Vessel = ours(world)): void {
+export function runOutAndFire(world: World, side: GunSide, then: "as-they-bear" | "broadside" | "by-broadside", v: Vessel = ours(world)): void {
   runOut(world, side, v);
   const st = ensureGuns(v);
-  if (then === "as-they-bear") st.fire = "as-they-bear";
+  if (then === "as-they-bear" || then === "by-broadside") st.fire = then;
   else st.broadsideWhenOut = side;
   st.ceased = false;
 }
@@ -712,7 +747,16 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
   stepWarning(world, v, st, skill, record, events);
   if (!st.fire && !st.broadside) return events;
   for (const side of ["starboard", "larboard"] as const) {
-    if (st.broadside !== side && st.fire !== "as-they-bear") continue;
+    // Firing by broadsides (T107): the side holds till its broadside is ready, and the first lieutenant says so once.
+    const held = st.fire === "by-broadside" && st.broadside !== side;
+    if (held) {
+      if (!broadsideReady(st, v, side, t)) continue;
+      if (!st.readyTold?.[side]) {
+        (st.readyTold ??= {})[side] = true;
+        events.push({ t, type: "BroadsideReady", significance: 2, data: { side } });
+      }
+    }
+    if (st.broadside !== side && st.fire !== "as-they-bear" && !held) continue;
     // A broadside is at the guns' target; as they bear, on any enemy, at the nearest that bears on this side.
     const target = st.broadside === side ? gunTarget(world, v) : sideTarget(world, v, side);
     if (!target) continue;
@@ -720,6 +764,8 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
     if (window === null) continue;
     const range = rangeTo(v.ship, target);
     const able = arm.filter((g) => g.side === side && !st.state[g.id]!.chase && ready(st, g, t) && bears(v, g, target) && (st.broadside === side || inRangeFor(st, g, range)));
+    // A held broadside fires together once most of it bears within range (T107).
+    if (held && able.length < BROADSIDE_SHARE * workingGuns(st, v, side).length) continue;
     // A gun with a friend in its line holds its fire (the-convoy-and-the-summons.md, 7); ours, the first lieutenant says so once.
     const fouls = able.map((g) => fouledBy(world, v, g, target, skill));
     const guns = able.filter((_, i) => !fouls[i]);
@@ -732,7 +778,7 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
       events.push({ t, type: "GunsClear", significance: 1, data: {} });
     }
     if (!guns.length) continue;
-    if (st.broadside === side) {
+    if (st.broadside === side || held) {
       const lag = firingLag(skill) * rng.normal(); // one moment for them all
       const id = (st.salvoCount = (st.salvoCount ?? 0) + 1);
       const shots = guns.map((g) => fire(world, v, st, g, target, window, lag, id));
@@ -740,7 +786,8 @@ export function stepFiring(world: World, v: Vessel = ours(world)): GameEvent[] {
       for (const [i, g] of guns.entries()) (salvo.decks[deckOf(g)] ??= { guns: [], falls: [] }).guns.push({ id: g.id, ok: shots[i]!.laid === null });
       st.salvos = [...(st.salvos ?? []), salvo];
       record(side, shots, true);
-      st.broadside = null;
+      if (held) delete st.readyTold?.[side];
+      else st.broadside = null;
     } else {
       record(side, guns.map((g) => fire(world, v, st, g, target, window, firingLag(skill) * rng.normal())), false);
     }

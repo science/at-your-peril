@@ -38,7 +38,7 @@ export interface Quarters {
   /** Whether the clearing has been reported. */
   reported?: boolean;
   /** Fire ordered before the drum beat: once cleared, run out and fire so (playtest 2026-12-11). */
-  then?: { how: "as-they-bear" | "broadside"; side?: GunSide };
+  then?: { how: "as-they-bear" | "broadside" | "by-broadside"; side?: GunSide };
 }
 
 export type QuartersAnswer = { ok: true; seconds?: number; chasers?: number } | { ok: false; why: "at quarters" | "not at quarters" | "boarders across" | "struck" };

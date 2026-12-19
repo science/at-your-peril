@@ -60,6 +60,7 @@ function validIntent(i: Intent, ctx: ParseContext): boolean {
     case "load": return (i.shot === undefined || SHOTS.has(i.shot)) && side(i.side) && (i.fresh === undefined || (i.fresh === true && i.shot === undefined));
     case "gauge": return mark(i.target) && (i.range === undefined || (typeof i.range === "number" && i.range > 0));
     case "fire": if (i.how === "chasers") return (i.port === undefined || i.port === "bow" || i.port === "stern") && (i.target === undefined || mark(i.target) || known(i.target));
+      if (i.how === "by-broadside") return i.side === undefined && i.target === undefined && i.any === undefined && i.within === undefined;
       return (i.how === "as-they-bear" || i.how === "broadside" || i.how === "warning" || i.how === "engage") && side(i.side) && (i.target === undefined || mark(i.target) || known(i.target))
         && (i.any === undefined || (i.any === true && i.how === "as-they-bear" && i.target === undefined)) && (i.within === undefined || (i.within === "effective" && i.how === "as-they-bear"));
     case "aim": return i.aim === "hull" || i.aim === "rigging" || i.aim === "decks";

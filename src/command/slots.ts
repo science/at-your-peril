@@ -389,3 +389,6 @@ export function findOffPlace(text: string, ctx: ParseContext): { target: string;
   }
   return null;
 }
+
+/** The same order among other words, for after Jev's fire verb or the model's fire kind (T107): its words decide. */
+export const BY_BROADSIDES_SAID = /\b(?:by|in) (?:full )?broadsides\b|\bhold (?:\w+ )?(?:fire|guns) (?:for|till|until) (?:\w+ )?(?:full )?broadsides?\b|\bbroadsides (?:as|when) (?:\w+ )?(?:are |is )?ready\b|\b(?:each|every) broadside\b(?: \w+){0,6} ready\b/;
