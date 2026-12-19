@@ -45,6 +45,10 @@ export interface GunReports {
    * will bear moves by more than half the lead, or when she was lost and found (the play of seed 27205).
    */
   forecast?: { side: GunSide; at: number; lead: number; slipped?: true; minutes?: number };
+  /** The ship these reports are of: another enemy, and they begin again (T127). */
+  of?: string;
+  /** The ship last said to bear: another is named when she bears (T127, the agent's UAT: "Larboard guns bear" twice, the second the Furet). */
+  lastBore?: string;
   /** When each side's firing over or short was last told, by "side how". */
   laidOff?: Record<string, number>;
   /** Her sails seen flying loose. */
@@ -164,6 +168,8 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
   const her = enemyOf(world);
   if (!her || !clearedForAction(world, me)) { delete st.reports; return []; }
   const r = (st.reports ??= { bore: {}, gone: {} });
+  // Another enemy: where the last one bore, and his forecast of her, are nothing to this one.
+  if (r.of !== her.id) { r.bore = {}; r.gone = {}; delete r.forecast; r.of = her.id; }
   const t = world.t, events: GameEvent[] = [], name = her.ship.name;
   const arc = arcs(me), reach = carry(me);
   const range = rangeTo(me.ship, her.ship);
@@ -186,7 +192,9 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
       const other = side === "starboard" ? "larboard" : "starboard";
       const ready = out.has(side) ? "out" : out.has(other) ? "other" : "in";
       // In a yaw the captain ordered she is turned to bear: said, and the game runs on (the coordinator's default 4, 2026-12-19).
-      events.push({ t, type: "GunsBear", significance: 2, data: { side, name, ready, ...(ready === "other" ? { other } : {}), ...(me.yaw ? { yawing: true } : {}) } });
+      const named = r.lastBore !== undefined && r.lastBore !== her.id;
+      r.lastBore = her.id;
+      events.push({ t, type: "GunsBear", significance: 2, data: { side, name, ready, ...(ready === "other" ? { other } : {}), ...(me.yaw ? { yawing: true } : {}), ...(named ? { named: true } : {}) } });
     } else if (r.bore[side] !== undefined) {
       delete r.bore[side];
       r.gone[side] = t;
@@ -203,7 +211,8 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
     // Sooner by more than half his lead, he says it again; later (she is not coming as he reckoned), once for her coming.
     // Not in the same words again (21's nerve playtest, 2026-12-19: "in a minute" twice in one minute).
     const minutes = soon ? Math.max(1, Math.round(soon.inSeconds / 60)) : 0, same = !!f && f.side === soon?.side && f.minutes === minutes;
-    const sooner = !!f && f.at - at > f.lead / 2 && !same, later = !!f && at - f.at > f.lead / 2 && !f.slipped;
+    // Nor later in the same words (T127, the agent's UAT: "in two minutes" at 09:02 and again at 09:03).
+    const sooner = !!f && f.at - at > f.lead / 2 && !same, later = !!f && at - f.at > f.lead / 2 && !f.slipped && !same;
     if (soon && soon.inSeconds <= WILL_BEAR_TELL && (!f || f.side !== soon.side || sooner || later)) {
       r.willBear = t;
       r.forecast = { side: soon.side, at, lead: soon.inSeconds, minutes, ...(later || f?.slipped && f.side === soon.side ? { slipped: true as const } : {}) };

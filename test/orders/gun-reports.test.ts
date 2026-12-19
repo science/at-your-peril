@@ -71,6 +71,24 @@ describe("the lieutenant of the main deck: she bears", () => {
   });
 });
 
+describe("she bears, with two enemies (T127, the agent's UAT: 'Larboard guns bear, sir.' at 10:26 and 10:32, the second of the Furet)", () => {
+  it("names her when she is not the ship last said to bear; not when she is", async () => {
+    const { addVessel } = await import("../../src/orders/world.ts");
+    const { setGunTarget } = await import("../../src/orders/firing.ts");
+    const w = engaged({ south: 900 });
+    runOut(w, "starboard");
+    runOut(w, "larboard");
+    expect(words(w, sail(w, 2), "GunsBear")).toEqual(["Lieutenant of the main deck: Starboard guns bear, sir."]);
+    const me = ours(w).ship;
+    addVessel(w, { id: "furet", cls: target(w).cls, name: "Furet", preset: "bare poles", heading: 90, speedKn: 0, x: me.x, y: me.y + 900, weatherliness: target(w).crew.weatherliness });
+    setGunTarget(w, "furet");
+    expect(words(w, sail(w, 2), "GunsBear")).toEqual(["Lieutenant of the main deck: Larboard guns bear on the Furet, sir."]);
+    // Back to the first, after she has been out of the arc a while: named, for she is not the last said to bear.
+    setGunTarget(w, "target");
+    expect(words(w, sail(w, 2), "GunsBear")).toEqual(["Lieutenant of the main deck: Starboard guns bear on the Target, sir."]);
+  });
+});
+
 describe("the first lieutenant: she will bear", () => {
   it("says, by dead reckoning, when she will come into the arc", () => {
     const w = engaged({ east: 460, south: 655 }); // on the starboard bow, short of the arc
@@ -86,13 +104,13 @@ describe("the first lieutenant: she will bear", () => {
   // Ticket T30, the playtest: "She'll bear on our starboard side in two minutes, sir" every three minutes, naming no
   // vessel; and said as we swung hove to, with "Larboard guns bear" in the same minute.
   // She does not come as he reckoned (here she keeps her way and does not move): he says it once more, and no more.
-  it("says it once for her coming, and once more if she is later than he said; not again while she has not borne", () => {
+  it("says it once for her coming; not again while she has not borne, though she is later than he said, in the same words (T127)", () => {
     const w = engaged({ east: 460, south: 655 });
     const her = target(w).ship;
     her.heading = 270;
     her.u = 3;
     expect(of(wait(w, 1), "WillBear")).toHaveLength(1);
-    expect(of(wait(w, 9 * 60), "WillBear")).toHaveLength(1);
+    expect(of(wait(w, 9 * 60), "WillBear")).toEqual([]);
   });
 
   // The play of seed 27205: "The Vigilante will bear on our starboard side in two minutes" three times in ten minutes,
@@ -139,6 +157,26 @@ describe("the first lieutenant: she will bear", () => {
     expect(of(wait(w, 1), "WillBear").map((e) => e.data!.minutes)).toEqual([1]);
     her.u = 20;
     expect(of(wait(w, 1), "WillBear")).toEqual([]);
+  });
+
+  it("once more when she is later than he said, in other words", () => {
+    const w = engaged({ east: 1200, south: 655 });
+    const her = target(w).ship;
+    coming(w);
+    // She makes sail: "in a minute"; then shortens it again, and will bear in two.
+    her.u = 9;
+    expect(of(wait(w, 1), "WillBear").map((e) => e.data!.minutes)).toEqual([1]);
+    her.u = 3.2;
+    expect(of(wait(w, 1), "WillBear").map((e) => e.data!.minutes)).toEqual([2]);
+    expect(of(wait(w, 60), "WillBear")).toEqual([]);
+  });
+
+  it("not again in the same words when she is later than he said (T127, the agent's UAT: 'will bear on our larboard side in two minutes' at 09:02 and 09:03)", () => {
+    const w = engaged({ east: 1200, south: 655 });
+    coming(w);
+    // She hangs where she is for eighty seconds: she will bear later than he said by more than half his lead, and the
+    // forecast is in the same minutes as before.
+    expect(of(wait(w, 80), "WillBear")).toEqual([]);
   });
 
   it("says nothing of it while we are turning: the reckoning holds our head where it is", () => {
