@@ -142,6 +142,10 @@ fathoms) is plausible.
     gives his road but 2½ fathoms." He reads it where the castle bears NNW, 1,100 m off (`berth.near`).
   - Soundings of the period were often not reduced to low water, as ours are. Faden's 8 or 9 fathoms fit our depth on
     the flood, which is honestly what the difference most likely is.
+- **The shoal off La Latte:** three cables NNE of the point, its head 0.3 m above datum (21's item 7 in
+  `docs/references/faden-extracts.md`: EMODnet's shallowest in its cell). Faden does not name it. The coordinator
+  (2026-12-18): keep it, "a fair period hazard, and the master should know it from our chart". Sailed at his two cables,
+  she passes about 270 m inside it, between it and the point; a test holds that.
 - **Bréhat** (step 5): Faden's paragraphs, from 21's extracts, read from the page images. It has no berth. The test
   sails one point more northerly than the coast's WNW (NW by W) from a mile north of Fréhel until Bréhat bears WSW.
   She keeps 25 m and more, and passes more than three miles north of the Léjon. Our captain's chart has the Léjon

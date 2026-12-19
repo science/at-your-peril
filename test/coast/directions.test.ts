@@ -111,6 +111,20 @@ describe("sailing directions for the bay of Saint-Brieuc", () => {
     expect(closest / NAUTICAL_MILE).toBeGreaterThan(3);
   });
 
+  it("Faden's two cables off La Latte pass inside the shoal whose head is awash at low water, which he does not name (21's item 7)", () => {
+    // The head: EMODnet's shallowest in its cell, 0.3 m above datum, three cables NNE of the point. Our chart has it,
+    // so the master would know it (the coordinator, 2026-12-18: keep it, a fair period hazard).
+    const set = sets.find((d) => d.id === "fresnaye")!, head = { lat: 48.6745, lon: -2.2839 };
+    let closest = Infinity, south = 0;
+    const { w } = sail(set, set.route.when[0]!, true, (w) => {
+      const h = fromLatLon(w.origin, head), s = ours(w).ship, d = Math.hypot(h.x - s.x, h.y - s.y);
+      if (d < closest) { closest = d; south = h.y - s.y; }
+    });
+    expect(chartSays(w, fromLatLon(w.origin, head)), "our chart has the head drying").toBeLessThan(0);
+    expect(closest, "she passes clear of the head (m)").toBeGreaterThan(150);
+    expect(south, "she passes inside it, between it and the point (m)").toBeGreaterThan(150);
+  });
+
   for (const set of directionsFor("the bay of Saint-Brieuc")) for (const when of set.route.when) {
     it(`${set.title}: sailed as written at ${when.join("-")}, she comes to the berth safe`, () => {
       const { least, draught, w } = sail(set, when);
