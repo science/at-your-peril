@@ -51,9 +51,10 @@ export interface Fire {
 
 /**
  * The chance that a gun fired sets alight one course set close to it: one of her own, or of a ship within musket shot
- * (T125). ESTIMATE, measured (handoff log, T125): about one close fight in five fought under courses has a course afire.
+ * (T125). ESTIMATE, to the coordinator's figure of about one close fight in five fought under courses with a course afire:
+ * at 0.0005 the first command's scripted fights, the sloop under her courses throughout, had one in 8 of 80 (handoff, T125).
  */
-export const COURSE_FIRE_PER_GUN = 0.0005;
+export const COURSE_FIRE_PER_GUN = 0.001;
 /** Where a course afire is fought from. */
 const COURSE_PLACE: Record<string, FirePlace> = { "fore-course": "forward", "main-course": "amidships" };
 const ALOFT_SIZE = { least: 1, most: 3 };

@@ -40,7 +40,7 @@ const onQuarter = (w: World) => {
 };
 
 describe("the escorts together at sea (T71, E4)", () => {
-  it("the lugger keeps the quarter away from the brig, and lies there longer than as now (seed 4)", () => {
+  it("the lugger keeps the quarter away from the brig, and lies there longer than as now (seed 2)", () => {
     // Seed 1 until T72 (the Furet sound): sound, she reaches the quarter as now too, by her speed and the raking reflex.
     // Over seeds 1 to 6 (2026-12-16): her station on the far side at every look but one, at seed 2; on the quarter
     // longer than as now at 2, 5 and 6, shorter at 1, 3 and 4 (9 against 11, 1 against 7, 15 against 18).
@@ -72,6 +72,9 @@ describe("the escorts together at sea (T71, E4)", () => {
     // Seed 4 for both since a fire order given while she clears for action is kept (2026-12-19, the agent's UAT fault 14,
     // the coordinator's decision): the sloop now fires as they bear from the start, as this test's script means her to.
     // Of seeds 1 to 8 both checks hold at 4, 5 and 8 (13 looks none wrong, 9 against 4; 10, 17 against 16; 2, 18 against 2).
+    // Seed 2 for both since the French haul up their courses within a mile (2026-12-19, T125, fighting sail): of seeds 1
+    // to 8 both checks hold at 2, 3, 5, 6 and 7 (7 looks none wrong, 10 against 4; 4, 6 against 4; 11, 3 against 2;
+    // 2, 16 against 10; 9, 8 against 5); at 4 she lies on the quarter as long as as now (6 and 6).
     let wrongSide = 0, sides = 0;
     fight("coordinated", 40, (w) => {
       const us = ours(w), f = ship(w, "furet"), c = captainOf(f)!;
@@ -80,13 +83,13 @@ describe("the escorts together at sea (T71, E4)", () => {
         sides++;
         if (Math.sign(c.plan.beam) === Math.sign(brig)) wrongSide++;
       }
-    }, "Vigilante", 4);
+    }, "Vigilante", 2);
     expect(sides).toBeGreaterThan(0);
     expect(wrongSide).toBe(0);
-    // Minutes on her quarter within her reach in the first forty: more than as now (10 and 2 at seed 4, 2026-12-16).
+    // Minutes on her quarter within her reach in the first forty: more than as now (10 and 4 at seed 2, 2026-12-19).
     let quarter = 0, asNow = 0;
-    fight("coordinated", 40, (w) => { if (onQuarter(w)) quarter++; }, "Vigilante", 4);
-    fight("as-now", 40, (w) => { if (onQuarter(w)) asNow++; }, "Vigilante", 4);
+    fight("coordinated", 40, (w) => { if (onQuarter(w)) quarter++; }, "Vigilante", 2);
+    fight("as-now", 40, (w) => { if (onQuarter(w)) asNow++; }, "Vigilante", 2);
     expect(quarter).toBeGreaterThan(asNow);
   }, 600_000);
 

@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { parMet } from "../../src/orders/convoy.ts";
+import { CABLE } from "../../src/core/units.ts";
 import type { World } from "../../src/orders/world.ts";
 
 const say = (s: Session, line: string, log: string[]) => {
@@ -102,7 +103,15 @@ describe("the first command's demo script", () => {
     // The day waits for the struck escorts to be taken (T79): the Furet, close aboard, is hailed to send her boat; the
     // Vigilante, left astern, is not taken, and the day ends an hour after she struck (or with the fog).
     expect(s.clock.world.convoy!.ended).toBeNull();
-    expect(say(s, "hail the Furet to send her boat", log)).toMatch(/Furet/);
+    // Struck just beyond hail (T125: the escorts fight under topsails, and the Furet's last minutes move), the master
+    // offers to close her; yes, and hailed once she is within it.
+    let hail = say(s, "hail the Furet to send her boat", log);
+    if (/Shall I close her\?/.test(hail)) {
+      say(s, "yes", log);
+      until(s, (w) => range(w, "furet") < 0.9 * CABLE, log, 20);
+      hail = say(s, "hail the Furet to send her boat", log);
+    }
+    expect(hail).toMatch(/Furet/);
     const end = second + until(s, (w) => !!w.convoy!.ended, log, 360);
     expect(end).toMatch(/After an action, Vigilante and Furet struck to the sloop, but (?:the fog came down before I could|I could not) take possession of the Vigilante\./);
     expect(end).toMatch(/Furet[^.]*taken possession of/);

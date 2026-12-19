@@ -111,6 +111,8 @@ export interface Plan {
   clear?: string;
   /** The canvas he set for a plan he steers himself, by a key. */
   sail?: string;
+  /** His courses hauled up for the fight with that canvas (T125; routines.ts, `sailOrders`). */
+  coursesUp?: true;
   /** His harm as ruled when the plan began or was last reconsidered: a heavy ruling since raises an alarm. */
   harm0?: Harm;
   /** He took in canvas for this plan because his heel held his guns from her (routines.ts, `fightingSail`). */

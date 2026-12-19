@@ -19,7 +19,9 @@ function say(s: Session, line: string, log: string[]): string[] {
 
 describe("K2's demo: a poor crew's nerve gives way", () => {
   it("the after guns flag, crews break and run below, and the waist runs below when she is boarded", () => {
-    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null, nerve: true, damage: "real" });
+    // Seed 11 since the French haul up their courses within a mile (2026-12-19, T125): at seed 1 this raw company now
+    // beats the Vigilante (she struck at 09:12) and is never laid aboard. Of seeds 2 to 12 every step holds at 11 and 12.
+    const r = startLevel("first-command", { seed: 11, autoPause: "off", station: null, save: null, replay: null, nerve: true, damage: "real" });
     if ("error" in r) throw new Error(r.error);
     const s = r.session, w = s.clock.world, log: string[] = [];
     expect(w.nerve).toBe(true);

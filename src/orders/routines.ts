@@ -214,10 +214,10 @@ function sailFor(l: Look, plan: Plan, key = fightingSail(l), crowd = false): Ord
 export function sailOrders(l: Look, plan: Plan | null, key: string, crowd = false): OrderSpec[] {
   const up = crowd || l.f.wind.kn <= LIGHT_AIRS_KN || l.f.range > FIGHTING_SAIL_RANGE ? []
     : fightingCourses(l.v.cls).filter((id) => resolvePreset(l.v.cls, key)[id]?.set);
-  const sail = up.length ? `${key}, courses up` : key;
   if (plan) {
-    if (plan.sail === sail) return [];
-    plan.sail = sail;
+    if (plan.sail === key && !!plan.coursesUp === up.length > 0) return [];
+    plan.sail = key;
+    plan.coursesUp = up.length > 0 || undefined;
   }
   const out: OrderSpec[] = [{ kind: "make-sail", preset: key }];
   if (up.length) out.push({ kind: "handle-sail", work: "clew-up", sails: up, name: "the courses" });
