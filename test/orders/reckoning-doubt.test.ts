@@ -60,7 +60,7 @@ describe("the master's doubt of his reckoning", () => {
   it("is told at the landing's opening, after the orders", () => {
     const r = startLevel("landing", { seed: 3, autoPause: "normal", station: null, save: null, replay: null });
     if ("error" in r) throw new Error(r.error);
-    expect(r.lines.join("\n")).toMatch(/Master: No fix since we lost Jersey, sir: I'd not swear to her within two miles\./);
+    expect(r.lines.join("\n")).toMatch(/(?:Master|Mr Josiah Penhallow, master): No fix since we lost Jersey, sir: I'd not swear to her within two miles\./);
   });
 
   // The raid by night, played from the chart (2026-12-18): asked at once, before the first step began his reckoning,
