@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { AUTO_PAUSE_MODES, type AutoPause } from "../time/controller.ts";
 
-/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--damage umpires|real] [--escorts as-now|coordinated]` (npm start takes the same). With no level, the level menu. */
+/** `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--live-captain] [--damage umpires|real] [--escorts as-now|coordinated]` (npm start takes the same). With no level, the level menu. */
 export interface Args {
   /** The level to start at once; null shows the level menu (docs/design/level-menu.md). */
   scenario: string | null;
@@ -40,7 +40,7 @@ export interface Args {
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: DEFAULT_VIZ_PORT }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {
@@ -74,6 +74,7 @@ export function parseArgs(argv: string[]): Args {
     else if (a === "--station") args.station = argv[++i] ?? null;
     else if (a === "--save") args.save = argv[++i] ?? null;
     else if (a === "--no-save") args.save = null;
+    else if (a === "--no-viz") args.viz = null; // the terminal alone (T112: both pages are served by default)
     else if (a === "--viz") {
       const next = argv[i + 1];
       args.viz = { port: next !== undefined && /^\d+$/.test(next) ? Number(argv[++i]) : DEFAULT_VIZ_PORT };
@@ -91,10 +92,11 @@ export function parseArgs(argv: string[]): Args {
 export function npmKept(env: Record<string, string | undefined>, scenario: string | null): string | null {
   const kept = ["viz", "seed", "autopause", "station", "replay", "live_captain", "journal", "damage"]
     .filter((k) => env[`npm_config_${k}`] !== undefined)
-    .map((k) => (k === "journal" ? "--no-journal" : `--${k.replace("_", "-")}`));
+    // npm sets a --no-x option to the empty string, a --x one to "true".
+    .map((k) => (k === "journal" || env[`npm_config_${k}`] === "" ? `--no-${k}` : `--${k.replace("_", "-")}`));
   if (kept.length === 0) return null;
   const list = kept.length === 1 ? kept[0]! : `${kept.slice(0, -1).join(", ")} and ${kept.at(-1)}`;
-  return `npm kept ${list} for itself, so the game did not get ${kept.length === 1 ? "it" : "them"}. Put -- before the game's options: npm start -- ${scenario ?? "<level>"} --viz`;
+  return `npm kept ${list} for itself, so the game did not get ${kept.length === 1 ? "it" : "them"}. Put -- before the game's options: npm start -- ${scenario ?? "<level>"} ${kept[0]}`;
 }
 
 /**

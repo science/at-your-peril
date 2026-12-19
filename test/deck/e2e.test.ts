@@ -732,8 +732,8 @@ describe.skipIf(!RUN)("quit from the deck page, in the game as the terminal runs
     game = spawn("npx", ["tsx", join(import.meta.dirname, "../../src/cli/main.ts"), "out-and-back", "--seed", "1", "--viz", "0", "--no-save", "--offline", "--no-journal"], { cwd: mkdtempSync(join(tmpdir(), "deck-quit-")) });
     game.stdout.on("data", (b: Buffer) => { said += b.toString(); });
     game.stderr.on("data", (b: Buffer) => { said += b.toString(); });
-    await heard(/The captain's view: (\S+)/);
-    const url = /The captain's view: (\S+)/.exec(said)![1]!;
+    await heard(/Play: (\S+)/);
+    const url = /Play: (\S+)/.exec(said)![1]!;
     const { chromium } = loadPlaywright();
     browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
     page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 });

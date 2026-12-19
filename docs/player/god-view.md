@@ -12,11 +12,13 @@ see `docs/design/dev-visualizer.md`.
 
 ## Starting it
 
-    npm run viz:build          # once, and after the page's code changes
-    npm start -- --viz         # or: npm start -- triangle --viz
+    npm start                  # or: npm start -- triangle
 
-Then open http://localhost:5174. In the game, `viz` prints the link again. A different port:
-`npm start -- --viz 5200`.
+Then open the address printed after `God view (the truth):`, http://localhost:5174 (the deck,
+where the game is played, is printed first, after `Play:`). The game builds the page first if
+its code has changed since it was built, and says so; `npm run build` builds both pages by hand.
+In the game, `viz` prints the links again. A different port: `npm start -- --viz 5200`; the
+terminal alone: `--no-viz`.
 
 The page follows each level you choose from the level menu: when one ends and you choose
 another, the page is greeted with the new level and its history starts afresh, so it can stay
@@ -196,7 +198,7 @@ ghost. With it the page is fair to play from; without it, it is for looking back
 - Orders can be typed in the page's order box as well as in the terminal.
 - **Save** writes a frame file of what you have watched; **Open** reads one; **PNG** saves the
   map as an image.
-- `npm start -- --replay game.jsonl --viz` replays a recorded game into the page. See
+- `npm start -- --replay game.jsonl` replays a recorded game into the page. See
   [Recording, replay and the journal](recording.md).
 - The page opened with `?recording=<url>&t=<seconds>` shows that frame file at that game time with
   no game running; `&eye=1` sets the captain's eye, and `&bare=1` shows the map alone. The play

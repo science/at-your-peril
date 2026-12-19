@@ -180,8 +180,8 @@ entry there, and here change only the line it changes.
   (`src/weather/visibility.ts`, the `thick-weather` level), what each ship knows
   (`src/orders/known.ts`), the captain's frame with no truth in it
   (`src/present/captain-frame.ts`, channel `/pov`), ships' shapes (`src/ship/shape.ts`), and the
-  3D view from the quarterdeck (`tools/deck`, `npm run deck:build`, served at `/deck/` with
-  `--viz`; `./scripts/test.sh deck`), sighting in stages (`src/orders/stages.ts`), and the
+  3D view from the quarterdeck (`tools/deck`, `npm run deck:build`, served at `/deck/`;
+  `./scripts/test.sh deck`), sighting in stages (`src/orders/stages.ts`), and the
   acceptance test (`test/cli/thick-weather.test.ts`): CV0 to CV12 built, waiting on the user's
   UAT. Questions for the user: `docs/review/captains-view-questions.md`. Its next piece, the
   chart (`the-chart-table.md`, CT0 to CT9: going below, the master's reckoning, the chart as
@@ -292,7 +292,8 @@ entry there, and here change only the line it changes.
 ### Setting up a new machine
 
 - Node 22 or later, then `npm install` and `./scripts/test.sh` (expect it all green).
-- The god view: `npm run viz:build`, then `npm start -- --viz` and open http://localhost:5174.
+- The pages: `npm start` builds them if need be and serves both (T112): play on the deck at
+  http://localhost:5174/deck/, the god view at http://localhost:5174. `npm run build` builds both.
 - The browser tests and the pictures need Chromium: Playwright is a dev dependency (2026-12-10),
   so `npm install` brings it, and `npx playwright install chromium` fetches the browser once
   (again after Playwright is upgraded). Then `./scripts/test.sh viz` and `./scripts/test.sh deck`.
@@ -305,7 +306,7 @@ are fair game.
 
 ## Commands
 
-- `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--company q,b]`:
+- `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve] [--company q,b]`:
   the text prototype (`npm start` takes the same). Without `--seed` each game started draws its own
   seed and prints it (`captain-by-the-labels.md`, V1); tests and tools always name theirs. The first command's escorts fight together under the commodore's orders (`the-escorts-together.md`, the default since T72); `--escorts as-now` has each fight alone, as before; kept in the game's header. `--calm` plays any level in a flat calm all day, the level's own breeze put off (to try the sweeps; also kept in the header). `--nerve` turns on the ship's company in action (T111: our nerve, the remedies, the captain struck down), off by default while it is built; kept in the header. `--company q,b` sets our company's quality and belief for UAT (0 ordinary, about -3 to +3; `play.ts new` takes it too; kept in the header). With no level named, the level menu
   (`docs/design/level-menu.md`, `src/cli/levels.ts`): every level, completed ones marked; quit in a
@@ -345,17 +346,19 @@ are fair game.
   (`<game>.<time>.png`), and the frames (`<game>.frames.jsonl`, opened by the page's Open); with
   the captain's view built (`npm run deck:build`), the same moment from the quarterdeck
   (`<game>.<time>.deck.png`), or, with the captain below, the chart (`<game>.<time>.chart.png`).
-  Replay it in the god view afterwards with `npm start -- --replay <game> --viz`.
+  Replay it in the god view afterwards with `npm start -- --replay <game>`.
 - `npx tsx src/cli/play.ts career new <name>`, then `career say <name> "<line>" ... [--seed N]` (the career's
   prompts: birth, name, pages, scenes' choices, the skip and the reload), `career move <name> "<order>" ...` (a day at
   sea, as `move`), `career look|papers|inspect <name>`: the career played a step at a time (`src/cli/play-career.ts`,
   T78), kept under `games/career-<name>/`. For agent UAT of the career.
 - The deck's graphics bench (`the-deck-drawn.md`, "The graphics bench"): `npm start -- --replay
-  tools/deck/bench/sham-close.jsonl --viz`, then open `/deck/?bench` (or `?bench=quick`,
+  tools/deck/bench/sham-close.jsonl`, then open `/deck/?bench` (or `?bench=quick`,
   `&only=glass,layers`) in the browser to be measured; the report is kept in `bench/`, and
   `npx tsx scripts/deck-bench.ts [file] [file]` prints one or compares two (`--last 2`).
-- `npm run viz:build`, then `npm start -- --viz`: watch the game in the god view at
-  `http://localhost:5174`. `record <file>` in the REPL writes a command log that `--replay`
+- `npm start` serves both pages (T112; `--no-viz` the terminal alone, `--viz <port>` another
+  port): it prints the deck's address first (`Play: http://localhost:5174/deck/`), then the god
+  view's (`http://localhost:5174`), and builds a page first that is older than its source or not
+  built (`src/cli/page-age.ts`). `npm run build` builds both pages; `viz:build` and `deck:build` one each. `record <file>` in the REPL writes a command log that `--replay`
   re-runs exactly.
 - `npx tsx src/cli/help.ts --write`: regenerate `docs/player/commands.md` from the in-game help.
 - `./scripts/test.sh check <test file>...`: one red or green step, the type check and the tests

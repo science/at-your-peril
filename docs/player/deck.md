@@ -8,15 +8,15 @@ same order line, and the officers answer as they do at the terminal.
 
 ## Opening it
 
-1. Build the page once: `npm run deck:build`.
-2. Start any level with `--viz`, for example `npm start -- thick-weather --viz`.
-3. The game prints the address of the god view (`http://localhost:5174/`). Open the same address
-   with `/deck/` on the end: `http://localhost:5174/deck/`.
+1. Start any level, for example `npm start -- thick-weather`. If the page's code has changed since
+   it was built, the game builds it first and says so (`npm run build` builds both pages by hand).
+2. The game prints the deck's address first, after `Play:`: `http://localhost:5174/deck/`. Open it.
+   `--no-viz` starts the game in the terminal alone.
 
 If the picture is slow, open `/deck/?bench`: the page measures how fast it draws, view by view
 and part by part, and reports it (`docs/design/the-deck-drawn.md`, "The graphics bench").
 
-The god view, at the plain address, shows the truth: every ship where she really is, the fog
+The god view, at the plain address printed after `God view (the truth):`, shows the truth: every ship where she really is, the fog
 banks, and what your ship has seen. Keep it open beside the deck to compare.
 
 ## What you see
@@ -218,7 +218,7 @@ the hands stand and work.
 
 ## Thick weather
 
-`npm start -- thick-weather --viz` is the level made for the deck. A fog bank drifts across a
+`npm start -- thick-weather` is the level made for the deck. A fog bank drifts across a
 short buoy course, and a strange brig comes out of the fog to the westward. Steer for No. 1 and
 watch it fade into the bank; the lookout hails a sail from the masthead long before the deck can
 see her.

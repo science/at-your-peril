@@ -98,8 +98,11 @@ This is the only change to the simulation itself.
 
 ### Live link
 
-- `npm start -- --viz [port]` starts the REPL as now, plus a small HTTP and WebSocket server on
-  localhost. It serves the built page and streams frames.
+- `npm start` starts the REPL as now, plus a small HTTP and WebSocket server on localhost (port
+  5174, or `--viz <port>`; `--no-viz` for the terminal alone). It serves the built pages, the deck
+  at `/deck/` and the god view at `/`, and streams frames. (As built, T112, 2026-12-19: both pages
+  are on by default; the game builds a page first when it is older than its source or not built,
+  `src/cli/page-age.ts`, and prints the deck's address first, after `Play:`.)
 - Frames are sent on the wall clock, at up to 20 per second of the latest state, whatever the
   time rate. Every event goes too, with the frame of its step. At ×100 or during `next`, the
   page sees a sampled picture plus every event, and never slows the game.
@@ -114,7 +117,7 @@ This is the only change to the simulation itself.
 
 - **Command log** (`record <file>` in the REPL): the scenario, seed, and every command with its
   game time and step. The simulation is deterministic, so this is a complete, tiny record.
-  `npm start -- --replay <file> --viz` re-runs it.
+  `npm start -- --replay <file>` re-runs it.
 - **Frame file**: the kept frames (every 2 s plus every event), written as JSON lines by the
   page's Save button. It opens in the
   page with no game process, for a quick look or for attaching to a report.
@@ -215,13 +218,15 @@ V0 to V3 make it useful for UAT. V4 makes bugs reportable. V5 is a tuning aid an
 
 ## Commands
 
-- `npm run viz:build` once (and after changing `tools/viz`), then `npm start -- --viz [port]`:
-  play in the terminal and watch in the browser at `http://localhost:5174`. Orders can also be
-  typed in the page's order box.
+- `npm start` (`--viz <port>` for another port, `--no-viz` for none): play in the terminal or on
+  the deck at `http://localhost:5174/deck/`, and watch the truth at `http://localhost:5174`.
+  Orders can also be typed in either page's order box. A page older than its source, or not
+  built, is built as the game starts; `npm run build` builds both by hand, `npm run viz:build`
+  the god view alone.
 - `npm run viz`: the page from the Vite dev server (port 5173, proxying `/ws` to a game on
   5174), for working on the page itself. It also opens frame files with no game.
-- In the REPL: `record <file>` / `record off` (the command log), and `viz` (prints the link).
-- `npm start -- --replay <file> [--viz]`: re-run a command log, then carry on from where it
+- In the REPL: `record <file>` / `record off` (the command log), and `viz` (prints the links).
+- `npm start -- --replay <file>`: re-run a command log, then carry on from where it
   ended.
 - On the page: Save writes the frame file, Open reads one, PNG exports the map. Drag pans,
   the wheel zooms, a double-click follows the ship again, shift-drag measures range and bearing,

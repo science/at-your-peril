@@ -59,7 +59,8 @@ A first voyage (npm run game, then 1 for the demo):
 Levels: npm run game shows the menu of levels, with those completed marked [x]; type a number
 or a name. npm run game <level> starts one at once: demo, sail-drill, working-up or a sea trial
 (help trials). npm start takes the same. quit at the menu, or Ctrl-D, ends the program.
-Useful flags: --seed N (each game draws its own otherwise, and says it), --viz (help viz),
+Play on the deck: open the address printed after Play: (help deck). Useful flags: --seed N (each
+game draws its own otherwise, and says it), --no-viz (the terminal alone, no pages; help viz),
 --offline (help speech).
 
 Topics: help orders, sails, aback, time, officers, trials, status, speech, record, viz, dev, terms.
@@ -1780,12 +1781,12 @@ ${more("chart.md")}`,
     guide: "deck.md",
     body: `THE CAPTAIN'S VIEW
 
-Start any level with --viz (npm start -- thick-weather --viz) and open the address it prints,
-with /deck/ on the end. You stand on your own quarterdeck. You see what you could see from there
-and nothing more: the sea curves away and hides a far ship's hull, fog fades things and walls
-them off, a sail nobody has made out is a grey shape; at night lights are yellow points named as the
-ship knows them (or "a light"), the shore as charted a pale line in a band as tall as the master's
-doubt. On a coast the land stands where it is, its shore at the tide, the sea breaking on rock.
+Open the address printed after Play: as a level starts, http://localhost:5174/deck/. You stand on
+your own quarterdeck. You see what you could see from there and nothing more: the sea curves away
+and hides a far ship's hull, fog fades things and walls them off, a sail nobody has made out is a
+grey shape; at night lights are yellow points named as the ship knows them (or "a light"), the
+shore as charted a pale line in a band as tall as the master's doubt. On a coast the land stands
+where it is, its shore at the tide, the sea breaking on rock.
 
   drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)
   Home                        look ahead again
@@ -1857,9 +1858,11 @@ A browser view of everything that is true: the ship, her sails and rudder, the w
 the buoys, the forces on her, what each officer sees and plans. It is a testing aid, so it
 shows what the captain could not know.
 
-  npm run viz:build           once, to build the page
-  npm start -- --viz          play in the terminal; watch at http://localhost:5174
-  viz                         in the game: print the link
+  npm start                   play; the god view is at http://localhost:5174, the deck at /deck/
+  viz                         in the game: print the links, the deck's first
+  --no-viz                    the terminal alone; --viz 5200 serves the pages on another port
+
+The game builds a page first if its code changed since it was built (npm run build: both).
 
 On the page: drag to pan, the wheel to zoom, double-click to follow the ship again; shift-drag
 measures range and bearing; click the ship to inspect her; click the water for a bearing line;

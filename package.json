@@ -16,7 +16,8 @@
     "viz": "vite --config tools/viz/vite.config.ts",
     "viz:build": "vite build --config tools/viz/vite.config.ts",
     "deck": "vite --config tools/deck/vite.config.ts",
-    "deck:build": "vite build --config tools/deck/vite.config.ts"
+    "deck:build": "vite build --config tools/deck/vite.config.ts",
+    "build": "npm run deck:build && npm run viz:build"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

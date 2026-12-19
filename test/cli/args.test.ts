@@ -2,18 +2,20 @@ import { describe, expect, it } from "vitest";
 import { drawSeed, gameSeed, npmKept, parseArgs, seedLine, SEED_MAX } from "../../src/cli/args.ts";
 
 describe("command-line arguments", () => {
-  it("with no level named, none (the level menu), no seed (each game draws one), auto-pause on, no viewer", () => {
-    expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false });
+  it("with no level named, none (the level menu), no seed (each game draws one), auto-pause on, both pages served (T112)", () => {
+    expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: { port: 5174 }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false });
   });
 
   it("reads the scenario, seed and flags in any order", () => {
     expect(parseArgs(["--seed", "7", "demo", "--no-autopause", "--dev"]))
-      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false });
+      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: { port: 5174 }, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false });
   });
 
-  it("starts the visualizer on the default port, or the one given", () => {
+  it("serves the pages on the default port, or the one given; --no-viz is the terminal alone (T112)", () => {
     expect(parseArgs(["--viz"]).viz).toEqual({ port: 5174 });
     expect(parseArgs(["--viz", "6000", "demo"])).toMatchObject({ viz: { port: 6000 }, scenario: "demo" });
+    expect(parseArgs(["demo", "--no-viz"]).viz).toBeNull();
+    expect(parseArgs(["--no-viz", "--viz", "6000"]).viz).toEqual({ port: 6000 });
   });
 
   it("--no-journal turns off the parse journal, which is on by default", () => {
@@ -96,6 +98,10 @@ describe("a new seed for every new game (captain-by-the-labels.md, V1; the user,
       "npm kept --viz and --seed for itself, so the game did not get them. Put -- before the game's options: npm start -- thick-weather --viz",
     );
     expect(npmKept({ npm_config_viz: "true" }, null)).toMatch(/npm start -- <level> --viz$/);
+    // npm start --no-viz: npm sets npm_config_viz to the empty string (T112).
+    expect(npmKept({ npm_config_viz: "" }, null)).toBe(
+      "npm kept --no-viz for itself, so the game did not get it. Put -- before the game's options: npm start -- <level> --no-viz",
+    );
     expect(npmKept({ npm_config_cache: "/x" }, null)).toBeNull();
   });
 });

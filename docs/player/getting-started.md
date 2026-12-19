@@ -15,6 +15,13 @@ That shows the level menu (see [Levels](#levels) below). Type `1` for the demo. 
 text prompt, `captain>`, where you type orders. Type `quit` (or `exit`) to end the level and go
 back to the menu, and `quit` again at the menu to end the program. Ctrl-D ends it at once.
 
+The game also serves two pages in the browser. Open the deck, the address printed after `Play:`
+(`http://localhost:5174/deck/`), to play from your own quarterdeck: see
+[The captain's view](deck.md). The page and the terminal take the same orders. The god view,
+printed after `God view (the truth):`, shows everything true, for testing: see
+[The god view](god-view.md). The game builds a page first when its code has changed since it was
+built, and says so; `npm run build` builds both by hand.
+
 ## What the game is
 
 You command HMS Apollo, a 36-gun frigate of the Royal Navy, around 1800. You do not steer her
@@ -119,7 +126,7 @@ The levels:
   rises to a near gale within the hour, to try every way of working the sails. See [Sails](sails.md#the-sail-drill).
 - `thick-weather` (`npm run game thick-weather`): a clear day with fog banks drifting across a
   short buoy course, and a strange sail far off. See [What can be seen](sight.md). Play it from
-  the quarterdeck with `--viz` and the captain's view: see [The captain's view](deck.md).
+  the quarterdeck, in the captain's view: see [The captain's view](deck.md).
 - `anchorage` (`npm run game anchorage`): the brig-sloop standing into a sandy cove with her cables
   not bent; bring her to an anchor and keep her there through a gale. See [Anchoring](anchoring.md#the-anchorage).
 - `raid` and `raid-night` (`npm run game raid`): the brig-sloop off the Cap d'Erquy in 1796, with
@@ -138,8 +145,9 @@ The levels:
   again"), and is kept in the journal and in any recording.
 - `--autopause normal|aggressive|off` (or `--no-autopause`): what stops the clock. See
   [Time and pausing](time.md).
-- `--viz [port]`: serve the god view, a browser view of everything true, at
-  `http://localhost:5174`. Run `npm run viz:build` once first. See [The god view](god-view.md).
+- `--no-viz`: the terminal alone, with no pages served. Without it the deck and the god view are
+  served at `http://localhost:5174` (above). `--viz port` serves them on another port, for a
+  second game at once.
 - `--offline`: understand orders with the game's own word list only, never calling Jev or
   Claude. See [How your orders are understood](understanding.md).
 - `--live-captain`: in the sham fight, Jev (and Claude, when Jev is unsure) command the *Circe*
@@ -154,7 +162,7 @@ The levels:
 - `--dev`: start in dev mode. See [Dev mode](dev-mode.md).
 
 Options go after `--`, so that npm passes them to the game instead of reading them itself:
-`npm run game -- --viz`, or with a level, `npm run game -- triangle --viz`. With `--viz` the page
-follows each level you choose from the menu, so it can stay open.
+`npm run game -- --no-viz`, or with a level, `npm run game -- triangle --seed 3`. The pages
+follow each level you choose from the menu, so they can stay open.
 
 Next: [Steering and manoeuvring](orders.md).

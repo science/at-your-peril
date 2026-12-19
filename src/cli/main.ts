@@ -1,10 +1,11 @@
 /**
- * The text prototype: `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port]] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]`
+ * The text prototype: `npm run game [level] [--seed N] [--autopause normal|aggressive|off] [--no-autopause] [--dev] [--viz [port] | --no-viz] [--replay file] [--offline] [--no-journal] [--station exercise] [--save name] [--no-save]`
  * (`npm start` takes the same). With no level named, the level menu (docs/design/level-menu.md):
  * every level, with those completed marked; when a level ends the menu comes back, and quit at the
  * menu (or Ctrl-D anywhere) ends the program. A readline loop for orders, and a timer that advances
- * real time while a level runs. With --viz, the dev visualizer's page is served at
- * http://localhost:<port>/ and follows each level in turn.
+ * real time while a level runs. Both browser pages are served, unless --no-viz (T112): the deck, where the game is
+ * played, at http://localhost:<port>/deck/, and the god view (the truth) at http://localhost:<port>/; each follows
+ * each level in turn. A page older than its source, or not built, is built first (page-age.ts).
  *
  * Orders are understood offline by the lexicon. With keys (the environment, or the gitignored
  * credentials/env.production), lines it cannot place go to Jev and then Claude, unless --offline.
@@ -20,7 +21,7 @@ import { JOURNAL_DIR } from "./journal.ts";
 import { careerLevelSeed, careerStore, readMenu, type CareerKeeper } from "./saves.ts";
 import { flowLine, openCareer, type CareerFlow, type FlowResult } from "./career-flow.ts";
 import { openWeek, weekLine, WEEK_LEVEL, type WeekFlow } from "./week-flow.ts";
-import { pageNote } from "./page-age.ts";
+import { freshenPages, gamePages, npmBuild, pagesLines } from "./page-age.ts";
 import { papers } from "../exercise/papers.ts";
 import { SCENARIOS } from "./scenarios.ts";
 import { CAREER_ENTRY, chooseLevel } from "./levels.ts";
@@ -46,6 +47,10 @@ async function main(argv: string[]): Promise<void> {
   const args = parseArgs(argv);
   const kept = npmKept(process.env, args.scenario);
   if (kept) console.log(kept);
+  // A page older than its source, or never built, is built before the game starts (T112; the user's UAT,
+  // 2026-12-18, found a stale page showing an old game).
+  const root = join(import.meta.dirname, "..", "..");
+  if (args.viz) freshenPages(gamePages(root), npmBuild(root), (line) => console.log(line));
   let log: CommandLog | null = null;
   if (args.replay) {
     log = readCommandLog(readFileSync(args.replay, "utf8"));
@@ -60,6 +65,8 @@ async function main(argv: string[]): Promise<void> {
   const { mind: captainMind, line: captainLine } = liveCaptain(args);
   const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: MENU_PROMPT });
   let viz: VizServer | null = null;
+  // Why there are no pages, told by the viz command: --no-viz, or the port taken.
+  let noPages = pagesLines(null);
   let closed = false; // input ended (Ctrl-D, or the end of piped input): no more prompts
   // The level being played, and the timer that runs its clock; null at the menu.
   let level: { session: Session; timer: ReturnType<typeof setInterval>; career: CareerKeeper | null } | null = null;
@@ -164,15 +171,7 @@ async function main(argv: string[]): Promise<void> {
     }
     const { session } = started;
     if (args.viz && !viz) {
-      if (!existsSync(join(PAGE_DIR, "index.html"))) console.log("(The visualizer page is not built yet: npm run viz:build)");
-      if (!existsSync(join(DECK_DIR, "index.html"))) console.log("(The captain's view is not built yet: npm run deck:build)");
-      // A page older than its source shows an old game: say so (the user's UAT, 2026-12-18).
-      const root = join(import.meta.dirname, "..", "..");
-      const shared = [join(root, "src", "core"), join(root, "src", "inspect"), join(root, "src", "present")];
-      for (const note of [
-        pageNote("god view", [join(root, "tools", "viz", "src"), ...shared], PAGE_DIR, "npm run viz:build"),
-        pageNote("captain's view", [join(root, "tools", "deck", "src"), ...shared], DECK_DIR, "npm run deck:build"),
-      ]) if (note) console.log(note);
+      const port = args.viz.port;
       viz = await startVizServer(session, {
         port: args.viz.port,
         staticDir: PAGE_DIR,
@@ -186,12 +185,20 @@ async function main(argv: string[]): Promise<void> {
           queue = done;
           return done;
         },
+      }).catch((err: NodeJS.ErrnoException) => {
+        // Both pages are served by default (T112), so a second game finds the port taken: it goes on in the terminal.
+        noPages = [err.code === "EADDRINUSE"
+          ? `(Port ${port} is in use, perhaps by another game: this one has no pages. --viz <port> serves them on another.)`
+          : `(The pages could not be served: ${err.message})`];
+        console.log(noPages[0]);
+        args.viz = null;
+        return null;
       });
     } else viz?.use(session);
 
     console.log(["", ...started.lines, ...(drawn ? [seedLine(name, seed)] : [])].join("\n"));
     viz?.log(started.lines); // the level's opening, on the deck too
-    if (viz) console.log(`Dev visualizer: ${viz.url}  The captain's view: ${viz.url}deck/`);
+    if (viz) console.log(pagesLines(viz.url).join("\n"));
     if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
     rl.setPrompt(GAME_PROMPT);
     if (replay) {
@@ -210,7 +217,7 @@ async function main(argv: string[]): Promise<void> {
     // A line from a page between levels is shown there as typed; in a level the game's own echo does it.
     if (fromPage && !level) viz?.log([`> ${line}`]);
     if (line.trim() === "viz") {
-      print([viz ? `Dev visualizer: ${viz.url}` : "The visualizer is off (start with --viz)."]);
+      print(viz ? pagesLines(viz.url) : noPages);
       return;
     }
     if (flow) {

@@ -22,4 +22,6 @@ game, start with `CLAUDE.md` → "Start here".
     ./scripts/test.sh                 # typecheck and all tests
     npm run game                      # the level menu; in a level, type help
     npm run game windward-leeward     # a level at once (see the guide for them all)
-    npm run viz:build && npm start -- --viz   # watch it at http://localhost:5174
+    npm start                         # play on the deck at http://localhost:5174/deck/,
+                                      # the truth in the god view at http://localhost:5174
+    npm run build                     # build both pages (npm start builds a stale one itself)

@@ -25,7 +25,7 @@ To replay it:
 
 It runs the same scenario with the same seed and gives each order at the same game time, so the
 result is identical, step for step. When the orders run out, the game pauses and you can carry
-on from there. Add `--viz` to watch the replay in the god view.
+on from there. The god view and the deck show the replay as it runs.
 
 Orders that Jev or Claude read are stored with their reading, and so are answers to officers
 that Jev read, so a replay needs no keys and costs nothing.
