@@ -1,6 +1,6 @@
 # Sailing directions for the captain (T104)
 
-Status: plan, 2026-12-18 (ce). The user's direction is ticket T104 in `tickets.md`; the coordinator handed it to ce, with
+Status: steps 1 to 3 built, 2026-12-18 (ce); "As built" at the end. The user's direction is ticket T104 in `tickets.md`; the coordinator handed it to ce, with
 21 on Faden's text.
 
 ## What the user asked
@@ -110,3 +110,24 @@ fathoms) is plausible.
    anyone aboard.
 3. Faden's fathoms as printed, with his own note on them: the user asked for his text verbatim.
 4. No set is written for a place no level or the week goes.
+
+## As built (steps 1 to 3)
+
+- `src/coast/directions.ts`: two sets for the bay. Faden's verbatim text agrees word for word with 21's extracts read
+  from the page images (`docs/references/faden-extracts.md`).
+- **La Fresnaye** is sailed on the flood, coming to the berth about two hours before high water. There his 8 or 9
+  French fathoms are our depth, on gravel. At low water springs our berth has about 2½ English fathoms. A cell about
+  480 m east and 760 m north of the castle dries 0.3 m, and Faden does not mention it. Both are put to the coordinator
+  (ticket point 3) and recorded in item 7 of the extracts.
+- **Erquy road** was rewritten twice while it was measured.
+  - Within 75 m of the line in, with the cape bearing S by W, the least water is 2.2 m at datum. Within 150 m the
+    plateau's heads dry. So the text says "a fathom at low water spring tides", tells you to keep the cape exactly on
+    its bearing, and says to go in only between half flood and half ebb. A test proves that warning true at low water.
+  - Coming south-east into the road from the west of the cape put her on rocks off its south-west side. So she comes
+    in from the west on the town's bearing (E), south of them.
+  - It is sailed at the pilotage trial's hour and at the raid's. It brings her within two cables of the trial's berth,
+    in 2½ fathoms at low water, on fine sand.
+- **The control:** `directions` and `directions <n>` are typed controls in `session.ts` (`directionsWords`). Below
+  only. The fixture bay says the directions "say nothing of this coast". Help: the pilotage topic. Guide: `chart.md`,
+  "The sailing directions", and `sea-trials.md`.
+- **Not yet:** step 4 (the deck page's panel) and step 5 (Bréhat's warning set).

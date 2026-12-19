@@ -729,6 +729,11 @@ after a run in under way is still a cable or two out (the log's lag), so the cha
 water: the raid demo's captain declines them unless the lead has found under ten fathoms. Not done: an anchor let go
 as the answer to setting down on a lee shore; the deep-sea lead (the hand line is twenty fathoms).
 
+T104, sailing directions (2026-12-18, ce): `src/coast/directions.ts`. Each set has its text, its source, its fathoms
+(Faden's are French) and a route that `test/coast/directions.test.ts` sails safe. The control is `directions`, read
+below (`directionsWords` in `session.ts`). The plan and its "As built" are in `sailing-directions.md`. Found: Faden's
+La Fresnaye depth is ours on the flood, not at low water; Erquy's line in has only 75 m of room either side.
+
 T103's reckoning (2026-12-18, for 21's chart notes): by day on the bay he fixes her by cross bearings on the charted
 points (`PLACES`) the deck makes out at all (`pointsMadeOut`), each quarter hour as well as at the glass; points cut
 at 15° (`COAST_CUT`), buoys still at 30°; each fix carries its own doubt, a degree's error at the farther mark over the

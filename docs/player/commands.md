@@ -377,7 +377,7 @@ More: docs/player/sea-trials.md
 
 ## help pilotage: Pilotage: into Erquy roads
 
-Also found by: erquy, erquy roads, roads, berth, plateau, pilot. The guide's page: [Pilotage: into Erquy roads](sea-trials.md).
+Also found by: erquy, erquy roads, roads, berth, plateau, pilot, directions, sailing directions, faden. The guide's page: [Pilotage: into Erquy roads](sea-trials.md).
 
 ```text
 PILOTAGE: INTO ERQUY ROADS
@@ -396,6 +396,8 @@ chart is the old French one: it may make the rocks worse than they are, or leave
   come to an anchor           (or anchor here): he brings her up where she is
   keep the lead going         a cast every 45 seconds: the lead tells the truth
   orders                      the written orders again, and how the trial stands
+  directions                  below, the sailing directions for this coast, each by its source;
+                              directions 2 reads the Jersey pilots' remarks on Erquy road
 
 The clock runs from the start until she is brought up within two cables of the roads.
   each time she takes the ground       fifteen minutes

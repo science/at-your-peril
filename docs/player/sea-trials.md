@@ -70,6 +70,10 @@ cape. It is covered at the start, and it dries as the tide falls.
 - **"come to an anchor"** (or "anchor here"): he brings her up where she is. See
   [Anchoring](anchoring.md).
 - **"keep the lead going"**: the leadsman's casts. See [The lead](lead.md).
+- **`directions`**, below: the sailing directions for this coast. `directions 2` reads the Jersey
+  pilots' remarks on Erquy road, which take you in between the heads of the plateau by a bearing of
+  the cape. They hold only between half flood and half ebb, so do not dawdle. See
+  [The sailing directions](chart.md#the-sailing-directions).
 
 The clock runs from the start until she is brought up within two cables of the roads. Each time
 she takes the ground costs fifteen minutes. As she brings up, the umpire works out the least water

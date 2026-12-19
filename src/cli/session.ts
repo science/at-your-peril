@@ -15,6 +15,7 @@ import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
 import { nameOf, spokenName } from "../orders/known.ts";
 import { studyHer } from "../orders/study.ts";
+import { directionsFor, FADEN_FATHOMS, type DirectionsSet } from "../coast/directions.ts";
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
 import { ridingAnswer } from "../orders/anchor-watch.ts";
@@ -331,7 +332,7 @@ export const interruptPrompt = (s: Session, printed: readonly string[] = s.pendi
  * The session's own command words (time, reports, the log), as opposed to orders to the ship.
  * The help documents every one (test/cli/help.test.ts); rates (x5) and dev mode's are apart.
  */
-export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "study", "status", "s", "sails", "marks", "orders", "night", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "carry", "continue", "sitrep", "belay",
+export const SESSION_COMMANDS = ["help", "?", "below", "chart", "erase", "directions", "study", "status", "s", "sails", "marks", "orders", "night", "course", "board", "begin", "abandon", "letters", "shiver", "spill", "fill", "back", "grapple", "boarders", "cast", "beat", "clear", "secure", "pause", "resume", "go", "carry", "continue", "sitrep", "belay",
   "next", "wait", "autopause", "record", "dev", "quit", "exit"];
 
 /**
@@ -832,6 +833,7 @@ function isCommand(s: Session, cmd: string, rest: string[], arg: string, asked: 
   if (stationWord(cmd, rest)) return true;
   if (eraseWords(cmd, rest)) return true;
   if (cmd === "study" && rest.length > 0) return true;
+  if (cmd === "directions" && (alone || (rest.length === 1 && /^\d+$/.test(rest[0]!)))) return true;
   if (readBelay([cmd, ...rest].join(" ")) && !readsAsDeck(s, arg ? `${cmd} ${arg}` : cmd)) return true;
   if ((alone && (cmd === "board" || cmd === "abandon")) || (cmd === "begin" && !alone)) return true;
   if (cmd === "letters" && (alone || (rest.length === 1 && rest[0] === "all"))) return true;
@@ -854,6 +856,7 @@ function sessionCommand(s: Session, cmd: string, rest: string[], arg: string, as
   if (rub) return erase(s, rub);
   if (cmd === "study" && rest.length) return studyCommand(s, rest);
   if (cmd === "chart") return chartWords(s);
+  if (cmd === "directions") return directionsWords(s, rest[0]);
   if (cmd === "status" || cmd === "s" || STATUS_WORDS.includes(sessionWords(cmd, rest))) return status(s);
   if (CARRY_ON.has(sessionWords(cmd, rest))) { resume(s.clock); return [`Carry on (×${s.clock.rate}).`]; }
   if (cmd === "sails") return [Object.keys(ours(world).cls.presets).join("; "), ...canvasOut(world)];
@@ -1001,6 +1004,24 @@ function eraseWords(cmd: string, rest: string[]): Rub | null {
   const mark = /^mark (\d+)$/.exec(said);
   if (mark) return { mark: mark[1]! };
   return { name: said.replace(/^the /, "") };
+}
+
+/**
+ * The sailing directions for the coast she is on (T104, docs/design/sailing-directions.md): a book in the cabin. With no
+ * number, the sets by title and source; with one, that set's words, Faden's with his own note on his French fathoms.
+ */
+function directionsWords(s: Session, which?: string): string[] {
+  const world = s.clock.world, c = stationOf(world);
+  if (c.at !== "below" || c.moving) return ["(The sailing directions are below. Go below to read them.)"];
+  const sets = world.coast ? directionsFor(world.coast.name) : [];
+  if (!sets.length) return ["(The sailing directions say nothing of this coast.)"];
+  const source = (d: DirectionsSet) => (d.source.kind === "faden" ? `Faden, Le Petit Neptune Français, 1793, p. ${d.source.page}` : d.source.as);
+  if (which === undefined)
+    return [`SAILING DIRECTIONS for ${world.coast!.name}:`, ...sets.map((d, i) => `  ${i + 1}. ${d.title} (${source(d)})`), `(directions 2 reads the second.)`];
+  const d = sets[Number(which) - 1];
+  if (!d) return [`(There are ${sets.length} sets of directions for this coast: directions 1 to ${sets.length}.)`];
+  const note = d.source.kind === "faden" ? [`(${FADEN_FATHOMS} About eight of ours to nine of his.)`, ""] : [];
+  return [`${d.title.toUpperCase()}: ${source(d)}`, "", ...note, ...d.text.flatMap((p, i) => (i ? ["", p] : [p]))];
 }
 
 const rubbedOut = (n: number) => `(Rubbed out ${n} mark${n === 1 ? "" : "s"}.)`;

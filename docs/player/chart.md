@@ -180,6 +180,25 @@ Everything the ship remembers is placed by his reckoning. A vessel lost in fog i
 deck where she was seen from where he reckons the ship was, and when you ask where a buoy out of
 sight lies, he answers from where he reckons the ship is. A reckoning that has drifted shows in both.
 
+## The sailing directions
+
+The cabin keeps the sailing directions for the coast you are on. Below, `directions` lists them, each
+by its title and where it comes from, and `directions 2` reads the second. On deck you are told the
+book is below.
+
+On the bay of Saint-Brieuc there are two:
+
+- **Cape Frehel and La Fresnaye bay**, from Faden's *Petit Neptune Français* (London, 1793), word for
+  word. Faden's soundings are in French fathoms of five French feet, about eight of ours to nine of
+  his, and his own note on them is printed at the head. His road in La Fresnaye bay has his 8 or 9
+  fathoms on the flood; at low water there is much less.
+- **Erquy road**, from the notes of the Jersey pilots, in English fathoms. Faden says nothing of
+  Erquy; these remarks are the game's own, written from its coast in his manner. They take you in
+  between the heads of the plateau north of the cape, and warn you to try it only between half
+  flood and half ebb. They are good: a ship that follows them comes to the road safe.
+
+The landing's coast has none: nobody writes directions for a cove you mean to use in secret.
+
 Ask him on deck or below, "what's our position?" or "where are we?", and he gives her latitude and
 longitude by account, then how far she has run and how that bears from the last point he was sure
 of: his last fix, named by the two buoys or points of land it was taken on ("by cross bearings on
