@@ -4437,6 +4437,27 @@
       "model": []
     },
     {
+      "id": "fire-by-broadside-at-hoy",
+      "section": "deck",
+      "status": "active",
+      "canonical": "fire by broadsides at the hoy",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "fire",
+          "how": "by-broadside",
+          "target": "hoy"
+        }
+      },
+      "lexicon": [
+        "fire by broadsides at the hoy",
+        "hold your fire for a broadside on the hoy",
+        "fire broadsides into the hoy"
+      ],
+      "jev": [],
+      "model": []
+    },
+    {
       "id": "fire-broadside-starboard",
       "section": "deck",
       "status": "active",

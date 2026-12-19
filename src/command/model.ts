@@ -276,7 +276,7 @@ function deckIntent(o: Order, ctx?: ParseContext): Intent | { missing: IntentKin
     }
     case "fire-as-they-bear": return o.mark ? { kind: "fire", how: "as-they-bear", target: o.mark } : { kind: "fire", how: "as-they-bear" };
     case "engage": return o.mark ? { kind: "fire", how: "engage", target: o.mark } : { kind: "fire", how: "engage" };
-    case "fire-broadside": if (BY_BROADSIDES_SAID.test(words)) return { kind: "fire", how: "by-broadside" }; // the standing order (T107)
+    case "fire-broadside": if (BY_BROADSIDES_SAID.test(words)) return o.mark ? { kind: "fire", how: "by-broadside", target: o.mark } : { kind: "fire", how: "by-broadside" }; // the standing order (T107)
       return sided(o.mark ? { kind: "fire", how: "broadside", target: o.mark } : { kind: "fire", how: "broadside" });
     case "aim-guns": {
       const aim = findAim(words);

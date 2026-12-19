@@ -1006,6 +1006,13 @@ function readFire(words: string[], ctx: ParseContext): DeckIntent | null {
   const said = words.join(" ");
   if (CEASE_WORDS.includes(said)) return { kind: "cease-fire" };
   if (BY_BROADSIDES.test(said)) return { kind: "fire", how: "by-broadside" };
+  // "Fire by broadsides at the Vigilante": the standing order with the vessel the guns are laid on (the agent's UAT, 2026-12-19).
+  const at = / (?:at|on|into) (?!(?:it|they|them|the guns)\b)(.+)$/.exec(said);
+  if (at && BY_BROADSIDES.test(said.slice(0, at.index).replace(/ broadside$/, " broadsides"))) {
+    const target = readTarget(at[1]!, ctx);
+    if (target && target !== "her") return { kind: "fire", how: "by-broadside", target };
+    if (target === "her") return { kind: "fire", how: "by-broadside" };
+  }
   const free = readFreeFire(words, ctx);
   if (free) return free;
   // "Sweep her decks", "fire into her waist", "fire at her people": laid for her decks.

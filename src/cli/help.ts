@@ -978,8 +978,8 @@ ${more("gunnery.md")}`,
                               Also: fire on the cask as they bear, open fire, fire at her
   fire a broadside            (or give her a broadside): every ready gun of that side, together
   fire by broadsides          (or hold your fire for a broadside): each side waits till every gun is
-                              ready ("Starboard broadside ready, sir"), fires together, and reloads.
-                              Yaw to fire as the broadside is ready: the master yaws her for each
+                              ready ("... ready, sir"), fires together, and reloads. "At the brig"
+                              lays them on her. "Yaw as each broadside is ready": a yaw for each.
   aim at her rigging          (or aim high), her hull (aim low), her decks; none given, by the shot
   cease firing                (or cease fire, hold your fire)
   engage her                  as they bear, closing on her quarter first; engaging another ends it.

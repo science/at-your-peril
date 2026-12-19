@@ -421,7 +421,7 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
       // A warning shot has no verb of its own (rerecord-queue.md): named by the words, it is never fire at her, even from a chase gun.
       if (WARNING_WORDS.test(clause)) return ok({ kind: "fire", how: "warning", ...at });
       // Firing by broadsides, the standing order (T107), has no verb of its own (rerecord-queue.md): its words decide.
-      if (BY_BROADSIDES_SAID.test(clause)) return ok({ kind: "fire", how: "by-broadside" });
+      if (BY_BROADSIDES_SAID.test(clause)) return ok({ kind: "fire", how: "by-broadside", ...at });
       // The chase guns named are fired alone, whichever fire verb Jev chose (ticket T14: "fire the bow guns" too).
       const chasers = findFiringChasers(clause);
       if (chasers) return ok({ kind: "fire", how: "chasers", ...chasers, ...at });

@@ -145,14 +145,16 @@ Vigilante" is answered "Vigilante has struck, sir."
   for when she must turn to bring her guns to bear, with the enemy ahead: the whole broadside is
   ready for the moment she lies across. The report stops the game only under aggressive auto-pause.
   `fire as they bear` goes back to each gun firing in its own time. `how are we firing?` (or
-  `what are we aiming at?`) says which.
+  `what are we aiming at?`) says which. Name the vessel to lay the guns on her as well: `fire by
+  broadsides at the Vigilante`.
 - `yaw to fire as the broadside is ready` (or `yaw and fire each broadside as it's ready`, `yaw to fire
   on the brig whenever a broadside is ready`). Fire by broadsides, and let the master bring each
   broadside to bear: she keeps her course or her station, and each time the broadside on the side
   she lies toward is ready, he yaws her until it bears, it fires, and he brings her back at once:
   "I'll yaw her to NW to bring the starboard broadside to bear, sir, and come back to N once it's
   fired." He does this within the range at which most of the broadside does good work. Beyond that,
-  where the gun captains would still fire, he does not yaw. The first lieutenant asks once: "The
+  out to where three quarters of the broadside still reaches and the gun captains would fire it, he
+  does not yaw. The first lieutenant asks once: "The
   starboard broadside's ready, sir, but the Vigilante is four cables off: some effect at this range,
   but beyond the guns' best work, which is three. Shall we yaw her and fire at this range?" `yes`
   holds until the range changes band: closing within the best work, or opening beyond it again, he

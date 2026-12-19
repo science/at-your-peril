@@ -12,6 +12,7 @@ import { beatToQuarters, clearingTime } from "../../src/orders/quarters.ts";
 import { addVessel, isRoutine, ours, stepWorld, type GameEvent, type World } from "../../src/orders/world.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { carryOutDeck } from "../../src/cli/deck.ts";
 import { gunOrdersWords } from "../../src/present/gun-answers.ts";
 import { interrupts } from "../../src/time/controller.ts";
 import { F5_WEATHERLINESS, frigateAtSea } from "./support.ts";
@@ -47,6 +48,18 @@ describe("fire by broadsides (T107, 1)", () => {
     }
     // Between broadsides the whole side reloads: no gun fires alone.
     expect(fired[1]!.t - fired[0]!.t).toBeGreaterThan(30);
+  });
+
+  it("the order may name the vessel: 'fire by broadsides at the Furieuse' lays the guns on her (the agent's UAT, 2026-12-19)", () => {
+    const w = frigateAtSea({ preset: "bare poles", windKn: 8, speedKn: 0, heading: 90 });
+    addVessel(w, { id: "enemy", cls: APOLLO, name: "Furieuse", preset: "bare poles", heading: 90, speedKn: 0, x: 0, y: -400, weatherliness: F5_WEATHERLINESS });
+    beatToQuarters(w);
+    run(w, clearingTime(w, ours(w)) + 1);
+    runOut(w, "starboard");
+    const said = carryOutDeck(w, { kind: "fire", how: "by-broadside", target: "enemy" }).join(" ");
+    expect(said).toMatch(/^First lieutenant: Fire by broadsides, aye aye, sir/);
+    expect(ours(w).guns!.target).toBe("enemy");
+    expect(ours(w).guns!.fire).toBe("by-broadside");
   });
 
   it("fire as they bear switches back: guns fire singly as they are ready", () => {
