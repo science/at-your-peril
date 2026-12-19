@@ -3,7 +3,8 @@
  * par, and told by the first lieutenant in words ("how are the people?"). The model is src/crew/company.ts.
  */
 import { companyFor, standingOf, type Company, type Temper } from "../crew/company.ts";
-import { brokenShare, whereOf } from "./nerve.ts";
+import { brokenShare, joinPlaces, placesOf } from "./nerve.ts";
+import { atQuarters } from "./quarters.ts";
 import type { Vessel, World } from "./world.ts";
 
 /** Her company: as set on her (the career's spirits, a French crew's draw), or par. Reading it never sets it. */
@@ -28,7 +29,7 @@ export const KEEPS_IT_BELOW = -2;
  */
 export function peopleAnswer(world: World, o: { regard?: number } = {}, v: Vessel = world.ships[0]!): string[] {
   // At quarters with nerve aboard (K2): how the groups stand, what he sees, the rest holding.
-  if (v.nerve) return [`First lieutenant: ${atQuartersWords(world, v)}`];
+  if (v.nerve && atQuarters(world, v)) return [`First lieutenant: ${atQuartersWords(world, v)}`];
   const t = companyTemper(companyOf(v));
   const q = t.quality;
   const quality = q >= 1 ? "A good company, sir: prime seamen most of them, and they know their work."
@@ -51,13 +52,25 @@ export function companyStanding(v: Vessel): number {
 
 /** How the groups stand at quarters, in his words: the worst first; all holding, "they're standing to their guns". */
 export function atQuartersWords(world: World, v: Vessel): string {
-  const by = (state: string) => Object.entries(v.nerve?.groups ?? {}).filter(([, g]) => g.state === state).map(([id]) => id);
+  // Each place once, by the worst of its groups (the playtest, 2026-12-19: "the forward guns have gone below ... the
+  // forward guns ... are flagging" read as two answers about one place).
+  const rank: Record<string, number> = { holding: 0, flagging: 1, breaking: 2, broken: 3 };
+  const worst = new Map<string, number>();
+  for (const [id, g] of Object.entries(v.nerve?.groups ?? {})) {
+    const p = placesOf(v, [id])[0]!;
+    worst.set(p, Math.max(worst.get(p) ?? 0, rank[g.state] ?? 0));
+  }
+  const at = (r: number) => [...worst].filter(([, x]) => x === r).map(([p]) => p);
+  const gone = at(3), leaving = at(2), flagging = at(1), holding = at(0);
+  if (!gone.length && !leaving.length && !flagging.length) return "They're standing to their guns, sir.";
+  if (!holding.length && !gone.length && !leaving.length) return "They're all flagging, sir, at every quarter.";
+  if (!holding.length && !flagging.length && !leaving.length) return "Every quarter has gone below, sir. Only a handful stand by the guns, and they are looking aft.";
   const parts: string[] = [];
-  const broken = [...by("broken"), ...by("breaking")], flagging = by("flagging");
-  if (broken.length) parts.push(`${cap(whereOf(v, broken))} ${broken.length > 1 || /guns|trimmers|marines/.test(whereOf(v, broken)) ? "have" : "has"} gone below, sir.`);
-  if (flagging.length) parts.push(`${cap(whereOf(v, flagging))} ${/guns|trimmers|marines/.test(whereOf(v, flagging)) ? "are" : "is"} flagging.`);
-  if (!parts.length) return "They're standing to their guns, sir.";
-  parts.push(brokenShare(v) >= 0.5 ? "The rest are looking aft, sir." : "The rest are standing to it.");
+  const sir = () => (parts.length ? "" : ", sir");
+  if (gone.length) parts.push(`${cap(joinPlaces(gone))} have gone below${sir()}.`);
+  if (leaving.length) parts.push(`Men are leaving ${joinPlaces(leaving)}${sir()}.`);
+  if (flagging.length) parts.push(`${cap(joinPlaces(flagging))} are flagging${sir()}.`);
+  if (holding.length) parts.push(brokenShare(v) >= 0.5 ? "The rest are looking aft, sir." : "The rest are standing to it.");
   return parts.join(" ");
 }
 

@@ -505,7 +505,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "SweepsIn": return "Sweeps laid in, sir.";
     case "SweepsToQuarters": return toQuartersWords(d as unknown as SweepsOrder);
     case "SweepsShotAway": return shotAwayWords(Number(e.data?.n), Number(e.data?.left));
-    case "NerveChanged": return nerveWords(String(d.state), String(d.where), d.most === true);
+    case "NerveChanged": return nerveWords(String(d.state), String(d.where), d.most === true, { ...(Array.isArray(d.places) ? { places: d.places as string[] } : {}), again: d.again === true });
     case "TowFast": return d.ours === false ? `The ${d.byName} has the ${d.name} in tow, sir.` : `The tow is fast, sir: the ${d.name} is in tow.`;
     case "TowSailShortened": return `I've shortened sail for the tow, sir: ${d.preset}.`;
     case "TowParted": return `The tow has parted, sir! The ${d.name} is adrift.`;
@@ -1945,19 +1945,35 @@ function surfWords(m: number): string {
  * number, only what he sees. The guns are named where they stand ("the after guns"), the sail trimmers and the marines
  * by name; when half the people have gone below, they are looking aft for the colours to come down.
  */
-export function nerveWords(state: string, where: string, most: boolean): string {
-  const guns = /\bguns\b/.test(where), Where = where.charAt(0).toUpperCase() + where.slice(1);
+export function nerveWords(state: string, where: string, most: boolean, o: { places?: string[]; again?: boolean } = {}): string {
+  const places = o.places ?? (where ? [where] : []);
+  const join = (l: string[]) => (l.length <= 1 ? (l[0] ?? "") : `${l.slice(0, -1).join(", ")} and ${l.at(-1)}`);
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  // Each kind of group in its own words (the playtest, 2026-12-19): guns are served and fall silent, the marines give
+  // way, the sail trimmers leave the braces short-handed.
+  const guns = join(places.filter((p) => /\bguns\b/.test(p))), marines = places.includes("the marines"), trimmers = places.includes("the sail trimmers");
   const aft = most ? " The people are looking aft, sir. They'll not stand much more." : "";
+  const more = o.again ? "More men" : "Men", said: string[] = [];
+  const sir = () => (said.length ? "" : ", sir");
   switch (state) {
     case "flagging":
-      return guns ? `The men at ${where} are flagging, sir: they're slow in serving them.` : `${Where} are flagging, sir.`;
+      if (guns) said.push(`The men at ${guns} are flagging, sir: they're slow in serving them.`);
+      if (marines) said.push(said.length ? "The marines are flagging too." : "The marines are flagging, sir.");
+      if (trimmers) said.push(said.length ? "The sail trimmers are flagging too." : "The sail trimmers are flagging, sir.");
+      return said.join(" ");
     case "breaking":
-      return where === "the sail trimmers" ? "The waist is thinning, sir: men going below!" : `Men leaving ${where} for the hatchways, sir!`;
+      if (guns) said.push(`${more} leaving ${guns} for the hatchways, sir!`);
+      if (marines) said.push(`The marines are giving way${sir()}!`);
+      if (trimmers) said.push(`The waist is thinning${sir()}: men going below!`);
+      return said.join(" ");
     case "broken":
-      return (guns ? `They're running below, sir! ${Where} are silent.` : `${Where} have gone below, sir.`) + aft;
+      if (guns) said.push(`They're running below, sir! ${o.again ? `More of ${guns}` : cap(guns)} are silent.`);
+      if (marines) said.push(`The marines have gone below${sir()}.`);
+      if (trimmers) said.push(`The sail trimmers have gone below${sir()}: the braces are short-handed.`);
+      return said.join(" ") + aft;
     case "rallied":
-      return `The men are coming back up to ${where}, sir.`;
+      return `The men are coming back up to ${join(places)}, sir.`;
     default:
-      return `${Where}: ${state}, sir.`;
+      return `${cap(join(places))}: ${state}, sir.`;
   }
 }

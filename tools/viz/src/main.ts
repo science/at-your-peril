@@ -629,11 +629,21 @@ function damagePanel(frame: Frame): void {
     // Her sweeps (sweeps.md; absent in older recordings): how they stand, all or half manned, the men tired, the push.
     const sw = v.sweeps;
     const sweeps = sw ? `<br>sweeps: ${sw.state}${sw.state === "in" ? "" : `, ${sw.manned === "half" ? "half" : "all"} manned${sw.tired ? ", the men tired" : ""}${sw.push ? `, pushing ${(sw.push / 1000).toFixed(1)} kN` : ""}`}${sw.broken ? `, ${sw.broken} shot away` : ""}` : "";
-    // Her people's nerve at quarters (the-ships-company-plan.md, K2; only with --nerve): the groups not holding, worst first.
+    // Her people's nerve at quarters (the-ships-company-plan.md, K2; only with --nerve): by place, as the first lieutenant
+    // names them, how many crews in each state and the lowest nerve there; the playtest of 2026-12-19 found raw ids hard to read.
     const nv = v.nerve;
-    const shaken = nv ? nv.groups.filter((g) => g.state !== "holding").sort((a, b) => a.nerve - b.nerve) : [];
-    const lowest = nv?.groups.length ? Math.min(...nv.groups.map((g) => g.nerve)) : 1;
-    const nerve = nv ? `<br>nerve: company ${nv.standing >= 0 ? "+" : ""}${nv.standing}, lowest ${Math.round(lowest * 100)}%${nv.guard ? `, guard ${Math.round(nv.guard * 100)}%` : ""}${shaken.length ? `; ${shaken.map((g) => `${esc(g.id)} ${g.state} ${Math.round(g.nerve * 100)}%${g.work < 1 ? ` (${Math.round(g.work * 100)}% at work)` : ""}`).join(", ")}` : "; all holding"}${nv.shocks.length ? `<br><span class="dim">shocks: ${nv.shocks.map(esc).join(", ")}</span>` : ""}` : "";
+    const places = new Map<string, { n: Record<string, number>; low: number }>();
+    for (const g of nv?.groups ?? []) {
+      const p = places.get(g.place) ?? { n: {}, low: 1 };
+      p.n[g.state] = (p.n[g.state] ?? 0) + 1;
+      p.low = Math.min(p.low, g.nerve);
+      places.set(g.place, p);
+    }
+    const order = ["broken", "breaking", "flagging", "holding"];
+    const placeLine = ([place, p]: [string, { n: Record<string, number>; low: number }]) =>
+      `${esc(place.replace(/^the /, ""))}: ${order.filter((s) => p.n[s]).map((s) => `${p.n[s]} ${s}`).join(", ")} (low ${Math.round(p.low * 100)}%)`;
+    const shaken = [...places].filter(([, p]) => Object.keys(p.n).some((s) => s !== "holding"));
+    const nerve = nv ? `<br>nerve: a ${esc(nv.band)} company (${nv.standing >= 0 ? "+" : ""}${nv.standing})${nv.guard ? `, guard ${Math.round(nv.guard * 100)}%` : ""}${shaken.length ? `<br>${shaken.map(placeLine).join("<br>")}` : "; all holding"}${nv.shocks.length ? `<br><span class="dim">shocks: ${nv.shocks.map(esc).join(", ")}</span>` : ""}` : "";
     if (!v.damage) return `<div class="finding"><b>${esc(v.name)}</b>${work}${sweeps}${nerve}</div>`;
     const d = v.damage!;
     const groups = Object.entries(d.out).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([g, n]) => `${esc(g)} ${n}`).join(", ");

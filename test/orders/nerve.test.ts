@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { companyFor, FLAGGING } from "../../src/crew/company.ts";
-import { peopleAnswer } from "../../src/orders/company.ts";
+import { atQuartersWords, peopleAnswer } from "../../src/orders/company.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
 import { repelBoarders, REPEL_FACTOR, REPEL_READY_S, takenAfter } from "../../src/orders/repel.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
@@ -192,6 +193,8 @@ describe("the god view (K2)", () => {
     sail(w, 2);
     const mine = snapshot(w).ships[0]!.nerve!;
     expect(mine.standing).toBe(0);
+    expect(mine.band).toBe("ordinary");
+    expect(mine.groups.find((g) => g.id === "upper-1")?.place).toBe("the forward guns");
     expect(mine.groups.find((g) => g.id === crew.id)).toMatchObject({ state: "flagging", work: 1 });
     expect(snapshot(atQuarters({ nerve: false })).ships[0]!.nerve).toBeUndefined();
   });
@@ -244,5 +247,53 @@ describe("boarding (K2)", () => {
     expect(boardOrdered(w, v)).toBe(false);
     const off = atQuarters({ nerve: false });
     expect(boardOrdered(off, ours(off))).toBe(true);
+  });
+});
+
+describe("the words, from the playtest (K2 mends, 2026-12-19)", () => {
+  it("say each kind of group in its own words: guns served, the marines giving way, the braces short-handed", () => {
+    expect(nerveWords("flagging", "", false, { places: ["the forward guns", "the marines"] }))
+      .toBe("The men at the forward guns are flagging, sir: they're slow in serving them. The marines are flagging too.");
+    expect(nerveWords("breaking", "", false, { places: ["the marines", "the sail trimmers"] }))
+      .toBe("The marines are giving way, sir! The waist is thinning: men going below!");
+    expect(nerveWords("breaking", "", false, { places: ["the guns in the waist"], again: true })).toBe("More men leaving the guns in the waist for the hatchways, sir!");
+    expect(nerveWords("broken", "", false, { places: ["the sail trimmers"] })).toBe("The sail trimmers have gone below, sir: the braces are short-handed.");
+    expect(nerveWords("broken", "", false, { places: ["the forward guns"], again: true })).toBe("They're running below, sir! More of the forward guns are silent.");
+  });
+
+  it("a place told flagging is not told flagging again; a second break there is told as more men", () => {
+    const w = atQuarters(), v = ours(w), g = v.nerve!.groups;
+    const run = (n: number) => { const out: GameEvent[] = []; for (let k = 0; k < n; k++) out.push(...stepWorld(w)); return out.filter((e) => e.type === "NerveChanged"); };
+    strike(w, "marines", 30); strike(w, "upper-1", 3);
+    const first = run(2).filter((e) => e.data!.state === "flagging");
+    expect(first.some((e) => (e.data!.places as string[]).includes("the forward guns"))).toBe(true);
+    strike(w, "upper-2", 3);
+    const second = run(2).filter((e) => e.data!.state === "flagging");
+    expect(second.some((e) => (e.data!.places as string[]).includes("the forward guns"))).toBe(false);
+    g["upper-1"]!.state = "breaking"; g["upper-1"]!.since = w.t;
+    expect(run(1).find((e) => e.data!.state === "breaking")?.data!.again).toBe(false);
+    g["upper-2"]!.state = "breaking"; g["upper-2"]!.since = w.t;
+    expect(run(1).find((e) => e.data!.state === "breaking")?.data!.again).toBe(true);
+  });
+
+  it("'how are the people?' names each place once, by its worst, and the rest only when some stand", () => {
+    const w = atQuarters(), v = ours(w), g = v.nerve!.groups;
+    g["upper-1"]!.state = "broken"; g["upper-2"]!.state = "flagging"; g["upper-12"]!.state = "flagging";
+    expect(atQuartersWords(w, v)).toBe("The forward guns have gone below, sir. The after guns are flagging. The rest are standing to it.");
+    g["upper-3"]!.state = "breaking";
+    expect(atQuartersWords(w, v)).toMatch(/^The forward guns have gone below, sir\./);
+    for (const x of Object.values(g)) x.state = "flagging";
+    expect(atQuartersWords(w, v)).toBe("They're all flagging, sir, at every quarter.");
+    for (const x of Object.values(g)) x.state = "broken";
+    expect(atQuartersWords(w, v)).toMatch(/^Every quarter has gone below, sir/);
+  });
+
+  it("after the retreat, the people's answer is of the company again, and boarders ordered away stir with nerve off", () => {
+    const w = atQuarters(), v = ours(w);
+    delete v.quarters;
+    expect(peopleAnswer(w).join(" ")).toMatch(/company/);
+    w.nerve = undefined;
+    for (const x of Object.values(v.nerve!.groups)) x.state = "broken";
+    expect(boardOrdered(w, v)).toBe(true);
   });
 });

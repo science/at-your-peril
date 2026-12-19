@@ -99,7 +99,8 @@ export interface NerveState {
   guard?: number;
   /** An officer sent to a group, by the group's id (K3): he steadies it. */
   officerAt?: Record<string, string>;
-  /** The shocks she has suffered, latest last. */
+  /** The places already told in each state ("the forward guns" flagging), so a place is not told flagging twice, and a second break there is "more men" (the playtest, 2026-12-19). */
+  said?: Record<string, string[]>;
   /** The shocks she has had; `by`, the vessel that dealt it, where one did (a boarding). */
   shocks: { t: number; kind: ShockKind; by?: string }[];
 }

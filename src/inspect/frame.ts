@@ -84,8 +84,9 @@ import { bestResult, MARK_PASS, type Grade, type TaskResult } from "../exercise/
 import { PARTS, trialInHand } from "../exercise/board.ts";
 import { accomplishedTasks } from "../exercise/progress.ts";
 import { partyMen } from "../orders/parties.ts";
-import { groupsAtQuarters } from "../orders/nerve.ts";
-import { companyStanding } from "../orders/company.ts";
+import { groupsAtQuarters, whereOf } from "../orders/nerve.ts";
+import { companyOf, companyStanding, companyTemper } from "../orders/company.ts";
+import { bandOf } from "../crew/company.ts";
 import { FATIGUE_AFTER, sweepsPush, sweepsState } from "../orders/sweeps.ts";
 
 export const FRAME_VERSION = 1;
@@ -751,7 +752,7 @@ export interface ShipFrame {
    * her company's standing (points of quality, 0 ordinary), each group's nerve (0 to 1), state and share at work, the
    * guard at the hatchways, and the shocks she has had.
    */
-  nerve?: { standing: number; groups: { id: string; nerve: number; state: string; work: number }[]; guard?: number; shocks: string[] };
+  nerve?: { standing: number; band: string; groups: { id: string; place: string; nerve: number; state: string; work: number }[]; guard?: number; shocks: string[] };
   /** Her own nation, when set (added 2026-12-10, the-first-command.md, F; absent: British). */
   nation?: Nation;
   /** The colours she shows, null when hauled down (added 2026-12-10; absent until she first hoists any). */
@@ -1256,8 +1257,8 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
 /** Her people's nerve at quarters (ShipFrame.nerve): nothing with nerve off or away from quarters. */
 function nerveFrame(world: World, v: Vessel): Pick<ShipFrame, "nerve"> {
   if (!v.nerve) return {};
-  const groups = groupsAtQuarters(world, v).map((g) => ({ id: g.id, nerve: Math.round(g.nerve * 100) / 100, state: g.state, work: Math.round((v.nerve!.groups[g.id]!.work ?? 1) * 100) / 100 }));
-  return { nerve: { standing: Math.round(companyStanding(v) * 100) / 100, groups, ...(v.nerve.guard ? { guard: v.nerve.guard } : {}), shocks: v.nerve.shocks.map((s) => s.kind) } };
+  const groups = groupsAtQuarters(world, v).map((g) => ({ id: g.id, place: whereOf(v, [g.id]), nerve: Math.round(g.nerve * 100) / 100, state: g.state, work: Math.round((v.nerve!.groups[g.id]!.work ?? 1) * 100) / 100 }));
+  return { nerve: { standing: Math.round(companyStanding(v) * 100) / 100, band: bandOf(companyTemper(companyOf(v))), groups, ...(v.nerve.guard ? { guard: v.nerve.guard } : {}), shocks: v.nerve.shocks.map((s) => s.kind) } };
 }
 
 /** How her sweeps stand (ShipFrame.sweeps): nothing until they are first ordered out. */

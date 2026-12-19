@@ -239,7 +239,7 @@ export const BOARD_REFUSED_AT = 0.5;
  * none will follow ("They'll not board, sir"). True with nerve off.
  */
 export function boardOrdered(world: World, v: Vessel): boolean {
-  if (!v.nerve) return true;
+  if (!world.nerve || !v.nerve) return true;
   nerveShock(world, v, "board-ordered");
   return brokenShare(v) < BOARD_REFUSED_AT;
 }
@@ -272,11 +272,19 @@ export function rakedShock(world: World, v: Vessel, from: "astern" | "ahead"): v
 function told(world: World, v: Vessel, changes: Change[]): GameEvent[] {
   const by = new Map<Change["to"], string[]>();
   for (const c of changes) by.set(c.to, [...(by.get(c.to) ?? []), c.id]);
-  const out: GameEvent[] = [];
+  const out: GameEvent[] = [], said = (v.nerve!.said ??= {});
   for (const [to, ids] of by) {
     if (to === "holding") continue;
+    const places = placesOf(v, ids), before = said[to] ?? [];
+    // A place rallied may be told flagging or breaking afresh; a place told flagging is not told so again; a place told
+    // breaking or broken before is "more men".
+    if (to === "rallied") for (const k of Object.keys(said)) said[k] = said[k]!.filter((p) => !places.includes(p));
+    const shown = to === "flagging" ? places.filter((p) => !before.includes(p)) : places;
+    if (!shown.length) continue;
+    const again = to !== "rallied" && to !== "flagging" && shown.every((p) => before.includes(p));
+    if (to !== "rallied") said[to] = [...new Set([...before, ...places])];
     const significance = to === "flagging" || to === "rallied" ? 2 : 3;
-    out.push({ t: world.t, type: "NerveChanged", significance, data: { state: to, groups: ids, where: whereOf(v, ids), most: brokenShare(v) >= 0.5 } });
+    out.push({ t: world.t, type: "NerveChanged", significance, data: { state: to, groups: ids, where: joinPlaces(shown), places: shown, again, most: brokenShare(v) >= 0.5 } });
   }
   return out;
 }
@@ -286,6 +294,16 @@ function told(world: World, v: Vessel, changes: Change[]): GameEvent[] {
  * marines". Gun crews by their deck, and on the upper deck by thirds from forward.
  */
 export function whereOf(v: Vessel, ids: string[]): string {
+  return joinPlaces(placesOf(v, ids));
+}
+
+/** "the forward guns, the marines and the sail trimmers". */
+export function joinPlaces(list: string[]): string {
+  return list.length <= 1 ? (list[0] ?? "the people") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
+}
+
+/** Each place the groups are at, once, in the order they are first named (whereOf joins them). */
+export function placesOf(v: Vessel, ids: string[]): string[] {
   const bill = billFor(v.cls);
   const upper = bill.groups.filter((g) => g.kind === "gun-crew" && g.id.startsWith("upper-")).length;
   const names = new Set<string>();
@@ -300,7 +318,6 @@ export function whereOf(v: Vessel, ids: string[]): string {
       names.add(third < 1 / 3 ? "the forward guns" : third < 2 / 3 ? "the guns in the waist" : "the after guns");
     }
   }
-  const list = [...names];
-  return list.length <= 1 ? (list[0] ?? "the people") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
+  return [...names];
 }
 
