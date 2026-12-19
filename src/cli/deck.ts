@@ -882,7 +882,12 @@ function fireAnswer(world: World, how: "as-they-bear" | "broadside" | "by-broads
     case "none out":
       offerRunOut(world, r.side, how);
       return [`The guns are not run out, sir. Shall I run out the ${r.side} guns?`];
-    case "clearing": return [`We're not cleared for action yet, sir: ${clearingWords(world)} more.`];
+    case "clearing": {
+      // Kept, and carried out once she is cleared, as fire ordered with the drum is (the agent's UAT, 2026-12-19).
+      us.quarters!.then = { how, ...(side ? { side } : {}) };
+      const as = how === "broadside" ? `fire ${side ? `the ${side} broadside` : "a broadside"}` : how === "by-broadside" ? "fire by broadsides" : "fire as they bear";
+      return [`Aye aye, sir: once she's cleared for action, in ${clearingWords(world)}, I'll run out and ${as}.`];
+    }
     case "no target": return [!world.exercise && Object.keys(vesselNames(world)).length ? "At which vessel, sir? Name her, and the guns will be laid on her." : "There's nothing to fire at, sir."];
     case "none run out": return [`The ${r.side} guns aren't loaded and run out, sir.`];
     case "none bear": return [`No gun of the ${r.side} side bears on her, sir.`];
