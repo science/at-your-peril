@@ -112,10 +112,12 @@ My view: for a human from the captain's view, and the coded Pelican should not b
 
 ## The recalibrated sloop, and the 32s against the 24s (overnight, 2026-12-18 to 19)
 
-The Albatross recalibrated toward the Cruizer's trial of 1799 (`CRUIZER_SPEED`, src/trials/targets.ts): every speed
-the frigate's at 0.93 in place of Froude's law's 0.81. In force 5 she makes 6.05 knots close-hauled (was 5.27), 9.0 on
-the beam (7.95), 10.0 on the broad reach (8.7) and 8.1 running (7.1). Her sail table regenerated. The trial's figure is
-Unverified (a catalogue summary of ADM 1/2689/70), and the wind of it is not known.
+The Albatross recalibrated toward the Cruizer's trial of 1799, on branch `worktree-batteries` and held off main until
+after the UAT (the coordinator): close-hauled and on the beam the frigate's speeds at 0.93, off the wind at 0.88, in
+place of Froude's law's 0.81. Three fits were tried (docs/review/albatross-recalibration.md); the branch keeps the one
+that moves the fewest tests that sail her, with her hull's resistance, grip, seaway and stability as before and the
+speed from her rig's drive: in force 5, 5.99 knots close-hauled (was 5.27), 8.6 on the beam (7.95), 9.3 on the broad
+reach (8.7). The trial's figure is Unverified (a catalogue summary of ADM 1/2689/70), and its wind is not known.
 
 The 24-pounder carronades (T99) are the class refitted by src/ship/refit.ts, with their shot weighed too (80 rounds a
 gun, in the shot lockers low in her hold; kept as a patch until the user chooses). By the model they buy nothing at
@@ -123,15 +125,17 @@ sea: the guns alone make her 0.01 knots faster at most; with the lighter shot ta
 stiff, half a degree to nine tenths more heel in force 5 and 7 and a few hundredths of a knot slower. The 24 reloads
 about 7% quicker with the same four men.
 
-The first command, 20 seeds, real damage, escorts together, on the recalibrated sloop:
+The first command, 20 seeds, real damage, escorts together, on the branch's fit:
 
-- **Ruse, the 32s:** won 20 of 20, par 15; our men out 27.3; won fights median 41 minutes.
-- **Ruse, the 24s:** won 18 (lost seeds 9 and 10), par 13; our men out 29.5; median 44 minutes.
-- **Straight, the 32s:** won 20 of 20; our men out 27.8; median 48.5 minutes.
-- **Straight, the 24s:** won 17 (lost seeds 4, 9 and 17); our men out 35.0; median 46 minutes.
+- **Ruse, the 32s:** won 19, one unfinished; our men out 28.4; won fights median 42 minutes; par 14.
+- **Ruse, the 24s:** won 20; our men out 25.8; median 50 minutes; par 14.
+- **Straight, the 32s:** won 18 (lost seeds 5 and 17); our men out 31.9; median 52.5 minutes.
+- **Straight, the 24s:** won 19 (lost seed 19); our men out 30.5; median 54 minutes.
 
-Before the recalibration the 32s won 18 by the ruse (par 12, men out 28) and 19 straight (men out 30). The faster sloop
-wins every game, above the 85 to 95% the user set as the coded Pelican's ceiling; no lever is turned (the user: targets
-by the playtest). The 24s cost two or three games in twenty and up to seven men. Why the period gave sloops 24s, by the
-two sources found, was the hull's strength, not her sailing (docs/references/first-command-ships.md, 1.3): T99's choice
-is the user's, A (the officers say what the 24s truly buy), B (the hull's strain over a commission) or C (no choice).
+Before the recalibration the 32s won 18 by the ruse (par 12, men out 28) and 19 straight (men out 30). A game or two in
+twenty is within the seeds' scatter: on this fit neither the recalibration nor the battery changes the result much.
+The first fit (the hull free, one factor on every point) won 20 of 20 with the 32s, 18 and 17 with the 24s: there the
+faster sloop went above the 85 to 95% the user set as the coded Pelican's ceiling. So what the 24s are worth in this
+fight depends on the fit more than on the guns. Why the period gave sloops 24s, by the two sources found, was the
+hull's strength, not her sailing (docs/references/first-command-ships.md, 1.3): T99's choice is the user's, A (the
+officers say what the 24s truly buy), B (the hull's strain over a commission) or C (no choice).

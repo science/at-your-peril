@@ -72,5 +72,9 @@ the master in action, the warning shot and the straight fight of the strategies,
 
 ## The first command, 20 seeds, on the faster sloop
 
-On fit 1 (the hull free): with the 32s, 20 of 20 by either plan (18 and 19 before); with the 24s, 18 and 17 (the fight
-measure's report, the last section). On fit 3: see below.
+- **Fit 1 (the hull free):** with the 32s, 20 of 20 by either plan; with the 24s, 18 and 17.
+- **Fit 3 (the branch's):** with the 32s, 19 by the ruse (one unfinished) and 18 straight; with the 24s, 20 and 19.
+- **Before:** the 32s won 18 by the ruse and 19 straight.
+
+On fit 3 neither the recalibration nor the battery moves the result beyond the seeds' scatter. Fit 1 took the faster
+sloop over the user's 85 to 95% ceiling. Figures in full: docs/review/fight-measure-2026-12-18.md, the last section.
