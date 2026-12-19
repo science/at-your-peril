@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { stepRulings } from "../../src/orders/rulings.ts";
 import { liftNerve, nerveNow } from "../../src/orders/nerve.ts";
 import { goTo } from "../../src/orders/cabin.ts";
-import { CHEER_LIFT, CHEER_S, COLOURS_LIFT, EXAMPLE_LIFT, BELOW_COST, GUARD, groupsNamed, OFFICER_LIFT, orderRally } from "../../src/orders/remedies.ts";
+import { CHEER_LIFT, CHEER_S, COLOURS_LIFT, BELOW_COST, GUARD, groupsNamed, OFFICER_SLOWS, orderRally, STEADY_WITH } from "../../src/orders/remedies.ts";
+import { rulingsOf } from "../../src/orders/rulings.ts";
 import { CAPTAIN_AT, captainDown } from "../../src/orders/wounded.ts";
 import { ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
 import { companyFor } from "../../src/crew/company.ts";
@@ -27,6 +28,11 @@ function strained(o: { belief?: number } = {}): World {
 
 const nerveOf = (w: World, id: string) => nerveNow(w, ours(w), id);
 const ids = (v: Vessel) => Object.keys(v.nerve!.groups);
+/** Men struck at a group, as the rulings record them. */
+function struck(w: World, group: string, men: number): void {
+  const r = rulingsOf(ours(w));
+  r.out[group] = (r.out[group] ?? 0) + men;
+}
 
 describe("the captain's remedies (--nerve)", () => {
   it("the hatches: a guard at the hatchways holds half a breaking group at its work", () => {
@@ -54,20 +60,49 @@ describe("the captain's remedies (--nerve)", () => {
     expect(nerveOf(w, g) - after).toBeCloseTo(CHEER_LIFT / 2, 5);
   });
 
-  it("an officer sent to the after guns steadies them, and not the forward guns; sent elsewhere, the first place loses him", () => {
-    const w = strained(), v = ours(w);
-    const aft = groupsNamed(v, "after guns"), fwd = groupsNamed(v, "forward guns");
-    expect(aft.length).toBeGreaterThan(0);
-    expect(fwd.some((x) => aft.includes(x))).toBe(false);
-    const a0 = nerveOf(w, aft[0]!), f0 = nerveOf(w, fwd[0]!);
+  it("an officer sent to the after guns halves the wear they take while he is there, and not the forward guns'", () => {
+    const w = strained(), v = ours(w), aft = groupsNamed(v, "after guns")[0]!, fwd = groupsNamed(v, "forward guns")[0]!;
+    goTo(w, "below"); // the captain's own example out of it
+    sail(w, 30);
     expect(orderRally(w, { kind: "rally", how: "officer", to: "after guns", who: "lieutenant" })).toMatch(/after guns/);
-    expect(nerveOf(w, aft[0]!) - a0).toBeCloseTo(OFFICER_LIFT, 5);
-    expect(nerveOf(w, fwd[0]!)).toBeCloseTo(f0, 5);
     expect(Object.values(v.nerve!.officerAt ?? {})).toContain("second-lieutenant");
+    stepWorld(w);
+    const a0 = nerveOf(w, aft), f0 = nerveOf(w, fwd);
+    struck(w, aft, 3); struck(w, fwd, 3);
+    stepWorld(w);
+    const fell = { aft: a0 - nerveOf(w, aft), fwd: f0 - nerveOf(w, fwd) };
+    expect(fell.fwd).toBeGreaterThan(0.05);
+    expect(fell.aft).toBeCloseTo(fell.fwd * OFFICER_SLOWS, 2);
+    // Sent elsewhere, what he saved them stays; what comes after is felt in full.
     orderRally(w, { kind: "rally", how: "officer", to: "forward guns", who: "lieutenant" });
     stepWorld(w);
-    expect(nerveOf(w, aft[0]!)).toBeCloseTo(a0, 2);
-    expect(nerveOf(w, fwd[0]!) - f0).toBeCloseTo(OFFICER_LIFT, 2);
+    expect(nerveOf(w, aft)).toBeCloseTo(a0 - fell.aft, 2);
+  });
+
+  it("with an officer there, a flagging group holds again at a lower bar", () => {
+    const w = strained(), v = ours(w), aft = groupsNamed(v, "after guns")[0]!, fwd = groupsNamed(v, "forward guns")[0]!;
+    goTo(w, "below");
+    sail(w, 30);
+    liftNerve(w, v, "all", (STEADY_WITH + 0.05) - nerveOf(w, aft)); // between the lower bar and K2's STEADY
+    stepWorld(w);
+    expect(v.nerve!.groups[aft]!.state).toBe("flagging");
+    orderRally(w, { kind: "rally", how: "officer", to: "after guns" });
+    stepWorld(w);
+    expect(v.nerve!.groups[aft]!.state).toBe("holding");
+    expect(v.nerve!.groups[fwd]!.state).toBe("flagging");
+  });
+
+  it("men turned back at the hatches can steady again: a broken group, guarded, rallies at the lower bar", () => {
+    const run = (hatches: boolean) => {
+      const w = strained(), v = ours(w), g = ids(v)[0]!;
+      liftNerve(w, v, "all", (STEADY_WITH + 0.05) - nerveOf(w, g));
+      v.nerve!.groups[g]!.state = "broken";
+      if (hatches) orderRally(w, { kind: "rally", how: "hatches" });
+      stepWorld(w);
+      return v.nerve!.groups[g]!.state;
+    };
+    expect(run(false)).toBe("broken");
+    expect(run(true)).toBe("flagging");
   });
 
   it("the master has the con, and the surgeon his work: neither is sent", () => {
@@ -90,12 +125,11 @@ describe("the captain's remedies (--nerve)", () => {
     expect(nerveOf(loved, g)).toBeCloseTo(l1, 5);
   });
 
-  it("his example: on deck at quarters every group is steadied; below at the chart in action they feel it", () => {
-    const w = strained(), g = ids(ours(w))[0]!;
-    const onDeck = nerveOf(w, g);
-    goTo(w, "below");
-    sail(w, 30);
-    expect(onDeck - nerveOf(w, g)).toBeCloseTo(EXAMPLE_LIFT + BELOW_COST, 2);
+  it("his example: on deck at quarters is K2's baseline; below at the chart in action every group feels it", () => {
+    const deck = strained(), below = strained(), fwd = groupsNamed(ours(deck), "forward guns")[0]!;
+    goTo(below, "below");
+    sail(below, 30); sail(deck, 30);
+    expect(nerveOf(deck, fwd) - nerveOf(below, fwd)).toBeCloseTo(BELOW_COST, 2);
   });
 
   it("the captain struck down is a shock to every group", () => {

@@ -90,6 +90,12 @@ export interface GroupNerve {
   work?: number;
   /** The state last told the captain (absent: holding), so a change made by a shock between steps is told too. */
   told?: NerveStateName;
+  /** K3's remedies: while an officer stands with it, it holds again above this (in place of STEADY), and flags only
+   * below it by STEADY - FLAGGING. */
+  steadyAt?: number;
+  /** K3's remedies: men turned back at the hatches or steadied by an officer, it rallies from breaking or broken above
+   * this (in place of RALLY). */
+  rallyAt?: number;
 }
 
 /** A ship's nerve at quarters (K2), absent when the game is played without nerve (--nerve off) or she is not at quarters. */

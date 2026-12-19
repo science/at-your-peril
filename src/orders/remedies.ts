@@ -2,15 +2,22 @@
  * The captain's remedies for his people's nerve in action (T111, K3; docs/design/the-remedies.md), on 21's K2
  * (nerve.ts), behind `--nerve`:
  *
- * - **The hatches:** a guard at the hatchways holds `GUARD` of a breaking group at its work, for the fight.
+ * - **The hatches:** a guard at the hatchways holds `GUARD` of a breaking group at its work, for the fight, and the men
+ *   turned back can steady again: a breaking or broken group rallies above `STEADY_WITH` in place of K2's RALLY.
  * - **A cheer:** every group lifted `CHEER_LIFT` for `CHEER_S`, half as much within `CHEER_AGAIN_S` of the last.
  * - **The colours stay:** every group lifted for the fight by its belief in him: `COLOURS_LIFT` at belief 3, nothing at -1.
- * - **An officer to a group:** the group steadied by `OFFICER_LIFT` while he is there (`officerAt` records him).
- * - **His example:** at quarters, on deck, every group steadied by `EXAMPLE_LIFT`; below of his own choice, `BELOW_COST`
- *   lost. Struck down, neither: the shock is in wounded.ts.
+ * - **An officer to a group:** while he stands with it, the group feels only `OFFICER_SLOWS` of what wears it further
+ *   (its losses, the ship's, the jolts), and it holds again above `STEADY_WITH` in place of K2's STEADY (`officerAt`
+ *   records him). What he saved it stays when he goes.
+ * - **His example:** at quarters, on deck, K2's baseline (`NEAR_HIM`, empty, says why); below of his own choice, every
+ *   group `BELOW_COST` lower. Struck down, neither: the shock is in
+ *   wounded.ts.
  *
- * What lasts (the example, the officers, the colours) is one lift in each group, marked as ours (`of: "remedies"`) and
- * set afresh each step, so that it survives a game kept and restored, and a fresh quarters. A cheer is a lift of its own,
+ * (The coordinator's default of 2026-12-19, for the user to overrule: the remedies first built as fixed lifts changed no
+ * fight, as a flagging crew falls fast under its losses; the period's record is of guards and officers' presence.)
+ *
+ * What lasts (the wear saved, the colours) is one lift in each group, marked as ours (`of: "remedies"`) and set afresh
+ * each step, so that it survives a game kept and restored, and a fresh quarters. A cheer is a lift of its own,
  * lapsing. Orders given before her nerve begins are noted, and take hold when it does.
  */
 import { billFor } from "../crew/quarter-bill.ts";
@@ -18,21 +25,29 @@ import { GUN_KINDS } from "../ship/guns.ts";
 import { onDeck, stationOf } from "./cabin.ts";
 import { companyOf } from "./company.ts";
 import type { DeckIntent } from "./directive.ts";
-import { liftNerve, whereOf } from "./nerve.ts";
+import { liftNerve, wearOf, whereOf } from "./nerve.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
 /** The share of a breaking group a guard at the hatchways holds at its work (ESTIMATE). */
 export const GUARD = 0.5;
-/** An officer standing with a group (ESTIMATE: about one shock's jolt and a half). */
-export const OFFICER_LIFT = 0.15;
+/** The share of its further wear a group feels while an officer, or the captain, stands with it (ESTIMATE: "say by half"). */
+export const OFFICER_SLOWS = 0.5;
+/** The nerve above which a group steadied by an officer holds again, and a group turned back at the hatches rallies
+ * (ESTIMATE: "say 0.35", against K2's STEADY 0.5 and RALLY 0.6). */
+export const STEADY_WITH = 0.35;
+/**
+ * The places where the captain's example on deck slows the wearing as an officer's does. Empty: the captain on deck is
+ * K2's baseline, against which K2 and K4 were tuned (the after guns flag first under raking fire); the coordinator's
+ * default named the after guns and the quarterdeck guns, measured as a variant in the-remedies.md for the user.
+ */
+export const NEAR_HIM: readonly string[] = [];
 /** A cheer, and how long it lasts (s), and how soon another is worth half (s) (ESTIMATES). */
 export const CHEER_LIFT = 0.08;
 export const CHEER_S = 180;
 export const CHEER_AGAIN_S = 600;
 /** The colours nailed, to a crew at belief 3 (ESTIMATE). */
 export const COLOURS_LIFT = 0.2;
-/** The captain on deck at quarters, and below at the chart in action (ESTIMATES). */
-export const EXAMPLE_LIFT = 0.05;
+/** The captain below at the chart in action, of his own choice (ESTIMATE). */
 export const BELOW_COST = 0.1;
 /** The midshipmen she can spare to stand with the guns (ESTIMATE: a brig-sloop's two or three, one kept for the signals). */
 export const MIDSHIPMEN = 2;
@@ -44,6 +59,9 @@ export interface Remedies {
   cheeredAt?: number;
   /** Each officer sent (his post; a midshipman numbered), and the groups he stands with. */
   placed: Record<string, string[]>;
+  /** Each group's wear when last looked at, and the wear an officer or the captain has saved it this action. */
+  wear?: Record<string, number>;
+  saved?: Record<string, number>;
 }
 
 type Rally = Extract<DeckIntent, { kind: "rally" }>;
@@ -122,19 +140,28 @@ function believes(v: Vessel, id: string): number {
   return Math.min(1, Math.max(0, (b + 1) / 4));
 }
 
-/** The lasting lifts set afresh, and the guard posted: each step, and at once when an order is given. */
+/** The lasting lifts set afresh, the bars lowered and the guard posted: each step, and at once when an order is given. */
 export function refreshRemedies(world: World, v: Vessel): void {
-  const n = v.nerve, r = v.remedies;
+  const n = v.nerve;
   if (!n) return;
-  if (r?.hatches && n.guard !== GUARD) n.guard = GUARD;
+  const r = remediesOf(v);
+  if (r.hatches && n.guard !== GUARD) n.guard = GUARD;
   const at: Record<string, string> = {};
-  for (const [post, ids] of Object.entries(r?.placed ?? {})) for (const id of ids) at[id] = post.startsWith("midshipman") ? "midshipman" : post;
+  for (const [post, ids] of Object.entries(r.placed)) for (const id of ids) at[id] = post.startsWith("midshipman") ? "midshipman" : post;
   if (Object.keys(at).length || n.officerAt) n.officerAt = at;
-  const c = stationOf(world);
-  // His example (none from a captain struck down, whose fall was its own shock).
-  const example = v !== ours(world) || world.wounded ? 0 : onDeck(world) ? EXAMPLE_LIFT : c.at === "below" && !c.moving ? -BELOW_COST : 0;
+  const c = stationOf(world), captain = v === ours(world) && !world.wounded;
+  // His example (none from a captain struck down, whose fall was its own shock): near him on deck, or felt from below.
+  const near = new Set(captain && onDeck(world) ? NEAR_HIM.flatMap((w) => groupsNamed(v, w)) : []);
+  const below = captain && c.at === "below" && !c.moving ? -BELOW_COST : 0;
+  const wear = (r.wear ??= {}), saved = (r.saved ??= {});
   for (const [id, g] of Object.entries(n.groups)) {
-    const amount = example + (at[id] ? OFFICER_LIFT : 0) + (r?.colours ? COLOURS_LIFT * believes(v, id) : 0);
+    const now = wearOf(world, v, id), steadied = !!at[id] || near.has(id);
+    // Half of what wears it further is saved while he stands there; what passes off (a jolt) gives back what it saved.
+    if (steadied && wear[id] !== undefined) saved[id] = Math.max(0, (saved[id] ?? 0) + (1 - OFFICER_SLOWS) * (now - wear[id]!));
+    wear[id] = now;
+    if (steadied) g.steadyAt = STEADY_WITH; else delete g.steadyAt;
+    if (steadied || r.hatches) g.rallyAt = STEADY_WITH; else delete g.rallyAt;
+    const amount = (saved[id] ?? 0) + below + (r.colours ? COLOURS_LIFT * believes(v, id) : 0);
     const lifts = (g.lifts ??= []) as Lift[];
     let mine = lifts.find((l) => l.of === "remedies");
     if (!mine) { mine = { amount: 0, of: "remedies" }; lifts.push(mine); }

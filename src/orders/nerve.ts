@@ -91,6 +91,15 @@ function begin(world: World, v: Vessel): NerveState {
 export function nerveNow(world: World, v: Vessel, id: string): number {
   const g = v.nerve?.groups[id];
   if (!g) return 1;
+  const lift = (g.lifts ?? []).reduce((n, l) => n + (l.until === undefined || world.t < l.until ? l.amount : 0), 0);
+  return Math.min(1, Math.max(0, 1 - wearOf(world, v, id) + lift));
+}
+
+/** What the fight has taken out of a group, unclamped: its strain over what it will bear, and the jolts not yet passed
+ * off (K3's remedies halve its rise where an officer stands). 0 with no nerve aboard. */
+export function wearOf(world: World, v: Vessel, id: string): number {
+  const g = v.nerve?.groups[id];
+  if (!g) return 0;
   const bill = billFor(v.cls), out = v.rulings?.out ?? {};
   const men = bill.groups.find((x) => x.id === id)?.men ?? 1;
   const own = Math.min(1, (out[id] ?? 0) / Math.max(1, men));
@@ -102,8 +111,7 @@ export function nerveNow(world: World, v: Vessel, id: string): number {
   const strain = (OWN_WEIGHT * own + SHIP_WEIGHT * ship) * (1 - rested) + tired;
   const temper = companyOf(v).groups[id] ?? { quality: 0, confidence: 0, belief: 0 };
   const jolt = (g.jolts ?? []).reduce((n, j) => n + j.amount * Math.max(0, 1 - (world.t - j.at) / JOLT_S), 0);
-  const lift = (g.lifts ?? []).reduce((n, l) => n + (l.until === undefined || world.t < l.until ? l.amount : 0), 0);
-  return Math.min(1, Math.max(0, 1 - strain / breakShare(temper) - jolt + lift));
+  return strain / breakShare(temper) + jolt;
 }
 
 /** Her groups at quarters, with their nerve and state (K3's remedies and K4's striking read these); none with nerve off. */
@@ -205,11 +213,13 @@ export function stepNerve(world: World): GameEvent[] {
       if (g.lifts) { g.lifts = g.lifts.filter((l) => l.until === undefined || world.t < l.until); if (!g.lifts.length) delete g.lifts; }
       if (g.jolts) { g.jolts = g.jolts.filter((j) => world.t - j.at < JOLT_S); if (!g.jolts.length) delete g.jolts; }
       const nerve = nerveNow(world, v, id), was = g.state;
-      if (was === "holding" && nerve < FLAGGING) move(world, g, "flagging");
-      else if (was === "flagging" && nerve >= STEADY) move(world, g, "holding");
-      else if (was === "breaking" && nerve >= RALLY) move(world, g, "flagging");
+      // K3's remedies may lower the bars (an officer with the group, men turned back at the hatches).
+      const steady = g.steadyAt ?? STEADY, flags = g.steadyAt === undefined ? FLAGGING : g.steadyAt - (STEADY - FLAGGING), rally = g.rallyAt ?? RALLY;
+      if (was === "holding" && nerve < flags) move(world, g, "flagging");
+      else if (was === "flagging" && nerve >= steady) move(world, g, "holding");
+      else if (was === "breaking" && nerve >= rally) move(world, g, "flagging");
       else if (was === "breaking" && world.t - g.since >= BREAKING_S) move(world, g, "broken");
-      else if (was === "broken" && nerve >= RALLY) move(world, g, "flagging");
+      else if (was === "broken" && nerve >= rally) move(world, g, "flagging");
       // Told against what was last told, so a group a shock broke between steps is told too.
       const before = g.told ?? "holding";
       if (g.state !== before) {
