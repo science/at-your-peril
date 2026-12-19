@@ -54,8 +54,13 @@ export const CWT = 112 * 0.45359237;
  * heeled 7 or 8 degrees, so they gave less than that unaided).
  * Training (addendum, section 4): about 20 to 30 degrees either side of square before Sir Charles
  * Douglas's reforms made four points possible; 25, an inference. The carronade the same, unsourced.
- * Drill: a lighter shot and cartridge are handled quicker, and a carronade quickest of all (its quick
- * service was its selling point); the factors are ESTIMATES, the 18-pounder's rates sourced (gun-drill.ts).
+ * Drill: a lighter shot and cartridge are handled quicker, and a carronade quickest of all; the factors are
+ * ESTIMATES, the 18-pounder's rates sourced (gun-drill.ts). The carronade's (T97, the user's decision 2026-12-18):
+ * 0.6 of a long 18-pounder's time for the 32, the 24 a little quicker as before. Quick service was its chief merit:
+ * Douglas, "the advantages of quick firing" (Treatise, 1855, arts. 146-148); the Carron Company, "twice in three
+ * minutes", which "doubles the strength of the ship" (1779, pp. 18-19); the Bonne-Citoyenne's 129 broadsides to the
+ * Furieuse's 70 in nearly seven hours (James V, pp. 23-25). Less than Carron's "doubles": by the 1790s the long guns'
+ * drill was much quicker than the once in three minutes his claim assumed (Douglas's and Collingwood's reforms).
  * Weights (docs/references/first-command-ships.md, section 6): the carronades from Adye, 17 cwt the
  * 32-pounder and 13 the 24-pounder; the long 9-pounder 26 cwt and the long 6-pounder of 6 ft 16 cwt 2 qr
  * (Adye 1804, p. 155); the long 18- and 12-pounders 42 and 34 cwt, the usual weights of 9 ft guns of
@@ -78,8 +83,8 @@ export const GUN_KINDS: Record<string, GunKind> = {
   // the gun about 54 cwt; the carriage raises it 15 degrees and lowers it 8 over the parapet (ESTIMATES). It trains with
   // the battery's own traverse, not a port's.
   "french-long-24": { id: "french-long-24", name: "French long 24-pounder", shotLb: 24 * 1.0792, nominalLb: 24, carronade: false, crew: 11, elevation: { up: 15, down: 8 }, train: 60, drill: 1.15, weightCwt: 54 },
-  "carronade-32": { id: "carronade-32", name: "32-pounder carronade", shotLb: 32, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.75, weightCwt: 17 },
-  "carronade-24": { id: "carronade-24", name: "24-pounder carronade", shotLb: 24, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.7, weightCwt: 13 },
+  "carronade-32": { id: "carronade-32", name: "32-pounder carronade", shotLb: 32, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.6, weightCwt: 17 },
+  "carronade-24": { id: "carronade-24", name: "24-pounder carronade", shotLb: 24, carronade: true, crew: 4, elevation: { up: 9, down: 4 }, train: 25, drill: 0.56, weightCwt: 13 },
 };
 
 export interface GunSpec {

@@ -71,7 +71,9 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   three quarters: a minute and a half to load, and the rest to run it out. With pointing and firing, a round takes two minutes. A well-drilled crew fires a
   round in about 100 seconds: Collingwood wanted three broadsides in five minutes. A crack crew does
   it in about 70 seconds: the *Dreadnought*'s three in three and a half minutes, in 1805. A new
-  ship's company is slower. A lighter gun is quicker, and a carronade quickest.
+  ship's company is slower. A lighter gun is quicker, and a carronade quickest: an average crew
+  fires a 32-pounder carronade in about 72 seconds, a third quicker than a long 6-pounder. Quick
+  service at close quarters was what the carronade was for.
 - **One crew to a pair.** One crew serves each gun and the gun opposite it across the deck, as in
   the period, and it loads only one of them at a time. So loading both broadsides takes twice as
   long as one, and fighting both sides will fire each at half the rate. Casting loose, running out

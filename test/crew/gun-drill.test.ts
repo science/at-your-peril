@@ -36,6 +36,16 @@ describe("the gun drill", () => {
     expect(t("carronade-32")).toBeLessThan(t("long-9"));
   });
 
+  // T97 (the user, 2026-12-18): quick service was the carronade's chief merit (Douglas; Carron 1779, "twice in three
+  // minutes"; the Bonne-Citoyenne's 129 broadsides to the Furieuse's 70).
+  it("serves a 32-pounder carronade in 0.6 of a long 18-pounder's time, a third quicker than a long 6; the 24 quicker still", () => {
+    const t = (id: string) => reloadCycle(GUN_KINDS[id]!, 0.5);
+    expect(t("carronade-32")).toBeCloseTo(72, 6);
+    expect(t("long-6") / t("carronade-32")).toBeGreaterThanOrEqual(1.3);
+    expect(t("french-long-6") / t("carronade-32")).toBeGreaterThanOrEqual(1.3);
+    expect(t("carronade-24")).toBeLessThan(t("carronade-32"));
+  });
+
   it("takes the crew's skill at the guns from its training, unless it has its own", () => {
     expect(gunnerySkill(AVERAGE_CREW)).toBe(0.5);
     expect(gunnerySkill({ ...AVERAGE_CREW, training: 0.8 })).toBe(0.8);
