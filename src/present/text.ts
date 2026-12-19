@@ -1896,7 +1896,8 @@ function madeOutWords(d: Record<string, unknown>): string {
 function landingWords(d: Record<string, unknown>): string {
   const boat = `The ${d.name}'s back, sir.`, who = String(d.officer ?? "Her officer"), party = String(d.party), n = Number(d.count);
   const all = n === 1 ? "" : n === 2 ? ", both of them" : `, all ${numberWords(n)}`;
-  if (d.gaveUp) return `${boat} ${who} reports too much surf to land: ${surfWords(Number(d.surf))} on the beach. He has brought ${party} back.`;
+  // Sent to take them off, she never had them: they are still ashore (the agent's UAT, 2026-12-19).
+  if (d.gaveUp) return `${boat} ${who} reports too much surf to land: ${surfWords(Number(d.surf))} on the beach. ${d.how === "land" ? `He has brought ${party} back.` : `He could not take ${party} off; they are still ashore.`}`;
   const how = d.broughtOff ? `${party} landed, and brought off again${all}` : d.how === "land" ? `${party} landed${all}` : `${party} taken off${all}`;
   const notes: string[] = [];
   if (d.broached) notes.push("she broached in the surf and was bailed out");

@@ -99,6 +99,14 @@ describe("landing the passengers", () => {
     expect(passengers(w).where).toBe("ship");
   });
 
+  it("sent to take them off and turned back by the surf, she has not brought them: they are still ashore (the agent's UAT, 2026-12-19)", () => {
+    const w = offTheCove({ sea: 2 });
+    const said = (how: string) => describeEvent({ t: w.t, type: "LandingReported", significance: 2,
+      data: { boat: "first-cutter", name: "cutter", officer: "Mr Lisle", how, count: 4, party: "the passengers", done: false, surf: 1.5, gaveUp: true } }, w);
+    expect(said("land")).toMatch(/He has brought the passengers back\.$/);
+    expect(said("take-off")).toMatch(/too much surf to land: .* on the beach\. He could not take the passengers off; they are still ashore\.$/);
+  });
+
   it("is refused with nobody in the ship to land, or no boat alongside", () => {
     const w = offTheCove();
     passengers(w).where = "ashore";
