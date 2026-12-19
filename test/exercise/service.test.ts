@@ -35,22 +35,23 @@ describe("mission 2's outcome at the pickup", () => {
 });
 
 // J6's UAT: the mission ended with "There is no more of the career yet" and nothing else, and the save said
-// "gazetted". It closes with Captain d'Auvergne's private letter (mission-2-joined.md, J7 3).
+// "gazetted". It closes at Jersey, then with Captain d'Auvergne's private letter to Sir Edmund (J7 3; T110, whose
+// tests are test/exercise/service-close.test.ts).
 describe("mission 2's close", () => {
-  it("is a scene after the pickup: d'Auvergne's private letter, then nothing more yet", async () => {
+  it("is two scenes after the pickup, the letter in Sir Edmund's answer, then nothing more yet", async () => {
     const { SCENES } = await import("../../src/exercise/interlude.ts");
     const c = pickupEnded(withWeek(["erquy"]), "taken-off");
-    expect(c.path).toEqual(["service-close"]);
+    expect(c.path).toEqual(["service-close", "carrow-answer"]);
     expect(c.gazetted).toEqual([]);
-    const text = SCENES["service-close"](c).beats.flatMap((b) => b.lines).join(" ");
+    const text = SCENES["carrow-answer"](c).beats.flatMap((b) => b.lines).join(" ");
     expect(text).toMatch(/d'Auvergne/);
     expect(text).toMatch(/Cap d'Erquy/);
-    expect(text).toMatch(/not go in the Gazette|nothing of it will be printed/i);
+    expect(text).toMatch(/nothing of it goes in the Gazette/i);
   });
 
   it("is warm for a distinguished service, plain for par and cold for an empty one", async () => {
     const { SCENES } = await import("../../src/exercise/interlude.ts");
-    const letter = (c: Career) => SCENES["service-close"](c).beats.flatMap((b) => b.lines).join(" ");
+    const letter = (c: Career) => SCENES["carrow-answer"](c).beats.flatMap((b) => b.lines).join(" ");
     const warm = letter(pickupEnded(withWeek(["erquy", "la-latte"]), "taken-off"));
     const plain = letter(pickupEnded(withWeek(["erquy"]), "taken-off"));
     const cold = letter(pickupEnded(withWeek([]), "taken-off"));
@@ -64,7 +65,7 @@ describe("mission 2's close", () => {
     const { SCENES } = await import("../../src/exercise/interlude.ts");
     const c0 = withWeek(["erquy"]);
     c0.service!.week!.killed = 22;
-    const text = SCENES["service-close"](pickupEnded(c0, "taken-off")).beats.flatMap((b) => b.lines).join(" ");
+    const text = SCENES["carrow-answer"](pickupEnded(c0, "taken-off")).beats.flatMap((b) => b.lines).join(" ");
     expect(text).toMatch(/twenty-two/);
   });
 });

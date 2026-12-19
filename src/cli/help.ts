@@ -1521,7 +1521,8 @@ obliges you and your people, who eat it, are the sourer for it. The next mission
 service: the landing night (quit when it ends to go on), then the week's six mornings in the
 career's pages, each day kept as it is done. The raid on Erquy chosen at a morning is played
 (by day or night). After the six days, the pickup night at the cove; the passengers taken off end
-the mission. The anchorage when a blow comes is still to come.
+the mission. Then Gorey, where they go ashore, and d'Auvergne at Mont Orgueil; and Sir Edmund's
+answer to d'Auvergne's private letter. Nothing goes in the Gazette: the service esteems you.
 
 Your papers (type papers at the menu or in a scene): your commission, your name in the service,
 the letters kept, your accounts, the people you know and how each stands with you, the yards

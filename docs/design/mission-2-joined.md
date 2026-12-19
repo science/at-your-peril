@@ -231,3 +231,33 @@ costs anything. These are the defaults, for the coordinator to put to the user; 
    under ten fathoms, and heave to for the cutter: the reckoning after a run in is a cable or two out, and the
    chart's warnings come as false alarms over deep water.
 14. Filled to go about with no tacking way, he box-hauls her round after three minutes (an ESTIMATE).
+15. **The close, as the user changed it (T110, 2026-12-18).** Two scenes follow the pickup: `service-close`, Gorey
+   and Mont Orgueil (the passengers go ashore, then d'Auvergne hears the week), and `carrow-answer`, Admiral Sir
+   Edmund Carrow's answer with the copy of d'Auvergne's letter to him. A career saved waiting at `service-close`
+   alone gains `carrow-answer` when it is loaded.
+16. **The passengers' parting** (ESTIMATE): each says goodbye by his regard and by the week. The count thanks him
+   (regard 1 or more), is civil (0), or is coldly correct (below 0), and remembers where he was berthed. The
+   chevalier holds him to his promise of a fight, or has forgiven the refusal if his uncle stands well with him.
+   The abbé says he will pray for the men lost, by number, and for the officers by name. Mademoiselle Corlay asks
+   after the boat's crew, and if she was ever aground, says so. Renouf, if he was shipped, wants his money and a
+   glass. The choice: see them up to the castle yourself (the count and Mademoiselle Corlay +1), see them over the
+   side and stay with the ship (the first lieutenant +1), or ask Mademoiselle Corlay whether she will cross again
+   (she +1, and she owes him: "you carried her over and brought her off"). Each passenger keeps a note of how he
+   last saw them (`Acquaintance.last`), shown in the papers, so that a later mission can meet them again.
+17. **D'Auvergne at Mont Orgueil** (ESTIMATE): his words by the outcome. "What do you tell him of the week?" All
+   of it, the ground and the men lost with the batteries (+1), what was done and no more (0), or ask him to ask
+   for the ship again (+1 if he stands at 1 or more, else -1: a presumption). His letter is written after it, so
+   it reads his regard as the scene left it.
+18. **His letter to Carrow, and Carrow's answer.** The letter is warm, plain or cold by the outcome and by his
+   regard (2 or more warm, below 0 cold, as before). It names the batteries destroyed, the prizes, a stranding, and
+   the men lost: the count, and the officers lost by name. Carrow sends a copy with his answer, which is warm, plain
+   or cold by the outcome and by his own regard. "What do you do with them?": keep both with your papers; answer
+   Sir Edmund at once with your thanks (his regard +1 when the outcome was approved or better, else 0); or burn
+   the copy, as d'Auvergne would wish (d'Auvergne +1; only Carrow's answer is kept). The two letters go into the
+   papers.
+19. **Esteem in the service in place of the Gazette** (ESTIMATE): mission 2's outcome moves Carrow's regard
+   (distinguished +2, approved +1, empty 0; the lent marines' cost is apart) and the seamanship standing (+2, +1,
+   0), as the first command's distinguished and gazetted move them; d'Auvergne's regard moves as before (+2, +1,
+   -1), and the company's spirits +1 when distinguished. An approved or distinguished service is written in the
+   papers beside the Gazette ("Spoken of in the service: a particular service on the Breton coast, 1796";
+   `Career.esteem`). Then "There is no more of the career yet."

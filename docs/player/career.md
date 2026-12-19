@@ -106,21 +106,36 @@ The mission is played in parts, in order:
    if that is after first light the shore sees her; on rock she is holed as well, and the week's first
    day goes to the carpenter. Either way Captain d'Auvergne thinks the less of it, and his letter
    says so. If the flood will not float her, the night is played again.
-4. **Captain d'Auvergne's letter**: the mission closes with his private letter from Jersey, warm,
-   plain or cold by what the week did and by how he stands with you, naming what was destroyed and
-   taken and the men lost. Nothing of this service goes in the Gazette. After it there is no more of
-   the career yet.
+4. **Back at Jersey**: the ship anchors in Gorey roads and the passengers go ashore. Each says
+   goodbye in their own way, by how they stand with you and by what the week did. The count
+   remembers where you berthed him. The chevalier remembers what you told him about the boats. The
+   abbé asks how many men were lost. Mademoiselle Corlay has something to say if she was ever
+   aground with you. Renouf wants his money, if you shipped him. You choose how you part with them:
+   up to the castle with them yourself, over the side while you stay with your ship, or asking
+   Mademoiselle Corlay whether she will cross again. Then Captain d'Auvergne hears the week at
+   Mont Orgueil, and you choose what to tell him: all of it, only what was done, or a request for
+   your ship again. The passengers stay among the people you know, with where you last saw them, and
+   you may meet them again.
+5. **Sir Edmund's answer**: Captain d'Auvergne writes privately, not to you but to Admiral Sir
+   Edmund Carrow, who sent you. His letter is warm, plain or cold by what the week did and by how he
+   stands with you after Mont Orgueil. It names what was destroyed and taken, any night she lay
+   aground, and the men lost, with the officers by name. Sir Edmund sends you a copy with his own
+   answer. You keep both, answer him at once, or burn the copy as d'Auvergne would wish. Nothing of
+   this service goes in the Gazette. The reward is your name within the service: a service that did
+   what was hoped for, or better, raises Sir Edmund's opinion of you and your name as a seaman as
+   much as an action in the Gazette would. Your papers record it as "Spoken of in the service".
+   After it there is no more of the career yet.
 
 ## Your papers
 
 Type `papers` at the level menu, or in a scene, to read your papers:
 
 - your commission and your name in the service: what is said of your birth and your seamanship,
-  the actions gazetted and the stains;
+  the actions gazetted, the services spoken of within the service, and the stains;
 - the letters kept, newest first;
 - your accounts, in pounds: prize money owed, your own means and your debts;
-- the people you know, ashore and in your ship, each with a line on how they stand with you, and
-  why when there is a cause (a favour owed, a grudge held);
+- the people you know, ashore and in your ship, each with a line on how they stand with you, where
+  you last saw them, and why when there is a cause (a favour owed, a grudge held);
 - the dockyards that have had to do with you, how readily each deals with you, and why;
 - your people's spirits;
 - the ship, and what she has been given beyond her establishment.

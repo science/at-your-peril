@@ -1,45 +1,188 @@
 /**
- * Mission 2's close (mission-2-joined.md, J7 3; J6's UAT: the mission ended with "There is no more of the career
- * yet" and nothing else): Captain d'Auvergne's private letter from Jersey, warm, plain or cold by the outcome and by
- * how he stands with the captain, naming what the week did and what it cost. Nothing of it goes in the Gazette.
+ * Mission 2's close (tickets.md, T110; mission-2-joined.md, J7 3 and Decided here 15 to 19), as the user changed it:
+ * after the pickup, the passengers go ashore at Gorey and Captain d'Auvergne hears the week at Mont Orgueil
+ * (`serviceClose`); then his private letter goes to the admiral who sent him, Admiral Sir Edmund Carrow, who sends the
+ * captain a copy with his own answer (`carrowAnswer`). Nothing of it goes in the Gazette: the reward is esteem within
+ * the service, Sir Edmund's regard and the seamanship standing (standing.ts). The passengers stay in the career's
+ * acquaintance, each with how the captain last saw them, to be met again.
+ *
+ * Built as the Jersey scenes are (jersey.ts). D'Auvergne is historical; the passengers, Renouf and every word are
+ * invented, and the figures are ESTIMATES.
  */
 import { numberWords } from "../core/words.ts";
-import { acquaintance, type Career } from "./career.ts";
+import { acquaintance, personIn, type Career, type Letter } from "./career.ts";
 import { paragraphs } from "./intro.ts";
-import type { SceneScript } from "./scenes.ts";
+import { PASSENGERS } from "./jersey.ts";
+import type { Effect, SceneScript } from "./scenes.ts";
 import { BATTERY_NAMES, temptationWords } from "./week-day.ts";
 
 const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
+const regardOf = (c: Career, id: string) => acquaintance(c, id)?.regard ?? 0;
 
-export function serviceClose(c: Career): SceneScript {
-  const o = c.missions["a-particular-service"]?.outcome ?? "approved", week = c.service?.week, ship = c.ship.name;
-  const regard = acquaintance(c, "dauvergne")?.regard ?? 0;
+/** What the week did and what it cost, as the close reads it. */
+function weekDone(c: Career) {
+  const week = c.service?.week;
   const destroyed = week ? Object.entries(week.targets).filter(([, s]) => s === "destroyed").map(([id]) => BATTERY_NAMES[id] ?? id) : [];
   const prizes = week ? week.prizes.map((id) => week.temptations.find((t) => t.id === id)).filter((t) => !!t).map((t) => temptationWords(t!)) : [];
-  const lost = week?.killed ?? 0;
-  const done = [
-    destroyed.length ? `You destroyed ${list(destroyed)}` : "",
-    prizes.length ? `you took ${list(prizes)}` : "",
-  ].filter(Boolean);
-  const deeds = done.length ? `${list(done)}, and the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it.` : `You kept the coast in a state of alarm for a week, and that is something; but nothing was struck that the French will miss.`;
-  const opening = o === "distinguished" ? `"Sir, my friends are safely returned to me, and I send you my warmest thanks, and those of persons who cannot sign their names to a letter.`
-    : o === "empty" ? `"Sir, my friends are returned to me, and for that I thank you. I had hoped for more of the week.`
-    : `"Sir, my friends are safely returned to me, and you have my thanks.`;
-  // A night that ended with her aground (J7 1): he heard of it.
+  const officers = c.people.filter((p) => p.fate);
   const st = c.service?.stranded, nights = (["landing", "pickup"] as const).filter((n) => st?.[n]);
-  const ashore = nights.length ? ` I am told the ${ship} was aground at the cove ${nights.length > 1 ? "on both nights" : nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${nights.some((n) => st![n] === "rock") ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and I would rather they did not.` : "";
-  const cost = lost ? ` I am sorry for the ${numberWords(lost)} men you lost; they will be in my mind when I write to London.` : "";
-  const close = regard >= 2 ? " I shall ask for the " + ship + " again, if I may have her."
-    : regard <= -2 ? " I shall not trouble the Admiral for you again this year."
-    : "";
   return {
-    id: "service-close", place: "Jersey, December 1796",
+    outcome: c.missions["a-particular-service"]?.outcome ?? "approved",
+    destroyed, prizes, killed: week?.killed ?? 0, officers, nights,
+    rock: nights.some((n) => st![n] === "rock"),
+  };
+}
+
+/** The officers lost, by name and how: "Mr Lisle, taken ashore". */
+const officersLost = (officers: Career["people"]) => list(officers.map((p) => `${p.name}, ${p.fate === "killed" ? "killed" : "taken ashore"}`));
+
+/** Where he last saw each passenger, by how they parted (Decided here 16). */
+function lastSeen(c: Career, how: "castle" | "ship" | "again"): Effect[] {
+  const at = how === "castle" ? "going up to Mont Orgueil with you, Gorey, December 1796" : "going ashore at Gorey in the castle's boat, December 1796";
+  return PASSENGERS.filter((p) => acquaintance(c, p.id)).map((p) => ({
+    last: p.id,
+    words: how === "again" && p.id === "corlay" ? `at Gorey, December 1796, saying she would cross again in the ${c.ship.name}` : at,
+  }));
+}
+
+/** Each passenger's goodbye, by his regard and by the week (Decided here 16). */
+function farewells(c: Career): string[] {
+  const w = weekDone(c), sv = c.service ?? {}, ship = c.ship.name, out: string[] = [];
+  const count = regardOf(c, "kerhallec"), nephew = regardOf(c, "armand"), corlay = regardOf(c, "corlay");
+  if (acquaintance(c, "kerhallec")) {
+    const berth = sv.berth === "cabin" ? " He slept a week in your cabin while you slept in a cot in the coach, and he says he will not forget it."
+      : sv.berth === "cable-tier" ? " He does not speak of the cable tier, and does not need to." : "";
+    out.push(count >= 1 ? `The count takes your hand at the gangway and holds it. "You have brought an old man home twice, sir: once to France, and once out of it."${berth}`
+      : count < 0 ? `The count thanks you correctly, with a bow and no more.${berth}`
+      : `The count thanks you for his passage, and means it.${berth}`);
+  }
+  if (acquaintance(c, "armand")) {
+    out.push(sv.nephew === "promised" ? (nephew >= 0 ? `The chevalier reminds you, half laughing, that you promised him a fight, and says he will hold you to the next one.` : `The chevalier reminds you that you promised him a fight, and does not laugh.`)
+      : sv.nephew === "refused" ? (nephew >= 0 || count >= 1 ? `The chevalier has forgiven you: his uncle has spoken to him. He shakes your hand like an officer.` : `The chevalier bows stiffly and says nothing.`)
+      : sv.nephew === "put-off" ? `The chevalier tells you he waited all week for the boats.`
+      : `The chevalier thanks you for his passage.`);
+  }
+  if (acquaintance(c, "le-moal")) {
+    const named = w.officers.length ? `, and for ${list(w.officers.map((p) => p.name))}` : "";
+    out.push(w.killed || w.officers.length
+      ? `The abbé asks the number of the men lost, and is told ${numberWords(w.killed || w.officers.length)}. He says he will say a mass for them${named}, and you believe him.`
+      : `The abbé thanks God, and you, that nobody was lost.`);
+  }
+  if (acquaintance(c, "corlay")) {
+    out.push(w.nights.length ? `Mademoiselle Corlay says she has been aground in a fishing boat often enough, but never before in a King's ship.`
+      : corlay >= 1 ? `Mademoiselle Corlay asks after the men who pulled the boat that took her off, by name where she knows them, and says it was well handled.`
+      : `Mademoiselle Corlay says the boat was well handled, which from her is a good deal.`);
+  }
+  if (acquaintance(c, "renouf")) out.push(`Renouf wants his money, and a glass, and to know whether the ${ship} will want him again.`);
+  return out;
+}
+
+/** D'Auvergne's words on the week at Mont Orgueil, by the outcome (Decided here 17). */
+function dauvergneHears(c: Career): string {
+  const w = weekDone(c), surname = c.name.split(" ").at(-1);
+  const done = w.destroyed.length ? `${list(w.destroyed)} ${w.destroyed.length > 1 ? "are" : "is"} done for` : "";
+  return w.outcome === "distinguished" ? `"My friends are back, ${surname}, and ${done || "the coast is roused from one end to the other"}${w.prizes.length ? `, and you have ${list(w.prizes)} besides` : ""}. I had not hoped for so much, and I shall say so."`
+    : w.outcome === "empty" ? `"My friends are back, and that was the errand. I had hoped the coast would have more to think of than it has."`
+    : `"My friends are back, ${surname}, and ${done || "the coast has been kept busy"}. That is what I asked of you."`;
+}
+
+/** Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week (Decided here 15 to 17). */
+export function serviceClose(c: Career): SceneScript {
+  const ship = c.ship.name, first = personIn(c, "first-lieutenant")?.short ?? "your first lieutenant";
+  const d = regardOf(c, "dauvergne");
+  const w = weekDone(c);
+  const hard = [w.nights.length ? `the ${w.rock ? "rock" : "ground"} she lay on` : "", w.killed || w.officers.length ? "the men lost" : ""].filter(Boolean);
+  return {
+    id: "service-close", place: "Gorey, Jersey, December 1796",
     beats: [
-      { title: "Captain d'Auvergne's letter", lines: paragraphs(
-        `A letter comes off to the ${ship} at Gorey in Captain d'Auvergne's own hand, sealed with the arms of the Duc de Bouillon.`,
-        `${opening} ${deeds}${ashore}${cost}${close}`,
-        `"You will understand that nothing of it will be printed, and nothing of it go in the Gazette. Those who need to know, know. I am, sir, your most obedient servant, d'Auvergne."`,
-      ) },
+      { title: "Gorey roads", lines: paragraphs(
+          `The ${ship} comes to an anchor in Gorey roads under the castle in the grey of the morning, and a boat with no colours comes off for the passengers. They have been a week ashore in France, and look it.`,
+          ...farewells(c)),
+        question: "How do you part with them?",
+        choices: [
+          { label: "Go up to the castle with them yourself.",
+            reply: paragraphs(`You climb to Mont Orgueil with the count on your arm and Mademoiselle Corlay a step behind, carrying her own bag, as she would.`),
+            effects: [{ regard: "kerhallec", by: 1 }, { regard: "corlay", by: 1 }, ...lastSeen(c, "castle")] },
+          { label: "See them over the side, and stay with your ship.",
+            reply: paragraphs(`You see them into the boat and go below. ${first} has the ship cleaned and the people fed before the castle sends for you, and says nothing, which is his way of saying a good deal.`),
+            effects: [{ regard: "first-lieutenant", by: 1 }, ...lastSeen(c, "ship")] },
+          { label: "Ask Mademoiselle Corlay whether she will cross again.",
+            reply: paragraphs(`"If I am asked," she says. "And if it is the ${ship}." She goes down into the boat without help.`),
+            effects: [{ regard: "corlay", by: 1 }, { ledger: { who: "corlay", kind: "owes-him", cause: "you carried her over to the Breton coast and brought her off again" } }, ...lastSeen(c, "again")] },
+        ] },
+      { title: "Mont Orgueil", lines: paragraphs(
+          `Captain d'Auvergne receives you in the same room high in the castle, with the same chart on the table and a good many more pencil marks on it.`,
+          dauvergneHears(c)),
+        question: "What do you tell him of the week?",
+        choices: [
+          { label: `All of it${hard.length ? `: ${list(hard)} as well as what was done` : ", as it happened"}.`,
+            reply: paragraphs(`He hears it out without a word, and writes a line or two as you speak. "Thank you. I would rather hear it from you than from Saint-Malo."`),
+            effects: [{ regard: "dauvergne", by: 1 }] },
+          { label: "What was done, and no more.",
+            reply: paragraphs(`He nods. "I shall hear the rest from my friends, I expect. They talk."`),
+            effects: [] },
+          { label: `Ask him to ask for the ${ship} again, when there is another service.`,
+            reply: paragraphs(d >= 1 ? `"I had meant to," he says. "I shall write to Sir Edmund today."` : `He looks at you a moment. "Sir Edmund chooses his ships, ${c.name.split(" ").at(-1)}. I shall tell him what you did, and he may choose."`),
+            effects: [{ regard: "dauvergne", by: d >= 1 ? 1 : -1 }] },
+        ] },
+    ],
+  };
+}
+
+/** D'Auvergne's private letter to Sir Edmund (Decided here 18): warm, plain or cold by the outcome and his regard. */
+export function dauvergneLetter(c: Career): Letter {
+  const w = weekDone(c), ship = c.ship.name, captain = c.name, regard = regardOf(c, "dauvergne");
+  const done = [w.destroyed.length ? `destroyed ${list(w.destroyed)}` : "", w.prizes.length ? `took ${list(w.prizes)}` : ""].filter(Boolean);
+  const deeds = done.length ? `He ${list(done)}, and the coast between Bréhat and the Cap Fréhel will remember the ${ship} for it.`
+    : `He kept the coast in a state of alarm for a week, and that is something; but nothing was struck that the French will miss.`;
+  const warm = w.outcome === "distinguished";
+  const opening = w.outcome === "empty" ? `my friends are returned to me by Captain ${captain} of the ${ship}, and for that I thank him. I had hoped for more of the week.`
+    : warm ? `my friends are safely returned to me by Captain ${captain} of the ${ship}, and I send you my warmest thanks for the loan of him, and those of persons who cannot sign their names to a letter.`
+    : `my friends are safely returned to me by Captain ${captain} of the ${ship}, and you have my thanks for him.`;
+  const ashore = w.nights.length ? ` The ${ship} was aground at the cove ${w.nights.length > 1 ? "on both nights" : w.nights[0] === "landing" ? "on the night of the landing" : "on the last night"}${w.rock ? ", and on the rocks" : ""}. A King's ship on that coast in daylight is a thing the French talk of, and I would rather they did not.` : "";
+  const lost = [w.killed ? `${numberWords(w.killed)} of his men` : "", w.officers.length ? officersLost(w.officers) : ""].filter(Boolean);
+  const cost = lost.length ? ` He lost ${lost.join(", and ")}; I am sorry for it, and they will be in my mind when I write to London.` : "";
+  const close = regard >= 2 ? ` I should be glad of him again, if you can spare him.` : regard < 0 ? ` I shall not need him again this winter.` : "";
+  return {
+    date: "December 1796", from: "Captain d'Auvergne", to: "Admiral Sir Edmund Carrow",
+    lines: [`Sir, ${opening} ${deeds}${ashore}${cost}${close} You will understand that nothing of it goes in the Gazette: those who need to know, know. I am, sir, your most obedient servant, d'Auvergne.`],
+  };
+}
+
+/** Sir Edmund's answer to the captain, by the outcome and his regard (Decided here 18 and 19). */
+export function carrowLetter(c: Career): Letter {
+  const w = weekDone(c), regard = regardOf(c, "carrow"), surname = c.name.split(" ").at(-1);
+  const body = w.outcome === "distinguished"
+    ? `I enclose a copy of a letter I have had from Jersey, which you are not to show to anybody. It is the best letter I have had about one of my commanders this year, and it is the more to your credit that it can never be printed. The service will know of it, in the way the service knows things. I shall remember it when there is something better than a sloop to give.`
+    : w.outcome === "empty" ? `I enclose a copy of Captain d'Auvergne's letter, so that you may see how you are spoken of at Jersey. He is satisfied that his people are returned, and so am I. I had hoped you would find more to do on that coast than you did.`
+    : `I enclose a copy of Captain d'Auvergne's letter, which you are not to show to anybody. He is satisfied, and so am I. Nothing of this will be printed, but it will not be forgotten at Plymouth.`;
+  const tail = regard >= 3 ? ` I am glad to have been right about you, ${surname}.` : regard <= -1 ? " You will find me less easy to satisfy than Captain d'Auvergne." : "";
+  return { date: "December 1796", from: "Admiral Sir Edmund Carrow", to: c.name, lines: [`Sir, ${body}${tail} I am, sir, your obedient humble servant, E. Carrow.`] };
+}
+
+/** Sir Edmund's answer, with the copy of d'Auvergne's letter to him (Decided here 18): what the captain does with them. */
+export function carrowAnswer(c: Career): SceneScript {
+  const copy = dauvergneLetter(c), answer = carrowLetter(c);
+  const better = c.missions["a-particular-service"]?.outcome !== "empty";
+  return {
+    id: "carrow-answer", place: "Gorey roads, December 1796",
+    beats: [
+      { title: "Captain d'Auvergne's letter to Sir Edmund", lines: paragraphs(
+          `A packet comes from Plymouth in the cutter, under Admiral Sir Edmund Carrow's seal. Inside, in a clerk's hand, a copy of a letter from Jersey; and with it a note in Sir Edmund's own.`,
+          `"${copy.lines.join(" ")}"`) },
+      { title: "Sir Edmund's answer", lines: paragraphs(`"${answer.lines.join(" ")}"`),
+        question: "What do you do with them?",
+        choices: [
+          { label: "Keep both with your papers.",
+            reply: paragraphs(`You put them away with your commission, and do not read them again more than twice.`),
+            effects: [{ letter: copy }, { letter: answer }] },
+          { label: "Answer Sir Edmund at once, with your thanks.",
+            reply: paragraphs(better ? `You write him a short letter, and say nothing in it that d'Auvergne would not. Sir Edmund likes a short letter.` : `You write him a short letter. It does not make the week any longer.`),
+            effects: [{ letter: copy }, { letter: answer }, { regard: "carrow", by: better ? 1 : 0 }] },
+          { label: "Burn the copy, as Captain d'Auvergne would wish, and keep Sir Edmund's note.",
+            reply: paragraphs(`It goes into the stove in the cabin. You find you remember most of it.`),
+            effects: [{ letter: answer }, { regard: "dauvergne", by: 1 }] },
+        ] },
     ],
   };
 }

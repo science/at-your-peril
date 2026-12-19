@@ -8,6 +8,7 @@ import { flowLine, openCareer, type CareerFlow, type FlowResult } from "../../sr
 import type { CareerStore } from "../../src/cli/saves.ts";
 import { acquaintance, newCareer, type Career } from "../../src/exercise/career.ts";
 import { recordAttempt, recordOutcome } from "../../src/exercise/standing.ts";
+import { papers } from "../../src/exercise/papers.ts";
 
 function memory(start: Career | null = null): CareerStore & { saved: Career[]; now(): Career | null } {
   let kept = start;
@@ -190,7 +191,7 @@ describe("an ended career", () => {
 
 // J6's UAT: after the pickup the career said only "There is no more of the career yet." (mission-2-joined.md, J7 3).
 describe("mission 2 closed", () => {
-  it("opens on Captain d'Auvergne's letter, and then there is no more yet", async () => {
+  it("Gorey and Mont Orgueil, Sir Edmund's answer with d'Auvergne's letter, and then there is no more yet (T110)", async () => {
     const { pickupEnded } = await import("../../src/exercise/service.ts");
     const { createWeek } = await import("../../src/exercise/week.ts");
     const week = createWeek(3);
@@ -198,10 +199,17 @@ describe("mission 2 closed", () => {
     const before: Career = { ...newCareer("Thomas Hale"), path: ["a-particular-service"], service: { part: "pickup", landed: "landed", week } };
     const store = memory(pickupEnded(before, "taken-off"));
     const { flow, lines } = openCareer(store);
-    const { text } = toEnd(flow);
-    const all = [...lines, text].join("\n");
-    expect(all).toMatch(/CAPTAIN D'AUVERGNE'S LETTER/);
-    expect(all).toMatch(/nothing of it go in the Gazette/);
+    // Each question answered with its first choice; a page read goes on with any line.
+    const said: string[] = [];
+    for (let i = 0, r: FlowResult = { lines: [] }; i < 12 && !r.then; i++) { r = flowLine(flow, "1"); said.push(...r.lines); }
+    const all = [...lines, ...said].join("\n");
+    expect(all).toMatch(/GOREY ROADS/);
+    expect(all).toMatch(/MONT ORGUEIL/);
+    expect(all).toMatch(/SIR EDMUND'S ANSWER/);
+    expect(all).toMatch(/nothing of it goes in\s+the Gazette/);
     expect(all).toMatch(/There is no more of the career yet\./);
+    // Esteem in the service in place of the Gazette, and the letters kept.
+    expect(papers(store.now()!).join(" ")).toMatch(/Spoken of in the service: a particular service on the Breton coast, 1796\./);
+    expect(store.now()!.letters.at(-1)!.from).toBe("Admiral Sir Edmund Carrow");
   });
 });

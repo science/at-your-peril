@@ -8,7 +8,7 @@
 export type MissionId = "first-command" | "a-particular-service";
 
 /** The scenes between missions (interlude.ts). */
-export type SceneId = "letters" | "dockyard" | "flagship" | "jersey" | "passengers" | "council" | "service-close";
+export type SceneId = "letters" | "dockyard" | "flagship" | "jersey" | "passengers" | "council" | "service-close" | "carrow-answer";
 
 /** A step of the career: a mission or a scene. */
 export type StepId = MissionId | SceneId;
@@ -61,8 +61,8 @@ export const MISSIONS: Record<MissionId, Mission> = {
     title: "A particular service: four passengers for the Breton coast, 1796",
     // The landing night first; the week that follows is played in the career's own pages (mission-2-joined.md).
     level: "landing",
-    // Closed by Captain d'Auvergne's private letter (mission-2-joined.md, J7 3), then nothing more yet.
-    route: () => ({ passed: true, next: ["service-close"] }),
+    // Closed at Gorey and Mont Orgueil, then by Sir Edmund's answer to d'Auvergne's letter (T110), then nothing more yet.
+    route: () => ({ passed: true, next: ["service-close", "carrow-answer"] }),
   },
 };
 

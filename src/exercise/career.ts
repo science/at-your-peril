@@ -63,6 +63,8 @@ export interface Acquaintance {
   regard: number;
   /** The yards where he has friends: his grudge against the captain makes them slower for him (yards.ts). */
   friendsAt?: Yard[];
+  /** How the captain last saw him, for the papers and for a later mission to meet him again (T110). */
+  last?: string;
 }
 
 /** One entry of the ledger: whom he has served, whom he owes, and who holds a harm against him, with the cause. */
@@ -124,6 +126,11 @@ export interface Career {
   money: { owed: number; paid: number; private: number; debt: number };
   /** Actions printed in the Gazette. */
   gazetted: string[];
+  /**
+   * Services spoken of within the service and never printed (T110: "nothing of this goes in the Gazette"): esteem by
+   * another road than the Gazette's. Absent in older saves.
+   */
+  esteem?: string[];
   /** Stains on his name, until a gazetted action washes one out ("the prize-hunter"). */
   stains: string[];
   record: Deed[];
@@ -352,7 +359,7 @@ export function migrateCareer(raw: unknown): Career {
   if (c.version === 1) return withBook(fromVersion1(raw as Record<string, unknown>));
   if (c.version === 2) return withBook(fromVersion2(raw as Record<string, unknown>));
   if (c.version !== CAREER_VERSION) throw new Error(`a career save of version ${String(c.version)}, not ${CAREER_VERSION}`);
-  return withServiceScenes(withBook(c as Career));
+  return withCarrowAnswer(withServiceScenes(withBook(c as Career)));
 }
 
 /**
@@ -388,6 +395,11 @@ export interface Service {
 /** The night the passengers are landed: as chosen at Jersey, else the dark of the moon (a career that skipped it, or none). */
 export function serviceNight(c?: Career | null): "dark" | "half-moon" {
   return c?.service?.night ?? "dark";
+}
+
+/** A career saved waiting at mission 2's close before Sir Edmund's answer followed it (T110) is given it. */
+function withCarrowAnswer(c: Career): Career {
+  return c.path.length === 1 && c.path[0] === "service-close" ? { ...c, path: ["service-close", "carrow-answer"] } : c;
 }
 
 /** A career saved waiting at mission 2 before its opening scenes were written (T84) is given them. */

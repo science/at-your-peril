@@ -11,7 +11,7 @@ import { paragraphs } from "./intro.ts";
 import { council, jersey, passengers } from "./jersey.ts";
 import type { Choice, Effect, Scene, SceneScript } from "./scenes.ts";
 import { grudgesAt, yardFavour } from "./yards.ts";
-import { serviceClose } from "./service-close.ts";
+import { carrowAnswer, serviceClose } from "./service-close.ts";
 
 /** How the first command came out, for the variants: skipped is told as par (the-full-game.md, decided 7). */
 function firstOutcome(c: Career): Outcome {
@@ -160,4 +160,4 @@ function flagship(c: Career): SceneScript {
   };
 }
 
-export const SCENES: Record<SceneId, Scene> = { letters, dockyard, flagship, jersey, passengers, council, "service-close": serviceClose };
+export const SCENES: Record<SceneId, Scene> = { letters, dockyard, flagship, jersey, passengers, council, "service-close": serviceClose, "carrow-answer": carrowAnswer };

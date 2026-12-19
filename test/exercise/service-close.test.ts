@@ -1,0 +1,164 @@
+/**
+ * Mission 2's close as the user changed it (tickets.md, T110; mission-2-joined.md, Decided here 15 to 19): after the
+ * pickup a scene at Gorey and Mont Orgueil with the passengers and Captain d'Auvergne, then d'Auvergne's private letter
+ * to Admiral Sir Edmund Carrow and Sir Edmund's answer; esteem in the service in place of the Gazette.
+ */
+import { describe, expect, it } from "vitest";
+import { acquaintance, migrateCareer, newCareer, type Career } from "../../src/exercise/career.ts";
+import { pickupEnded } from "../../src/exercise/service.ts";
+import { createWeek } from "../../src/exercise/week.ts";
+import { SCENES } from "../../src/exercise/interlude.ts";
+import { applyEffects, type Effect, type SceneScript } from "../../src/exercise/scenes.ts";
+import { PASSENGERS, RENOUF } from "../../src/exercise/jersey.ts";
+import { papers } from "../../src/exercise/papers.ts";
+
+/** A career that met d'Auvergne and the passengers at Jersey, waiting at the pickup with a week done. */
+function atPickup(destroyed: string[], o: { prizes?: string[]; renouf?: boolean; killed?: number } = {}): Career {
+  let c = newCareer("Thomas Hale");
+  const meetHim = SCENES.jersey(c).beats[1]!.choices![2]!.effects;
+  const met: Effect[] = [...meetHim, ...PASSENGERS.map((p) => ({ meet: p })), ...(o.renouf ? [{ meet: RENOUF }] : [])];
+  c = applyEffects(c, met, "jersey");
+  const week = createWeek(3);
+  for (const b of destroyed) week.targets[b] = "destroyed";
+  week.prizes = o.prizes ?? [];
+  week.killed = o.killed ?? 0;
+  return { ...c, path: ["a-particular-service"], service: { part: "pickup", landed: "landed", week } };
+}
+
+const text = (s: SceneScript) => s.beats.flatMap((b) => b.lines).join(" ").replace(/\s+/g, " ");
+const regard = (c: Career, id: string) => acquaintance(c, id)?.regard ?? NaN;
+
+describe("the close's steps, and esteem in place of the Gazette", () => {
+  it("the pickup is followed by Gorey and Mont Orgueil, then Sir Edmund's answer", () => {
+    const c = pickupEnded(atPickup(["erquy"]), "taken-off");
+    expect(c.path).toEqual(["service-close", "carrow-answer"]);
+    expect(c.gazetted).toEqual([]);
+  });
+
+  it("Sir Edmund's regard and the seamanship standing move as a gazetted action's would: +2, +1, 0", () => {
+    const before = atPickup([]);
+    const by = (destroyed: string[]) => {
+      const c = pickupEnded(atPickup(destroyed), "taken-off");
+      return { carrow: regard(c, "carrow") - regard(before, "carrow"), sea: c.standing.seamanship - before.standing.seamanship, dauvergne: regard(c, "dauvergne") - regard(before, "dauvergne") };
+    };
+    expect(by(["erquy", "la-latte"])).toEqual({ carrow: 2, sea: 2, dauvergne: 2 });
+    expect(by(["erquy"])).toEqual({ carrow: 1, sea: 1, dauvergne: 1 });
+    expect(by([])).toEqual({ carrow: 0, sea: 0, dauvergne: -1 });
+  });
+
+  it("an approved or distinguished service is spoken of in the service, in the papers beside the Gazette", () => {
+    const c = pickupEnded(atPickup(["erquy"]), "taken-off");
+    expect(c.esteem).toEqual(["a particular service on the Breton coast, 1796"]);
+    expect(papers(c).join(" ")).toMatch(/Spoken of in the service: a particular service on the Breton coast, 1796\./);
+    expect(pickupEnded(atPickup([]), "taken-off").esteem ?? []).toEqual([]);
+  });
+
+  it("a career saved waiting at the old close alone is given Sir Edmund's answer after it", () => {
+    const old = { ...pickupEnded(atPickup(["erquy"]), "taken-off"), path: ["service-close"] };
+    expect(migrateCareer(JSON.parse(JSON.stringify(old))).path).toEqual(["service-close", "carrow-answer"]);
+  });
+});
+
+describe("Gorey and Mont Orgueil: the passengers go ashore, and d'Auvergne hears the week", () => {
+  const scene = (c: Career) => SCENES["service-close"](c);
+
+  it("each passenger parts by how he stands, and the abbé names the men lost", () => {
+    const c = pickupEnded(atPickup(["erquy"], { killed: 7 }), "taken-off");
+    c.ashore.find((a) => a.id === "kerhallec")!.regard = 2;
+    const warm = text(scene(c));
+    expect(warm).toMatch(/the count/i);
+    expect(warm).toMatch(/Mademoiselle Corlay/);
+    expect(warm).toMatch(/the abbé/i);
+    expect(warm).toMatch(/seven/);
+    c.ashore.find((a) => a.id === "kerhallec")!.regard = -1;
+    expect(text(scene(c))).not.toEqual(warm);
+  });
+
+  it("an officer lost is named by the abbé", () => {
+    const c = pickupEnded(atPickup(["erquy"], { killed: 3 }), "taken-off");
+    const lisle = c.people.find((p) => p.role === "second-lieutenant")!;
+    lisle.fate = "killed";
+    expect(text(scene(c))).toContain(lisle.name);
+  });
+
+  it("Renouf comes into it only if he was shipped", () => {
+    expect(text(scene(pickupEnded(atPickup(["erquy"]), "taken-off")))).not.toMatch(/Renouf/);
+    expect(text(scene(pickupEnded(atPickup(["erquy"], { renouf: true }), "taken-off")))).toMatch(/Renouf/);
+  });
+
+  it("how he parts with them moves their regard, and each is remembered as he last saw them", () => {
+    const c = pickupEnded(atPickup(["erquy"]), "taken-off");
+    const [castle, ship, again] = scene(c).beats[0]!.choices!;
+    const up = applyEffects(c, castle!.effects, "service-close");
+    expect(regard(up, "kerhallec")).toBe(regard(c, "kerhallec") + 1);
+    expect(regard(up, "corlay")).toBe(regard(c, "corlay") + 1);
+    for (const p of PASSENGERS) expect(acquaintance(up, p.id)!.last).toMatch(/Gorey|Mont Orgueil|castle/);
+    expect(papers(up).join(" ")).toMatch(/Last seen: /);
+    const stayed = applyEffects(c, ship!.effects, "service-close");
+    expect(stayed.people.find((p) => p.role === "first-lieutenant")!.regard).toBe(c.people.find((p) => p.role === "first-lieutenant")!.regard + 1);
+    const asked = applyEffects(c, again!.effects, "service-close");
+    expect(regard(asked, "corlay")).toBe(regard(c, "corlay") + 1);
+    expect(asked.ledger.some((e) => e.who === "corlay" && e.kind === "owes-him")).toBe(true);
+  });
+
+  it("what he tells d'Auvergne moves his regard; asking for the ship again is a presumption unless he stands well", () => {
+    const c = pickupEnded(atPickup(["erquy"]), "taken-off");
+    const [all, done, again] = scene(c).beats[1]!.choices!;
+    expect(regard(applyEffects(c, all!.effects, "x"), "dauvergne")).toBe(regard(c, "dauvergne") + 1);
+    expect(regard(applyEffects(c, done!.effects, "x"), "dauvergne")).toBe(regard(c, "dauvergne"));
+    const cold = structuredClone(c);
+    cold.ashore.find((a) => a.id === "dauvergne")!.regard = 0;
+    expect(regard(applyEffects(cold, SCENES["service-close"](cold).beats[1]!.choices![2]!.effects, "x"), "dauvergne")).toBe(-1);
+    expect(regard(applyEffects(c, again!.effects, "x"), "dauvergne")).toBe(regard(c, "dauvergne") + 1);
+  });
+});
+
+describe("Sir Edmund's answer, with the copy of d'Auvergne's letter to him", () => {
+  const scene = (c: Career) => SCENES["carrow-answer"](c);
+
+  it("d'Auvergne writes to Sir Edmund, not to him: warm, plain or cold, and never for the Gazette", () => {
+    const warm = text(scene(pickupEnded(atPickup(["erquy", "la-latte"]), "taken-off")));
+    const plain = text(scene(pickupEnded(atPickup(["erquy"]), "taken-off")));
+    const cold = text(scene(pickupEnded(atPickup([]), "taken-off")));
+    expect(plain).toMatch(/Sir Edmund/);
+    expect(plain).toMatch(/Gazette/);
+    expect(warm).toMatch(/warmest/);
+    expect(plain).not.toMatch(/warmest/);
+    expect(cold).toMatch(/hoped for more/);
+  });
+
+  it("names the batteries, the prizes, a stranding and the men lost, the officers by name", () => {
+    const c = pickupEnded(atPickup(["erquy"], { killed: 22 }), "taken-off");
+    c.service!.stranded = { pickup: "rock" };
+    const mate = c.people.find((p) => p.role === "second-lieutenant")!;
+    mate.fate = "taken";
+    const t = text(scene(c));
+    expect(t).toMatch(/Cap d'Erquy|Erquy/);
+    expect(t).toMatch(/twenty-two/);
+    expect(t).toMatch(/aground/);
+    expect(t).toContain(mate.name);
+  });
+
+  it("Sir Edmund answers by the outcome and by how he stands", () => {
+    const warm = text(scene(pickupEnded(atPickup(["erquy", "la-latte"]), "taken-off")));
+    const cold = text(scene(pickupEnded(atPickup([]), "taken-off")));
+    expect(warm).not.toEqual(cold);
+    expect(warm).toMatch(/Edmund Carrow|E\. Carrow/);
+  });
+
+  it("the letters kept, Sir Edmund answered, or the copy burned as d'Auvergne would wish", () => {
+    const c = pickupEnded(atPickup(["erquy"]), "taken-off");
+    const [keep, answer, burn] = scene(c).beats.at(-1)!.choices!;
+    const kept = applyEffects(c, keep!.effects, "carrow-answer");
+    expect(kept.letters.slice(-2).map((l) => [l.from, l.to])).toEqual([
+      ["Captain d'Auvergne", "Admiral Sir Edmund Carrow"], ["Admiral Sir Edmund Carrow", c.name],
+    ]);
+    expect(regard(applyEffects(c, answer!.effects, "x"), "carrow")).toBe(regard(c, "carrow") + 1);
+    const burned = applyEffects(c, burn!.effects, "x");
+    expect(regard(burned, "dauvergne")).toBe(regard(c, "dauvergne") + 1);
+    expect(burned.letters.length).toBe(c.letters.length + 1);
+    // An empty service: answering at once flatters nobody.
+    const e = pickupEnded(atPickup([]), "taken-off");
+    expect(regard(applyEffects(e, scene(e).beats.at(-1)!.choices![1]!.effects, "x"), "carrow")).toBe(regard(e, "carrow"));
+  });
+});

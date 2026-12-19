@@ -1368,6 +1368,26 @@ reckoning's error, and nothing said how far out that might be.
   off the west point's reef. The route into the cove now ends off the drying line, about 650 m from its head. (2) Below,
   a light seen ashore is told once: the call carries the flashes, and the watch's report is not told as well
   (`ShoreLight.inCall`, set by `callTheCaptain`).
+### T110: mission 2's close as the user changed it (2026-12-18, mission2-close worktree)
+
+The user approved mission-2-joined.md's J7 1 and 2 as written (built in j6-faults, below) and changed the close (J7 3);
+the decisions are the plan's Decided here 15 to 19.
+- **The steps:** mission 2's route is `["service-close", "carrow-answer"]` (missions.ts). A save waiting at
+  `service-close` alone is given `carrow-answer` on load (`withCarrowAnswer`, career.ts).
+- **`service-close`** (`serviceClose`, `src/exercise/service-close.ts`) is now Gorey and Mont Orgueil. The passengers'
+  goodbyes are by their regard and the week (`farewells`: the berth, the nephew's answer, the men lost and the officers
+  lost by name, a stranding, Renouf if shipped). Parting moves their regard and writes `Acquaintance.last` (the
+  effect `{ last, words }` in scenes.ts), shown in the papers as "Last seen". Then d'Auvergne hears the week, and
+  what the captain tells him moves his regard.
+- **`carrow-answer`** (`carrowAnswer`): the copy of d'Auvergne's letter to Sir Edmund (`dauvergneLetter`, read with
+  his regard as the scene left it) and Sir Edmund's answer (`carrowLetter`); keep both, answer him, or burn the copy.
+- **Esteem in place of the Gazette:** mission 2's standing table (standing.ts) moves Carrow's regard and seamanship
+  (+2, +1, 0) and, through `OutcomeStanding.regard`, d'Auvergne's (+2, +1, -1); `OutcomeStanding.esteem` writes
+  `Career.esteem`, shown in the papers as "Spoken of in the service". `ledgerLine` (papers.ts) names Mademoiselle
+  Corlay rather than "He".
+- **Tests:** `test/exercise/service-close.test.ts`; the close through the career flow in
+  `test/cli/career-flow.test.ts`; `service.test.ts` and `stranded.test.ts` read the letter in `carrow-answer`.
+
 ### J6's faults, first part (2026-12-18, j6-faults worktree)
 
 From the agent's UAT of mission 2 (`docs/review/mission-2-agent-uat-2026-12-18.md`) and mission-2-joined.md's J7.
@@ -1382,7 +1402,8 @@ From the agent's UAT of mission 2 (`docs/review/mission-2-agent-uat-2026-12-18.m
 - **Men lost ashore** (J7 2): `Week.officers`, `RaidPlayed.lost` (4b fills it from the raid), `partyStrength`, the
   master reporting with the first lieutenant away, `Person.fate` in the career, the lent marines' cost to Carrow.
 - **The close** (J7 3): the scene `service-close` (`src/exercise/service-close.ts`), d'Auvergne's letter; mission 2's
-  outcomes are distinguished, approved and empty, with its standing table, and d'Auvergne as its admiral.
+  outcomes are distinguished, approved and empty, with its standing table, and d'Auvergne as its admiral. Changed by
+  T110 (above): Gorey and Mont Orgueil, then Sir Edmund's answer; Carrow is the table's admiral.
 - Still to do from J7: 4 (the reckoning hove to, and the master's warnings from his reckoning) and 5 (waiting for
   eight); and J6's smaller findings (the coordinator's list, 2026-12-18).
 

@@ -56,6 +56,6 @@ describe("stranded at the pickup's end", () => {
     const before: Career = { ...atLanding(), service: { part: "pickup", landed: "landed", week } };
     const plain = pickupEnded(structuredClone(before), "taken-off"), c = pickupEnded(structuredClone(before), "taken-off", rock);
     expect(acquaintance(c, "dauvergne")!.regard).toBe(acquaintance(plain, "dauvergne")!.regard - 2);
-    expect(SCENES["service-close"](c).beats.flatMap((b) => b.lines).join(" ")).toMatch(/aground/);
+    expect(SCENES["carrow-answer"](c).beats.flatMap((b) => b.lines).join(" ")).toMatch(/aground/);
   });
 });

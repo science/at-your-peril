@@ -15,6 +15,10 @@ export interface OutcomeStanding {
   /** The company's spirits (T83, S3: the sloop lost). */
   spirits?: number;
   stain?: string;
+  /** Others' regard moved besides the admiral's, by id (T110: d'Auvergne's, who saw the service). */
+  regard?: Record<string, number>;
+  /** Spoken of within the service, never printed (T110): written to `Career.esteem`. */
+  esteem?: string;
 }
 
 /** The first command's table (the-career-frame.md). The skip moves what par does, and nothing better. */
@@ -28,15 +32,19 @@ export const FIRST_COMMAND_STANDING: Partial<Record<Outcome, OutcomeStanding>> =
 };
 
 /** The admiral whose regard a mission's outcome moves. */
-const ADMIRAL: Record<MissionId, string> = { "first-command": "carrow", "a-particular-service": "dauvergne" };
+const ADMIRAL: Record<MissionId, string> = { "first-command": "carrow", "a-particular-service": "carrow" };
+
+/** Mission 2 spoken of in the service (T110). */
+const SERVICE_ESTEEM = "a particular service on the Breton coast, 1796";
 
 const STANDING: Record<MissionId, Partial<Record<Outcome, OutcomeStanding>>> = {
   "first-command": FIRST_COMMAND_STANDING,
-  // Captain d'Auvergne's opinion of the service, and the seamanship the service saw (J7 3; ESTIMATE).
+  // Esteem in the service in place of the Gazette (T110; ESTIMATE): Sir Edmund's regard and the seamanship standing as
+  // a gazetted action's (+2, +1, 0), d'Auvergne's own opinion of the service as before (+2, +1, -1).
   "a-particular-service": {
-    distinguished: { admiral: 2, seamanship: 1, spirits: 1 },
-    approved: { admiral: 1 },
-    empty: { admiral: -1 },
+    distinguished: { admiral: 2, seamanship: 2, spirits: 1, regard: { dauvergne: 2 }, esteem: SERVICE_ESTEEM },
+    approved: { admiral: 1, seamanship: 1, regard: { dauvergne: 1 }, esteem: SERVICE_ESTEEM },
+    empty: { regard: { dauvergne: -1 } },
   },
 };
 
@@ -58,6 +66,8 @@ export function recordOutcome(c: Career, mission: MissionId, outcome: Outcome, o
   const s = STANDING[mission][outcome] ?? {};
   const admiral = out.ashore.find((p) => p.id === ADMIRAL[mission]);
   if (admiral && s.admiral) admiral.regard += s.admiral;
+  for (const [id, by] of Object.entries(s.regard ?? {})) { const a = out.ashore.find((p) => p.id === id); if (a) a.regard += by; }
+  if (s.esteem && !(out.esteem ??= []).includes(s.esteem)) out.esteem.push(s.esteem);
   if (s.seamanship) out.standing.seamanship += s.seamanship;
   if (s.spirits) out.spirits += s.spirits;
   const officers = (s.officers ?? 0) - (o.heavyLoss ? 1 : 0);

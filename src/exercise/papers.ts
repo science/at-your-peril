@@ -63,10 +63,11 @@ export function socialLine(n: number): string {
   return "Your family is in trade, and you are not let forget it.";
 }
 
-function ledgerLine(e: LedgerEntry): string {
-  if (e.kind === "grudge") return `He has not forgotten that ${e.cause}.`;
-  if (e.kind === "he-owes") return `You are in his debt: ${e.cause}.`;
-  return `He is obliged to you: ${e.cause}.`;
+/** A ledger entry in the papers; `who` names the person ("Mademoiselle Corlay"), else "He". */
+function ledgerLine(e: LedgerEntry, who = "He"): string {
+  if (e.kind === "grudge") return `${who} has not forgotten that ${e.cause}.`;
+  if (e.kind === "he-owes") return who === "He" ? `You are in his debt: ${e.cause}.` : `You are in ${who}'s debt: ${e.cause}.`;
+  return `${who} is obliged to you: ${e.cause}.`;
 }
 
 function yardLedgerLine(e: LedgerEntry): string {
@@ -86,6 +87,7 @@ export function papers(c: Career): string[] {
   out.push("", "YOUR NAME IN THE SERVICE");
   out.push(...wrap(socialLine(c.standing.social), "  ", "  "), ...wrap(seamanshipLine(c.standing.seamanship), "  ", "  "));
   for (const g of c.gazetted) out.push(...wrap(`Gazetted: ${g}.`, "    ", "  "));
+  for (const g of c.esteem ?? []) out.push(...wrap(`Spoken of in the service: ${g}.`, "    ", "  "));
   for (const s of c.stains) out.push(...wrap(`Said of you: ${s}.`, "    ", "  "));
   out.push("", "LETTERS");
   if (!c.letters.length) out.push("  None yet kept.");
@@ -102,8 +104,9 @@ export function papers(c: Career): string[] {
   if (m.debt) out.push(`  Your debts: ${pounds(m.debt)}.`);
   out.push("", "THE PEOPLE YOU KNOW");
   for (const p of c.ashore) {
-    const notes = c.ledger.filter((e) => e.who === p.id).map(ledgerLine);
-    out.push(...wrap(`${p.name}, ${p.who}: ${regardLine(p.regard)}. ${notes.join(" ")}`.trim(), "    ", "  "));
+    const notes = c.ledger.filter((e) => e.who === p.id).map((e) => ledgerLine(e, p.id === "corlay" ? p.short : "He"));
+    const last = p.last ? ` Last seen: ${p.last}.` : "";
+    out.push(...wrap(`${p.name}, ${p.who}: ${regardLine(p.regard)}.${last} ${notes.join(" ")}`.trim(), "    ", "  "));
   }
   const yards = (Object.keys(YARDS) as Yard[]).filter((y) => yardFavour(c, y) !== 0 || c.ledger.some((e) => e.who === y));
   if (yards.length) out.push("", "THE DOCKYARDS");
@@ -114,7 +117,7 @@ export function papers(c: Career): string[] {
   out.push("", "YOUR OFFICERS AND PEOPLE");
   out.push(...wrap(spiritsLine(c.spirits), "  ", "  "));
   for (const p of c.people) {
-    const notes = c.ledger.filter((e) => e.who === p.role).map(ledgerLine);
+    const notes = c.ledger.filter((e) => e.who === p.role).map((e) => ledgerLine(e));
     out.push(...wrap(`${p.name}, ${ROLE(p.role)}: ${officerLine(p.regard)}. ${notes.join(" ")}`.trim(), "    ", "  "));
   }
   out.push("", "THE SHIP");
