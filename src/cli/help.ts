@@ -1893,6 +1893,42 @@ ${more("dev-mode.md")}`,
     examples: { commands: ["dev on", "rudder 10", "set jib", "furl fore-royal", "wind SW 15 5", "dev off"] },
   },
   {
+    id: "nerve", title: "The people's nerve in action (--nerve)", aliases: ["people", "morale", "flagging", "running below", "the men"],
+    summary: "with --nerve, your people may flag and break under fire; the first lieutenant tells you",
+    guide: "nerve.md",
+    body: `THE PEOPLE'S NERVE IN ACTION
+
+Played with --nerve (off by default while it is built): npm start first-command -- --nerve.
+
+At quarters each gun crew (a pair of guns), the sail trimmers and the marines has its own nerve.
+It wears down as men fall about them and in the ship, with each shock, and over a long fight.
+A good company, and men who believe in their captain, stand far more than a raw one.
+
+  flagging   the guns are served slower and laid worse; the people still stand
+  breaking   at a shock, a flagging crew may give way: its men go below over a minute
+  broken     a few men stay, but the guns are silent; trimmers gone leave the braces short
+  rallied    men coming back up to their guns
+
+The shocks: a raking shot (it shakes the guns at the end it comes in at), the captain or the
+officers struck down, a gun bursting, fire, being boarded. A fresh crew does not break at one
+shock; a worn one may. Losses alone never break a crew: they keep firing until a shock comes.
+
+The first lieutenant tells you as it happens:
+  "The men at the after guns are flagging, sir: they're slow in serving them."
+  "Men leaving the after guns for the hatchways, sir!"
+  "They're running below, sir! The after guns are silent."
+
+Ask him at any time:
+  how are the people?     away from quarters, what kind of company she is and how they stand
+                          toward you; at quarters, which guns stand and which do not
+
+The company's temper comes from your career: men who think the world of you hold longer.
+The remedies (rallying them, officers to the hatchways) come next.
+
+${more("nerve.md")}`,
+    examples: { orders: ["how are the people?"] },
+  },
+  {
     id: "aboard", title: "Words aboard: a landsman's word, and the sea's", aliases: ["words aboard", "landsman", "landsman's", "left", "right", "modern", "kitchen", "bedroom", "upstairs", "downstairs"],
     summary: "say it as a landsman and it is done; the officer answers in the sea's word",
     guide: "words-aboard.md",
