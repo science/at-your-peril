@@ -84,8 +84,9 @@ function landfall(world: World, seed: number, level: string): void {
   r.x = s.x + nm * NAUTICAL_MILE * Math.sin(dir);
   r.y = s.y + nm * NAUTICAL_MILE * Math.cos(dir);
   r.departure = { t: world.t, x: r.x, y: r.y };
-  // What he would say of it: two miles, the most a landfall from Jersey is out (his estimate, not the error drawn).
-  knownPoint(world, LANDFALL_NM.most * NAUTICAL_MILE, { kind: "land", name: "Jersey" });
+  // What he would say of it: two miles, the most a landfall is out (his estimate, not the error drawn). The landing comes
+  // from Jersey; the pickup from a week in the offing, the land lost as she stood off (the agent's UAT, 2026-12-19).
+  knownPoint(world, LANDFALL_NM.most * NAUTICAL_MILE, { kind: "land", name: level === "pickup" ? "the land" : "Jersey" });
 }
 
 /** The landing level: the night chosen at Jersey if one is given (the career's serviceNight), else the dark of the moon. */

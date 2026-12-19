@@ -9,6 +9,7 @@ import { LEVELS } from "../../src/cli/levels.ts";
 import { startLevel } from "../../src/cli/game.ts";
 import { levelAim } from "../../src/orders/level-orders.ts";
 import { stepWorld } from "../../src/orders/world.ts";
+import { doubtWords } from "../../src/orders/dead-reckoning.ts";
 
 describe("the pickup night", () => {
   it("is the seventh night after the landing, the passengers ashore at the cove, their light to show", () => {
@@ -19,6 +20,10 @@ describe("the pickup night", () => {
     expect(w.lanterns![0]).toMatchObject({ party: "passengers" });
     expect(w.levelOrders).toMatchObject({ id: "pickup" });
     expect(w.levelOrders!.lines.join(" ")).toMatch(/take off/i);
+  });
+
+  it("the master's doubt stands on the land lost coming in from the offing, not on Jersey, a week behind her (the agent's UAT, 2026-12-19)", () => {
+    expect(doubtWords(pickupLevel(6))).toBe("No fix since we lost the land, sir: I'd not swear to her within two miles.");
   });
 
   it("gives the aim of the moment from its orders", () => {
