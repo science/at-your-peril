@@ -61,6 +61,9 @@ export const LUGGER: ShipClass = {
   },
   guns: 8,
   complement: 50,
+  // Her sweeps (docs/design/sweeps.md; ESTIMATES): twelve, two men to each, 2½ knots in a flat calm; luggers were light
+  // and built to row.
+  sweeps: { count: 12, menEach: 2, outSeconds: 120, inSeconds: 60, calmKn: 2.5 },
   // Eight French long 6-pounders, four a side, the plan's "8 to 10 small guns" (ESTIMATE: the places
   // spread along her waist, the sills 3 ft above the water).
   armament: armament([

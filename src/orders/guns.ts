@@ -53,6 +53,7 @@ import type { GameEvent } from "./types.ts";
 // world.ts imports this module too; each uses the other only inside functions, so the cycle is safe.
 import { envOf, ours, seedFor, type Vessel, type World } from "./world.ts";
 import { Rng } from "../core/rng.ts";
+import { TIRED_LOADING } from "./sweeps.ts";
 
 export { CAST_LOOSE_S, LOAD_S, RUN_OUT_S, SECURE_S } from "../crew/gun-drill.ts";
 
@@ -308,16 +309,21 @@ export function gunSkill(v: Vessel, _g?: GunSpec): number {
   return gunnerySkill(v.ship.crew);
 }
 
-/** Time over a step at this gun against an average full crew's; null if too few men are left to work it. */
-export function gunPace(v: Vessel, st: GunsState, g: GunSpec): number | null {
-  return paceAt(v, st, g, drillPace(gunSkill(v, g)));
+/**
+ * Time over a step at this gun against an average full crew's; null if too few men are left to work it. Given the time,
+ * a crew with men back from the sweeps works TIRED_LOADING slower (sweeps.md, S3b).
+ */
+export function gunPace(v: Vessel, st: GunsState, g: GunSpec, t?: number): number | null {
+  return paceAt(v, st, g, drillPace(gunSkill(v, g)), t);
 }
 
 /** gunPace with the drill's pace for her crew's skill given: worked out once a step for all her guns (T16). */
-function paceAt(v: Vessel, st: GunsState, g: GunSpec, drill: number): number | null {
+function paceAt(v: Vessel, st: GunsState, g: GunSpec, drill: number, t?: number): number | null {
   const bill = billOf(v.cls), crew = bill.crewOf[g.id]!, full = fullCrews(bill)[crew]!;
   const men = crewPace(st.men?.[crew] ?? full, full);
-  return men === null ? null : men * drill;
+  if (men === null) return null;
+  const tired = t !== undefined && v.sweeps?.tired ? v.sweeps.tired[crew] : undefined;
+  return tired !== undefined && t! < tired ? (men * drill) / TIRED_LOADING : men * drill;
 }
 
 const FULL_CREWS = new WeakMap<QuarterBill, Record<string, number>>();
@@ -387,7 +393,7 @@ function estimate(world: World, v: Vessel, st: GunsState, guns: readonly GunSpec
   const all = v.cls.armament ?? [];
   let most = 0;
   for (const g of guns) {
-    const s = st.state[g.id]!, pace = gunPace(v, st, g);
+    const s = st.state[g.id]!, pace = gunPace(v, st, g, world.t);
     if (pace === null || unmanned(st, g)) continue;
     let seconds = s.busy ? Math.max(0, s.busy.until - world.t) / pace : 0;
     const stage = s.busy && !s.busy.load ? s.busy.to : s.stage;
@@ -444,7 +450,7 @@ export function gunReadyTimes(world: World, side?: GunSide, v: Vessel = ours(wor
   for (const g of (v.cls.armament ?? []).filter((x) => onSide(x, side))) {
     const s = st.state[g.id];
     if (!s || s.dismounted || s.overboard || s.chase || s.shifting || unmanned(st, g)) continue;
-    const pace = gunPace(v, st, g);
+    const pace = gunPace(v, st, g, world.t);
     if (pace === null) continue;
     if (s.stage === "run-out" && s.loaded && !s.busy) {
       out.push({ gun: g, seconds: Math.max(0, (s.readyAt ?? world.t) - world.t) });
@@ -678,7 +684,7 @@ export function stepGuns(world: World, v: Vessel = ours(world)): GameEvent[] {
   // Her roll and her crew's skill are the same for every gun at this moment: each worked out once, when first wanted.
   let amplitude: number | undefined, drill: number | undefined;
   const awash = (g: GunSpec) => awashIn(amplitude ??= rollAt(t, v.cls, v.ship, envOf(world, v.ship), v.id).amplitude, v, g);
-  const pace = (g: GunSpec) => paceAt(v, st, g, drill ??= drillPace(gunSkill(v)));
+  const pace = (g: GunSpec) => paceAt(v, st, g, drill ??= drillPace(gunSkill(v)), t);
   for (const g of arm) {
     const s = st.state[g.id]!;
     if (s.dismounted) { s.stage = "secured"; s.want = "secured"; s.load = false; s.busy = null; s.loaded = null; continue; }

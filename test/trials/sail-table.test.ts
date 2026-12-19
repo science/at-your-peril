@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import { BEAUFORT } from "../../src/weather/beaufort.ts";
 import { besideCells, classFingerprint, measurePlan, tabledLadder, tabledPlan, wantsLadder } from "../../src/trials/sail-table.ts";
@@ -55,6 +56,11 @@ describe("the master's sail table", () => {
     expect(classFingerprint({ ...APOLLO, armament: [] })).toBe(classFingerprint(APOLLO));
     const { armament: _, ...without } = APOLLO;
     expect(classFingerprint(without)).toBe(classFingerprint(APOLLO));
+  });
+
+  it("is not made stale by her sweeps, which work only in a calm and are no part of her sailing (sweeps.md)", () => {
+    const { sweeps: _, ...without } = ALBATROSS;
+    expect(classFingerprint(without)).toBe(classFingerprint(ALBATROSS));
   });
 
   it("is ignored for a class that has changed since it was made", () => {

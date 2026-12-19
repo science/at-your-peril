@@ -9,6 +9,7 @@
 import { advancePitch } from "../sailing/pitch.ts";
 import { stepPrizes, type PrizeMaster } from "./prizes.ts";
 import type { Party } from "./parties.ts";
+import { stepSweeps, type SweepsAt } from "./sweeps.ts";
 import { slip, stepMotion } from "../objects/motion.ts";
 import { holdLashed, stepGrapple, type GrappleState } from "./grapnels.ts";
 import { boardingQuarry, holdPrize, stepBoardPrize, type PrizeBoarding } from "./board-prize.ts";
@@ -288,6 +289,8 @@ export interface Vessel {
   rulings?: Rulings;
   /** Work parties drawn off their stations (parties.ts): absent until the first is drawn. */
   parties?: Party[];
+  /** Her sweeps, once ordered out (docs/design/sweeps.md; src/orders/sweeps.ts). Absent until then. */
+  sweeps?: SweepsAt;
   /** Her people mustered to repel boarders, and since when (repel.ts, T82): absent unless they are. */
   repelling?: { since: number };
   /** Her anchors as they stand (anchors.ts, anchoring.md M2): absent until first asked for. */
@@ -581,6 +584,7 @@ export function stepWorld(world: World): GameEvent[] {
   // Tow lines: their pull on both ships, set before either is stepped; the tow's helm and sail (towing.md).
   clearPulls(world); // every pull is set again each step by whatever pulls (anchoring.md, M1)
   const towing = stepTows(world);
+  towing.push(...stepSweeps(world)); // the sweeps' push and turn (sweeps.md), set with the other pulls
   towing.push(...stepAnchors(world)); // cables to anchors on the bottom (anchors.ts, anchoring.md A2)
   steerTow(world, me);
   towing.push(...allowForTow(world, me));

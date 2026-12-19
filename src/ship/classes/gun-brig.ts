@@ -59,6 +59,8 @@ export const GUN_BRIG: ShipClass = {
   },
   guns: 12,
   complement: 80,
+  // Her sweeps (docs/design/sweeps.md; ESTIMATES): twelve, three men to each, 1¾ knots in a flat calm.
+  sweeps: { count: 12, menEach: 3, outSeconds: 180, inSeconds: 90, calmKn: 1.75 },
   // Six a side along her waist, the sills 4 ft above the water (ESTIMATES).
   armament: armament([
     { deck: "upper", kind: "french-long-6", each: 6, fore: 8.5, aft: -8, sill: feet(4) },

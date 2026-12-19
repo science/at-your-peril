@@ -1,0 +1,258 @@
+/**
+ * Sweeps (docs/design/sweeps.md; the research, docs/references/sweeps.md): the long oars of a brig-sloop, a gun-brig or
+ * a lugger, worked through ports low in her side, to move her and turn her in a calm.
+ *
+ * - Her class's `sweeps` gives how many, the men to each, the time to get them out and lay them in, and her speed in a
+ *   flat calm with every sweep manned. The push at rest is the hull's resistance at that speed, so a flat calm brings
+ *   her to it; with half the sweeps manned, half the push, and the speed by the square root: about 0.7.
+ * - The push is a pull (pulls.ts) along her keel. Above her calm speed it falls away, to nothing at SWEEP_STROKE_KN: a
+ *   blade pushes only while it moves aft faster than she moves ahead, so the sweeps help in a light air and not once
+ *   the sails draw (the Wizard's chase). It falls in a sea, from full at SEA_FULL to nothing at SEA_NONE.
+ * - With the helm wanting her on another heading, the sweeps turn her: the men on one side pull and the other back,
+ *   a couple about her centre (the Entreprenante "getting round" by her starboard sweeps).
+ * - The men are a work party, "sweeps" (parties.ts): the watch, or at quarters the hands to spare and then the gun
+ *   crews, aftmost first. Laid in, they go back when the sweeps are in.
+ * - After FATIGUE_AFTER at the sweeps the push falls by SWEEP_FATIGUE (the user, 2026-12-18; the Brevdrageren's crew
+ *   "nearly exhausted by their labour at the guns and at the sweeps"). Fresh men (relieving), or REST_SECONDS with the
+ *   sweeps laid in, end it. A gun crew with men back from the sweeps loads TIRED_LOADING slower for TIRED_FOR.
+ *
+ * `v.sweeps` is absent until her sweeps are first ordered out, so a game with none is unchanged.
+ */
+import { norm180 } from "../core/angles.ts";
+import { KNOT } from "../core/units.ts";
+import { drawParty, drawSurplus, partyMen, partyOf, type Party } from "./parties.ts";
+import { addPull } from "./pulls.ts";
+import { atQuarters } from "./quarters.ts";
+import type { GameEvent } from "./types.ts";
+import { ours, type Vessel, type World } from "./world.ts";
+
+/** At this speed through the water (kn) a sweep's blade no longer pushes her. ESTIMATE (sweeps.md). */
+export const SWEEP_STROKE_KN = 4;
+/** The share of the push lost when the men tire (the user, 2026-12-18: one figure for the party; ESTIMATE). */
+export const SWEEP_FATIGUE = 0.25;
+/** The men tire after this long at the sweeps (s). */
+export const FATIGUE_AFTER = 3600;
+/** A spell this long with the sweeps laid in rests them (s). */
+export const REST_SECONDS = 900;
+/** A gun crew with men back from the sweeps takes this much longer to load (ESTIMATE)... */
+export const TIRED_LOADING = 1.1;
+/** ...for this long after they leave the sweeps (s). */
+export const TIRED_FOR = 1800;
+/** The sea (m) in which the push is full, and in which it is gone. ESTIMATES. */
+const SEA_FULL = 0.5, SEA_NONE = 1.5;
+/** The heading's error (deg) at which every sweep is given to turning her. */
+const TURN_FULL = 20;
+/**
+ * The couple turning her, for a given push, as a share of the push times her length: calibrated so that the Albatross
+ * turns 90 degrees in about three minutes in a flat calm (sweeps.md, S2).
+ */
+const TURN_ARM = 0.3;
+
+/** Her sweeps, once ordered out. */
+export interface SweepsAt {
+  manned: "all" | "half";
+  /** When they are out and pulling (s), or were. */
+  ready: number;
+  /** Laid in, or being laid in: when they are in (s). */
+  laidIn?: number;
+  /** When the men at them came fresh (s). */
+  fresh: number;
+  /** "Sweeps out and manned" told. */
+  told?: true;
+  /** Gun crews with men back from the sweeps, and until when they load slower. */
+  tired?: Record<string, number>;
+}
+
+export const PARTY = "sweeps";
+
+const manShare = (manned: SweepsAt["manned"]) => (manned === "half" ? 0.5 : 1);
+
+/** The men her sweeps need, all or half manned. */
+export function sweepsMen(v: Vessel, manned: SweepsAt["manned"] = "all"): number {
+  const s = v.cls.sweeps;
+  return s ? Math.round(s.count * s.menEach * manShare(manned)) : 0;
+}
+
+/** Her sweeps are out, or going out, and not being laid in. */
+export const sweepsOut = (v: Vessel): boolean => !!v.sweeps && v.sweeps.laidIn === undefined;
+
+/** Her sweeps are pulling now. */
+export const sweepsPulling = (world: World, v: Vessel): boolean => sweepsOut(v) && world.t >= v.sweeps!.ready;
+
+/**
+ * The push of her sweeps along her keel (N) at speed `u` (m/s) in a sea of `sea` m: with every sweep manned and the
+ * men fresh, or as her sweeps stand at time `t` (how many manned, and whether the men are tired).
+ */
+export function sweepsPush(v: Vessel, u: number, sea: number, t?: number): number {
+  const spec = v.cls.sweeps;
+  if (!spec) return 0;
+  const calm = spec.calmKn * KNOT, stroke = SWEEP_STROKE_KN * KNOT;
+  const atRest = v.cls.hull.resistanceCoeff * calm * calm;
+  const pace = u <= calm ? 1 : Math.max(0, (stroke - u) / (stroke - calm));
+  const seaway = sea <= SEA_FULL ? 1 : Math.max(0, (SEA_NONE - sea) / (SEA_NONE - SEA_FULL));
+  const s = t === undefined ? undefined : v.sweeps;
+  const men = s ? manShare(s.manned) : 1;
+  const tired = s && t! - s.fresh >= FATIGUE_AFTER ? 1 - SWEEP_FATIGUE : 1;
+  return atRest * pace * seaway * men * tired;
+}
+
+export type SweepsOrder =
+  | { ok: true; men: number; from: "watch" | "guns" | "surplus"; silenced: number }
+  | { ok: false; why: "none" | "out" | "in" | "fast" | "sea" | "no men" };
+
+/** Why her sweeps cannot be got out now, if they cannot. */
+function cannotSweep(world: World, v: Vessel): SweepsOrder | null {
+  if (!v.cls.sweeps) return { ok: false, why: "none" };
+  if (v.ship.u > SWEEP_STROKE_KN * KNOT) return { ok: false, why: "fast" };
+  if (world.sea.waveHeight >= SEA_NONE) return { ok: false, why: "sea" };
+  return null;
+}
+
+/** Draw `men` to the party at the sweeps: the watch, or at quarters the hands to spare and then the after guns. */
+function draw(world: World, v: Vessel, men: number): SweepsOrder {
+  if (!atQuarters(world, v)) {
+    drawParty(world, v, PARTY, men, "watch");
+    return { ok: true, men, from: "watch", silenced: 0 };
+  }
+  const spare = drawSurplus(world, v, PARTY, men);
+  if (spare >= men) return { ok: true, men, from: "surplus", silenced: 0 };
+  const r = drawParty(world, v, PARTY, men - spare, "guns");
+  if (!r.ok) return spare ? { ok: true, men: spare, from: "surplus", silenced: 0 } : { ok: false, why: "no men" };
+  return { ok: true, men: spare + r.men, from: "guns", silenced: r.silenced };
+}
+
+/** Send `men` of the party at the sweeps back: the gun crews' first, then the hands to spare, then the watch. */
+function shed(v: Vessel, men: number): void {
+  const p = partyOf(v, PARTY);
+  if (!p) return;
+  const order = [...Object.keys(p.from).filter((k) => k !== "surplus" && k !== "watch"), "surplus", "watch"];
+  for (const k of order) {
+    const take = Math.min(men, p.from[k] ?? 0);
+    if (take <= 0) continue;
+    p.from[k]! -= take;
+    if (!p.from[k]) delete p.from[k];
+    men -= take;
+    if (!men) break;
+  }
+}
+
+/** The gun crews a party took men from: they load slower for a while once the men are back (S3b). */
+function markTired(world: World, v: Vessel, p: Party | undefined): void {
+  const s = v.sweeps;
+  if (!s || !p) return;
+  for (const k of Object.keys(p.from)) if (k !== "surplus" && k !== "watch") (s.tired ??= {})[k] = world.t + TIRED_FOR;
+}
+
+/** Let the party at the sweeps go: the men back to their stations. */
+function release(world: World, v: Vessel): void {
+  const p = partyOf(v, PARTY);
+  markTired(world, v, p);
+  if (p) p.from = {};
+}
+
+/**
+ * "Out sweeps" (all, or "man half the sweeps"): the men drawn now, the sweeps pulling after her class's time to get them
+ * out. Sweeps already out and manned otherwise: the men made up to all, or sent back to half.
+ */
+export function outSweeps(world: World, v: Vessel, manned: SweepsAt["manned"] = "all"): SweepsOrder {
+  const no = cannotSweep(world, v);
+  if (no) return no;
+  const spec = v.cls.sweeps!, s = v.sweeps, t = world.t;
+  if (s && sweepsOut(v)) {
+    if (s.manned === manned) return { ok: false, why: "out" };
+    const have = partyMen(partyOf(v, PARTY)), want = sweepsMen(v, manned);
+    if (want < have) {
+      shed(v, have - want);
+      s.manned = manned;
+      return { ok: true, men: want, from: atQuarters(world, v) ? "guns" : "watch", silenced: 0 };
+    }
+    const r = draw(world, v, want - have);
+    if (!r.ok) return r;
+    s.manned = manned;
+    s.ready = Math.max(s.ready, t + spec.outSeconds / 2);
+    return r;
+  }
+  // The men tire by their time at the sweeps: a spell laid in long enough rests them, a shorter one does not.
+  const worked = s?.laidIn !== undefined && t - s.laidIn < REST_SECONDS ? s.laidIn - s.fresh : 0;
+  if (s?.laidIn !== undefined && t < s.laidIn) release(world, v); // laying in still: the same men take them out again
+  const r = draw(world, v, sweepsMen(v, manned));
+  if (!r.ok) return r;
+  v.sweeps = { manned, ready: t + spec.outSeconds, fresh: t - Math.max(0, worked), ...(s?.tired ? { tired: s.tired } : {}) };
+  return r;
+}
+
+/** "In sweeps": laid in after her class's time; the men go back when they are in. */
+export function inSweeps(world: World, v: Vessel): SweepsOrder | { ok: true; laying: true } {
+  const s = v.sweeps;
+  if (!s || !sweepsOut(v)) return { ok: false, why: "in" };
+  s.laidIn = world.t + (world.t < s.ready ? (world.t - (s.ready - v.cls.sweeps!.outSeconds)) / 2 : v.cls.sweeps!.inSeconds);
+  return { ok: true, laying: true };
+}
+
+/**
+ * "Relieve the men at the sweeps": fresh men in their place, drawn while the tired are still there (so not the same
+ * crews), then the tired sent back. Not at quarters the watch below comes up.
+ */
+export function relieveSweeps(world: World, v: Vessel): SweepsOrder {
+  const s = v.sweeps;
+  if (!s || !sweepsOut(v)) return { ok: false, why: "in" };
+  const old = partyOf(v, PARTY)!;
+  old.id = `${PARTY}:relieved`;
+  const r = draw(world, v, sweepsMen(v, s.manned));
+  markTired(world, v, old);
+  v.parties!.splice(v.parties!.indexOf(old), 1);
+  if (!r.ok) { old.id = PARTY; v.parties!.push(old); return r; }
+  s.fresh = world.t;
+  return r;
+}
+
+/** How much longer a gun crew takes to load (1: no longer): TIRED_LOADING while it has men back from the sweeps. */
+export function tiredLoading(world: World, v: Vessel, crew: string): number {
+  const until = v.sweeps?.tired?.[crew];
+  return until !== undefined && world.t < until ? TIRED_LOADING : 1;
+}
+
+/**
+ * Each step, after the pulls are cleared: the sweeps' push and turn on every ship with them pulling; sweeps laid in
+ * done, the men back. Events for ours: out and manned, laid in.
+ */
+export function stepSweeps(world: World): GameEvent[] {
+  const out: GameEvent[] = [];
+  const me = ours(world);
+  for (const v of world.ships) {
+    const s = v.sweeps;
+    if (!s) continue;
+    if (s.laidIn !== undefined) {
+      if (world.t >= s.laidIn && partyMen(partyOf(v, PARTY)) > 0) {
+        release(world, v);
+        if (v === me) out.push({ t: world.t, type: "SweepsIn", significance: 1, data: { role: "master" } });
+      }
+      continue;
+    }
+    if (world.t < s.ready) continue;
+    if (!s.told) {
+      s.told = true;
+      if (v === me) out.push({ t: world.t, type: "SweepsOut", significance: 1, data: { role: "master", manned: s.manned } });
+    }
+    pull(world, v);
+  }
+  return out;
+}
+
+/** The sweeps' push on her this step: ahead, or turning her toward the helm's heading. */
+function pull(world: World, v: Vessel): void {
+  const ship = v.ship, push = sweepsPush(v, ship.u, world.sea.waveHeight, world.t);
+  if (push <= 0) return;
+  const order = v.crew.helm.order;
+  const err = order.kind === "course" ? norm180(order.heading - ship.heading) : 0;
+  const turn = Math.max(-1, Math.min(1, err / TURN_FULL));
+  const h = (ship.heading * Math.PI) / 180, ahead = { x: Math.sin(h), y: Math.cos(h) }, starboard = { x: Math.cos(h), y: -Math.sin(h) };
+  const fwd = push * (1 - Math.abs(turn));
+  if (fwd > 0) addPull(ship, { from: "sweeps", fx: fwd * ahead.x, fy: fwd * ahead.y, x: 0, y: 0 });
+  if (turn) {
+    // A couple: equal and opposite forces across her at bow and stern, no push either way, a moment of turn * push * TURN_ARM * L.
+    const L = v.cls.hull.lwl, f = (turn * push * TURN_ARM * L) / L;
+    addPull(ship, { from: "sweeps", fx: f * starboard.x, fy: f * starboard.y, x: L / 2, y: 0 });
+    addPull(ship, { from: "sweeps", fx: -f * starboard.x, fy: -f * starboard.y, x: -L / 2, y: 0 });
+  }
+}

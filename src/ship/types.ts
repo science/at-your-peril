@@ -170,6 +170,18 @@ export interface CabinSpec {
   withinHail: boolean;
 }
 
+/**
+ * A class's sweeps (docs/design/sweeps.md; ESTIMATES, docs/references/sweeps.md): how many, the men to each, the
+ * seconds to get them out and to lay them in, and her speed (kn) in a flat calm with every sweep manned.
+ */
+export interface SweepsSpec {
+  count: number;
+  menEach: number;
+  outSeconds: number;
+  inSeconds: number;
+  calmKn: number;
+}
+
 export interface ShipClass {
   id: string;
   name: string;
@@ -183,6 +195,8 @@ export interface ShipClass {
   armament?: readonly GunSpec[];
   /** The guns she may shift to a chase port, and which (docs/design/chasers.md). Left out, none. */
   chasers?: readonly ChaseMount[];
+  /** Her sweeps, long oars through ports low in her side, for a calm (docs/design/sweeps.md). Left out, she has none. */
+  sweeps?: SweepsSpec;
   /**
    * An open boat under fore-and-aft sail, not a ship: her hands sit at their stations already,
    * and she has no yards to brace. She is tacked and worn as a boat is (crew/manoeuvres.ts).
@@ -301,7 +315,7 @@ export const RAW_CREW: CrewSkill = { seamanship: 0.6, master: 0.5, training: 0.1
  * drift on a ship riding at anchor.
  */
 export interface Pull {
-  from: "tow" | "cable" | "spring" | "hawser" | "sea";
+  from: "tow" | "cable" | "spring" | "hawser" | "sea" | "sweeps";
   fx: number;
   fy: number;
   x: number;

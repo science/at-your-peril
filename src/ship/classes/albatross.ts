@@ -118,6 +118,9 @@ export const ALBATROSS: ShipClass = {
   },
   guns: 18,
   complement: 121,
+  // Her sweeps (docs/design/sweeps.md; ESTIMATES, docs/references/sweeps.md): sweep ports between her gunports on the plan,
+  // eight a side; three men to a sweep; 2 knots in a flat calm (Smyth: brigs of 386 tons "swept at 3 knots or more").
+  sweeps: { count: 16, menEach: 3, outSeconds: 240, inSeconds: 120, calmKn: 2 },
   // Sixteen 32-pounder carronades on her one flush deck and two long 6-pounders forward (threedecks,
   // after Winfield). The ports' places are the Cruizer plan's (ten a side, about 9 ft apart, from 6 ft
   // abaft the stem to 12 ft from the stern) scaled to 96 ft; the long sixes in the foremost ports, as
