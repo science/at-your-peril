@@ -132,6 +132,11 @@ export interface Session {
   lastAsked?: { role: Speaker; nature: string; t: number } | null;
   /** The order the officer last asked back about (T27): a bare name given next completes it. */
   clarified?: string;
+  /**
+   * The clock stands stopped for a question asked back ("Belay which, sir?"; T115): the next line that neither answers
+   * it, stops the clock itself nor asks again lets the clock go on.
+   */
+  held?: boolean;
   /** Words aboard (T108): the landsman's words the officers have said the sea's for this game, by row id. */
   seaWordsSaid?: Set<string>;
   /** The landsman's words read in the line being answered, and the sea's line read (none when the officer asked). */
@@ -528,11 +533,31 @@ function slipsPutRight(s: Session, line: string): string {
   return fixed.text;
 }
 
+/**
+ * The line after a question the clock was stopped for (T115): if it asked again (belay which, "Beg pardon", how far,
+ * next what), the clock stays stopped for that; if it stopped the clock itself, an officer's question is open, or the
+ * day is over, it stays stopped; otherwise the question is dropped and the clock goes on.
+ */
+function goOnAfterQuestion(s: Session, typed: string): void {
+  if (!s.clock.paused) return;
+  if (s.askedBelay || s.clarified !== undefined || s.askedHowFar || s.askedNext) { s.held = true; return; }
+  if (typed.trim().toLowerCase().split(/\s+/)[0] === "pause" || s.clock.world.officers.inquiry || s.dayEnded || s.quit) return;
+  resume(s.clock);
+}
+
+/** The game's prompt: it says when the clock is stopped (T115, the user's UAT: nothing showed it). */
+export function promptFor(s: Session): string {
+  return s.clock.paused ? "captain (stopped)> " : "captain> ";
+}
+
 /** One line, answered in the sea's words where the captain used a landsman's (T108, words-aboard.md). */
 function run(s: Session, typed: string, given: Reply | undefined, escalate: boolean, answered?: ReplyKind): string[] | typeof ESCALATE {
   s.landsman = null;
+  const held = s.held;
+  s.held = false;
   const out = runLine(s, typed, given, escalate, answered);
-  if (out === ESCALATE) return out;
+  if (out === ESCALATE) { s.held = held; return out; }
+  if (held) goOnAfterQuestion(s, typed);
   // Read by Jev or the model: the landsman's words found in the line, for the officer's word of them (no sea line to name).
   if (!s.landsman && given?.kind === "directive") {
     const found = seaLine(normalise(typed).text);
@@ -653,6 +678,7 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
     if (reply.kind === "directive" && captainDown(world) && !s.carrying) {
       (s.runner ??= []).push({ due: world.t + RUNNER_S, line: text, reply });
       note(s, { kind: "order" });
+      resume(s.clock); // the midshipman takes time to reach the deck (T115)
       return [`(You send a midshipman up to the first lieutenant with the order: "${text}".)`];
     }
     if (reply.kind === "clarify") {
@@ -682,7 +708,11 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
         if (hands) deckSaid.push(spoken("master", hands));
       }
       note(s, { kind: "order" });
-      if (!others) return deckSaid;
+      // Every order starts the clock (T115), but an officer's question still open waits on the captain (T95).
+      if (!others) {
+        if (!world.officers.inquiry) resume(s.clock);
+        return deckSaid;
+      }
     }
     const directive = others ?? reply.directive;
     const compiled = compileDirective(world, directive);
@@ -880,6 +910,7 @@ function belayLine(s: Session, ask: BelayAsk): string[] {
   const who = ask.what === "firing" || ask.what === "grapnels" ? "first-lieutenant" : "master";
   if ("asked" in r) {
     s.askedBelay = r.among;
+    s.held = true;
     pause(s.clock);
     return drain(s, [spoken(who, r.asked)]);
   }

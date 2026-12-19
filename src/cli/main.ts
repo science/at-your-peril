@@ -32,14 +32,14 @@ import { loadKeys } from "../command/keys.ts";
 import type { Providers } from "../command/interpret.ts";
 import { AnthropicCaptain, LiveCaptainMind, TypeSafeCaptain } from "../command/captain-mind.ts";
 import type { CaptainMind } from "./captain-desk.ts";
-import { execute, submit, tick, type Session } from "./session.ts";
+import { execute, promptFor, submit, tick, type Session } from "./session.ts";
 import { startVizServer, type VizServer } from "./viz-server.ts";
 
 const TICK_MS = 200;
 const PAGE_DIR = join(import.meta.dirname, "..", "..", "tools", "viz", "dist");
 /** The captain's view's built page, served at /deck/ (the-captains-view.md). */
 const DECK_DIR = join(import.meta.dirname, "..", "..", "tools", "deck", "dist");
-const MENU_PROMPT = "level> ", GAME_PROMPT = "captain> ";
+const MENU_PROMPT = "level> ";
 /** Told in the pages when a level or the game ends, wherever it was quit from (the user's UAT, 2026-12-17). */
 const LEVEL_ENDED = "Level ended: back at the level menu (it is shown here and in the terminal).", GAME_ENDED = "The game is ended. Start it again at the terminal.";
 
@@ -80,7 +80,12 @@ async function main(argv: string[]): Promise<void> {
   // goes to the menu and not to the game that is ending.
   let queue: Promise<unknown> = Promise.resolve();
 
-  const prompt = (preserve?: boolean) => { if (!closed) rl.prompt(preserve); };
+  // In a level the prompt says whether the clock is stopped (T115): "captain (stopped)>" or "captain>".
+  const prompt = (preserve?: boolean) => {
+    if (closed) return;
+    if (level) rl.setPrompt(promptFor(level.session));
+    rl.prompt(preserve);
+  };
   /** Lines to the terminal and the pages; `reply` when they answer the line just typed. */
   const print = (lines: string[], reply = false) => {
     if (!lines.length) return;
@@ -200,7 +205,7 @@ async function main(argv: string[]): Promise<void> {
     viz?.log(started.lines); // the level's opening, on the deck too
     if (viz) console.log(pagesLines(viz.url).join("\n"));
     if (journal) console.log(`Journal: ${journal} (every line typed; npx tsx src/cli/journal.ts reports on them)`);
-    rl.setPrompt(GAME_PROMPT);
+    rl.setPrompt(promptFor(session));
     if (replay) {
       console.log(`Replaying ${replay.entries.length} orders from ${args.replay} (seed ${seed})...`);
       print(replayCommands(session, replay));

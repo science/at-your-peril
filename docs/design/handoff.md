@@ -593,6 +593,26 @@ be quicker. Not tried.
 
 ## Log (newest first)
 
+### T115 parts 1 to 4: the clock left stopped after orders (2026-12-19, clock-after-orders worktree, session 4b)
+
+From the user's UAT (journal 2026-12-19T19-46-36, seed 21311): the clock stood stopped after orders.
+
+- **Every order starts the clock.** An order on deck (colours, quarters, the boats, the guns) used to return at
+  `if (!others) return deckSaid;` in `runLine` (`src/cli/session.ts`) without `resume`; now it resumes, unless an
+  officer's question is still open (T95: only an answer or an order of the compiled kind closes it). An order sent up
+  from the cockpit by the midshipman (W3) resumes it too, or it would never reach the deck.
+- **A question asked back that is dropped lets the clock go on.** `Session.held` is set when "Belay which, sir?"
+  stops the clock (`belayLine`). `run` reads and clears it; after the next line, `goOnAfterQuestion` resumes the clock
+  unless that line asked again (belay which, a "Beg pardon" clarify, how far, next what: `held` stays set), was
+  `pause`, left an officer's question open, or ended the day. A line sent to Jev or Claude keeps `held` for the reading.
+- **The prompt says so:** `promptFor(session)`, `captain (stopped)> ` or `captain> `, set by `main.ts`'s `prompt()`
+  each time the prompt is drawn in a level.
+- The test is `test/cli/clock-after-orders.test.ts`, the user's own opening lines among it. The help's time topic and
+  `docs/player/time.md` say it.
+- Golden: only the hoy moves, and only its last status line ("Time x1" for "Paused"), as its script ends with
+  "beat the retreat", an order on deck. The game itself is unchanged.
+- Part 5 (normal auto-pause stops only where the captain must decide now) and part 6 (the stops counted) follow.
+
 ### The re-record of 2026-12-19, before the UAT (2026-12-19, rerecord-morning worktree, session 48)
 
 - **What changed, and where:** Jev and the model now read every order queued since 2026-12-13: 49 Jev verbs

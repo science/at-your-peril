@@ -9,7 +9,10 @@ lets you move through that time quickly, and stops when something needs you.
 
 ## The clock
 
-- `pause` stops the clock. `resume` (or `go`) restarts it. Any order also restarts it.
+- `pause` stops the clock. `resume` (or `go`) restarts it. Any order also restarts it: an order
+  on deck (the colours, quarters, the boats, the guns) as much as a course or the sail.
+- The prompt says whether the clock is running: `captain>` while it runs, `captain (stopped)>`
+  while it is stopped.
 - `x1` to `x100` set the rate: how many game seconds pass per real second. Any whole number
   will do (`x3`, `x7`, `x20`, `x45`). The game starts paused, at x1.
 
@@ -68,6 +71,11 @@ When the clock stops for you, the game asks for orders, marked with a flag:
 
 When the clock has stopped for an officer's question instead, `resume` (or `go`) does not answer
 it: he asks it again. Answer yes or no, or give an order of your own ([Officers](officers.md)).
+
+When it has stopped for a question asked back about your own order ("Belay which, sir?"), the
+next line answers it or drops it. Dropped, the clock goes on, unless that line is `pause` or
+asks a question of its own (a "Beg pardon" over words not understood): then it waits for the
+line after.
 
 If an officer has asked a question, the flag shows his question instead. See
 [Officers and their questions](officers.md).

@@ -325,7 +325,8 @@ Also found by: clock, pause, next, wait, speed, autopause, rate. The guide's pag
 ```text
 TIME
 
-  pause | resume | go         stop or restart the clock (any order also restarts it); carry on,
+  pause | resume | go         stop or restart the clock (any order also restarts it, the colours
+                              or quarters as much as a course); carry on,
                               very good or continue, to a report, restart it too
   x1 x5 x7 x20 x100           the rate: game seconds per real second, any whole number from
                               x1 to x100
@@ -354,6 +355,9 @@ engage at quarters) a gentle or firm touch is told once and the game runs on; a 
 When the game stops it calls for orders (⚑). Answer with resume or next to carry on, belay, or
 a new order. When it stops for an officer's question, resume asks it again: answer yes or no,
 or give an order. While Jev or Claude is reading an order (help speech) the clock stands still.
+The prompt reads captain (stopped)> while the clock is stopped, and captain> while it runs. A
+question asked back ("Belay which, sir?") that your next line does not answer is dropped, and the
+clock goes on, unless that line pauses it or asks again.
 More: docs/player/time.md
 ```
 
