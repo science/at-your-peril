@@ -526,6 +526,10 @@ the chart view so you can see visualize interception points", in the spirit of t
   So the plot is as good as the study and the judged range, and no better.
 - **The sums** are `closestApproach` and `interceptTime` (`src/core/relative.ts`), looked for up to
   two hours ahead; the scale keeps her and both nearest places inside the dial.
+- **Shown again by a hold** (the coordinator, 2026-12-19): a hold completed on her shows her study's lines
+  and the plot afresh, fading again 30 s later, even when the study is the same one (the clock stopped, so
+  the same game time): "he sees what he made out". `StudyShown` in `tools/deck/src/study.ts` keeps when
+  each study was shown, and numbers each showing so the plot is drawn again from the frame of the moment.
 - Code: `tools/deck/src/plot.ts` (pure; `test/deck/plot.test.ts`), drawn by `drawStudyPlot` in
   `tools/deck/src/main.ts`; a browser check and picture (`16b-study-plot.png`) in
   `test/deck/e2e.test.ts`. No new order words.

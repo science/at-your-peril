@@ -19,7 +19,7 @@ import { clampPanel, collapsedLines, NARROW, readPanel, type PanelState } from "
 import { buildSea, dryHull, DRY_MAX, SUN, type DryHull, type DryPlace } from "./sea.ts";
 import { daylight, lightLabels, sailGlow, skyVector, sunStrength } from "./night.ts";
 import { bandQuads, bandStrength, chartedOpacity, chartedSegments, chartedWords, lineSharpness } from "./charted.ts";
-import { centred, GlassHold, studyAlpha, studyLines } from "./study.ts";
+import { centred, GlassHold, studyAlpha, studyLines, StudyShown } from "./study.ts";
 import { calmed, calmTarget, duskOf, easeToward, motionStep, steadySway, swaySize } from "./pace.ts";
 import { buildFogWall } from "./fog.ts";
 import { buildGhost, buildShot, buildSplash, splashAt, type Fadeable } from "./things.ts";
@@ -190,10 +190,13 @@ let steady: Steadying = { heldFor: 0, effort: 0 };
 let steadyAt = 0;
 /** Set when the captain moves with the glass up, so the next picture levels it from the new height of eye. */
 let relevel = false;
-/** The glass held on a vessel in its middle (study.ts), last stepped at `holdAt` (real ms); and when each study first came. */
+/**
+ * The glass held on a vessel in its middle (study.ts), last stepped at `holdAt` (real ms); and when each study was
+ * first shown, or shown again by a hold: its lines and the study's plot fade by it.
+ */
 const glassHold = new GlassHold();
 let holdAt = 0;
-const studySeen = new Map<string, { key: string; since: number }>();
+const studyShown = new StudyShown();
 /**
  * The deck's pace (pace.ts): the motion clock the waves and her sway run on, quickened at most a little
  * however fast the game runs; how far her roll and pitch are the steady sway (`calm`); the remembered size of
@@ -776,17 +779,17 @@ function stepHold(f: PovFrame, now: number): void {
   // Her study gone from the frame while she is held (the game dropped it as she altered), the hold asks again (T126).
   const studied = middle !== null && !!f.things.find((t) => t.id === middle)?.study;
   const line = glassHold.update(dt, look.glass && onDeck, middle, buttonDown, studied);
+  // A hold completed shows what was made out of her afresh, even the same study with the clock stopped.
+  if (line) studyShown.asked(line.split(" ")[1]!, now);
   if (line && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "study", line }));
 }
 
 /** What the glass made out of her, under her name, for 30 s of real time from when it first came (study.ts). */
 function studyHtml(t: SeenThing): string {
-  const s = t.study;
-  if (!s) { studySeen.delete(t.id); return ""; }
-  const key = `${s.t}:${s.harm ?? ""}`, now = performance.now();
-  let seen = studySeen.get(t.id);
-  if (!seen || seen.key !== key) studySeen.set(t.id, seen = { key, since: now });
-  const a = studyAlpha((now - seen.since) / 1000);
+  const s = t.study, now = performance.now();
+  const since = studyShown.since(t.id, s ? `${s.t}:${s.harm ?? ""}` : null, now);
+  if (!s || since === null) return "";
+  const a = studyAlpha((now - since) / 1000);
   return a > 0 ? `<span class="study" style="opacity:${a.toFixed(2)}">${studyLines(s).map(esc).join("<br>")}</span>` : "";
 }
 
@@ -1016,9 +1019,9 @@ function drawStudyPlot(f: PovFrame): void {
   const el = $("plot"), now = performance.now();
   let best: { t: SeenThing; key: string; since: number } | null = null;
   for (const t of f.things) {
-    const seen = studySeen.get(t.id);
-    if (t.kind !== "vessel" || !t.study || !seen || t.range === null) continue;
-    if (!best || seen.since > best.since) best = { t, key: `${t.id}:${seen.key}`, since: seen.since };
+    const since = t.study ? studyShown.since(t.id, `${t.study.t}:${t.study.harm ?? ""}`, now) : null, showing = studyShown.showing(t.id);
+    if (t.kind !== "vessel" || !t.study || since === null || showing === null || t.range === null) continue;
+    if (!best || since > best.since) best = { t, key: `${t.id}:${showing}`, since };
   }
   const alpha = best ? studyAlpha((now - best.since) / 1000) : 0;
   if (!best || alpha <= 0) { el.hidden = true; plotDrawn = null; plotKey = ""; return; }

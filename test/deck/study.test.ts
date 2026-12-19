@@ -3,7 +3,7 @@
  * 2026-12-17): the hold in the middle of the glass, and the lines on her label.
  */
 import { describe, expect, it } from "vitest";
-import { CENTRE, centred, GlassHold, GRACE_S, halfKnots, HARM_S, HOLD_S, SHOW_S, studyAlpha, studyLines } from "../../tools/deck/src/study.ts";
+import { CENTRE, centred, GlassHold, GRACE_S, halfKnots, HARM_S, HOLD_S, SHOW_S, studyAlpha, studyLines, StudyShown } from "../../tools/deck/src/study.ts";
 import { GLASS_CLEAR } from "../../tools/deck/src/edges.ts";
 
 const W = 1400, H = 860;
@@ -87,5 +87,35 @@ describe("the lines on her label", () => {
     expect(studyAlpha(0)).toBe(1);
     expect(studyAlpha(SHOW_S - 2.5)).toBeCloseTo(0.5);
     expect(studyAlpha(SHOW_S)).toBe(0);
+  });
+});
+
+describe("how long a study is shown (the coordinator, 2026-12-19: a hold shows it again)", () => {
+  const S = 1000; // ms in a second
+  it("is shown from when it first comes, the same study kept, and a new one shown afresh", () => {
+    const shown = new StudyShown();
+    expect(shown.since("brig", "30:", 0)).toBe(0);
+    expect(shown.since("brig", "30:", 10 * S)).toBe(0);
+    expect(shown.since("brig", "90:", 40 * S)).toBe(40 * S);
+  });
+
+  it("faded, the same study is shown again when the glass is held on her once more, even with the clock stopped", () => {
+    const shown = new StudyShown();
+    shown.since("brig", "30:", 0);
+    expect(studyAlpha((40 * S - shown.since("brig", "30:", 40 * S)!) / S)).toBe(0);
+    shown.asked("brig", 40 * S);
+    expect(shown.since("brig", "30:", 41 * S)).toBe(40 * S);
+    expect(studyAlpha((41 * S - shown.since("brig", "30:", 41 * S)!) / S)).toBe(1);
+    // Each showing is told apart, so what is drawn from it is drawn afresh.
+    expect(shown.showing("brig")).toBe("30:#1");
+  });
+
+  it("forgets her when she has no study, so a hold before one comes changes nothing", () => {
+    const shown = new StudyShown();
+    shown.since("brig", "30:", 0);
+    expect(shown.since("brig", null, 5 * S)).toBeNull();
+    shown.asked("brig", 6 * S);
+    expect(shown.since("brig", "60:", 8 * S)).toBe(8 * S);
+    expect(shown.showing("brig")).toBe("60:#0");
   });
 });

@@ -98,3 +98,33 @@ export function studyAlpha(age: number): number {
   if (age >= SHOW_S) return 0;
   return Math.min(1, (SHOW_S - age) / FADE_S);
 }
+
+/**
+ * When the study on each vessel was first shown (ms of the page's clock), for its lines and the study's plot to fade
+ * by. A new study (a different key: its game time and harm) is shown afresh. A hold completed on her (`asked`) shows
+ * the same study afresh too, so a study faded and held for again with the clock stopped, at the same game time, comes
+ * back (the coordinator, 2026-12-19: "he sees what he made out"). Each showing is numbered, for what is drawn from it.
+ */
+export class StudyShown {
+  private seen = new Map<string, { key: string; since: number; n: number }>();
+
+  /** When the study `key` on vessel `id` was first shown, or null if she has none now (and she is forgotten). */
+  since(id: string, key: string | null, now: number): number | null {
+    if (key === null) { this.seen.delete(id); return null; }
+    let s = this.seen.get(id);
+    if (!s || s.key !== key) this.seen.set(id, s = { key, since: now, n: 0 });
+    return s.since;
+  }
+
+  /** A hold on her completed: what was made out is shown afresh from `now`. */
+  asked(id: string, now: number): void {
+    const s = this.seen.get(id);
+    if (s) { s.since = now; s.n++; }
+  }
+
+  /** Which showing of her study this is ("30:#1"), or null. */
+  showing(id: string): string | null {
+    const s = this.seen.get(id);
+    return s ? `${s.key}#${s.n}` : null;
+  }
+}
