@@ -193,6 +193,9 @@ export const FINDINGS = {
   "spares-below": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
   // The first lieutenant, the retreat beaten with spare topsails still in the tops: strike them below (T33). Once each retreat.
   "spares-aloft": { role: "first-lieutenant", nature: "objective", about: "quarters", closedBy: "cause", reask: ONCE },
+  // The first lieutenant's (T106): the enemy's shot or aim changed, as it arrives (grape, chain, bar; at our rigging or
+  // decks; or back to round shot at our hull). Told once for each change (enemy-fire.ts).
+  "enemy-shot": { role: "first-lieutenant", nature: "harm", about: "quarters", closedBy: "cause", reask: ONCE },
   // The master's pilotage (the-coast.md, section 5; CS7): shoal water on the bow, by what he believes of the depth;
   // the lead finding less than the chart; the falling tide leaving her short where she lies (pilotage.ts).
   // Told no, he asks again about that shoal only once she is within a cable of it (T91; level 1 there).

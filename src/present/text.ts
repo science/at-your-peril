@@ -927,7 +927,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "wrong-side": "a mark on the wrong hand",
+  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "board-done": "every exercise performed", "next-station": "the next station",
@@ -1196,6 +1196,14 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
         return `${losing} We're too close in to anchor now: in ${fm} fathoms she'd want ${cable} fathoms of cable, and there's not the room under our lee to veer it and let the anchor bite. Letting go here won't hold her, sir: clawing off is the only course.`;
       }
       return end(`${losing} We've ${fm} fathoms here, and room yet to veer ${cable} fathoms of cable.`);
+    }
+    case "enemy-shot": {
+      const who = f.name ? cap(f.name) : "The enemy";
+      if (f.back === "yes") return `${who} has gone back to round shot at our hull, sir.`;
+      const shot = ({ round: "round shot", grape: "grape", canister: "canister", chain: "chain shot", bar: "bar shot" } as Record<string, string>)[f.shot ?? "round"] ?? "round shot";
+      const small = f.shot === "grape" || f.shot === "canister";
+      const at = f.aim === "rigging" ? (f.shot === "round" ? "high, at our rigging" : "at our rigging") : small ? "into our decks" : "at our hull";
+      return `${who} is firing ${shot} ${at}, sir.`;
     }
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;

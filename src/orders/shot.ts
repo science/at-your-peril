@@ -77,6 +77,10 @@ export interface Fall extends Laying {
   across: number;
   /** Her true range from the muzzle when it fell (m), and where it fell. */
   range: number;
+  /** A strike: the vessel struck and its part; a strike or a pass, its height above the water (m) (T106: where it arrived). */
+  struck?: string;
+  part?: string;
+  z?: number;
   x: number;
   y: number;
   t: number;
@@ -129,11 +133,11 @@ function heightToRange(f: Flight, dz: number, range: number): number {
 }
 
 /** Record a shot's first fall. */
-function fall(world: World, s: InFlight, kind: Fall["kind"], at: { x: number; y: number }, along: number, range: number, target: { x: number; y: number }): GameEvent {
+function fall(world: World, s: InFlight, kind: Fall["kind"], at: { x: number; y: number }, along: number, range: number, target: { x: number; y: number }, where: { struck?: string; part?: string; z?: number } = {}): GameEvent {
   s.fell = true;
   const { id: _id, flight: _flight, fell: _fell, crossed: _crossed, ...laying } = s;
   const across = norm180(bearingTo(s.origin, at) - bearingTo(s.origin, target));
-  const f: Fall = { ...laying, kind, along, across, range, x: at.x, y: at.y, t: world.t };
+  const f: Fall = { ...laying, kind, along, across, range, x: at.x, y: at.y, t: world.t, ...where };
   world.gunnery!.falls.push(f);
   return { t: world.t, type: "ShotFell", significance: 0, data: { ...f } };
 }
@@ -197,13 +201,13 @@ export function stepShot(world: World, dt: number): GameEvent[] {
         const st = hit.strikes[0]!, at = { x: seg.to.x, y: seg.to.y };
         const onAim = hit.id === s.target && (hit.works || st.part === "canvas" || st.part === "cask" || (s.rigging ? st.part !== "hull" : st.part === "hull"));
         const along = hit.id !== s.target ? Math.hypot(at.x - s.origin.x, at.y - s.origin.y) - range : onAim ? 0 : heightToRange(f, st.z - s.aimHeight, range);
-        events.push(fall(world, s, "strike", at, along, range, tp));
+        events.push(fall(world, s, "strike", at, along, range, tp, { struck: hit.id, part: st.part, z: st.z }));
       } else if (tp) {
         const d0 = Math.hypot(seg.from.x - s.origin.x, seg.from.y - s.origin.y), d1 = Math.hypot(seg.to.x - s.origin.x, seg.to.y - s.origin.y);
         if (d0 < range && d1 >= range) {
           const u = (range - d0) / (d1 - d0), z = seg.from.z + (seg.to.z - seg.from.z) * u;
           const at = { x: seg.from.x + (seg.to.x - seg.from.x) * u, y: seg.from.y + (seg.to.y - seg.from.y) * u };
-          if (z >= 0) events.push(fall(world, s, "passed", at, heightToRange(f, z - s.aimHeight, range), range, tp));
+          if (z >= 0) events.push(fall(world, s, "passed", at, heightToRange(f, z - s.aimHeight, range), range, tp, { z }));
         }
       }
       // At a mark: is it close enough to be called effective (the-mark-scored.md, K1)? Judged once, as it

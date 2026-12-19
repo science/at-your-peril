@@ -135,6 +135,12 @@ function strikingDiameter(gunLb: number, shot: ShotKind): number {
 // --- The decks and where the men are -------------------------------------------------------------
 
 /** Heights (m above the water) of her decks: the upper deck, and the quarterdeck and forecastle, from her guns' sills. */
+/** Her bulwarks' top above the water (m): the spar deck's height and a man's height of bulwark (ESTIMATE), for T106's aim. */
+export function hullTopOf(cls: ShipClass): number {
+  return decks(cls).spar + BULWARK_M;
+}
+const BULWARK_M = 1.5;
+
 function decks(cls: ShipClass): { upper: number; spar: number } {
   const arm = cls.armament ?? [];
   const sill = (d: string) => Math.min(...arm.filter((g) => g.deck === d).map((g) => g.sill), Infinity);
