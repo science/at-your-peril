@@ -64,6 +64,18 @@ describe("replaying a journal", () => {
     expect(replayJournal([fc(0, "raise french colours")], { every: 60 }).lines[0]).toMatch(/^\s+\[t=0\]/);
   });
 
+  it("refuses a command log, and a row with no game time, rather than spinning without end (T102)", () => {
+    // A play.ts game log read as a journal: its header has a scenario and no time, its end no line.
+    const log = [
+      { type: "commands", v: 3, scenario: "hoy", seed: 1, autoPause: "normal" },
+      { t: 0, line: "sail the course" },
+      { type: "end", t: 60 },
+    ] as unknown as JournalRow[];
+    expect(() => replayJournal(log)).toThrow(/a command log, not a parse journal.*play\.ts look/s);
+    expect(() => replayJournal([row(0, "sail the course"), row(Number.NaN, "steer 240")])).toThrow(/line 2 .*no game time/);
+    expect(() => replayJournal([row(0, "sail the course"), { ...row(30, ""), line: undefined } as unknown as JournalRow])).toThrow(/line 2 .*no line/);
+  });
+
   it("reads its arguments from the command line", () => {
     expect(replayArgs(["journal/a.jsonl", "--every", "10", "--from", "500", "--extra", "600"])).toEqual({ file: "journal/a.jsonl", every: 10, from: 500, extra: 600 });
     expect(replayArgs(["a.jsonl"])).toEqual({ file: "a.jsonl" });

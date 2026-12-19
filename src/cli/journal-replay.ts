@@ -58,6 +58,7 @@ const CLOCK = /^(x\d+|pause|resume|go|quit|exit|next( .*)?|wait( .*)?|autopause(
 export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Replay {
   const first = rows[0];
   if (!first) return { lines: [], stops: [], end: 0 };
+  checkRows(rows);
   const scenario = first.scenario ? SCENARIOS[first.scenario] : undefined;
   if (!scenario) throw new Error(`The journal names no scenario this game has (${first.scenario ?? "none"}).`);
   const every = opts.every ?? 30, from = opts.from ?? 0;
@@ -101,6 +102,21 @@ export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Rep
   }
   runOn(w.t + (opts.extra ?? 0));
   return { lines, stops, end: w.t };
+}
+
+/**
+ * Every row must have a game time and a line (T102). A row without a time would be run to forever: the clock never
+ * reaches NaN, and runTo takes no step towards it. A play.ts game log or a `record` log has a header with no time, and
+ * a command log's header can hold the night, the marines and the day the game was laid with, which a replay from the
+ * level's start would not have; so it is sent to the tools that play one back.
+ */
+function checkRows(rows: JournalRow[]): void {
+  if ((rows[0] as { type?: unknown }).type === "commands")
+    throw new Error("This is a command log, not a parse journal (journal/*.jsonl). Play it back with `npx tsx src/cli/play.ts look <game>` or `npm start -- --replay <file>`.");
+  rows.forEach((r, i) => {
+    if (!Number.isFinite(r.t)) throw new Error(`The journal's line ${i + 1} has no game time: ${JSON.stringify(r).slice(0, 120)}`);
+    if (typeof r.line !== "string") throw new Error(`The journal's line ${i + 1} has no line typed: ${JSON.stringify(r).slice(0, 120)}`);
+  });
 }
 
 const metres = (n: number) => `${Math.round(Math.abs(n))} m`;

@@ -215,7 +215,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (start.damage === "real" || start.damage === "umpires") how.damage = start.damage;
       if (start.escorts === "as-now" || start.escorts === "coordinated") how.escorts = start.escorts;
     }
-    const r = replayJournal(readJournal(text), { ...opts, ...how });
+    let r: ReturnType<typeof replayJournal>;
+    try { r = replayJournal(readJournal(text), { ...opts, ...how }); } catch (e) { console.error((e as Error).message); process.exit(1); }
     console.log(r.lines.join("\n"));
     console.log(`\nEnded at ${Math.round(r.end)} s. Stops in normal auto-pause: ${r.stops.length}.`);
   } else {
