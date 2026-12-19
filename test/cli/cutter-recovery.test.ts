@@ -11,6 +11,7 @@ import { CABLE } from "../../src/core/units.ts";
 import { boatOfficerOf } from "../../src/orders/boat-officer.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
 import { ours, type World } from "../../src/orders/world.ts";
+import { hoistOnHerBeam } from "./ruse.ts";
 
 const say = (s: Session, line: string) => execute(s, line).join("\n");
 
@@ -20,7 +21,9 @@ function cutterInTow(): Session {
   if ("error" in r) throw new Error(r.error);
   const s = r.session;
   for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns",
-    "keep station on the Marie-Jeanne's larboard beam, half a cable off", "next 20", "yes", "send the cutter to take possession of the Marie-Jeanne", "next 20"]) execute(s, line);
+    "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) execute(s, line);
+  hoistOnHerBeam(s);
+  for (const line of ["send the cutter to take possession of the Marie-Jeanne", "next 20"]) execute(s, line);
   const w = s.clock.world;
   const boat = boatVessel(w, "first-cutter")!, o = boatOfficerOf(boat)!;
   // Stand-in for her last crew gone aboard: the boat in tow astern of the Marie-Jeanne.
@@ -43,6 +46,9 @@ describe("recovering the cutter from tow", () => {
     const w = s.clock.world, us = ours(w), mj = prize(w);
     say(s, "heave to");
     say(s, "wait 3");
+    // The prize laid within hail, her cutter on her painter moved with her.
+    const cutter = boatVessel(w, "first-cutter")!.ship, dx = us.ship.x + 0.6 * CABLE - mj.ship.x, dy = us.ship.y - mj.ship.y;
+    cutter.x += dx; cutter.y += dy;
     mj.ship.x = us.ship.x + 0.6 * CABLE; mj.ship.y = us.ship.y; mj.ship.u = 0; mj.ship.v = 0;
     us.ship.u = 0; us.ship.v = 0;
     expect(say(s, "recover the cutter")).toContain("Aye aye, sir: the Marie-Jeanne's people are veering the cutter down to us on her painter.");

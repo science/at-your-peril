@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { norm180 } from "../../src/core/angles.ts";
 import { startLevel } from "../../src/cli/game.ts";
+import { hoistOnHerBeam } from "./ruse.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { boatVessel } from "../../src/orders/boats.ts";
 import { worldToBody } from "../../src/ship/outline.ts";
@@ -31,9 +32,7 @@ describe("the cutter sent from the davits in the first command (T41)", () => {
     if ("error" in r) throw new Error(r.error);
     const s = r.session, log: string[] = [];
     for (const line of ["hoist French colours", "beat to quarters", "close the Marie-Jeanne", "next 20", "run out the guns", "keep station on the Marie-Jeanne's larboard beam, half a cable off"]) say(s, line, log);
-    const end = s.clock.world.t + 3600;
-    while (state(s.clock.world, "marie-jeanne") !== "struck" && s.clock.world.t < end) say(s, "wait 1", log);
-    say(s, "yes", log);
+    hoistOnHerBeam(s, (x, line) => say(x, line, log));
     const from = log.length;
     say(s, "send the cutter to take possession of the Marie-Jeanne", log);
 

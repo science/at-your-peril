@@ -5,11 +5,12 @@
  */
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
+import { hoistOnHerBeam } from "./ruse.ts";
 import { execute, type Session } from "../../src/cli/session.ts";
 import { CABLE } from "../../src/core/units.ts";
 import { officerOf } from "../../src/orders/boat-officer.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
-import type { World } from "../../src/orders/world.ts";
+import { ours, type World } from "../../src/orders/world.ts";
 
 const say = (s: Session, line: string, log: string[]) => {
   const out = execute(s, line);
@@ -44,8 +45,10 @@ function toTheStrike(tow: boolean): { s: Session; log: string[] } {
   say(s, "keep station on the Marie-Jeanne's larboard beam, half a cable off", log);
   // Towed before the escorts are engaged: with way on she is lowered when the way comes off, beside the merchant.
   if (tow) expect(say(s, "hoist out the cutter and tow her astern", log)).toContain("Hoist out the cutter and veer her astern, aye aye, sir.");
-  until(s, (w) => state(w, "marie-jeanne") === "struck", log, 60);
-  say(s, "yes", log);
+  hoistOnHerBeam(s, (x, line) => say(x, line, log));
+  // She strikes after running a little (T114): hove to beside her, the cutter is sent with the way off, from tow or davits.
+  say(s, "heave to", log);
+  until(s, (w) => Math.hypot(ours(w).ship.u, ours(w).ship.v) < 0.5, log, 10);
   return { s, log };
 }
 

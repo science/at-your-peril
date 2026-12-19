@@ -14,6 +14,8 @@ import { norm180, toDeg } from "../../src/core/angles.ts";
 import { isSet } from "../../src/ship/ship.ts";
 import { officerOf } from "../../src/orders/boat-officer.ts";
 import { ours, type Vessel, type World } from "../../src/orders/world.ts";
+import { colours } from "../../src/orders/colours.ts";
+import { knownOf } from "../../src/orders/known.ts";
 
 const JOURNAL = join(import.meta.dirname, "..", "fixtures", "journals", "t39-cutter-astern.jsonl");
 
@@ -23,6 +25,23 @@ function gapTo(ship: Vessel, boat: Vessel): number {
   const fx = Math.sin(h), fy = Math.cos(h);
   const along = Math.max(-half, Math.min(half, (boat.ship.x - s.x) * fx + (boat.ship.y - s.y) * fy));
   return Math.hypot(boat.ship.x - (s.x + fx * along), boat.ship.y - (s.y + fy * along)) - ship.cls.hull.beam / 2;
+}
+
+/**
+ * The journal was played before T114, when every merchant knew our colours at once and bore up at once. Since T114 each
+ * reads them by her own sight and her master ponders first, and the Deux Frères no longer comes within hail before the
+ * user's own colours go up (2.8 km off when the cutter is sent, not 420 m). This test is of the boat's steering, so the
+ * merchants are held to the old way: our colours known to each that has us in her book, no pause. The scene comes back as
+ * it was (she struck at 08:28, 460 m astern when the cutter was sent).
+ */
+function asBeforeT114(w: World): void {
+  const us = ours(w), flying = colours(us);
+  for (const cv of w.convoy?.vessels ?? []) {
+    if (cv.role !== "merchant") continue;
+    cv.ponder = 0;
+    const v = w.ships.find((x) => x.id === cv.id), k = v && knownOf(v, us.id);
+    if (k && flying) (k.made ??= {}).colours = { nation: flying, t: w.t - 600 };
+  }
 }
 
 describe("a boat sent to a prize astern while her ship gets under way (T39)", () => {
@@ -43,6 +62,7 @@ describe("a boat sent to a prize astern while her ship gets under way (T39)", ()
     let closest = Infinity, closestAt = 0, reached = -1, clearAt = -1, irons = 0, worstIrons = 0;
     const seen: string[] = [];
     const observe = (w: World): string[] => {
+      asBeforeT114(w);
       const me = ours(w), boat = w.ships.find((v) => v.id === id), o = officerOf(w, id);
       if (!boat) return [];
       if (o?.duty === "possessing" && o.clear && clearAt < 0) clearAt = w.t;
@@ -58,7 +78,7 @@ describe("a boat sent to a prize astern while her ship gets under way (T39)", ()
       worstIrons = Math.max(worstIrons, irons);
       return [];
     };
-    const r = replayJournal(rows, { every: 0.5, from: 2200, extra: 1200, observe });
+    const r = replayJournal(rows, { every: 0.5, from: 0, extra: 1200, observe }); // observed from the start, for asBeforeT114
     const text = r.lines.join("\n");
     expect(clearAt, seen.join("\n")).toBeGreaterThan(0);
     expect(reached, seen.join("\n")).toBeGreaterThan(0);

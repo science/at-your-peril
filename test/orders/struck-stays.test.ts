@@ -12,6 +12,7 @@ import { issueOrder } from "../../src/orders/orders.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { readOurColours } from "./support.ts";
 
 const cv = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!;
 const ship = (w: World, id: string) => w.ships.find((x) => x.id === id)!;
@@ -71,6 +72,7 @@ describe("a struck escort does not fight again (T54)", () => {
     const v = ship(w, "vigilante");
     cv(w, "vigilante").state = undefined;
     showColours(ours(w), "own");
+    readOurColours(w, "vigilante"); // her people have made out our own colours (T114)
     run(w, 1);
     expect(v.quarters).toBeTruthy();
     expect(captainOf(v)?.fighting).toBe(true);
