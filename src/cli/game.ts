@@ -54,6 +54,8 @@ export interface LevelOptions {
   calm?: true;
   /** The ship's company in action (--nerve; T111): world.nerve set. A replay plays under its own. */
   nerve?: true;
+  /** Our company's quality and belief, for UAT (--company q,b; T111): over the career's spirits. A replay plays its own. */
+  company?: { quality: number; belief: number };
   /** Played as a part of mission 2 in the career (mission-2-joined.md): the career read, and the night's end written to it. */
   service?: true;
   /** The landing's night, as the career chose it, where no career is read (the career's harness, play-career.ts). */
@@ -139,6 +141,9 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   const spirits = replay ? replay.header.spirits : scenario.kind === "career" && o.save !== null && o.save !== undefined
     ? careerStore(o.save, dir).load()?.spirits : serviceStore?.load()?.spirits;
   if (spirits) { world.spirits = spirits; ours(world).company = companyFor(ours(world).cls, { belief: spirits }); }
+  // A company set for UAT (--company q,b), over the spirits: a raw crew, or one that hates its captain, to try.
+  const company = replay ? replay.header.company : o.company;
+  if (company) { world.temper = { ...company }; ours(world).company = companyFor(ours(world).cls, company); }
   let station: string | null = null;
   if (o.station) {
     const st = world.board ? findStation(world.board, o.station) : null;

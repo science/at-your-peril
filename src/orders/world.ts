@@ -148,6 +148,8 @@ export interface World {
   wounded?: Wound;
   /** The career's company spirits the level began with (T111, K1), for the command log: set on our company's belief. */
   spirits?: number;
+  /** Our company's quality and belief set for UAT (--company; T111), for the command log. */
+  temper?: { quality: number; belief: number };
   /** Each ship's own dice for her people's nerve (nerve.ts, K2), so nothing else's chance is moved. */
   nerveDice?: Record<string, Rng>;
   /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */

@@ -58,6 +58,8 @@ export interface CommandLogHeader {
   nerve?: true;
   /** The career's company spirits the level began with (T111, K1): our people's belief in the captain. Absent, ordinary. */
   spirits?: number;
+  /** Our company's quality and belief set for UAT (--company q,b; T111): absent, the career's or ordinary. */
+  company?: { quality: number; belief: number };
 }
 /**
  * One command, or (`decision`) an answer the opposing captain's provider gave, at the game time it

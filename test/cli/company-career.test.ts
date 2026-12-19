@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { startLevel } from "../../src/cli/game.ts";
+import { newGame, resumeGame } from "../../src/cli/play.ts";
+import { parseArgs } from "../../src/cli/args.ts";
 import { careerStore } from "../../src/cli/saves.ts";
 import { execute } from "../../src/cli/session.ts";
 import { newCareer } from "../../src/exercise/career.ts";
@@ -43,5 +45,16 @@ describe("the career's spirits aboard (K1)", () => {
     const again = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: { header, entries: [], end: null }, dir, par: false });
     if ("error" in again) throw new Error(again.error);
     expect(companyOf(ours(again.session.clock.world)).groups["sail-trimmers"]!.belief).toBe(-2);
+  });
+});
+
+describe("a company set for UAT (--company quality,belief)", () => {
+  it("sets our company's quality and belief, keeps them in the header, and a game resumed has them again", () => {
+    const g = newGame("first-command", 1, { nerve: true, company: { quality: -2, belief: -3 } });
+    expect(g.log.header.company).toEqual({ quality: -2, belief: -3 });
+    const { session } = resumeGame(g.log);
+    expect(companyOf(ours(session.clock.world)).groups["upper-1"]).toEqual({ quality: -2, confidence: 0, belief: -3 });
+    expect(parseArgs(["first-command", "--company", "-2,-3"]).company).toEqual({ quality: -2, belief: -3 });
+    expect(parseArgs(["first-command"])).not.toHaveProperty("company");
   });
 });

@@ -1047,6 +1047,7 @@ function record(s: Session, file: string | null): string[] {
     ...(s.meta.escorts ? { escorts: s.meta.escorts } : {}),
     ...(s.meta.calm ? { calm: true as const } : {}),
     ...(s.clock.world.nerve ? { nerve: true as const } : {}),
+    ...(s.clock.world.temper ? { company: { ...s.clock.world.temper } } : {}),
     ...(s.clock.world.spirits ? { spirits: s.clock.world.spirits } : {}),
     ...(s.meta.night && s.meta.night !== "dark" ? { night: s.meta.night } : {}),
     ...(s.meta.marines ? { marines: s.meta.marines } : {}),

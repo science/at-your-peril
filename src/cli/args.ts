@@ -33,6 +33,8 @@ export interface Args {
   calm: boolean;
   /** The ship's company in action (--nerve; T111, the-ships-company-plan.md): off by default. */
   nerve: boolean;
+  /** Our company's quality and belief for UAT (--company q,b; T111); absent unless given. */
+  company?: { quality: number; belief: number };
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
@@ -66,6 +68,7 @@ export function parseArgs(argv: string[]): Args {
     }
     else if (a === "--calm") args.calm = true;
     else if (a === "--nerve") args.nerve = true;
+    else if (a === "--company") { const [q, b] = (argv[++i] ?? "").split(",").map(Number); if (Number.isFinite(q)) args.company = { quality: q!, belief: Number.isFinite(b) ? b! : 0 }; }
     else if (a === "--no-journal") args.journal = false;
     else if (a === "--replay") args.replay = argv[++i] ?? null;
     else if (a === "--station") args.station = argv[++i] ?? null;
