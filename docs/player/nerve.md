@@ -104,21 +104,24 @@ The first lieutenant tells you as it happens:
 Each is an order, answered by the first lieutenant. Given before she beats to quarters, the hatches,
 an officer's place and the colours are noted and take hold at quarters.
 
-- `lay the hatches` (or "post a guard at the hatchways", "drive them back to their guns"): the gratings on, and a midshipman at every
-  ladder. Half the men of a crew that breaks are held at their guns. It lasts the fight.
+- `lay the hatches` (or "post a guard at the hatchways", "drive them back to their guns"): the
+  gratings on, and a midshipman at every ladder. Half the men of a crew that breaks are held at
+  their guns, and the men turned back may steady again sooner than a crew left to itself. It lasts
+  the fight.
 - `give them a cheer` (or "three cheers"): every crew a little steadier for three minutes. Another
   cheer within ten minutes does half as much.
 - `send Mr Lisle to the after guns` (or "a midshipman to the forward guns", "steady the men in the
-  waist"): an officer stands with that crew and steadies it while he is there. Sent elsewhere, the
-  first place loses him. With no officer named, the first lieutenant sends the second lieutenant,
+  waist"): an officer stands with that crew. While he is there, what the fight takes out of it
+  weighs half as much, and a flagging crew steadies again sooner. Sent elsewhere, what he saved them
+  stays, but from then on they feel the fight in full. With no officer named, the first lieutenant sends the second lieutenant,
   then a midshipman (two can be spared), then the gunner. The master has the con, and the surgeon and
   purser their work below: they are not sent. The groups: the forward guns, the guns in the waist,
   the after guns, the forecastle or quarterdeck guns, the carronades, the sail trimmers, the marines.
 - `nail the colours to the mast` (or "the colours stay"): every crew steadier for the rest of the
   fight, as much as it believes in you. Men who think the world of you take heart; men who do not,
   none. Said once is enough.
-- **Your example:** at quarters, on deck, your people are a little steadier for seeing you there.
-  Go below to the chart in action and they feel it. Struck down and carried below, your fall is the
+- **Your example:** your people expect you on deck in action. Go below to the chart while the guns
+  are firing and they feel it. Struck down and carried below, your fall is the
   worst shock of all (see [the first command](first-command.md), "Struck down").
 
 A broken crew may also come back of itself once the shock has passed, if its losses are not too

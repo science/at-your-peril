@@ -162,9 +162,10 @@ export function refreshRemedies(world: World, v: Vessel): void {
     if (steadied) g.steadyAt = STEADY_WITH; else delete g.steadyAt;
     if (steadied || r.hatches) g.rallyAt = STEADY_WITH; else delete g.rallyAt;
     const amount = (saved[id] ?? 0) + below + (r.colours ? COLOURS_LIFT * believes(v, id) : 0);
-    const lifts = (g.lifts ??= []) as Lift[];
+    const lifts = (g.lifts ?? []) as Lift[];
     let mine = lifts.find((l) => l.of === "remedies");
-    if (!mine) { mine = { amount: 0, of: "remedies" }; lifts.push(mine); }
+    if (!mine && !amount) continue; // none until the remedies carry something
+    if (!mine) { mine = { amount: 0, of: "remedies" }; (g.lifts ??= []).push(mine); }
     mine.amount = amount;
   }
 }

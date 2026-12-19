@@ -657,6 +657,11 @@ needs". Research: `docs/references/morale-in-action.md`, `ships-company-research
   and at once when an order is given. A cheer is `liftNerve` with `until`. `groupsNamed(v, words)` reads "the after
   guns" back to the quarter bill's groups, by thirds as K2's `whereOf` names them.
 - **The captain's fall:** `woundCaptain` calls `nerveShock(world, ours, "captain-down")`.
+- **Second form (the coordinator's default, the same night):** an officer with a group halves the rise of its wear
+  (`wearOf` in nerve.ts) and lets it hold again above 0.35 (`GroupNerve.steadyAt`); the hatches let a broken group rally
+  above 0.35 (`rallyAt`); the captain on deck is K2's baseline. The remedies' lift is pushed only once it carries
+  something (21's tests read `lifts[0]`). Measured: still no game changes; why, and K2's gap (the drill's pace ignores a
+  flagging crew, `guns.ts` `stepGuns` calls `gunSkill(v)` with no gun), in the-remedies.md.
 - **The measure:** `scripts/escorts.ts --nerve --quality -2 [--remedies]`: the hatches and the colours at quarters, and a
   cheer and an officer for each crew the first lieutenant says is flagging.
 - **Found:** a remedy given before her nerve begins is noted on the vessel and takes hold at quarters; nerve begins

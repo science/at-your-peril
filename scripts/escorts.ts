@@ -99,8 +99,9 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
       for (const l of said) {
         const m = /The men at (the [a-z ]+?) are flagging/.exec(l);
         if (!m) continue;
-        // One group at a time, as the order names one: the first named.
-        for (const x of ["give them a cheer", `send an officer to ${m[1]!.split(/,| and /)[0]}`]) tell?.(x, execute(s, x));
+        // A cheer, and an officer to each place named (the order names one place), while there are officers to send.
+        tell?.("give them a cheer", execute(s, "give them a cheer"));
+        for (const place of m[1]!.split(/, | and /)) tell?.(`send an officer to ${place}`, execute(s, `send an officer to ${place}`));
       }
     }
     return said;

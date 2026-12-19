@@ -93,3 +93,55 @@ sends an officer to each crew the first lieutenant says is flagging (one group a
   a lift that also slows the wearing down (a share off the strain rather than an amount added); or remedies that rally
   a group outright at a shock (a guard at the hatches turning back men already going). The plan's default was that no
   remedy alone saves a crew broken by its losses; as built, none saves a flagging one either.
+
+## The coordinator's default, built (2026-12-19, later the same night; for the user to overrule)
+
+The fixed lifts changed no fight, so the coordinator set a default after the period's record (guards at the hatches
+stopped men going below; officers' presence rallied men):
+- **An officer with a group** (`OFFICER_SLOWS` 0.5, `STEADY_WITH` 0.35): while he stands there, the group feels half of
+  each rise in its wear (`wearOf`, K2's strain over what it will bear plus the jolts; a jolt passing off gives back what
+  it saved), the saving kept when he goes. The group holds again above 0.35 in place of K2's STEADY 0.5, and flags only
+  below 0.30. `OFFICER_LIFT` is gone.
+- **The hatches:** as built (the core plus half of a breaking group held at its guns), and a breaking or broken group
+  rallies above 0.35 in place of RALLY 0.6: the men turned back can steady again.
+- **The cheer and the colours:** as built.
+- **His example on deck:** not built as the default had it. Slowing the wear of the after and quarterdeck guns whenever
+  the captain is on deck changed every `--nerve` game whatever the player did: four of K2's tests failed, the after
+  guns no longer flagging first under raking fire, the baseline K2 and K4 were tuned against. The captain on deck is K2's
+  baseline (`NEAR_HIM` empty); below in action still costs `BELOW_COST`. `EXAMPLE_LIFT` is gone (its +0.05 on deck was
+  what ejected the first landing: 21's struck forward guns did not flag).
+- K2 gains `wearOf` (21's rest out of action is inside it) and `GroupNerve.steadyAt` and `rallyAt`, read by `stepNerve`
+  in place of STEADY and RALLY when set; unset, K2 is unchanged. 21 agreed both.
+
+### The measure again: still no game changes
+
+`./scripts/test.sh escorts ruse straight --seeds 1-10 --damage real --escorts coordinated --nerve [--quality -2]
+[--remedies]`, on main with K4 and 21's victory lift and rest. With `--remedies` the measure lays the hatches and nails
+the colours at quarters, and gives a cheer and sends an officer to every place the first lieutenant names flagging,
+while there are officers to send (the second lieutenant, two midshipmen, the gunner).
+- **Ordinary crew:** with and without, the same 20 games to the last figure: a group broke in 5 and 4 of 10, won 10 and
+  10.
+- **Poor crew (quality -2):** the same 20 games to the last figure: won 8 (lost seeds 2 and 6, ruse) and 9 (lost seed 9,
+  straight).
+- **The measure can see flagging:** with `FLAG_SKILL` set to 0.5 for one run (a check, restored), the poor crew's
+  results moved (ruse lost seed 6 only; straight lost 8 and 9).
+
+Why the remedies still move nothing, from traces of single games:
+1. **Crews break only when they are already destroyed.** A crew breaks at a shock, nearly always its own gun struck
+   (`gun-struck`), by which time most of its men are down: in straight seed 5 the three crews that broke had 2, 0 and 0
+   men left. The guard holds its share of the men going (0.6 of the crew at work instead of 0.2), but there is no one to
+   hold; two men are too few to work a gun either way.
+2. **A poor crew's wear runs away.** With breakShare 0.15 a few men lost carry a group's wear from 0 past 2 in about six
+   minutes (ruse seed 6: the waist 0.87 to 0 between minutes 117 and 123 with an officer there). Halving its rise still
+   leaves nerve at 0, below any bar.
+3. **Officers do steady crews,** but not where the fight is decided: in ruse seed 6 crews with an officer held again at
+   minutes 119 to 133, as she was being boarded and taken. Where an officer kept a group holding earlier (at 0.40, minute
+   92), its guns' laying is the only thing that changes, and in these games no result turned on it.
+4. **Flagging costs the laying only, not the loading (a gap in K2, for 21):** the guns' step works out the drill's pace
+   once for the ship with `gunSkill(v)`, no gun given (`guns.ts`, `stepGuns`), so a flagging crew serves its guns no
+   slower; only the laying (`firing.ts`, `fire`) reads its skill. Mended, flagging would cost more, and the remedies that
+   stop it would show.
+
+**The levers, for the user, not turned:** the drill's pace by crew (point 4, K2's); a shock breaking a crew that still
+has men (point 1); a poor crew's breakShare (point 2); or remedies that act before the wear, not on it (an officer
+sent where the raking will come). The coordinator said to report rather than tune.
