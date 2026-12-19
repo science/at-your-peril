@@ -203,20 +203,31 @@ of treatment, and promotion of his own people as an interlude choice. Without th
 "character development" the user asks for has nothing to develop.
 
 **Nerve in action, a real problem as a fight goes on** (the user, 2026-12-18; not built). Not mutiny, but men's
-willingness to fight wearing out: guns served slower, men leaving their quarters or slipping below, a gun crew
-that will not come back to its gun, and in the end the people looking to the quarterdeck for the colours to come
-down. Captains' public letters said little of it, so the research looks where the detail survived: courts
-martial for the loss of a ship, the Chesapeake's inquiry, memoirs (`docs/references/morale-in-action.md`, being
-written). The idea, for both sides:
-- Each group's nerve in action starts from its confidence (`ships-company.md`, 3) and wears with the length of
-  the fight, men struck down around its gun, a raking fire, a broadside's shock, its officers falling and
-  fatigue (the sweeps' tiring is the first piece of that, `sweeps.md`); a well-led, crack crew wears slowest.
-- It shows in what the guns and the sails do (slower serving, a gun falling silent) and in what the officers tell
-  the captain, never as a number: "The men at the after guns are flagging, sir."
-- The period's remedies are the captain's orders: marines at the hatchways, an officer sent to the flagging
-  guns, a cheer, his own example on the quarterdeck. Each is a ledger event afterwards.
-- The French captain's decision to strike (`strike.ts`) reads his people's nerve as well as his tallies, which
-  is how the broadside's shock above reaches it.
+willingness to fight giving way: guns served slower, men leaving their quarters or slipping below, a party that
+will not board or will not come back to its guns, and in the end the people looking to the quarterdeck for the
+colours to come down. Captains' public letters said little of it; the research note
+(`docs/references/morale-in-action.md`, 17 instances, 1796 to 1814, British, French and American) found the
+detail in courts martial, the Chesapeake's inquiry and memoirs. What it found shapes the design:
+- **Crews held, then broke at a shock, mostly all at once.** The shocks: the officers falling, an explosion or a
+  cry of fire, a gun bursting, the enemy boarding, or being ordered to board. Length of action alone did not
+  predict it; the failures came early (within about 45 minutes) or at boarding. A core of 8 to 20 men often
+  fought on while the rest went below.
+- **The crew's quality sets the breaking point** (the note's rough figures, not period statistics): poor or
+  unwilling crews (drafted, conscript, foreign, a plot aboard) at about 5 to 25% struck down; ordinary crews at
+  25 to 40%; good crews took 35 to 60% and more without breaking, and there the officers chose to strike. About
+  one beaten crew in eight to ten gave way; among crews known to be poor, nearer one in two.
+- **For both sides**, each group's nerve starts from its confidence (`ships-company.md`, 3) and the captain's
+  regard, is lowered by men struck down around it, a raking fire and fatigue (the sweeps' tiring is the first
+  piece, `sweeps.md`), and is broken by the shocks above. The French crews of T98 and the *Unité*'s conscripts
+  (1796, her men hiding between decks at 8% loss) are the model for a poor crew.
+- **It shows in what the ship does and what the officers say,** never as a number: "The men at the after guns
+  are flagging, sir"; "They're running below, sir!"
+- **The period's remedies are the captain's orders:** the hatches laid and an officer posted at them with orders
+  to stop any man going below (Falconer 1780; Leech on the *Macedonian*, 1812; not marines, which only a 1905
+  writer says), an officer sent to the flagging guns, a cheer, his own example on the quarterdeck. Each is a
+  ledger event afterwards, and a court martial may ask about them.
+- **The French captain's decision to strike** (`strike.ts`) reads his people's nerve as well as his tallies,
+  which is how the broadside's shock above reaches it.
 It comes with the ship's company's first steps, after the first command's playtest has set the fight's
 difficulty.
 
