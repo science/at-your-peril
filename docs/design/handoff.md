@@ -636,6 +636,38 @@ From the user's UAT (journal 2026-12-19T19-46-36, seed 21311): the clock stood s
   the officer could not raise again; closed, it was asked afresh the next step: 899 times in twenty minutes in
   `test/cli/prize-waiting.test.ts`'s case. It now gives way only to a matter he would raise now (`comeDue` in
   `stepOfficers`, officers.ts, with `mayRaise`).
+- Part 5 (normal auto-pause stops only where the captain must decide now) and part 6 (the stops counted) follow.
+### T114: the French come to our colours by their own sight (2026-12-19, merchant-sight worktree, session 21)
+
+The user's UAT: the merchants bore up, and the master spoke of ducklings, the moment French colours went up.
+`joinsUs` read our true colours. Now (`src/orders/convoy.ts`):
+
+- Each French vessel decides by her own book's reading of our colours (`ourColoursSeen`, the stage model in
+  `stages.ts`). That covers coming to us, going back to the brig when our French colours come down, and knowing
+  our British colours, escort or merchant (line 826 read them true within COLOURS_READ).
+- A merchant's master bears up `ponderOf` seconds after his people read French colours: 180 to 480 s, drawn on
+  dice of its own (`<id>:ponder`).
+- `MerchantCloses` and `MerchantsComeToUs` wait on `seenComing`. Our book must see her head come round
+  `TURN_SEEN` (1.5 points) from `boreUp.heading`, or `STANDING_SEEN` (180 s) must have passed since she bore up.
+  In a flat calm, once she is in our sight.
+- `known.ts`: another ship's book goes on reading our ship's stages when it knows us by name. Before, a book
+  kept no stages for a ship known by name (all in sight at the first keep, or read on her stern), so a merchant
+  could never read our colours. Nothing is reported from a book not ours.
+
+What moved:
+- At seed 1 the demo's Marie-Jeanne reads our French colours at 6 min 50 s, bears up at 13 min 30 s, and is told
+  at 15 min. Deux Frères reads them only at 15 minutes (until then the flag was edge-on to her, or she too far in
+  the haze). By then she is nearer the brig, so she stays with it, and no one gives the ruse its alarm.
+  Marie-Jeanne's master is stubborn (`seesThrough` never), so she lies on our beam unalarmed.
+- The ruse scripts (the demo, the real-damage demo, the ruse in `first-command.test.ts`, `prize-signals`) hoist
+  our colours once she is on our beam (the coordinator's decision). On `main` she struck at 08:35, the
+  Vigilante was beaten at 10:01, the Furet at 10:17, and the day ended at 11:01. Now: 09:18, 11:44, 12:03 and
+  12:44. "Wait 7" still wins.
+- `nerve-demo`: the escorts clear at 08:16 on the convoy's alarm, not at once, and the Furet boards rather than
+  the Vigilante. `calm-switch` puts the two merchants on our beams within a mile: in the calm, where nothing
+  moves, at seed 1 none could read our ensign. `boat-turns-for-prize` gives Deux Frères the old reading in its
+  first minute, so the user's pre-T114 game plays as recorded.
+- Golden unchanged.
 
 Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear" finds it by its mark, not its time
 (the order is still found; only the "last given first" order of the question is by time).

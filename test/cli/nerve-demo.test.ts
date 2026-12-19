@@ -35,21 +35,23 @@ describe("K2's demo: a poor crew's nerve gives way", () => {
     }
     const all = log.join("\n");
     // The after guns flag first, under the raking fire.
-    const flag = all.search(/The men at the after guns are flagging, sir/);
+    // T114: the escorts know us by their own reading of our colours, and the fight runs otherwise: the waist with them.
+    const flag = all.search(/The men at (?:the guns in the waist and )?the after guns are flagging, sir/);
     expect(flag).toBeGreaterThan(-1);
     // Crews break at shocks and run below, their guns silent.
     const run = all.search(/They're running below, sir! The [a-z ]+ (?:are|is) silent\./);
     expect(run).toBeGreaterThan(flag);
     // Laid aboard: the waist runs below, before the muster to repel and the end.
-    expect(ours(w).nerve?.shocks.some((x) => x.kind === "boarded" && x.by === "vigilante")).toBe(true);
-    const layingAboard = all.indexOf("The Vigilante's coming to lay us aboard, sir");
+    // Since T114 the Furet boards at seed 1 (the escorts know us later, by the convoy's alarm); before, the Vigilante.
+    expect(ours(w).nerve?.shocks.some((x) => x.kind === "boarded" && (x.by === "vigilante" || x.by === "furet"))).toBe(true);
+    const layingAboard = all.search(/The (?:Vigilante's coming to lay us aboard|Furet's bearing down on us, sir: she means to board)/);
     expect(layingAboard).toBeGreaterThan(run);
     // Struck down before she is boarded (the-captain-wounded.md), the captain's fall is itself a shock (the-remedies.md),
     // and the marines and the waist may give way then rather than at the boarding.
     const fell = all.indexOf("(You are struck down.)");
     const atBoarding = all.slice(fell > -1 && fell < layingAboard ? fell : layingAboard - 400);
     // The waist (the sail trimmers) and the marines give way as she is laid aboard.
-    expect(atBoarding).toMatch(/The marines are giving way! The waist is thinning: men going below!/);
+    expect(atBoarding).toMatch(/The marines are giving way(?:, sir)?! The waist is thinning: men going below!/);
     expect(w.convoy!.ended).toBe("taken");
     expect(all).toContain("The French are aboard. The sloop is taken.");
   });

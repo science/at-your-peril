@@ -93,6 +93,14 @@ The gale scattered the convoy, and every merchant is trying to get back under th
   mother, and the Pelicans will make 'em welcome."
   The speaker is drawn from the career's people by character, so another officer could make a
   remark of his own in a later level.
+- **By her own sight, in her own time** (T114, the user's UAT, 2026-12-19: "this happens too quickly after
+  running up colours"). She goes by what her people have read of our colours (her book, `known.ts`: the
+  ensign's hoist at 8 minutes of arc, the flag not streaming edge-on to her, the air's contrast), not by
+  the halliard. Her master then takes 3 to 8 minutes (`PONDER`, drawn for each master) before he bears up.
+  Our officer of the watch says she is standing towards us, and the master makes his remark, only when our
+  book sees her head come round a point and a half (`TURN_SEEN`), or 3 minutes after she bore up
+  (`STANDING_SEEN`). With our French colours seen to come down, she goes back to the brig. Every French
+  vessel, escort or merchant, likewise knows our British colours only once her people have read them.
 
 ### 3. Found out: the alarm, then strike or run
 

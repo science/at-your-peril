@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { readJournal, type JournalRow } from "../../src/cli/journal.ts";
 import { replayJournal } from "../../src/cli/journal-replay.ts";
 import { officerOf } from "../../src/orders/boat-officer.ts";
+import { keepKnown, knownOf } from "../../src/orders/known.ts";
 import { ours, type Vessel, type World } from "../../src/orders/world.ts";
 
 const JOURNAL = join(import.meta.dirname, "..", "fixtures", "journals", "t39-cutter-astern.jsonl");
@@ -40,6 +41,16 @@ describe("a boat cast off turns for her prize once she is clear of the side (T47
     let castOff = -1, clearAt = -1, towards = -1, closest = Infinity;
     const seen: string[] = [];
     const observe = (w: World): string[] => {
+      // The user's game was played before T114, when a merchant came to French colours the moment they went up. Played
+      // now, the Deux Frères reads them at 11 minutes, and by her master's pause the brig is nearer her, so she never
+      // comes. As then: her people have read our French colours, and her master bears up at once.
+      if (w.t < 60) {
+        const df = w.ships.find((v) => v.id === "deux-freres")!, c = w.convoy!.vessels.find((x) => x.id === "deux-freres")!;
+        keepKnown(w, df);
+        const k = knownOf(df, ours(w).id);
+        if (k && w.ships[0]!.colours === "french") { (k.made ??= {}).colours = { nation: "french", t: -1000 }; c.ponder = 0; }
+      }
+      if (w.t < 2200) return [];
       const me = ours(w), boat = w.ships.find((v) => v.id === id), o = officerOf(w, id);
       const prize = w.ships.find((v) => v.ship.name === "Deux Frères");
       if (!boat || !prize || o?.duty !== "possessing") return [];
@@ -58,7 +69,7 @@ describe("a boat cast off turns for her prize once she is clear of the side (T47
       seen.push(`${w.t} gap ${gap.toFixed(0)} heading ${b.heading.toFixed(0)} closing ${closing.toFixed(2)} | sloop ${me.ship.heading.toFixed(0)}`);
       return [];
     };
-    replayJournal(rows, { every: 0.5, from: 2200, extra: 300, observe });
+    replayJournal(rows, { every: 0.5, from: 0, extra: 300, observe });
     const log = seen.filter((_, i) => i % 6 === 0).join("\n");
     expect(castOff, log).toBeGreaterThan(0);
     expect(clearAt, log).toBeGreaterThan(0);
