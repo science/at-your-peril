@@ -246,7 +246,7 @@ export async function moveFile(file: string, orders: string[], m0: { minutes?: n
   const from = kept && (noPicture || (kept.frames && existsSync(framesFile))) ? kept.session : undefined;
   const m = moveGame(log, orders, { ...o, ...(m0.minutes != null ? { minutes: m0.minutes } : {}), ...(noPicture ? {} : { frames: framesFile }), keep: true, ...(from ? { from } : {}) });
   save(file, m.log);
-  if (m.snapshot) writeFileSync(snap, serialize({ key: keepKey(writeGame(m.log)), session: m.snapshot, frames: !noPicture || (!!from && kept!.frames) } satisfies KeptGame));
+  if (m.snapshot) writeFileSync(snap, serialize({ key: keepKey(writeGame(m.log)), session: m.snapshot, frames: !noPicture } satisfies KeptGame)); // a move with no picture writes no frames (the agent's UAT, 2026-12-19)
   else rmSync(snap, { force: true });
   if (noPicture) return { lines: m.lines, session: m.session };
   const recording = pictureRecording(framesFile);

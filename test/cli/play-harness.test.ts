@@ -84,6 +84,19 @@ describe("the frames of a long game (T31)", () => {
     expect(written).toBe(readFileSync(join(dir, "whole.frames.jsonl"), "utf8"));
   }, 600_000);
 
+  it("a move with no picture between two with pictures: the frames still run to where the game stands (the agent's UAT, 2026-12-19: a picture at 20:50 drew 16:58)", async () => {
+    const dir = root();
+    const file = join(dir, "g.jsonl");
+    await main(["new", "sham-fight", "--seed", "4", "--game", file], dir);
+    await main(["move", file, "beat to quarters", "--for", "3"], dir);
+    await main(["move", file, "heave to", "--for", "3", "--no-picture"], dir);
+    await main(["move", file, "tack", "--for", "3"], dir);
+    const written = readFileSync(join(dir, "g.frames.jsonl"), "utf8");
+    const log = readGame(readFileSync(file, "utf8"));
+    moveGame(log, [], { minutes: 0, frames: join(dir, "whole.frames.jsonl") });
+    expect(written).toBe(readFileSync(join(dir, "whole.frames.jsonl"), "utf8"));
+  }, 600_000);
+
   it("carry the coast's grid in their first line, so a picture or a recording opened later draws the land (NB13)", () => {
     const dir = root();
     const { log } = newGame("landing", 1, OPTS);
