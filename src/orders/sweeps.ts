@@ -75,6 +75,8 @@ export interface SweepsAt {
   told?: true;
   /** Gun crews with men back from the sweeps, and until when they load slower. */
   tired?: Record<string, number>;
+  /** What the last order to the sweeps was answered with: said again when it was an officer's offer taken (the agent's UAT, 2026-12-19). */
+  said?: { master: string; lieutenant?: string };
   /** Sweeps shot away (S5), and how many of them the first lieutenant has told. */
   broken?: number;
   toldBroken?: number;
@@ -362,6 +364,7 @@ export function shotAwayWords(n: number, left: number): string {
 export function orderSweeps(world: World, v: Vessel, work: "out" | "half" | "in" | "relieve"): { master: string; lieutenant?: string } {
   const was = sweepsOut(v) ? v.sweeps!.manned : null;
   const r = work === "in" ? inSweeps(world, v) : work === "relieve" ? relieveSweeps(world, v) : outSweeps(world, v, work === "half" ? "half" : "all");
-  if (!r.ok && r.why === "out" && world.t < v.sweeps!.ready) return { master: "The sweeps are going out, sir." };
-  return sweepsWords(work, r, was);
+  const said = !r.ok && r.why === "out" && world.t < v.sweeps!.ready ? { master: "The sweeps are going out, sir." } : sweepsWords(work, r, was);
+  if (v.sweeps) v.sweeps.said = said;
+  return said;
 }

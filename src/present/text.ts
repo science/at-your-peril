@@ -1020,7 +1020,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "bring-to": return q(`Shall we bring her to again by ${p.name}`);
     case "tack": return q("Shall we go about");
     case "sweeps": return p.work === "in" ? ["Shall I lay in the sweeps?", "Shall I lay in the sweeps?"]
-      : p.work === "relieve" ? ["Shall I relieve them, or rest them a spell?", "Shall I relieve them?"]
+      : p.work === "relieve" ? ["Shall I relieve them with fresh hands?", "Shall I relieve them?"]
       : role === "first-lieutenant" ? ["Shall we sweep down on her? It will cost the after guns' crews.", "Shall we sweep down on her?"]
       : ["Shall I get the sweeps out?", "Shall I get the sweeps out?"];
     case "refit": if (f.range) return ["Shall I stand away out of her reach?", "Shall I stand away out of her reach?"];

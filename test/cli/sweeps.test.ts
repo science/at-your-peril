@@ -115,9 +115,21 @@ describe("the officers offer the sweeps when they matter (S6)", () => {
   it("after an hour at the sweeps, the first lieutenant asks to relieve the men; yes sends fresh hands", () => {
     const w = calm(), s = createSession(w, { autoPause: "normal" });
     execute(s, "out sweeps");
-    expect(waitFor(s, "tiring", 75)).toContain("The men at the sweeps are tiring, sir. Shall I relieve them, or rest them a spell?");
+    expect(waitFor(s, "tiring", 75)).toContain("The men at the sweeps are tiring, sir. Shall I relieve them with fresh hands?");
     expect(words(execute(s, "yes")).join(" ")).toContain("Fresh hands to the sweeps, aye aye, sir.");
     expect(w.t - ours(w).sweeps!.fresh).toBeLessThan(1);
+  });
+
+  it("at quarters, yes to relieving the men says what it costs the guns, as the order does (the agent's UAT, 2026-12-19: eight guns a side silenced, untold)", () => {
+    const w = calm(), s = createSession(w, { autoPause: "normal" });
+    execute(s, "beat to quarters");
+    execute(s, "no"); // the spare topsails
+    execute(s, "wait 7");
+    execute(s, "out sweeps");
+    expect(waitFor(s, "tiring", 75)).toContain("tiring");
+    const yes = words(execute(s, "yes")).join(" ");
+    expect(yes).toContain("Fresh hands to the sweeps, aye aye, sir.");
+    expect(yes).toMatch(/Fresh men from the after guns' crews are at the sweeps, sir\. That leaves the \w+ aftermost guns a side without crews\./);
   });
 
   it("at quarters in a calm, a French brig with long guns beyond our carronades' reach: the first lieutenant offers to sweep down on her", () => {
