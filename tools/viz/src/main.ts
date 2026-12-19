@@ -609,8 +609,10 @@ function mindPanel(frame: Frame): void {
     const last = m.last ? `<div>last: ${esc(m.last.why)} at ${clock(m.last.at).slice(0, 5)} → <b>${esc(m.last.chosen)}</b> by ${esc(m.last.by)}<br><span class="dim">${Object.entries(m.last.probs).map(([k, p]) => `${esc(k)} ${pct(p)}`).join(", ")}</span></div>` : "";
     const ch = m.character, k = m.learnt;
     const character = ch ? `<div class="dim">character: the rules' choice ${pct(ch.doctrine)}, range ×${ch.range.toFixed(2)}, alarm ${Math.round(ch.alarm)} s ahead, thinks ×${ch.think.toFixed(2)}, his plan holds ${ch.hold.toFixed(1)}</div>` : "";
+    const cr = m.crew;
+    const crew = cr ? `<div class="dim">crew: guns ${cr.gunnery.toFixed(2)} (a round ×${cr.pace.toFixed(2)} an average crew's), sails ${cr.training.toFixed(2)}, mishandles ${pct(cr.stays)} of tacks; officers ${cr.seamanship.toFixed(2)}, master ${cr.master.toFixed(2)}</div>` : "";
     const learnt = k ? `<div class="dim">learned: she stood to cross him ${k.crossings}×${k.rakedBow !== null ? `, raked his bow ${clock(k.rakedBow).slice(0, 5)}` : ""}${k.rakedStern !== null ? `, raked his stern ${clock(k.rakedStern).slice(0, 5)}` : ""}; looks ${Math.round(k.foresee)} s ahead</div>` : "";
-    return `<div class="finding"><b>${esc(v.name)}</b>: ${esc(m.temperament)}, believes the ${esc(m.enemy)} ${esc(m.believes)}${m.fighting ? "" : ", not fighting"}${m.strategy ? `; strategy ${esc(m.strategy)}` : ""}${m.pressing ? "; <b>pressing</b>" : ""}${m.retaking ? `; <b>retaking the ${esc(m.retaking)}</b>` : ""}${character || learnt ? character + learnt : "<br>"}plan: ${plan}${pending}${last}<span class="dim">orders ${m.orders}, inside the half cable ${m.fouls} looks</span></div>`;
+    return `<div class="finding"><b>${esc(v.name)}</b>: ${esc(m.temperament)}, believes the ${esc(m.enemy)} ${esc(m.believes)}${m.fighting ? "" : ", not fighting"}${m.strategy ? `; strategy ${esc(m.strategy)}` : ""}${m.pressing ? "; <b>pressing</b>" : ""}${m.retaking ? `; <b>retaking the ${esc(m.retaking)}</b>` : ""}${character || learnt || crew ? character + crew + learnt : "<br>"}plan: ${plan}${pending}${last}<span class="dim">orders ${m.orders}, inside the half cable ${m.fouls} looks</span></div>`;
   }).join("");
 }
 

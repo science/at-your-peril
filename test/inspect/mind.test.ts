@@ -10,6 +10,8 @@ import { PLANS } from "../../src/orders/captain.ts";
 import { rule } from "../../src/orders/rulings.ts";
 import { ours, type World } from "../../src/orders/world.ts";
 import { engaged, sail, shamFight } from "../orders/support.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { drillPace } from "../../src/crew/gun-drill.ts";
 
 const ship = (w: World, id: string) => snapshot(w).ships.find((s) => s.id === id)!;
 
@@ -84,5 +86,13 @@ describe("the damage in the frame", () => {
     expect(sw[0]!.to.x - sw[0]!.from.x).toBeGreaterThan(30);
     sail(w, 12);
     expect(ship(w, "target").damage!.sweeps).toHaveLength(0);
+  });
+
+  it("carries a drawn French crew's figures and her gun crews' pace against an average crew's (french-crews.md, T98)", () => {
+    const w = createFirstCommand(4);
+    const vig = w.ships.find((v) => v.id === "vigilante")!.ship.crew;
+    const crew = ship(w, "vigilante").mind!.crew!;
+    expect(crew).toEqual({ gunnery: vig.gunnery, training: vig.training, seamanship: vig.seamanship, master: vig.master, stays: vig.stays, pace: drillPace(vig.gunnery!) });
+    expect(ship(shamFight().w, "circe").mind!.crew).toBeUndefined();
   });
 });

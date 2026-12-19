@@ -298,6 +298,11 @@ export interface CrewSkill {
    * of action thin them, and the sails and braces are worked slower (gunnery.md, D8).
    */
   hands?: number;
+  /**
+   * The share of her tacks mishandled by a coded captain's crew (docs/design/french-crews.md, T98): a drawn French
+   * crew's, by its training (`staysMishandled` in crews.ts). Left out, every coded captain's one in seven.
+   */
+  stays?: number;
 }
 
 export const AVERAGE_CREW: CrewSkill = { seamanship: 0.5, master: 0.5, training: 0.5 };

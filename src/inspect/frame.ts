@@ -35,6 +35,7 @@ import { distanceWords } from "../core/distance.ts";
 import { desiredHeading, type HelmOrder } from "../crew/helmsman.ts";
 import { workInHand } from "../crew/sail-handling.ts";
 import { bendLeft } from "../crew/bending.ts";
+import { drillPace, gunnerySkill } from "../crew/gun-drill.ts";
 import type { Force, ForceSource } from "../sailing/step.ts";
 import type { Flogging } from "../sailing/canvas.ts";
 import { rollAt } from "../sailing/roll.ts";
@@ -784,6 +785,11 @@ export interface MindFrame {
   fouls: number;
   /** His character, drawn for the game (captain-by-the-labels.md, V4); absent for a captain who takes the rules' choice plainly. */
   character?: { doctrine: number; range: number; alarm: number; think: number; hold: number };
+  /**
+   * Her company, drawn for the game (french-crews.md, T98): its figures, the share of tacks it mishandles, and its gun
+   * crews' time over a round against an average crew's (1.2 is a fifth slower). Absent for a crew not drawn.
+   */
+  crew?: { gunnery: number; training: number; seamanship: number; master: number; stays: number; pace: number };
   /** What he has learned of us this fight (V5): how often we stood to cross him, when we last raked his bow and stern, and how far ahead he now looks for it (s). */
   learnt?: { crossings: number; rakedBow: number | null; rakedStern: number | null; foresee: number };
   /** She lost to sight (fog-for-every-ship.md): since when he has searched, and the point he stands for. Absent while she is seen. */
@@ -1189,6 +1195,14 @@ function gunFrames(world: World, v: Vessel): GunFrame[] | null {
 
 /** His dead reckoning of the ship he fights: this often (s), this far ahead. */
 const MIND_STEP = 30, MIND_AHEAD = 180;
+
+/** A drawn crew's figures for the god view (french-crews.md, T98); null for a crew not drawn. */
+function crewOf(v: Vessel): MindFrame["crew"] | null {
+  const c = v.ship.crew;
+  if (c.stays === undefined) return null;
+  const gunnery = gunnerySkill(c);
+  return { gunnery, training: c.training, seamanship: c.seamanship, master: c.master, stays: c.stays, pace: drillPace(gunnery) };
+}
 /** The rulings shown in the damage panel's log. */
 const DAMAGE_LOG = 6;
 /** How long (s) a ball's sweep through her stays in the frame. */
@@ -1210,6 +1224,7 @@ function mindAndDamage(world: World, v: Vessel): Pick<ShipFrame, "mind" | "damag
       last: last ? { about: last.about, why: last.why, at: last.raised, chosen: last.chosen, by: last.by, probs: { ...(last.answer?.probs ?? {}) } } : null,
       reckoning, orders: c.orders, fouls: c.fouls,
       ...(c.search ? { search: { ...c.search } } : {}),
+      ...(crewOf(v) ? { crew: crewOf(v)! } : {}),
       ...(c.character ? {
         character: { ...c.character },
         learnt: { crossings: c.learnt.crossings, rakedBow: Number.isFinite(c.learnt.raked.bow) ? c.learnt.raked.bow : null, rakedStern: Number.isFinite(c.learnt.raked.stern) ? c.learnt.raked.stern : null, foresee: foreseeOf(c, world.t) },

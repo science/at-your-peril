@@ -27,6 +27,12 @@ as commodore, gave the lugger her orders before the day began:
   under aggressive auto-pause.
 - She presses only a beaten sloop, not one whose guns have merely been silent.
 
+Their crews are not yours. The Republic's navy in 1796 was short of seamen and kept in port, and
+each escort's company is drawn for the game: slower at the guns than your people, wilder in its
+aim, slower at the sails, and more apt to bungle a tack and hang in stays. Their captains know
+their business, and their plans are sound. The god view's captain panel shows each crew's figures
+(`docs/design/french-crews.md`).
+
 The answer is the period's: turn on one and beat her before the other can help, keep your
 broadside on the ship astern of you, and keep way on. Do not chase the brig bows-on in light airs:
 she keeps her distance and rakes your bow as you come.

@@ -539,7 +539,8 @@ export function judgeHands(world: World, v: Vessel): void {
   if (m.phase !== "ready about") return;
   world.umpires ??= {};
   const dice = (world.umpires[`stays:${v.id}`] ??= new Rng(seedFor(world.rng, `stays:${v.id}`)));
-  if (dice.next() < STAYS_MISHANDLED) m.spankerLeft = true;
+  // A drawn French crew's own share, by its training (french-crews.md, T98); else every captain's.
+  if (dice.next() < (v.ship.crew.stays ?? STAYS_MISHANDLED)) m.spankerLeft = true;
 }
 
 export function commandShip(world: World, v: Vessel, _env: Env): Said[] {
