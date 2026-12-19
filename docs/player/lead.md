@@ -60,7 +60,9 @@ where he reckons her: two miles unsure of her place, he has the lead going two m
 nearest shoal. He takes the man out again past twenty fathoms, and
 when she rides to an anchor: the anchor watch keeps a hand at a lead over the side to feel for her
 dragging, and he calls nothing. A leadsman you ordered yourself keeps calling at anchor until you
-stop him. You may order the lead at any time:
+stop him, but once she is brought up the master asks, once for each anchoring: "She's brought up,
+sir, and the leadsman's still in the chains. Shall I take him out? The anchor watch will feel for
+her dragging." You may order the lead at any time:
 
 - **"keep the lead going"** (or "a man in the chains"): a cast every 45 seconds.
 - **"a man in each chains"**: two leadsmen, a cast every 22 seconds or so.

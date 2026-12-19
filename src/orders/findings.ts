@@ -176,6 +176,7 @@ export const FINDINGS = {
   "cables-unbent": { role: "master", nature: "objective", about: "handling", closedBy: "cause", reask: ONCE },
   "slip-offered": { role: "first-lieutenant", nature: "danger", about: "handling", closedBy: "cause", reask: ONCE },
   "spring-offered": { role: "first-lieutenant", nature: "harm", about: "handling", closedBy: "cause", reask: ONCE },
+  "leadsman-at-anchor": { role: "master", nature: "opportunity", about: "handling", closedBy: "cause", reask: ONCE },
   // The master's (T93, item 4): sail or helm ordered while she rides to an anchor. He offers to weigh first; asked
   // once for the anchors she lies to (anchors.ts, `sailAsked`).
   "riding-sail": { role: "master", nature: "danger", about: "handling", closedBy: "cause" },

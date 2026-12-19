@@ -21,7 +21,7 @@ import { studyHer } from "../orders/study.ts";
 import { directionsFor, masterOnDepths, readDirections, sourceWords } from "../coast/directions.ts";
 import { captainFrame } from "../present/captain-frame.ts";
 import { depthAnswer } from "../orders/lead.ts";
-import { ridingAnswer } from "../orders/anchor-watch.ts";
+import { leadAskedAt, ridingAnswer } from "../orders/anchor-watch.ts";
 import { CAT_S, weighThen } from "../orders/anchors.ts";
 import { numberWords } from "../core/words.ts";
 import { tideAnswer } from "../orders/pilotage.ts";
@@ -814,6 +814,9 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (draw?.kind === "draw") return drain(s, carryOutDeck(world, { kind: "load", shot: draw.shot, fresh: true, ...(draw.side ? { side: draw.side } : {}) }));
   // Yes to the master's offer of the deep-sea lead (the pickup at the chart, 2026-12-18): the order on deck.
   if (specs.length === 1 && specs[0]!.kind === "deep-sea-lead") return drain(s, carryOutDeck(world, { kind: "lead", what: "deep" }));
+  // Yes to his offer to take the leadsman out of the chains at anchor (the agent's UAT, 2026-12-19): the order on deck,
+  // and not asked again while she rides there.
+  if (specs.length === 1 && specs[0]!.kind === "leadsman-out") { leadAskedAt(ours(world)); return drain(s, carryOutDeck(world, { kind: "lead", what: "stop" })); }
   // Yes to yawing and firing beyond the guns' best work (T107 part 3): held until the range changes band.
   if (specs.length === 1 && specs[0]!.kind === "yaw-beyond") { acceptYawBeyond(world); return drain(s, [spoken("first-lieutenant", "Aye aye, sir.")]); }
   // Yes to his offer to leave the rest of the anchorage's day to the officers (T109): the day ends at once.
@@ -1531,6 +1534,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "anchor": return "Aye aye, sir.";
     case "hail-boat": return "Aye aye, sir.";
     case "deep-sea-lead": return "Aye aye, sir.";
+    case "leadsman-out": return "Aye aye, sir.";
     case "leave-the-day": return "Aye aye, sir.";
     case "yaw-beyond": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";

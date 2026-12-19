@@ -5,6 +5,7 @@ import { armingWords, castLead, FATHOM, keepLead, leadCall, stopLead, withinAFat
 import { depthAt, type Coast } from "../../src/coast/coast.ts";
 import { letGo, tackleOf } from "../../src/orders/anchors.ts";
 import { describeEvent } from "../../src/present/text.ts";
+import { createSession, execute } from "../../src/cli/session.ts";
 import { F5_WEATHERLINESS, sail } from "../orders/support.ts";
 import { ROCK_CELL, TEST_ORIGIN, testCoast } from "./support.ts";
 
@@ -198,5 +199,22 @@ describe("the master and the lead (the-coast.md, Decided here; question 7)", () 
     expect(calls.length).toBeGreaterThanOrEqual(2); // the first, and one at five minutes
     expect(calls.length).toBeLessThanOrEqual(4);
     expect(v.casts!.filter((c) => c.t > 0).length).toBeGreaterThanOrEqual(12); // every cast kept for the master
+  });
+
+  it("riding to her anchor with the captain's leadsman calling, the master offers to take him out of the chains; yes does (the agent's UAT, 2026-12-19)", () => {
+    // Under "keep the lead going" the leadsman called every five minutes at anchor for hours (the landing, the raid, the
+    // pickup) until the captain belayed it. The captain's own man stays till stopped, so the master asks.
+    const w = sloopAt(0, 200, 2), v = w.ships[0]!;
+    const s = createSession(w, { autoPause: "off" });
+    keepLead(w, v, { by: "captain" });
+    tackleOf(v)[0]!.bent = true;
+    expect(letGo(w, v, "best-bower", 7 * depthAt(w, v.ship)).ok).toBe(true);
+    const asked = said(w, sail(w, 900), "Inquiry");
+    expect(asked).toEqual([expect.stringMatching(/^Master: She's brought up, sir, and the leadsman's still in the chains\. Shall I take him out\? The anchor watch will feel for her dragging\.$/)]);
+    expect(execute(s, "yes").join(" ")).toContain("the leadsman out of the chains");
+    expect(v.lead?.on).toBe(false);
+    // Asked once: no more of it while she rides there.
+    keepLead(w, v, { by: "captain" });
+    expect(said(w, sail(w, 1800), "Inquiry")).toEqual([]);
   });
 });

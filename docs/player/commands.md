@@ -1222,7 +1222,7 @@ sir." Clean, it is rock; weedy, weed over rock. Letters: s sand, fs fine, crs co
 sh shell, g gravel, st stones, r rock, wd weed. Over six knots: "Can't get bottom at this speed."
 
 The master puts a man in the chains when the chart gives under ten fathoms anywhere within his
-doubt of where he reckons her, and takes him out past twenty; yours keeps calling till stopped.
+doubt of where he reckons her; out past twenty. Yours calls till stopped; at anchor he offers to.
   keep the lead going        (or a man in the chains): a cast every 45 seconds
   a man in each chains       a cast every 22 seconds or so
   get a cast of the lead     (or heave the lead): one cast; "of the deep-sea lead": hove to, 100 fm

@@ -960,7 +960,7 @@ const ARRIVAL_CAST_S = 180;
 export const FINDING_NAMES: Record<FindingKind, string> = {
   "studding-forward-of-beam": "studding sails forward of the beam", headed: "headed", "could-carry-more": "more sail she could carry",
   "pressed-hard": "pressed hard", "standing-into-danger": "standing into danger",
-  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
+  "shoal-water": "shoal water ahead", "less-than-chart": "less water than the chart", "no-bottom-where-chart": "no bottom where the chart has soundings", "leadsman-at-anchor": "the leadsman still calling at anchor", "shoaling-fast": "the lead shoaling fast", "losing-water": "the water falling where she lies", "setting-down": "setting down on the land", "lee-shore": "losing ground on a lee shore", "enemy-shot": "the enemy's shot changed", "wrong-side": "a mark on the wrong hand",
   "finish-early": "finishing early", overstood: "standing on too far", "not-making-ground": "ground made",
   "time-at-risk": "the time allowed", "losing-station": "losing the station",
   "board-done": "every exercise performed", "next-station": "the next station",
@@ -1077,6 +1077,7 @@ function asks(p: OrderSpec | null | undefined, f: Record<string, string>, role: 
     case "repel-boarders": { const ask = "Shall I call away the boarders and pikemen to repel them?"; return [ask, ask]; }
     case "draw": { const ask = `Shall I draw it and load ${f.all === "no" ? "them " : ""}with ${SHOT_NAMES[p.shot]}${f.clearing === "yes" ? " as she clears for action" : ""}?`; return [ask, ask]; }
     case "deep-sea-lead": { const ask = "Shall I heave her to for a cast of the deep-sea lead?"; return [ask, ask]; }
+    case "leadsman-out": return ["Shall I take him out? The anchor watch will feel for her dragging.", "Shall I take the leadsman out of the chains?"];
     case "leave-the-day": { const ask = "Shall I leave the rest of the day to the officers?"; return [ask, ask]; }
     case "yaw-beyond": { const ask = "Shall we yaw her and fire at this range?"; return [ask, ask]; }
     case "hail-boat": { const ask = `Shall we hail ${f.name ? `the ${f.name}` : "her"} to send her boat across, with her ${f.his ?? "master"} and his papers?`; return [ask, ask]; }
@@ -1222,6 +1223,8 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       const min = Math.max(1, Math.round(Number(f.seconds) / 60));
       return end(`The lead's shoaling fast, sir: ${fathomWords(Number(f.fathoms)).toLowerCase()}, from ${fm(Number(f.from))} in ${min === 1 ? "a minute" : `${numberWords(min)} minutes`}.`);
     }
+    case "leadsman-at-anchor":
+      return end("She's brought up, sir, and the leadsman's still in the chains.");
     case "no-bottom-where-chart":
       return end(`No bottom with the hand line, sir, where the chart gives ${chartWithTide(f)}: she's not where I reckon her.`);
     case "less-than-chart":

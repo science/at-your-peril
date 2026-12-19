@@ -124,6 +124,8 @@ export type OrderSpec =
   | { kind: "anchor"; deck: Extract<DeckIntent, { kind: "anchor" }> }
   /** A cast of the deep-sea lead (deep-sea.ts): the master's offer, carried out as the order on deck. */
   | { kind: "deep-sea-lead" }
+  /** The captain's leadsman out of the chains, she riding to her anchor (anchor-watch.ts): the master's offer, carried out as "stop the lead". */
+  | { kind: "leadsman-out" }
   /** The anchorage's day left to the officers (T109): the level over as the gale blown out. */
   | { kind: "leave-the-day" }
   /** Yawing to fire beyond the guns' best work, the captain's yes (T107 part 3): held until the range changes band. */

@@ -55,6 +55,8 @@ export interface AnchorState {
   slid?: number;
   /** Down: the master has asked before sail or helm was ordered while she lay to it (T93, item 4), not to ask again. */
   sailAsked?: true;
+  /** Down: the master has offered to take the captain's leadsman out of the chains (anchor-watch.ts), not to ask again. */
+  leadAsked?: true;
   /** Down and dragging: where it lay when it began to slide since it last held (the god view's track, A11). */
   dragFrom?: { x: number; y: number };
   /** Its driving told the captain (past DRAG_TOLD): then, and only then, its biting again is told. */

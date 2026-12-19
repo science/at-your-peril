@@ -145,7 +145,25 @@ function threatChecks(world: World, v: Vessel): Seen[] {
 /** The officers' findings at anchor and aground, and of the cables nearing land, for our own ship. */
 export function anchorChecks(world: World): Seen[] {
   const v = ours(world);
-  return [...watchChecks(world, v), ...agroundChecks(world, v), ...cablesChecks(world, v), ...threatChecks(world, v)];
+  return [...watchChecks(world, v), ...agroundChecks(world, v), ...cablesChecks(world, v), ...threatChecks(world, v), ...leadChecks(v)];
+}
+
+/**
+ * Brought up with the captain's own leadsman still calling (the agent's UAT, 2026-12-19: every five minutes for hours at
+ * anchor, until the captain belayed it): the master offers to take him out of the chains, once for each anchoring. His
+ * own man he takes out unasked (lead.ts); the captain's stays till stopped.
+ */
+function leadChecks(v: Vessel): Seen[] {
+  const lead = v.lead;
+  if (!v.crew.moored || v.ship.aground || !lead?.on || lead.by !== "captain" || lead.once) return [];
+  const a = tackleOf(v).find((x) => x.where === "down" && !x.lead && x.bitten && !x.dragging && x.at);
+  if (!a || a.leadAsked) return [];
+  return [noticed("leadsman-at-anchor", { facts: {}, matter: `${a.id}@${Math.round(a.at!.x)},${Math.round(a.at!.y)}`, proposal: { kind: "leadsman-out" } })];
+}
+
+/** The master's offer of the leadsman out of the chains is answered: not asked again while she rides to these anchors. */
+export function leadAskedAt(v: Vessel): void {
+  for (const a of tackleOf(v)) if (a.where === "down") a.leadAsked = true;
 }
 
 const fathomsIn = (m: number): string => { const n = Math.max(1, Math.round(m / FATHOM)); return `${numberWords(n)} fathom${n === 1 ? "" : "s"}`; };
