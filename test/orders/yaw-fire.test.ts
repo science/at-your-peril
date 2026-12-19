@@ -21,6 +21,9 @@ import { GUN_KINDS } from "../../src/ship/guns.ts";
 import { lieutenantChecks } from "../../src/orders/lieutenant.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
+import { PRIZE_WAIT_S } from "../../src/orders/lieutenant.ts";
+import { answerQuestion } from "../../src/orders/officers.ts";
+import { struckAt } from "./prize-scene.ts";
 
 const run = (w: World, s: number) => { const out: GameEvent[] = []; for (const end = w.t + s; w.t < end;) out.push(...stepWorld(w)); return out; };
 const vig = (w: World) => w.ships.find((v) => v.id === "vigilante")!;
@@ -101,6 +104,22 @@ describe("yawing to fire as the broadside is ready (T107 part 3)", () => {
     expect(out.some((e) => e.type === "YawToFire")).toBe(true);
     expect(out.find((e) => e.type === "YawToFire")!.data!.words).toMatch(/take up the chase again once it's fired/);
     expect(out.filter((e) => e.type === "HandsChanged")).toEqual([]);
+  });
+
+  it("a question of the fight comes before a prize's: the prize's offer, unanswered, gives way, and is asked afresh after (the coordinator's default 2, 2026-12-19)", () => {
+    const w = ahead(40, 1.5);
+    struckAt(w, "deux-freres", -2 * CABLE, -3 * CABLE);
+    w.convoy!.vessels.find((x) => x.id === "deux-freres")!.struckAt = w.t - PRIZE_WAIT_S - 10;
+    for (let i = 0; i < 120 && w.officers.inquiry?.kind !== "prize-waiting"; i++) run(w, 0.5);
+    expect(w.officers.inquiry?.kind).toBe("prize-waiting");
+    carryOutDeck(w, { kind: "yaw", target: "vigilante", each: true });
+    const { good, will } = yawBand(w)!;
+    place(w, 40, ((good + will) / 2) / CABLE);
+    run(w, 20);
+    expect(w.officers.inquiry?.kind).toBe("yaw-beyond");
+    answerQuestion(w, "no");
+    for (let i = 0; i < 120 && w.officers.inquiry?.kind !== "prize-waiting"; i++) run(w, 0.5);
+    expect(w.officers.inquiry?.kind).toBe("prize-waiting");
   });
 
   it("beyond the guns' best work she does not yaw: the first lieutenant asks once, and a yes holds until the range changes band", () => {

@@ -223,7 +223,8 @@ your own colours flying, the first lieutenant reminds you of, and again each hou
 No leaves her: "She'll keep: I'll have an eye on her." With an escort still fighting you within two
 miles he asks "...shall I send the cutter, or will she keep till the Vigilante's dealt with?"; no
 then waits on the fight, and he asks again once that escort is beaten, has struck, or is no longer
-within two miles. If
+within two miles. Left unanswered, the offer gives way to a question of the fight (a danger, or harm
+to her) and is asked again once you have answered that. If
 nothing of the convoy has been seen for an hour, he says so, and again each hour more, and offers to
 steer for where the last of it was seen: "Nothing has been seen of the convoy this hour, sir. Shall we
 steer south-east, sir?"

@@ -389,6 +389,12 @@ export function stepOfficers(world: World, events: GameEvent[], tel: Telemetry, 
   if (o.inquiry?.kind === "aback-strain" && !ours(world).backing) o.inquiry = null; // the yards backed, or the order given up
   // The spare topsails can wait (C5): left unanswered, the offer gives way to a matter of harm or danger come due.
   if ((o.inquiry?.kind === "spares-below" || o.inquiry?.kind === "spares-aloft") && o.findings.some((f) => f.proposal && world.t >= f.dueAt && PRIORITY[f.nature] <= PRIORITY.harm)) o.inquiry = null;
+  // A struck prize's boat can wait on the fight (the coordinator's default 2, from the agent's UAT, 2026-12-19): left
+  // unanswered, the offer gives way to a matter of harm or danger come due, and is asked afresh once that is answered.
+  if (o.inquiry?.kind === "prize-waiting" && o.findings.some((f) => f.proposal && t >= f.dueAt && PRIORITY[f.nature] <= PRIORITY.harm)) {
+    delete o.memory[o.inquiry.matter];
+    o.inquiry = null;
+  }
   // Bending the cables can wait likewise: unanswered, it gives way to a danger come due, as shoal water ahead (the-coast.md, CS7).
   if (o.inquiry?.kind === "cables-unbent" && o.findings.some((f) => f.proposal && world.t >= f.dueAt && PRIORITY[f.nature] <= PRIORITY.danger)) o.inquiry = null;
   if (o.inquiry?.kind === "nothing-aback" && (m !== null || Math.abs(norm180(envOf(world).wind.dir - ours(world).ship.heading)) <= ABACK_TWA)) o.inquiry = null; // rounding to, or the wind no longer aft
