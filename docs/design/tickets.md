@@ -39,6 +39,47 @@ the main README and CLAUDE.md's Commands and "Setting up a new machine" lines sa
 and drawn only from the captain's frame. "Not yet": the deck view stays the one view until the UAT shows it is not
 working. Most games of the kind play in third person; the user knows the game goes against that grain on purpose.
 
+### T113. Belaying the boat (at-your-peril-ce) (the user's UAT, 2026-12-19: "This conversation is broken.")
+
+What the user typed, on main:
+
+```
+captain> ready the cutter to go in the water
+Mr Ashby (1st Lieut.): Hoist out the cutter, aye aye, sir. She'll be in the water and manned in three minutes. We've two and a half knots of way on, sir: she may be stove against the side as she takes the water.
+captain> belay that
+Mr Penhallow (Master): Belay which, sir: carrying sail, or the course? (name one; "the last"; or "all")
+captain> belay readying the cutter
+Officer of the watch: Beg pardon, sir: belay, or clear away the boat?
+```
+
+Four faults, all to mend:
+
+1. **A boat being hoisted out cannot be belayed.** `src/orders/belay.ts` leaves it out on purpose ("a boat being
+   hoisted, which has no way to stop half way"). Add it as a belayable, `boat`, labelled "hoisting out the cutter"
+   (the boat's own name). The coordinator's defaults, by the stage in hand (`crew/boats.ts`): in "clear away" she is
+   left cleared away; in "hook on" or "sway up" she goes back into her chocks, cleared away; in "sway out" or "lower"
+   she is swayed in again by the hoist-in's stages from where she is; once afloat it is no longer a hoisting, and
+   "belay" naming her gets the first lieutenant's "She's in the water, sir: shall I hoist her in?" The first
+   lieutenant answers, not the master. A queued hoist-out (`hoistOutNext`) is simply struck off.
+2. **"Belay that" right after an order means that order.** Here it was asked about two older orders and not the one
+   just given. "That", "the last" and a bare "belay" with several in hand: when the last order given is a thing in
+   hand and was given within a short while (say the last order the captain gave, whatever its age, as long as no
+   other order came after it), it is the one belayed, and the officer says which. The question "Belay which?" is
+   for a bare belay where the last order is not among the things in hand. The officer who asks names the boat among
+   the things when it is one.
+3. **"Belay readying the cutter" was not read as a belay.** `readBelay` (`src/cli/belay.ts`) found no thing named, so
+   the line fell to the parser, which asked "belay, or clear away the boat?". The boat's words go into `WORDS`
+   (boat, cutter, launch, jolly, the boats' own names, hoisting, hoist, out, readying, ready, lowering, swaying).
+   And a line that begins with "belay" and names nothing belay.ts knows should not reach the parser as a
+   clarify between belay and something else: the officer says what he can belay ("Belay which, sir: ...") instead.
+4. **"Ready the cutter" means clear her away** (T37), not hoist her out: made ready aboard, the gripes off and the
+   tackles up, for hoisting out later. "Ready the cutter to go in the water" is the user's own line and is to read
+   as clear away. "Make ready", "prepare" and "get ready" likewise. Lexicon first; the Jev and model lines go into
+   `docs/review/rerecord-queue.md` for the next paid re-record (no paid run now).
+
+Tests: the user's four lines as a REPL test, and each stage of the hoist-out belayed. Help: the `belay` topic and
+`docs/player/` say the boat can be belayed and what "belay that" means. When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
