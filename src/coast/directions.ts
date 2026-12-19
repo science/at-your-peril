@@ -1,0 +1,92 @@
+/**
+ * Sailing directions for the captain (T104, docs/design/sailing-directions.md): the book in the cabin, for the coast she
+ * is on. Faden's *Petit Neptune Français* (London, 1793, the English edition) verbatim where he gives directions; where
+ * he is silent, the game's own, in his manner, from another source the story gives (the notes of the Jersey pilots).
+ *
+ * Each set carries the route a test sails by it (`test/coast/directions.test.ts`): legs the captain could follow by
+ * compass and eye, the berth they bring her to, and a level and a wind it can be sailed in. The route is the test's
+ * reading of the text, not a thing the captain sees.
+ */
+import { CABLE } from "../core/units.ts";
+import type { Bottom } from "./coast.ts";
+import { BAY_OF_SAINT_BRIEUC } from "./places.ts";
+
+/** Faden's fathom: five French feet (pied du roi, 0.32484 m). */
+export const FRENCH_FATHOM = 5 * 0.32484;
+/** The English fathom: six feet (as `FATHOM` in lead.ts and ground-tackle.ts, which this layer may not import). */
+const ENGLISH_FATHOM = 1.8288;
+
+/** Faden's own note on his soundings, from the Advertisement at the head of the book, verbatim. */
+export const FADEN_FATHOMS =
+  "All the soundings in the following Directions are in French fathoms, each of five French feet; the proportion of the French foot to the English foot being nearly as 14 to 15.";
+
+/** Where a set's words come from: Faden's page (the book's own number), or the game's own, as from a source the story gives. */
+export type DirectionsSource = { kind: "faden"; page: number } | { kind: "game"; as: string };
+
+/** Until its mark bears so from her (deg true), within half a point. */
+export interface Until { mark: string; bears: number }
+
+/** One leg as the text gives it: a course steered, or the coast ranged along at a distance, the land on one side. */
+export type Leg =
+  | { kind: "steer"; course: number; until: Until }
+  | { kind: "range"; side: "starboard" | "larboard"; off: number; course: number; until: Until };
+
+export interface Route {
+  /** When to sail it (Greenwich time, as Date.UTC's arguments: the month from 0), for a tide it serves; and a wind it can be sailed in (from, kn). */
+  when: [number, number, number, number, number];
+  wind: { from: number; kn: number };
+  /** Where she begins: `metres` from the mark, the mark bearing `bears` from her, on `heading`. */
+  start: { mark: string; bears: number; metres: number; heading: number };
+  legs: Leg[];
+  /** The berth: the depth the text gives (in the set's fathoms, least and most) and the bottom. */
+  berth: { fathoms: [number, number]; bottom: Bottom };
+}
+
+export interface DirectionsSet {
+  id: string;
+  title: string;
+  coast: string;
+  source: DirectionsSource;
+  /** The fathoms its soundings are in. */
+  fathoms: "french" | "english";
+  /** The words, paragraph by paragraph, headings in capitals as the book prints them. */
+  text: string[];
+  route: Route;
+}
+
+export const DIRECTIONS: readonly DirectionsSet[] = [
+  {
+    id: "fresnaye",
+    title: "Cape Frehel and La Fresnaye bay",
+    coast: BAY_OF_SAINT_BRIEUC,
+    source: { kind: "faden", page: 41 },
+    fathoms: "french",
+    text: [
+      "CAPE FREHEL, and LIGHT-HOUSE.",
+      "About 4 leagues WNW of St. Malo is Cape Frehel. It is a very high and steep land, on which stands a remarkable light-house; at the pitch of the Cape is a thick rock, separated from it but little less than a musquet-shot. Within this Cape, about a league to the E by S, lies another, which forms the entrance of the Bay de la Fresnaye, and is called Point la Latte, from a castle of that name on its extreme point.",
+      "BAYE DE LA FRESNAYE.",
+      "When you come from Cape Frehel, and are bound to La Fresnaye bay, either to wait for the tide to go up to St. Malo, or to take a pilot, you must range along the coast, leaving it two cables length on your starboard side; and thus you pursue your course till you are within the castle of La Latte, and have its bridge quite open; then the castle will bear N N W. This is a very good road, where you anchor in 8 or 9 fathoms, coarse gravel.",
+      "The tides there are east and west, as on all the coast as far as Granville.",
+    ],
+    route: {
+      // On the flood, coming to the berth about two hours before high water: his 8 or 9 French fathoms are our depth
+      // then. At low water springs our berth has about 2½ English fathoms, and the rock half a mile off the point of La
+      // Latte all but dries, which he does not mention (put to the coordinator, T104).
+      when: [1796, 4, 7, 16, 0],
+      wind: { from: 270, kn: 12 },
+      start: { mark: "frehel", bears: 135, metres: 1500, heading: 90 },
+      legs: [{ kind: "range", side: "starboard", off: 2 * CABLE, course: 90, until: { mark: "fort-la-latte", bears: 337.5 } }],
+      berth: { fathoms: [8, 9], bottom: "gravel" },
+    },
+  },
+];
+
+/** The sets for a coast, by its name. */
+export function directionsFor(coast: string): DirectionsSet[] {
+  return DIRECTIONS.filter((d) => d.coast === coast);
+}
+
+/** A sounding in the set's own fathoms, in metres. */
+export function fathomsOf(set: DirectionsSet, n: number): number {
+  return n * (set.fathoms === "french" ? FRENCH_FATHOM : ENGLISH_FATHOM);
+}
