@@ -15,6 +15,7 @@
  * why, when she cannot be reached for two throws running: too far off, too much way between the
  * hulls, drawn ahead or dropped astern (docs/design/alongside-by-hand.md, A6).
  */
+import { boardOrdered } from "./nerve.ts";
 import { capsuleToPolygon } from "../core/shapes.ts";
 import { KNOT } from "../core/units.ts";
 import { Rng } from "../core/rng.ts";
@@ -122,6 +123,8 @@ export function boardersAway(world: World): DeckAnswer {
   }
   if (!g || (g.phase !== "fast" && g.phase !== "hauling")) return { ok: false, why: g?.phase === "boarding" ? "boarding" : g?.phase === "taken" ? "taken" : "not fast" };
   if (g.phase === "hauling") return { ok: false, why: "not fast" };
+  // With nerve (T111, K2): the order is itself a shock, and most of the people broken, none will follow.
+  if (!boardOrdered(world, ours(world))) return { ok: false, why: "will not board" };
   g.phase = "boarding";
   g.next = world.t + GRAPPLE.board;
   return { ok: true };

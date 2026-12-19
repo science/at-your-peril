@@ -23,6 +23,7 @@ import { reachOf } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
 import { BRACED } from "./rulings.ts";
 import { takenAfter } from "./repel.ts";
+import { boardedShock } from "./nerve.ts";
 import { MOST_MEN } from "./strike.ts";
 import { DISABLED_FEET, wellFeet } from "./water.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -111,6 +112,10 @@ export function stepPress(w: World): GameEvent[] {
       cv.alongsideSince ??= w.t;
       // Only her boarders, mustered MUSTER_S since (T83, item 9: mustered and boarded within the minute); and her
       // people mustered to repel boarders hold them off longer (T82, repel.ts).
+      // Laid aboard by her, her boarders mustered at the rail: a shock to our people (T111, K2; nothing with nerve off).
+      // Raised as she comes alongside, not as they cross, so that people breaking cut short the time a muster to repel
+      // buys (repel.ts), which runs from her coming alongside.
+      if (cv.mustered !== undefined) boardedShock(w, us, v.id);
       if (w.t - cv.alongsideSince >= takenAfter(us, TAKEN_S, cv.alongsideSince) && cv.mustered !== undefined && w.t - cv.mustered >= MUSTER_S && !c.ended) {
         c.ended = "taken";
         c.takenBy = v.ship.name;

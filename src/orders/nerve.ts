@@ -137,10 +137,10 @@ export function liftNerve(world: World, v: Vessel, group: string | "all", amount
  * odds that rise as its nerve falls (shockOdds). A group that breaks jolts the rest. Nothing
  * with nerve off or the ship not at quarters. Returns the groups that broke.
  */
-export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { groups?: string[] } = {}): string[] {
+export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { groups?: string[]; by?: string } = {}): string[] {
   const n = v.nerve;
   if (!world.nerve || !n) return [];
-  n.shocks.push({ t: world.t, kind });
+  n.shocks.push(data.by ? { t: world.t, kind, by: data.by } : { t: world.t, kind });
   const rng = dice(world, v), broke: string[] = [];
   for (const [id, g] of Object.entries(n.groups)) {
     if (data.groups && !data.groups.includes(id)) continue;
@@ -219,6 +219,29 @@ function officersDown(world: World, v: Vessel, n: NerveState): void {
   if (n.shocks.some((s) => s.kind === "officers-down")) return;
   const men = billFor(v.cls).groups.find((g) => g.kind === "officers")?.men ?? 0;
   if (men && (v.rulings?.out.officers ?? 0) / men >= OFFICERS_DOWN) nerveShock(world, v, "officers-down");
+}
+
+/**
+ * The enemy's boarders coming aboard her (press.ts calls it, once for each boarding vessel): a shock to every group,
+ * the commonest sign of a crew giving way in the record ("a rush below when the enemy came aboard": the *Chesapeake*,
+ * the *Carnation*; morale-in-action.md, section 6).
+ */
+export function boardedShock(world: World, v: Vessel, by: string): void {
+  if (!v.nerve || v.nerve.shocks.some((s) => s.kind === "boarded" && s.by === by)) return;
+  nerveShock(world, v, "boarded", { by });
+}
+
+/** Most of her people at quarters broken (BOARD_REFUSED_AT of her men): boarders ordered away do not stir. */
+export const BOARD_REFUSED_AT = 0.5;
+
+/**
+ * Boarders ordered away (grapnels.ts calls it): a shock to every group, and false if most of her people have broken and
+ * none will follow ("They'll not board, sir"). True with nerve off.
+ */
+export function boardOrdered(world: World, v: Vessel): boolean {
+  if (!v.nerve) return true;
+  nerveShock(world, v, "board-ordered");
+  return brokenShare(v) < BOARD_REFUSED_AT;
 }
 
 /**

@@ -7,8 +7,9 @@
  * takes her only after a longer time, by a factor on the boarding rule's time (press.ts, `TAKEN_S`): three times as long
  * if her people were mustered a minute or more before the enemy came within a cable of her, twice as long if they were
  * mustered later. The time bought is time for the sloop to fill away, or for the escort's captain to think again. No chance
- * is drawn.
+ * is drawn. With nerve (T111, K2) the time bought shrinks by the share of her people broken and gone below.
  */
+import { brokenShare } from "./nerve.ts";
 import { ours, type Vessel, type World } from "./world.ts";
 
 /** Mustered this long (s) before the enemy came within a cable: ready at the side (ESTIMATE). */
@@ -35,5 +36,7 @@ export function standDownRepel(v: Vessel): void {
 export function takenAfter(v: Vessel, base: number, alongsideSince: number): number {
   const r = v.repelling;
   if (!r) return base;
-  return base * (alongsideSince - r.since >= REPEL_READY_S ? REPEL_FACTOR : REPEL_LATE_FACTOR);
+  const factor = alongsideSince - r.since >= REPEL_READY_S ? REPEL_FACTOR : REPEL_LATE_FACTOR;
+  // With nerve (T111, K2): only the people still standing repel; those gone below buy no time.
+  return base * (1 + (factor - 1) * (1 - brokenShare(v)));
 }

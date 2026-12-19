@@ -8,9 +8,10 @@ import { describe, expect, it } from "vitest";
 import { companyFor, FLAGGING } from "../../src/crew/company.ts";
 import { peopleAnswer } from "../../src/orders/company.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
+import { repelBoarders, REPEL_FACTOR, REPEL_READY_S, takenAfter } from "../../src/orders/repel.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { ensureGuns, gunPace, gunSkill } from "../../src/orders/guns.ts";
-import { brokenShare, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S } from "../../src/orders/nerve.ts";
+import { boardedShock, boardOrdered, brokenShare, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S } from "../../src/orders/nerve.ts";
 import { nerveWords } from "../../src/present/text.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
@@ -213,5 +214,35 @@ describe("the odds at a shock (K2)", () => {
     expect(shockOdds("raked", 0.3, par)).toBeGreaterThan(shockOdds("raked", 0.6, par));
     expect(shockOdds("raked", 0.4, { ...par, quality: -2 })).toBeGreaterThan(shockOdds("raked", 0.4, par));
     expect(shockOdds("raked", 0.4, { ...par, quality: 2 })).toBeLessThan(shockOdds("raked", 0.4, par));
+  });
+});
+
+describe("boarding (K2)", () => {
+  it("laid aboard is a shock to every group, once for each vessel boarding her", () => {
+    const w = atQuarters(), v = ours(w);
+    boardedShock(w, v, "vigilante");
+    boardedShock(w, v, "vigilante");
+    boardedShock(w, v, "furet");
+    expect(v.nerve!.shocks.map((s) => `${s.kind}:${s.by}`)).toEqual(["boarded:vigilante", "boarded:furet"]);
+    expect(Object.values(v.nerve!.groups).every((g) => g.jolts?.length === 2)).toBe(true);
+  });
+
+  it("people broken and gone below buy no time against the boarders, and those standing buy it all", () => {
+    const w = atQuarters(), v = ours(w);
+    repelBoarders(w, v);
+    const ready = w.t + REPEL_READY_S;
+    expect(takenAfter(v, 60, ready)).toBe(60 * REPEL_FACTOR);
+    for (const g of Object.values(v.nerve!.groups)) g.state = "broken";
+    expect(takenAfter(v, 60, ready)).toBe(60);
+  });
+
+  it("boarders ordered away: a shock, and with most of the people broken none will follow", () => {
+    const w = atQuarters(), v = ours(w);
+    expect(boardOrdered(w, v)).toBe(true);
+    expect(v.nerve!.shocks.map((s) => s.kind)).toEqual(["board-ordered"]);
+    for (const g of Object.values(v.nerve!.groups)) g.state = "broken";
+    expect(boardOrdered(w, v)).toBe(false);
+    const off = atQuarters({ nerve: false });
+    expect(boardOrdered(off, ours(off))).toBe(true);
   });
 });

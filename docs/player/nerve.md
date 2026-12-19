@@ -22,10 +22,10 @@ fall about them and elsewhere in the ship, with each shock, and over a long figh
 
 The shocks are:
 - a raking shot (it shakes the guns at the end of the ship it comes in at);
-- the captain or the officers struck down;
-- a gun bursting;
-- fire;
-- being boarded.
+- a gun dismounted, with its men struck about it (it shakes that gun's crew);
+- the captain struck down, or a third of the officers;
+- the enemy laying her aboard with her boarders at the rail;
+- boarders ordered away.
 
 A fresh crew does not break at a single shock; a worn one may. Losses alone never break a crew.
 The accounts of the period agree that men kept firing until a shock came, rather than fading
@@ -39,6 +39,14 @@ people think of you is carried from one mission to the next. At the game's ordin
 most fights are won without a crew breaking, though crews flag in nearly every one. A raw
 company, or a fight that goes badly, makes it likelier.
 
+## Boarding
+
+When the enemy lays you aboard, that is the hardest shock of all, and a worn crew may run
+below at it. Men mustered to repel boarders hold the enemy off longer, but only those still
+standing count: if half your people have gone below, the muster buys half the time. If you order
+boarders away with most of your people broken, none will follow ("They'll not board, sir. Not
+twenty will follow.").
+
 ## What you hear
 
 The first lieutenant tells you as it happens:
@@ -46,6 +54,7 @@ The first lieutenant tells you as it happens:
 - "The men at the after guns are flagging, sir: they're slow in serving them."
 - "Men leaving the after guns for the hatchways, sir!"
 - "They're running below, sir! The after guns are silent."
+- "The waist is thinning, sir: men going below!" (the sail trimmers)
 - "The men are coming back up to the after guns, sir."
 
 ## Asking

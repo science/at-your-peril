@@ -606,6 +606,9 @@ needs". Research: `docs/references/morale-in-action.md`, `ships-company-research
 - **Where it touches others.**
   - `guns.ts`: `gunSkill` reads `nerveSkill`, and `paceAt` reads `nerveWork`.
   - `rulings.ts`: `enforce` takes the trimmers' share at work, and `stepRulings` raises the raking and gun-struck shocks.
+  - `press.ts` raises `boardedShock` as an escort lays the beaten sloop aboard; `repel.ts`'s `takenAfter` counts only
+    the people still standing; `grapnels.ts`'s `boardersAway` calls `boardOrdered` (refused, "will not board").
+  - The demo is `test/cli/nerve-demo.test.ts`.
   - `src/cli/game.ts`: reads the spirits into belief.
   - The god view: `ShipFrame.nerve`, and the damage panel.
 - **For K3 (ce).**

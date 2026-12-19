@@ -259,6 +259,7 @@ const BOARD_SAYS: Record<string, string> = {
   "not at quarters": "We're not at quarters, sir: the boarders aren't called.",
   boarding: "The boarders are crossing now, sir.",
   taken: "She's ours already, sir.",
+  "will not board": "They'll not board, sir. Not twenty will follow.",
 };
 const CAST_OFF_SAYS: Record<string, string> = {
   "nothing fast": "We've no lines on her, sir.",

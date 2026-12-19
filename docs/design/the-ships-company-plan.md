@@ -295,7 +295,14 @@ Both are behind `--nerve` where they could change a fight, and golden is unchang
   - A gun dismounted with men struck about it shakes its own crew.
   - A third of the officers down shakes every group.
   - The captain struck down is ce's (`captainDown`, `src/orders/wounded.ts`).
-  - Boarding, fire and a gun bursting are typed, but nothing raises them yet.
+  - Laid aboard (`boardedShock`, from `press.ts`): every group, once for each vessel boarding her, raised as she comes
+    within a cable with her boarders mustered, not as they cross. The muster to repel boarders (`repel.ts`) runs from
+    her coming alongside, so people breaking then cut short the time it buys: `takenAfter` scales the repel factor by
+    the share of men still standing.
+  - Boarders ordered away (`boardOrdered`, from `grapnels.ts`): a shock to every group, and with half her people
+    broken they do not stir ("They'll not board, sir. Not twenty will follow."). Only our own boarding of the hoy and
+    of prizes reaches it today.
+  - Fire and a gun bursting are typed, but nothing raises them yet.
   - Each ship rolls on her own dice (`seedFor(world.rng, "<id>:nerve")`), so nobody else's chance moves.
 - What the player hears. The first lieutenant tells changes of state (`NerveChanged`), including a break caused by a
   shock between steps.
@@ -311,10 +318,11 @@ Both are behind `--nerve` where they could change a fight, and golden is unchang
   - a poor crew (quality -2): 5;
   - a poor crew under a hated captain (belief -3): 9;
   - a poor crew under a loved captain (belief 3) fights as an ordinary one, belief at 3 being one band (Q7).
-- Not met as written.
-  - The demo of a poor crew's waist running below when the *Vigilante* boards waits on boarding being built as a
-    shock.
-  - So does a strategies test on seeds. The REPL test and the measure stand in for both for now.
+- The demo script is `test/cli/nerve-demo.test.ts`: the first command at seed 1 with a poor crew under a hated
+  captain, played straight at the *Vigilante*. The after guns flag first, crews break at the raking shots and run
+  below, and when the *Vigilante* lays her aboard the waist, the after guns and the marines leave for the hatchways.
+  The muster to repel buys almost nothing, and she is taken.
+- Not met as written: a strategies test on seeds. The measure (below) stands in for it.
 
 ## What mission 3 needs (proposals for the interview)
 

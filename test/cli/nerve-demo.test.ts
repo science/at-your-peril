@@ -1,0 +1,48 @@
+/**
+ * K2's demo script (the-ships-company-plan.md, K2): the first command with --nerve and a poor crew under a captain they
+ * do not believe in (quality -2, belief -3; a player's company is set by the career, here by hand). Played straight at
+ * the Vigilante, her gunfire and the Furet's wear the sloop's people down: the after guns flag first, crews break at
+ * the raking shots and dismounted guns and run below, and when the Vigilante lays her aboard the waist runs below, as
+ * the Chesapeake's and the Carnation's people did. The muster to repel boarders buys almost nothing, and she is taken.
+ */
+import { describe, expect, it } from "vitest";
+import { startLevel } from "../../src/cli/game.ts";
+import { execute, type Session } from "../../src/cli/session.ts";
+import { companyFor } from "../../src/crew/company.ts";
+import { ours } from "../../src/orders/world.ts";
+
+function say(s: Session, line: string, log: string[]): string[] {
+  const out = execute(s, line);
+  log.push(`> ${line}`, ...out);
+  return out;
+}
+
+describe("K2's demo: a poor crew's nerve gives way", () => {
+  it("the after guns flag, crews break and run below, and the waist runs below when she is boarded", () => {
+    const r = startLevel("first-command", { seed: 1, autoPause: "off", station: null, save: null, replay: null, nerve: true, damage: "real" });
+    if ("error" in r) throw new Error(r.error);
+    const s = r.session, w = s.clock.world, log: string[] = [];
+    expect(w.nerve).toBe(true);
+    ours(w).company = companyFor(ours(w).cls, { quality: -2, belief: -3 });
+    expect(say(s, "how are the people?", log).join(" ")).toMatch(/A raw company, sir/);
+    for (const line of ["hoist our colours", "beat to quarters", "close the Vigilante", "run out the guns", "fire at the Vigilante as they bear"]) say(s, line, log);
+    for (let i = 0; i < 200 && !w.convoy!.ended; i++) {
+      if (say(s, "wait 1", log).some((x) => x.includes("repel them?"))) say(s, "yes", log);
+    }
+    const all = log.join("\n");
+    // The after guns flag first, under the raking fire.
+    const flag = all.search(/The men at the after guns are flagging, sir/);
+    expect(flag).toBeGreaterThan(-1);
+    // Crews break at shocks and run below, their guns silent.
+    const run = all.search(/They're running below, sir! The [a-z ]+ (?:are|is) silent\./);
+    expect(run).toBeGreaterThan(flag);
+    // Laid aboard: the waist runs below, before the muster to repel and the end.
+    expect(ours(w).nerve?.shocks.some((x) => x.kind === "boarded" && x.by === "vigilante")).toBe(true);
+    const layingAboard = all.indexOf("The Vigilante's coming to lay us aboard, sir");
+    expect(layingAboard).toBeGreaterThan(run);
+    const atBoarding = all.slice(layingAboard - 400);
+    expect(atBoarding).toMatch(/Men leaving [a-z ,]*the guns in the waist[a-z ,]* for the hatchways, sir!/);
+    expect(w.convoy!.ended).toBe("taken");
+    expect(all).toContain("The French are aboard. The sloop is taken.");
+  });
+});

@@ -100,7 +100,8 @@ export interface NerveState {
   /** An officer sent to a group, by the group's id (K3): he steadies it. */
   officerAt?: Record<string, string>;
   /** The shocks she has suffered, latest last. */
-  shocks: { t: number; kind: ShockKind }[];
+  /** The shocks she has had; `by`, the vessel that dealt it, where one did (a boarding). */
+  shocks: { t: number; kind: ShockKind; by?: string }[];
 }
 
 /** What can break a crew at a stroke (the research's section 4): each preceded a collapse in at least two actions. */
