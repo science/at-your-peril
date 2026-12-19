@@ -47,6 +47,23 @@ standing count: if half your people have gone below, the muster buys half the ti
 boarders away with most of your people broken, none will follow ("They'll not board, sir. Not
 twenty will follow.").
 
+## The enemy's people
+
+The French crews have nerve by the same rules as yours. Their companies of 1796 were raw: the navy
+had lost its seamen gunners, and its ships were filled with conscripts and requisitioned peasants.
+So no French crew in the first command is better than ordinary, and many are poor. Rake her, or
+dismount her guns among her men, and her crews may break as yours do, and their guns fall silent.
+
+Her captain counts the men gone below as lost to him, as surely as men struck down. When those
+and the men he knows are down are more than he will bear, he strikes. An eager captain holds on
+with more of them below than a careful one.
+
+Within about three cables your first lieutenant can see her people with a glass:
+
+- "The Vigilante's people are leaving their guns, sir: I can see men running below."
+- "The Vigilante's deck is emptying, sir: most of her people have gone below. She'll not stand
+  much more."
+
 ## What you hear
 
 The first lieutenant tells you as it happens:

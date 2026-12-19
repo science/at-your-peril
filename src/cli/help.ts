@@ -1926,6 +1926,10 @@ Ask him at any time:
 The company's temper comes from your career: men who think the world of you hold longer.
 The remedies (rallying them, officers to the hatchways) come next.
 
+The French crews have nerve too, most of them raw. Rake her or dismount her guns and her crews
+may break; her captain counts men gone below as men lost, and strikes the sooner. Within about
+three cables the first lieutenant sees her people leaving their guns, and her deck emptying.
+
 ${more("nerve.md")}`,
     examples: { orders: ["how are the people?"] },
   },
