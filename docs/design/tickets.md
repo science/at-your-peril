@@ -87,8 +87,10 @@ Four faults, all to mend:
    (`src/orders/parties.ts`) and the answer says which guns or work lose them; a boat readied is hoisted out from the
    hook on, and the "man the boat" stage takes a quarter of its time (the men are at the side and armed); the officer
    named is the one `boatToSend` would send, and he goes with her when she is sent; "secure the cutter" stands the
-   party down and they return to their stations. "Clear away the cutter" stays the boat alone, and "ready", "make
-   ready", "prepare", "get ready" and "have ... ready" are the full readying. Lexicon, help (`help boats`) and
+   party down and they return to their stations. **The user, 2026-12-19: "Ready the cutter and clear away the cutter seem
+   like synonyms to me"; asked which both should do, "the full readying".** So "clear away", "ready", "make ready",
+   "prepare", "get ready" and "have ... ready" all do the full readying; the boat alone is no longer an order of its
+   own. T37's clearing away, its timings and the boat exercise's smart way stay as the boat's part of it. Lexicon, help (`help boats`) and
    `docs/player/` now; the Jev and model lines into the re-record queue.
 
 Tests: the user's four lines as a REPL test, and each stage of the hoist-out belayed. Help: the `belay` topic and
