@@ -19,6 +19,7 @@ import type { ModelInterpreter } from "./model.ts";
 import { normalise } from "./normalise.ts";
 import { isValidDirective, type Reply } from "./reply.ts";
 import { guardAddressee } from "./addressee.ts";
+import { landsmanAsk, seaLine } from "./landsman.ts";
 
 export type Tier = "lexicon" | "jev" | "model";
 
@@ -36,6 +37,11 @@ export interface Interpretation {
   escalated?: string;
   /** Offline and unresolved: the orders the lexicon recognised in a single clause it could not finish. */
   verbs?: IntentKind[];
+  /**
+   * Read only with a landsman's words put into the sea's (T108, landsman.ts): the rows used, and the sea's line read
+   * (absent when the officer asks instead).
+   */
+  landsman?: { words: string[]; sea?: string };
 }
 
 export interface Providers {
@@ -88,6 +94,33 @@ function guarded(r: Interpretation, ctx: ParseContext, last: boolean): Interpret
 }
 
 function interpretLexicon(line: string, ctx: ParseContext): Interpretation {
+  const r = interpretLexiconAsTyped(line, ctx);
+  return r.unresolved ? landsmans(line, ctx) ?? r : r;
+}
+
+/**
+ * A line the lexicon cannot read as typed, read with a landsman's words put into the sea's (T108): the sea's reading,
+ * or the officer's question where the words have two sea meanings or no amount; null if neither.
+ */
+function landsmans(line: string, ctx: ParseContext): Interpretation | null {
+  const { text, to } = normalise(line);
+  const sea = seaLine(text);
+  const asked = landsmanAsk(sea?.text ?? text);
+  const words = [...(sea?.used.map((u) => u.id) ?? []), ...(asked && !sea ? [asked.ask.id] : [])];
+  if (asked) {
+    const question = asked.ask.question.replace(/\$(\d)/g, (_, k: string) => asked.m[Number(k)] ?? "");
+    const reply: Reply = { kind: "clarify", question, ...(asked.ask.options ? { options: [...asked.ask.options] } : {}) };
+    return { text, clauses: [text], reply, unresolved: false, tier: "lexicon", landsman: { words } };
+  }
+  if (!sea) return null;
+  const r = interpretLexiconAsTyped(sea.text, ctx);
+  if (r.unresolved) return null;
+  // The officer it was said to, from the line as typed (normalise takes "Master," off before the words are put in).
+  if (to && r.reply.kind === "directive") r.reply.directive.to = to;
+  return { ...r, landsman: { words, sea: sea.text } };
+}
+
+function interpretLexiconAsTyped(line: string, ctx: ParseContext): Interpretation {
   const { text, to } = normalise(line);
   // A signal to a vessel is one order, whatever joins its steps ("steer west for three miles, then heave to").
   const clauses = wholeSignalToVessel(text, ctx) ? [text] : splitClauses(text).flatMap((c) => ourBoatsJoined(c, ctx) ?? ordersJoinedByAnd(c, ctx) ?? [c]);
