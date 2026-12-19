@@ -220,7 +220,9 @@ export function holdBoat(world: World): Omit<GameEvent, "t">[] {
       delete rope.yaw;
       // Hauled up from tow to be sent (T36), her people now go down into her.
       const manning = boatOfficerOf(boat)?.hauled ? { manning: true } : {};
-      said.push({ type: "BoatAlongside", significance: 2, data: { boat: rope.vessel, name: boatName(me.cls, rope.vessel), ...manning } });
+      // Back from the beach, her officer's report says she is back (landing.ts, watchLandings): no second word of it.
+      const reporting = !manning.manning && world.landingsDue?.some((d) => d.boat === rope.vessel);
+      if (!reporting) said.push({ type: "BoatAlongside", significance: 2, data: { boat: rope.vessel, name: boatName(me.cls, rope.vessel), ...manning } });
     }
   }
   const at = bodyToWorld(me.ship, rope.x, rope.y);

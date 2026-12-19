@@ -474,7 +474,9 @@ export function watchLandings(world: World): Said[] {
   const me = ours(world);
   for (const due of [...(world.landingsDue ?? [])]) {
     const boat = boatVessel(world, due.boat);
-    const home = me.boatRope?.vessel === due.boat || !boat;
+    // Her officer reports when she is hauled up alongside, and that report is the word of her coming back (the agent's
+    // UAT, 2026-12-19: "The cutter's back, sir ..." then "The cutter's alongside, sir, on her boat rope").
+    const home = (me.boatRope?.vessel === due.boat && !me.boatRope.to) || !boat;
     if (!home) continue;
     world.landingsDue = world.landingsDue!.filter((d) => d !== due);
     const party = partyOf(world, due.landing.party);

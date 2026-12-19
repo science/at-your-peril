@@ -73,6 +73,16 @@ describe("landing the passengers", () => {
     expect(report.data!.sternFirst).toBeUndefined();
   });
 
+  it("back alongside, she is told once: her officer's report, not 'alongside on her boat rope' as well (the agent's UAT, 2026-12-19)", () => {
+    const w = offTheCove();
+    sendToLand(w, "land", "first-cutter", "passengers", "cove");
+    run(w, 4800, () => passengers(w).where === "ashore");
+    const back = run(w, 3600, (es) => es.some((e) => e.type === "LandingReported"));
+    const after = run(w, 300);
+    expect([...back, ...after].filter((e) => e.type === "BoatAlongside")).toEqual([]);
+    expect(ours(w).boatRope?.to).toBeUndefined();
+  });
+
   it("the status gives her errand while she is away, beached or coming back, and her time once she is missed (NB15)", () => {
     // T90's UAT: beached, the status read "The cutter is away, standing on her course".
     const w = offTheCove();
