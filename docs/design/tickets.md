@@ -159,11 +159,31 @@ I think the french are firing ball not chain. ... I think I've read of frigate o
 reports firing for 60 or 90 minutes and taking damage but no masts going over or sails ruined? I'm seeing all of that
 in fights with many fewer balls in the air over much shorter time periods."
 
-A report-only agent measures our mast, rigging and sail strikes per round (the first command, 20 seeds, real damage;
-the sham fight), the French choice of shot and aim (`raking-fire.md` R5), what our officers report against what
-struck, and period actions of 1793 to 1815, and proposes figures (`raking-fire.md` R4's mast wound, the rigging box,
-the French aim). The main session brings the proposals to the user; 4b builds what is chosen and re-measures with
-T97.
+**Found** (`docs/review/mast-hits-2026-12-18.md`, 48 fights): no lower mast or topmast fell in any fight, which fits
+James's actions for the winning ship (1 in 13 lost one). But the Pelican's masts take about 8 strikes a fight, half
+under 5% of the mast's strength and a third single grape balls, and the carpenter reports every one; about 13 braces,
+sheets and stays are cut (within the period), each announced; both courses split in most fights in force 2 and 3 (too
+many: Douglas, "only small holes" in moderate breezes). The French: the gun-brig's balls aimed at the hull fly high (the
+roll's timing and our low rail); the lugger, always "careful", lays her whole broadside at our rigging, chain inside 4
+cables. Grape is aimed 2.5 m above the water, over the Pelican's rail.
+
+**The user chose, wording (at-your-peril-75, after T106; changes no fight):**
+1. A mast reported only for a strike taking 5% or more of its strength, never for grape; the words graded by the
+   strength left (struck, wounded, badly wounded, tottering); a ball through the side into a lower mast below decks
+   told too.
+2. The first lieutenant asks for men to fish a mast only below about 0.8 of its strength.
+3. The boatswain's brace and sheet cuts gathered into one report every two or three minutes; a cut stay told at once.
+
+**The user chose, fights (at-your-peril-4b, into the T97/T98 re-measure):**
+4. A sail holed by a set area of canvas per hit, divided by the sail's size; holed sails split by the wind's strain
+   in the rig-loads model, not at a fixed count.
+5. The careful French captain by the French manual: aims at the hull, fires on the rising roll, chain only within 2
+   cables. **Not** two guns a side with chain: the user, "If the french can arm a mix of chain and ball, we should be
+   able to also: I'd suggest this is an advanced tactic and mentioned further down in the roadmap but not implemented
+   for either side now." Every gun of a broadside carries one kind of shot (`the-full-game.md`, pillar 1).
+6. Grape aimed at the target's rail less about 0.7 m, or grape passing over a low rail strikes the men on deck.
+
+Mast wounds and the rigging target are not made smaller: no masts are falling.
 
 ### T106. The first lieutenant notices what she is firing and at what (at-your-peril-75, after T100) (the user, 2026-12-18)
 
@@ -184,6 +204,12 @@ projectile, not when the decision is made to change shot or aim point."
    it too. The rule reads what struck or passed (`raking-fire.md`'s strike log), never her captain's mind.
 4. In the officers' table of findings (`src/orders/findings.ts`), with the auto-pause's normal treatment; the god
    view shows the truth beside it. Help and the player guide updated.
+5. **In the sham fight** (blank shot, nothing arrives), he passes on the umpires' word by the same rule, once per
+   change after her first ruled broadside: "The umpires rule her firing chain at our rigging, sir" (the user,
+   2026-12-18).
+
+**T100 is built** (75; on main): the master's lee-shore offer while the room holds the scope, and the remark when it
+does not, judged by the land only while it is in sight, else by his reckoning and the lead.
 
 **Smaller choices, the same interview (defaults kept unless said):**
 - The raid's default landing stays **the strand**; the cove by order.

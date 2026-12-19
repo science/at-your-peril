@@ -165,6 +165,11 @@ height, grounding, night, boats landing on a beach, people ashore and coastal ba
 (`a-particular-service.md`). Nearly every later mission uses these; the first command's open water
 was the exception.
 
+Later, an advanced tactic for both sides (the user, 2026-12-18, not built now): a broadside loaded
+with a mix of shot, some guns with chain and the rest with round, as the French manual prescribed
+(two guns a side with chain). Until then every gun of a broadside carries one kind of shot, for
+the French as for the player (`docs/design/tickets.md`, T105).
+
 ### 2. The ship's company: unit cohesion, the heart of the game
 
 Designed in `ships-company.md`: groups from the watch, quarter and station bill, each with skills
