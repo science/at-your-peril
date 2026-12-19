@@ -100,3 +100,23 @@ describe("a line that begins \"belay\" (T113)", () => {
     expect(execute(hove(), "belay the frobnicator")).toEqual(["Master: There's nothing in hand to belay, sir."]);
   });
 });
+
+describe("hoisted out again while she is being swayed back (the agent's UAT, 2026-12-19)", () => {
+  it("is not 'the hands are at the tackles already': she is hoisted out again once she is secured", () => {
+    const s = hove();
+    execute(s, "hoist out the cutter");
+    // On the frigate's booms: belayed as she is swayed out, she is swayed in again.
+    const b = () => ours(s.clock.world).boats;
+    for (let i = 0; i < 60 && (b().work?.step ?? 0) < 3; i++) sail(s.clock.world, 10);
+    expect(b().work?.kind).toBe("hoist-out");
+    const said = execute(s, "belay that").join("\n");
+    expect(said, said).toMatch(/Belay hoisting out the cutter, aye aye, sir\. We.ll (sway her in again|lower her back|hoist her up)/);
+    expect(b().work?.kind).toBe("hoist-in");
+    const out = execute(s, "hoist out the cutter").join("\n");
+    expect(out).not.toMatch(/at the tackles already/);
+    expect(out).toMatch(/^First lieutenant: Hoist out the cutter, aye aye, sir: once she's secured\. She'll be in the water and manned in [\w ]+\.$/);
+    expect(execute(s, "status").join("\n")).toMatch(/: swaying in, [\w ]+ more; then out again/);
+    for (let i = 0; i < 120 && b().boats["first-cutter"]!.stage !== "afloat"; i++) sail(s.clock.world, 10);
+    expect(b().boats["first-cutter"]!.stage).toBe("afloat");
+  });
+});

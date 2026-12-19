@@ -363,6 +363,7 @@ function nextAnswer(world: World, id: string, tow: boolean): string[] {
     if (r.why === "in hand" && me.boats.next && me.boats.next.boat !== id) return [`The hands are at the tackles, sir, and the ${boatName(me.cls, me.boats.next.boat)} waits her turn after.`];
     return hoistAnswer(world, "out", id, r);
   }
+  if (w?.boat === id) return [`Hoist out the ${name}, aye aye, sir: once she's secured. She'll be in the water and manned in ${minutesWords(r.seconds)}.`];
   const after = w ? boatName(me.cls, w.boat) : "other boat";
   return [tow ? `The ${name} after her, aye aye, sir: she'll be veered astern of the ${after} in ${minutesWords(r.seconds)}.`
     : `The ${name} after her, aye aye, sir: she'll be in the water and manned in ${minutesWords(r.seconds)}.`];

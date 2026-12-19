@@ -426,7 +426,8 @@ export function boatsReport(world: World, minutes: (seconds: number) => string):
     const tow = work.kind === "hoist-out" && me.boats.towOut === work.boat;
     const stage = tow && /^man\b/.test(work.stage) ? "rigging her" : STAGE_WORDS[work.stage] ?? work.stage, towing = tow ? " to tow astern" : "";
     // The boat waiting her turn (T58).
-    const nx = me.boats.next, then = nx ? `; the ${boatName(me.cls, nx.boat)} after her${nx.tow ? ", to tow astern" : ""}` : "";
+    const nx = me.boats.next, then = !nx ? "" : nx.boat === work.boat ? `; then out again${nx.tow ? ", to tow astern" : ""}`
+      : `; the ${boatName(me.cls, nx.boat)} after her${nx.tow ? ", to tow astern" : ""}`;
     // A boat at davits is lowered and hoisted up to them, not hoisted out and in (T35).
     if (me.boats.boats[work.boat]?.stowage !== "booms") {
       return `${work.kind === "hoist-out" ? "Lowering" : "Hoisting up"} the ${name}${towing}: ${stage}, ${left} more${then}`;

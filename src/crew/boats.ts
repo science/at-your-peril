@@ -294,15 +294,17 @@ export function startHoistOut(boats: BoatsState, id: string, windKn: number, cre
 
 /**
  * "Hoist out the jolly boat" while the hands are at another boat (T58): she is hoisted out when that work is done, one
- * boat at a time. The seconds are to her in the water and manned, the work in hand's included. One boat waits at most.
+ * boat at a time; and the boat being hoisted in herself, out again once she is secured (the agent's UAT, 2026-12-19). The seconds are to her in the water and manned, the work in hand's included. One boat waits at most.
  */
 export function queueHoistOut(boats: BoatsState, id: string, windKn: number, crew: CrewSkill = AVERAGE_CREW, tow = false): BoatAnswer {
   const boat = boats.boats[id], w = boats.work;
   if (!boat) return { ok: false, why: "no such boat" };
   if (!boat.vessel) return { ok: false, why: "not in use" };
   if (boat.stage === "stove") return { ok: false, why: "stove" };
-  if (!w || w.boat === id || boats.next) return { ok: false, why: "in hand" };
-  if (!aboard(boat)) return { ok: false, why: "not stowed" };
+  // Being hoisted in (a hoisting out belayed and swayed back, say), she waits her own turn: out again once secured.
+  const again = w?.boat === id && w.kind === "hoist-in";
+  if (!w || (w.boat === id && !again) || boats.next) return { ok: false, why: "in hand" };
+  if (!again && !aboard(boat)) return { ok: false, why: "not stowed" };
   if (beaufortForce(windKn) > WORST_FORCE) return { ok: false, why: "blowing too hard" };
   const scale = scaleFor(crew, windKn);
   const own = secondsLeft(boat, stagesOf("hoist-out", boat.stowage), 0, 0) * scale;
