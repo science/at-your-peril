@@ -80,6 +80,33 @@ Four faults, all to mend:
 Tests: the user's four lines as a REPL test, and each stage of the hoist-out belayed. Help: the `belay` topic and
 `docs/player/` say the boat can be belayed and what "belay that" means. When it reaches main, tell the coordinator.
 
+### T114. The merchants come to French colours too soon (at-your-peril-21) (the user's UAT, 2026-12-19)
+
+The user: "Immediately after running up French colours their course change is detected [and] the master is gleeful
+about ducklings: this happens too quickly after running up colours."
+
+The cause: `joinsUs` (`src/orders/convoy.ts`, MM3) reads our true colours, `colours(ours(w))`, not what the merchant
+has seen of them. So she bears up in the step the flag goes up, at any range within COME_TO, and the master's
+`MerchantsComeToUs` ("like ducklings to the old duck") is said in the same step. Line 878, a closer going back to
+the brig when our French colours come down, reads the truth the same way.
+
+To mend, the coordinator's defaults:
+
+1. **She must see them.** Each merchant decides by her own book's sight of our colours
+   (`knownOf(v, us.id)?.made?.colours`, read within COLOURS_READ as line 824 already does for British colours),
+   for coming to us and for going back to the brig.
+2. **Her master takes time to decide.** From her first sight of French colours to her bearing up, a few minutes
+   drawn by the world's Rng for each master (the coordinator's default: 3 to 8 minutes; he takes up his glass, looks
+   at the brig, calls the hands). Sail is made then, not before.
+3. **Our master remarks only once he can see her alter course.** `MerchantsComeToUs` waits until her head has
+   come round enough to be seen from our deck (by our own sight of her, `known.ts`; a change of a point or two, as
+   the watch on vessels judges a change of course), so a minute or more after she bears up. The officer of the
+   watch's `MerchantCloses` likewise.
+4. The first command's demo to par and the strategy tests will move; widen only what the delay moves, and say in
+   the landing what moved. Golden changes for `first-command` are expected.
+
+Help: none (no new words). When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
