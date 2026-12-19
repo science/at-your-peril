@@ -16,6 +16,7 @@
  * no figure for her yet (a vessel only just in sight) he leaves the helm and the sail as they are.
  * Her speed is held by the speed keeper.
  */
+import { closestToWind } from "./helmsman.ts";
 import { norm180, norm360, toDeg } from "../core/angles.ts";
 import { CABLE, KNOT, toKnots } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
@@ -356,7 +357,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // Closing an enemy, inside her guns' reach and her broadside's arc: no going about, which would show her our bow.
   const inArc = !!task.quarter && range < task.quarter.reach && Math.abs(Math.abs(toDeg(Math.atan2(offset.starboard, offset.ahead))) - 90) <= HER_ARC;
   // (Nor does he beat up to it while he lies slow for her, holding the gauge: she is coming to him.)
-  if (!inArc && !(task.letting && task.gauge) && beatingUp(task, ship, env, crew.weatherliness.closeHauledTwa, point)) {
+  if (!inArc && !(task.letting && task.gauge) && closestToWind(1, env) > 0 && beatingUp(task, ship, env, crew.weatherliness.closeHauledTwa, point)) {
     if (!task.beating) { task.beating = true; release(ship, task.keeper); }
     windward(crew, ship, env, point, BEAT_LANE, cls);
     task.view = { point: { ...point }, want: 0 };
@@ -394,7 +395,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   const still = lying || (Math.hypot(base.x, base.y) <= 0.3 * KNOT && est.speed! <= 0.3 * KNOT);
   if (still) {
     if (lying) { want.x = corr.x; want.y = corr.y; }
-    const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(want.x, want.y))), ship, her, env, crew.weatherliness.closeHauledTwa);
+    const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(want.x, want.y))), ship, her, env, closestToWind(crew.weatherliness.closeHauledTwa, env));
     if (steerStation(crew, ship, env, heading, cls, inArc, dt)) return events;
     const off = Math.abs(norm180(heading - ship.heading));
     // Turning toward it, he keeps steerage way; on it, as slow as the sail allows.
@@ -439,7 +440,7 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
   // (Toward her: closing, the station waits by our ship, and it is she who is coming.)
   const go = lets && !gauge ? { x: -task.toUs!.x * (est.speed! + MAX_CONN_KN * KNOT), y: -task.toUs!.y * (est.speed! + MAX_CONN_KN * KNOT) }
     : { x: bu.x * along + bn.x * across, y: bu.y * along + bn.y * across };
-  const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(go.x, go.y))), ship, her, env, crew.weatherliness.closeHauledTwa);
+  const heading = offHerBow(inArc, norm360(toDeg(Math.atan2(go.x, go.y))), ship, her, env, closestToWind(crew.weatherliness.closeHauledTwa, env));
   if (steerStation(crew, ship, env, heading, cls, inArc, dt)) return events;
   const speed = lets && gauge ? MIN_WAY_KN * KNOT : Math.hypot(go.x, go.y); // lying slow for her: steerage way, no more
   const off = Math.abs(norm180(heading - ship.heading));
@@ -461,7 +462,8 @@ export function stepStation(crew: CrewState, task: StationTask, ship: ShipState,
  * he has begun to go about (the station waits for the manoeuvre).
  */
 function steerStation(crew: CrewState, ship: ShipState, env: Env, heading: number, cls: ShipClass, standOn = false, dt = 0): boolean {
-  const close = crew.weatherliness.closeHauledTwa;
+  const close = closestToWind(crew.weatherliness.closeHauledTwa, env);
+  if (close === 0) { steerCourse(crew, heading, env); return false; }
   const now = norm180(env.wind.dir - ship.heading), want = norm180(env.wind.dir - heading);
   // The helm steers for no closer than close-hauled (steerCourse): reached across her stern from there, it wears her as always.
   if (Math.sign(now) === Math.sign(want) || Math.abs(now) + Math.max(close, Math.abs(want)) > 180) {

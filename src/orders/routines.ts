@@ -21,7 +21,8 @@ import { atQuarters, beatToQuarters, clearedForAction } from "./quarters.ts";
 import { CLOSE, reachOf, TOO_CLOSE } from "./tactics.ts";
 import type { OrderSpec } from "./types.ts";
 import { Rng } from "../core/rng.ts";
-import { seedFor, type Vessel, type World } from "./world.ts";
+import { envOf, seedFor, type Vessel, type World } from "./world.ts";
+import { closestToWind } from "../crew/helmsman.ts";
 import { chasePortInUse, chaseWanted, shiftChasers, type ChasePort } from "./chasers.ts";
 
 export type RoutineStatus = "going" | "succeeded" | "failed";
@@ -119,6 +120,7 @@ function station(l: Look, bearing: number, range: number): void {
 
 /** The nearest heading to `want` she can steer: no nearer the wind than close-hauled. */
 export function sailable(l: Look, want: number): number {
+  if (becalmed(l)) return norm360(want);
   const close = l.v.crew.weatherliness.closeHauledTwa + 3, from = l.f.wind.from;
   const off = norm180(want - from);
   if (Math.abs(off) >= close) return norm360(want);
@@ -136,6 +138,9 @@ export function standsOnForWay(l: Look): boolean {
   return l.world.t - plan.standingOn < HOLD_ON_MOST;
 }
 
+/** The true wind where she is is under a knot: nothing to keep out of the wind's eye for. */
+const becalmed = (l: Look): boolean => closestToWind(1, envOf(l.world, l.v.ship)) === 0;
+
 /** Steer for a heading she can sail; tacking first if the shorter way round is through the wind. */
 function steer(l: Look, want: number, extra: OrderSpec[] = []): void {
   if (l.v.crew.manoeuvre && !l.v.crew.manoeuvre.done) return;
@@ -144,7 +149,8 @@ function steer(l: Look, want: number, extra: OrderSpec[] = []): void {
   const urgent = clear !== null || l.c.plan?.kind === "haul-off";
   let h = Math.round(sailable(l, want) / STEER_STEP) * STEER_STEP % 360;
   const now = l.v.ship.heading, eye = norm180(l.f.wind.from - now);
-  let turn = norm180(h - now), throughWind = Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
+  // No wind: no going about; the course is steered by her sweeps.
+  let turn = norm180(h - now), throughWind = !becalmed(l) && Math.sign(eye) === Math.sign(turn) && Math.abs(eye) < Math.abs(turn);
   // Light airs, far from her: with too little way he stands on close-hauled to gather it before he tacks, for
   // HOLD_ON_MOST at the most (the review of the user's fight, item 3: six tacks and wears in half an hour in force 2).
   if (throughWind && !urgent && standsOnForWay(l)) {

@@ -46,6 +46,29 @@ describe("the French captains sweep in a calm (S7)", () => {
     });
   }
 
+  for (const id of ["vigilante", "furet"] as const) {
+    it(`becalmed, the ${id === "vigilante" ? "Vigilante" : "Furet"} never goes about or wears: her routine's courses are steered by the sweeps, and her rudder is never held over`, () => {
+      // Lying on four headings, so that some course her routine wants lies across the wind's eye from her.
+      for (const heading of [0, 90, 180, 270]) {
+        const { w, her } = facing(id);
+        her.ship.heading = heading;
+        run(w, 60); // the escorts lie hove to at the start of the level, a minute's work
+        let held = 0;
+        const manoeuvres = new Set<string>();
+        for (const end = w.t + 20 * 60; w.t < end;) {
+          stepWorld(w);
+          // A heave-to is his choice to stop (the Furet hove to to refit), not a turn through the wind.
+          if (her.crew.manoeuvre && her.crew.manoeuvre.kind !== "heave-to") manoeuvres.add(her.crew.manoeuvre.kind);
+          // Her rudder held over, not hove to: a tack that never ends, the sweeps driving her round in circles.
+          const k = her.crew.helm.order.kind;
+          if ((k === "rudder" || k === "turn") && her.crew.manoeuvre?.kind !== "heave-to") held++;
+        }
+        expect({ heading, manoeuvres: [...manoeuvres] }).toEqual({ heading, manoeuvres: [] });
+        expect({ heading, held }).toEqual({ heading, held: 0 });
+      }
+    });
+  }
+
   it("not in a breeze", () => {
     const breeze = facing("vigilante", { kn: 10 });
     run(breeze.w, 300);

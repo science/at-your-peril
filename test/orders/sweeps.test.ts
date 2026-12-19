@@ -23,6 +23,7 @@ import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { ensureGuns, gunPace } from "../../src/orders/guns.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { snapshot } from "../../src/inspect/frame.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { F5_WEATHERLINESS } from "./support.ts";
 
 const PRESET: Record<string, string> = { lugger: "fore lug and mizzen" };
@@ -344,5 +345,19 @@ describe("no wind, no windward work", () => {
     // A quarter of the compass turned by the sweeps, then way gathered toward her calm speed.
     expect(Math.abs(norm180(v.ship.heading))).toBeLessThan(10);
     expect(v.ship.y - (point.y - 1852)).toBeGreaterThan(150);
+  });
+});
+
+describe("hove to, the men lie on their oars", () => {
+  it("with the sweeps out and the ship hove to, they neither push her nor turn her", () => {
+    const w = becalmed(ALBATROSS), v = ours(w);
+    outSweeps(w, v);
+    run(w, ALBATROSS.sweeps!.outSeconds + 1);
+    issueOrder(w, { kind: "heave-to" });
+    v.ship.u = 0; v.ship.r = 0;
+    const heading = v.ship.heading;
+    run(w, 600);
+    expect(kn(w)).toBeLessThan(0.2);
+    expect(Math.abs(norm180(v.ship.heading - heading))).toBeLessThan(10);
   });
 });

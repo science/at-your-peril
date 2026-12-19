@@ -106,3 +106,27 @@ describe("the officers offer the sweeps when they matter (S6)", () => {
     expect(waitFor(s, "has the range of us", 5)).toContain("The Vigilante has the range of us, sir, and there's no wind to close her. Shall we sweep down on her? It will cost the after guns' crews.");
   });
 });
+
+describe("closing under sweeps in a calm", () => {
+  it("ordered to close the Vigilante, the master steers for her under the sweeps: no going about, and she gathers way", () => {
+    const w = calm(), s = createSession(w, { autoPause: "off" });
+    const us = ours(w), vig = w.ships.find((v) => v.id === "vigilante")!;
+    // A mile and a quarter from her, the whole French squadron brought nearer together.
+    const d = Math.hypot(vig.ship.x - us.ship.x, vig.ship.y - us.ship.y), k = 1 - (12 * 185.2) / d;
+    const dx = (vig.ship.x - us.ship.x) * k, dy = (vig.ship.y - us.ship.y) * k;
+    for (const v of w.ships) if (v !== us && v.officer?.kind !== "boat") { v.ship.x -= dx; v.ship.y -= dy; }
+    execute(s, "out sweeps");
+    execute(s, "wait 5");
+    execute(s, "close the Vigilante");
+    // Under sweeps there is no wind's eye: no tacking her, and the sweeps' push goes into way, not into turning her
+    // back and forth (before, closing her made half a knot).
+    const way: number[] = [];
+    for (let i = 0; i < 30; i++) {
+      execute(s, "wait 1");
+      expect(us.crew.manoeuvre).toBeNull();
+      way.push(toKnots(us.ship.u));
+    }
+    expect(Math.max(...way.slice(15))).toBeGreaterThan(1.2);
+    expect(us.crew.manoeuvre).toBeNull();
+  });
+});

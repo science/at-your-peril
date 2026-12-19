@@ -288,6 +288,8 @@ export function stepSweeps(world: World): GameEvent[] {
 
 /** The sweeps' push on her this step: ahead, or turning her toward the helm's heading. */
 function pull(world: World, v: Vessel): void {
+  // Hove to, she is meant to lie still: the men lie on their oars.
+  if (v.crew.manoeuvre?.kind === "heave-to") return;
   const ship = v.ship, push = sweepsPush(v, ship.u, world.sea.waveHeight, world.t);
   if (push <= 0) return;
   // The heading the helm's order calls for: a course, or the wind kept at an angle (a coded captain's routine steers by it).

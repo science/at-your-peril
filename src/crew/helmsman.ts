@@ -4,6 +4,7 @@
  * A PID controller on heading, with the rudder shifted when she gathers sternway, and a
  * wandering error that grows with the sea and shrinks with training.
  */
+import { BECALMED } from "../weather/beaufort.ts";
 import { norm180, toDeg } from "../core/angles.ts";
 import type { Rng } from "../core/rng.ts";
 import type { Env } from "../sailing/step.ts";
@@ -60,6 +61,14 @@ export function createHelm(order: HelmOrder): HelmState {
 export function setHelmOrder(helm: HelmState, order: HelmOrder): void {
   helm.order = order;
   helm.integral = 0;
+}
+
+/**
+ * The closest she lies to the wind (degrees): close-hauled, or nothing with the true wind under a knot, where there is
+ * no wind's eye to keep out of and she is moved by her sweeps or not at all (sweeps.md).
+ */
+export function closestToWind(closeHauledTwa: number, env: Pick<Env, "wind">): number {
+  return env.wind.speed < BECALMED ? 0 : closeHauledTwa;
 }
 
 /** The heading an order calls for, given the wind (for a rudder order: the current heading). */

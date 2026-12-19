@@ -18,7 +18,7 @@ import { NAUTICAL_MILE, CABLE, KNOT } from "../core/units.ts";
 import type { Env } from "../sailing/step.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent, ManoeuvreKind } from "./events.ts";
-import { createHelm, desiredHeading, setHelmOrder, steer, type HelmOrder, type HelmState } from "./helmsman.ts";
+import { closestToWind, createHelm, desiredHeading, setHelmOrder, steer, type HelmOrder, type HelmState } from "./helmsman.ts";
 import { stepUnderWay, type UnderWayTask } from "./under-way.ts";
 import { goAbout, startBoxOff, startHeaveTo, startTack, startWear, stepManoeuvre, type ManoeuvreState } from "./manoeuvres.ts";
 import { stepRoute, windward, type RouteTask } from "./pilot.ts";
@@ -133,6 +133,8 @@ export function orderHelm(crew: CrewState, order: HelmOrder): void {
  */
 export function orderHelmRound(crew: CrewState, ship: ShipState, env: Env, order: HelmOrder, cls?: ShipClass): ManoeuvreState | null {
   orderHelm(crew, order);
+  // No wind: no going about; the helm's course is steered by her sweeps, if she has them out.
+  if (closestToWind(1, env) === 0) return null;
   const close = crew.weatherliness.closeHauledTwa;
   const now = norm180(env.wind.dir - ship.heading);
   const want = norm180(env.wind.dir - desiredHeading(order, env, ship.heading));

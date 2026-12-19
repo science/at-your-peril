@@ -24,7 +24,7 @@ import { groundVelocity } from "../sailing/apparent.ts";
 import { NO_CURRENT } from "../sea/effects.ts";
 import type { ShipClass, ShipState } from "../ship/types.ts";
 import type { CrewEvent } from "./events.ts";
-import { setHelmOrder } from "./helmsman.ts";
+import { closestToWind, setHelmOrder } from "./helmsman.ts";
 import type { CrewState } from "./master.ts";
 import { navigateTo } from "./pilot.ts";
 import { createKeeper, keepSpeed, nearlyUp, READY, release, sailForChase, type KeepLimits, type SpeedKeeper, type SpillStep } from "./speed-keeper.ts";
@@ -262,7 +262,7 @@ export function stepAlongside(crew: CrewState, task: AlongsideTask, ship: ShipSt
 /** Steer a course, changing the helm order's heading in place so the helmsman's correction carries on. */
 export function steerCourse(crew: CrewState, heading: number, env: Env): void {
   // Never into the dead angle: no closer to the wind than close-hauled.
-  const twa = norm180(env.wind.dir - heading), close = crew.weatherliness.closeHauledTwa;
+  const twa = norm180(env.wind.dir - heading), close = closestToWind(crew.weatherliness.closeHauledTwa, env);
   const safe = Math.abs(twa) < close ? norm360(env.wind.dir - Math.sign(twa || 1) * close) : heading;
   const o = crew.helm.order;
   if (o.kind === "course") o.heading = safe;
