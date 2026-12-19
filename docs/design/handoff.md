@@ -803,6 +803,42 @@ Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear
   `test/cli/prize-waiting.test.ts`'s case. It now gives way only to a matter he would raise now (`comeDue` in
   `stepOfficers`, officers.ts, with `mayRaise`).
 
+### T113: belaying the boat (2026-12-19, belay-boat worktree, ce)
+
+From the user's UAT ("This conversation is broken."), with the coordinator's defaults. Four mends:
+
+- A boat being hoisted out or cleared away, and one waiting her turn, is a thing in hand, key `boat`
+  (`belayables`, `belayThing` in `src/orders/belay.ts`). What becomes of her goes by the stage, in `belayBoatWork`
+  (`src/crew/boats.ts`): clearing away goes on to cleared away; hooking on, cleared away at once; swayed up, lowered
+  back into the chocks cleared away (a hoist-in from its last stage, `BoatWork.ends`); swayed out or lowering, a
+  hoist-in from where she is, stowed (at davits, hoisted up again); being manned, she lies alongside afloat and the
+  first lieutenant asks "shall I hoist her in?" (`askedHoistIn` in the session; yes hoists her in by the deck order).
+  A boat being cleared away (T37) is griped down. Her errand (`sendTo`, `landAfter`, `towOut`) goes with her.
+  `BoatWork.at` and `next.at` are when she was ordered (`src/orders/boats.ts`). Ordered out again while she is
+  being hoisted in (swayed back, say), she waits her own turn and goes out once secured (`queueHoistOut`; the agent
+  UAT of the same evening: it was "the hands are at the tackles already").
+- A bare "belay", "belay that" and "the last" are the last order given while it is in hand: the session keeps
+  `belayMarks` (what each thing in hand is: the order, the work) from just before each order, and what has changed
+  since is what that order put in hand. Not game time: several orders are given at one time while paused. "Belay
+  which?" is asked only when the last order is not in hand. Three older tests that asked which now give an order
+  that puts nothing in hand ("beat to quarters") before the belay, or expect the last order belayed.
+- `readBelay` knows the boat's words; a line that begins "belay" and that the lexicon cannot place, or reads as a
+  question back, is answered "Belay which, sir: ...?" (ask `which`), and never escalated to Jev or the model.
+- "Ready", "make ready", "get ready" and "prepare" the cutter, and the user's "ready the cutter to go in the water",
+  are clearing her away (`CLEAR_AWAY_FRAMES`). The Jev and model lines wait in `rerecord-queue.md`.
+- Part 5 (the user: "ready the cutter and clear away the cutter seem like synonyms", choosing the full readying):
+  clearing away a boat now readies her. `musterBoatCrew` (`src/orders/boats.ts`) musters her crew (`BoatSpec.crew`)
+  as a party `boat:<id>` (`parties.ts`: the watch, or at quarters the hands to spare then the after guns), armed in
+  words, her officer named (`boatOfficerName`), and marks `BoatState.readied`; her "man the boat" stage takes
+  `READIED_MANNING` (a quarter, ESTIMATE) of its time (`crew/boats.ts`). The party is released when she is manned
+  (her crew are in her), stowed, stove, secured or griped down by a belay. The boat trial's par is unchanged (the
+  master's run does not clear away); its smart way (`clearAwayFirst`) beats par by more at seeds 1 to 3 (seed 3 by
+  1000 s, was 234) and by 227 s at seed 4 (was 234). Not done: the boat crew is not deducted from the quarter bill
+  once she is away, as before.
+
+Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear" finds it by its mark, not its time
+(the order is still found; only the "last given first" order of the question is by time).
+
 ### T124, T122 and T126: the boat bound for her, our boat alongside named, the glass asking again (2026-12-19, belay-boat worktree, ce)
 
 - **T124** (the user's UAT: "asking me to do what I just asked to do"). `boatBoundFor(world, vessel)` in
