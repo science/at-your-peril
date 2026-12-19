@@ -28,6 +28,33 @@ export const MESSENGER_S = 60;
 export { CARPENTER_S };
 /** Holed canvas (not shot away) is told at most this often, all of it together (s; playtest 2026-12-11: every minute). */
 export const HOLES_EVERY = 300;
+/**
+ * Cut braces and sheets are told at most this often, all of them together (s; T105, the user: "every two or three
+ * minutes"; the boatswain told each as it was cut, ten lines a fight). A cut stay is told at once: it halves the mast.
+ */
+export const BRACES_EVERY = 150;
+/**
+ * The carpenter tells a mast struck (T105, the user's choice; ESTIMATES, docs/review/mast-hits-2026-12-18.md): for a
+ * strike that takes MAST_TELL of its strength or more, never for a grape or canister ball; or when the strikes between
+ * them bring it to a worse grade. His word is graded by the strength left (`mastGrade`).
+ */
+export const MAST_TELL = 0.05;
+/** The first lieutenant asks hands to fish a mast only below this share of its strength (T105, the user's choice; ESTIMATE). */
+export const FISH_BELOW = 0.8;
+
+/** A mast's grade by the strength left (ESTIMATES): struck above 0.85, wounded to 0.6, badly wounded to 0.35, then tottering. */
+export type MastGrade = "struck" | "wounded" | "badly wounded" | "tottering";
+export function mastGrade(left: number): MastGrade {
+  return left > 0.85 ? "struck" : left > 0.6 ? "wounded" : left > 0.35 ? "badly wounded" : "tottering";
+}
+const GRADES: readonly MastGrade[] = ["struck", "wounded", "badly wounded", "tottering"];
+
+/** Whether the carpenter tells this strike on a mast standing: a large one, or one that leaves it a worse grade. */
+function mastTold(r: Ruling): boolean {
+  if (r.took === undefined || r.left === undefined) return true; // a ruling made by hand, with no measure: told
+  if (!r.small && r.took >= MAST_TELL - 1e-12) return true;
+  return GRADES.indexOf(mastGrade(r.left)) > GRADES.indexOf(mastGrade(r.left + r.took));
+}
 /** Findings for one officer coming due within this of the first are told with it (s). */
 const GATHER_S = 5;
 /** Of men struck, the share killed outright (Blane's 1 to 3, the fleet returns' 26 per cent: damage-reports.md, section 4). */
@@ -91,10 +118,10 @@ export interface Finding {
   crews?: string[];
   /** What would free men for them: the hands at the pumps, and those in other work parties. */
   free?: { pumps: number; other: number };
-  /** A wounded mast: the shots told in it, this one with them (2 and more: "hit again"). */
-  shots?: number;
-  /** A wounded mast: the shots in it told together in this report, when more than one. */
-  hits?: number;
+  /** A mast struck (T105): the section, the share of its strength left, and whether by a ball through her side below decks. */
+  section?: string;
+  left?: number;
+  below?: true;
 }
 
 /** The findings of these rulings on a ship of this class, in order. */
@@ -111,7 +138,14 @@ export function findingsOf(cls: ShipClass, rulings: readonly Ruling[]): Finding[
       out.push(gunInSight(cls, g) ? { what: "gun", by: "first-lieutenant", after: SEEN_S, gun: g } : { what: "gun", by: "deck-lieutenant", after: MESSENGER_S, gun: g });
     }
     if (r.leak) out.push({ what: "leak", by: "carpenter", after: CARPENTER_S });
-    if (r.kind === "mast" && r.mast) out.push(r.away ? { what: "mast", by: "master", after: SEEN_S, mast: r.mast, away: true } : { what: "mast", by: "carpenter", after: CARPENTER_S, mast: r.mast, away: false });
+    // A mast struck aloft, or a lower mast below decks by a ball through her side (T105: that was never told).
+    if ((r.kind === "mast" || r.kind === "through") && r.mast) {
+      if (r.away) out.push({ what: "mast", by: "master", after: SEEN_S, mast: r.mast, away: true });
+      else if (mastTold(r)) {
+        out.push({ what: "mast", by: "carpenter", after: CARPENTER_S, mast: r.mast, away: false,
+          ...(r.section ? { section: r.section } : {}), ...(r.left !== undefined ? { left: r.left } : {}), ...(r.kind === "through" ? { below: true as const } : {}) });
+      }
+    }
   }
   return out;
 }
@@ -224,16 +258,19 @@ export function tellFindings(world: World, v: Vessel): GameEvent[] {
       if (world.t + 1e-9 < next) { for (const f of items.filter(holed)) f.due = next; items = items.filter((f) => !holed(f)); }
       else { items = [...items, ...r.found.filter((f) => f.by === by && holed(f) && !items.includes(f))]; r.holesToldAt = world.t; }
     }
+    // Cut braces and sheets (T105): not again within BRACES_EVERY of the last; when told, all of them there are.
+    const braces = (f: Finding) => f.what === "braces";
+    if (items.some(braces)) {
+      const next = (r.bracesToldAt ?? -Infinity) + BRACES_EVERY;
+      if (world.t + 1e-9 < next) { for (const f of items.filter(braces)) f.due = next; items = items.filter((f) => !braces(f)); }
+      else { items = [...items, ...r.found.filter((f) => f.by === by && braces(f) && !items.includes(f))]; r.bracesToldAt = world.t; }
+    }
     if (!items.length) continue;
     r.found = r.found.filter((f: Finding) => !items.includes(f));
-    // Shots in a wounded mast: counted, and those told together said as one (playtest 2026-12-11).
-    const shotsIn = (r.mastShots ??= {});
-    const wounded = items.filter((f) => f.what === "mast" && !f.away && f.mast);
-    for (const mast of new Set(wounded.map((f) => f.mast!))) {
-      const same = wounded.filter((f) => f.mast === mast), last = same[same.length - 1]!;
-      shotsIn[mast] = (shotsIn[mast] ?? 0) + same.length;
-      if (shotsIn[mast]! > 1) last.shots = shotsIn[mast];
-      if (same.length > 1) last.hits = same.length;
+    // Strikes on one section of a mast told together are said as one, by what is left after them all (T105).
+    const struck = items.filter((f) => f.what === "mast" && !f.away && f.mast);
+    for (const key of new Set(struck.map((f) => f.section ?? f.mast!))) {
+      const same = struck.filter((f) => (f.section ?? f.mast) === key), last = same[same.length - 1]!;
       items = items.filter((f) => !same.includes(f) || f === last);
     }
     const heavy = items.some((f) => f.what === "wheel" || (f.what === "men" && (f.men ?? 0) >= MANY_MEN) || f.what === "gun" || (f.what === "mast" && f.away));

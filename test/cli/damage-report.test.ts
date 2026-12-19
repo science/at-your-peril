@@ -38,7 +38,7 @@ function hurt(): World {
     { what: "leak", by: "carpenter", after: 0 },
     { what: "leak", by: "carpenter", after: 0, unreachable: true },
     { what: "sail", by: "master", after: 0, sail: "main-topsail" },
-    { what: "mast", by: "carpenter", after: 0, mast: "main", shots: 2 },
+    { what: "mast", by: "carpenter", after: 0, mast: "main", left: 0.5 },
     { what: "sail", by: "master", after: 0, sail: "fore-topsail" },
     { what: "sail", by: "master", after: 0, sail: "jib" },
   ] }];
@@ -62,7 +62,7 @@ describe("the damage report", () => {
     expect(by("Carpenter")).toMatch(/Two shot holes below the water: one plugged, and one I can't come at/);
     expect(by("Carpenter")).toMatch(/two feet six inches in the well at the last sounding, five minutes ago, and gaining/i);
     expect(by("Carpenter")).toMatch(/twelve men at the pumps/);
-    expect(by("Carpenter")).toMatch(/mainmast is wounded, two shots in it: she wants fishing/);
+    expect(by("Carpenter")).toMatch(/mainmast is badly wounded: she wants fishing/);
     expect(by("Master")).toMatch(/main topsail is split: the topmen are bending a new one, done in [\w-]+ minutes/);
     expect(by("Master")).toMatch(/The fore topsail and jib are holed, and will stand, sir\./);
   });

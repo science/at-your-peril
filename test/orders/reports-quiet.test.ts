@@ -2,7 +2,7 @@
  * Playtest (2026-12-11, the warning-shot game at seed 3): "Our canvas is holed in two places, sir" every minute and
  * twice in one; "The foremast is wounded" told twice in two minutes; "One foot three inches in the well, sir, and
  * holding steady" every ten minutes all day. The master tells holed canvas at most every five minutes, all of it
- * together; a mast wounded again is said to be hit again; the carpenter keeps quiet about a steady well with
+ * together; a mast struck again is told by the strength it has left (T105); the carpenter keeps quiet about a steady well with
  * every hole plugged, except at the half hour.
  */
 import { describe, expect, it } from "vitest";
@@ -32,25 +32,20 @@ describe("the reports of damage, not said over and over", () => {
     expect(holed[1]).toMatch(/Our canvas is holed in (\w+ )+places, sir\./);
   });
 
-  it("a mast wounded a second time is hit again", () => {
+  it("a mast struck a second time is told by what it has left (T105: no longer counted in shots)", () => {
     const w = createFirstCommand(1);
-    noteFindings(w, ours(w), [ruling({ kind: "mast", mast: "fore" })]);
+    noteFindings(w, ours(w), [ruling({ kind: "mast", mast: "fore", section: "fore-lower", took: 0.1, left: 0.9 })]);
     const first = run(w, 400).filter((l) => /foremast/.test(l));
-    noteFindings(w, ours(w), [ruling({ kind: "mast", mast: "fore" })]);
+    noteFindings(w, ours(w), [ruling({ kind: "mast", mast: "fore", section: "fore-lower", took: 0.2, left: 0.7 })]);
     const second = run(w, 400).filter((l) => /foremast/.test(l));
-    expect(first).toEqual(["Carpenter: The foremast is wounded, sir: a shot in it. She'll stand if we spare her."]);
-    expect(second).toEqual(["Carpenter: The foremast is hit again, sir: two shots in it now. She wants fishing before she carries much sail."]);
+    expect(first).toEqual(["Carpenter: The foremast is struck, sir: no great harm."]);
+    expect(second).toEqual(["Carpenter: The foremast is wounded, sir. She'll stand if we spare her."]);
   });
 
-  it("two shots in the same mast told together are one line", () => {
+  it("two strikes in the same mast told together are one line", () => {
     const w = createFirstCommand(1);
-    noteFindings(w, ours(w), [ruling({ kind: "mast", mast: "main" })]);
-    run(w, 400);
-    noteFindings(w, ours(w), [ruling({ kind: "mast", mast: "main" }), ruling({ kind: "mast", mast: "main" })]);
-    expect(run(w, 400).filter((l) => /mainmast/.test(l))).toEqual(["Carpenter: The mainmast is hit twice more, sir: three shots in it now. She wants fishing before she carries much sail."]);
-    const w2 = createFirstCommand(1);
-    noteFindings(w2, ours(w2), [ruling({ kind: "mast", mast: "main" }), ruling({ kind: "mast", mast: "main" })]);
-    expect(run(w2, 400).filter((l) => /mainmast/.test(l))).toEqual(["Carpenter: The mainmast is wounded, sir: two shots in it. She wants fishing before she carries much sail."]);
+    noteFindings(w, ours(w), [ruling({ kind: "mast", mast: "main", section: "main-lower", took: 0.3, left: 0.7 }), ruling({ kind: "mast", mast: "main", section: "main-lower", took: 0.2, left: 0.5 })]);
+    expect(run(w, 400).filter((l) => /mainmast/.test(l))).toEqual(["Carpenter: The mainmast is badly wounded, sir: she'll not bear much sail on it. She wants fishing."]);
   });
 
   it("a steady well with every hole plugged: said at the half hour, not every ten minutes", () => {

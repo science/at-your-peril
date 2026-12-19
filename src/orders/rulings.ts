@@ -223,6 +223,14 @@ export interface Ruling {
   away?: boolean;
   cut?: TrimGroupId;
   mast?: string;
+  /**
+   * A mast struck (or a lower mast below decks, by a ball through her side): the section, the share of its strength the
+   * shot took, what it has left (0 shot away), and whether it was grape or canister (T105: what the carpenter tells).
+   */
+  section?: string;
+  took?: number;
+  left?: number;
+  small?: true;
 }
 
 export interface Rulings {
@@ -262,8 +270,8 @@ export interface Rulings {
   sounded?: { t: number; feet: number; gain?: number; rising?: number; toldAt?: number };
   /** Real damage: when the master last told holed canvas (damage.ts: at most every HOLES_EVERY). */
   holesToldAt?: number;
-  /** Real damage: the shots told in each wounded mast (damage.ts), so a second is "hit again". */
-  mastShots?: Record<string, number>;
+  /** Real damage: when the boatswain last told cut braces and sheets (damage.ts: at most every BRACES_EVERY, T105). */
+  bracesToldAt?: number;
   /** Real damage: the gun crews the first lieutenant has said cannot be worked for want of men (T19). */
   silentTold?: string[];
   /** Real damage: what our officers have remarked of her harm, seen from our deck (seen.ts). */
@@ -443,6 +451,12 @@ function woundSection(world: World, v: Vessel, r: Rulings, sec: string, by: numb
   return lost;
 }
 
+/** What a wound of `by` takes from a section, and what it leaves (T105: the carpenter's report). */
+function struckBy(v: Vessel, sec: string, by: number): { section: string; took: number; left: number } {
+  const before = v.ship.wounded?.[sec] ?? 1;
+  return { section: sec, took: Math.min(before, by), left: Math.max(0, before - by) };
+}
+
 /** The share of a round's work that `pellets` of its balls carry: all of it for a single ball. */
 function roundShare(shot: ShotKind, gunLb: number, pellets: number): number {
   return Math.min(1, pellets / Math.max(1, ballsInRound(shot, gunLb)));
@@ -498,7 +512,9 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
           const sec = cls.sections.find((x) => x.mast === o.mast && x.level === 0);
           if (!sec || v.ship.sectionsLost[sec.id]) continue;
           ruling.mast = o.mast;
-          if (woundSection(world, v, r, sec.id, woundBy(cls, sec.id, s.shot, gunLb, pellets) * left)) ruling.away = true;
+          const bite = woundBy(cls, sec.id, s.shot, gunLb, pellets) * left;
+          Object.assign(ruling, struckBy(v, sec.id, bite));
+          if (woundSection(world, v, r, sec.id, bite)) ruling.away = true;
           break;
         }
         if (r.dismounted.includes(o.gun.id) || !rng.chance(DISMOUNT, "umpire.dismount")) continue;
@@ -551,8 +567,9 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
   if (s.part === "mast") {
     const sec = typeof s.section === "string" ? s.section : sectionAt(cls, String(s.mast), Number(s.z));
     if (!sec || v.ship.sectionsLost[sec]) return null;
-    const ruling: Ruling = { ...base, kind: "mast", mast: String(s.mast), men: topmenOut(rng, v, r, s, gunLb, pellets) };
-    if (woundSection(world, v, r, sec, woundBy(cls, sec, s.shot, gunLb, pellets))) ruling.away = true;
+    const bite = woundBy(cls, sec, s.shot, gunLb, pellets);
+    const ruling: Ruling = { ...base, kind: "mast", mast: String(s.mast), men: topmenOut(rng, v, r, s, gunLb, pellets), ...struckBy(v, sec, bite), ...(multi ? { small: true as const } : {}) };
+    if (woundSection(world, v, r, sec, bite)) ruling.away = true;
     r.log.push(ruling);
     return ruling;
   }

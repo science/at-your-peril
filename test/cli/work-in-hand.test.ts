@@ -23,7 +23,7 @@ function wounded(s: Session): void {
   const w = s.clock.world, v = ours(w), r = rulingsOf(v);
   r.real = true;
   v.ship.wounded = { "fore-lower": 0.5, "main-lower": 0.4 };
-  r.told = [{ t: w.t, items: [{ what: "mast", by: "carpenter", after: 0, mast: "fore", shots: 1 }, { what: "mast", by: "carpenter", after: 0, mast: "main", shots: 3 }] }];
+  r.told = [{ t: w.t, items: [{ what: "mast", by: "carpenter", after: 0, mast: "fore", left: 0.5 }, { what: "mast", by: "carpenter", after: 0, mast: "main", left: 0.4 }] }];
 }
 
 describe("repairs in hand, told (T61)", () => {
@@ -38,8 +38,8 @@ describe("repairs in hand, told (T61)", () => {
 
     // The damage report: each mast as it stands, neither "wants fishing".
     const report = execute(s, "damage report").join("\n");
-    expect(report).toMatch(/The foremast is wounded: my crew are fishing it with twelve men, about ten minutes more/);
-    expect(report).toMatch(/The mainmast is wounded, three shots in it: my crew are fishing it with twelve men, about twenty minutes more/);
+    expect(report).toMatch(/The foremast is badly wounded: my crew are fishing it with twelve men, about ten minutes more/);
+    expect(report).toMatch(/The mainmast is badly wounded: my crew are fishing it with twelve men, about twenty minutes more/);
     expect(report).not.toMatch(/wants fishing/);
 
     // The question, as the user put it: the first lieutenant answers the mainmast first, then the rest of the work.

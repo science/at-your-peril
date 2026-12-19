@@ -39,7 +39,7 @@ import { ROLE_OF } from "../orders/lieutenant.ts";
 import { ours } from "../orders/world.ts";
 import { relativeBearing } from "../core/relative.ts";
 import { eventSpeaker, ROLE_NAMES, SPEAKER_NAMES, spoken, type Speaker } from "./speaker.ts";
-import { roughWords, surgeonWords, type Finding } from "../orders/damage.ts";
+import { FISH_BELOW, mastGrade, roughWords, surgeonWords, type Finding } from "../orders/damage.ts";
 import { calledBefore, spokenName } from "../orders/known.ts";
 import { billFor } from "../crew/quarter-bill.ts";
 import { menOut } from "../orders/rulings.ts";
@@ -1606,18 +1606,40 @@ function seenWords(d: Record<string, unknown>): string {
   }).join(" ");
 }
 
+/** "a, b and c". */
+const andWords = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] ?? "");
+
 /**
- * A wounded mast as the carpenter tells it (T61): "the mainmast is wounded, three shots in it: my crew are fishing it
- * with twelve men, about twenty minutes more"; "the mainmast is fished: she'll carry her full sail again in a breeze,
- * though she's weaker than she was"; or, nobody at it, "she wants fishing".
+ * A mast struck, as the carpenter tells it (T105): graded by the strength left, not by the shots in it; a lower mast
+ * struck below decks by a ball through her side said so. A finding with no measure (made by hand) is "wounded".
  */
-function woundWords(name: string, w: ReturnType<typeof mastWork>, shots: string): string {
+function mastStruckWords(f: { mast?: string; section?: string; left?: number; below?: true }): string {
+  const name = f.section ? sectionName(f.section) : `${f.mast}mast`;
+  const grade = f.left === undefined ? "wounded" : mastGrade(f.left);
+  const what = {
+    struck: ["is struck, sir: no great harm.", "No great harm."],
+    wounded: ["is wounded, sir. She'll stand if we spare her.", "It's wounded: she'll stand if we spare her."],
+    "badly wounded": ["is badly wounded, sir: she'll not bear much sail on it. She wants fishing.", "It's badly wounded: she'll not bear much sail on it, and wants fishing."],
+    tottering: ["is tottering, sir: we must fish it, or get the sail off it.", "It's tottering: we must fish it, or get the sail off it."],
+  }[grade];
+  return f.below ? `A ball through the side has struck the ${name} below decks, sir. ${what[1]}` : `The ${name} ${what[0]}`;
+}
+
+/**
+ * A wounded mast as the carpenter tells it (T61), graded by the strength left as he told it (T105): "the mainmast is
+ * badly wounded: my crew are fishing it with twelve men, about twenty minutes more"; "the mainmast is fished: she'll
+ * carry her full sail again in a breeze, though she's weaker than she was"; or, nobody at it, "she wants fishing" below
+ * FISH_BELOW, else "she'll stand if we spare her" (or, struck, "no great harm").
+ */
+function woundWords(name: string, w: ReturnType<typeof mastWork>, left?: number): string {
+  const grade = left === undefined ? "wounded" : mastGrade(left);
   if (w.fishing) {
     const it = w.fishing.section && sectionName(w.fishing.section) !== name ? `the ${sectionName(w.fishing.section)}` : "it";
-    return `the ${name} is wounded${shots}: my crew are fishing ${it} with ${countWords(w.fishing.men)} men, ${aboutWords(w.fishing.left)} more`;
+    return `the ${name} is ${grade}: my crew are fishing ${it} with ${countWords(w.fishing.men)} men, ${aboutWords(w.fishing.left)} more`;
   }
   if (w.fished && !w.wanting) return `the ${name} is fished: ${w.bearsMore ? "she'll carry her full sail again in a breeze, though she's weaker than she was" : "she'll bear more than she did, though not what she was"}`;
-  return `the ${name} is wounded${shots}: she wants fishing`;
+  if (left !== undefined && left >= FISH_BELOW) return `the ${name} is ${grade}: ${grade === "struck" ? "no great harm" : "she'll stand if we spare her"}`;
+  return `the ${name} is ${grade}: she wants fishing`;
 }
 
 /**
@@ -1704,18 +1726,19 @@ export function damageReport(world: World, v: Vessel = world.ships[0]!): string[
     const pumping = menAtPumps(v);
     if (pumping) ca.push(`we have ${countWords(pumping)} men at the pumps`);
     else if (r.sounded && r.sounded.feet > 1) ca.push("nobody is at the pumps");
-    // The masts: each once, gone or wounded with the shots told in it (real), or as the umpires ruled.
-    const masts = new Map<string, { away: boolean; shots: number }>();
+    // The masts: each once, gone or struck with the least strength told of it (real, T105), or as the umpires ruled.
+    const masts = new Map<string, { away: boolean; left?: number }>();
     for (const f of found.filter((x) => x.what === "mast" && x.mast)) {
-      const m = masts.get(f.mast!) ?? { away: false, shots: 0 };
-      masts.set(f.mast!, { away: m.away || !!f.away, shots: Math.max(m.shots, f.shots ?? 1) });
+      const m = masts.get(f.mast!) ?? { away: false };
+      const left = f.left === undefined ? m.left : Math.min(m.left ?? 1, f.left);
+      masts.set(f.mast!, { away: m.away || !!f.away, ...(left !== undefined ? { left } : {}) });
     }
     // Each wounded mast as it stands (T61): being fished, who is at it and how long; fished, and what she'll bear.
-    if (!real) for (const id of Object.keys(v.ship.wounded ?? {})) ca.push(woundWords(sectionName(id), mastWork(world, v, [id]), ""));
+    if (!real) for (const id of Object.keys(v.ship.wounded ?? {})) ca.push(woundWords(sectionName(id), mastWork(world, v, [id]), v.ship.wounded![id]));
     for (const [mast, m] of masts) {
       if (m.away) { ca.push(`the ${mast}mast is shot away`); continue; }
       const sections = Object.keys(v.ship.wounded ?? {}).filter((id) => v.cls.sections.find((x) => x.id === id)?.mast === mast);
-      ca.push(woundWords(`${mast}mast`, mastWork(world, v, sections), m.shots > 1 ? `, ${countWords(m.shots)} shots in it` : ""));
+      ca.push(woundWords(`${mast}mast`, mastWork(world, v, sections), m.left));
     }
   }
   // The master: sails shot away, split or holed, the new ones being bent, the sailmaker's work, and what he holds to balance her.
@@ -1778,6 +1801,12 @@ function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null 
     switch (f.what) {
       case "sail": if (f.away) parts.push(`The ${nameOfSail(cls, f.sail!)}'s shot away, sir: the hands are letting fly its sheets.`); break;
       case "braces": {
+        // Gathered (T105): two and more cut told as one line.
+        const cut = items.filter((x) => x.what === "braces");
+        if (cut.length > 1) {
+          if (cut[0] === f) parts.push(`The running rigging is much cut, sir: ${andWords(cut.map((x) => `the ${groupName(cls, x.group!)}`))}. My mates are at it.`);
+          break;
+        }
         const name = groupName(cls, f.group!), many = name.endsWith("s");
         parts.push(`The ${name} ${many ? "are" : "is"} cut, sir: my mates are knotting ${many ? "them" : "it"}.`);
         break;
@@ -1787,11 +1816,7 @@ function damageWords(d: Record<string, unknown>, cls: ShipClass): string | null 
       case "gun": parts.push(`${cap(gunName(f.gun!))} is dismounted, sir.`); break;
       case "men": break; // said once below, by the whole (ticket T30: "Several men down" twice in one line)
       case "crews": parts.push(silentWords(f as unknown as { crews: string[]; free: { pumps: number; other: number } }, cls)); break;
-      case "mast": parts.push(f.away ? `The ${f.mast}mast's shot away, sir!`
-        : f.shots && f.hits === f.shots ? `The ${f.mast}mast is wounded, sir: ${countWords(f.shots)} shots in it. She wants fishing before she carries much sail.`
-        : f.shots && f.hits ? `The ${f.mast}mast is hit ${f.hits === 2 ? "twice" : `${countWords(f.hits)} times`} more, sir: ${countWords(f.shots)} shots in it now. She wants fishing before she carries much sail.`
-        : f.shots ? `The ${f.mast}mast is hit again, sir: ${countWords(f.shots)} shots in it now. She wants fishing before she carries much sail.`
-        : `The ${f.mast}mast is wounded, sir: a shot in it. She'll stand if we spare her.`); break;
+      case "mast": parts.push(f.away ? `The ${f.mast}mast's shot away, sir!` : mastStruckWords(f)); break;
     }
   }
   const men = items.filter((f) => f.what === "men").reduce((n, f) => n + (f.men ?? 0), 0);

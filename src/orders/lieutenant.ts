@@ -14,7 +14,7 @@
  * minute of game time, unless she is still where his last one put her (it is then kept up to three
  * minutes). All of this reads only the world, so it is the same at any rate of time and in a replay.
  */
-import { untold } from "./damage.ts";
+import { FISH_BELOW, untold } from "./damage.ts";
 import { spokenName } from "./known.ts";
 import { fullPumpCrew, menAtPumps, SOUND_S, wellDepth } from "./water.ts";
 import { FOTHER_MEN, RIGGING_MEN, sailmakerQueue, sectionName, spareFor } from "./repairs.ts";
@@ -301,7 +301,8 @@ function handsChecks(world: World): Seen[] {
   const sails = sailmakerQueue(me).length;
   if (sails >= 2 && !partyOf(me, "sails") && !stood("sails")) return [noticed("hands-wanted", { due: world.t, facts: { work: "sails", sails: String(sails), whom }, matter: "sails", level: sails - 2, proposal: { kind: "repair", what: "sails" } })];
   const reported = (sec: string) => !untold(me, (f) => f.what === "mast" && f.mast === me.cls.sections.find((x) => x.id === sec)?.mast);
-  const mast = Object.keys(me.ship.wounded ?? {}).find((sec) => !me.repairs?.fished?.includes(sec) && !partyOf(me, `fish:${sec}`) && !stood(`fish:${sec}`) && reported(sec));
+  // A mast to fish only below FISH_BELOW of its strength (T105: twelve men from the guns for a mast at 0.99).
+  const mast = Object.keys(me.ship.wounded ?? {}).find((sec) => me.ship.wounded![sec]! < FISH_BELOW && !me.repairs?.fished?.includes(sec) && !partyOf(me, `fish:${sec}`) && !stood(`fish:${sec}`) && reported(sec));
   if (mast) return [noticed("hands-wanted", { due: world.t, facts: { work: "mast", mast: sectionName(mast), whom }, matter: `mast:${mast}`, proposal: { kind: "repair", what: "mast", section: mast } })];
   return [];
 }

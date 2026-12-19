@@ -27,7 +27,7 @@ function fishing(): World {
   r.real = true;
   beatToQuarters(w);
   v.ship.wounded = { "main-lower": 0.4 };
-  r.told = [{ t: w.t, items: [{ what: "mast", by: "carpenter", after: 0, mast: "main", shots: 3 }] }];
+  r.told = [{ t: w.t, items: [{ what: "mast", by: "carpenter", after: 0, mast: "main", left: 0.4 }] }];
   expect(orderRepair(w, v, { what: "mast", section: "main-lower" })).toMatchObject({ ok: true, men: 12, spare: 12 });
   return w;
 }
@@ -38,7 +38,7 @@ describe("the damage report tells each repair as it stands", () => {
     const w = fishing();
     run(w, 1200);
     const said = carpenter(w);
-    expect(said).toContain("The mainmast is wounded, three shots in it: my crew are fishing it with twelve men, about twenty minutes more");
+    expect(said).toContain("The mainmast is badly wounded: my crew are fishing it with twelve men, about twenty minutes more");
     expect(said).not.toContain("wants fishing");
   });
 
@@ -54,8 +54,8 @@ describe("the damage report tells each repair as it stands", () => {
     const w = quiet(), v = ours(w), r = rulingsOf(v);
     w.damage = "real"; r.real = true;
     v.ship.wounded = { "main-lower": 0.4 };
-    r.told = [{ t: w.t, items: [{ what: "mast", by: "carpenter", after: 0, mast: "main", shots: 3 }] }];
-    expect(carpenter(w)).toContain("The mainmast is wounded, three shots in it: she wants fishing");
+    r.told = [{ t: w.t, items: [{ what: "mast", by: "carpenter", after: 0, mast: "main", left: 0.4 }] }];
+    expect(carpenter(w)).toContain("The mainmast is badly wounded: she wants fishing");
   });
 
   it("the leak being fothered, then fothered", () => {
