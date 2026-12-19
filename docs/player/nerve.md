@@ -58,6 +58,11 @@ Her captain counts the men gone below as lost to him, as surely as men struck do
 and the men he knows are down are more than he will bear, he strikes. An eager captain holds on
 with more of them below than a careful one.
 
+Boarding works both ways. When her captain calls his boarders away to lay you aboard, that is a
+shock to his own people too, and if half of them have gone below his boarders will not cross until
+they rally. And if half of your people have gone below, she takes you for beaten, closes and
+boards.
+
 Within about three cables your first lieutenant can see her people with a glass:
 
 - "The Vigilante's people are leaving their guns, sir: I can see men running below."

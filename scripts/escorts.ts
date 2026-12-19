@@ -41,6 +41,8 @@ export const LIMIT = 360;
 export interface Game {
   plan: PlanName; seed: number; damage: "umpires" | "real"; escorts: "as-now" | "coordinated";
   outcome: "won" | "lost" | "unfinished";
+  /** Lost: how the sloop was beaten (press.ts `sloopBeaten`; "nerve" for her people half below, K4), or "taken". */
+  lostBy?: string;
   /** Which escorts were beaten, in order. */
   beaten: string[];
   /** The sloop's men out of action at the end, and the escorts'. */
@@ -148,6 +150,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
   const won = beaten(w, "vigilante") && beaten(w, "furet"), lost = !!sloopBeaten(w) || w.convoy?.ended === "taken";
   return {
     plan, seed, damage, escorts, outcome: won ? "won" : lost ? "lost" : "unfinished", beaten: order,
+    ...(!won && lost ? { lostBy: sloopBeaten(w) ?? "taken" } : {}),
     ourMen: menOut(ours(w)), theirMen: { vigilante: menOut(brig), furet: menOut(furet) },
     fight: firstGun === null ? null : (w.t - firstGun) / 60, par: parMet(w), quarter, raking, signals,
     swept: [...swept], sweepsBroken: ours(w).sweeps?.broken ?? 0,
@@ -166,7 +169,7 @@ export function gameLine(g: Game): string {
   const sw = g.swept.length ? `; swept: ${g.swept.join(", ")}${g.sweepsBroken ? ` (${g.sweepsBroken} of ours shot away)` : ""}` : "";
   const hv = g.hers ? `; hers: ${Object.entries(g.hers).map(([id, h]) => `${id} ${h.broke} broke${h.why ? `, struck (${h.why})` : ""}`).join("; ")}` : "";
   const nv = (g.nerve ? `; nerve: ${g.nerve.flagged} flagged, ${g.nerve.broke} broke${g.nerve.shocks.length ? ` (shocks ${g.nerve.shocks.join(", ")})` : ""}` : "") + hv;
-  return `  seed ${String(g.seed).padStart(2)}: ${g.outcome.padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}${sw}${nv}`;
+  return `  seed ${String(g.seed).padStart(2)}: ${(g.lostBy ? `${g.outcome} (${g.lostBy})` : g.outcome).padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}${sw}${nv}`;
 }
 
 /** A group summed: wins, losses, unfinished, our men, the fights' length, par, the lugger's work. */

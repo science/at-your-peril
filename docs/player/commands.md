@@ -1988,8 +1988,10 @@ The company's temper comes from your career: men who think the world of you hold
 The remedies (rallying them, officers to the hatchways) come next.
 
 The French crews have nerve too, most of them raw. Rake her or dismount her guns and her crews
-may break; her captain counts men gone below as men lost, and strikes the sooner. Within about
-three cables the first lieutenant sees her people leaving their guns, and her deck emptying.
+may break; her captain counts men gone below as men lost, and strikes the sooner; her boarders
+will not cross with half her people below. With half of yours below, she takes you for beaten.
+Within about three cables the first lieutenant sees her people leaving their guns, and her deck
+emptying.
 
 More: docs/player/nerve.md
 ```
