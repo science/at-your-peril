@@ -208,6 +208,37 @@ To change, the coordinator's defaults:
 
 When it reaches main, tell the coordinator.
 
+### T118. The glass's plot of her and us (at-your-peril-75, after T112) (the user, 2026-12-19, UAT and interview)
+
+The user: "when viewing a ship through the glass for 2 or 5 seconds, I think it's reasonable to give a quick little
+diagram of the relationship between that ship and the captain's ship. Similar to how we have the indication of wind
+and direction of sail next to the compass now (what's in the captain's brain b/c he's an expert). I think when the
+glass is up, you get a sense of the direction the other ship is traveling and the relative direction your ship is
+traveling: like a mini part of the chart view so you can see visualize interception points and other details."
+
+The user's answers (AskUserQuestion, 2026-12-19):
+- **What it shows:** both ships with course arrows scaled by speed; the point where they come nearest on present
+  courses, with its range and time ("nearest 4 cables in 12 min"); and a dashed line on the course we would steer to
+  meet her at our present speed, with the time ("meet her steering N by E in 25 min"), or none if we cannot.
+- **Which way up:** our bow up, as the wind dial (`tools/deck/src/wind.ts`): her bearing reads as seen from the deck.
+- **How long:** it comes with the study at 2 s and fades with the study's lines (`studyAlpha`, 30 s of real time);
+  a later study of her redraws it.
+
+Rules, the coordinator's:
+1. **The captain's knowledge only.** Her course and speed are the study's (`StudySeen`, as the glass made them
+   out), her bearing and range as the frame has them; ours from the ship's book. Never the truth. A study with her
+   "lying still" draws her as a dot.
+2. Worked out by the pure helpers in `src/core/relative.ts` (`closestApproach`, `interceptTime`, which the page may
+   import as it imports other `src/core` helpers), in a pure module of the page (`tools/deck/src/plot.ts` or the
+   like), unit tested as `wind.ts` is.
+3. Drawn small, beside the wind dial or under her study lines, in the page's style: our outline in the middle bow
+   up, her mark at her bearing at a scale that keeps both her and the closest point inside, the range ring labelled.
+   The harm study at 5 s changes nothing in it.
+4. A browser picture in the deck test with a ship studied. The player guide's page on the deck and
+   `the-captains-view.md` ("Studying a ship through the glass") say so. No new order words.
+
+When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
