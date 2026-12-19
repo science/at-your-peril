@@ -12,6 +12,7 @@ import { fireAsTheyBear, setGunTarget } from "../../src/orders/firing.ts";
 import { runOut } from "../../src/orders/guns.ts";
 import { goodWorkOf } from "../../src/orders/gun-range.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
+import { issueOrder } from "../../src/orders/orders.ts";
 import { ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { inquiryWords } from "../../src/present/text.ts";
 import { bodyToWorld } from "../../src/ship/outline.ts";
@@ -67,5 +68,16 @@ describe("beyond our guns' good work", () => {
     const w = abeam(9);
     run(w, 65);
     expect(w.officers.inquiry?.kind).not.toBe("beyond-good-work");
+  });
+
+  it("ordered to close her, he does not ask again while she closes (the agent's UAT, 2026-12-19: asked again two minutes after the yes)", () => {
+    for (const spec of [
+      { kind: "keep-station" as const, target: "vigilante", name: "Vigilante", mode: "station" as const, at: { bearing: 90, range: 3 * CABLE } },
+    ]) {
+      const w = abeam(4);
+      issueOrder(w, spec);
+      run(w, 65);
+      expect(w.officers.inquiry?.kind).not.toBe("beyond-good-work");
+    }
   });
 });

@@ -377,6 +377,12 @@ const BEYOND_GRACE = 60, BEYOND_AGAIN = 600;
  * user's fight with the Vigilante from three and a half to four and a half cables, our carronades good to three and a
  * third): the first lieutenant says so, and offers to close her to within it, on the beam she lies on.
  */
+/** She is under an order that closes the vessel `id`: a station on her, making for her, chasing or laying her aboard. */
+function closingOn(v: Vessel, id: string): boolean {
+  const spec = v.order?.status === "active" ? v.order.spec : undefined;
+  return !!spec && (spec.kind === "keep-station" || spec.kind === "make-for" || spec.kind === "chase" || spec.kind === "lay-aboard") && spec.target === id;
+}
+
 function beyondGoodWork(world: World): Seen | null {
   const me = ours(world), st = gunsOf(me);
   if (st.fire !== "as-they-bear" || !st.target) return null;
@@ -384,6 +390,9 @@ function beyondGoodWork(world: World): Seen | null {
   if (st.free?.within === "effective") return null;
   const her = world.ships.find((v) => v.id === st.target && v !== me);
   if (!her) return null;
+  // Already ordered to close her (his own offer taken, or making for her): nothing to propose while she closes
+  // (the agent's UAT, 2026-12-19: asked again two minutes after the yes).
+  if (closingOn(me, her.id)) return null;
   const held: Partial<Record<ShotKind, number>> = {};
   for (const s of Object.values(st.state)) { const h = s.busy?.load?.shot ?? s.loaded?.shot; if (h) held[h] = (held[h] ?? 0) + 1; }
   const shot = (Object.entries(held) as [ShotKind, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "round";
