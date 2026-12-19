@@ -109,8 +109,9 @@ an officer's place and the colours are noted and take hold at quarters.
 
 - `lay the hatches` (or "post a guard at the hatchways", "drive them back to their guns"): the
   gratings on, and a midshipman at every ladder. Half the men of a crew that breaks are held at
-  their guns, and the men turned back may steady again sooner than a crew left to itself. It lasts
-  the fight.
+  their guns, and the men turned back may steady again sooner than a crew left to itself. The men
+  held count as standing when it is reckoned whether half her people have gone below, which gives a
+  ship up. It lasts the fight.
 - `give them a cheer` (or "three cheers"): every crew a little steadier for three minutes. Another
   cheer within ten minutes does half as much.
 - `send Mr Lisle to the after guns` (or "a midshipman to the forward guns", "steady the men in the

@@ -150,15 +150,19 @@ export function groupsAtQuarters(world: World, v: Vessel): GroupAtQuarters[] {
   });
 }
 
-/** The share of her men at quarters in groups broken or breaking (K4: "have most of her groups broken?"). */
+/**
+ * The share of her men at quarters in groups broken or breaking (K4: "have most of her groups broken?"), less the men a
+ * guard at the hatches holds at their guns, who are standing (K3's hatches, `NerveState.guard`; the coordinator,
+ * 2026-12-19). With no guard, as K2 and K4 were tuned: a broken group counts in full, its core with it.
+ */
 export function brokenShare(v: Vessel): number {
   if (!v.nerve) return 0;
-  const bill = billFor(v.cls);
+  const bill = billFor(v.cls), held = (1 - CORE) * Math.min(1, Math.max(0, v.nerve.guard ?? 0));
   let all = 0, gone = 0;
   for (const [id, g] of Object.entries(v.nerve.groups)) {
     const men = bill.groups.find((x) => x.id === id)?.men ?? 0;
     all += men;
-    if (g.state === "broken" || g.state === "breaking") gone += men;
+    if (g.state === "broken" || g.state === "breaking") gone += men * (1 - held);
   }
   return all ? gone / all : 0;
 }

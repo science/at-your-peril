@@ -5,13 +5,13 @@
  */
 import { describe, expect, it } from "vitest";
 import { stepRulings } from "../../src/orders/rulings.ts";
-import { liftNerve, nerveNow, wearOf } from "../../src/orders/nerve.ts";
+import { BOARD_REFUSED_AT, brokenShare, liftNerve, nerveNow, wearOf } from "../../src/orders/nerve.ts";
 import { goTo } from "../../src/orders/cabin.ts";
 import { CHEER_LIFT, CHEER_S, COLOURS_LIFT, BELOW_COST, GUARD, groupsNamed, OFFICER_SLOWS, orderRally, STEADY_WITH } from "../../src/orders/remedies.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
 import { CAPTAIN_AT, captainDown } from "../../src/orders/wounded.ts";
 import { ours, stepWorld, type GameEvent, type Vessel, type World } from "../../src/orders/world.ts";
-import { companyFor } from "../../src/crew/company.ts";
+import { companyFor, CORE } from "../../src/crew/company.ts";
 import { engaged, sail } from "./support.ts";
 
 /** At quarters with the ship's company in action, her nerve begun, and every group strained to half. */
@@ -156,5 +156,19 @@ describe("the officer's answer names the group as the first lieutenant names it"
   it("'the guns in the waist', whatever words the order used", () => {
     const w = strained();
     expect(orderRally(w, { kind: "rally", how: "officer", to: "guns in waist" })).toMatch(/to the guns in the waist\./);
+  });
+});
+
+describe("the men the hatches hold at their guns are standing (the coordinator, 2026-12-19)", () => {
+  it("a broken crew counts as gone below in full without the hatches, and less the men held with them", () => {
+    const w = strained(), v = ours(w), all = ids(v);
+    for (const id of all.slice(0, Math.ceil(all.length * 0.6))) v.nerve!.groups[id]!.state = "broken";
+    const without = brokenShare(v);
+    orderRally(w, { kind: "rally", how: "hatches" });
+    const held = brokenShare(v);
+    expect(held).toBeCloseTo(without * (1 - (1 - CORE) * GUARD), 5);
+    // Enough held that she is no longer given up for her people's nerve.
+    expect(without).toBeGreaterThanOrEqual(BOARD_REFUSED_AT);
+    expect(held).toBeLessThan(BOARD_REFUSED_AT);
   });
 });
