@@ -13,6 +13,11 @@
  *   were mustered to repel boarders (repel.ts, T82).
  * Only with a convoy: the coded captain's rules in the sham fight do not change. No chance is drawn.
  *
+ * With nerve on (--nerve; the-ships-company-plan.md, K4): a sloop whose people have mostly gone below is beaten
+ * ("nerve": her guns silent, her deck emptying); an escort's boarders called away shake her own people (`boardOrdered`,
+ * nerve.ts, a shock rolled on her own dice); and boarders whose people have mostly gone below do not cross, so she does
+ * not take the sloop until they rally.
+ *
  * Two names: `Captain.pressing` (here) is "he presses his enemy"; `pressing(world, v)` in pressing.ts is
  * "an enemy presses her". A captain pressing a beaten enemy does not haul off to refit (captain.ts).
  */
@@ -23,7 +28,7 @@ import { reachOf } from "./tactics.ts";
 import type { GameEvent } from "./types.ts";
 import { BRACED } from "./rulings.ts";
 import { takenAfter } from "./repel.ts";
-import { boardedShock } from "./nerve.ts";
+import { BOARD_REFUSED_AT, boardedShock, boardOrdered, brokenShare } from "./nerve.ts";
 import { MOST_MEN } from "./strike.ts";
 import { DISABLED_FEET, wellFeet } from "./water.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -40,14 +45,23 @@ export const MUSTER_S = 150;
 export const BOARD_CAREFUL_S = 300;
 
 /** Whether the sloop is beaten, and how: the umpires' ruling, or in real damage her water, her helm or her men. */
-export function sloopBeaten(w: World, v: Vessel = ours(w)): "ruled" | "water" | "unmanageable" | "men" | null {
+export function sloopBeaten(w: World, v: Vessel = ours(w)): "ruled" | "water" | "unmanageable" | "men" | "nerve" | null {
   const r = v.rulings;
   if (r?.beaten) return "ruled";
   if (v.ship.water && wellFeet(v) >= DISABLED_FEET) return "water";
   if (!r) return null;
   if (r.wheel && new Set(r.cut.map((c) => c.group).filter((g) => BRACED.has(g))).size >= 2) return "unmanageable";
   if ((r.killed ?? 0) + (r.wounded ?? 0) >= MOST_MEN * v.cls.complement) return "men";
+  if (goneBelow(w, v)) return "nerve";
   return null;
+}
+
+/**
+ * With nerve on, most of her people at quarters gone below (K4; `BOARD_REFUSED_AT` of them, at which boarders ordered
+ * away do not stir): a sloop so is beaten, and an escort so does not board.
+ */
+export function goneBelow(w: World, v: Vessel): boolean {
+  return !!w.nerve && !!v.nerve && brokenShare(v) >= BOARD_REFUSED_AT;
 }
 
 /**
@@ -81,6 +95,8 @@ export function stepPress(w: World): GameEvent[] {
       cap.boarding = true;
       const bv = c.vessels.find((x) => x.id === boarder.id);
       if (bv) bv.mustered = w.t;
+      // Her boarders called away: a shock to her own people (K4; nothing with nerve off).
+      if (w.nerve) boardOrdered(w, boarder);
       out.push({ t: w.t, type: "EscortBoarding", significance: 3, data: { vessel: boarder.id, name: boarder.ship.name } });
     }
   }
@@ -116,7 +132,8 @@ export function stepPress(w: World): GameEvent[] {
       // Raised as she comes alongside, not as they cross, so that people breaking cut short the time a muster to repel
       // buys (repel.ts), which runs from her coming alongside.
       if (cv.mustered !== undefined) boardedShock(w, us, v.id);
-      if (w.t - cv.alongsideSince >= takenAfter(us, TAKEN_S, cv.alongsideSince) && cv.mustered !== undefined && w.t - cv.mustered >= MUSTER_S && !c.ended) {
+      // Her boarders do not cross while most of her people are below (K4).
+      if (w.t - cv.alongsideSince >= takenAfter(us, TAKEN_S, cv.alongsideSince) && cv.mustered !== undefined && w.t - cv.mustered >= MUSTER_S && !goneBelow(w, v) && !c.ended) {
         c.ended = "taken";
         c.takenBy = v.ship.name;
       }
