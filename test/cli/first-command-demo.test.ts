@@ -69,8 +69,11 @@ describe("the first command's demo script", () => {
     // win both escorts and 4 and 5 do not, so two, between two that win. With the close on a vessel making no headway
     // held on the true bearing (2026-12-18, the Marie-Jeanne nearly still when she is closed), 0, 1, 3, 5 and 6 win and
     // 2 and 4 do not, so one, beside 0. With the cutter made fast astern of her prize while she lies by (2026-12-18,
-    // seed 27205: she had drifted 18 cables off), only 3 and 6 win both and hail the Furet; so three.
-    say(s, "wait 3", log);
+    // seed 27205: she had drifted 18 cables off), only 3 and 6 win both and hail the Furet; so three. With T105 (sails
+    // holed by their size, the careful French captain by the manual, 2026-12-18), 1, 2, 4, 6, 7 and 8 do and 0, 3 and 5
+    // do not (the Furet struck two cables to windward, beyond hail, and the sloop could not work up to her in light
+    // airs); so seven, between two that do.
+    say(s, "wait 7", log);
     // The alarm is given: the escorts know us. Down on the gun-brig.
     say(s, "close the Vigilante", log);
     // Closed to three cables before taking her beam: from her bow at four kilometres the station on it lies astern of us (the-first-command.md, S6 step 2).
