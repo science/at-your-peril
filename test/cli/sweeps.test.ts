@@ -30,6 +30,9 @@ function calm(): World {
   const w = createFirstCommand(1);
   w.wind.meanSpeed = 0;
   w.wind.gust = 0;
+  // The level's breeze, which rises from half an hour in, put off.
+  w.wind.pending = [];
+  w.wind.ramp = undefined;
   w.sea.waveHeight = 0;
   return w;
 }

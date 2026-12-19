@@ -73,7 +73,8 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
   w.damage = damage;
   // An experiment, for the user's question whether she should sail whole (the-escorts-together.md): her mainmast not sprung.
   if (o.luggerWhole) for (const sail of Object.values(ship(w, "furet").ship.sails)) if (sail) sail.lost = false;
-  if (o.calm) { w.wind.meanSpeed = 0; w.wind.gust = 0; w.sea.waveHeight = 0; }
+  // A flat calm all day: the level's breeze, which rises from half an hour in, put off.
+  if (o.calm) { w.wind.meanSpeed = 0; w.wind.gust = 0; w.wind.pending = []; w.wind.ramp = undefined; w.sea.waveHeight = 0; }
   const end = w.t + LIMIT * 60, order: string[] = [];
   let firstGun: number | null = null, quarter = 0, raking = 0;
   const minute = () => {

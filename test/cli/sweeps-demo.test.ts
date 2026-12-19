@@ -1,0 +1,68 @@
+/**
+ * The sweeps' demo script (docs/design/sweeps.md, S8; the user's choice: the first command made calm, on a test world, no
+ * new level). The Pelican lies becalmed a mile and a quarter from the Vigilante. The master offers the sweeps; the captain
+ * beats to quarters and orders them out, and the first lieutenant names the guns it costs; she sweeps after the brig, who
+ * sweeps too and holds her range (the god view shows both); a breeze comes, the master offers to lay them in, and both
+ * sides do.
+ */
+import { describe, expect, it } from "vitest";
+import { createSession, execute } from "../../src/cli/session.ts";
+import { CABLE, knots, toKnots } from "../../src/core/units.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
+import { snapshot } from "../../src/inspect/frame.ts";
+import { sweepsOut } from "../../src/orders/sweeps.ts";
+import { scheduleWindChange } from "../../src/weather/wind.ts";
+import { ours, type World } from "../../src/orders/world.ts";
+
+/** What was said, without who said it (the first command names its officers). */
+const words = (lines: string[]) => lines.map((l) => l.replace(/^(\[\d\d:\d\d\] )?[^:]*: /, ""));
+
+describe("the sweeps' demo: the first command made calm", () => {
+  it("becalmed, the master offers the sweeps; at quarters they cost the after guns; both sides sweep; a breeze, and they are laid in", () => {
+    const w: World = createFirstCommand(1);
+    // The level's rising breeze put off: a flat calm until the test brings one.
+    w.wind.meanSpeed = 0; w.wind.gust = 0; w.wind.pending = []; w.wind.ramp = undefined; w.sea.waveHeight = 0;
+    const s = createSession(w, { autoPause: "normal" });
+    const us = ours(w), vig = w.ships.find((v) => v.id === "vigilante")!;
+    const range = () => Math.hypot(vig.ship.x - us.ship.x, vig.ship.y - us.ship.y);
+    // The French squadron brought within a mile and a quarter of her, as it lay.
+    const k = 1 - (12 * CABLE) / range(), dx = (vig.ship.x - us.ship.x) * k, dy = (vig.ship.y - us.ship.y) * k;
+    for (const v of w.ships) if (v !== us && v.officer?.kind !== "boat") { v.ship.x -= dx; v.ship.y -= dy; }
+    const until = (text: string, minutes: number) => {
+      let said = "";
+      for (let i = 0; i < minutes && !said.includes(text); i++) said += words(execute(s, "wait 1")).join("\n") + "\n";
+      return said;
+    };
+
+    execute(s, "beat to quarters");
+    expect(until("spare topsails", 5)).toContain("Shall I have them got up into the tops");
+    execute(s, "no");
+    // Her way gone, the master speaks.
+    expect(until("Shall I get the sweeps out?", 20)).toContain("She'll not answer her helm in this, sir. Shall I get the sweeps out?");
+    const out = words(execute(s, "out sweeps"));
+    expect(out).toContain("Out sweeps, aye aye, sir.");
+    expect(out.join(" ")).toMatch(/The after guns' crews are at the sweeps, sir\. That leaves the \w+ aftermost guns a side without crews\./);
+    expect(words(execute(s, "close the Vigilante")).join(" ")).toContain("Close Vigilante to a cable, aye aye, sir.");
+    expect(until("Sweeps out and manned, sir.", 6)).toContain("Sweeps out and manned, sir.");
+
+    // The brig sweeps too: the god view shows both.
+    const frame = () => Object.fromEntries(snapshot(w).ships.map((x) => [x.id, x.sweeps?.state]));
+    expect(frame()[us.id]).toBe("pulling");
+    expect(frame().vigilante).toBe("pulling");
+
+    // Closing her under the sweeps: way gathered. The brig sweeps too, by her captain's routine, and holds the range her
+    // long guns like (the Lougen's way with the Seagull): the range is reported, not required to fall.
+    for (let i = 0; i < 30; i++) execute(s, "wait 1");
+    expect(toKnots(us.ship.u)).toBeGreaterThan(1.2);
+    expect(range()).toBeGreaterThan(CABLE);
+
+    // A breeze: the sails draw, the master offers to lay the sweeps in, and the brig lays hers in by her captain's rule.
+    scheduleWindChange(w.wind, { at: w.t, over: 120, toSpeed: knots(12) });
+    expect(until("Shall I lay in the sweeps?", 20)).toContain("The sails are doing the work now, sir. Shall I lay in the sweeps?");
+    execute(s, "yes");
+    expect(until("Sweeps laid in, sir.", 5)).toContain("Sweeps laid in, sir.");
+    expect(sweepsOut(us)).toBe(false);
+    until("never said", 5);
+    expect(sweepsOut(vig)).toBe(false);
+  });
+});
