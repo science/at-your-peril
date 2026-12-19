@@ -13,7 +13,6 @@ import type { ChartNote } from "../coast/coast.ts";
 import { doubtWords } from "../orders/dead-reckoning.ts";
 import { newCareer, PELICAN_PEOPLE, serviceNight } from "../exercise/career.ts";
 import { named } from "../present/speaker.ts";
-import { ours } from "../orders/world.ts";
 import { anchorageOptionsFor } from "../exercise/service.ts";
 import { GALE } from "./anchorage-level.ts";
 import type { CaptainMind } from "./captain-desk.ts";
