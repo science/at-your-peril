@@ -273,6 +273,33 @@ guns fire and immediately turn back" (4b, with T97's yaw).
    journal report (`src/cli/journal.ts`) lists the landsman's words a player used. Help and the player guide gain a
    short "words aboard" page.
 
+### T110. Mission 2's costs and its close (at-your-peril-75, now; the yaw part of T107 when 4b's yaw lands) (the user, 2026-12-18; J7 1 to 3)
+
+The defaults of `mission-2-joined.md`, J7 1 to 3, approved as written, with the close changed:
+1. **Stranded at the night's end:** as J7 1 (the flood floats her off sand or mud: seen from shore after first light,
+   d'Auvergne one less, seamanship standing down one; on rock also holed, the week's first day with the carpenter,
+   d'Auvergne two less; not floated or bilged: the night offered again).
+2. **Men lost ashore:** as J7 2 (officers killed or taken gone from the week and the career's people, wounded three
+   days on the list; the master's mate leads at a fifth less; "Twenty-two short since Erquy, sir", never "All well";
+   lent marines lost cost Admiral Carrow's regard, one per six, at most two; ten or more lost lower the spirits).
+3. **The close, changed by the user:**
+   - **A scene at Jersey first**, after the pickup: d'Auvergne at Mont Orgueil, and the passengers (the count, the
+     chevalier, the abbé, Mademoiselle Corlay, Renouf) as the week left them: thanks, silence, or a word about the
+     men lost. Built as the Jersey scenes are (`src/exercise/jersey.ts`), with a choice or two that move their
+     regard. The user: "building the RPG component with building cast of characters": these people should be
+     ones the career can meet again.
+   - **Then the private letter goes to the admiral who sent him** (Admiral Sir Edmund Carrow), not to the player:
+     d'Auvergne's account of the week, warm, plain or cold by the outcome and his regard, naming the batteries,
+     the prizes, a stranding and the men lost by name. The player reads Carrow's answer, or a copy sent on to him.
+     "Nothing of this goes in the Gazette."
+   - **Esteem within the service is the reward** in place of the Gazette: Carrow's regard moves by the letter
+     (distinguished +2, approved +1, empty 0, before the marines' cost), and so does the career's hidden standing
+     for seamanship. It should be worth as much to the career's path as a gazetted action, by another road.
+   - The outcomes are distinguished, approved (par: one battery destroyed) and empty; "gazetted" is not used for
+     this mission. Then "There is no more of the career yet."
+
+Words, figures and the scene's choices are the builder's, marked ESTIMATE, in the plan's "Decided here".
+
 ### T109. The anchorage ends with its gale (at-your-peril-75, after T107) (the user, 2026-12-18; J6's question 8)
 
 The agent's UAT of mission 2 found the anchorage level outlasting its gale, with idle hours after the wind drops.
