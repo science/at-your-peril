@@ -67,8 +67,6 @@ wad. Then it is run out, and pointed and fired (firing comes next).
   she clears: "Aye aye, sir: the guns will be loaded with double shot when we beat to quarters and
   clear for action." Loaded at sea with another shot, he asks to draw it as she clears: "They're
   loaded with round, sir. Shall I draw it and load with double shot as she clears for action?"
-  A fire order given while she clears is kept the same way: "Aye aye, sir: once she's cleared for
-  action, in six minutes, I'll run out and fire by broadsides."
 - **How long.** Loading and running out a long 18-pounder takes an average crew about a minute and
   three quarters: a minute and a half to load, and the rest to run it out. With pointing and firing, a round takes two minutes. A well-drilled crew fires a
   round in about 100 seconds: Collingwood wanted three broadsides in five minutes. A crack crew does
