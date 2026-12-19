@@ -78,4 +78,15 @@ describe("the raid's aims and the first lieutenant's reminder (T93)", () => {
     expect(raidStep(w)!.aim).toMatch(/The party is away|The party waits/);
     expect(raidStep(w)!.remind).toBeUndefined();
   });
+
+  it("the raid ended (the letter written): no aim is shown, though a party is still out (the agent's UAT, 2026-12-19)", () => {
+    const w = raidLevel(1);
+    expect(hoistOut(w).ok).toBe(true);
+    for (let i = 0; i < 1200 && ours(w).boats.boats["first-cutter"]?.stage !== "afloat"; i++) stepWorld(w);
+    openCouncil(w);
+    carryOn(w);
+    expect(raidStep(w)).not.toBeNull();
+    w.raidLevel!.ended = "left";
+    expect(raidStep(w)).toBeNull();
+  });
 });

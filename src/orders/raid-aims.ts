@@ -17,7 +17,9 @@ const LYING_TO = 0.77;
 
 export function raidStep(world: World): LevelStep | null {
   const r = world.raid;
-  if (r?.stage === "over") return null;
+  // The level ended (its letter written): its orders ask nothing more (the agent's UAT, 2026-12-19: "The party is away"
+  // after the letter).
+  if (r?.stage === "over" || world.raidLevel?.ended) return null;
   if (r) return { aim: "The party is away: bring them off when they come down." };
   if (world.raidDue) return { aim: "The party waits for a boat alongside." };
   if (world.council) return { aim: "Settle the plan with the first lieutenant.", remind: "The plan's before you, sir: give me a number to change it, or \"carry on\" to send them." };
