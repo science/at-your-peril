@@ -10,6 +10,9 @@ import { BOTTOMS, type Coast } from "../../src/coast/coast.ts";
 import { describeEvent } from "../../src/present/text.ts";
 import { answerInquiry } from "../../src/orders/officers.ts";
 import { tackleOf } from "../../src/orders/anchors.ts";
+import { beginReckoning, doubtOf, reckonedOf } from "../../src/orders/dead-reckoning.ts";
+import { keepLead } from "../../src/orders/lead.ts";
+import { landInSight } from "../../src/orders/land-watch.ts";
 import { carryOutDeck } from "../../src/cli/deck.ts";
 import { createSession, execute, tick, type Session } from "../../src/cli/session.ts";
 import { runTo } from "../../src/time/controller.ts";
@@ -35,8 +38,9 @@ function straightShore(slope = 1 / 60): Coast {
  * The sloop close-hauled on the larboard tack off the shore, the wind from the north (onshore), a stream of `set` m/s
  * setting her south onto it. Her bowers' cables bent unless `unbent`.
  */
-function offTheShore(o: { y?: number; set?: number; slope?: number; heading?: number; unbent?: boolean; windKn?: number } = {}): World {
+function offTheShore(o: { y?: number; set?: number; slope?: number; heading?: number; unbent?: boolean; windKn?: number; t?: number } = {}): World {
   const w = createWorld({
+    ...(o.t !== undefined ? { t: o.t } : {}),
     cls: ALBATROSS, name: "Albatross", preset: "topsails", heading: o.heading ?? 65, speedKn: 4,
     wind: { from: 0, kn: o.windKn ?? 16 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: straightShore(o.slope),
   });
@@ -163,3 +167,33 @@ describe("a lee shore at the REPL (T100)", () => {
     expect(execute(s, "what would you advise?").join(" ")).toMatch(/^Master: .*We're too close in to anchor now.*clawing off is the only course\.( She'll bear more sail than this, sir.*\?)?$/);
   });
 });
+
+describe("a lee shore out of sight of the land (T100; the coordinator: the officers act on what they would know)", () => {
+  /** The same shore in thick weather, the land never in sight, the master keeping his reckoning. */
+  function thick(lead: boolean): World {
+    const w = offTheShore({ set: 1.5 }), v = w.ships[0]!;
+    w.visibility = { clear: 300 };
+    beginReckoning(w);
+    if (lead) keepLead(w, v, { by: "captain" });
+    return w;
+  }
+
+  it("with no lead going, his reckoning knows nothing of the stream that sets her in, and he says nothing", () => {
+    const w = thick(false);
+    expect(landInSight(w)).toBeNull();
+    expect(untilLeeShore(w, 1500).q).toBeUndefined();
+    expect(w.ships[0]!.leeRoom!.every((n) => !n.byLand)).toBe(true);
+  });
+
+  it("with the lead going, the lead shoaling tells him she is set in, and he offers; told yes, she brings up clear", () => {
+    const w = thick(true), v = w.ships[0]!;
+    const { q } = untilLeeShore(w, 1800);
+    expect(q).toBeDefined();
+    expect(describeEvent(q!, w)).toMatch(/Shall I bring her to an anchor while there's room\?$/);
+    expect(yes(w).join(" ")).toMatch(/I'll bring her to here\./);
+    sail(w, 1800);
+    expect(v.ship.aground).toBeFalsy();
+    expect(tackleOf(v).some((a) => a.where === "down")).toBe(true);
+  });
+});
+

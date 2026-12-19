@@ -28,6 +28,7 @@ import { FATHOM, LINE_FATHOMS, keepCast, type Cast } from "./lead.ts";
 export { keepCast, type Cast };
 import { draughtOf } from "./lighten.ts";
 import { noticed } from "./findings.ts";
+import { landInSight } from "./land-watch.ts";
 import { BEND_S, plannedScope, tackleOf, type AnchorState } from "./anchors.ts";
 import type { Seen } from "./officers.ts";
 import { ours, type Vessel, type World } from "./world.ts";
@@ -498,13 +499,50 @@ function clawing(world: World, v: Vessel): boolean {
 }
 
 /**
- * Her sea room under her lee, as he sees her go by the land (as setting-down does: his reckoning knows nothing of the
- * stream that sets her down): the nearest shoal water from dead to leeward to LEE_FAN either side of it (m), or null; and whether it is the land. */
-function seaRoom(world: World, v: Vessel): { room: number; land: boolean } | null {
+ * Where he judges her for her sea room (the coordinator, 2026-12-18: the officers act on what they would know). With
+ * the land in sight of the watch (`landInSight`), by the land: he sees her go by it, stream and all, as setting-down
+ * does. Out of sight of it (night, thick weather, too far off), by his reckoning, which knows nothing of the stream that
+ * sets her down, and the lead's casts about it. With no reckoning kept, he knows where she is.
+ */
+function judgedPlace(world: World, v: Vessel): { at: { x: number; y: number }; byLand: boolean } {
+  if (v !== world.ships[0] || !world.reckoned || landInSight(world)) return { at: { x: v.ship.x, y: v.ship.y }, byLand: true };
+  return { at: leadPlace(world, v, reckonedOf(world)), byLand: false };
+}
+
+/** A cast this recent (s) speaks for where she is now. */
+const CAST_NOW = 60;
+
+/**
+ * Out of sight of the land, his reckoning as the lead corrects it: with a cast in the last minute, the point on the line
+ * through his reckoning, up and down the wind, nearest to it where the chart (and the tide) gives the lead's depth,
+ * within a fathom; else his reckoning. So the lead shoaling where he reckons her standing off tells him she is being set
+ * in, as a master reads it ("by the lead we're nearer in than I made her").
+ */
+function leadPlace(world: World, v: Vessel, at: { x: number; y: number }): { x: number; y: number } {
+  const cast = v.casts?.at(-1);
+  if (!cast || cast.fathoms === null || world.t - cast.t > CAST_NOW) return at;
+  const want = cast.fathoms * FATHOM, up = (world.wind.meanDir * Math.PI) / 180, ex = Math.sin(up), ny = Math.cos(up);
+  let best: { x: number; y: number } | null = null, miss = FATHOM;
+  for (let d = 0; d <= LEE_LOOK; d += SAMPLE) {
+    for (const sgn of d ? [-1, 1] : [1]) {
+      const p = { x: at.x + sgn * d * ex, y: at.y + sgn * d * ny };
+      const off = Math.abs(chartDepth(world, p) + tideHeight(world, world.t, p) - want);
+      if (off < miss - 1e-9) { miss = off; best = p; }
+    }
+    if (best && miss < FATHOM / 4) break;
+  }
+  return best ?? at;
+}
+
+/**
+ * Her sea room under her lee from where he judges her: the nearest shoal water from dead to leeward to LEE_FAN either
+ * side of it (m), or null; and whether it is the land.
+ */
+function seaRoom(world: World, v: Vessel, place: { at: { x: number; y: number }; byLand: boolean }): { room: number; land: boolean } | null {
   const lee = norm360(world.wind.meanDir + 180);
   let least: { room: number; land: boolean } | null = null;
   for (let off = -LEE_FAN; off <= LEE_FAN; off += 15) {
-    const s = shoalAhead(world, v, norm360(lee + off), 0, { reach: LEE_LOOK, from: { x: v.ship.x, y: v.ship.y } });
+    const s = shoalAhead(world, v, norm360(lee + off), 0, { reach: LEE_LOOK, from: place.at });
     if (s && (least === null || s.distance < least.room)) least = { room: s.distance, land: s.depth <= 0 };
   }
   return least;
@@ -513,17 +551,21 @@ function seaRoom(world: World, v: Vessel): { room: number; land: boolean } | nul
 /**
  * What letting go here wants (T100): the cable at the scope he would veer for this wind (plannedScope) in the water
  * he believes she has, and the room to leeward for it: the cable's reach along the ground, the anchor's drag before it
- * bites, her drift while the cable is bent (if it is not) and while she is rounded to, and half his doubt of her place.
+ * bites, her drift while the cable is bent (if it is not) and while she is rounded to, and, judging her by his
+ * reckoning, half his doubt of her place.
  */
-export function anchorRoom(world: World, v: Vessel, losing: number): { anchor: AnchorState; depth: number; cable: number; room: number; unbent: boolean } | null {
+export function anchorRoom(world: World, v: Vessel, losing: number, byLand = true): { anchor: AnchorState; depth: number; cable: number; room: number; unbent: boolean } | null {
   const anchor = tackleOf(v).find((a) => (a.id === "best-bower" || a.id === "small-bower") && (a.where === "stowed" || a.where === "cock-billed"));
   if (!anchor) return null;
-  const depth = Math.max(0, believedDepth(world, v, v.ship).depth);
+  // The water under her: by the land, what he believes there; by his reckoning, the lead's last cast if it is fresh.
+  const cast = v.casts?.at(-1), fresh = !!cast && cast.fathoms !== null && world.t - cast.t <= CAST_NOW;
+  const depth = Math.max(0, byLand || !fresh ? believedDepth(world, v, byLand ? v.ship : reckonedOf(world), world.t, !byLand).depth : cast!.fathoms! * FATHOM);
   const cable = plannedScope(world) * depth;
   const unbent = !anchor.bent;
   const bending = anchor.work?.kind === "bend" ? Math.max(0, anchor.work.until - world.t) : unbent ? BEND_S[anchor.id] : 0;
   const reach = Math.sqrt(Math.max(0, cable * cable - depth * depth));
-  const room = reach + BITE_ROOM + losing * (bending + ROUND_TO_S) + (v === world.ships[0] ? doubtMargin(world) : 0);
+  // By the land he sees where she is; by his reckoning he allows half his doubt (doubtMargin, J7 4).
+  const room = reach + BITE_ROOM + losing * (bending + ROUND_TO_S) + (!byLand && v === world.ships[0] ? doubtMargin(world) : 0);
   return { anchor, depth, cable, room, unbent: unbent && anchor.work?.kind !== "bend" };
 }
 
@@ -538,12 +580,17 @@ function leeShore(world: World, v: Vessel): Seen | null {
   if (v.crew.moored || v.comingTo || tackleOf(v).some((a) => a.where === "down")) { delete v.leeRoom; return null; }
   const notes = (v.leeRoom ??= []);
   if (!notes.length || world.t - notes[notes.length - 1]!.t >= LEE_NOTE - 1e-9) {
-    const sea = seaRoom(world, v);
-    notes.push({ t: world.t, x: v.ship.x, y: v.ship.y, room: sea?.room ?? null, working: clawing(world, v), ...(sea?.land ? { land: true as const } : {}) });
+    const place = judgedPlace(world, v), sea = seaRoom(world, v, place);
+    notes.push({
+      t: world.t, x: place.at.x, y: place.at.y, room: sea?.room ?? null, working: clawing(world, v),
+      ...(place.byLand ? { byLand: true as const } : {}), ...(sea?.land ? { land: true as const } : {}),
+    });
     while (notes.length && world.t - notes[0]!.t > LEE_WINDOW + 1e-9) notes.shift();
   }
   const first = notes[0]!, last = notes[notes.length - 1]!;
   if (last.t - first.t < LEE_WINDOW - LEE_NOTE || first.room === null || last.room === null || !notes.every((n) => n.working)) return null;
+  // The whole window judged one way: by the land, or by his reckoning (the two are not the same place).
+  if (!notes.every((n) => !!n.byLand === !!last.byLand)) return null;
   // Losing ground: going to leeward over the ground, as the Anson "lost ground every tack" (not only standing in on
   // one tack toward land on her lee bow, which closes it as she makes her board to windward), and her room with it.
   const up = ((world.wind.meanDir) * Math.PI) / 180;
@@ -552,7 +599,7 @@ function leeShore(world: World, v: Vessel): Seen | null {
   if (windward >= 0 || lost < LEE_LOSING) return null;
   const losing = lost / (last.t - first.t), seconds = last.room / losing;
   if (seconds > LEE_AHEAD) return null;
-  const want = anchorRoom(world, v, losing);
+  const want = anchorRoom(world, v, losing, !!last.byLand);
   if (!want) return null;
   const length = v.cls.groundTackle?.anchors.find((a) => a.id === want.anchor.id)?.cable.length ?? 0;
   const roomy = want.room <= last.room, fits = roomy && want.cable <= length;
