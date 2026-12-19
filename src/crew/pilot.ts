@@ -9,6 +9,7 @@
  * wrong side. The mark is rounded when she crosses its rounding ray the right way round
  * (src/core/marks.ts), the same test the sea-trials judge uses.
  */
+import { BECALMED } from "../weather/beaufort.ts";
 import { norm180 } from "../core/angles.ts";
 import { lineCrossing, rayCrossing, type Hand } from "../core/marks.ts";
 import { sideOf, type Pt } from "../core/shapes.ts";
@@ -167,7 +168,8 @@ export function stepRoute(crew: CrewState, task: RouteTask, ship: ShipState, env
   if (now.kind === "round" && beatRound(crew, task, ship, env, now, pos, cls)) return events;
   // Working up to a gate or a mark, he beats by its lay lines: he holds his board until she will fetch it on the
   // other tack, by where she really goes, and tacks once; the lane only guards a long leg (T64).
-  const beat = beatTarget(now, pos, env, crew.weatherliness.madeGoodTwa, task.beating);
+  // No wind (under a knot, she moved by her sweeps or not at all): nothing to beat against, so no beating.
+  const beat = env.wind.speed < BECALMED ? null : beatTarget(now, pos, env, crew.weatherliness.madeGoodTwa, task.beating);
   task.beating = !!beat && now.kind === "round";
   if (beat) {
     task.aim = beat.target;
@@ -489,6 +491,8 @@ function aimFor(leg: RouteLeg, pos: Pt): Pt {
  */
 export function navigateTo(crew: CrewState, ship: ShipState, env: Env, target: Pt, lane: number, cls?: ShipClass): void {
   const bearing = bearingTo(ship, target);
+  // No wind (under a knot): straight for it, her sweeps' work if she has them out; there is no wind's eye to work up to.
+  if (env.wind.speed < BECALMED) { keep(crew, { kind: "course", heading: bearing }); return; }
   const side = norm180(env.wind.dir - ship.heading) >= 0 ? 1 : -1;
   const markTwa = norm180(env.wind.dir - bearing); // + = the point lies on the starboard-tack side
   if (Math.abs(markTwa) >= crew.weatherliness.madeGoodTwa) {

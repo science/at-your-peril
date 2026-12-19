@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { KNOT, toKnots } from "../../src/core/units.ts";
 import { norm180 } from "../../src/core/angles.ts";
 import { setHelmOrder } from "../../src/crew/helmsman.ts";
+import { followRoute } from "../../src/crew/pilot.ts";
 import { createWorld, ours, stepWorld, type Vessel, type World } from "../../src/orders/world.ts";
 import { ALBATROSS } from "../../src/ship/classes/albatross.ts";
 import { GUN_BRIG } from "../../src/ship/classes/gun-brig.ts";
@@ -320,5 +321,28 @@ describe("no wind, nothing aback", () => {
       for (let i = 0; i < 2 * 300; i++) seen.push(...stepWorld(w).map((e) => e.type));
     }
     expect(seen).not.toContain("TakenAback");
+  });
+});
+
+describe("no wind, no windward work", () => {
+  it("sent under sweeps to a point dead to windward in a flat calm, the master steers straight for it and does not beat", () => {
+    const w = becalmed(ALBATROSS), v = ours(w);
+    w.wind.meanSpeed = 0; w.wind.gust = 0;
+    outSweeps(w, v);
+    run(w, ALBATROSS.sweeps!.outSeconds + 1);
+    // The wind's eye is north: a point a mile north of her.
+    const point = { x: v.ship.x, y: v.ship.y + 1852 };
+    followRoute(v.crew, [{ kind: "reach", point, arrival: 50 }]);
+    const helms: number[] = [];
+    for (let i = 0; i < 2 * 600; i++) {
+      stepWorld(w);
+      const o = v.crew.helm.order;
+      if (o.kind === "course") helms.push(o.heading);
+    }
+    expect(v.crew.manoeuvre).toBeNull();
+    expect(helms.every((h) => Math.abs(norm180(h - 0)) < 10)).toBe(true);
+    // A quarter of the compass turned by the sweeps, then way gathered toward her calm speed.
+    expect(Math.abs(norm180(v.ship.heading))).toBeLessThan(10);
+    expect(v.ship.y - (point.y - 1852)).toBeGreaterThan(150);
   });
 });
