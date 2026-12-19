@@ -632,20 +632,42 @@ she was fast in 2 of 8 either way. It still keeps its own fixed ladders (`SPILL_
 course (`tabledLadder`, as `byLadder` does). Moves the hoy's par and its golden; the smart way's comparison
 (`./scripts/test.sh ways hoy`) to be run before and after.
 
-**Kept, in part: the table of plans reads a knot or more high in force 1 and 2.** The Apollo's cells, against an hour's
-steady sailing (from 6 kn and from ½ kn; they agree but close-hauled): force 1 close-hauled, topsails 2.40 kn against
-0.80, all sail 2.33 against 1.03 (the cells have topsails the faster); force 1 on the beam or quarter, 1.0 to 1.3 kn
-high; force 2 on the beam, 0.3 to 0.6 high; force 2 close-hauled, 1.1 high from way on and 2 high from rest; force 3,
-within 0.05 on the beam, but close-hauled from rest she makes only 1.1 to 1.6 kn against the cells' 3.2 to 3.7. The
-ladders' tops are honest (force 1 beam, all sail 2.02 against 1.94; force 2 beam 3.79 against 3.87), and `tabledPlans`
-gives them. But `judgeSail` (behind `recommendSail`: the master's advice and the officers' stale-sail notice) and
-`tableSpeed` in `src/orders/objectives.ts` (the first lieutenant's reckoning of times to an objective) read the cells.
-Smallest mend: `tabledPlan` gives the ladder's top as a plan's speed where it has a ladder (one function, in
-`src/trials/sail-table.ts` or `judgement.ts`). No table to regenerate. Moves what the master advises in light airs and the
-first lieutenant's times, so golden moves where either is said in force 1 to 3 (the first command's breeze is force 2 at
-seed 1); par only where the master's own run follows his advice. The cells' own fault (300 s from six knots is not enough
-to settle in light airs) would want `TRIAL_SECONDS` longer and every table regenerated, hours of work for nothing the game
-reads after the mend above.
+**Kept, and wider than it was: the table of sail plans is wrong in two regimes, each on a different side.** Measured
+against an hour's steady sailing (`measureSteady`, 3600 s, from 6 kn and from ½ kn; the two agree but close-hauled in
+light airs), the Apollo:
+
+- **(a) Light airs: the cells read high, the ladders' tops are honest.** The cells are five minutes from six knots
+  (`TRIAL_SECONDS`), not settled. Ladder top minus cell, averaged over the plans she can carry: force 1, -1.0 to -1.4 kn
+  at every point of sail; force 2, -0.5 to -1.2; force 3, -0.1 to -1.0 (most close-hauled). Examples, force 1 abeam:
+  topsails cell 2.68, ladder top 1.55, an hour 1.43; reefed topsails and topgallants cell 2.74, ladder 1.85, an hour
+  1.71. Force 1 close-hauled the cells even rank topsails (2.40) above all sail (2.33); an hour gives 0.80 and 1.03.
+  **Bare poles** has no ladder (nothing to spill): its cell in force 1 abeam is 2.48 kn, in a 2½ kn wind; an hour gives
+  0.22. `judgeSail` (behind `recommendSail`: the master's advice on sail and the officers' stale-sail notice) and
+  `tableSpeed` in `src/orders/objectives.ts` (the first lieutenant's reckoning of times) read the cells.
+- **(b) Close-hauled in a breeze: the ladders' tops read high, the cells are honest.** Ladder top minus cell: force 5,
+  +1.0 at 45° and +0.6 at 51°; force 6, +0.6 to +1.4 from 45° to 56°; force 7, +0.5 to +1.6 from 45° to 68°. Force 7 at
+  50.6°: double-reefed topsails cell 3.24, an hour 3.24, ladder top 5.29; all plain sail cell 4.03, an hour 4.03, ladder
+  top 4.96. Force 5 at 50.6°: double-reefed topsails cell 2.23, an hour 2.18, ladder 3.71. `tabledPlans` gives the
+  ladders' tops, and the keeper's plan speeds, `stationLimits` and `planSpeeds` read it: keeping a speed or a station
+  close-hauled in force 5 to 7 he takes her for 1 to 2 kn faster under a plan than she is. Likely one fault with the next
+  item (close-hauled ladders of one or two steps, up to 35° of helm): the generator's close-hauled measure.
+- From the beam aft, in force 4 and up, the two agree within about 0.1 kn.
+
+**Tried and not landed** (2026-12-19, session 21; the draft is not kept in the repository): `tabledPlan` giving the
+ladder's top where there is a ladder. Golden moved in every scenario's frames (no printed line), and `judgeSail` chose
+another plan in 101 of 448 cells over the classes: bare poles advised in force 1 at most points of sail (the high cell
+against honest ladders), and in force 5 to 8 close-hauled much less sail on the strength of high ladders (force 7 at
+50.6°, double-reefed topsails 5.29 over all plain sail 4.03). Swapping one source for the other mends neither regime.
+
+**The mends, held for the user** (the coordinator, 2026-12-19: both may move par, the first command is in the user's
+UAT, and both cost machine time):
+- (a): regenerate the cells for force 1 and 2 only, with a trial of an hour started near her own speed. Every plan then
+  reads honest, bare poles included, and no ladder is regenerated (ESTIMATE: 20 to 40 minutes of the machine a decked
+  class). Moves what the master advises in light airs and the first lieutenant's times, so golden; par only where his own
+  run follows his advice in force 1 or 2 (the first command's opening breeze).
+- (b): find why the generator's close-hauled ladder tops differ from a steady run (her head not held, or another starting
+  speed, are the likely causes), mend it, and regenerate the ladders: hours of the machine, and par moves wherever she
+  keeps a speed or station close-hauled in a breeze. With the next item.
 
 **Kept: close-hauled, no ladder to speak of.** Cells with fewer than three steps, forces 2 to 5, topsails to all sail:
 at 45° every cell of every class (Apollo 16 of 16, Thames 16, Albatross 16, gun-brig 14 of 16; the lugger and

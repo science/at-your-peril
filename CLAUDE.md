@@ -150,9 +150,10 @@ entry there, and here change only the line it changes.
   are in the handoff log, "Audit of the found-and-not-mended list"): par for following the cutter
   varies from 37 to 55 minutes over eight seeds, most of it the master's time out of station
   astern of her (0 to 8½ minutes); the master's close work in laying a vessel aboard varies by
-  a minute and a half on its own fixed ladder of spilled sails; the table of sail plans' cells
-  read a knot or more high in force 1 and 2 (the ladders' tops are honest, but the master's
-  advice on sail and the first lieutenant's reckoning of times still read the cells);
+  a minute and a half on its own fixed ladder of spilled sails; the table of sail plans is wrong
+  in two regimes: its cells read a knot or more high in light airs (what the master advises and
+  the first lieutenant's reckoning read), and its ladders' tops read 1 to 2 knots high
+  close-hauled in force 5 to 7 (what the master keeping a speed or station reads);
   close-hauled the tables have no ladder to speak of, and he works by eye with up to 35° of helm.
 - **Being built: the first command** (`the-first-command.md`, revision 3, 2026-12-09), milestone
   2's target: a commander in an Albatross-class brig-sloop in 1796, closing a scattered French
