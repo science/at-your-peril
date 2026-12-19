@@ -343,6 +343,15 @@ describe("the orders on deck", () => {
     expect(officerOf(w)?.due).toBeGreaterThan(w.t);
   });
 
+  it("given with the cutter on the booms, she is hoisted out, and goes when she is manned (the agent's UAT, 2026-12-19: refused, and nothing offered)", () => {
+    const w = offTheCove({ hoisted: false });
+    expect(carryOutDeck(w, { kind: "land", boat: "first-cutter" }))
+      .toEqual([expect.stringMatching(/^First lieutenant: Land the passengers at the cove, aye aye, sir\. I'll hoist out the cutter: Mr Lisle will take them in as soon as she's manned, in [a-z ]+\.$/)]);
+    const out = run(w, 1800, (es) => es.some((e) => e.type === "BoatHoistedOut"));
+    expect(out.some((e) => e.type === "BoatHoistedOut")).toBe(true);
+    expect(landing(w)).toMatchObject({ how: "land", party: "passengers", place: "cove" });
+  });
+
   it("the party and the place may be left out when there is only one", () => {
     const w = offTheCove();
     expect(carryOutDeck(w, { kind: "land", boat: "first-cutter" })[0]).toMatch(/^First lieutenant: Land the passengers at the cove, aye aye/);

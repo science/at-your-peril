@@ -1473,6 +1473,18 @@ function landAnswer(world: World, how: "land" | "take-off", named: string, party
       : `Take off ${party.name} from ${place.name}, aye aye, sir. ${officer} will bring them off${backBy(r.due)}.`;
     return `${aye}${surfWarning(world)}`;
   }
+  // On the booms with no other work at the boats: hoisted out, and the order kept until she is manned, as possession
+  // hoists her out first (the agent's UAT, 2026-12-19: refused "she must be hoisted out first", and nothing offered).
+  if (r.why === "not afloat" && aboard(me.boats.boats[boatId]) && !me.boats.work) {
+    const h = hoistOut(world, boatId);
+    if (h.ok) {
+      me.boats.landAfter = { boat: boatId, how, party: party.id, place: place.id };
+      const when = `as soon as she's manned, in ${minutesWords(h.seconds)}`;
+      return how === "land"
+        ? `Land ${party.name} at ${place.name}, aye aye, sir. I'll hoist out the ${name}: ${officer} will take them in ${when}.${surfWarning(world)}`
+        : `Take off ${party.name} from ${place.name}, aye aye, sir. I'll hoist out the ${name}: ${officer} will go for them ${when}.${surfWarning(world)}`;
+    }
+  }
   switch (r.why) {
     case "not afloat": return `The ${name}'s on the booms, sir: she must be hoisted out first.`;
     case "not alongside": return `The ${name} must be alongside to take them in, sir.`;

@@ -27,6 +27,8 @@ alongside, on the boat rope, for the party to go down into her.
   she's manned." When she is in the water the first lieutenant reports her away: "The cutter's in the
   water, sir, and Mr Lisle is away to land the passengers at the cove: he looks to be back by ten
   o'clock in the evening."
+- Given with the boat still on the booms, he hoists her out first and keeps the order the same way:
+  "I'll hoist out the cutter: Mr Lisle will take them in as soon as she's manned, in eight minutes."
 
 He pulls in under muffled oars, a little slower than usual and much quieter. He goes in by the
 place's own line in from the sea: sent from off to one side, he first makes for that line by water
