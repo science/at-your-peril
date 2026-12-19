@@ -13,7 +13,7 @@ import { TRIM_GROUPS } from "../ship/types.ts";
 import { STORM_HAZARD } from "../ship/storm.ts";
 import { apparentWind, groundVelocity } from "./apparent.ts";
 import { CN_RATING, sectionStress, strengthLeft } from "./rig-loads.ts";
-import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, pressureRate, type CanvasStrain } from "./canvas.ts";
+import { FLOGGING_LOAD, floggingLimit, floggingLoadShare, floggingOf, floggingRate, holedStrength, pressureRate, type CanvasStrain } from "./canvas.ts";
 import { handlingModifiers } from "./modifiers.ts";
 import { abackBrace, bestBrace, braceSide, clampBrace, cn, GROUP_KIND, LIFTED_DEG, liftBrace, sailNormal, WING_TURN, wingBrace } from "./trim.ts";
 
@@ -211,7 +211,9 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
     const how = floggingOf(st, lifted[spec.trim] ? "luff" : "auto");
     if (how) {
       const ratio = toKnots(aw.aws) / floggingLimit(spec, cls, how, ship.crew);
-      canvas[spec.id] = { flogging: how, ratio, rate: floggingRate(ratio) * (st.storm ? STORM_HAZARD : 1) };
+      // Holed canvas splits at less wind (T105 item 4): the wind's force goes as its square.
+      const weak = ratio / Math.sqrt(holedStrength(st.holes ?? 0));
+      canvas[spec.id] = { flogging: how, ratio: weak, rate: floggingRate(weak) * (st.storm ? STORM_HAZARD : 1) };
       const full = q * planSailArea(spec, { set: true, reef: st.reef }) * CN_RATING * rig.efficiency;
       sailForce[spec.id] = sailForce[spec.id]! + FLOGGING_LOAD * full * floggingLoadShare(ratio);
     }
@@ -340,7 +342,8 @@ export function stepShip(ship: ShipState, cls: ShipClass, env: Env, dt: number, 
   for (const spec of cls.sails) {
     const st = ship.sails[spec.id]!;
     if (canvas[spec.id] || st.lost || st.split || st.stage === "furled") continue;
-    const ratio = canvasStress[spec.section] ?? 0;
+    // Holed canvas is weaker than its spar (T105 item 4): it splits at less of the spar's stress.
+    const ratio = (canvasStress[spec.section] ?? 0) / holedStrength(st.holes ?? 0);
     canvas[spec.id] = { flogging: null, ratio, rate: pressureRate(ratio) * (st.storm ? STORM_HAZARD : 1) };
   }
 

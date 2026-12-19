@@ -519,7 +519,10 @@ and how fast it was going, so that what you do decides the result.
     below crosses it at a slant and does less. The men put out are those along its path, and every
     gun whose carriage lies in its way may be dismounted, one after another down her deck. It may
     wound a lower mast in its way, start a leak below the water, or shoot away the wheel.
-  - In the rigging a ball holes the canvas, and at last a sail is shot away and its sheets let fly.
+  - In the rigging a ball holes the canvas by the size of its hole: a round shot's a small part of
+    a course and a larger one of a topgallant, chain's six times as much. Holed canvas is weaker: in
+    light airs it draws on, but in a breeze it splits under the wind's strain. Shot to rags, half
+    its canvas gone, a sail is shot away and its sheets let fly.
     Through a mast's shrouds and stays it may cut a brace or sheet, which holds its yard until the
     boatswain's mates reeve it anew, five to ten minutes each in turn; or a stay, which leaves the
     mast at half its strength until a preventer is set up in its place, two to five minutes (four

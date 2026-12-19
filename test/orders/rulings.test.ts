@@ -231,14 +231,16 @@ describe("masts, and what each kind of shot does (raking-fire.md, R4)", () => {
     expect(wound("grape", 9)).toBeGreaterThan(0);
   });
 
-  it("holes a sail with a whole round of grape very little, with chain four times as much as round shot", () => {
+  // Holes by their size over the sail's (T105 item 4, 2026-12-18; sail-holes.test.ts): before, a fixed share of any sail.
+  it("holes a sail with a whole round of grape as much as a round shot, with chain six times as much", () => {
     const holes = (shot: string, pellets = 1) => {
       const w = engaged({ south: 300 }), v = target(w);
       rule(w, v, struck(w, { part: "sail", sail: "main-topsail", mast: "main", u: 0, z: 20, pellets }, { shot }) as never);
       return v.ship.sails["main-topsail"]!.holes ?? 0;
     };
-    expect(holes("grape", 9)).toBeCloseTo(0.01, 3);
-    expect(holes("chain") / holes("round")).toBeCloseTo(4, 1);
+    expect(holes("grape", 9) / holes("round")).toBeCloseTo(1, 2);
+    expect(holes("chain") / holes("round")).toBeCloseTo(6, 1);
+    expect(holes("round")).toBeLessThan(0.01);
   });
 
   it("wounds the mizzen with a ball raking her from astern along her centre line", () => {
@@ -372,6 +374,8 @@ describe("what a ball through her does", () => {
     const rig = (shot: string) => ({ t: w.t, type: "ShotStruck", significance: 0, data: struck(w, { part: "rigging", mast: "main", u: 0, z: 20 }, { shot }) }) as GameEvent;
     let cut = false;
     for (let i = 0; i < 12; i++) { stepRulings(w, [s("bar"), rig("bar")]); cut ||= !!v.ship.fouled?.main; }
+    // Shot to rags at last (T105 item 4: holes by their size, a bar shot's 2 m² of a topsail's hundred and more).
+    for (let i = 0; i < 80 && !v.ship.sails["main-topsail"]!.split; i++) stepRulings(w, [s("bar")]);
     expect(v.ship.sails["main-topsail"]!.split).toBe(true);
     expect(v.ship.sails["main-topsail"]!.letFly).toBe(true);
     expect(cut).toBe(true);

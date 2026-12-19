@@ -28,7 +28,7 @@ import { bearingTo } from "../core/relative.ts";
 import { poisson, Rng } from "../core/rng.ts";
 import { mastSections, sweepLine } from "../ballistics/strike.ts";
 import { ballsInRound } from "../ballistics/flight.ts";
-import { mastStation } from "../ship/ship.ts";
+import { mastStation, planSailArea } from "../ship/ship.ts";
 import { overTheSide } from "./wreck.ts";
 import { hullOutline } from "../ship/outline.ts";
 import { billFor } from "../crew/quarter-bill.ts";
@@ -162,27 +162,36 @@ const CARRIAGE_IN = 1.5, NEAR_GUN = 0.8, DISMOUNT = 0.35, STOP_AT_GUN = 0.5, WHE
 /**
  * What each kind of shot does, for its whole round (raking-fire.md, R4; ESTIMATES): a mast's wound as
  * a multiple of the gun's round shot's (its ball's diameter over the section's); the chance of cutting
- * a brace or sheet; the holes in a sail, as a share of its canvas. When only some of a round's balls
- * strike, each figure is shared among them. Chain does a quarter of round shot's work on a mast and
- * four times its work on rigging and sails; grape barely scratches a mast, cuts rigging more often
- * than round shot but less than chain, and hardly holes a sail.
+ * a brace or sheet. When only some of a round's balls strike, each figure is shared among them. Chain
+ * does a quarter of round shot's work on a mast and four times its work on rigging; grape barely
+ * scratches a mast, and cuts rigging more often than round shot but less than chain.
  */
-const SHOT_WORK: Record<ShotKind, { mast: number; cut: number; holes: number }> = {
-  round: { mast: 1, cut: 0.10, holes: 0.03 },
-  double: { mast: 2, cut: 0.15, holes: 0.06 },
-  bar: { mast: 0.4, cut: 0.30, holes: 0.10 },
-  chain: { mast: 0.25, cut: 0.45, holes: 0.12 },
-  grape: { mast: 0.02, cut: 0.18, holes: 0.01 },
-  canister: { mast: 0.01, cut: 0.10, holes: 0.005 },
+const SHOT_WORK: Record<ShotKind, { mast: number; cut: number }> = {
+  round: { mast: 1, cut: 0.10 },
+  double: { mast: 2, cut: 0.15 },
+  bar: { mast: 0.4, cut: 0.30 },
+  chain: { mast: 0.25, cut: 0.45 },
+  grape: { mast: 0.02, cut: 0.18 },
+  canister: { mast: 0.01, cut: 0.10 },
 };
+/**
+ * The canvas a whole round holes (m², for an 18-pounder's; T105 item 4, the user's decision 2026-12-18; ESTIMATES
+ * from docs/review/mast-hits-2026-12-18.md, proposal 4): a round shot's hole with the tearing about it, chain and bar
+ * swinging through, grape's nine balls. Over the sail's area: a hole in a course is a small share of it, in a
+ * topgallant a larger one. Other guns' shot by the ball's size (its weight to the two thirds). Holed canvas is
+ * weaker under the wind's strain (`holedStrength` in sailing/canvas.ts), and splits there, not at a count of hits.
+ */
+export const HOLE_M2: Record<ShotKind, number> = { round: 0.5, double: 1, bar: 2, chain: 3, grape: 0.5, canister: 0.3 };
+/** The gun whose shot HOLE_M2 measures (lb). */
+const HOLE_GUN_LB = 18;
 /**
  * A ball wounds a mast by its diameter over the section's, times this (raking-fire.md, R4): halved,
  * as the plan said it would be if masts came down in more than one fight in eight with the guns
  * aimed at the hull (they came down in 7 of 10, and in 3 of 10 before R4).
  */
 const MAST_WOUND = 0.5;
-/** A sail is shot away at this share of its canvas holed. */
-const SHOT_AWAY = 0.35;
+/** A sail shot to rags, this share of its canvas holed, is shot away (ESTIMATE); short of it, the wind decides. */
+export const RAGS = 0.5;
 /**
  * Repairs (s): relieving tackles rigged; the wheel repaired (ESTIMATES). A brace or sheet rove anew, a stay
  * knotted and the preventer set up in its place take the times in `rig-work.ts` (balance-and-spares.md, C3).
@@ -542,10 +551,10 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const st = v.ship.sails[id];
     if (!spec || !st) return null;
     if (!r.touched.sails.includes(id)) r.touched.sails.push(id);
-    const share = roundShare(s.shot, gunLb, pellets), work = SHOT_WORK[s.shot];
-    st.holes = Math.min(1, (st.holes ?? 0) + work.holes * share);
+    const hole = HOLE_M2[s.shot] * (gunLb / HOLE_GUN_LB) ** (2 / 3) * roundShare(s.shot, gunLb, pellets);
+    st.holes = Math.min(1, (st.holes ?? 0) + hole / planSailArea(spec, { set: true, reef: 0 }));
     const ruling: Ruling = { ...base, kind: "sail", sail: id, men: topmenOut(rng, v, r, s, gunLb, pellets) };
-    if (st.holes >= SHOT_AWAY && !st.split) { st.split = true; st.letFly = true; ruling.away = true; }
+    if (st.holes >= RAGS && !st.split) { st.split = true; st.letFly = true; ruling.away = true; }
     r.log.push(ruling);
     return ruling;
   }

@@ -79,6 +79,16 @@ export function pressureRate(sectionStress: number): number {
   return CANVAS_PRESSURE * carryAwayRate(sectionStress);
 }
 
+/**
+ * Holed canvas keeps less of its strength (T105 item 4, the user's decision 2026-12-18; ESTIMATES): each tenth of it
+ * holed takes three tenths of its strength, down to a fifth at most. A course holed by a fifth draws on in force 3 and
+ * splits in a breeze, as Douglas says of shot-torn canvas, rather than at a fixed count of hits.
+ */
+const HOLED_WEAKENS = 3, HOLED_LEAST = 0.2;
+export function holedStrength(holes: number): number {
+  return Math.max(HOLED_LEAST, 1 - HOLED_WEAKENS * holes);
+}
+
 /** The share of FLOGGING_LOAD a flogging sail puts on its spar at a ratio of wind to its limit. */
 export function floggingLoadShare(ratio: number): number {
   return Math.max(0, Math.min(1, (ratio - 1) / FLOGGING_LOAD_RAMP));
