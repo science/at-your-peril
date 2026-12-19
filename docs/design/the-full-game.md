@@ -233,6 +233,11 @@ difficulty. The user (2026-12-18): "it will be the vital element and why a popul
 believes in wins fights. That's both good for RPG motivation and period accurate." So the ship's company plan (K0) is
 built around it.
 
+Later (the user, 2026-12-18, not now): **the captain killed.** For now he is wounded at worst and recovers before
+the next mission. Later a mortal wound ends the career, with the choice to end the game or take on the new captain
+appointed to the same ship: the company's skill unchanged, their loyalty to the new man lowered, his reputation
+to be won back. It breaks some scenes, so it waits.
+
 ### 3. The captain's standing
 
 Five things, each kept as facts in the career save (`src/exercise/career.ts` keeps the first of

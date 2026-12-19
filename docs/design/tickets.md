@@ -298,6 +298,32 @@ guns fire and immediately turn back" (4b, with T97's yaw).
    journal report (`src/cli/journal.ts`) lists the landsman's words a player used. Help and the player guide gain a
    short "words aboard" page.
 
+### T111. The ship's company, K1 to K3 behind `--nerve` (21 leads; ce, 4b) (the user, 2026-12-18 night)
+
+The user's go-ahead for `docs/design/the-ships-company-plan.md` steps K1 (the company in groups), K2 (our nerve in
+action) and K3 (the remedies), built overnight on the plan's defaults, **behind `--nerve`, off by default**: nothing
+the user plays in the morning's UAT changes, and golden holds with it off. The morning interview may move the
+defaults. The user's answers so far:
+- **Our crew can break at par, sometimes** (not the plan's "only with cause"): even an ordinary crew under a fair
+  captain may falter in a fair fight, as about one beaten crew in eight to ten did, so the remedies matter in most
+  fights. A poor crew, a bad record or a disaster make it likelier.
+- **Belief weighs about one band:** a believed-in captain's ordinary crew breaks like a good one; a hated or slack
+  captain's like a poor one (the plan's default).
+- **The captain struck down:** for now he is effectively immortal, "just like Aubrey in the books": he can be
+  wounded and carried below, out of the fight (the first lieutenant fights her, the player's orders going through
+  him), but always recovers before the next mission. **Later, on the roadmap, not now:** a mortal wound ends the
+  career, with the choice to end the game or take on the new captain appointed to the same ship, as happened in
+  reality: the officers' and crew's skill unchanged, their loyalty to the new man lowered, reputation to be won
+  back. It would break some RPG scenes, so it waits.
+- Still open for the morning: the step order (K0 question 1), punishment (3), mutiny and desertion (5), a man from
+  the lower deck (6).
+
+Who builds (agree the split on the board; 21's plan is the reference):
+- **at-your-peril-21:** K1, then K2.
+- **at-your-peril-ce:** the captain wounded and carried below (behind `--nerve`), then K3 once K2's interfaces
+  are on main.
+- **at-your-peril-4b** (when it wakes): K4, the enemy's nerve (`strike.ts`), on K1's groups, also behind `--nerve`.
+
 ### T110. Mission 2's costs and its close (at-your-peril-75, now; the yaw part of T107 when 4b's yaw lands) (the user, 2026-12-18; J7 1 to 3)
 
 The defaults of `mission-2-joined.md`, J7 1 to 3, approved as written, with the close changed:
