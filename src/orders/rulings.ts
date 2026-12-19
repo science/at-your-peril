@@ -781,8 +781,9 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
     const fresh = byShip.get(v) ?? [];
     repair(world, v);
     enforce(world, v);
-    // A raking shot that struck men: a shock to the guns and the braces it swept along (K2; nerve off, nothing).
-    if (v.nerve && fresh.some((x) => x.raking && x.men > 0)) rakedShock(world, v, Object.keys(v.nerve.groups).filter((id) => id !== "marines"));
+    // A raking shot that struck men: a shock to the guns at the end it came in at (K2; nerve off, nothing).
+    const raked = v.nerve ? fresh.find((x) => x.raking && x.men > 0) : undefined;
+    if (raked) rakedShock(world, v, raked.rakedFrom ?? "astern");
     // Real damage: no umpire; each harm is told by the officer whose matter it is, when he would know it (damage.ts).
     if (world.damage === "real") {
       if (fresh.length) noteFindings(world, v, fresh);

@@ -7,8 +7,9 @@
  * - **Worn down** by the share of the group's own men struck, and of the ship's, against how far its temper will bear
  *   (`breakShare`); by jolts that pass off (a shock, a group beside it breaking); by fatigue (men back from the sweeps).
  * - **Flagging** below FLAGGING: its guns served slower and laid worse.
- * - **Breaking** at a shock, by a roll whose odds rise as nerve falls (a fresh group never breaks), or of itself when
- *   nerve is spent: over BREAKING_S its men go below, but for a core (CORE), and its guns fall silent.
+ * - **Breaking** at a shock, by a roll whose odds rise as nerve falls (a fresh group never breaks): over BREAKING_S its
+ *   men go below, but for a core (CORE), and its guns fall silent. Never of itself, by losses alone: "the usual pattern
+ *   is not a slow fade at the guns. A crew kept firing until a shock came" (the research's short answer).
  * - **Broken**: gone below. A guard at the hatchways (`NerveState.guard`, K3) holds its share at their quarters.
  * - **Rallied** when lifted (K3's remedies, `liftNerve`) back above RALLY: men coming back up, flagging again.
  *
@@ -29,9 +30,12 @@ import { seedFor, type Vessel, type World } from "./world.ts";
 
 export { BREAKING_S, CORE, FLAGGING };
 
-/** How much a group's own losses weigh in its strain against the ship's (ESTIMATES): its own men fall around it. */
-export const OWN_WEIGHT = 0.6;
-export const SHIP_WEIGHT = 0.4;
+/**
+ * How much a group's own losses weigh in its strain against the ship's (ESTIMATES): its own men fall around it, but a gun
+ * crew is four to ten men, and the research's breaking points are the ship's losses (morale-in-action.md, section 6).
+ */
+export const OWN_WEIGHT = 0.35;
+export const SHIP_WEIGHT = 0.65;
 /** A jolt passes off over this long (s, ESTIMATE). */
 export const JOLT_S = 300;
 /** Every shock jolts the groups it reaches by this much (ESTIMATE). */
@@ -178,7 +182,6 @@ export function stepNerve(world: World): GameEvent[] {
       const nerve = nerveNow(world, v, id), was = g.state;
       if (was === "holding" && nerve < FLAGGING) move(world, g, "flagging");
       else if (was === "flagging" && nerve >= STEADY) move(world, g, "holding");
-      else if (was === "flagging" && nerve <= 0) breakGroup(world, g);
       else if (was === "breaking" && nerve >= RALLY) move(world, g, "flagging");
       else if (was === "breaking" && world.t - g.since >= BREAKING_S) move(world, g, "broken");
       else if (was === "broken" && nerve >= RALLY) move(world, g, "flagging");
@@ -203,9 +206,18 @@ function officersDown(world: World, v: Vessel, n: NerveState): void {
   if (men && (v.rulings?.out.officers ?? 0) / men >= OFFICERS_DOWN) nerveShock(world, v, "officers-down");
 }
 
-/** A raking shot that swept men from her guns: a shock to the crews it swept (rulings.ts calls it). */
-export function rakedShock(world: World, v: Vessel, groups: string[]): void {
-  if (groups.length) nerveShock(world, v, "raked", { groups });
+/**
+ * A raking shot that struck men: a shock to the guns at the end it came in at, the after guns and the quarterdeck's from
+ * astern, the forward guns and the forecastle's from ahead (rulings.ts calls it).
+ */
+export function rakedShock(world: World, v: Vessel, from: "astern" | "ahead"): void {
+  if (!v.nerve) return;
+  const ids = Object.keys(v.nerve.groups).filter((id) => {
+    if (!id.includes("-")) return false;
+    const where = whereOf(v, [id]);
+    return from === "astern" ? where === "the after guns" || where === "the quarterdeck guns" : where === "the forward guns" || where === "the forecastle guns";
+  });
+  if (ids.length) nerveShock(world, v, "raked", { groups: ids });
 }
 
 /** The changes told, one event for each state reached, naming the groups (NerveChanged; text.ts words them). */

@@ -3,12 +3,14 @@
  * the sloop's scripted plans, with the escorts as now and under the commodore's orders, in umpires' and real damage,
  * seed by seed; what came of each game, and each group summed.
  *
- *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole] [--calm]
+ *   ./scripts/test.sh escorts [plan...] [--seeds 1-20] [--damage umpires,real] [--escorts as-now,coordinated] [--lugger-whole] [--calm] [--nerve] [--quality N] [--belief N]
  *
  * `--lugger-whole` gives the lugger her mainmast (sprung in the level): an experiment for the user's question.
  * `--calm` takes the wind away and flattens the sea from the start (sweeps.md, the measure): the sloop orders "out sweeps"
  * before anything else and relieves the men when the first lieutenant asks; the French sweep by their own rule (S7).
  * Every game says which ships ever had their sweeps out: in one where none did, nothing of the sweeps ran.
+ * `--nerve` plays with our people's nerve (the-ships-company-plan.md, K2): each game says how many of our groups flagged
+ * and broke, and the shocks; `--quality N` and `--belief N` set our company's temper (0 ordinary, about -3 to +3).
  *
  * Plans: `ruse` (the demo script: the Marie-Jeanne taken under French colours, then the brig and the lugger on their
  * beams), `straight` (our colours, firing as they bear, the brig then the lugger on their beams), `lugger-first` (the
@@ -26,6 +28,7 @@ import { hoistsOf } from "../src/orders/signals.ts";
 import { rakeOf, reachOf } from "../src/orders/tactics.ts";
 import { ours, type World } from "../src/orders/world.ts";
 import { flatCalm } from "../src/weather/wind.ts";
+import { companyFor } from "../src/crew/company.ts";
 import { seedsOf } from "./ways.ts";
 
 export const PLANS = ["ruse", "straight", "lugger-first"] as const;
@@ -49,6 +52,8 @@ export interface Game {
   signals: (number | null)[];
   /** The ships that ever had their sweeps out, and how many of the sloop's were shot away. */
   swept: string[]; sweepsBroken: number;
+  /** With --nerve: our groups that ever flagged, and ever broke (breaking or broken), and the shocks she had. */
+  nerve?: { flagged: number; broke: number; shocks: string[] };
 }
 
 const ship = (w: World, id: string) => w.ships.find((v) => v.id === id)!;
@@ -58,12 +63,17 @@ const over = (w: World) => (beaten(w, "vigilante") && beaten(w, "furet")) || !!s
 const state = (w: World, id: string) => w.convoy!.vessels.find((x) => x.id === id)!.state;
 
 /** Play one game: the plan's lines, a minute at a time, watching the lugger and the guns. */
-export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: { luggerWhole?: boolean; calm?: boolean } = {}): Game {
-  const swept = new Set<string>();
+export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real", escorts: "as-now" | "coordinated", tell?: (line: string, said: string[]) => void, o: { luggerWhole?: boolean; calm?: boolean; nerve?: boolean; quality?: number; belief?: number } = {}): Game {
+  const swept = new Set<string>(), flagged = new Set<string>(), broke = new Set<string>(), shocks: string[] = [];
   const run = (line: string) => {
     const said = execute(s, line);
     tell?.(line, said);
     for (const v of w.ships) if (v.sweeps) swept.add(v.id);
+    for (const [id, g] of Object.entries(ours(w).nerve?.groups ?? {})) {
+      if (g.state !== "holding") flagged.add(id);
+      if (g.state === "breaking" || g.state === "broken") broke.add(id);
+    }
+    for (const x of ours(w).nerve?.shocks ?? []) if (!shocks.includes(`${x.kind}@${Math.round(x.t / 60)}`)) shocks.push(`${x.kind}@${Math.round(x.t / 60)}`);
     // In a calm, the men at the sweeps relieved when the first lieutenant asks, as a player would.
     if (said.some((l) => l.includes("The men at the sweeps are tiring"))) { const y = execute(s, "yes"); tell?.("yes", y); }
     return said;
@@ -76,6 +86,9 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
   if (o.luggerWhole) for (const sail of Object.values(ship(w, "furet").ship.sails)) if (sail) sail.lost = false;
   // A flat calm all day: the level's breeze, which rises from half an hour in, put off.
   if (o.calm) flatCalm(w);
+  // Our people's nerve (K2), and their temper.
+  if (o.nerve) w.nerve = true;
+  if (o.quality || o.belief) ours(w).company = companyFor(ours(w).cls, { quality: o.quality ?? 0, belief: o.belief ?? 0 });
   const end = w.t + LIMIT * 60, order: string[] = [];
   let firstGun: number | null = null, quarter = 0, raking = 0;
   const minute = () => {
@@ -132,6 +145,7 @@ export function playGame(plan: PlanName, seed: number, damage: "umpires" | "real
     ourMen: menOut(ours(w)), theirMen: { vigilante: menOut(brig), furet: menOut(furet) },
     fight: firstGun === null ? null : (w.t - firstGun) / 60, par: parMet(w), quarter, raking, signals,
     swept: [...swept], sweepsBroken: ours(w).sweeps?.broken ?? 0,
+    ...(o.nerve ? { nerve: { flagged: flagged.size, broke: broke.size, shocks } } : {}),
   };
 }
 
@@ -143,7 +157,8 @@ const f1 = (x: number) => (Number.isNaN(x) ? "-" : x.toFixed(1));
 export function gameLine(g: Game): string {
   const sig = g.signals.length ? ` signals ${g.signals.map((x) => (x === null ? "unread" : `${Math.round(x)}s`)).join(",")}` : "";
   const sw = g.swept.length ? `; swept: ${g.swept.join(", ")}${g.sweepsBroken ? ` (${g.sweepsBroken} of ours shot away)` : ""}` : "";
-  return `  seed ${String(g.seed).padStart(2)}: ${g.outcome.padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}${sw}`;
+  const nv = g.nerve ? `; nerve: ${g.nerve.flagged} flagged, ${g.nerve.broke} broke${g.nerve.shocks.length ? ` (shocks ${g.nerve.shocks.join(", ")})` : ""}` : "";
+  return `  seed ${String(g.seed).padStart(2)}: ${g.outcome.padEnd(10)} beaten [${g.beaten.join(", ")}] our men ${g.ourMen}, brig ${g.theirMen.vigilante}, lugger ${g.theirMen.furet}; fight ${g.fight === null ? "-" : `${g.fight.toFixed(0)} min`}${g.par ? "; par" : ""}; lugger on quarter ${g.quarter} min, raking ${g.raking} min${sig}${sw}${nv}`;
 }
 
 /** A group summed: wins, losses, unfinished, our men, the fights' length, par, the lugger's work. */
@@ -152,7 +167,8 @@ export function summary(gs: Game[]): string {
   const fights = won.map((g) => g.fight).filter((x): x is number => x !== null);
   const lugFirst = won.filter((g) => g.beaten[0] === "furet").length;
   const swept = gs.filter((g) => g.swept.length).length;
-  return `  swept in ${swept} of ${gs.length}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min`;
+  const nv = gs.some((g) => g.nerve) ? `; nerve: a group broke in ${gs.filter((g) => (g.nerve?.broke ?? 0) > 0).length} of ${gs.length}, flagged in ${gs.filter((g) => (g.nerve?.flagged ?? 0) > 0).length}` : "";
+  return `  swept in ${swept} of ${gs.length}${nv}; won ${won.length}, lost ${lost.length} (${lost.map((g) => g.seed).join(", ") || "none"}), unfinished ${gs.length - won.length - lost.length}; our men out mean ${f1(mean(gs.map((g) => g.ourMen)))}; won fights median ${f1(median(fights))} min, mean ${f1(mean(fights))}; par ${gs.filter((g) => g.par).length}; lugger beaten first in ${lugFirst} of the wins; lugger on quarter mean ${f1(mean(gs.map((g) => g.quarter)))} min (reached in ${gs.filter((g) => g.quarter > 0).length}), raking mean ${f1(mean(gs.map((g) => g.raking)))} min`;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -165,11 +181,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (whole) args.splice(args.indexOf("--lugger-whole"), 1);
   const calm = args.includes("--calm");
   if (calm) args.splice(args.indexOf("--calm"), 1);
+  const nerve = args.includes("--nerve");
+  if (nerve) args.splice(args.indexOf("--nerve"), 1);
+  const quality = Number(opt("--quality", "0")), belief = Number(opt("--belief", "0"));
   const plans = (args.length ? args : [...PLANS]) as PlanName[];
   for (const plan of plans) for (const damage of damages) for (const escorts of modes) {
-    console.log(`${plan}, ${damage} damage, escorts ${escorts}${whole ? ", the lugger's mainmast whole" : ""}${calm ? ", a flat calm" : ""}:`);
+    console.log(`${plan}, ${damage} damage, escorts ${escorts}${whole ? ", the lugger's mainmast whole" : ""}${calm ? ", a flat calm" : ""}${nerve ? `, nerve (quality ${quality}, belief ${belief})` : ""}:`);
     const gs: Game[] = [];
-    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts, undefined, { luggerWhole: whole, calm }); gs.push(g); console.log(gameLine(g)); }
+    for (const seed of seeds) { const g = playGame(plan, seed, damage, escorts, undefined, { luggerWhole: whole, calm, nerve, quality, belief }); gs.push(g); console.log(gameLine(g)); }
     console.log(summary(gs));
   }
 }
