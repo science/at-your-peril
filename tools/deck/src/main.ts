@@ -189,8 +189,6 @@ const PITCH_WORDS: Record<PitchSetting, string> = {
 let buttonDown = false;
 let steady: Steadying = { heldFor: 0, effort: 0 };
 let steadyAt = 0;
-/** Set when the captain moves with the glass up, so the next picture levels it from the new height of eye. */
-let relevel = false;
 /**
  * The glass held on a vessel in its middle (study.ts), last stepped at `holdAt` (real ms); and when each study was
  * first shown, or shown again by a hold: its lines and the study's plot fade by it.
@@ -465,8 +463,6 @@ function drawFrame(f: PovFrame, wall: number): void {
     weather: f.wind.apparentAngle >= 0 ? 1 : -1, quarters: !!f.told.quarters, time: wall, dt,
     eye: { x: station.x, y: station.z }, gaze: look.yaw, held: dwell.held, onDeck: f.captain?.at !== "below",
   });
-  // Gone to another station with the glass up: level it again on the horizon from the new height of eye.
-  if (relevel) { look.pitch = -horizonDip(eye.y); relevel = false; }
   // The left button held with the glass up steadies it for a while (swayFactor), until the arms tire.
   // Up to a second a picture, so a slow page steadies and tires at the same pace as a quick one.
   steady = steadyStep(steady, buttonDown && look.glass, Math.max(0, Math.min(1, wall - steadyAt)));
@@ -1190,10 +1186,11 @@ function wireInput(): void {
     if (to !== null) {
       e.preventDefault();
       if (!$("below").hidden || to === look.station) return;
+      // The glass is lowered first, as its own key lowers it, the eye looking where it did; it stays down there (T116).
+      if (look.glass) { Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
       look.station = to;
       stationChosen = true;
       addWords([`(You go to ${STATIONS[look.station]}.)`]);
-      relevel = look.glass;
       return;
     }
     if (typing) return;

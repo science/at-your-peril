@@ -122,6 +122,9 @@ These carry over from `first-person-view.md` unless marked new.
   quarterdeck, the taffrail and the forecastle, reached by Alt+W, A, S, D (W forward, S aft to the
   taffrail) or the number pad's 8, 4, 6, 5 with the order line empty, as well as Page Up and
   Page Down in turn; he comes on deck on the weather side (`tools/deck/src/stations.ts`).
+  As changed by the user (T116, 2026-12-19): crossing the deck with the glass up lowers it first,
+  as its own key does (`lowerGlass`), and it stays down at the new place; a study under way ends
+  with it. It was levelled again from the new height of eye before.
 - **The glass is a magnified picture, and no more** (new). What is known of a vessel is the ship's
   knowledge, worked out in the simulation, with the officers' glasses allowed for. Raising the
   glass magnifies what the frame already holds. Identifying a ship by the player's own eye is the

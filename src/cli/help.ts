@@ -1838,7 +1838,7 @@ where it is, its shore at the tide, the sea breaking on rock.
                               sides of the quarterdeck, S aft to the taffrail
   number pad 8, 4, 6, 5       the same, while the order line is empty
   Page Up / Page Down         go round the four places in turn
-  Tab                         raise the glass, level on the horizon (eight times); lower it
+  Tab                         raise the glass, level on the horizon (x8); lower it (crossing does)
   hold the left button        with the glass up: steady it for some seconds, until your arms tire
   F2, F3                      the ribbon of bearings and the glass's aim mark; names, and the
                               markers at the edges for ships and marks out of the picture

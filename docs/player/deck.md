@@ -132,6 +132,8 @@ the hands stand and work.
 - **The number pad's 8, 4, 6 and 5** do the same (8 forward, 4 larboard, 6 starboard, 5 the
   taffrail), while the order line is empty; once something is typed they are digits.
 - **Page Up** and **Page Down**: go round the same four places in turn.
+- Crossing the deck with the glass up lowers it first, as Tab would, so you look where you looked
+  before you raised it; it stays down at the new place until you raise it again.
 - You come on deck on the weather side of the quarterdeck, the side the wind is on, as a captain
   does. From either side of the quarterdeck you see the horizon ahead and on the beam over her
   rail and the hammocks in their nettings: where they would stand at your eye, you stand up a

@@ -315,6 +315,20 @@ describe.skipIf(!RUN)("the captain's view in the browser", () => {
     expect(await station()).toBe(1);
     await page.keyboard.press("PageDown");
     expect(await station()).toBe(2);
+    // T116 (the user's UAT, 2026-12-19): crossing the deck with the glass up lowers it first, the eye looking where
+    // it did before the glass came up, and it stays down at the new station until raised again.
+    const lookNow = () => deck(() => { const l = (window as unknown as { __deck: DeckHandle }).__deck.look; return { glass: l.glass, pitch: l.pitch }; });
+    await deck(() => { (window as unknown as { __deck: DeckHandle }).__deck.look.pitch = -7; });
+    await page.keyboard.press("Tab");
+    expect((await lookNow()).glass).toBe(true);
+    await page.keyboard.press("PageDown");
+    expect(await station()).toBe(3);
+    expect(await lookNow()).toEqual({ glass: false, pitch: -7 });
+    expect(await page.evaluate(() => (document.querySelector("#glass-ring") as HTMLElement).hidden)).toBe(true);
+    // Back aft to the taffrail, where the tests after this one start: the glass still down.
+    await page.keyboard.press("Alt+KeyS");
+    expect(await station()).toBe(2);
+    expect((await lookNow()).glass).toBe(false);
     expect(errors).toEqual([]);
   });
 
