@@ -206,7 +206,7 @@ export class ChartPage {
       if (this.view && was && chart.sheet) this.view = carryView(was, chart.sheet, this.view);
       else this.view = null;
     }
-    this.panel.replaceChildren(...ordersList(chart));
+    this.panel.replaceChildren(...ordersList(chart), ...directionsList(chart));
     this.dirty = true;
   }
 
@@ -571,6 +571,24 @@ function ordersList(chart: ChartFrame): HTMLElement[] {
     box.append(head, list);
     return box;
   });
+}
+
+/** The sailing directions for this coast (T104), under the orders: each set folded, its title and source showing. */
+function directionsList(chart: ChartFrame): HTMLElement[] {
+  if (!chart.directions?.length) return [];
+  const box = document.createElement("section");
+  box.className = "directions";
+  const head = document.createElement("h4");
+  head.textContent = "Sailing directions";
+  box.append(head);
+  for (const d of chart.directions) {
+    const set = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = `${d.title} (${d.source})`;
+    set.append(summary, ...d.text.map((t) => { const p = document.createElement("p"); p.textContent = t; return p; }));
+    box.append(set);
+  }
+  return [box];
 }
 
 /**

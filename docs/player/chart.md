@@ -184,7 +184,8 @@ sight lies, he answers from where he reckons the ship is. A reckoning that has d
 
 The cabin keeps the sailing directions for the coast you are on. Below, `directions` lists them, each
 by its title and where it comes from, and `directions 2` reads the second. On deck you are told the
-book is below.
+book is below. In the captain's view they are listed under your orders beside the chart: click one
+to unfold it.
 
 On the bay of Saint-Brieuc there are two:
 

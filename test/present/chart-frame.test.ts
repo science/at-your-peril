@@ -147,3 +147,15 @@ describe("the raid's sheet (J6's UAT, 2026-12-18: it ended at 2°28'W, Erquy and
     expect(f.printed.map((p) => p.name)).not.toContain("Saint-Brieuc");
   });
 });
+
+describe("the sailing directions on the chart table (T104)", () => {
+  it("the bay's sets go with the chart, each with its title, source and words; the fixture bay has none", async () => {
+    const f = chartFrame(raidLevel(1));
+    expect(f.directions?.map((d) => d.title)).toEqual(["Cape Frehel and La Fresnaye bay", "Erquy road"]);
+    expect(f.directions?.[0]?.source).toBe("Faden, Le Petit Neptune Français, 1793, p. 41");
+    expect(f.directions?.[0]?.text.join(" ")).toContain("All the soundings in the following Directions are in French fathoms");
+    expect(f.directions?.[1]?.text.join(" ")).toContain("bring the pitch of the Cape to bear S by W");
+    const { landingLevel } = await import("../../src/cli/landing-level.ts");
+    expect(chartFrame(landingLevel(1)).directions).toBeUndefined();
+  });
+});

@@ -14,6 +14,7 @@ import { toLatLon, type LatLon } from "../core/geo.ts";
 import { NAUTICAL_MILE } from "../core/units.ts";
 import { BAY_OF_SAINT_BRIEUC, PLACES } from "../coast/places.ts";
 import { stationOf, type Where } from "../orders/cabin.ts";
+import { directionsFor, readDirections, sourceWords } from "../coast/directions.ts";
 import { chartOf, type PencilBy } from "../orders/chart.ts";
 import { reckonedOf } from "../orders/dead-reckoning.ts";
 import { orderBookOf, type PartState } from "../orders/order-book.ts";
@@ -54,6 +55,8 @@ export interface ChartFrame {
   wind?: { from: number; kn: number; force: number; when: string };
   /** Her anchors in use, pencilled by the master's reckoning, with the swinging circle and its least water (A11). */
   anchors?: ChartAnchor[];
+  /** The sailing directions for this coast, from the book in the cabin (T104): none where it says nothing of the coast. */
+  directions?: { title: string; source: string; text: string[] }[];
 }
 
 /** Six places of a degree: about ten centimetres, and steady from one build to the next. */
@@ -135,7 +138,14 @@ export function chartFrame(world: World): ChartFrame {
     ...(casts.length ? { casts } : {}),
     ...(c.wind ? { wind: { from: c.wind.from, kn: c.wind.kn, force: c.wind.force, when: clockTime(c.wind.t) } } : {}),
     ...withAnchors(world),
+    ...withDirections(world),
   };
+}
+
+/** The book's sets for the coast she is on, as the captain reads them (T104). */
+function withDirections(world: World): Pick<ChartFrame, "directions"> {
+  const sets = world.coast ? directionsFor(world.coast.name) : [];
+  return sets.length ? { directions: sets.map((d) => ({ title: d.title, source: sourceWords(d), text: readDirections(d) })) } : {};
 }
 
 /**

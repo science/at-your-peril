@@ -1,6 +1,6 @@
 # Sailing directions for the captain (T104)
 
-Status: steps 1 to 3 built, 2026-12-18 (ce); "As built" at the end. The user's direction is ticket T104 in `tickets.md`; the coordinator handed it to ce, with
+Status: steps 1 to 4 built, 2026-12-18 (ce); "As built" at the end. The user's direction is ticket T104 in `tickets.md`; the coordinator handed it to ce, with
 21 on Faden's text.
 
 ## What the user asked
@@ -130,4 +130,8 @@ fathoms) is plausible.
 - **The control:** `directions` and `directions <n>` are typed controls in `session.ts` (`directionsWords`). Below
   only. The fixture bay says the directions "say nothing of this coast". Help: the pilotage topic. Guide: `chart.md`,
   "The sailing directions", and `sea-trials.md`.
-- **Not yet:** step 4 (the deck page's panel) and step 5 (Bréhat's warning set).
+- **The page:** the chart frame carries `directions` (title, source, text as read) when the coast has any
+  (`withDirections` in `chart-frame.ts`). The deck page lists them under the orders, each folded (`directionsList` in
+  `tools/deck/src/chart-view.ts`). The session and the frame word them alike (`sourceWords` and `readDirections` in
+  `directions.ts`).
+- **Not yet:** step 5, Bréhat's warning set.

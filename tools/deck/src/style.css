@@ -38,6 +38,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #8fa5b5; }
 #chart-orders li.failed { color: #8a2b1a; }
 #chart-orders .told { margin-left: 1.2em; font-size: 12px; font-style: italic; color: #5a544a; }
 #chart-orders .warning { margin-left: 1.2em; font-size: 12px; color: #8a2b1a; }
+#chart-orders .directions summary { cursor: pointer; margin: 0 0 4px; }
+#chart-orders .directions p { margin: 0 0 6px 1.2em; font-size: 12px; }
 /* At the chart the officers' words move down to the lower right, clear of the sheet's top. */
 body.at-chart #log { top: auto; bottom: 60px; width: 380px; }
 body.at-chart #words { max-height: 24vh; }

@@ -120,6 +120,16 @@ export function directionsFor(coast: string): DirectionsSet[] {
   return DIRECTIONS.filter((d) => d.coast === coast);
 }
 
+/** Where the set comes from, as the book's reader sees it: "Faden, Le Petit Neptune Français, 1793, p. 41". */
+export function sourceWords(d: DirectionsSet): string {
+  return d.source.kind === "faden" ? `Faden, Le Petit Neptune Français, 1793, p. ${d.source.page}` : d.source.as;
+}
+
+/** The set's paragraphs as the captain reads them: Faden's with his own note on French fathoms at the head. */
+export function readDirections(d: DirectionsSet): string[] {
+  return [...(d.source.kind === "faden" ? [`(${FADEN_FATHOMS} About eight of ours to nine of his.)`] : []), ...d.text];
+}
+
 /** A sounding in the set's own fathoms, in metres. */
 export function fathomsOf(set: DirectionsSet, n: number): number {
   return n * (set.fathoms === "french" ? FRENCH_FATHOM : ENGLISH_FATHOM);
