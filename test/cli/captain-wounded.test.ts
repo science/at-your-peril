@@ -62,6 +62,14 @@ describe("orders from the cockpit (W3)", () => {
     return r.session;
   }
 
+  it("a question carried up keeps its own mark: no stop after it (the nerve playtest, 2026-12-19)", () => {
+    const s = wounded();
+    execute(s, "how are the people?");
+    const later = execute(s, "wait 2").join("\n");
+    expect(later).toMatch(/Your order, sir: how are the people\?/i);
+    expect(later).not.toMatch(/\?\./);
+  });
+
   it("an order is carried up by a midshipman, and carried out and answered a minute later", () => {
     const s = wounded(), w = s.clock.world;
     const sent = execute(s, "steer north").join("\n");

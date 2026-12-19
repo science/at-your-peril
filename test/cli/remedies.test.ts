@@ -25,5 +25,9 @@ describe("the remedies, typed", () => {
     expect(Object.values(ours(w).nerve!.officerAt ?? {})).toContain("second-lieutenant");
     expect(execute(s, "Mr Penhallow to the forward guns").join("\n")).toMatch(/has the con/);
     expect(execute(s, "nail the colours to the mast").join("\n")).toMatch(/nailed to the mast/);
+    // The playtest's words (nerve-playtest-2026-12-19.md), and a place she does not have, answered with those she has.
+    expect(execute(s, "drive them back to their guns").join("\n")).toMatch(/midshipman at every ladder/);
+    const which = execute(s, "send a midshipman to the forecastle guns").join("\n");
+    expect(which).toMatch(/Which, sir\? The forward guns, the guns in the waist, the after guns, the marines or the sail trimmers\?/);
   });
 });

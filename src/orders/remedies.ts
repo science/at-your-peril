@@ -73,6 +73,14 @@ export function groupsNamed(v: Vessel, words: string): string[] {
   return [];
 }
 
+/** The places at quarters she has, as the first lieutenant names them: "The forward guns, ..., the marines or the sail trimmers". */
+function placesShe(v: Vessel): string {
+  const all = ["forward guns", "guns in the waist", "after guns", "quarterdeck guns", "forecastle guns", "marines", "sail trimmers"];
+  const has = all.filter((w) => groupsNamed(v, w).length).map((w) => `the ${w}`);
+  const said = has.length > 1 ? `${has.slice(0, -1).join(", ")} or ${has.at(-1)}` : (has[0] ?? "the guns");
+  return said[0]!.toUpperCase() + said.slice(1);
+}
+
 /** The post words or name of an officer: "Mr Lisle", "the gunner", "a midshipman". */
 function nameOf(world: World, post: string): string {
   const role = post.startsWith("midshipman") ? "midshipman" : post;
@@ -159,7 +167,7 @@ export function orderRally(world: World, order: Rally, v: Vessel = ours(world)):
     said = "Aye aye, sir: nailed to the mast. The men have heard it.";
   } else {
     const ids = groupsNamed(v, order.to ?? "");
-    if (!ids.length) return "Which guns, sir? The forward guns, the waist or the after guns?";
+    if (!ids.length) return `Which, sir? ${placesShe(v)}?`;
     const who = whoGoes(world, v, order.who);
     if ("no" in who) return who.no;
     r.placed[who.post] = ids;

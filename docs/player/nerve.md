@@ -104,7 +104,7 @@ The first lieutenant tells you as it happens:
 Each is an order, answered by the first lieutenant. Given before she beats to quarters, the hatches,
 an officer's place and the colours are noted and take hold at quarters.
 
-- `lay the hatches` (or "post a guard at the hatchways"): the gratings on, and a midshipman at every
+- `lay the hatches` (or "post a guard at the hatchways", "drive them back to their guns"): the gratings on, and a midshipman at every
   ladder. Half the men of a crew that breaks are held at their guns. It lasts the fight.
 - `give them a cheer` (or "three cheers"): every crew a little steadier for three minutes. Another
   cheer within ten minutes does half as much.

@@ -905,7 +905,7 @@ const RALLY_OFFICER = [
   new RegExp(`^steady (?:the )?(?:men|people|crews?) (?:at|of) (?:the )?${RALLY_GROUP}$`),
   new RegExp(`^steady (?:the )?${RALLY_GROUP}$`),
 ];
-const RALLY_HATCHES = /^(?:lay|clap on|put on|close|cover|ship) (?:the )?(?:hatches|hatchway gratings|gratings)(?: on (?:the )?hatches)?$|^post (?:a )?guards? (?:at|on) (?:the )?hatch(?:way)?s$|^(?:sentries|guards?|midshipmen) (?:at|on) (?:the )?(?:hatches|hatchways|ladders)$|^gratings on (?:the )?hatches$/;
+const RALLY_HATCHES = /^(?:lay|clap on|put on|close|cover|ship) (?:the )?(?:hatches|hatchway gratings|gratings)(?: on (?:the )?hatches)?$|^post (?:a )?guards? (?:at|on) (?:the )?hatch(?:way)?s$|^(?:sentries|guards?|midshipmen) (?:at|on) (?:the )?(?:hatches|hatchways|ladders)$|^gratings on (?:the )?hatches$|^(?:drive|beat|force|turn) (?:them|men|people|the men|the people) back(?: up)?(?: to (?:their |the )?(?:guns|quarters|stations))?$|^(?:stop|keep) (?:them|men|people|the men|the people) (?:from )?(?:running|going|leaving|bolting) below$/;
 const RALLY_CHEER = /^give (?:them|men|people|us|her)?(?: a)? ?(?:cheer|huzza)$|^(?:3|three) cheers(?: for (?:the )?king)?$|^let (?:them|men|people) cheer$|^(?:cheer|huzza)(?: (?:men|them|lads))?$/;
 const RALLY_COLOURS = /^nail (?:our |her )?colou?rs (?:to (?:the )?(?:mast|masthead)|up)$|^(?:our )?colou?rs (?:will )?stay(?: up| where they are)?$|^we(?:'ll| will|ll) (?:not|never) strike$|^(?:we )?never strike$/;
 

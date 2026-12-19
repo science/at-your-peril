@@ -311,7 +311,7 @@ function carryUp(s: Session, w: World): void {
     let out: string[];
     try { out = run(s, o.line, o.reply, false) as string[]; } finally { s.carrying = false; s.record = record; s.history.length = kept; }
     const at = `[${shipsTime(w.t).slice(0, 5)}]`;
-    s.pending.push(`${at} ${spoken("first-lieutenant", `Your order, sir: ${o.line}.`)}`, ...out.map((x) => `${at} ${x}`));
+    s.pending.push(`${at} ${spoken("first-lieutenant", `Your order, sir: ${o.line}${/[.?!]$/.test(o.line) ? "" : "."}`)}`, ...out.map((x) => `${at} ${x}`));
   }
   if (s.clock.autoPause !== "off") pause(s.clock);
 }
