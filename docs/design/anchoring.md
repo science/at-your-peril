@@ -296,6 +296,9 @@ Help: a topic `help anchor`, and a page `docs/player/anchoring.md`, regenerated 
   - Ordered to anchor where it is bad (on rock, too deep, too shallow at low water, a lee shore with the
     glass falling), he says so once, as he warns of dangers on the course today (`first-lieutenant.md`,
     the coded rule for raising a matter again). His warning is written with the anchor, for M9.
+  - Losing ground on a lee shore under sail (T100), he offers to bring her to an anchor while there is room under her
+    lee to veer the cable and let it bite; too close in for that, he says letting go won't hold her and clawing off is
+    the only course. He never lets go of his own accord (Decided here 30).
   - Brought up, he reports the depth, the bottom and the scope.
   - At anchor he keeps the anchor watch: the lead over the side, the bearings taken on anchoring. He
     reports "riding hard" (the tension near the cable's working limit) with his advice to veer, and
@@ -651,6 +654,32 @@ Each step lands green; the game is unchanged by A0 and A1.
     before. Found on the way: hove to, as "make for" leaves her, standing on her heading she only drifted (an hour and
     a half at seed 3), and filling on her heading took her onto the western point; the berth by the chart mends both.
     Golden: the anchorage's demo now brings her up about a minute later.
+
+30. **A lee shore: the anchor let go in time** (T100, the user's decision of 2026-12-18; the research note, "Letting go
+    in time"). A master's pilotage finding, `lee-shore` (`leeShore` in `src/orders/pilotage.ts`):
+    - **Losing ground.** Every 30 s he notes her sea room: the nearest shoal water (less than she draws and a fathom)
+      from dead to leeward to 60 degrees either side, within two miles. He judges it by her true place, as he sees her
+      go by the land (his reckoning knows nothing of the stream that sets her down; setting-down does the same). She is
+      losing ground when, over the last ten minutes, she has been working to windward throughout (within 20 degrees of
+      close-hauled, or tacking or wearing; not hove to, which is setting-down's), has gone to leeward over the ground,
+      and her room has fallen by more than a tenth of a knot's worth. Ten minutes, not five: in the raid's golden play a
+      wear from hove to filled five minutes and was taken for losing ground. He speaks once the ground is within an hour
+      at that rate.
+    - **The room an anchor wants** (`anchorRoom`): the cable at the scope he would veer for the wind (`plannedScope`,
+      five or seven times the depth he believes she has), its reach along the ground, a cable (`BITE_ROOM`) for the
+      anchor's drag before it bites, her drift while she is rounded to (`ROUND_TO_S`, two minutes) and while the cable
+      is bent if it is not (`BEND_S`), and half his doubt of her place.
+    - **With room** (level 0) he asks "Shall I bring her to an anchor while there's room?" (the deck's come-to, `what:
+      "come-to"`, answered as the order on deck); the cables not bent, "Shall I have the cables bent, to let go while
+      there's room?" (`bend`). **Without it**, or with more water than her cable will serve and no room (level 1, a
+      remark, so said after a no), he says letting go won't hold her and clawing off is the only course. More water
+      than her cable will serve and room yet: he says nothing until she is in less.
+    - "What would you advise?" puts the too-close word first, then whatever he would have her do (more sail, as a rule).
+    - He never lets go of his own accord.
+    - **Measured** (`test/coast/lee-shore.test.ts`, a straight sandy shore, the sloop close-hauled with a stream setting
+      her on): told yes at the last moment he would still offer, she brought up clear in five cases (streams of 0.8 to 1.5
+      m/s, slopes of 1 in 60 to 1 in 15, 16 and 24 knots), 100 to 220 m short of the shoal water. All ESTIMATES.
+    - Golden unchanged: no scenario's play loses ground on a lee shore for ten minutes.
 
 ## The user's answers (2026-12-16)
 

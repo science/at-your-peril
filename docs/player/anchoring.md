@@ -15,6 +15,15 @@ people do the heaving.
 
 - Under way in soundings (less than twenty fathoms on the chart) with the cables not bent, the master
   asks to bend them. Told no, he does not ask again.
+- **A lee shore.** Working to windward and losing ground toward a shore under her lee (over ten minutes she has gone
+  to leeward over the ground, tacks and all), the master offers to bring her to an anchor while there is still room
+  under her lee: room for the cable he would veer in that depth, for the anchor to drag a little before it bites, and
+  for her drift while she is rounded to. "She's losing ground to leeward, sir: at this rate she'll be on the land in
+  about twenty minutes. We've nine fathoms here, and room yet to veer forty-five fathoms of cable. Shall I bring her
+  to an anchor while there's room?" With the cables not bent, he offers to bend them first, which takes ten minutes
+  of that room. Let go early: once she is too close in for the cable she needs, he says "Letting go here won't hold
+  her, sir: clawing off is the only course", and then it is sail and the helm. He never lets go unless you say so.
+  Asked "what would you advise?", he says this first.
 
 ## Coming to an anchor
 

@@ -1064,9 +1064,8 @@ ANCHORING
   heave on the spring         turns her side toward the wind
   bring her broadside to bear on the battery
                               the master works the spring until a broadside bears, and holds it
-  carry out the kedge         (or lay out the stream anchor astern, warp her ahead, kedge her off):
-                              the launch rows it out a cable's length; then heave in on it.
-                              Its hawser not bent, it is bent first, then carried out
+  carry out the kedge         (or lay out the stream anchor, kedge her off): the launch rows it out
+                              a cable's length, its hawser bent first if need be; then heave in
   how is she riding?          (or is she holding? how much cable have we out?): the master answers
 
 The master reports her brought up with the depth, the ground and the cable veered. At anchor she
@@ -1074,11 +1073,12 @@ swings to the wind and the tide. A long scope and good ground (sand, mud) hold b
 gravel less; rock worst. A strong wind and a sea can drag her anchor ("She's driving, sir") or part
 the cable. Swinging over the anchor at the turn of the tide, the cable may now and then foul it.
 The master keeps the anchor watch: riding hard or driving, he offers to veer to the long service,
-or to let go another anchor if one is ready. In soundings he asks to bend the cables; on rock he
-warns she will hold poorly; told to make sail or steer while she rides, he offers to weigh first.
-At anchor (below force 7) the first lieutenant offers to slip once a sail is made out an enemy,
-and a spring when a battery bears on her or an enemy at anchor in gun-shot has no gun bearing on it.
-Answer yes, or give your own order. The slate names her anchors; the chart shows where they lie.
+or to let go another anchor. In soundings he asks to bend the cables; on rock he warns she will
+hold poorly; told to make sail or steer while she rides, he offers to weigh first. Losing ground
+on a lee shore, he offers to anchor while there is room to veer the cable; too close in, he says
+clawing off is the only course. At anchor (below force 7) the first lieutenant offers to slip once
+a sail is made out an enemy, and a spring when a battery or an enemy at anchor in gun-shot bears on
+her unanswered. Answer yes, or give your own order. The slate names her anchors; the chart, where.
 
 Aground, the stream anchor or the kedge laid out and hove on is the first answer, but in sand they
 often come home before she moves; a bower carried out by the launch (in smooth water only) holds

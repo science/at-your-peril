@@ -531,6 +531,46 @@ ESTIMATES the game needs.
   wind blows into it; a westerly blows off the land (`particular-service.md`, section 5). A sloop lying
   off a cove on the east or south shore of the bay is on a lee shore in a northerly.
 
+### Letting go in time (T100, 2026-12-18)
+
+Added for the user's decision of 2026-12-18 (`tickets.md`, T100): "drop anchor before you need it (away from shore) and
+pay out cable to secure to the seafloor"; too close, "beating back upwind away from shore might be the only option".
+
+- **The case: the *Anson*, 29 December 1807.** *The Loss of His Majesty's Frigate Anson* (1808; Project Gutenberg
+  57112) gives three accounts of the frigate lost on the bar of the Loe Pool, near Helston, in a gale on a lee shore.
+  The second correspondent: "finding she lost ground every tack, she was brought to an anchor", "in 25 fathoms, at five
+  P.M."; "It was now quite certain that the ship was embayed." The steward: "had we kept under weigh the ship must have
+  struck upon the rocks in a few hours." Both bowers were "veered away to two cable's length". The best bower "parted in
+  the hawse-hole" at about four in the morning, and the sheet "from the same cause, about eight". Then "the foretop sail
+  was cut, and the ship run on shore": Captain Lydiard "desired the master to run the ship into the best situation for
+  saving the lives of the people", and was drowned.
+  - **What it shows.** The anchor was let go when the ship could no longer gain ground by tacking, not at the last
+    moment; it held her about eleven hours, and fifteen in all. Two cables' length in 25 fathoms is about ten times the
+    depth (arithmetic: 240 fathoms of cable), so she wanted nearly a quarter of a mile of sea room under her lee for the
+    cable alone. The accounts do not give her distance off when she let go.
+- **The test the period used: losing ground.** "She lost ground every tack" is the sign that she cannot claw off: over
+  her boards, she goes to leeward over the ground. One tack or wear alone costs ground; the measure is over several.
+- **Coming to.** Dana (*The Seaman's Friend*, 1841, ch. XV, "Coming to anchor"; later): "When near the ground, clew up
+  the fore and main topsails, put the helm down", and "When she has lost her headway, let go the anchor"; with "a tide
+  setting her in, throw all aback". The game's come-to (`comeTo`, A5) does the same: heave to, let go with the way off,
+  veer to the service.
+- **On a lee shore.** Dana, ch. XI ("Drifting in a Tide-way"; later): "be careful of the lee shore, and stay in
+  season". Club-hauling (2.9) is "resorted to when on a lee shore, and the vessel can neither be tacked nor box-hauled"
+  (ch. XI).
+- **The room an anchor wants** (INFERENCE from M3 and M4, `anchoring.md`). With five or more times the depth veered, the
+  cable lies nearly flat, so its reach along the ground is about the cable veered. The anchor drags some way before it
+  bites ("veering away the cable, to give it time to settle in the ground", 2.1). And she drifts on while she is rounded
+  to and the way comes off her, and while the cable is bent if it is not. So the room needed under her lee is the
+  cable, the drag before it bites, and her drift meanwhile. On a gently shelving shore the depth falls as she closes it,
+  and the cable needed with it; on a steep-to shore, deep water runs close in, and the room runs out first.
+- **Silent:** no source here gives a distance off at which to let go on a lee shore, a scope for an anchor let go in
+  extremity, or how the master judged it. The game's figures are ESTIMATES, below.
+- **What the game takes** (`anchoring.md`, Decided here 30). The master judges her losing ground over ten minutes by the
+  land, as the *Anson*'s people did over her tacks. While the room under her lee is more than the cable at the scope he
+  would veer, a cable's drag and her drift while she is rounded to, he offers to bring her to. Once it is less, he says
+  letting go won't hold her, and clawing off is the only course. He never lets go unbidden: the *Anson*'s anchoring was
+  the captain's.
+
 ### At anchor off an enemy coast
 
 - Ships anchored off batteries and coves with springs, and lay at quarters through the night (Crawford
@@ -659,6 +699,9 @@ Each figure with its ground. The plan uses these and does not repeat the sources
   rock, which also chafes the cable. A 24 cwt bower on sand: about 5 to 7 tonnes; the kedge, under one.
 - **Scope**: the master veers five to seven times the depth from the hawse, the long service in a blow
   (the logs and Steel's services).
+- **A lee shore** (T100): let go while the room under her lee holds the cable, the anchor's drag before it bites and
+  her drift while she is rounded to; the *Anson* (1807) let go when she "lost ground every tack" ("Letting go in time",
+  section 3).
 - **Ready to let go**: seconds, once the cables are bent and the anchor cock-billed. Bending a cable at
   sea: some minutes for a party (ESTIMATE). The master or first lieutenant has them bent "when land is
   expected" (Lever p. 94).
@@ -683,6 +726,7 @@ Each figure with its ground. The plan uses these and does not repeat the sources
   hemp cable; the rate of kedging.
 - The men at a sloop's capstan, in an anchor watch, or in a boat carrying out an anchor.
 - A ratio of scope to depth before the mid-century "three times the depth".
+- A distance off a lee shore at which to let go, or a scope for an anchor let go in extremity.
 - A ranking of bottoms by holding power, and the chart's abbreviations for them.
 - Bearings of the shore as the check for dragging.
 - A cable's breaking strength in our period.

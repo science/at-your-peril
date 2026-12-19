@@ -1615,6 +1615,17 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   fathoms; a spring from the starboard quarter; a kedge laid a cable's length astern when aground, else ahead. The
   Jev verbs and model kinds are queued (`rerecord-queue.md`, "The anchors"; `WAITING_FOR_RERECORD`). Help: `help
   anchor`, `docs/player/anchoring.md`. Not yet: the questions, and "get under way" at anchor weighing first (A10b).
+- **T100, a lee shore: the anchor let go in time** (2026-12-18, lee-anchor; anchoring.md, Decided here 30; the research
+  note's "Letting go in time"). A master's pilotage finding, `lee-shore` (findings.ts), made by `leeShore` in
+  `src/orders/pilotage.ts`, beside setting-down. He notes her sea room every 30 s on `Vessel.leeRoom` (her true place:
+  he sees her go by the land) and, when she has worked to windward ten minutes, gone to leeward over the ground and lost
+  room, offers to come to (`what: "come-to"`, carried out as the order on deck, `carryOutDeck`) while the room exceeds
+  `anchorRoom` (the cable at `plannedScope`, `BITE_ROOM`, her drift over `ROUND_TO_S` and any bending, half his doubt);
+  the cables unbent, he offers to bend them. Too close in, a remark (level 1): letting go won't hold her, clawing off
+  is the only course. `advice` in session.ts says that first, before his question. No new phrasing: the yes is the
+  come-to or the bend. Tests `test/coast/lee-shore.test.ts` (its own straight sandy shore, a stream setting her on).
+  Found on the way: the master's reckoning ignores the stream, so measured by it she seemed to gain ground while she
+  set onto the shore; and over five minutes a wear from hove to looked like losing ground (the raid's golden play).
 
 ### T73: the career frame (2026-12-16, career-frame)
 
