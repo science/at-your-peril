@@ -38,7 +38,8 @@ his answer. He never refuses an order for its words, and never lectures.
 
 ## When he asks
 
-Some landsman's words have two meanings at sea, or leave out what the officer needs:
+Some landsman's words have two meanings at sea, or leave out what the officer needs. The officer of
+the watch asks, or the master when he has the helm:
 
 - **"Turn her round"** might be done two ways: by tacking, through the wind, or by wearing, away
   from it. He asks "Turn her round, sir? Tack or wear?" Answer `tack` or `wear`.

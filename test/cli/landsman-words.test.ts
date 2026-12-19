@@ -9,6 +9,8 @@ import { join } from "node:path";
 import { journalReport, readJournal } from "../../src/cli/journal.ts";
 import { createSession, execute, submit } from "../../src/cli/session.ts";
 import { ours } from "../../src/orders/world.ts";
+import { conOf } from "../../src/orders/con.ts";
+import { createFirstCommand } from "../../src/exercise/first-command.ts";
 import { frigateAtSea } from "../orders/support.ts";
 
 const atSea = () => createSession(frigateAtSea({ preset: "topsails", windKn: 14, speedKn: 5 }), { autoPause: "off" });
@@ -38,6 +40,14 @@ describe("the officer answers a landsman's order in the sea's word (T108)", () =
   it("an order he cannot carry out is not answered as though taken: no sea's word put before his reason (the agent's UAT, 2026-12-19)", () => {
     const s = createSession(frigateAtSea({ preset: "all sail", windKn: 14, speedKn: 5 }), { autoPause: "off" });
     expect(execute(s, "speed up")).toEqual(["Master: She has every stitch she owns set, sir. We make sail for more way on her, sir."]);
+  });
+
+  it("asked with the master at the helm, the master asks which (the agent's UAT, 2026-12-19: at quarters the officer of the watch asked)", () => {
+    const s = createSession(createFirstCommand(1), { autoPause: "off" });
+    execute(s, "make for the vigilante");
+    expect(conOf(s.clock.world).helm).toBe("master");
+    const said = execute(s, "turn her round");
+    expect(said.at(-1)).toMatch(/^(?:Master|Mr \w+ \(Master\)|Mr [\w ]+, master): Turn her round, sir\? Tack or wear\?$/);
   });
 
   it("a line of the sea's own is answered as before", () => {

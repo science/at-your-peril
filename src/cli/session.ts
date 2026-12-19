@@ -660,7 +660,8 @@ function runLine(s: Session, typed: string, given: Reply | undefined, escalate: 
       if (understood) s.clarified = text;
       const asked = understood?.landsman?.asked ? landsmanAsk(seaLine(understood.text)?.text ?? understood.text) : null;
       if (asked?.ask.complete) s.askedHowFar = { complete: (answer) => asked.ask.complete!(answer, asked.m), words: understood!.landsman!.words };
-      return [spoken("officer-of-the-watch", reply.question)];
+      // A landsman's order for the helm, with the master at it, is his to ask about (the agent's UAT, 2026-12-19).
+      return [spoken(understood?.landsman?.asked && conOf(world).helm === "master" ? "master" : "officer-of-the-watch", reply.question)];
     }
     if (reply.kind === "no-order") {
       note(s, { kind: understood?.unresolved ? "not-understood" : "no-order" });
