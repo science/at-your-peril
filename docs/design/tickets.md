@@ -140,6 +140,25 @@ The coordinator's defaults:
 4. A REPL test of the user's own opening lines: colours, quarters quietly and a course, then a belay question
    left unanswered, the clock running after each.
 
+**The user's answer (2026-12-19, asked whether the opening rate of ×1 should change):** "It's fine for the game to
+start paused. But the first command claims that the clock will start and it didn't or if it didn't it was repaused
+repeatedly by interruptions. It just seems wrong the way the game is working. The game should start and not pause
+over and over with repeated 'what about this?' unless in aggressive autopause. I've already noticed that I turn off
+autopause entirely in combat because it seems overly aggressive (which is what we have the other autopause setting
+for)."
+
+So the rate stays ×1, and to the four above:
+
+5. **Normal auto-pause stops far less.** Normal stops only where the captain must decide now or lose something: an
+   enemy opening fire on us, danger of collision or grounding, a mast or spar lost, a ship striking or a new sail
+   sighted, the captain struck down, and an officer's question that cannot wait (one with a deadline, such as
+   whether to fire under false colours). Everything else is told and the game runs on: merchants closing, the
+   escorts' signals, reports, officers' offers and remarks. An officer's question that does not stop the clock
+   stays open, marked ⚑ in the prompt, until answered or overtaken. Aggressive keeps every stop it has now.
+   The coordinator's default for which events stop; list them in the landing for the user.
+6. **Measured.** Count the stops in the first command's demo to par and in a sham fight, under normal, before and
+   after, and say the figures in the landing.
+
 75's T112 changes `src/cli/main.ts` too (one-start worktree): git merges the two, but say to 75 what you change
 there. When it reaches main, tell the coordinator.
 
