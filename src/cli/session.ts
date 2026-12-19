@@ -11,6 +11,7 @@ import { chartFrame } from "../present/chart-frame.ts";
 import { nightOrdersWords } from "../orders/night-orders.ts";
 import { NoWater } from "../orders/shoal-route.ts";
 import { firstLieutenantAway } from "../orders/raid-ashore.ts";
+import { leaveTheDay } from "../orders/convoy.ts";
 import { raidEndWords, raidLetter } from "../present/raid-words.ts";
 import { councilAnswer } from "./raid-deck.ts";
 import { createDesk, deskWaiting, poll, waitingAlert, type CaptainMind, type Desk } from "./captain-desk.ts";
@@ -726,6 +727,14 @@ function answerOfficer(s: Session, answer: ReplyKind): string[] {
   if (draw?.kind === "draw") return drain(s, carryOutDeck(world, { kind: "load", shot: draw.shot, fresh: true, ...(draw.side ? { side: draw.side } : {}) }));
   // Yes to the master's offer of the deep-sea lead (the pickup at the chart, 2026-12-18): the order on deck.
   if (specs.length === 1 && specs[0]!.kind === "deep-sea-lead") return drain(s, carryOutDeck(world, { kind: "lead", what: "deep" }));
+  // Yes to his offer to leave the rest of the anchorage's day to the officers (T109): the day ends at once.
+  if (specs.length === 1 && specs[0]!.kind === "leave-the-day") {
+    s.pending.push(spoken("first-lieutenant", "Aye aye, sir."));
+    const ended = leaveTheDay(world);
+    // As the step would have: said and the level closed, then the watchers (the week's save) told.
+    if (ended) { onEvent(s, ended); onStep(s, world, [ended]); }
+    return drain(s);
+  }
   // Yes to his offer to hail a struck vessel for her boat (T62): the order on deck.
   const hail = specs.length === 1 && specs[0]!.kind === "hail-boat" ? specs[0]! : null;
   if (hail?.kind === "hail-boat") return drain(s, carryOutDeck(world, { kind: "hail-boat", vessel: hail.vessel }));
@@ -1398,6 +1407,7 @@ function acknowledge(spec: OrderSpec, world: World, canvas: number): string {
     case "anchor": return "Aye aye, sir.";
     case "hail-boat": return "Aye aye, sir.";
     case "deep-sea-lead": return "Aye aye, sir.";
+    case "leave-the-day": return "Aye aye, sir.";
     case "draw": return "Aye aye, sir.";
     case "repel-boarders": return "Repel boarders, aye aye, sir!";
     case "steer": return spec.distanceNm === undefined ? `Aye aye, sir${goingRound(world) ?? "."}` : `Aye aye, sir: ${compassName(spec.heading)} for ${distanceWords(spec.distanceNm)}.`;

@@ -1044,14 +1044,14 @@ hold poorly; told to make sail or steer while she rides, he offers to weigh firs
 on a lee shore, he offers to anchor while there is room to veer the cable; too close in, he says
 clawing off is the only course. At anchor (below force 7) the first lieutenant offers to slip once
 a sail is made out an enemy, and a spring when a battery or an enemy at anchor in gun-shot bears on
-her unanswered. Answer yes, or give your own order. The slate names her anchors; the chart, where.
+her. A gale blown out, an hour down to force 4 with her holding, he offers to leave the rest of the
+day to the officers: yes ends the level. The slate names her anchors; the chart, where.
 
 Aground, the stream anchor or the kedge laid out and hove on is the first answer, but in sand they
 often come home before she moves; a bower carried out by the launch (in smooth water only) holds
 far better. Hard aground, she comes off with the flood, or lightened. Fast aground a minute, the
 first lieutenant offers to carry out the stream anchor the way she came on, or, if it is not bent,
-to have its cable bent first. An anchor laid out is reported as one to heave on: bitten, ready to
-heave, or come home. Hove taut with her fast, the first lieutenant says she won't come.
+to have its cable bent first. An anchor laid out is reported bitten, ready to heave, or come home.
 ${more("anchoring.md")}`,
     examples: { orders: ["have the cables bent", "anchor in nine fathoms", "veer to the long service", "weigh anchor", "slip the cable", "carry out the kedge"] },
   },

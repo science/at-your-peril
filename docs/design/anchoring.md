@@ -619,6 +619,12 @@ Each step lands green; the game is unchanged by A0 and A1.
       (her weighing in the evening and going ends the day as before). `ConvoyEnded` with how "blown-over"; the
       master's and the first lieutenant's words (`blownOverWords`) before the level-over line. ce's week reads
       `anchorageResult` at `ConvoyEnded` as before.
+    - **Changed by T109** (the user's answer to J6's question 8, 2026-12-18): the gale's end no longer closes the
+      day of itself. Once the mean wind has reached force 7, then stayed under force 5 (17 kn) an hour with her
+      holding (no anchor down and dragging, not aground, not bilged), and no stranger is left sheltering, the
+      first lieutenant offers to leave the rest of the day to the officers (`leaveTheDayOffered`, convoy.ts;
+      finding `leave-the-day`, asked again each hour told no). Yes ends it at once (`leaveTheDay`, called from
+      the session's answer): `ConvoyEnded` with how "blown-over", the same words. A wreck is never offered.
 28. **Room to leeward, and "hove to" at anchor** (2026-12-18, the coordinating session; the rule agreed with ce):
     - Before heaving her to at a place in the written orders the master looks from it to leeward for `LEE_ROOM` (a
       hove-to drift of a knot for 40 minutes, three cables at least) by `shoalAhead` with `look.from`, along the lee

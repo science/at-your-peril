@@ -711,6 +711,7 @@ export function endsDefinitely(spec: OrderSpec): boolean {
     case "tow":
     case "anchor":
     case "deep-sea-lead":
+    case "leave-the-day":
     case "hail-boat":
     case "draw":
     case "repel-boarders":

@@ -54,6 +54,8 @@ import { canServe } from "./battery.ts";
 import { REACH as BATTERY_REACH } from "./battery-commander.ts";
 import { groundVelocity } from "../sailing/apparent.ts";
 import { streamAt } from "../coast/streams.ts";
+import { leaveTheDayOffered } from "./convoy.ts";
+import { tackleOf } from "./anchors.ts";
 
 export interface LieutenantState {
   /** His latest reckoning, or null if there is nothing to forecast against. */
@@ -712,6 +714,15 @@ function convoyChecks(world: World): Seen[] {
       // Our colours fly already (the boat is offered only then): the colours step hoists nothing, and is the way
       // the order carries the boat to her (session.ts answers yes with the boat alone).
       proposal: { kind: "colours", show: "own", then: { how: "possess", target: cv.id, boat: boat.boat } },
+    }));
+  }
+  // The anchorage outlasting its gale (T109): the rest of the day offered to the officers, again each hour told no.
+  const quiet = leaveTheDayOffered(world);
+  if (quiet !== null) {
+    out.push(noticed("leave-the-day", {
+      due: world.t, matter: "leave-the-day", level: quiet,
+      facts: { at: tackleOf(me).some((a) => a.where === "down") ? "anchor" : "sea" },
+      proposal: { kind: "leave-the-day" },
     }));
   }
   // The anchorage's one stranger is no convoy to lose (anchoring.md, Decided here 20).

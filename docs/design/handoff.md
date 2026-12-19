@@ -703,6 +703,24 @@ notified when all guns are ready to fire is vital". Part 3, yawing to fire as th
   "by-broadside" through (`runOutAndFire`, the colours order in orders.ts).
 - **Tests:** `test/orders/by-broadside.test.ts`; the REPL in `test/cli/gun-questions.test.ts`; Jev and the model in
   `test/command/deck-jev.test.ts` and `model.test.ts`; fixture group `fire-by-broadside`.
+### T109: the anchorage outlasts its gale (2026-12-18, anchorage-end worktree)
+
+The agent's UAT of mission 2 (`docs/review/mission-2-agent-uat-2026-12-18.md`, finding 20) found nine idle hours
+after the gale. The user's answer (J6's question 8): the first lieutenant offers to leave the rest of the day to the
+officers.
+
+- **The rule:** `keepTheBlow` (convoy.ts, at the convoy's ten-second look) keeps `Convoy.blow`: `gale` once the mean
+  wind reaches 28 kn; `easedSince`, the start of an unbroken spell under 17 kn (force 4 at most) with her holding
+  (`holding`: not aground, not bilged, no anchor down and dragging). `leaveTheDayOffered` gives the hours past the
+  first (the finding's level, so a no is asked again each hour), or null: not before an hour, nor with the stranger
+  sheltering or struck and not taken.
+- **The offer:** the first lieutenant's finding `leave-the-day` (objective, convoyChecks in lieutenant.ts): "The
+  wind's down to a moderate breeze, sir, and she has held at her anchors (her own) this hour past. Shall I leave
+  the rest of the day to the officers?"; the order kind `leave-the-day`.
+- **The yes:** `answerOfficer` (session.ts) calls `leaveTheDay` (convoy.ts), which sets `ended = "blown-over"` and
+  returns the `ConvoyEnded`; the session hands it to `onEvent` (the gale's words, the level-over line) and `onStep`
+  (the week's save, `keepService` in saves.ts). The automatic close after half an hour under force 6 is gone.
+- **Tests:** `test/anchoring/anchorage-service.test.ts` (the rule; the REPL's offer, yes and no).
 
 ### The user's gunnery orders (T96 item 4, 2026-12-18, gun-orders worktree)
 

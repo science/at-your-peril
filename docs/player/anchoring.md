@@ -178,9 +178,13 @@ where she lies (a boat can pass the spring only once the gale has eased), or let
 merchants of your first command, she runs at the first gun unless your guns are run out and bearing on
 her within two cables, and a shot about her may make her master strike; hoist your own colours before
 you fire. Struck, send a boat to take possession of her. The level ends when she is taken, when she has
-got away to seaward, or at midnight. Played from the career's week, with no stranger, it ends sooner:
-half an hour after the gale has eased below force 6, the master says "The gale has blown itself out,
-sir", and the first lieutenant how she came through it.
+got away to seaward, or at midnight. The level outlasts its gale: once the gale has gone by, the wind
+has been down to force 4 for an hour, and she has held all that hour (no anchor coming home, not on the
+ground), with no stranger left sheltering in the cove, the first lieutenant says so and asks "Shall I
+leave the rest of the day to the officers?" Yes ends the level there: the master says "The gale has
+blown itself out, sir", and the first lieutenant how she came through it. Played from the career's
+week, the week goes on from that day's end. Told no, the day goes on, and he asks again an hour later.
+A ship wrecked is never offered it: a wreck is not a day's end, and the career offers the day again.
 
 Your written orders, from Captain d'Auvergne at Jersey, are printed when the level opens: where the
 anchorage bears, the depth to anchor in (about nine fathoms, on the sand between the points), the

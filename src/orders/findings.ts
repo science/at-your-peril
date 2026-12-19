@@ -175,6 +175,9 @@ export const FINDINGS = {
   // more; the convoy out of sight an hour, and each hour more (career-parson-1: five hours, and six).
   "prize-waiting": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
   "convoy-lost": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
+  // The first lieutenant's (T109): the anchorage's gale blown out, an hour quiet, shall he leave the rest of the day to
+  // the officers? Told no, asked again each hour by its level.
+  "leave-the-day": { role: "first-lieutenant", nature: "objective", about: "convoy", closedBy: "cause" },
   // The master's (T62): a struck vessel hailed for her boat lies beyond hail; shall he close her?
   "close-to-hail": { role: "master", nature: "objective", about: "boats", closedBy: "cause" },
   "hook-on-with-way": { role: "first-lieutenant", nature: "harm", about: "boats", closedBy: "cause" },

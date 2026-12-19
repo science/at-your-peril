@@ -122,6 +122,8 @@ export type OrderSpec =
   | { kind: "anchor"; deck: Extract<DeckIntent, { kind: "anchor" }> }
   /** A cast of the deep-sea lead (deep-sea.ts): the master's offer, carried out as the order on deck. */
   | { kind: "deep-sea-lead" }
+  /** The anchorage's day left to the officers (T109): the level over as the gale blown out. */
+  | { kind: "leave-the-day" }
   /** Hail a struck vessel to send her own boat (her-boat.ts, T62): the first lieutenant's offer, carried out as the order on deck. */
   | { kind: "hail-boat"; vessel: string }
   /** Draw the charges in the guns and load with this shot (guns.ts, drawAndLoad): the first lieutenant's offer (T91). */

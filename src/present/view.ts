@@ -450,6 +450,7 @@ export function describeOrder(spec: OrderSpec): string {
       : spec.deck.what === "bend" ? "bend the cables" : spec.deck.what === "slip" ? "slip the cable" : spec.deck.what === "spring" ? "put a spring on the cable" : "see to the anchors";
     case "hail-boat": return "hail her to send her boat";
     case "deep-sea-lead": return "heave her to for a cast of the deep-sea lead";
+    case "leave-the-day": return "leave the rest of the day to the officers";
     case "draw": return `draw the charges and load with ${SHOT_NAMES[spec.shot]}`;
     case "repel-boarders": return "muster the people to repel boarders";
     case "steer": return `steer ${compassName(spec.heading)}${spec.distanceNm === undefined ? "" : ` for ${distanceWords(spec.distanceNm)}`}`;
