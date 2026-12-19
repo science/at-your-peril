@@ -18,7 +18,8 @@ recordings, and move the item to "Done" with the date.
 No new intent, verb or kind: the orders are the game's own. The lexicon reads a landsman's line with the sea's words
 put in (`src/command/landsman.ts`, `landsmans` in `interpret.ts`); Jev and the model read the captain's own words, and
 the session finds the landsman's words in the line for the officer's word of them. Fixture section `landsman`
-(groups `landsman-points-left` to `landsman-turn-left`), lexicon lines only. To add just before the run:
+(groups `landsman-points-left` to `landsman-turn-left`, and `landsman-veer-to-fire` for W6, read as the yaw), lexicon
+lines only. To add just before the run:
 - Jev's descriptions: nothing to change; the verbs' examples may gain one landsman's phrasing each where it fits
   (`alter_course`: "two points to the left"; `heave_to`: "stop the ship"; `make_sail`: "go faster"), which changes
   Jev's requests, so only together with the rest.

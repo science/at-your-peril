@@ -610,7 +610,10 @@ be quicker. Not tried.
 - **The journal:** `JournalRow.landsman`; the report's "Landsman's words" section.
 - **Fixtures:** section `landsman` in the commands fixture, lexicon lines only; the Jev and model lines are queued in
   `docs/review/rerecord-queue.md`.
-- **Not built yet:** "veer to fire" as the yaw (W6), once 4b's yaw (`{ kind: "yaw" }`) is on `main`.
+- **W6, built 2026-12-18:** "veer, turn or swing (her, off, round) to fire (on her)" is read as "yaw to fire (on
+  her)" (row `veer-to-fire`); "as she's ready" and "each in turn" become " as each broadside is ready", which 75's
+  `YAW_EACH` reads as `each: true` once it lands; "as they bear" is dropped (the single yaw already fires so). "Veer to
+  sixty fathoms" stays the anchor's, as the table is read only for lines the lexicon cannot read as typed.
 - **Found:** normalise drops a leading "right" as an opener ("right, heave to"), so "right a point" cannot be read;
   "turn a point right" can.
 

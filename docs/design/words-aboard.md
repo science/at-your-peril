@@ -59,7 +59,8 @@ period sources for each word, is `docs/references/words-aboard.md`.
 
 ## As built (2026-12-18)
 
-W0 to W5 are built; W6 waits on 4b's yaw.
+W0 to W6 are built. W6 (2026-12-18), agreed with 75: "veer/turn/swing ... to fire" is the yaw; "as she's ready" and
+"each in turn" pass on as "as each broadside is ready" for 75's standing yaw (`each: true`); "as they bear" is dropped.
 
 - The officer's answer: where it begins "Aye aye, sir" the sea's line goes before it ("Two points to larboard, aye
   aye, sir."); where it already names the sea's word ("Heave to, aye aye, sir.") it is left as it is; any other answer

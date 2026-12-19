@@ -1947,6 +1947,7 @@ adds a word of it ("We say larboard aboard ship, sir."); after that only the sea
   go straight ahead                steady as she goes
   put up more sails, raise sails   make more sail
   launch the boat                  hoist out the boat
+  veer to fire, turn to fire on her  yaw to fire (on her)
   go downstairs, go to my bedroom  go below (the cabin)
   go upstairs                      go on deck
 

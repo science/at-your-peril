@@ -31,6 +31,8 @@ his answer. He never refuses an order for its words, and never lectures.
 - **Put up, raise the sails** are "make more sail"; **take down the sails** is "take in sail",
   and **take down all the sails** is "take in all sail".
 - **Launch the boat** is "hoist out the boat": a boat is hoisted out from the booms by tackles.
+- **Veer to fire** (or turn, or swing, to fire on her) is "yaw to fire": aboard, veering is wearing, or paying
+  out a cable. "As she's ready" or "each in turn" is the standing yaw, "as each broadside is ready".
 - **Go downstairs, go to my bedroom** are "go below", to your cabin; **go upstairs** is "go on
   deck".
 

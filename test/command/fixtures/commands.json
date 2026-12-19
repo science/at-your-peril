@@ -9411,6 +9411,26 @@
       ],
       "jev": [],
       "model": []
+    },
+    {
+      "id": "landsman-veer-to-fire",
+      "section": "landsman",
+      "status": "active",
+      "canonical": "veer to fire",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "yaw"
+        }
+      },
+      "lexicon": [
+        "veer to fire",
+        "veer off and fire",
+        "turn her to fire",
+        "swing round and fire as they bear"
+      ],
+      "jev": [],
+      "model": []
     }
   ]
 }

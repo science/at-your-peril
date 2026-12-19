@@ -1889,6 +1889,7 @@ adds a word of it ("We say larboard aboard ship, sir."); after that only the sea
   go straight ahead                steady as she goes
   put up more sails, raise sails   make more sail
   launch the boat                  hoist out the boat
+  veer to fire, turn to fire on her  yaw to fire (on her)
   go downstairs, go to my bedroom  go below (the cabin)
   go upstairs                      go on deck
 
@@ -1901,7 +1902,7 @@ remark. "Right ahead" is the sea's own. A line the game reads as typed is never 
 her" lays her aback, "stop firing" ceases fire. Beware "port the helm": the tiller goes to
 larboard and her head to starboard, as the period gave it. "Turn left" turns her head left.
 ${more("words-aboard.md")}`,
-    examples: { orders: ["two points to the left", "speed up", "slow down", "stop", "reverse", "go straight ahead", "launch the boat", "fire the left guns"],
+    examples: { orders: ["two points to the left", "speed up", "slow down", "stop", "reverse", "go straight ahead", "launch the boat", "fire the left guns", "veer to fire"],
       commands: [] },
   },
   {

@@ -14,7 +14,7 @@ export interface LandsmanWord {
   id: string;
   /** Where it is found in the normalised line, and the sea's words for it (a replacement, `$1` and the like allowed). */
   said: RegExp;
-  sea: string | ((match: string) => string);
+  sea: string | ((match: string, ...groups: string[]) => string);
   /** The sea's word, which the officer's answer must name: "larboard". */
   word: string;
   /** What the officer adds the first time in a game: "We say larboard aboard ship, sir." */
@@ -123,6 +123,19 @@ export const LANDSMAN_WORDS: readonly LandsmanWord[] = [
     sea: "hoist out the $1",
     word: "hoist out",
     note: "We hoist her out, sir, from the booms by the yard and stay tackles.",
+  },
+  {
+    // W6, agreed with 75 (T107): a turn to bring the guns to bear is a yaw. "Veer" aboard is the cable's word, or
+    // wearing (Falconer 1780, VEERING; Smyth 1867, VEER); "veer to sixty fathoms" stays the anchor's order, since
+    // this table is read only for a line the lexicon cannot read as typed.
+    id: "veer-to-fire",
+    // "As she's ready" and "each in turn" are the standing yaw, said as 75's frame reads it (`each: true`); "as they
+    // bear" is the single yaw's own way of firing, and dropped.
+    said: /^(?:veer|turn|swing)(?: her| us| the ship)?(?: off| away| round| about)? (?:to|and) fire(?: (?:on|at|upon|into) (.+?))?(?: (as (?:she's|she is) ready|each in turn|as they bear))?$/,
+    sea: (_m, target, when) =>
+      `yaw to fire${target ? ` on ${target}` : ""}${when && when !== "as they bear" ? " as each broadside is ready" : ""}`,
+    word: "veer to fire",
+    note: "We say yaw her, sir: veering is wearing, and we veer a cable.",
   },
 ];
 
