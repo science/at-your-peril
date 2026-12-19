@@ -4,6 +4,7 @@
  * Template variants are chosen from the game time, never from the simulation's RNG, so the
  * presentation cannot change what happens.
  */
+import { shotAwayWords } from "../orders/sweeps.ts";
 import { RAIDERS_NAME } from "../orders/raid-ashore.ts";
 import { aboutWords, numberWords, possessive, withinWords } from "../core/words.ts";
 import { partyMen, partyOf } from "../orders/parties.ts";
@@ -485,6 +486,7 @@ function eventWords(e: GameEvent, world: World): string | null {
     case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
     case "SweepsOut": return d.manned === "half" ? "Half the sweeps out and manned, sir." : "Sweeps out and manned, sir.";
     case "SweepsIn": return "Sweeps laid in, sir.";
+    case "SweepsShotAway": return shotAwayWords(Number(e.data?.n), Number(e.data?.left));
     case "TowFast": return d.ours === false ? `The ${d.byName} has the ${d.name} in tow, sir.` : `The tow is fast, sir: the ${d.name} is in tow.`;
     case "TowSailShortened": return `I've shortened sail for the tow, sir: ${d.preset}.`;
     case "TowParted": return `The tow has parted, sir! The ${d.name} is adrift.`;

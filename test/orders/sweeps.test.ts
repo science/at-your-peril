@@ -12,7 +12,11 @@ import { GUN_BRIG } from "../../src/ship/classes/gun-brig.ts";
 import { LUGGER } from "../../src/ship/classes/lugger.ts";
 import { APOLLO } from "../../src/ship/classes/apollo.ts";
 import type { ShipClass } from "../../src/ship/types.ts";
-import { inSweeps, outSweeps, relieveSweeps, SWEEP_FATIGUE, SWEEP_STROKE_KN, sweepsPush, TIRED_FOR, TIRED_LOADING, tiredLoading } from "../../src/orders/sweeps.ts";
+import { inSweeps, outSweeps, relieveSweeps, SWEEP_FATIGUE, SWEEP_STROKE_KN, sweepsPush, sweepsWords, TIRED_FOR, TIRED_LOADING, tiredLoading } from "../../src/orders/sweeps.ts";
+import { rule } from "../../src/orders/rulings.ts";
+import type { GameEvent } from "../../src/orders/types.ts";
+import { describeEvent } from "../../src/present/text.ts";
+import { eventSpeaker } from "../../src/present/speaker.ts";
 import { partyMen, partyOf } from "../../src/orders/parties.ts";
 import { beatToQuarters } from "../../src/orders/quarters.ts";
 import { ensureGuns, gunPace } from "../../src/orders/guns.ts";
@@ -227,9 +231,79 @@ describe("the god view (S8, the frame)", () => {
     const f = frame()!;
     expect(f).toMatchObject({ state: "pulling", manned: "half", tired: true });
     expect(f.push).toBeGreaterThan(0);
+    v.sweeps!.broken = 2;
+    expect(frame()).toMatchObject({ broken: 2 });
     inSweeps(w, v);
     expect(frame()).toMatchObject({ state: "laying in", push: 0 });
     run(w, ALBATROSS.sweeps!.inSeconds + 1);
     expect(frame()).toMatchObject({ state: "in" });
+  });
+});
+
+describe("sweeps shot away (S5)", () => {
+  /** A ball as shot.ts would tell it, striking her larboard side amidships at height `z` (m). */
+  const ball = (w: World, v: Vessel, o: { z?: number; shot?: "round" | "grape"; face?: string } = {}) => rule(w, v, {
+    by: "nobody", gun: "g", target: v.id, shot: o.shot ?? "round", notional: false, speed: 400, from: { x: v.ship.x, y: v.ship.y + 900 },
+    part: "hull", face: o.face ?? "side", side: "larboard", u: 0, w: -4, z: o.z ?? 1, dir: { x: 0, y: 1, z: -0.05 }, below: false, raking: false, inc: 5, pellets: 1,
+  } as never);
+  const pulling = () => { const w = becalmed(ALBATROSS), v = ours(w); outSweeps(w, v); run(w, ALBATROSS.sweeps!.outSeconds + 1); return { w, v }; };
+
+  it("a ball striking her side while the sweeps are out breaks one now and then; the push falls by its share and its men go back", () => {
+    const { w, v } = pulling(), full = sweepsPush(v, 0, 0, w.t);
+    for (let i = 0; i < 40; i++) ball(w, v);
+    const broken = v.sweeps!.broken ?? 0;
+    expect(broken).toBeGreaterThan(0);
+    expect(broken).toBeLessThan(15);
+    expect(sweepsPush(v, 0, 0, w.t)).toBeCloseTo((full * (16 - broken)) / 16, 6);
+    stepWorld(w);
+    expect(partyMen(partyOf(v, "sweeps"))).toBe((16 - broken) * 3);
+  });
+
+  it("none broken with the sweeps in, by grape, by a ball under water or on her bow; the dice untouched with none out", () => {
+    const w = becalmed(ALBATROSS), v = ours(w);
+    for (let i = 0; i < 40; i++) ball(w, v);
+    expect(v.sweeps).toBeUndefined();
+    const { w: w2, v: v2 } = pulling();
+    for (let i = 0; i < 40; i++) { ball(w2, v2, { shot: "grape" }); ball(w2, v2, { z: -0.5 }); ball(w2, v2, { face: "bow" }); }
+    expect(v2.sweeps!.broken ?? 0).toBe(0);
+  });
+
+  it("the first lieutenant tells how many are shot away, and when none are left; then out sweeps is refused", () => {
+    const { w, v } = pulling();
+    v.sweeps!.broken = 3;
+    const told = (n: number) => { const es: GameEvent[] = []; for (let i = 0; i < n; i++) es.push(...stepWorld(w).filter((e) => e.type === "SweepsShotAway")); return es; };
+    const first = told(1);
+    expect(first.map((e) => describeEvent(e, w)?.replace(/^[^:]*: /, ""))).toEqual(["They've shot away three of the sweeps, sir."]);
+    expect(eventSpeaker(first[0]!, w)).toBe("first-lieutenant");
+    expect(told(4)).toEqual([]);
+    v.sweeps!.broken = 4;
+    expect(told(1).map((e) => describeEvent(e, w)?.replace(/^[^:]*: /, ""))).toEqual(["They've shot away one of the sweeps, sir."]);
+    v.sweeps!.broken = 16;
+    expect(told(1).map((e) => describeEvent(e, w)?.replace(/^[^:]*: /, ""))).toEqual(["We've no sweeps left, sir."]);
+    inSweeps(w, v);
+    run(w, ALBATROSS.sweeps!.inSeconds + 1);
+    const r = outSweeps(w, v);
+    expect(r).toEqual({ ok: false, why: "broken" });
+    expect(sweepsWords("out", r).master).toBe("We've no sweeps left, sir.");
+  });
+
+  it("with every sweep shot away she neither moves nor turns in a calm", () => {
+    const { w, v } = pulling();
+    v.sweeps!.broken = 16;
+    v.ship.u = 0; v.ship.r = 0;
+    setHelmOrder(v.crew.helm, { kind: "course", heading: 180 });
+    run(w, 300);
+    expect(Math.abs(norm180(v.ship.heading - 90))).toBeLessThan(2);
+    expect(kn(w)).toBeLessThan(0.1);
+  });
+
+  it("half manned, she pulls with the sweeps she has left, up to half", () => {
+    const { w, v } = pulling();
+    outSweeps(w, v, "half");
+    const half = sweepsPush(v, 0, 0, w.t);
+    v.sweeps!.broken = 8;
+    expect(sweepsPush(v, 0, 0, w.t)).toBeCloseTo(half, 6);
+    v.sweeps!.broken = 12;
+    expect(sweepsPush(v, 0, 0, w.t)).toBeCloseTo(half / 2, 6);
   });
 });

@@ -742,7 +742,7 @@ export interface ShipFrame {
    * Her sweeps, once ordered out (sweeps.md; added 2026-12-18, absent before and in a ship that never had them out): how
    * they stand, all or half manned, whether the men are tired, and their push along her keel now (N).
    */
-  sweeps?: { state: "going out" | "pulling" | "laying in" | "in"; manned: "all" | "half"; tired: boolean; push: number };
+  sweeps?: { state: "going out" | "pulling" | "laying in" | "in"; manned: "all" | "half"; tired: boolean; push: number; broken?: number };
   /** Her own nation, when set (added 2026-12-10, the-first-command.md, F; absent: British). */
   nation?: Nation;
   /** The colours she shows, null when hauled down (added 2026-12-10; absent until she first hoists any). */
@@ -1236,7 +1236,7 @@ function sweepsFrame(world: World, v: Vessel): Pick<ShipFrame, "sweeps"> {
   if (!s) return {};
   const state = s.laidIn !== undefined ? (world.t >= s.laidIn ? "in" : "laying in") : world.t >= s.ready ? "pulling" : "going out";
   const push = state === "pulling" ? Math.round(sweepsPush(v, v.ship.u, world.sea.waveHeight, world.t)) : 0;
-  return { sweeps: { state, manned: s.manned, tired: world.t - s.fresh >= FATIGUE_AFTER && state !== "in", push } };
+  return { sweeps: { state, manned: s.manned, tired: world.t - s.fresh >= FATIGUE_AFTER && state !== "in", push, ...(s.broken ? { broken: s.broken } : {}) } };
 }
 
 /** The work in hand: the parties drawn off their stations, and the sailmaker's sails (ShipFrame.work). */

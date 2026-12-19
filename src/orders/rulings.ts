@@ -15,6 +15,7 @@
  * thresholds, and lifted at the retreat. Milestone 2 keeps this model for real shot and drops only
  * the umpire's label (roadmap.md, step 7). Every figure marked ESTIMATE is a design figure.
  */
+import { sweepStruck } from "./sweeps.ts";
 import { lookAtHer, type SeenOfHer } from "./seen.ts";
 import { strikesWhy } from "./strike.ts";
 import { GUN_CREWS, menAway, partyOf, setGunCrewsDraft, SURPLUS_SHARE, surplusLeft, TRIMMERS_TO_GUNS } from "./parties.ts";
@@ -492,6 +493,8 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     const inc = face === "deck" ? 0 : typeof s.inc === "number" ? s.inc : Math.abs(norm180(bearingTo(v.ship, s.from) - normal));
     // Her stern is thin planking and glass: a ball goes in at any slant, and the slant makes it no thicker.
     const stern = face === "stern";
+    // Outboard of her side, her sweeps if they are out: a ball may break one on its way (sweeps.md, S5).
+    sweepStruck(v, rng, { face, z, multi });
     if (!stern && inc > 90 - GLANCE) { const x = { ...base, kind: "glanced" as const }; r.log.push(x); return x; }
     const pen = penetration(d, s.speed), oak = stern ? thick : thick / Math.cos((inc * Math.PI) / 180);
     const through = pen >= oak;

@@ -16,6 +16,9 @@
  *   "nearly exhausted by their labour at the guns and at the sweeps"). Fresh men (relieving), or REST_SECONDS with the
  *   sweeps laid in, end it. A gun crew with men back from the sweeps loads TIRED_LOADING slower for TIRED_FOR.
  *
+ * - A ball striking her side above the water while they are out may break one (SWEEP_BREAK, sweeps.md S5; the Seagull,
+ *   the Milbrook): it pulls no more, and its men go back. With every sweep gone she neither moves nor turns in a calm.
+ *
  * `v.sweeps` is absent until her sweeps are first ordered out, so a game with none is unchanged.
  */
 import { norm180 } from "../core/angles.ts";
@@ -47,6 +50,12 @@ const TURN_FULL = 20;
  * turns 90 degrees in about three minutes in a flat calm (sweeps.md, S2).
  */
 const TURN_ARM = 0.3;
+/**
+ * The chance that a ball striking her side above the water, with every sweep out, breaks one (ESTIMATE, sweeps.md S5): a
+ * loom of a few inches every four feet or so along the waist, about half her length, so a ball passing outboard of the
+ * row-ports meets one about one time in four there, one in eight over her whole side. Fewer out, fewer to break.
+ */
+export const SWEEP_BREAK = 0.12;
 
 /** Her sweeps, once ordered out. */
 export interface SweepsAt {
@@ -61,16 +70,25 @@ export interface SweepsAt {
   told?: true;
   /** Gun crews with men back from the sweeps, and until when they load slower. */
   tired?: Record<string, number>;
+  /** Sweeps shot away (S5), and how many of them the first lieutenant has told. */
+  broken?: number;
+  toldBroken?: number;
 }
 
 export const PARTY = "sweeps";
 
 const manShare = (manned: SweepsAt["manned"]) => (manned === "half" ? 0.5 : 1);
 
+/** How many sweeps she pulls, all or half manned, with those shot away gone. */
+export function sweepsWorking(v: Vessel, manned: SweepsAt["manned"] = v.sweeps?.manned ?? "all"): number {
+  const s = v.cls.sweeps;
+  return s ? Math.max(0, Math.min(Math.round(s.count * manShare(manned)), s.count - (v.sweeps?.broken ?? 0))) : 0;
+}
+
 /** The men her sweeps need, all or half manned. */
 export function sweepsMen(v: Vessel, manned: SweepsAt["manned"] = "all"): number {
   const s = v.cls.sweeps;
-  return s ? Math.round(s.count * s.menEach * manShare(manned)) : 0;
+  return s ? sweepsWorking(v, manned) * s.menEach : 0;
 }
 
 /** Her sweeps are out, or going out, and not being laid in. */
@@ -91,18 +109,19 @@ export function sweepsPush(v: Vessel, u: number, sea: number, t?: number): numbe
   const pace = u <= calm ? 1 : Math.max(0, (stroke - u) / (stroke - calm));
   const seaway = sea <= SEA_FULL ? 1 : Math.max(0, (SEA_NONE - sea) / (SEA_NONE - SEA_FULL));
   const s = t === undefined ? undefined : v.sweeps;
-  const men = s ? manShare(s.manned) : 1;
+  const men = s ? sweepsWorking(v) / spec.count : 1;
   const tired = s && t! - s.fresh >= FATIGUE_AFTER ? 1 - SWEEP_FATIGUE : 1;
   return atRest * pace * seaway * men * tired;
 }
 
 export type SweepsOrder =
   | { ok: true; men: number; from: "watch" | "guns" | "surplus"; silenced: number }
-  | { ok: false; why: "none" | "out" | "in" | "fast" | "sea" | "no men" };
+  | { ok: false; why: "none" | "out" | "in" | "fast" | "sea" | "no men" | "broken" };
 
 /** Why her sweeps cannot be got out now, if they cannot. */
 function cannotSweep(world: World, v: Vessel): SweepsOrder | null {
   if (!v.cls.sweeps) return { ok: false, why: "none" };
+  if (sweepsWorking(v, "all") === 0) return { ok: false, why: "broken" };
   if (v.ship.u > SWEEP_STROKE_KN * KNOT) return { ok: false, why: "fast" };
   if (world.sea.waveHeight >= SEA_NONE) return { ok: false, why: "sea" };
   return null;
@@ -177,7 +196,10 @@ export function outSweeps(world: World, v: Vessel, manned: SweepsAt["manned"] = 
   if (s?.laidIn !== undefined && t < s.laidIn) release(world, v); // laying in still: the same men take them out again
   const r = draw(world, v, sweepsMen(v, manned));
   if (!r.ok) return r;
-  v.sweeps = { manned, ready: t + spec.outSeconds, fresh: t - Math.max(0, worked), ...(s?.tired ? { tired: s.tired } : {}) };
+  v.sweeps = {
+    manned, ready: t + spec.outSeconds, fresh: t - Math.max(0, worked), ...(s?.tired ? { tired: s.tired } : {}),
+    ...(s?.broken ? { broken: s.broken, toldBroken: s.toldBroken ?? 0 } : {}),
+  };
   return r;
 }
 
@@ -213,6 +235,18 @@ export function tiredLoading(world: World, v: Vessel, crew: string): number {
 }
 
 /**
+ * A ball striking her side (rulings.ts): above the water, round or chain, with her sweeps out, it may break one. The
+ * umpire's dice are drawn only while her sweeps are out, so a game with none is unchanged.
+ */
+export function sweepStruck(v: Vessel, rng: { chance(p: number, label?: string): boolean }, s: { face: string; z: number; multi: boolean }): boolean {
+  if (!sweepsOut(v) || s.face !== "side" || s.z < 0 || s.multi) return false;
+  const spec = v.cls.sweeps!, out = sweepsWorking(v);
+  if (!out || !rng.chance((SWEEP_BREAK * out) / spec.count, "umpire.sweep")) return false;
+  v.sweeps!.broken = (v.sweeps!.broken ?? 0) + 1;
+  return true;
+}
+
+/**
  * Each step, after the pulls are cleared: the sweeps' push and turn on every ship with them pulling; sweeps laid in
  * done, the men back. Events for ours: out and manned, laid in.
  */
@@ -228,6 +262,14 @@ export function stepSweeps(world: World): GameEvent[] {
         if (v === me) out.push({ t: world.t, type: "SweepsIn", significance: 1, data: { role: "master" } });
       }
       continue;
+    }
+    // Sweeps shot away: their men go back, and the first lieutenant tells how many.
+    const want = sweepsMen(v, s.manned), have = partyMen(partyOf(v, PARTY));
+    if (have > want) shed(v, have - want);
+    if ((s.broken ?? 0) > (s.toldBroken ?? 0)) {
+      const n = s.broken! - (s.toldBroken ?? 0);
+      s.toldBroken = s.broken;
+      if (v === me) out.push({ t: world.t, type: "SweepsShotAway", significance: 2, data: { n, left: v.cls.sweeps!.count - s.broken! } });
     }
     if (world.t < s.ready) continue;
     if (!s.told) {
@@ -273,6 +315,7 @@ export function sweepsWords(work: "out" | "half" | "in" | "relieve", r: SweepsOr
       fast: "She's going faster than we could pull her, sir.",
       sea: "We'll not pull her in this sea, sir.",
       "no men": "There's nobody left to man them, sir.",
+      broken: "We've no sweeps left, sir.",
     }[r.why];
     return { master: why };
   }
@@ -285,6 +328,11 @@ export function sweepsWords(work: "out" | "half" | "in" | "relieve", r: SweepsOr
   if (r.from === "surplus") return { master, lieutenant: "The hands to spare are at the sweeps, sir: the guns are fully manned." };
   const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${number(r.silenced)} aftermost guns a side without crews.`;
   return { master, lieutenant: `${work === "relieve" ? "Fresh men from the after guns' crews" : "The after guns' crews"} are at the sweeps, sir.${left}` };
+}
+
+/** The first lieutenant's words when sweeps are shot away: how many this time, or that none are left. */
+export function shotAwayWords(n: number, left: number): string {
+  return left <= 0 ? "We've no sweeps left, sir." : `They've shot away ${number(n)} of the sweeps, sir.`;
 }
 
 /** Carry out an order to the sweeps for her, and the answers. */

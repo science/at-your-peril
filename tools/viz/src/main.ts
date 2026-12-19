@@ -626,7 +626,7 @@ function damagePanel(frame: Frame): void {
       : `${esc(w.id.replace(/[-:]/g, " "))}, ${w.men} men${w.done !== undefined ? ` (done ${clock(w.done).slice(0, 5)})` : ""}`).join("; ")}` : "";
     // Her sweeps (sweeps.md; absent in older recordings): how they stand, all or half manned, the men tired, the push.
     const sw = v.sweeps;
-    const sweeps = sw ? `<br>sweeps: ${sw.state}${sw.state === "in" ? "" : `, ${sw.manned === "half" ? "half" : "all"} manned${sw.tired ? ", the men tired" : ""}${sw.push ? `, pushing ${(sw.push / 1000).toFixed(1)} kN` : ""}`}` : "";
+    const sweeps = sw ? `<br>sweeps: ${sw.state}${sw.state === "in" ? "" : `, ${sw.manned === "half" ? "half" : "all"} manned${sw.tired ? ", the men tired" : ""}${sw.push ? `, pushing ${(sw.push / 1000).toFixed(1)} kN` : ""}`}${sw.broken ? `, ${sw.broken} shot away` : ""}` : "";
     if (!v.damage) return `<div class="finding"><b>${esc(v.name)}</b>${work}${sweeps}</div>`;
     const d = v.damage!;
     const groups = Object.entries(d.out).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([g, n]) => `${esc(g)} ${n}`).join(", ");
