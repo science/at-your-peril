@@ -611,6 +611,23 @@ The plan and what was decided are in `the-coast.md`, "T103"; Faden read for CB0 
   A cast is written only with the land in sight too: the first landing of T103 was ejected because, in T100's lee
   shore in thick weather, casts written at his reckoned place matched the next cast and hid the stream setting her in.
 - **Found, not mended:** none yet.
+### Sweeps, S1 to S4, S6 and the god view's frame (2026-12-18, reckoning-adrift worktree, ce)
+
+- **Plan and status:** `docs/design/sweeps.md` (its "As built" says what differs); research in
+  `docs/references/sweeps.md`. Built what cannot move a coded fight; S5 (shot away), S7 (the French) and the deck page
+  and demo wait on 4b's T98 and T105 measure.
+- **The model:** `src/orders/sweeps.ts`. `ShipClass.sweeps` on the Albatross, the gun-brig and the lugger (left out of
+  the sail tables' fingerprint). A pull `"sweeps"` added each step by `stepSweeps`, called in `stepWorld` beside the
+  tows. The men are a work party `"sweeps"` (`parties.ts`): the watch, or at quarters the hands to spare and then the
+  after guns. Tired men load a tenth slower for half an hour (`gunPace(v, st, g, t)` in `guns.ts`).
+- **The orders:** the deck intent `{ kind: "sweeps", work: "out" | "half" | "in" | "relieve" }`, read by
+  `readSweeps` in `deck-lexicon.ts`, answered in `deck.ts` by `orderSweeps`; the same as an `OrderSpec` for the
+  officers' proposals. Help topic `sweeps`; the guide's "Sweeps" in `docs/player/sails.md`.
+- **The officers:** `becalmed` and `sails-drawing` (the master), `out-ranged` and `sweeps-tiring` (the first
+  lieutenant), in `findings.ts`, checked by `sweepsChecks` in `officers.ts`.
+- **Found:** the first command's officers are named, so a REPL test of their words must strip the speaker
+  (`test/cli/sweeps.test.ts`'s `words`). At quarters the first lieutenant asks first about the spare topsails; one
+  question is asked at a time.
 
 ### The smoke set and the staging pipeline's repo side (2026-12-18, tickets worktree)
 

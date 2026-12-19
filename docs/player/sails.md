@@ -437,6 +437,14 @@ them, or lay the sweeps in: a quarter of an hour's spell rests them. At quarters
 from guns still manned, and men back at their guns from the sweeps load a tenth slower for half an
 hour.
 
+**The officers offer them.** Becalmed, with an order that means her to move and no way on her, the
+master asks: "She'll not answer her helm in this, sir. Shall I get the sweeps out?" Once a breeze
+fills the sails and she makes 3 knots: "The sails are doing the work now, sir. Shall I lay in the
+sweeps?" At quarters in a calm, with an enemy whose broadside at that range outweighs ours (her
+long guns reaching where our carronades do not), the first lieutenant asks whether to sweep down
+on her, at the cost of the after guns' crews. After an hour at the sweeps he asks to relieve the
+men. "Yes" gives the order; "no" leaves it, and he will raise it again if it still matters.
+
 ## The sail drill
 
 `npm start sail-drill` puts her full and by under all plain sail in a moderate breeze (force 4)

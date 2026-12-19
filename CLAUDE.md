@@ -230,6 +230,10 @@ entry there, and here change only the line it changes.
   (`rudderDrag`, a foil's induced drag, stalling past 35 degrees), the helmsman eases small calls for helm
   (`ease`), she pitches at the encounter period and pitching in a head sea costs drive (`pitch.ts`); every sail
   table regenerated. Its "Status" says what moved and the faults found.
+- **Built 2026-12-18, sweeps, the first half** (`sweeps.md`): the Albatross, the gun-brig and the lugger row in a
+  calm, 1¾ to 2½ knots (`src/orders/sweeps.ts`), the men from the watch or the after guns, tiring after an hour;
+  "out sweeps", "man half the sweeps", "in sweeps", "relieve the men at the sweeps"; the master and the first lieutenant
+  offer them. The French use and the demo wait on 4b's measure; the words wait for the paid re-record.
 - **Built 2026-12-18, sailing directions** (`sailing-directions.md`, T104): `directions` below reads the book for the
   coast she is on (`src/coast/directions.ts`): Faden's *Petit Neptune Français* verbatim for Cape Frehel, La Fresnaye
   and Bréhat, the master giving his French fathoms in ours; Erquy road the game's own ("the Jersey pilots"); each set

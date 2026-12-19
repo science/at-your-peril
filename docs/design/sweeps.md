@@ -4,6 +4,10 @@ Status: plan, 2026-12-18 (at-your-peril-ce), with the user's answers of the same
 "Decided". The user said yes after T98 (`tickets.md`, T97's report from 4b): "Sweeps
 for brig-sloops, gun-brigs and luggers: yes, after T98, from a plan in the repo." The coordinator handed it to ce on
 2026-12-18. Build after 4b's T98 and T105 measure has landed, so that this does not move the fight figures under it.
+
+**Built 2026-12-18: S1 to S4, S6, and S8's god-view frame** (the coordinator, passing on the user's word: "Build the
+parts of sweeps that can't move a coded fight now"). Waiting on 4b's measure: S5 (sweeps shot away), S7 (the French),
+and the rest of S8 (the deck page, and the demo with both sides sweeping). "As built" at the end says what differs.
 The research is in `docs/references/sweeps.md`.
 
 ## What the user asked, and why it matters
@@ -147,10 +151,10 @@ her to move.
   "She'll not answer her helm in this, sir. Shall I get the sweeps out?" The proposal is the `sweeps` order. He does not
   offer while she is anchored, aground, or lying to on purpose (hove to, or lying by a prize or a boat).
 - **The master, a breeze coming.** Sweeps out, and she is making more than 3 knots under sail: "The sails are doing
-  the work now, sir. Lay in the sweeps?" The proposal is the order to lay them in.
+  the work now, sir. Shall I lay in the sweeps?" The proposal is the order to lay them in.
 - **The first lieutenant, at quarters in a calm.** An enemy is within the reach of her long guns and beyond the
-  reach of our carronades, and we are not sweeping: "She has the range of us, sir, and there's no wind to close her.
-  We might sweep down on her, if you'll spare the after guns' crews." The proposal is the `sweeps` order. This uses his
+  reach of our carronades, and we are not sweeping: "The *Vigilante* has the range of us, sir, and there's no wind to
+  close her. Shall we sweep down on her? It will cost the after guns' crews." The proposal is the `sweeps` order. This uses his
   watch on the captain's aims (`src/orders/lieutenant.ts`) and the rule that decides when a matter is raised again.
 - **The first lieutenant, the men tiring.** An hour after they came fresh to the sweeps: "The men at the sweeps are
   tiring, sir. Shall I relieve them, or rest them a spell?" The proposal is the order to relieve them; "rest them" lays
@@ -220,6 +224,36 @@ they are until step 6, when the officers first offer them.
 3. **The merchants' sweeps: not now.**
 4. **The demo:** the first command made calm, on a test world. No new level.
 5. **Boats towing her: later.** It is the next piece after this plan (below).
+
+## As built (2026-12-18, S1 to S4, S6, S8's frame)
+
+Where it lives: `src/orders/sweeps.ts` (the push, the turning, the party, tiring, the orders and their words),
+`ShipClass.sweeps` in the three classes, the deck order in `src/command/deck-lexicon.ts` and `src/cli/deck.ts`, the
+officers' four findings in `src/orders/findings.ts` and `sweepsChecks` in `src/orders/officers.ts`, the frame's
+`ShipFrame.sweeps` in `src/inspect/frame.ts`. Tests: `test/orders/sweeps.test.ts` (the model, 19), and
+`test/cli/sweeps.test.ts` (the first command made calm, through the REPL, 7). The golden runs are unchanged: no golden
+scenario is becalmed, so the officers never offer them there.
+
+What differs from the plan:
+
+- **The push** is the hull's own resistance at the class's calm speed (`resistanceCoeff × calm²`), times the share of
+  the men, the seaway and the tiring, falling from the calm speed to nothing at 4 knots (`SWEEP_STROKE_KN`). So each
+  class reaches its calm speed whatever its hull, and the figures in the classes are the period's speeds, not forces.
+- **The turning** is a couple of two lateral pulls at the ends of her length, as much as the helm's course is off, full
+  at 20 degrees (`TURN_FULL`), with an arm of 0.3 of her length (`TURN_ARM`, ESTIMATE, tuned so the Albatross turns 90
+  degrees in two to four minutes). While turning hard the forward push falls by as much.
+- **The first lieutenant's offer at quarters** asks whether her broadside at that range outweighs ours (`broadsideAt`),
+  not only whether her long guns reach beyond our carronades. The Albatross carries long sixes as well as carronades, so
+  "beyond our carronades" alone would not have been the true question; the weight of metal is.
+- **The master's becalmed offer** comes after the stalled grace (60 s), not while she is hove to, stopped on purpose,
+  lying to for a boat, aground or at anchor. Like the other offers it is not taken by a coded captain's plans: they
+  never accept offers, so the fight figures do not move.
+- **Relieving** draws the fresh men before releasing the tired ones, so at quarters they come from other guns' crews.
+  A crew partly drawn may appear in both parties; the tired loading falls on the men who were at the sweeps.
+- **The god view** shows the sweeps in the damage and work panel ("sweeps: pulling, half manned, the men tired, pushing
+  4.1 kN"), not yet drawn on the chart: the drawing comes with S8's deck page.
+- **The words** are queued for the paid re-record (`docs/review/rerecord-queue.md`): the Jev verb `sweeps` and the
+  model's kind `sweeps`; until then the lexicon reads them.
 
 ## Not in this plan
 

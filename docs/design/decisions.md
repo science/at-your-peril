@@ -3,6 +3,17 @@
 Newest first. Each entry records what was decided and why, so later sessions don't reopen
 settled questions.
 
+## 2026-12-18 (sweeps, built where they cannot move a fight)
+
+- **Sweeps are built in two halves** (the user's word through the coordinator): first everything that cannot move a
+  coded fight (the push, the turning, the men and their tiring, the orders, the officers' offers, the god view's
+  frame), now; the French use and the demo with both sides sweeping after 4b's T98 and T105 measure. The coded plans
+  never accept an officer's offer, so the officers' offers do not move the fight figures, and the golden runs hold.
+- **The push is set from the hull, not typed in:** each class's period calm speed (`SweepsSpec.calmKn`) and the hull's
+  own resistance there give the force, so a change to a hull keeps the speeds true (`docs/design/sweeps.md`).
+- **The first lieutenant offers to sweep down on an enemy when her broadside at that range outweighs ours**, not when
+  her long guns merely outreach our carronades: the Albatross has long sixes too.
+
 ## 2026-12-18 (the staging pipeline: the smoke set, measured)
 
 - **Landings go through a staging pipeline in coord, not a merge train** (the user's direction, 2026-12-18). A session

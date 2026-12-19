@@ -273,6 +273,11 @@ lieutenant says how many guns a side are left without crews. Half the sweeps cos
 After an hour at the sweeps the men tire and she slows, by about an eighth. Relieve them, or lay the
 sweeps in for a quarter of an hour's spell. Men back at the guns from the sweeps load a tenth
 slower for half an hour.
+
+The officers offer them when they matter. Becalmed with an order to move and no way on her, the
+master asks to get the sweeps out; once the sails draw again, to lay them in. At quarters in a
+calm, with an enemy whose broadside at that range outweighs ours, the first lieutenant asks to
+sweep down on her; after an hour at the sweeps, to relieve the men. "Yes" gives the order.
 More: docs/player/sails.md
 ```
 
