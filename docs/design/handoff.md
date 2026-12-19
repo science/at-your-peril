@@ -605,9 +605,9 @@ The plan and what was decided are in `the-coast.md`, "T103"; Faden read for CB0 
   `drawNotes`, `struckSoundings`, `notesWritten`.
 - **Kept:** `Career.charts` by coast name, `withChartNotes`; `LevelOptions.charts`, `CommandLogHeader.chartNotes`,
   `session.meta.chartNotes`; written back in `keepService` (`saves.ts`) and `play-career.ts`.
-- **Depends on ce's reckoning** for how often a cast is written: fixes by day on the coast's headlands and a real
-  doubt at a night level's start (`reckoning-adrift`). Until they land, few casts are written by day after the first
-  minutes, and a night level writes some in its first twenty minutes.
+- **How often a cast is written** is the master's doubt's: ce's fixes by day on the bay's charted points each quarter
+  hour, and a night level opening with his doubt from daylight (both landed 2026-12-18), so nothing is written at
+  night. The raid by day opens in haze where only Cap d'Erquy is made out: few are written until she closes the land.
 - **Found, not mended:** none yet.
 
 ### The smoke set and the staging pipeline's repo side (2026-12-18, tickets worktree)

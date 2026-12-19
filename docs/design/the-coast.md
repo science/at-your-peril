@@ -772,9 +772,11 @@ T103 in `tickets.md`; built 2026-12-18 in the `chart-learns` worktree (session 2
 ### Decided here (each an ESTIMATE, sent to the coordinator)
 
 1. **Two cables of doubt** for a cast to be written (the ticket's "a cable or two"). With a fix by cross bearings
-   allowing a cable, about a quarter of an hour of each glass under way at five knots qualifies; ce's fixes by day on
-   the coast's headlands, every quarter hour on a coast (their reply, 2026-12-18, being built in `reckoning-adrift`),
-   make it most of the day. Before them the raid by day wrote 10 of 134 casts, all in its first minutes.
+   allowing a cable, about a quarter of an hour of each glass under way at five knots qualifies. ce's fixes by day on
+   the bay's charted points, each quarter hour (landed 2026-12-18), make it most of the day wherever two points are
+   made out. Measured with the lead kept going for two hours at seed 1, hove to where each level opens: the raid by
+   night writes none (it opens with his doubt from daylight); the raid by day 10 of 134, as before, for in its haze
+   only Cap d'Erquy, at 3.8 miles, is made out at all until she closes the land; the anchorage 25 of 82.
 2. **100 m** for the water a note stands for, and **50 m** between notes: about half a chart block, and half of that.
 3. **The first note at a spot stands;** a later cast there is pencilled only.
 4. **Armed every two miles** in the bay, 1500 m at the cove: a quarter of the printed letters wrong, from Faden's
