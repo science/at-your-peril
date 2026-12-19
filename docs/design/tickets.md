@@ -330,6 +330,33 @@ ship. `help disguise` (or under colours), `docs/player/`, and `the-merchant-mast
 A first-command test of each: the merchant's doubt slowed and the cost paid. When it reaches main, tell the
 coordinator.
 
+### T121. The wind dial: the zone she cannot sail, and the view drawn apart (at-your-peril-75, after T118) (the user's UAT, 2026-12-19)
+
+The user: "showing on the little wind/heading diagram next to the compass: showing the points of sail that the ship
+can't go in makes sense. Right now there's some kind of grey area in front of the ship running downwind, which seems
+like the opposite indication: with the ship behind us, that grey triangle seems like it should be pointing backwards
+towards where the wind is coming from?"
+
+The grey wedge is not a zone of sailing: it is where the captain looks, as wide as the picture or the glass
+(`viewWedge`, `tools/deck/src/wind.ts`; drawn in `drawWindDial`, `main.ts`). Looking ahead, it points ahead. It reads
+as a no-go zone, and the dial has none.
+
+To change, the coordinator's defaults:
+
+1. **The zone she cannot sail,** drawn on the dial: a wedge centred on where the true wind comes from, each side as
+   far off the wind as she will lie close-hauled under the sail now set, by the master's figure (`closestToWind`,
+   `crew/helmsman.ts`; the master's knowledge, so the captain's: added to the captain's frame, `captain-frame.ts`,
+   as degrees off the true wind). Shaded with a soft red or hatching, unmistakably the wind's side, and moving
+   with the wind as the dial turns with her head. In a calm (no way to be had by the wind) it is not drawn.
+2. **The view drawn apart:** not a filled wedge but the picture's two edges as thin lines from the centre to the
+   rim, with a short arc between them at the rim, in the page's pale ink; with the glass up, its narrow field the
+   same way. Nothing filled but the zone.
+3. A unit test of the zone's angles (wind.ts is pure), and a browser picture of the dial running before the wind
+   (zone astern, the view's lines ahead) and close-hauled (her head at the zone's edge). The player guide's page on
+   the deck says what the dial shows.
+
+T118's plot may sit beside the dial: keep the two apart in the drawing. When it reaches main, tell the coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
