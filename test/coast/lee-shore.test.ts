@@ -40,7 +40,7 @@ function offTheShore(o: { y?: number; set?: number; slope?: number; heading?: nu
     cls: ALBATROSS, name: "Albatross", preset: "topsails", heading: o.heading ?? 65, speedKn: 4,
     wind: { from: 0, kn: o.windKn ?? 16 }, seed: 1, weatherliness: F5_WEATHERLINESS, origin: TEST_ORIGIN, coast: straightShore(o.slope),
   });
-  Object.assign(w.ships[0]!.ship, { x: -3500, y: o.y ?? 1200 });
+  Object.assign(w.ships[0]!.ship, { x: -3500, y: o.y ?? 1800 });
   w.current = { east: 0, north: -(o.set ?? 0) };
   if (!o.unbent) for (const a of tackleOf(w.ships[0]!)) if (a.id === "best-bower" || a.id === "small-bower") a.bent = true;
   return w;
@@ -107,7 +107,7 @@ describe("a lee shore: the master's anchor, let go in time (T100)", () => {
   });
 
   it("with the cables not bent, offers to bend them while there's room", () => {
-    const w = offTheShore({ set: 1.5, unbent: true, y: 2800 });
+    const w = offTheShore({ set: 1.5, unbent: true, y: 2900 });
     // The master's question of the cables in soundings, told no, comes first.
     const { q } = untilLeeShore(w, 1800);
     expect(q).toBeDefined();

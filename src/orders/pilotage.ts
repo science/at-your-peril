@@ -469,8 +469,12 @@ export function leeRoomPoint(world: World, v: Vessel, place: { x: number; y: num
 // he says letting go won't hold her and clawing off is the only course. He never lets go of his own accord.
 // ---------------------------------------------------------------------------------------------------------
 
-/** How often he notes her sea room to leeward (s), and over how long he judges whether she is losing ground (s). */
-const LEE_NOTE = 30, LEE_WINDOW = 300;
+/**
+ * How often he notes her sea room to leeward (s), and over how long he judges whether she is losing ground (s): ten
+ * minutes, so that one wear (to leeward by design) is weighed against the board after it (the raid's golden play: worn
+ * from hove to, five minutes held only the wear).
+ */
+const LEE_NOTE = 30, LEE_WINDOW = 600;
 /** Losing less than this over the window (m) is holding her own: a tenth of a knot. */
 const LEE_LOSING = 0.1 * KNOT * LEE_WINDOW;
 /** How far under her lee he looks for the shore (m): two miles. */
@@ -525,7 +529,7 @@ export function anchorRoom(world: World, v: Vessel, losing: number): { anchor: A
 
 /**
  * Losing ground on a lee shore (T100). He notes her sea room every LEE_NOTE; working to windward throughout the last
- * LEE_WINDOW and losing more than LEE_LOSING of it, with the ground within LEE_AHEAD at that rate, he speaks: with room
+ * LEE_WINDOW, going to leeward over the ground and losing more than LEE_LOSING of her room, with the ground within LEE_AHEAD at that rate, he speaks: with room
  * to let go and veer, he offers to bring her to (or, the cables not bent, to bend them first); without it, or the cable
  * too short for the depth, he says letting go won't hold her and clawing off is the only course (a level worse, so said
  * after a no). Not hove to (setting-down is that), coming to, at anchor or aground.
@@ -535,13 +539,17 @@ function leeShore(world: World, v: Vessel): Seen | null {
   const notes = (v.leeRoom ??= []);
   if (!notes.length || world.t - notes[notes.length - 1]!.t >= LEE_NOTE - 1e-9) {
     const sea = seaRoom(world, v);
-    notes.push({ t: world.t, room: sea?.room ?? null, working: clawing(world, v), ...(sea?.land ? { land: true as const } : {}) });
+    notes.push({ t: world.t, x: v.ship.x, y: v.ship.y, room: sea?.room ?? null, working: clawing(world, v), ...(sea?.land ? { land: true as const } : {}) });
     while (notes.length && world.t - notes[0]!.t > LEE_WINDOW + 1e-9) notes.shift();
   }
   const first = notes[0]!, last = notes[notes.length - 1]!;
   if (last.t - first.t < LEE_WINDOW - LEE_NOTE || first.room === null || last.room === null || !notes.every((n) => n.working)) return null;
+  // Losing ground: going to leeward over the ground, as the Anson "lost ground every tack" (not only standing in on
+  // one tack toward land on her lee bow, which closes it as she makes her board to windward), and her room with it.
+  const up = ((world.wind.meanDir) * Math.PI) / 180;
+  const windward = (last.x - first.x) * Math.sin(up) + (last.y - first.y) * Math.cos(up);
   const lost = first.room - last.room;
-  if (lost < LEE_LOSING) return null;
+  if (windward >= 0 || lost < LEE_LOSING) return null;
   const losing = lost / (last.t - first.t), seconds = last.room / losing;
   if (seconds > LEE_AHEAD) return null;
   const want = anchorRoom(world, v, losing);
