@@ -1515,6 +1515,7 @@ function rulingWords(d: Record<string, unknown>, world?: World): string | null {
   const rakedFrom = d.raking && typeof d.rakedFrom === "string" ? d.rakedFrom : null;
   if (d.ours) {
     if (rakedFrom && through) parts.push(`${through === 1 ? "Her shot" : `${cap(countWords(through))} of her shot`} ruled raking us from ${rakedFrom}, sir.`);
+    if (d.swept && men) parts.push("Her grape ruled over our rail, sir.");
     if (men) parts.push(`${cap(countWords(men))} of our people ruled out of action, sir, marked with red lead and sent below.`);
     for (const g of guns) parts.push(`${gunName(g).replace(/^the /, "Our ")} ruled dismounted.`);
     for (const s of away) parts.push(`Our ${SAIL_NAME(s)} ruled shot away: the hands are letting fly its sheets.`);
@@ -1533,6 +1534,7 @@ function rulingWords(d: Record<string, unknown>, world?: World): string | null {
   else if (through) parts.push(`I make it ${countWords(through)} shot through ${possessive(name)} side${d.raking ? ", raking her" : ""}, sir.`);
   if (lodged) parts.push(through ? `${cap(countWords(lodged))} more lodged without going through.` : `${cap(countWords(lodged))} shot lodged in ${possessive(name)} side without going through, sir.`);
   if (glanced) parts.push(through || lodged ? `${cap(countWords(glanced))} more glanced off.` : `${cap(countWords(glanced))} shot glanced off ${name} without going in, sir.`);
+  if (d.swept && men) parts.push(`Our grape over ${possessive(name)} rail, sir.`);
   if (men) parts.push(`I rule ${countWords(men)} of her people out of action.`);
   for (const g of guns) parts.push(`${gunName(g).replace(/^the /, "Her ")} ruled dismounted.`);
   for (const s of away) parts.push(`Her ${SAIL_NAME(s)} is ruled shot away.`);

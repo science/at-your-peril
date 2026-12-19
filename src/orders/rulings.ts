@@ -152,6 +152,8 @@ function decks(cls: ShipClass): { upper: number; spar: number } {
 
 /** Men put out of action on average by one ball through her (ESTIMATES). */
 const SPLINTERS = { side: 2.5, low: 1.25, bulwark: 2.0, ball: 0.4 } as const;
+/** Grape over her rail strikes the men within this far (m) fore and aft of where it crossed (ESTIMATE). */
+const OVER_RAIL_SPAN = 3;
 /**
  * Guns dismounted along a ball's sweep (raking-fire.md, R3; ESTIMATES): a carriage stands this far
  * (m) inboard of her side, and lies in the sweep if the ball's line passes within NEAR_GUN of it;
@@ -213,7 +215,7 @@ export interface Ruling {
   t: number;
   by: string;
   /** "lodged": it did not go through; "glanced": it struck the planks too slantingly to bite. */
-  kind: "through" | "lodged" | "glanced" | "sail" | "mast" | "rigging";
+  kind: "through" | "lodged" | "glanced" | "sail" | "mast" | "rigging" | "deck";
   /** A stay of this mast cut. */
   stay?: MastId;
   /** A ball through her: its sweep along her deck, in her frame (m forward of midships, to starboard), for the god view. */
@@ -546,6 +548,15 @@ export function rule(world: World, v: Vessel, s: Struck): Ruling | null {
     r.log.push(ruling);
     return ruling;
   }
+  // Grape and canister over her rail, through her people on deck (T105 item 6): a ball's harm, as through her side,
+  // among those near where it crossed. Round shot over the rail is not ruled (an idea only).
+  if (s.part === "deck") {
+    if (!multi) return null;
+    const u = Number(s.u), open: Deck = (cls.armament ?? []).some((g) => g.deck === "quarterdeck" || g.deck === "forecastle") ? "spar" : "upper";
+    const ruling: Ruling = { ...base, kind: "deck", men: putOut(rng, v, r, groupsNear(cls, open, u - OVER_RAIL_SPAN, u + OVER_RAIL_SPAN), poisson(rng, SPLINTERS.ball * pellets)) };
+    r.log.push(ruling);
+    return ruling;
+  }
   if (s.part === "sail") {
     const id = String(s.sail), spec = cls.sails.find((x) => x.id === id);
     const st = v.ship.sails[id];
@@ -796,7 +807,7 @@ export function stepRulings(world: World, struck: readonly GameEvent[]): { ours:
 /** One step's rulings on a ship, summed, as her umpire reports them. */
 function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
   const through = fresh.filter((x) => x.kind === "through").length, lodged = fresh.filter((x) => x.kind === "lodged").length;
-  const glanced = fresh.filter((x) => x.kind === "glanced").length;
+  const glanced = fresh.filter((x) => x.kind === "glanced").length, swept = fresh.filter((x) => x.kind === "deck").length;
   const men = fresh.reduce((n, x) => n + x.men, 0);
   const guns = fresh.flatMap((x) => x.guns ?? (x.gun ? [x.gun] : []));
   const away = fresh.filter((x) => x.kind === "sail" && x.away).map((x) => x.sail!);
@@ -811,7 +822,7 @@ function rulingsEvent(world: World, v: Vessel, fresh: Ruling[]): GameEvent {
   const significance = ours ? (heavy ? 2 : 1) : 1;
   return {
     t: world.t, type: "Ruled", significance,
-    data: { on: v.id, name: v.ship.name, ours, through, lodged, glanced, men, guns, away, holed, cut, stays, masts, wheel, leaks, raking, rakedFrom, heavy, by: [...new Set(fresh.map((x) => x.by))] },
+    data: { on: v.id, name: v.ship.name, ours, through, lodged, glanced, swept, men, guns, away, holed, cut, stays, masts, wheel, leaks, raking, rakedFrom, heavy, by: [...new Set(fresh.map((x) => x.by))] },
   };
 }
 

@@ -276,7 +276,7 @@ export interface EffectFrame {
   /** Seconds since it happened. */
   age: number;
   /** For a strike: hull, sail, mast or rigging; at a mark, its canvas or cask; at a battery, its parapet, a gun or its men. */
-  part?: "hull" | "sail" | "mast" | "rigging" | "canvas" | "cask" | "parapet" | "gun" | "men";
+  part?: "hull" | "sail" | "mast" | "rigging" | "deck" | "canvas" | "cask" | "parapet" | "gun" | "men";
 }
 
 export interface OfficersFrame {

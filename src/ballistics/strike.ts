@@ -106,7 +106,16 @@ export type Strike =
   | { part: "hull"; face: "side" | "bow" | "stern" | "deck"; side: GunSide; u: number; w: number; z: number; dir: P3; below: boolean; raking: boolean; inc: number; pellets: number }
   | { part: "sail"; sail: string; mast: MastId; u: number; z: number; pellets: number }
   | { part: "mast"; mast: MastId; section: string; u: number; z: number; pellets: number }
-  | { part: "rigging"; mast: MastId; u: number; z: number; pellets: number };
+  | { part: "rigging"; mast: MastId; u: number; z: number; pellets: number }
+  /** Over her rail, through her people on deck (T105 item 6): `w` across her where it crossed into the band. */
+  | { part: "deck"; u: number; w: number; z: number; pellets: number };
+
+/**
+ * Her people on deck stand above her rail by this much (m; T105 item 6, the user's decision 2026-12-18; ESTIMATE):
+ * heads and shoulders over the hammocks, and the men at the pins and the braces. A ball crossing it, over her hull's
+ * plan, passes through them; her side below stops only the balls that strike it.
+ */
+export const OVER_RAIL = 0.8;
 
 /** Her boxes as she lies now. */
 export function bodyOf(cls: ShipClass, ship: ShipState): Body {
@@ -314,6 +323,14 @@ export function strikes(body: Body, from: P3, to: P3, cone: { radius: number; pe
     }
     if (n > 0) found.push({ s: hull.s, stops: true, strike: { part: "hull", face, side: p.y >= 0 ? "starboard" : "larboard", u: p.x, w: p.y, z: p.z, dir, below: p.z < 0, raking: (face === "bow" || face === "stern") && along < RAKING, inc, pellets: n } });
   }
+  // Over her rail: the band where her people stand, entered from her side, bow or stern (from above is her deck).
+  const over = clipPlan(body.plan, a, { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, body.hull.z1, body.hull.z1 + OVER_RAIL, r, 1);
+  if (over && over.lo > 0 && over.edge >= 0 && above(over.lo)) {
+    const h = body.hull, p = lerp(a, b, over.lo), face = edgeFace(body, over.edge);
+    const frac = face === "side" ? share(p.x, p.z, r, -h.ha, h.ha, h.z1, h.z1 + OVER_RAIL) : share(p.y, p.z, r, -h.hn, h.hn, h.z1, h.z1 + OVER_RAIL);
+    const n = balls(frac);
+    if (n > 0) found.push({ s: over.lo, stops: false, strike: { part: "deck", u: p.x, w: p.y, z: p.z, pellets: n } });
+  }
   for (const m of body.masts) {
     const e = entry(m, a, b, r);
     if (!e || !above(e.s)) continue;
@@ -337,9 +354,16 @@ export function strikes(body: Body, from: P3, to: P3, cone: { radius: number; pe
   }
   found.sort((x, y) => x.s - y.s);
   const out: Strike[] = [];
+  let stopped: Strike["part"] | null = null;
   for (const f of found) {
+    // Her side stops the balls that strike it, not those of the same cone passing over her rail.
+    if (stopped) {
+      const left = cone.pellets - (out.find((x) => x.part === "hull")?.pellets ?? 0);
+      if (stopped === "hull" && f.strike.part === "deck" && left > 0) out.push({ ...f.strike, pellets: Math.min(f.strike.pellets, left) });
+      continue;
+    }
     out.push(f.strike);
-    if (f.stops) break;
+    if (f.stops) stopped = f.strike.part;
   }
   return out;
 }
