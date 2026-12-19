@@ -1198,12 +1198,13 @@ export function inquiryWords(q: Pick<Inquiry, "kind" | "facts"> & { proposal?: O
       return end(`${losing} We've ${fm} fathoms here, and room yet to veer ${cable} fathoms of cable.`);
     }
     case "enemy-shot": {
-      const who = f.name ? cap(f.name) : "The enemy";
-      if (f.back === "yes") return `${who} has gone back to round shot at our hull, sir.`;
-      const shot = ({ round: "round shot", grape: "grape", canister: "canister", chain: "chain shot", bar: "bar shot" } as Record<string, string>)[f.shot ?? "round"] ?? "round shot";
-      const small = f.shot === "grape" || f.shot === "canister";
-      const at = f.aim === "rigging" ? (f.shot === "round" ? "high, at our rigging" : "at our rigging") : small ? "into our decks" : "at our hull";
-      return `${who} is firing ${shot} ${at}, sir.`;
+      // Told from what arrived of her shot (enemy-fire.ts, T106).
+      const who = f.name ? cap(f.name) : "The enemy", she = f.name ? f.name : "she";
+      if (f.back === "yes") return `${who} is back to round shot at our hull, sir.`;
+      const high = f.aim === "rigging";
+      if (f.shot === "round") return `${who} is firing high, at our masts and rigging, sir.`;
+      if (f.shot === "grape" || f.shot === "canister") return high ? `${who} is firing ${f.shot} high, into our rigging, sir.` : `${cap(f.shot)}, sir: ${she} is sweeping our deck.`;
+      return `${who} is firing ${f.shot} ${high ? "at our rigging" : "at our hull"}, sir.`;
     }
     case "losing-water":
       return `We'll lose the water here before long, sir: on this falling tide she'll take the ground in ${aboutWords(Number(f.seconds))}.`;

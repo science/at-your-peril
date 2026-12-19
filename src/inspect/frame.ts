@@ -312,6 +312,12 @@ export interface OfficersFrame {
    * has nothing to reckon against, or the master is conning her (added 2026-12-03).
    */
   reckoning: { at: number; seconds: number; track: { x: number; y: number }[]; danger: { object: string; name: string; x: number; y: number; t: number; distance: number } | null } | null;
+  /**
+   * Each enemy whose shot has reached us (T106): what the first lieutenant judges she is firing and where, from what
+   * arrived, beside the truth, her captain's choice (the shot and aim of the last gun she fired at us, among those
+   * kept). Absent in older recordings and when none has fired at us.
+   */
+  enemyFire?: { name: string; judged: { shot: string; aim: string; changes: number }; truth: { shot: ShotKind; aim: string } }[];
   /** At quarters: when the drum beat, when she is cleared for action, and whether she is; null when not (added 2026-12-06, docs/design/quarters.md). */
   quarters?: { since: number; readyAt: number; cleared: boolean } | null;
   /** Where our captain is, once he has moved (the-chart-table.md, model 1): on deck or below, and where to on the ladder. */
@@ -1052,7 +1058,21 @@ function officersFrame(world: World): OfficersFrame {
     objectives: objectives(world),
     reckoning: reckoningFrame(world),
     quarters: quartersFrame(world),
+    ...enemyFireFrame(world),
     ...(world.cabin ? { captain: { at: world.cabin.at, to: world.cabin.moving?.to ?? null } } : {}),
+  };
+}
+
+/** What the first lieutenant has found of each enemy's fire, and the truth beside it (T106). */
+function enemyFireFrame(world: World): Pick<OfficersFrame, "enemyFire"> {
+  const found = Object.entries(ours(world).enemyFire ?? {});
+  if (!found.length) return {};
+  return {
+    enemyFire: found.map(([id, f]) => {
+      const her = world.ships.find((v) => v.id === id), me = ours(world).id;
+      const last = [...(her?.guns?.shots ?? [])].reverse().find((x) => x.target === me);
+      return { name: her?.ship.name ?? id, judged: { shot: f.shot, aim: f.aim, changes: f.changes }, truth: last ? { shot: last.shot, aim: last.aim } : { shot: "round" as ShotKind, aim: "hull" } };
+    }),
   };
 }
 

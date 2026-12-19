@@ -659,6 +659,10 @@ function officersPanel(frame: Frame): void {
     rows.push(`<div class="finding ${f.state}">${f.role}: ${f.kind.replace(/-/g, " ")} (${f.nature}), ${clockText}<br><span class="dim">proposes ${esc(f.proposal)}</span></div>`);
   }
   if (!o.findings.length) rows.push("<div>nothing noticed</div>");
+  // The enemy's fire as the first lieutenant judges it from what arrives, beside her captain's choice (T106; absent in older recordings).
+  for (const e of o.enemyFire ?? []) {
+    rows.push(`<div class="finding">first lieutenant: ${esc(e.name)} firing ${e.judged.shot} at our ${e.judged.aim} (${e.judged.changes} changes told)<br><span class="dim">truth: ${e.truth.shot}, laid at the ${e.truth.aim}</span></div>`);
+  }
   // Keeping station (absent in recordings before 2026-12-06).
   const st = frame.ships[0]?.station;
   if (st) {
