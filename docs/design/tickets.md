@@ -15,6 +15,136 @@ New orders in any ticket go to the lexicon and the fixture, with their Jev verb 
 in `docs/review/rerecord-queue.md`. **One paid re-record runs after the new-order work is built**
 (the user, 2026-12-11), on the user's approval of the spend.
 
+## Interview 2026-12-18, afternoon: the fair fight, the Pelican, mission 2's choices, the pipeline
+
+**Decided in the interview, no work needed:**
+- **The difficulty targets are for real damage** (fair fight about 50%, false colours about 75%). Umpires' figures
+  are reported but not targeted.
+- **False colours is not retuned now.** The user: "None of this may matter if 24lbr guns become the benchmark."
+  Re-measure after T97 to T99.
+- **Mission 2 keeps the fix by the lead** at the opening (1.9 to 3.7 km of doubt, fixed by a line of soundings).
+- **Mission 2's consequences stay as built** (`mission-2-joined.md`, J7: stranding on sand and on rock, men lost
+  ashore, the admiral's regard per marines lost, the close's letter). Judged in play.
+- **Seed sweeps stay in every staging round.** The user: "Keep in every round, but be conservative about how often to
+  run seed sweeps, so that ideally it's infrequent and development work takes up more of the wall clock for each
+  worktree." Hence T101.
+
+### T97. Why the close fight did not pay: carronades at close range, the Pelican's speed, ranging up (at-your-peril-4b) (the user, 2026-12-18)
+
+**The user** on the fair fight being too hard (5 and 7 wins of 20): "I don't want to nerf tactics. But as with
+first-command, I don't want the enemy captains to win because they execute tactics perfectly, their crews are
+perfect, and they have superior, continuous situational awareness. Playing from the first person is much harder, and
+gives a much stronger sense of how hard naval combat is to get right." And: "I want to try to keep period accuracy and
+physics. ... carronades are supposed to be much lighter than long guns, though their shot presumably are much heavier.
+They also load much faster I think? So the fact that the Vigilante is standing off successfully is peculiar. The idea
+of the period was I think 'take a broadside or maybe two on the quarter or nose, and close to cable length and stay
+there pounding the enemy.' With the weather gauge this should be do-able, but I wasn't able to do it at all in the last
+UAT." The Pelican "does feel like a bit of a slug in first-command".
+
+**Standing on for way stays** (it is a tactic). The investigation comes first, before any retune (the user's choice).
+Report to the main session with the fixes proposed; build only what is plainly a fault against period sources.
+
+1. **Carronades at one to two cables.** In the user's fight (`vigilante-fight-analysis.md`) the Pelican fired 67
+   rounds at the Vigilante, all but one inside two cables, and killed two of her men. Check our hit rate at 1 to 2
+   cables and the harm a 32-pound ball does to a small brig's side, guns and people against period accounts
+   (`docs/references/damage-reports.md`, actions of carronade sloops and brigs against gun-brigs and corvettes).
+   Check the carronade's rate of fire against the long gun's (`drill` in `src/ship/guns.ts`).
+2. **The Pelican's speed, light airs most of all.** Her targets are the Apollo's scaled by Froude's law on length
+   (`ALBATROSS_SPEED`, about 81%), at every strength of wind. In light airs speed goes more by sail area against
+   wetted surface than by length. Find period sailing reports of the Albatross or Cruizer class (the Admiralty's
+   reports of sailing qualities; captains' letters) and propose targets from them; recalibrate if they differ. The
+   gun-brig's targets are the Pelican's less a tenth (close-hauled) and about 3% (running): re-derive them from
+   the same reasoning.
+3. **Ranging up.** From 91 minutes the Pelican was within 1.1 to 2 cables for 36 minutes but on the brig's quarter,
+   chasing nearly bow-on, so her broadside seldom bore while his did. Say what a period captain does there (yaw to
+   fire and lose ground, crowd sail to range up on his beam, cross his stern to rake) and whether the game lets the
+   player do it: the orders, the master's sail work, the time it takes.
+4. Then re-measure the fair fight and false colours, 20 seeds, real damage, both plans, and report.
+
+### T98. French crews, not perfect: seamanship over tactics (at-your-peril-4b, after T97) (the user, 2026-12-18)
+
+**The user:** "Crews, not perfect. Misjudged tactics a bit but not suicidal. I think poor seamanship execution, not
+poor captain's tactics is the fault that I've read in historical accounts of the English beating the French time and
+again."
+
+1. French gun crews in 1796 slower to load and less accurate than ours, and slower and less sure in sail handling,
+   tacks and wears, each by the ship's drawn character (ESTIMATES, sourced in a research note where the period gives
+   figures). Their captains' tactics stay sound; a small chance of a poorer choice, never a suicidal one.
+2. Their awareness by lookouts' reports at intervals, with doubt, was not chosen: leave it as it is.
+3. Re-measure as T97's step 4.
+
+### T99. The armament choice: 24-pounder carronades for the 32s (at-your-peril-4b or a new session, after T97 and T98) (the user, 2026-12-18)
+
+**The user:** "between success in first-command and this fight, the captain is given the option to switch out the
+32lbrs for 24lbr carronades, and if he doesn't then losing [at] 35% and not using false colours is on the player's
+choice and agency. Intuitively a player will think 'why would [I] swap 32's for 24's?' And we should give him some
+expert support from the master and the 1st LT that while 'we won't hit harder, we'll be faster and more weatherly, and
+in many fights that can make the difference.'" Offered **at fitting out, before the first command, and again at every
+refit** (the user's choice: both).
+
+1. **Honest physics, period accuracy** (the user's choice). The guns' and the shot's weight, and their height, go
+   into her mass and stability (today `displacement` is fixed and a gun's `weightCwt` is not counted). Sixteen
+   32-pounder carronades at 17 cwt against 24-pounders at 13 cwt is about 3¼ tons, with the shot perhaps 5 tons: about
+   1½% of her displacement. So the swap makes her a little stiffer in a breeze and gains almost nothing in light airs.
+   The officers' advice says what it truly buys, by the model, not a promise the ship will not keep.
+2. The scene at fitting out and at refits, in the career frame (`the-career-frame.md`), with the master's and the
+   first lieutenant's counsel; the choice kept in the career save.
+3. Measure the fair fight with each armament after T97 and T98 and report. If the 24s turn out to matter little,
+   say so to the main session before building the scene.
+
+### T100. A lee shore: the master's anchor, let go in time (at-your-peril-75) (the user, 2026-12-18)
+
+**The user:** "Master should offer it, but there's a technique to follow which is to drop anchor before you need it
+(away from shore) and pay out cable to secure to the seafloor. So if the master thinks we are too close to shore,
+he'll complain/notice that dropping anchor here might not provide enough scope and beating back upwind away from shore
+might be the only option."
+
+1. When she is setting down on a lee shore, the master offers to let go an anchor **while there is still room for the
+   scope** she needs (`anchoring.md`'s scope rule by depth and weather), far enough off that she brings up before
+   the shore. He offers it early, not in extremity.
+2. Once she is too close for the scope, he says so: letting go here would not give her the cable to hold, and
+   clawing off to windward is the only course. He never lets go of his own accord.
+3. Research note first (anchoring in a lee-shore emergency: when, how far off, the scope, backing an anchor), in
+   `anchoring.md`'s research or a new section. New order phrasing through the parser, queued for the re-record.
+
+### T101. The staging runner waits for a batch (the coord-staging session, claude-coord) (the user, 2026-12-18)
+
+The user chose: a staging round starts once **3 landings** are staged, or the oldest staged landing has waited **30
+minutes**, not as soon as anything is staged. Fewer suites, more of the machine for development. Configurable per
+repository in `.coord.json` (e.g. `"batch": { "landings": 3, "waitMinutes": 30 }`), shown on the board ("next round
+at ... or at 3 landings"); `coord staging run` starts a round at once. at-your-peril's `.coord.json` gets the values.
+
+**Smaller choices, the same interview (defaults kept unless said):**
+- The raid's default landing stays **the strand**; the cove by order.
+- The raid's party stays in **one stand-in boat** for now; two real boats come later with the landing duties.
+- Grape aloft: **five men to a mast** stays (ESTIMATE).
+- The deck page: **keep the creak**; **no phosphorescence**.
+- **Faden's chart:** the user will fetch it by hand in a browser and say where the file is; then the old chart's sand
+  colours are added (the-coast.md, CB0).
+
+### T103. The old chart misleads more, and the captain's chart learns from his own casts (at-your-peril-21 or ce) (the user, 2026-12-18)
+
+**The user:** "Old chart misleads more. The old chart gets updated from casts that the ship makes if the ship's
+location is known (during the day, near a coast, a ship's position is effectively perfect - at night, nonexistent)."
+
+1. The period chart's bottoms and depths are wrong in more places than the dozen on the raid's sheet today: the
+   surveyor's bottoms from fewer casts (the-coast.md's bottom plan; ESTIMATES for how sparse).
+2. Each cast of the lead, by day near the coast, where the ship's position is known, is written onto the captain's
+   chart: the depth and the bottom at that spot, in the chart's period notation, correcting the old survey where they
+   differ. At night, or out of sight of land, her position is not known well enough and the cast is not placed (the
+   master's line of soundings still fixes her against the chart as now). Between the two, the rule follows the
+   master's doubt (`Reckoned.doubt`): a cast is placed only when his doubt is under a set figure (ESTIMATE, a cable or
+   two).
+3. The captain's chart keeps these corrections through the mission (and the career, for a coast visited again).
+
+### T102. A journal replay that never ended (unassigned) (found 2026-12-18)
+
+A `journal.ts replay` of a night-raid game (session 21's scratch file, `raidn/g.jsonl`, started 06:50) ran at 100% of
+a core for almost ten hours, after its worktree was ended; the main session killed it at 16:38. Find out whether the
+replay tool or the night raid can loop without end (a game that never reaches the replay's end, `--extra`), and make
+it stop with a message. And in every session's brief: put a time limit on debugging runs, and stop your own
+background processes before `coord end`.
+
 ## Underway (handed out 2026-12-11)
 
 Each session sends the main session a note when its list is done, and stops there for the UAT.
