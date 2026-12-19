@@ -18,8 +18,8 @@ fall about them and elsewhere in the ship, with each shock, and over a long figh
 - **Holding.** The crew serves its guns as drilled.
 - **Flagging.** The guns are served slower and laid worse. Flagging sail trimmers work the
   braces slower. The men still stand to their work.
-- **Breaking.** At a shock, a flagging crew may give way. Its men leave for the hatchways over
-  about a minute.
+- **Breaking.** At a shock, a crew may give way. Its men leave for the hatchways over about a
+  minute.
 - **Broken.** A few men stay by the guns, but the guns are silent. If the sail trimmers break,
   the braces are short-handed and the sails are worked slowly.
 - **Rallied.** Men coming back up to their guns, once the worst has passed.
@@ -31,9 +31,12 @@ The shocks are:
 - the enemy laying her aboard with her boarders at the rail;
 - boarders ordered away.
 
-A fresh crew does not break at a single shock; a worn one may. Losses alone never break a crew.
-The accounts of the period agree that men kept firing until a shock came, rather than fading
-away at the guns.
+Gunfire, a raking shot or a gun struck, shakes only a crew already worn. The others, the
+officers falling, a boarding and boarders ordered away, may break a crew that is still fresh,
+and a raw crew or one that does not believe in you is the likeliest to go. Losses alone never
+break a crew, and a crew with too few men left to work its gun does not break. The accounts of
+the period agree that men kept firing until a shock came, rather than fading away at the guns,
+and that most of them were still standing when they went.
 
 ## Victory and rest
 

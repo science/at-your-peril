@@ -1966,13 +1966,15 @@ It wears down as men fall about them and in the ship, with each shock, and over 
 A good company, and men who believe in their captain, stand far more than a raw one.
 
   flagging   guns served slower and laid worse, braces worked slower; the people still stand
-  breaking   at a shock, a flagging crew may give way: its men go below over a minute
+  breaking   at a shock, a crew may give way: its men go below over a minute
   broken     a few men stay, but the guns are silent; trimmers gone leave the braces short
   rallied    men coming back up to their guns
 
 The shocks: a raking shot (it shakes the guns at the end it comes in at), a gun dismounted with
 its men, the captain or the officers struck down, the enemy laying her aboard, boarders ordered
-away. A fresh crew does not break at one shock; a worn one may. Losses alone never break a crew.
+away. Gunfire shakes only a worn crew; the captain or the officers falling, a boarding or boarders
+ordered away may break a fresh one, a raw crew likeliest. Losses alone never break a crew, and a
+crew with too few men left to work its gun does not break.
 Men gone below do not repel boarders, and with most gone, boarders ordered away will not stir.
 
 The first lieutenant tells you as it happens:

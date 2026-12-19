@@ -12,7 +12,7 @@ import { snapshot } from "../../src/inspect/frame.ts";
 import { repelBoarders, REPEL_FACTOR, REPEL_READY_S, takenAfter } from "../../src/orders/repel.ts";
 import { billFor } from "../../src/crew/quarter-bill.ts";
 import { ensureGuns, gunPace, gunSkill, stepGuns } from "../../src/orders/guns.ts";
-import { boardedShock, boardOrdered, brokenShare, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S, QUIET_S, RECOVER_S, VICTORY_LIFT } from "../../src/orders/nerve.ts";
+import { boardedShock, boardOrdered, brokenShare, nerveNow, wearCurve, groupsAtQuarters, gunStruckShock, liftNerve, nerveShock, shockOdds, whereOf, BREAKING_S, QUIET_S, RECOVER_S, VICTORY_LIFT } from "../../src/orders/nerve.ts";
 import { nerveWords } from "../../src/present/text.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
@@ -97,10 +97,10 @@ describe("our nerve in action (K2)", () => {
     expect(nerveAt(0)).toBeLessThan(nerveAt(2));
   });
 
-  it("a fresh group never breaks at a shock; a worn one may, and then goes below and its guns fall silent", () => {
+  it("a fresh group never breaks at gunfire; a worn one may, and then goes below and its guns fall silent", () => {
     for (let seed = 1; seed <= 20; seed++) {
       const fresh = atQuarters({ seed });
-      expect(nerveShock(fresh, ours(fresh), "captain-down")).toEqual([]);
+      expect(nerveShock(fresh, ours(fresh), "raked")).toEqual([]);
       sail(fresh, 2);
       expect(groupsAtQuarters(fresh, ours(fresh)).every((g) => g.state === "holding")).toBe(true);
     }
@@ -228,9 +228,43 @@ describe("the odds at a shock (K2)", () => {
   it("rise as nerve falls, never at full nerve, and a raw crew is likelier to break than a seasoned one at the same nerve", () => {
     const par = { quality: 0, confidence: 0, belief: 0 };
     expect(shockOdds("raked", 1, par)).toBe(0);
+    expect(shockOdds("gun-struck", 1, par)).toBe(0);
     expect(shockOdds("raked", 0.3, par)).toBeGreaterThan(shockOdds("raked", 0.6, par));
     expect(shockOdds("raked", 0.4, { ...par, quality: -2 })).toBeGreaterThan(shockOdds("raked", 0.4, par));
     expect(shockOdds("raked", 0.4, { ...par, quality: 2 })).toBeLessThan(shockOdds("raked", 0.4, par));
+  });
+});
+
+describe("the shock breaks them, not the dead (the coordinator's direction after ce's measure, 2026-12-19)", () => {
+  it("the wear saturates: it flags at the same losses as before, and never runs to nothing however many fall", () => {
+    expect(wearCurve(0)).toBe(0);
+    expect(wearCurve(0.55)).toBeCloseTo(1 - FLAGGING, 2);
+    expect(wearCurve(1)).toBeLessThan(0.75);
+    expect(wearCurve(4)).toBeLessThan(0.95);
+    expect(wearCurve(2)).toBeGreaterThan(wearCurve(1));
+    // A poor crew with half its own men down and a fifth of the ship's: worn deep, still not at nothing.
+    const w = atQuarters({ quality: -2 }), v = ours(w), { crew } = crewAndGun(w);
+    strike(w, crew.id, Math.floor(crew.men / 2));
+    strike(w, "marines", Math.round(v.cls.complement / 5));
+    sail(w, 2);
+    expect(nerveNow(w, v, crew.id)).toBeGreaterThan(0.05);
+  });
+
+  it("the research's shocks can break a crew still fresh, a raw one likelier; gunfire breaks only a worn one", () => {
+    const par = { quality: 0, confidence: 0, belief: 0 }, poor = { ...par, quality: -2 };
+    for (const kind of ["captain-down", "officers-down", "boarded", "board-ordered", "fire", "gun-burst"] as const) {
+      expect(shockOdds(kind, 1, par)).toBeGreaterThan(0);
+      expect(shockOdds(kind, 1, poor)).toBeGreaterThan(shockOdds(kind, 1, par));
+      // Weighted much less by the wear than (1 - nerve) squared was: worn out, not many times likelier than fresh.
+      expect(shockOdds(kind, 0.1, par) / shockOdds(kind, 1, par)).toBeLessThan(4);
+    }
+  });
+
+  it("a gun crew with too few men left to work its gun is not rolled for at a shock", () => {
+    const w = atQuarters({ quality: -3 }), v = ours(w), { crew } = crewAndGun(w);
+    strike(w, crew.id, crew.men - Math.ceil(crew.men / 2) + 1);
+    sail(w, 2);
+    for (let i = 0; i < 30; i++) expect(nerveShock(w, v, "boarded", { by: "foe" })).not.toContain(crew.id);
   });
 });
 
@@ -241,7 +275,9 @@ describe("boarding (K2)", () => {
     boardedShock(w, v, "vigilante");
     boardedShock(w, v, "furet");
     expect(v.nerve!.shocks.map((s) => `${s.kind}:${s.by}`)).toEqual(["boarded:vigilante", "boarded:furet"]);
-    expect(Object.values(v.nerve!.groups).every((g) => g.jolts?.length === 2)).toBe(true);
+    // Two shocks' jolts each, and one of contagion from every other group that broke at them (a fresh crew may now).
+    const broke = Object.entries(v.nerve!.groups).filter(([, g]) => g.state === "breaking").map(([id]) => id);
+    for (const [id, g] of Object.entries(v.nerve!.groups)) expect(g.jolts?.length).toBe(2 + broke.filter((x) => x !== id).length);
   });
 
   it("people broken and gone below buy no time against the boarders, and those standing buy it all", () => {

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { stepRulings } from "../../src/orders/rulings.ts";
-import { liftNerve, nerveNow } from "../../src/orders/nerve.ts";
+import { liftNerve, nerveNow, wearOf } from "../../src/orders/nerve.ts";
 import { goTo } from "../../src/orders/cabin.ts";
 import { CHEER_LIFT, CHEER_S, COLOURS_LIFT, BELOW_COST, GUARD, groupsNamed, OFFICER_SLOWS, orderRally, STEADY_WITH } from "../../src/orders/remedies.ts";
 import { rulingsOf } from "../../src/orders/rulings.ts";
@@ -67,12 +67,14 @@ describe("the captain's remedies (--nerve)", () => {
     expect(orderRally(w, { kind: "rally", how: "officer", to: "after guns", who: "lieutenant" })).toMatch(/after guns/);
     expect(Object.values(v.nerve!.officerAt ?? {})).toContain("second-lieutenant");
     stepWorld(w);
-    const a0 = nerveOf(w, aft), f0 = nerveOf(w, fwd);
+    const a0 = nerveOf(w, aft), f0 = nerveOf(w, fwd), wore0 = wearOf(w, v, aft);
     struck(w, aft, 3); struck(w, fwd, 3);
     stepWorld(w);
     const fell = { aft: a0 - nerveOf(w, aft), fwd: f0 - nerveOf(w, fwd) };
     expect(fell.fwd).toBeGreaterThan(0.05);
-    expect(fell.aft).toBeCloseTo(fell.fwd * OFFICER_SLOWS, 2);
+    // The after guns feel half the rise in their own wear (on K2's saturating curve the two groups, starting from
+    // different wear, rise by different amounts for the same men struck).
+    expect(fell.aft).toBeCloseTo((wearOf(w, v, aft) - wore0) * OFFICER_SLOWS, 2);
     // Sent elsewhere, what he saved them stays; what comes after is felt in full.
     orderRally(w, { kind: "rally", how: "officer", to: "forward guns", who: "lieutenant" });
     stepWorld(w);

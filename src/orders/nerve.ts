@@ -7,7 +7,8 @@
  * - **Worn down** by the share of the group's own men struck, and of the ship's, against how far its temper will bear
  *   (`breakShare`); by jolts that pass off (a shock, a group beside it breaking); by fatigue (men back from the sweeps).
  * - **Flagging** below FLAGGING: its guns served slower and laid worse.
- * - **Breaking** at a shock, by a roll whose odds rise as nerve falls (a fresh group never breaks): over BREAKING_S its
+ * - **Breaking** at a shock, by a roll set by the shock's kind and the group's temper, shaded by its wear (gunfire
+ *   breaks only a worn group; the research's triggers may break a fresh one; `shockOdds`): over BREAKING_S its
  *   men go below, but for a core (CORE), and its guns fall silent. Never of itself, by losses alone: "the usual pattern
  *   is not a slow fade at the guns. A crew kept firing until a shock came" (the research's short answer).
  * - **Broken**: gone below. A guard at the hatchways (`NerveState.guard`, K3) holds its share at their quarters.
@@ -58,12 +59,22 @@ export const RECOVER_S = 3600;
 export const STEADY = FLAGGING + 0.05;
 
 /**
- * Each shock's odds of breaking a group at the end of its nerve (ESTIMATES): times (1 - nerve) squared, so a fresh
- * group never breaks and a worn one often does. The research's section 4: the officers falling is the strongest single
+ * Each shock's odds of breaking a group at the end of its nerve (ESTIMATES; `shockOdds` weighs them by FRESH_ODDS and
+ * the group's wear and temper). The research's section 4: the officers falling is the strongest single
  * driver, then boarding, then explosions, fire and burst guns; raking breaks the guns it sweeps.
  */
 export const SHOCK_ODDS: Readonly<Record<ShockKind, number>> = {
   "captain-down": 0.7, "officers-down": 0.5, boarded: 0.6, "board-ordered": 0.5, fire: 0.5, "gun-burst": 0.4, raked: 0.3, "gun-struck": 0.3,
+};
+
+/**
+ * The share of each shock's odds that holds against a group still at full nerve (ESTIMATES). The research's triggers
+ * (the officers falling, being boarded or ordered to board, fire, a gun bursting) broke crews with most of their men
+ * standing, the poor ones at the first of them; gunfire alone "rarely broke a sound crew" (morale-in-action.md), so a
+ * raking shot or a gun struck breaks only a crew already worn.
+ */
+export const FRESH_ODDS: Readonly<Record<ShockKind, number>> = {
+  "captain-down": 0.3, "officers-down": 0.3, boarded: 0.3, "board-ordered": 0.3, fire: 0.3, "gun-burst": 0.3, raked: 0, "gun-struck": 0,
 };
 
 /** One group at quarters, as K3 and K4 read it. */
@@ -111,7 +122,22 @@ export function wearOf(world: World, v: Vessel, id: string): number {
   const strain = (OWN_WEIGHT * own + SHIP_WEIGHT * ship) * (1 - rested) + tired;
   const temper = companyOf(v).groups[id] ?? { quality: 0, confidence: 0, belief: 0 };
   const jolt = (g.jolts ?? []).reduce((n, j) => n + j.amount * Math.max(0, 1 - (world.t - j.at) / JOLT_S), 0);
-  return strain / breakShare(temper) + jolt;
+  return wearCurve(strain / breakShare(temper)) + jolt;
+}
+
+/**
+ * The strain, as a share of what a group will bear, at which half its nerve is gone (ESTIMATE). Set so that it flags
+ * (FLAGGING) at the same losses as when the wear ran straight to nothing at what it would bear (x = 0.55).
+ */
+export const HALF_WEAR = 0.45;
+
+/**
+ * How much of its nerve a group's strain has taken (strain over what it will bear in, 0 to 1 out): it saturates, so a
+ * crew deep in its losses is badly shaken but never at nothing. Nerve measures fear, not the dead: a crew breaks at a
+ * shock while it still has men (the coordinator's direction after ce's measure, 2026-12-19; morale-in-action.md).
+ */
+export function wearCurve(x: number): number {
+  return x <= 0 ? 0 : x / (x + HALF_WEAR);
 }
 
 /** Her groups at quarters, with their nerve and state (K3's remedies and K4's striking read these); none with nerve off. */
@@ -165,6 +191,7 @@ export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { gro
     const nerve = nerveNow(world, v, id);
     (g.jolts ??= []).push({ amount: SHOCK_JOLT, at: world.t });
     if (g.state !== "holding" && g.state !== "flagging") continue;
+    if (tooFewToBreak(v, id)) continue;
     if (rng.next() < shockOdds(kind, nerve, companyOf(v).groups[id] ?? PAR_TEMPER)) { breakGroup(world, g); broke.push(id); }
   }
   for (const id of broke) for (const [other, g] of Object.entries(n.groups)) if (other !== id) (g.jolts ??= []).push({ amount: CONTAGION, at: world.t });
@@ -172,13 +199,22 @@ export function nerveShock(world: World, v: Vessel, kind: ShockKind, data: { gro
 }
 
 /**
- * The odds that a shock breaks a group: SHOCK_ODDS times (1 - nerve) squared, so a fresh group never breaks, times how
- * much less than an ordinary crew it can stand (an ordinary crew's breakShare over its own), so a raw crew panics at a
- * shock a seasoned one takes (the Spanish landmen at St Vincent; morale-in-action.md). ESTIMATE, tuned on the escorts
- * measure: at par a group broke in 2 of 10 fights, a poor crew (quality -2) in 2 of 10 before this factor.
+ * The odds that a shock breaks a group: SHOCK_ODDS, times how much less than an ordinary crew it can stand (an ordinary
+ * crew's breakShare over its own), so a raw crew panics at a shock a seasoned one takes (the Spanish landmen at St
+ * Vincent; morale-in-action.md), times its wear weighed lightly: FRESH_ODDS of the odds hold at full nerve, the rest
+ * rise with (1 - nerve). So the shock is what breaks a crew, by its kind and the crew's temper, and the wear only
+ * shades it (the coordinator's direction after ce's measure, 2026-12-19). ESTIMATES, not tuned to a figure.
  */
 export function shockOdds(kind: ShockKind, nerve: number, temper: Temper): number {
-  return Math.min(0.95, SHOCK_ODDS[kind] * (1 - nerve) ** 2 * (breakShare(PAR_TEMPER) / breakShare(temper)));
+  const fresh = FRESH_ODDS[kind];
+  return Math.min(0.95, SHOCK_ODDS[kind] * (fresh + (1 - fresh) * (1 - nerve)) * (breakShare(PAR_TEMPER) / breakShare(temper)));
+}
+
+/** A gun crew with fewer than half its men left cannot work its gun (crewPace), and is not rolled for at a shock. */
+function tooFewToBreak(v: Vessel, id: string): boolean {
+  const g = billFor(v.cls).groups.find((x) => x.id === id);
+  if (!g || g.kind !== "gun-crew") return false;
+  return g.men - (v.rulings?.out?.[id] ?? 0) < Math.ceil(g.men / 2);
 }
 
 function breakGroup(world: World, g: GroupNerve): void {
