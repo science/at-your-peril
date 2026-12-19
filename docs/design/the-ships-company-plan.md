@@ -1,0 +1,282 @@
+# The ship's company, first steps: nerve in action, belief in the captain, the officers' skills
+
+Status: **a plan for the user's go-ahead** (K0, written overnight 2026-12-18 to 19 by session 21). Nothing here is
+built. It expands `ships-company.md`'s work breakdown into a milestone plan, brought forward into chapter 1 as
+`the-full-game.md` proposes (roadmap step 4, "the officers' skills"), and built around nerve in action, the user's
+"vital element". The research behind it: `docs/references/morale-in-action.md` (crews in action, 1796 to 1814) and
+`docs/references/ships-company-research.md` (the station and quarter bills, discipline and punishment, cutting-out
+actions, men risen from the lower deck).
+
+## The user's direction, verbatim
+
+> It will be the vital element and why a popular captain that the crew believes in wins fights. That's both good
+> for RPG motivation and period accurate. (2026-12-18, of nerve in action)
+
+> A game about ship "unit cohesion" -- getting to know the officers and crew, developing mutual loyalty and respect,
+> and becoming an effective team. (2026-12-09)
+
+And what the user settled for the company on 2026-12-05 (`ships-company.md`): rapport is one number per person and
+per group, with a separate confidence, and a ledger keeping the causes; no numbers in the game, the player learns
+the ship's mood through people whose reports are filtered by their own rapport; skill and rapport go well above
+par as well as below it; named hands; cutting out planned in parts and resolved in beats.
+
+## The plan in brief
+
+The ship's people stop being a fixed, perfect machine. Each group of the quarter and station bill has a **quality**
+(the mix of its men: able, ordinary, landsmen, drafts, foreigners), a **confidence** in itself and the ship, and a
+**belief in the captain**. In action each group has a **nerve** that holds while the guns are served, wears down as
+men fall around it, under a raking fire and with fatigue, and at a **shock** (the captain or most officers struck
+down, an explosion or a cry of fire, a gun bursting, the enemy coming aboard, an order to board) may break, mostly
+all at once: the guns served slower, men slipping below, a party that will not board, and at the end the people
+looking aft for the colours to come down. A core of eight to twenty men fights on.
+
+Where a crew breaks is set by its quality and its belief in the captain. A popular captain whose people believe in
+him fights on past the point where a hated one's crew runs below. That belief is made by the captain's treatment of
+his people over missions (the ledger), and shown in a fight by what the officers say and the ship does, never as a
+number. The captain has the period's remedies as orders: the hatches laid and a guard posted, an officer sent to
+the flagging guns, a cheer, the colours declared nailed, his own example on the quarterdeck. The enemy's crews have
+nerve too, and a French captain strikes when his people will not fight on, as well as by his tallies.
+
+Around that core come the first pieces of the company that `the-full-game.md` brings forward: the officers' skills
+as modifiers either side of par, the treatment ledger that replaces the career's single numbers for spirits and
+regard, confidence built by results, and the first promotions as choices between missions.
+
+## Where it follows from
+
+What exists, and what each step reads or replaces:
+
+- **The quarter bill** (`src/crew/quarter-bill.ts`): every class has gun crews (one per pair of guns), the sail
+  trimmers, boarders and marines, with men in each. Casualties are drawn among them by the ship's own dice
+  (`damage.ts`); the first lieutenant makes up crews short of men (T19); work parties take men away (`parties.ts`).
+  These are the groups nerve is kept for.
+- **`CrewSkill`** (`src/ship/types.ts`): the captain's seamanship, the master's skill and the company's training,
+  one set per ship, read by the sailing and gunnery models. `AVERAGE_CREW` is par.
+- **The career** (`src/exercise/career.ts`): each officer's **regard** for the captain and the company's **spirits**,
+  small hidden whole numbers (about -3 to +3), moved by scenes and outcomes (`standing.ts`, `scenes.ts`,
+  `service.ts`), and a **ledger** of obligations and grudges ashore with their causes.
+- **Officers who keep their doubts** (`raid.ts`, `flawsIn`): at the raid's council an officer whose regard is below
+  -2 does not raise the flaw he sees. The first consumer of rapport, already built.
+- **Fatigue** (`sweeps.ts`, ce): men back from the sweeps load slower for a time (`TIRED_LOADING`), and the first
+  lieutenant reports the sweeps tiring. Nerve's first input from fatigue is here.
+- **Striking** (`strike.ts`): a French captain strikes by his resolve and what he has been told of his men down and
+  guns dismounted. It reads no nerve yet; `the-full-game.md` (pillar 1) adds a broadside's shock to it later.
+- **The officers' findings** (`findings.ts`): every officer's report is a finding with a role, a nature and a matter;
+  nerve's reports join them.
+
+## The models
+
+### 1. The company in groups
+
+The groups are the quarter bill's and the station bill's (the research note, section 1): each gun crew, the sail
+trimmers, the boarders, the marines, the powder division; at sea the topmen of each mast, the forecastle men, the
+afterguard and the waisters. A man belongs to one quarter and one station, as he did; the game keeps groups, never
+250 men.
+
+Each group carries, hidden:
+- **Quality:** from its mix of ratings (able, ordinary, landsman) and of how they came (volunteers, pressed men,
+  drafts from the receiving ship, foreigners, followers of the captain). Set at commissioning, moved by losses and
+  new hands. Three bands for the model, poor, ordinary and good, read from the number.
+- **Confidence:** its belief in itself and the ship. Built by success (exercises well done, actions won, prizes),
+  lost by failure, defeat and heavy losses.
+- **Belief in the captain** (the design's rapport): how it stands with him, from the ledger of his treatment
+  (model 5). The career's company `spirits` becomes the average of the groups' belief; each officer's `regard`
+  becomes his own rapport.
+
+Par is today's ship: every group ordinary in quality, confidence and belief, and `CrewSkill` derived from the groups
+equals `AVERAGE_CREW` exactly. Golden and every replay are unchanged at par.
+
+### 2. Nerve in action
+
+Each group at quarters has a **nerve**, started when she beats to quarters from its confidence and its belief in the
+captain, by its quality:
+- **Worn down** by the share of the group struck down at its own guns, by a raking fire along its deck (raking-fire.md
+  already knows which guns a raking shot sweeps), by fatigue, and by being plainly outgunned ("she's too heavy for
+  us").
+- **Broken at a shock,** by a seeded roll whose odds rise as nerve falls: the captain struck down, most of the
+  officers down, an explosion or a cry of fire, a gun bursting, the enemy boarding, an order to board.
+- **The breaking points** (the research note's rough figures, ESTIMATES): a poor group may break at 5 to 25% of its
+  men struck down, an ordinary one at 25 to 40%, a good one seldom before 40 to 60%, and there the decision to strike
+  is the officers', not the men's. Length of action alone does not lower it.
+
+**How it shows,** in what the ship does:
+- **Flagging:** the group's guns served slower and laid worse (`gunPace` and the laying error read it).
+- **Breaking:** men leave the guns for the hatchways; a crew's guns fall silent; the sail trimmers do not answer the
+  braces; boarders ordered away do not stir.
+- **Broken:** the group is gone below, but for a core (eight to twenty men in a ship, a man or two at a gun) that
+  fights on. When most groups have broken, the people look aft for the colours to come down.
+
+**How it is told,** never as a number: the first lieutenant and the officers of the quarters say it as they see it,
+filtered by their own rapport (a feared captain hears it late): "The men at the after guns are flagging, sir." "The
+waist is thinning, sir: men going below." "They'll not board, sir. Not twenty will follow." "They're running below,
+sir!" These are findings like the others, with the auto-pause's rules.
+
+**Nerve at the boats and ashore** uses the same model for a party: a party in the boats or ashore is a group, and a
+landing's or a raid's beats read its nerve.
+
+### 3. The captain's remedies
+
+The period's remedies are the captain's orders, each read by the parser like any order (lexicon, Jev, the model, a
+re-record):
+- **"Lay the hatches" / "post a guard at the hatchways":** the hatches laid at quarters with a midshipman posted at
+  each ladder (Falconer 1780, "Engagement"; Leech on the *Macedonian*, 1812). Breaking then costs fewer men below.
+  Afterwards a ledger event of its kind: firm, and fair if it was needed.
+- **"Mr Hale, to the after guns":** an officer sent to a flagging group steadies it, by his own rapport with the men,
+  and is exposed there.
+- **"Give them a cheer":** a lift to every group's nerve, small and short (Leech: "Our men kept cheering with all
+  their might").
+- **"The colours stay"** (or "nail the colours"): his resolve made visible, as Troude did in the *Formidable* (1801),
+  a large lift to a faltering crew that believes in him, and nothing to one that does not.
+- **His own example:** the captain on the quarterdeck in sight of the men steadies them; it also exposes him, and his
+  fall is the worst shock of all. A captain who goes below in action costs every group's nerve.
+- **Afterwards:** a court martial for a lost ship asks whether the people did their utmost (the 1749 Act kept a
+  captured crew's pay only if they had); the captain's letter and the court's findings go in the ledger.
+
+Before a fight, the captain's treatment over the weeks before decides more than any remedy: a crew that believes in
+him starts with nerve to spare.
+
+### 4. The enemy's nerve
+
+Every ship's groups have nerve by the same rules. The French crews of 1796 are often poor (the *Unité*'s conscripts
+and Vendéens, the *Sensible*'s galley oarsmen): their nerve starts low, and a raking broadside or a boarding breaks
+them. `strike.ts` reads her people's nerve as well as her tallies: a French captain whose people have gone below
+strikes. The coded opposing captain's choices read it too (close to board a crew that is wavering). Here the
+broadside's shock of `the-full-game.md`'s pillar 1 reaches the decision to strike.
+
+### 5. The treatment ledger, and belief
+
+One ledger for the company and the officers, beside the career's ledger ashore (the same shape: who, kind, cause,
+when), as `ships-company.md` section 3 has it: each event once, with who saw it and what kind it was. Belief and
+rapport are computed from it with decay. The kinds, first: praise and blame (public or private), a punishment and
+whether it was fair, a fair or unfair call (the officers' advice taken or brushed off, already recorded), a victory,
+a defeat, needless losses, a promise kept or broken, the captain's conduct in action (on deck, below, the remedies
+used), prizes and luck, food and grog, liberty. The career's single numbers become views of it: `spirits` the
+groups' belief, `regard` the officers' rapport, so the scenes and outcomes already written keep their effects.
+
+Reports on the ship's mood (the first lieutenant's, the surgeon's frank talk, the coxswain's gossip) say why, from
+the ledger's causes, filtered by each reporter's rapport. The god view shows the true values and the ledger.
+
+### 6. The officers' skills as modifiers
+
+`ships-company.md` section 2's rule, "no skill without a consumer". The first skills are those whose consumers are
+already in the game and today fixed at a perfect standard:
+- **The first lieutenant's foresight:** whether he offers the spare topsails at quarters (`spares-below`), whether
+  he makes up the crews himself; his leading of a party (nerve's lift when he leads it).
+- **The officers of the quarters:** knowing the guns' true reach (a poorer one trusts the printed tables and
+  advises opening fire with carronades beyond their range), reading the fall of shot.
+- **The master:** how reliably he reads his tables (`the-con.md`, K2), his pilotage (the coast's errors).
+- **The surgeon:** the share of the wounded who die (`damage.ts`'s killed-and-wounded draw).
+Each is a modifier either side of par, with a test above and below it, and par unchanged. Each officer's skill is
+hidden and told in words: by what he does, by the muster book's remarks, and by his messmates.
+
+### 7. Confidence and growth
+
+Confidence rises by success and falls by failure, from the missions' outcomes (`standing.ts` already moves the
+company's spirits by outcome) and from exercises: working up's trials and the mark scored become a group's
+experience. Drill becomes an order ("exercise the great guns"), costing time and, for the guns, powder. Skill
+decays slowly without it. Kept small in this milestone: results and drill, not the full growth of section 4 of
+`ships-company.md`.
+
+### 8. The first promotions
+
+Between missions (the interludes, `the-career-frame.md`), the captain decides who rises: rate a man captain of a
+top or of a gun; give a midshipman an acting order; recommend his first lieutenant for promotion (and lose him to
+another ship); and, rarely, take a man from the lower deck onto the quarterdeck (the research note, section 4). The
+first named hand comes from nerve itself: a man of the core who fought on when his group broke, if an officer who
+saw it tells the captain (the two gates of `ships-company.md` section 6). Named hands in full (traits, placing them,
+their weight in the casualty draw) stay in the later steps.
+
+## Steps, each ending playable
+
+Each step is test-first, lands green, and comes with its god-view layer, help topic, guide page and demo script.
+Nothing that changes a fight's difficulty is turned on before the user's playtest of the first command (the
+overnight plan's rule): nerve comes behind an option, `--nerve on|off` (as `--damage` and `--escorts` came), off
+by default until the user turns it on.
+
+- **K0. This plan and the research note.** (Tonight.)
+- **K1. The company in groups.** Groups from the quarter and station bill, with quality, confidence and belief,
+  hidden; the career's spirits and regard read from them; `CrewSkill` derived; golden and every replay unchanged at
+  par. The first lieutenant answers "how are the people?" in words. God view: a Company panel. **Playable:** the
+  first command's sloop, her people as the career has them, told by the first lieutenant.
+- **K2. Our nerve in action.** Nerve per group at quarters, worn down and broken at shocks; flagging, breaking and
+  the core; the officers' reports; behind `--nerve`. **Playable:** the first command with nerve on: a fight in which
+  a poor crew's after guns flag under a raking fire and the waist runs below when the *Vigilante*'s people board.
+  Demo script and a strategies test on seeds.
+- **K3. The remedies.** The orders (hatches and guard, an officer to the guns, a cheer, the colours stay, the
+  captain's example), each through the parser (intents, lexicon, fixtures; Jev verbs and model kinds queued for the
+  re-record). **Playable:** the same fight rallied by the captain's orders.
+- **K4. The enemy's nerve.** Every ship's groups; the French crews by their quality; `strike.ts` reading nerve; the
+  coded captain's choices reading it. **Playable:** the first command with French crews that break at a raking
+  broadside or a boarding; the 20-seed measure, nerve on and off, reported for the user's playtest.
+- **K5. The treatment ledger.** Events written by missions 1 and 2, the interludes and the fight; belief and
+  rapport computed with decay; spirits and regard as its views; the reports on the ship's mood saying why, filtered.
+  **Playable:** the career through missions 1 and 2, the first lieutenant's report and the papers telling the
+  people's mood and its causes; the same fight fought by a loved and a hated captain, side by side in the harness.
+- **K6. The officers' skills.** The first four (model 6), above and below par, from the career's people (each
+  officer's character line gains a skill). **Playable:** mission 1 with a first lieutenant who does not think of the
+  spare topsails, and an officer of the quarters who would open fire with the carronades at long range.
+- **K7. Confidence and drill.** Results and exercises raising confidence; "exercise the great guns" as an order;
+  slow decay. **Playable:** working up's trials and the mark raising the gun crews' confidence, told.
+- **K8. The first promotions.** Interlude choices: rating, an acting order, a recommendation, a man from the lower
+  deck; the first named hand from the core who stood. **Playable:** the interlude after mission 2 with a man to
+  rate and an officer to recommend, and the next mission played with the change.
+
+Later, as `ships-company.md` has them: named hands in full, losses from above and threads to recover them, the
+scene engine's aboard scenes, the cutting out (its research now in the note), scenes ashore and the NPC cast.
+
+## Fit with the architecture
+
+As `ships-company.md` section 9: a `company` folder at rank 1 (groups, quality, confidence, belief, nerve's pure
+rules, the ledger's shape), read by `crew` (rank 3) and `orders` (rank 4), which writes ledger events and runs nerve
+in the world step. Every chance through the world's `Rng`, nerve's shocks by the ship's own dice as casualties are
+now (so the umpires' are not moved). The career save carries the company between missions.
+
+## The normal way and the smart way (proposed)
+
+- **The normal way:** fight as now. A crew of ordinary nerve holds through a fair fight, and the first command's
+  par is unchanged.
+- **The smart way:** keep your people's nerve and break the enemy's. Lay the hatches before she boards; send an
+  officer to the guns being raked; rake the enemy where her poor crew will break, and board her when her waist is
+  thinning; and over the missions before, treat the people so that they believe in you.
+
+## What makes it fun, and the risks to that
+
+- **What should be fun:** the moment a fight turns on people, not timber: the after guns falling silent, the
+  first lieutenant's "they're running below, sir!", and the captain's answer; a crew he built over two missions
+  holding where the enemy's breaks; the man who stood, rated captain of the gun afterwards.
+- **Risk: hidden numbers feel like bad luck.** Answer: nerve breaks at shocks the player sees (the captain struck,
+  the boarding), is told as it wears down, and the papers say afterwards why the people stood or broke.
+- **Risk: the player's crew breaking feels unfair.** Answer: an ordinary crew holds through a fair fight; breaking
+  needs a poor crew, a bad treatment record or a disaster; the remedies are his.
+- **Risk: difficulty moves under the user's playtest.** Answer: `--nerve`, off until the user turns it on.
+- **Risk: punishment as play.** How flogging is shown is a question below; the plan keeps it in reports and ledger
+  entries, not on screen.
+
+## Decided here (defaults taken overnight, for the user to overrule)
+
+1. **Nerve per group, not per man,** with a core that fights on when the group breaks; the groups are the quarter
+   bill's.
+2. **The breaking points from the research note's rough figures** (poor 5 to 25%, ordinary 25 to 40%, good 40 to
+   60% struck down), as ESTIMATES to tune after play.
+3. **Shocks drive breaking; length of action does not,** as the record shows.
+4. **The career's spirits and regard become views of the ledger,** so everything already written keeps its effect.
+5. **Behind `--nerve`, off by default,** until the user's playtest of the first command.
+6. **"A guard at the hatchways"** names midshipmen, not marines: the research note found marines there only in a
+   1905 writer.
+7. **The first skills are those with consumers fixed today** (first lieutenant, officers of the quarters, master,
+   surgeon); the rest of `ships-company.md`'s list waits for its consumers.
+
+## Questions for the user (for the morning interview)
+
+1. **Is the order of steps right?** Proposed: the company (K1), our nerve (K2), the remedies (K3), the enemy's
+   nerve (K4), then the ledger (K5). Alternative: the ledger first, so belief has causes before it is tested.
+2. **How hard a breaking crew:** should the player's own crew ever run below in a fair fight at par, or only with a
+   poor crew, bad treatment or a disaster? Recommended: only then.
+3. **Punishment:** is flogging an order the captain gives (with its ledger cost), something reported only, or out?
+   Recommended: an order between missions, reported, never shown.
+4. **The captain struck down:** if the captain is hit, does the game go on with the first lieutenant fighting her,
+   end the mission, or wound him only? Recommended: wounded and carried below, the first lieutenant fighting her
+   by his skill, the player giving orders "from below" through him.
+5. **Mutiny and desertion:** out of scope for this milestone? Recommended: out; desertion when liberty is given,
+   later.
+6. **A man from the lower deck to the quarterdeck:** how rare? Recommended: once in a career at most, from a named
+   hand with a deed told and an officer's recommendation.

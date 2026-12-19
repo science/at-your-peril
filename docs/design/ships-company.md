@@ -1,6 +1,7 @@
 # The ship's company: skills, rapport, named hands and scenes
 
-Status: **designed, built after milestone 6** (design discussion with the user, 2026-12-05). This
+Status: **designed; its first steps planned in `the-ships-company-plan.md`** (K0, 2026-12-18, built around nerve
+in action, for the user's go-ahead), the rest after milestone 6 (design discussion with the user, 2026-12-05). This
 records what the user settled, the concepts proposed, the requirements it puts on earlier
 milestones, and a first work breakdown. Before building, expand it into a milestone plan in the
 format of `working-up.md` and get the user's go-ahead. It expands the roadmap's "Long-term
