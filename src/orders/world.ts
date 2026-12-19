@@ -1148,6 +1148,8 @@ export function isRoutine(e: GameEvent): boolean {
   // A boat's preparative down: routine while the master or the watch keeps station on her, for they turn where she
   // turned; with the captain conning, it is the moment he acts on.
   if (e.type === "SignalExecuted") return e.data?.kept === true;
+  // Her guns bearing in a yaw ordered to bring them to bear (gun-reports.ts).
+  if (e.type === "GunsBear") return e.data?.yawing === true;
   // A touch of a vessel meant to be close, short of a hard blow.
   if (e.type === "ContactStarted") return e.data?.meant === true && e.data.how !== "hard";
   if (e.type !== "OrderCompleted") return false;

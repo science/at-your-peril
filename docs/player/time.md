@@ -40,8 +40,8 @@ begins with the time ("08:15"); the bell is named only at the half hour, when it
 `autopause` with one of three settings:
 
 - `autopause normal` (the default): the clock stops for trouble, an officer's question, and an
-  objective met or at risk. Routine reports, such as a sail plan set or a tack done, are
-  printed and the clock runs on.
+  objective met or at risk. Routine reports, such as a sail plan set, a tack done, or "Larboard
+  guns bear, sir" in a yaw you ordered to bring them to bear, are printed and the clock runs on.
 - `autopause aggressive`: it also stops after every routine report: sail set, a tack done, a
   mark rounded.
 - `autopause off`: nothing stops the clock but you. Officers' questions are still printed, and

@@ -13,7 +13,7 @@ import { gunsOf, runOut } from "../../src/orders/guns.ts";
 import { issueOrder } from "../../src/orders/orders.ts";
 import { beatToQuarters, CLEAR_FOR_ACTION } from "../../src/orders/quarters.ts";
 import type { GameEvent } from "../../src/orders/types.ts";
-import { ours, stepWorld, type World } from "../../src/orders/world.ts";
+import { isRoutine, ours, stepWorld, type World } from "../../src/orders/world.ts";
 import { acceptYawBeyond, yawBand } from "../../src/orders/yaw-fire.ts";
 import { AT_WILL_REACH } from "../../src/orders/firing.ts";
 import { gunReach } from "../../src/orders/tactics.ts";
@@ -104,6 +104,16 @@ describe("yawing to fire as the broadside is ready (T107 part 3)", () => {
     expect(out.some((e) => e.type === "YawToFire")).toBe(true);
     expect(out.find((e) => e.type === "YawToFire")!.data!.words).toMatch(/take up the chase again once it's fired/);
     expect(out.filter((e) => e.type === "HandsChanged")).toEqual([]);
+  });
+
+  it("'guns bear' while a yaw is in hand is routine: normal auto-pause runs on (the coordinator's default 4, 2026-12-19)", () => {
+    const w = ahead(40, 1.5);
+    carryOutDeck(w, { kind: "yaw", target: "vigilante", each: true });
+    const out: GameEvent[] = [];
+    for (let i = 0; i < 8 * 60 && !out.some((e) => e.type === "GunsBear" && ours(w).yaw); i++) out.push(...run(w, 0.5));
+    const bear = out.filter((e) => e.type === "GunsBear");
+    expect(bear.length).toBeGreaterThan(0);
+    expect(bear.every((e) => isRoutine(e))).toBe(true);
   });
 
   it("a question of the fight comes before a prize's: the prize's offer, unanswered, gives way, and is asked afresh after (the coordinator's default 2, 2026-12-19)", () => {

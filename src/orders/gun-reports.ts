@@ -185,7 +185,8 @@ export function stepGunReports(world: World, mine: readonly GameEvent[], hers: r
       if (lately || (st.fire === "as-they-bear" && out.has(side))) continue;
       const other = side === "starboard" ? "larboard" : "starboard";
       const ready = out.has(side) ? "out" : out.has(other) ? "other" : "in";
-      events.push({ t, type: "GunsBear", significance: 2, data: { side, name, ready, ...(ready === "other" ? { other } : {}) } });
+      // In a yaw the captain ordered she is turned to bear: said, and the game runs on (the coordinator's default 4, 2026-12-19).
+      events.push({ t, type: "GunsBear", significance: 2, data: { side, name, ready, ...(ready === "other" ? { other } : {}), ...(me.yaw ? { yawing: true } : {}) } });
     } else if (r.bore[side] !== undefined) {
       delete r.bore[side];
       r.gone[side] = t;
