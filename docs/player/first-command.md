@@ -182,6 +182,41 @@ Showing no colours at all is no better. With the French in sight and no colours 
 same before the guns fire ("We're showing no colours, sir. We must show our own before we fire a
 gun."), and a gun fired that way is treated as one fired under French colours.
 
+## Disguise
+
+French colours get you close, but a merchant's master inside half a mile may still come to doubt
+you, at about one chance in fifty each minute, and within hail he sees your English build plain.
+A disguise slows his doubt. It works on the merchants only: an escort's officers see through you
+within three cables whatever you do.
+
+- **Wave and cheer** (`have the people wave and cheer`, `line the rail and wave`): seen within
+  three cables, his doubt runs at half its rate for five minutes. Kept up past that it looks put
+  on, and his doubt runs at double; the first lieutenant tells you when it has gone on long
+  enough. Not again within a quarter of an hour. It brings up any people you sent below.
+- **Send the people below** (`send the people below`): all but a dozen hands go below, and she
+  shows no more men than a merchantman. His doubt runs at 0.4 of its rate wherever he can make out
+  your people. The cost: the sails take about three times as long to work, and no gun is worked.
+  `up the people` or beating to quarters brings them up. If you order quarters quietly while they
+  are below, the first lieutenant asks first, since it shows every man of them.
+- **Hail her in French** (`hail her in french`): an officer who has French hails every friendly
+  merchant within hail. Mr Lisle speaks it like a Frenchman: for ten minutes the master is not
+  certain of you even within hail, and his doubt runs at half. An officer with poor French gives
+  you away about one time in three. With no one aboard who has it, or Mr Lisle away in a boat:
+  "None of us has the French for it, sir."
+- **A slack ship** (`look like a slack ship`): the master's standing order. No topgallants or
+  studding sails, and a coaster's careless trim. His doubt runs at 0.7 of its rate, and she loses
+  about a tenth of her speed. Making all sail, or carrying sail, ends it, and the master says so.
+- `belay the disguise` ends all of it.
+
+How much each buys, for an ordinary master at three cables (on average; his doubt is chance):
+none, about 50 minutes before he sees through you; the people below, about two hours; a slack
+ship, about 70 minutes; both, about two and a half hours. Waving for five minutes buys little;
+kept up, it costs you, about half an hour. The hail's worth is within hail, where nothing else
+holds.
+
+With the ship's company in action (`--nerve`), men below for a disguise are not counted as men
+who ran.
+
 ## Taking prizes
 
 A merchant strikes (hauls down her colours) when she is under your guns: within two cables of

@@ -313,6 +313,62 @@ little until merchants come to the escorts for cover. Two things from the resear
   think. We've no answer to give her."). Built 2026-12-10 on the user's word, with ruses to gain time
   against it: `the-private-signal.md`.
 
+## Disguise under false colours (T120, 2026-12-19)
+
+The user's design, relayed by the coordinator: four ways to slow a merchant master's doubt
+(section 1's DOUBT_PER_MINUTE inside half a mile, and the certainty within hail, PLAIN_RANGE).
+Each is a share of the doubt's rate for the masters who see it (`doubtOf` in
+`src/orders/disguise.ts`, read by `seesThrough` in `merchant-master.ts`). The shares multiply.
+The escorts are untouched, by the user's choice ("merchants only"): they keep SEEN_THROUGH and
+the private signal.
+
+- **Wave and cheer** (`how: "wave"`). Seen within three cables. The doubt runs at 0.5 for five
+  minutes, then at 2 while it goes on; the first lieutenant says once, at five minutes, that it
+  will look odd. Not again within fifteen minutes of the last. It ends "below".
+- **The people below** (`"below"`). All but a dozen hands go below. The doubt runs at 0.4 for a
+  master who can make out our rig (the stand-in for making out our people: `canMakeOut` from deck
+  or masthead). The sail trimmers' share is a third (`BELOW_HANDS`, `enforce` in `rulings.ts`), so
+  the sails take three times as long; no gun is worked (`paceAt` in `guns.ts`). "Up the people",
+  a cheer, or beating to quarters ends it. "Quarters quietly" while below: the first lieutenant
+  asks first (`offerQuarters`, matter "the people below"). Under T111's nerve, men below for the
+  disguise are not men gone below in fear: the nerve model counts its own, not these.
+- **A hail in French** (`"hail-french"`). The best French speaker aboard, not away in a boat,
+  hails every friendly merchant within PLAIN_RANGE. Fluent (Mr Lisle, `french: "fluent"` on his
+  `Person`): ten minutes with no certainty within hail and the doubt at half. Poor: one in three
+  gives us away (`gaveAway`, read by the convoy as "the hail"), the rest as fluent. No one able:
+  "None of us has the French for it, sir."
+- **A slack ship** (`"slack"`), the master's standing order. The topgallants, royals and
+  studding sails taken in, and a careless trim (`crew.slack`: the sails' force times 0.95 and four
+  degrees more trim error, in `sailing/modifiers.ts`). The doubt at 0.7, wherever a merchant's doubt
+  runs (the coordinator, 2026-12-19). A sail order that sets topgallants or studding sails, or
+  carries sail, ends it, and the master says so.
+
+**Measured.** For an ordinary master at three cables (a timid one the same: one doubt takes either
+below half belief), the time until he sees through us, from 4,000 draws of `seesThrough`:
+- no disguise: mean 49 minutes, median 34; 46 per cent within half an hour;
+- wave for five minutes: mean 51; kept up: mean 28, worse than nothing;
+- the people below: mean 117, median 87;
+- a slack ship: mean 70, median 49;
+- below and slack together: mean 155, median 125;
+- a fluent hail: mean 54 at three cables. Its worth is within hail, where without it an ordinary
+  master is certain at once.
+
+The slack ship's speed, at seed 1 in the first command's breeze, on three courses: 8.3 to 9.1 per
+cent off. Of that, the careless trim is about 1.5 per cent; the rest is the topgallants in.
+
+### Decided here, for the user to overrule
+
+- **Only Mr Lisle has French** in the *Pelican*. So the poor hail never happens in mission 1
+  unless he is away and someone else has a little; no one does. A midshipman with poor French
+  would make the risk real.
+- **"Seen within three cables"** for the wave, and **"where our people can be made out"** for the
+  people below, are read by range and by `canMakeOut` of our rig, not by a figure for men on deck.
+- **The hail reaches every friendly merchant within hail at once,** each with its own dice when
+  the French is poor.
+- **A cheer while the people are below** brings them up first ("Up from below, lads!").
+- **Wave and cheer for five minutes buys almost nothing** by the measure (51 minutes against 49).
+  The design is kept as given; if play shows it useless, a cheer could instead set his doubt back.
+
 ## Decided here, for the user to overrule
 
 - **Outcome to aim for** (research, ESTIMATE from the SOURCED record that a third to two thirds of

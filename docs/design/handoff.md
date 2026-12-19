@@ -657,6 +657,25 @@ close-hauled, spills by easing the sheets and bracing in (the luff) rather than 
 exists between "all drawing" and "a sail shivered"; that regenerates every table (about twelve minutes a frigate on all
 processors) and moves golden wherever she keeps a speed close-hauled; par only for trials sailed close-hauled at a set
 speed (ESTIMATE: keeping station on the hoy at some seeds).
+### T120: disguise under false colours (2026-12-19, disguise worktree, session 21)
+
+The user's design, relayed by the coordinator: wave and cheer, the people below, a hail in French, a slack ship. One
+deck intent, `disguise` (`how`: wave, below, hail-french, slack, up, end), read by `readDisguise` in
+`src/command/deck-lexicon.ts`; Jev's verb and the model's kind are queued in `docs/review/rerecord-queue.md`
+(`WAITING_FOR_RERECORD` holds it). The whole of it is in `docs/design/the-merchant-masters.md`, "Disguise under false
+colours", with the measures.
+
+- `src/orders/disguise.ts`: the state (`Vessel.disguise`), `doubtOf` (each master's share of the doubt's rate and
+  whether he is certain within hail), `orderDisguise` (the answers), `stepDisguise` (the cheering gone on too long, the
+  slack ship ended), `sailEndsSlack` (called from `issueOrder`), `gaveAway` (a poor hail, read by the convoy).
+- `seesThrough` (`merchant-master.ts`) takes a `Doubt`; the convoy passes `doubtOf`. Escorts untouched.
+- The costs: `enforce` (`rulings.ts`) gives the trimmers a third while below; `paceAt` (`guns.ts`) works no gun;
+  `beatToQuarters` brings them up; "quarters quietly" with them below asks first (`deck.ts`, `offerQuarters`).
+- `CrewSkill.slack` (`ship/types.ts`) and `handlingModifiers` (`sailing/modifiers.ts`): the careless trim.
+- `Person.french` (`exercise/career.ts`): Mr Lisle fluent; copied into `world.people`.
+- Tests: `test/orders/disguise.test.ts` (the factors, the convoy, the costs, the REPL, the slack ship's speed).
+- Found: the wave for five minutes is worth almost nothing (mean 51 minutes before an ordinary master sees through us,
+  against 49), and the slack trim alone is 1.5 per cent of speed; the topgallants in are most of the tenth.
 
 ### T115 parts 1 to 4: the clock left stopped after orders (2026-12-19, clock-after-orders worktree, session 4b)
 

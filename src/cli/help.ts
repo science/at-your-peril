@@ -793,6 +793,41 @@ ${more("signals.md")}`,
     examples: { orders: ["hoist French colours", "hoist our colours", "haul down the French colours", "gain time", "foul the signal halyards", "run up a wrong signal slowly", "hoist and lower some flags", "fire a gun to leeward", "fire a gun to windward"], commands: ["status"] },
   },
   {
+    id: "disguise", title: "Disguise under false colours", aliases: ["disguise", "wave", "cheer", "slack", "merchantman", "masquerade", "french"],
+    summary: "look a harmless Frenchman: wave, the people below, a hail in French, a slack ship",
+    guide: "first-command.md",
+    body: `DISGUISE UNDER FALSE COLOURS
+
+Under French colours a merchant's master may still come to doubt you inside half a mile, by
+your build and your crowded deck, and within hail he sees you plain. A disguise slows his doubt.
+It works on the merchants only: an escort's officers see through you as before.
+
+  have the people wave and cheer   seen within three cables: his doubt runs at half for five
+                              minutes. Kept up past that it looks put on, and runs at double:
+                              the first lieutenant says when. Not again within a quarter of an
+                              hour. It brings the people up from below.
+  send the people below       all but a dozen hands: his doubt at 0.4 wherever he can make out
+                              your people. The sails take about three times as long to work,
+                              and no gun is worked. "Up the people", or beating to quarters,
+                              brings them up. To beat to quarters quietly, the first
+                              lieutenant asks first, for it shows them.
+  hail her in French          an officer with French hails every friendly merchant within
+                              hail. Mr Lisle speaks it like a Frenchman: for ten minutes she
+                              is not certain of you even within hail, and doubts at half. An
+                              officer with poor French gives you away about one time in three.
+                              With no one able, or Mr Lisle away in a boat: "None of us has
+                              the French for it, sir."
+  look like a slack ship      the master's standing order: no topgallants or studding sails,
+                              and a coaster's careless trim. His doubt at 0.7, and she loses
+                              about a tenth of her speed. Making all sail, or more sail, ends it.
+  up the people               the people up from below, or the cheering stopped
+  belay the disguise          all of it ended
+
+With the ship's company in action (--nerve), men below for a disguise are not men who ran.
+${more("first-command.md")}`,
+    examples: { orders: ["have the people wave and cheer", "send the people below", "hail her in french", "look like a slack ship", "up the people", "belay the disguise"] },
+  },
+  {
     id: "prize-signals", title: "Signalling the prizes", aliases: ["prize-master", "pendants", "plymouth", "sent-in", "hail"],
     summary: "flag signals to our prizes and boats: heave to, close, a course, keep distance",
     guide: "first-command.md",

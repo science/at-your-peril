@@ -233,3 +233,38 @@ describe("the disguise ordered on deck (the REPL)", () => {
     expect(ours(w).quarters).toBeDefined();
   });
 });
+
+describe("the disguise in the first command, said on deck", () => {
+  const OPTS = { seed: 1, autoPause: "off", station: null, save: null, par: false } as const;
+  const start = () => { const r = startLevel("first-command", OPTS); if ("error" in r) throw new Error(r.error); return r.session; };
+  const say = (s: ReturnType<typeof start>, line: string) => execute(s, line).join("\n");
+
+  it("each is understood and answered by the officer whose matter it is", () => {
+    const s = start(), w = s.clock.world;
+    expect(say(s, "have the people line the rail and wave")).toMatch(/Ashby.*Line the rail, wave your hats and give 'em a cheer/);
+    expect(say(s, "up the people")).toMatch(/that'll do, lads/);
+    expect(say(s, "send the people below")).toMatch(/Ashby.*all below but a dozen hands/);
+    expect(peopleBelow(ours(w))).toBe(true);
+    expect(say(s, "look like a slack ship")).toMatch(/Penhallow.*a coaster's rig and a coaster's trim/);
+    expect(ours(w).ship.crew.slack).toBe(true);
+    expect(say(s, "hail her in french")).toMatch(/none of them within hail/);
+    expect(say(s, "belay the disguise")).toMatch(/handled like a King's ship again/);
+    expect(peopleBelow(ours(w))).toBe(false);
+    expect(ours(w).ship.crew.slack).toBeUndefined();
+  });
+
+  it("slack, she makes less way: about a tenth off her speed, the topgallants in and the trim careless (measured 8 to 9 per cent)", () => {
+    const speed = (slack: boolean) => {
+      const w = createFirstCommand(1);
+      w.convoy = undefined;
+      if (slack) orderDisguise(w, { kind: "disguise", how: "slack" });
+      sail(w, 600);
+      let sum = 0;
+      for (let i = 0; i < 20; i++) { sail(w, 15); const s = ours(w).ship; sum += Math.hypot(s.u, s.v); }
+      return sum / 20;
+    };
+    const off = 1 - speed(true) / speed(false);
+    expect(off).toBeGreaterThan(0.05);
+    expect(off).toBeLessThan(0.15);
+  });
+});

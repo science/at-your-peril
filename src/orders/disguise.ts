@@ -200,12 +200,12 @@ export function orderDisguise(w: World, order: DisguiseOrder): string {
       return `Aye aye, sir. ${who.short} hails ${names}, in such French as he has.`;
     }
     case "slack": {
-      if (d.slack) return "She's slack already, sir: any slacker and she'll be in irons.";
+      if (d.slack) return "She's as slack as a coaster now, sir.";
       d.slack = { since: w.t };
       me.ship.crew.slack = true;
       const set = showy(me).filter((id) => me.ship.sails[id]?.stage === "set" || me.ship.sails[id]?.stage === "flying");
       if (set.length) issueOrder(w, { kind: "handle-sail", work: "furl", sails: set, name: "the topgallants and studding sails", byOfficer: true }, me);
-      return `Aye aye, sir: a coaster's rig and a coaster's trim.${set.length ? " In topgallants and studding sails." : ""} She'll lose a knot, I dare say.`;
+      return `Aye aye, sir: a coaster's rig and a coaster's trim.${set.length ? " In topgallants and studding sails." : ""} She'll lose a little way by it.`;
     }
   }
 }
