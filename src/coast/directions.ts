@@ -46,7 +46,7 @@ export interface Route {
    * The berth: the depth the text gives (in the set's fathoms, least and most; at low water springs if `lowWater`) and
    * the bottom; and where it lies, `metres` from a mark that bears `bears` from it, for the master's reading of our chart.
    */
-  berth: { fathoms: [number, number]; bottom: Bottom; lowWater?: true; near?: { mark: string; bears: number; metres: number } };
+  berth?: { fathoms: [number, number]; bottom: Bottom; lowWater?: true; near?: { mark: string; bears: number; metres: number } };
 }
 
 export interface DirectionsSet {
@@ -116,6 +116,30 @@ export const DIRECTIONS: readonly DirectionsSet[] = [
       berth: { fathoms: [2, 3], bottom: "fine sand", lowWater: true },
     },
   },
+  {
+    // Faden's warning more than directions: a course "more to the north" than the coast's WNW, for the Bouillons and
+    // the Léjon. The text is 21's, read from the page images (docs/references/faden-extracts.md; the Horaine's "N E ¼ N"
+    // is the image's, the text layer drops the quarter). It gives no berth: the test sails one point more northerly than
+    // WNW until Bréhat bears WSW, and she must keep good water and pass well north of the Léjon as our chart has it.
+    id: "brehat",
+    title: "From Cape Frehel to the Isles of Bréhat",
+    coast: BAY_OF_SAINT_BRIEUC,
+    source: { kind: "faden", page: 41 },
+    fathoms: "french",
+    text: [
+      "ISLES DE BRÉHAT.",
+      "From Cape Frehel to the north end of the Isles of Bréhat the coast lies WNW 8 leagues; but you must go more to the north, because of the rocks called Les Bouillons and Le Lejon, which lie in the fair-way near 4 leagues off Cape Frehel, and above 2 leagues from land; they are for the most part under water.",
+      "Between Cape Frehel and Bréhat are the rivers and harbours of St. Brieuc and Benic.",
+      "The great isle of Bréhat is about a league in length NNE and SSW. Coming from the east you see on this isle two mills, and a house between them, situated on a mountain; you may anchor almost quite round the island, though there are several clusters of rocks above water. The harbour of Bréhat, called La Chambre, (the chamber,) on the south side of the island, is very difficult to enter, on account of the numbers of rocks which are there; and all such as are unacquainted with the place ought not to think of going thither. At the north-eastern point, a small distance from the island, are likewise several dangers under water, which stretch a large league in the sea. About 1½ league N E ¼ N is a very dangerous rock under water, named the Horaine.",
+      "A large league west of the Isles of Bréhat, and above two leagues wide of the continent, are the rocks called Les Epées (the swords), a great part of which are above water. You may sail quite round them; but between them and the main land are numbers of sunken rocks which are very dangerous.",
+    ],
+    route: {
+      when: [[1796, 4, 7, 12, 0]],
+      wind: { from: 200, kn: 12 },
+      start: { mark: "frehel", bears: 180, metres: 1852, heading: 304 },
+      legs: [{ kind: "steer", course: 303.75, until: { mark: "brehat", bears: 247.5 } }],
+    },
+  },
 ];
 
 /** The sets for a coast, by its name. */
@@ -143,7 +167,7 @@ const halves = (n: number) => { const h = Math.round(n * 2) / 2, whole = Math.fl
  * but 2½ fathoms."
  */
 export function masterOnDepths(world: Coastal & { origin: { lat: number; lon: number } }, d: DirectionsSet): string | null {
-  if (d.fathoms !== "french") return null;
+  if (d.fathoms !== "french" || !d.route.berth) return null;
   const [least, most] = d.route.berth.fathoms, ours = (n: number) => Math.round((n * FRENCH_FATHOM) / ENGLISH_FATHOM);
   const said = [`His ${least} or ${most} French fathoms are ${ours(least)} or ${ours(most)} of ours, sir.`];
   const near = d.route.berth.near;

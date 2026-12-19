@@ -31,6 +31,7 @@ describe("the sailing directions, read below", () => {
     expect(out).toContain("SAILING DIRECTIONS for the bay of Saint-Brieuc");
     expect(out).toMatch(/1\. Cape Frehel and La Fresnaye bay \(Faden, Le Petit Neptune Français, 1793, p\. 41\)/);
     expect(out).toMatch(/2\. Erquy road \(Remarks from the notes of the Jersey pilots\)/);
+    expect(out).toMatch(/3\. From Cape Frehel to the Isles of Bréhat \(Faden, Le Petit Neptune Français, 1793, p\. 41\)/);
     expect(out).toContain("directions 2");
   });
 
@@ -46,7 +47,7 @@ describe("the sailing directions, read below", () => {
     const erquy = execute(s, "directions 2").join("\n");
     expect(erquy).toContain("bring the pitch of the Cape to bear S by W");
     expect(erquy).toContain("The soundings in these remarks are in English fathoms.");
-    expect(execute(s, "directions 9")).toEqual(["(There are 2 sets of directions for this coast: directions 1 to 2.)"]);
+    expect(execute(s, "directions 9")).toEqual(["(There are 3 sets of directions for this coast: directions 1 to 3.)"]);
   });
 
   it("the landing's coast has none", () => {

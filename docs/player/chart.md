@@ -187,7 +187,7 @@ by its title and where it comes from, and `directions 2` reads the second. On de
 book is below. In the captain's view they are listed under your orders beside the chart: click one
 to unfold it.
 
-On the bay of Saint-Brieuc there are two:
+On the bay of Saint-Brieuc there are three:
 
 - **Cape Frehel and La Fresnaye bay**, from Faden's *Petit Neptune Français* (London, 1793), word for
   word. Faden's soundings are in French fathoms of five French feet, about eight of ours to nine of
@@ -199,6 +199,11 @@ On the bay of Saint-Brieuc there are two:
   Erquy; these remarks are the game's own, written from its coast in his manner. They take you in
   between the heads of the plateau north of the cape, and warn you to try it only between half
   flood and half ebb. They are good: a ship that follows them comes to the road safe.
+
+- **From Cape Frehel to the Isles of Bréhat**, Faden again: a warning more than directions. Bound
+  west along the coast, go more to the north than its WNW run, for Les Bouillons and Le Léjon
+  in the fair-way; and of Bréhat's harbour, the Horaine and Les Epées. One point more northerly
+  than WNW from off the cape keeps good water and passes well clear of the Léjon.
 
 The landing's coast has none: nobody writes directions for a cove you mean to use in secret.
 

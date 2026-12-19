@@ -1,6 +1,6 @@
 # Sailing directions for the captain (T104)
 
-Status: steps 1 to 4 built, 2026-12-18 (ce); "As built" at the end. The user's direction is ticket T104 in `tickets.md`; the coordinator handed it to ce, with
+Status: built, steps 1 to 5, 2026-12-18 (ce); "As built" at the end. The user's direction is ticket T104 in `tickets.md`; the coordinator handed it to ce, with
 21 on Faden's text.
 
 ## What the user asked
@@ -142,4 +142,9 @@ fathoms) is plausible.
     gives his road but 2½ fathoms." He reads it where the castle bears NNW, 1,100 m off (`berth.near`).
   - Soundings of the period were often not reduced to low water, as ours are. Faden's 8 or 9 fathoms fit our depth on
     the flood, which is honestly what the difference most likely is.
-- **Not yet:** step 5, Bréhat's warning set.
+- **Bréhat** (step 5): Faden's paragraphs, from 21's extracts, read from the page images. It has no berth. The test
+  sails one point more northerly than the coast's WNW (NW by W) from a mile north of Fréhel until Bréhat bears WSW.
+  She keeps 25 m and more, and passes more than three miles north of the Léjon. Our captain's chart has the Léjon
+  drying 4.2 m; the survey has 22.7 m at that spot. A plain WNW course keeps 5 m or more, nearest the dangers off
+  Bréhat's north-east point at its end. The set has no fathoms, so the master has nothing to convert. It is the third
+  set, so `directions 2` still reads Erquy.

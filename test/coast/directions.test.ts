@@ -7,11 +7,12 @@
 import { describe, expect, it } from "vitest";
 import { loadCoast } from "../../src/cli/coast-file.ts";
 import { createSession, execute } from "../../src/cli/session.ts";
-import { bottomAt, depthAt, tideHeight } from "../../src/coast/coast.ts";
+import { bottomAt, chartSays, depthAt, tideHeight } from "../../src/coast/coast.ts";
+import { fromLatLon } from "../../src/core/geo.ts";
 import { directionsFor, fathomsOf, type DirectionsSet, type Leg } from "../../src/coast/directions.ts";
 import { placeAt } from "../../src/coast/places.ts";
 import { norm180, norm360 } from "../../src/core/angles.ts";
-import { KNOT } from "../../src/core/units.ts";
+import { KNOT, NAUTICAL_MILE } from "../../src/core/units.ts";
 import { draughtOf } from "../../src/orders/lighten.ts";
 import { FATHOM } from "../../src/orders/lead.ts";
 import { estimateWeatherliness } from "../../src/orders/orders.ts";
@@ -54,7 +55,7 @@ function legDone(w: World, leg: Leg): boolean {
   return Math.abs(norm180(bearingTo(s, mark) - u.bears)) <= 5.625;
 }
 
-function sail(set: DirectionsSet, when: DirectionsSet["route"]["when"][number], arrive = true): { said: string[]; least: number; draught: number; w: World } {
+function sail(set: DirectionsSet, when: DirectionsSet["route"]["when"][number], arrive = true, watch?: (w: World) => void): { said: string[]; least: number; draught: number; w: World } {
   const r = set.route;
   // The brig-sloop under topsails on the bay, at the hour the route is sailed, in its wind, steady.
   const w = createWorld({
@@ -72,7 +73,7 @@ function sail(set: DirectionsSet, when: DirectionsSet["route"]["when"][number], 
   for (const leg of r.legs) {
     for (let minute = 0; minute < 240 && !legDone(w, leg); minute++) {
       said.push(...execute(s, `steer ${Math.round(headingFor(w, leg)).toString().padStart(3, "0")}`));
-      for (let k = 0; k < 2; k++) { said.push(...execute(s, "wait 0.5")); least = Math.min(least, depthAt(w, me.ship)); }
+      for (let k = 0; k < 2; k++) { said.push(...execute(s, "wait 0.5")); least = Math.min(least, depthAt(w, me.ship)); watch?.(w); }
     }
     const at = placeAt(w, leg.until.mark);
     if (!arrive && (me.ship.aground || !legDone(w, leg))) break;
@@ -99,11 +100,23 @@ describe("sailing directions for the bay of Saint-Brieuc", () => {
     expect(least).toBeLessThan(draught + FATHOM);
   });
 
+  it("Faden's warning for Bréhat: one point more northerly than the coast's WNW passes well north of the Léjon as our chart has it", () => {
+    const set = sets.find((d) => d.id === "brehat")!, lejon = { lat: 48 + 44.9 / 60, lon: -(2 + 40 / 60) };
+    let closest = Infinity;
+    const { w } = sail(set, set.route.when[0]!, true, (w) => {
+      const at = fromLatLon(w.origin, lejon), s = ours(w).ship;
+      closest = Math.min(closest, Math.hypot(at.x - s.x, at.y - s.y));
+    });
+    expect(chartSays(w, fromLatLon(w.origin, lejon)), "our chart has the Léjon drying").toBeLessThan(0);
+    expect(closest / NAUTICAL_MILE).toBeGreaterThan(3);
+  });
+
   for (const set of directionsFor("the bay of Saint-Brieuc")) for (const when of set.route.when) {
     it(`${set.title}: sailed as written at ${when.join("-")}, she comes to the berth safe`, () => {
       const { least, draught, w } = sail(set, when);
       const me = ours(w).ship, berth = set.route.berth;
       expect(least, "the least water on the way (m)").toBeGreaterThan(draught + FATHOM);
+      if (!berth) return; // a warning, not a way into a berth
       // The depth the text gives: as she lies now, or at low water springs (the chart's datum).
       const depth = depthAt(w, me) - (berth.lowWater ? tideHeight(w, w.t, me) : 0);
       expect(depth, "the depth at the berth (m)").toBeGreaterThan(fathomsOf(set, berth.fathoms[0]) - FATHOM);
