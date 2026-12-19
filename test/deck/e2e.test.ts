@@ -1159,3 +1159,128 @@ describe.skipIf(!RUN)("the wind dial's zone of the points she cannot sail (T121,
     expect(Math.abs(d.zone!.to - 360)).toBeLessThan(3);
   }, 180_000);
 });
+
+describe.skipIf(!RUN)("seeing past our own sails (T119, the user's UAT and interview, 2026-12-19)", () => {
+  type SeeThrough = DeckHandle & {
+    sailFade: number; seeThrough: { x: number; y: number; r: number; opacity: number } | null; seeThroughOff: boolean;
+    eyeBody: { x: number; y: number; z: number; station: number } | null;
+  };
+  let browser: Browser, page: Page, server: VizServer, session: Session;
+  const errors: string[] = [];
+  const d = <T,>(fn: (h: SeeThrough) => T) => (page.evaluate as unknown as (expr: string) => Promise<T>)(`(${fn.toString()})(window.__deck)`);
+  /** The grey of each pixel (0 to 255) of a square of the picture, `half` px either side of its middle, as drawn now. */
+  const greys = async (half: number): Promise<number[]> => {
+    const png = await (page as unknown as { screenshot(o: object): Promise<Buffer> }).screenshot({ clip: { x: 700 - half, y: 430 - half, width: 2 * half, height: 2 * half } });
+    return page.evaluate(async (b64: string) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height).data, out: number[] = [];
+      for (let i = 0; i < px.length; i += 4) out.push((px[i]! + px[i + 1]! + px[i + 2]!) / 3);
+      return out;
+    }, png.toString("base64"));
+  };
+  /** How much two pictures differ: the mean of each pixel's difference in grey. */
+  const differ = (a: number[], b: number[]) => a.reduce((s, x, i) => s + Math.abs(x - b[i]!), 0) / a.length;
+
+  /** A yaw (deg off the bow) at which our sails hide the sea just under the horizon from where he stands, searched both ways from ahead. */
+  const hidden = () => d((h) => {
+    const on = (h as unknown as { sailsOn(y: number, p: number): boolean }).sailsOn;
+    for (let k = 0; k <= 120; k += 4) for (const y of k ? [k, -k] : [0]) if (on(y, -0.3) && on(y, -1)) return y;
+    return null;
+  });
+
+  beforeAll(async () => {
+    if (!existsSync(join(PAGE, "index.html"))) throw new Error("build the page first: npm run deck:build");
+    const { addVessel, stepWorld } = await import("../../src/orders/world.ts");
+    const { ALBATROSS } = await import("../../src/ship/classes/albatross.ts");
+    const { estimateWeatherliness } = await import("../../src/orders/orders.ts");
+    const { frigateAtSea } = await import("../orders/support.ts");
+    // Heading east under plain sail, the wind at north on her larboard beam; a brig a mile and a half dead ahead, behind our sails.
+    const w = frigateAtSea({ seed: 1, windKn: 12 }), me = ours(w).ship;
+    addVessel(w, { id: "brig", cls: ALBATROSS, name: "Vigilante", preset: "plain sail", heading: 90, speedKn: 5, x: me.x + 2800, y: me.y, weatherliness: estimateWeatherliness(ALBATROSS, "plain sail", 12) });
+    for (const v of w.ships) delete v.known;
+    for (let i = 0; i < 60; i++) stepWorld(w);
+    session = createSession(w, { scenario: "sails", seed: 1, autoPause: false });
+    server = await startVizServer(session, { port: 0, deckDir: PAGE, liveHz: 10 });
+    const { chromium } = loadPlaywright();
+    browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+    page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(`${server.url}deck/`);
+    await page.waitForFunction(() => { const h = (window as unknown as { __deck?: DeckHandle }).__deck; return !!h && h.connected && h.framesIn > 0 && h.renders > 5; }, undefined, { timeout: 30_000 });
+  }, 120_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+
+  it("with the glass up where our sails hide the sea, the sails in its field are drawn 35% opaque: the sea shows through", async () => {
+    const yaw = await hidden();
+    expect(yaw, "a bearing where our sails hide the sea").not.toBeNull();
+    await page.evaluate((y: number) => { const l = (window as unknown as { __deck: DeckHandle }).__deck.look; l.yaw = y; l.pitch = -2; }, yaw!);
+    await page.keyboard.press("Tab");
+    await page.waitForFunction(() => { const h = (window as unknown as { __deck: { seeThrough: { opacity: number } | null } }).__deck; return h.seeThrough?.opacity === 0.35; }, undefined, { timeout: 5000 });
+    const hole = (await d((h) => h.seeThrough))!;
+    expect(hole.r).toBeGreaterThan(0.38 * 860);
+    const through = await greys(150);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "20-glass-through-sails.png") }); }
+    await d((h) => { h.seeThroughOff = true; });
+    await page.waitForFunction(() => (window as unknown as { __deck: { seeThrough: unknown } }).__deck.seeThrough === null, undefined, { timeout: 5000 });
+    await page.waitForTimeout(300);
+    const whole = await greys(150);
+    // The sea moves between two pictures: how much it alone changes them, for the measure.
+    await page.waitForTimeout(500);
+    const whole2 = await greys(150);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, "20-glass-sails-whole.png") });
+    await d((h) => { h.seeThroughOff = false; });
+    // The sea and its colour show through the cloth: the picture changes far more than the sea's own motion changes it.
+    expect(differ(whole, through)).toBeGreaterThan(2 * differ(whole, whole2) + 3);
+    await page.keyboard.press("Tab");
+    expect(errors).toEqual([]);
+  }, 60_000);
+
+  it("without the glass, the gaze resting a second on sea our sails hide fades them to 40% there; looking away, they come back within a second", async () => {
+    if (await d((h) => h.look.glass)) await page.keyboard.press("Tab");
+    const yaw = await hidden();
+    expect(yaw, "a bearing where our sails hide the sea").not.toBeNull();
+    await page.evaluate((y: number) => { const l = (window as unknown as { __deck: DeckHandle }).__deck.look; l.yaw = y; l.pitch = -0.5; }, yaw!);
+    // A guard against a hang, not a measure: the page draws in software, and on a loaded machine a picture a second.
+    await page.waitForFunction(() => (window as unknown as { __deck: { sailFade: number } }).__deck.sailFade === 1, undefined, { timeout: 20_000 }).catch(async (e) => { console.log("DBG", JSON.stringify(await d((h) => ({ on: (h as unknown as { gazeOnSails: boolean }).gazeOnSails, dwell: h.dwell, fade: h.sailFade, look: h.look, r: h.renders })))); throw e; });
+    const hole = (await d((h) => h.seeThrough))!;
+    expect(hole.opacity).toBeCloseTo(0.4);
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, "21-gaze-through-sails.png") }); }
+    // Looking up at the sails against the sky: nothing hidden, and they come back.
+    await d((h) => { h.look.pitch = 25; });
+    const t0 = Date.now();
+    await page.waitForFunction(() => (window as unknown as { __deck: { sailFade: number } }).__deck.sailFade === 0, undefined, { timeout: 20_000 });
+    // Half a second of wall time, at most a second a picture: two pictures, and the page's own lag.
+    expect(Date.now() - t0).toBeLessThan(5000);
+    expect(await d((h) => h.seeThrough)).toBeNull();
+    await d((h) => { h.look.pitch = -2; });
+    expect(errors).toEqual([]);
+  }, 60_000);
+
+  it("Alt+E takes him up into the weather shrouds, outboard of her side; a tack brings him down to the weather side of the quarterdeck", async () => {
+    await page.keyboard.press("Alt+KeyE");
+    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.words().some((l) => l.includes("(You go up into the weather shrouds.)")), undefined, { timeout: 5000 });
+    // The wind at north, heading east: the weather side is larboard.
+    await page.waitForFunction(() => ((window as unknown as { __deck: { eyeBody: { y: number } | null } }).__deck.eyeBody?.y ?? 0) < -5, undefined, { timeout: 5000 });
+    const up = (await d((h) => h.eyeBody))!;
+    expect(up.station).toBe(4);
+    expect(up.z).toBeGreaterThan(8);
+    await d((h) => { h.look.yaw = 0; h.look.pitch = -2; });
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: join(SHOTS, "22-weather-shrouds.png") }); }
+    execute(session, "tack");
+    execute(session, "wait 4");
+    await page.waitForFunction(() => (window as unknown as { __deck: DeckHandle }).__deck.words().some((l) => l.includes("(You come down to the starboard side of the quarterdeck.)")), undefined, { timeout: 60_000 });
+    expect((await d((h) => h.eyeBody))!.station).toBe(1);
+    expect(errors).toEqual([]);
+  }, 90_000);
+});

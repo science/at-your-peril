@@ -1834,11 +1834,11 @@ where it is, its shore at the tide, the sea breaking on rock.
 
   drag, or the arrow keys     look round, up and down (the arrows while the order line is empty)
   Home                        look ahead again
-  Alt+W, A, S, D              cross the deck: W the forecastle, A and D the larboard and starboard
-                              sides of the quarterdeck, S aft to the taffrail
-  number pad 8, 4, 6, 5       the same, while the order line is empty
-  Page Up / Page Down         go round the four places in turn
-  Tab                         raise the glass, level on the horizon (x8); lower it (crossing does)
+  Alt+W, A, S, D, E           cross the deck: W the forecastle, A and D the quarterdeck's sides, S
+                              the taffrail, E up into the weather shrouds (down again at a tack)
+  number pad 8, 4, 6, 5, 9    the same, while the order line is empty
+  Page Up / Page Down         go round the five places in turn
+  Tab                         raise the glass (x8, our sails seen through); lower it (crossing does)
   hold the left button        with the glass up: steady it for some seconds, until your arms tire
   F2, F3                      the ribbon of bearings and the glass's aim mark; names, and the
                               markers at the edges for ships and marks out of the picture

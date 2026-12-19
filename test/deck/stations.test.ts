@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STATIONS, stationForKey, weatherSide, nextStation, stationAt } from "../../tools/deck/src/stations.ts";
+import { STATIONS, SHROUDS, stationForKey, weatherSide, nextStation, stationAt, goWords, shroudsStep, onDeckPlaces } from "../../tools/deck/src/stations.ts";
 import { SHIP_CLASSES } from "../../src/ship/classes/index.ts";
 import { shapeOf } from "../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../src/core/shapes.ts";
@@ -9,13 +9,17 @@ const key = (code: string, mods: Partial<{ altKey: boolean; ctrlKey: boolean; me
   ({ code, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, ...mods });
 
 describe("the captain's places on deck and the keys that take him there", () => {
-  it("names the four places: the larboard and starboard sides of the quarterdeck, the taffrail, the forecastle", () => {
+  it("names the five places: the larboard and starboard sides of the quarterdeck, the taffrail, the forecastle, the weather shrouds (T119)", () => {
     expect(STATIONS).toEqual([
       "the larboard side of the quarterdeck",
       "the starboard side of the quarterdeck",
       "the taffrail",
       "the forecastle",
+      "the weather shrouds",
     ]);
+    expect(SHROUDS).toBe(4);
+    expect(goWords(0)).toBe("(You go to the larboard side of the quarterdeck.)");
+    expect(goWords(SHROUDS)).toBe("(You go up into the weather shrouds.)");
   });
 
   it("takes him there with Alt and W (forward), A (larboard), S (aft to the taffrail) and D (starboard), typing or not", () => {
@@ -45,16 +49,24 @@ describe("the captain's places on deck and the keys that take him there", () => 
     expect(weatherSide(-40)).toBe(0);
   });
 
-  it("walks the four places in turn with Page Up and Page Down", () => {
+  it("takes him up into the weather shrouds with Alt and E, or the number pad's 9 while the order line is empty (T119)", () => {
+    expect(stationForKey(key("KeyE", { altKey: true }), false)).toBe(SHROUDS);
+    expect(stationForKey(key("Numpad9"), true)).toBe(SHROUDS);
+    expect(stationForKey(key("Numpad9"), false)).toBeNull();
+    expect(stationForKey(key("KeyE"), true)).toBeNull();
+  });
+
+  it("walks the five places in turn with Page Up and Page Down, the shrouds after the forecastle", () => {
     expect(nextStation(0, 1)).toBe(1);
-    expect(nextStation(3, 1)).toBe(0);
-    expect(nextStation(0, -1)).toBe(3);
+    expect(nextStation(3, 1)).toBe(SHROUDS);
+    expect(nextStation(SHROUDS, 1)).toBe(0);
+    expect(nextStation(0, -1)).toBe(SHROUDS);
   });
 
   it("stands the captain's eye well inboard of her side (in a narrow vessel, more than half her half-breadth) at every place, on every class, the quarterdeck's sides each on their own side", () => {
     for (const cls of SHIP_CLASSES.filter((c) => !c.boat)) {
       const shape = shapeOf(cls), eye = heightsOf(cls).eye;
-      for (let st = 0; st < STATIONS.length; st++) {
+      for (const st of onDeckPlaces()) {
         const p = stationAt(shape, st, eye);
         const half = halfBreadthAt(shape.hull.outline, p.x), room = half - Math.abs(p.y);
         expect(room, `${cls.id} at ${STATIONS[st]}`).toBeGreaterThanOrEqual(Math.min(1.5, 0.55 * half));
@@ -62,5 +74,35 @@ describe("the captain's places on deck and the keys that take him there", () => 
       expect(stationAt(shape, 0, eye).y).toBeLessThan(0);
       expect(stationAt(shape, 1, eye).y).toBeGreaterThan(0);
     }
+  });
+
+  it("puts him in the weather shrouds of the main (the mizzen in a ship with one), outboard of her side, his feet about 3 m above her deck, on every decked class (T119)", () => {
+    for (const cls of SHIP_CLASSES.filter((c) => !c.boat)) {
+      const shape = shapeOf(cls), eye = heightsOf(cls).eye;
+      const mizzen = shape.masts.find((m) => m.id === "mizzen" && m.tops.length >= 3);
+      const mast = mizzen ?? shape.masts.find((m) => m.id === "main") ?? shape.masts.reduce((a, b) => (b.x < a.x ? b : a));
+      for (const side of [1, -1] as const) {
+        const p = stationAt(shape, SHROUDS, eye, side);
+        expect(Math.abs(p.x - mast.x), `${cls.id}: by the ${mast.id}`).toBeLessThan(3);
+        expect(Math.sign(p.y), cls.id).toBe(side);
+        expect(Math.abs(p.y), `${cls.id}: outboard of her side`).toBeGreaterThan(halfBreadthAt(shape.hull.outline, p.x));
+        const r = shape.hull.raised, deck = r && (p.x < r.aftOf || p.x > r.foreOf) ? r.deck : shape.hull.deck;
+        expect(p.z - deck, `${cls.id}: his eye over her deck`).toBeCloseTo(3 + 1.6, 1);
+      }
+    }
+  });
+
+  it("brings him down to the weather side of the quarterdeck when she tacks or wears, and not while the wind is nearly ahead or astern (T119)", () => {
+    // Gone up with the wind on the starboard side: the starboard shrouds.
+    let st = shroudsStep({ station: SHROUDS, side: null }, 50);
+    expect(st).toEqual({ station: SHROUDS, side: 1 });
+    // Head to wind in stays, the wind's side not yet settled: he stays up.
+    st = shroudsStep(st, -5);
+    expect(st).toEqual({ station: SHROUDS, side: 1 });
+    // Round on the other tack: down to the larboard side of the quarterdeck, and told.
+    const down = shroudsStep(st, -45);
+    expect(down).toEqual({ station: 0, side: null, words: "(You come down to the larboard side of the quarterdeck.)" });
+    // Anywhere else, nothing changes.
+    expect(shroudsStep({ station: 2, side: null }, -45)).toEqual({ station: 2, side: null });
   });
 });

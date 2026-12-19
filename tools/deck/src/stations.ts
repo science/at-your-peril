@@ -3,16 +3,40 @@
  * W, A, S or D, at any time, since the plain letters begin orders; and the number pad's 8, 4, 5
  * and 6 while the order line is empty, since once something is typed they are digits. Keys are
  * read by their place on the keyboard (`code`), so Option on a Mac, which makes a letter into
- * another character, still works. Page Up and Page Down walk the four places in turn.
+ * another character, still works. Page Up and Page Down walk the places in turn.
+ *
+ * The fifth, the weather shrouds (T119, the user, 2026-12-19): a few ratlines up the weather main shrouds (the
+ * mizzen in a ship with one), outboard of her side, where a captain went to see under the topsail's foot. Alt+E or
+ * the number pad's 9; a tack or wear brings him down to the weather side of the quarterdeck (`shroudsStep`).
  */
 
-/** In order: larboard and starboard sides of the quarterdeck, the taffrail, the forecastle. */
+/** In order: larboard and starboard sides of the quarterdeck, the taffrail, the forecastle, the weather shrouds. */
 export const STATIONS = [
   "the larboard side of the quarterdeck",
   "the starboard side of the quarterdeck",
   "the taffrail",
   "the forecastle",
+  "the weather shrouds",
 ] as const;
+
+/** The weather shrouds' place in `STATIONS`. */
+export const SHROUDS = 4;
+/** His feet on the ratlines, above her deck (m), and his eye above his feet. */
+const SHROUDS_UP = 3, STANDING_EYE = 1.6;
+/** Outboard of her side (m): the shrouds come down to the channels, outside the rail. */
+const SHROUDS_OUT = 0.5;
+/** The wind must be this far (deg) off the bow and the stern before he takes it to be on the other side. */
+const SETTLED = 10;
+
+/** The places on her deck: all but the shrouds. */
+export function onDeckPlaces(): number[] {
+  return STATIONS.map((_, i) => i).filter((i) => i !== SHROUDS);
+}
+
+/** What he is told when he goes to a place. */
+export function goWords(station: number): string {
+  return station === SHROUDS ? "(You go up into the weather shrouds.)" : `(You go to ${STATIONS[station]}.)`;
+}
 
 import type { ShipShape } from "../../../src/ship/shape.ts";
 import { halfBreadthAt } from "../../../src/core/shapes.ts";
@@ -27,7 +51,7 @@ const INBOARD = 1.8;
  * or on the forecastle. On her quarterdeck's sides he stands a third of the way out, but never nearer
  * her side than `INBOARD`: her quarter is narrow where her stern draws in.
  */
-export function stationAt(shape: ShipShape, station: number, eye: number): { x: number; y: number; z: number } {
+export function stationAt(shape: ShipShape, station: number, eye: number, side: 1 | -1 = 1): { x: number; y: number; z: number } {
   const L = shape.hull.lwl, B = shape.hull.beam;
   const aftMast = Math.min(...shape.masts.map((m) => m.x));
   const quarterdeck = Math.max(-0.44 * L, Math.min(-0.36 * L, aftMast - 0.12 * L));
@@ -36,6 +60,15 @@ export function stationAt(shape: ShipShape, station: number, eye: number): { x: 
     return Math.max(0, Math.min(want, half - Math.min(INBOARD, 0.6 * half)));
   };
   switch (station) {
+    case SHROUDS: {
+      // The mizzen's shrouds in a ship with a mizzen fully rigged, else the main's (or her aftmost mast's), a metre
+      // abaft the mast where the shrouds come down.
+      const mizzen = shape.masts.find((m) => m.id === "mizzen" && m.tops.length >= 3);
+      const mast = mizzen ?? shape.masts.find((m) => m.id === "main") ?? shape.masts.reduce((a, b) => (b.x < a.x ? b : a));
+      const x = mast.x - 1, r = shape.hull.raised;
+      const deck = r && (x < r.aftOf || x > r.foreOf) ? r.deck : shape.hull.deck;
+      return { x, y: side * (halfBreadthAt(shape.hull.outline, x) + SHROUDS_OUT), z: deck + SHROUDS_UP + STANDING_EYE };
+    }
     case 0: { const y = -out(quarterdeck, 0.3 * B); return { x: quarterdeck, y, z: eyeOverRail(shape, { x: quarterdeck, y }, eye) }; }
     case 2: return { x: -0.47 * L, y: 0, z: eye };
     case 3: return { x: 0.37 * L, y: out(0.37 * L, 0.15 * B), z: (shape.hull.raised?.deck ?? shape.hull.deck) + 1.7 };
@@ -45,8 +78,8 @@ export function stationAt(shape: ShipShape, station: number, eye: number): { x: 
 
 const LARBOARD = 0, STARBOARD = 1, TAFFRAIL = 2, FORECASTLE = 3;
 
-const ALT_KEYS: Record<string, number> = { KeyW: FORECASTLE, KeyA: LARBOARD, KeyS: TAFFRAIL, KeyD: STARBOARD };
-const PAD_KEYS: Record<string, number> = { Numpad8: FORECASTLE, Numpad4: LARBOARD, Numpad5: TAFFRAIL, Numpad6: STARBOARD };
+const ALT_KEYS: Record<string, number> = { KeyW: FORECASTLE, KeyA: LARBOARD, KeyS: TAFFRAIL, KeyD: STARBOARD, KeyE: SHROUDS };
+const PAD_KEYS: Record<string, number> = { Numpad8: FORECASTLE, Numpad4: LARBOARD, Numpad5: TAFFRAIL, Numpad6: STARBOARD, Numpad9: SHROUDS };
 
 export interface KeyLike { code: string; altKey: boolean; ctrlKey: boolean; metaKey: boolean }
 
@@ -66,4 +99,21 @@ export function weatherSide(apparentAngle: number): number {
 /** The next place in turn, forward (+1) or back (−1), for Page Down and Page Up. */
 export function nextStation(station: number, by: 1 | -1): number {
   return (station + by + STATIONS.length) % STATIONS.length;
+}
+
+/** Where he is, and which shrouds he is in (+1 starboard, −1 larboard; null until the first frame up there). */
+export interface InShrouds { station: number; side: 1 | -1 | null; words?: string }
+
+/**
+ * Each frame: in the shrouds, he keeps the side he went up on; when she has tacked or worn and the wind is settled on
+ * the other side, he comes down to the weather side of the quarterdeck, and is told.
+ */
+export function shroudsStep(was: { station: number; side: 1 | -1 | null }, apparentAngle: number): InShrouds {
+  if (was.station !== SHROUDS) return { station: was.station, side: null };
+  const a = Math.abs(apparentAngle), settled = a >= SETTLED && a <= 180 - SETTLED;
+  const now: 1 | -1 = apparentAngle >= 0 ? 1 : -1;
+  if (was.side === null) return { station: SHROUDS, side: now };
+  if (!settled || now === was.side) return { station: SHROUDS, side: was.side };
+  const to = weatherSide(apparentAngle);
+  return { station: to, side: null, words: `(You come down to ${STATIONS[to]}.)` };
 }

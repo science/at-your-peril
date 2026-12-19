@@ -69,6 +69,13 @@ export interface ShipModel {
   holes(list: readonly { x: number; side: 1 | -1; z: number }[]): void;
   /** Each gun that may go to a chase port, as drawn: at its broadside port or the chase port, in or out, and which way it points (body x, y). */
   chaseDrawn(): { gun: string; at: "broadside" | "bow" | "stern"; out: boolean; points: [number, number] }[];
+  /**
+   * Our sails drawn thin inside a circle of the picture (T119, sail-fade.ts): its middle and radius in the drawing
+   * buffer's pixels and their opacity there; null for whole.
+   */
+  seeThrough(hole: { x: number; y: number; r: number; opacity: number } | null): void;
+  /** Whether a ray (in the scene) strikes one of her sails as drawn now (T119). */
+  sailHit(ray: THREE.Raycaster): boolean;
   dispose(): void;
 }
 
@@ -201,6 +208,16 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
   const sailMat = keep(new THREE.MeshLambertMaterial({ color: COLORS.sail, map: cloth, side: THREE.DoubleSide, fog: false, emissive: 0x3a362c }));
   // A split sail: the same cloth torn into strips and holes.
   const tornMat = keep(new THREE.MeshLambertMaterial({ color: COLORS.sail, map: cloth, alphaMap: rags(), alphaTest: 0.5, side: THREE.DoubleSide, fog: false, emissive: 0x3a362c }));
+  // The hole her own captain sees through (T119): x, y and radius in the drawing buffer's pixels, and the sails'
+  // opacity inside it, the edge softened over the outer twelfth. Radius 0 draws them whole.
+  const hole = { value: new THREE.Vector4(0, 0, 0, 1) };
+  for (const m of [sailMat, tornMat]) {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uHole = hole;
+      sh.fragmentShader = `uniform vec4 uHole;\n${sh.fragmentShader}`.replace("#include <dithering_fragment>", `#include <dithering_fragment>
+  if (uHole.z > 0.0) gl_FragColor.a *= mix(1.0, uHole.w, 1.0 - smoothstep(uHole.z * 0.92, uHole.z, distance(gl_FragCoord.xy, uHole.xy)));`);
+    };
+  }
   const yardMat = lambert(COLORS.yard);
   const furlMat = lambert(COLORS.furl);
   const sails: SailMesh[] = shape.sails.map((s) => {
@@ -422,6 +439,23 @@ export function buildShip(shape: ShipShape, o: BuildOptions = {}): ShipModel {
     fade(air, toward) {
       const a = Math.max(0, Math.min(1, air));
       for (const { m, base } of materials) m.color.copy(base).lerp(toward, 1 - a);
+    },
+    seeThrough(h) {
+      const on = !!h && h.opacity < 1;
+      hole.value.set(h?.x ?? 0, h?.y ?? 0, on ? h!.r : 0, h?.opacity ?? 1);
+      for (const m of [sailMat, tornMat]) {
+        if (m.transparent === on) continue;
+        // Blended only while there is a hole, so whole sails draw as before; the change compiles the shader once.
+        m.transparent = on;
+        m.depthWrite = !on;
+        m.needsUpdate = true;
+      }
+    },
+    sailHit(ray) {
+      const meshes = sails.flatMap((sm) => sm.meshes.filter((m) => m.visible));
+      // The cloth moves every picture (writeSail), so each one's bounds are taken afresh.
+      for (const m of meshes) m.geometry.computeBoundingSphere();
+      return meshes.length > 0 && ray.intersectObjects(meshes, false).length > 0;
     },
     detail(distance) {
       fine.visible = distance < 1500;

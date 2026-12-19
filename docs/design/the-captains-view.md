@@ -547,3 +547,33 @@ the chart view so you can see visualize interception points", in the spirit of t
 - Code: `tools/deck/src/plot.ts` (pure; `test/deck/plot.test.ts`), drawn by `drawStudyPlot` in
   `tools/deck/src/main.ts`; a browser check and picture (`16b-study-plot.png`) in
   `test/deck/e2e.test.ts`. No new order words.
+
+### Seeing past our own sails (T119, the user's UAT and interview, 2026-12-19)
+
+The user: "we can see very little of the sea when under full sail ... maybe in telescope mode the sails become
+partially see-through?" A captain stood at the weather rail, leaned out, or went a few ratlines up the weather
+shrouds; the page's eye stands still at one of its places. The user chose three:
+
+- **The glass sees through our sails.** With the glass up, our sails inside its round field are drawn 35% opaque
+  (`GLASS_SAILS`, `tools/deck/src/sail-fade.ts`). They never block a study (T117, `blocked.ts`: only the hull,
+  bulwarks, masts, yards, bowsprit and jib-boom do).
+- **The sails fade where the eye rests.** Without the glass, when the gaze has rested `REST_S` (1 s, `dwellStep`'s
+  dwell) on our sails at or below the horizon, they fade to 40% (`FADED`) within `GAZE_HALF` (9 degrees) of the line
+  of sight, over 0.3 s, and come back over half a second (`BACK_S`) when he looks away. The page casts a ray along
+  the gaze against our sails as drawn (`ShipModel.sailHit`); the sails' material draws a soft-edged circle of the
+  picture at the given opacity (`ShipModel.seeThrough`, a few lines added to the Lambert shader), blended only while
+  there is one. Drawing only: the sails' sound and motion are as they were.
+- **A fifth place, the weather shrouds** (`SHROUDS`, `stations.ts`): a metre abaft the mizzen in a ship with a
+  mizzen fully rigged, else the main, half a metre outboard of her side, his feet 3 m above her deck and his eye
+  1.6 m above them. Alt+E or the number pad's 9, and fifth in the Page Up and Page Down walk. He keeps the side he
+  went up on (`shroudsStep`); when the wind is settled on the other side (more than 10 degrees off the bow and the
+  stern) after a tack or wear, he comes down to the weather side of the quarterdeck, a raised glass lowered, and is
+  told "(You come down to ...)". Not while below (the keys do nothing there).
+
+For the roadmap, not now: leaning out over the rail, a key held to put the eye half a metre outboard of the side.
+
+Tests: `test/deck/stations.test.ts` (the place on every decked class, its keys, the walk, coming down),
+`test/deck/sail-fade.test.ts` (the fade's timing and the hole), and the browser's "seeing past our own sails"
+(the glass's field changed where our sails hide the sea, the fade after a rest and back within seconds, the shrouds
+and the tack). The browser tests find a bearing where our sails hide the sea with the page's `sailsOn(yaw, pitch)`.
+

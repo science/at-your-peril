@@ -131,17 +131,28 @@ the hands stand and work.
   even with an order half typed, since the plain letters begin orders ("wear", "steer").
 - **The number pad's 8, 4, 6 and 5** do the same (8 forward, 4 larboard, 6 starboard, 5 the
   taffrail), while the order line is empty; once something is typed they are digits.
-- **Page Up** and **Page Down**: go round the same four places in turn.
+- **Alt+E**, or the number pad's **9** while the order line is empty: up into the weather shrouds,
+  a few ratlines up the weather main shrouds (the mizzen in a ship with one), outboard of her side,
+  your eye about four and a half metres above her deck: "(You go up into the weather shrouds.)"
+  From there you see along her side and under the topsails, where a captain went to look past his
+  own canvas. When she tacks or wears you come down to the weather side of the quarterdeck, and
+  are told so ("(You come down to the starboard side of the quarterdeck.)"); a raised glass is
+  lowered.
+- **Page Up** and **Page Down**: go round the five places in turn, the shrouds after the forecastle.
 - Crossing the deck with the glass up lowers it first, as Tab would, so you look where you looked
   before you raised it; it stays down at the new place until you raise it again.
 - You come on deck on the weather side of the quarterdeck, the side the wind is on, as a captain
   does. From either side of the quarterdeck you see the horizon ahead and on the beam over her
   rail and the hammocks in their nettings: where they would stand at your eye, you stand up a
   little (on the step by the rail, at most half a metre). Her sails may still hide the sea ahead;
-  the names, the markers and the charted shore are drawn over them. The keys do nothing while you are below.
+  the names, the markers and the charted shore are drawn over them. Rest your eye about a second
+  on sea that your own sails hide and they fade to about 40% where you look, as a captain moves
+  his head to see past them; look away and they come back over half a second. Only the picture
+  changes. The keys do nothing while you are below.
 - **Tab**: raise or lower the glass. It comes up level on the horizon, on the bearing you were
   looking, magnifies eight times and sways with the ship. Lowered, your eye looks where it did.
-  Your own ship's ensign and pennant are left out of the glass, as you would step round them.
+  Your own ship's ensign and pennant are left out of the glass, as you would step round them, and
+  her sails inside its round field are drawn about 35% opaque, so a ship behind them shows.
   With the glass down, a thin cross marks where it will centre when raised: on the horizon, on the
   bearing you are looking along. It goes with the ribbon (F2), and is not drawn below.
 - **Hold the left button** with the glass up to steady it. It settles over a couple of seconds and

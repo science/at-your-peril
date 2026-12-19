@@ -905,6 +905,19 @@ Not done: the firing's `at` is still 0, so "belay that" after "fire as they bear
   past the line (dead astern behind the eye, the diagonals in front). `main.ts`'s `place` hands each thing with an edge
   to the keeper; a vessel and her light share an id, and the vessel's marker is the one drawn. Tests:
   `test/deck/edge-hold.test.ts`; the deck browser tests' marker checks pass unchanged.
+- **T119, seeing past our own sails (ce, moved from 21's queue by the coordinator; 21 kept T116 and T117).** The
+  design and the figures are in `the-captains-view.md`, "Seeing past our own sails".
+  - The fade and the glass's field: `tools/deck/src/sail-fade.ts` (pure). `main.ts` casts the gaze ray only after
+    `REST_S` of dwell and with the glass down, and hands the hole to `ShipModel.seeThrough`.
+  - `ship3d.ts`: a uniform `uHole` patched into the sail and torn-sail Lambert shaders (`onBeforeCompile`, after
+    `dithering_fragment`). The materials are made transparent, with no depth write, only while a hole is shown, so
+    whole sails draw as before.
+  - `sailHit` recomputes each sail's bounding sphere first, since `writeSail` moves the cloth and never refreshes it.
+  - The shrouds: `SHROUDS`, `goWords`, `shroudsStep`, `onDeckPlaces` in `stations.ts`. The keys are Alt+E and
+    Numpad9. `shroudsStep` runs every picture, not every frame: with the game stopped, a frame may come only after
+    the tack, and he would have taken the new weather side as the one he went up on.
+  - Browser handles: `sailFade`, `seeThrough`, `seeThroughOff`, `gazeOnSails`, `sailsOn(yaw, pitch)`, `eyeBody`.
+  - Not done: leaning out over the rail (roadmap).
 - **T127, mends from the agent's UAT of the evening (ce, the coordinator's decisions).** The report is
   `docs/review/agent-uat-2026-12-19-pm.md`.
   - The plot (`tools/deck/src/plot.ts`): under `MEET_LEAST_KN` (1.5) of our way there is no `meet`, and the words are

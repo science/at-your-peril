@@ -31,8 +31,9 @@ import type { ChartCoast } from "../../../src/present/chart-coast.ts";
 import type { LandSheet } from "../../../src/present/land.ts";
 import { LandView } from "./land3d.ts";
 import { ChartPage } from "./chart-view.ts";
-import { STATIONS, nextStation, stationAt, stationForKey, weatherSide } from "./stations.ts";
+import { STATIONS, goWords, nextStation, shroudsStep, stationAt, stationForKey, weatherSide } from "./stations.ts";
 import { blockersOf, hiddenBehind, inTheWay, type Blockers } from "./blocked.ts";
+import { fadeStep, seeThroughHole, wantsFade, REST_S, type Hole } from "./sail-fade.ts";
 import { buildCrew, type Crew } from "./figures.ts";
 import { asideOf, dwellStep } from "./crew.ts";
 import { BowMesh, Track, WakeMesh, wakeMaterial } from "./wake.ts";
@@ -209,10 +210,18 @@ const studyShown = new StudyShown();
 const pace = { motion: 0, calm: 0, dusk: 0, roll: 0, pitch: 0, wall: -1, t: -1 };
 /** Set when the first frame puts him on the weather side of the quarterdeck, or he has moved before it came. */
 let stationChosen = false;
+/** Which shrouds he is in, +1 starboard or −1 larboard, kept from the first frame up there (stations.ts, `shroudsStep`). */
+let shroudSide: 1 | -1 | null = null;
+/** Our sails faded where his gaze rests, 0 whole to 1 faded (sail-fade.ts), and the ray along his gaze. */
+let sailFade = 0;
+let lastHole: Hole | null = null;
+/** For the browser test's comparison: our sails drawn whole whatever the captain does. */
+let seeThroughOff = false, gazeOnSails = false;
+const gazeRay = new THREE.Raycaster(), MIDDLE = new THREE.Vector2(0, 0);
 
 function stationPoint(shape: ShipShape, frame: PovFrame): THREE.Vector3 {
   // Body axes to the ship's local: x forward, y up, z starboard (ship3d.ts).
-  const p = stationAt(shape, look.station, frame.own.eye);
+  const p = stationAt(shape, look.station, frame.own.eye, shroudSide ?? (frame.wind.apparentAngle >= 0 ? 1 : -1));
   return new THREE.Vector3(p.x, p.z, p.y);
 }
 
@@ -456,6 +465,15 @@ function drawFrame(f: PovFrame, wall: number): void {
   own.holes(holes.of("own"));
   own.root.updateMatrixWorld(true);
 
+  // In the weather shrouds, a tack or wear brings him down to the weather side of the quarterdeck (T119), the glass
+  // lowered. Each picture, so the side he went up on is the one drawn when he went, whether or not a frame has come.
+  const up = shroudsStep({ station: look.station, side: shroudSide }, f.wind.apparentAngle);
+  shroudSide = up.side;
+  if (up.station !== look.station) {
+    if (look.glass) { Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
+    look.station = up.station;
+    if (up.words) addWords([up.words]);
+  }
   // The eye: at its station, looking where the captain looks, the glass swaying with her.
   const station = stationPoint(shape, f);
   const eye = own.root.localToWorld(station.clone());
@@ -478,6 +496,18 @@ function drawFrame(f: PovFrame, wall: number): void {
   camera.rotation.set((look.pitch + sway.p) * RAD, yawOf(f.own.heading) - (90 + look.yaw + sway.y) * RAD, 0);
   const fov = look.glass ? FOV / GLASS_GAIN : FOV;
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  // Our sails seen through (T119, sail-fade.ts): inside the glass's field, or where his gaze has rested on sea they hide.
+  const onDeck = f.captain?.at !== "below";
+  let onSails = false;
+  if (onDeck && !look.glass && dwell.held >= REST_S) {
+    camera.updateMatrixWorld(true);
+    gazeRay.setFromCamera(MIDDLE, camera);
+    onSails = own.sailHit(gazeRay);
+  }
+  gazeOnSails = onSails;
+  sailFade = fadeStep(sailFade, onDeck && !look.glass && wantsFade({ held: dwell.held, onSails, elevation: look.pitch }), dt);
+  lastHole = onDeck && !seeThroughOff ? seeThroughHole({ glass: look.glass, amount: sailFade, fov: camera.fov, width: window.innerWidth, height: window.innerHeight, dpr: renderer.getPixelRatio() }) : null;
+  own.seeThrough(lastHole);
 
   drawThings(f, wall);
   anchorGear.update(f.anchors?.gear ?? [], f.things, shape.hull.lwl, f.own.heading, sea.heightAt);
@@ -1212,7 +1242,7 @@ function wireInput(): void {
       if (look.glass) { Object.assign(look, lowerGlass(look)); $("glass-ring").hidden = true; }
       look.station = to;
       stationChosen = true;
-      addWords([`(You go to ${STATIONS[look.station]}.)`]);
+      addWords([goWords(look.station)]);
       return;
     }
     if (typing) return;
@@ -1469,6 +1499,24 @@ feed.push = (frame, rate, paused) => { latestRate = rate; latestPaused = paused;
   /** How many hulls the sea keeps its water out of now (T29): ours, and others near the eye. */
   get dryHulls() { return dryNow; },
   get dwell() { return dwell.held; },
+  /** Our sails seen through (T119): the fade where the gaze rests, 0 to 1, and the hole last given the sails, or null. */
+  get sailFade() { return sailFade; },
+  get seeThrough() { return lastHole; },
+  set seeThroughOff(on: boolean) { seeThroughOff = on; },
+  get gazeOnSails() { return gazeOnSails; },
+  /** Whether our sails lie on the line of sight at this yaw and pitch (deg) from where the eye is now, the eye not moved. */
+  sailsOn: (yaw: number, pitch: number) => {
+    const f = feed.latest();
+    if (!f || !own) return false;
+    const c = camera.clone();
+    c.rotation.set(pitch * RAD, yawOf(f.own.heading) - (90 + yaw) * RAD, 0);
+    c.updateMatrixWorld(true);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(MIDDLE, c);
+    return own.sailHit(ray);
+  },
+  /** The captain's eye in her body axes (m: x forward, y starboard, z up) and his place (stations.ts). */
+  get eyeBody() { const f = feed.latest(), shape = f && shapes[f.own.shape]; if (!f || !shape) return null; const p = stationPoint(shape, f); return { x: p.x, y: p.z, z: p.y, station: look.station }; },
   /** Her people standing in the captain's line of sight now, by id (their posts, not where they have stepped to). */
   inTheWay: () => {
     const f = feed.latest(), shape = f && shapes[f.own.shape];
