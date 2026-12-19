@@ -6,6 +6,7 @@
  * every order is: every-order-understood.md, O3); this file carries them out and answers.
  */
 import { takeDeparture } from "../orders/departure.ts";
+import { orderSweeps } from "../orders/sweeps.ts";
 import { orderedPlace } from "../orders/level-orders.ts";
 import { whereAnswer } from "../orders/land-watch.ts";
 import { forceWords } from "../orders/force.ts";
@@ -60,7 +61,7 @@ import { knownOf, nameOf, spokenName } from "../orders/known.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { bendWords, clockTime, sparesDownWords, sparesUpWords, stormWords, figureWords, inquiryWords, knotsWords, NOTHING_ABACK, ROLE_NAMES } from "../present/text.ts";
 import { nameOfSails, sailsNamed } from "../ship/groups.ts";
-import { spokenAll, type Speaker } from "../present/speaker.ts";
+import { spoken, spokenAll, type Speaker } from "../present/speaker.ts";
 import { agoWords, minutesWords, perceive, sailsSet, secondsWords } from "../present/view.ts";
 import { trackedVessel, vesselNames, watchFigure } from "../orders/tracked.ts";
 import { TRIM_GROUPS, type TrimGroupId } from "../ship/types.ts";
@@ -901,7 +902,7 @@ function boatInTheWay(world: World, side?: GunSide): string {
  * midshipman the flags, the first lieutenant quarters, the guns, the boats, the grapnels and the boarders.
  */
 function deckSpeaker(order: DeckIntent): Speaker {
-  if (order.kind === "make-of" || order.kind === "lead" || order.kind === "departure" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
+  if (order.kind === "make-of" || order.kind === "sweeps" || order.kind === "lead" || order.kind === "departure" || order.kind === "trim-sail" || (order.kind === "bend" && !order.up && !order.down)) return "master";
   if (order.kind === "signal" || order.kind === "colours" || order.kind === "signal-vessel" || order.kind === "show-light") return "signal-midshipman";
   return "first-lieutenant";
 }
@@ -1034,6 +1035,11 @@ function deckAnswer(world: World, order: DeckIntent): string[] {
   if (order.kind === "man-guns") return [order.from === "work" ? menBackAnswer(world, order.side) : order.from === "crews" ? crewsAnswer(world, order.side) : manGunsAnswer(world, order.from)];
   if (order.kind === "storm") return stormAnswer(world, order);
   if (order.kind === "withdraw") return withdrawAnswer(world);
+  if (order.kind === "sweeps") {
+    const me = ours(world), said = orderSweeps(world, me, order.work);
+    enforce(world, me);
+    return [said.master, ...(said.lieutenant ? [spoken("first-lieutenant", said.lieutenant)] : [])];
+  }
   return trimAnswer(world, order);
 }
 

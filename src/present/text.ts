@@ -482,6 +482,8 @@ function eventWords(e: GameEvent, world: World): string | null {
       return d.side === "both" ? `Guns loaded${shot}, sir.` : `${cap(String(d.side))} guns loaded${shot}, sir.`;
     }
     case "BroadsideFell": return broadsideFallWords(d as unknown as SalvoFall);
+    case "SweepsOut": return d.manned === "half" ? "Half the sweeps out and manned, sir." : "Sweeps out and manned, sir.";
+    case "SweepsIn": return "Sweeps laid in, sir.";
     case "TowFast": return d.ours === false ? `The ${d.byName} has the ${d.name} in tow, sir.` : `The tow is fast, sir: the ${d.name} is in tow.`;
     case "TowSailShortened": return `I've shortened sail for the tow, sir: ${d.preset}.`;
     case "TowParted": return `The tow has parted, sir! The ${d.name} is adrift.`;

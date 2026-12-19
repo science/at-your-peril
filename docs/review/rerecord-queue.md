@@ -26,6 +26,22 @@ decide (`BY_BROADSIDES_SAID` in `slots.ts`), as the warning shot's do, so no req
 - Jev and model lines in `fire-by-broadside` ("from now on we fire in broadsides", "let each broadside go as soon as it
   is ready", "keep the guns for full broadsides, no firing piecemeal").
 
+### The sweeps (docs/design/sweeps.md, S4; the coordinator's go-ahead 2026-12-18)
+
+Intent `{ kind: "sweeps"; work: "out" | "half" | "in" | "relieve" }`: the sweeps got out (all), half of them manned, laid
+in, or fresh men sent to them (`src/orders/sweeps.ts`). The lexicon reads "out sweeps", "get the sweeps out", "man the
+sweeps", "sweep her", "man half the sweeps", "in sweeps", "lay in the sweeps", "unship the sweeps", "rest the men at the
+sweeps", "relieve the men at the sweeps", "fresh hands to the sweeps" (`readSweeps` in `src/command/deck-lexicon.ts`). An
+order on deck, answered by the master, and at quarters by the first lieutenant with the guns it costs
+(`src/cli/deck.ts`). Fixture groups `sweeps-out`, `sweeps-half`, `sweeps-in` and `sweeps-relieve`, with Jev and model
+lines unrecorded until the run. Listed in `WAITING_FOR_RERECORD`. To add just before the run:
+- Jev: a verb `sweeps` ("row her with the sweeps, the long oars, in a calm, or stop: 'out sweeps', 'man half the
+  sweeps', 'lay in the sweeps', 'relieve the men at the sweeps'"), with `work` (out, half, in, relieve) as a value. In
+  `src/command/decide.ts`: `sweeps: "sweeps"` in `VERB_KIND`, read in `deckValues` (`work` as said, else "out").
+- The model: kind `sweeps` in `DECK_KEYS` with `work`, described in the prompt beside `pumps`; put it into
+  `MODEL_INTENT_KINDS`.
+- Tests: `["sweeps", "sweeps"]` in `test/command/deck-jev.test.ts` and in `test/command/model.test.ts`. Then remove it
+  from `WAITING_FOR_RERECORD`.
 
 ### A point given from a place (J6's UAT, the coordinator's go-ahead 2026-12-18)
 

@@ -148,6 +148,8 @@ export type DeckIntent =
    * crews from the marines, or from the sail trimmers past the hands to spare, as well (rulings.ts, `enforce`).
    */
   | { kind: "man-guns"; from: GunHandsFrom; side?: GunSide }
+  /** The sweeps (docs/design/sweeps.md): out (all of them), half of them, in, or fresh men to them (src/orders/sweeps.ts). */
+  | { kind: "sweeps"; work: "out" | "half" | "in" | "relieve" }
   /** Hoist a boat out or in, by her id in the ship's class. */
   /**
    * Hoisted out or in; or, in advance, cleared away ready to hoist out, and secured again (T37). `tow`: hoisted
@@ -256,7 +258,7 @@ const DECK_SET: Record<DeckKind, true> = {
   quarters: true, guns: true, load: true, fire: true, aim: true, "cease-fire": true, grapple: true, "cast-off": true, boarders: true,
   hoist: true, boat: true, signal: true, "make-of": true, "trim-sail": true, colours: true, pumps: true, "signal-vessel": true,
   bend: true, chasers: true, tow: true, gun: true, repair: true, wreck: true, "hail-boat": true, lead: true, lights: true, "repel-boarders": true,
-  "man-guns": true,
+  "man-guns": true, sweeps: true,
   "show-light": true, anchor: true, land: true, "take-off": true, storm: true, withdraw: true, departure: true,
 };
 export const DECK_KINDS: readonly DeckKind[] = Object.keys(DECK_SET) as DeckKind[];

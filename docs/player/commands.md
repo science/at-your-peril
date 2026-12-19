@@ -23,6 +23,7 @@ Type help <topic> for any of these:
   orders     courses, turns, close-hauled, tacking, wearing, heaving to, belay
   sails      sail plans, shortening and making sail, the standing order to carry all she can
   aback      stop her quickly: lay all aback, back a topsail or several, and the risk to the masts
+  sweeps     row her in a calm with the long oars: all or half of them, laid in, the men relieved
   time       the clock, rates, next and wait, auto-pause
   officers   who speaks up and why, answering their questions, silencing them
   trials     the buoy courses: written orders, marks, rounding, penalties, par
@@ -242,6 +243,36 @@ all aback as she is!"
 
 Left with yards aback she gathers sternway: at half a knot astern the helm is put amidships, and
 you are told.
+More: docs/player/sails.md
+```
+
+## help sweeps: Sweeps
+
+Also found by: sweep, oars, row, rowing, calm, becalmed. The guide's page: [Sweeps](sails.md).
+
+```text
+SWEEPS
+
+A brig-sloop, a gun-brig or a lugger carries sweeps: long, heavy oars worked by several men each
+through small ports low in her side. In a calm the sails do nothing and the rudder does nothing
+either, for no water passes it. The sweeps are then the only way to move her or turn her.
+  out sweeps                  every sweep manned ("man the sweeps", "sweep her"). The Pelican's
+                              take four minutes to get out, and 48 men: 2 knots in a flat calm
+  man half the sweeps         every other sweep: half the men, about 0.7 of the speed
+  lay in the sweeps           in two minutes; the men go back ("in sweeps", "rest the men")
+  relieve the men at the sweeps  fresh men in their place ("fresh hands to the sweeps")
+The helm still says where she is to head: with the sweeps out, the men on one side pull and the
+others back, and she turns on the spot, a quarter of the compass in about three minutes.
+
+They help in a light air and do nothing once the sails draw: past 4 knots they no longer push
+her, and the master will not get them out. Nor in a sea of a metre and a half.
+
+At quarters the men come from the hands to spare and then the after guns' crews, and the first
+lieutenant says how many guns a side are left without crews. Half the sweeps cost fewer guns.
+
+After an hour at the sweeps the men tire and she slows, by about an eighth. Relieve them, or lay the
+sweeps in for a quarter of an hour's spell. Men back at the guns from the sweeps load a tenth
+slower for half an hour.
 More: docs/player/sails.md
 ```
 

@@ -400,6 +400,43 @@ ten minutes; a third over, about a minute; half as much again, some twenty secon
 If she is left with yards aback she gathers sternway. At half a knot astern the helm is put
 amidships and you are told (see [Orders](orders.md)).
 
+## Sweeps
+
+A brig-sloop, a gun-brig or a lugger carries **sweeps**: long, heavy oars worked by several men
+each, through small ports low in her side between the gunports. In a calm the sails do nothing,
+and the rudder does nothing either, because no water passes it. The sweeps are then the only way
+to move her or to turn her. The period's brigs swept for hours in a chase, and closed an enemy by
+them in a calm: the *Seagull* did so in 1808 to bring her carronades within range of a Danish brig's
+long guns, and was lost when her sweeps were shot away.
+
+- **"Out sweeps"** ("man the sweeps", "sweep her"): every sweep manned. The Pelican's 16 sweeps
+  take four minutes to get out and 48 men, and give her 2 knots in a flat calm. The master says
+  "Sweeps out and manned, sir" when they are pulling.
+- **"Man half the sweeps"**: every other sweep on each side, so she still goes straight. Half the
+  men give about 0.7 of the speed.
+- **"Lay in the sweeps"** ("in sweeps", "rest the men at the sweeps"): in after two minutes, and
+  the men go back to their stations.
+- **"Relieve the men at the sweeps"** ("fresh hands to the sweeps"): fresh men in their place.
+
+**Turning.** With the sweeps out, the helm still says where she is to head. The men on one side
+pull and those on the other back their sweeps, and she turns on the spot: a quarter of the compass
+in about three minutes.
+
+**Light air.** The sweeps help in a light air and do nothing once the sails draw: a blade pushes
+only while it moves aft faster than she moves ahead, and past 4 knots it does not. The master will
+not get them out then ("She's going faster than we could pull her, sir"), nor in a sea of a metre
+and a half ("We'll not pull her in this sea, sir").
+
+**The men, and the guns.** Out of action the watch rows. At quarters the men come from the hands
+to spare first and then from the gun crews, the aftmost first, and the first lieutenant says what
+that leaves: "The after guns' crews are at the sweeps, sir. That leaves the eight aftermost guns a
+side without crews." Half the sweeps leave fewer.
+
+**Tiring.** After an hour at the sweeps the men tire, and she slows by about an eighth. Relieve
+them, or lay the sweeps in: a quarter of an hour's spell rests them. At quarters the fresh men come
+from guns still manned, and men back at their guns from the sweeps load a tenth slower for half an
+hour.
+
 ## The sail drill
 
 `npm start sail-drill` puts her full and by under all plain sail in a moderate breeze (force 4)

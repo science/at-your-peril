@@ -256,3 +256,41 @@ function pull(world: World, v: Vessel): void {
     addPull(ship, { from: "sweeps", fx: -f * starboard.x, fy: -f * starboard.y, x: -L / 2, y: 0 });
   }
 }
+
+const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const number = (n: number) => NUMBERS[n] ?? String(n);
+
+/**
+ * The answers to an order to the sweeps: the master's, and at quarters the first lieutenant's on what it costs the guns
+ * (as for the pumps: the aftmost guns a side without crews).
+ */
+export function sweepsWords(work: "out" | "half" | "in" | "relieve", r: SweepsOrder | { ok: true; laying: true }, was: SweepsAt["manned"] | null = null): { master: string; lieutenant?: string } {
+  if (!r.ok) {
+    const why = {
+      none: "She has no sweeps, sir.",
+      out: work === "half" ? "Half the sweeps are manned already, sir." : "The sweeps are out and manned, sir.",
+      in: "The sweeps are in, sir.",
+      fast: "She's going faster than we could pull her, sir.",
+      sea: "We'll not pull her in this sea, sir.",
+      "no men": "There's nobody left to man them, sir.",
+    }[r.why];
+    return { master: why };
+  }
+  if ("laying" in r) return { master: "In sweeps, aye aye, sir." };
+  const fewer = work === "half" && was === "all";
+  const master = work === "relieve" ? "Fresh hands to the sweeps, aye aye, sir."
+    : work === "half" ? (fewer ? "Half the sweeps, aye aye, sir: the rest of the men back to their stations." : "Half the sweeps, aye aye, sir.")
+    : was === "half" ? "All the sweeps, aye aye, sir." : "Out sweeps, aye aye, sir.";
+  if (r.from === "watch" || fewer) return { master };
+  if (r.from === "surplus") return { master, lieutenant: "The hands to spare are at the sweeps, sir: the guns are fully manned." };
+  const left = r.silenced === 0 ? "" : r.silenced === 1 ? " That leaves the aftermost gun a side without a crew." : ` That leaves the ${number(r.silenced)} aftermost guns a side without crews.`;
+  return { master, lieutenant: `${work === "relieve" ? "Fresh men from the after guns' crews" : "The after guns' crews"} are at the sweeps, sir.${left}` };
+}
+
+/** Carry out an order to the sweeps for her, and the answers. */
+export function orderSweeps(world: World, v: Vessel, work: "out" | "half" | "in" | "relieve"): { master: string; lieutenant?: string } {
+  const was = sweepsOut(v) ? v.sweeps!.manned : null;
+  const r = work === "in" ? inSweeps(world, v) : work === "relieve" ? relieveSweeps(world, v) : outSweeps(world, v, work === "half" ? "half" : "all");
+  if (!r.ok && r.why === "out" && world.t < v.sweeps!.ready) return { master: "The sweeps are going out, sir." };
+  return sweepsWords(work, r, was);
+}

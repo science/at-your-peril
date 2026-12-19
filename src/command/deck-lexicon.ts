@@ -154,6 +154,22 @@ const PUMP_FROM = (w: string): "guns" | "trimmers" | null | undefined =>
   !w ? undefined : /\b(?:waisters|trimmers|sail trimmers|afterguard|topmen)\b/.test(w) ? "trimmers" : /\bguns?'?\b|gun crews?|crews?/.test(w) ? "guns" : null;
 const PUMP_WORDS = ["pumps", "pumping", "pumpers", "pump", "waisters", "trimmers", "afterguard", "topmen", "crews", "rig", "ply", "man", "men", "hands", "secure", "avast"];
 
+/**
+ * The sweeps (docs/design/sweeps.md): out, half of them, in, or fresh men to them. "The" is already gone from `said`.
+ * "Sweep her" alone is the sweeps; "sweep her decks" is an aim, read elsewhere.
+ */
+const SWEEPS_HALF = /^(?:man|out|get out|ship) half (?:of )?(?:our |her )?sweeps$|^half sweeps$|^(?:man|out) sweeps on one side in two$/;
+const SWEEPS_OUT = /^(?:out|ship) (?:all )?sweeps$|^(?:get|run|put) (?:our |her |all )?sweeps out$|^(?:get|run|put) out (?:our |her |all )?sweeps$|^man (?:all )?(?:our |her )?sweeps$|^sweep her(?: along| ahead| on| up)?$|^(?:take|go|hands|all hands|men) to sweeps$|^sweeps out$|^use (?:our |her )?sweeps$/;
+const SWEEPS_IN = /^in sweeps$|^lay (?:in )?(?:our |her )?sweeps(?: in)?$|^(?:unship|secure|stow) (?:our |her )?sweeps$|^(?:take|bring|get) (?:our |her )?sweeps in$|^(?:take|bring|get) in (?:our |her )?sweeps$|^rest (?:men|hands|people) at sweeps$|^(?:avast|belay|stop|cease) sweeping$|^sweeps in$/;
+const SWEEPS_RELIEVE = /^relieve (?:men |hands |people |crews? )?(?:at |on )?sweeps$|^(?:fresh|new) (?:hands|men) (?:to|at|on) sweeps$|^change (?:men|hands) at sweeps$|^relieve sweepers$/;
+function readSweeps(said: string): DeckIntent | null {
+  if (SWEEPS_HALF.test(said)) return { kind: "sweeps", work: "half" };
+  if (SWEEPS_RELIEVE.test(said)) return { kind: "sweeps", work: "relieve" };
+  if (SWEEPS_IN.test(said)) return { kind: "sweeps", work: "in" };
+  if (SWEEPS_OUT.test(said)) return { kind: "sweeps", work: "out" };
+  return null;
+}
+
 function readPumps(said: string): DeckIntent | null {
   if (!/\bpump/.test(said)) return null;
   if (PUMP_STOP.test(said)) return { kind: "pumps", stop: true };
@@ -1246,6 +1262,8 @@ export function readDeck(text: string, ctx: ParseContext): DeckIntent | null {
   if (stall) return stall;
   const pumps = readPumps(said);
   if (pumps) return pumps;
+  const sweeps = readSweeps(said);
+  if (sweeps) return sweeps;
   const toPrizes = readSignalVessel(said, ctx);
   if (toPrizes) return toPrizes;
   const chase = readChasers(said);

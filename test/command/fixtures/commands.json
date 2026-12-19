@@ -5766,6 +5766,112 @@
       ]
     },
     {
+      "id": "sweeps-out",
+      "section": "deck",
+      "status": "active",
+      "canonical": "out sweeps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "out"
+        }
+      },
+      "lexicon": [
+        "out sweeps",
+        "get the sweeps out",
+        "man the sweeps",
+        "sweep her",
+        "sweep her along",
+        "hands to the sweeps",
+        "man all the sweeps",
+        "Mr Ashby, out sweeps"
+      ],
+      "jev": [
+        "there's not a breath of wind: put the men to the oars and row her"
+      ],
+      "model": [
+        "we're stuck in this calm, get the long oars out and pull her toward the brig"
+      ]
+    },
+    {
+      "id": "sweeps-half",
+      "section": "deck",
+      "status": "active",
+      "canonical": "man half the sweeps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "half"
+        }
+      },
+      "lexicon": [
+        "man half the sweeps",
+        "out half the sweeps",
+        "half sweeps"
+      ],
+      "jev": [
+        "just man every other oar so we keep some guns going"
+      ],
+      "model": [
+        "put half the men to the sweeps and leave the rest at the guns"
+      ]
+    },
+    {
+      "id": "sweeps-in",
+      "section": "deck",
+      "status": "active",
+      "canonical": "in sweeps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "in"
+        }
+      },
+      "lexicon": [
+        "in sweeps",
+        "lay in the sweeps",
+        "unship the sweeps",
+        "secure the sweeps",
+        "take the sweeps in",
+        "rest the men at the sweeps",
+        "avast sweeping"
+      ],
+      "jev": [
+        "the breeze is back, bring the oars inboard"
+      ],
+      "model": [
+        "that's enough rowing, stow the long oars"
+      ]
+    },
+    {
+      "id": "sweeps-relieve",
+      "section": "deck",
+      "status": "active",
+      "canonical": "relieve the men at the sweeps",
+      "expect": {
+        "kind": "directive",
+        "intent": {
+          "kind": "sweeps",
+          "work": "relieve"
+        }
+      },
+      "lexicon": [
+        "relieve the men at the sweeps",
+        "relieve the sweeps",
+        "fresh hands to the sweeps",
+        "change the men at the sweeps"
+      ],
+      "jev": [
+        "the rowers are spent, swap in some fresh men on the oars"
+      ],
+      "model": [
+        "those men are worn out, put new hands on the sweeps"
+      ]
+    },
+    {
       "id": "bend-one",
       "section": "deck",
       "status": "active",
