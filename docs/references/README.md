@@ -46,6 +46,11 @@ were deliberately left out.
   journal: the armament and its plan, the dusk sailing by two routes, Pellew's watch and his night signals,
   how slowly the news reached Colpoys, Falmouth, London and Cork, the weather day by day, Bantry Bay, and
   what a small ship could have done; for `docs/design/the-fleet-is-out.md` (researched 2026-12-18 to 19)
+- `the-iroise.md`: the approaches to Brest for mission 3's coast: Faden's directions from the Four to the Raz
+  verbatim (checked against the page images), his plates 11 and 12, the leading marks and dangers, the tide and
+  each channel's stream (the Raz, the Four, the Fromveur, the Goulet), what the coast pipeline needs, and how the
+  inshore watch was kept, from Howe's instructions of 1795, Pellew's frigates (Osler) and Saumarez's squadron of
+  1800; for `docs/design/the-fleet-is-out.md` (researched 2026-12-19)
 - `the-coast.md`: the bay of Saint-Brieuc's public data and its licences (EMODnet, SHOM's HOMONIM,
   Litto3D, the Limite terre-mer, IGN's heights, SHOM's natures de fond; OpenStreetMap avoided for its
   share-alike), the tide's range, constituents and streams and the simplest good model, the bottom's
