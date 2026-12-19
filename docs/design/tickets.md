@@ -218,6 +218,41 @@ Fresnaye and Bréhat Faden's own; Erquy road the game's, "from the notes of the 
 test; the master converts French fathoms and says what La Fresnaye leaves at low water. Sweeps moved to ce (plan
 now, built after 4b's measure).
 
+### T107. Firing by broadside, the broadside ready, and yawing to fire as the guns are ready (at-your-peril-75, after T106 and T105's wordings) (the user, 2026-12-18)
+
+**The user:** "It's a good command to veer off and fire, which I was doing in my test fights. But it makes another
+point for game play: normally firing as they bear is better all around but holding the guns for a broadside when you
+have to veer is necessary tactics when the enemy is ahead. So switching to fire as a broadside is important, and being
+notified when all guns are ready to fire is vital ... So a command like 'veer us to fire as the guns are ready' would
+allow us to keep on a course to close, and whenever the broadside is ready, we veer off until the guns are fired and
+then return to the closing course. If the other ship is out of effective range, the default would be not to veer, and
+the first LT would ask 'should we veer to fire while still outside effective range? It might have some effect but not
+ideal' (in period language, and edited for accuracy). This wouldn't pause except under aggressive settings."
+
+What exists: "fire as they bear" (a standing order); "fire a broadside" (once: every gun of the side ready at the
+next moment in the roll, refused if none bear); "when will the guns be ready?" and "will the guns bear on her?" (T96);
+"yaw" (4b, T97: the master turns her till the enemy lies abeam, the guns firing as they bear, and after 90 s comes back
+to her course, her station or lying to). Not yet: a standing broadside order, a report that the broadside is ready,
+and yawing tied to it.
+
+1. **Fire by broadside, standing:** "fire by broadsides", "hold your fire for a broadside": each side's guns hold until
+   every working gun of it is loaded and run out, then fire together when they bear, at the moment in the roll; then
+   again when reloaded. "Fire as they bear" switches back. The officers' "how are we firing?" says which.
+2. **The broadside ready:** the first lieutenant reports unprompted when a side's broadside is loaded and run out
+   while one is held ("Larboard broadside ready, sir"), once each time. Auto-pause: aggressive only.
+3. **Yaw to fire as the guns are ready:** "yaw to fire as the broadside is ready" (and the user's "veer us to fire as
+   the guns are ready"): she keeps her closing course or station; each time the broadside is ready and the enemy
+   within the guns' effective range (the carronade's or long gun's good work, as the good-work warning reads it,
+   `withinWill`), the master yaws her till it bears, it is fired, and she comes back to her course. Beyond effective
+   range she does not yaw; the first lieutenant asks once, in period words, whether to yaw and fire at this range
+   (some effect, but beyond the guns' best work), and yes holds until the range changes band. No pause but under
+   aggressive. The yaw and its return are said by the master as he does them.
+4. **"Veer":** in the period "veer" is to wear, or to pay out cable; the turn to fire is to "yaw". Read the user's
+   "veer to fire" / "veer off and fire" as the yaw (the words "to fire" or "and fire" decide), and leave bare "veer"
+   as it is read now. The officers say "yaw".
+5. Fixture lines in every tier, the Jev verb and model kind queued for the re-record; help and the player guide.
+   The coded Pelican's plans don't use it, so 4b's fight measure is unaffected.
+
 **T100 is built** (75; on main): the master's lee-shore offer while the room holds the scope, and the remark when it
 does not, judged by the land only while it is in sight, else by his reckoning and the lead.
 
