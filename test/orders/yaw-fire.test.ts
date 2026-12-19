@@ -73,9 +73,23 @@ describe("yawing to fire as the broadside is ready (T107 part 3)", () => {
     expect(out.some((e) => e.type === "BroadsideReady")).toBe(true);
     expect(describeEvent(yaws[0]!, w)).toBe("Master: I'll yaw her to NW to bring the starboard broadside to bear, sir, and come back to N once it's fired.");
     expect(out.filter((e) => e.type === "ShotsFired").length).toBeGreaterThanOrEqual(2);
+    // The yaw and its return are told by the master's own words: no change of hands besides (the agent's UAT, 2026-12-19:
+    // "The helm is yours, sir: she steers E by S" in the middle of a yaw, stopping the game).
+    expect(out.filter((e) => e.type === "HandsChanged")).toEqual([]);
     // The standing order held through it.
     expect(gunsOf(ours(w)).fire).toBe("by-broadside");
     expect(gunsOf(ours(w)).yawFire?.target).toBe("vigilante");
+  });
+
+  it("making for her, the yaw and its return change no hands in the telling (the agent's UAT, 2026-12-19: 'The helm is yours, sir' mid-yaw)", () => {
+    const w = ahead(40, 1.5);
+    issueOrder(w, { kind: "chase", target: "vigilante", name: "Vigilante", how: "pursue" });
+    carryOutDeck(w, { kind: "yaw", target: "vigilante", each: true });
+    const out: GameEvent[] = [];
+    for (let i = 0; i < 6 * 60 && !out.some((e) => e.type === "YawDone"); i++) out.push(...run(w, 0.5));
+    expect(out.some((e) => e.type === "YawToFire")).toBe(true);
+    expect(out.find((e) => e.type === "YawToFire")!.data!.words).toMatch(/take up the chase again once it's fired/);
+    expect(out.filter((e) => e.type === "HandsChanged")).toEqual([]);
   });
 
   it("beyond the guns' best work she does not yaw: the first lieutenant asks once, and a yes holds until the range changes band", () => {

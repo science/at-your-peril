@@ -65,6 +65,9 @@ export const sameHands = (a: Con, b: Con): boolean => a.helm === b.helm && a.sai
  */
 export function handsChanged(t: number, was: Con, now: Con, events: GameEvent[]): GameEvent | null {
   if (sameHands(was, now)) return null;
+  // A yaw and its return are told in the master's own words, who has the helm and when it comes back (the agent's UAT,
+  // 2026-12-19: "The helm is yours, sir" in the middle of a yaw, stopping the game).
+  if (events.some((e) => e.type === "YawToFire" || e.type === "YawDone")) return null;
   const step = events.some((e) => e.type === "OrderStepDone");
   const gaveBack = (was.helm === "master" && now.helm === "captain") || (was.sails === "master" && now.sails === "captain");
   return { t, type: "HandsChanged", significance: !step && gaveBack ? 2 : 0, data: { was, now, ...(step ? { step: true } : {}) } };
