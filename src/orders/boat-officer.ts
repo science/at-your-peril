@@ -25,6 +25,7 @@
  * does moves the world's dice.
  */
 import { compassWords, norm180 } from "../core/angles.ts";
+import { tackleOf } from "./anchors.ts";
 import { rangeWords } from "../core/distance.ts";
 import { bearingTo } from "../core/relative.ts";
 import type { Rng } from "../core/rng.ts";
@@ -1637,7 +1638,9 @@ function comeAlongside(world: World, boat: Vessel, o: BoatOfficer, env: Env): Sa
     o.standingOff = true;
     o.standingSince = world.t;
     // Far off, she is not "under our lee": she cannot come up with us (playtest 2026-12-11, twelve cables off).
-    said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...(Math.hypot(b.x, b.y) > STAND_OFF_RANGE ? { far: true } : {}) } });
+    // At anchor her way through the water is the tide running past her, which no order takes off (the agent's UAT, 2026-12-19).
+    const riding = tackleOf(me).some((a) => a.where === "down" && !a.lead);
+    said.push({ type: "BoatStandingOff", significance: 2, data: { ...named(world, boat.id), wayKn: way, ...(Math.hypot(b.x, b.y) > STAND_OFF_RANGE ? { far: true } : {}), ...(riding ? { riding: true } : {}) } });
   } else if (o.standingOff && way < WAY_OFF) o.standingOff = false;
 
   const out = b.y * lee; // how far to leeward of the ship's centre line he is

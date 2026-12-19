@@ -747,7 +747,8 @@ function eventWords(e: GameEvent, world: World): string | null {
         ? `${ROLE_NAMES["signal-midshipman"]}: ${possessive(cap(String(d.name)))} preparative is down, sir: she alters course.`
         : `${ROLE_NAMES["signal-midshipman"]}: ${cap(String(d.name))} has hauled down her preparative, sir: she carries out a signal I never made out.`;
     case "BoatAlongside": return d.manning ? `The ${d.name}'s alongside, sir: her people are going down into her.` : `The ${d.name}'s alongside, sir, on her boat rope.`;
-    case "BoatStandingOff": return d.far ? `The ${d.name}'s coming back, sir, but she'll not come up with us while we have this way on.`
+    case "BoatStandingOff": return d.riding ? (d.far ? `The ${d.name}'s coming back, sir, but she'll not come up with us against this tide till it slackens.`
+      : `The ${d.name}'s standing by under our lee, sir: she'll not come alongside against this tide till it slackens.`) : d.far ? `The ${d.name}'s coming back, sir, but she'll not come up with us while we have this way on.`
       : `The ${d.name}'s standing by under our lee, sir: she'll not come alongside while we have this way on.`;
     case "BoatStove": {
       const when = d.kind === "hoist-in" ? "as we hooked on" : "as she took the water";
