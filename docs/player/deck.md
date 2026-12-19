@@ -165,7 +165,8 @@ the hands stand and work.
   are nearest on your present courses, and a dashed blue line runs on the course that would meet
   her at your present speed. Under it: her name, "nearest 4 cables in 12 min" (or "opening, 5
   cables now"), and "meet her steering N by E in 25 min" (or "not to be met at 3 kn" when she is
-  too fast). It is drawn from what you know: her course and speed as the glass made them out, her
+  too fast; or, under a knot and a half of your own way, no blue line and "(we have no way on to
+  meet her)"). It is drawn from what you know: her course and speed as the glass made them out, her
   range as the deck judges it, yours by the compass and the log; so it is as good as those, and
   no better. Not drawn for a ship hull down.
 - **Click** a ship, a boat or a buoy: its name goes into the order line where the caret is, so

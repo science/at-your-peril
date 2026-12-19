@@ -60,6 +60,16 @@ describe("the study's plot", () => {
     expect(p.words).toEqual(["opening, 5 cables now", "not to be met at 3 kn"]);
   });
 
+  it("under a knot and a half of our own way, no meeting course: 'we have no way on to meet her'; the nearest stays (T127, the agent's UAT: hove to, 'meet her steering NE in 7 h')", () => {
+    const p = studyPlot({ ourHeading: 45, ourKn: 0.5, bearing: 45, rangeNm: 3.5, herCourse: 0, herKn: 0 }, R);
+    expect(p.meet).toBeNull();
+    expect(p.words[1]).toBe("(we have no way on to meet her)");
+    expect(p.nearest.metres).toBeGreaterThan(0);
+    expect(p.words[0]).toMatch(/^nearest|^opening|^still closing/);
+    // At a knot and a half she has.
+    expect(studyPlot({ ourHeading: 45, ourKn: 1.5, bearing: 45, rangeNm: 3.5, herCourse: 0, herKn: 0 }, R).meet).not.toBeNull();
+  });
+
   it("says a distance in cables under a mile, in miles to the half beyond", () => {
     expect(distanceWords(50)).toBe("under a cable");
     expect(distanceWords(185.2)).toBe("1 cable");

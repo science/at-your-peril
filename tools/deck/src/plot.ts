@@ -3,7 +3,7 @@
  * can see visualize interception points"): a small dial, bow up as the wind dial is (wind.ts), with how she and we
  * stand when a study of her comes in. Both ships with course arrows scaled by speed; the point where we come nearest
  * on present courses, with its range and time; and a dashed line on the course to meet her at our present speed,
- * with its time, or none if she cannot be met.
+ * with its time, or none if she cannot be met or we have under `MEET_LEAST_KN` of way.
  *
  * From the captain's knowledge only, never the truth: her course and speed as the glass made them out (the study),
  * her bearing as the eye sees her and her range as the deck judges it, ours by the compass and the log. The sums are
@@ -19,6 +19,11 @@ const RAD = Math.PI / 180, KNOT = 1852 / 3600, CABLE = 185.2;
 export const HORIZON_S = 7200;
 /** She is lying still under this (kn), as the study's words say it. */
 const STILL_KN = 0.25;
+/**
+ * Under this of our own way (kn) the plot gives no course to meet her (T127, the agent's UAT: hove to at half a knot it
+ * said "meet her steering NE in 7 h", true at that speed and no use to a captain who would make sail to meet her).
+ */
+export const MEET_LEAST_KN = 1.5;
 /** The plot's points stand within this share of the dial's radius; the longer arrow is this share of it. */
 const FIT = 0.9, ARROW = 0.38;
 
@@ -68,7 +73,8 @@ export function studyPlot(k: PlotInput, r: number): Plot {
   const her: Moving = { x: Math.sin(k.bearing * RAD) * range, y: Math.cos(k.bearing * RAD) * range, ...hers };
   const near = closestApproach(us, her, HORIZON_S);
   const usAt = { x: ours.east * near.t, y: ours.north * near.t }, herAt = { x: her.x + hers.east * near.t, y: her.y + hers.north * near.t };
-  const meetT = k.ourKn >= STILL_KN ? interceptTime(her, hers, k.ourKn * KNOT) : null;
+  const noWay = k.ourKn < MEET_LEAST_KN;
+  const meetT = noWay ? null : interceptTime(her, hers, k.ourKn * KNOT);
   const meetAt = meetT === null ? null : { x: her.x + hers.east * meetT, y: her.y + hers.north * meetT };
 
   // The scale: her and the nearest places inside the dial.
@@ -91,7 +97,8 @@ export function studyPlot(k: PlotInput, r: number): Plot {
     near.t === 0 ? `opening, ${distanceWords(near.distance)} now`
       : near.t >= HORIZON_S ? `still closing in ${minutesWords(minutes)}: ${distanceWords(near.distance)}`
         : `nearest ${distanceWords(near.distance)} in ${minutesWords(minutes)}`,
-    meet ? `meet her steering ${compassName(meet.course)} in ${minutesWords(meet.minutes)}` : `not to be met at ${Math.round(k.ourKn * 2) / 2} kn`,
+    noWay ? "(we have no way on to meet her)"
+      : meet ? `meet her steering ${compassName(meet.course)} in ${minutesWords(meet.minutes)}` : `not to be met at ${Math.round(k.ourKn * 2) / 2} kn`,
   ];
   return {
     her: herPt,
