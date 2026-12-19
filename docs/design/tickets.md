@@ -253,6 +253,26 @@ and yawing tied to it.
 5. Fixture lines in every tier, the Jev verb and model kind queued for the re-record; help and the player guide.
    The coded Pelican's plans don't use it, so 4b's fight measure is unaffected.
 
+### T108. A landsman's word taken, and answered in the sea's (at-your-peril-21) (the user, 2026-12-18)
+
+**The user:** "I do like the idea of training the captain on period terms, by accepting a modern one, but responding
+with the correct one (rather than just refusing it)." And on the yaw: "4b's yaw should turn abeam, wait until the
+guns fire and immediately turn back" (4b, with T97's yaw).
+
+1. **A table of landsman's and modern words** with the period word each stands for, where the meaning is plain:
+   left and right (larboard and starboard; "port" for the side is later than 1796: check and say so in the research
+   note), "veer to fire" or "veer off and fire" (yaw), "speed up" and "go faster" (make sail), "slow down" (shorten
+   sail), "stop" (heave to, or bring to), "rope" (the line, the hawser or the cable by its use), "floor" (the deck),
+   "kitchen" (the galley), "bedroom" (the cabin), and the like. A research note first, with sources (Falconer,
+   Smyth's *Sailor's Word-Book*), saying which modern words a period officer would have understood at all.
+2. **The order is carried out** when the word's meaning is plain in context; the officer's acknowledgement names the
+   period word ("Yaw her to fire, aye aye, sir"; "Larboard it is, sir"). Once in a game for each word, a gentle word
+   of it ("Larboard, sir: we say larboard aboard ship"), not a lecture, and never a refusal.
+3. **Where the landsman's word has two sea meanings,** the officer asks which ("Turn her round, sir? Tack or wear?").
+4. Through the parser like any order: lexicon frames, fixture lines in every tier, queued for the re-record; the
+   journal report (`src/cli/journal.ts`) lists the landsman's words a player used. Help and the player guide gain a
+   short "words aboard" page.
+
 **T100 is built** (75; on main): the master's lee-shore offer while the room holds the scope, and the remark when it
 does not, judged by the land only while it is in sight, else by his reckoning and the lead.
 
