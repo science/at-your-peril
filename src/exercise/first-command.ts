@@ -20,6 +20,7 @@ import { GUN_BRIG } from "../ship/classes/gun-brig.ts";
 import { LUGGER } from "../ship/classes/lugger.ts";
 import type { ShipClass } from "../ship/types.ts";
 import { drawFrenchCrew } from "../ship/crews.ts";
+import { crewCompany } from "../crew/enemy-company.ts";
 import { createCaptain, drawCharacter } from "../orders/captain.ts";
 import { seedFor } from "../orders/world.ts";
 import { convoyCount, createConvoy, parMet, type ConvoyVessel } from "../orders/convoy.ts";
@@ -92,6 +93,8 @@ export function createFirstCommand(seed = 1): World {
     if (escort) {
       // Her company drawn from dice of its own, so that no other draw moves (french-crews.md, T98).
       v.ship.crew = { ...v.ship.crew, ...drawFrenchCrew(new Rng(seedFor(world.rng, `${b.id}:crew`))) };
+      // Her people's quality from that draw, read only by nerve (--nerve; the-ships-company-plan.md, K4).
+      v.company = crewCompany(v.cls, v.ship.crew);
       const character = drawCharacter(new Rng(seedFor(world.rng, `${b.id}:character`)));
       v.officer = createCaptain(ours(world).id, { temperament: b.cls === GUN_BRIG ? "eager" : "careful", believes: "unknown", fighting: false, character });
     }
