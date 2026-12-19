@@ -291,6 +291,45 @@ Tests: the deck's browser test for each (a vessel hidden by our sails studied th
 rest; the view from the shrouds); unit tests for the station's place and the fade's timing. The player guide's page
 on the deck, `help` on the deck's keys and `the-captains-view.md` say so. When it reaches main, tell the coordinator.
 
+### T120. Disguise under false colours (at-your-peril-21, after T114) (the user, 2026-12-19, UAT and interview)
+
+The user: "in first-command (or any mission involving deception) I think there might be a command that prevents
+recognition as enemy for a bit longer: 'have the crew wave and caper at the enemies' or similar commands."
+
+The game now: a merchant master within DOUBT_RANGE (half a mile) doubts our false colours at 2% a minute
+(`seesThrough`, `src/orders/merchant-master.ts`), and within PLAIN_RANGE (a cable and a half) he always sees through
+us. The period's commonest giveaway was a man-of-war's crowded deck: a sloop's hundred and twenty men where a
+merchantman carries fifteen.
+
+The user chose all four (AskUserQuestion, 2026-12-19), each slowing the doubt of those who see it while it lasts.
+The figures are the coordinator's defaults (ESTIMATE), to be measured and said in the landing:
+
+1. **Wave and cheer them** (the user's own): the people line the rail, wave their hats and cheer as a friend would.
+   Seen within three cables. Doubt at half its rate for five minutes; kept up past that it looks odd and doubles
+   it; not again within fifteen minutes. It brings the people on deck, and so ends "the people below".
+2. **Send the people below:** all but a dozen hands below, so she looks thinly manned. Doubt at two fifths of its
+   rate at any range where our people can be made out (the stage model's). The cost: the sail parties at a dozen
+   men, so sail work takes about three times as long, and no gun is worked. "Up the people" or beating to quarters
+   brings them up and ends it; "beat to quarters quietly" while they are below, the first lieutenant asks first.
+   With the nerve model (T111), men below in a fight are not men gone below in fear.
+3. **Hail her in French:** within hail, Mr Henry Lisle hails her (`PELICAN_PEOPLE`: "he speaks French like a
+   Frenchman"). With him it suspends PLAIN_RANGE's certainty for ten minutes and halves the doubt. Another officer
+   (in other missions, by his character) with poor French gives us away at once one time in three. With nobody, the
+   first lieutenant: "None of us has the French for it, sir." With Mr Lisle away in a boat, likewise.
+4. **Look like a slack ship:** the master keeps a merchant's rig and handling, no topgallants or studdingsails,
+   sails trimmed carelessly. Doubt at seven tenths of its rate beyond a mile; about a tenth off her speed. "Make all
+   sail" or carrying sail ends it, and the master says so.
+
+The escorts: where they doubt us by any rule besides the private signal, the same factors apply; if their only test
+is the private signal and our colours, say so in the landing and leave them, and the coordinator asks the user.
+
+Words: one deck intent, `disguise` (wave | below | hail-french | slack, and its ending: "up the people", "belay
+the disguise"), through the parser as every order: lexicon frames, fixture lines, a Jev verb and the model's kind,
+the lines into the re-record queue (no paid run now). The first lieutenant answers each, the master the slack
+ship. `help disguise` (or under colours), `docs/player/`, and `the-merchant-masters.md` or a short plan of its own.
+A first-command test of each: the merchant's doubt slowed and the cost paid. When it reaches main, tell the
+coordinator.
+
 ## Overnight 2026-12-18 to 19 (the user: "work all night on both missions, and we can do UAT in the morning. See how far you can get on the roadmap.")
 
 Both missions finished for a UAT of each in the morning, then the roadmap's next plans written for the user's
