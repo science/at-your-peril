@@ -806,7 +806,7 @@ It works on the merchants only: an escort's officers see through you as before.
   have the people wave and cheer   seen within three cables: his doubt runs at half for five
                               minutes. Kept up past that it looks put on, and runs at double:
                               the first lieutenant says when. Not again within a quarter of an
-                              hour. It brings the people up from below.
+                              hour. It brings the people up from below. Not under our colours.
   send the people below       all but a dozen hands: his doubt at 0.4 wherever he can make out
                               your people. The sails take about three times as long to work,
                               and no gun is worked. "Up the people", or beating to quarters,
@@ -820,7 +820,8 @@ It works on the merchants only: an escort's officers see through you as before.
                               the French for it, sir."
   look like a slack ship      the master's standing order: no topgallants or studding sails,
                               and a coaster's careless trim. His doubt at 0.7, and she loses
-                              about a tenth of her speed. Making all sail, or more sail, ends it.
+                              about a tenth of her speed; the master sets no more of his own.
+                              Only your order to make all sail, or more sail, ends it.
   up the people               the people up from below, or the cheering stopped
   belay the disguise          all of it ended
 

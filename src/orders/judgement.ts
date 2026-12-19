@@ -150,6 +150,22 @@ function captainCeiling(v: Vessel, windKn: number): string {
   return ladder.includes(plan) ? plan : ladder[0]!;
 }
 
+/** A sail a slack ship does not show (T120): a topgallant, a royal or a studding sail. */
+export function showySail(cls: ShipClass, id: string): boolean {
+  const s = cls.sails.find((x) => x.id === id);
+  return !!s && (!!s.studding || /topgallant|royal/.test(s.id));
+}
+
+/**
+ * Whether the master may carry this plan of his own judgement: any, unless our ship is slack (T120), when none that
+ * shows a topgallant, royal or studding sail. The slack ship is a ceiling on his sail work, as fighting sail is a floor
+ * (T127, the agent's UAT: keeping pace with a merchant he made all sail, and the disguise ended unsaid).
+ */
+export function slackAllows(v: Vessel, preset: string): boolean {
+  if (!v.disguise?.slack) return true;
+  return !(v.cls.presets[preset] ?? []).some((e) => showySail(v.cls, e.sail));
+}
+
 export function stationLimits(world: World, v: Vessel = ours(world), course?: number, on?: Vessel): KeepLimits {
   const meanKn = toKnots(world.wind.meanSpeed);
   const ceiling = v === ours(world) ? recommendSail(world).preset : v.officer?.kind === "captain" ? captainCeiling(v, meanKn) : "all plain sail";
@@ -207,7 +223,7 @@ export function planSpeeds(world: World, floor: string, course?: number): PlanSp
   const twa = course === undefined ? steeredTwa(world) : norm180(world.wind.meanDir + world.wind.veer - course);
   const spare = spareWounded(ours(world), toKnots(world.wind.meanSpeed), twa);
   return tabledPlans(cls, toKnots(world.wind.meanSpeed), pointOfSail(twa, crew.weatherliness.closeHauledTwa),
-    (preset) => presetArea(cls, preset) >= least && (!terms || presetWithin(cls, preset, terms)) && (!spare || spare(preset)));
+    (preset) => presetArea(cls, preset) >= least && (!terms || presetWithin(cls, preset, terms)) && (!spare || spare(preset)) && slackAllows(ours(world), preset));
 }
 
 /**
@@ -270,8 +286,9 @@ export function spareWounded(v: Vessel, windKn: number, twa: number): ((preset: 
 /** What the master would carry now, from the mean wind (not each gust) and the course steered. */
 export function recommendSail(world: World): SailJudgement {
   const terms = sailTerms(world), spare = spareWounded(ours(world), toKnots(world.wind.meanSpeed), steeredTwa(world));
-  const names = presetNames(ours(world).cls).filter((p) => (!terms || presetWithin(ours(world).cls, p, terms)) && (!spare || spare(p)));
-  const allowed = terms || spare ? names : undefined;
+  const me = ours(world), slack = !!me.disguise?.slack;
+  const names = presetNames(me.cls).filter((p) => (!terms || presetWithin(me.cls, p, terms)) && (!spare || spare(p)) && slackAllows(me, p));
+  const allowed = terms || spare || slack ? names : undefined;
   return judgeSail(ours(world).cls, {
     windKn: toKnots(world.wind.meanSpeed),
     twa: steeredTwa(world),

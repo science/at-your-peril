@@ -192,7 +192,8 @@ within three cables whatever you do.
 - **Wave and cheer** (`have the people wave and cheer`, `line the rail and wave`): seen within
   three cables, his doubt runs at half its rate for five minutes. Kept up past that it looks put
   on, and his doubt runs at double; the first lieutenant tells you when it has gone on long
-  enough. Not again within a quarter of an hour. It brings up any people you sent below.
+  enough. Not again within a quarter of an hour. It brings up any people you sent below. Under our
+  own colours, or none, the first lieutenant will not: "They can see our own colours."
 - **Send the people below** (`send the people below`): all but a dozen hands go below, and she
   shows no more men than a merchantman. His doubt runs at 0.4 of its rate wherever he can make out
   your people. The cost: the sails take about three times as long to work, and no gun is worked.
@@ -205,8 +206,10 @@ within three cables whatever you do.
   "None of us has the French for it, sir."
 - **A slack ship** (`look like a slack ship`): the master's standing order. No topgallants or
   studding sails, and a coaster's careless trim. His doubt runs at 0.7 of its rate, and she loses
-  about a tenth of her speed. Making all sail, or carrying sail, ends it, and the master says so.
-- `belay the disguise` ends all of it.
+  about a tenth of her speed. It holds the master's own sail work too: closing a vessel or
+  keeping station he sets no topgallants or studding sails. Only your own order ends it (all
+  sail, carrying sail, or setting a topgallant), and the master says so.
+- `belay the disguise` ends all of it. While the people are below or she is slack, `status` says so.
 
 How much each buys, for an ordinary master at three cables (on average; his doubt is chance):
 none, about 50 minutes before he sees through you; the people below, about two hours; a slack

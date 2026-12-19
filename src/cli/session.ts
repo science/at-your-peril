@@ -1362,6 +1362,10 @@ function status(s: Session): string[] {
   if (v.quarters) lines.push(`${v.quarters}.`);
   if (v.boats) lines.push(`${v.boats}.`);
   if (v.colours) lines.push(`Colours: ${v.colours}.`);
+  // The disguise while it holds (T127, the agent's UAT: status showed neither).
+  const disguise = ours(s.clock.world).disguise;
+  if (disguise?.below) lines.push("The people below, all but a dozen hands.");
+  if (disguise?.slack) lines.push("A slack ship: a coaster's rig and trim.");
   if (s.clock.world.convoy && !s.clock.world.convoy.stranger) lines.push(convoyStatus(s.clock.world));
   const damage = damageStatus(s.clock.world);
   if (damage) lines.push(damage);

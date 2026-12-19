@@ -26,6 +26,8 @@ import { canMakeOut } from "./stages.ts";
 import { PLAIN_RANGE, type Doubt } from "./merchant-master.ts";
 import { officerAway, boatOfficerName } from "./boats.ts";
 import { issueOrder } from "./orders.ts";
+import { showySail } from "./judgement.ts";
+import { colours, nationOf } from "./colours.ts";
 import type { DeckIntent } from "./directive.ts";
 import { ours, seedFor, type GameEvent, type Vessel, type World } from "./world.ts";
 import type { OrderSpec } from "./types.ts";
@@ -132,7 +134,7 @@ export function stepDisguise(w: World): GameEvent[] {
 }
 
 /** The sails a slack ship does not show: topgallants, royals and studding sails. */
-const isShowy = (v: Vessel, id: string) => { const s = v.cls.sails.find((x) => x.id === id); return !!s && (!!s.studding || /topgallant|royal/.test(s.id)); };
+const isShowy = (v: Vessel, id: string) => showySail(v.cls, id);
 const showy = (v: Vessel) => v.cls.sails.filter((s) => isShowy(v, s.id)).map((s) => s.id);
 
 /** The merchants within hail of us and still taking us for a friend. */
@@ -157,6 +159,10 @@ export function orderDisguise(w: World, order: DisguiseOrder): string {
   const me = ours(w), d = disguiseOf(me);
   switch (order.how) {
     case "wave": {
+      // A cheer as to a friend is for French colours (T127, the agent's UAT: carried out under our own).
+      const flying = colours(me);
+      if (flying === nationOf(me)) return "Wave and cheer them, sir? They can see our own colours.";
+      if (flying === null) return "Wave and cheer them, sir? We show no colours.";
       if (d.wave) return "They're at it now, sir.";
       if (d.waved !== undefined && w.t < d.waved + WAVE_AGAIN) return "They cheered her not a quarter of an hour since, sir: again so soon, and it'll look put on.";
       const fromBelow = upThePeople(me);

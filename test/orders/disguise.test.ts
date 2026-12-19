@@ -56,6 +56,7 @@ describe("the four disguises, as the merchants see them (doubtOf)", () => {
 
   it("wave and cheer: half the rate within three cables for five minutes, then twice it; not seen further off", () => {
     const w = createFirstCommand(1);
+    showColours(ours(w), "french"); // the cheer is as to a friend, under French colours (T127)
     const mj = vessel(w, "marie-jeanne");
     abeam(w, "marie-jeanne", 2 * CABLE);
     orderDisguise(w, { kind: "disguise", how: "wave" });
@@ -167,6 +168,7 @@ describe("the people below: the cost", () => {
 
   it("beating to quarters brings them up; a cheer does too", () => {
     const w = createFirstCommand(1);
+    showColours(ours(w), "french"); // the cheer is as to a friend, under French colours (T127)
     orderDisguise(w, { kind: "disguise", how: "below" });
     beatToQuarters(w);
     expect(peopleBelow(ours(w))).toBe(false);
@@ -190,6 +192,7 @@ describe("the people below: the cost", () => {
 describe("wave and cheer kept up, and the slack ship ended", () => {
   it("cheering past five minutes, the first lieutenant says it looks odd, once; not again within a quarter of an hour", () => {
     const w = createFirstCommand(1);
+    showColours(ours(w), "french"); // the cheer is as to a friend, under French colours (T127)
     orderDisguise(w, { kind: "disguise", how: "wave" });
     const said = sail(w, WAVE_FOR + 30).filter((e) => e.type === "CheeringOdd");
     expect(said).toHaveLength(1);
@@ -241,6 +244,7 @@ describe("the disguise in the first command, said on deck", () => {
 
   it("each is understood and answered by the officer whose matter it is", () => {
     const s = start(), w = s.clock.world;
+    showColours(ours(w), "french"); // the cheer is as to a friend, under French colours (T127)
     expect(say(s, "have the people line the rail and wave")).toMatch(/Ashby.*Line the rail, wave your hats and give 'em a cheer/);
     expect(say(s, "up the people")).toMatch(/that'll do, lads/);
     expect(say(s, "send the people below")).toMatch(/Ashby.*all below but a dozen hands/);
@@ -266,5 +270,60 @@ describe("the disguise in the first command, said on deck", () => {
     const off = 1 - speed(true) / speed(false);
     expect(off).toBeGreaterThan(0.05);
     expect(off).toBeLessThan(0.15);
+  });
+});
+
+describe("T127 (the agent's UAT, the coordinator's decisions): the slack ship a ceiling, said in status, no cheer under our own colours", () => {
+  const OPTS = { seed: 3, autoPause: "off", station: null, save: null, par: false } as const;
+  const start = () => { const r = startLevel("first-command", OPTS); if ("error" in r) throw new Error(r.error); return r.session; };
+  const say = (s: ReturnType<typeof start>, line: string) => execute(s, line).join("\n");
+  const showy = (w: World) => ours(w).cls.sails.filter((x) => x.studding || /topgallant|royal/.test(x.id)).map((x) => x.id);
+  const shown = (w: World) => showy(w).filter((id) => { const st = ours(w).ship.sails[id]?.stage; return st === "set" || st === "flying"; });
+
+  it("slack, the master closes a merchant without topgallants or studding sails, and the slack ship holds (seed 3: he made all sail to keep pace, and it ended unsaid)", () => {
+    const s = start(), w = s.clock.world;
+    say(s, "hoist french colours");
+    say(s, "look like a slack ship");
+    say(s, "close the Marie-Jeanne");
+    const events = sail(w, 1800);
+    expect(events.filter((e) => e.type === "SlackEnded")).toEqual([]);
+    expect(ours(w).ship.crew.slack).toBe(true);
+    expect(shown(w)).toEqual([]);
+  });
+
+  it("only the captain's own order ends it: all sail, and the master says so", () => {
+    const s = start(), w = s.clock.world;
+    say(s, "look like a slack ship");
+    sail(w, 240);
+    expect(say(s, "make all sail")).toBeTruthy();
+    const said = sail(w, 1).filter((e) => e.type === "SlackEnded");
+    expect(said).toHaveLength(1);
+    expect(ours(w).ship.crew.slack).toBeUndefined();
+  });
+
+  it("status names the people below and the slack ship while they hold", () => {
+    const s = start();
+    expect(say(s, "status")).not.toMatch(/people below|slack/i);
+    say(s, "send the people below");
+    say(s, "look like a slack ship");
+    const st = say(s, "status");
+    expect(st).toMatch(/The people below, all but a dozen hands\./);
+    expect(st).toMatch(/A slack ship: a coaster's rig and trim\./);
+    say(s, "belay the disguise");
+    expect(say(s, "status")).not.toMatch(/people below|slack ship/i);
+  });
+
+  it("wave and cheer under our own colours or none: the first lieutenant does not; below and slack under any colours", () => {
+    const s = start(), w = s.clock.world;
+    showColours(ours(w), "own");
+    expect(say(s, "have the people wave and cheer")).toMatch(/Wave and cheer them, sir\? They can see our own colours\./);
+    expect(ours(w).disguise?.wave).toBeUndefined();
+    showColours(ours(w), "none");
+    expect(say(s, "have the people wave and cheer")).toMatch(/Wave and cheer them, sir\? We show no colours\./);
+    expect(ours(w).disguise?.wave).toBeUndefined();
+    expect(say(s, "send the people below")).toMatch(/all below but a dozen hands/);
+    expect(say(s, "look like a slack ship")).toMatch(/a coaster's rig/);
+    showColours(ours(w), "french");
+    expect(say(s, "have the people wave and cheer")).toMatch(/give 'em a cheer/);
   });
 });
