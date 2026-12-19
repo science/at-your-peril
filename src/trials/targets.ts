@@ -161,15 +161,23 @@ const FROUDE_SLOOP_TARGETS: readonly Target[] = FRIGATE_TARGETS.map((t) => {
 export const CRUIZER_SPEED = 0.93;
 
 /**
+ * Before the wind, broad reaching and running, the Cruizer's margin was smaller (the trial, below): the frigate's speeds
+ * at 0.88 there, between Froude's law (0.81) and CRUIZER_SPEED (ESTIMATE). It keeps the armed lugger her edge on the
+ * broad reach in a light air (test/trials/lugger-calibration.test.ts).
+ */
+export const CRUIZER_OFF_WIND = 0.88;
+
+/**
  * Calibration targets for the Albatross class, the player's brig-sloop (the-first-command.md), toward the Cruizer's
  * trial of 1799 (T97, the user's choice 2026-12-18; docs/references/first-command-ships.md, 1.7). **Unverified:** a
  * catalogue summary of Commander Wollaston's letter (ADM 1/2689/70) has the Cruizer, lightly laden, beat the
  * ship-rigged Victor on the same hull on every point of sailing, most of all close-hauled, "almost seven knots" to
  * five, the margin smaller before the wind; the wind's strength is not given. Froude's law from the frigate gave her
- * 5.7 close-hauled in force 5. ESTIMATES: every speed the frigate's at CRUIZER_SPEED, close-hauled 6.5 ("almost
- * seven", the wind unknown and she lightly laden). One factor for every point of sailing, because her square sails
- * are the frigate's in the model and keep the frigate's proportion between them: 6.8 close-hauled with the reaches
- * at Froude's would take her coefficients to their bounds (2026-12-18, three calibrations; handoff log). The trial's
+ * 5.7 close-hauled in force 5. ESTIMATES: close-hauled and on the beam the frigate's speeds at CRUIZER_SPEED,
+ * close-hauled 6.5 ("almost seven", the wind unknown and she lightly laden); broad reaching and running at
+ * CRUIZER_OFF_WIND. Not 6.8 close-hauled with the reaches at Froude's: her square sails are the frigate's in the model
+ * and keep the frigate's proportion between them, and that took her coefficients to their bounds (2026-12-18, three
+ * calibrations; handoff log). The trial's
  * larger margin close-hauled, a brig's boom mainsail helping her to windward, is not in the sail model. Heel 13° ± 3
  * for a tender hull; leeway the frigate's. Calibrated armed as she is, with her 32-pounder carronades (T99's lighter
  * 24s are a refit on top).
@@ -177,10 +185,11 @@ export const CRUIZER_SPEED = 0.93;
 export const ALBATROSS_TARGETS: readonly Target[] = FROUDE_SLOOP_TARGETS.map((t) => {
   if (t.metric !== "speedKn") return t;
   const frigate = FRIGATE_TARGETS.find((f) => f.label === t.label)!;
+  const factor = t.twa > 90 ? CRUIZER_OFF_WIND : CRUIZER_SPEED;
   const k = t.windKn === F5 && t.twa === 67.5 ? "the Cruizer's 'almost seven knots'" : null;
   return {
     ...t, ...(k ? { label: `${t.label}: ${k}` } : {}),
-    value: Math.round(frigate.value * CRUIZER_SPEED * 100) / 100, tolerance: Math.round(frigate.tolerance * CRUIZER_SPEED * 100) / 100,
+    value: Math.round(frigate.value * factor * 100) / 100, tolerance: Math.round(frigate.tolerance * factor * 100) / 100,
   };
 });
 

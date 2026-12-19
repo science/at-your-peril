@@ -154,9 +154,16 @@ export const CALIBRATIONS: Record<string, CalibrationSpec> = {
   apollo: { cls: APOLLO, targets: FRIGATE_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN, polar: { windKn: 19, preset: "plain sail" } },
   cutter: { cls: CUTTER, targets: CUTTER_TARGETS, params: CUTTER_PARAMS, startKn: 3, polar: { windKn: 13.5, preset: "both lugs" } },
   thames: { cls: THAMES, targets: THAMES_TARGETS, params: PARAMS, startKn: CALIBRATION_START_KN, polar: { windKn: 19, preset: "plain sail" } },
-  // Toward the Cruizer's trial (T97, 2026-12-18) her crossflow and windage are held: left free, the crossflow fell
-  // from 235,500 to its floor, which would change how she turns and tacks, and the windage is at its floor already.
-  albatross: { cls: ALBATROSS, targets: ALBATROSS_TARGETS, params: withFriction(SLOOP_PARAMS, ALBATROSS).filter((p) => p.name !== "hull.crossflowCoeff" && p.name !== "rig.windageArea"), startKn: 5, polar: { windKn: 19, preset: "plain sail" } },
+  // Toward the Cruizer's trial (T97, 2026-12-18): her grip, seaway, crossflow, stability and windage held at the
+  // 2026-12-09 fit that mission 2 was tuned on (free, the grip fell by a quarter and the seaway by half, the crossflow to
+  // its floor); her rig's efficiency free to 1.8 in their place.
+  albatross: {
+    cls: ALBATROSS, targets: ALBATROSS_TARGETS, startKn: 5, polar: { windKn: 19, preset: "plain sail" },
+    params: [
+      ...withFriction(SLOOP_PARAMS, ALBATROSS).filter((p) => !["hull.crossflowCoeff", "rig.windageArea", "hull.lateralCoeff", "hull.seawayCoeff", "hull.gm"].includes(p.name)),
+      { name: "rig.efficiency", min: 1.5, max: 1.8, get: (c) => c.rig.efficiency, set: (c, v) => ({ ...c, rig: { ...c.rig, efficiency: v } }) },
+    ],
+  },
   // Her induced drag no less than the brig-sloop's: her hull is shallower. Left free it fell to its floor and she
   // outpointed the sloop in light airs.
   "gun-brig": { cls: GUN_BRIG, targets: GUN_BRIG_TARGETS, params: withFriction(SLOOP_PARAMS, GUN_BRIG).map((p) => (p.name === "hull.inducedDrag" ? hullParam("inducedDrag", ALBATROSS.hull.inducedDrag, 4) : p)), startKn: 4.5, polar: { windKn: 19, preset: "plain sail" } },

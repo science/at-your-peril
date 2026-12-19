@@ -150,14 +150,17 @@ export const ALBATROSS: ShipClass = {
     beam: feet(30.5),
     draught: 3.3, // estimate, mean at sea (stored, she floated deeper than Pelican's 5 ft 4 in and 11 ft as fitted)
     displacement: 400_000, // estimate, kg: by her form (block 0.45 to 0.5) and by the French brigs' ratio to burthen
-    // Calibrated again 2026-12-18 toward the Cruizer's trial (CRUIZER_SPEED in src/trials/targets.ts; score 1.34,
-    // every target met): 6.05 knots close-hauled in force 5 where she made 5.27, 9.0 on the beam where 7.95.
-    gm: 1.15, // calibration (heel about 13° close-hauled in force 5: tender)
-    resistanceCoeff: 1078, // calibration, held to FRICTION_PER_M2 on her wetted surface
-    waveCoeff: 6.038,
-    lateralCoeff: 54_760,
-    inducedDrag: 3.429,
-    crossflowCoeff: 235_500, // held in the 2026-12-18 calibration: left free it fell to its floor
+    // Calibrated again 2026-12-18 toward the Cruizer's trial (CRUIZER_SPEED and CRUIZER_OFF_WIND in
+    // src/trials/targets.ts; score 2.02, every target met): 5.96 knots close-hauled in force 5 where she made 5.27,
+    // 8.8 on the beam where 7.95. Her grip, seaway, crossflow and stability held at the 2026-12-09 figures that mission
+    // 2 was tuned on, so she drifts, lies to and rolls as before: the speed is her drive (the rig's efficiency, below)
+    // and a little less drag. A fit with them free moved the grip by a quarter and the seaway by half.
+    gm: 1.151, // calibration 2026-12-09 (heel about 13° close-hauled in force 5: tender; 14.6 since the drive grew)
+    resistanceCoeff: 1078, // calibration, held to FRICTION_PER_M2 on her wetted surface (at its floor)
+    waveCoeff: 7.532,
+    lateralCoeff: 71_920,
+    inducedDrag: 2.1,
+    crossflowCoeff: 235_500,
     // Her keel is deeply raked (Pelican drew 11 ft aft, 5 ft 4 in forward), so her lateral plane lies
     // aft and its centre nearer midships than in the frigates. Set so that she carries about
     // A little weather helm close-hauled in force 5, more under topsails (test/trials/albatross-calibration.test.ts holds it).
@@ -166,13 +169,15 @@ export const ALBATROSS: ShipClass = {
     addedMassSway: 0.8,
     yawGyration: 8, // the Apollo's by length
     foulFactor: 1.35,
-    seawayCoeff: 405,
+    seawayCoeff: 684.1,
   },
   // Rudder about 3 m² (as deep as her sternpost, which the raked keel makes deep: about 3.4 m by 0.9)
   // some 13 m abaft her centre: by the Apollo's figure (4 m² at 20 m, 70,000) about 34,000. The yaw
   // damping is the Apollo's by the fourth power of the length.
   rudder: { maxAngle: 35, rate: 4, coeff: 34_000, yawDamping: 1_030_000, yawDampingQuad: 49_100_000 },
-  rig: { ...APOLLO.rig, windageArea: 15 }, // windage: calibration 2026-12-09 (score 1.40), at its lower bound; efficiency the frigate's
+  // Windage: calibration 2026-12-09 (score 1.40), at its lower bound. Efficiency: calibration 2026-12-18 toward the
+  // Cruizer (the frigate's 1.5 before): a brig's canvas, cut flatter and sheeted harder than a ship's, drew better.
+  rig: { ...APOLLO.rig, windageArea: 15, efficiency: 1.675 },
   // The Apollo's strengths for her fore and main masts, bowsprit and jib-boom: each spar's rating is a
   // wind at which its own sails load it, so smaller spars carry smaller sails to the same winds.
   sections: APOLLO.sections.filter((s) => s.mast !== "mizzen"),

@@ -92,7 +92,7 @@ export const GUN_BRIG: ShipClass = {
   // The brig-sloop's rudder scaled to her length (force by area and lever as the cube, damping as the fourth power).
   rudder: { maxAngle: 35, rate: 4, coeff: 27_900, yawDamping: 789_000, yawDampingQuad: 37_600_000 },
   // Calibrated 2026-12-09 (score 0.91), every target met; the windage at its lower bound, as the brig-sloop's.
-  rig: { ...ALBATROSS.rig, windageArea: 15 }, // efficiency the frigate's
+  rig: { ...ALBATROSS.rig, windageArea: 15, efficiency: 1.5 }, // efficiency the frigate's (not the Albatross's since 2026-12-18)
   sections: ALBATROSS.sections,
   sails,
   presets: ALBATROSS.presets,
