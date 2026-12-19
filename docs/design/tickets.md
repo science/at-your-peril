@@ -256,7 +256,7 @@ Rules, the coordinator's:
 
 When it reaches main, tell the coordinator.
 
-### T119. Seeing past our own sails (at-your-peril-21, after T116 and T117; was 48) (the user, 2026-12-19, UAT and interview)
+### T119. Seeing past our own sails (at-your-peril-ce; was 48, then 21) (the user, 2026-12-19, UAT and interview)
 
 The user: "we can see very little of the sea when under full sail. is that accurate for the captain of a ship like
 this? I would imagine in a real ship, the captain can easily move his head and body so he can see more of the sea
