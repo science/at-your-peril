@@ -168,6 +168,24 @@ was the exception.
 Later, an advanced tactic for both sides (the user, 2026-12-18, not built now): a broadside loaded
 with a mix of shot, some guns with chain and the rest with round, as the French manual prescribed
 (two guns a side with chain). Until then every gun of a broadside carries one kind of shot, for
+
+Later (the user, 2026-12-18, not built now): **a broadside's shock, and striking rather than be raked.**
+Period accounts call a full broadside devastating to an enemy's spirit, and a ship with her stern open to a
+loaded broadside would often strike rather than take it. Today a French captain strikes by tallies alone
+(`strikesWhy` in `src/orders/strike.ts`: men out, guns lost on a side, water, unmanageable), so harm counts the
+same whether it comes in one salvo or over ten minutes, and where our guns lie does not count at all. Two
+additions, for her captain's decision, both scaled by his resolve:
+- **The shock of a salvo.** Men struck down within a few seconds weigh more than the same loss spread out,
+  for a while: a dip in resolve that recovers over minutes. A captain already near his limit strikes sooner
+  to a broadside than to fire as the guns bear. This gives "fire by broadsides" (T107) a purpose beyond the
+  roll.
+- **A rake threatened.** With our broadside loaded and bearing on his stern (or bow) at close range, and his
+  guns unable to answer, a captain past about half his limit strikes rather than take it; the first lieutenant
+  can ask to hail him to strike, and our holding fire while he decides is the captain's choice.
+  Raking-fire's geometry (`raking-fire.md`) already says where a broadside would enter.
+Research first: period instances of ships striking to a salvo or to a rake threatened, for the figures. Tune
+after the first command's playtest, since it shortens fights. The shock to our own people belongs to the
+ship's company (pillar 2), not to this.
 the French as for the player (`docs/design/tickets.md`, T105).
 
 ### 2. The ship's company: unit cohesion, the heart of the game
