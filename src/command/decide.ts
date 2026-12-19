@@ -18,7 +18,7 @@ import type { StationMode } from "../crew/station.ts";
 import { findPlaceAsked } from "./lexicon.ts";
 import { askedHer, findAim, findAskedSide, findAtOnce, findBacking, findBoat, TOW_ASTERN, findChaserPort, findColours, findFiringChasers, findColoursDown, findOwnUp, findFresh, findGunSide, findParty, findPrizeSteps,
   findPumpsStop, findRepair, findRuse, findShot, findSignalGunSide, findStorm, findTowCastOff, findTrimGroups, findVessel, findWreck, possessedVessel, workJob,
-  anchorValues, departureValues, findFreeFire, findGunKind, findYawEach, landingValues, manGunsValues, showLightValues, stormValues, sweepsValues, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
+  anchorValues, departureValues, findFreeFire, findGunKind, findYawEach, landingValues, manGunsValues, rallyValues, showLightValues, stormValues, sweepsValues, namesSailKindOnly, QUIET } from "./deck-lexicon.ts";
 
 /**
  * Thresholds, tuned on the commands fixture's recorded answers (jev-1.14.0, 2026-12-03). Each
@@ -83,12 +83,13 @@ export const VERB_KIND: Record<Verb, IntentKind> = {
   land_party: "land", take_off_party: "take-off", storm_battery: "storm", withdraw_party: "withdraw", ask_tide: "ask", ask_bearing: "ask",
   ask_aground: "ask", ask_float: "ask", ask_moon: "ask", ask_bottom: "ask", ask_draught: "ask", take_departure: "departure", yaw_to_fire: "yaw",
   ask_our_speed: "ask", ask_gun_range: "ask", ask_guns_bear: "ask", ask_guns_ready: "ask", sweeps: "sweeps",
+  ask_people: "ask", rally_people: "rally", use_discretion: "discretion",
 };
 /** The verbs that are questions the officers answer: a question is sent up the tiers only when it is none of these. */
 const QUESTION_VERBS: readonly Verb[] = ["make_of", "ask_con", "ask_intentions", "ask_advice", "ask_signal", "ask_guns", "ask_losses", "sound_well", "ask_damage",
   "ask_sight", "ask_prizes", "ask_position", "ask_work", "ask_boats",
   "ask_which", "ask_sail", "ask_depth", "ask_anchor", "ask_tide", "ask_bearing", "ask_aground", "ask_float", "ask_moon", "ask_bottom", "ask_draught",
-  "ask_our_speed", "ask_gun_range", "ask_guns_bear", "ask_guns_ready"];
+  "ask_our_speed", "ask_gun_range", "ask_guns_bear", "ask_guns_ready", "ask_people"];
 
 const SAY: Record<Verb, string> = {
   steer_course: "steer a course", alter_course: "alter course", luff: "luff", bear_away: "bear away", steady: "steady her",
@@ -122,6 +123,7 @@ const SAY: Record<Verb, string> = {
   ask_bottom: "tell you the bottom", ask_draught: "tell you what she draws", take_departure: "take a departure", yaw_to_fire: "yaw her to fire",
   ask_our_speed: "give you our speed", ask_gun_range: "tell you how far the guns reach", ask_guns_bear: "tell you whether the guns bear",
   ask_guns_ready: "tell you when the guns will be ready", sweeps: "see to the sweeps",
+  ask_people: "tell you how the people are", rally_people: "steady the people", use_discretion: "fight her as I see fit",
 };
 
 export function decide(clause: string, a: JevAnswers, ctx: ParseContext, opts: { single: boolean }): JevOutcome {
@@ -554,6 +556,9 @@ function deckValues(verb: Verb, clause: string, ctx: ParseContext, ok: (i: Inten
     case "ask_bottom": return ok({ kind: "ask", about: "bottom" });
     case "ask_draught": return ok({ kind: "ask", about: "draught" });
     case "take_departure": return ok(departureValues(clause, ctx));
+    case "ask_people": return ok({ kind: "ask", about: "people" });
+    case "rally_people": return ok(rallyValues(clause, ctx));
+    case "use_discretion": return ok({ kind: "discretion" });
     case "yaw_to_fire": {
       const target = vessel(), each = findYawEach(clause) ? { each: true as const } : {};
       return ok({ kind: "yaw", ...(target ? { target } : {}), ...each });

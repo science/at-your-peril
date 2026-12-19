@@ -325,4 +325,15 @@ describe("the verbs taught at the re-record of 2026-12-19, their values read fro
     expect(read("get them back to the boats", jev("withdraw_party"))).toEqual(exact({ kind: "withdraw" }));
     expect(read("fix our place from here, master", jev("take_departure"))).toEqual(exact({ kind: "departure", by: null }));
   });
+
+  it("the people asked after, the remedies and the fight handed over (T111)", () => {
+    expect(read("is the lower deck content", jev("ask_people", { question: 0.98 }))).toEqual(exact({ kind: "ask", about: "people" }));
+    expect(read("see nobody slips below: a mid at every ladder with a pistol", jev("rally_people"))).toEqual(exact({ kind: "rally", how: "hatches" }));
+    expect(read("get the lads shouting, it'll put heart in them", jev("rally_people"))).toEqual(exact({ kind: "rally", how: "cheer" }));
+    expect(read("let every man know that flag stays up whatever comes", jev("rally_people"))).toEqual(exact({ kind: "rally", how: "colours" }));
+    expect(read("Lisle's to go aft and put some heart into those gun crews", jev("rally_people"))).toEqual(exact({ kind: "rally", how: "officer", to: "after guns", who: "mr lisle" }));
+    expect(read("one of the young gentlemen forward to the bow guns, to keep them at it", jev("rally_people"))).toEqual(exact({ kind: "rally", how: "officer", to: "forward guns", who: "midshipman" }));
+    expect(read("somebody see to the crews aft, they're faltering", jev("rally_people"))).toEqual(exact({ kind: "rally", how: "officer", to: "after guns" }));
+    expect(read("the fight is his to manage now", jev("use_discretion"))).toEqual(exact({ kind: "discretion" }));
+  });
 });

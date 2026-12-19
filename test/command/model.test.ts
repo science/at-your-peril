@@ -283,4 +283,15 @@ describe("the kinds taught at the re-record of 2026-12-19", () => {
     expect(deck("withdraw")).toEqual(intent({ kind: "withdraw" }));
     expect(deck("departure", "")).toEqual(intent({ kind: "departure", by: null }));
   });
+
+  it("the people asked after, the remedies and the fight handed over (T111)", () => {
+    expect(deck("ask-people")).toEqual(intent({ kind: "ask", about: "people" }));
+    expect(deck("rally", "hatches")).toEqual(intent({ kind: "rally", how: "hatches" }));
+    expect(deck("rally", "cheer")).toEqual(intent({ kind: "rally", how: "cheer" }));
+    expect(deck("rally", "colours")).toEqual(intent({ kind: "rally", how: "colours" }));
+    expect(deck("rally", "mr lisle to the after guns")).toEqual(intent({ kind: "rally", how: "officer", to: "after guns", who: "mr lisle" }));
+    expect(deck("rally", "a midshipman to the forward guns")).toEqual(intent({ kind: "rally", how: "officer", to: "forward guns", who: "midshipman" }));
+    expect(deck("rally", "the after guns")).toEqual(intent({ kind: "rally", how: "officer", to: "after guns" }));
+    expect(deck("discretion")).toEqual(intent({ kind: "discretion" }));
+  });
 });

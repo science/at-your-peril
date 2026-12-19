@@ -5562,7 +5562,7 @@
         "we never strike"
       ],
       "jev": [
-        "let every man know that flag is not coming down today"
+        "let every man know that flag stays up whatever comes"
       ],
       "model": [
         "tell them plainly we fight her till she sinks under us, the ensign stays where it is"
@@ -5855,8 +5855,13 @@
         "what do the men think of me?",
         "are the men in good heart?"
       ],
-      "jev": [],
-      "model": []
+      "jev": [
+        "how do the hands stand towards me, mr ashby",
+        "is the lower deck content"
+      ],
+      "model": [
+        "tell me honestly how the ship's company feel about their captain"
+      ]
     },
     {
       "id": "ask-well",

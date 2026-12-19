@@ -1938,6 +1938,48 @@ export function manGunsValues(clause: string, ctx: ParseContext): DeckIntent {
   return { kind: "man-guns", from: "crews", ...sided };
 }
 
+/**
+ * A remedy for the people's nerve (the-remedies.md, K3), as Jev's verb or the model's words name it: the lexicon's
+ * reading if it has one, else the remedy by its words (the hatches, a cheer, the colours), else an officer sent to a
+ * group, named by where it stands ("aft", "the bow guns") and the officer by name or rank when one is said.
+ */
+export function rallyValues(clause: string, ctx: ParseContext): DeckIntent {
+  const lexed = lexedAs("rally", clause, ctx);
+  if (lexed) return lexed;
+  const said = clause.toLowerCase();
+  if (/\b(?:hatch(?:es|ways?)?|gratings?|ladders?|below|sentr(?:y|ies)|guards?)\b/.test(said) && !/\b(?:officer|lieutenant|mr|mister)\b/.test(said)) {
+    return { kind: "rally", how: "hatches" };
+  }
+  if (/\b(?:cheers?|cheering|huzzas?|shout(?:ing)?|hurrah)\b/.test(said)) return { kind: "rally", how: "cheer" };
+  if (/\b(?:colou?rs|ensign|flag|strike|struck|sinks?)\b/.test(said)) return { kind: "rally", how: "colours" };
+  const to = rallyGroup(said), who = rallyWho(said);
+  return { kind: "rally", how: "officer", ...(to ? { to } : {}), ...(who ? { who } : {}) };
+}
+
+/** The group at quarters said, in the lexicon's own words for it. */
+function rallyGroup(said: string): string | undefined {
+  if (/\bcarronades\b/.test(said)) return "carronades";
+  if (/\bquarterdeck guns\b/.test(said)) return "quarterdeck guns";
+  if (/\bforecastle guns\b/.test(said)) return "forecastle guns";
+  if (/\b(?:sail )?trimmers\b/.test(said)) return "sail trimmers";
+  if (/\bmarines\b/.test(said)) return "marines";
+  if (/\bwaist\b/.test(said)) return "waist";
+  if (/\b(?:aft|after|aftermost|stern)\b/.test(said)) return "after guns";
+  if (/\b(?:forward|foremost|bow|bows)\b/.test(said)) return "forward guns";
+  return undefined;
+}
+
+/** The officer named, as the lexicon keeps him: "mr lisle", "midshipman", "gunner". */
+function rallyWho(said: string): string | undefined {
+  const mr = /\b(?:mr\.?|mister) ([a-z]+)\b/.exec(said) ?? /^([a-z]+)'s to\b/.exec(said);
+  if (mr) return `mr ${mr[1]}`;
+  if (/\b(?:midshipm[ae]n|mids?|young gentlem[ae]n)\b/.test(said)) return "midshipman";
+  if (/\bsecond lieutenant\b/.test(said)) return "second lieutenant";
+  if (/\bgunner\b/.test(said)) return "gunner";
+  if (/\b(?:boatswain|bosun)\b/.test(said)) return "boatswain";
+  return undefined;
+}
+
 /** Free fire and its range (T96 item 4), said with an order to fire as they bear: on any enemy, and only within effective range. */
 export function findFreeFire(clause: string): { any?: true; within?: "effective" } {
   const said = ` ${clause}`;
