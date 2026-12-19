@@ -603,6 +603,35 @@ be quicker. Not tried.
 - The measurement, the misses, how to keep the list and the switch-over text for `.coord.json` and CLAUDE.md:
   `docs/review/smoke-set.md`. Not switched on: the coordinating session does that once coord's staging pipeline lands.
 
+### T106: the first lieutenant notices the enemy's shot and aim (2026-12-18, enemy-shot worktree)
+
+The user: the first lieutenant notes the enemy firing chain or grape, or aiming other than at the hull, "only after
+the first time the other ship fires with new target or projectile, not when the decision is made".
+
+- **Where:** `src/orders/enemy-fire.ts`. `watchEnemyFire(world, shot)` runs in `stepWorld` straight after
+  `stepShot`. It reads each `ShotFell` whose target is our ship, from another ship, not notional, and keeps
+  `Vessel.enemyFire[id]` on ours. `enemyFireChecks` is the first lieutenant's finding `enemy-shot`: harm, about
+  quarters, a Remark, one matter for each change (`id#n`), told within two minutes or not at all.
+- **What arrives:** `Fall` (shot.ts) now carries `struck`, `part` and `z` for a strike, and `z` for a pass, the
+  height at which it struck or crossed her. The aim is judged from these heights only, never from the Laying's
+  `rigging` or `aimHeight`, which are her captain's decision.
+- **The judgement:** the shot is the most of the last 20 s of arrivals (two at least). The aim is high (at the
+  rigging) when a shot strikes or passes 3 m or more above her bulwarks (`hullTopOf`, rulings.ts: the spar deck and
+  1.5 m). With the same shot, he changes his mind of the aim only when three quarters of her last eight heights say
+  so (six at least). With a new shot, the aim is from the most of its own first heights (two at least, or he
+  waits). Grape and canister low are "sweeping our deck"; anything else low is the hull.
+- **Found by probing long fights at 200, 400 and 800 m:** aimed high, a third of her round shot still strikes the
+  hull at a quarter mile; aimed at the hull, a ball now and then flies over. A first version that judged each
+  volley's median flipped the aim every minute or two at 400 m. With the eight-height rule, 200 and 400 m change
+  exactly once. At 800 m, round shot aimed high is once read as at the hull and then high again, and grape there
+  is erratic: kept as the uncertainty of long range.
+- **Not reported:** the sham fight's blank powder (notional shot arrives unseen; the umpires rule it). An open
+  question to the captain holds the remark back, as every remark is; within two minutes unanswered, it is not said.
+- **God view:** `OfficersFrame.enemyFire`, shown in the officers' panel: his judgement beside the shot and aim of
+  the last gun she fired at us.
+- **Tests:** `test/orders/enemy-shot.test.ts`. Golden: all 21 unchanged (no played script has her shot change at
+  us).
+
 ### The user's gunnery orders (T96 item 4, 2026-12-18, gun-orders worktree)
 
 Five pieces from the user's UAT of the first command (seed 27205), each lexicon only, its Jev verb and model kind

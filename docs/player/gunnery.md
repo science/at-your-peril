@@ -661,6 +661,17 @@ Cleared for action against a ship, the officers tell you what they see without b
   will lie off beyond it and hurt you while you hardly touch her. `yes` has the master keep station on
   her beam, on the side she lies, at the range he named.
 
+- The first lieutenant, of the enemy's shot and aim, once it reaches you: "The Vigilante is firing chain
+  at our rigging, sir", "Grape, sir: the Vigilante is sweeping our deck", "The Vigilante is firing
+  high, at our masts and rigging, sir", and when she changes back, "The Vigilante is back to round
+  shot at our hull, sir". He knows it as a man on deck would, from what arrives: chain and bar howl
+  through the air and cut the rigging, grape comes in a rattle of small balls, and where her shot
+  strikes or flies over shows her aim. So he says it after her first broadside of the new shot or aim
+  reaches you, never when her captain orders it. A ball or two in the rigging is not a change: he goes
+  by most of her last eight shot. Round shot at your hull is what every enemy fires first, and is
+  not reported. He says each change once, and only within two minutes of it. In the sham fight her
+  powder is blank and nothing arrives, so the umpires' rulings are all you have.
+
 "Guns run out, sir" is said once for each order, not again as the guns run out after each round.
 
 ## What you see
