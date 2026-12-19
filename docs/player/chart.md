@@ -89,12 +89,12 @@ she knew it.
   master's reckoning is out. Where casts fall on one another, as at anchor, only the newest is
   written. Below, `chart` lists the last eight casts at the terminal.
 - **A cast taken while the master is sure of her place is written on the chart in ink.** By day
-  near the coast, with a fix by cross bearings no more than a cable or two out, her place is as good
+  with the land in sight, and a fix by cross bearings no more than a cable or two out, her place is as good
   as known, and the depth (brought to low water by the tide) and the bottom are written where the
   cast was taken, upright in brown ink apart from the engraver's italic, a figure with a bar over it
   for no bottom at that depth. A printed sounding within half a cable of it is struck through. From
-  then on the master believes your sounding, not the print, for the water about it. At night, or
-  long after a fix, he is too unsure of her place: the cast is only pencilled. What you write is
+  then on the master believes your sounding, not the print, for the water about it. At night, out of
+  sight of the land, or long after a fix, he is too unsure of her place: the cast is only pencilled. What you write is
   kept through the mission and the career, so a coast you come back to has your soundings on it.
 
 On a coast the sheet also prints the coast, in ink, as the chart you were given shows it, with the

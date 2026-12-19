@@ -747,12 +747,15 @@ T103 in `tickets.md`; built 2026-12-18 in the `chart-learns` worktree (session 2
    far fewer casts than he sounded. In each square of `armed` metres a side one block, at a place of its own (a fixed
    draw, the same every game) and in water, is an armed cast; every block in water takes the main and second kind of
    the nearest. Ground that dries keeps its own bottom, seen at low water. The bay of Saint-Brieuc is armed every two
-   miles (3704 m, `data/coast/saint-brieuc.chart.json`), the cove's invented bay every 1500 m (`COVE_CHART`): about
-   one printed letter in four is wrong (122 of 487 soundings in the bay, from 12; 45 of 172 at the cove, from none).
+   miles (3704 m, `data/coast/saint-brieuc.chart.json`): about one printed letter in four is wrong (122 of 487
+   soundings, from 12). The cove's invented bay (`COVE_CHART`) keeps every block's own bottom: J6's fix by the lead
+   along its shore (`test/cli/lead-fix.test.ts`) needs its bottoms to tell one side of the cove from the other, and an
+   armed survey there (tried at 1500 m, 45 of 172 letters wrong) made the two sides agree.
    Faden's plate 7 prints no bottom at any sounding in this bay (the research note, section 3), so a chart that names
    a bottom at all is already guessing between few casts. The depths are as they were.
 2. **The captain's casts written on the chart** (`src/orders/chart-notes.ts`, `ChartNote` in `src/coast/coast.ts`):
-   each cast of the hand or deep-sea lead, while the master's doubt (`doubtOf`) is under two cables, is written where
+   each cast of the hand or deep-sea lead, while the land is in sight (`landInSight`) and the master's doubt
+   (`doubtOf`) is under two cables, is written where
    he reckoned it, in the coast's own plane, the depth brought to low water by the tide and the bottom the arming
    brought up; no bottom is written as at least the line's depth. One note stands within 50 m (`NOTE_APART`), the
    first. `chartSays`, `chartBottom` and `chartBottoms` read the nearest note within 100 m (`NOTE_RADIUS`) before the
@@ -779,12 +782,16 @@ T103 in `tickets.md`; built 2026-12-18 in the `chart-learns` worktree (session 2
    only Cap d'Erquy, at 3.8 miles, is made out at all until she closes the land; the anchorage 25 of 82.
 2. **100 m** for the water a note stands for, and **50 m** between notes: about half a chart block, and half of that.
 3. **The first note at a spot stands;** a later cast there is pencilled only.
-4. **Armed every two miles** in the bay, 1500 m at the cove: a quarter of the printed letters wrong, from Faden's
-   silence on the bay's bottom.
+4. **Armed every two miles** in the bay: a quarter of the printed letters wrong, from Faden's silence on the bay's
+   bottom. The cove is not armed (item 1 of As built: J6's fix by the lead).
 5. **No bottom drawn with a bar over the figure:** the convention of modern charts (Admiralty Chart 5011); the period's
    own mark for it is not in our sources.
 6. **The night levels** are left to the reckoning: ce makes a level begun in the dark begin with a real doubt (the last
-   fix at the last of daylight), so the doubt alone rules and chart-notes has no special case.
+   fix at the last of daylight).
+7. **The land in sight as well as a small doubt.** Out of sight of the land his doubt may be small while a stream he
+   cannot see sets her: in T100's lee shore in thick weather (`test/coast/lee-shore.test.ts`), the casts written at his
+   reckoned place agreed with the next cast, and hid the set that the lead should have shown him. The user's own
+   words were "near a coast"; written only with the land in sight, his notes are where she truly was within his doubt.
 
 ### The user's answers (2026-12-18, by the coordinator)
 

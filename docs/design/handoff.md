@@ -597,7 +597,7 @@ be quicker. Not tried.
 
 The plan and what was decided are in `the-coast.md`, "T103"; Faden read for CB0 is in the research note, section 3.
 - **The bottoms:** `ChartSpec.armed` (`src/coast/period-chart.ts`, `armBottoms`): each block in water takes the bottom
-  of the nearest of far fewer armed casts; a quarter of the printed letters wrong in the bay and at the cove. The god
+  of the nearest of far fewer armed casts; a quarter of the printed letters wrong in the bay (not at the cove, whose bottoms J6's fix by the lead needs). The god
   view's "chart: g, truly s" (`bottomErrors`) shows them. Golden moved in `raid` and `raid-night` (the master reads
   the chart's bottom in his line of soundings, and a rocky block takes its least depth), nowhere else.
 - **The notes:** `noteCast` (`src/orders/chart-notes.ts`) from both leads; `world.chartNotes`; read first by
@@ -608,6 +608,8 @@ The plan and what was decided are in `the-coast.md`, "T103"; Faden read for CB0 
 - **How often a cast is written** is the master's doubt's: ce's fixes by day on the bay's charted points each quarter
   hour, and a night level opening with his doubt from daylight (both landed 2026-12-18), so nothing is written at
   night. The raid by day opens in haze where only Cap d'Erquy is made out: few are written until she closes the land.
+  A cast is written only with the land in sight too: the first landing of T103 was ejected because, in T100's lee
+  shore in thick weather, casts written at his reckoned place matched the next cast and hid the stream setting her in.
 - **Found, not mended:** none yet.
 
 ### The smoke set and the staging pipeline's repo side (2026-12-18, tickets worktree)
