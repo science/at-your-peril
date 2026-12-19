@@ -79,7 +79,9 @@ describe("the imperfect French captain", () => {
   });
 
   it("holds her where he believes his range is: the station he gives moves as his judgement does, and so does the range", () => {
-    const perfect = engaged(undefined), sloppy = engaged({ ...STEADY, eye: 0.15, react: 15 });
+    // Over the steady part of the fight: with the carronades served quicker (T97, 2026-12-18) it is decided after about
+    // ten minutes, and both ranges fall from some 560 m to 220 m by the harm done, at seeds 1 to 3. It was 900 s.
+    const perfect = engaged(undefined, 1, 400), sloppy = engaged({ ...STEADY, eye: 0.15, react: 15 }, 1, 400);
     expect(new Set(perfect.held).size).toBeLessThanOrEqual(2);
     expect(new Set(sloppy.held).size).toBeGreaterThan(5);
     expect(sd(sloppy.ranges)).toBeGreaterThan(2 * sd(perfect.ranges));

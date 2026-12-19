@@ -158,7 +158,9 @@ describe("working up, the demo script", () => {
     expect(say(s, "run out your guns")).toMatch(/aye aye/i);
     expect(say(s, "fire as they bear")).toMatch(/aye aye/i);
     let log = "";
-    for (let i = 0; i < 200 && !results(s).some((r) => r.trial === "sham-fight"); i++) { log += say(s, "next 1"); await breathe(); }
+    // He takes his officers' advice: to close her, and to turn from her rake. With the carronades served quicker (T97,
+    // 2026-12-18) a captain who let the Circe rake him unanswered was ruled beaten at 09:13.
+    for (let i = 0; i < 200 && !results(s).some((r) => r.trial === "sham-fight"); i++) { log += say(s, w().officers.inquiry ? "yes" : "next 1"); await breathe(); }
     expect(log).toMatch(/The umpires rule the Circe beaten, sir/);
     expect(results(s).at(-1)).toMatchObject({ trial: "sham-fight", accomplished: true });
     expect(say(s, "beat the retreat")).toMatch(/aye aye/i);
