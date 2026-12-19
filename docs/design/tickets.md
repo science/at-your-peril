@@ -288,6 +288,18 @@ offer's own. A wreck is still not a day's end (mission-2-joined.md, Decided here
 - Housekeeping: the finished agents' worktrees are removed (all on main), and ce's old `landing-chart` branch is
   discarded (its changes reached main by another route).
 
+**The fight measure and the targets** (the user, 2026-12-18; 4b's report `docs/review/fight-measure-2026-12-18.md`):
+- The first command over 20 seeds with T97, T98 and T105's items 4 to 6 in: the coded Pelican wins 18 to 19 of 20,
+  about 30 men out. No item moves the result beyond the noise; T98 cuts our losses (44 to 28 men on the ruse).
+- The sham fight: item 4 (sails holed by size) is what moved it, to 18 of 20, both losses by the unmanageable rule.
+  The careful Circe firing by the manual at our hull does about half the eager captain's harm: not too strong.
+- The user: move the match seeds that now lose and land the package. The coded Pelican is a ceiling, kept at 85 to
+  95%. **The human target is set by the user's own playtest**; no lever is turned before it. The levers on the shelf,
+  strongest first: a stronger escort (a corvette, or a second brig), French gunners at a British average crew's
+  figure, prize crews from the guns, the alarm reaching the escorts sooner. A coded player acting only on
+  `perceive()` is not built.
+- The paid re-record waits until after this UAT (the user): one run before the next, with the UAT's missed phrasings.
+
 **T100 is built** (75; on main): the master's lee-shore offer while the room holds the scope, and the remark when it
 does not, judged by the land only while it is in sight, else by his reckoning and the lead.
 
