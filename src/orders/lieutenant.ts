@@ -343,6 +343,9 @@ function rakeComing(world: World): Seen | null {
   const her = enemyOf(world);
   if (!her) return null;
   const me = ours(world);
+  // Our own rake of her in hand: the turn he would propose gives it up (the coordinator's default 6, 2026-12-19).
+  const spec = me.order?.spec;
+  if (spec?.kind === "chase" && spec.how === "rake" && spec.target === her.id && !me.order!.rake?.done) return null;
   const seen = sightOf(world, me, her);
   if (!seen || seen.lost !== undefined) return null; // he speaks only of a ship in sight
   const f = factsOf(sightOf(world, me, me)!, seen, { from: world.wind.meanDir, kn: toKnots(world.wind.meanSpeed) }, world.t);

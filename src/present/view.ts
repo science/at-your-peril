@@ -3,6 +3,7 @@
  * presentation sees the world, so fog of war slots in here when there are other ships.
  * No true position: at sea without sights there is only dead reckoning.
  */
+import { knotsWords } from "../core/words.ts";
 import { NUMBER_WORDS, numberWords, possessive } from "../core/words.ts";
 import { colours, NATION_NAMES } from "../orders/colours.ts";
 import { sailWorkWords } from "../ship/groups.ts";
@@ -557,13 +558,7 @@ export function speedAnswer(world: World): string {
   return `${kn[0]!.toUpperCase()}${kn.slice(1)} by the log, sir${leeway}.`;
 }
 
-export function knotsWords(kn: number): string {
-  const quarters = Math.round(kn * 4), whole = Math.floor(quarters / 4), part = quarters % 4;
-  const n = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][whole] ?? String(whole);
-  const frac = ["", " and a quarter", " and a half", " and three quarters"][part] ?? "";
-  if (whole === 0 && part) return `${["", "a quarter of a", "half a", "three quarters of a"][part]} knot`;
-  return `${n}${frac} knot${whole === 1 && !part ? "" : "s"}`;
-}
+export { knotsWords };
 
 /** The order to keep station, as the officers say it back and `status` shows it. */
 export function stationOrderWords(spec: Extract<OrderSpec, { kind: "keep-station" }>): string {

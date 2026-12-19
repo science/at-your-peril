@@ -21,7 +21,8 @@ import { envOf, type World, ours } from "./world.ts";
 import { trackedVessel, weatherSide, type TrackedVessel } from "./tracked.ts";
 import type { StationAt } from "../crew/station.ts";
 import type { StationPart, StationPosition } from "./directive.ts";
-import { CABLE, NAUTICAL_MILE } from "../core/units.ts";
+import { CABLE, NAUTICAL_MILE, toKnots } from "../core/units.ts";
+import { knotsWords } from "../core/words.ts";
 import { bearingTo, rangeTo } from "../core/relative.ts";
 import { boatOfficerOf } from "./boat-officer.ts";
 import { meetingPoint, quarryOf } from "./chase.ts";
@@ -46,6 +47,9 @@ export function compileDirective(world: World, d: Directive): Compiled {
   }
   return { specs };
 }
+
+/** Under this way (kn) she cannot be turned across an enemy's end to rake her: she would lose it in the turn. */
+export const RAKE_WAY_KN = 2.5;
 
 const BELAY_IN_SEQUENCE = "Belay what, sir? Give me the orders without it.";
 export const OWN_BOAT = "We don't lay our own boat aboard, sir: she comes to us.";
@@ -139,6 +143,10 @@ function compileIntent(world: World, i: Intent): OrderSpec | OrderSpec[] | strin
       const her = world.ships.find((x) => x.id === i.target && x !== ours(world));
       if (!her) { const name = named(i.target); return name ? `${capital(name)} is no ship to rake, sir.` : unseen(i.target); }
       if (!armedEnemy(world, ours(world), her) && enemyOf(world) !== her) return NO_ENEMY;
+      // Too little way to make the turn across her end: he would lose it and lie in the wind's eye with sternway (the
+      // coordinator's default 6, from the agent's UAT, 2026-12-19: luffed at a knot and a half to cross her stern).
+      const way = toKnots(Math.hypot(ours(world).ship.u, ours(world).ship.v));
+      if (way < RAKE_WAY_KN) return `We've only ${knotsWords(Math.round(way * 4) / 4)} of way on her, sir: too little to turn across her stern. Let her gather way first.`;
       return { kind: "chase", target: her.id, name: called(her.id) ?? her.ship.name, how: "rake" };
     }
     case "keep-speed": return { kind: "keep-speed", kn: i.kn };

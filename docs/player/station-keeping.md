@@ -343,7 +343,10 @@ Four orders for the master in action (the-masters-close-orders.md):
   crosses, down her length from aft; otherwise he says why not, and you may order them. "We've crossed
   her stern, sir" when he is across, and he holds that course. If she turns and puts us on her other
   side before he has turned across her wake, he works round onto the quarter we are now on: we have
-  not crossed her stern until he has. Only an enemy is raked: "She's no enemy of ours, sir."
+  not crossed her stern until he has. Only an enemy is raked: "She's no enemy of ours, sir." Under
+  two and a half knots of way he will not try it, for she would lose her way in the turn: "We've only
+  one and a half knots of way on her, sir: too little to turn across her stern. Let her gather way
+  first." While he is about it, he does not ask whether to turn away from being raked by her.
 - **Yaw.** `yaw`, `yaw to bring the guns to bear`, `yaw and fire on the brig`. Chasing a ship that
   lies forward of the beam, he turns her until the ship lies abeam, the guns firing as they bear, and
   the moment every gun of that side that was loaded has fired he puts the helm over and comes back:

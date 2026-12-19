@@ -12,6 +12,15 @@ export const numberWords = (n: number): string => NUMBER_WORDS[n] ?? (Number.isI
  */
 export const possessive = (name: unknown): string => (/s$/i.test(String(name)) ? `${String(name)}'` : `${String(name)}'s`);
 
+/** "three knots", "a knot and a half", "half a knot": to the quarter knot, for every layer (moved from present/view.ts). */
+export function knotsWords(kn: number): string {
+  const quarters = Math.round(kn * 4), whole = Math.floor(quarters / 4), part = quarters % 4;
+  const n = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][whole] ?? String(whole);
+  const frac = ["", " and a quarter", " and a half", " and three quarters"][part] ?? "";
+  if (whole === 0 && part) return `${["", "a quarter of a", "half a", "three quarters of a"][part]} knot`;
+  return `${n}${frac} knot${whole === 1 && !part ? "" : "s"}`;
+}
+
 /** "about twenty minutes", "about a minute", "about an hour and a quarter": whole minutes, rounded up. */
 export function aboutWords(seconds: number): string {
   const m = Math.max(1, Math.ceil(seconds / 60 - 1e-9));
