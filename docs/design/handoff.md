@@ -965,7 +965,10 @@ The umpire: "Our grape over the Circe's rail, sir." Tests: `test/orders/sail-hol
 `test/orders/captain.test.ts`, `test/orders/over-the-rail.test.ts`.
 
 Found: item 4 alone moves the coded sham fight from 20 of 20 won to 17 (the Apollo beaten at seeds 2, 7 and 11; with
-item 5 taken out the same seeds), put to the user through the coordinator before the match tests' seeds are moved. The tests moved with these items: the first command's demo waits 7 minutes before closing the Vigilante
+item 5 taken out the same seeds); with item 6 as well, 18 of 20, beaten at 2 and 11 by the unmanageable rule. The
+user judged that fair: the match tests' seeds 2 and 11 became 9 and 13, and 8 (won past two hours) became 14. The
+measure, each item out in turn, and the levers toward 50% kept for after the user's playtest:
+`docs/review/fight-measure-2026-12-18.md`. The tests moved with these items: the first command's demo waits 7 minutes before closing the Vigilante
 (1, 2, 4, 6, 7, 8 win and hail the Furet), working up's sham fight answers its officers, and the imperfect captain's
 range is measured over the first 400 s.
 

@@ -1,6 +1,6 @@
 # The fight measured with T98 and T105 items 4 to 6 (2026-12-18)
 
-For the user, through the coordinator. What T98 (French crews drawn, not perfect) and T105 items 4 to 6 (sails holed
+For the user, through the coordinator. The user's answers are under "Decided" at the end. What T98 (French crews drawn, not perfect) and T105 items 4 to 6 (sails holed
 by size, the careful French captain by the French manual, grape over a low rail) do to the first command's fight and
 to the sham fight. Each item was taken out in turn from the full set, by reversing its commit in a scratch worktree.
 
@@ -67,12 +67,12 @@ the eager captain, who fires on either crossing. It does not read as too strong.
 The smoke set's coded match tests (`test/cli/match-seeds-a.test.ts`, `match-seeds-b.test.ts`) fail with the full set:
 the Apollo beaten at seeds 2 and 11; seed 8 won two minutes past the two hours (7,258 s); and only 8 routine reviews of
 the Circe's plan over its three seeds, where the test wants more than 10 to judge how seldom she changes it (the
-fights are shorter). They have not been moved: the user sees this
-figure first.
+fights are shorter). Moved on the user's word (see Decided): 2 and 11
+became 9 and 13, and 8 became 14.
 
 ## Levers toward 50%, if the fair fight should come back there
 
-None built. The estimates are mine, from the measures above and the day's earlier ones, not measured.
+The shelf for after the user's playtest (see Decided). None built. The estimates are mine, from the measures above and the day's earlier ones, not measured.
 
 - **The French gunners at an average British crew's figure** (gunnery 0.5 instead of 0.05 to 0.35): T98's effect
   reversed and more. Our men out back to about 44; fights won perhaps 15 to 17 of 20. A small lever on the result.
@@ -100,3 +100,12 @@ My view: for a human from the captain's view, and the coded Pelican should not b
   85 to 95%, which also matches the period: British sloops usually beat French escorts of like force. I would set the
   target for a human by playtests, or by a coded player that acts only on `perceive()` with a captain's delays,
   before turning any of the levers above.
+
+## Decided (the user, through the coordinator, 2026-12-18)
+
+- **The sham fight's 18 of 20 is fair,** its losses by the unmanageable rule. The coded match tests moved: seeds 2 and
+  11 became 9 and 13 (`test/cli/match-seeds-a.test.ts`), and 8 became 14 (`match-seeds-b.test.ts`; 14 holds her plan
+  at ten of eleven reviews, where 20 changed it at three of six), because item 4, sails holed by size, moved them.
+- **The targets are set by the user's playtest.** No lever is turned now; the coded Pelican stays a ceiling, at 85 to
+  95%. The levers above are the shelf for after the playtest, and the stronger escort is the first to reach for. The
+  player who acts only on `perceive()` is not built yet.

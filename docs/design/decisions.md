@@ -63,6 +63,10 @@ settled questions.
 - **The careful French captain fights by the French manual** (T105 item 5): his broadside at the hull, fired as his
   side rises; chain only within two cables. One kind of shot in a broadside; a mix of chain and ball is an advanced
   tactic for later, for both sides (the user).
+- **The fair fight's targets come from the user's playtest, not the coded captain** (the user, 2026-12-18): the coded
+  Pelican, seeing the whole truth, is a ceiling to hold at 85 to 95%; no lever toward 50% is turned before the
+  playtest, the stronger escort the first to reach for (`docs/review/fight-measure-2026-12-18.md`). The sham fight's
+  18 of 20, lost by the unmanageable rule, is fair.
 - **Grape over a low rail strikes the men on deck** (T105 item 6): a band 0.8 m above the rail (ESTIMATE); round shot
   over the rail is left as an idea.
 
