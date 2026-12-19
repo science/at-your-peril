@@ -1635,6 +1635,9 @@ The plan is `anchoring.md` (steps A0 to A13), the research `docs/references/anch
   come-to or the bend. Tests `test/coast/lee-shore.test.ts` (its own straight sandy shore, a stream setting her on).
   Found on the way: the master's reckoning ignores the stream, so measured by it she seemed to gain ground while she
   set onto the shore; and over five minutes a wear from hove to looked like losing ground (the raid's golden play).
+  The follow-up (the coordinator: the officers act on what they would know): `judgedPlace` judges her by the land only
+  with `landInSight`; else by his reckoning corrected by a fresh cast (`leadPlace`), with half his doubt in the room
+  wanted. Out of sight with no lead going he says nothing (tested in thick weather).
 
 ### T73: the career frame (2026-12-16, career-frame)
 

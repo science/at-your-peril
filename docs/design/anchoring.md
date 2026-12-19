@@ -658,8 +658,14 @@ Each step lands green; the game is unchanged by A0 and A1.
 30. **A lee shore: the anchor let go in time** (T100, the user's decision of 2026-12-18; the research note, "Letting go
     in time"). A master's pilotage finding, `lee-shore` (`leeShore` in `src/orders/pilotage.ts`):
     - **Losing ground.** Every 30 s he notes her sea room: the nearest shoal water (less than she draws and a fathom)
-      from dead to leeward to 60 degrees either side, within two miles. He judges it by her true place, as he sees her
-      go by the land (his reckoning knows nothing of the stream that sets her down; setting-down does the same). She is
+      from dead to leeward to 60 degrees either side, within two miles. Where he judges her from follows what he can
+      see (the coordinator, 2026-12-18: the officers act on what they would know). With the land in sight of the watch
+      (`landInSight`), by the land: he sees her go by it, stream and all. Out of sight of it (night far off, thick
+      weather), by his reckoning, which knows nothing of the stream that sets her in, as the lead's cast of the last
+      minute corrects it (`leadPlace`: the point up or down the wind from his reckoning where the chart gives the lead's
+      depth, within a fathom); and he allows half his doubt in the room he wants. With no lead going, out of sight of
+      land, he cannot see her set in and says nothing: he may offer late, or not at all. A window judged partly by the
+      land and partly by his reckoning is not judged. She is
       losing ground when, over the last ten minutes, she has been working to windward throughout (within 20 degrees of
       close-hauled, or tacking or wearing; not hove to, which is setting-down's), has gone to leeward over the ground,
       and her room has fallen by more than a tenth of a knot's worth. Ten minutes, not five: in the raid's golden play a
@@ -679,7 +685,10 @@ Each step lands green; the game is unchanged by A0 and A1.
     - **Measured** (`test/coast/lee-shore.test.ts`, a straight sandy shore, the sloop close-hauled with a stream setting
       her on): told yes at the last moment he would still offer, she brought up clear in five cases (streams of 0.8 to 1.5
       m/s, slopes of 1 in 60 to 1 in 15, 16 and 24 knots), 100 to 220 m short of the shoal water. All ESTIMATES.
-    - Golden unchanged: no scenario's play loses ground on a lee shore for ten minutes.
+    - In thick weather on the same shore: with the lead going, he offers at about the same moment as by day, and told yes
+      she brings up clear; with none, he says nothing and she goes ashore.
+    - Golden unchanged, the landing and the pickup by night among them: no scenario's play loses ground on a lee shore
+      for ten minutes.
 
 ## The user's answers (2026-12-16)
 

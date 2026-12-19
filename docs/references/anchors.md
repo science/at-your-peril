@@ -566,7 +566,8 @@ pay out cable to secure to the seafloor"; too close, "beating back upwind away f
 - **Silent:** no source here gives a distance off at which to let go on a lee shore, a scope for an anchor let go in
   extremity, or how the master judged it. The game's figures are ESTIMATES, below.
 - **What the game takes** (`anchoring.md`, Decided here 30). The master judges her losing ground over ten minutes by the
-  land, as the *Anson*'s people did over her tacks. While the room under her lee is more than the cable at the scope he
+  land, as the *Anson*'s people did over her tacks; out of sight of it, by his reckoning and the lead (INFERENCE: the
+  lead was the means of knowing the ground in the dark, Lever p. 94, above). While the room under her lee is more than the cable at the scope he
   would veer, a cable's drag and her drift while she is rounded to, he offers to bring her to. Once it is less, he says
   letting go won't hold her, and clawing off is the only course. He never lets go unbidden: the *Anson*'s anchoring was
   the captain's.

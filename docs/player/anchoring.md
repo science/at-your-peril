@@ -23,7 +23,9 @@ people do the heaving.
   to an anchor while there's room?" With the cables not bent, he offers to bend them first, which takes ten minutes
   of that room. Let go early: once she is too close in for the cable she needs, he says "Letting go here won't hold
   her, sir: clawing off is the only course", and then it is sail and the helm. He never lets go unless you say so.
-  Asked "what would you advise?", he says this first.
+  Asked "what would you advise?", he says this first. He judges it by the land while it is in sight; at night or in
+  thick weather, out of sight of it, only by his reckoning and the lead, so keep the lead going on a dark lee shore:
+  without it he cannot tell that a stream is setting her in.
 
 ## Coming to an anchor
 
