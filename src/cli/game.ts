@@ -49,6 +49,8 @@ export interface LevelOptions {
   escorts?: "as-now" | "coordinated";
   /** A flat calm all day, the level's own breeze put off (--calm; sweeps.md). A replay plays under its own. */
   calm?: true;
+  /** The ship's company in action (--nerve; T111): world.nerve set. A replay plays under its own. */
+  nerve?: true;
   /** Played as a part of mission 2 in the career (mission-2-joined.md): the career read, and the night's end written to it. */
   service?: true;
   /** The landing's night, as the career chose it, where no career is read (the career's harness, play-career.ts). */
@@ -128,6 +130,8 @@ export function startLevel(name: string, o: LevelOptions): { session: Session; l
   // A flat calm all day (--calm), to try the sweeps.
   const calm = replay ? replay.header.calm : o.calm;
   if (calm) flatCalm(world);
+  // The ship's company in action (--nerve; T111), off unless given.
+  if (replay ? replay.header.nerve : o.nerve) world.nerve = true;
   let station: string | null = null;
   if (o.station) {
     const st = world.board ? findStation(world.board, o.station) : null;

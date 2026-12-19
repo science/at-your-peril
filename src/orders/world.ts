@@ -136,6 +136,11 @@ export interface World {
    * before the action (consort.ts); absent, each captain alone, as the game has it.
    */
   escorts?: "as-now" | "coordinated";
+  /**
+   * The ship's company in action (--nerve; T111, the-ships-company-plan.md, the-captain-wounded.md): our nerve, the
+   * remedies and the captain struck down. Off (absent) by default, so nothing the user plays changes until it is on.
+   */
+  nerve?: true;
   /** Real damage: each ship's own dice for who of her men struck are killed (damage.ts), so the umpires' are not moved. */
   casualtyDice?: Record<string, Rng>;
   /**

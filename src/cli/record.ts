@@ -54,6 +54,8 @@ export interface CommandLogHeader {
   escorts?: "as-now" | "coordinated";
   /** Played in a flat calm all day (--calm; sweeps.md). A log without it plays the level's own weather. */
   calm?: true;
+  /** Played with the ship's company's nerve (--nerve; T111). A log without it plays without. */
+  nerve?: true;
 }
 /**
  * One command, or (`decision`) an answer the opposing captain's provider gave, at the game time it

@@ -31,12 +31,14 @@ export interface Args {
   escorts: "as-now" | "coordinated";
   /** A flat calm all day, the level's own breeze put off (--calm; sweeps.md): to try the sweeps. */
   calm: boolean;
+  /** The ship's company in action (--nerve; T111, the-ships-company-plan.md): off by default. */
+  nerve: boolean;
 }
 
 export const DEFAULT_VIZ_PORT = 5174;
 
 export function parseArgs(argv: string[]): Args {
-  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false };
+  const args: Args = { scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--seed") {
@@ -63,6 +65,7 @@ export function parseArgs(argv: string[]): Args {
       args.escorts = e;
     }
     else if (a === "--calm") args.calm = true;
+    else if (a === "--nerve") args.nerve = true;
     else if (a === "--no-journal") args.journal = false;
     else if (a === "--replay") args.replay = argv[++i] ?? null;
     else if (a === "--station") args.station = argv[++i] ?? null;

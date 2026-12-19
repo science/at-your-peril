@@ -21,7 +21,7 @@
  *   kept for exactly that log by exactly this code; else the game is replayed, as before.
  * - **The damage mode** (`new <level> --damage umpires|real`) is kept in the game's header, and every move
  *   is played under it; so is how the escorts fight (together by default, `--escorts as-now` each alone; T71, T72),
- *   and `--calm`, a flat calm all day (sweeps.md).
+ *   `--calm`, a flat calm all day (sweeps.md), and `--nerve`, the ship's company in action (T111).
  * - **The career** (`play.ts career ...`, play-career.ts, ticket T78): a career played a step at a time in the same way.
  * - **Offline:** orders are read by the lexicon alone, and the opposing captain is the coded one.
  *   The same log and seed give the same game, so a match can be replayed and looked at afterwards
@@ -54,7 +54,7 @@ export interface PlayOptions {
 }
 
 /** The session for a level and seed: no save is kept, and nothing is journalled. */
-function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null, escorts: "as-now" | "coordinated" = "coordinated", night?: "dark" | "half-moon", marines?: number, day: { calm?: true; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay } = {}, charts?: Record<string, ChartNote[]>): { session: Session; lines: string[] } {
+function start(level: string, seed: number, o: PlayOptions, replay: CommandLog | null, damage: "umpires" | "real" | null = null, escorts: "as-now" | "coordinated" = "coordinated", night?: "dark" | "half-moon", marines?: number, day: { calm?: true; nerve?: true; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay } = {}, charts?: Record<string, ChartNote[]>): { session: Session; lines: string[] } {
   const r = startLevel(level, { seed, autoPause: replay?.header.autoPause ?? "normal", station: replay?.header.station ?? null, save: null, replay, damage, escorts, ...(night ? { night } : {}), ...(marines ? { marines } : {}), ...day, ...(charts ? { charts } : {}), ...(o.par === false ? { par: false } : {}) });
   if ("error" in r) throw new Error(r.error);
   r.session.history = []; // the opening ("orders") is the game's, not a move: kept out of the log
@@ -67,8 +67,8 @@ function logOf(s: Session, header: CommandLog["header"]): CommandLog {
 }
 
 /** A new game of a level: its log, and the lines that open it. */
-export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; night?: "dark" | "half-moon"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; charts?: Record<string, ChartNote[]> } = {}): { log: CommandLog; lines: string[] } {
-  const day = { ...(o.calm ? { calm: true as const } : {}), ...(o.blow ? { blow: o.blow } : {}), ...(o.stranger === false ? { stranger: false as const } : {}), ...(o.raid ? { raid: o.raid } : {}), ...(o.pickup ? { pickup: o.pickup } : {}), ...(o.anchorage ? { anchorage: o.anchorage } : {}) };
+export function newGame(level: string, seed: number, o: PlayOptions & { damage?: "umpires" | "real"; escorts?: "as-now" | "coordinated"; calm?: true; nerve?: true; night?: "dark" | "half-moon"; marines?: number; blow?: { from: number; kn: number }; stranger?: false; raid?: RaidDay; pickup?: CoveDay; anchorage?: AnchorageDay; charts?: Record<string, ChartNote[]> } = {}): { log: CommandLog; lines: string[] } {
+  const day = { ...(o.calm ? { calm: true as const } : {}), ...(o.nerve ? { nerve: true as const } : {}), ...(o.blow ? { blow: o.blow } : {}), ...(o.stranger === false ? { stranger: false as const } : {}), ...(o.raid ? { raid: o.raid } : {}), ...(o.pickup ? { pickup: o.pickup } : {}), ...(o.anchorage ? { anchorage: o.anchorage } : {}) };
   const { session, lines } = start(level, seed, o, null, o.damage ?? null, o.escorts ?? "coordinated", o.night, o.marines, day, o.charts);
   const escorts = session.clock.world.escorts, chartNotes = session.meta.chartNotes;
   const header: CommandLog["header"] = { type: "commands", v: COMMAND_LOG_VERSION, scenario: level, seed, autoPause: session.clock.autoPause, ...(o.damage ? { damage: o.damage } : {}), ...(escorts ? { escorts } : {}), ...(o.night && o.night !== "dark" ? { night: o.night } : {}), ...(o.marines ? { marines: o.marines } : {}), ...day, ...(chartNotes ? { chartNotes } : {}) };
@@ -166,7 +166,7 @@ export function writeGame(log: CommandLog): string {
 export const readGame = readCommandLog;
 
 const USAGE = `Usage:
-  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm]
+  npx tsx src/cli/play.ts new <level> [--seed N] [--game <file>] [--damage umpires|real] [--escorts as-now|coordinated] [--calm] [--nerve]
   npx tsx src/cli/play.ts move <game> "<order>" ["<order>" ...] [--for <minutes>] [--no-picture]
   npx tsx src/cli/play.ts look <game>
   npx tsx src/cli/play.ts career new|say|move|look|papers|inspect <name> ...   (the career: play-career.ts)`;
@@ -198,6 +198,8 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     const escorts = flag(args, "--escorts");
     const calm = args.includes("--calm");
     if (calm) args.splice(args.indexOf("--calm"), 1);
+    const nerve = args.includes("--nerve");
+    if (nerve) args.splice(args.indexOf("--nerve"), 1);
     const level = args[0];
     const fixed = given === null ? null : Number(given);
     if (!level || (fixed !== null && (!Number.isInteger(fixed) || fixed < 1))) return [USAGE];
@@ -205,7 +207,7 @@ export async function main(argv: string[], root = process.cwd(), draw: () => num
     if (escorts !== null && escorts !== "as-now" && escorts !== "coordinated") return [USAGE];
     const { seed, drawn } = gameSeed(fixed, draw);
     const file = named ?? join(root, GAMES_DIR, `${level}-${seed}.jsonl`);
-    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}) });
+    const g = newGame(level, seed, { ...(damage ? { damage } : {}), ...(escorts ? { escorts } : {}), ...(calm ? { calm: true as const } : {}), ...(nerve ? { nerve: true as const } : {}) });
     save(file, g.log);
     return [...g.lines, "", ...(drawn ? [seedLine(level, seed)] : []), `Game saved to ${file}. Next: npx tsx src/cli/play.ts move ${file} "<order>"`];
   }

@@ -3,12 +3,12 @@ import { drawSeed, gameSeed, npmKept, parseArgs, seedLine, SEED_MAX } from "../.
 
 describe("command-line arguments", () => {
   it("with no level named, none (the level menu), no seed (each game draws one), auto-pause on, no viewer", () => {
-    expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false });
+    expect(parseArgs([])).toEqual({ scenario: null, seed: null, autoPause: "normal", dev: false, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false });
   });
 
   it("reads the scenario, seed and flags in any order", () => {
     expect(parseArgs(["--seed", "7", "demo", "--no-autopause", "--dev"]))
-      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false });
+      .toEqual({ scenario: "demo", seed: 7, autoPause: "off", dev: true, viz: null, replay: null, offline: false, journal: true, station: null, save: "captain", liveCaptain: false, damage: null, escorts: "coordinated", calm: false, nerve: false });
   });
 
   it("starts the visualizer on the default port, or the one given", () => {

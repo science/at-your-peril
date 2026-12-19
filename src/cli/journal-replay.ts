@@ -45,6 +45,8 @@ export interface ReplayOptions {
   escorts?: "as-now" | "coordinated";
   /** Played in a flat calm all day (--calm). */
   calm?: true;
+  /** Played with the ship's company's nerve (--nerve; T111). */
+  nerve?: true;
 }
 
 export interface Replay {
@@ -70,12 +72,13 @@ export function replayJournal(rows: JournalRow[], opts: ReplayOptions = {}): Rep
   if (opts.damage) world.damage = opts.damage;
   if (opts.escorts) setEscorts(world, opts.escorts);
   if (opts.calm) flatCalm(world);
+  if (opts.nerve) world.nerve = true;
   const s = createSession(world, {
     autoPause: "off", scenario: first.scenario!, seed: first.seed ?? 1, ...(opts.damage ? { damage: opts.damage } : {}), ...(world.escorts ? { escorts: world.escorts } : {}), ...(opts.calm ? { calm: true as const } : {}),
   });
   const w = s.clock.world;
   const lines: string[] = [], stops: Replay["stops"] = [];
-  const under = [opts.damage ? `${opts.damage} damage` : null, opts.escorts ? (opts.escorts === "coordinated" ? "the escorts together" : "each escort alone") : null, opts.calm ? "a flat calm" : null].filter(Boolean);
+  const under = [opts.damage ? `${opts.damage} damage` : null, opts.escorts ? (opts.escorts === "coordinated" ? "the escorts together" : "each escort alone") : null, opts.calm ? "a flat calm" : null, opts.nerve ? "the ship's company's nerve" : null].filter(Boolean);
   if (under.length) lines.push(`(Played under ${under.join(", ")}, as the journal's game was.)`);
   const say = (text: string) => { if (w.t >= from - 1e-9) lines.push(text); };
   let next = Math.ceil(from / every) * every;
