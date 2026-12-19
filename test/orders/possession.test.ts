@@ -142,3 +142,25 @@ describe("taking possession by boat", () => {
     expect(cv(w, "marie-jeanne").state).toBe("struck");
   });
 });
+
+describe("a boat bound for her (T124, the user's UAT: 'asking me to do what I just asked to do')", () => {
+  it("signalled to take another while lying by her first prize, the boat is bound for her: no offer of a boat for her while the signal flies unread", async () => {
+    const { boatBoundFor } = await import("../../src/orders/boats.ts");
+    const { PRIZE_WAIT_S } = await import("../../src/orders/lieutenant.ts");
+    const w = scene();
+    struckAt(w, "deux-freres", 0, 3 * CABLE);
+    possess(w, "deux-freres");
+    run(w, 1800, has("PrizeTaken", "deux-freres"));
+    expect(officerOf(w)!.duty).toBe("lying-by");
+    struckAt(w, "marie-jeanne", 3 * CABLE, -1 * CABLE);
+    cv(w, "marie-jeanne").struckAt = w.t - PRIZE_WAIT_S - 10;
+    expect(boatBoundFor(w, "marie-jeanne")).toBe(false);
+    // "Signal the cutter to take the Marie-Jeanne": her pendant over eight-nought, at the main.
+    expect(possess(w, "marie-jeanne")).toEqual({ ok: true, how: "signal" });
+    expect(boatBoundFor(w, "marie-jeanne")).toBe(true);
+    w.officers.enabled = true;
+    const asked: string[] = [];
+    for (let i = 0; i < 240; i++) { stepWorld(w); if (w.officers.inquiry) asked.push(w.officers.inquiry.kind); }
+    expect(asked).not.toContain("prize-waiting");
+  });
+});

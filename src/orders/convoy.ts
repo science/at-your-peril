@@ -30,7 +30,7 @@ import { BECALMED, beaufortForce } from "../weather/beaufort.ts";
 import { coasterSail } from "./coaster.ts";
 import { captainOf } from "./captain.ts";
 import { colours, falseColours, nationOf, showColours } from "./colours.ts";
-import { boatToSend, shipPrizeOfficer } from "./boats.ts";
+import { boatBoundFor, boatToSend, shipPrizeOfficer } from "./boats.ts";
 import { officerOf } from "./boat-officer.ts";
 import { stepHerBoats, type HerBoat } from "./her-boat.ts";
 import { gunsOf } from "./guns.ts";
@@ -659,8 +659,7 @@ export function awaitsPossession(w: World, c: Convoy): boolean {
     if (x.role !== "escort" || x.state !== "struck") return false;
     const v = vesselOf(w, x.id);
     if (!v) return false;
-    if (x.herBoat || w.boardPrize?.target === x.id) return true;
-    if (Object.keys(us.boats.boats).some((id) => { const o = officerOf(w, id); return o?.prize === x.id && o.duty !== "lying-by"; })) return true;
+    if (x.herBoat || boatBoundFor(w, x.id)) return true;
     return w.t < (x.struckAt ?? w.t) + POSSESSION_WAIT_S && rangeTo(us.ship, v.ship) <= POSSESSION_RANGE;
   });
 }

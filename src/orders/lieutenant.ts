@@ -45,7 +45,7 @@ import { tideHeight } from "../coast/coast.ts";
 import { bearingTo, rangeTo, relativeBearing } from "../core/relative.ts";
 import { pressing } from "./pressing.ts";
 import { colours, nationOf } from "./colours.ts";
-import { boatToSend } from "./boats.ts";
+import { boatBoundFor, boatToSend } from "./boats.ts";
 import { officerOf } from "./boat-officer.ts";
 import { herBoatFacts } from "./her-boat.ts";
 import { PASS_RANGE, PASS_SPEED_KN } from "./tow.ts";
@@ -700,9 +700,9 @@ function convoyChecks(world: World): Seen[] {
   if (!c || c.ended) return [];
   const out: Seen[] = [];
   const boat = colours(me) === nationOf(me) ? boatToSend(world) : null;
-  // A boat ordered to her, being hoisted out or waiting for the way to come off (the play of seed 27205), is bound for her.
-  const bound = (id: string) => world.boardPrize?.target === id || me.boats?.sendTo?.vessel === id || me.boats?.sendTo?.then === id
-    || Object.keys(me.boats?.boats ?? {}).some((b) => { const o = officerOf(world, b); return o?.prize === id && o.duty !== "lying-by"; });
+  // A boat ordered to her, being hoisted out or waiting for the way to come off (the play of seed 27205), or signalled
+  // to take her and not yet answering (T124), is bound for her: one rule, boatBoundFor.
+  const bound = (id: string) => boatBoundFor(world, id);
   const cv = boat && c.vessels.find((x) => {
     const v = world.ships.find((s) => s.id === x.id);
     return x.state === "struck" && x.struckAt !== undefined && world.t - x.struckAt >= PRIZE_WAIT_S && !x.herBoat && !x.byUsSince

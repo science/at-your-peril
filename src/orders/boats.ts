@@ -15,6 +15,7 @@
 import { boatOfficerOf, officerOf, possess, signalledWords, veerAstern, weatherWords } from "./boat-officer.ts";
 import { partyOf, placeOf, sendToLand } from "./landing.ts";
 import { drawParty, drawSurplus, releaseParty } from "./parties.ts";
+import { hoistsOf } from "./signals.ts";
 import { atQuarters } from "./quarters.ts";
 import { aboutTimeWords } from "../core/clock.ts";
 import { norm180 } from "../core/angles.ts";
@@ -131,6 +132,20 @@ export function hoistOutNext(world: World, id: string, tow = false): HoistAnswer
   const r = queueHoistOut(me.boats, id, windKn(world), me.ship.crew, tow);
   if (r.ok && me.boats.next) me.boats.next.at = world.t;
   return r;
+}
+
+/**
+ * A boat of ours is bound for this vessel (T124, the user's UAT: the first lieutenant offered a boat for a prize the
+ * captain had just signalled the cutter to take). One rule, read by every offer of a boat: laid aboard by the ship; a
+ * boat hoisted out (or waiting her turn) to be sent to her, or to go on to her after another; a boat's officer with her
+ * as his prize, or as his next errand, other than lying by her; the ship's signal to take possession of her flying,
+ * read or not. A boat sent on from tow is a boat's officer with her as his prize.
+ */
+export function boatBoundFor(world: World, vessel: string): boolean {
+  const me = ours(world);
+  if (world.boardPrize?.target === vessel || me.boats.sendTo?.vessel === vessel || me.boats.sendTo?.then === vessel) return true;
+  if (Object.keys(me.boats.boats).some((b) => { const o = officerOf(world, b); return (o?.prize === vessel && o.duty !== "lying-by") || o?.next === vessel; })) return true;
+  return hoistsOf(me).some((h) => h.kind === "possess" && h.indicated === vessel && h.down === undefined);
 }
 
 /** The work party of a boat's crew mustered at the side (T113 part 5). */
