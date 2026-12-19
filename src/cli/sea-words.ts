@@ -27,7 +27,9 @@ export function inSeaWords(s: Session, out: string[], used: { words: string[]; s
   const who = out[i]!.slice(0, colon + 2);
   let said = out[i]!.slice(colon + 2);
   const rows = used.words.map(landsmanRow).filter((r) => r !== undefined);
-  if (used.sea && rows.some((r) => !said.toLowerCase().includes(r.word))) {
+  // An answer that is no "aye aye" (he cannot, and says why) is not given the sea's line as though the order were taken
+  // (the agent's UAT, 2026-12-19: "Make more sail, sir. She has every stitch she owns set, sir.").
+  if (used.sea && /\baye aye\b/i.test(said) && rows.some((r) => !said.toLowerCase().includes(r.word))) {
     const sea = spokenLine(used.sea);
     said = /^Aye aye, sir\b/.test(said) ? said.replace(/^Aye aye, sir/, `${sea}, aye aye, sir`) : `${sea}, sir. ${said}`;
   }

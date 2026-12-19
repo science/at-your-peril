@@ -35,6 +35,11 @@ describe("the officer answers a landsman's order in the sea's word (T108)", () =
     expect(execute(s, "two points to the right")).toEqual(["Master: Two points to starboard, aye aye, sir. We say starboard aboard ship, sir."]);
   });
 
+  it("an order he cannot carry out is not answered as though taken: no sea's word put before his reason (the agent's UAT, 2026-12-19)", () => {
+    const s = createSession(frigateAtSea({ preset: "all sail", windKn: 14, speedKn: 5 }), { autoPause: "off" });
+    expect(execute(s, "speed up")).toEqual(["Master: She has every stitch she owns set, sir. We make sail for more way on her, sir."]);
+  });
+
   it("a line of the sea's own is answered as before", () => {
     expect(execute(atSea(), "two points to larboard")).toEqual(execute(atSea(), "two points to larboard"));
     expect(execute(atSea(), "two points to larboard")[0]).toBe("Master: Aye aye, sir.");
